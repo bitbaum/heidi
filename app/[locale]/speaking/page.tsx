@@ -90,6 +90,7 @@ export default async function SpeakingPage({ params }: { params: Promise<{ local
             <>
               <RoundList
                 t={t}
+                micT={dict.chat}
                 locale={locale}
                 signedIn={Boolean(actorId)}
                 actorId={actorId}
@@ -98,7 +99,7 @@ export default async function SpeakingPage({ params }: { params: Promise<{ local
                   .filter((topic) => !topic.roundId)
                   .map((topic) => ({ id: topic.id, title: topic.title }))}
               />
-              <TopicBoard t={t} signedIn={Boolean(actorId)} topics={topics} />
+              <TopicBoard t={t} micT={dict.chat} locale={locale} signedIn={Boolean(actorId)} topics={topics} />
             </>
           ) : (
             <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.notConfigured}</p>

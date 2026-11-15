@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { TextField } from "./text-field";
 
 type Group = { id: string; name: string; createdBy: string; createdAt: string; memberCount: number };
 
@@ -23,11 +24,14 @@ type Group = { id: string; name: string; createdBy: string; createdAt: string; m
  */
 export function GroupList({
   t,
+  micT,
   locale,
   signedIn,
   groups,
 }: {
   t: Dictionary["groups"];
+  /** The microphone's words on the name field. */
+  micT: Dictionary["chat"];
   locale: Locale;
   signedIn: boolean;
   groups: Group[];
@@ -102,16 +106,17 @@ export function GroupList({
         </h3>
         <p className="mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.createHint}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <label htmlFor="group-name" className="sr-only">
-            {t.createTitle}
-          </label>
-          <input
+          <TextField
             id="group-name"
+            multiline={false}
+            ariaLabel={t.createTitle}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onValueChange={setName}
             maxLength={60}
             placeholder={t.namePlaceholder}
-            className="min-h-11 flex-1 rounded-control border border-border-strong bg-surface-raised px-3 text-base text-fg-primary placeholder:text-fg-muted focus:border-fg-primary focus:outline-none"
+            micT={micT}
+            locale={locale}
+            className="flex-1 basis-60"
           />
           <button
             type="submit"
