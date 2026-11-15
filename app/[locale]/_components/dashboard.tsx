@@ -163,7 +163,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
               {dict.groups.title}
             </h2>
             <div className="mt-3">
-              <GroupList t={dict.groups} locale={locale} signedIn={signedIn} groups={groups} />
+              <GroupList t={dict.groups} micT={dict.chat} locale={locale} signedIn={signedIn} groups={groups} />
             </div>
           </section>
         </div>

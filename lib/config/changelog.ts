@@ -41,6 +41,13 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-11-15",
+      tag: "improvement",
+      title: "Ein Mikrofon auch beim Gruppennamen, beim Thema und bei der Runde",
+      summary:
+        "Wer eine Gruppe benennt, ein Thema vorschlägt (Titel und eine Zeile) oder eine Sprechrunde eröffnet, kann jetzt sprechen statt tippen: Das Mikrofon steht neben dem Text, und Heidis Transkription schreibt das Gesagte ins Feld. Enter schickt das Formular weiterhin ab, aber nie mitten in einer Aufnahme.",
+    },
+    {
       date: "2026-11-10",
       tag: "fix",
       title: "Geteilte Links zeigen ein Bild, und jede Seite nennt ihre eigene Adresse",
@@ -772,6 +779,13 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-15",
+      tag: "improvement",
+      title: "A microphone on group names, topics and rounds too",
+      summary:
+        "Naming a group, proposing a topic (title and one line) or opening a speaking round can now be spoken instead of typed: the microphone sits beside the text, and Heidi's transcription writes what was said into the field. Enter still sends the form, but never mid-recording.",
+    },
     {
       date: "2026-11-10",
       tag: "fix",

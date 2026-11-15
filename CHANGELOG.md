@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-15
+
+- Naming a group, proposing a topic (title and one line) and opening a speaking round now have a microphone beside the text: say it, and Heidi's transcription writes it into the field. Enter still sends the form, never mid-recording.
+
 ## 2026-11-10
 
 - Shared links show a picture: every page carries the preview image with a full address, including the not-found page, which used to emit it against localhost (#285).

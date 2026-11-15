@@ -10,6 +10,7 @@ import { DisclosureForm, FIELD, LABEL } from "./disclosure-form";
 import { apiErrorMessage } from "./api-error";
 import { intlDate } from "@/lib/i18n/dates";
 import { DateInput } from "./date-input";
+import { TextField } from "./text-field";
 
 type T = Dictionary["speaking"];
 
@@ -29,6 +30,7 @@ type T = Dictionary["speaking"];
  */
 export function RoundList({
   t,
+  micT,
   locale,
   signedIn,
   actorId,
@@ -36,6 +38,8 @@ export function RoundList({
   topics,
 }: {
   t: T;
+  /** The microphone's words on the title field. */
+  micT: Dictionary["chat"];
   locale: Locale;
   signedIn: boolean;
   /**
@@ -179,7 +183,7 @@ export function RoundList({
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
 
       {signedIn ? (
-        <OpenRound t={t} topics={topics} busy={opening} setBusy={setOpening} onDone={() => router.refresh()} />
+        <OpenRound t={t} micT={micT} locale={locale} topics={topics} busy={opening} setBusy={setOpening} onDone={() => router.refresh()} />
       ) : (
         <p className="mt-4 max-w-measure text-base leading-relaxed text-fg-secondary">{t.signInFirst}</p>
       )}
@@ -216,12 +220,16 @@ function When({ locale, round }: { locale: Locale; round: Round }) {
 /** Open a round. Collapsed behind a summary: most visitors are joining, not hosting. */
 function OpenRound({
   t,
+  micT,
+  locale,
   topics,
   busy,
   setBusy,
   onDone,
 }: {
   t: T;
+  micT: Dictionary["chat"];
+  locale: Locale;
   topics: Array<{ id: string; title: string }>;
   busy: boolean;
   setBusy: (value: boolean) => void;
@@ -284,13 +292,16 @@ function OpenRound({
           <label className={LABEL} htmlFor="round-title">
             {t.roundTitleLabel}
           </label>
-          <input
+          <TextField
             id="round-title"
+            multiline={false}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onValueChange={setTitle}
             required
             maxLength={80}
-            className={FIELD}
+            micT={micT}
+            locale={locale}
+            className="mt-1"
           />
         </div>
 

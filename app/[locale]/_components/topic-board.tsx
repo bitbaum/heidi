@@ -4,8 +4,10 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import { INTEREST_TO_SCHEDULE, MAX_PITCH_LENGTH, MAX_TITLE_LENGTH, type Topic } from "@/lib/domain/speaking/types";
-import { DisclosureForm, FIELD, LABEL } from "./disclosure-form";
+import { DisclosureForm, LABEL } from "./disclosure-form";
 import { apiErrorMessage } from "./api-error";
+import { TextField } from "./text-field";
+import type { Locale } from "@/lib/i18n/locales";
 
 type T = Dictionary["speaking"];
 
@@ -23,10 +25,15 @@ type T = Dictionary["speaking"];
  */
 export function TopicBoard({
   t,
+  micT,
+  locale,
   signedIn,
   topics,
 }: {
   t: T;
+  /** The microphone's words on the proposal fields. */
+  micT: Dictionary["chat"];
+  locale: Locale;
   signedIn: boolean;
   topics: Topic[];
 }) {
@@ -118,12 +125,22 @@ export function TopicBoard({
 
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
 
-      {signedIn ? <ProposeTopic t={t} onDone={() => router.refresh()} /> : null}
+      {signedIn ? <ProposeTopic t={t} micT={micT} locale={locale} onDone={() => router.refresh()} /> : null}
     </section>
   );
 }
 
-function ProposeTopic({ t, onDone }: { t: T; onDone: () => void }) {
+function ProposeTopic({
+  t,
+  micT,
+  locale,
+  onDone,
+}: {
+  t: T;
+  micT: Dictionary["chat"];
+  locale: Locale;
+  onDone: () => void;
+}) {
   const [title, setTitle] = useState("");
   const [pitch, setPitch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -163,28 +180,34 @@ function ProposeTopic({ t, onDone }: { t: T; onDone: () => void }) {
           <label className={LABEL} htmlFor="topic-title">
             {t.topicTitleLabel}
           </label>
-          <input
+          <TextField
             id="topic-title"
+            multiline={false}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onValueChange={setTitle}
             placeholder={t.topicTitlePlaceholder}
             required
             maxLength={MAX_TITLE_LENGTH}
-            className={FIELD}
+            micT={micT}
+            locale={locale}
+            className="mt-1"
           />
         </div>
         <div>
           <label className={LABEL} htmlFor="topic-pitch">
             {t.pitchLabel}
           </label>
-          <input
+          <TextField
             id="topic-pitch"
+            multiline={false}
             value={pitch}
-            onChange={(e) => setPitch(e.target.value)}
+            onValueChange={setPitch}
             placeholder={t.pitchPlaceholder}
             required
             maxLength={MAX_PITCH_LENGTH}
-            className={FIELD}
+            micT={micT}
+            locale={locale}
+            className="mt-1"
           />
         </div>
         {error && <p className="text-sm text-danger">{error}</p>}

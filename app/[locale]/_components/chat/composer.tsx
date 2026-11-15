@@ -127,17 +127,10 @@ export function composerOptions({
   const labels: ComposerLabelOverrides = {
     send: t.send,
     stop: t.stop,
-    voice: t.mic,
-    voiceStop: t.micStop,
-    cancelRecording: t.micCancel,
-    confirmRecording: t.micDone,
-    listening: t.micListening,
-    transcribing: t.micTranscribing,
+    ...micLabels(t),
     attach: modelT.attach,
     attachMenu: t.attachMenu,
     remove: (name) => fill(t.removeNamed, { name }),
-    dismiss: t.dismiss,
-    dictation: t.micProblem,
     attachNotes: {
       wrongType: (name) => fill(t.attachNotes.wrongType, { name }),
       imageTooLarge: (name, mb) => fill(t.attachNotes.imageTooLarge, { name, mb: String(mb) }),
@@ -152,15 +145,36 @@ export function composerOptions({
     attach: images ? { maxFiles: MAX_IMAGES, maxImageEdge: MAX_EDGE, maxImageBytes: MAX_BYTES } : false,
     // A screenshot alone is the commonest question there is.
     attachmentOnlyText: images ? t.exampleUnderstand : undefined,
-    voice: dictation
-      ? {
-          transcribeUrl: TRANSCRIBE_URL,
-          prefer: "server",
-          lang: LOCALE_TAGS[locale],
-          // The key the privacy page names and "delete everything" clears.
-          rememberKey: DICTATION_VERDICT_KEY,
-        }
-      : false,
+    voice: dictation ? micVoice(locale) : false,
     labels,
+  };
+}
+
+/**
+ * The microphone's server leg and memory, shared by the composer and every
+ * other field a person writes in (`TextField`): one route, one language tag,
+ * one remembered verdict.
+ */
+export function micVoice(locale: Locale) {
+  return {
+    transcribeUrl: TRANSCRIBE_URL,
+    prefer: "server" as const,
+    lang: LOCALE_TAGS[locale],
+    // The key the privacy page names and "delete everything" clears.
+    rememberKey: DICTATION_VERDICT_KEY,
+  };
+}
+
+/** The microphone's words, in Heidi's dictionary — the same in every field. */
+export function micLabels(t: Dictionary["chat"]) {
+  return {
+    voice: t.mic,
+    voiceStop: t.micStop,
+    cancelRecording: t.micCancel,
+    confirmRecording: t.micDone,
+    listening: t.micListening,
+    transcribing: t.micTranscribing,
+    dismiss: t.dismiss,
+    dictation: t.micProblem,
   };
 }
