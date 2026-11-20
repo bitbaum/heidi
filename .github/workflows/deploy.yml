@@ -7,19 +7,15 @@ name: Deploy
 # Delete it and this becomes an ordinary Next app the owner can host anywhere —
 # which is what makes handover a transfer rather than a migration.
 on:
-  workflow_dispatch: {}
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
-
+  workflow_dispatch: {}
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     uses: bitbaum/loki/.github/workflows/selfhost-deploy.yml@main
     with:
       app: heidi
-      git-ref: ${{ github.event.workflow_run.head_sha }}
+      git-ref: ${{ github.sha }}
     secrets:
       HETZNER_SSH_PRIVATE_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
 
@@ -34,5 +30,5 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
       - run: bash scripts/smoke.sh
