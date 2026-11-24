@@ -47,16 +47,24 @@ into this file.
 
 <!-- fleet:rules:end -->
 
-One full proof per change, on the pull request. `.github/workflows/ci.yml` runs
-`pnpm run verify`, the build and the layout and overlay audits there. A squash
-merge onto main (subject ends in `(#N)`) gets the fast gate: `pnpm run verify:main`
-— type-check, lint, file-input check — and then `.github/workflows/deploy.yml` ships it, which
-builds on the box. Target: green main in about three minutes, live a few after.
-A main push without `(#N)` still runs everything.
+How a change goes live (verified 2026-11-25 via the Gitea API): GitHub Actions
+is off for the bitbaum org since 2026-11-15, so `.github/workflows/*` do not run.
+The forge on git.orangecat.ch does their work, from `bitbaum/forge-ops`:
 
-Re-running the full verify and the audits on main for a PR merge is a regression,
-not a safety net: it repeats the pull request's proof and doubles merge → live.
-Main runs are grouped per commit, so two merges never queue behind each other.
+1. Open a non-draft pull request on GitHub. Gitea's copy of this repo pulls it
+   within 10 minutes.
+2. The merge bridge (`merge-bridge.yml`, at :05/:25/:45) runs `pnpm run verify`
+   on the pull request's merge ref. heidi is a `light` repo in `tiers.conf`, so
+   the Nürnberg runner may check it; the result is the `forge/verify` status.
+3. Green: the bridge squash-merges it. Red: it waits for a new commit.
+4. The deploy reconciler (every 10 min) sees main ahead of what
+   https://heidi.orangecat.ch/api/health reports and ships it; the build runs
+   on the app box.
+
+Expect live within about 15–40 minutes of opening the pull request. If nothing
+moves, check the forge's Actions page for `bitbaum/forge-ops` before anything
+else: on 2026-11-20 the merge bridge was disabled by hand and every light repo
+stopped merging for five days.
 
 # Layout: the mistake this repo keeps making
 
