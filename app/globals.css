@@ -582,26 +582,30 @@ body:has([data-chrome="chat"]) [data-dock="heidi"] {
 }
 
 /**
- * The launcher gets out of the way of what is being read — phones only.
+ * Where the launcher sits.
  *
- * `data-away` is set by the dock while the reader scrolls DOWN (see
- * `useScrollingDown`), and it slides below the screen edge until the first
- * scroll up. Focus brings it back: a control that is off-screen must not be
- * the one that has the keyboard's focus. No transition under reduced motion —
- * it simply appears and disappears.
+ * Phone: a bar across the bottom edge, like an app's tab bar, and every page
+ * ends above it (`--dock-room` below), so it covers nothing and never has to
+ * move. It used to be a floating pill that slid away while the reader scrolled
+ * down AND whenever a control passed beneath it; the two rules flipped it in
+ * and out mid-scroll, and at rest it still sat on the paragraph being read
+ * (reported from a phone, 2026-11-25). Its own padding takes the iOS home
+ * indicator, so the buttons stay a full 48px tall above it.
+ *
+ * Laptop and tablet: the floating pill, off the edge by the safe area.
  */
-@media (max-width: 639px) {
+[data-dock-launcher] {
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 640px) {
   [data-dock-launcher] {
-    transition: transform 0.2s ease;
-  }
-  [data-dock-launcher][data-away="true"]:not(:focus-within) {
-    transform: translateY(
-      calc(100% + max(1rem, env(safe-area-inset-bottom)) + 0.5rem)
-    );
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-bottom: 0;
   }
 }
 /**
- * The launcher never lies on a control — every width.
+ * The floating pill never lies on a control (from 640px; on a phone it is a bar).
  *
  * `data-covering` is set by the dock while the pill's resting place is over a
  * button, a link or a field of the page (`useCoversControl`): «Start» on
@@ -609,13 +613,15 @@ body:has([data-chrome="chat"]) [data-dock="heidi"] {
  * It slides below the edge and returns when the control has scrolled past.
  * Focus brings it back for the same reason as above.
  */
-[data-dock-launcher] {
-  transition: transform 0.2s ease;
-}
-[data-dock-launcher][data-covering="true"]:not(:focus-within) {
-  transform: translateY(
-    calc(100% + max(1rem, env(safe-area-inset-bottom)) + 0.5rem)
-  );
+@media (min-width: 640px) {
+  [data-dock-launcher] {
+    transition: transform 0.2s ease;
+  }
+  [data-dock-launcher][data-covering="true"]:not(:focus-within) {
+    transform: translateY(
+      calc(100% + max(1rem, env(safe-area-inset-bottom)) + 0.5rem)
+    );
+  }
 }
 
 /**
@@ -633,7 +639,14 @@ body:has([data-chrome="chat"]) [data-dock="heidi"] {
  * keeps a link followed or a field focused from landing under the bar.
  */
 :root {
-  --dock-room: calc(var(--dock-height, 3rem) + max(1rem, env(safe-area-inset-bottom)) + 0.75rem);
+  /* Phone: the bar sits on the edge and its measured height already holds
+     the safe area. */
+  --dock-room: calc(var(--dock-height, 3rem) + 0.75rem);
+}
+@media (min-width: 640px) {
+  :root {
+    --dock-room: calc(var(--dock-height, 3rem) + max(1rem, env(safe-area-inset-bottom)) + 0.75rem);
+  }
 }
 html:has([data-dock="heidi"] [data-dock-launcher]) {
   scroll-padding-bottom: var(--dock-room);
