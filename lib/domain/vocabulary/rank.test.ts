@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { VARIETY } from "../../variety/active.ts";
+import { yardstickOf } from "./distance.ts";
 import { guessable, nextWords, rankWords, wordStatus, type WordStatus } from "./rank.ts";
 
-const rules = [{ rule: "k → ch" }, { rule: "st → sch" }, { rule: "au → uu" }, { rule: "u → ue" }];
+const rules = { rules: [{ rule: "k → ch" }, { rule: "st → sch" }, { rule: "au → uu" }, { rule: "u → ue" }], locale: "de" };
 const word = (target: string, bridge: string, extra: Partial<{ group: string; mistakenFor: string }> = {}) => ({
   target,
   bridge,
@@ -34,7 +35,7 @@ test("heard often first, guessable last, traps first among equals", () => {
     word("mir", "wir"),
   ];
   const heard: Record<string, number> = { nöd: 15, mir: 17, schlafe: 30 };
-  const ranked = rankWords(words, { heard: (t) => heard[t] ?? 0, correspondences: rules, groupOrder: ["function", "helvetisms"] });
+  const ranked = rankWords(words, { heard: (t) => heard[t] ?? 0, by: rules, groupOrder: ["function", "helvetisms"] });
   assert.deepEqual(
     ranked.map((r) => r.word.target),
     ["mir", "nöd", "Estrich", "gäng", "schlafe"],
@@ -61,7 +62,7 @@ test("the next words skip what is known and what cannot be practised", () => {
 test("on the real pack, the first words to learn are not ones German gives away", () => {
   const ranked = rankWords(VARIETY.vocabulary ?? [], {
     heard: () => 0,
-    correspondences: VARIETY.correspondences,
+    by: yardstickOf(VARIETY),
     groupOrder: ["function"],
   });
   const guessed = ranked.filter((r) => r.guessable).map((r) => r.word.target);

@@ -1,6 +1,6 @@
 import type { SituationPack } from "../../situations/pack.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
-import { closenessOf, levelOf, sentenceLevel, type Level } from "../vocabulary/distance.ts";
+import { closenessOf, levelOf, sentenceLevel, yardstickOf, type Level } from "../vocabulary/distance.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -18,7 +18,7 @@ import type { PracticeItem } from "./types.ts";
  * Server-side, once, so the browser never needs the pack to know a level.
  */
 export function withLevels(items: readonly PracticeItem[], pack: VarietyPack, situations: readonly SituationPack[]): PracticeItem[] {
-  const rules = pack.correspondences;
+  const rules = yardstickOf(pack);
   const words = new Map((pack.vocabulary ?? []).map((w) => [w.target, levelOf(closenessOf(w, rules))]));
   const topics = new Map((pack.grammar ?? []).map((t) => [t.id, (t.band === "blocks" ? 3 : 2) as Level]));
   const scenes = new Map(situations.flatMap((p) => p.situations).map((s) => [s.id, s]));

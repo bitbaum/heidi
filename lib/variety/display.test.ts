@@ -143,9 +143,12 @@ test("the projection carries no English name for anything", () => {
       "showcase",
       "speech",
       "speechRule",
+      "spelling",
       "tag",
       "vocabulary",
+      "vocabularyGroups",
       "vocabularySources",
+      "yardstick",
     ],
     "a field reached the projection that has not been checked for English",
   );

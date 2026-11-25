@@ -2,6 +2,7 @@
 
 import type { Dictionary } from "@/lib/i18n";
 import { RATE_RANGE } from "@/lib/voice/settings";
+import { claimText } from "@/lib/voice/variety";
 import type { CorrectionLevel } from "@/lib/voice/correction";
 import { useVoiceSettings } from "../_components/use-voice-settings";
 import { useSpeech } from "../_components/use-speech";
@@ -35,7 +36,7 @@ export function VoiceSection({ t }: { t: Dictionary["voice"] }) {
           do this". Rendering nothing until it is known avoids saying either. */}
       {speech.supported ? (
         <p className="mt-3 max-w-measure font-mono text-caption leading-relaxed text-fg-muted">
-          {t.claim[speech.claim]}
+          {claimText(t.claim, speech.claim)}
         </p>
       ) : null}
 

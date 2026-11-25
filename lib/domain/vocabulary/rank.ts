@@ -1,4 +1,4 @@
-import { closenessOf, levelOf } from "./distance.ts";
+import { closenessOf, levelOf, type Yardstick } from "./distance.ts";
 import { holds, STEADY_STEP } from "../practice/mastered.ts";
 import type { LearnerModel } from "../practice/model.ts";
 import type { SavedWord } from "../saved/types.ts";
@@ -45,9 +45,9 @@ function fold(text: string): string {
  * Relative distance, because one letter in `tue`/`tun` is a third of the word
  * and one letter in `Schwöschter`/`Schwester` is nothing.
  */
-export function guessable(word: RankableWord, correspondences: readonly { rule: string }[]): boolean {
+export function guessable(word: RankableWord, by: Yardstick): boolean {
   // One rule for "how far from German", kept in `distance.ts`.
-  return levelOf(closenessOf(word, correspondences)) < 3;
+  return levelOf(closenessOf(word, by)) < 3;
 }
 
 export interface Ranked<W extends RankableWord> {
@@ -70,7 +70,8 @@ export function rankWords<W extends RankableWord>(
   words: readonly W[],
   options: {
     heard: (target: string) => number;
-    correspondences: readonly { rule: string }[];
+    /** What "close to the sibling" is measured by: `yardstickOf(pack)`. */
+    by: Yardstick;
     groupOrder: readonly string[];
   },
 ): Ranked<W>[] {
@@ -83,7 +84,7 @@ export function rankWords<W extends RankableWord>(
       word,
       index,
       heard: options.heard(word.target),
-      guessable: guessable(word, options.correspondences),
+      guessable: guessable(word, options.by),
     }))
     .sort(
       (a, b) =>

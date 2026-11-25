@@ -2,6 +2,9 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { SHIPPED_PACKS } from "./active.ts";
+import { siblingOf } from "./pack.ts";
+import { SITUATIONS } from "../situations/active.ts";
 
 /**
  * THE HOUSE RULE, WITH A NUMBER BEHIND IT.
@@ -55,8 +58,7 @@ export const BASELINE: Record<string, number> = {
   "domain/practice/templates/authored/reply.ts": 1,
   "domain/practice/templates/authored/transform.ts": 9,
   "domain/speaking/schedule.ts": 1,
-  "variety/prompt.ts": 6,
-  "voice/variety.ts": 13,
+  "variety/prompt.ts": 2,
 };
 
 function sources(dir: string): string[] {
@@ -85,6 +87,92 @@ export function leaks(): Record<string, string[]> {
   return found;
 }
 
+/**
+ * THE SAME RULE, FOR THE LANGUAGE ITSELF.
+ *
+ * The names above catch engine code that says WHICH variety it serves. They
+ * do not catch engine code that speaks it: `["de", "d", "s"]` in the question
+ * generator, `ä → e` in the answer comparison and «Velo not Fahrrad» in the
+ * prompt builder all passed, and each was one variety's language written into
+ * code every variety runs. So the second pass asks the packs what their
+ * language looks like and looks for it:
+ *
+ *   - a literal CONTAINING a word of a shipped pack that has a letter outside
+ *     a–z («nöd», «für», «Übung», «ß»). An identifier or an English message
+ *     never contains one by accident.
+ *   - a literal that IS exactly a form the pack declares or teaches, three
+ *     letters or longer («isch», «mir», «der», «Velo»). Exact, because short
+ *     plain-letter words also occur inside ordinary English.
+ *
+ * Its exemptions are the first pass's plus the authored question templates,
+ * which are a course's hand-written content that happens to live beside the
+ * engine (`docs/clone-a-language-app.md` lists them as content).
+ */
+const FORMS_EXEMPT = [...EXEMPT, "domain/practice/templates/authored/"];
+
+/** Files and how many literals in the pack's language each may hold. It may only fall. */
+export const FORMS_BASELINE: Record<string, number> = {
+  // Account and reminder mail in the interface's German, not the taught variety.
+  "auth/mail-copy.ts": 2,
+  "mail/reminder-mail.ts": 1,
+  // A sentence recognisers invent over silence, in the bridge language.
+  "domain/chat/transcription.ts": 1,
+  // The navigation group `use`, spelled like a word the pack teaches.
+  "i18n/routes.ts": 4,
+};
+
+const WORDS = /\p{L}[\p{L}\p{M}]*/gu;
+
+export function packLanguage(): { marked: Set<string>; exact: Set<string> } {
+  const marked = new Set<string>();
+  const exact = new Set<string>();
+  /** Any text of the language: its marked words are recognised wherever they appear. */
+  const read = (text: string | undefined) => {
+    for (const word of text?.match(WORDS) ?? []) {
+      const w = word.toLowerCase();
+      if (/[^a-z]/.test(w)) marked.add(w);
+    }
+  };
+  /** A form the pack declares or teaches: also recognised when a literal is exactly it. */
+  const form = (text: string | undefined) => {
+    read(text);
+    for (const word of text?.match(WORDS) ?? []) if (word.length >= 3) exact.add(word.toLowerCase());
+  };
+  for (const pack of SHIPPED_PACKS) {
+    for (const entry of pack.vocabulary ?? []) {
+      form(entry.target);
+      read(entry.bridge);
+      for (const f of entry.forms ?? []) form(f.target);
+    }
+    for (const c of pack.correspondences) read(c.target);
+    for (const a of pack.articles?.target ?? []) form(a);
+    for (const a of Object.keys(pack.articles?.fromBridge ?? {})) form(a);
+    for (const p of pack.persons ?? []) form(p);
+    for (const pair of pack.orthography.respellings ?? []) pair.forEach(read);
+    read(siblingOf(pack)?.writing);
+    for (const marker of pack.speech.markers?.target ?? []) form(marker);
+    for (const marker of pack.speech.markers?.bridge ?? []) read(marker);
+  }
+  for (const line of SITUATIONS.flatMap((p) => p.situations).flatMap((s) => s.phrases)) [line.target, line.bridge].forEach(read);
+  return { marked, exact };
+}
+
+export function formLeaks(): Record<string, string[]> {
+  const { marked, exact } = packLanguage();
+  const found: Record<string, string[]> = {};
+  for (const file of sources(ROOT)) {
+    const rel = relative(ROOT, file);
+    if (FORMS_EXEMPT.some((e) => rel.startsWith(e))) continue;
+    const hits = literals(readFileSync(file, "utf8")).filter((literal) => {
+      const body = literal.slice(1, -1);
+      if (exact.has(body.toLowerCase())) return true;
+      return (body.match(WORDS) ?? []).some((w) => marked.has(w.toLowerCase()));
+    });
+    if (hits.length > 0) found[rel] = hits;
+  }
+  return found;
+}
+
 describe("the variety stays in the packs", () => {
   test("no file outside the packs names it more than it did, and no new file names it at all", () => {
     const found = leaks();
@@ -98,5 +186,22 @@ describe("the variety stays in the packs", () => {
     const found = leaks();
     const stale = Object.keys(BASELINE).filter((file) => (found[file]?.length ?? 0) < BASELINE[file]);
     assert.deepEqual(stale, [], `lower the baseline for: ${stale.join(", ")}`);
+  });
+
+  test("no file outside the packs writes the taught language more than it did", () => {
+    const found = formLeaks();
+    const risen = Object.entries(found)
+      .filter(([file, hits]) => hits.length > (FORMS_BASELINE[file] ?? 0))
+      .map(([file, hits]) => `${file}: ${hits.length} (allowed ${FORMS_BASELINE[file] ?? 0}) — ${hits.slice(0, 4).join(", ")}`);
+    assert.deepEqual(risen, [], `words of the taught language outside the packs:\n  ${risen.join("\n  ")}`);
+    const stale = Object.keys(FORMS_BASELINE).filter((file) => (found[file]?.length ?? 0) < FORMS_BASELINE[file]!);
+    assert.deepEqual(stale, [], `lower the forms baseline for: ${stale.join(", ")}`);
+  });
+
+  test("the forms pass sees the leaks it was written for", () => {
+    // Each of these sat in engine code until the pack declared it.
+    const { marked, exact } = packLanguage();
+    for (const word of ["velo", "isch", "der", "mir", "nöd"]) assert.ok(exact.has(word), `${word} is not recognised`);
+    for (const word of ["nöd", "öppis", "ä", "bürgersteig", "für", "ß"]) assert.ok(marked.has(word), `${word} is not recognised`);
   });
 });

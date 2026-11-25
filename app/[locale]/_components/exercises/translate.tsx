@@ -216,6 +216,6 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
 
 /** Only once something was typed; an empty answer is "not attempted", not "missing everything". */
 function shownComparison(wrote: string, answer: string) {
-  return wrote.trim() ? compareWords(wrote, answer) : { missing: [], differs: [] };
+  return wrote.trim() ? compareWords(wrote, answer, DISPLAY.spelling) : { missing: [], differs: [] };
 }
 

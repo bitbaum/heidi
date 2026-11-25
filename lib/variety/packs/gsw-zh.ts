@@ -249,6 +249,18 @@ export const ZURICH_GERMAN: VarietyPack = {
       name: "Swiss Standard German",
       relation: "sibling",
       /**
+       * For the model, when it writes this bridge. It was five lines of the
+       * prompt builder, which is engine code.
+       */
+      writing: [
+        "Swiss Standard German is NOT Germany's German. Never use ß — Switzerland does not",
+        "use that letter at all. Use the Swiss words: Velo not Fahrrad, Trottoir not",
+        "Bürgersteig, parkieren not parken, Matura not Abitur, Tram not Strassenbahn,",
+        "Rahm not Sahne, Sack not Tüte. A Germany-German text labelled Swiss is the",
+        "same failure as a Bernese text labelled Zurich, and just as invisible to the",
+        "person reading it.",
+      ].join("\n"),
+      /**
        * What makes written German Swiss rather than German.
        *
        * Deliberately short and deliberately certain. Every entry here is a
@@ -342,6 +354,11 @@ export const ZURICH_GERMAN: VarietyPack = {
   // and "hüt Abig" (heute Abend) are both opaque, and it is the sort of line
   // that actually arrives on a phone on a Tuesday.
   showcase: { line: "Chunnsch au no verbi hüt Abig?" },
+
+  toneExample: {
+    wrong: "Ich bi z'spöt, aber freundlich.",
+    right: "Sorry, ich chum es bitzeli spööter — bis glii!",
+  },
 
   correspondences: [
     { bridge: "Kind", target: "Chind", rule: "k → ch", cue: "Listen for a scrape at the front where German has a hard k." },
@@ -446,6 +463,20 @@ export const ZURICH_GERMAN: VarietyPack = {
     ihr: "ihr",
     si: "si",
   },
+  persons: ["ich", "du", "er", "mir", "ihr", "si"],
+
+  /**
+   * Three articles, and they are not the German three. `fromBridge` is the
+   * mapping the articles lesson teaches once; the drill asks only the nouns
+   * that break it (s Tram beside die Strassenbahn).
+   */
+  articles: {
+    target: ["de", "d", "s"],
+    fromBridge: { der: "de", die: "d", das: "s" },
+  },
+
+  // What stops a German reader first, then what they will meet daily.
+  vocabularyGroups: ["function", "verbs", "helvetisms", "everyday", "slang", "greetings"],
   vocabulary: [
     // The short words. Individually tiny, collectively most of why a sentence
     // is unfollowable.
@@ -3205,6 +3236,20 @@ export const ZURICH_GERMAN: VarietyPack = {
   orthography: {
     standardised: false,
     convention: "Heidi house spelling",
+    locale: "de",
+    /**
+     * The same word written another way: «Äbe»/«Ebe», «sch»/«sh», «ie», «y»
+     * and «i», «ck»/«k». With no official spelling none of these is a
+     * mistake, so a comparison of what a learner typed folds them away and
+     * shows only a different FORM («schlof» against «schlaft»).
+     */
+    respellings: [
+      ["ä", "e"],
+      ["sch", "sh"],
+      ["ie", "i"],
+      ["y", "i"],
+      ["ck", "k"],
+    ],
     note: "Zurich German has no official spelling. Dieth-Schreibung exists but needs diacritics no one has on a keyboard, so real writing is ad-hoc. We spell consistently so you meet the same word the same way twice; your spelling is not wrong.",
   },
 
@@ -3216,6 +3261,17 @@ export const ZURICH_GERMAN: VarietyPack = {
     // constant inside the voice module until this field existed, which meant a
     // Ukrainian deployment would still have asked for Swiss German.
     lang: "de-CH",
+    /**
+     * No platform ships a Züridütsch voice. `de-CH` and `gsw` on a device
+     * are Swiss Standard German read in a Swiss accent, any other German is
+     * further away still, and each says so through its claim. Anything else
+     * is not used at all.
+     */
+    voices: [
+      { lang: "de-ch", claim: "swissStandard" },
+      { lang: "gsw", claim: "swissStandard" },
+      { lang: "de", claim: "german" },
+    ],
     vowels: "aeiouäöüy",
     // German writes its diphthongs as adjacent vowels: `Haus` is one syllable.
     adjacentVowelsMerge: true,

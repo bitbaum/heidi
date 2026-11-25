@@ -27,20 +27,7 @@
  */
 
 import { VARIETY } from "../variety/active.ts";
-
-/**
- * What is coming out of the speaker. Ordered from the target outwards, which
- * is also the order of how useful it is to this learner.
- */
-export type SpokenAs =
-  /** Zurich German. Only ever a recorded human being, today. */
-  | "dialect"
-  /** Swiss Standard German — the written language in a Swiss accent. */
-  | "swiss-standard"
-  /** Germany's or Austria's German. Understandable, and the wrong model. */
-  | "german"
-  /** Not German at all: the browser fell back to whatever it had. */
-  | "foreign";
+import type { VoiceRank } from "../variety/pack.ts";
 
 /**
  * The shape of a `SpeechSynthesisVoice`, narrowed to what we read.
@@ -64,48 +51,45 @@ function tag(lang: string): string {
 }
 
 /**
- * What this voice is really speaking.
+ * Which of the pack's voice ranks this voice falls under, best first, or -1
+ * when the pack lists no language it speaks.
  *
- * Note what is NOT here: any path that returns `"dialect"`. That is not an
- * oversight to be filled in later by widening a condition — it is the claim
- * this module exists to refuse. When a verified dialect voice exists it will
- * arrive as recorded audio or as a named vendor voice with a licence behind
- * it, and it will not be discovered by pattern-matching a string the
- * operating system wrote.
+ * WHICH LANGUAGES COUNT, and what each one really is, comes from the pack
+ * (`speech.voices`). It was written here as two tags and two names, so a
+ * build for another language would have gone on ranking the first one's
+ * voices. Note what no pack entry can do for a variety without a real voice:
+ * claim the variety itself. The claim is the pack's, and the Zurich pack has
+ * none that says "dialect".
  */
-export function spokenAs(voice: VoiceLike): SpokenAs {
+function rankOf(voice: VoiceLike, ranks: readonly VoiceRank[]): number {
   const t = tag(voice.lang);
-  if (t === "de-ch" || t.startsWith("gsw")) return "swiss-standard";
-  if (t === "de" || t.startsWith("de-")) return "german";
-  return "foreign";
+  return ranks.findIndex((r) => t === r.lang || t.startsWith(`${r.lang}-`));
 }
 
 /**
- * Pick the best voice available for reading Swiss German aloud, or nothing.
+ * Pick the best voice available for reading the variety aloud, or nothing.
  *
  * NOTHING IS A REAL ANSWER and the callers must handle it. A device with no
- * German voice at all exists — a stripped Linux build, a locked-down kiosk —
- * and reading Zurich German with an English voice does not produce
- * accented Swiss German, it produces sounds that teach the wrong thing. Saying
- * "your device has no voice for this" is more useful than performing one.
+ * voice for any language the pack lists exists — a stripped Linux build, a
+ * locked-down kiosk — and reading the variety with an unrelated voice does
+ * not produce an accent, it produces sounds that teach the wrong thing.
+ * Saying "your device has no voice for this" is more useful than performing
+ * one.
  *
- * `de-CH` first, then any German, and `localService` breaks the tie: an
- * on-device voice speaks instantly and sends nothing anywhere, which is the
- * same reasoning that puts the browser's own recogniser ahead of the server
- * in dictation.
+ * The pack's order first, and `localService` breaks the tie: an on-device
+ * voice speaks instantly and sends nothing anywhere, which is the same
+ * reasoning that puts the browser's own recogniser ahead of the server in
+ * dictation.
  */
-export function pickVoice(voices: readonly VoiceLike[]): VoiceLike | null {
-  const rank = (v: VoiceLike): number => {
-    const as = spokenAs(v);
-    if (as === "swiss-standard") return 0;
-    if (as === "german") return 1;
-    return 2;
-  };
-  const german = voices.filter((v) => rank(v) < 2);
-  if (german.length === 0) return null;
+export function pickVoice(
+  voices: readonly VoiceLike[],
+  ranks: readonly VoiceRank[] = VARIETY.speech.voices,
+): VoiceLike | null {
+  const usable = voices.filter((v) => rankOf(v, ranks) >= 0);
+  if (usable.length === 0) return null;
 
-  return [...german].sort((a, b) => {
-    const byVariety = rank(a) - rank(b);
+  return [...usable].sort((a, b) => {
+    const byVariety = rankOf(a, ranks) - rankOf(b, ranks);
     if (byVariety !== 0) return byVariety;
     const byLocal = Number(b.localService ?? false) - Number(a.localService ?? false);
     if (byLocal !== 0) return byLocal;
@@ -118,32 +102,33 @@ export function pickVoice(voices: readonly VoiceLike[]): VoiceLike | null {
  *
  * A dictionary key rather than a sentence, for the reason the whole product
  * keeps re-learning: a sentence written here arrives in English inside a
- * French page. The seven wordings live in the dictionaries; which ONE is true
- * is decided here, once, by the same function the audio came from.
+ * French page. The wordings live in the dictionaries (`voice.claim`);
+ * which ONE is true is decided here, once, from the pack's rank for the voice
+ * the audio came from. `NO_VOICE` is the engine's own: the control says so
+ * instead of performing.
  */
-export type VoiceClaim =
-  /** Swiss accent, Standard German. Honest, useful, and not the target. */
-  | "swissStandard"
-  /** German German. Further from the target still, and all the device has. */
-  | "german"
-  /** No voice: the control says so instead of performing. */
-  | "none";
+export type VoiceClaim = string;
 
-export function claimFor(voice: VoiceLike | null): VoiceClaim {
-  if (!voice) return "none";
-  return spokenAs(voice) === "swiss-standard" ? "swissStandard" : "german";
+export const NO_VOICE: VoiceClaim = "none";
+
+export function claimFor(voice: VoiceLike | null, ranks: readonly VoiceRank[] = VARIETY.speech.voices): VoiceClaim {
+  const rank = voice ? rankOf(voice, ranks) : -1;
+  return rank < 0 ? NO_VOICE : ranks[rank]!.claim;
+}
+
+/** The sentence for a claim, from a dictionary's `voice.claim`; the "no voice" one when a key is missing. */
+export function claimText(sentences: Readonly<Record<string, string>>, claim: VoiceClaim): string {
+  return sentences[claim] ?? sentences[NO_VOICE] ?? "";
 }
 
 /**
- * Which language tag to ask the synthesiser for, given the text.
- *
- * Zurich German is requested as `de-CH` and not as `gsw`, and that is a
- * deliberate, slightly uncomfortable choice. `gsw` is the correct ISO code for
- * Swiss German and no synthesiser implements it; asking for it gets silence or
- * an English fallback reading Züridütsch as though it were English, which is
- * the worst outcome available. `de-CH` gets the closest real thing, and
- * `claimFor` makes sure the learner is told what that closest real thing is.
+ * The claim for audio that did not come from a voice on this device: the
+ * least specific one the pack makes, because nothing more is known about it.
  */
+export function weakestClaim(ranks: readonly VoiceRank[] = VARIETY.speech.voices): VoiceClaim {
+  return ranks.at(-1)?.claim ?? NO_VOICE;
+}
+
 /**
  * Read from the PACK rather than written here.
  *

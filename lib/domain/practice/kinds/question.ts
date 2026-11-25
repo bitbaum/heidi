@@ -7,7 +7,7 @@ import { GIST } from "../templates/authored/gist.ts";
 import { TRANSFORM } from "../templates/authored/transform.ts";
 import { CLOCK } from "../templates/authored/clock.ts";
 import { words } from "./text.ts";
-import { closenessOf, ruleBehind } from "../../vocabulary/distance.ts";
+import { closenessOf, ruleBehind, yardstickOf } from "../../vocabulary/distance.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 
 /**
@@ -192,9 +192,9 @@ function lessonFor(
   const word = entry.target.trim();
   const means = entry.bridge.trim();
   if (trap) return { lesson: "false-friend", slots: { word, means, trap } };
-  const closeness = closenessOf(entry, pack.correspondences);
+  const closeness = closenessOf(entry, yardstickOf(pack));
   if (closeness === "same" || closeness === "close") return { lesson: "word-close", slots: { word, means } };
-  const behind = closeness === "rule" ? ruleBehind(entry, pack.correspondences) : undefined;
+  const behind = closeness === "rule" ? ruleBehind(entry, pack.correspondences, pack.orthography.locale) : undefined;
   if (behind) return { lesson: "word-rule", slots: { word, means, rule: behind.rule, example: behind.example ?? behind.rule } };
   return { lesson: "word", slots: { word, means } };
 }

@@ -92,6 +92,14 @@ export type Bridge = {
    * Absent for a bridge we make no claim to produce.
    */
   rules?: readonly VarietyRule[];
+  /**
+   * What the model must be told about WRITING this bridge, in the source
+   * language: which neighbouring standard it is not, and the words and
+   * letters that give the difference away. One paragraph, for the prompt
+   * only, never shown to a reader. It lived in the prompt builder, which is
+   * engine code and may not know one country's spelling from another's.
+   */
+  writing?: string;
 };
 
 /**
@@ -224,46 +232,71 @@ export type GrammarTopic = {
  * means *Fahrrad* — and that gate flags *Fahrrad* as Germany's word. Both are
  * right, because they face opposite ways: understanding what somebody said,
  * versus writing something to send. Comprehension first is the whole product.
+ *
+ * A GROUP IS A KEY THE PACK DECLARES (`vocabularyGroups`) and the dictionaries
+ * label. It was a closed union here, which named one variety's categories in
+ * the contract every variety has to meet.
  */
-export type VocabularyGroup = "function" | "verbs" | "everyday" | "greetings" | "helvetisms" | "slang";
+export type VocabularyGroup = string;
 
 /**
- * The article a learner would actually SAY, as a closed set.
+ * An article a learner would actually SAY.
  *
  * Zurich German has three, and they are not the German three: `de Maa`,
  * `d Frau`, `s Chind`. A learner who has read the noun a hundred times in
  * German still says *der Velo* the first time, because gender is carried by a
  * word they never had to learn.
  *
- * Closed rather than a free string, and that is the point: `"der"` in this
- * field would be a German article presented as a Zurich one, which is exactly
- * the invisible error §2 describes. A test refuses anything outside the three.
- *
- * A pack for another variety declares its own — this type is the shape, not
- * the content, and Ukrainian will not have three of anything.
+ * WHICH articles exist is the pack's to say (`articles`), not this type's:
+ * it used to be the union of the Zurich three, so the contract for every
+ * variety had one variety's words in it. A test over every pack refuses an
+ * entry whose article the pack did not declare, which is what the closed
+ * union was for: `"der"` on a Zurich noun is still a build failure.
  */
-export type Article = "de" | "d" | "s";
+export type Article = string;
 
-/** The bridge language's article, as a closed set — see `bridgeArticle`. */
-export type BridgeArticle = "der" | "die" | "das";
+/** The bridge language's article — see `VocabularyEntry.bridgeArticle`. */
+export type BridgeArticle = string;
 
-/** Which Zurich article a bridge article reads as, when the genders agree. */
-export const SAME_GENDER: Readonly<Record<BridgeArticle, Article>> = { der: "de", die: "d", das: "s" };
+/**
+ * The articles of a variety that has them. Absent for one that does not
+ * (Ukrainian), and then no article question is ever generated.
+ */
+export type Articles = {
+  /** The taught variety's articles, in the order they are always shown. */
+  target: readonly Article[];
+  /**
+   * Which of them a bridge article reads as when the genders agree. Its keys
+   * are the bridge's articles. An article question is only worth asking where
+   * a noun does NOT follow this mapping.
+   */
+  fromBridge: Readonly<Record<BridgeArticle, Article>>;
+};
 
 /**
  * Which form of a word this is.
  *
- * A CLOSED VOCABULARY for the same reason the follow-up moves are: the label
- * is rendered in seven languages, so it has to be a key the dictionary can
- * translate rather than a string somebody typed. "du-Form" in a Russian
- * interface is not a translation, it is German leaking.
+ * A KEY, never prose: the label is rendered in seven languages, so it has to
+ * be something a dictionary can translate. "du-Form" in a Russian interface is
+ * not a translation, it is German leaking.
  *
- * Person labels use the pronoun a paradigm is usually printed with. `plural`
- * is for nouns; `past` is the third-person perfect with its auxiliary («isch
- * gange», «hät gmacht»), which in this variety is the only past there is —
- * §9's `no-preterite` topic is about precisely that.
+ * Person labels are the pack's own (`persons`), written as the pronoun its
+ * paradigms are usually printed with. Two labels belong to every variety and
+ * are grammatical categories rather than persons — see `FORM_CATEGORIES`.
  */
-export type FormLabel = "ich" | "du" | "er" | "mir" | "ihr" | "si" | "plural" | "past";
+export type FormLabel = string;
+
+/**
+ * The form labels that are not persons: a noun's `plural`, and `past`, the
+ * one past form worth listing. They have no subject pronoun to print and the
+ * `past` row is never offered as an answer beside one-word present forms.
+ */
+export const FORM_CATEGORIES = ["plural", "past"] as const;
+
+/** The labels a form of this pack may carry: its persons and the categories. */
+export function formLabelsOf(pack: Pick<VarietyPack, "persons">): readonly FormLabel[] {
+  return [...(pack.persons ?? []), ...FORM_CATEGORIES];
+}
 
 export type WordForm = {
   label: FormLabel;
@@ -434,6 +467,23 @@ export type VarietyRule = {
 export type Orthography = {
   /** Is there a recognised standard spelling for this variety? */
   standardised: boolean;
+  /**
+   * The locale whose rules upper- and lower-case this variety's text.
+   *
+   * Case folding is not the same everywhere (Turkish has two i's), and the
+   * engine compares words by folding them, so it asks rather than assuming.
+   */
+  locale: string;
+  /**
+   * Spellings that are the same word written another way, as [from, to]
+   * pairs applied in order: «Äbe» and «Ebe», «gsii» and «gsi».
+   *
+   * ONLY MEANINGFUL WITHOUT A STANDARD, and a test refuses them on a
+   * standardised pack: where there is an official orthography a different
+   * spelling is a different (and possibly wrong) word, and folding it away
+   * would hide exactly the error such a learner needs to see.
+   */
+  respellings?: readonly (readonly [from: string, to: string])[];
   /** Name of the standard or house convention, for citing to the user. */
   convention: string;
   /**
@@ -499,6 +549,24 @@ export type Capabilities = {
  * module: swapping the pack to Ukrainian would have kept asking the
  * synthesiser for Swiss German.
  */
+/**
+ * One kind of device voice that may read the variety, and what the learner
+ * must be told they are hearing when it does.
+ */
+export type VoiceRank = {
+  /**
+   * A BCP-47 language, lowercase. It matches a voice with exactly this tag or
+   * a longer one (`de` matches `de-AT`).
+   */
+  lang: string;
+  /**
+   * The key of the sentence that says what this voice is really speaking,
+   * rendered from the dictionaries (`voice.claim`). A key and not a
+   * sentence, so it is never an English line inside a French page.
+   */
+  claim: string;
+};
+
 export type SpeechProfile = {
   /**
    * The BCP-47 tag to ask a synthesiser for.
@@ -507,6 +575,14 @@ export type SpeechProfile = {
    * because no platform has a `gsw` voice, and asking for one gets silence.
    */
   lang: string;
+  /**
+   * Which of a device's voices may read this variety aloud, best first.
+   *
+   * A voice whose language matches no entry is never used: reading the
+   * variety with an unrelated voice produces sounds that teach the wrong
+   * thing. See `VoiceRank` and `lib/voice/variety.ts`.
+   */
+  voices: readonly VoiceRank[];
   /** Letters that can be a syllable nucleus. */
   vowels: string;
   /**
@@ -775,6 +851,19 @@ export type VarietyPack = {
    */
   subjects?: Partial<Record<FormLabel, string>>;
   /**
+   * The person labels this variety's paradigms use, in the order a paradigm
+   * is printed. A form may carry one of these or a `FORM_CATEGORIES` label
+   * and nothing else; a test over every pack holds it to that.
+   */
+  persons?: readonly FormLabel[];
+  /** The articles, for a variety that has them. See `Articles`. */
+  articles?: Articles;
+  /**
+   * The vocabulary groups, in the order the word list shows them. Every
+   * entry's `group` is one of these.
+   */
+  vocabularyGroups?: readonly VocabularyGroup[];
+  /**
    * Which grammar topic explains a question generated from the word list.
    *
    * THE GAP THIS CLOSES. A practice item says where it came from, and a
@@ -822,6 +911,14 @@ export type VarietyPack = {
    * and quietly tells them they do not need this.
    */
   showcase?: { line: string };
+  /**
+   * One message written twice in the taught variety, for the model: `wrong`
+   * with a tone instruction («but friendly») leaked into the wording, `right`
+   * with the tone carried by the words. An example teaches the difference
+   * better than the rule above it, and it has to be in the variety, so it is
+   * the pack's.
+   */
+  toneExample?: { wrong: string; right: string };
   rules: readonly VarietyRule[];
   /**
    * Bridge words that never occur in the target: «ist», «nicht», «Übung» in
@@ -861,4 +958,19 @@ export function ruleLabel(rule: VarietyRule): string {
 /** The sibling bridge a pack teaches from, if it has one. */
 export function siblingOf(pack: VarietyPack): Bridge | undefined {
   return pack.bridges.find((b) => b.relation === "sibling");
+}
+
+/**
+ * How two spellings of this variety are compared: the part of the pack a
+ * word comparison needs, and nothing else of it.
+ */
+export type Spelling = {
+  standardised: boolean;
+  locale: string;
+  respellings: readonly (readonly [from: string, to: string])[];
+};
+
+export function spellingOf(pack: Pick<VarietyPack, "orthography">): Spelling {
+  const { standardised, locale, respellings } = pack.orthography;
+  return { standardised, locale, respellings: standardised ? [] : (respellings ?? []) };
 }
