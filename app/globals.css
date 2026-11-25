@@ -103,6 +103,16 @@
   --text-section: clamp(1.5rem, 2.6vw, 2rem);
   --text-lead: clamp(1.0625rem, 1.4vw, 1.25rem);
   /*
+   * The one headline a page opens with — the home page, a personal greeting.
+   *
+   * `text-display` starts at 2.25rem, and 2.25rem of «Schweizerdeutsch» in
+   * the heavy weight is wider than the 280px column of a 320px phone. This
+   * one is sized from the viewport all the way down, so the longest word of
+   * the product's own name fits on the narrowest phone and still opens the
+   * page at a size nothing else on it reaches.
+   */
+  --text-hero: clamp(1.75rem, 8.8vw, 4.25rem);
+  /*
    * The eyebrow / label size, which was `text-[11px]` and `text-[10px]`
    * scattered across three dozen components.
    *
@@ -141,6 +151,10 @@
   --primitive-grey-400: #a3a3a3;
   --primitive-grey-600: #6b6b6b;
   --primitive-grey-800: #2b2b2b;
+  /* Two near-blacks for dark mode's layers: a card has to read as lying ON
+     the page, and on a black page a border alone does not say that. */
+  --primitive-grey-900: #1b1b1b;
+  --primitive-grey-950: #131313;
   /* The isogloss. Swiss red, and the only colour in the product. */
   --primitive-red: #d8232a;
   --primitive-red-tint: #fdecec;
@@ -164,6 +178,23 @@
   --color-surface-page: var(--primitive-white);
   --color-surface-raised: var(--primitive-grey-50);
   --color-surface-sunk: var(--primitive-grey-100);
+  /*
+   * DEPTH, in the cow's own two values — no new hue.
+   *
+   * Every surface here was a 1px box on a flat page, and boxes inside boxes
+   * was the whole vocabulary: nothing was nearer than anything else, so
+   * nothing said "start here". Three roles fix that without a third colour:
+   *
+   *   sky   the top of a page that opens with a headline; fades into the page
+   *   card  what lies ON the page and can be acted on
+   *   shadow-card / shadow-lift   how far above the page it lies
+   *
+   * A lifted card is reserved for the ONE thing a screen wants done next.
+   */
+  --color-surface-sky: var(--primitive-grey-100);
+  --color-surface-card: var(--primitive-white);
+  --shadow-card: 0 1px 2px rgb(13 13 13 / 0.05), 0 6px 16px -10px rgb(13 13 13 / 0.14);
+  --shadow-lift: 0 1px 2px rgb(13 13 13 / 0.06), 0 18px 40px -18px rgb(13 13 13 / 0.28);
   --color-fg-primary: var(--primitive-black);
   --color-fg-secondary: var(--primitive-grey-800);
   --color-fg-muted: var(--primitive-grey-600);
@@ -280,11 +311,19 @@
     --color-surface-page: var(--primitive-black);
     --color-surface-raised: #161616;
     --color-surface-sunk: #202020;
+    --color-surface-sky: var(--primitive-grey-900);
+    --color-surface-card: var(--primitive-grey-950);
+    /* A shadow on black is invisible; in dark the lift is a hairline of
+       light along the card's edge instead. */
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05);
+    --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -24px rgb(0 0 0 / 0.9);
     --color-fg-primary: var(--primitive-white);
     --color-fg-secondary: #d4d4d4;
     --color-fg-muted: var(--primitive-grey-400);
     --color-border-subtle: #2e2e2e;
-    --color-border-strong: var(--primitive-white);
+    /* Not pure white: a white hairline on black is the loudest thing on the
+       screen, around a box that is not the point. The text stays white. */
+    --color-border-strong: var(--primitive-grey-400);
     /* Lifted off the flag red: #d8232a on black fails contrast, this passes. */
     --color-accent: #ff5a5f;
     --color-accent-tint: #2a1112;
@@ -304,11 +343,18 @@
   --color-surface-page: var(--primitive-black);
   --color-surface-raised: #161616;
   --color-surface-sunk: #202020;
+  --color-surface-sky: var(--primitive-grey-900);
+  --color-surface-card: var(--primitive-grey-950);
+  /* A shadow on black is invisible; in dark the lift is a hairline of
+     light along the card's edge instead. */
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -24px rgb(0 0 0 / 0.9);
   --color-fg-primary: var(--primitive-white);
   --color-fg-secondary: #d4d4d4;
   --color-fg-muted: var(--primitive-grey-400);
   --color-border-subtle: #2e2e2e;
-  --color-border-strong: var(--primitive-white);
+  /* Not pure white — see the media query above; the two blocks agree. */
+  --color-border-strong: var(--primitive-grey-400);
   --color-accent: #ff5a5f;
   --color-accent-tint: #2a1112;
   --color-link: var(--primitive-white);
@@ -371,6 +417,130 @@
   @media (width >= 64rem) {
     scroll-margin-top: calc(var(--header-height) + 0.75rem);
   }
+}
+
+/*
+ * The sky: the tinted top of a page that opens with a headline.
+ *
+ * Full-bleed inside the shell's own padding, and it FADES into the page
+ * rather than ending at a rule, so the headline sits in light instead of in
+ * a box. Dark mode is the same gradient from the other end of the palette.
+ */
+@utility bg-sky {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-surface-sky),
+    var(--color-surface-page)
+  );
+}
+
+/*
+ * A photograph ends by fading into the sky ground, not at an edge — so the
+ * headline under it sits on the ground's own colour, whatever the picture.
+ */
+@utility photo-fade {
+  background-image: linear-gradient(to bottom, transparent, var(--color-surface-sky));
+}
+
+/*
+ * Shown in one theme only — a picture taken by day, and its counterpart at
+ * night. On the same selectors as the dark tokens above, so the system's
+ * setting and the reader's own choice in the settings both decide. The hidden
+ * one is `display: none`, which is what keeps a lazy image from loading.
+ */
+.only-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .only-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .only-dark {
+    display: block;
+  }
+}
+:root[data-theme="dark"] .only-light {
+  display: none;
+}
+:root[data-theme="dark"] .only-dark {
+  display: block;
+}
+
+/*
+ * One card, and one lifted card.
+ *
+ * `card` is what lies on the page; `card-lift` is the single thing a screen
+ * wants done next. Written once here so that no two components can disagree
+ * about what a card is — border, ground and shadow were retyped per file.
+ */
+@utility card {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-card);
+  box-shadow: var(--shadow-card);
+}
+@utility card-lift {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-card);
+  box-shadow: var(--shadow-lift);
+}
+
+/*
+ * One selected state, for every tile and chip that is a CHOICE.
+ *
+ * A chosen tile used to be a solid black slab — the same shape and weight as
+ * the button that starts the sitting, so a screen with three choices made had
+ * four primaries. Now a choice at rest is light, and a chosen one is a dark
+ * outline, a faint tint and a check mark on its corner; the filled block is
+ * left to the one button a screen wants pressed.
+ *
+ * The state is read from the attribute that already says it to a screen
+ * reader (`aria-pressed`, `aria-current`, `aria-checked`), so the eye and the
+ * accessibility tree cannot disagree. The mark is a tab IN the corner, inside
+ * the tile's padding: it costs the label no width, so a known word keeps its
+ * line, and it adds nothing to the tile's scroll width for the audit to find.
+ */
+@utility choice {
+  position: relative;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-card);
+  color: var(--color-fg-primary);
+  transition: border-color 150ms;
+  &:hover {
+    border-color: var(--color-border-strong);
+  }
+  &:is([aria-pressed="true"], [aria-current], [aria-checked="true"]) {
+    border-color: var(--color-fg-primary);
+    box-shadow: inset 0 0 0 1px var(--color-fg-primary);
+    background-color: var(--color-surface-sunk);
+  }
+  &:is([aria-pressed="true"], [aria-current], [aria-checked="true"])::after {
+    content: "✓";
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    width: 0.875rem;
+    height: 0.875rem;
+    place-items: center;
+    border-bottom-left-radius: 0.375rem;
+    background-color: var(--color-fg-primary);
+    color: var(--color-surface-page);
+    font-size: 0.5625rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+/*
+ * Somebody who has practised here before does not need the first-visit
+ * pitch's button: their next step is the card above it. The page stays the
+ * same page — headline, chat, everything — with one primary action, not two.
+ */
+[data-home]:has([data-welcome-back]) [data-first-visit] {
+  display: none;
 }
 
 html {

@@ -4,7 +4,7 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DOMAINS } from "@/lib/situations/display";
-import { PageHeader, Shell } from "../_components/page-shell";
+import { BandHeader, Shell } from "../_components/page-shell";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationBoard } from "../_components/situation-board";
@@ -68,10 +68,9 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
 
   return (
     <Shell>
-      <PageHeader title={t.title} lead={t.lead} />
-      <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">{t.note}</p>
+      <BandHeader tone="sky" title={t.title} lead={t.lead} note={t.note} />
 
-      <div className="mt-12 empty:hidden">
+      <div className="mt-4 empty:hidden">
         <SituationBoard scenes={scenes} askable={askableByScene} t={t} locale={locale} />
       </div>
 
@@ -106,7 +105,7 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
                     <li key={scene.id} className="min-w-0">
                       <Link
                         href={`${href(locale, "situations")}/${scene.id}`}
-                        className="group flex h-full flex-col rounded-control border border-border-subtle p-5 transition-colors hover:border-border-strong focus-visible:border-border-strong"
+                        className="card group flex h-full flex-col p-5 transition-colors hover:border-border-strong focus-visible:border-border-strong"
                       >
                         <h3 className="font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary group-hover:text-accent">
                           {sceneWords.title}

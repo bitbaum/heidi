@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { dbConfigured } from "@/lib/db";
 import { listTopics, listUpcomingRounds } from "@/lib/domain/speaking/store";
 import type { Round, Topic } from "@/lib/domain/speaking/types";
-import { PageHeader, Section, Shell } from "../_components/page-shell";
+import { BandHeader, Section, Shell } from "../_components/page-shell";
 import { SpeakingPractice } from "../_components/speaking-practice";
 import { RoundList } from "../_components/round-list";
 import { TopicBoard } from "../_components/topic-board";
@@ -78,7 +78,7 @@ export default async function SpeakingPage({ params }: { params: Promise<{ local
 
   return (
     <Shell>
-      <PageHeader eyebrow={dict.nav.speaking} title={t.title} lead={t.lead} />
+      <BandHeader tone="sky" title={t.title} lead={t.lead} />
       <Section>
         <SpeakingPractice t={t} locale={locale} />
 

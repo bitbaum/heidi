@@ -57,9 +57,9 @@ export function TodayPanel({
   const week = plural(t.week, v.weekGoal, locale, { n: String(v.weekDays), goal: String(v.weekGoal) });
 
   return (
-    <section aria-labelledby="today-heading" className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
+    <section aria-labelledby="today-heading" className="card-lift p-5 sm:p-6">
       <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.today}</p>
-      <h2 id="today-heading" className="mt-2 font-heading text-2xl font-semibold tracking-display text-fg-primary">
+      <h2 id="today-heading" className="mt-2 font-heading text-title font-extrabold leading-[1.05] tracking-display text-fg-primary">
         {v.current > 0 ? plural(t.days, v.current, locale) : t.start}
       </h2>
       {v.best > v.current && <p className="mt-1 text-sm text-fg-secondary">{plural(t.best, v.best, locale)}</p>}
@@ -77,17 +77,21 @@ export function TodayPanel({
         {v.practisedToday && <li className="text-fg-secondary">{t.doneToday}</li>}
       </ul>
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      {/* One filled button, as wide as the card; asking Heidi is the quiet
+          second beside nothing — it is also in the bar at the foot of the
+          screen. */}
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:gap-3">
         <SessionLink
           locale={locale}
           scope={practiseScope}
-          className="inline-flex min-h-11 items-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90"
+          className="flex min-h-14 items-center justify-between gap-3 rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90 sm:min-w-56"
         >
           {t.practise}
+          <span aria-hidden="true">→</span>
         </SessionLink>
         <Link
           href={href(locale, "chat")}
-          className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 font-medium text-fg-primary hover:bg-surface-page"
+          className="inline-flex min-h-12 items-center justify-center rounded-control border border-border-subtle px-5 font-medium text-fg-primary hover:border-border-strong sm:min-h-14"
         >
           {askLabel}
         </Link>
@@ -97,7 +101,7 @@ export function TodayPanel({
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border-subtle pt-4">
         <ul aria-hidden="true" className="flex gap-1">
           {Array.from({ length: v.weekGoal }, (_, i) => (
-            <li key={i} className={`h-2 w-6 rounded-sm ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
+            <li key={i} className={`h-2 w-7 rounded-sm ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
           ))}
         </ul>
         <p className="text-sm text-fg-secondary">{v.weekReached ? t.weekReached : week}</p>
@@ -106,7 +110,7 @@ export function TodayPanel({
           <select
             value={v.weekGoal}
             onChange={(e) => setWeekGoal(Number(e.target.value))}
-            className="min-h-11 rounded-control border border-border-strong bg-surface-page px-2 text-base text-fg-primary"
+            className="min-h-11 rounded-control border border-border-subtle bg-surface-page px-2 text-base text-fg-primary"
           >
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
               <option key={n} value={n}>
