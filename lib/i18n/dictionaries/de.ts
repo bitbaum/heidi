@@ -1477,6 +1477,7 @@ export const de = {
     startAll: "Aus allem: Situationen, Grammatik und Wortschatz.",
     restart: "Nochmals",
     progress: "Frage {n} von {total}",
+    repeats: {"one": "+{n} Wiederholung", "few": "+{n} Wiederholungen", "many": "+{n} Wiederholungen", "other": "+{n} Wiederholungen"},
     secondTry: "Zweiter Anlauf",
     revealHint: "Sag die Antwort laut oder im Kopf — dann auflösen.",
     skip: "Überspringen",

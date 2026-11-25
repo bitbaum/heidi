@@ -1365,6 +1365,7 @@ export const fr: Dictionary = {
     startAll: "À partir de tout : situations, grammaire et vocabulaire.",
     restart: "Encore",
     progress: "Question {n} sur {total}",
+    repeats: {"one": "+{n} reprise", "few": "+{n} reprises", "many": "+{n} reprises", "other": "+{n} reprises"},
     secondTry: "Deuxième essai",
     revealHint: "Dites la réponse à voix haute ou dans votre tête — puis affichez-la.",
     skip: "Passer",

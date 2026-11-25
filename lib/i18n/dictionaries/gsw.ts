@@ -1385,6 +1385,7 @@ export const gsw: Dictionary = {
     startAll: "Us allem: Situatione, Grammatik und Wortschatz.",
     restart: "Nomal",
     progress: "Frag {n} vo {total}",
+    repeats: {"one": "+{n} Widerholig", "few": "+{n} Widerholige", "many": "+{n} Widerholige", "other": "+{n} Widerholige"},
     secondTry: "Zwöite Aalauf",
     revealHint: "Säged Sie d Antwort lut oder im Chopf — dänn uflöse.",
     skip: "Überspringe",

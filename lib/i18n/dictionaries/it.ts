@@ -1365,6 +1365,7 @@ export const it: Dictionary = {
     startAll: "Da tutto: situazioni, grammatica e vocabolario.",
     restart: "Ancora",
     progress: "Domanda {n} di {total}",
+    repeats: {"one": "+{n} ripetizione", "few": "+{n} ripetizioni", "many": "+{n} ripetizioni", "other": "+{n} ripetizioni"},
     secondTry: "Secondo tentativo",
     revealHint: "Dica la risposta ad alta voce o tra sé — poi la mostri.",
     skip: "Salta",

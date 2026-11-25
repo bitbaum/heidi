@@ -1381,6 +1381,7 @@ export const rm: Dictionary = {
     startAll: "Da tut: situaziuns, grammatica e vocabulari.",
     restart: "Anc ina giada",
     progress: "Dumonda {n} da {total}",
+    repeats: {"one": "+{n} repetiziun", "few": "+{n} repetiziuns", "many": "+{n} repetiziuns", "other": "+{n} repetiziuns"},
     secondTry: "Segunda emprova",
     revealHint: "Di la resposta ad auta vusch u en il chau — lura mussar.",
     skip: "Sursiglir",
