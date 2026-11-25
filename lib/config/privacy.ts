@@ -137,7 +137,7 @@ export const FLOWS: readonly Flow[] = [
   {
     id: "savedWords",
     place: "device",
-    where: "localStorage · heidi.saved.v1",
+    where: "localStorage · heidi.saved.v2",
     leavesDevice: false,
     recipients: [],
   },
@@ -161,7 +161,7 @@ export const FLOWS: readonly Flow[] = [
   {
     id: "practiceSeen",
     place: "device",
-    where: "localStorage · heidi.practice.seen.v1",
+    where: "localStorage · heidi.practice.seen.v2",
     leavesDevice: false,
     recipients: [],
   },
@@ -180,7 +180,7 @@ export const FLOWS: readonly Flow[] = [
     // switched on it travels inside `progressSync` like the saved words.
     id: "focus",
     place: "device",
-    where: "localStorage · heidi.focus.v1",
+    where: "localStorage · heidi.focus.v2",
     leavesDevice: false,
     recipients: [],
   },
@@ -190,14 +190,14 @@ export const FLOWS: readonly Flow[] = [
     // sitting; ignored after twelve hours.
     id: "practiceSession",
     place: "device",
-    where: "localStorage · heidi.practice.session.v1",
+    where: "localStorage · heidi.practice.session.v2",
     leavesDevice: false,
     recipients: [],
   },
   {
     id: "practiceModel",
     place: "device",
-    where: "localStorage · heidi.practice.model.v1",
+    where: "localStorage · heidi.practice.model.v2",
     leavesDevice: false,
     recipients: [],
   },
@@ -206,7 +206,7 @@ export const FLOWS: readonly Flow[] = [
     // it slipped. No answers, no text — see `lib/domain/practice/memory.ts`.
     id: "practiceMemory",
     place: "device",
-    where: "localStorage · heidi.practice.memory.v1",
+    where: "localStorage · heidi.practice.memory.v2",
     leavesDevice: false,
     recipients: [],
   },
@@ -231,7 +231,7 @@ export const FLOWS: readonly Flow[] = [
     // A cache of the learner's OTHER devices' records, only while sync is on.
     id: "syncOthers",
     place: "device",
-    where: "localStorage · heidi.sync.others.v1",
+    where: "localStorage · heidi.sync.others.v2",
     leavesDevice: false,
     recipients: [],
   },
@@ -361,6 +361,15 @@ export const FLOWS: readonly Flow[] = [
     id: "theme",
     place: "device",
     where: "localStorage · heidi.theme.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  // How good the learner said their German is, which decides the language a
+  // meaning is shown in. Read in the browser only.
+  {
+    id: "bridgeLevel",
+    place: "device",
+    where: "localStorage · heidi.bridge.v2",
     leavesDevice: false,
     recipients: [],
   },

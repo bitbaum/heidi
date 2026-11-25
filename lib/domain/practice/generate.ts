@@ -3,7 +3,8 @@ import type { SituationPack } from "../../situations/pack.ts";
 import type { SavedWord } from "../saved/types.ts";
 import { generateAll, KINDS, PACK_KINDS } from "./kinds/registry.ts";
 import type { PracticeItem } from "./types.ts";
-import { withLevels } from "./levels.ts";
+import { levelSourceFor, withLevels } from "./levels.ts";
+import { DEFAULT_COURSE, scopedId, type Course, type EntryMode } from "../../course/registry.ts";
 
 /**
  * Turning material into things to be asked.
@@ -58,6 +59,26 @@ export function allItems(
  * because those words live in the browser and have never been sent anywhere —
  * see `ExerciseKind.fromPack`.
  */
-export function packItems(pack: VarietyPack, situations: readonly SituationPack[] = []): PracticeItem[] {
-  return withLevels(generateAll({ pack, saved: [], situations }, PACK_KINDS), pack, situations);
+export function packItems(
+  pack: VarietyPack,
+  situations: readonly SituationPack[] = [],
+  entry: EntryMode = DEFAULT_COURSE.entry,
+): PracticeItem[] {
+  return withLevels(generateAll({ pack, saved: [], situations }, PACK_KINDS), levelSourceFor(entry, pack, situations));
+}
+
+/**
+ * Items under ids that are unique across courses (`scopedId`).
+ *
+ * Applied where a course's items leave the generator, never inside a kind: a
+ * kind writes the id its content has, and which course that content belongs
+ * to is not its business. The default course's ids come out unchanged, which
+ * is what keeps every schedule and history stored before courses existed
+ * pointing at the questions it was about.
+ */
+export function inCourse<T extends PracticeItem>(course: Course, items: readonly T[]): T[] {
+  return items.map((item) => {
+    const id = scopedId(course, item.id);
+    return id === item.id ? item : { ...item, id };
+  });
 }

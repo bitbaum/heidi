@@ -6,6 +6,7 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { Verdict } from "./chrome";
 import { Actions, PRIMARY } from "./actions";
+import { Meaning } from "../meaning";
 
 /**
  * Four verbs, each given its auxiliary: «er [isch | hät] gange».
@@ -60,7 +61,9 @@ export function AuxiliaryView({ item, t, grammarT, situationsT, vocabularyT, lea
             <p className="mt-0.5 text-sm leading-snug text-fg-muted">
               <span lang={DISPLAY.tag}>{verb.word}</span>
               <span aria-hidden="true"> · </span>
-              <span lang="de">{verb.bridge}</span>
+              <span lang="de">
+                <Meaning text={verb.bridge} />
+              </span>
             </p>
           </li>
         ))}

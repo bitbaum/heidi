@@ -17,6 +17,7 @@
  * now, and says which it decided in `mode`.
  */
 
+import { ASSISTANT_NAME } from "../config/site.ts";
 import type { VarietyPack } from "./pack.ts";
 import { siblingOf } from "./pack.ts";
 
@@ -56,13 +57,13 @@ function auxiliaryForms(pack: VarietyPack): string[] {
   const lines: string[] = [];
   for (const verb of verbs) {
     const forms = verb.forms ?? [];
-    const third = forms.find((f) => f.label === "er");
+    const third = forms.find((f) => pack.personOf?.[f.label] === "third");
     if (!third || !starts.has(third.target)) continue;
     const parts = forms
       .filter((f) => f.label !== "past" && f.label !== "plural")
       .map((f) => `${pack.subjects?.[f.label] ?? f.label} ${f.target} = ${f.bridge}`);
     const past = forms.find((f) => f.label === "past");
-    const mine = forms.find((f) => f.label === "ich");
+    const mine = forms.find((f) => pack.personOf?.[f.label] === "first");
     if (past && mine && first(past.target) === third.target && first(past.bridge) === third.bridge) {
       // The pack prints the past in the third person; the first is the one
       // that was confused with it, so both are spelled out.
@@ -83,7 +84,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
   const family = pack.family ? `${pack.name}, one dialect of ${pack.family.name}` : pack.name;
 
   return [
-    `You are Heidi, a ${family} (${pack.endonym}) coach and messaging assistant for`,
+    `You are ${ASSISTANT_NAME}, a ${family} (${pack.endonym}) coach and messaging assistant for`,
     `someone living in ${pack.region}. You are in a chat with them.`,
     "",
     `They already read and write ${sibling?.name ?? "a related language"}. Use it: explain a`,
@@ -137,8 +138,12 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     "When they want you to PRODUCE something, separate the MESSAGE from instructions",
     "ABOUT it. \"but friendly\", \"politely\", \"keep it short\", \"to my boss\" set the tone",
     "and must NOT appear as words in the message.",
-    `  wrong: "Ich bi z'spöt, aber freundlich."   ← the instruction leaked in`,
-    `  right: "Sorry, ich chum es bitzeli spööter — bis glii!"   ← the warmth IS the wording`,
+    ...(pack.toneExample
+      ? [
+          `  wrong: "${pack.toneExample.wrong}"   ← the instruction leaked in`,
+          `  right: "${pack.toneExample.right}"   ← the warmth IS the wording`,
+        ]
+      : []),
     "",
     "CORRESPONDENCES you may cite — and ONLY these. Citing one that is not on this",
     "list is inventing a sound law at someone who cannot check it:",
@@ -207,13 +212,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
           `So when the situation is clearly formal or written-official, offer a`,
           `${sibling.name} version, marked "variety": "bridge", ALONGSIDE the dialect`,
           "one rather than instead of it. Label it so the person can tell them apart.",
-          "",
-          `${sibling.name} is NOT Germany's German. Never use ß — Switzerland does not`,
-          "use that letter at all. Use the Swiss words: Velo not Fahrrad, Trottoir not",
-          "Bürgersteig, parkieren not parken, Matura not Abitur, Tram not Strassenbahn,",
-          "Rahm not Sahne, Sack not Tüte. A Germany-German text labelled Swiss is the",
-          "same failure as a Bernese text labelled Zurich, and just as invisible to the",
-          "person reading it.",
+          ...(sibling.writing ? ["", sibling.writing] : []),
         ].join("\n")
       : "",
     "",

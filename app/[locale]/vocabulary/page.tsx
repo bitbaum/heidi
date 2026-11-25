@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** The pack's groups, in the order ties are broken and the filter lists them. */
-const GROUPS = ["function", "verbs", "helvetisms", "everyday", "slang", "greetings"] as const;
+const GROUPS = DISPLAY.vocabularyGroups;
 
 /**
  * The words that buy the most comprehension, in the order worth learning them,
@@ -71,7 +71,7 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
 
   const ranked = rankWords(DISPLAY.vocabulary, {
     heard: (target) => lines.get(target)?.length ?? 0,
-    correspondences: DISPLAY.correspondences,
+    by: DISPLAY.yardstick,
     groupOrder: GROUPS,
   });
 
@@ -124,7 +124,9 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
         rows={rows}
         groups={GROUPS.filter((group) => rows.some((w) => w.group === group)).map((group) => ({
           id: group,
-          title: t.groups[group],
+          // A group the pack declares and a dictionary does not label fails
+          // `lib/variety/vocabulary.test.ts`, not this page.
+          title: (t.groups as Record<string, string>)[group] ?? group,
         }))}
         t={t}
         chatT={dict.chat}

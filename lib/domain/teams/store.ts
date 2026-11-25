@@ -3,6 +3,7 @@ import { db } from "../../db/index.ts";
 import { certificates, groupMembers, progressDevices, studyGroups } from "../../db/schema.ts";
 import { decodeModel, type LearnerModel } from "../practice/model.ts";
 import type { MemberInput } from "./overview.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
 
 export async function setFocus(groupId: string, focus: string | null): Promise<void> {
   await db.update(studyGroups).set({ focus }).where(eq(studyGroups.id, groupId));
@@ -33,7 +34,13 @@ export async function teamInputs(groupId: string, organiser: string): Promise<Me
     const rows = await db
       .select({ actorId: progressDevices.actorId, value: progressDevices.value })
       .from(progressDevices)
-      .where(and(inArray(progressDevices.actorId, sharing), eq(progressDevices.key, "model")));
+      .where(
+        and(
+          inArray(progressDevices.actorId, sharing),
+          eq(progressDevices.key, "model"),
+          eq(progressDevices.course, ACTIVE_COURSE.id),
+        ),
+      );
     for (const r of rows) models.set(r.actorId, [...(models.get(r.actorId) ?? []), decodeModel(JSON.stringify(r.value))]);
     const counts = await db
       .select({ actorId: certificates.actorId, n: count() })

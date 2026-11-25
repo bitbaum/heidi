@@ -1,7 +1,8 @@
 import { VARIETY } from "./active.ts";
 import { check } from "./check.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
-import { ruleLabel, type Severity } from "./pack.ts";
+import { ruleLabel, spellingOf, type Severity, type Spelling } from "./pack.ts";
+import { yardstickOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
 import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts";
@@ -185,6 +186,12 @@ export type DisplayVariety = {
   vocabularySources: readonly string[];
   /** `note` is deliberately absent — it is a paragraph of English. */
   orthography: { convention: string };
+  /** How two spellings are compared, for the exercises that read what was typed. */
+  spelling: Spelling;
+  /** What "close to the sibling" is measured by, for the word list's ranking. */
+  yardstick: Yardstick;
+  /** The word groups, in the order the pack lists them. */
+  vocabularyGroups: readonly string[];
   /**
    * What language technology exists for this variety.
    *
@@ -326,6 +333,9 @@ export const DISPLAY: DisplayVariety = {
       : {}),
   })),
   orthography: { convention: VARIETY.orthography.convention },
+  spelling: spellingOf(VARIETY),
+  yardstick: yardstickOf(VARIETY),
+  vocabularyGroups: VARIETY.vocabularyGroups ?? [],
   capabilities: {
     asr: VARIETY.capabilities.recognition.available,
     tts: VARIETY.capabilities.tts,

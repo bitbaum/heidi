@@ -45,6 +45,28 @@ export const UKRAINIAN: VarietyPack = {
     { bridge: "дом", target: "дім", rule: "о → і in closed syllables", cue: "Listen for і where Russian has о." },
   ],
 
+  /**
+   * One verb, and it is here to keep the contract honest rather than to teach
+   * anybody: Ukrainian has no articles and its paradigm is printed with other
+   * pronouns, so a contract that still assumed three articles or «ich, du,
+   * er» would not accept this pack.
+   */
+  persons: ["я", "ти", "він"],
+  personOf: { я: "first", ти: "second", він: "third" },
+  vocabularyGroups: ["verbs"],
+  vocabulary: [
+    {
+      target: "робити",
+      bridge: "делать",
+      group: "verbs",
+      forms: [
+        { label: "я", target: "роблю", bridge: "делаю" },
+        { label: "ти", target: "робиш", bridge: "делаешь" },
+        { label: "він", target: "робить", bridge: "делает" },
+      ],
+    },
+  ],
+
   rules: [
     {
       // The counterpart of Heidi's ß rule: letters that do not exist in this
@@ -59,12 +81,15 @@ export const UKRAINIAN: VarietyPack = {
 
   orthography: {
     standardised: true,
+    locale: "uk",
     convention: "Український правопис (2019)",
     note: "Ukrainian has an official orthography, so a spelling really can be wrong.",
   },
 
   speech: {
     lang: "uk-UA",
+    // A Ukrainian voice speaks Ukrainian: the claim a Zurich build can never make.
+    voices: [{ lang: "uk", claim: "target" }],
     // Ukrainian vowels, including the two the Latin-alphabet rule would miss.
     vowels: "аеєиіїоуюя",
     // Ukrainian has no diphthongs — every vowel letter is its own nucleus, so

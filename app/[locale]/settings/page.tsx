@@ -11,6 +11,7 @@ import { DataSection } from "./data-section";
 import { SyncSection } from "./sync-section";
 import { ModelSection } from "./model-section";
 import { VoiceSection } from "./voice-section";
+import { MeaningSetting } from "../_components/meaning";
 import { ThemeControl } from "../_components/theme-control";
 import { LanguageLink } from "../_components/language-link";
 import { PushCard } from "../_components/push-card";
@@ -108,6 +109,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             </li>
           ))}
         </ul>
+        <MeaningSetting t={dict.meaning} />
       </Section>
 
       {/* `id` on every section, so an answer or a link can point at the one

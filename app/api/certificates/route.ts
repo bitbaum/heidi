@@ -4,6 +4,7 @@ import { evidenceFor, qualifies } from "../../../lib/domain/progress/certificate
 import { askableLines } from "../../../lib/domain/practice/situation-strength.ts";
 import { PACK_ITEMS } from "../../../lib/domain/practice/published.ts";
 import { callerKey, progressSync, tooMany } from "../../../lib/domain/limits.ts";
+import { ACTIVE_COURSE } from "../../../lib/course/registry.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -37,12 +38,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "unknown situation" }, { status: 404 });
   }
 
-  const models = await deviceModels(who.actorId);
+  const models = await deviceModels(who.actorId, ACTIVE_COURSE);
   if (models.length === 0) return Response.json({ error: "no synced progress" }, { status: 412 });
 
   const s = evidenceFor(scene, models, askable);
   if (!qualifies(s)) return Response.json({ held: s.held, askable: s.askable }, { status: 409 });
 
-  const cert = await issueCertificate(who.actorId, s);
+  const cert = await issueCertificate(who.actorId, ACTIVE_COURSE, s);
   return Response.json({ id: cert.id }, { status: 201 });
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback } from "react";
-import { createBrowserStore, useBrowserStore, useStorageReady } from "@/lib/browser/store";
+import { createCourseStore } from "@/lib/browser/course-store";
+import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { add, decode, has, identity, remove, update } from "@/lib/domain/saved/collection";
 import { EMPTY, type SavedWord } from "@/lib/domain/saved/types";
 
@@ -14,7 +15,7 @@ import { EMPTY, type SavedWord } from "@/lib/domain/saved/types";
  * that the seam was cut in the right place.
  */
 
-export const savedStore = createBrowserStore("heidi.saved.v1", decode);
+export const savedStore = createCourseStore("saved", decode);
 const store = savedStore;
 
 export function useSaved() {

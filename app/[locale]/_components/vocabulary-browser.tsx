@@ -14,6 +14,7 @@ import { SessionLink } from "./session/links";
 import { useModelView } from "./sync-stores";
 import { useSaved } from "./use-saved";
 import { StatusMark, WordRow } from "./word-list";
+import { Meaning } from "./meaning";
 
 export type SceneLink = { id: string; title: string; href: string };
 
@@ -330,7 +331,7 @@ function NextWords({
                     {row.target}
                   </span>
                   <span lang="de" className="min-w-0 text-sm text-fg-secondary">
-                    {row.bridge}
+                    <Meaning text={row.bridge} />
                   </span>
                 </li>
               );
