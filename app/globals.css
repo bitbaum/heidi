@@ -321,7 +321,9 @@
     --color-fg-secondary: #d4d4d4;
     --color-fg-muted: var(--primitive-grey-400);
     --color-border-subtle: #2e2e2e;
-    --color-border-strong: var(--primitive-white);
+    /* Not pure white: a white hairline on black is the loudest thing on the
+       screen, around a box that is not the point. The text stays white. */
+    --color-border-strong: var(--primitive-grey-400);
     /* Lifted off the flag red: #d8232a on black fails contrast, this passes. */
     --color-accent: #ff5a5f;
     --color-accent-tint: #2a1112;
@@ -351,7 +353,8 @@
   --color-fg-secondary: #d4d4d4;
   --color-fg-muted: var(--primitive-grey-400);
   --color-border-subtle: #2e2e2e;
-  --color-border-strong: var(--primitive-white);
+  /* Not pure white — see the media query above; the two blocks agree. */
+  --color-border-strong: var(--primitive-grey-400);
   --color-accent: #ff5a5f;
   --color-accent-tint: #2a1112;
   --color-link: var(--primitive-white);

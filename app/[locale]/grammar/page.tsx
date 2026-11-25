@@ -50,9 +50,9 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
 
   return (
     <Shell>
-      <BandHeader title={t.title} lead={t.lead} />
+      <BandHeader tone="sky" title={t.title} lead={t.lead} />
 
-      <div className="flex flex-col gap-14 border-t border-border-subtle pt-10">
+      <div className="flex flex-col gap-14 pt-4">
         {GRAMMAR_BANDS.map((band) => {
           const inBand = topics.filter((topic) => topic.band === band);
           // A band with nothing in it is not an empty heading — it is absent.
@@ -89,7 +89,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                     */
                     <li
                       key={topic.id}
-                      className="group flex min-w-0 flex-col rounded-control border border-border-subtle p-5 transition-colors hover:border-border-strong"
+                      className="card group flex min-w-0 flex-col p-5 transition-colors hover:border-border-strong"
                     >
                       <h3 className="font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
                         <Link
