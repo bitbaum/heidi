@@ -2177,7 +2177,20 @@ page that recorded it. What is KEPT is a handful of numbers and your own
 write-up of what you said, in your browser, under `heidi.takes.v1` — there is
 no audio table and no upload endpoint that stores anything, in any mode.
 
-On the dialect the audio is then dropped and never sent. That is the default,
+On the dialect the audio is never sent. In both modes the take stays in the
+page's memory as an object URL so the learner can hear it again
+(`take-playback.tsx`), with the measured pauses drawn on the bar and a tap to
+jump there; it is never stored, and it is revoked when the next take starts,
+on reset and when the screen goes away. A take stops by itself after two
+minutes, with a countdown for the last fifteen seconds
+(`lib/domain/speaking/recording.ts`). The recorder asks the browser to switch
+noise suppression and echo cancellation off, because both gate the quiet the
+pause measurement reads, and says so in one line when the browser reports it
+kept them on. Automatic gain stays on: measured on 2026-11-25, speech 40 dB
+down reads -52.8 dBFS with gain off against the -45 dBFS floor and would be
+refused as too quiet.
+
+Not sending the dialect take is the default,
 and it is enforced rather than remembered: `useRecorder` hands the recording
 back only under `retainAudio`, which defaults to false and is fixed for the
 take before the microphone opens, so there is no path from "recorded without

@@ -118,6 +118,15 @@ test("the recorder asks for the capture the measurement needs and stops by itsel
   assert.match(recorder, /ignoredConstraints\(/, "what the browser actually did is read from the track");
 });
 
+test("the take can be heard again in both varieties, from memory, with its pauses drawn", () => {
+  const practice = read(PRACTICE);
+  const playback = read("../../../app/[locale]/_components/take-playback.tsx");
+  assert.match(practice, /<TakePlayback[^>]*url=\{recorder\.playbackUrl\}/, "the practice screen does not mount the playback");
+  assert.doesNotMatch(practice, /transcribes &&[^\n]*<TakePlayback/, "playback must not depend on the variety");
+  assert.match(playback, /segments\(totalMs, delivery\.pauseSpans\)/, "the bar is not drawn from the measured pauses");
+  assert.doesNotMatch(playback, /\bfetch\(|\bscore\w*\s*[:=(]/i, "playback sends nothing and rates nothing");
+});
+
 test("the upload is gated on the mode the take was recorded in", () => {
   const practice = read(PRACTICE);
   assert.match(

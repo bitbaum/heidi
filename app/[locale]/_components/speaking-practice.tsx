@@ -25,6 +25,7 @@ import { useClientValue } from "@/lib/browser/store";
 import { progressFrom, spokenMinutes } from "@/lib/domain/speaking/progress";
 import { useTakes } from "./use-takes";
 import { useRecorder, recordingSupported } from "./use-recorder";
+import { TakePlayback } from "./take-playback";
 import { useByok } from "./use-byok";
 import { useVoiceSettings } from "./use-voice-settings";
 
@@ -580,6 +581,12 @@ export function SpeakingPractice({
           notes={feedback ? [...feedback.recording, ...feedback.delivery, ...spokenFeedback].map((note) => renderNote(t, num, note)) : []}
           figures={recorder.delivery && usable(recorder.delivery) ? <Measured t={t} num={num} delivery={recorder.delivery} spoken={spokenMeasures} /> : null}
         />
+
+        {/* The learner's own take, in both varieties: heard again, with the
+            pauses the measurement found drawn on the bar. */}
+        {recorder.playbackUrl && recorder.delivery && usable(recorder.delivery) && recorder.state === "done" && (
+          <TakePlayback key={recorder.playbackUrl} t={t} url={recorder.playbackUrl} delivery={recorder.delivery} />
+        )}
 
         {/* The words. Only once there is something to transcribe, and only
             when the recording was worth keeping. */}
