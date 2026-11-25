@@ -1492,6 +1492,11 @@ export const gsw: Dictionary = {
       signedOut: "Gspeicheret nur i dem Browser.",
       account: "Konto mache",
       failed: "Das hät nöd klappet. Probier s nomal.",
+      synced: "Zletscht abgliche am {time}.",
+      syncFailed: "Der Abglich hät grad nöd klappet. Din Fortschritt isch uf dem Grät sicher, und d Heidi probiert s vo sälber wider.",
+      syncSignedOut: "Du bisch i dem Browser nüme aagmäldet. Bis du dich wider aamäldisch, bliibt neue Fortschritt nur da.",
+      tryAgain: "Jetzt abgliiche",
+      signInAgain: "Wider aamälde",
     },
     map: {
       title: "Wo stah ich?",

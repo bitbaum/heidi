@@ -1599,6 +1599,11 @@ export const de = {
       signedOut: "Gespeichert nur in diesem Browser.",
       account: "Konto erstellen",
       failed: "Das hat nicht geklappt. Versuch es noch einmal.",
+      synced: "Zuletzt abgeglichen um {time}.",
+      syncFailed: "Der Abgleich hat gerade nicht geklappt. Dein Fortschritt ist auf diesem Gerät sicher, und Heidi versucht es von selbst wieder.",
+      syncSignedOut: "Du bist in diesem Browser nicht mehr angemeldet. Bis du dich wieder anmeldest, bleibt neuer Fortschritt nur hier.",
+      tryAgain: "Jetzt abgleichen",
+      signInAgain: "Wieder anmelden",
     },
     map: {
       title: "Wo stehe ich?",

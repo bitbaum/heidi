@@ -1472,6 +1472,11 @@ export const it: Dictionary = {
       signedOut: "Salvato solo in questo browser.",
       account: "Crea un account",
       failed: "Non ha funzionato. Riprova.",
+      synced: "Ultima sincronizzazione alle {time}.",
+      syncFailed: "La sincronizzazione non ha funzionato in questo momento. I tuoi progressi sono al sicuro su questo dispositivo e Heidi riprova da sola.",
+      syncSignedOut: "La tua sessione in questo browser è scaduta. Finché non accedi di nuovo, i nuovi progressi restano solo qui.",
+      tryAgain: "Sincronizza ora",
+      signInAgain: "Accedi di nuovo",
     },
     map: {
       title: "A che punto sono?",

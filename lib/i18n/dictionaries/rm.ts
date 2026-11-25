@@ -1488,6 +1488,11 @@ export const rm: Dictionary = {
       signedOut: "Memorisà mo en quest navigatur.",
       account: "Crear in conto",
       failed: "Quai n’ha betg funcziunà. Emprova anc ina giada.",
+      synced: "Sincronisà l’ultima giada a las {time}.",
+      syncFailed: "La sincronisaziun n’ha betg funcziunà gist ussa. Tes progress è segir sin quest apparat, e Heidi emprova danovamain da sasezza.",
+      syncSignedOut: "Ti n’es betg pli annunzià en quest navigatur. Fin che ti t’annunzias danovamain, resta il nov progress mo qua.",
+      tryAgain: "Sincronisar ussa",
+      signInAgain: "S’annunziar danovamain",
     },
     map: {
       title: "Nua sun jau?",

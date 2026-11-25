@@ -1472,6 +1472,11 @@ export const fr: Dictionary = {
       signedOut: "Enregistré uniquement dans ce navigateur.",
       account: "Créer un compte",
       failed: "Cela n’a pas fonctionné. Réessaie.",
+      synced: "Dernière synchronisation à {time}.",
+      syncFailed: "La synchronisation n’a pas fonctionné à l’instant. Tes progrès sont en sécurité sur cet appareil, et Heidi réessaie toute seule.",
+      syncSignedOut: "Ta session a expiré dans ce navigateur. Tant que tu ne te reconnectes pas, les nouveaux progrès restent uniquement ici.",
+      tryAgain: "Synchroniser maintenant",
+      signInAgain: "Se reconnecter",
     },
     map: {
       title: "Où en suis-je ?",

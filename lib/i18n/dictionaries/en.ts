@@ -1467,6 +1467,11 @@ export const en: Dictionary = {
       signedOut: "Saved in this browser only.",
       account: "Create an account",
       failed: "That did not work. Please try again.",
+      synced: "Last synced at {time}.",
+      syncFailed: "Syncing did not work just now. Your progress is safe on this device, and Heidi will try again by itself.",
+      syncSignedOut: "You are no longer signed in on this browser. Until you sign in again, new progress stays here only.",
+      tryAgain: "Sync now",
+      signInAgain: "Sign in again",
     },
     map: {
       title: "Where am I?",
