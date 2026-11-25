@@ -241,6 +241,9 @@ describe("every stored record type names its course", () => {
     "feedback_stances", "feedback_comments", "feedback_suggestions", "feedback_support",
     "preferences", "mail_preferences", "channels", "channel_videos", "channel_follows",
     "push_subscriptions", "chat_feedback", "pay_checkouts",
+    // A wish for a language that has no course yet: its `language` names what
+    // is NOT taught, so there is no course for the row to belong to.
+    "language_interest",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

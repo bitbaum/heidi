@@ -101,7 +101,7 @@ export function AccountMenu({
         // words on every account, and the one thing a screen reader user
         // cannot see here is WHOSE account it is.
         aria-label={`${t.account}: ${label}`}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border-strong px-1.5 text-fg-secondary transition-colors hover:text-fg-primary"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1.5 text-fg-secondary transition-colors hover:text-fg-primary"
       >
         <Avatar name={label} image={image} />
         <svg
@@ -123,7 +123,7 @@ export function AccountMenu({
       {open && (
         <div
           id={id}
-          className="absolute right-0 top-full z-40 mt-1 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-control border border-border-strong bg-surface-raised shadow-lg"
+          className="absolute right-0 top-full z-40 mt-1 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-control border border-border-subtle bg-surface-card shadow-lift"
         >
           {/* Who this is. First, because it is the question the control asks. */}
           <div className="border-b border-border-subtle px-4 py-3">
@@ -187,9 +187,9 @@ function Avatar({ name, image }: { name: string; image?: string | null }) {
       <img
         src={image}
         alt=""
-        width={28}
-        height={28}
-        className="h-7 w-7 rounded-control object-cover"
+        width={32}
+        height={32}
+        className="h-8 w-8 rounded-full object-cover"
         referrerPolicy="no-referrer"
       />
     );
@@ -198,7 +198,9 @@ function Avatar({ name, image }: { name: string; image?: string | null }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-7 w-7 items-center justify-center rounded-control bg-float font-mono text-caption font-semibold uppercase text-on-float"
+      /* An outline, not a black block: filled black is the one button a
+         screen wants pressed, and this sits in the bar of every page. */
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-strong font-mono text-caption font-semibold uppercase text-fg-primary"
     >
       {initials(name)}
     </span>

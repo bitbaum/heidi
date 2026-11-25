@@ -124,7 +124,7 @@ export function ThemeRow({
               aria-pressed={chosen}
               // Short labels, but real ones: an icon-only sun and moon leaves
               // "system" with no glyph anybody recognises.
-              className="choice inline-flex min-h-9 items-center px-2 text-xs"
+              className="choice inline-flex min-h-11 items-center px-3 text-sm"
             >
               {value === "system" ? t.system : value === "light" ? t.light : t.dark}
             </button>

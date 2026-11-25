@@ -266,6 +266,9 @@ test("route segments are the same in every language", () => {
       "grammar",
       "dialect",
       "vocabulary",
+      // The five languages of the country: which one is taught, which are
+      // planned. English like every other segment — not `/sprachen`.
+      "languages",
       // `essays` is new: the long-form half of the same argument the method
       // page makes in short. The dialect pages are deliberately made of data,
       // so prose about how the dialect landscape came to be needs a home where

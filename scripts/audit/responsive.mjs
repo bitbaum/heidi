@@ -78,7 +78,7 @@ const PATHS = [
   // `evening-unrest` is the scene whose rows carry a grammar link under both
   // halves — the three-deep stack that has nothing to shrink if the grid track
   // is left at `auto`.
-  "/situations", "/situations/handover", "/situations/evening-unrest",
+  "/situations", "/situations/handover", "/situations/evening-unrest", "/languages",
   // A grammar topic page, and the two worst cases among them: `no-preterite`
   // has the longest example pair in the pack and now also lists the scene
   // lines that use it, and `unified-plural` renders «Mir händ, ihr händ, si

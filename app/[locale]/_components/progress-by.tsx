@@ -76,11 +76,11 @@ function Rows({
                   {fill(t.counts, { right: String(asked - missed), missed: String(missed) })}
                 </p>
               </div>
-              <span
-                className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-caption uppercase tracking-caps ${
-                  steady ? "bg-action text-on-action" : "border border-border-strong text-fg-primary"
-                }`}
-              >
+              {/* No filled pill: black is the one button a screen wants
+                  pressed. A state that holds is plain words with a check;
+                  one still building is the same words, quieter. */}
+              <span className={`shrink-0 text-sm ${steady ? "font-medium text-fg-primary" : "text-fg-muted"}`}>
+                {steady && <span aria-hidden="true">✓ </span>}
                 {steady ? t.holds : t.building}
               </span>
             </li>

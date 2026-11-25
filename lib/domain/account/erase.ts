@@ -8,6 +8,7 @@ import {
   entitlements,
   groupMembers,
   groupMessages,
+  languageInterest,
   mailPreferences,
   payCheckouts,
   preferences,
@@ -50,14 +51,23 @@ export const ERASED = {
   group_messages: "kept for the others in the group, no longer attributed to anybody",
   study_groups: "a group they made passes to its longest-standing member, or is deleted when nobody is left",
   speaking_topics: "kept, no longer attributed to anybody",
+  language_interest: "deleted where the address is the account's: the wishes to be told about a language",
 } as const;
 
 /** What a deleted person's rows are attributed to afterwards: nobody. */
 export const NOBODY = "deleted-account";
 
-export async function eraseActorData(actorId: string): Promise<void> {
+/**
+ * `email` is the account's address, read from the session BEFORE the account
+ * is deleted: `language_interest` is keyed by address, not by actor, because
+ * its form works signed out.
+ */
+export async function eraseActorData(actorId: string, email?: string | null): Promise<void> {
   if (!actorId) return;
+  const address = email?.trim().toLowerCase();
   await db.transaction(async (tx) => {
+    if (address) await tx.delete(languageInterest).where(eq(languageInterest.email, address));
+
     // Their conversations take their messages with them (ON DELETE CASCADE);
     // thumbs on those messages are keyed by id with no foreign key, so by hand.
     const owned = await tx.select({ id: conversations.id }).from(conversations).where(eq(conversations.actorId, actorId));

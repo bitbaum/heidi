@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
 import { focusScope } from "@/lib/domain/practice/focus";
 import { focusStore } from "./focus-store";
 import { dueCount } from "@/lib/domain/practice/memory";
@@ -13,17 +11,25 @@ import { fill } from "@/lib/i18n/fill";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { localDay, view } from "@/lib/domain/progress/streak";
 import { SessionLink } from "./session/links";
-import { setWeekGoal } from "./streak-store";
+import { openMore } from "./more-section";
 import { useMemoryView, useStreakView } from "./sync-stores";
 import { useReview } from "./use-review";
 
+const BUTTON =
+  "mt-5 flex min-h-14 w-full items-center justify-between gap-3 rounded-control bg-action px-6 text-left text-lg font-semibold text-on-action hover:opacity-90 sm:inline-flex sm:w-auto sm:min-w-80";
+
 /**
- * The top of the personal page: what today asks of you, and the two doors.
+ * The top of the personal page: what today asks of you, and ONE thing to press.
  *
- * It replaced three things that each answered part of the question in a
- * different place — a streak card, a "due" count inside the word review
- * further down, and a chat button at the very bottom — so the page opened with
- * a number and made you scroll for the thing to do with it.
+ * ONE DUE LINE. It printed two — questions due, and under it words due — so
+ * the first thing a learner read was a sum left for them to do. Now:
+ * «35 fällig: 6 Fragen, 29 Wörter».
+ *
+ * THE BUTTON SAYS WHAT IT STARTS. It said «Üben», the same word as the bar at
+ * the foot of the screen, eight centimetres above it: two buttons, one label,
+ * and no way to tell they differ. It now names the thing today is asking for
+ * — «6 Fragen wiederholen» — and only falls back to a plain round when
+ * nothing is due. «Heidi fragen» left this card: it is in that same bar.
  *
  * HEIDI.md §3 still holds: gain, never loss. An ended run is an invitation to
  * start, nothing counts down, and a day already practised says so.
@@ -33,13 +39,13 @@ import { useReview } from "./use-review";
  */
 export function TodayPanel({
   t,
+  s,
   locale,
-  askLabel,
   dueQuestions,
 }: {
   t: Dictionary["streak"];
+  s: Dictionary["shell"];
   locale: Locale;
-  askLabel: string;
   dueQuestions: Dictionary["practice"]["dueToday"];
 }) {
   const stored = useStreakView();
@@ -49,80 +55,61 @@ export function TodayPanel({
   const review = useReview();
   const ready = useStorageReady();
   const [now] = useState(Date.now);
-  if (!ready || !review.ready) return <div className="min-h-48" aria-hidden="true" />;
+
+  if (!ready || !review.ready) return <div className="min-h-56" aria-hidden="true" />;
 
   const v = view(stored, localDay(new Date(now)));
   const questions = dueCount(memory, new Date(now));
   const words = review.queue.length;
   const week = plural(t.week, v.weekGoal, locale, { n: String(v.weekDays), goal: String(v.weekGoal) });
 
+  const due =
+    questions > 0 && words > 0
+      ? fill(s.dueBoth, {
+          n: String(questions + words),
+          questions: plural(s.questionsShort, questions, locale),
+          words: plural(s.wordsShort, words, locale),
+        })
+      : questions > 0
+        ? plural(dueQuestions, questions, locale)
+        : words > 0
+          ? plural(t.dueWords, words, locale)
+          : t.nothingDue;
+
   return (
-    <section aria-labelledby="today-heading" className="card-lift p-5 sm:p-6">
-      <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.today}</p>
+    <section aria-labelledby="today-heading" className="card-lift p-5 sm:p-7">
+      <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.today}</p>
       <h2 id="today-heading" className="mt-2 font-heading text-title font-extrabold leading-[1.05] tracking-display text-fg-primary">
         {v.current > 0 ? plural(t.days, v.current, locale) : t.start}
       </h2>
-      {v.best > v.current && <p className="mt-1 text-sm text-fg-secondary">{plural(t.best, v.best, locale)}</p>}
+      <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">
+        {due}
+      </p>
+      {v.practisedToday && <p className="mb-0 mt-1 text-sm text-fg-muted">{t.doneToday}</p>}
 
-      <ul className="mt-4 space-y-1 text-base text-fg-primary">
-        {questions > 0 && <li>{plural(dueQuestions, questions, locale)}</li>}
-        {words > 0 && (
-          <li>
-            <a href="#words" className="text-link underline underline-offset-4 hover:text-accent">
-              {plural(t.dueWords, words, locale)}
-            </a>
-          </li>
-        )}
-        {questions === 0 && words === 0 && <li className="text-fg-secondary">{t.nothingDue}</li>}
-        {v.practisedToday && <li className="text-fg-secondary">{t.doneToday}</li>}
-      </ul>
-
-      {/* One filled button, as wide as the card; asking Heidi is the quiet
-          second beside nothing — it is also in the bar at the foot of the
-          screen. */}
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:gap-3">
-        <SessionLink
-          locale={locale}
-          scope={practiseScope}
-          className="flex min-h-14 items-center justify-between gap-3 rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90 sm:min-w-56"
-        >
-          {t.practise}
+      {questions === 0 && words > 0 ? (
+        // Only words are due: they are reviewed further down this page.
+        <button type="button" onClick={() => openMore("words")} className={BUTTON}>
+          {plural(s.reviewWords, words, locale)}
+          <span aria-hidden="true">↓</span>
+        </button>
+      ) : (
+        <SessionLink locale={locale} scope={practiseScope} className={BUTTON}>
+          {questions > 0 ? plural(s.reviewQuestions, questions, locale) : s.startRound}
           <span aria-hidden="true">→</span>
         </SessionLink>
-        <Link
-          href={href(locale, "chat")}
-          className="inline-flex min-h-12 items-center justify-center rounded-control border border-border-subtle px-5 font-medium text-fg-primary hover:border-border-strong sm:min-h-14"
-        >
-          {askLabel}
-        </Link>
-      </div>
+      )}
 
-      {/* The week, as cells: filled for days practised, up to the goal. */}
-      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border-subtle pt-4">
+      {/* The week, as cells: filled for days practised, up to the goal. The
+          goal itself is set under «Mehr» — chosen once, not read every day. */}
+      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <ul aria-hidden="true" className="flex gap-1">
           {Array.from({ length: v.weekGoal }, (_, i) => (
-            <li key={i} className={`h-2 w-7 rounded-sm ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
+            <li key={i} className={`h-1.5 w-6 rounded-full ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
           ))}
         </ul>
-        <p className="text-sm text-fg-secondary">{v.weekReached ? t.weekReached : week}</p>
-        <label className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-secondary sm:ml-auto">
-          {t.goalLabel}
-          <select
-            value={v.weekGoal}
-            onChange={(e) => setWeekGoal(Number(e.target.value))}
-            className="min-h-11 rounded-control border border-border-subtle bg-surface-page px-2 text-base text-fg-primary"
-          >
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <option key={n} value={n}>
-                {plural(t.goalDays, n, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <p className="mb-0 text-sm text-fg-muted">{v.weekReached ? t.weekReached : week}</p>
       </div>
-      {v.current > 0 && v.freezes > 0 && (
-        <p className="mt-2 text-sm text-fg-muted">{fill(t.freezes, { n: String(v.freezes) })}</p>
-      )}
     </section>
   );
 }

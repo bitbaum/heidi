@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const who = await auth();
   const response = await accounts(request);
   if (response.ok && who?.actorId) {
-    await eraseActorData(who.actorId).catch((error) =>
+    await eraseActorData(who.actorId, who.user?.email).catch((error) =>
       console.error("[heidi/account] erase failed after the account was deleted", {
         actorId: who.actorId,
         error: error instanceof Error ? error.message : String(error),

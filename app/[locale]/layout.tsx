@@ -76,13 +76,13 @@ export default async function LocaleLayout({
     <html
       lang={LOCALE_TAGS[locale]}
       /**
-       * The Loki feedback launcher starts in its smallest form: the slim edge
-       * tab, on every page and at every width, rather than the corner pill.
+       * The Loki feedback launcher is drawn BY THE PAGE: an entry in the
+       * footer and in the menu sheet (`feedback-link.tsx`, the widget's
+       * `data-fc-place="host"` contract), so nothing floats over the text.
        *
-       * `data-fc-place="tab"` on `<html>` is the widget's own site-wide
-       * default (loki `widget/README.md`, "Placement"); a rendered region may
-       * still override it. One tap on the tab opens the same panel. Set only
-       * when the widget is, so a local run and a fork carry neither.
+       * `tab` here is only the fallback for the one screen with no footer,
+       * the full-screen chat: the widget's own default there is a corner
+       * pill, which lies on the composer. Set only when the widget is.
        */
       data-fc-place={process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN ? "tab" : undefined}
       /**

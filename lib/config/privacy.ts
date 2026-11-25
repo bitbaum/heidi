@@ -338,6 +338,20 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: true,
     recipients: ["OrangeCat"],
   },
+  /**
+   * «Sag mir Bescheid» on `/languages`: an address, the language wished for,
+   * an optional region, the interface language and the time. Kept only to see
+   * which language to build next and to write once when it exists — see the
+   * note on the table in `lib/db/schema.ts`. Deleted with the account whose
+   * address it is (`eraseActorData`).
+   */
+  {
+    id: "languageInterest",
+    place: "server",
+    where: "language_interest",
+    leavesDevice: true,
+    recipients: [],
+  },
   {
     // Signed in only, and only when they pick a language (or sign in from a
     // page that is not German): the locale, under the account, so the next

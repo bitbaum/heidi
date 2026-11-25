@@ -220,3 +220,12 @@ export const chatFeedback = slidingWindow({ limit: 30, windowMs: 5 * 60_000 });
  * show — six in ten minutes is a person opening episodes, not a loop.
  */
 export const episodeTranscribe = slidingWindow({ limit: 6, windowMs: 10 * 60_000 });
+
+/**
+ * "Tell me when this language is ready" (`/api/languages/interest`).
+ *
+ * Open to anyone and it writes a row with an address somebody typed, so it is
+ * tight: a person asks for one to five languages once; a script filling the
+ * list with other people's addresses is the thing to stop.
+ */
+export const languageInterest = slidingWindow({ limit: 6, windowMs: 10 * 60_000 });

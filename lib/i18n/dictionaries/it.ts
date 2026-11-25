@@ -40,6 +40,7 @@ export const it: Dictionary = {
     impressum: "Note legali",
     investors: "Investitori",
     pass: "Pagare Heidi",
+    languages: "Lingue della Svizzera",
     groupUse: "Usare",
     groupLearn: "Imparare",
     groupPractise: "Esercitarsi",
@@ -57,6 +58,9 @@ export const it: Dictionary = {
     langDialect: "Dialetto",
     langOther: "Altre lingue",
     blurbs: {
+      languages: "Che cosa c’è oggi e che cosa è previsto",
+      settings: "Lingua, aspetto e i Suoi dati",
+      aboutHub: "Metodo, blog, tabella di marcia e chi c’è dietro",
       home: "La pagina iniziale",
       chat: "Incollare un messaggio, farselo spiegare, rispondere",
       situations: "Frasi vere dalla vita quotidiana, dal lavoro e dalla cura",
@@ -588,7 +592,7 @@ export const it: Dictionary = {
       "Letto dalla catena che prende davvero la richiesta, non da una frase scritta una volta. Per questo qui non può comparire un modello ritirato da mesi.",
     engineNotes: [
       "L\u2019ordine non è una classifica. La catena è ordinata per scarsità: chi ha meno capacità viene usato per ultimo. Il primo è quello che oggi ha spazio, non il migliore.",
-      "Nessuno di questi modelli è l\u2019autorità sullo zurighese. Lo è il pack. Ogni riga generata passa un controllo a regole prima di essere mostrata — e quel controllo non è un modello.",
+      "Nessuno di questi modelli è l\u2019autorità sullo zurighese. Lo sono le regole e gli esempi verificati di Heidi. Ogni riga generata passa un controllo a regole prima di essere mostrata — e quel controllo non è un modello.",
       "Senza chiave o senza quota la rotta risponde 503 e lo dice. Non finge di avere una risposta.",
     ],
     directionLabel: "Direzione",
@@ -663,6 +667,7 @@ export const it: Dictionary = {
     flowsTitle: "Che cosa resta, e dove",
     flowsLead: "Ogni riga indica il luogo di memorizzazione, così può verificarlo da sé.",
     detail: {
+      languageInterest: "Indirizzo e-mail, lingua, la regione, se indicata, la lingua della pagina e la data. Solo per vedere quale lingua costruire dopo e per scriverLe una volta quando esiste. Cancellato insieme al Suo account, altrimenti con una e-mail a noi.",
       pictures: "ridimensionata nel browser; viene salvato solo un conteggio",
       speakingTranscription: "solo se sceglie il tedesco standard; l’audio non lo conserviamo, e la grammatica è controllata sul nostro server",
       speakingSuggestion: "solo la frase che lei ha confermato",
@@ -677,6 +682,7 @@ export const it: Dictionary = {
     col: { what: "Che cosa", where: "Dove", who: "Chi altro lo vede" },
     nobody: "nessun altro",
     flows: {
+      languageInterest: "«Mi avvisi»: il Suo indirizzo e la lingua che aspetta",
       draftConversation: "Conversazione senza account",
       savedConversation: "Conversazione con account",
       savedWords: "Parole tenute",
@@ -1422,9 +1428,9 @@ export const it: Dictionary = {
       openScene: "Tutta la situazione",
       practiseScene: "Esercitare questa situazione",
       practiseWord: "Esercitare questa parola",
-      formDiffers: "Diverso dal pack: ",
+      formDiffers: "Diverso da Heidi: ",
       houseForm: "«{form}» si capisce comunque — qui si dice «{suggest}».",
-      alsoInPack: "Nel pacchetto c'è anche: {words}",
+      alsoInPack: "Heidi ha anche: {words}",
       lessonTitle: "Perché",
       listenTitle: "Da ascoltare",
     },
@@ -1497,7 +1503,7 @@ export const it: Dictionary = {
     typePlaceholder: "Scrivete la vostra risposta …",
     youWrote: "Avete scritto",
     translateLabel: "Lo scriva in zurighese",
-    packSays: "Il pack dice",
+    packSays: "Da Heidi",
     spellingNote:
       "Lo zurighese non ha un’ortografia fissata. Scritto diversamente non vuol dire scritto male — confronti lei stesso e decida.",
     cardRecognise: "Dialetto → significato",
@@ -1546,7 +1552,7 @@ export const it: Dictionary = {
     scopedTo: "Solo: {what}",
     scopeAll: "Esercitarsi su tutto",
     scopeEmpty:
-      "Su questo non ci sono ancora domande. Non vuol dire che l'argomento non conti — solo che il pack non ne ha ancora esempi.",
+      "Su questo non ci sono ancora domande. Non vuol dire che l'argomento non conti — solo che qui non ce ne sono ancora esempi.",
     origin: "L'altra è {origin}.",
     persons: {
       ich: "io",
@@ -1882,7 +1888,7 @@ export const it: Dictionary = {
     masteredGroups: "Gruppi di parole",
     masteredScenes: "Situazioni",
     masteredNote:
-      "Questo dice qualcosa di questo pack, non dello svizzero tedesco in generale. Queste cose tengono — non ne segue che una conversazione a Zurigo terrà.",
+      "Questo vale per gli esercizi di qui, non per lo svizzero tedesco in generale. Queste cose tengono — non ne segue che una conversazione a Zurigo terrà.",
     recentTitle: "Riprendere",
     recentEmpty: "Ancora nessuna conversazione.",
   },
@@ -2250,4 +2256,122 @@ export const it: Dictionary = {
     },
   },
 
+  /** The shell: the menu, the personal page's summary, small shared labels. */
+  shell: {
+    feedback: "Lasciare un commento",
+    more: "Altro",
+    moreLead: "Le Sue situazioni, i Suoi progressi in dettaglio, le Sue parole, conversazioni e gruppi",
+    dueBoth: "{n} da rivedere: {questions}, {words}",
+    questionsShort: {
+      one: "1 domanda",
+      few: "{n} domande",
+      many: "{n} domande",
+      other: "{n} domande",
+    },
+    wordsShort: {
+      one: "1 parola",
+      few: "{n} parole",
+      many: "{n} parole",
+      other: "{n} parole",
+    },
+    reviewQuestions: {
+      one: "Rivedere 1 domanda",
+      few: "Rivedere {n} domande",
+      many: "Rivedere {n} domande",
+      other: "Rivedere {n} domande",
+    },
+    reviewWords: {
+      one: "Rivedere 1 parola",
+      few: "Rivedere {n} parole",
+      many: "Rivedere {n} parole",
+      other: "Rivedere {n} parole",
+    },
+    startRound: "Fare una serie",
+    wordsTitle: "Le Sue parole",
+    wordsDue: {
+      one: "1 da rivedere",
+      few: "{n} da rivedere",
+      many: "{n} da rivedere",
+      other: "{n} da rivedere",
+    },
+    wordsNone: "Niente da rivedere",
+    wordsOpen: "Vedere le parole",
+    courseTitle: "Il Suo corso",
+    courseProgress: "{started} situazioni iniziate su {total}",
+    courseSteady: {
+      one: "di cui {n} acquisita",
+      few: "di cui {n} acquisite",
+      many: "di cui {n} acquisite",
+      other: "di cui {n} acquisite",
+    },
+    courseOpen: "Tutte le situazioni",
+    resumeTitle: "Continuare",
+    resumeProgress: "{held} frasi acquisite su {total}",
+    resumeOpen: "Continuare a esercitarsi",
+    resumeNone: "Ancora niente di iniziato. Scelga una situazione che conosce.",
+    resumeStart: "Scegliere una situazione",
+    minutes: "{n} min",
+  },
+
+  /**
+   * The languages of Switzerland: the home section, `/languages` and its form.
+   * The STATUS of each language is a fact and lives in `lib/config/languages.ts`.
+   */
+  languages: {
+    title: "Le lingue della Svizzera",
+    tagline: "Heidi. La lingua in cui vive.",
+    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera — per chi vive qui. Oggi ce n’è una: lo zurighese. Le altre sono previste. Non sappiamo ancora quando; per questo qui non c’è una data.",
+    homeLead: "Oggi qui si impara lo zurighese. Le altre lingue del Paese sono previste.",
+    homeCta: "Vedere tutte le lingue",
+    builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
+    status: {
+      available: "Disponibile ora",
+      planned: "Previsto",
+    },
+    items: {
+      "gsw-zh": {
+        name: "Zurighese",
+        body: "Capire ciò che si dice a Zurigo e partecipare: situazioni, grammatica, vocabolario ed esercizi.",
+      },
+      gsw: {
+        name: "Altri dialetti svizzero-tedeschi",
+        body: "Berna, Basilea, il Vallese e gli altri dialetti della Svizzera tedesca.",
+      },
+      de: {
+        name: "Tedesco standard",
+        body: "La lingua scritta della Svizzera tedesca: per le lettere, gli uffici e il lavoro.",
+      },
+      fr: {
+        name: "Francese",
+        body: "La lingua della Svizzera romanda.",
+      },
+      it: {
+        name: "Italiano",
+        body: "La lingua del Ticino e delle valli meridionali dei Grigioni.",
+      },
+      rm: {
+        name: "Romancio",
+        body: "La quarta lingua nazionale, parlata nei Grigioni.",
+      },
+    },
+    start: "Iniziare ora",
+    notify: "Mi avvisi",
+    honest: "Questa lista ci mostra quale lingua costruire dopo. Non è una promessa e non è una lista d’attesa con una data.",
+    form: {
+      title: "Mi avvisi",
+      lead: "Le scriviamo una volta, quando la lingua esiste. Nient’altro.",
+      language: "Quale lingua?",
+      email: "Il Suo indirizzo e-mail",
+      region: "Cantone o regione (facoltativo)",
+      regionHint: "Dove vive o dove vorrebbe trasferirsi.",
+      consent: "Accetto che Heidi salvi il mio indirizzo, la lingua e la regione — solo per vedere quale lingua viene costruita dopo e per scrivermi una volta quando esiste.",
+      submit: "Iscriversi",
+      done: "Fatto. Le scriveremo quando {language} sarà disponibile. Non viene inviata alcuna e-mail di conferma.",
+      privacy: "Che cosa salviamo",
+      errorEmail: "Questo non sembra un indirizzo e-mail.",
+      errorConsent: "Senza il Suo consenso non salviamo nulla.",
+      errorLater: "Non ha funzionato. Riprovi più tardi.",
+      errorMany: "Troppi tentativi. Attenda un momento.",
+    },
+  },
 };

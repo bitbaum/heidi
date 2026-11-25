@@ -40,6 +40,7 @@ export const en: Dictionary = {
     impressum: "Legal notice",
     investors: "Investors",
     pass: "Pay Heidi",
+    languages: "Languages of Switzerland",
     groupUse: "Use it",
     groupLearn: "Learn",
     groupPractise: "Practise",
@@ -57,6 +58,9 @@ export const en: Dictionary = {
     langDialect: "Dialect",
     langOther: "Other languages",
     blurbs: {
+      languages: "What there is today and what is planned",
+      settings: "Language, appearance and your data",
+      aboutHub: "Method, blog, roadmap and who is behind it",
       home: "The start page",
       chat: "Paste a message, get it explained, reply",
       situations: "Real sentences from daily life, work and care",
@@ -588,7 +592,7 @@ export const en: Dictionary = {
       "Read from the chain that actually takes the request, not from a sentence somebody wrote down once. Which is why nothing here can be a model that was retired months ago.",
     engineNotes: [
       "The order is not a ranking. The chain is ordered by scarcity: whoever has the least capacity is drained last. The first entry is the one with room today, not the best one.",
-      "None of these models is the authority on Zurich German. The pack is. Every generated line passes a rule-based check before anybody sees it — and that check is not itself a model.",
+      "None of these models is the authority on Zurich German. Heidi’s checked rules and examples are. Every generated line passes a rule-based check before anybody sees it — and that check is not itself a model.",
       "With no key or no quota the route answers 503 and says so. It does not pretend to have an answer.",
     ],
     directionLabel: "Direction",
@@ -662,6 +666,7 @@ export const en: Dictionary = {
     flowsTitle: "What is kept where",
     flowsLead: "Every row names the storage location, so you can check it yourself.",
     detail: {
+      languageInterest: "Email address, language, the region if you gave one, the language of the page and the date. Only to see which language we build next, and to write to you once when it exists. Deleted with your account, otherwise when you email us.",
       pictures: "downscaled in the browser; only a count is stored",
       speakingTranscription: "only when you choose Standard German; we do not keep the audio, and grammar is checked on our own server",
       speakingSuggestion: "only the sentence you confirmed",
@@ -676,6 +681,7 @@ export const en: Dictionary = {
     col: { what: "What", where: "Where", who: "Who else sees it" },
     nobody: "nobody else",
     flows: {
+      languageInterest: "“Let me know”: your address and the language you are waiting for",
       draftConversation: "Conversation without an account",
       savedConversation: "Conversation with an account",
       savedWords: "Saved words",
@@ -872,7 +878,7 @@ export const en: Dictionary = {
       },
     ],
     closing:
-      "Concretely: more Swiss German dialects first, then a language outside Switzerland — the same machine, a different language pack. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
+      "Concretely: more Swiss German dialects first, then a language outside Switzerland — the same machine, a different language. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
   meaning: {
@@ -1417,9 +1423,9 @@ export const en: Dictionary = {
       openScene: "Whole situation",
       practiseScene: "Practise this situation",
       practiseWord: "Practise this word",
-      formDiffers: "Different from the pack: ",
+      formDiffers: "Different from Heidi’s: ",
       houseForm: "«{form}» is understood too — here people say «{suggest}».",
-      alsoInPack: "The pack also has: {words}",
+      alsoInPack: "Heidi also has: {words}",
       lessonTitle: "Why",
       listenTitle: "Listen for",
     },
@@ -1494,7 +1500,7 @@ export const en: Dictionary = {
     typePlaceholder: "Type your answer …",
     youWrote: "You wrote",
     translateLabel: "Write it in Zurich German",
-    packSays: "The pack says",
+    packSays: "Heidi has",
     spellingNote:
       "Zurich German has no settled spelling. Written differently is not written wrongly — compare the two yourself and decide.",
     cardRecognise: "Dialect → meaning",
@@ -1543,7 +1549,7 @@ export const en: Dictionary = {
     scopedTo: "Just: {what}",
     scopeAll: "Practise everything",
     scopeEmpty:
-      "There are no questions for this yet. That does not mean the topic is unimportant — only that the pack has no examples for it so far.",
+      "There are no questions for this yet. That does not mean the topic is unimportant — only that there are no examples for it here so far.",
     origin: "The other one is {origin}.",
     persons: {
       ich: "I",
@@ -1879,7 +1885,7 @@ export const en: Dictionary = {
     masteredGroups: "Word groups",
     masteredScenes: "Situations",
     masteredNote:
-      "This says something about this pack, not about Swiss German as a whole. These hold — it does not follow that a conversation in Zurich will.",
+      "This is about the exercises here, not about Swiss German as a whole. These hold — it does not follow that a conversation in Zurich will.",
     recentTitle: "Pick up where you left off",
     recentEmpty: "No conversations yet.",
   },
@@ -2247,4 +2253,122 @@ export const en: Dictionary = {
     },
   },
 
+  /** The shell: the menu, the personal page's summary, small shared labels. */
+  shell: {
+    feedback: "Give feedback",
+    more: "More",
+    moreLead: "Your situations, your progress in detail, your words, conversations and groups",
+    dueBoth: "{n} due: {questions}, {words}",
+    questionsShort: {
+      one: "1 question",
+      few: "{n} questions",
+      many: "{n} questions",
+      other: "{n} questions",
+    },
+    wordsShort: {
+      one: "1 word",
+      few: "{n} words",
+      many: "{n} words",
+      other: "{n} words",
+    },
+    reviewQuestions: {
+      one: "Review 1 question",
+      few: "Review {n} questions",
+      many: "Review {n} questions",
+      other: "Review {n} questions",
+    },
+    reviewWords: {
+      one: "Review 1 word",
+      few: "Review {n} words",
+      many: "Review {n} words",
+      other: "Review {n} words",
+    },
+    startRound: "Practise a round",
+    wordsTitle: "Your words",
+    wordsDue: {
+      one: "1 to review",
+      few: "{n} to review",
+      many: "{n} to review",
+      other: "{n} to review",
+    },
+    wordsNone: "Nothing due",
+    wordsOpen: "See your words",
+    courseTitle: "Your course",
+    courseProgress: "{started} of {total} situations started",
+    courseSteady: {
+      one: "{n} of them holds",
+      few: "{n} of them hold",
+      many: "{n} of them hold",
+      other: "{n} of them hold",
+    },
+    courseOpen: "All situations",
+    resumeTitle: "Carry on",
+    resumeProgress: "{held} of {total} sentences hold",
+    resumeOpen: "Keep practising",
+    resumeNone: "Nothing started yet. Pick a situation you know.",
+    resumeStart: "Choose a situation",
+    minutes: "{n} min",
+  },
+
+  /**
+   * The languages of Switzerland: the home section, `/languages` and its form.
+   * The STATUS of each language is a fact and lives in `lib/config/languages.ts`.
+   */
+  languages: {
+    title: "The languages of Switzerland",
+    tagline: "Heidi. The language you live in.",
+    lead: "Heidi is meant to become the place to learn the languages of Switzerland — for people who live here. Today there is one of them: Zurich German. The others are planned. We do not know when yet, so there is no date here.",
+    homeLead: "Today you learn Zurich German here. The country’s other languages are planned.",
+    homeCta: "See all languages",
+    builtBy: "Built in Zurich, by someone who moved here too.",
+    status: {
+      available: "Available now",
+      planned: "Planned",
+    },
+    items: {
+      "gsw-zh": {
+        name: "Zurich German",
+        body: "Understand what is spoken in Zurich, and join in: situations, grammar, vocabulary and exercises.",
+      },
+      gsw: {
+        name: "Other Swiss German dialects",
+        body: "Bern, Basel, Valais and the other dialects of German-speaking Switzerland.",
+      },
+      de: {
+        name: "Standard German",
+        body: "The written language of German-speaking Switzerland: for letters, offices and work.",
+      },
+      fr: {
+        name: "French",
+        body: "The language of western Switzerland.",
+      },
+      it: {
+        name: "Italian",
+        body: "The language of Ticino and the southern valleys of Graubünden.",
+      },
+      rm: {
+        name: "Romansh",
+        body: "The fourth national language, spoken in Graubünden.",
+      },
+    },
+    start: "Start now",
+    notify: "Let me know",
+    honest: "This list shows us which language to build next. It is not a promise and not a waiting list with a date.",
+    form: {
+      title: "Let me know",
+      lead: "We write to you once, when the language exists. Nothing else.",
+      language: "Which language?",
+      email: "Your email address",
+      region: "Canton or region (optional)",
+      regionHint: "Where you live or want to move to.",
+      consent: "I agree that Heidi stores my address, the language and the region — only to see which language is built next, and to write to me once when it exists.",
+      submit: "Add me",
+      done: "Added. We will write to you when {language} exists. No confirmation email is sent.",
+      privacy: "What we store",
+      errorEmail: "That does not look like an email address.",
+      errorConsent: "Without your agreement we store nothing.",
+      errorLater: "That did not work just now. Try again later.",
+      errorMany: "Too many attempts. Wait a moment.",
+    },
+  },
 };

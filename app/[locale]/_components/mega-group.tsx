@@ -38,7 +38,7 @@ export function MegaGroup({
 
   return (
     <div>
-      <ul className={`grid gap-3 ${routes.length >= 4 ? "grid-cols-4" : "grid-cols-3"}`}>
+      <ul className={`grid gap-3 ${routes.length >= 5 ? "grid-cols-5" : routes.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
         {routes.map((route) => (
           <li key={route.key} className="min-w-0">
             <NavCard route={route} locale={locale} dict={dict} current={isCurrent(route.segment)} onPick={onPick} />
