@@ -43,10 +43,7 @@ export function WarmupInvite({
 
   if (variant === "hero") {
     return (
-      <Link
-        href={to}
-        className="group mt-5 flex max-w-measure items-center justify-between gap-4 rounded-control border border-border-subtle px-4 py-3 transition-colors hover:border-border-strong"
-      >
+      <Link href={to} className="group flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-surface-raised">
         <span className="min-w-0">
           <span className="block font-medium text-fg-primary">{t.inviteTitle}</span>
           <span className="block text-sm text-fg-secondary">{t.inviteBody}</span>

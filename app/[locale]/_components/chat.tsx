@@ -76,7 +76,7 @@ export function Chat({
           /chat reads the same draft. */}
       <section
         aria-label="Heidi"
-        className="flex w-full flex-1 flex-col rounded-control border border-border-strong bg-surface-page"
+        className="card-lift flex w-full flex-1 flex-col"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border-subtle py-1.5 pl-4 pr-1.5">
           <p className="flex items-center gap-2">
