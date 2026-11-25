@@ -455,7 +455,13 @@ export const gsw: Dictionary = {
     dataExport: "Alles abelade",
   },
 
+  investorsGate: {
+    password: "Passwort",
+    open: "Uuftue",
+    notConfigured: "De Ruum isch da nöd iigrichtet. Schriib a",
+  },
   auth: {
+    passwordTooShort: "Dis Passwort bruucht mindeschtens 8 Zeiche.",
     sections: {
       groups: "Gruppe",
     },

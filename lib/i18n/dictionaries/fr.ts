@@ -840,7 +840,13 @@ export const fr: Dictionary = {
     dataExport: "Tout télécharger",
   },
 
+  investorsGate: {
+    password: "Mot de passe",
+    open: "Ouvrir",
+    notConfigured: "Cet espace n’est pas configuré ici. Écris à",
+  },
   auth: {
+    passwordTooShort: "Ton mot de passe doit compter au moins 8 caractères.",
     sections: {
       groups: "Groupes",
     },

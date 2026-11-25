@@ -839,7 +839,13 @@ export const en: Dictionary = {
     dataExport: "Download everything",
   },
 
+  investorsGate: {
+    password: "Password",
+    open: "Open",
+    notConfigured: "This room is not set up here. Write to",
+  },
   auth: {
+    passwordTooShort: "Your password needs at least 8 characters.",
     sections: {
       groups: "Groups",
     },

@@ -30,7 +30,8 @@ export const dynamic = "force-dynamic";
  * IN ENGLISH, ON A SEVEN-LANGUAGE SITE, ON PURPOSE. The rest of the site is
  * translated because its readers are learners in Switzerland. This is one
  * document for one kind of conversation, and a pitch machine-translated seven
- * ways is seven documents nobody has checked. Only the chrome is localised.
+ * ways is seven documents nobody has checked. Only the chrome is localised,
+ * and the door is chrome: its label and its button are in the reader's language.
  *
  * THE LOCK IS REAL BUT THE ROOM IS NOT A SAFE. The repository is public, so
  * everything below is readable by anyone who looks; the password stops the page
@@ -63,7 +64,7 @@ export default async function InvestorsPage({ params }: { params: Promise<{ loca
             <form action={unlock} className="mt-6 flex flex-col gap-3">
               <input type="hidden" name="locale" value={locale} />
               <label htmlFor="investor-password" className="text-sm text-fg-secondary">
-                Password
+                {dict.investorsGate.password}
               </label>
               <input
                 id="investor-password"
@@ -75,16 +76,16 @@ export default async function InvestorsPage({ params }: { params: Promise<{ loca
               />
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-control bg-fg-primary px-5 text-sm font-medium text-surface-page transition-colors hover:opacity-90 "
+                className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 text-sm font-medium text-on-action transition-opacity hover:opacity-90"
               >
-                Open
+                {dict.investorsGate.open}
               </button>
             </form>
           ) : (
             /* No password set on this deployment. Closed, rather than open with
                a default — a default in a public repository is not a lock. */
             <p className="mt-6 text-base leading-relaxed text-fg-secondary">
-              This room is not configured on this deployment. Write to{" "}
+              {dict.investorsGate.notConfigured}{" "}
               <a href={`mailto:${CONTACT_EMAIL}`} className="text-link underline underline-offset-4">
                 {CONTACT_EMAIL}
               </a>

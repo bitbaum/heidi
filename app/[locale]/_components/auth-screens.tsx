@@ -23,8 +23,9 @@ const CLASSES: Partial<AuthClasses> = {
   hint: "text-sm leading-relaxed text-fg-secondary",
   input:
     "min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+  // Black, like every other primary action: red is the isogloss and an error, not a button.
   button:
-    "inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 text-sm font-semibold text-on-action transition-opacity hover:opacity-90 disabled:opacity-50",
   buttonQuiet:
     "inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-sunk disabled:opacity-50",
   notice: "rounded-control border border-border-subtle px-4 py-3 text-sm leading-relaxed text-fg-secondary",

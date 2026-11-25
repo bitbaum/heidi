@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -17,6 +18,7 @@ import { LanguagesSection } from "./_components/languages-section";
 import { fill } from "@/lib/i18n/fill";
 import { PHOTOS } from "@/lib/config/photos";
 import { auth, authEnabled } from "@/lib/auth";
+import { ASSISTANT_NAME } from "@/lib/config/site";
 
 /**
  * Dynamic, and EXPLICITLY so rather than by consequence.
@@ -68,6 +70,21 @@ export const dynamic = "force-dynamic";
  * socket. A correct dynamic page beats a statically rendered 500, and crawlers
  * are always signed out so the HTML they get is unchanged.
  */
+/**
+ * Signed in, this address is the personal page, and its tab says so. Signed
+ * out it is the home page and keeps the site's own title (the layout's).
+ * `auth()` is read once per request, so asking here costs no second query.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const session = authEnabled ? await auth() : null;
+  if (!session?.actorId) return {};
+  // `absolute`, with the brand written out: the layout's title template does
+  // not reach a page in the layout's own segment, so the tab read «Mein
+  // Bereich» with no site after it.
+  return { title: { absolute: `${getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE).auth.portalTitle} · ${ASSISTANT_NAME}` } };
+}
+
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;

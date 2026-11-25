@@ -1,5 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { pageMetadata, OG_IMAGE } from "./seo.ts";
 import { SITE_URL } from "./site.ts";
 import { LOCALES, LOCALE_TAGS } from "../i18n/locales.ts";
@@ -47,4 +49,39 @@ describe("pageMetadata", () => {
     assert.deepEqual(Object.keys(essay.alternates?.languages ?? {}).sort(), [LOCALE_TAGS.de, LOCALE_TAGS.en, "x-default"].sort());
     assert.equal(essay.alternates?.canonical, `${SITE_URL}/de/essays/x`);
   });
+});
+
+/**
+ * A page without a title of its own shows the home page's in the tab, in the
+ * history and in a shared link: «Heidi — Schweizerdeutsch verstehen» over a
+ * failed sign-in and over the unsubscribe page was live.
+ */
+describe("every page names itself", () => {
+  const pages: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name === "page.tsx") pages.push(path);
+    }
+  };
+  walk(join(process.cwd(), "app", "[locale]"));
+
+  /** Pages that draw nothing of their own: a redirect to the page's new address, and the catch-all that answers 404. */
+  const NO_SCREEN = ["portal/page.tsx", "[...rest]/page.tsx"];
+  /** The home page: signed out its title IS the site's; signed in it names the personal page itself. */
+  const HOME = join("app", "[locale]", "page.tsx");
+
+  test("there are pages to check", () => assert.ok(pages.length > 30));
+
+  for (const file of pages) {
+    const name = file.slice(process.cwd().length + 1);
+    if (NO_SCREEN.some((n) => name.endsWith(n))) continue;
+    test(name, () => {
+      const code = readFileSync(file, "utf8");
+      if (name === HOME) return assert.match(code, /generateMetadata[\s\S]*portalTitle/);
+      assert.match(code, /pageMetadata\(/, "no metadata of its own: it inherits the home page's");
+      assert.doesNotMatch(code, /pageMetadata\([^,()]+,[^,()]+\)/, "metadata without a title: the tab shows the home page's");
+    });
+  }
 });

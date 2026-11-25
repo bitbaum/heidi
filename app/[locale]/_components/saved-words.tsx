@@ -109,7 +109,13 @@ export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Loca
                   are, and `wrap-anywhere` on the list above already handles
                   the pasted link that has nowhere to break. */}
               {w.context && (
-                <p className="mt-1.5 line-clamp-2 font-mono text-caption leading-relaxed text-fg-muted" title={w.context}>
+                /* NOT HYPHENATED. The list hyphenates so that a kept compound
+                   longer than the column still fits; on this sentence the
+                   same rule split an ordinary word that had a whole next
+                   line to go to («Schlüs- / sel» at 320px, the broken-word
+                   audit). A word here moves down whole; only a pasted link,
+                   which has nowhere to break, is cut. */
+                <p className="mt-1.5 line-clamp-2 hyphens-none font-mono text-caption leading-relaxed text-fg-muted" title={w.context}>
                   {w.context}
                 </p>
               )}

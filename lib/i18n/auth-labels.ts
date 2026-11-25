@@ -1,4 +1,5 @@
 import { authLabelsFor, type AuthLabels } from "@bitbaum/accountkit/auth";
+import { getDictionary } from "./index.ts";
 import type { Locale } from "./locales.ts";
 
 /**
@@ -49,8 +50,15 @@ const ROLES: Partial<Record<Locale, AuthLabels["account"]["roles"]>> = {
 };
 ROLES.gsw = ROLES.de;
 
+/**
+ * And one message: a new password needs eight characters here
+ * (`lib/auth/password-floor.ts`). The package's own sentence for that code is
+ * "enter a password", which is true of its one-character floor and would tell
+ * somebody who typed five characters nothing.
+ */
 export function authLabels(locale: Locale): AuthLabels {
-  const labels = authLabelsFor(locale);
+  const base = authLabelsFor(locale);
+  const labels = { ...base, errors: { ...base.errors, PASSWORD_TOO_SHORT: getDictionary(locale).auth.passwordTooShort } };
   const roles = ROLES[locale];
   return roles ? { ...labels, account: { ...labels.account, roles } } : labels;
 }

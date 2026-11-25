@@ -220,7 +220,7 @@ export default async function PracticePage({
         says the number is ours. A cited estimate presented as a finding is the
         same defect as an uncited claim, one step better disguised.
       */}
-      <section aria-labelledby="why" className="mt-14 border-t border-border-subtle pt-10">
+      <section aria-labelledby="why" className="mt-14">
         {/*
           FOLDED SHUT, and that is a fix rather than a demotion.
 
@@ -237,17 +237,19 @@ export default async function PracticePage({
           way of a reader who does not. The claims still live on the page they
           describe — see the note below — they are simply folded.
         */}
-        <details className="group">
-          <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4">
-            <h2
-              id="why"
-              className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
-            >
+        {/* THE SAME CLOSED ROW AS «Mehr» on the personal page: a line above
+            and below, the title, a chevron that turns. It was a display-size
+            heading with a faint arrow at the far edge and a screen of white
+            around it, which read on a phone as a section whose content had
+            failed to load rather than as something to open. */}
+        <details className="group border-y border-border-subtle">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+            <h2 id="why" className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
               {t.whyTitle}
             </h2>
-            <span aria-hidden="true" className="font-mono text-caption text-fg-muted transition-transform group-open:rotate-90">
-              →
-            </span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
+              <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </summary>
 
         <p className="mb-8 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.whyLead}</p>
@@ -281,13 +283,14 @@ export default async function PracticePage({
         >
           {t.whyMore} →
         </Link>
+        <div className="pb-8" />
         </details>
       </section>
 
       {/* Where the answers are explained, for somebody who arrived here first.
           A drill links to the specific topic it came from; these two are the
           general way back into reading rather than answering. */}
-      <nav aria-label={t.title} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-border-subtle pt-6">
+      <nav aria-label={t.title} className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
         <Link
           href={href(locale, "grammar")}
           className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
