@@ -2,14 +2,32 @@
  * The variety this deployment teaches.
  *
  * This is the seam. Everything else in the app imports VARIETY from here and
- * asks it questions; nothing else names a language. Turning Heidi into Lesya
- * is editing the next two lines and the brand copy — not the engine, not the
- * checker, not a single component.
+ * asks it questions; nothing else names a language.
  *
- * Deliberately a static import and not an environment variable: one build
- * serves one variety, the bundler can tree-shake the packs nobody ships, and
- * "which language is this?" stays answerable by reading the file rather than
- * by inspecting a running process.
+ * WHICH variety is no longer written here: `lib/course/registry.ts` lists the
+ * courses and names the active one, and a course names its pack by tag. This
+ * file holds the packs the build ships and resolves the tag, so the registry
+ * stays small enough for the browser and "which language is this?" is still
+ * answered by reading two short files rather than a running process.
+ *
+ * Deliberately static imports and not an environment variable: the bundler
+ * can tree-shake the packs nobody ships.
  */
 
-export { ZURICH_GERMAN as VARIETY } from "./packs/gsw-zh.ts";
+import { ACTIVE_COURSE, type Course } from "../course/registry.ts";
+import type { VarietyPack } from "./pack.ts";
+import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
+
+/** Every pack a course in the registry may name. A test holds the two together. */
+export const SHIPPED_PACKS: readonly VarietyPack[] = [ZURICH_GERMAN];
+
+/** The pack a course teaches. Throws at module load for a course whose pack is not shipped. */
+export function packOf(course: Course): VarietyPack {
+  const pack = SHIPPED_PACKS.find((p) => p.tag === course.pack);
+  if (!pack) throw new Error(`course ${course.id} names the pack ${course.pack}, which this build does not ship`);
+  return pack;
+}
+
+export const COURSE: Course = ACTIVE_COURSE;
+
+export const VARIETY: VarietyPack = packOf(COURSE);

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { VARIETY } from "../../variety/active.ts";
-import { closenessOf, levelOf, sentenceLevel } from "./distance.ts";
+import { closenessOf, levelOf, sentenceLevel, yardstickOf } from "./distance.ts";
 
-const rules = VARIETY.correspondences;
+const rules = yardstickOf(VARIETY);
 const c = (target: string, bridge: string, mistakenFor?: string) => closenessOf({ target, bridge, mistakenFor }, rules);
 
 test("the three levels a German speaker meets, plus the trap", () => {

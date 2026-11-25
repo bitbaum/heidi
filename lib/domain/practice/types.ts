@@ -193,7 +193,7 @@ export type ClozeItem = {
  * gender is carried by a word they never had to learn, so *der Velo* survives a
  * hundred correct readings of the noun.
  *
- * All three articles are always offered, in a fixed order. Offering only the
+ * All of the variety's articles are always offered, in a fixed order. Offering only the
  * plausible two would leak the answer, and shuffling would make the session
  * irreproducible for no gain.
  */
@@ -215,10 +215,10 @@ export type ArticleItem = {
    * about the article system.
    */
   explains?: string;
-  /** Always all three, same order every time. */
-  options: readonly [string, string, string];
+  /** Every article the pack declares, same order every time. */
+  options: readonly string[];
   /** Index into `options`. */
-  answer: 0 | 1 | 2;
+  answer: number;
   source: ItemSource;
 };
 
@@ -680,15 +680,6 @@ export const MATCH_SIZE = 4;
 
 /** How many verbs an auxiliary question sorts. See `AuxiliaryItem`. */
 export const AUXILIARY_SIZE = 4;
-
-/**
- * The three articles, in the order they are always shown.
- *
- * Mirrors `Article` in the pack rather than redefining it — the pack is the
- * authority on what articles the variety has, and a second list here would be
- * the copy that goes stale. A test asserts the two agree.
- */
-export const ARTICLES = ["de", "d", "s"] as const;
 
 /**
  * How many forms an entry needs before its paradigm is worth asking about.

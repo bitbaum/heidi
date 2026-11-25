@@ -699,6 +699,7 @@ export const fr: Dictionary = {
       language: "La langue choisie (avec un compte seulement)",
       ownKey: "Votre propre clé API",
       theme: "Apparence claire ou sombre",
+      bridgeLevel: "Votre niveau d’allemand (selon vous)",
       dictationVerdict: "Si la dictée fonctionne dans ce navigateur",
       deviceConversations: "Conversations dans ce navigateur",
       openChat: "Quelle conversation était ouverte en dernier",
@@ -875,6 +876,13 @@ export const fr: Dictionary = {
       "Concrètement : d'abord d'autres dialectes alémaniques, ensuite une langue hors de Suisse — la même machine, un autre jeu linguistique. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
   },
 
+  meaning: {
+    title: "Significations",
+    question: "Quel est votre niveau d’allemand ?",
+    help: "Cela détermine comment Heidi vous montre les significations : en allemand, en allemand et dans votre langue, ou seulement dans votre langue.",
+    levels: { good: "Bon", some: "Un peu", none: "Aucun" },
+    change: "Vous pouvez le modifier dans les réglages.",
+  },
   voice: {
     speak: "Lire à voix haute",
     stop: "Arrêter",

@@ -36,21 +36,19 @@
  * language — the forms, the labels and the ambiguities all come from the pack.
  */
 
-import type { FormLabel, VarietyPack } from "./pack.ts";
+import type { FormLabel, GrammaticalPerson, VarietyPack } from "./pack.ts";
 
-type Person = "ich" | "du" | "er" | "plural" | "infinitive";
+type Person = GrammaticalPerson | "infinitive";
 
-const PERSON: Partial<Record<FormLabel, Person>> = {
-  ich: "ich",
-  du: "du",
-  er: "er",
-  mir: "plural",
-  ihr: "plural",
-  si: "plural",
-  // The pack's `past` is the third-person perfect with its auxiliary, and the
-  // auxiliary is the finite word: «isch gsi», «hät gmacht».
-  past: "er",
-};
+/**
+ * The person a form label stands for. Which pronoun is which person is the
+ * pack's to say (`personOf`); the one thing known here is the contract's own
+ * `past` category, the third-person perfect with its auxiliary, where the
+ * auxiliary is the finite word: «isch gsi», «hät gmacht».
+ */
+function personOf(pack: VarietyPack, label: FormLabel): Person | undefined {
+  return label === "past" ? "third" : pack.personOf?.[label];
+}
 
 type Index = {
   target: Map<string, Set<Person>>;
@@ -88,7 +86,7 @@ function indexOf(pack: VarietyPack): Index {
     for (const word of words(entry.target)) add(index.target, word, "infinitive");
     for (const word of words(entry.bridge)) add(index.bridge, word, "infinitive");
     for (const form of entry.forms) {
-      const person = PERSON[form.label];
+      const person = personOf(pack, form.label);
       if (!person) continue;
       // The first word is the finite one: «isch gsi», «kaufe ein».
       add(index.target, words(form.target)[0], person);

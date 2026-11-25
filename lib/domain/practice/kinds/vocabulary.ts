@@ -1,6 +1,5 @@
-import { SAME_GENDER, type VarietyPack } from "../../../variety/pack.ts";
+import type { VarietyPack } from "../../../variety/pack.ts";
 import {
-  ARTICLES,
   AUXILIARY_SIZE,
   MATCH_SIZE,
   MIN_FORMS_TO_ASK,
@@ -10,7 +9,7 @@ import {
   type MatchItem,
 } from "../types.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
-import { closenessOf, levelOf } from "../../vocabulary/distance.ts";
+import { closenessOf, levelOf, yardstickOf } from "../../vocabulary/distance.ts";
 
 /**
  * The four kinds the word list can ask, in one module.
@@ -31,7 +30,8 @@ import { closenessOf, levelOf } from "../../vocabulary/distance.ts";
  * at three and the answer itself is a field in the pack, so nothing is
  * inferred. It is also the error a German reader is least able to avoid —
  * gender is carried by a word they never had to learn, so *der Velo* survives
- * a hundred correct readings of the noun.
+ * a hundred correct readings of the noun. WHICH articles there are, and which
+ * one a bridge article reads as, is the pack's (`pack.articles`).
  *
  * Only for entries that actually declare one. A noun whose gender nobody has
  * checked produces no item rather than a guess.
@@ -45,12 +45,15 @@ import { closenessOf, levelOf } from "../../vocabulary/distance.ts";
  */
 export function articleItems(pack: VarietyPack): ArticleItem[] {
   const items: ArticleItem[] = [];
+  // A variety without articles asks no article question.
+  const articles = pack.articles;
+  if (!articles) return items;
 
   for (const entry of pack.vocabulary ?? []) {
     const article = entry.article;
-    if (!article || !entry.bridgeArticle || SAME_GENDER[entry.bridgeArticle] === article) continue;
+    if (!article || !entry.bridgeArticle || articles.fromBridge[entry.bridgeArticle] === article) continue;
 
-    const answer = ARTICLES.indexOf(article);
+    const answer = articles.target.indexOf(article);
     if (answer < 0) continue;
 
     items.push({
@@ -60,8 +63,8 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
       noun: entry.target,
       bridge: entry.bridge,
       ...(pack.explains?.article ? { explains: pack.explains.article } : {}),
-      options: ARTICLES,
-      answer: answer as 0 | 1 | 2,
+      options: articles.target,
+      answer,
       source: { kind: "word", word: entry.target, group: entry.group },
     });
   }
@@ -87,13 +90,16 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
  * The `past` row is not asked here: «hät gmacht» beside four one-word present
  * forms is picked by its length, not by knowing the verb.
  */
+/** The one form label never offered as an answer: see `FORM_CATEGORIES` in the pack contract. */
+const UNASKED_FORM = "past";
+
 export function formItems(pack: VarietyPack): FormItem[] {
   const items: FormItem[] = [];
   const topicOf = new Map((pack.grammar ?? []).flatMap((t) => (t.words ?? []).map((w) => [w, t.id] as const)));
 
   for (const entry of pack.vocabulary ?? []) {
     const explains = topicOf.get(entry.target);
-    const forms = (entry.forms ?? []).filter((f) => f.label !== "past");
+    const forms = (entry.forms ?? []).filter((f) => f.label !== UNASKED_FORM);
     const options = [...new Set(forms.map((f) => f.target))];
     // Two options is a coin toss and one is not a question.
     if (options.length < MIN_FORMS_TO_ASK) continue;
@@ -149,7 +155,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
     if (!target || !bridge || target.toLowerCase() === bridge.toLowerCase()) continue;
     if (/\s/.test(target)) continue;
     const bucket = groups.get(entry.group) ?? [];
-    bucket.push({ target, bridge, guessable: levelOf(closenessOf(entry, pack.correspondences)) === 1 });
+    bucket.push({ target, bridge, guessable: levelOf(closenessOf(entry, yardstickOf(pack))) === 1 });
     groups.set(entry.group, bucket);
   }
 

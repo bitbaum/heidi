@@ -1,0 +1,68 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { ACTIVE_COURSE, COURSES, DEFAULT_COURSE, courseById, parseScopedId, scopedId } from "./registry.ts";
+import { COURSE, SHIPPED_PACKS, VARIETY, packOf } from "../variety/active.ts";
+import { SITUATIONS } from "../situations/active.ts";
+import { inCourse, packItems } from "../domain/practice/generate.ts";
+import { PACK_ITEMS } from "../domain/practice/published.ts";
+
+describe("the course registry", () => {
+  test("ids are unique, well-formed and never contain the scope separator", () => {
+    const ids = COURSES.map((c) => c.id);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const id of ids) assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  test("every course names a pack this build ships, and the active one resolves", () => {
+    for (const course of COURSES) assert.equal(packOf(course).tag, course.pack);
+    assert.equal(COURSE, ACTIVE_COURSE);
+    assert.equal(VARIETY, packOf(ACTIVE_COURSE));
+    assert.throws(() => packOf({ id: "x", pack: "not-shipped", entry: "zero" }), /does not ship/);
+    assert.ok(SHIPPED_PACKS.length >= 1);
+  });
+
+  test("the course that existed before courses is the default and keeps its id", () => {
+    // Written into every learner's browser and into three database columns.
+    assert.equal(DEFAULT_COURSE.id, "gsw-zh");
+    assert.equal(courseById("gsw-zh"), DEFAULT_COURSE);
+    assert.equal(courseById("nope"), undefined);
+    assert.equal(courseById(7), undefined);
+  });
+});
+
+describe("ids that are unique across courses", () => {
+  const other = { id: "fr-ch" };
+
+  test("the default course's ids are exactly what they always were", () => {
+    assert.equal(scopedId(DEFAULT_COURSE, "article:tram"), "article:tram");
+    assert.deepEqual(parseScopedId("article:tram"), { course: DEFAULT_COURSE.id, id: "article:tram" });
+  });
+
+  test("another course's ids are prefixed, so the same content never collides", () => {
+    assert.equal(scopedId(other, "article:tram"), "fr-ch/article:tram");
+    assert.notEqual(scopedId(other, "article:tram"), scopedId(DEFAULT_COURSE, "article:tram"));
+  });
+
+  test("an id with a slash that names no course is still the default course's", () => {
+    assert.deepEqual(parseScopedId("unknown/thing"), { course: DEFAULT_COURSE.id, id: "unknown/thing" });
+  });
+
+  test("no published item id contains the separator, and none changed by being placed in its course", () => {
+    const bare = packItems(VARIETY, SITUATIONS);
+    assert.deepEqual(
+      PACK_ITEMS.map((i) => i.id),
+      bare.map((i) => i.id),
+      "the default course's item ids must stay as they were stored",
+    );
+    for (const item of bare) assert.ok(!item.id.includes("/"), `${item.id} contains the scope separator`);
+    assert.equal(new Set(bare.map((i) => i.id)).size, bare.length, "item ids are unique within the course");
+  });
+
+  test("the same items in a second course share no id with the first", () => {
+    const bare = packItems(VARIETY, SITUATIONS).slice(0, 50);
+    const second = inCourse({ id: "fr-ch", pack: "x", entry: "zero" }, bare);
+    const first = new Set(inCourse(DEFAULT_COURSE, bare).map((i) => i.id));
+    for (const item of second) assert.ok(!first.has(item.id));
+    assert.equal(second[0]!.kind, bare[0]!.kind);
+  });
+});

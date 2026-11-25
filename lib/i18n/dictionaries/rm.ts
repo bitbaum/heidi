@@ -715,6 +715,7 @@ export const rm: Dictionary = {
       language: "La lingua tschernida (mo cun in conto)",
       ownKey: "Vossa atgna clav API",
       theme: "Apparientscha clera u stgira",
+      bridgeLevel: "Quant bain che Vus savais tudestg (tenor Vus)",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
       openChat: "Tgenina conversaziun era averta l'ultima giada",
@@ -891,6 +892,13 @@ export const rm: Dictionary = {
       "Concretamain: l'emprim ulteriurs dialects tudestg-svizzers, lura ina lingua ordaifer la Svizra — la medema maschina, in auter pachet linguistic. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
   },
 
+  meaning: {
+    title: "Significaziuns",
+    question: "Quant bain savais Vus tudestg?",
+    help: "Da quai dependa co che Heidi As mussa las significaziuns: per tudestg, per tudestg ed en Vossa lingua, u mo en Vossa lingua.",
+    levels: { good: "Bain", some: "In pau", none: "Nagut" },
+    change: "Quai pudais Vus midar en las configuraziuns.",
+  },
   voice: {
     speak: "Leger ad auta vusch",
     stop: "Fermar",

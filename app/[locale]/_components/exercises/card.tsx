@@ -7,6 +7,7 @@ import type { ExerciseViewProps } from "./view";
 import { Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
+import { Meaning } from "../meaning";
 
 /**
  * A card, turned over.
@@ -102,7 +103,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
               className="wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect sm:text-3xl"
             >
               {card.article && !frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
-              {card.answer}
+              {frontIsDialect ? <Meaning text={card.answer} /> : card.answer}
             </p>
             {/* The front stays visible on the back. Turning a card over and
                 losing the thing you were asked is how somebody ends up
@@ -112,7 +113,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
               className="wrap-anywhere text-base leading-relaxed text-fg-muted"
             >
               {card.article && frontIsDialect && <span>{card.article} </span>}
-              {card.prompt}
+              {frontIsDialect ? card.prompt : <Meaning text={card.prompt} />}
             </p>
           </>
         ) : (
@@ -121,7 +122,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
             className="wrap-anywhere font-heading text-3xl font-semibold leading-snug tracking-display text-fg-primary sm:text-4xl"
           >
             {card.article && frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
-            {card.prompt}
+            {frontIsDialect ? card.prompt : <Meaning text={card.prompt} />}
           </p>
         )}
 
@@ -137,7 +138,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
           </span>
           <br />
           <span lang="de" className="wrap-anywhere text-fg-muted">
-            {card.example.bridge}
+            <Meaning text={card.example.bridge} />
           </span>
         </p>
       )}

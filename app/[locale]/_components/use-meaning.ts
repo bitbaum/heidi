@@ -1,0 +1,97 @@
+"use client";
+
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useParams } from "next/navigation";
+import { createCourseStore } from "@/lib/browser/course-store";
+import { useBrowserStore } from "@/lib/browser/store";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
+import {
+  DEFAULT_BRIDGE_LEVEL,
+  decodeBridgeLevel,
+  meaningOf,
+  shownMeaning,
+  type BridgeLevel,
+  type Glossary,
+  type ShownMeaning,
+} from "@/lib/domain/meaning/meaning";
+import { glossaryOf } from "@/lib/variety/gloss";
+import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
+
+/**
+ * The learner's answer to "how good is your German?", and the glosses it may
+ * call for — the wiring around `lib/domain/meaning/meaning.ts`, which holds
+ * the rule.
+ *
+ * THE GLOSSES ARE FETCHED ONLY WHEN THEY WILL BE SHOWN: the interface
+ * language has a set AND the learner has said their German is less than
+ * good. Until both are true nothing is downloaded and every meaning renders
+ * as the bridge form, exactly as it did before glosses existed.
+ */
+export const bridgeLevelStore = createCourseStore("bridge", decodeBridgeLevel);
+
+/** One loaded set at a time: the interface language changes by navigation, rarely. */
+let loaded: { locale: string; glossary: Glossary } | null = null;
+let loading: string | null = null;
+const listeners = new Set<() => void>();
+
+function subscribe(onChange: () => void): () => void {
+  listeners.add(onChange);
+  return () => void listeners.delete(onChange);
+}
+
+function ensureGlossary(locale: string): void {
+  if (loaded?.locale === locale || loading === locale) return;
+  loading = locale;
+  void loadGlosses(ACTIVE_COURSE.id, locale)
+    .then((set) => {
+      if (loading !== locale) return;
+      loaded = set ? { locale, glossary: glossaryOf(set) } : null;
+    })
+    // Offline or a failed chunk: meanings stay in the bridge language.
+    .catch(() => undefined)
+    .finally(() => {
+      if (loading === locale) loading = null;
+      for (const l of listeners) l();
+    });
+}
+
+const NOTHING = () => null;
+
+/** The interface language of the page, from its route. */
+function useLocale(): string {
+  const { locale } = useParams<{ locale?: string }>();
+  return locale ?? "";
+}
+
+export function useBridgeLevel(): {
+  level: BridgeLevel;
+  /** Whether the learner has answered at all; false on the server and before hydration. */
+  answered: boolean;
+  /** Whether this interface language has glosses, so the question is worth asking. */
+  offered: boolean;
+  set: (level: BridgeLevel) => void;
+} {
+  const stored = useBrowserStore(bridgeLevelStore);
+  const offered = hasGlosses(ACTIVE_COURSE.id, useLocale());
+  const set = useCallback((level: BridgeLevel) => bridgeLevelStore.write(level), []);
+  return { level: stored ?? DEFAULT_BRIDGE_LEVEL, answered: stored !== null, offered, set };
+}
+
+/** How to show a bridge form to this learner, plus the language a gloss is in. */
+export function useMeaning(): { show: (bridge: string) => ShownMeaning; locale: string } {
+  const locale = useLocale();
+  const { level, offered } = useBridgeLevel();
+  const wanted = offered && level !== DEFAULT_BRIDGE_LEVEL;
+
+  useEffect(() => {
+    if (wanted) ensureGlossary(locale);
+  }, [wanted, locale]);
+
+  const glossary = useSyncExternalStore(
+    subscribe,
+    () => (wanted && loaded?.locale === locale ? loaded.glossary : null),
+    NOTHING,
+  );
+  const show = useCallback((bridge: string) => shownMeaning(meaningOf(bridge, glossary), level), [glossary, level]);
+  return { show, locale };
+}

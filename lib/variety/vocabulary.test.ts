@@ -182,7 +182,7 @@ describe("what a word says beyond its meaning", () => {
     for (const word of words) {
       if (!word.article) continue;
       assert.ok(
-        ["de", "d", "s"].includes(word.article),
+        (PACK.articles?.target ?? []).includes(word.article),
         `${word.target} claims the article "${word.article}", which this variety does not have`,
       );
     }

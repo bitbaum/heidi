@@ -761,6 +761,7 @@ export const de = {
       language: "Deine gewählte Sprache (nur mit Konto)",
       ownKey: "Dein eigener API-Schlüssel",
       theme: "Helle oder dunkle Darstellung",
+      bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",
@@ -953,6 +954,19 @@ export const de = {
       "Konkret heisst das: zuerst weitere Deutschschweizer Dialekte, danach eine Sprache ausserhalb der Schweiz — dieselbe Maschine, ein anderer Sprachsatz. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
+  /**
+   * How well the learner knows the bridge language, which decides how a
+   * meaning is shown (`lib/domain/meaning/meaning.ts`). Asked once beside the
+   * exercises and kept in the settings; only offered in an interface
+   * language that has glosses.
+   */
+  meaning: {
+    title: "Bedeutungen",
+    question: "Wie gut ist dein Deutsch?",
+    help: "Davon hängt ab, wie Heidi dir Bedeutungen zeigt: auf Deutsch, auf Deutsch und in deiner Sprache, oder nur in deiner Sprache.",
+    levels: { good: "Gut", some: "Etwas", none: "Keins" },
+    change: "Das kannst du in den Einstellungen ändern.",
+  },
   voice: {
     speak: "Vorlesen",
     stop: "Stopp",

@@ -12,6 +12,7 @@ import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
 import { scopeName } from "./scope-name";
 import { BandHeader, Shell } from "../_components/page-shell";
+import { MeaningQuestion } from "../_components/meaning";
 import { FocusPanel } from "../_components/focus-panel";
 import { PracticeChooser } from "../_components/practice-chooser";
 import { StartCard } from "../_components/session/start-card";
@@ -163,6 +164,11 @@ export default async function PracticePage({
             />
           )}
         </section>
+
+        {/* Asked once, after the start and never in front of it: which
+            language meanings are shown in. Renders nothing in an interface
+            language without glosses, or once it has been answered. */}
+        <MeaningQuestion t={dict.meaning} />
 
         {/* The learner's own situations, chosen or to choose — the one place a
             signed-out learner can tell Heidi what they need it for. After the

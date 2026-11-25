@@ -5,6 +5,7 @@ import { DISPLAY } from "@/lib/variety/display";
 import type { PracticeItem, QuestionItem, QuestionKind } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { OptionMark, PROMPT_TEXT, Verdict, ignoreKey, optionClass, person } from "./chrome";
+import { Meaning } from "../meaning";
 
 type ChoiceItem = Extract<PracticeItem, { kind: "pair" | "article" | "form" | "pick" | QuestionKind }>;
 
@@ -106,7 +107,7 @@ export function ChoiceView({ item, t, grammarT, situationsT, vocabularyT, learnT
                 </span>
               )}
               <OptionMark index={index} chose={chose} answer={choice.answer} />
-              <span {...optionLang(choice)}>{option}</span>
+              <span {...optionLang(choice)}>{optionsAreMeanings(choice) ? <Meaning text={option} /> : option}</span>
             </button>
           </li>
         ))}
@@ -138,6 +139,11 @@ function isSentences(item: ChoiceItem): boolean {
  * Zurich voice, or «halbi drüü» in a German one, is mispronouncing the
  * question it is meant to help with.
  */
+/** Whether the options are meanings in the bridge language, which follow the meaning rule. */
+function optionsAreMeanings(item: ChoiceItem): boolean {
+  return "optionsIn" in item && item.optionsIn === "bridge";
+}
+
 function optionLang(item: ChoiceItem): { lang?: string } {
   if (!("optionsIn" in item)) return { lang: DISPLAY.tag };
   if (item.optionsIn === "target") return { lang: DISPLAY.tag };
@@ -173,7 +179,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"]
           {item.prompt}
         </p>
         <p lang="de" className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
-          {item.bridge}
+          <Meaning text={item.bridge} />
         </p>
       </>
     );
@@ -189,7 +195,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"]
           {item.noun}
         </p>
         <p lang="de" className="mt-1 text-base text-fg-secondary">
-          {item.bridge}
+          <Meaning text={item.bridge} />
         </p>
       </>
     );
@@ -228,7 +234,9 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"]
       <p className="mt-1 text-base text-fg-secondary">
         <span lang={DISPLAY.tag}>{item.word}</span>
         <span aria-hidden="true"> · </span>
-        <span lang="de">{item.bridge}</span>
+        <span lang="de">
+          <Meaning text={item.bridge} />
+        </span>
         {item.subject && (
           <>
             <span aria-hidden="true"> · </span>
@@ -254,7 +262,7 @@ function QuestionPrompt({ item }: { item: QuestionItem }) {
   if (item.german) {
     return (
       <p lang="de" className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
-        {item.german}
+        <Meaning text={item.german} />
       </p>
     );
   }

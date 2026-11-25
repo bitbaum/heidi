@@ -31,8 +31,22 @@ export const GUESSABLE_AT = 0.25;
 
 type Rules = readonly { rule: string }[];
 
-function fold(text: string): string {
-  return text.normalize("NFC").trim().toLocaleLowerCase("de");
+/**
+ * What a word is measured against: the sibling's sound rules, and the locale
+ * its letters are folded by. Both are the pack's; see `yardstickOf`.
+ */
+export type Yardstick = { rules: Rules; locale: string };
+
+export function yardstickOf(pack: {
+  correspondences: Rules;
+  orthography: { locale: string };
+}): Yardstick {
+  // Only the rule itself: a correspondence also carries prose for the model.
+  return { rules: pack.correspondences.map(({ rule }) => ({ rule })), locale: pack.orthography.locale };
+}
+
+function fold(text: string, locale: string): string {
+  return text.normalize("NFC").trim().toLocaleLowerCase(locale);
 }
 
 function ratio(a: string, b: string): number {
@@ -50,11 +64,11 @@ function ruled(gloss: string, rules: Rules): string[] {
 
 export function closenessOf(
   word: { target: string; bridge: string; mistakenFor?: string },
-  rules: Rules,
+  { rules, locale }: Yardstick,
 ): Closeness {
   if (word.mistakenFor) return "trap";
-  const target = fold(word.target);
-  const glosses = word.bridge.split(/[,(;/]/).map(fold).filter(Boolean);
+  const target = fold(word.target, locale);
+  const glosses = word.bridge.split(/[,(;/]/).map((g) => fold(g, locale)).filter(Boolean);
   let best: Closeness = "far";
   for (const gloss of glosses) {
     if (gloss === target) return "same";
@@ -87,14 +101,14 @@ const WORD = /[\p{L}\p{M}'’-]+/gu;
  * the German sentence gives away. All of them guessable is level 1; up to a
  * third far is level 2; more is level 3. A rule-only word counts half.
  */
-export function sentenceLevel(target: string, bridge: string, rules: Rules): Level {
-  const words = (target.match(WORD) ?? []).map(fold);
-  const german = (bridge.match(WORD) ?? []).map(fold);
+export function sentenceLevel(target: string, bridge: string, by: Yardstick): Level {
+  const words = (target.match(WORD) ?? []).map((w) => fold(w, by.locale));
+  const german = (bridge.match(WORD) ?? []).map((w) => fold(w, by.locale));
   if (words.length === 0) return 1;
   let cost = 0;
   for (const word of words) {
     const c = german.reduce<Closeness>((best, g) => {
-      const here = closenessOf({ target: word, bridge: g }, rules);
+      const here = closenessOf({ target: word, bridge: g }, by);
       const order: Closeness[] = ["same", "close", "rule", "far"];
       return order.indexOf(here) < order.indexOf(best) ? here : best;
     }, "far");
@@ -114,9 +128,10 @@ export function sentenceLevel(target: string, bridge: string, rules: Rules): Lev
 export function ruleBehind(
   word: { target: string; bridge: string },
   rules: readonly { rule: string; bridge?: string; target?: string }[],
+  locale: string,
 ): { rule: string; example?: string } | undefined {
-  const target = fold(word.target);
-  const glosses = word.bridge.split(/[,(;/]/).map(fold).filter(Boolean);
+  const target = fold(word.target, locale);
+  const glosses = word.bridge.split(/[,(;/]/).map((g) => fold(g, locale)).filter(Boolean);
   for (const r of rules) {
     if (!parseRule(r.rule)) continue;
     if (glosses.some((gloss) => ruled(gloss, [r]).some((s) => ratio(target, s) <= GUESSABLE_AT))) {
