@@ -9,6 +9,7 @@ import { conversationById } from "@/lib/domain/conversations/store";
 import { ChatWorkspace } from "../../_components/chat/workspace";
 import { SignInToKeep } from "../sign-in-to-keep";
 import { pageMetadata } from "@/lib/config/seo";
+import { UUID } from "@/lib/http/ids";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,6 @@ export const dynamic = "force-dynamic";
  * and a cast that fails is a 500 in the server log for what is really just a
  * mistyped URL.
  */
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;

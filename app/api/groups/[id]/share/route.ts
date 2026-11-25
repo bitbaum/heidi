@@ -3,13 +3,12 @@ import { mayPost } from "../../../../../lib/domain/groups/rules.ts";
 import { groupById, membersOf } from "../../../../../lib/domain/groups/store.ts";
 import { setSharing } from "../../../../../lib/domain/teams/store.ts";
 import { allow, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
+import { UUID } from "../../../../../lib/http/ids.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
 
 export const dynamic = "force-dynamic";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * A member turns sharing with the organiser on or off — for THEMSELVES only;
