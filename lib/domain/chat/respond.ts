@@ -2,8 +2,6 @@ import {
   NoVisionLinkError,
   complete,
   completeStream,
-  freeChain,
-  usableChain,
   type HealthTracker,
 } from "@bitbaum/ai-kit";
 import type { Thread } from "@bitbaum/threadkit";
@@ -14,6 +12,7 @@ import { heidiTurn } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { byokChain, readByok } from "../model/byok.ts";
+import { chainFor } from "../model/pass-model.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
 import { partialField } from "./partial.ts";
@@ -173,6 +172,12 @@ export async function respondInThread(args: {
   locale: Locale;
   /** The caller's own key, unvalidated — `readByok` decides. */
   byok?: unknown;
+  /**
+   * The person asking holds a pass. Their turn tries the pass model first
+   * (`model/pass-model.ts`) and falls back to the free chain; their own key,
+   * when they brought one, still replaces both.
+   */
+  pass?: boolean;
   /** Inline data URLs. Only a brought key can see them. */
   pictures?: string[];
   health?: HealthTracker;
@@ -208,7 +213,7 @@ export async function respondInThread(args: {
   // on vision now and will not hand a picture to a blind link, ours or
   // theirs. The rule survives on the budget argument alone, which was always
   // the stronger half.
-  const chain = byokLinks ? byokLinks.chain : usableChain(freeChain("HEIDI"), process.env);
+  const chain = byokLinks ? byokLinks.chain : chainFor(args.pass === true);
   const env = byokLinks ? { ...process.env, ...byokLinks.env } : process.env;
   if (chain.length === 0) return { status: "unconfigured" };
 

@@ -124,3 +124,32 @@ test("the webhook's settlement for a checkout that the poll already settled is a
   );
   assert.equal(outcome.outcome, "duplicate");
 });
+
+/**
+ * A pass from a code exists on a deployment that sells nothing
+ * (`codes.ts`). `hasPass` used to answer false whenever no price was set,
+ * which would have made every redeemed code worth nothing.
+ */
+test("a pass is a pass whether or not passes are sold here", async () => {
+  const price = process.env.HEIDI_PASS_30_SATS;
+  delete process.env.HEIDI_PASS_30_SATS;
+  try {
+    assert.equal(service.paymentsState().state, "off");
+    assert.equal(service.passesEnabled(), true);
+    assert.equal(await service.hasPass("actor-2"), true);
+    assert.equal(await service.hasPass("nobody"), false);
+    assert.equal(await service.hasPass(null), false);
+  } finally {
+    process.env.HEIDI_PASS_30_SATS = price;
+  }
+});
+
+test("a request with no session holds no pass, and nothing is read to find that out", async () => {
+  const before = (await pg.query<{ n: number }>("select count(*)::int as n from entitlements")).rows[0].n;
+  assert.equal(await service.callerHasPass(new Request("https://heidi.invalid/api/chat", { method: "POST" })), false);
+  assert.equal(
+    await service.callerHasPass(new Request("https://heidi.invalid/api/chat", { method: "POST", headers: { cookie: "heidi_locale=de" } })),
+    false,
+  );
+  assert.equal((await pg.query<{ n: number }>("select count(*)::int as n from entitlements")).rows[0].n, before);
+});

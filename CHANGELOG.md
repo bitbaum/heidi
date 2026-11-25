@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-26
+
+- Pass codes: a pass can start from a code. Whoever runs Heidi issues one code per person, each person redeems theirs on the pass page, and a code adds its days to the end of a running pass. The page takes a code whether or not passes are sold for Bitcoin.
+- For organisations: a card that says how a team gets passes, with a button that writes to us. No price is printed; none is set for organisations.
+- Fixed: a pass tripled the chat allowance only in the chat without saved conversations; in saved conversations the open limit applied. It is now three times as much in both.
+- Heidi can answer pass holders with a stronger language model. None is switched on yet; the pass page says so only once one is.
+
 ## 2026-11-25
 
 - Design: the home page opens with a picture, one button and the chat as a card; a returning learner sees one greeting card; dark mode is softer; on a phone the header is the name, the account and one menu (#347, #348, #353).

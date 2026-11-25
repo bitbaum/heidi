@@ -9,6 +9,9 @@ import type { Plan } from "@bitbaum/paykit/checkout";
  * copied by hand anywhere. No price is written here either: a price in the
  * code is a claim nobody decided.
  *
+ * A pass also starts from a code the owner issued (`lib/pay/codes.ts`). That
+ * needs nothing from this file: no price, no payee, no OrangeCat.
+ *
  * TWO THINGS HANG ON THIS FILE.
  *
  * 1. THE LINK: the button on /pass that opens the payee's public page on
@@ -100,7 +103,10 @@ export function paymentsConfig(env: Env = process.env): PaymentsConfig | null {
 }
 
 /**
- * What a pass changes. One thing, and it is real: the chat allowance.
- * Everything else in Heidi is the same with and without a pass.
+ * What a pass changes: the chat allowance, by this factor, in the open chat
+ * and in saved conversations (`lib/domain/limits.ts`); and, where the
+ * deployment names one, the model that answers first
+ * (`lib/domain/model/pass-model.ts`). Everything else in Heidi is the same
+ * with and without a pass.
  */
 export const PASS_CHAT_MULTIPLIER = 3;

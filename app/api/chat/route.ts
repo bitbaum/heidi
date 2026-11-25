@@ -59,10 +59,10 @@ export function sanitise(raw: unknown): ChatMessage[] {
 export async function POST(request: Request) {
   // Before the body is even read: each call spends from a free-tier budget
   // shared with every other visitor, so the ceiling protects them, not us.
-  // A pass triples the allowance, and is the only thing it changes. Looked up
-  // only when payments are switched on, so nothing is added to a request
-  // while they are off.
-  const pass = await callerHasPass();
+  // A pass triples the allowance, and its holder's turn tries the pass model
+  // first (`lib/domain/model/pass-model.ts`). Looked up only for a request
+  // that carries a session, so nothing is added to an anonymous one.
+  const pass = await callerHasPass(request);
   const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
   if (!allowed.allowed) return tooMany(allowed);
 
@@ -124,6 +124,7 @@ export async function POST(request: Request) {
     messages,
     locale: reader,
     byok,
+    pass,
     pictures,
     health: llmHealth,
     signal: request.signal,

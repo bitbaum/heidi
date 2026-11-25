@@ -54,9 +54,13 @@
         {
           "file": "lib/pay/store.ts",
           "symbols": ["EntitlementStore"]
+        },
+        {
+          "file": "lib/pay/codes.ts",
+          "symbols": ["extendEntitlement"]
         }
       ],
-      "note": "Passes paid in Bitcoin to Heidi's OrangeCat project. The provider, the webhook signature, the entitlement arithmetic and once-only settlement are the package's; Heidi owns config (lib/config/payments.ts), storage and words."
+      "note": "Passes paid in Bitcoin to Heidi's OrangeCat project. The provider, the webhook signature, the entitlement arithmetic and once-only settlement are the package's; Heidi owns config (lib/config/payments.ts), storage and words. Pass codes (lib/pay/codes.ts) grant through the package's extendEntitlement; issuing and redeeming a code moves no money and asks no provider, so it is Heidi's until a second product needs it."
     },
     "design": {
       "package": "@bitbaum/design-tokens",
@@ -73,6 +77,10 @@
         {
           "file": "lib/domain/chat/respond.ts",
           "symbols": ["complete", "completeStream"]
+        },
+        {
+          "file": "lib/domain/model/pass-model.ts",
+          "symbols": ["freeChain", "usableChain"]
         }
       ]
     },
