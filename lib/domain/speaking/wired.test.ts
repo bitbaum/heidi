@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { spokenVarieties } from "./varieties.ts";
 import { VARIETY } from "../../variety/active.ts";
 
@@ -31,7 +31,15 @@ import { VARIETY } from "../../variety/active.ts";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
-const PRACTICE = "../../../app/[locale]/_components/speaking-practice.tsx";
+/**
+ * The practice screen is one composition and its pieces
+ * (`_components/speaking/*`): the joins asserted here run across them, so
+ * they are read as one text. Moving a line between pieces must not be able
+ * to hide a broken join.
+ */
+const PIECES = new URL("../../../app/[locale]/_components/speaking/", import.meta.url);
+const practiceSurface = () =>
+  [read("../../../app/[locale]/_components/speaking-practice.tsx"), ...readdirSync(PIECES).filter((f) => /\.tsx?$/.test(f)).sort().map((f) => readFileSync(new URL(f, PIECES), "utf8"))].join("\n");
 const RECORDER = "../../../app/[locale]/_components/use-recorder.ts";
 
 test("the pack's own capability declarations reach the practice screen", () => {
@@ -40,7 +48,7 @@ test("the pack's own capability declarations reach the practice screen", () => {
   const display = read("../../variety/display.ts");
   assert.match(display, /spokenVarieties\(VARIETY\)/, "DISPLAY does not project the practice varieties");
 
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(practice, /DISPLAY\.practice/, "the practice screen does not read the projected varieties");
   // The IMPORT, not the word: this file's own prose names `variety/active` to
   // explain why it may not be imported, and a bare substring match would fail
@@ -53,7 +61,7 @@ test("the pack's own capability declarations reach the practice screen", () => {
 });
 
 test("the transcript measures are called by something a learner can reach", () => {
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(practice, /measureSpoken\(/, "nothing computes the rate pair");
   assert.match(practice, /spokenNotes\(/, "nothing turns it into sentences");
 
@@ -119,7 +127,7 @@ test("the recorder asks for the capture the measurement needs and stops by itsel
 });
 
 test("the take can be heard again in both varieties, from memory, with its pauses drawn", () => {
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   const playback = read("../../../app/[locale]/_components/take-playback.tsx");
   assert.match(practice, /<TakePlayback[^>]*url=\{recorder\.playbackUrl\}/, "the practice screen does not mount the playback");
   assert.doesNotMatch(practice, /transcribes &&[^\n]*<TakePlayback/, "playback must not depend on the variety");
@@ -128,7 +136,7 @@ test("the take can be heard again in both varieties, from memory, with its pause
 });
 
 test("the upload is gated on the mode the take was recorded in", () => {
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(
     practice,
     /if \(!audio \|\| !takeId \|\| !transcribes\) return;/,
@@ -142,7 +150,7 @@ test("the upload is gated on the mode the take was recorded in", () => {
 });
 
 test("the privacy line describes the mode the learner is actually in", () => {
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(
     practice,
     /transcribes \? t\.privacyTranscribed : t\.privacy/,

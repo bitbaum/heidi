@@ -1485,18 +1485,22 @@ forms in a transcript, which is the one that is easy to get wrong and silently
 ruins the feature: §7.4 says recognition transcribes dialect into Standard
 German, so a learner who said `isch` and `nöd` perfectly gets back `ist` and
 `nicht` and would be corrected, confidently and in detail, for being right. So
-speech is not variety-checked at any level, and the three silences — you turned
-this off, this cannot be judged, you made no mistakes — are told apart rather
-than collapsed into a blank space.
+speech is not variety-checked at any level.
 
-**Two correction surfaces, and they disagree on purpose.** `feedback.ts` judges
-a spoken take the learner WROTE DOWN, and keeps only `foreign` findings: an
-`unattested` finding is orthographic and there is no way to say a `ß`.
-`lib/voice/correction.ts` judges typed text, where orthography is exactly what
-the learner produced and `unattested` is the most certain judgement available,
-so its default keeps that and nothing else. Same gate, two surfaces, two
-defensible mappings. Both files say so, because the next person to meet them
-will reasonably assume one is a copy of the other.
+**One correction surface.** `feedback.ts` judges a spoken take the learner
+WROTE DOWN, and keeps only `foreign` findings: an `unattested` finding is
+orthographic and there is no way to say a `ß`. `lib/voice/correction.ts` holds
+the setting and its three levels. A second mapping for typed text
+(`corrections`, with its three named silences) was written, tested and never
+called by any screen; it was removed on 2026-11-25 rather than kept as an
+engine nothing runs.
+
+**The practice screen is a composition** (`speaking-practice.tsx`) of pieces
+under `_components/speaking/`: `use-take.ts` (the variety, the recorder, what
+was measured and typed), `use-heard.ts` (the one upload and what came back),
+and the views `variety-switch`, `record-control`, `said-panel`, `take-figures`,
+`heard-analysis`, `progress-strip` and `history`. The wired tests read all of
+them as one text, so moving a line between pieces cannot hide a broken join.
 
 **Built: where to hear it, as a register.** The recordings the listening lab
 waits on do not exist yet. The largest source of dialect exposure in the world

@@ -35,7 +35,8 @@ test("something actually reads the correction level", () => {
 });
 
 test("the browser sends it, or the route can only ever see the default", () => {
-  const client = read("../../app/[locale]/_components/speaking-practice.tsx");
+  // The request is made in the take hook; the button is in the words panel.
+  const client = read("../../app/[locale]/_components/speaking/use-take.ts") + read("../../app/[locale]/_components/speaking/said-panel.tsx");
   assert.match(client, /correction: voice\.settings\.correction/, "the take request omits the correction level");
 });
 
@@ -69,7 +70,8 @@ test("a Standard German take is not judged as failed dialect", () => {
   // and a rewrite into Zurich German. Both ends have to be joined, and the
   // variety has to be read BEFORE the gate, for the same reason `off` is.
   const route = read("../../app/api/speaking/take/route.ts");
-  const client = read("../../app/[locale]/_components/speaking-practice.tsx");
+  // The request is made in the take hook; the button is in the words panel.
+  const client = read("../../app/[locale]/_components/speaking/use-take.ts") + read("../../app/[locale]/_components/speaking/said-panel.tsx");
   assert.match(client, /variety: varietyId,\s+locale,/, "the take request omits the practice variety");
   assert.match(client, /varietyId === "target" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the dialect check is offered outside the dialect mode");
   const stop = route.indexOf('takeVariety(variety) !== "target"');
