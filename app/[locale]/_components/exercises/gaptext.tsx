@@ -6,6 +6,7 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { Verdict } from "./chrome";
 import { Actions, PRIMARY } from "./actions";
+import { Meaning } from "../meaning";
 
 /**
  * A passage with its words taken out, and the words offered back.
@@ -78,7 +79,7 @@ export function GapTextView({ item, t, grammarT, situationsT, vocabularyT, learn
                 )}
               </p>
               <p lang="de" className="wrap-anywhere text-sm leading-snug text-fg-muted">
-                {line.bridge}
+                <Meaning text={line.bridge} />
               </p>
             </li>
           );

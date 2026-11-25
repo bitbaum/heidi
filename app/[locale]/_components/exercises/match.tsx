@@ -5,6 +5,7 @@ import { DISPLAY } from "@/lib/variety/display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { Verdict } from "./chrome";
+import { Meaning } from "../meaning";
 
 /**
  * Four words, four meanings, joined up — the one exercise here that is
@@ -113,7 +114,7 @@ export function MatchView({ item, t, grammarT, situationsT, vocabularyT, learnT,
                   className={tileClass(isSolved, false, wrong === index)}
                 >
                   <span lang="de" className="wrap-anywhere">
-                    {bridge}
+                    <Meaning text={bridge} />
                   </span>
                 </button>
               </li>

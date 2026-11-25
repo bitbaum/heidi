@@ -2,6 +2,7 @@
 
 import { plainTextForSpeech } from "@bitbaum/chatkit";
 import type { Dictionary } from "@/lib/i18n";
+import { claimText, NO_VOICE } from "@/lib/voice/variety";
 import { useSpeech } from "../use-speech";
 import { useVoiceSettings } from "../use-voice-settings";
 
@@ -98,8 +99,8 @@ export function Speak({ text, t, dialect = false }: { text: string; t: Dictionar
           role={failed || noVoice ? "status" : undefined}
           className="max-w-measure text-caption leading-snug text-fg-muted"
         >
-          {t.claim[speech.claim]}
-          {speaking && dialect && speech.claim !== "none" && ` ${t.dialectCaveat}`}
+          {claimText(t.claim, speech.claim)}
+          {speaking && dialect && speech.claim !== NO_VOICE && ` ${t.dialectCaveat}`}
         </span>
       )}
     </span>

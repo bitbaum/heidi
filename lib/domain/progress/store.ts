@@ -1,9 +1,10 @@
-import { and, desc, eq, inArray, max, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, max, ne, or, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { certificates, progressDevices } from "../../db/schema.ts";
 import { decodeModel, type LearnerModel } from "../practice/model.ts";
 import type { SituationStrength } from "../practice/situation-strength.ts";
-import { SYNC_KEYS, type SyncKey } from "./sync.ts";
+import { LEARNER_KEYS, SYNC_KEYS, type SyncKey } from "./sync.ts";
+import type { Course } from "../../course/registry.ts";
 
 export type DeviceRecords = {
   device: string;
@@ -12,11 +13,17 @@ export type DeviceRecords = {
 };
 
 /** This learner's OTHER devices, each with its records. */
-export async function otherDevices(actorId: string, deviceId: string): Promise<DeviceRecords[]> {
+export async function otherDevices(actorId: string, deviceId: string, course: Course): Promise<DeviceRecords[]> {
   const rows = await db
     .select()
     .from(progressDevices)
-    .where(and(eq(progressDevices.actorId, actorId), ne(progressDevices.deviceId, deviceId)));
+    .where(
+      and(
+        eq(progressDevices.actorId, actorId),
+        ne(progressDevices.deviceId, deviceId),
+        or(eq(progressDevices.course, course.id), inArray(progressDevices.key, [...LEARNER_KEYS])),
+      ),
+    );
   const byDevice = new Map<string, DeviceRecords>();
   for (const r of rows) {
     const key = r.key as SyncKey;
@@ -37,16 +44,18 @@ export async function otherDevices(actorId: string, deviceId: string): Promise<D
 export async function putRecords(
   actorId: string,
   deviceId: string,
+  course: Course,
   values: Partial<Record<SyncKey, unknown>>,
 ): Promise<void> {
   for (const [key, value] of Object.entries(values)) {
     await db
       .insert(progressDevices)
-      .values({ actorId, deviceId, key, value })
+      .values({ actorId, deviceId, key, value, course: course.id })
       .onConflictDoUpdate({
         target: [progressDevices.actorId, progressDevices.deviceId, progressDevices.key],
         set: {
           value,
+          course: course.id,
           updatedAt: sql`CASE WHEN ${progressDevices.value} = excluded.value THEN ${progressDevices.updatedAt} ELSE now() END`,
         },
       });
@@ -89,11 +98,13 @@ export async function forget(actorId: string, deviceId?: string): Promise<void> 
 }
 
 /** Every device's learner model for this learner — the certificate's evidence. */
-export async function deviceModels(actorId: string): Promise<LearnerModel[]> {
+export async function deviceModels(actorId: string, course: Course): Promise<LearnerModel[]> {
   const rows = await db
     .select({ value: progressDevices.value })
     .from(progressDevices)
-    .where(and(eq(progressDevices.actorId, actorId), eq(progressDevices.key, "model")));
+    .where(
+      and(eq(progressDevices.actorId, actorId), eq(progressDevices.key, "model"), eq(progressDevices.course, course.id)),
+    );
   return rows.map((r) => decodeModel(JSON.stringify(r.value)));
 }
 
@@ -104,17 +115,24 @@ export type Certificate = typeof certificates.$inferSelect;
  * this size — asking twice is one certificate, and a scene that has grown
  * since gets a new one that says so.
  */
-export async function issueCertificate(actorId: string, s: SituationStrength): Promise<Certificate> {
+export async function issueCertificate(actorId: string, course: Course, s: SituationStrength): Promise<Certificate> {
   const [existing] = await db
     .select()
     .from(certificates)
-    .where(and(eq(certificates.actorId, actorId), eq(certificates.sceneId, s.scene), eq(certificates.askable, s.askable)))
+    .where(
+      and(
+        eq(certificates.actorId, actorId),
+        eq(certificates.course, course.id),
+        eq(certificates.sceneId, s.scene),
+        eq(certificates.askable, s.askable),
+      ),
+    )
     .orderBy(desc(certificates.issuedAt))
     .limit(1);
   if (existing) return existing;
   const [row] = await db
     .insert(certificates)
-    .values({ actorId, sceneId: s.scene, askable: s.askable, held: s.held, stuck: s.stuck })
+    .values({ actorId, course: course.id, sceneId: s.scene, askable: s.askable, held: s.held, stuck: s.stuck })
     .returning();
   return row;
 }

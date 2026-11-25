@@ -10,6 +10,7 @@ import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
 import { fill } from "@/lib/i18n/fill";
 import { compareWords } from "@/lib/domain/practice/compare";
+import { Meaning } from "../meaning";
 
 /**
  * Write it in Zurich German.
@@ -87,7 +88,7 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
           It was painted in the dialect's while `PROMPT_TEXT` carried a colour;
           now each view states its own beside the `lang` that says why. */}
       <p lang="de" className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
-        {translate.prompt}
+        <Meaning text={translate.prompt} />
       </p>
 
       {shown ? (
@@ -216,6 +217,6 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
 
 /** Only once something was typed; an empty answer is "not attempted", not "missing everything". */
 function shownComparison(wrote: string, answer: string) {
-  return wrote.trim() ? compareWords(wrote, answer) : { missing: [], differs: [] };
+  return wrote.trim() ? compareWords(wrote, answer, DISPLAY.spelling) : { missing: [], differs: [] };
 }
 

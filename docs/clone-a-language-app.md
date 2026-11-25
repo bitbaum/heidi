@@ -1,5 +1,7 @@
 # Cloning Heidi into a sibling language app
 
+Last verified: 2026-11-25
+
 How to make a second app from this one that teaches a different language or
 variety: French for people arriving in Romandie, say, under its own name.
 The steps are in the order they have to happen. Every path below exists in
@@ -14,15 +16,25 @@ A clone changes two of them and none of the third.
 | Layer | What it is | Where it lives | A clone |
 | --- | --- | --- | --- |
 | **Packages** | behaviour every bitbaum app shares | `@bitbaum/*` in `package.json`; `package-plan.json` says which file binds which | changes nothing |
-| **Config** | small typed values that name this product | `lib/config/`, `lib/variety/active.ts`, `lib/situations/active.ts`, `lib/i18n/locales.ts`, the environment | edits a handful of lines |
-| **Content** | the language itself and the words on the pages | `lib/variety/packs/`, `lib/situations/packs/`, `lib/domain/practice/templates/authored/`, `lib/i18n/dictionaries/`, `content/essays/`, `lib/listening/`, `lib/research/` | is written new |
+| **Config** | small typed values that name this product | `lib/config/`, `lib/course/registry.ts`, `lib/variety/active.ts`, `lib/situations/active.ts`, `lib/i18n/locales.ts`, the environment | edits a handful of lines |
+| **Content** | the language itself and the words on the pages | `lib/variety/packs/` (with `packs/glosses/`), `lib/situations/packs/`, `lib/domain/practice/templates/authored/`, `lib/i18n/dictionaries/`, `content/essays/`, `lib/listening/`, `lib/research/` | is written new |
 
 The engine between config and content (`lib/variety/`, `lib/domain/`,
 `app/`) reads a pack through a typed contract and does not know which
 language it is teaching. That is tested: `lib/variety/packs/uk.ts` is a
 second, deliberately small pack, and the contract suites
-(`lib/variety/check.test.ts`, `lib/situations/contract.test.ts`) run over
-every pack, so a Zurich assumption in the engine fails there.
+(`lib/variety/check.test.ts`, `lib/variety/declared.test.ts`,
+`lib/situations/contract.test.ts`) run over every pack, so a Zurich
+assumption in the engine fails there. `lib/variety/leak.test.ts` reads the
+engine's string literals for names of the variety and for words of the
+taught language, and holds both counts to a baseline that may only fall.
+
+A clone is one way to get a second language. The other is a second
+**course** in this repository: `lib/course/registry.ts` lists courses, every
+stored record names its course, and item ids are unique across courses
+(HEIDI.md §4, "Courses"). Only one course is listed and nothing chooses
+between courses yet, so today a second language still means the steps
+below.
 
 ## What stays in packages
 
@@ -74,7 +86,8 @@ deployment.
 
 | File | What to change |
 | --- | --- |
-| `lib/variety/active.ts` | export the new pack as `VARIETY` |
+| `lib/course/registry.ts` | the one entry of `COURSES`: a permanent `id`, the pack's `tag`, and `entry` (`sibling` when the learner comes from a close language, `zero` when from nothing) |
+| `lib/variety/active.ts` | put the new pack in `SHIPPED_PACKS`; `VARIETY` is resolved from the registry |
 | `lib/situations/active.ts` | list the new situation packs in `ALL` (they are filtered by `VARIETY.tag`) |
 
 ### 4. Which languages the site speaks
@@ -102,9 +115,16 @@ product leans on them:
 | `learner` | who this is for and which skill comes first; the front door reads `priority[0]` |
 | `correspondences` | the sound and spelling shifts worth showing on the share card and the home page |
 | `rules`, `leaks` | what makes a form wrong for this variety; this is what "every answer is checked" means, so an empty list is an unchecked product |
-| `orthography` | whether there is a standard spelling (decides if a variant is an error) |
+| `orthography` | whether there is a standard spelling (decides if a variant is an error), the `locale` its text is case-folded by, and, only without a standard, the `respellings` that are one word written two ways |
 | `grammar`, `vocabulary`, `explains` | the reference pages and most of the exercises |
-| `capabilities`, `speech` | what a computer can honestly do with this language: transcription, synthesis, and what the page must refuse to claim |
+| `articles`, `persons`, `personOf`, `vocabularyGroups` | the pack's own closed sets: its articles and which one a bridge article reads as, the person labels its paradigms use and the grammatical person behind each, its word groups in display order. An entry may only use what is declared here; a variety without articles leaves `articles` out |
+| `bridges[].writing`, `toneExample` | the lines of the model's prompt that are about this language |
+| `capabilities`, `speech` | what a computer can honestly do with this language: transcription, synthesis (`speech.voices` ranks the device voices that may read it, each with the claim the page makes), and what the page must refuse to claim |
+| `level` on a word, a line or a topic | only for an `entry: "zero"` course: the CEFR band each item's level is read from. A `sibling` course measures the distance from the sibling and ignores it |
+
+A person label, a word group and a voice claim are keys the dictionaries
+render (`practice.persons`, `vocabulary.groups`, `voice.claim`), so each new
+one needs its word in every interface language; tests name the missing one.
 
 Every entry that is a claim about the language needs a source in
 `lib/research/sources.ts`; the vocabulary's sources are named in the pack
@@ -117,6 +137,17 @@ Every entry that is a claim about the language needs a source in
 - `lib/domain/practice/templates/authored/`: hand-written questions.
   `lib/domain/practice/templates/README.md` explains the format. Questions
   generated from the pack (articles, forms, vocabulary) need nothing written.
+
+### 6a. Meanings in the reader's language (content, optional)
+
+`lib/variety/packs/glosses/<course>.<locale>.ts`, typed by `GlossSet` in
+`lib/variety/gloss.ts` and registered in `packs/glosses/index.ts`. A gloss
+is keyed by the bridge form the course gives as the meaning, in three
+sections (`vocabulary`, `phrases`, `authored`), and the set states who wrote
+it and whether anybody reviewed it. A course without a set for a language
+shows meanings in the bridge language there, and the question «how good is
+your German?» is not asked. `pnpm run glosses:coverage` prints what is
+covered; `packs/glosses/glosses.test.ts` refuses a key no entry carries.
 
 ### 7. The words on the pages (content)
 
@@ -141,7 +172,10 @@ Every entry that is a claim about the language needs a source in
 
 Browser storage keys and the locale cookie carry this product's name
 (`heidi.*` in `lib/browser/stores.ts`, and the `heidi_locale` cookie set where a
-bare path is redirected to a language).
+bare path is redirected to a language). The stores that hold course progress
+are listed once, in `lib/course/stored.ts`, each with the `.v1` key it had
+before courses existed; a new product has no such history and can drop the
+`legacy` entries.
 Two apps on different hosts do not collide, so renaming is optional; if you
 do, change them in one commit with the privacy page's `where` values.
 
@@ -150,7 +184,10 @@ do, change them in one commit with the privacy page's `where` values.
 `.env.example` lists every variable with what it switches on; the app runs
 with none of them and hides what is not configured. A clone needs its own
 `DATABASE_URL` and `BETTER_AUTH_SECRET`, and applies the migrations in
-`drizzle/` unchanged.
+`drizzle/` unchanged, then adds one of its own: `progress_devices`,
+`certificates` and `entitlements` have a `course` column whose default is
+this repository's course id (`drizzle/0015_course.sql`), and a clone changes
+that default to its own.
 
 ### 10. Prove it, then ship
 
@@ -182,3 +219,11 @@ Stated so nobody discovers it on the day:
 - **Two test files assert Zurich facts** (`lib/variety/zurich-name.test.ts`,
   `lib/variety/neighbours.test.ts`). They belong to the Zurich pack; a clone
   replaces them with the equivalents for its own variety.
+- **The hand-written questions**, including how the clock is said
+  (`lib/domain/practice/templates/authored/clock.ts`), are one course's
+  content in a folder beside the engine. They are written new, not
+  configured.
+- **A second course in the same deployment.** The registry, the stored
+  records and the item ids are ready for one; choosing a course in the
+  interface, a wider primary key on `progress_devices`, and level names
+  worded for a course entered from zero are not built.

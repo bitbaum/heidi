@@ -12,6 +12,7 @@ import { explanationFor } from "@/lib/domain/practice/explanation";
 import { answerOf, questionOf } from "@/lib/domain/practice/answer";
 import type { DisplayPhrase } from "@/lib/situations/display";
 import { SessionLink } from "../session/links";
+import { Meaning } from "../meaning";
 
 /**
  * What a learner sees after answering: why, where it lives, and what next.
@@ -87,7 +88,9 @@ export function Explanation({
             <p className="text-sm leading-relaxed">
               <span className="text-fg-muted">{x.listenTitle}: </span>
               <span lang={DISPLAY.tag} className="font-medium text-dialect">«{e.listen.word}»</span>{" "}
-              <span lang="de" className="text-fg-secondary">= {e.listen.means}</span>
+              <span lang="de" className="text-fg-secondary">
+                = <Meaning text={e.listen.means} />
+              </span>
             </p>
           )}
           {e.lesson && (
@@ -143,7 +146,10 @@ export function Explanation({
               {e.word.article ? `${e.word.article} ` : ""}
               {e.word.target}
             </span>
-            <span lang="de" className="text-fg-secondary"> — {e.word.bridge}</span>
+            <span lang="de" className="text-fg-secondary">
+              {" — "}
+              <Meaning text={e.word.bridge} />
+            </span>
           </p>
           {e.word.mistakenFor && (
             <p lang="de" className="mt-1 text-sm text-fg-muted">
@@ -242,7 +248,9 @@ function Line({ phrase, quiet = false }: { phrase: DisplayPhrase; quiet?: boolea
       <p lang={DISPLAY.tag} className={`text-sm leading-snug ${quiet ? "text-fg-secondary" : "font-medium text-dialect"}`}>
         {phrase.target}
       </p>
-      <p lang="de" className="text-sm leading-snug text-fg-muted">{phrase.bridge}</p>
+      <p lang="de" className="text-sm leading-snug text-fg-muted">
+        <Meaning text={phrase.bridge} />
+      </p>
     </li>
   );
 }

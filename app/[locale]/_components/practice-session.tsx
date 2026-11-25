@@ -6,7 +6,8 @@ import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
 import { DISPLAY } from "@/lib/variety/display";
 import { useStoreWriter } from "@/lib/browser/store";
-import { recallItems } from "@/lib/domain/practice/generate";
+import { inCourse, recallItems } from "@/lib/domain/practice/generate";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { inMode, sessionSize, type Mode } from "@/lib/domain/practice/mode";
 import { QuestionCard } from "./exercises/question-card";
 import { CloseLink } from "./session/links";
@@ -29,6 +30,7 @@ import { readHistoryView, readMemoryView, readModelView, useHistoryView, useMemo
 import { SittingCelebration } from "./sitting-celebration";
 import { Momentum } from "./exercises/chrome";
 import { seeded } from "@/lib/domain/practice/random";
+import { Meaning } from "./meaning";
 
 /**
  * A practice sitting, on the session screen (`session/frame.tsx`) — the first
@@ -162,7 +164,7 @@ export function PracticeSession({
   /** `fresh` for "Nochmals"; otherwise a sitting left half way is picked up again. */
   const build = useCallback((fresh: boolean) => {
     historyAtBuild.current = readHistoryView();
-    const own = includeSaved ? recallItems(saved.words).filter((item) => inMode(item, mode)) : [];
+    const own = includeSaved ? inCourse(ACTIVE_COURSE, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
     const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...own], new Date());
     const next = back ?? {
       session: orderSession({
@@ -428,7 +430,7 @@ function Done({
                 </span>
                 {recapOf(item).german && (
                   <span lang="de" className="text-base text-fg-secondary">
-                    {recapOf(item).german}
+                    <Meaning text={recapOf(item).german!} />
                   </span>
                 )}
                 <Trace item={item} t={t} locale={locale} compact />

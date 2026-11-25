@@ -2,6 +2,7 @@ import { EMPTY_MODEL, type LearnerModel, type Trace, modelFrom } from "../practi
 import type { History } from "../practice/history.ts";
 import type { Memory } from "../practice/memory.ts";
 import { EMPTY_STREAK, type Streak } from "./streak.ts";
+import { courseById, DEFAULT_COURSE, type Course } from "../../course/registry.ts";
 
 /**
  * Progress on more than one device — how the pieces combine.
@@ -36,6 +37,28 @@ import { EMPTY_STREAK, type Streak } from "./streak.ts";
 
 export type SyncKey = "model" | "history" | "memory" | "streak" | "saved" | "focus";
 export const SYNC_KEYS: readonly SyncKey[] = ["model", "history", "memory", "streak", "saved", "focus"];
+
+/**
+ * The records that are about the PERSON rather than a course: practising any
+ * course on a day keeps the same streak going. Every other key is one
+ * course's record and is only ever combined with the same course's.
+ */
+export const LEARNER_KEYS: readonly SyncKey[] = ["streak"];
+
+/**
+ * The request header that names the course a device is syncing.
+ *
+ * A header beside `x-heidi-device`, and optional: a tab opened before courses
+ * existed sends none and is syncing the default course, which is the only
+ * one it could have been practising.
+ */
+export const COURSE_HEADER = "x-heidi-course";
+
+/** The course a sync request is about, or null when it names one this build does not have. */
+export function courseOfRequest(request: Request): Course | null {
+  const named = request.headers.get(COURSE_HEADER);
+  return named === null ? DEFAULT_COURSE : (courseById(named) ?? null);
+}
 
 function addTraces(a: Record<string, Trace>, b: Record<string, Trace>): Record<string, Trace> {
   const out: Record<string, Trace> = { ...a };

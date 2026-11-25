@@ -217,12 +217,17 @@ matter is the problem. The right answer falls out of §2: if the product is
 *variety* is a parameter and the *engine* is general.
 
 ```
+lib/course/
+  registry.ts    THE LIST — the courses, the default one, the active one
+  stored.ts      what the browser keeps, by course
 lib/variety/
   pack.ts        the contract — what any variety must declare
   check.ts       the deterministic gate, generic over packs
-  active.ts      THE SEAM — one line saying which variety this build teaches
+  active.ts      THE SEAM — resolves the active course's pack
+  gloss.ts       meanings in the reader's language, per course and language
   packs/gsw-zh.ts  Zurich German   (Heidi)
   packs/uk.ts      Ukrainian       (the contract's second instance)
+  packs/glosses/   one gloss file per course and interface language
 ```
 
 **The house rule that keeps it honest:** nothing outside `lib/variety/packs/`
@@ -232,7 +237,64 @@ has a gate: `lib/variety/leak.test.ts` reads every string literal in `lib/`
 outside the packs (and the seams, the dictionaries, the register and the
 deployment's own config) and pins the count per file to a baseline that may
 only fall. The baseline IS the to-do list for the next product: each row is a
-file that still knows which language it teaches.
+file that still knows which language it teaches. Since 2026-11-25 the same
+test has a second pass for the language itself: it asks the shipped packs
+what their words look like and fails on one of them in engine code, which is
+how `["de", "d", "s"]` in the question generator and «Velo not Fahrrad» in
+the prompt builder were found and moved.
+
+### Courses (2026-11-25)
+
+*Decided by the owner:* Heidi becomes the place to learn the languages of
+Switzerland. So the engine holds several **courses**, where a course is a
+taught variety explained in the learner's language, and only one exists
+today.
+
+- **One registry.** `lib/course/registry.ts` lists the courses as `{ id,
+  pack, entry }`: a permanent id, the tag of the variety pack, and how a
+  learner enters (`sibling`: from a close language they already have;
+  `zero`: from nothing). `lib/variety/active.ts` resolves the active
+  course's pack, so every importer of `VARIETY` is unchanged.
+- **Every stored record names its course.** Browser stores that hold course
+  progress (learner model, schedule, history, the sitting in progress, kept
+  words, chosen situations, the other devices' records, and the answer to
+  «Wie gut ist dein Deutsch?») are written as `{ v: 2, courses: { <id>:
+  value } }` under `.v2` keys (`lib/course/stored.ts`). A value under the old
+  `.v1` key is read as the Zurich course and never rewritten in place: a tab
+  still running the old code would otherwise read "no progress" and write
+  that over everything. `progress_devices`, `certificates` and
+  `entitlements` have a `course` column defaulting to the Zurich course.
+  `lib/course/stored.test.ts` fails when a new device store or table has not
+  been placed as a course record or as not one.
+- **Item ids are unique across courses** (`scopedId`): the default course's
+  ids are bare and unchanged (`article:tram`), any other course's are
+  prefixed (`fr-ch/article:tram`).
+- **Where an item's level comes from is the course's choice**
+  (`lib/domain/practice/levels.ts`). A `sibling` course measures the
+  distance from the sibling language, as Zurich always has; a `zero` course
+  reads a CEFR band declared on the word, the line or the topic.
+- **The pack declares its forms.** Articles and the bridge's, the person
+  labels of its paradigms, its vocabulary groups, the locale its text is
+  case-folded by, the respellings that are one word (applied only without a
+  standard orthography), the device voices that may read it, and the lines
+  of the prompt that are about its bridge. A contract test over every pack
+  (`lib/variety/declared.test.ts`) refuses a value the pack did not declare.
+- **A meaning has a gloss.** `lib/domain/meaning/meaning.ts` holds the one
+  rule: a learner whose German is good sees the German meaning, as before
+  and by default; «etwas» adds the gloss in their interface language;
+  «keins» shows the gloss alone; without a gloss the German is always
+  shown. Glosses live in `lib/variety/packs/glosses/<course>.<locale>.ts`,
+  keyed by the German the course gives, are fetched only for a reader who
+  needs them, and say in their own data who wrote them and that nobody has
+  reviewed them. English, French, Italian and Russian exist for every word
+  and scene line; Romansh does not, because nobody here can vouch for one.
+
+What is NOT done, so nobody assumes it: there is one course and no way to
+choose another; the primary key of `progress_devices` does not include the
+course and has to be widened, in its own migration, when a second course
+exists; the meaning texts of the hand-written questions have no glosses yet
+(`pnpm run glosses:coverage` prints the exact numbers); and the level names
+a learner sees are still worded for a sibling course.
 
 ### Which product is next, and in what order
 
@@ -262,8 +324,9 @@ every product gets, and the list grows by one line so the next one does not.
    reads the pack and needs no edit: `accepted.ts` already takes the caption
    languages from `bridges`, the question language from the sibling, the
    recogniser's tag from the sibling.
-2. **Two seams.** `lib/variety/active.ts` names the pack; `lib/situations/
-   active.ts` keeps only the scenes that declare its tag.
+2. **Two seams.** `lib/course/registry.ts` lists the course and
+   `lib/variety/active.ts` ships its pack; `lib/situations/active.ts` keeps
+   only the scenes that declare its tag.
 3. **UI languages.** `lib/i18n/locales.ts` says which languages the product
    speaks to the learner in — for Romandie: French, German, English, and
    whichever a learner there arrives with. The dictionaries are UI copy and
@@ -277,12 +340,16 @@ every product gets, and the list grows by one line so the next one does not.
    translated.
 5. **The leak baseline to zero** — or at least to the files in step 4. What
    is in it today (the authored practice templates that name Bern and
-   Hochdeutsch, the voice-variety ids, two lines of the prompt) is the real
-   remaining coupling, and it is small.
+   Hochdeutsch, the `swiss` rephrase axis, account mail in German) is the
+   real remaining coupling, and it is small. The authored templates,
+   including the clock phrasing in `templates/authored/clock.ts`, are a
+   course's hand-written content and are written new.
 6. **A repo, a box row, a domain.** Loki provisions the repository and the
    `apps.conf` row (loki `scripts/hetzner/new-site.sh`); the name picked in
    step 0 decides the host. The database is new and empty; the migrations
-   here apply as they are, because no table knows the language.
+   here apply as they are. Three tables carry a `course` column whose
+   default is this repository's default course id, so a product with another
+   default course adds one migration that changes that default.
 
 What is deliberately NOT on the list: a shared package. Per the fleet's own
 rule the package is extracted at the second consumer, and the French product
@@ -334,8 +401,8 @@ first. The seam is drawn now so the extraction is mechanical then.
 ### The third axis: situations
 
 Two axes were already separate and deliberately so — `VARIETY` is what you
-learn, one per deployment; `locale` is what Heidi speaks to you while you learn
-it, seven of them. Neither answers the question a care assistant actually
+learn, the active course's pack; `locale` is what Heidi speaks to you while you
+learn it, seven of them. Neither answers the question a care assistant actually
 arrives with, which is not *what is Zurich German* but *what is said to me at
 half past six in the morning, and what do I say back*.
 
@@ -663,7 +730,7 @@ which of the two it is in, next to the button, in the learner's language. See
   - Each view owns its buttons and hands them to the bar (`exercises/
     actions.tsx`); outside a session screen they render in place.
   - Closing keeps the place. The sitting is saved in the browser after every
-    answer (`resume.ts`, `heidi.practice.session.v1`) and picked up for 12
+    answer (`resume.ts`, `heidi.practice.session.v2`) and picked up for 12
     hours when the same sitting is opened again; the button on `/practice`
     then reads "Weitermachen — Frage 4 von 8". A finished sitting is cleared,
     and the test never resumes.
@@ -1485,18 +1552,50 @@ forms in a transcript, which is the one that is easy to get wrong and silently
 ruins the feature: §7.4 says recognition transcribes dialect into Standard
 German, so a learner who said `isch` and `nöd` perfectly gets back `ist` and
 `nicht` and would be corrected, confidently and in detail, for being right. So
-speech is not variety-checked at any level, and the three silences — you turned
-this off, this cannot be judged, you made no mistakes — are told apart rather
-than collapsed into a blank space.
+speech is not variety-checked at any level.
 
-**Two correction surfaces, and they disagree on purpose.** `feedback.ts` judges
-a spoken take the learner WROTE DOWN, and keeps only `foreign` findings: an
-`unattested` finding is orthographic and there is no way to say a `ß`.
-`lib/voice/correction.ts` judges typed text, where orthography is exactly what
-the learner produced and `unattested` is the most certain judgement available,
-so its default keeps that and nothing else. Same gate, two surfaces, two
-defensible mappings. Both files say so, because the next person to meet them
-will reasonably assume one is a copy of the other.
+**One correction surface.** `feedback.ts` judges a spoken take the learner
+WROTE DOWN, and keeps only `foreign` findings: an `unattested` finding is
+orthographic and there is no way to say a `ß`. `lib/voice/correction.ts` holds
+the setting and its three levels. A second mapping for typed text
+(`corrections`, with its three named silences) was written, tested and never
+called by any screen; it was removed on 2026-11-25 rather than kept as an
+engine nothing runs.
+
+**The practice screen is a composition** (`speaking-practice.tsx`) of pieces
+under `_components/speaking/`: `use-take.ts` (the variety, the recorder, what
+was measured and typed), `use-heard.ts` (the one upload and what came back),
+and the views `variety-switch`, `record-control`, `said-panel`, `take-figures`,
+`heard-analysis`, `progress-strip` and `history`. The wired tests read all of
+them as one text, so moving a line between pieces cannot hide a broken join.
+
+**A take can answer a task.** `lib/domain/speaking/tasks.ts` builds tasks from
+the `say` lines of the situation packs and shows each as its Standard German
+meaning («Sag: …»), never as the sentence to read out; free talk stays the
+default. Whether the meaning got across is one of three words — yes, partly,
+no — with the first missing content point (`meaning.ts`), and the points a
+verdict may name are the task's own: the route looks the task up by its id, so
+no text from the browser reaches a prompt except the learner's sentence. On
+the dialect the verdict rides in the take's existing model call and judges the
+sentence the learner typed; with nothing typed the screen says «Heidi kann
+Dialekt nicht mitschreiben — tipp, was du gesagt hast». In Standard German it
+is one call, about the meaning only, made when the learner presses «Ist es
+angekommen?» and never by itself. There is no pronunciation score.
+
+**After a take there is ONE next step** (`advice.ts`): fix the recording, type
+what was said, say the missing point, the same again in less time, the same
+once more, or a new task — in that order. «Nochmal, kürzer» climbs speechkit's
+pocket ladder (120, 90, 60 seconds; `ladder.ts` adapts a signal measurement to
+its `Attempt`), and the recorder stops at the step's limit. The pause trend is
+shown from the second delivery on; the rate trend only when every delivery had
+words. Takes in `heidi.takes.v1` gain optional `variety`, `taskId`, `ladder`
+and `meaning`; older takes stay untagged.
+
+**The task's own line is shown after the attempt** (`model-line.tsx`). In
+Standard German it can be heard in the device's or the server's voice, labelled
+as a machine voice. In the dialect it can only be read: the pack says
+`tts: false`, so nothing is synthesised and the screen says Heidi has no Zurich
+voice for it yet.
 
 **Built: where to hear it, as a register.** The recordings the listening lab
 waits on do not exist yet. The largest source of dialect exposure in the world
@@ -1670,6 +1769,32 @@ lesson says so in one line. Captions a publisher or a learner supplied, and
 automatic captions on Standard German audio, keep the full set. A stored set
 carries `version`, `scope` and the pack's tag; one from before, or written
 under another scope, is written again the next time the piece is opened.
+
+**A lesson is about one clip** (`lib/channels/clip.ts`, `pickClip`): one
+contiguous stretch of 30 to 90 seconds after the opening 20, starting and
+ending on a sentence where the text allows. The model reads that stretch only
+(about 1,500 characters instead of 9,000) and cites the transcript's own line
+numbers; both players are held to it, with the clip from its start, five
+seconds back and 0.75× speed. A piece too short to cut from is asked about
+as a whole.
+
+**An option may not copy the transcript** (`copyFault` in
+`lib/channels/questions.ts`). A right option sharing four consecutive words
+with its evidence line, or a wrong option that stands in the clip word for
+word, is refused; generation is tried once more, and the question is dropped
+if it is still there.
+
+**The order of a lesson is a reducer** (`lib/channels/lesson.ts`): the gist
+question before the first listen, the answer, a second listen with the detail
+questions where the scope is full, «Hier gesagt» with a replay of the line
+after each answer, then a count and the lines to hear again. The transcript
+opens by itself only after the attempt; «Transkript jetzt zeigen» is always
+there for somebody who needs the text. Before the first listen up to three
+words are named as «Wahrscheinlich zu hören» (`lib/channels/keywords.ts`): pack
+vocabulary whose Standard German form stands in the clip, the forms furthest
+from Standard German first, found without a model call and only where the
+source is not listed as Standard German. `heidi.videos.v1` also keeps the
+pack tag and how often something was played again.
 
 Why this and not a dialect transcript, measured on 2026-11-09: no product or
 public model writes Zurich German speech in dialect spelling reliably — the
@@ -1957,7 +2082,7 @@ undeclared since the exercises shipped.
 which AREAS are weak and the seen-history knows what was asked lately;
 neither knew TIME, so a question answered right in June never came back, and
 kept words were the only thing on a schedule. Now every question has one
-(`lib/domain/practice/memory.ts`, `heidi.practice.memory.v1`): the same
+(`lib/domain/practice/memory.ts`, `heidi.practice.memory.v2`): the same
 expanding steps as kept words (1, 3, 7, 16, 35 days, `REVIEW_STEPS`), a miss
 back to the start, a right answer one step on, and at the last step it keeps
 returning every five weeks rather than vanishing. A sitting seats what is DUE
@@ -2188,7 +2313,20 @@ page that recorded it. What is KEPT is a handful of numbers and your own
 write-up of what you said, in your browser, under `heidi.takes.v1` — there is
 no audio table and no upload endpoint that stores anything, in any mode.
 
-On the dialect the audio is then dropped and never sent. That is the default,
+On the dialect the audio is never sent. In both modes the take stays in the
+page's memory as an object URL so the learner can hear it again
+(`take-playback.tsx`), with the measured pauses drawn on the bar and a tap to
+jump there; it is never stored, and it is revoked when the next take starts,
+on reset and when the screen goes away. A take stops by itself after two
+minutes, with a countdown for the last fifteen seconds
+(`lib/domain/speaking/recording.ts`). The recorder asks the browser to switch
+noise suppression and echo cancellation off, because both gate the quiet the
+pause measurement reads, and says so in one line when the browser reports it
+kept them on. Automatic gain stays on: measured on 2026-11-25, speech 40 dB
+down reads -52.8 dBFS with gain off against the -45 dBFS floor and would be
+refused as too quiet.
+
+Not sending the dialect take is the default,
 and it is enforced rather than remembered: `useRecorder` hands the recording
 back only under `retainAudio`, which defaults to false and is fixed for the
 take before the microphone opens, so there is no path from "recorded without

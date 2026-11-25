@@ -15,6 +15,7 @@ import { SessionLink } from "../../_components/session/links";
 import { PageHeader, Shell } from "../../_components/page-shell";
 import { SourceList } from "../../_components/source-list";
 import { pageMetadata } from "@/lib/config/seo";
+import { Meaning } from "../../_components/meaning";
 
 /**
  * Every scene, in every language, at build time. There are six of them and
@@ -137,7 +138,7 @@ export default async function ScenePage({ params }: { params: Promise<{ locale: 
                     {phrase.target}
                   </p>
                   <p lang="de" className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
-                    {phrase.bridge}
+                    <Meaning text={phrase.bridge} />
                   </p>
 
                   {phrase.grammar && topic && (

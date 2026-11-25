@@ -5,7 +5,7 @@ import { useSpeech as useFleetSpeech } from "@bitbaum/chatkit/react";
 // Relative, not the `@/` alias: this module is covered by a node:test suite,
 // which resolves neither tsconfig paths nor extensionless imports.
 import { useClientValue } from "../../../lib/browser/store.ts";
-import { claimFor, pickVoice, type VoiceClaim, type VoiceLike } from "../../../lib/voice/variety.ts";
+import { claimFor, NO_VOICE, pickVoice, weakestClaim, type VoiceClaim, type VoiceLike } from "../../../lib/voice/variety.ts";
 import {
   createHeidiSpeaker,
   type ServerClip,
@@ -158,7 +158,7 @@ export function useSpeech(rate: number, allowAnyVoice = false): Speech {
   const supported = deviceSupported || server;
   // Which voice WILL speak: the device's German one, else the server's —
   // which is a German voice too, and labelled as one.
-  const claim: VoiceClaim = voice ? claimFor(voice) : server ? "german" : "none";
+  const claim: VoiceClaim = voice ? claimFor(voice) : server ? weakestClaim() : NO_VOICE;
 
   /**
    * The voice list arrives LATE and sometimes EMPTY.

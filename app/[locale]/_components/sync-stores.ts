@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { createCourseStore } from "@/lib/browser/course-store";
 import { createBrowserStore, useBrowserStore } from "@/lib/browser/store";
 import { decodeHistory, type History } from "@/lib/domain/practice/history";
 import { NO_MEMORY, combineMemories, decodeMemory, type Memory } from "@/lib/domain/practice/memory";
@@ -28,7 +29,7 @@ import { streakStore } from "./streak-store";
 
 export const syncSettingStore = createBrowserStore("heidi.sync.v1", decodeSyncSetting);
 
-export const othersStore = createBrowserStore("heidi.sync.others.v1", (raw) =>
+export const othersStore = createCourseStore("others", (raw) =>
   decodeOthers(raw, { model: decodeModel, history: decodeHistory, memory: decodeMemory, streak: decodeStreak }),
 );
 

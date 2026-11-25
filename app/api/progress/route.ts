@@ -1,6 +1,6 @@
 import { requireActor } from "../../../lib/domain/actor.ts";
 import { forget, otherDevices, putRecords } from "../../../lib/domain/progress/store.ts";
-import { isDeviceId, SYNC_KEYS, type SyncKey } from "../../../lib/domain/progress/sync.ts";
+import { courseOfRequest, isDeviceId, SYNC_KEYS, type SyncKey } from "../../../lib/domain/progress/sync.ts";
 import { decodeModel } from "../../../lib/domain/practice/model.ts";
 import { decodeHistory } from "../../../lib/domain/practice/history.ts";
 import { decodeMemory } from "../../../lib/domain/practice/memory.ts";
@@ -34,6 +34,8 @@ const DECODE: Record<SyncKey, (raw: string) => unknown> = {
   focus: decodeFocus,
 };
 
+const UNKNOWN_COURSE = "x-heidi-course names a course this site does not have";
+
 function deviceOf(request: Request): string | null {
   const d = request.headers.get("x-heidi-device");
   return isDeviceId(d) ? d : null;
@@ -47,7 +49,9 @@ export async function GET(request: Request) {
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
   const device = deviceOf(request);
   if (!device) return Response.json({ error: "x-heidi-device missing or malformed" }, { status: 400 });
-  return Response.json({ devices: await otherDevices(who.actorId, device) });
+  const course = courseOfRequest(request);
+  if (!course) return Response.json({ error: UNKNOWN_COURSE }, { status: 400 });
+  return Response.json({ devices: await otherDevices(who.actorId, device, course) });
 }
 
 /** This device's own records. */
@@ -58,6 +62,8 @@ export async function PUT(request: Request) {
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
   const device = deviceOf(request);
   if (!device) return Response.json({ error: "x-heidi-device missing or malformed" }, { status: 400 });
+  const course = courseOfRequest(request);
+  if (!course) return Response.json({ error: UNKNOWN_COURSE }, { status: 400 });
 
   let body: unknown;
   try {
@@ -78,7 +84,7 @@ export async function PUT(request: Request) {
     if (decoded === null) return Response.json({ error: `"${key}" is not a valid record` }, { status: 400 });
     values[key] = decoded;
   }
-  await putRecords(who.actorId, device, values);
+  await putRecords(who.actorId, device, course, values);
   return Response.json({ ok: true });
 }
 

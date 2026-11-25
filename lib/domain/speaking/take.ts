@@ -27,6 +27,8 @@
  */
 
 import type { Delivery } from "@bitbaum/speechkit";
+import { decodeLadderTag, type LadderTag } from "./ladder.ts";
+import { decodeMeaning, type Meaning } from "./meaning.ts";
 
 /**
  * One line, generously. A take is a thing you SAY in one breath-group or two,
@@ -50,7 +52,14 @@ export type Take = {
   roundId?: string | null;
   topicId?: string | null;
   /** The title, copied so a take still reads after the round is gone. */
-  about?: string;
+  about?: string;  /** Which variety was practised. Absent on a take from before it was kept. */
+  variety?: "target" | "bridge";
+  /** The task it answered (`tasks.ts`); absent for free talk before tasks existed. */
+  taskId?: string;
+  /** Its place on a ladder run (`ladder.ts`). */
+  ladder?: LadderTag;
+  /** Whether the meaning got across (`meaning.ts`). Never a score. */
+  meaning?: Meaning;
 };
 
 export const TAKES_KEY = "heidi.takes.v1";
@@ -96,6 +105,22 @@ function decodeTake(value: unknown): Take | null {
     roundId: typeof row.roundId === "string" ? row.roundId : null,
     topicId: typeof row.topicId === "string" ? row.topicId : null,
     ...(typeof row.about === "string" ? { about: row.about } : {}),
+    ...tagsOf(row),
+  };
+}
+
+/**
+ * What a take is tagged with since tasks and the ladder exist. All optional:
+ * a take from before them stays untagged and is still a take.
+ */
+function tagsOf(row: Record<string, unknown>): Pick<Take, "variety" | "taskId" | "ladder" | "meaning"> {
+  const ladder = decodeLadderTag(row.ladder);
+  const meaning = decodeMeaning(row.meaning);
+  return {
+    ...(row.variety === "target" || row.variety === "bridge" ? { variety: row.variety } : {}),
+    ...(typeof row.taskId === "string" && row.taskId && row.taskId.length <= 120 ? { taskId: row.taskId } : {}),
+    ...(ladder ? { ladder } : {}),
+    ...(meaning ? { meaning } : {}),
   };
 }
 
@@ -165,4 +190,15 @@ function storedDelivery(delivery: Delivery): Delivery {
 
 export function withoutTake(takes: Take[], id: string): Take[] {
   return takes.filter((t) => t.id !== id);
+}
+
+/**
+ * Which practice variety a take request is in.
+ *
+ * Anything that is not exactly `"bridge"` is the target: the dialect is the
+ * subject, it is the only mode on a pack without a transcribable sibling, and
+ * a request from a page loaded before the field existed carries none.
+ */
+export function takeVariety(raw: unknown): "target" | "bridge" {
+  return raw === "bridge" ? "bridge" : "target";
 }

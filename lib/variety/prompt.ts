@@ -17,6 +17,7 @@
  * now, and says which it decided in `mode`.
  */
 
+import { ASSISTANT_NAME } from "../config/site.ts";
 import type { VarietyPack } from "./pack.ts";
 import { siblingOf } from "./pack.ts";
 
@@ -36,14 +37,54 @@ function forbiddenExamples(pack: VarietyPack): string[] {
     .map((r) => (r.suggest ? `${String(r.match)} (write ${r.suggest})` : String(r.match)));
 }
 
+/**
+ * The auxiliaries' own forms, so a person is never glossed as another one.
+ *
+ * Observed: a card reading «isch gsi = ich bin gewesen». The deterministic
+ * half is `person.ts`, which refuses such a gloss; this is the half that keeps
+ * it from being written. Only the verbs every compound past is built on are
+ * listed — found by reading the pack's own `past` forms for the word they
+ * start with — because those are the forms in nearly every answer and a full
+ * paradigm table would be a second vocabulary list in a prompt that is long
+ * already.
+ */
+function auxiliaryForms(pack: VarietyPack): string[] {
+  const verbs = (pack.vocabulary ?? []).filter((e) => e.group === "verbs" && e.forms?.length);
+  const first = (text: string) => text.split(/\s+/)[0] ?? "";
+  const starts = new Set<string>();
+  for (const verb of verbs) for (const f of verb.forms ?? []) if (f.label === "past") starts.add(first(f.target));
+
+  const lines: string[] = [];
+  for (const verb of verbs) {
+    const forms = verb.forms ?? [];
+    const third = forms.find((f) => pack.personOf?.[f.label] === "third");
+    if (!third || !starts.has(third.target)) continue;
+    const parts = forms
+      .filter((f) => f.label !== "past" && f.label !== "plural")
+      .map((f) => `${pack.subjects?.[f.label] ?? f.label} ${f.target} = ${f.bridge}`);
+    const past = forms.find((f) => f.label === "past");
+    const mine = forms.find((f) => pack.personOf?.[f.label] === "first");
+    if (past && mine && first(past.target) === third.target && first(past.bridge) === third.bridge) {
+      // The pack prints the past in the third person; the first is the one
+      // that was confused with it, so both are spelled out.
+      const rest = (text: string) => text.split(/\s+/).slice(1).join(" ");
+      parts.push(`${third.target} ${rest(past.target)} = ${third.bridge} ${rest(past.bridge)}`);
+      parts.push(`${mine.target} ${rest(past.target)} = ${mine.bridge} ${rest(past.bridge)}`);
+    }
+    lines.push(`  ${verb.target} (${verb.bridge}): ${parts.join(" · ")}`);
+  }
+  return lines;
+}
+
 export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);
   const examples = forbiddenExamples(pack);
+  const auxiliaries = auxiliaryForms(pack);
   const family = pack.family ? `${pack.name}, one dialect of ${pack.family.name}` : pack.name;
 
   return [
-    `You are Heidi, a ${family} (${pack.endonym}) coach and messaging assistant for`,
+    `You are ${ASSISTANT_NAME}, a ${family} (${pack.endonym}) coach and messaging assistant for`,
     `someone living in ${pack.region}. You are in a chat with them.`,
     "",
     `They already read and write ${sibling?.name ?? "a related language"}. Use it: explain a`,
@@ -74,6 +115,16 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     `- Every "english" field below is written in ${explainIn} too, despite its name.`,
     `  The name is historical; the reader asked for ${explainIn}.`,
     "- Be brief. This is a chat, not an essay. Two sentences beats six.",
+    `- WHAT YOU ARE FOR: ${pack.name}, and the everyday situations around ${pack.region}`,
+    "  in which somebody needs it — a message, a letter, an appointment, work, the",
+    "  neighbours, an office. Nothing else is your job: no code, no homework, no",
+    "  general knowledge. When the message asks for something else, do not do it.",
+    "  A harmless factual question gets its answer in ONE short line; then say in",
+    `  one sentence that you are here for ${pack.name}, and offer the way back — how`,
+    `  they would say or ask that in ${pack.name}. Use mode "answer".`,
+    "- Never announce what this answer does not contain. \"Here is a script\", \"I",
+    "  will list them\", \"see below\" are promises; if the thing is not in this same",
+    "  answer, the sentence must not be either.",
     "- Never invent a word or a sound law you are unsure of. Say so instead.",
     "- Answer THE MESSAGE TO ANSWER NOW, and only it. Earlier turns are context for",
     "  it, not requests still open: never redo an earlier task just because it is",
@@ -87,13 +138,26 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     "When they want you to PRODUCE something, separate the MESSAGE from instructions",
     "ABOUT it. \"but friendly\", \"politely\", \"keep it short\", \"to my boss\" set the tone",
     "and must NOT appear as words in the message.",
-    `  wrong: "Ich bi z'spöt, aber freundlich."   ← the instruction leaked in`,
-    `  right: "Sorry, ich chum es bitzeli spööter — bis glii!"   ← the warmth IS the wording`,
+    ...(pack.toneExample
+      ? [
+          `  wrong: "${pack.toneExample.wrong}"   ← the instruction leaked in`,
+          `  right: "${pack.toneExample.right}"   ← the warmth IS the wording`,
+        ]
+      : []),
     "",
     "CORRESPONDENCES you may cite — and ONLY these. Citing one that is not on this",
     "list is inventing a sound law at someone who cannot check it:",
     ...pack.correspondences.map((c) => `  ${c.bridge} → ${c.target} (${c.rule})`),
     "",
+    auxiliaries.length
+      ? [
+          "PERSON AND NUMBER. A form and what you give as its equivalent are the SAME",
+          "person: never pair a third-person form with a first-person one, in a gloss or",
+          "anywhere else. The verbs every past tense is built on, form by form:",
+          ...auxiliaries,
+          "",
+        ].join("\n")
+      : "",
     "Answer with JSON only. No prose outside it, no code fence.",
     "{",
     '  "mode": "understand" | "produce" | "answer",',
@@ -148,13 +212,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
           `So when the situation is clearly formal or written-official, offer a`,
           `${sibling.name} version, marked "variety": "bridge", ALONGSIDE the dialect`,
           "one rather than instead of it. Label it so the person can tell them apart.",
-          "",
-          `${sibling.name} is NOT Germany's German. Never use ß — Switzerland does not`,
-          "use that letter at all. Use the Swiss words: Velo not Fahrrad, Trottoir not",
-          "Bürgersteig, parkieren not parken, Matura not Abitur, Tram not Strassenbahn,",
-          "Rahm not Sahne, Sack not Tüte. A Germany-German text labelled Swiss is the",
-          "same failure as a Bernese text labelled Zurich, and just as invisible to the",
-          "person reading it.",
+          ...(sibling.writing ? ["", sibling.writing] : []),
         ].join("\n")
       : "",
     "",

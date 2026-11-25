@@ -24,6 +24,7 @@
  */
 
 import { FLOWS } from "../config/privacy.ts";
+import { legacyKeyOf } from "../course/stored.ts";
 
 export type DeviceStore = {
   /** The flow id, so the page can reuse the privacy page's own translated label. */
@@ -79,9 +80,16 @@ export function familyOf(key: string, stored: readonly string[]): string[] {
   return stored.filter((k) => k === key || k.startsWith(`${key}:`));
 }
 
-/** The declared key itself, and whatever this browser holds under it. */
+/**
+ * The declared key itself, whatever this browser holds under it, and the key
+ * the same store had before courses existed (`lib/course/stored.ts`): a value
+ * still sitting there is the learner's, so it is counted, exported and
+ * deleted with the rest.
+ */
 function keysOf(key: string): string[] {
-  return [...new Set([key, ...familyOf(key, storedKeys())])];
+  const legacy = legacyKeyOf(key);
+  const stored = storedKeys();
+  return [...new Set([key, ...familyOf(key, stored), ...(legacy ? familyOf(legacy, stored) : [])])];
 }
 
 function storedKeys(): string[] {

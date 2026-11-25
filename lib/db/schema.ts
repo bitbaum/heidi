@@ -1,6 +1,16 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
 import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { DEFAULT_COURSE } from "../course/registry.ts";
+
+/**
+ * Which course a row is about (`lib/course/registry.ts`).
+ *
+ * The default is the course every row written before the column existed
+ * belongs to, so adding it changed nothing about them. Code that writes a row
+ * names the course itself rather than leaning on the default.
+ */
+const course = () => text("course").notNull().default(DEFAULT_COURSE.id);
 
 /**
  * Study groups — the first thing in Heidi that outlives a browser tab.
@@ -366,6 +376,12 @@ export const progressDevices = pgTable(
     /** `model` | `history` | `streak` | `saved`. */
     key: text("key").notNull(),
     value: jsonb("value").notNull(),
+    /**
+     * The course the record is about. Not part of the primary key: a second
+     * course needs the key widened to include it, in its own migration, and
+     * until one exists every row is the same course.
+     */
+    course: course(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.actorId, t.deviceId, t.key] })],
@@ -389,6 +405,8 @@ export const certificates = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     actorId: text("actor_id").notNull(),
     sceneId: text("scene_id").notNull(),
+    /** Scene ids are unique within a course, not across them. */
+    course: course(),
     askable: integer("askable").notNull(),
     held: integer("held").notNull(),
     stuck: integer("stuck").notNull(),
@@ -621,6 +639,8 @@ export const payCheckouts = pgTable(
 export const entitlements = pgTable("entitlements", {
   actorId: text("actor_id").primaryKey(),
   planId: text("plan_id").notNull(),
+  /** The course the pass was bought for. Recorded by the column's default. */
+  course: course(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

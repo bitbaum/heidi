@@ -1,6 +1,15 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { compareWords, missingWords } from "./compare.ts";
+import { compareWords as compare, missingWords as missing, spellingKey } from "./compare.ts";
+import { spellingOf } from "../../variety/pack.ts";
+import { ZURICH_GERMAN } from "../../variety/packs/gsw-zh.ts";
+import { UKRAINIAN } from "../../variety/packs/uk.ts";
+import { CARE } from "../../situations/packs/gsw-zh-care.ts";
+import { EVERYDAY } from "../../situations/packs/gsw-zh-everyday.ts";
+
+const ZURICH = spellingOf(ZURICH_GERMAN);
+const compareWords = (typed: string, target: string) => compare(typed, target, ZURICH);
+const missingWords = (typed: string, target: string) => missing(typed, target, ZURICH);
 
 describe("what the learner left out — never how they spelled it", () => {
   test("the reported case: a missing word is shown, a respelled one is not", () => {
@@ -51,4 +60,43 @@ test("a typed word that matches one of the pack's words is not offered as anothe
   const { differs, missing } = compareWords("Das Billett gilt nid für drü Zone.", "Das Billett gilt nur für zwei Zone.");
   assert.deepEqual(differs, []);
   assert.deepEqual(missing, ["nur", "zwei"]);
+});
+
+describe("which spellings are one word is the pack's to say", () => {
+  /** The fold as it was written into the engine before it became pack data. */
+  function before(w: string): string {
+    const fold = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+    return fold(w.toLocaleLowerCase().replace(/ä/g, "e"))
+      .replace(/sch/g, "sh")
+      .replace(/ie/g, "i")
+      .replace(/y/g, "i")
+      .replace(/ck/g, "k")
+      .replace(/(.)\1+/g, "$1");
+  }
+
+  test("every word the Zurich course can show folds exactly as it did", () => {
+    const texts = [
+      ...(ZURICH_GERMAN.vocabulary ?? []).flatMap((w) => [w.target, w.bridge, w.example?.target ?? "", ...(w.forms ?? []).map((f) => f.target)]),
+      ...[CARE, EVERYDAY].flatMap((p) => p.situations.flatMap((s) => s.phrases.flatMap((l) => [l.target, l.bridge]))),
+      "Äbe Ebe gsii gsi isch ish nöd nod Yverdon Rucksack Schoggi SCHOGUET",
+    ];
+    const words = [...new Set(texts.flatMap((t) => t.match(/\p{L}+/gu) ?? []))];
+    assert.ok(words.length > 1500, `only ${words.length} words`);
+    for (const word of words) assert.equal(spellingKey(word, ZURICH), before(word), word);
+  });
+
+  test("a variety with a standard spelling folds case and nothing else", () => {
+    const uk = spellingOf(UKRAINIAN);
+    assert.deepEqual(uk.respellings, []);
+    assert.equal(spellingKey("Дякую", uk), spellingKey("дякую", uk));
+    // й is и with a breve: folding diacritics would call «мий» and «мии» one word.
+    assert.notEqual(spellingKey("мий", uk), spellingKey("мии", uk));
+    assert.notEqual(spellingKey("гарний", uk), spellingKey("гарній", uk));
+    assert.notEqual(spellingKey("віддати", uk), spellingKey("відати", uk), "a doubled letter is a different spelling");
+  });
+
+  test("respellings declared on a standardised pack are not applied", () => {
+    const strict = spellingOf({ orthography: { ...UKRAINIAN.orthography, respellings: [["і", "и"]] } });
+    assert.deepEqual(strict.respellings, []);
+  });
 });

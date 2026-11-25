@@ -293,33 +293,3 @@ export function spokenNotes(
 function spokenRelevant(finding: Finding): boolean {
   return finding.severity === "foreign";
 }
-
-export type Feedback = {
-  /** Problems with the capture, when there are any. */
-  recording: Note[];
-  /** What the delivery did. Empty when the recording was not usable. */
-  delivery: Note[];
-  /** What the gate found in the words. Empty until the learner confirms text. */
-  language: Note[];
-};
-
-/**
- * Everything Heidi has to say about one take, in the order it should be read.
- *
- * `said` is optional because the take exists before the learner has written
- * out what they said — the recording is measured immediately and the words are
- * judged when, and only when, the learner has confirmed them.
- */
-export function feedbackFor(args: {
-  delivery: Delivery;
-  previous?: Delivery;
-  said?: string;
-  pack: VarietyPack;
-}): Feedback {
-  const said = args.said?.trim() ?? "";
-  return {
-    recording: recordingNotes(args.delivery),
-    delivery: deliveryNotes(args.delivery, args.previous),
-    language: said ? languageNotes(said, args.pack) : [],
-  };
-}
