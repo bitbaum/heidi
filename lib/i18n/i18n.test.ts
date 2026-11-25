@@ -416,7 +416,12 @@ test("the home page shows one sentence as the title and a button under it", () =
   assert.match(page, /\{subheadline\}/);
   assert.match(page, /href="#try"/);
   assert.match(page, /\{t\.ctaTry\}/);
-  assert.equal(getDictionary("de").home.ctaTry, "Jetzt testen");
+  // The button scrolls to the chat. It must not say "testen": «Test» is a
+  // mode of practice elsewhere, and a button with that word is read as it.
+  for (const locale of ["de", "gsw"] as const) {
+    assert.doesNotMatch(getDictionary(locale).home.ctaTry, /test/i, `${locale}: the hero button reads as the practice test`);
+  }
+  assert.equal(getDictionary("de").home.ctaTry, "Jetzt ausprobieren");
   assert.equal(getDictionary("de").home.headline.split(/(?<=\.)\s+/)[0], "Schweizerdeutsch verstehen.");
   assert.equal(getDictionary("de").home.headline.split(/(?<=\.)\s+/)[1], "Dann schreiben wie jemand von hier.");
 });

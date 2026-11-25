@@ -136,7 +136,7 @@ export const gsw: Dictionary = {
     contributeCta: "Mitmache",
     eyebrow: "Züridütsch · für alli, wo scho Dütsch chönd",
     ctaSituations: "Situatione entdecke",
-    ctaTry: "Jetzt probiere",
+    ctaTry: "Jetzt uusprobiere",
     trustLine: "Gratis, ohni Konto — jedi Zile uf Zürcher Forme prüeft.",
     illustration: "E Chue mit Glogge vor de Alpe seit «Grüezi mitenand!»",
     stepsTitle: "So chömed Sie wiiter",
@@ -1116,8 +1116,6 @@ export const gsw: Dictionary = {
     button: "Uf OrangeCat in Bitcoin zahle",
     howTitle: "Eso gaht s",
     how: "De Chnopf macht d öffentlichi Siite vo Heidi bi OrangeCat uf. Det erstelled Sie e Bitcoin-Zahligsaafrag und zahled si mit Ihrem eigene Wallet. Es Konto bruuched Sie defür nöd.",
-    notYetTitle: "Was nonig automatisch gaht",
-    notYet: "Nach de Zahlig wird Ihre Pass nonig automatisch freigschaltet. Heidi gseht hüt nöd, weli Zahlig zu welem Konto ghört.",
     auto: {
       title: "Pass",
       lead: "Mit emene Pass chönd Sie Heidi im Chat drüümal so vill fröge. Alles anderi bliibt gliich, mit oder ohni Pass.",

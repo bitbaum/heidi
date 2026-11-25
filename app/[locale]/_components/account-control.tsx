@@ -20,33 +20,18 @@ import { AccountMenu } from "./account-menu";
  * When OrangeCat is not configured the control renders nothing rather than a
  * button that dead-ends at the code exchange.
  *
- * WHERE IT RENDERS, AND WHY THAT IS A PROP.
- *
- * Signed in, the avatar menu belongs in the top-right of the bar at EVERY
- * width. It used to appear there only from `lg` up and hide inside the mobile
- * menu sheet below that, which is defensible on a crowded bar and was wrong
- * anyway: "log out" is the one control people look for without being told
- * where it is, and on a phone there was nothing in the corner at all.
- *
- * Signed out it stays in the sheet on a phone, and that is not inconsistency.
- * A signed-out bar would have to carry a gear AND a full-width "sign in with
- * OrangeCat" button beside the wordmark, the language switcher and the menu —
- * five controls that do not fit in 320px, which is the measurement the old
- * comment here was made from. An avatar is 44px and fits.
- *
- * So the caller says which slot this is, and each state answers for itself:
- * exactly one of the two renders anything, and there is never a second copy of
- * the dropdown in the document.
+ * WHERE IT RENDERS: the top-right corner of the bar, at every width, signed
+ * in or out. "Log out" and "sign in" are the controls people look for without
+ * being told where they are. The settings link a signed-out phone has no room
+ * for in the bar is an entry of the menu itself (`OWN_MENU` in `routes.ts`),
+ * so this control has one slot and the dropdown exists once in the document.
  */
 export async function AccountControl({
   locale,
   dict,
-  placement,
 }: {
   locale: Locale;
   dict: Dictionary;
-  /** `bar` is the top-right corner; `sheet` is the mobile menu panel. */
-  placement: "bar" | "sheet";
 }) {
   /*
     REQUEST TIME, ALWAYS — the bug `app/[locale]/page.tsx` fixed for itself,
@@ -67,19 +52,8 @@ export async function AccountControl({
 
   const session = await auth();
 
-  if (!session?.actorId) {
-    // Signed out: the sheet owns it on a phone, the bar from `lg` up. Two
-    // slots, one visible at a time, decided in CSS because the server cannot
-    // know the viewport.
-    // Sign-in is in the BAR at every width now — see `SignInCorner`. The sheet
-    // keeps only what does not fit in a phone's bar: the settings link.
-    if (placement === "bar") return <SignInCorner locale={locale} dict={dict} />;
-    return <SettingsInSheet locale={locale} dict={dict} />;
-  }
-
-  // Signed in: the bar, always. Nothing in the sheet, so there is no second
-  // dropdown sharing this one's ids.
-  if (placement === "sheet") return null;
+  // Signed out: sign-in is in the bar at every width — see `SignInCorner`.
+  if (!session?.actorId) return <SignInCorner locale={locale} dict={dict} />;
 
   return (
     <AccountMenu
@@ -147,28 +121,6 @@ function SignInCorner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         </button>
       </form>
     </div>
-  );
-}
-
-/**
- * Settings, in the phone menu.
- *
- * Settings is reachable WITHOUT an account: language and the model key are
- * device settings, not account settings, and hiding them behind a sign-in
- * would gate the two things anyone can actually change. Below `lg` there is no
- * room for the gear in the bar beside the sign-in icon, so it lives here —
- * labelled, which the gear alone never was.
- */
-function SettingsInSheet({ locale, dict }: { locale: Locale; dict: Dictionary }) {
-  return (
-    <Link
-      prefetch={false}
-      href={href(locale, "settings")}
-      className="inline-flex min-h-11 items-center gap-2 text-base text-fg-primary lg:hidden"
-    >
-      <GearIcon />
-      {dict.nav.settings}
-    </Link>
   );
 }
 

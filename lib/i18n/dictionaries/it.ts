@@ -1096,8 +1096,6 @@ export const it: Dictionary = {
     button: "Pagare in Bitcoin su OrangeCat",
     howTitle: "Come funziona",
     how: "Il pulsante apre la pagina pubblica di Heidi su OrangeCat. Lì Lei crea una richiesta di pagamento in Bitcoin e la paga con il Suo portafoglio. Non Le serve un conto.",
-    notYetTitle: "Che cosa non è ancora automatico",
-    notYet: "Dopo il pagamento il Suo pass non viene ancora concesso automaticamente. Oggi Heidi non vede quale pagamento appartiene a quale conto.",
     auto: {
       title: "Pass",
       lead: "Un pass triplica quanto può chiedere a Heidi nella chat. Tutto il resto rimane uguale, con o senza pass.",
