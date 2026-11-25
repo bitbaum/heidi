@@ -48,6 +48,8 @@ export function ForYou({
   const ready = useStorageReady();
   const chosen = useBrowserStore(profileStore)?.interests ?? [];
   const [editing, setEditing] = useState(false);
+  /** The tiles were opened from the invite card, and are still open. */
+  const [fromInvite, setFromInvite] = useState(false);
   const picks = forYou(chosen, candidates);
 
   // Until the browser's stores are read nothing is known: the room is kept so the page does not jump.
@@ -56,13 +58,27 @@ export function ForYou({
   const tiles = (
     <div className="mt-4">
       <InterestTiles options={options} label={t.inviteTitle} chosen={chosen} />
-      <button type="button" onClick={() => setEditing(false)} className={`${QUIET} mt-4`}>
+      <button
+        type="button"
+        onClick={() => {
+          setEditing(false);
+          setFromInvite(false);
+          // The card becomes the list where it stood; without this the reader
+          // is left wherever «Fertig» was, somewhere in the middle of it.
+          if (fromInvite) requestAnimationFrame(() => document.getElementById("for-you")?.scrollIntoView({ block: "start" }));
+        }}
+        className={`${QUIET} mt-4`}
+      >
         {t.done}
       </button>
     </div>
   );
 
-  if (picks.length === 0) {
+  // WHILE CHOOSING, THE CARD STAYS A CARD. The first tile tapped already makes
+  // a pick, and swapping to the list at that moment put three rows above the
+  // tiles: on a browser without scroll anchoring (Safari) they left the screen
+  // under the finger. The list is drawn once «Fertig» says the choosing is over.
+  if (picks.length === 0 || fromInvite) {
     return (
       <section aria-labelledby="for-you" className="mt-8 max-w-measure rounded-control border border-border-subtle px-4 py-4">
         <h2 id="for-you" className="scroll-mt-anchor font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
@@ -72,7 +88,14 @@ export function ForYou({
         {editing ? (
           tiles
         ) : (
-          <button type="button" onClick={() => setEditing(true)} className={`${QUIET} mt-3`}>
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(true);
+              setFromInvite(true);
+            }}
+            className={`${QUIET} mt-3`}
+          >
             {t.choose}
           </button>
         )}

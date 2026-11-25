@@ -69,7 +69,10 @@ export function SyncLine({ t, signedIn, signUpHref }: { t: Dictionary["profile"]
     return (
       <div data-sync-notice className="rounded-control border border-border-strong p-4">
         <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-primary">{stance === "told" ? t.withAccount : t.ask}</p>
-        <div className="mt-3 grid grid-cols-safe gap-2 xs:grid-cols-2">
+        {/* One column on a phone: side by side, inside the profile card, each
+            button had some 130px and «Nur auf diesem Gerät behalten» stood four
+            lines tall beside a one-word neighbour. */}
+        <div className="mt-3 grid grid-cols-safe gap-2 sm:grid-cols-2">
           <button type="button" disabled={state === "busy"} onClick={stance === "told" ? acceptSyncDefault : turnSyncOn} className={OUTLINE}>
             {stance === "told" ? t.ok : t.turnOn}
           </button>
