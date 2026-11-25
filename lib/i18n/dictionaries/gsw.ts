@@ -1116,7 +1116,7 @@ export const gsw: Dictionary = {
       truncatedNote: "D Frage gönd um de Aafang vom Video, nöd um alles.",
       questionsFailed: "D Heidi hät zu dem Video kei bruuchbari Frage chöne schriibe. S Transkript chönd Si trotzdem läse.",
       questionsUnconfigured: "Uf dem Server isch kei Sprachmodell iigrichtet, wo Frage chönnt schriibe.",
-      writtenBy: "Frage: {model}, jedi prüeft gäge s Transkript.",
+      writtenBy: "Frage: vo emene Sprachmodell gschribe, jedi prüeft gäge s Transkript.",
       again: "Namal vo vorne",
       slower: "Langsamer",
       normalSpeed: "Normals Tämpo",

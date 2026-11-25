@@ -1096,7 +1096,7 @@ export const it: Dictionary = {
       truncatedNote: "Le domande riguardano l’inizio del video, non tutto.",
       questionsFailed: "Heidi non è riuscita a scrivere domande utilizzabili per questo video. La trascrizione la può leggere comunque.",
       questionsUnconfigured: "Su questo server non è configurato nessun modello linguistico che possa scrivere domande.",
-      writtenBy: "Domande: {model}, ognuna verificata sulla trascrizione.",
+      writtenBy: "Domande: scritte da un modello linguistico, ognuna verificata sulla trascrizione.",
       again: "Ricominciare da capo",
       slower: "Più lento",
       normalSpeed: "Velocità normale",

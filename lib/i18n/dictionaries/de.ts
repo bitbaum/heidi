@@ -1180,7 +1180,7 @@ export const de = {
       truncatedNote: "Die Fragen betreffen den Anfang des Videos, nicht alles.",
       questionsFailed: "Heidi konnte zu diesem Video keine brauchbaren Fragen schreiben. Das Transkript kannst du trotzdem lesen.",
       questionsUnconfigured: "Auf diesem Server ist kein Sprachmodell eingerichtet, das Fragen schreiben könnte.",
-      writtenBy: "Fragen: {model}, jede geprüft gegen das Transkript.",
+      writtenBy: "Fragen: von einem Sprachmodell geschrieben, jede geprüft gegen das Transkript.",
       again: "Noch einmal von vorn",
       slower: "Langsamer",
       normalSpeed: "Normales Tempo",

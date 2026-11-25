@@ -1,6 +1,5 @@
 "use client";
 
-import { modelLabel } from "@/lib/domain/chat/model-label";
 import type { Answer } from "@/lib/domain/chat/types";
 import Link from "next/link";
 import { moveKey, suggestionLabel } from "@/lib/domain/chat/moves";
@@ -276,9 +275,12 @@ export function AnswerView({
         <AnswerRow answer={a} t={t} onMove={onMove} replies={onReply ? a.replies : undefined} onReply={onReply} locale={locale} />
       )}
 
-      {/* Provenance. An answer with no model attached is a rumour. */}
+      {/* What the gate found — and NOT which model wrote the line. The model
+          is still stored with the answer (the review export reads it); a
+          learner was shown «Gpt Oss 120B» here, a vendor's identifier that
+          tells them nothing they can act on. */}
       <p className="mt-3 border-t border-border-subtle pt-2 font-mono text-caption text-fg-muted">
-        {allClean ? t.checkedNote : t.checkedFlagged} · {modelLabel(a.model)}
+        {allClean ? t.checkedNote : t.checkedFlagged}
       </p>
     </>
   );

@@ -19,7 +19,6 @@ import { TranscriptView } from "./video-transcript";
 import { videoStore, writeRecord } from "./video-store";
 import { useYouTubePlayer } from "./youtube-player";
 import { useAudioPlayer } from "./audio-player";
-import { modelLabel } from "@/lib/domain/chat/model-label";
 import { KeyWords, LessonBefore, PlayerControls } from "./lesson-before";
 import { QuestionBlock, Stage } from "./lesson-question";
 import { LessonSummary } from "./lesson-summary";
@@ -283,7 +282,7 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
       )}
 
       {questions?.model && stage !== "before" && stage !== "loading" && (
-        <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{fill(t.writtenBy, { model: modelLabel(questions.model) })}</p>
+        <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.writtenBy}</p>
       )}
     </div>
   );
