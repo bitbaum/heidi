@@ -129,25 +129,8 @@ export function Explanation({
 
     </>
   );
-  const morePart = (
+  const wordPart = (
     <>
-      {e.scene?.phrase && (
-        <Part title={sceneTitle ? `${x.contextTitle} · ${sceneTitle}` : x.contextTitle}>
-          <ol className="flex flex-col gap-2">
-            {e.scene.before && <Line phrase={e.scene.before} quiet />}
-            <Line phrase={e.scene.phrase} />
-            {e.scene.after && <Line phrase={e.scene.after} quiet />}
-          </ol>
-          <Links>
-            {/* Same reason: a situation item's trace link is this page. */}
-            {item.source.kind !== "situation" && (
-              <Link href={`${href(locale, "situations")}/${e.scene.id}`} className={LINK}>{x.openScene}</Link>
-            )}
-            <SessionLink locale={locale} scope={{ kind: "scene", id: e.scene.id }} className={LINK}>{x.practiseScene}</SessionLink>
-          </Links>
-        </Part>
-      )}
-
       {e.word && (
         <Part title={x.wordTitle}>
           <p className="text-sm">
@@ -195,6 +178,27 @@ export function Explanation({
         </Part>
       )}
 
+    </>
+  );
+  const morePart = (
+    <>
+      {e.scene?.phrase && (
+        <Part title={sceneTitle ? `${x.contextTitle} · ${sceneTitle}` : x.contextTitle}>
+          <ol className="flex flex-col gap-2">
+            {e.scene.before && <Line phrase={e.scene.before} quiet />}
+            <Line phrase={e.scene.phrase} />
+            {e.scene.after && <Line phrase={e.scene.after} quiet />}
+          </ol>
+          <Links>
+            {/* Same reason: a situation item's trace link is this page. */}
+            {item.source.kind !== "situation" && (
+              <Link href={`${href(locale, "situations")}/${e.scene.id}`} className={LINK}>{x.openScene}</Link>
+            )}
+            <SessionLink locale={locale} scope={{ kind: "scene", id: e.scene.id }} className={LINK}>{x.practiseScene}</SessionLink>
+          </Links>
+        </Part>
+      )}
+
       {/* ALWAYS, because every question can be asked about. "Why" is the
           first thing somebody who just got it wrong wants, and it used to
           need a screenshot and a trip to the chat: the buttons here were
@@ -229,13 +233,16 @@ export function Explanation({
    * A wrong answer used to open everything at once: the reason, the rule,
    * three lines of the scene, the word, and five buttons — two screens on a
    * phone, between the learner and the next question. The one part written
-   * for THIS question (or, without one, the rule) stays in sight; the scene,
-   * the word and the questions to Heidi fold under «more on this».
+   * for THIS question (or, without one, the rule; without that, the word)
+   * stays in sight; the rest and the questions to Heidi fold under «more on
+   * this».
    */
-  const lead = hasLesson ? lessonPart : rulePart;
+  const hasRule = Boolean(topic && e.topic);
+  const lead = hasLesson ? lessonPart : hasRule ? rulePart : wordPart;
   const more = (
     <div className="flex flex-col gap-5">
       {hasLesson && rulePart}
+      {(hasLesson || hasRule) && wordPart}
       {morePart}
     </div>
   );
@@ -264,6 +271,7 @@ export function Explanation({
       <div className="mt-3 flex flex-col gap-5">
         {lessonPart}
         {rulePart}
+        {wordPart}
         {morePart}
       </div>
     </details>

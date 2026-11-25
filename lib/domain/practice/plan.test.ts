@@ -28,7 +28,7 @@ import {
 } from "./difficulty.ts";
 import { MODES, MODE_KINDS, OFFERED_MODES, inMode, itemsFor } from "./mode.ts";
 import { KINDS } from "./kinds/registry.ts";
-import { catalogOf, courseProgress, newlyMet, takeaway } from "./round.ts";
+import { catalogOf, courseProgress, newlyMet, pairOf, takeaway } from "./round.ts";
 import { decodeSaved, restore } from "./resume.ts";
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 
@@ -360,6 +360,24 @@ describe("the end of a sitting", () => {
     const one = takeaway(plan.items, outcomes, plan.fresh);
     assert.ok(one && one.dialect && one.german);
     assert.equal(takeaway(plan.items, [], plan.fresh), null);
+    // Of two new lines both answered right, the one further from German.
+    const verifies = PACK_ITEMS.filter((item) => item.kind === "verify");
+    const near = verifies.find((item) => item.source.level === 1)!;
+    const far = verifies.find((item) => item.source.level === 3 && item.said.length <= 60)!;
+    const both = [near, far];
+    const right = both.map((item) => ({ id: item.id, outcome: "right" }));
+    assert.equal(takeaway(both, right, both.map((item) => item.id))!.dialect, far.said);
+  });
+
+  test("a takeaway is a pair that is true on its own", () => {
+    // A gap's word beside its whole sentence's meaning is not a translation.
+    const pick = PACK_ITEMS.find((item) => item.kind === "pick")!;
+    assert.equal(pairOf(pick).german, undefined);
+    assert.equal(takeaway([pick], [{ id: pick.id, outcome: "right" }], [pick.id]), null);
+    // A card is read by its direction: the dialect is always the dialect.
+    const produce = PACK_ITEMS.find((item) => item.kind === "card" && item.direction === "produce")!;
+    const recognise = PACK_ITEMS.find((item) => item.kind === "card" && item.direction === "recognise" && item.source.kind === "word" && produce.source.kind === "word" && item.source.word === produce.source.word)!;
+    assert.deepEqual(pairOf(produce), pairOf(recognise));
   });
 
   test("counts words met and scenes started against what the course holds", () => {

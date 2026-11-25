@@ -91,7 +91,26 @@ const PATHS = [
   // high, and the answer bar pinned under a scrolling question. The test
   // carries its clock in the top bar, the one place a long label can collide.
   "/practice/session", "/practice/session?flow=test", "/warmup", "/warmup/session",
+  // The same screen AFTER an answer the learner typed or revealed: `ANSWERED`
+  // below. Reported cut off on a phone on 2026-11-25, in a state no sweep had
+  // ever rendered — every page above is measured as it loads.
+  "/practice/session?scene=apero",
 ];
+
+/**
+ * A sitting left half way on `ANSWERED.path`, so the audit opens on a typed
+ * question and then a revealed one instead of on whatever the plan deals.
+ * The session screen resumes it (`resume.ts`). If these ids leave the packs
+ * the sitting is not resumed, no field appears, and the run FAILS as
+ * unreachable rather than quietly measuring something else.
+ */
+const ANSWERED = {
+  path: "/practice/session?scene=apero",
+  key: "mixed|scene:apero",
+  ids: ["translate:scene:apero:3", "cloze:apero:0:cho"],
+  // A word missing and a word respelled: every line of the comparison shows.
+  typed: "Für mich lieber öpis Alkohol, aber ohni Donaudampfschifffahrtsgesellschaftskapitän",
+};
 
 /**
  * A browser that has been used.
@@ -286,15 +305,19 @@ for (const theme of THEMES) {
     // Before the first paint, so the page renders WITH the data rather than
     // filling in afterwards and being measured empty.
     await context.addInitScript(
-      ([saved, draft]) => {
+      ([saved, draft, answered]) => {
         try {
           localStorage.setItem("heidi.saved.v1", JSON.stringify(saved));
           localStorage.setItem("heidi.chat.draft.v1", JSON.stringify({ ...draft, updatedAt: new Date().toISOString() }));
+          localStorage.setItem(
+            "heidi.practice.session.v2",
+            JSON.stringify({ v: 2, courses: { "gsw-zh": { key: answered.key, ids: answered.ids, at: 0, outcomes: [], savedAt: new Date().toISOString() } } }),
+          );
         } catch {
           // A browser with storage denied still has to render; so does this.
         }
       },
-      [SAVED, DRAFT],
+      [SAVED, DRAFT, ANSWERED],
     );
 
     const page = await context.newPage();
@@ -356,6 +379,30 @@ for (const theme of THEMES) {
             states.push({ name: ` [open: ${name}]`, ...(await measure()) });
             await toggle.click({ timeout: 5_000 }).catch(() => {});
             await page.waitForTimeout(100);
+          }
+        }
+
+        // And the answered states of a sitting: a typed answer compared with
+        // the line it should be, then a gap revealed.
+        if (path === ANSWERED.path) {
+          const field = page.locator("textarea");
+          if ((await field.count()) === 0) {
+            console.log(`ERR  ${locale}${path} @${width} ${theme}: the typed question did not open (see ANSWERED)`);
+            unreachable += 1;
+          } else {
+            await field.fill(ANSWERED.typed);
+            await field.press("Enter");
+            await page.waitForTimeout(250);
+            states.push({ name: " [typed answer compared]", ...(await measure()) });
+            await page.locator("details > summary").first().click({ timeout: 5_000 }).catch(() => {});
+            await page.waitForTimeout(150);
+            states.push({ name: " [typed answer, more open]", ...(await measure()) });
+            // «I had it», then the gap: reveal it.
+            await page.keyboard.press("1");
+            await page.waitForTimeout(250);
+            await page.keyboard.press("Enter");
+            await page.waitForTimeout(250);
+            states.push({ name: " [gap revealed]", ...(await measure()) });
           }
         }
 

@@ -48,6 +48,22 @@ export function courseProgress(
   };
 }
 
+/**
+ * What an item said, as a pair that is TRUE read on its own: the dialect and
+ * what it means. `recapOf` serves the list of misses, where a gap's word may
+ * stand beside its whole sentence's meaning; a summary line reading
+ * «scho» means «Excuse me, is it your turn already?» would teach something
+ * false. So a word shown beside a sentence keeps only the word, and a card
+ * is read by its direction.
+ */
+export function pairOf(item: PracticeItem): { dialect: string; german?: string } {
+  if (item.kind === "card") {
+    return item.direction === "recognise" ? { dialect: item.prompt, german: item.answer } : { dialect: item.answer, german: item.prompt };
+  }
+  const recap = recapOf(item);
+  return item.kind === "cloze" || item.kind === "pick" ? { dialect: recap.dialect } : recap;
+}
+
 type Outcomes = readonly { id: string; outcome: string }[];
 
 /** The first answer each question got in this sitting. */
@@ -77,7 +93,7 @@ export function newlyMet(
     if (out.some((entry) => entry.id === item.id) || !isNew.has(item.id)) continue;
     const outcome = first.get(item.id);
     if (!outcome || outcome === "skipped") continue;
-    const recap = recapOf(item);
+    const recap = pairOf(item);
     // A board of several pairs has no one line to quote.
     if (!recap.dialect || recap.dialect.includes(" · ")) continue;
     out.push({ id: item.id, ...recap });
@@ -101,12 +117,17 @@ export function takeaway(
   const first = firstAnswers(outcomes);
   const sentence = (entry: { dialect: string; german?: string }) =>
     entry.german && entry.dialect.length <= TAKEAWAY_LENGTH ? { dialect: entry.dialect, german: entry.german } : null;
-  const met = newlyMet(session, outcomes, fresh).filter((entry) => sentence(entry) !== null);
+  // The furthest from German first: «Wiiss oder rot?» means «Weiss oder rot?»
+  // is true and nothing to take away while the sitting also met «öppis».
+  const levelOf = new Map(session.map((item) => [item.id, item.source.level ?? 0]));
+  const met = newlyMet(session, outcomes, fresh)
+    .filter((entry) => sentence(entry) !== null)
+    .sort((a, b) => (levelOf.get(b.id) ?? 0) - (levelOf.get(a.id) ?? 0));
   const pick = met.find((entry) => first.get(entry.id) === "right") ?? met[0];
   if (pick) return sentence(pick);
   for (const item of session) {
     if (first.get(item.id) !== "wrong") continue;
-    const recap = recapOf(item);
+    const recap = pairOf(item);
     if (recap.dialect && !recap.dialect.includes(" · ") && sentence(recap)) return sentence(recap);
   }
   return null;
