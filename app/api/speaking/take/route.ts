@@ -9,6 +9,9 @@ import { EXPLANATION_LANGUAGE, isLocale, DEFAULT_LOCALE, type Locale } from "@/l
 import { llmHealth } from "../../chat/route";
 import { callerKey, speakingTake, tooMany } from "@/lib/domain/limits";
 import { MAX_SAID_LENGTH, takeVariety } from "@/lib/domain/speaking/take";
+import { meaningInstructions, meaningPrompt, parseMeaning, type Meaning } from "@/lib/domain/speaking/meaning";
+import { sayTasks } from "@/lib/domain/speaking/tasks";
+import { SCENES } from "@/lib/situations/display";
 import { DEFAULT_CORRECTION, isCorrectionLevel } from "@/lib/voice/correction";
 
 export const dynamic = "force-dynamic";
@@ -48,8 +51,10 @@ export async function POST(request: Request) {
     return Response.json({ language: [], suggestion: null });
   }
 
-  const { said, locale, byok, correction, variety } = (body ?? {}) as {
+  const { said, locale, byok, correction, variety, task } = (body ?? {}) as {
     said?: unknown;
+    /** The id of the task the take answered (`tasks.ts`); the server looks the task up itself. */
+    task?: unknown;
     variety?: unknown;
     locale?: unknown;
     byok?: unknown;
@@ -81,7 +86,17 @@ export async function POST(request: Request) {
    * a bridge take stops here. Its feedback is the grammar check the
    * transcription route already ran against the bridge's own grammar code.
    */
-  if (takeVariety(variety) !== "target") return Response.json({ language: [], suggestion: null });
+  // The task is found HERE, by id, from the packs: its meaning and its points
+  // never arrive from the browser, so nothing a client sends reaches a prompt
+  // except the learner's own sentence.
+  const asked = typeof task === "string" ? (sayTasks(SCENES).find((t) => t.id === task) ?? null) : null;
+
+  /**
+   * The bridge with a task: ONE call, about the meaning only, and only because
+   * the learner pressed the button — this route is never called by itself.
+   * Without a task a bridge take still stops here, as before.
+   */
+  if (takeVariety(variety) !== "target") return asked ? meaningOnly(request, text, asked, byok) : Response.json({ language: [], suggestion: null });
 
   const reader: Locale = typeof locale === "string" && isLocale(locale) ? locale : DEFAULT_LOCALE;
 
@@ -133,16 +148,24 @@ export async function POST(request: Request) {
       // Low: this is a correction, and a creative correction is a different
       // sentence rather than a better one.
       temperature: 0.3,
-      maxTokens: 300,
+      maxTokens: asked ? 400 : 300,
       timeoutMs: TIMEOUT_MS,
       signal: request.signal,
-      messages: [{ role: "user", content: takePrompt(VARIETY, { said: text, explainIn: EXPLANATION_LANGUAGE[reader] }) }],
+      // The meaning verdict rides in this call: no second one.
+      messages: [
+        {
+          role: "user",
+          content: takePrompt(VARIETY, { said: text, explainIn: EXPLANATION_LANGUAGE[reader] }) + (asked ? `\n\n${meaningInstructions(asked)}` : ""),
+        },
+      ],
     });
 
     const parsed = extractJson(raw) as { better?: unknown; why?: unknown } | null;
     const better = typeof parsed?.better === "string" ? parsed.better.trim() : "";
     const why = typeof parsed?.why === "string" ? parsed.why.trim() : "";
-    if (!better) return Response.json({ language, suggestion: null });
+    // Read by `parseMeaning`, which holds the verdict to the task's own points.
+    const meaning: Meaning | null = asked ? parseMeaning(parsed, asked.points) : null;
+    if (!better) return Response.json({ language, suggestion: null, meaning });
 
     // THE SAME GATE AS EVERY OTHER GENERATED LINE. A model asked for Zurich
     // German will hand back Bernese forms fluently, and the learner is buying
@@ -152,6 +175,7 @@ export async function POST(request: Request) {
 
     return Response.json({
       language,
+      meaning,
       suggestion: {
         better,
         why,
@@ -165,5 +189,31 @@ export async function POST(request: Request) {
     // The gate findings are deterministic and already computed; a dead vendor
     // must not take them down with it.
     return Response.json({ language, suggestion: null });
+  }
+}
+
+/** The bridge's one question: did the transcript get the task's meaning across? */
+async function meaningOnly(request: Request, said: string, asked: { meaning: string; points: string[] }, byok: unknown): Promise<Response> {
+  const none = { language: [], suggestion: null, meaning: null };
+  const own = readByok(byok);
+  const byokLinks = own.ok ? byokChain(own.config) : null;
+  const chain = byokLinks ? byokLinks.chain : usableChain(freeChain("HEIDI"), process.env);
+  const env = byokLinks ? { ...process.env, ...byokLinks.env } : process.env;
+  if (chain.length === 0) return Response.json(none);
+  try {
+    const { text: raw } = await complete({
+      chain,
+      env,
+      health: llmHealth,
+      temperature: 0,
+      maxTokens: 120,
+      timeoutMs: TIMEOUT_MS,
+      signal: request.signal,
+      messages: [{ role: "user", content: meaningPrompt({ said, meaning: asked.meaning, points: asked.points }) }],
+    });
+    return Response.json({ ...none, meaning: parseMeaning(extractJson(raw), asked.points) });
+  } catch (error) {
+    console.error("[heidi/speaking-take]", redact(error instanceof Error ? error.message : String(error)));
+    return Response.json(none);
   }
 }

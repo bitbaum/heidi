@@ -67,3 +67,16 @@ describe("a stored verdict", () => {
     assert.deepEqual(decodeMeaning({ verdict: "no", missing: [1, "a", ""] })?.missing, ["a"]);
   });
 });
+
+describe("the bridge's one question", () => {
+  test("carries the transcript and the numbered points, asks for no rewrite and no score", async () => {
+    const { meaningPrompt } = await import("./meaning.ts");
+    const text = meaningPrompt({ said: "Ich habe seit zwei Wochen Husten.", meaning: "Ich habe Husten, seit zwei Wochen.", points: POINTS });
+    assert.ok(text.includes("Ich habe seit zwei Wochen Husten."));
+    assert.ok(text.includes("2. seit zwei Wochen"));
+    assert.match(text, /Do not correct, rewrite or comment on the wording\./);
+    assert.match(text, /Never a score/);
+    assert.match(text, /\{ "meaning": "…", "missing": \[\] \}/);
+    assert.doesNotMatch(text, /"better"/);
+  });
+});

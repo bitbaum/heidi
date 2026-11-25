@@ -12,7 +12,9 @@ import { useTakes } from "../use-takes";
 import { useRecorder, recordingSupported } from "../use-recorder";
 import { useByok } from "../use-byok";
 import { useVoiceSettings } from "../use-voice-settings";
+import { decodeMeaning, type Meaning } from "@/lib/domain/speaking/meaning";
 import { useHeard } from "./use-heard";
+import type { Plan } from "./use-plan";
 
 export type Suggestion = { better: string; why?: string; flagged?: unknown[] };
 
@@ -22,7 +24,7 @@ export type Suggestion = { better: string; why?: string; flagged?: unknown[] };
  * request for a suggestion. `speaking-practice.tsx` lays it out; the pieces
  * beside this file draw it.
  */
-export function useTake({ locale, about, roundId, topicId }: { locale: Locale; about?: string; roundId?: string | null; topicId?: string | null }) {
+export function useTake({ locale, about, roundId, topicId, plan }: { locale: Locale; about?: string; roundId?: string | null; topicId?: string | null; plan: Plan }) {
   /**
    * The varieties this pack can actually be practised in, target first.
    *
@@ -113,34 +115,32 @@ export function useTake({ locale, about, roundId, topicId }: { locale: Locale; a
    * suggestion are cleared in the handler that starts a new take instead,
    * which is also when a person expects the previous one to go.
    */
-  useEffect(() => {
-    if (recorder.state !== "done" || !recorder.delivery || !takeId || kept) return;
-    keep({
-      id: takeId,
-      at: new Date().toISOString(),
-      delivery: recorder.delivery,
-      said: "",
+  /** What every stored row of this take carries besides the words: what it was for. */
+  const { task, ladder: ladderTag, setMeaning, fresh, shorter } = plan;
+  const stamp = useMemo(
+    () => ({
       roundId: roundId ?? null,
       topicId: topicId ?? null,
       ...(about ? { about } : {}),
-    });
-  }, [recorder.state, recorder.delivery, takeId, kept, keep, roundId, topicId, about]);
+      variety: varietyId,
+      taskId: task.id,
+      ...(ladderTag ? { ladder: ladderTag } : {}),
+    }),
+    [roundId, topicId, about, varietyId, task.id, ladderTag],
+  );
+
+  useEffect(() => {
+    if (recorder.state !== "done" || !recorder.delivery || !takeId || kept) return;
+    keep({ id: takeId, at: new Date().toISOString(), delivery: recorder.delivery, said: "", ...stamp });
+  }, [recorder.state, recorder.delivery, takeId, kept, keep, stamp]);
 
   const saveSaid = useCallback(
-    (text: string) => {
+    (text: string, meaning?: Meaning | null) => {
       setSaid(text);
       if (!takeId || !recorder.delivery) return;
-      keep({
-        id: takeId,
-        at: new Date().toISOString(),
-        delivery: recorder.delivery,
-        said: text.slice(0, MAX_SAID_LENGTH),
-        roundId: roundId ?? null,
-        topicId: topicId ?? null,
-        ...(about ? { about } : {}),
-      });
+      keep({ id: takeId, at: new Date().toISOString(), delivery: recorder.delivery, said: text.slice(0, MAX_SAID_LENGTH), ...stamp, ...(meaning ? { meaning } : {}) });
     },
-    [takeId, recorder.delivery, keep, roundId, topicId, about],
+    [takeId, recorder.delivery, keep, stamp],
   );
 
   const heard = useHeard({ audio: recorder.audio, takeId, transcribes, varietyId, delivery: recorder.delivery, dropAudio: recorder.dropAudio, saveSaid });
@@ -166,11 +166,20 @@ export function useTake({ locale, about, roundId, topicId }: { locale: Locale; a
           locale,
           byok: byok.config,
           correction: voice.settings.correction,
+          // The id only: the route finds the task in the packs itself.
+          ...(task.kind === "say" ? { task: task.id } : {}),
         }),
       });
-      const data = (await res.json()) as { language?: Note[]; suggestion?: Suggestion | null };
+      const data = (await res.json()) as { language?: Note[]; suggestion?: Suggestion | null; meaning?: unknown };
       setLanguage(Array.isArray(data.language) ? data.language : []);
       setSuggestion(data.suggestion ?? null);
+      // Whether the meaning got across, kept with the take. Checked again
+      // here: what a route returns is still somebody else's data.
+      const read = decodeMeaning(data.meaning);
+      // Held to the task's own points here too: a missing point is one of them or nothing.
+      const verdict = read && { ...read, missing: read.missing.filter((m) => task.points.includes(m)) };
+      setMeaning(verdict);
+      if (verdict) saveSaid(text, verdict);
     } catch {
       // The measurements are already on screen and were computed on this
       // device. One missing opinion is not a failure of the exercise.
@@ -178,7 +187,7 @@ export function useTake({ locale, about, roundId, topicId }: { locale: Locale; a
     } finally {
       setAsking(false);
     }
-  }, [said, asking, varietyId, locale, byok.config, voice.settings.correction]);
+  }, [said, asking, varietyId, locale, byok.config, voice.settings.correction, task, setMeaning, saveSaid]);
 
   /** Everything the last take put on screen, cleared in one place. */
   const clearTake = useCallback(() => {
@@ -186,8 +195,9 @@ export function useTake({ locale, about, roundId, topicId }: { locale: Locale; a
     setSuggestion(null);
     setLanguage([]);
     setAskedOnce(false);
+    setMeaning(null);
     clearHeard();
-  }, [clearHeard]);
+  }, [clearHeard, setMeaning]);
 
   /**
    * Start a take, clearing whatever the last one left on screen.
@@ -199,8 +209,17 @@ export function useTake({ locale, about, roundId, topicId }: { locale: Locale; a
    */
   const beginTake = useCallback(() => {
     clearTake();
-    void recorder.start();
-  }, [recorder, clearTake]);
+    // A new run of the ladder: the first step's limit is this take's limit.
+    void recorder.start(fresh().limitSeconds);
+  }, [recorder, clearTake, fresh]);
+
+  /** The same again, on the ladder's next, shorter step. */
+  const beginShorter = useCallback(() => {
+    const tag = shorter();
+    if (!tag) return;
+    clearTake();
+    void recorder.start(tag.limitSeconds);
+  }, [recorder, clearTake, shorter]);
 
   /**
    * Can this browser record?
@@ -248,7 +267,7 @@ export function useTake({ locale, about, roundId, topicId }: { locale: Locale; a
 
   return {
     varieties, varietyId, setVarietyId, transcribes, recorder, takes, ready, forget,
-    said, saveSaid, asking, suggestion, language, askedOnce, ask, clearTake, beginTake,
+    said, saveSaid, asking, suggestion, language, askedOnce, ask, clearTake, beginTake, beginShorter,
     feedback, spokenMeasures, spokenFeedback, supported, num, busy,
     hearing: heard.hearing, heardFailed: heard.heardFailed, unreadable: heard.unreadable, grammar: heard.grammar, hesitated: heard.hesitated,
   };

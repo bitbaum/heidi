@@ -7,6 +7,7 @@ import { DISPLAY } from "@/lib/variety/display";
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import { HeardAnalysis } from "./heard-analysis";
 import { renderNote } from "./take-figures";
+import type { SpeakingTask } from "@/lib/domain/speaking/tasks";
 import type { TakeState } from "./use-take";
 
 type T = Dictionary["speaking"];
@@ -15,7 +16,7 @@ type T = Dictionary["speaking"];
  * The words. Only once there is something to transcribe, and only when the
  * recording was worth keeping.
  */
-export function SaidPanel({ t, take }: { t: T; take: TakeState }) {
+export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: SpeakingTask }) {
   const { recorder, transcribes, varietyId, said, saveSaid, hearing, heardFailed, unreadable, grammar, hesitated, language, ask, asking, suggestion, askedOnce, num } = take;
   if (!recorder.delivery || !usable(recorder.delivery)) return null;
   return (
@@ -82,6 +83,19 @@ export function SaidPanel({ t, take }: { t: T; take: TakeState }) {
         </button>
       )}
 
+      {/* THE BRIDGE, WITH A TASK. One question — did the meaning get across —
+          asked of the transcript, and only when the learner presses this. No
+          rewrite and no dialect gate: that half stays the dialect's. */}
+      {varietyId === "bridge" && task.kind === "say" && (
+        <button
+          type="button"
+          onClick={() => void ask()}
+          disabled={!said.trim() || asking}
+          className="mt-4 min-h-12 rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:opacity-50"
+        >
+          {asking ? t.checking : t.meaningCheck}
+        </button>
+      )}
       {suggestion && (
         <div className="mt-4 rounded-control border border-border-subtle bg-surface-page p-3">
           <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.suggestionTitle}</p>
@@ -92,7 +106,7 @@ export function SaidPanel({ t, take }: { t: T; take: TakeState }) {
           )}
         </div>
       )}
-      {askedOnce && !asking && !suggestion && (
+      {varietyId === "target" && askedOnce && !asking && !suggestion && (
         <p className="mt-3 text-sm text-fg-muted">{t.noSuggestion}</p>
       )}
     </div>

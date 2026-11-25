@@ -1502,6 +1502,34 @@ and the views `variety-switch`, `record-control`, `said-panel`, `take-figures`,
 `heard-analysis`, `progress-strip` and `history`. The wired tests read all of
 them as one text, so moving a line between pieces cannot hide a broken join.
 
+**A take can answer a task.** `lib/domain/speaking/tasks.ts` builds tasks from
+the `say` lines of the situation packs and shows each as its Standard German
+meaning («Sag: …»), never as the sentence to read out; free talk stays the
+default. Whether the meaning got across is one of three words — yes, partly,
+no — with the first missing content point (`meaning.ts`), and the points a
+verdict may name are the task's own: the route looks the task up by its id, so
+no text from the browser reaches a prompt except the learner's sentence. On
+the dialect the verdict rides in the take's existing model call and judges the
+sentence the learner typed; with nothing typed the screen says «Heidi kann
+Dialekt nicht mitschreiben — tipp, was du gesagt hast». In Standard German it
+is one call, about the meaning only, made when the learner presses «Ist es
+angekommen?» and never by itself. There is no pronunciation score.
+
+**After a take there is ONE next step** (`advice.ts`): fix the recording, type
+what was said, say the missing point, the same again in less time, the same
+once more, or a new task — in that order. «Nochmal, kürzer» climbs speechkit's
+pocket ladder (120, 90, 60 seconds; `ladder.ts` adapts a signal measurement to
+its `Attempt`), and the recorder stops at the step's limit. The pause trend is
+shown from the second delivery on; the rate trend only when every delivery had
+words. Takes in `heidi.takes.v1` gain optional `variety`, `taskId`, `ladder`
+and `meaning`; older takes stay untagged.
+
+**The task's own line is shown after the attempt** (`model-line.tsx`). In
+Standard German it can be heard in the device's or the server's voice, labelled
+as a machine voice. In the dialect it can only be read: the pack says
+`tts: false`, so nothing is synthesised and the screen says Heidi has no Zurich
+voice for it yet.
+
 **Built: where to hear it, as a register.** The recordings the listening lab
 waits on do not exist yet. The largest source of dialect exposure in the world
 does, and it needs no corpus and no licence: the media the Swiss already make

@@ -146,3 +146,30 @@ test("only an explicit bridge take leaves the dialect check", () => {
   assert.equal(takeVariety("de-CH"), "target");
   assert.equal(takeVariety(1), "target");
 });
+
+test("a take keeps what it was for: variety, task, ladder step and verdict", () => {
+  const tagged = take("t1", {
+    variety: "bridge",
+    taskId: "desk:1",
+    ladder: { runId: "r1", index: 1, limitSeconds: 90 },
+    meaning: { verdict: "partly", missing: ["seit zwei Wochen"] },
+  });
+  const [back] = decodeTakes(JSON.stringify(withTake([], tagged)))!;
+  assert.equal(back.variety, "bridge");
+  assert.equal(back.taskId, "desk:1");
+  assert.deepEqual(back.ladder, { runId: "r1", index: 1, limitSeconds: 90 });
+  assert.deepEqual(back.meaning, { verdict: "partly", missing: ["seit zwei Wochen"] });
+});
+
+test("a take from before tasks existed stays untagged and is still a take", () => {
+  const [back] = decodeTakes(JSON.stringify([take("old")]))!;
+  assert.equal(back.id, "old");
+  for (const key of ["variety", "taskId", "ladder", "meaning"] as const) assert.equal(key in back, false, `${key} was invented`);
+});
+
+test("a tag that is not one is dropped, and the take is kept", () => {
+  const raw = [{ ...take("t2"), variety: "klingon", taskId: 7, ladder: { runId: "r", index: 9, limitSeconds: 1 }, meaning: { verdict: "93%" } }];
+  const [back] = decodeTakes(JSON.stringify(raw))!;
+  assert.equal(back.id, "t2");
+  for (const key of ["variety", "taskId", "ladder", "meaning"] as const) assert.equal(key in back, false, `${key} survived`);
+});

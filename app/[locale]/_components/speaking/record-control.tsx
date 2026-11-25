@@ -41,7 +41,7 @@ export function RecordControl({ t, take }: { t: T; take: TakeState }) {
           </div>
           <p className="font-mono text-sm text-fg-muted" aria-live="polite">
             {t.recordingNow} · {num(Math.floor(recorder.elapsedMs / 1000))} {t.seconds}
-            {countdownSeconds(recorder.elapsedMs) !== null && <> · {fill(t.stopsIn, { n: num(countdownSeconds(recorder.elapsedMs) ?? 0) })}</>}
+            {countdownSeconds(recorder.elapsedMs, recorder.limitMs) !== null && <> · {fill(t.stopsIn, { n: num(countdownSeconds(recorder.elapsedMs, recorder.limitMs) ?? 0) })}</>}
           </p>
           <button
             type="button"

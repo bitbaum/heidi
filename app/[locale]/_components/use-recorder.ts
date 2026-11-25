@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { measureDelivery, type Delivery } from "@bitbaum/speechkit";
-import { CAPTURE_CONSTRAINTS, MAX_TAKE_MS, ignoredConstraints, shouldStop } from "@/lib/domain/speaking/recording";
+import { CAPTURE_CONSTRAINTS, MAX_TAKE_MS, ignoredConstraints, shouldStop, takeLimitMs } from "@/lib/domain/speaking/recording";
 
 /**
  * Record a take, measure it on the device, and hand the audio back ONLY if the
@@ -80,6 +80,8 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
   /** True when the browser kept processing it was asked to switch off. */
   const [processed, setProcessed] = useState(false);
+  /** This take's limit: the ceiling, or less on a ladder step. */
+  const [limitMs, setLimitMs] = useState(MAX_TAKE_MS);
   const [level, setLevel] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   /**
@@ -173,7 +175,9 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
     }
   }, []);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (limitSeconds?: number | null) => {
+    const capMs = takeLimitMs(limitSeconds);
+    setLimitMs(capMs);
     if (!recordingSupported()) {
       setError("unsupported");
       setState("error");
@@ -187,8 +191,7 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
     setPlaybackUrl(null);
     setProcessed(false);
     retain.current = retainAudio;
-    // A new id per attempt, in a user event handler where setting state is
-    // ordinary. See the note on `takeId`.
+    // A new id per attempt. See the note on `takeId`.
     setTakeId(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
     setState("asking");
 
@@ -253,24 +256,22 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
         setLevel(Math.min(1, Math.sqrt(rms) * 3));
         const elapsed = Date.now() - startedAt.current;
         setElapsedMs(elapsed);
-        if (shouldStop(elapsed) && rec.state === "recording") rec.stop();
+        if (shouldStop(elapsed, capMs) && rec.state === "recording") rec.stop();
         frame.current = requestAnimationFrame(tick);
       };
       frame.current = requestAnimationFrame(tick);
     } catch {
-      // No meter. The recording itself is unaffected, so this is not an error
-      // the person needs to hear about.
+      // No meter. The recording itself is unaffected.
     }
 
     startedAt.current = Date.now();
     setElapsedMs(0);
     rec.start();
-    // The limit, on a timer as well as in the meter's tick: animation frames
-    // stop in a background tab, and a forgotten take is exactly a tab nobody
-    // is looking at.
+    // On a timer as well as in the meter's tick: animation frames stop in a
+    // background tab, which is exactly where a forgotten take lives.
     limit.current = setTimeout(() => {
       if (rec.state === "recording") rec.stop();
-    }, MAX_TAKE_MS);
+    }, capMs);
     setState("recording");
   }, [release, revoke, analyse, retainAudio]);
 
@@ -294,5 +295,5 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
     setState("idle");
   }, [release, revoke]);
 
-  return { state, error, delivery, audio, playbackUrl, processed, takeId, level, elapsedMs, start, stop, reset, dropAudio };
+  return { state, error, delivery, audio, playbackUrl, processed, limitMs, takeId, level, elapsedMs, start, stop, reset, dropAudio };
 }

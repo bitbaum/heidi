@@ -58,6 +58,23 @@ export function meaningInstructions(args: { meaning: string; points: readonly st
   ].join("\n");
 }
 
+/**
+ * The whole request where there is no other one to ride in: the bridge, where
+ * the take is not rewritten and the only question is the meaning. Asked when
+ * the learner presses the button, never by itself.
+ */
+export function meaningPrompt(args: { said: string; meaning: string; points: readonly string[] }): string {
+  return [
+    "A language learner recorded themselves; this is the transcript of what they said:",
+    "",
+    args.said,
+    "",
+    meaningInstructions(args).replace('Add to the JSON: "meaning"', 'Answer with "meaning"'),
+    "Do not correct, rewrite or comment on the wording.",
+    'Answer as JSON and nothing else: { "meaning": "…", "missing": [] }',
+  ].join("\n");
+}
+
 function isVerdict(value: unknown): value is Verdict {
   return typeof value === "string" && (VERDICTS as readonly string[]).includes(value);
 }

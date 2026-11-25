@@ -10,6 +10,10 @@ import { ProgressStrip } from "./speaking/progress-strip";
 import { RecordControl } from "./speaking/record-control";
 import { SaidPanel } from "./speaking/said-panel";
 import { Measured, TakeFeedback, renderNote } from "./speaking/take-figures";
+import { ModelLine } from "./speaking/model-line";
+import { NextStep } from "./speaking/next-step";
+import { TaskPanel } from "./speaking/task-panel";
+import { usePlan } from "./speaking/use-plan";
 import { useTake } from "./speaking/use-take";
 import { VarietySwitch } from "./speaking/variety-switch";
 
@@ -60,7 +64,8 @@ export function SpeakingPractice({
   roundId?: string | null;
   topicId?: string | null;
 }) {
-  const take = useTake({ locale, about, roundId, topicId });
+  const plan = usePlan();
+  const take = useTake({ locale, about, roundId, topicId, plan });
   const { recorder, transcribes, takes, ready, forget, feedback, spokenMeasures, spokenFeedback, num } = take;
 
   return (
@@ -75,6 +80,7 @@ export function SpeakingPractice({
       {about && <p className="mt-2 font-mono text-caption uppercase tracking-caps text-fg-muted">{about}</p>}
 
       <VarietySwitch t={t} take={take} />
+      <TaskPanel t={t} plan={plan} disabled={recorder.state === "recording" || take.busy} />
 
       <div className="mt-5 rounded-control border border-border-subtle bg-surface-raised p-4 sm:p-6">
         <RecordControl t={t} take={take} />
@@ -101,7 +107,12 @@ export function SpeakingPractice({
         {recorder.playbackUrl && recorder.delivery && usable(recorder.delivery) && recorder.state === "done" && (
           <TakePlayback key={recorder.playbackUrl} t={t} url={recorder.playbackUrl} delivery={recorder.delivery} />
         )}
-        <SaidPanel t={t} take={take} />
+        <SaidPanel t={t} take={take} task={plan.task} />
+
+        {/* Whether it got across, ONE next step, and the trend on a ladder
+            run; then the task's own line — only after the attempt. */}
+        <NextStep t={t} take={take} plan={plan} />
+        {recorder.delivery && usable(recorder.delivery) && recorder.state === "done" && <ModelLine t={t} task={plan.task} varietyId={take.varietyId} />}
 
         {/* AFTER a take, not before it.
             This paragraph is the honest one — no grade, nothing about your
