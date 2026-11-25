@@ -23,7 +23,7 @@ This app owns configuration, storage and words:
 | `lib/pay/service.ts` | joins the package to the config and the database |
 | `app/api/pay/checkout` | `POST {plan}` creates an invoice; `GET /<id>` reads its state and settles when paid |
 | `app/api/pay/webhook` | receives OrangeCat's `payment.settled` |
-| `app/[locale]/pass` | the page with the link to OrangeCat and, when switched on, the passes; `/pass/checkout/<id>` shows the invoice |
+| `app/[locale]/pass` | when switched on, the passes and the link to OrangeCat; while off, one line that says so; `/pass/checkout/<id>` shows the invoice |
 
 ## How a payment runs
 
@@ -44,11 +44,12 @@ acknowledges it and does nothing.
 
 ## Switching it on
 
-The button on `/pass` that opens Heidi's public OrangeCat page is always
-there and needs no configuration.
+The button on `/pass` that opens Heidi's public OrangeCat page needs no
+configuration, and is shown only together with the passes: a payment there
+grants nothing in Heidi.
 
 The automatic pass is off until at least one price is set. While it is off,
-`/pass` says so, `POST /api/pay/checkout` answers 503 and the webhook answers
+`/pass` says so and offers no payment, `POST /api/pay/checkout` answers 503 and the webhook answers
 503.
 
 The values go in the app's `.env` on the box, beside the others
