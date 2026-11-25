@@ -161,6 +161,18 @@ test("a correspondence the pack vouches for survives", () => {
   assert.equal(a.glosses[0].rule, "k → ch");
 });
 
+test("a gloss in the wrong person is dropped, the right one beside it is kept", () => {
+  // Shown live: «isch gsi = ich bin gewesen». See `variety/person.ts`.
+  const a = parse({
+    text: "x",
+    glosses: [
+      { form: "isch gsi", standard: "ich bin gewesen", english: "I have been" },
+      { form: "bisch", standard: "bist", english: "are" },
+    ],
+  });
+  assert.deepEqual(a.glosses.map((g) => g.form), ["bisch"]);
+});
+
 test("an invented correspondence is dropped, the gloss is kept", () => {
   // The real observed failure: "Kauz" is a Zurich bar, not a typo for Huus,
   // and "k → h" is not a sound law of anything.

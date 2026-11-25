@@ -18,6 +18,7 @@
 import { check, checkAgainst } from "../../variety/check.ts";
 import { bridgeRules, canWriteBridge } from "../../variety/bridge.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
+import { personsDisagree } from "../../variety/person.ts";
 import { type Answer, type Gloss, type Mode, MODES, type Suggestion, TONES, type Tone } from "./types.ts";
 import { decodeMoves } from "./moves.ts";
 import { extractReplies } from "@bitbaum/chatkit";
@@ -116,7 +117,7 @@ function toTone(value: unknown): Tone | undefined {
   return (TONES as readonly string[]).includes(t) ? (t as Tone) : undefined;
 }
 
-function toGloss(value: unknown, known: Set<string>): Gloss | null {
+function toGloss(value: unknown, known: Set<string>, pack: VarietyPack): Gloss | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
   const form = str(v.form);
@@ -125,6 +126,11 @@ function toGloss(value: unknown, known: Set<string>): Gloss | null {
   const standard = str(v.standard);
   // Glossing a word against itself teaches nothing and costs a row.
   if (standard.toLowerCase() === form.toLowerCase()) return null;
+
+  // Observed: a card reading «isch gsi = ich bin gewesen» — third person
+  // glossed as first. The pack's paradigms know better; a pair they refuse is
+  // dropped rather than shown, like an invented rule below.
+  if (personsDisagree(form, standard, pack)) return null;
 
   const rule = str(v.rule);
   return {
@@ -287,7 +293,7 @@ export function parseAnswer(
     ...(toTone(data.tone) ? { tone: toTone(data.tone) } : {}),
     ...(str(data.toneNote) ? { toneNote: str(data.toneNote) } : {}),
     glosses: arr(data.glosses)
-      .map((g) => toGloss(g, known))
+      .map((g) => toGloss(g, known, pack))
       .filter((g): g is Gloss => g !== null)
       .slice(0, 4),
     suggestions,
