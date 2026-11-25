@@ -124,6 +124,10 @@ export const COURSE_STORES = {
   // what was answered, when its clock runs out. Per course, like the sitting
   // in progress. Newer than courses.
   test: { key: "heidi.practice.test.v2" },
+  // A guided run of one situation left half way (`lib/domain/situations/run.ts`):
+  // which steps, how far, what each came to. Per course: a situation belongs to
+  // the language it is said in. Newer than courses.
+  run: { key: "heidi.situation.run.v2" },
 } as const satisfies Record<string, { key: string; legacy?: string }>;
 
 export type CourseStoreName = keyof typeof COURSE_STORES;

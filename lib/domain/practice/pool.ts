@@ -2,7 +2,7 @@ import { SCENES } from "../../situations/display.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
 import { PACK_ITEMS } from "./published.ts";
-import { itemsInScope, scenesIn, scenesScope, type Scope } from "./scope.ts";
+import { itemsInScope, scenesIn, type Scope } from "./scope.ts";
 import { catalogOf, type Catalog } from "./round.ts";
 import type { PracticeItem } from "./types.ts";
 
@@ -20,6 +20,15 @@ import type { PracticeItem } from "./types.ts";
  *
  * WHOLE WORDS, by the same rule as the vocabulary page: `si` is not said in
  * «isch».
+ *
+ * A SCENE'S SITTING ASKS ABOUT THE SCENE'S OWN LINES. The join brought the
+ * word, and the word's question brought its sentence with it: «nöd» is said in
+ * the handover, its gap question is cut into «Händ Sie s ____ chliiner?», and
+ * so a sitting on the handover asked about a line from the till. A word
+ * question whose sentence is a line of a scene outside the scope is left out;
+ * the word is still asked, by its card, its meaning and its forms. (The WRONG
+ * replies of a "which reply fits" question are lines from other scenes on
+ * purpose — `reply.ts` — and stay: they are what the question is not about.)
  *
  * SERVER-SIDE ONLY. `scope.ts` travels to the browser with the chooser; the
  * packs must not travel with it.
@@ -40,7 +49,13 @@ export function sittingPool(scope: Scope, items: readonly PracticeItem[] = PACK_
     }
     return hit;
   };
-  return [...own, ...items.filter((item) => item.source.kind === "word" && saidHere(item.source.word))];
+  // A word question that quotes a scene quotes one of THESE scenes, or none.
+  const chosen = new Set(scenes.map((scene) => scene.id));
+  const fromElsewhere = (item: PracticeItem) => item.kind === "pick" && item.scene !== undefined && !chosen.has(item.scene);
+  return [
+    ...own,
+    ...items.filter((item) => item.source.kind === "word" && saidHere(item.source.word) && !fromElsewhere(item)),
+  ];
 }
 
 /**
@@ -56,28 +71,24 @@ export const PRACTISABLE: { scene: readonly string[]; topic: readonly string[] }
 };
 
 /**
- * The questions NEXT to a sitting on one or more scenes: the other scenes of
- * the same domains, or — when the chosen scenes are their whole domain — every
- * other scene.
+ * The questions next to a sitting: none, for every scope.
  *
- * WHY. A learner who chose «Am Apéro» practised inside 147 questions and
- * nothing else; the sitting never opened onto the scene beside it. The session
- * gives these a share of the new seats (`BEYOND_SHARE`) and turns to them
- * first when the scene itself has nothing new left, so a chosen situation is
- * where practice starts and not a room it cannot leave.
+ * This used to hand a scene's sitting the other scenes of its domain, a
+ * quarter of the seats (`BEYOND_SHARE`), so that a chosen situation was "not a
+ * room it cannot leave". What the learner met was a question from a situation
+ * they had not opened, in the middle of the one they had — a line from another
+ * shift inside "practise the handover". A sitting on a scene is that scene.
+ * The way out of the room is stated once, at the end, as ONE next situation
+ * with its reason (`nextSituation` in `lib/domain/situations/next.ts`).
  *
- * Empty for every other scope: a sitting on one grammar topic, one word group
- * or ten named words promised exactly that.
+ * Kept as a function because the session screen asks for it; `planSession`
+ * still knows how to seat `beyond` questions when a caller has a reason to
+ * pass some.
  */
 export function adjacentPool(scope: Scope, items: readonly PracticeItem[] = PACK_ITEMS): PracticeItem[] {
-  if (scope.kind !== "scene" && scope.kind !== "scenes") return [];
-  const chosen = new Set(scope.kind === "scene" ? [scope.id] : scenesIn(scope.id));
-  const domains = new Set(SCENES.filter((s) => chosen.has(s.id)).map((s) => s.domain));
-  const near = SCENES.filter((s) => !chosen.has(s.id) && domains.has(s.domain));
-  const next = (near.length > 0 ? near : SCENES.filter((s) => !chosen.has(s.id))).map((s) => s.id);
-  if (next.length === 0) return [];
-  const own = new Set(sittingPool(scope, items).map((item) => item.id));
-  return sittingPool(scenesScope(next), items).filter((item) => !own.has(item.id));
+  void scope;
+  void items;
+  return [];
 }
 
 /** The words and scenes the course holds: what "met so far" is counted against (`round.ts`). */

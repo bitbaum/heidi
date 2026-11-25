@@ -766,6 +766,7 @@ export const de = {
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
+      situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
       voiceSettings: "Deine Einstellungen zum Vorlesen und Korrigieren (an oder aus, Tempo, wie genau)",
     },
     hostingTitle: "Wo der Server steht",
@@ -2645,6 +2646,84 @@ export const de = {
     },
   },
 
+  /**
+   * Der geführte Durchgang durch EINE Situation — `lib/domain/situations/`.
+   * Fünf Teile: Auftakt, zuhören, du bist dran, noch einmal das Ganze, Schluss.
+   * Dazu die Zustände einer Situation in der Liste und der Grund für die
+   * nächste. Kein Punktestand und keine Note zur Aussprache (HEIDI.md §8).
+   */
+  situationRun: {
+    brief: {
+      lines: "{n} Sätze",
+      parts: "{hear} hörst du, {say} sagst du selbst",
+      minutes: "etwa {n} Min.",
+      start: "Los",
+      resume: "Weitermachen bei Schritt {n} von {total}",
+      again: "Von vorn beginnen",
+    },
+    follow: {
+      title: "Zuhören",
+      progress: "Satz {n} von {total}",
+      question: "Was ist gemeint?",
+      verify: "Stimmt das?",
+      yes: "Stimmt",
+      no: "Stimmt nicht",
+      readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
+      german: "Auf Deutsch",
+      listen: "«{word}» heisst «{means}»",
+      next: "Weiter",
+      skip: "Überspringen",
+    },
+    turn: {
+      title: "Jetzt du",
+      build: "Setz den Satz zusammen",
+      after: "Du hörst",
+      speak: "Sag es laut",
+      speakNote: "Heidi hört, ob der Sinn ankommt. Deine Aussprache bewertet sie nicht.",
+      skip: "Jetzt nicht sprechen",
+    },
+    replay: {
+      title: "Noch einmal das Ganze",
+      lead: "Das ganze Gespräch der Reihe nach, diesmal ohne Deutsch.",
+      done: "Weiter zum Schluss",
+    },
+    ending: {
+      title: "Das war die Situation",
+      followed: "Du bist {x} von {y} Sätzen gefolgt",
+      built: "Zusammengesetzt: {right} von {of}",
+      spoken: "Laut gesagt: {n}",
+      revisit: "Diese Sätze lohnen einen zweiten Blick",
+      revisitNone: "Kein Satz ist dir entgangen.",
+      next: "Als Nächstes",
+      nextNone: "Du bist allen Situationen gefolgt, und keine ist gerade wieder dran.",
+      comeBack: {
+        one: "Komm in {n} Tag wieder: Dann kommen diese Sätze noch einmal.",
+        few: "Komm in {n} Tagen wieder: Dann kommen diese Sätze noch einmal.",
+        many: "Komm in {n} Tagen wieder: Dann kommen diese Sätze noch einmal.",
+        other: "Komm in {n} Tagen wieder: Dann kommen diese Sätze noch einmal.",
+      },
+      toList: "Alle Situationen",
+    },
+    review: {
+      none: "Diese Sätze sind noch nicht von einer Muttersprachlerin oder einem Muttersprachler gelesen.",
+      some: "{reviewed} von {total} Sätzen hat eine Muttersprachlerin oder ein Muttersprachler gelesen.",
+      all: "Alle Sätze hat eine Muttersprachlerin oder ein Muttersprachler gelesen.",
+    },
+    states: { new: "Neu", started: "Angefangen", followed: "Gefolgt", due: "Wieder dran" },
+    progress: "{x} von {y} gefolgt",
+    why: {
+      started: "Du hast sie angefangen.",
+      due: "Es ist Zeit, sie wieder zu hören.",
+      warmup: "Hier wurde es beim Aufwärmen schwierig.",
+      chosen: "Du hast sie selbst ausgewählt.",
+      reason: "Das passt zu dem, wofür du lernst.",
+      domain: "Das spielt am selben Ort.",
+      any: "Das ist die nächste, die du noch nicht kennst.",
+    },
+    groups: { yours: "Deine Situationen", near: "Am selben Ort", rest: "Alle anderen" },
+    speakers: { learner: "Du", other: "Die andere Person" },
+    registers: { formal: "mit «Sie»", informal: "mit «du»" },
+  },
   /** The shell: the menu, the personal page's summary, small shared labels. */
   shell: {
     feedback: "Rückmeldung geben",

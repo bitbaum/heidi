@@ -205,6 +205,17 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // A guided run of one situation in progress: which steps, how far, and how
+    // each step came out (right, wrong, skipped, done), so closing the screen
+    // does not lose the place. Replaced by the next run; not offered again
+    // after twelve hours. The answers themselves are counted in `practiceModel`.
+    id: "situationRun",
+    place: "device",
+    where: "localStorage · heidi.situation.run.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     id: "practiceModel",
     place: "device",
     where: "localStorage · heidi.practice.model.v2",

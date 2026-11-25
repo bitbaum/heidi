@@ -66,9 +66,22 @@ export function sayTasks(scenes: readonly TaskScene[]): SpeakingTask[] {
   );
 }
 
-/** The tasks on offer: the free one first, then the packs'. */
-export function tasksFrom(scenes: readonly TaskScene[]): SpeakingTask[] {
-  return [FREE_TASK, ...sayTasks(scenes)];
+/**
+ * The tasks on offer: the free one first, then the packs'.
+ *
+ * With a `scene`, only that scene's lines. `nextTask` always could keep to
+ * one scene, but only if every caller remembered to say which on every call —
+ * and the one screen that calls it never did, so a learner who came from the
+ * handover was next asked for a line from the till. A list that holds one
+ * scene cannot rotate out of it, whoever calls `nextTask` and however.
+ */
+export function tasksFrom(scenes: readonly TaskScene[], scene?: string | null): SpeakingTask[] {
+  return [FREE_TASK, ...sayTasks(scene ? scenes.filter((s) => s.id === scene) : scenes)];
+}
+
+/** The scene a task belongs to, read from its id; null for the free task or an id that is not a task's. */
+export function sceneOfTask(tasks: readonly SpeakingTask[], id: string | null | undefined): string | null {
+  return tasks.find((t) => t.id === id)?.scene ?? null;
 }
 
 export function taskById(tasks: readonly SpeakingTask[], id: string | null | undefined): SpeakingTask {

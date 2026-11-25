@@ -12,6 +12,7 @@ import { decodeHistory } from "../domain/practice/history.ts";
 import { decodeSaved as decodeSession } from "../domain/practice/resume.ts";
 import { decodeFocus } from "../domain/practice/focus.ts";
 import { decodeSavedTest } from "../domain/practice/test-run.ts";
+import { decodeRun } from "../domain/situations/run.ts";
 import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
 import { decodeOthers } from "../domain/progress/sync.ts";
 import { decodeStreak } from "../domain/progress/streak.ts";
@@ -30,8 +31,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-/** The stores that existed before courses. `bridge`, `difficulty`, `profile` and `test` are newer and have no old key. */
-type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test">;
+/** The stores that existed before courses. `bridge`, `difficulty`, `profile`, `test` and `run` are newer and have no old key. */
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -272,6 +273,35 @@ describe("every stored record type names its course", () => {
     assert.equal(createCourseStore("test", decodeSavedTest, FRENCH, () => storage).getSnapshot(), null);
     store.clear();
     assert.equal(storage.data.size, 0);
+  });
+
+  test("a guided run in progress is stored per course, from its first write, and refuses a record that does not add up", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.run.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("run", decodeRun, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    const run = {
+      scene: "handover",
+      seed: "handover:0",
+      steps: ["follow:0:verify:handover:0", "build:9", "speak:9", "replay"],
+      at: 1,
+      answers: [{ step: "follow:0:verify:handover:0", outcome: "right" as const }],
+      startedAt: "2026-11-25T10:00:00.000Z",
+      savedAt: "2026-11-25T10:00:20.000Z",
+    };
+    store.write(run);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.run.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: run } });
+    assert.deepEqual(store.getSnapshot(), run);
+    // A situation of one course is not a situation of another.
+    assert.equal(createCourseStore("run", decodeRun, FRENCH, () => storage).getSnapshot(), null);
+    store.clear();
+    assert.equal(storage.data.size, 0);
+    // Answers must be the first `at` steps, in order; anything else is not a place in a run.
+    assert.equal(decodeRun(JSON.stringify({ ...run, at: 2 })), null);
+    assert.equal(decodeRun(JSON.stringify({ ...run, answers: [{ step: "replay", outcome: "done" }] })), null);
+    assert.equal(decodeRun(JSON.stringify({ ...run, answers: [{ step: run.steps[0], outcome: "perfect" }] })), null);
+    assert.equal(decodeRun(JSON.stringify({ ...run, steps: [] })), null);
+    assert.equal(decodeRun("{"), null);
   });
 
   test("every device store on the privacy page is a course store or is listed as not one", () => {

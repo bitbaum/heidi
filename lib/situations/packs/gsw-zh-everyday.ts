@@ -42,6 +42,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "shopping",
       reasons: ["everyday"],
+      beats: [10],
       phrases: [
         { target: "Grüezi mitenand.", bridge: "Guten Tag zusammen.", direction: "hear", source: "idiotikon" },
         { target: "Händ Sie e Charte?", bridge: "Haben Sie eine Karte?", direction: "hear", source: "idiotikon" },
@@ -74,6 +75,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "tram",
       reasons: ["everyday"],
+      beats: [10],
       phrases: [
         { target: "S Tram fahrt hüt nöd bis zum Bahnhof.", bridge: "Das Tram fährt heute nicht bis zum Bahnhof.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "Sie müend do umstiege.", bridge: "Sie müssen hier umsteigen.", direction: "hear", source: "idiotikon" },
@@ -108,6 +110,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "neighbours",
       reasons: ["family", "moving"],
+      beats: [10],
       phrases: [
         { target: "D Waschchuchi isch am Zischtig frei.", bridge: "Die Waschküche ist am Dienstag frei.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "S Velo dörf nöd im Gang staa.", bridge: "Das Velo darf nicht im Gang stehen.", direction: "hear", grammar: "articles", source: "idiotikon" },
@@ -141,6 +144,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "appointment",
       reasons: ["everyday", "moving"],
+      beats: [10],
       phrases: [
         { target: "Sind Sie scho bi eus gsi?", bridge: "Waren Sie schon bei uns?", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
         { target: "Händ Sie d Versicherteecharte debii?", bridge: "Haben Sie die Versichertenkarte dabei?", direction: "hear", source: "idiotikon" },
@@ -173,6 +177,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "restaurant",
       reasons: ["everyday"],
+      beats: [10],
       phrases: [
         { target: "Händ Sie reserviert?", bridge: "Haben Sie reserviert?", direction: "hear", source: "idiotikon" },
         { target: "Was dörf s sii?", bridge: "Was darf es sein?", direction: "hear", source: "idiotikon" },
@@ -208,6 +213,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "at-work",
       reasons: ["work"],
+      beats: [10],
       phrases: [
         { target: "Chasch mer schnäll hälfe?", bridge: "Kannst du mir kurz helfen?", direction: "hear", source: "idiotikon" },
         { target: "Mir händ am zäh e Sitzig.", bridge: "Wir haben um zehn eine Sitzung.", direction: "hear", grammar: "unified-plural", source: "idiotikon" },
@@ -246,6 +252,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "school-parents",
       reasons: ["family"],
+      beats: [10],
       phrases: [
         { target: "De Kindsgi fangt am achti aa.", bridge: "Der Kindergarten fängt um acht an.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "Mir händ am Zischtig en Elterenaabig.", bridge: "Wir haben am Dienstag einen Elternabend.", direction: "hear", grammar: "unified-plural", source: "idiotikon" },
@@ -281,6 +288,7 @@ export const EVERYDAY: SituationPack = {
        */
       id: "small-talk",
       reasons: ["work", "family"],
+      beats: [10],
       phrases: [
         { target: "Wie isch s Wuchenend gsi?", bridge: "Wie war das Wochenende?", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
         { target: "Ganz guet, mir sind i de Bärge gsi.", bridge: "Ganz gut, wir waren in den Bergen.", direction: "hear", grammar: "no-preterite", source: "idiotikon" },

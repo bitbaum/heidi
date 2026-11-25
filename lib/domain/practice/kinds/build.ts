@@ -52,6 +52,24 @@ export function buildItems(packs: readonly SituationPack[], locale: string): Bui
   return items;
 }
 
+/**
+ * Whether a wrong meaning can be rejected without understanding the line: one
+ * is a question and the other is not, or one is more than twice as long as
+ * the other. Both are visible before a single word has been read.
+ */
+export function givesItselfAway(truth: string, offered: string): boolean {
+  const asks = (text: string) => text.trim().endsWith("?");
+  if (asks(truth) !== asks(offered)) return true;
+  const a = tilesOf(truth).length;
+  const b = tilesOf(offered).length;
+  return Math.max(a, b) > 2 * Math.min(a, b);
+}
+
+/** A «Stimmt das?» whose wrong meaning gives itself away. A true one never does. */
+export function weakVerify(item: Pick<VerifyItem, "correct" | "truth" | "meaning">): boolean {
+  return !item.correct && givesItselfAway(item.truth, item.meaning);
+}
+
 export function verifyItems(packs: readonly SituationPack[]): VerifyItem[] {
   const items: VerifyItem[] = [];
   for (const pack of packs) {
@@ -59,9 +77,14 @@ export function verifyItems(packs: readonly SituationPack[]): VerifyItem[] {
       const heard = scene.phrases.map((phrase, index) => ({ phrase, index })).filter(({ phrase }) => phrase.direction === "hear");
       for (const { phrase, index } of heard) {
         const others = heard.filter((o) => o.index !== index && o.phrase.bridge.trim() !== phrase.bridge.trim());
+        // A wrong meaning of the same shape, where the scene has one: offering
+        // a question as the meaning of a statement is answered by the
+        // punctuation, without a word of the line being understood.
+        const alike = others.filter((o) => !givesItselfAway(phrase.bridge, o.phrase.bridge));
+        const pool = alike.length > 0 ? alike : others;
         const h = hash(`${scene.id}:${index}`);
-        const correct = others.length === 0 || h % 2 === 0;
-        const meaning = correct ? phrase.bridge : others[(h >>> 1) % others.length].phrase.bridge;
+        const correct = pool.length === 0 || h % 2 === 0;
+        const meaning = correct ? phrase.bridge : pool[(h >>> 1) % pool.length].phrase.bridge;
         items.push({
           id: `verify:${scene.id}:${index}`,
           kind: "verify",

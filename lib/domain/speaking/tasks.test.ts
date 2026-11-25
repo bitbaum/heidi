@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { FREE_TASK, nextTask, pointsOf, sayTasks, taskById, tasksFrom } from "./tasks.ts";
+import { FREE_TASK, nextTask, pointsOf, sayTasks, sceneOfTask, taskById, tasksFrom } from "./tasks.ts";
 import { SCENES } from "../../situations/display.ts";
 
 const SCENE = [
@@ -53,6 +53,30 @@ describe("what a learner is asked to say", () => {
     assert.equal(nextTask(tasks, "shop:0").id, "desk:1");
     assert.equal(nextTask(tasks, "desk:2", "desk").id, "desk:1");
     assert.equal(nextTask([FREE_TASK], "free"), FREE_TASK);
+  });
+
+  test("a scene's task list is that scene's, so the rotation cannot leave it", () => {
+    // The screen rotates with `nextTask(tasks, id)` and never names a scene.
+    // Scoped at the list, that call stays in the scene anyway.
+    const tasks = tasksFrom(SCENE, "desk");
+    assert.deepEqual(tasks.map((t) => t.id), ["free", "desk:1", "desk:2"]);
+    let id = "free";
+    const seen: string[] = [];
+    for (let i = 0; i < 5; i++) seen.push((id = nextTask(tasks, id).id));
+    assert.deepEqual(seen, ["desk:1", "desk:2", "desk:1", "desk:2", "desk:1"]);
+    // Naming the scene on the call still works on the full list, from any task.
+    assert.equal(nextTask(tasksFrom(SCENE), "shop:0", "desk").id, "desk:1");
+    assert.equal(nextTask(tasksFrom(SCENE), "desk:1", "desk").id, "desk:2");
+    assert.equal(sceneOfTask(tasks, "desk:2"), "desk");
+    assert.equal(sceneOfTask(tasks, "free"), null);
+    // A scene nobody speaks in, or one that does not exist, leaves the free task.
+    assert.deepEqual(tasksFrom(SCENE, "nowhere"), [FREE_TASK]);
+    assert.equal(nextTask(tasksFrom(SCENE, "nowhere"), "free"), FREE_TASK);
+    for (const scene of SCENES) {
+      const own = tasksFrom(SCENES, scene.id).filter((t) => t.kind === "say");
+      assert.ok(own.length > 0, `${scene.id} has nothing to say`);
+      assert.ok(own.every((t) => t.scene === scene.id));
+    }
   });
 
   test("the active packs give tasks, each with a meaning, a model line and at least one point", () => {
