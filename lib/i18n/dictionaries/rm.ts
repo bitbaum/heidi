@@ -1981,6 +1981,8 @@ export const rm: Dictionary = {
     record: "Registrar",
     stop: "Finì",
     recordingNow: "Registrescha",
+    stopsIn: "Sa ferma da sez en {n} s",
+    processingNote: "Voss navigatur filtrescha il tun malgrà nossa dumonda. Las pausas pon perquai esser mesiradas in pau auter.",
     again: "Anc ina giada",
     micDenied: "Quai dovra l’access al microfon. Permettai el en la trav d’adressa da Voss navigatur.",
     micUnsupported: "Quest navigatur na po betg registrar. Empruvai sin il telefon u en in auter navigatur.",

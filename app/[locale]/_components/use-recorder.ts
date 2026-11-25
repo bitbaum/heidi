@@ -2,17 +2,25 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { measureDelivery, type Delivery } from "@bitbaum/speechkit";
+import { CAPTURE_CONSTRAINTS, MAX_TAKE_MS, ignoredConstraints, shouldStop } from "@/lib/domain/speaking/recording";
 
 /**
  * Record a take, measure it on the device, and hand the audio back ONLY if the
  * caller asked for it before recording started.
  *
- * THE DEFAULT IS STILL THAT THE AUDIO NEVER LEAVES THIS FUNCTION. The blob is
- * decoded with the Web Audio API in the page that recorded it, `measure()`
- * reduces it to a handful of numbers, and the blob is dropped. That is what
- * `retainAudio: false` — the default, and the whole dialect half of the
- * speaking screen — does, and the privacy line under it stays a description
- * rather than a promise.
+ * THE DEFAULT IS STILL THAT THE AUDIO NEVER LEAVES THIS DEVICE. The blob is
+ * decoded with the Web Audio API in the page that recorded it and `measure()`
+ * reduces it to a handful of numbers. That is what `retainAudio: false` — the
+ * default, and the whole dialect half of the speaking screen — does, and the
+ * privacy line under it stays a description rather than a promise.
+ *
+ * THE LEARNER'S OWN PLAYBACK is `playbackUrl`: an object URL of the take, in
+ * this page's memory, for an `<audio>` element and nothing else. It is never
+ * stored and never sent — this file has no network call — and it is revoked
+ * when the next take starts, on reset and when the screen goes away.
+ *
+ * HOW it is captured, how long it may run and when it stops by itself are
+ * `lib/domain/speaking/recording.ts`; this file holds the browser objects.
  *
  * `retainAudio: true` EXISTS BECAUSE OF THE BRIDGE, and it is a real change
  * rather than a flag. Standard German recognition returns Standard German, so
@@ -68,16 +76,16 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
    * transcribe — and a ref would not re-render to say so.
    */
   const [audio, setAudio] = useState<Blob | null>(null);
+  /** The take, for the learner to hear again on this device. Never uploaded. */
+  const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  /** True when the browser kept processing it was asked to switch off. */
+  const [processed, setProcessed] = useState(false);
   const [level, setLevel] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   /**
    * The take's id, minted when recording STARTS rather than when the
-   * measurement lands.
-   *
-   * Minting it here means the caller can tell "this measurement has not been
-   * kept yet" by looking at its own stored list, instead of tracking that in
-   * React state and setting it from an effect — which is a cascading render
-   * and is what the lint rule about it is for.
+   * measurement lands: the caller can then tell "not kept yet" from its own
+   * stored list instead of setting state from an effect.
    */
   const [takeId, setTakeId] = useState<string | null>(null);
 
@@ -87,18 +95,28 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
   const audioContext = useRef<AudioContext | null>(null);
   const frame = useRef<number | null>(null);
   const startedAt = useRef(0);
+  const limit = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const url = useRef<string | null>(null);
+
+  /** Give the take's memory back: on a new take, on reset, on unmount. */
+  const revoke = useCallback(() => {
+    if (url.current) URL.revokeObjectURL(url.current);
+    url.current = null;
+  }, []);
 
   /**
-   * Everything the browser gave us, given back.
-   *
-   * A live MediaStream is a lit microphone indicator on the device. Leaving
-   * one running after the take is finished is the kind of thing that costs a
-   * product all of its credibility at once, and it costs nothing to avoid.
+   * Everything the browser gave us, given back. A live MediaStream is a lit
+   * microphone indicator on the device; leaving one on after the take costs a
+   * product all of its credibility at once.
    */
   const release = useCallback(() => {
     if (frame.current !== null) {
       cancelAnimationFrame(frame.current);
       frame.current = null;
+    }
+    if (limit.current !== null) {
+      clearTimeout(limit.current);
+      limit.current = null;
     }
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
@@ -107,26 +125,27 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
     setLevel(0);
   }, []);
 
-  useEffect(() => release, [release]);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      release();
+      revoke();
+    };
+  }, [release, revoke]);
 
   /**
-   * Whether THIS take was started in a mode that keeps the audio.
-   *
-   * Read at the moment the take stops, so a learner who flips the mode switch
-   * mid-recording still gets the behaviour they chose when they pressed
-   * record. A prop read inside `onstop` would give the same answer by accident
-   * of closure; a ref makes it deliberate.
+   * Whether THIS take was started in a mode that keeps the audio: read when
+   * the take stops, so flipping the mode switch mid-recording changes nothing
+   * about the take already running. A ref makes that deliberate.
    */
   const retain = useRef(retainAudio);
 
   /**
-   * Decode the blob, reduce it to numbers, and drop the blob unless the take
-   * was started in a mode that asked to keep it.
-   *
-   * Declared before `start`, which is the only caller, because `start` closes
-   * over it in `rec.onstop` — and a `useCallback` referenced above its own
-   * declaration is a temporal dead zone at module evaluation, not merely
-   * untidy.
+   * Decode the blob, reduce it to numbers, and hand the blob to the caller
+   * only if the take was started in a mode that asked for it. Declared before
+   * `start`, its only caller, which closes over it in `rec.onstop`.
    */
   const analyse = useCallback(async (blob: Blob, keep: boolean) => {
     setState("measuring");
@@ -138,10 +157,14 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
       // the container says, and averaging channels would only blur it.
       const result = measureDelivery(decoded.getChannelData(0), decoded.sampleRate);
       void context.close().catch(() => {});
+      // The screen went away while the take was being decoded: keep nothing.
+      if (!alive.current) return;
       setDelivery(result);
+      // For the learner's own ears, on this device: see `playbackUrl`.
+      url.current = URL.createObjectURL(blob);
+      setPlaybackUrl(url.current);
       // Handed over only when the take was started in a mode that asked for
-      // it. Otherwise the blob goes out of scope here and is never referenced
-      // again, which is the default and the dialect half's whole position.
+      // it: the default, and the dialect half's whole position, is not.
       if (keep) setAudio(blob);
       setState("done");
     } catch {
@@ -160,6 +183,9 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
     setError(null);
     setDelivery(null);
     setAudio(null);
+    revoke();
+    setPlaybackUrl(null);
+    setProcessed(false);
     retain.current = retainAudio;
     // A new id per attempt, in a user event handler where setting state is
     // ordinary. See the note on `takeId`.
@@ -168,7 +194,7 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
 
     let media: MediaStream;
     try {
-      media = await navigator.mediaDevices.getUserMedia({ audio: true });
+      media = await navigator.mediaDevices.getUserMedia({ audio: { ...CAPTURE_CONSTRAINTS } });
     } catch {
       // Denied, dismissed, or no device — indistinguishable from here and all
       // fixed the same way, so they get the same sentence.
@@ -179,6 +205,9 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
 
     stream.current = media;
     chunks.current = [];
+    // A constraint is a request. What the browser actually did is in the
+    // track's settings, and the screen says so when it did otherwise.
+    setProcessed(ignoredConstraints(media.getAudioTracks()[0]?.getSettings?.()).length > 0);
 
     let rec: MediaRecorder;
     try {
@@ -222,7 +251,9 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
         // Compressed for display: a linear meter spends its whole range on
         // the loudest tenth and looks dead for ordinary speech.
         setLevel(Math.min(1, Math.sqrt(rms) * 3));
-        setElapsedMs(Date.now() - startedAt.current);
+        const elapsed = Date.now() - startedAt.current;
+        setElapsedMs(elapsed);
+        if (shouldStop(elapsed) && rec.state === "recording") rec.stop();
         frame.current = requestAnimationFrame(tick);
       };
       frame.current = requestAnimationFrame(tick);
@@ -234,8 +265,14 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
     startedAt.current = Date.now();
     setElapsedMs(0);
     rec.start();
+    // The limit, on a timer as well as in the meter's tick: animation frames
+    // stop in a background tab, and a forgotten take is exactly a tab nobody
+    // is looking at.
+    limit.current = setTimeout(() => {
+      if (rec.state === "recording") rec.stop();
+    }, MAX_TAKE_MS);
     setState("recording");
-  }, [release, analyse, retainAudio]);
+  }, [release, revoke, analyse, retainAudio]);
 
   const stop = useCallback(() => {
     if (recorder.current?.state === "recording") recorder.current.stop();
@@ -246,13 +283,16 @@ export function useRecorder({ retainAudio = false }: { retainAudio?: boolean } =
 
   const reset = useCallback(() => {
     release();
+    revoke();
+    setPlaybackUrl(null);
+    setProcessed(false);
     setDelivery(null);
     setAudio(null);
     setError(null);
     setElapsedMs(0);
     setTakeId(null);
     setState("idle");
-  }, [release]);
+  }, [release, revoke]);
 
-  return { state, error, delivery, audio, takeId, level, elapsedMs, start, stop, reset, dropAudio };
+  return { state, error, delivery, audio, playbackUrl, processed, takeId, level, elapsedMs, start, stop, reset, dropAudio };
 }

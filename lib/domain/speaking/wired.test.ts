@@ -98,6 +98,26 @@ test("the recorder keeps no audio unless it was asked to, before the take", () =
   );
 });
 
+test("the take kept for playback stays on the device and its memory is given back", () => {
+  const recorder = read(RECORDER);
+  assert.doesNotMatch(
+    recorder,
+    /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/,
+    "the recorder must have no network call: the playback URL is for an <audio> element only",
+  );
+  assert.match(recorder, /URL\.createObjectURL\(blob\)/, "playback is an in-memory object URL");
+  assert.match(recorder, /URL\.revokeObjectURL\(/, "and it is revoked on a new take, on reset and on unmount");
+  assert.doesNotMatch(recorder, /localStorage|sessionStorage|indexedDB/, "a take is never stored");
+});
+
+test("the recorder asks for the capture the measurement needs and stops by itself", () => {
+  const recorder = read(RECORDER);
+  assert.match(recorder, /getUserMedia\(\{ audio: \{ \.\.\.CAPTURE_CONSTRAINTS \} \}\)/, "the constraints come from recording.ts");
+  assert.match(recorder, /shouldStop\(elapsed\)/, "the stop decision comes from recording.ts");
+  assert.match(recorder, /MAX_TAKE_MS/, "and a timer backs it for a tab nobody is looking at");
+  assert.match(recorder, /ignoredConstraints\(/, "what the browser actually did is read from the track");
+});
+
 test("the upload is gated on the mode the take was recorded in", () => {
   const practice = read(PRACTICE);
   assert.match(

@@ -1962,6 +1962,8 @@ export const en: Dictionary = {
     record: "Record",
     stop: "Done",
     recordingNow: "Recording",
+    stopsIn: "Stops by itself in {n} s",
+    processingNote: "Your browser filters the sound although we asked it not to. Pauses may be measured slightly differently.",
     again: "Again",
     micDenied: "This needs the microphone. Allow it from your browser address bar.",
     micUnsupported: "This browser cannot record. Try it on your phone, or in another browser.",

@@ -7,6 +7,8 @@ import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { DISPLAY } from "@/lib/variety/display";
 import { deliveryNotes, recordingNotes, spokenNotes, type Note } from "@/lib/domain/speaking/feedback";
 import { MAX_SAID_LENGTH, type Take } from "@/lib/domain/speaking/take";
+import { countdownSeconds } from "@/lib/domain/speaking/recording";
+import { fill } from "@/lib/i18n/fill";
 import type { SpokenVarietyId } from "@/lib/domain/speaking/varieties";
 import {
   hesitations,
@@ -543,6 +545,7 @@ export function SpeakingPractice({
               </div>
               <p className="font-mono text-sm text-fg-muted" aria-live="polite">
                 {t.recordingNow} · {num(Math.floor(recorder.elapsedMs / 1000))} {t.seconds}
+                {countdownSeconds(recorder.elapsedMs) !== null && <> · {fill(t.stopsIn, { n: num(countdownSeconds(recorder.elapsedMs) ?? 0) })}</>}
               </p>
               <button
                 type="button"
@@ -558,6 +561,7 @@ export function SpeakingPractice({
           {recorder.error === "denied" && <p className="text-center text-sm text-danger">{t.micDenied}</p>}
           {recorder.error === "unsupported" && <p className="text-center text-sm text-danger">{t.micUnsupported}</p>}
           {recorder.error === "failed" && <p className="text-center text-sm text-danger">{t.failed}</p>}
+          {recorder.processed && recorder.error === null && <p className="mb-0 text-center text-sm text-fg-secondary">{t.processingNote}</p>}
         </div>
 
         {/* ONE LINE FIRST, THE REST FOLDED.

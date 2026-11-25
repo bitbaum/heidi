@@ -1985,6 +1985,8 @@ export const gsw: Dictionary = {
     record: "Ufnee",
     stop: "Fertig",
     recordingNow: "Nimmt uf",
+    stopsIn: "Stoppt vo sälber i {n} Sek.",
+    processingNote: "Ihre Browser filtered de Ton trotz öisere Bitt. Pause chönd drum echli andersch gmässe sii.",
     again: "Nomal",
     micDenied: "Ohni Zuegriff ufs Mikrofon gaats nöd. Erlaubed Si en i de Adressziile vo Ihrem Browser.",
     micUnsupported: "De Browser cha nöd ufnee. Probiered Si s uf em Händi oder i mene andere Browser.",

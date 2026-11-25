@@ -1965,6 +1965,8 @@ export const fr: Dictionary = {
     record: "Enregistrer",
     stop: "Terminé",
     recordingNow: "Enregistrement",
+    stopsIn: "S’arrête tout seul dans {n} s",
+    processingNote: "Votre navigateur filtre le son malgré notre demande. Les pauses peuvent donc être mesurées un peu différemment.",
     again: "Encore",
     micDenied: "Il faut l’accès au microphone. Autorisez-le depuis la barre d’adresse de votre navigateur.",
     micUnsupported: "Ce navigateur ne peut pas enregistrer. Essayez sur votre téléphone ou dans un autre navigateur.",

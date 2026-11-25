@@ -1965,6 +1965,8 @@ export const it: Dictionary = {
     record: "Registra",
     stop: "Fatto",
     recordingNow: "Registrazione",
+    stopsIn: "Si ferma da sola tra {n} s",
+    processingNote: "Il browser filtra il suono nonostante la nostra richiesta. Le pause possono quindi essere misurate in modo leggermente diverso.",
     again: "Di nuovo",
     micDenied: "Serve l’accesso al microfono. Consentitelo dalla barra degli indirizzi del browser.",
     micUnsupported: "Questo browser non può registrare. Provate sul telefono o con un altro browser.",

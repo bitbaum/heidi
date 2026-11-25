@@ -2139,6 +2139,8 @@ export const de = {
     record: "Aufnehmen",
     stop: "Fertig",
     recordingNow: "Nimmt auf",
+    stopsIn: "Stoppt von selbst in {n} Sek.",
+    processingNote: "Dein Browser filtert den Ton trotz unserer Bitte. Pausen können deshalb etwas anders gemessen sein.",
     again: "Nochmals",
     micDenied: "Ohne Zugriff aufs Mikrofon geht es nicht. Erlaube ihn in der Adressleiste deines Browsers.",
     micUnsupported: "Dieser Browser kann nicht aufnehmen. Versuch es auf dem Handy oder in einem anderen Browser.",
