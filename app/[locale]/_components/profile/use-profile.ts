@@ -6,12 +6,12 @@ import type { Locale } from "@/lib/i18n/locales";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { profileOf, type Profile, type Reminders } from "@/lib/domain/profile/profile";
-import { focusStore } from "../focus-store";
-import type { SituationDomain } from "../my-situations";
-import { difficultyStore } from "../practice-stores";
-import { syncSettingStore, useStreakView } from "../sync-stores";
-import { bridgeLevelStore, useBridgeLevel } from "../use-meaning";
-import { warmupStore } from "../warmup-store";
+import { focusStore } from "@/lib/browser/focus-store";
+import type { SituationDomain } from "../situations/my-situations";
+import { difficultyStore } from "@/lib/browser/practice-stores";
+import { syncSettingStore, useStreakView } from "../sync/sync-stores";
+import { bridgeLevelStore, useBridgeLevel } from "../shared/use-meaning";
+import { warmupStore } from "@/lib/browser/warmup-store";
 import { profileStore } from "./profile-store";
 
 /**

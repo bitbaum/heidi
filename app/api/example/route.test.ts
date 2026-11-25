@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
  */
 
 const route = readFileSync(new URL("./route.ts", import.meta.url), "utf8");
-const hook = readFileSync(new URL("../../[locale]/_components/use-saved.ts", import.meta.url), "utf8");
+const hook = readFileSync(new URL("../../[locale]/_components/vocabulary/use-saved.ts", import.meta.url), "utf8");
 
 test("the example route cannot build the free chain", () => {
   // `modelChain` is the one that falls back to the free tier; `ownChain` cannot.

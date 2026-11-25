@@ -12,7 +12,7 @@ import {
   investorRoomUrl,
   isInvestorPassword,
 } from "@/lib/config/investor-gate";
-import { Shell } from "../_components/page-shell";
+import { Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

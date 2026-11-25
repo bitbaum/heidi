@@ -6,7 +6,7 @@ import type { PracticeItem, QuestionItem, QuestionKind } from "@/lib/domain/prac
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords, type ExerciseWords } from "./words";
 import { OptionMark, PROMPT_TEXT, Verdict, ignoreKey, optionClass, person } from "./chrome";
-import { Meaning } from "../meaning";
+import { Meaning } from "../shared/meaning";
 
 type ChoiceItem = Extract<PracticeItem, { kind: "pair" | "article" | "form" | "pick" | QuestionKind }>;
 

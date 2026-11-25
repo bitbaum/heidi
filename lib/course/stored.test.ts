@@ -288,11 +288,11 @@ describe("every stored record type names its course", () => {
 
   test("no store is created under a course key except through the course store", () => {
     for (const file of [
-      "app/[locale]/_components/practice-stores.ts",
-      "app/[locale]/_components/use-saved.ts",
-      "app/[locale]/_components/focus-store.ts",
-      "app/[locale]/_components/sync-stores.ts",
-      "app/[locale]/_components/use-meaning.ts",
+      "lib/browser/practice-stores.ts",
+      "app/[locale]/_components/vocabulary/use-saved.ts",
+      "lib/browser/focus-store.ts",
+      "app/[locale]/_components/sync/sync-stores.ts",
+      "app/[locale]/_components/shared/use-meaning.ts",
       "app/[locale]/_components/profile/profile-store.ts",
     ]) {
       const code = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");

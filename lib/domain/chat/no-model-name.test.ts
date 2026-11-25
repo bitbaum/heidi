@@ -20,7 +20,7 @@ test("the chat answer's provenance line names the check, not the model", () => {
 });
 
 test("a listening lesson says a language model wrote its questions, not which", () => {
-  const lesson = read("../../../app/[locale]/_components/video-lesson.tsx");
+  const lesson = read("../../../app/[locale]/_components/channels/video-lesson.tsx");
   assert.doesNotMatch(lesson, /\(questions\.model\)|model: /, "the lesson prints the model that wrote the questions");
   for (const locale of ["de", "en", "fr", "gsw", "it", "rm", "ru"]) {
     const line = read(`../../i18n/dictionaries/${locale}.ts`).match(/writtenBy: "([^"]+)"/)?.[1];

@@ -12,7 +12,7 @@ import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/l
 import { href } from "@/lib/i18n/routes";
 import { paymentsState } from "@/lib/pay/service";
 import { entitlementOf } from "@/lib/pay/store";
-import { PageHeader, Section, Shell } from "../_components/page-shell";
+import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { BuyPass } from "./buy-pass";
 
 // The payee and the prices are read from the environment of the running

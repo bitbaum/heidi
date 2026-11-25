@@ -12,8 +12,8 @@ import { afterSignIn } from "@/lib/domain/preferences/language";
 import { isFollowing, videoById } from "@/lib/channels/store";
 import { watchUrl } from "@/lib/channels/youtube";
 import { isItemId } from "@/lib/channels/rss";
-import { Section, Shell } from "../../_components/page-shell";
-import { VideoLesson } from "../../_components/video-lesson";
+import { Section, Shell } from "../../_components/shell/page-shell";
+import { VideoLesson } from "../../_components/channels/video-lesson";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";

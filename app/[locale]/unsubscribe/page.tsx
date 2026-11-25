@@ -4,7 +4,7 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { actorOfToken } from "@/lib/mail/unsubscribe";
-import { PageHeader, Shell } from "../_components/page-shell";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 
 type Props = {

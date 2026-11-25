@@ -5,11 +5,11 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { ESSAYS, essayBySlug } from "@/lib/essays/registry";
-import { EssayBody } from "../../_components/essay-body";
-import { Shell } from "../../_components/page-shell";
-import { OtherLanguage } from "../../_components/other-language";
+import { EssayBody } from "../../_components/essays/essay-body";
+import { Shell } from "../../_components/shell/page-shell";
+import { OtherLanguage } from "../../_components/shared/other-language";
 import { formatDate } from "@/lib/i18n/dates";
-import { SourceList } from "../../_components/source-list";
+import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 
 /** Every essay in every language at build time; both lists are short. */

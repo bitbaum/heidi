@@ -4,7 +4,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useStorageReady } from "@/lib/browser/store";
 import { courseProgress, type Catalog } from "@/lib/domain/practice/round";
-import { useModelView } from "../sync-stores";
+import { useModelView } from "../sync/sync-stores";
 
 /**
  * How far through the course, from the learner's own answers: words met and

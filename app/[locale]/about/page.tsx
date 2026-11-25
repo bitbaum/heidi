@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { navGroups, NAV_SECTIONS } from "@/lib/i18n/routes";
-import { NavCard } from "../_components/nav-card";
-import { NumberedList, PageHeader, Section, Shell } from "../_components/page-shell";
+import { NavCard } from "../_components/shell/nav-card";
+import { NumberedList, PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

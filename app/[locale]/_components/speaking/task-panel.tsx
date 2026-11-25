@@ -2,7 +2,7 @@
 
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { useMeaning } from "../use-meaning";
+import { useMeaning } from "../shared/use-meaning";
 import type { Plan } from "./use-plan";
 
 type T = Dictionary["speaking"];

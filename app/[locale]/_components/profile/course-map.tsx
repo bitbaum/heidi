@@ -12,9 +12,9 @@ import { ACTIVE_COURSE, courseOfStored } from "@/lib/course/registry";
 import { courseMap, type MapRow } from "@/lib/domain/profile/course-map";
 import { strengthAcross, weakestStarted } from "@/lib/domain/practice/situation-strength";
 import { SessionLink } from "../session/links";
-import { useModelView } from "../sync-stores";
-import { useTakes } from "../use-takes";
-import { videoStore } from "../video-store";
+import { useModelView } from "../sync/sync-stores";
+import { useTakes } from "../speaking/use-takes";
+import { videoStore } from "@/lib/browser/video-store";
 
 const ROW = "group flex min-h-14 min-w-0 items-center gap-3 px-4 py-3 hover:bg-surface-raised sm:px-5";
 

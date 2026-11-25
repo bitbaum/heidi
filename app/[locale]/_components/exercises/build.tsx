@@ -11,9 +11,9 @@ import { PROMPT_TEXT, Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
 import { shownText } from "@/lib/domain/meaning/meaning";
-import { Meaning } from "../meaning";
-import { useMeaning } from "../use-meaning";
-import { PICKED } from "../picked";
+import { Meaning } from "../shared/meaning";
+import { useMeaning } from "../shared/use-meaning";
+import { PICKED } from "../shared/picked";
 
 const TILE =
   "min-h-11 rounded-control border-2 px-3 py-1.5 font-heading text-base font-semibold tracking-display transition-[transform,background-color,border-color] active:scale-95";

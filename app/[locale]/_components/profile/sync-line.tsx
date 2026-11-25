@@ -5,8 +5,8 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { syncStance } from "@/lib/domain/progress/sync";
-import { syncSettingStore } from "../sync-stores";
-import { acceptSyncDefault, keepSyncOff, turnSyncOff, turnSyncOn } from "../sync-switch";
+import { syncSettingStore } from "../sync/sync-stores";
+import { acceptSyncDefault, keepSyncOff, turnSyncOff, turnSyncOn } from "../sync/sync-switch";
 import { SyncStatusNote } from "./sync-status-note";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 hover:text-accent disabled:opacity-60";

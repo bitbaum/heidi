@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { useByok } from "../_components/use-byok";
-import { ModelSheet } from "../_components/model-sheet";
+import { useByok } from "../_components/byok/use-byok";
+import { ModelSheet } from "../_components/byok/model-sheet";
 
 /**
  * The model, from the settings page rather than from the attach button.

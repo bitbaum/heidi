@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { Shell } from "./_components/page-shell";
-import { useShellWords } from "./_components/shell-words";
+import { Shell } from "./_components/shell/page-shell";
+import { useShellWords } from "./_components/shell/shell-words";
 
 /**
  * A page that threw, inside the site.

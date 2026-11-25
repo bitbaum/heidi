@@ -11,8 +11,8 @@ import { answerOf, questionOf } from "@/lib/domain/practice/answer";
 import type { DisplayPhrase } from "@/lib/situations/display";
 import { SessionLink } from "../session/links";
 import { useExerciseWords } from "./words";
-import { Meaning } from "../meaning";
-import { useMeaning } from "../use-meaning";
+import { Meaning } from "../shared/meaning";
+import { useMeaning } from "../shared/use-meaning";
 import { shownText } from "@/lib/domain/meaning/meaning";
 
 /**

@@ -1,0 +1,205 @@
+import { auth, authEnabled, signIn } from "@/lib/auth";
+import { getDictionary } from "@/lib/i18n";
+import { DOMAINS } from "@/lib/situations/display";
+import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import { askableLines } from "@/lib/domain/practice/situation-strength";
+import { SituationBoard } from "../situations/situation-board";
+import { type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { afterSignIn } from "@/lib/domain/preferences/language";
+import { Shell } from "../shell/page-shell";
+import { SavedWords } from "../vocabulary/saved-words";
+import { GroupList } from "../groups/group-list";
+import { ReviewPanel } from "../vocabulary/review-panel";
+import { FocusPanel } from "./focus-panel";
+import { PatternsPanel } from "../vocabulary/patterns-panel";
+import { MasteredPanel } from "./mastered-panel";
+import { RecentConversations } from "./recent-conversations";
+import { dbConfigured } from "@/lib/db";
+import { groupsFor } from "@/lib/domain/groups/store";
+import { conversationsFor } from "@/lib/domain/conversations/store";
+import { TodayPanel } from "./today-panel";
+import { MoreSection } from "./more-section";
+import { ChannelsPanel } from "../channels/channels-panel";
+import { recentVideosFor } from "@/lib/channels/store";
+import { ProgressBy } from "./progress-by";
+import { PRACTISABLE } from "@/lib/domain/practice/pool";
+import { DISPLAY } from "@/lib/variety/display";
+import { CourseMap } from "../profile/course-map";
+import { suggested } from "@/lib/listening/suggested";
+import { UsagePanel } from "../profile/usage-panel";
+import { ProfileCard } from "../profile/card";
+import { profileKit } from "../profile/profile-kit";
+
+/**
+ * The learner's own page, wherever it is rendered.
+ *
+ * Lifted out of `/portal` so that `/` can render it too. Signed in, the locale
+ * root IS this — George's framing: "once we build dashboard, start could be
+ * dashboard, otherwise it is a public page."
+ *
+ * A COMPONENT, NOT A REWRITE. The first attempt at "different page, same
+ * address" was a middleware rewrite, and it took production down for every
+ * signed-in visitor: `nextUrl.clone()` inherits the external protocol behind
+ * Caddy, so Next dialled TLS at an http socket. Nothing in the test suite
+ * could see it, because the failure needs a real reverse proxy. Deciding in
+ * the PAGE reconstructs no URL and guesses no protocol.
+ */
+
+export async function Dashboard({ locale }: { locale: Locale }) {
+  const scenes = DOMAINS.flatMap((domain) =>
+    domain.scenes.map((scene) => ({
+      id: scene.id,
+      title: getDictionary(locale).situations.scenes[scene.id as keyof ReturnType<typeof getDictionary>["situations"]["scenes"]]?.title ?? scene.id,
+    })),
+  );
+  const askableByScene = Object.fromEntries(
+    [...askableLines(PACK_ITEMS)].map(([scene, lines]) => [scene, [...lines].sort((a, b) => a - b)]),
+  );
+  const dict = getDictionary(locale);
+  const t = dict.auth;
+  const session = authEnabled ? await auth() : null;
+  const signedIn = Boolean(session?.actorId);
+
+  // Queried here rather than fetched on mount: the page already has the
+  // session, and a signed-out visitor costs no query at all. In parallel,
+  // because neither answer depends on the other and this page is now the
+  // signed-in landing surface — two round trips in series would be felt.
+  const [groups, conversations, videos] = signedIn && dbConfigured()
+    ? await Promise.all([groupsFor(session!.actorId!), conversationsFor(session!.actorId!), recentVideosFor(session!.actorId!, 8)])
+    : [[], [], []];
+
+  const resumable = signedIn && conversations.length > 0;
+
+  return (
+    <Shell>
+      {/* The page's name, small, on the sky ground: the card under it is the
+          headline. It was a 44px mark, a title and a paragraph — a screen of
+          introduction to a page the learner opens every day. */}
+      <header className="-mx-5 bg-sky px-5 pb-14 pt-7 sm:-mx-8 sm:px-8 sm:pb-16 sm:pt-10">
+        <h1 className="font-mono text-caption font-normal uppercase tracking-caps text-fg-muted">{t.portalTitle}</h1>
+      </header>
+
+      {/*
+        THREE QUESTIONS, IN THIS ORDER, and everything else behind one «Mehr»:
+
+          «Was mache ich heute?»   one due line and ONE filled button
+          «Wo stehe ich?»          the course as a few rows, from real counts
+          «Nutze ich Heidi gut?»   the weeks against their own goal, and one
+                                   observation with one thing to do
+
+        then «Dein Profil»: how this learner learns, each answer changed in
+        place. The weekly goal, the situations, the warm-up and where progress
+        is kept all lived under «Mehr» as separate cards; they are rows of the
+        profile now, so there is one place for them.
+
+        It was eleven sections in one column, every list in full on every
+        visit — twenty-nine word cards, twenty situations of which seventeen
+        said "not started" — and it was reported from a phone as overwhelming.
+        The lists are all still under «Mehr», in the order they had.
+
+        The gap between blocks is set HERE, once. Panels carry no outer margin.
+      */}
+      <div className="flex flex-col gap-6 pb-10">
+        <div className="relative z-10 -mt-10 sm:-mt-12">
+          <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} />
+        </div>
+        <CourseMap scenes={scenes} askable={askableByScene} t={dict.profile.map} resume={dict.shell.resumeOpen} locale={locale} />
+        <UsagePanel
+          t={dict.profile.usage}
+          locale={locale}
+          scenes={scenes.filter((scene) => PRACTISABLE.scene.includes(scene.id))}
+          firstSkill={DISPLAY.frontDoor}
+          listening={{
+            t: dict.listening.forYou,
+            options: dict.profile.interests.options,
+            channelsT: dict.channels,
+            spokenT: dict.listening.spoken,
+            candidates: suggested().map(({ candidate, source }) => ({ ...candidate, name: source.name, publisher: source.publisher, url: source.url, spoken: source.spoken })),
+          }}
+        />
+        <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled })} />
+
+        <MoreSection label={dict.shell.more} lead={dict.shell.moreLead}>
+          {/* Progress: each renders nothing until it has something true to say. */}
+          <FocusPanel t={dict.practice} grammarT={dict.grammar} situationsT={dict.situations} locale={locale} />
+          <ProgressBy t={dict.progressBy} />
+          <SituationBoard scenes={scenes} askable={askableByScene} t={dict.situations} s={dict.shell} locale={locale} />
+          <MasteredPanel
+            t={dict.review}
+            grammarT={dict.grammar}
+            vocabularyT={dict.vocabulary}
+            sceneTitles={Object.fromEntries(scenes.map((scene) => [scene.id, scene.title]))}
+            locale={locale}
+          />
+          <PatternsPanel t={dict.review} />
+          {/* The channels they follow, once they follow one. Server-rendered. */}
+          <ChannelsPanel t={dict.channels} s={dict.shell} locale={locale} videos={videos} />
+
+          {/* THEIR WORDS, one section: the ones due are asked first, then the
+              whole list. It works signed out — it all lives in this browser. */}
+          <section aria-labelledby="words-heading" id="words" className="scroll-mt-anchor">
+            <h2 id="words-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+              {dict.saved.title}
+            </h2>
+            <p className="mb-5 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{dict.saved.lead}</p>
+            <ReviewPanel t={dict.review} />
+            <div className="mt-6">
+              <SavedWords t={dict.saved} locale={locale} />
+            </div>
+          </section>
+
+          {/* The people side: what you were talking about, and your groups. */}
+          <div className={`grid gap-12 ${resumable ? "lg:grid-cols-2" : ""}`}>
+            {/* Only with a saved conversation: a heading over «no
+                conversations yet» is an empty box. */}
+            {resumable && (
+              <section aria-labelledby="recent-heading" className="min-w-0">
+                <h2 id="recent-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+                  {dict.review.recentTitle}
+                </h2>
+                <div className="mt-3">
+                  <RecentConversations conversations={conversations} t={dict.review} locale={locale} untitled={dict.chat.full.untitled} />
+                </div>
+              </section>
+            )}
+            <section aria-labelledby="groups-heading" className="min-w-0">
+              <h2 id="groups-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+                {dict.groups.title}
+              </h2>
+              <div className="mt-3">
+                <GroupList t={dict.groups} micT={dict.chat} locale={locale} signedIn={signedIn} groups={groups} />
+              </div>
+            </section>
+          </div>
+        </MoreSection>
+
+        {/* Signed OUT, the account is the one thing this page cannot give, so
+            the door to it closes the page. */}
+        {authEnabled && !signedIn && (
+          <section aria-labelledby="signin-heading" className="rounded-control border border-border-subtle p-5 sm:p-6">
+            <h2 id="signin-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+              {t.signInWith}
+            </h2>
+            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.notSignedInBody}</p>
+            <form
+              className="mt-4"
+              action={async () => {
+                "use server";
+                await signIn("orangecat", { redirectTo: afterSignIn(href(locale, "portal")) });
+              }}
+            >
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90"
+              >
+                {t.signInWith}
+              </button>
+            </form>
+            <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-muted">{t.whyBody} {t.whyShared}</p>
+          </section>
+        )}
+      </div>
+    </Shell>
+  );
+}

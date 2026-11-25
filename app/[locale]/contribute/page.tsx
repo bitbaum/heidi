@@ -6,8 +6,8 @@ import { href } from "@/lib/i18n/routes";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { LEARNER_NOTE, ROLES, roleMailto } from "@/lib/config/roles";
 import { sectorLocale } from "@/lib/config/sectors";
-import { PageHeader, Section, Shell } from "../_components/page-shell";
-import { OtherLanguage } from "../_components/other-language";
+import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { OtherLanguage } from "../_components/shared/other-language";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

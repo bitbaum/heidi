@@ -8,7 +8,7 @@ import { useExerciseWords } from "./words";
 import { Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
-import { Meaning } from "../meaning";
+import { Meaning } from "../shared/meaning";
 
 /**
  * A card, turned over.

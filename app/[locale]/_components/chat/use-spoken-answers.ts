@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { ChatMessage } from "@/lib/domain/chat/types";
 import { HEIDI_ID } from "@/lib/domain/chat/types";
-import { useSpeech } from "../use-speech";
-import { useVoiceSettings } from "../use-voice-settings";
+import { useSpeech } from "../voice/use-speech";
+import { useVoiceSettings } from "../voice/use-voice-settings";
 
 /**
  * Read Heidi's answer out loud as it arrives, when the learner asked for that.

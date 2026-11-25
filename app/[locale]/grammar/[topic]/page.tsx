@@ -8,10 +8,10 @@ import { DISPLAY } from "@/lib/variety/display";
 import { scenesUsingTopic } from "@/lib/situations/display";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { fill } from "@/lib/i18n/fill";
-import { PageHeader, Shell } from "../../_components/page-shell";
-import { Meaning } from "../../_components/meaning";
+import { PageHeader, Shell } from "../../_components/shell/page-shell";
+import { Meaning } from "../../_components/shared/meaning";
 import { SessionLink } from "../../_components/session/links";
-import { AskButton } from "../../_components/ask-button";
+import { AskButton } from "../../_components/chat/ask-button";
 import { pageMetadata } from "@/lib/config/seo";
 
 /** Every topic, in every language, at build time. Eight of them, rarely changed. */

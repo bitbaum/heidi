@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { CowMark } from "../cow-mark";
+import { CowMark } from "../shell/cow-mark";
 
 /**
  * Who said it, and the shell their words sit in.

@@ -7,10 +7,10 @@ import { CATALOG, PRACTISABLE, adjacentPool, sittingPool } from "@/lib/domain/pr
 import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/domain/practice/scope";
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
-import { PracticeSession } from "../../_components/practice-session";
-import { TestSession } from "../../_components/test-session";
+import { PracticeSession } from "../../_components/practice/practice-session";
+import { TestSession } from "../../_components/practice/test-session";
 import { exerciseWords } from "../../_components/exercises/words-of";
-import { PracticeChooser } from "../../_components/practice-chooser";
+import { PracticeChooser } from "../../_components/practice/practice-chooser";
 import { SessionSettings } from "../../_components/session/settings";
 import { scopeName } from "../scope-name";
 import { modeLabels } from "../mode-label";

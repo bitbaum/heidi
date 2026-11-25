@@ -6,8 +6,8 @@ import { ASR_RESULTS, CORPORA, SPEAKING, TEXT_MODELS, techSources } from "@/lib/
 import { MEASURES, sourceUrl } from "@/lib/speech/capability";
 import { DISPLAY } from "@/lib/variety/display";
 import { engineChain } from "@/lib/research/engine";
-import { BandHeader, Section, Shell } from "../_components/page-shell";
-import { SourceList } from "../_components/source-list";
+import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
+import { SourceList } from "../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

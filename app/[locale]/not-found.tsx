@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { Shell } from "./_components/page-shell";
+import { Shell } from "./_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 import { SITE_URL } from "@/lib/config/site";
 

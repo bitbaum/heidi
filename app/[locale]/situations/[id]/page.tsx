@@ -10,12 +10,12 @@ import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { askableLines as askableLinesOf } from "@/lib/domain/practice/situation-strength";
-import { SituationStrength } from "../../_components/situation-strength";
+import { SituationStrength } from "../../_components/situations/situation-strength";
 import { SessionLink } from "../../_components/session/links";
-import { PageHeader, Shell } from "../../_components/page-shell";
-import { SourceList } from "../../_components/source-list";
+import { PageHeader, Shell } from "../../_components/shell/page-shell";
+import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
-import { Meaning } from "../../_components/meaning";
+import { Meaning } from "../../_components/shared/meaning";
 
 /**
  * Every scene, in every language, at build time. There are six of them and

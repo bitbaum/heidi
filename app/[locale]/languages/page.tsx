@@ -5,10 +5,10 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
 import { PLANNED_LANGUAGES, SWISS_LANGUAGES, isPlannedLanguage, type PlannedLanguageId } from "@/lib/config/languages";
-import { Shell } from "../_components/page-shell";
-import { HeroPhoto } from "../_components/hero-photo";
-import { LanguageStatusMark } from "../_components/language-status";
-import { NotifyForm } from "../_components/notify-form";
+import { Shell } from "../_components/shell/page-shell";
+import { HeroPhoto } from "../_components/shared/hero-photo";
+import { LanguageStatusMark } from "../_components/languages/language-status";
+import { NotifyForm } from "../_components/languages/notify-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;

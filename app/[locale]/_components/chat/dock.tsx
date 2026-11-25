@@ -9,9 +9,9 @@ import { ASK_EVENT, askedText } from "@/lib/browser/ask";
 import { useBrowserStore } from "@/lib/browser/store";
 import { pageOrFocus } from "@/lib/domain/practice/focus";
 import { quickScope } from "@/lib/domain/practice/sitting";
-import { focusStore } from "../focus-store";
+import { focusStore } from "@/lib/browser/focus-store";
 import { SessionLink } from "../session/links";
-import { useDismiss } from "../use-dismiss";
+import { useDismiss } from "../shared/use-dismiss";
 import { DockPanel } from "./dock-panel";
 import { useCoversControl, usePublishHeight } from "./use-dock-launcher";
 

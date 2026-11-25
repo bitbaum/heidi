@@ -22,7 +22,7 @@
           "symbols": ["createAuthMailer"]
         },
         {
-          "file": "app/[locale]/_components/auth-screens.tsx",
+          "file": "app/[locale]/_components/auth/auth-screens.tsx",
           "symbols": [
             "SignInForm",
             "SignUpForm",
@@ -92,11 +92,11 @@
           "symbols": ["useClipboard"]
         },
         {
-          "file": "app/[locale]/_components/invite-panel.tsx",
+          "file": "app/[locale]/_components/groups/invite-panel.tsx",
           "symbols": ["useClipboard"]
         },
         {
-          "file": "app/[locale]/_components/use-speech.ts",
+          "file": "app/[locale]/_components/voice/use-speech.ts",
           "symbols": ["useSpeech"]
         }
       ]
@@ -105,7 +105,7 @@
       "package": "@bitbaum/speechkit",
       "bindings": [
         {
-          "file": "app/[locale]/_components/speaking-practice.tsx",
+          "file": "app/[locale]/_components/speaking/speaking-practice.tsx",
           "symbols": [
             "hesitations",
             "measureSpoken",

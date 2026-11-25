@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/config/site";
-import { BandHeader, Shell } from "../_components/page-shell";
+import { BandHeader, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 import { PHOTOS, PHOTO_IDS, type Photo } from "@/lib/config/photos";
 

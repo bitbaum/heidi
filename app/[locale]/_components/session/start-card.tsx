@@ -14,9 +14,9 @@ import type { Scope } from "@/lib/domain/practice/scope";
 import { sessionPath, sittingKey } from "@/lib/domain/practice/sitting";
 import { sittingProgress } from "@/lib/domain/practice/session";
 import { startScope } from "@/lib/domain/practice/start";
-import { focusStore } from "../focus-store";
-import { sessionStore } from "../practice-stores";
-import { useMemoryView } from "../sync-stores";
+import { focusStore } from "@/lib/browser/focus-store";
+import { sessionStore } from "@/lib/browser/practice-stores";
+import { useMemoryView } from "../sync/sync-stores";
 
 /** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
 function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {

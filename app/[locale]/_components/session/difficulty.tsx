@@ -10,8 +10,8 @@ import {
   targetLevel,
   type Difficulty,
 } from "@/lib/domain/practice/difficulty";
-import { difficultyStore } from "../practice-stores";
-import { useModelView } from "../sync-stores";
+import { difficultyStore } from "@/lib/browser/practice-stores";
+import { useModelView } from "../sync/sync-stores";
 
 /** The setting as this browser holds it; `fit` until the learner has chosen. */
 export function useDifficulty(): Difficulty {

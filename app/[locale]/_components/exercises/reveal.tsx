@@ -8,7 +8,7 @@ import { useExerciseWords } from "./words";
 import { PROMPT_TEXT, Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
-import { Meaning } from "../meaning";
+import { Meaning } from "../shared/meaning";
 
 type RevealItem = Extract<PracticeItem, { kind: "cloze" | "recall" }>;
 

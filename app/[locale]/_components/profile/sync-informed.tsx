@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { noteInformed } from "../sync-switch";
+import { noteInformed } from "../sync/sync-switch";
 
 /**
  * The one line, on the sign-in and sign-up screens, that says what an account

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { syncSettingStore } from "../_components/sync-stores";
-import { turnSyncOff, turnSyncOn } from "../_components/sync-switch";
+import { syncSettingStore } from "../_components/sync/sync-stores";
+import { turnSyncOff, turnSyncOn } from "../_components/sync/sync-switch";
 
 /**
  * Progress on every device — the switch.

@@ -11,7 +11,7 @@ import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
 import { fill } from "@/lib/i18n/fill";
 import { compareWords, markDiffering, selfVerdict } from "@/lib/domain/practice/compare";
-import { Meaning } from "../meaning";
+import { Meaning } from "../shared/meaning";
 
 /**
  * Write it in Zurich German.

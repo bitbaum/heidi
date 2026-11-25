@@ -6,7 +6,7 @@ import { presented } from "@/lib/domain/practice/present";
 import { seeded } from "@/lib/domain/practice/random";
 import { VIEWS } from "./registry";
 import { useExerciseWords } from "./words";
-import { readModelView } from "../sync-stores";
+import { readModelView } from "../sync/sync-stores";
 
 /**
  * One question, framed — whichever kind it is and whichever sitting it is in.

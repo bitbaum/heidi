@@ -15,14 +15,14 @@ import { answersIn } from "@/lib/domain/profile/course-map";
 import { observe, type Action, type Observation } from "@/lib/domain/profile/usage";
 import { daysBetween, localDay, rhythm, view } from "@/lib/domain/progress/streak";
 import type { Skill } from "@/lib/variety/pack";
-import { focusStore } from "../focus-store";
-import { openMore } from "../more-section";
+import { focusStore } from "@/lib/browser/focus-store";
+import { openMore } from "../dashboard/more-section";
 import { SessionLink } from "../session/links";
-import { setWeekGoal } from "../streak-store";
-import { useMemoryView, useModelView, useStreakView } from "../sync-stores";
-import { useReview } from "../use-review";
-import { useTakes } from "../use-takes";
-import { videoStore } from "../video-store";
+import { setWeekGoal } from "@/lib/browser/streak-store";
+import { useMemoryView, useModelView, useStreakView } from "../sync/sync-stores";
+import { useReview } from "../vocabulary/use-review";
+import { useTakes } from "../speaking/use-takes";
+import { videoStore } from "@/lib/browser/video-store";
 import { ListeningSuggestion, type ListeningOffer } from "./listening-suggestion";
 
 const ACTION =

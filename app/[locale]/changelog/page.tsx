@@ -5,9 +5,9 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CHANGELOG } from "@/lib/config/changelog";
 import { sectorLocale } from "@/lib/config/sectors";
-import { PageHeader, Shell } from "../_components/page-shell";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { formatDate } from "@/lib/i18n/dates";
-import { OtherLanguage } from "../_components/other-language";
+import { OtherLanguage } from "../_components/shared/other-language";
 import { ChangelogDocument } from "@bitbaum/bip-kit/react";
 import { pageMetadata } from "@/lib/config/seo";
 

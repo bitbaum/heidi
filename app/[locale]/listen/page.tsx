@@ -5,11 +5,11 @@ import { byMedium, flow } from "@/lib/listening/flow";
 import { suggested } from "@/lib/listening/suggested";
 import { dayCursor } from "@/lib/listening/today";
 import { DISPLAY } from "@/lib/variety/display";
-import { ForYou } from "../_components/for-you";
-import { ListeningRow, ListeningRowBody } from "../_components/listening-row";
-import { ChannelsInvite } from "../_components/channels-invite";
-import { BandHeader, Shell } from "../_components/page-shell";
-import { SectionNav, SectionNavLayout } from "../_components/section-nav";
+import { ForYou } from "../_components/listening/for-you";
+import { ListeningRow, ListeningRowBody } from "../_components/listening/listening-row";
+import { ChannelsInvite } from "../_components/listening/channels-invite";
+import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { pageMetadata } from "@/lib/config/seo";
 
 /**

@@ -6,8 +6,8 @@ import { DISPLAY } from "@/lib/variety/display";
 import { href } from "@/lib/i18n/routes";
 import { GRAMMAR_BANDS } from "@/lib/variety/bands";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
-import { BandHeader, Shell } from "../_components/page-shell";
-import { Meaning } from "../_components/meaning";
+import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { Meaning } from "../_components/shared/meaning";
 import { SessionLink } from "../_components/session/links";
 import { pageMetadata } from "@/lib/config/seo";
 

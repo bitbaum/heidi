@@ -7,7 +7,7 @@
  *
  * `settings/data-section.tsx` revoked the object URL on a timeout and said
  * why: Safari has not always finished reading the blob by the time `click()`
- * returns. `_components/saved-words.tsx` — the same idea, written separately —
+ * returns. `_components/vocabulary/saved-words.tsx` — the same idea, written separately —
  * revoked it synchronously on the next line. So "save my words to a file"
  * could produce an empty download in Safari, while the page next door, doing
  * the same thing, could not.

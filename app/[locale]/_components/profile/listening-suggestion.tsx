@@ -7,7 +7,7 @@ import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
 import { useBrowserStore } from "@/lib/browser/store";
 import { forYou, type Suggestable } from "@/lib/listening/interests";
-import { FollowButton } from "../follow-button";
+import { FollowButton } from "../listening/follow-button";
 import { profileStore } from "./profile-store";
 
 /** What the personal page needs to name a listening source: the ranked candidates and their words. */

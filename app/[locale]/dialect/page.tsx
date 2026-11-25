@@ -4,8 +4,8 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
-import { BandHeader, Shell } from "../_components/page-shell";
-import { DialectReader } from "../_components/dialect-reader";
+import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { DialectReader } from "../_components/dialect/dialect-reader";
 
 /**
  * The essay this page hands its hardest question to.
@@ -15,7 +15,7 @@ import { DialectReader } from "../_components/dialect-reader";
  * only link on the site that points at a specific essay.
  */
 const WHY_MANY = "warum-die-schweiz-ihre-mundarten-behalten-hat";
-import { DialectFigure } from "../_components/dialect-figure";
+import { DialectFigure } from "../_components/dialect/dialect-figure";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

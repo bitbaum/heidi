@@ -4,8 +4,8 @@ import type { Dictionary } from "@/lib/i18n";
 import { RATE_RANGE } from "@/lib/voice/settings";
 import { claimText } from "@/lib/voice/variety";
 import type { CorrectionLevel } from "@/lib/voice/correction";
-import { useVoiceSettings } from "../_components/use-voice-settings";
-import { useSpeech } from "../_components/use-speech";
+import { useVoiceSettings } from "../_components/voice/use-voice-settings";
+import { useSpeech } from "../_components/voice/use-speech";
 
 const LEVELS: readonly CorrectionLevel[] = ["off", "blocking", "all"];
 

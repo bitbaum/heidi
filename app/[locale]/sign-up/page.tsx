@@ -8,8 +8,8 @@ import { getDictionary } from "@/lib/i18n";
 import { authLabels } from "@/lib/i18n/auth-labels";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { PageHeader, Shell } from "../_components/page-shell";
-import { HeidiSignUp } from "../_components/auth-screens";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { HeidiSignUp } from "../_components/auth/auth-screens";
 import { pageMetadata } from "@/lib/config/seo";
 import { SyncInformed } from "../_components/profile/sync-informed";
 

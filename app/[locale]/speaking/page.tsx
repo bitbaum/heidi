@@ -5,10 +5,10 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { dbConfigured } from "@/lib/db";
 import { listTopics, listUpcomingRounds } from "@/lib/domain/speaking/store";
 import type { Round, Topic } from "@/lib/domain/speaking/types";
-import { BandHeader, Section, Shell } from "../_components/page-shell";
-import { SpeakingPractice } from "../_components/speaking-practice";
-import { RoundList } from "../_components/round-list";
-import { TopicBoard } from "../_components/topic-board";
+import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
+import { SpeakingPractice } from "../_components/speaking/speaking-practice";
+import { RoundList } from "../_components/rounds/round-list";
+import { TopicBoard } from "../_components/rounds/topic-board";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";

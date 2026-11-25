@@ -37,10 +37,16 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
  * they are read as one text. Moving a line between pieces must not be able
  * to hide a broken join.
  */
+/** In the same folder, and asserted on by name below rather than as part of the surface. */
+const APART = new Set(["use-recorder.ts", "use-takes.ts", "take-playback.tsx"]);
 const PIECES = new URL("../../../app/[locale]/_components/speaking/", import.meta.url);
 const practiceSurface = () =>
-  [read("../../../app/[locale]/_components/speaking-practice.tsx"), ...readdirSync(PIECES).filter((f) => /\.tsx?$/.test(f)).sort().map((f) => readFileSync(new URL(f, PIECES), "utf8"))].join("\n");
-const RECORDER = "../../../app/[locale]/_components/use-recorder.ts";
+  readdirSync(PIECES)
+    .filter((f) => /\.tsx?$/.test(f) && !APART.has(f))
+    .sort((x, y) => Number(y === "speaking-practice.tsx") - Number(x === "speaking-practice.tsx") || x.localeCompare(y))
+    .map((f) => readFileSync(new URL(f, PIECES), "utf8"))
+    .join("\n");
+const RECORDER = "../../../app/[locale]/_components/speaking/use-recorder.ts";
 
 test("the pack's own capability declarations reach the practice screen", () => {
   // The projection is what a component may read, so the wiring has to run
@@ -128,7 +134,7 @@ test("the recorder asks for the capture the measurement needs and stops by itsel
 
 test("the take can be heard again in both varieties, from memory, with its pauses drawn", () => {
   const practice = practiceSurface();
-  const playback = read("../../../app/[locale]/_components/take-playback.tsx");
+  const playback = read("../../../app/[locale]/_components/speaking/take-playback.tsx");
   assert.match(practice, /<TakePlayback[^>]*url=\{recorder\.playbackUrl\}/, "the practice screen does not mount the playback");
   assert.doesNotMatch(practice, /transcribes &&[^\n]*<TakePlayback/, "playback must not depend on the variety");
   assert.match(playback, /segments\(totalMs, delivery\.pauseSpans\)/, "the bar is not drawn from the measured pauses");

@@ -7,9 +7,9 @@ import { href } from "@/lib/i18n/routes";
 import { linesSayingWord } from "@/lib/situations/display";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { rankWords } from "@/lib/domain/vocabulary/rank";
-import { BandHeader, Shell } from "../_components/page-shell";
-import { VocabularyBrowser, type SceneLink, type VocabRow } from "../_components/vocabulary-browser";
-import { SourceList } from "../_components/source-list";
+import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { VocabularyBrowser, type SceneLink, type VocabRow } from "../_components/vocabulary/vocabulary-browser";
+import { SourceList } from "../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

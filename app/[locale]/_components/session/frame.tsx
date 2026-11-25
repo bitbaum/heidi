@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { ActionSlot } from "../exercises/actions";
-import { useKeyboardViewport } from "../use-keyboard-viewport";
+import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { CloseLink, SessionBack } from "./links";
 
 /**

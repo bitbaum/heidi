@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useDismiss } from "../use-dismiss";
+import { useDismiss } from "../shared/use-dismiss";
 import { fill } from "@/lib/i18n/fill";
 import { LOCALE_NAMES } from "@/lib/i18n/locales";
 import { plural } from "@/lib/i18n/plural";

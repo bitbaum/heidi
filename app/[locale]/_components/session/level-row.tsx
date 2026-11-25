@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import type { LevelNotice } from "../use-sitting";
+import type { LevelNotice } from "../practice/use-sitting";
 
 /**
  * Under every question: «Too easy? · Too hard?» — one tap, applied to the

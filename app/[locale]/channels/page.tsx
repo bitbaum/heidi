@@ -10,9 +10,9 @@ import { LISTENING_SOURCES } from "@/lib/listening/sources";
 import { sweepFor } from "@/lib/channels/service";
 import { followsFor, recentVideosFor } from "@/lib/channels/store";
 import { MAX_FOLLOWS } from "@/app/api/channels/route";
-import { BandHeader, Section, Shell } from "../_components/page-shell";
-import { ChannelsBoard, type Suggestion } from "../_components/channels-board";
-import { PushCard } from "../_components/push-card";
+import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
+import { ChannelsBoard, type Suggestion } from "../_components/channels/channels-board";
+import { PushCard } from "../_components/channels/push-card";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";

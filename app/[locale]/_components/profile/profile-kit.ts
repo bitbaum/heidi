@@ -4,7 +4,7 @@ import { href } from "@/lib/i18n/routes";
 import { sceneLookup } from "@/lib/domain/warmup/run";
 import { SCENES } from "@/lib/situations/display";
 import { WARMUP_ITEMS } from "../../warmup/items";
-import { situationDomains } from "../situation-domains";
+import { situationDomains } from "../situations/situation-domains";
 import type { ProfileKit } from "./use-profile";
 
 /**

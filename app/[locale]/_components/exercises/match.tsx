@@ -6,8 +6,8 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
 import { Verdict } from "./chrome";
-import { Meaning } from "../meaning";
-import { PICKED } from "../picked";
+import { Meaning } from "../shared/meaning";
+import { PICKED } from "../shared/picked";
 
 /**
  * Four words, four meanings, joined up — the one exercise here that is

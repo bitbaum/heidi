@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE, isLocale, type Dictionary } from "@/lib/i18n";
 import { intlDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
-import { requestSync, useSyncStatus } from "../sync-status";
+import { requestSync, useSyncStatus } from "../sync/sync-status";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 hover:text-accent";
 

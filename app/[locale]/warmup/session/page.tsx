@@ -3,7 +3,7 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { BACK_PARAM, closeTarget } from "@/lib/domain/practice/sitting";
-import { WarmupSession } from "../../_components/warmup-session";
+import { WarmupSession } from "../../_components/warmup/warmup-session";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { WARMUP_ITEMS } from "../items";
 import { pageMetadata } from "@/lib/config/seo";

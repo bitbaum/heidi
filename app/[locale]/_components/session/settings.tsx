@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
-import { ModalSheet } from "../modal-sheet";
+import { ModalSheet } from "../shared/modal-sheet";
 
 /**
  * What this sitting is — "Im Spital · Gemischt" — and, behind it, the choices.

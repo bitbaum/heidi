@@ -7,8 +7,8 @@ import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
 import { Verdict } from "./chrome";
 import { Actions, PRIMARY } from "./actions";
-import { Meaning } from "../meaning";
-import { PICKED } from "../picked";
+import { Meaning } from "../shared/meaning";
+import { PICKED } from "../shared/picked";
 
 /**
  * Four verbs, each given its auxiliary: «er [isch | hät] gange».

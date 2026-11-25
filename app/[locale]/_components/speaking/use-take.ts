@@ -8,10 +8,10 @@ import { deliveryNotes, recordingNotes, spokenNotes, type Note } from "@/lib/dom
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import type { SpokenVarietyId } from "@/lib/domain/speaking/varieties";
 import { useClientValue } from "@/lib/browser/store";
-import { useTakes } from "../use-takes";
-import { useRecorder, recordingSupported } from "../use-recorder";
-import { useByok } from "../use-byok";
-import { useVoiceSettings } from "../use-voice-settings";
+import { useTakes } from "./use-takes";
+import { useRecorder, recordingSupported } from "./use-recorder";
+import { useByok } from "../byok/use-byok";
+import { useVoiceSettings } from "../voice/use-voice-settings";
 import { decodeMeaning, type Meaning } from "@/lib/domain/speaking/meaning";
 import { askOutcome, type AskOutcome } from "@/lib/domain/speaking/opinion";
 import { useHeard } from "./use-heard";

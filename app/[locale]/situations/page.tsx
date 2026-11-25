@@ -4,10 +4,10 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DOMAINS } from "@/lib/situations/display";
-import { BandHeader, Shell } from "../_components/page-shell";
+import { BandHeader, Shell } from "../_components/shell/page-shell";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
-import { SituationBoard } from "../_components/situation-board";
+import { SituationBoard } from "../_components/situations/situation-board";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
