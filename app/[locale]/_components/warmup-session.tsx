@@ -78,7 +78,11 @@ export function WarmupSession({
   /**
    * Null when not running. The session screen opens running: it was opened
    * to play, and the first line is always the same opener, so the server and
-   * the browser agree on it.
+   * the browser agree on WHICH question it is.
+   *
+   * They do not agree on how it is laid out, and cannot: `QuestionCard`
+   * shuffles the options with `Math.random()` when it mounts. So the card
+   * itself waits for `ready` below — see the note there.
    */
   const [answers, setAnswers] = useState<WarmupAnswer[] | null>(surface === "session" ? [] : null);
   const [current, setCurrent] = useState<string | null>(surface === "session" ? OPENER : null);
@@ -164,19 +168,28 @@ export function WarmupSession({
       >
         {/* The bar above counts to eight; the bonus line is the one it cannot say. */}
         {n > LENGTH && <p className="mb-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{progress}</p>}
-        <QuestionCard
-          key={item.id}
-          item={item}
-          t={practiceT}
-          grammarT={grammarT}
-          situationsT={situationsT}
-          vocabularyT={vocabularyT}
-          learnT={learnT}
-          locale={locale}
-          reveal="now"
-          onAnswer={answer}
-          onRecall={() => {}}
-        />
+        {/* ONLY IN THE BROWSER. This is the one sitting whose first card is in
+            the server's HTML — practice and the test start after storage is
+            read or a button is pressed — and the card draws its option order
+            from `Math.random()`. The server drew one order, the browser
+            another, and React reported error #418 on every visit and threw
+            the server's card away. The frame and the progress bar are the
+            same on both sides and stay in the HTML; the card mounts once. */}
+        {ready && (
+          <QuestionCard
+            key={item.id}
+            item={item}
+            t={practiceT}
+            grammarT={grammarT}
+            situationsT={situationsT}
+            vocabularyT={vocabularyT}
+            learnT={learnT}
+            locale={locale}
+            reveal="now"
+            onAnswer={answer}
+            onRecall={() => {}}
+          />
+        )}
       </SessionFrame>
     );
   }
