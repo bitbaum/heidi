@@ -29,6 +29,17 @@ export type Locale = (typeof LOCALES)[number];
  */
 export const DEFAULT_LOCALE: Locale = "de";
 
+/**
+ * The interface language written in the variety a language tag names, if this
+ * site has one: `gsw-u-sd-chzh` is read in `gsw`. Null for a variety nobody
+ * has translated the interface into. For callers that hold a pack's tag and
+ * must not write the locale's name themselves.
+ */
+export function localeForTag(tag: string): Locale | null {
+  const primary = tag.split("-")[0]?.toLowerCase() ?? "";
+  return isLocale(primary) ? primary : null;
+}
+
 export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
 }

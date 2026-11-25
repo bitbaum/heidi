@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { askHeidi } from "@/lib/browser/ask";
@@ -12,6 +10,7 @@ import { explanationFor } from "@/lib/domain/practice/explanation";
 import { answerOf, questionOf } from "@/lib/domain/practice/answer";
 import type { DisplayPhrase } from "@/lib/situations/display";
 import { SessionLink } from "../session/links";
+import { useExerciseWords } from "./words";
 import { Meaning } from "../meaning";
 import { useMeaning } from "../use-meaning";
 import { shownText } from "@/lib/domain/meaning/meaning";
@@ -49,28 +48,16 @@ import { shownText } from "@/lib/domain/meaning/meaning";
  */
 export function Explanation({
   item,
-  locale,
-  t,
-  grammarT,
-  situationsT,
-  vocabularyT,
-  learnT,
   mine,
   compact = false,
 }: {
   item: PracticeItem;
-  locale: Locale;
-  t: Dictionary["practice"];
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  /** The "ask Heidi" sentences — the chat's own, so a tap here and a tap in the chat send the same words. */
-  learnT: Dictionary["chat"]["learn"];
   /** What the learner answered, when it differs from the right answer — quoted to Heidi. */
   mine?: string;
   /** In a long review list: folded behind one control instead of expanded. */
   compact?: boolean;
 }) {
+  const { t, grammarT, situationsT, vocabularyT, learnT, locale } = useExerciseWords();
   const e = explanationFor(item);
   const x = t.explain;
   const topic = e.topic ? grammarT.topics[e.topic as keyof typeof grammarT.topics] : undefined;

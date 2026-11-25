@@ -195,6 +195,16 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // A test in progress: which questions, what was answered (the option
+    // taken, as shown), and when its clock runs out, so a reload does not
+    // throw the run away. Cleared when the test ends; ignored after twelve hours.
+    id: "practiceTest",
+    place: "device",
+    where: "localStorage · heidi.practice.test.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     id: "practiceModel",
     place: "device",
     where: "localStorage · heidi.practice.model.v2",
@@ -400,6 +410,18 @@ export const FLOWS: readonly Flow[] = [
     id: "theme",
     place: "device",
     where: "localStorage · heidi.theme.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  // How Heidi reads aloud and corrects in the chat: read aloud on or off, the
+  // speed, how strict the corrections are, and whether to read aloud through
+  // the server when the device has no German voice (`lib/voice/settings.ts`).
+  // Four settings, read only by this browser. It was stored for months
+  // without a row here, so "delete everything on this device" left it behind.
+  {
+    id: "voiceSettings",
+    place: "device",
+    where: "localStorage · heidi.voice.v1",
     leavesDevice: false,
     recipients: [],
   },

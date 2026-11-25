@@ -26,12 +26,13 @@ test("the card's layout really is random, which is why the guard is needed", () 
 test("the warm-up mounts its card only once the browser is ready", () => {
   const src = read("warmup-session.tsx");
   assert.match(src, /const ready = useStorageReady\(\);/);
-  assert.match(src, /\{ready && \(\s*<QuestionCard/, "the warm-up renders a question card on the server");
+  assert.match(src, /\{ready && \(\s*<ExerciseWordsProvider \{\.\.\.words\}>\s*<QuestionCard/, "the warm-up renders a question card on the server");
 });
 
 test("the other sittings cannot reach a card on the server either", () => {
-  // Practice builds its session after storage is read; the test starts on a
-  // button. If either stops being true, this is where it is noticed.
+  // Practice builds its session after storage is read, and so does the test
+  // (which may restore a run left half way). If either stops being true,
+  // this is where it is noticed.
   const practice = read("practice-session.tsx");
   // The sitting (and so its first card) is a component the wrapper mounts
   // only after the read: `Sitting` appears in JSX once, behind that return.
@@ -40,6 +41,12 @@ test("the other sittings cannot reach a card on the server either", () => {
     waits > 0 && waits < practice.indexOf("<Sitting {...props}") && practice.split("<Sitting ").length === 2,
     "practice no longer waits for storage before its first card",
   );
+  // The run (and so a restored card) is a component the wrapper mounts only
+  // after the read: `TestRun` appears in JSX once, behind that return.
   const sitting = read("test-session.tsx");
-  assert.match(sitting, /const \[run, setRun\] = useState<[^>]*>\(null\);/, "the test no longer starts from nothing");
+  const ready = sitting.indexOf("if (!ready) return <SessionFrame");
+  assert.ok(
+    ready > 0 && ready < sitting.indexOf("<TestRun {...props}") && sitting.split("<TestRun ").length === 2,
+    "the test no longer waits for storage before its first card",
+  );
 });

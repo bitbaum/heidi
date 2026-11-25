@@ -727,6 +727,8 @@ export const en: Dictionary = {
       videoAnswers: "Your answers about videos",
       videoEmbed: "Playing an embedded video",
       requestCounts: "Counters against abuse",
+      practiceTest: "A test in progress, so you can pick it up again after a reload",
+      voiceSettings: "Your settings for reading aloud and correcting (on or off, speed, how strict)",
     },
     hostingTitle: "Where the server is",
     hostingNote: "Not in Switzerland. We would rather say so than have you find out.",

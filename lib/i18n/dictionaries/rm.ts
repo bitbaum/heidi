@@ -744,6 +744,8 @@ export const rm: Dictionary = {
       videoAnswers: "Tias respostas davart videos",
       videoEmbed: "Reproducziun d’in video integrà",
       requestCounts: "Dumbraders cunter l’abus",
+      practiceTest: "In test cumenzà, per cuntinuar suenter in rechargiar",
+      voiceSettings: "Tias configuraziuns per preleger e curreger (activà u betg, tempo, quant exact)",
     },
     hostingTitle: "Nua ch'il server stat",
     hostingNote: "Betg en Svizra. Nus schain quai pli gugent sezs che da laschar chattar ora a tai.",

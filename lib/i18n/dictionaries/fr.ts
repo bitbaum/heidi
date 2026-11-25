@@ -728,6 +728,8 @@ export const fr: Dictionary = {
       videoAnswers: "Tes réponses sur les vidéos",
       videoEmbed: "Lecture d’une vidéo intégrée",
       requestCounts: "Compteurs contre les abus",
+      practiceTest: "Un test en cours, pour le reprendre après un rechargement",
+      voiceSettings: "Tes réglages de lecture à voix haute et de correction (activé ou non, vitesse, niveau d’exigence)",
     },
     hostingTitle: "Où se trouve le serveur",
     hostingNote: "Pas en Suisse. Nous préférons le dire que tu le découvres.",

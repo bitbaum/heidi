@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords } from "./words";
 import { Verdict } from "./chrome";
 import { Meaning } from "../meaning";
 import { PICKED } from "../picked";
@@ -33,7 +34,8 @@ import { PICKED } from "../picked";
  * leaves one, and marking somebody right for a walkover would make the outcome
  * a little bit false.
  */
-export function MatchView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, onAnswer }: ExerciseViewProps) {
+export function MatchView({ item, onAnswer }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const match = item as Extract<PracticeItem, { kind: "match" }>;
 
   /** Index into `targets` that is waiting for a meaning. */
@@ -125,7 +127,7 @@ export function MatchView({ item, t, grammarT, situationsT, vocabularyT, learnT,
       </div>
 
       {done && (
-        <Verdict right={!missed} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} item={item} locale={locale} onNext={() => onAnswer(missed ? "wrong" : "right")} />
+        <Verdict right={!missed} item={item} onNext={() => onAnswer(missed ? "wrong" : "right")} />
       )}
     </div>
   );

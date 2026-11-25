@@ -9,6 +9,7 @@ import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode }
 import { BACK_PARAM, closeTarget, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
 import { PracticeSession } from "../../_components/practice-session";
 import { TestSession } from "../../_components/test-session";
+import { exerciseWords } from "../../_components/exercises/words-of";
 import { PracticeChooser } from "../../_components/practice-chooser";
 import { SessionSettings } from "../../_components/session/settings";
 import { scopeName } from "../scope-name";
@@ -116,25 +117,22 @@ export default async function PracticeSessionPage({
     <TestSession
       key={key}
       items={items}
-      t={t}
-      grammarT={dict.grammar} situationsT={dict.situations} vocabularyT={dict.vocabulary} learnT={dict.chat.learn}
+      words={exerciseWords(dict, locale)}
       sessionT={dict.session}
       closeHref={closeHref}
       about={about}
-      locale={locale}
+      sessionKey={sittingKey({ scope, mode })}
     />
   ) : (
     <PracticeSession
       key={key}
       packItems={items}
-      t={t}
-      grammarT={dict.grammar} situationsT={dict.situations} vocabularyT={dict.vocabulary} learnT={dict.chat.learn}
+      words={exerciseWords(dict, locale)}
       sessionT={dict.session}
       streakT={dict.streak}
       closeHref={closeHref}
       about={about}
       sessionKey={sittingKey({ scope, mode })}
-      locale={locale}
       mode={mode}
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}

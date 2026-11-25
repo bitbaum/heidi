@@ -81,16 +81,41 @@ function literals(code: string): string[] {
   return stripped.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? [];
 }
 
-export function leaks(): Record<string, string[]> {
+export function leaks(root: string = ROOT, exempt: readonly string[] = EXEMPT): Record<string, string[]> {
   const found: Record<string, string[]> = {};
-  for (const file of sources(ROOT)) {
-    const rel = relative(ROOT, file);
-    if (EXEMPT.some((e) => rel.startsWith(e))) continue;
+  for (const file of sources(root)) {
+    const rel = relative(root, file);
+    if (exempt.some((e) => rel.startsWith(e))) continue;
     const hits = literals(readFileSync(file, "utf8")).filter((l) => NAMES.test(l));
     if (hits.length > 0) found[rel] = hits;
   }
   return found;
 }
+
+/**
+ * THE SAME FIRST PASS OVER `app/`.
+ *
+ * The ratchet stopped at `lib/`, and the screens were where the next leak
+ * was: the warm-up offered «the site in Swiss German» by writing `"gsw"`
+ * three times, and the home page's speech bubble was tagged `lang="gsw"` by
+ * hand. Both would have been Zurich's in a French course. A component takes
+ * the variety from the pack (`DISPLAY.tag`, `localeForTag`), and a string
+ * literal in `app/` that names it fails here.
+ *
+ * Only the names pass: the pages hold prose in JSX text, which is not a
+ * string literal, and the words of the interface are in the dictionaries.
+ * What is left is not the taught variety, and each row says what it is.
+ */
+const APP_ROOT = join(import.meta.dirname, "..", "..", "app");
+
+export const APP_BASELINE: Record<string, number> = {
+  // The slug of an essay this page links to.
+  "[locale]/dialect/page.tsx": 1,
+  // Ids of photographs in the hero register (`zurichDay`, `zurichNight`).
+  "[locale]/languages/page.tsx": 2,
+  // The same photograph ids, and the import path of the cow's picture.
+  "[locale]/page.tsx": 6,
+};
 
 /**
  * THE SAME RULE, FOR THE LANGUAGE ITSELF.
@@ -187,6 +212,16 @@ describe("the variety stays in the packs", () => {
       .filter(([file, hits]) => hits.length > (BASELINE[file] ?? 0))
       .map(([file, hits]) => `${file}: ${hits.length} (allowed ${BASELINE[file] ?? 0}) — ${hits.slice(0, 3).join(", ")}`);
     assert.deepEqual(risen, [], `names of the variety leaked outside the packs:\n  ${risen.join("\n  ")}`);
+  });
+
+  test("no screen names the variety: a component takes it from the pack", () => {
+    const found = leaks(APP_ROOT, []);
+    const risen = Object.entries(found)
+      .filter(([file, hits]) => hits.length > (APP_BASELINE[file] ?? 0))
+      .map(([file, hits]) => `${file}: ${hits.length} (allowed ${APP_BASELINE[file] ?? 0}) — ${hits.slice(0, 3).join(", ")}`);
+    assert.deepEqual(risen, [], `names of the variety written into app/:\n  ${risen.join("\n  ")}`);
+    const stale = Object.keys(APP_BASELINE).filter((file) => (found[file]?.length ?? 0) < APP_BASELINE[file]!);
+    assert.deepEqual(stale, [], `lower the app baseline for: ${stale.join(", ")}`);
   });
 
   test("the baseline does not hold on to files that are already clean", () => {

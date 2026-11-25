@@ -791,6 +791,8 @@ export const de = {
       videoAnswers: "Deine Antworten zu Videos",
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
+      practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
+      voiceSettings: "Deine Einstellungen zum Vorlesen und Korrigieren (an oder aus, Tempo, wie genau)",
     },
     hostingTitle: "Wo der Server steht",
     hostingNote: "Nicht in der Schweiz. Das sagen wir lieber selbst, als dass du es herausfindest.",

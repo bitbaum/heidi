@@ -1,19 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useStorageReady } from "@/lib/browser/store";
 import type { PracticeItem } from "@/lib/domain/practice/types";
-import { TEST_SIZE, TEST_MINUTES, TEST_EXTEND_MINUTES } from "@/lib/domain/practice/mode";
+import { TEST_EXTEND_MINUTES } from "@/lib/domain/practice/mode";
 import { QuestionCard } from "./exercises/question-card";
-import { answerOf, explainingTopic, Trace } from "./exercises/chrome";
-import { Explanation } from "./exercises/explanation";
-import { recordPractice } from "./streak-store";
+import { ExerciseWordsProvider, type ExerciseWords } from "./exercises/words";
 import { SessionFrame } from "./session/frame";
-import { CloseLink } from "./session/links";
-import { Actions, PRIMARY, QUIET, SECONDARY } from "./exercises/actions";
+import { Actions, QUIET } from "./exercises/actions";
+import { Before, Results } from "./test-results";
+import { useTestRun } from "./use-test-run";
 
 /**
  * A run of questions that says nothing until it is over.
@@ -34,141 +31,49 @@ import { Actions, PRIMARY, QUIET, SECONDARY } from "./exercises/actions";
  * chose, what the pack says, one line of why, and the way to the page that
  * explains it — because the list is the part anybody actually learns from and
  * the number is just the reason to read it.
+ *
+ * WHERE THE REST IS. Which questions a run holds and how it survives a reload
+ * are `lib/domain/practice/test-run.ts`; the run's state and its clock are
+ * `use-test-run.ts`; the start screen and the list at the end are
+ * `test-results.tsx`.
  */
 
-type Given = {
-  item: PracticeItem;
-  outcome: "right" | "wrong" | "skipped";
-  chose?: string;
-};
-
-export function TestSession({
-  items,
-  t,
-  grammarT,
-  situationsT,
-  vocabularyT,
-  learnT,
-  sessionT,
-  closeHref,
-  about,
-  locale,
-}: {
+type TestProps = {
   items: readonly PracticeItem[];
-  t: Dictionary["practice"];
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  learnT: Dictionary["chat"]["learn"];
+  /** The words every exercise under this run reads (`exercises/words.tsx`). */
+  words: ExerciseWords;
   sessionT: Dictionary["session"];
   /** Where closing the screen goes. */
   closeHref: string;
   /** What this sitting is, and its choices — before the run only, never during it. */
   about?: React.ReactNode;
-  locale: Locale;
-}) {
-  const [run, setRun] = useState<readonly PracticeItem[] | null>(null);
-  const [at, setAt] = useState(0);
-  const [given, setGiven] = useState<readonly Given[]>([]);
+  /** Which sitting this is (scope and mode), so a run left half way is picked up in the right one. */
+  sessionKey: string;
+};
 
-  /**
-   * WHEN THE TIME RUNS OUT, not how much is left — and the difference is a bug
-   * avoided rather than a preference.
-   *
-   * Held as a countdown, the remaining milliseconds are both read and written
-   * by the interval, so they belong in its dependency array, so the interval
-   * is torn down and rebuilt every single second — and drifts, because each
-   * rebuild restarts the second. Held as a DEADLINE, the interval only nudges
-   * a clock and the remaining time is derived: the effect depends on two
-   * stable values, and extending the run is one addition rather than a race
-   * with the tick.
-   */
-  const [deadline, setDeadline] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  const [outOfTime, setOutOfTime] = useState(false);
-
-  const left = deadline === null ? null : Math.max(0, deadline - now);
-
-  const total = Math.min(TEST_SIZE, items.length);
-
-  /**
-   * The questions, drawn once and never redrawn.
-   *
-   * SPREAD ACROSS THE KINDS RATHER THAN SAMPLED, because the pool is not
-   * balanced: `pick` and `article` between them outnumber `pair` five to one,
-   * so twenty items taken off the top would be a vocabulary test wearing a
-   * dialect test's name. Round-robin over the kinds gives every kind a fair
-   * share of twenty and is deterministic, which means a test can be reasoned
-   * about and reproduced.
-   *
-   * NOT SHUFFLED RANDOMLY. A random order would make two runs incomparable
-   * for no gain — nobody sits the same test twice in a row, and the items
-   * already alternate kind by kind, which is the variety that matters.
-   */
-  const start = useCallback(
-    (minutes: number | null) => {
-      const byKind = new Map<string, PracticeItem[]>();
-      for (const item of items) {
-        const list = byKind.get(item.kind) ?? [];
-        list.push(item);
-        byKind.set(item.kind, list);
-      }
-
-      const queues = [...byKind.values()];
-      const drawn: PracticeItem[] = [];
-      let round = 0;
-      while (drawn.length < total && queues.some((q) => q.length > round)) {
-        for (const queue of queues) {
-          if (drawn.length >= total) break;
-          const item = queue[round];
-          if (item) drawn.push(item);
-        }
-        round += 1;
-      }
-
-      setRun(drawn);
-      setAt(0);
-      setGiven([]);
-      setOutOfTime(false);
-      setNow(Date.now());
-      setDeadline(minutes === null ? null : Date.now() + minutes * 60_000);
-    },
-    [items, total],
+export function TestSession(props: TestProps) {
+  // A run left half way is in storage, and storage is read in the browser
+  // only: until it has been, nothing — never a question card in the server's
+  // HTML (`warmup-hydration.test.ts`). `TestRun` mounts on the read and
+  // restores as it mounts.
+  const ready = useStorageReady();
+  if (!ready) return <SessionFrame t={props.sessionT} closeHref={props.closeHref} about={props.about} />;
+  return (
+    <ExerciseWordsProvider {...props.words}>
+      <TestRun {...props} />
+    </ExerciseWordsProvider>
   );
+}
 
-  /**
-   * The clock, ticking once a second.
-   *
-   * IT ENDS THE RUN AND MARKS NOTHING. Reaching zero stops further questions
-   * being offered and shows the answers to what was already done — the
-   * unanswered ones are listed as unanswered rather than counted wrong. A
-   * clock that turned silence into failure would be punishing somebody for
-   * choosing to put a clock on it, which is an odd way to thank them.
-   */
-  useEffect(() => {
-    if (deadline === null || outOfTime) return;
-    const tick = window.setInterval(() => {
-      const at = Date.now();
-      setNow(at);
-      if (at >= deadline) setOutOfTime(true);
-    }, 1000);
-    return () => window.clearInterval(tick);
-  }, [deadline, outOfTime]);
-
-  const done = run !== null && (outOfTime || at >= run.length);
-
-  function record(id: string, outcome: "right" | "wrong" | "skipped", chose?: string) {
-    const item = run?.[at];
-    if (!item || item.id !== id) return;
-    setGiven((g) => [...g, { item, outcome, chose }]);
-    recordPractice();
-    setAt((n) => n + 1);
-  }
+function TestRun({ items, words, sessionT, closeHref, about, sessionKey }: TestProps) {
+  const { t } = words;
+  const test = useTestRun(items, sessionKey);
+  const { run, at, left, done } = test;
 
   if (run === null) {
     return (
       <SessionFrame t={sessionT} closeHref={closeHref} about={about}>
-        <Before total={total} t={t} onStart={start} />
+        <Before total={test.total} t={t} onStart={test.start} />
       </SessionFrame>
     );
   }
@@ -200,22 +105,13 @@ export function TestSession({
       scrollKey={item ? item.id : "done"}
     >
       {done || !item ? (
-        <Results
-          given={given}
-          t={t}
-          sessionT={sessionT}
-          grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT}
-          locale={locale}
-          outOfTime={outOfTime}
-          closeHref={closeHref}
-          onAgain={() => setRun(null)}
-        />
+        <Results given={test.given} sessionT={sessionT} outOfTime={test.outOfTime} closeHref={closeHref} onAgain={test.reset} />
       ) : (
         <section aria-live="off">
           {left !== null && (
             <button
               type="button"
-              onClick={() => setDeadline((at) => (at ?? Date.now()) + TEST_EXTEND_MINUTES * 60_000)}
+              onClick={() => test.extend(TEST_EXTEND_MINUTES)}
               className="min-h-11 rounded-control border border-border-strong px-3 text-sm text-fg-primary hover:bg-surface-raised"
             >
               {fill(t.testTimerAdd, { n: String(TEST_EXTEND_MINUTES) })}
@@ -225,18 +121,15 @@ export function TestSession({
           <QuestionCard
             key={item.id}
             item={item}
-            t={t}
-            grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT}
-            locale={locale}
             reveal="later"
-            onAnswer={record}
+            onAnswer={test.record}
             onRecall={() => {
               /* A test contains no card and no kept word — see `mode.ts`. */
             }}
           />
 
           <Actions>
-            <button type="button" onClick={() => record(item.id, "skipped")} className={QUIET}>
+            <button type="button" onClick={() => test.record(item.id, "skipped")} className={QUIET}>
               {t.skip}
             </button>
           </Actions>
@@ -250,178 +143,4 @@ export function TestSession({
 function clock(ms: number): string {
   const seconds = Math.max(0, Math.round(ms / 1000));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
-/**
- * Before it starts: what is coming, and whether to put a clock on it.
- *
- * THE CLOCK IS A CHOICE AND ITS DEFAULT IS OFF. A timer makes a test feel like
- * a test, which some people want and some people freeze under, and this
- * product has no business deciding which of those a given person is. "No
- * clock" is listed first and is the plainest button, so the default is the one
- * that asks least of anybody.
- */
-function Before({ total, t, onStart }: { total: number; t: Dictionary["practice"]; onStart: (m: number | null) => void }) {
-  return (
-    <section>
-      <p className="max-w-measure text-base leading-relaxed text-fg-secondary">
-        {fill(t.testLead, { total: String(total) })}
-      </p>
-
-      <p className="mt-6 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.testTimerLabel}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => onStart(null)}
-          className="min-h-11 rounded-control bg-action px-4 font-medium text-on-action hover:opacity-90"
-        >
-          {t.testTimerOff}
-        </button>
-        {TEST_MINUTES.map((minutes) => (
-          <button
-            key={minutes}
-            type="button"
-            onClick={() => onStart(minutes)}
-            className="min-h-11 rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-raised"
-          >
-            {fill(t.testTimerSet, { n: String(minutes) })}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/**
- * Afterwards: the count, then every question again.
- *
- * THE LIST IS THE PRODUCT AND THE NUMBER IS THE HEADLINE. A test that reports
- * "13 of 20" and stops has told somebody they have a problem and not what it
- * is; this is the only screen in the product where a learner is looking at
- * seven specific mistakes at once and is motivated to read about them. So each
- * row carries what they chose, what the pack says, the topic's own rule line,
- * and the link to the page — the same explanation the drill gives after one
- * question, given for all of them at once.
- *
- * WRONG ONES FIRST. Not the order they were asked: nobody scrolls past
- * thirteen correct answers to reach the four that matter.
- */
-function Results({
-  given,
-  t,
-  sessionT,
-  grammarT,
-  situationsT,
-  vocabularyT,
-  learnT,
-  locale,
-  outOfTime,
-  closeHref,
-  onAgain,
-}: {
-  given: readonly Given[];
-  t: Dictionary["practice"];
-  sessionT: Dictionary["session"];
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  learnT: Dictionary["chat"]["learn"];
-  locale: Locale;
-  outOfTime: boolean;
-  closeHref: string;
-  onAgain: () => void;
-}) {
-  const right = given.filter((g) => g.outcome === "right").length;
-
-  const ordered = useMemo(
-    () => [...given].sort((a, b) => rank(a.outcome) - rank(b.outcome)),
-    [given],
-  );
-
-  return (
-    <section>
-      <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-        {t.testResultsTitle}
-      </h2>
-
-      {outOfTime && <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.testTimeUp}</p>}
-
-      <p className="mt-3 text-lead text-fg-primary">
-        {fill(t.testResultsCount, { right: String(right), asked: String(given.length) })}
-      </p>
-      <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.testResultsLead}</p>
-
-      <ul className="mt-8 flex flex-col gap-6">
-        {ordered.map(({ item, outcome, chose }) => {
-          const topicId = explainingTopic(item);
-          const topic = topicId ? grammarT.topics[topicId as keyof typeof grammarT.topics] : undefined;
-
-          return (
-            <li
-              key={item.id}
-              className={`border-l-2 pl-4 ${outcome === "right" ? "border-border-subtle" : "border-accent"}`}
-            >
-              <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">
-                {outcome === "right" ? t.right : outcome === "skipped" ? t.testUnanswered : t.wrong}
-              </p>
-
-              {/* What they chose, only when it was not the answer. Printing
-                  "you chose X, the answer is X" on a correct row is noise on
-                  the rows nobody needs to read. */}
-              {outcome === "wrong" && chose && (
-                <p className="mt-1 text-base text-fg-secondary">
-                  <span className="text-fg-muted">{t.testYourAnswer}: </span>
-                  <span lang={DISPLAY.tag} className="line-through">
-                    {chose}
-                  </span>
-                </p>
-              )}
-
-              <p className="mt-1 text-base text-fg-primary">
-                <span className="text-fg-muted">{t.testCorrectAnswer}: </span>
-                <span lang={DISPLAY.tag} className="font-heading font-semibold tracking-display">
-                  {answerOf(item)}
-                </span>
-              </p>
-
-              {topic && (
-                <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">
-                  <span className="text-fg-muted">{topic.title} — </span>
-                  {topic.rule}
-                </p>
-              )}
-
-              <Trace item={item} t={t} locale={locale} compact />
-              {/* The full explanation, folded: this list can be twenty rows,
-                  and the rule line above is the summary. The page promises
-                  "alle Antworten mit Erklärung"; a link was not that. */}
-              <Explanation
-                item={item}
-                locale={locale}
-                t={t}
-                grammarT={grammarT}
-                situationsT={situationsT}
-                vocabularyT={vocabularyT} learnT={learnT}
-                compact
-              />
-            </li>
-          );
-        })}
-      </ul>
-
-      <Actions>
-        <button type="button" onClick={onAgain} className={PRIMARY}>
-          {t.testAgain}
-        </button>
-        <CloseLink href={closeHref} className={`${SECONDARY} inline-flex items-center justify-center`}>
-          {sessionT.finish}
-        </CloseLink>
-      </Actions>
-    </section>
-  );
-}
-
-/** Wrong first, then unanswered, then right. See `Results`. */
-function rank(outcome: Given["outcome"]): number {
-  return outcome === "wrong" ? 0 : outcome === "skipped" ? 1 : 2;
 }

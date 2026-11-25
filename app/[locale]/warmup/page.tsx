@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { PageHeader, Shell } from "../_components/page-shell";
 import { WarmupSession } from "../_components/warmup-session";
+import { exerciseWords } from "../_components/exercises/words-of";
 import { WARMUP_ITEMS } from "./items";
 import { pageMetadata } from "@/lib/config/seo";
 
@@ -33,13 +34,8 @@ export default async function WarmupPage({ params }: { params: Promise<{ locale:
         <WarmupSession
           items={WARMUP_ITEMS}
           t={t}
-          practiceT={dict.practice}
-          grammarT={dict.grammar}
-          situationsT={dict.situations}
-          vocabularyT={dict.vocabulary}
-          learnT={dict.chat.learn}
+          words={exerciseWords(dict, locale)}
           sessionT={dict.session}
-          locale={locale}
           surface="page"
           sessionHref={`${page}/session`}
           closeHref={page}

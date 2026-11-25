@@ -804,6 +804,8 @@ export const gsw: Dictionary = {
       videoAnswers: "Dini Antworte zu Videos",
       videoEmbed: "Es iibettets Video abspile",
       requestCounts: "Zähler gäge Missbruuch",
+      practiceTest: "En aagfangene Test, dass du nach em Neulade chasch wiitermache",
+      voiceSettings: "Dini Iistellige zum Vorläse und Korrigiere (aa oder us, Tempo, wie gnau)",
     },
     hostingTitle: "Wo de Server staht",
     hostingNote: "Nöd i de Schwiiz. Das säged mer lieber sälber, als dass du s usefindsch.",

@@ -1,5 +1,3 @@
-import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 
 /**
@@ -19,6 +17,10 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
  * question you are on, what happens when you answer, and the summary at the
  * end. That is the actual seam, and it is why `Card` is now nine lines.
  *
+ * THE WORDS ARE NOT PROPS. Every view needs the practice dictionary and some
+ * need the grammar section's, the situations' and the chat's; they come from
+ * `useExerciseWords()` (`words.tsx`), provided once by the sitting.
+ *
  * THE VIEW NEVER SEES THE ITEM'S ID. It reports an outcome and the session
  * decides what that means — recording it, feeding the learner model, requeuing
  * a missed item. A view that could write history would be a view that could
@@ -26,27 +28,6 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
  */
 export type ExerciseViewProps<T extends PracticeItem = PracticeItem> = {
   item: T;
-  t: Dictionary["practice"];
-  /**
-   * The grammar section's own words, so a verdict can say WHY.
-   *
-   * A link to the topic was all there was, and a link is a promise to explain
-   * rather than an explanation: somebody who has just got `isch gsi` wrong is
-   * told they were wrong, offered a page, and left to decide whether they care
-   * enough to leave the drill. One sentence at the moment of the mistake is
-   * worth more than a page they will not open.
-   *
-   * IT IS THE TOPIC'S OWN `rule` LINE, not a second explanation written for
-   * this panel. The grammar page and the drill then cannot drift, and a topic
-   * whose wording improves improves here too. Same discipline as `scopeName`
-   * on the practice page, which reads the topic's own title rather than a set
-   * of names invented for a banner.
-   */
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  learnT: Dictionary["chat"]["learn"];
-  locale: Locale;
   /**
    * WHEN THE LEARNER FINDS OUT — and it is the view's business because the
    * view owns its verdict.
