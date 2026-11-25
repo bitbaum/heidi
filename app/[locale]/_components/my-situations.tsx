@@ -50,7 +50,7 @@ export function MySituations({
 
   if (chosen.length > 0 && !editing) {
     return (
-      <section aria-labelledby="my-situations" className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
+      <section aria-labelledby="my-situations" className="card p-5 sm:p-6">
         <h2 id="my-situations" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
           {t.chosenTitle}
         </h2>
@@ -94,7 +94,7 @@ export function MySituations({
   };
 
   return (
-    <section aria-labelledby="my-situations" className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
+    <section aria-labelledby="my-situations" className="card p-5 sm:p-6">
       <h2 id="my-situations" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
         {t.title}
       </h2>
