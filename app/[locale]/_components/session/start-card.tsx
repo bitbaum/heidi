@@ -12,10 +12,17 @@ import type { Flow, Mode } from "@/lib/domain/practice/mode";
 import { RESUME_WITHIN_MS } from "@/lib/domain/practice/resume";
 import type { Scope } from "@/lib/domain/practice/scope";
 import { sessionPath, sittingKey } from "@/lib/domain/practice/sitting";
+import { sittingProgress } from "@/lib/domain/practice/session";
 import { startScope } from "@/lib/domain/practice/start";
 import { focusStore } from "../focus-store";
 import { sessionStore } from "../practice-stores";
 import { useMemoryView } from "../sync-stores";
+
+/** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
+function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {
+  const stand = sittingProgress(ids, at);
+  return { n: String(stand.n), total: String(stand.total) };
+}
 
 /**
  * The way into the session screen from `/practice`: one button, and — when
@@ -71,7 +78,7 @@ export function StartCard({
     now - Date.parse(saved.savedAt) <= RESUME_WITHIN_MS;
 
   const label = resumable
-    ? fill(sessionT.resume, { n: String(saved.at + 1), total: String(saved.ids.length) })
+    ? fill(sessionT.resume, resumeAt(saved.ids, saved.at))
     : test
       ? t.testStart
       : t.start;

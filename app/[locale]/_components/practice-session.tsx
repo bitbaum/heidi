@@ -17,7 +17,7 @@ import { restore, type SavedSession } from "@/lib/domain/practice/resume";
 import { historyStore, memoryStore, modelStore, sessionStore } from "./practice-stores";
 import { Trace } from "./exercises/chrome";
 import { recapOf } from "@/lib/domain/practice/answer";
-import { orderSession, requeue, summarise } from "@/lib/domain/practice/session";
+import { orderSession, requeue, sittingProgress, summarise } from "@/lib/domain/practice/session";
 import { EMPTY_MODEL, observe } from "@/lib/domain/practice/model";
 import { NO_MEMORY, comingBack, scheduleAnswer } from "@/lib/domain/practice/memory";
 import { plural } from "@/lib/i18n/plural";
@@ -303,14 +303,17 @@ export function PracticeSession({
     record(id, knew ? "right" : "wrong");
   }
 
-  const progress = item ? fill(t.progress, { n: String(at + 1), total: String(session.length) }) : undefined;
+  // The planned total stays put; a requeued miss is counted beside it.
+  const stand = sittingProgress(session.map((i) => i.id), at);
+  const progress = item ? fill(t.progress, { n: String(stand.n), total: String(stand.total) }) : undefined;
+  const repeats = stand.repeats > 0 ? plural(t.repeats, stand.repeats, locale) : undefined;
 
   return (
     <SessionFrame
       t={sessionT}
       closeHref={closeHref}
       about={about}
-      progress={item ? { at, total: session.length, label: progress ?? "" } : undefined}
+      progress={item ? { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats } : undefined}
       scrollKey={item ? `${at}:${item.id}` : "done"}
     >
       {!item ? (

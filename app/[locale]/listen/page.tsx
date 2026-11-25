@@ -72,7 +72,7 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
 
   return (
     <Shell>
-      <BandHeader title={t.title} lead={t.lead} />
+      <BandHeader tone="sky" title={t.title} lead={t.lead} />
 
       {/*
         A CONTENTS RAIL, because this page is a catalogue.

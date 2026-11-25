@@ -195,7 +195,7 @@ export function TestSession({
     <SessionFrame
       t={sessionT}
       closeHref={closeHref}
-      progress={item ? { at, total: run.length, label: progress ?? "" } : undefined}
+      progress={item ? { n: at + 1, done: at, total: run.length, label: progress ?? "" } : undefined}
       aside={timer}
       scrollKey={item ? item.id : "done"}
     >

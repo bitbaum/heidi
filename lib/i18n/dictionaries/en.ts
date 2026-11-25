@@ -77,7 +77,7 @@ export const en: Dictionary = {
       organisations: "Heidi for teams, care homes and hospitals",
     },
     closeMenu: "Close menu",
-    quickPractice: "Practise now",
+    quickPractice: "Practise",
   },
 
   footer: {
@@ -117,7 +117,7 @@ export const en: Dictionary = {
     trustLine: "Free, no account — every line checked against Zurich forms.",
     illustration: "A cow with a bell in front of the Alps says «Grüezi mitenand!»",
     stepsTitle: "How you get further",
-    steps: [{"title": "Understand", "body": "Real sentences from everyday life, work and care — one situation at a time.", "cta": "To the situations"}, {"title": "Practise", "body": "A few minutes a day, with explanations that stick.", "cta": "To the exercises"}, {"title": "Write it yourself", "body": "Heidi helps you reply like someone from here.", "cta": "Write with Heidi"}],
+    steps: [{"title": "Understand", "body": "Real sentences from everyday life, work and care — one situation at a time.", "cta": "To the situations"}, {"title": "Practise", "body": "A few minutes a day, with explanations that stick.", "cta": "Practise"}, {"title": "Write it yourself", "body": "Heidi helps you reply like someone from here.", "cta": "Write with Heidi"}],
     dialectLead: "Zurich German first — and Heidi can already tell where a message comes from.",
     orgTitle: "For teams and organisations",
     orgBody: "Care homes, hospitals, employers: your team practises exactly the situations it needs.",
@@ -735,6 +735,16 @@ export const en: Dictionary = {
     updatedLabel: "As of",
   },
 
+  photos: {
+    title: "Photo credits",
+    credit: "Photo: {author}, {licence}",
+    changed: "cropped and resized",
+    alt: {
+      zurichDay: "Lake Zurich on a winter day: boats at their moorings, the snow-covered Alps behind them.",
+      zurichNight: "Zurich at blue hour: the Limmat between the Fraumünster and the Grossmünster, the city's lights reflected in the water.",
+    },
+  },
+
   impressum: {
     title: "Legal notice",
     operatorLabel: "Operated by",
@@ -1092,8 +1102,6 @@ export const en: Dictionary = {
     button: "Pay in Bitcoin on OrangeCat",
     howTitle: "How it works",
     how: "The button opens Heidi's public page on OrangeCat. There you create a Bitcoin payment request and pay it with your own wallet. You do not need an account for it.",
-    notYetTitle: "What is not automatic yet",
-    notYet: "After you pay, your pass is not yet granted automatically. Today Heidi cannot see which payment belongs to which account.",
     auto: {
       title: "Pass",
       lead: "A pass triples how much you can ask Heidi in the chat. Everything else stays the same, with or without one.",
@@ -1275,7 +1283,7 @@ export const en: Dictionary = {
     weekReached: "Weekly goal reached.",
     goalLabel: "Weekly goal",
     freezes: "A missed day is bridged automatically ({n} left).",
-    practise: "Practise now",
+    practise: "Practise",
     nothingDue: "Nothing is due today. Practise whatever you like — or ask Heidi.",
     dueWords: {"one": "1 word is due for review.", "few": "{n} words are due for review.", "many": "{n} words are due for review.", "other": "{n} words are due for review."},
     days: {"one": "{n} day in a row", "few": "{n} days in a row", "many": "{n} days in a row", "other": "{n} days in a row"},
@@ -1299,7 +1307,7 @@ export const en: Dictionary = {
     startPractice: "Practise it now",
     noMissTitle: "Not a single line caught you out.",
     noMissBody: "On to practice, then — the lines you haven\u2019t met yet are waiting there.",
-    practiceAll: "Go to practice",
+    practiceAll: "Practise",
     again: "Again, with different lines",
     dialectTitle: "You already understand a lot.",
     dialectBody: "Would you like to read the site in Swiss German? You can switch back any time.",
@@ -1350,7 +1358,7 @@ export const en: Dictionary = {
     picked: "{n} chosen",
     chosenTitle: "Your situations",
     chosenLead: "Every practice draws from these first.",
-    cont: "Keep practising",
+    cont: "Practise",
     change: "Change",
     done: "Done",
   },
@@ -1358,11 +1366,12 @@ export const en: Dictionary = {
     title: "Exercises",
     lead: "A short set of questions, a few minutes. Built from the rules Heidi applies herself, from the lines people actually say — and from the words you kept.",
     note: "What you keep stays in your browser — unless you switch on «Progress on every device» in settings. The questions from the vocabulary need no account.",
-    start: "Start",
+    start: "Practise",
     startFocus: "From the situations you chose.",
     startAll: "From everything: situations, grammar and vocabulary.",
     restart: "Again",
     progress: "Question {n} of {total}",
+    repeats: {"one": "+{n} repeat", "few": "+{n} repeats", "many": "+{n} repeats", "other": "+{n} repeats"},
     secondTry: "Second attempt",
     revealHint: "Say the answer out loud or in your head — then show it.",
     skip: "Skip",
@@ -2077,7 +2086,7 @@ export const en: Dictionary = {
     linesLabel: "lines",
     heardLabel: "to understand",
     grammarLabel: "What keeps coming up here",
-    practiseLabel: "Practise now",
+    practiseLabel: "Practise",
     backLabel: "All situations",
     strength: {
       title: "How far you are here",

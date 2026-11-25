@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
 import { href, navGroups, type NavGroup } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
+import { paymentsState } from "@/lib/pay/service";
 import { LanguageLink } from "./language-link";
 
 /**
@@ -44,6 +45,7 @@ import { LanguageLink } from "./language-link";
 export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const year = new Date().getFullYear();
   const groups = navGroups();
+  const passSold = paymentsState().state === "on";
 
   /** The heading each group is announced under — the header's own words. */
   const groupTitle: Record<NavGroup, string> = {
@@ -198,7 +200,9 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
               reader looks for it and where it stops competing with anything a
               learner came for. The gate still does the gating.
             */}
-            {(["pass", "settings", "privacy", "impressum", "investors"] as const).map((key) => (
+            {/* `pass` only while a pass is sold: a link in every footer to a
+                page that says "not available yet" is a door painted on a wall. */}
+            {([...(passSold ? (["pass"] as const) : []), "settings", "privacy", "impressum", "investors"] as const).map((key) => (
               <Link
                 key={key}
                 href={href(locale, key)}

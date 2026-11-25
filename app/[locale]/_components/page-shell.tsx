@@ -126,7 +126,10 @@ export function BandHeader({
    * `sky` is the calm one: a tinted ground that fades into the page, for a
    * page whose first job is one action a short scroll below the title. The
    * hide's patches sit behind the words and pull the eye to the header; above
-   * a start button that is the wrong place for it to rest.
+   * a start button that is the wrong place for it to rest. The pages a
+   * learner works in open this way — practice, situations, grammar,
+   * vocabulary, speaking, listening — so they read as one product; the pages
+   * ABOUT things keep the hide.
    */
   tone?: "hide" | "sky";
   /** A smaller paragraph under the lead. */

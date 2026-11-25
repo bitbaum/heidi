@@ -15,6 +15,7 @@ import { ThemeControl } from "../_components/theme-control";
 import { LanguageLink } from "../_components/language-link";
 import { PushCard } from "../_components/push-card";
 import { pageMetadata } from "@/lib/config/seo";
+import { paymentsState } from "@/lib/pay/service";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -172,13 +173,15 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           )}
         </div>
         {authEnabled && <SyncSection t={dict.sync} signedIn={Boolean(session?.actorId)} canMail={Boolean(session?.user?.email)} />}
-        {/* The pass has one page, which also says when it cannot be bought yet. */}
-        <Link
-          href={href(locale, "pass")}
-          className="mt-6 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
-        >
-          {dict.nav.pass}
-        </Link>
+        {/* Only while a pass is sold; the page itself stays reachable by address. */}
+        {paymentsState().state === "on" && (
+          <Link
+            href={href(locale, "pass")}
+            className="mt-6 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
+          >
+            {dict.nav.pass}
+          </Link>
+        )}
       </Section>
 
       <Section id="data" title={sections.data}>
