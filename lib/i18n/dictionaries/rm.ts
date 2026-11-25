@@ -103,7 +103,6 @@ export const rm: Dictionary = {
   footer: {
     tagline: "Chapir il tudestg da Turitg, e lura far part.",
     place: "Chantun Turitg, Svizra",
-    varietyName: "Turitgais",
     builtOn: "Fatg a Turitg.",
     sections: "Paginas",
     projectTitle: "Project",

@@ -110,7 +110,6 @@ export const gsw: Dictionary = {
   footer: {
     tagline: "Züridütsch verstaa, und dänn mitrede.",
     place: "Kanton Züri, Schwiiz",
-    varietyName: "Züridütsch",
     builtOn: "Gmacht i Züri.",
     sections: "Siite",
     projectTitle: "Projekt",

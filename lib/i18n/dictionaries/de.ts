@@ -112,7 +112,6 @@ export const de = {
   footer: {
     tagline: "Zürichdeutsch verstehen, und dann mitreden.",
     place: "Kanton Zürich, Schweiz",
-    varietyName: "Zürichdeutsch",
     builtOn: "Gemacht in Zürich.",
     sections: "Seiten",
     projectTitle: "Projekt",

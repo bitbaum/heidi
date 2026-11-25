@@ -87,7 +87,6 @@ export const it: Dictionary = {
   footer: {
     tagline: "Capire lo zurighese, e poi partecipare.",
     place: "Canton Zurigo, Svizzera",
-    varietyName: "Zurighese",
     builtOn: "Fatto a Zurigo.",
     sections: "Pagine",
     projectTitle: "Progetto",

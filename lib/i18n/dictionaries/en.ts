@@ -87,7 +87,6 @@ export const en: Dictionary = {
   footer: {
     tagline: "Understand Zurich German, then take part.",
     place: "Canton of Zürich, Switzerland",
-    varietyName: "Zurich German",
     builtOn: "Made in Zürich.",
     sections: "Pages",
     projectTitle: "Project",
