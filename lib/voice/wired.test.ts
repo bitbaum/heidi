@@ -62,3 +62,18 @@ test("the copy says where corrections apply, in every language", () => {
     );
   }
 });
+
+test("a Standard German take is not judged as failed dialect", () => {
+  // The route received no variety, so «Ich habe das nicht gewusst», spoken in
+  // the Standard German mode, came back with «nicht → nöd» as a foreign form
+  // and a rewrite into Zurich German. Both ends have to be joined, and the
+  // variety has to be read BEFORE the gate, for the same reason `off` is.
+  const route = read("../../app/api/speaking/take/route.ts");
+  const client = read("../../app/[locale]/_components/speaking-practice.tsx");
+  assert.match(client, /variety: varietyId,\s+locale,/, "the take request omits the practice variety");
+  assert.match(client, /varietyId === "target" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the dialect check is offered outside the dialect mode");
+  const stop = route.indexOf('takeVariety(variety) !== "target"');
+  assert.ok(stop > 0, "the take route does not read the variety");
+  assert.ok(stop < route.indexOf("languageNotes(text"), "the dialect gate runs before the variety is read");
+  assert.ok(stop < route.indexOf("takePrompt("), "the dialect rewrite runs before the variety is read");
+});

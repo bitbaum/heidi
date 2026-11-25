@@ -349,7 +349,13 @@ export function SpeakingPractice({
       const res = await fetch("/api/speaking/take", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ said: text, locale, byok: byok.config, correction: voice.settings.correction }),
+        body: JSON.stringify({
+          said: text,
+          variety: varietyId,
+          locale,
+          byok: byok.config,
+          correction: voice.settings.correction,
+        }),
       });
       const data = (await res.json()) as { language?: Note[]; suggestion?: Suggestion | null };
       setLanguage(Array.isArray(data.language) ? data.language : []);
@@ -361,7 +367,7 @@ export function SpeakingPractice({
     } finally {
       setAsking(false);
     }
-  }, [said, asking, locale, byok.config, voice.settings.correction]);
+  }, [said, asking, varietyId, locale, byok.config, voice.settings.correction]);
 
   /** Everything the last take put on screen, cleared in one place. */
   const clearTake = useCallback(() => {
@@ -622,14 +628,20 @@ export function SpeakingPractice({
               </ul>
             )}
 
-            <button
-              type="button"
-              onClick={() => void ask()}
-              disabled={!said.trim() || asking}
-              className="mt-4 min-h-12 rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:opacity-50"
-            >
-              {asking ? t.checking : t.saidCheck}
-            </button>
+            {/* DIALECT ONLY. The check behind this button is the dialect gate
+                and a rewrite into the dialect; offered on a Standard German
+                take it called «nicht» a foreign form. That mode's feedback is
+                the grammar analysis above, made when the take was heard. */}
+            {varietyId === "target" && (
+              <button
+                type="button"
+                onClick={() => void ask()}
+                disabled={!said.trim() || asking}
+                className="mt-4 min-h-12 rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:opacity-50"
+              >
+                {asking ? t.checking : t.saidCheck}
+              </button>
+            )}
 
             {suggestion && (
               <div className="mt-4 rounded-control border border-border-subtle bg-surface-page p-3">

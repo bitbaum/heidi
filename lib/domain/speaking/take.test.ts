@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_SAID_LENGTH, MAX_TAKES, decodeTakes, previousTake, withTake, withoutTake, type Take } from "./take.ts";
+import { MAX_SAID_LENGTH, MAX_TAKES, decodeTakes, previousTake, withTake, withoutTake, takeVariety, type Take } from "./take.ts";
 import type { Delivery } from "@bitbaum/speechkit";
 
 const delivery = (over: Partial<Delivery> = {}): Delivery => ({
@@ -136,4 +136,13 @@ test("where somebody went silent is used on screen and never written to storage"
   assert.equal("pauseSpans" in stored!.delivery, false);
   assert.equal(stored!.delivery.pauseMs, 1800, "the numbers are kept");
   assert.ok("pauseSpans" in delivery, "and the caller's object is not mutated");
+});
+
+test("only an explicit bridge take leaves the dialect check", () => {
+  assert.equal(takeVariety("bridge"), "bridge");
+  assert.equal(takeVariety("target"), "target");
+  // An older page sends no variety; it only ever had the dialect check.
+  assert.equal(takeVariety(undefined), "target");
+  assert.equal(takeVariety("de-CH"), "target");
+  assert.equal(takeVariety(1), "target");
 });

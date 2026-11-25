@@ -166,3 +166,14 @@ function storedDelivery(delivery: Delivery): Delivery {
 export function withoutTake(takes: Take[], id: string): Take[] {
   return takes.filter((t) => t.id !== id);
 }
+
+/**
+ * Which practice variety a take request is in.
+ *
+ * Anything that is not exactly `"bridge"` is the target: the dialect is the
+ * subject, it is the only mode on a pack without a transcribable sibling, and
+ * a request from a page loaded before the field existed carries none.
+ */
+export function takeVariety(raw: unknown): "target" | "bridge" {
+  return raw === "bridge" ? "bridge" : "target";
+}

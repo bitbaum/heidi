@@ -8,7 +8,7 @@ import { extractJson } from "@/lib/domain/chat/parse";
 import { EXPLANATION_LANGUAGE, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { llmHealth } from "../../chat/route";
 import { callerKey, speakingTake, tooMany } from "@/lib/domain/limits";
-import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
+import { MAX_SAID_LENGTH, takeVariety } from "@/lib/domain/speaking/take";
 import { DEFAULT_CORRECTION, isCorrectionLevel } from "@/lib/voice/correction";
 
 export const dynamic = "force-dynamic";
@@ -48,8 +48,9 @@ export async function POST(request: Request) {
     return Response.json({ language: [], suggestion: null });
   }
 
-  const { said, locale, byok, correction } = (body ?? {}) as {
+  const { said, locale, byok, correction, variety } = (body ?? {}) as {
     said?: unknown;
+    variety?: unknown;
     locale?: unknown;
     byok?: unknown;
     correction?: unknown;
@@ -67,6 +68,20 @@ export async function POST(request: Request) {
   const level = isCorrectionLevel(correction) ? correction : DEFAULT_CORRECTION;
   const text = typeof said === "string" ? said.trim() : "";
   if (!text || text.length > MAX_SAID_LENGTH) return Response.json({ language: [], suggestion: null });
+
+  /**
+   * A TAKE IN THE BRIDGE VARIETY IS NOT A FAILED TAKE IN THE DIALECT.
+   *
+   * This route used to receive no variety at all, so a Standard German
+   * sentence spoken in the Standard German mode was run through the dialect
+   * gate and the dialect rewrite prompt: «nicht» came back as a foreign form
+   * to be replaced by «nöd», and the "better" line was the sentence in Zurich
+   * German. Everything below this point is about the TARGET variety — the
+   * gate reads the pack's forms, the prompt asks for the pack's variety — so
+   * a bridge take stops here. Its feedback is the grammar check the
+   * transcription route already ran against the bridge's own grammar code.
+   */
+  if (takeVariety(variety) !== "target") return Response.json({ language: [], suggestion: null });
 
   const reader: Locale = typeof locale === "string" && isLocale(locale) ? locale : DEFAULT_LOCALE;
 
