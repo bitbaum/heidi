@@ -1085,6 +1085,7 @@ export const gsw: Dictionary = {
       pasteBad: "Das gseht nöd uus wie es Transkript mit Ziitaagabe. Kopiert wird us «Transkript aazeige», nöd us de Beschriibig.",
       gistTitle: "Erschts Lose",
       gistHint: "Losed Si uf die eint Frag. Antworted Si, wänn Si sowiit sind — s Video muess nöd fertig sii.",
+      gistOnly: "Da gits nur ei Frag zum Ganze: De Text isch maschinell gmacht, einzelni Stelle chönd falsch sii.",
       detailTitle: "Zweits Lose",
       detailHint: "Jetz d Einzelheite. Zruggspuele isch erlaubt und erwünscht.",
       saidHere: "Da gseit:",

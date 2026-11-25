@@ -1081,6 +1081,7 @@ export const rm: Dictionary = {
       pasteBad: "Quai na para betg d’esser ina transcripziun cun indicaziuns da temp. Copià vegn da «Mussar la transcripziun», betg da la descripziun.",
       gistTitle: "Emprima tadlada",
       gistHint: "Tadlai per questa suletta dumonda. Respundai cura che Vus essas pronts — il video na sto betg esser a fin.",
+      gistOnly: "Qua datti mo ina dumonda davart l'entir: il text è fatg da la maschina, e singuls passadis pon esser fallads.",
       detailTitle: "Segunda tadlada",
       detailHint: "Ussa ils detagls. Turnar enavos è permess e giavischà.",
       saidHere: "Ditg qua:",

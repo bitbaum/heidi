@@ -1065,6 +1065,7 @@ export const it: Dictionary = {
       pasteBad: "Non sembra una trascrizione con i tempi. Si copia da «Mostra trascrizione», non dalla descrizione.",
       gistTitle: "Primo ascolto",
       gistHint: "Ascolti per questa sola domanda. Risponda quando è pronto — il video non deve essere finito.",
+      gistOnly: "Qui c’è una sola domanda, sull’insieme: il testo è prodotto da una macchina e singoli passaggi possono essere sbagliati.",
       detailTitle: "Secondo ascolto",
       detailHint: "Ora i dettagli. Riavvolgere è permesso e consigliato.",
       saidHere: "Detto qui:",

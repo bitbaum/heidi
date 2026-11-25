@@ -1660,6 +1660,17 @@ comprehension questions test meaning, and meaning is exactly what survives
 translation. What it can never do is tell a learner which dialect form was
 used, and nothing reads one from it.
 
+**Machine text of dialect gets ONE question, about the whole**
+(`lib/channels/policy.ts`, `questionScope`). A detail question is keyed to a
+single line, and the pack records a 25.6% word error rate for recognising the
+dialect, so a key built on one such line can be wrong. A rendering, and
+automatic captions on a source the register does not list as Standard
+German, therefore get the gist question and no detail questions, and the
+lesson says so in one line. Captions a publisher or a learner supplied, and
+automatic captions on Standard German audio, keep the full set. A stored set
+carries `version`, `scope` and the pack's tag; one from before, or written
+under another scope, is written again the next time the piece is opened.
+
 Why this and not a dialect transcript, measured on 2026-11-09: no product or
 public model writes Zurich German speech in dialect spelling reliably — the
 one third-party benchmark found puts the best at about 46% of words right —

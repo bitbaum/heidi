@@ -59,9 +59,13 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
   const [noneReason, setNoneReason] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const record = storageReady ? progress?.[video.id] : undefined;
-  const chosen = record?.chosen ?? NONE;
   const all: Question[] = useMemo(() => (questions ? [questions.gist, ...questions.detail] : []), [questions]);
+  // Answers given to a longer set than this one were given to OTHER
+  // questions (the set was written again under a narrower scope): not a record.
+  const kept = storageReady ? progress?.[video.id] : undefined;
+  const record = kept && questions && kept.chosen.length > all.length ? undefined : kept;
+  const chosen = record?.chosen ?? NONE;
+  const gistOnly = questions?.scope === "gist";
 
   const phase: Phase = (() => {
     if (loading) return "loading";
@@ -246,7 +250,8 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
       {questions && phase === "gist" && (
         <Stage title={t.gistTitle} hint={t.gistHint}>
           <QuestionBlock q={questions.gist} chosen={chosen[0] ?? null} onPick={(o) => pick(0, o)} t={t} lines={lines} onSeek={player.seekTo} />
-          {chosen[0] !== null && chosen[0] !== undefined && (
+          {gistOnly && <p className="mt-4 mb-0 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.gistOnly}</p>}
+          {!gistOnly && chosen[0] !== null && chosen[0] !== undefined && (
             <button type="button" onClick={() => setDetailOpen(true)} className={`${PRIMARY} mt-4`}>
               {t.detailTitle} →
             </button>
@@ -284,6 +289,7 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
               </ul>
             </>
           )}
+          {gistOnly && <p className="mt-4 mb-0 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.gistOnly}</p>}
           {questions.truncated && <p className="mt-4 text-sm text-fg-muted">{t.truncatedNote}</p>}
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" onClick={begin} className={SECONDARY}>

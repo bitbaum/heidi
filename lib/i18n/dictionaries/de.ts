@@ -1143,6 +1143,7 @@ export const de = {
       pasteBad: "Das sieht nicht nach einem Transkript mit Zeitangaben aus. Kopiert wird aus «Transkript anzeigen», nicht aus der Beschreibung.",
       gistTitle: "Erstes Hören",
       gistHint: "Hör auf diese eine Frage. Antworte, wenn du so weit bist — das Video muss nicht zu Ende sein.",
+      gistOnly: "Hier gibt es nur eine Frage zum Ganzen: Der Text ist maschinell erstellt, einzelne Stellen können falsch sein.",
       detailTitle: "Zweites Hören",
       detailHint: "Jetzt die Einzelheiten. Zurückspulen ist erlaubt und erwünscht.",
       saidHere: "Hier gesagt:",
