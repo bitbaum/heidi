@@ -1,0 +1,63 @@
+import { useCallback } from "react";
+import { ChatTurnError, type ChatTransport } from "@bitbaum/chatkit/react";
+import { HEIDI_ID } from "@/lib/domain/chat/types";
+import type { ByokConfig } from "@/lib/domain/model/byok";
+import type { Dictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import { failureSentence, fromWire, toAnswer, toThread } from "./chat-app";
+import { savedConversationTransport, streamingDraftTransport } from "./transports";
+
+/**
+ * How the full chat sends a turn: chatkit's `ChatTransport`, over Heidi's two
+ * routes.
+ *
+ *   signed in, in a saved conversation  the route that writes both rows
+ *     before it replies, answered in one piece: streaming an answer whose
+ *     storage could still fail would show something that may not be kept.
+ *   otherwise  the stateless route, streamed. Nothing is written anywhere.
+ *
+ * A failure is thrown as a `ChatTurnError` carrying the sentence that says
+ * WHY, in the reader's language, so two failures in one chat keep their own.
+ */
+export function useWorkspaceTransport({
+  signedIn,
+  locale,
+  byok,
+  t,
+  onAnswer,
+}: {
+  signedIn: boolean;
+  locale: Locale;
+  byok: ByokConfig | null;
+  t: Dictionary["chat"];
+  /** Called with the text of an answer as it arrives (read aloud, when the reader asked for that). */
+  onAnswer: (text: string) => void;
+}): ChatTransport {
+  return useCallback<ChatTransport>(
+    async (turn) => {
+      const [text, images] = fromWire(turn.text, turn.attachments);
+      const send = signedIn && turn.conversationId ? savedConversationTransport(turn.conversationId) : streamingDraftTransport();
+      const result = await send({
+        text,
+        history: toThread(turn.history),
+        locale,
+        byok,
+        images,
+        signal: turn.signal,
+        onText: (soFar) => turn.update({ text: soFar }),
+      });
+
+      if (result.status === "ok") {
+        const answer = result.messages.find((m) => m.authorId === HEIDI_ID)?.answer;
+        if (answer) {
+          onAnswer(answer.text);
+          return toAnswer(answer, turn.text);
+        }
+      }
+      // A private conversation has no "silence": the reader asked her.
+      const kind = result.status === "error" ? result.kind : "failed";
+      throw new ChatTurnError(failureSentence(kind, t), { kind });
+    },
+    [byok, locale, signedIn, onAnswer, t],
+  );
+}

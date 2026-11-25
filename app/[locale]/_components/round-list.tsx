@@ -4,13 +4,11 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { DURATIONS, type Cadence, type Round, type RoundFormat } from "@/lib/domain/speaking/types";
-import { SITE_TIME_ZONE } from "@/lib/config/site";
-import { DisclosureForm, FIELD, LABEL } from "./disclosure-form";
+import { roundChoices } from "@/lib/domain/speaking/round-view";
+import type { Round } from "@/lib/domain/speaking/types";
 import { apiErrorMessage } from "./api-error";
 import { intlDate } from "@/lib/i18n/dates";
-import { DateInput } from "./date-input";
-import { TextField } from "./text-field";
+import { OpenRound } from "./round-open";
 
 type T = Dictionary["speaking"];
 
@@ -137,43 +135,7 @@ export function RoundList({
                   <span className="text-sm text-fg-muted">{t.noRoom}</span>
                 )}
 
-                {signedIn && !round.mine && round.attending < round.capacity && (
-                  <button
-                    type="button"
-                    onClick={() => void act(round, "join")}
-                    disabled={busy === round.id}
-                    className="min-h-11 rounded-control bg-action px-4 text-sm font-semibold text-on-action disabled:opacity-50"
-                  >
-                    {t.join}
-                  </button>
-                )}
-                {signedIn && !round.mine && round.attending >= round.capacity && (
-                  <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.full}</span>
-                )}
-                {signedIn && round.mine && round.hostId !== actorId && (
-                  <button
-                    type="button"
-                    onClick={() => void act(round, "leave")}
-                    disabled={busy === round.id}
-                    className="min-h-11 px-2 font-mono text-caption uppercase tracking-caps text-fg-muted disabled:opacity-50"
-                  >
-                    {t.leave}
-                  </button>
-                )}
-
-                {/* The host does not "leave" their own round — they call it
-                    off, which is a different act with a different consequence
-                    for everybody holding it in a calendar. */}
-                {signedIn && round.hostId === actorId && (
-                  <button
-                    type="button"
-                    onClick={() => void act(round, "cancel")}
-                    disabled={busy === round.id}
-                    className="min-h-11 px-2 font-mono text-caption uppercase tracking-caps text-fg-muted disabled:opacity-50"
-                  >
-                    {t.cancelRound}
-                  </button>
-                )}
+                <RoundActions t={t} choices={roundChoices(round, { signedIn, actorId })} busy={busy === round.id} onAct={(next) => void act(round, next)} />
               </div>
             </li>
           ))}
@@ -217,199 +179,38 @@ function When({ locale, round }: { locale: Locale; round: Round }) {
   return <span>{label}</span>;
 }
 
-/** Open a round. Collapsed behind a summary: most visitors are joining, not hosting. */
-function OpenRound({
+const QUIET_ACTION = "min-h-11 px-2 font-mono text-caption uppercase tracking-caps text-fg-muted disabled:opacity-50";
+
+/** What this viewer can do with one round (`roundChoices`): join, leave, or, for the host, call it off. */
+function RoundActions({
   t,
-  micT,
-  locale,
-  topics,
+  choices,
   busy,
-  setBusy,
-  onDone,
+  onAct,
 }: {
   t: T;
-  micT: Dictionary["chat"];
-  locale: Locale;
-  topics: Array<{ id: string; title: string }>;
+  choices: ReturnType<typeof roundChoices>;
   busy: boolean;
-  setBusy: (value: boolean) => void;
-  onDone: () => void;
+  onAct: (next: "join" | "leave" | "cancel") => void;
 }) {
-  const [title, setTitle] = useState("");
-  const [topicId, setTopicId] = useState("");
-  const [format, setFormat] = useState<RoundFormat>("circle");
-  const [cadence, setCadence] = useState<Cadence>("weekly");
-  const [durationMinutes, setDuration] = useState<number>(45);
-  const [when, setWhen] = useState("");
-  const [meetingUrl, setMeetingUrl] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const submit = useCallback(
-    async (event: React.FormEvent) => {
-      event.preventDefault();
-      if (busy || !title.trim() || !when) return;
-      setBusy(true);
-      setError(null);
-      try {
-        const res = await fetch("/api/speaking/rounds", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            title,
-            format,
-            cadence,
-            durationMinutes,
-            // `datetime-local` gives a wall clock with no zone. It is read as
-            // the HOST's local time, which is what they meant by typing it,
-            // and converted to an instant here.
-            startsAt: new Date(when).toISOString(),
-            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || SITE_TIME_ZONE,
-            meetingUrl,
-            ...(topicId ? { topicId } : {}),
-          }),
-        });
-        if (!res.ok) {
-          setError(apiErrorMessage(res.status, t));
-          return;
-        }
-        setTitle("");
-        setWhen("");
-        setMeetingUrl("");
-        setTopicId("");
-        onDone();
-      } catch {
-        setError(t.failed);
-      } finally {
-        setBusy(false);
-      }
-    },
-    [busy, title, when, format, cadence, durationMinutes, meetingUrl, topicId, setBusy, onDone, t],
-  );
-
   return (
-    <DisclosureForm title={t.openTitle} hint={t.openHint} onSubmit={submit}>
-        <div>
-          <label className={LABEL} htmlFor="round-title">
-            {t.roundTitleLabel}
-          </label>
-          <TextField
-            id="round-title"
-            multiline={false}
-            value={title}
-            onValueChange={setTitle}
-            required
-            maxLength={80}
-            micT={micT}
-            locale={locale}
-            className="mt-1"
-          />
-        </div>
-
-        {topics.length > 0 && (
-          <div>
-            <label className={LABEL} htmlFor="round-topic">
-              {t.boardTitle}
-            </label>
-            <select id="round-topic" value={topicId} onChange={(e) => setTopicId(e.target.value)} className={FIELD}>
-              <option value="">—</option>
-              {topics.map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  {topic.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* One column on a phone, two from `sm`. */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={LABEL} htmlFor="round-when">
-              {t.whenLabel}
-            </label>
-            <DateInput
-              id="round-when"
-              type="datetime-local"
-              value={when}
-              onChange={(e) => setWhen(e.target.value)}
-              required
-              className={FIELD}
-            />
-          </div>
-          <div>
-            <label className={LABEL} htmlFor="round-duration">
-              {t.durationLabel}
-            </label>
-            <select
-              id="round-duration"
-              value={durationMinutes}
-              onChange={(e) => setDuration(Number(e.target.value))}
-              className={FIELD}
-            >
-              {DURATIONS.map((d) => (
-                <option key={d} value={d}>
-                  {d} {t.minutes}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className={LABEL} htmlFor="round-format">
-              {t.formatLabel}
-            </label>
-            <select
-              id="round-format"
-              value={format}
-              onChange={(e) => setFormat(e.target.value as RoundFormat)}
-              className={FIELD}
-            >
-              <option value="circle">{t.circle}</option>
-              <option value="webinar">{t.webinar}</option>
-            </select>
-            <p className="mt-1 text-sm text-fg-muted">{format === "circle" ? t.circleHint : t.webinarHint}</p>
-          </div>
-          <div>
-            <label className={LABEL} htmlFor="round-cadence">
-              {t.cadenceLabel}
-            </label>
-            <select
-              id="round-cadence"
-              value={cadence}
-              onChange={(e) => setCadence(e.target.value as Cadence)}
-              className={FIELD}
-            >
-              <option value="once">{t.once}</option>
-              <option value="weekly">{t.weekly}</option>
-              <option value="fortnightly">{t.fortnightly}</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label className={LABEL} htmlFor="round-link">
-            {t.linkLabel}
-          </label>
-          <input
-            id="round-link"
-            type="url"
-            inputMode="url"
-            value={meetingUrl}
-            onChange={(e) => setMeetingUrl(e.target.value)}
-            placeholder="https://"
-            className={FIELD}
-          />
-          <p className="mt-1 max-w-measure text-sm leading-relaxed text-fg-muted">{t.linkHint}</p>
-        </div>
-
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="min-h-12 rounded-control bg-action px-5 text-base font-semibold text-on-action disabled:opacity-50"
-        >
-          {busy ? t.opening : t.open}
+    <>
+      {choices.join && (
+        <button type="button" onClick={() => onAct("join")} disabled={busy} className="min-h-11 rounded-control bg-action px-4 text-sm font-semibold text-on-action disabled:opacity-50">
+          {t.join}
         </button>
-    </DisclosureForm>
+      )}
+      {choices.full && <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.full}</span>}
+      {choices.leave && (
+        <button type="button" onClick={() => onAct("leave")} disabled={busy} className={QUIET_ACTION}>
+          {t.leave}
+        </button>
+      )}
+      {choices.cancel && (
+        <button type="button" onClick={() => onAct("cancel")} disabled={busy} className={QUIET_ACTION}>
+          {t.cancelRound}
+        </button>
+      )}
+    </>
   );
 }
