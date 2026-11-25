@@ -41,14 +41,14 @@ type Copy = {
 
 const COPY: Partial<Record<Locale, Copy>> = {
   de: {
-    subject: { one: "1 Frage wartet auf Sie", few: "{n} Fragen warten auf Sie", many: "{n} Fragen warten auf Sie", other: "{n} Fragen warten auf Sie" },
+    subject: { one: "1 Frage wartet auf dich", few: "{n} Fragen warten auf dich", many: "{n} Fragen warten auf dich", other: "{n} Fragen warten auf dich" },
     heading: { one: "Heute ist **1 Frage** fällig", few: "Heute sind **{n} Fragen** fällig", many: "Heute sind **{n} Fragen** fällig", other: "Heute sind **{n} Fragen** fällig" },
     preheader: "Der beste Zeitpunkt zum Festigen: etwa drei Minuten.",
-    lead: "Jetzt ist der richtige Moment, diese Wörter und Sätze zu festigen. Drei Minuten, und Sie behalten sie ein paar Tage länger.",
+    lead: "Jetzt ist der richtige Moment, diese Wörter und Sätze zu festigen. Drei Minuten, und du behältst sie ein paar Tage länger.",
     stats: { due: "fällig", streak: "Tage in Folge" },
-    recall: "Eines davon — wissen Sie noch, was es heisst?",
+    recall: "Eines davon — weisst du noch, was es heisst?",
     button: "Jetzt üben",
-    reason: "Sie bekommen diese Mail, weil Sie in {site} Erinnerungen eingeschaltet haben — höchstens alle zwei Tage und nur, wenn mindestens fünf Fragen fällig sind. Nach drei unbeantworteten hören wir von selbst auf.",
+    reason: "Du bekommst diese Mail, weil du in {site} Erinnerungen eingeschaltet hast — höchstens alle zwei Tage und nur, wenn mindestens fünf Fragen fällig sind. Nach drei unbeantworteten hören wir von selbst auf.",
     unsubscribe: "Nicht mehr erinnern",
     preferences: "Einstellungen",
   },

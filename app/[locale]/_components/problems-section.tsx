@@ -62,7 +62,7 @@ export function ProblemsSection({
                 return (
                   <li
                     key={item.id}
-                    className="flex h-full min-w-0 flex-col rounded-control border border-border-subtle p-5"
+                    className="card flex h-full min-w-0 flex-col p-5"
                   >
                     <p className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
                       {card.problem}
