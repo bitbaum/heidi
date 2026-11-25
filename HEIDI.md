@@ -1671,6 +1671,32 @@ automatic captions on Standard German audio, keep the full set. A stored set
 carries `version`, `scope` and the pack's tag; one from before, or written
 under another scope, is written again the next time the piece is opened.
 
+**A lesson is about one clip** (`lib/channels/clip.ts`, `pickClip`): one
+contiguous stretch of 30 to 90 seconds after the opening 20, starting and
+ending on a sentence where the text allows. The model reads that stretch only
+(about 1,500 characters instead of 9,000) and cites the transcript's own line
+numbers; both players are held to it, with the clip from its start, five
+seconds back and 0.75× speed. A piece too short to cut from is asked about
+as a whole.
+
+**An option may not copy the transcript** (`copyFault` in
+`lib/channels/questions.ts`). A right option sharing four consecutive words
+with its evidence line, or a wrong option that stands in the clip word for
+word, is refused; generation is tried once more, and the question is dropped
+if it is still there.
+
+**The order of a lesson is a reducer** (`lib/channels/lesson.ts`): the gist
+question before the first listen, the answer, a second listen with the detail
+questions where the scope is full, «Hier gesagt» with a replay of the line
+after each answer, then a count and the lines to hear again. The transcript
+opens by itself only after the attempt; «Transkript jetzt zeigen» is always
+there for somebody who needs the text. Before the first listen up to three
+words are named as «Wahrscheinlich zu hören» (`lib/channels/keywords.ts`): pack
+vocabulary whose Standard German form stands in the clip, the forms furthest
+from Standard German first, found without a model call and only where the
+source is not listed as Standard German. `heidi.videos.v1` also keeps the
+pack tag and how often something was played again.
+
 Why this and not a dialect transcript, measured on 2026-11-09: no product or
 public model writes Zurich German speech in dialect spelling reliably — the
 one third-party benchmark found puts the best at about 46% of words right —

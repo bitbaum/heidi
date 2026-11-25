@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { QUESTION_SET_VERSION, decodeQuestionSet, parseQuestions, questionsPrompt } from "./questions.ts";
+import { QUESTION_SET_VERSION, copyFault, decodeQuestionSet, fuller, parseQuestions, questionsPrompt, withoutCopies } from "./questions.ts";
 import { acceptedLanguages, allowAutomatic, questionLanguage } from "./accepted.ts";
 import { VARIETY } from "../variety/active.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
@@ -150,5 +150,101 @@ describe("what was stored before", () => {
   test("a stored gist set never yields detail questions, whatever the row holds", () => {
     const forged = { ...stored, scope: "gist" };
     assert.deepEqual(decodeQuestionSet(forged, LINES.length, GIST)?.detail, []);
+  });
+});
+
+describe("a question may not give itself away by its wording", () => {
+  const SAID = [
+    { start: 0, end: 4, text: "Der Zug nach Bern fährt heute von Gleis sieben." },
+    { start: 4, end: 8, text: "Wegen einer Störung hat er zwanzig Minuten Verspätung." },
+    { start: 8, end: 12, text: "Reisende nach Basel steigen bitte in Olten um." },
+    { start: 12, end: 16, text: "Wir danken für Ihr Verständnis." },
+  ];
+  const ask = (options: string[], answer = 0, evidence = [1]) => ({ prompt: "Was ist los?", options, answer, evidence });
+
+  test("a right option that repeats four words of its evidence line is a copy", () => {
+    assert.equal(copyFault(ask(["Wegen einer Störung hat er Verspätung", "Er fällt aus", "Er ist pünktlich"]), SAID), "answer-copies-evidence");
+    assert.equal(copyFault(ask(["WEGEN einer Störung, hat er Verspätung!", "Er fällt aus", "Er ist pünktlich"]), SAID), "answer-copies-evidence", "case and punctuation do not hide a copy");
+  });
+
+  test("three shared words are a paraphrase, not a copy", () => {
+    assert.equal(copyFault(ask(["Der Zug hat zwanzig Minuten Verspätung", "Er fällt aus", "Er ist pünktlich"]), SAID), null);
+    assert.equal(copyFault(ask(["Der Zug kommt später", "Er fällt aus", "Er ist pünktlich"]), SAID), null);
+  });
+
+  test("the run is looked for in the evidence line, not in the whole transcript", () => {
+    assert.equal(copyFault(ask(["Reisende nach Basel steigen um", "Er fällt aus", "Er ist pünktlich"], 0, [1]), SAID), null);
+  });
+
+  test("a wrong option that was said word for word is refused", () => {
+    assert.equal(copyFault(ask(["Der Zug kommt später", "Gleis sieben", "Er ist pünktlich"]), SAID), "distractor-in-transcript");
+    assert.equal(copyFault(ask(["Der Zug kommt später", "in olten", "Er ist pünktlich"]), SAID), "distractor-in-transcript");
+    assert.equal(copyFault(ask(["Der Zug kommt später", "Olt", "Er ist pünktlich"]), SAID), null, "part of a word is not the word");
+  });
+
+  test("with a clip, only what is heard counts as said", () => {
+    const clip = { from: 0, to: 2, start: 0, end: 8 };
+    assert.equal(copyFault(ask(["Der Zug kommt später", "in Olten", "Er ist pünktlich"]), SAID, clip), null);
+    assert.equal(copyFault(ask(["Der Zug kommt später", "Gleis sieben", "Er ist pünktlich"]), SAID, clip), "distractor-in-transcript");
+  });
+
+  const good = ask(["Der Zug kommt später", "Er fällt aus", "Er ist pünktlich"]);
+  const copy = ask(["Wegen einer Störung hat er Verspätung", "Er fällt aus", "Er ist pünktlich"]);
+  const set = (detail: unknown[], gist: unknown = { ...good, evidence: [] }) =>
+    parseQuestions(JSON.stringify({ gist, detail }), { ...CONTEXT, lineCount: SAID.length })!;
+
+  test("a faulty detail question is dropped and counted, the rest stay", () => {
+    const { set: left, dropped } = withoutCopies(set([good, copy, good]), SAID);
+    assert.equal(dropped, 1);
+    assert.equal(left?.detail.length, 2);
+    assert.deepEqual(withoutCopies(set([good, good, good]), SAID).dropped, 0);
+  });
+
+  test("a faulty gist question leaves no set, and neither does a full set with nothing left", () => {
+    assert.equal(withoutCopies(set([good, good, good], { ...copy, evidence: [1] }), SAID).set, null);
+    const none = withoutCopies(set([copy, copy, copy]), SAID);
+    assert.equal(none.set, null);
+    assert.equal(none.dropped, 3);
+  });
+
+  test("of two attempts the one that asks more is kept, and a set of one detail question still decodes", () => {
+    const two = withoutCopies(set([good, copy, good]), SAID).set;
+    const one = withoutCopies(set([copy, copy, good]), SAID).set;
+    assert.equal(fuller(one, two), two);
+    assert.equal(fuller(two, one), two);
+    assert.equal(fuller(null, one), one);
+    assert.equal(fuller(null, null), null);
+    assert.equal(decodeQuestionSet(one, SAID.length, FULL)?.detail.length, 1);
+  });
+});
+
+describe("a set about a clip", () => {
+  const MANY = Array.from({ length: 12 }, (_, i) => ({ start: i * 5, end: i * 5 + 5, text: `Zeile ${i} sagt etwas.` }));
+  const clip = { from: 4, to: 9, start: 20, end: 45 };
+
+  test("the model reads the clip only, under the transcript's own line numbers", () => {
+    const { user, linesUsed, truncated } = questionsPrompt({ title: "T", lines: MANY, askIn: "Bridgish", clip });
+    assert.ok(user.includes("4: Zeile 4 sagt etwas."));
+    assert.ok(user.includes("8: Zeile 8 sagt etwas."));
+    assert.ok(!user.includes("Zeile 3 ") && !user.includes("Zeile 9 "));
+    assert.equal(linesUsed, 5);
+    assert.equal(truncated, true);
+  });
+
+  test("evidence outside the clip is not evidence", () => {
+    const raw = JSON.stringify({ gist: q("G", 0, []), detail: [q("A", 0, [2, 5]), q("B", 0, [6]), q("C", 0, [8]), q("D", 0, [10])] });
+    const made = parseQuestions(raw, { ...CONTEXT, lineCount: MANY.length, clip });
+    assert.deepEqual(made?.detail.map((d) => d.evidence), [[5], [6], [8]]);
+    assert.deepEqual(made?.clip, clip);
+  });
+
+  test("the clip is stored with the set; a set from before clips is written again", () => {
+    const raw = JSON.stringify({ gist: q("G", 0, []), detail: [q("A", 0, [5]), q("B", 0, [6]), q("C", 0, [8])] });
+    const made = parseQuestions(raw, { ...CONTEXT, lineCount: MANY.length, clip })!;
+    assert.deepEqual(decodeQuestionSet(made, MANY.length, FULL), made);
+    const { clip: _clip, ...before } = made;
+    void _clip;
+    assert.equal(decodeQuestionSet(before, MANY.length, FULL), null);
+    assert.equal(decodeQuestionSet({ ...made, clip: { ...clip, to: 99 } }, MANY.length, FULL), null);
   });
 });
