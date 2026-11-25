@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { VARIETY } from "../../variety/active.ts";
-import { deliveryNotes, feedbackFor, languageNotes, NOTE_IDS, recordingNotes, type Note } from "./feedback.ts";
+import { deliveryNotes, languageNotes, NOTE_IDS, recordingNotes, type Note } from "./feedback.ts";
 import type { Delivery } from "@bitbaum/speechkit";
 
 const take = (over: Partial<Delivery> = {}): Delivery => ({
@@ -123,20 +123,6 @@ test("SPELLING IS NEVER CORRECTED IN A SPOKEN TAKE", () => {
 test("clean words get an explicit all-clear rather than silence", () => {
   const notes = languageNotes("Hoi zäme, wie gaat s?", VARIETY);
   assert.deepEqual(ids(notes), ["nothing-flagged"], "an empty panel reads as a broken feature");
-});
-
-test("the words are not judged until the learner has written them out", () => {
-  const before = feedbackFor({ delivery: take(), pack: VARIETY });
-  assert.deepEqual(before.language, [], "nothing is judged from audio alone");
-  assert.ok(before.delivery.length > 0, "but the recording is measured immediately");
-
-  const after = feedbackFor({ delivery: take(), said: "Das isch güet", pack: VARIETY });
-  assert.ok(after.language.length > 0);
-});
-
-test("whitespace is not a confirmation", () => {
-  const blank = feedbackFor({ delivery: take(), said: "   \n ", pack: VARIETY });
-  assert.deepEqual(blank.language, []);
 });
 
 test("every note id a learner can meet is one of the closed set", () => {

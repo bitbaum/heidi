@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { spokenVarieties } from "./varieties.ts";
 import { VARIETY } from "../../variety/active.ts";
 
@@ -31,7 +31,15 @@ import { VARIETY } from "../../variety/active.ts";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
-const PRACTICE = "../../../app/[locale]/_components/speaking-practice.tsx";
+/**
+ * The practice screen is one composition and its pieces
+ * (`_components/speaking/*`): the joins asserted here run across them, so
+ * they are read as one text. Moving a line between pieces must not be able
+ * to hide a broken join.
+ */
+const PIECES = new URL("../../../app/[locale]/_components/speaking/", import.meta.url);
+const practiceSurface = () =>
+  [read("../../../app/[locale]/_components/speaking-practice.tsx"), ...readdirSync(PIECES).filter((f) => /\.tsx?$/.test(f)).sort().map((f) => readFileSync(new URL(f, PIECES), "utf8"))].join("\n");
 const RECORDER = "../../../app/[locale]/_components/use-recorder.ts";
 
 test("the pack's own capability declarations reach the practice screen", () => {
@@ -40,7 +48,7 @@ test("the pack's own capability declarations reach the practice screen", () => {
   const display = read("../../variety/display.ts");
   assert.match(display, /spokenVarieties\(VARIETY\)/, "DISPLAY does not project the practice varieties");
 
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(practice, /DISPLAY\.practice/, "the practice screen does not read the projected varieties");
   // The IMPORT, not the word: this file's own prose names `variety/active` to
   // explain why it may not be imported, and a bare substring match would fail
@@ -53,7 +61,7 @@ test("the pack's own capability declarations reach the practice screen", () => {
 });
 
 test("the transcript measures are called by something a learner can reach", () => {
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(practice, /measureSpoken\(/, "nothing computes the rate pair");
   assert.match(practice, /spokenNotes\(/, "nothing turns it into sentences");
 
@@ -98,8 +106,37 @@ test("the recorder keeps no audio unless it was asked to, before the take", () =
   );
 });
 
+test("the take kept for playback stays on the device and its memory is given back", () => {
+  const recorder = read(RECORDER);
+  assert.doesNotMatch(
+    recorder,
+    /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/,
+    "the recorder must have no network call: the playback URL is for an <audio> element only",
+  );
+  assert.match(recorder, /URL\.createObjectURL\(blob\)/, "playback is an in-memory object URL");
+  assert.match(recorder, /URL\.revokeObjectURL\(/, "and it is revoked on a new take, on reset and on unmount");
+  assert.doesNotMatch(recorder, /localStorage|sessionStorage|indexedDB/, "a take is never stored");
+});
+
+test("the recorder asks for the capture the measurement needs and stops by itself", () => {
+  const recorder = read(RECORDER);
+  assert.match(recorder, /getUserMedia\(\{ audio: \{ \.\.\.CAPTURE_CONSTRAINTS \} \}\)/, "the constraints come from recording.ts");
+  assert.match(recorder, /shouldStop\(elapsed, capMs\)/, "the stop decision comes from recording.ts");
+  assert.match(recorder, /\}, capMs\);/, "and a timer backs it for a tab nobody is looking at");
+  assert.match(recorder, /ignoredConstraints\(/, "what the browser actually did is read from the track");
+});
+
+test("the take can be heard again in both varieties, from memory, with its pauses drawn", () => {
+  const practice = practiceSurface();
+  const playback = read("../../../app/[locale]/_components/take-playback.tsx");
+  assert.match(practice, /<TakePlayback[^>]*url=\{recorder\.playbackUrl\}/, "the practice screen does not mount the playback");
+  assert.doesNotMatch(practice, /transcribes &&[^\n]*<TakePlayback/, "playback must not depend on the variety");
+  assert.match(playback, /segments\(totalMs, delivery\.pauseSpans\)/, "the bar is not drawn from the measured pauses");
+  assert.doesNotMatch(playback, /\bfetch\(|\bscore\w*\s*[:=(]/i, "playback sends nothing and rates nothing");
+});
+
 test("the upload is gated on the mode the take was recorded in", () => {
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(
     practice,
     /if \(!audio \|\| !takeId \|\| !transcribes\) return;/,
@@ -113,10 +150,72 @@ test("the upload is gated on the mode the take was recorded in", () => {
 });
 
 test("the privacy line describes the mode the learner is actually in", () => {
-  const practice = read(PRACTICE);
+  const practice = practiceSurface();
   assert.match(
     practice,
     /transcribes \? t\.privacyTranscribed : t\.privacy/,
     "one of the two privacy sentences is being printed unconditionally, and one of them is then false",
   );
+});
+
+/**
+ * TASKS, THE MEANING CHECK, THE LADDER, THE MODEL LINE — the joins.
+ *
+ * Each of these has a pure half with its own tests. What those tests cannot
+ * see is whether a screen calls it, and whether the call keeps the promises
+ * the pure half was written around.
+ */
+const piece = (name: string) => readFileSync(new URL(name, PIECES), "utf8");
+const TAKE_ROUTE = "../../../app/api/speaking/take/route.ts";
+
+test("a task reaches the model by its id, and its text never arrives from the browser", () => {
+  const route = read(TAKE_ROUTE);
+  assert.match(piece("use-take.ts"), /task: task\.id/, "the take request does not say which task it answered");
+  assert.match(route, /sayTasks\(SCENES\)\.find\(\(t\) => t\.id === task\)/, "the route does not look the task up in the packs");
+  assert.doesNotMatch(route, /body[^\n]*points|points\?: unknown|meaning\?: unknown/, "content points must not be read from the request");
+});
+
+test("the verdict rides in the take's own call on the dialect, and is one call on request on the bridge", () => {
+  const route = read(TAKE_ROUTE);
+  assert.match(route, /takePrompt\([^\n]*\) \+ \(asked \? /, "the verdict must ride in the existing prompt, not in a second call");
+  assert.match(route, /takeVariety\(variety\) !== "target"\) return asked \? meaningOnly\(/, "a bridge take without a task must still stop before any model call");
+  assert.equal(route.match(/await complete\(/g)?.length, 2, "one call per path: the dialect's own, and the bridge's meaning question");
+  const panel = piece("said-panel.tsx");
+  assert.match(panel, /varietyId === "bridge" && task\.kind === "say" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the bridge question is not behind a button");
+  for (const file of ["use-take.ts", "use-heard.ts", "use-plan.ts", "next-step.tsx"]) {
+    assert.doesNotMatch(piece(file), /useEffect\([^]*?\bask\(\)/, `${file} must not ask by itself`);
+  }
+});
+
+test("a verdict is read through the validator at both ends, and kept with the take", () => {
+  assert.match(read(TAKE_ROUTE), /parseMeaning\(/, "the route trusts the model's verdict as it came");
+  const take = piece("use-take.ts");
+  assert.match(take, /decodeMeaning\(data\.meaning\)/, "the screen trusts the route's verdict as it came");
+  assert.match(take, /task\.points\.includes\(m\)/, "a missing point is not held to the task's own points");
+  assert.match(take, /saveSaid\(text, verdict\)/, "the verdict is not kept with the take");
+  assert.match(take, /variety: varietyId,\s+taskId: task\.id,/, "takes are not tagged with their variety and task");
+});
+
+test("there is ONE next step, and the ladder is speechkit's", () => {
+  const next = piece("next-step.tsx");
+  assert.equal(next.match(/nextAction\(/g)?.length, 1, "the next step is not picked by advice.ts, or is picked more than once");
+  assert.match(next, /ladderView\(/, "the trend is not read from the ladder");
+  assert.match(next, /view\.rateTrend && /, "the rate trend must be shown only when there is one");
+  assert.match(read("./ladder.ts"), /import \{ POCKET_LADDER, nextLimit, trajectory,/, "the method must be speechkit's, not a second copy");
+  assert.match(piece("use-take.ts"), /recorder\.start\(tag\.limitSeconds\)/, "a ladder step does not limit its take");
+});
+
+test("the model line never puts a machine voice over a dialect sentence, and labels the one it plays", () => {
+  const line = piece("model-line.tsx");
+  assert.doesNotMatch(line, /speak\(task\.model\)/, "the target line must not be synthesised: the pack says there is no voice for it");
+  assert.match(line, /speech\.speak\(task\.meaning\)/, "the bridge line cannot be heard");
+  assert.match(line, /t\.modelMachine/, "the machine voice is not labelled as one");
+  assert.match(line, /!DISPLAY\.capabilities\.tts && [^\n]*t\.modelNoVoice/, "the missing voice is not said, or is said regardless of the pack");
+});
+
+test("nothing on the practice surface is a score", () => {
+  for (const file of readdirSync(PIECES)) {
+    const code = piece(file).replace(/\/\*[^]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+    assert.doesNotMatch(code, /\bscore\w*|percent|\brating\b|\bgrade\b/i, `${file} names a score`);
+  }
 });
