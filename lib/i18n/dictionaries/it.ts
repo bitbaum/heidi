@@ -105,16 +105,7 @@ export const it: Dictionary = {
       "Lo svizzero tedesco non è una lingua ma una famiglia. Oggi Heidi conosce davvero bene lo zurighese, e preferisce dirtelo piuttosto che fingere di coprire tutto. È anche esattamente il motivo per cui la verifica rifiuta le forme bernesi: non perché il bernese sia sbagliato, ma perché in questo momento insegniamo Zurigo. Seguiranno altri dialetti — ciascuno con le proprie voci e la propria verifica.",
     dialectPlanned: "Previsto",
     dialectOthers: "Altri dialetti",
-    trustTitle: "Ogni riga è verificata prima che tu la veda",
-    trustBody:
-      "Un modello linguistico a cui si chiede lo svizzero tedesco ti darà volentieri del bernese, senza che tu possa accorgertene. Da Heidi non è quindi il modello a decidere che cosa sia zurighese: lo fa un controllo a regole fisse, che puoi eseguire tu.",
-    trustLink: "Provare la verifica",
     correspondencesTitle: "Una dozzina di regole apre centinaia di parole",
-    pillarsTitle: "Come lavora Heidi",
-    methodLink: "Tutto il metodo",
-    researchLink: "Che cosa dice la ricerca",
-    contributeTitle: "Cerchiamo voci zurighesi",
-    contributeCta: "Partecipare",
     eyebrow: "Zurighese · per chi sa già il tedesco",
     ctaSituations: "Scoprire le situazioni",
     ctaTry: "Provare ora",
@@ -409,20 +400,6 @@ export const it: Dictionary = {
     close: "Chiudi",
   },
 
-  pillars: [
-    {
-      title: "Capire viene prima",
-      body: "Ascoltare prima di parlare. In Svizzera, capire il dialetto e rispondere in tedesco standard è un modo completo e rispettato di appartenere. Ed è anche l'unico modo per non perdere l'esposizione: appena si vede che fai fatica, si passa all'alto tedesco.",
-    },
-    {
-      title: "La vita reale è il programma",
-      body: "Nessun esercizio inventato. Il messaggio arrivato stamattina, la frase sentita a pranzo, il rifiuto che devi scrivere — questo è il materiale. Heidi aiuta subito e intanto registra ciò che non sapevi.",
-    },
-    {
-      title: "Misurato, non gamificato",
-      body: "Niente punti, niente percentuali inventate. Il numero che vogliamo mostrarti è quanto capisci di una voce zurighese sconosciuta — prima e dopo.",
-    },
-  ],
 
   method: {
     contents: "In questa pagina",
@@ -556,12 +533,10 @@ export const it: Dictionary = {
     failed: "La verifica non era raggiungibile. Riprova.",
     ok: "Nessuna forma estranea trovata. Può passare per zurighese.",
     okShort: "Pulito",
-    failShort: "Trovato",
     suggests: "meglio",
     whyTitle: "Perché non è un dettaglio",
     whyBody:
       "Le forme bernesi, basilesi e della Svizzera orientale sono parole perfettamente corrette — solo non qui. Chi impara lo zurighese non può, per definizione, sentire la differenza. Ed è esattamente per questo che quella decisione non deve spettare a un modello linguistico.",
-    noteTitle: "Sull'ortografia",
     noteBody:
       "Lo zurighese non ha un'ortografia ufficiale. Questa verifica non ti dirà mai che la tua grafia è sbagliata — solo che una forma viene da un'altra regione.",
   },
@@ -597,7 +572,6 @@ export const it: Dictionary = {
       "Nessuno di questi modelli è l\u2019autorità sullo zurighese. Lo sono le regole e gli esempi verificati di Heidi. Ogni riga generata passa un controllo a regole prima di essere mostrata — e quel controllo non è un modello.",
       "Senza chiave o senza quota la rotta risponde 503 e lo dice. Non finge di avere una risposta.",
     ],
-    directionLabel: "Direzione",
     directions: {
       "speech-to-standard": "dialetto ascoltato → standard scritto",
       "speech-to-dialect": "dialetto ascoltato → dialetto scritto",
@@ -749,7 +723,6 @@ export const it: Dictionary = {
     rightsTitle: "Cancellare",
     rightsBody: "Ciò che è sul tuo dispositivo lo rimuovi tu nelle impostazioni. Le conversazioni salvate si cancellano nella chat, e il testo sparisce davvero. Per il resto scrivici.",
     contactTitle: "Contatto",
-    updatedLabel: "Stato",
   },
 
   photos: {
@@ -779,13 +752,6 @@ export const it: Dictionary = {
     whyTitle: "Perché non semplicemente voci sintetiche",
     whyBody:
       "La ragione onesta non è che non esista una sintesi vocale svizzero-tedesca — ormai esiste. La ragione è la licenza. Ogni corpus di parlato zurighese che abbiamo trovato è pubblicato per la ricerca e non per un prodotto. Chi ha bisogno di zurighese vero, con licenza pulita e consenso, deve registrarlo da sé. A questo si aggiunge ciò che le voci sintetiche fanno male comunque: il ritmo, le parole mangiate, l'esitazione, la differenza fra due persone dello stesso quartiere.",
-    needTitle: "Che cosa ci serve",
-    needList: [
-      "Persone cresciute nel canton Zurigo, o che ci vivono da molto tempo.",
-      "Frasi del tutto ordinarie — non letture di letteratura.",
-      "Età, generi, quartieri e velocità di parlato diversi.",
-      "Venti minuti del tuo tempo, da te o da noi.",
-    ],
     rolesTitle: "Quattro modi di partecipare",
     rolesLead:
       "In ordine di impegno, dal più piccolo — ed è il più piccolo che vale di più per noi. Ognuno dice che cosa esiste già nel prodotto oggi.",
@@ -856,10 +822,7 @@ export const it: Dictionary = {
     signInWith: "Accedi o crea un account",
     account: "Account",
     portalTitle: "Il mio spazio",
-    portalLead:
-      "Cosa ti aspetta oggi, su cosa stai lavorando e cosa sai già fare.",
     signedInAs: "Connesso come",
-    notSignedIn: "Non hai effettuato l'accesso",
     notSignedInBody:
       "Accedi per salvare le conversazioni, portare i progressi su ogni dispositivo e ottenere attestati. Traduzione, esercizi e verifica del dialetto funzionano anche senza account.",
     whyTitle: "Il tuo account",
@@ -1314,7 +1277,6 @@ export const it: Dictionary = {
     start: "Inizia oggi — bastano poche domande.",
     doneToday: "Oggi ha già fatto pratica.",
     weekReached: "Obiettivo settimanale raggiunto.",
-    goalLabel: "Obiettivo settimanale",
     freezes: "Un giorno saltato viene colmato automaticamente ({n} rimasti).",
     practise: "Esercitati",
     nothingDue: "Oggi non c’è niente da ripassare. Esercitati su ciò che vuoi — o chiedi a Heidi.",
@@ -1547,14 +1509,11 @@ export const it: Dictionary = {
     missed: "Non ancora",
     next: "Avanti",
     cheers: ["Giusto!", "Esatto.", "Perfetto.", "Bravo.", "Ottimo."],
-    correctIs: "La risposta: {answer}",
     whyAnswer: "Perché?",
     inARow: {"one": "{n} di fila", "few": "{n} di fila", "many": "{n} di fila", "other": "{n} di fila"},
-    buildPrompt: "Componi la frase in zurighese",
     buildCheck: "Verificare",
     buildClear: "Ricominciare",
     buildSaid: "Ecco come si dice qui:",
-    verifyPrompt: "La traduzione è giusta?",
     verifyYes: "Giusta",
     verifyNo: "Sbagliata",
     verifyMeans: "Significa: {meaning}",
@@ -1642,7 +1601,6 @@ export const it: Dictionary = {
     auxiliaryHint: "Scegli l'ausiliare per ogni verbo, poi controlla.",
     gapHint: "Tocca una parola — entra nel buco successivo. Tocca un buco pieno per riprenderla.",
     check: "Verificare",
-    typeLabel: "Scrivilo tu — facoltativo",
     typePlaceholder: "Scrivi la tua risposta …",
     youWrote: "Hai scritto",
     translateLabel: "Scrivilo in zurighese",
@@ -1681,14 +1639,12 @@ export const it: Dictionary = {
       "Una prova contiene solo domande che si possono correggere senza discussione. Scrittura e carte le valuti tu: si esercitano, non si misurano.",
     testStart: "Iniziare la prova",
     testProgress: "{n} di {total}",
-    testAnswer: "Registrare",
     testTimerOff: "Senza tempo",
     testTimerSet: "{n} min",
     testTimerAdd: "+{n} min",
     testTimerLabel: "Mettere un tempo?",
     testTimerLeft: "Restano {time}",
     testTimeUp: "Il tempo è finito. Qui sotto c’è tutto quello che hai risposto.",
-    testDone: "Finire",
     testResultsTitle: "Le tue risposte",
     testResultsCount: "{right} su {asked} giuste al primo colpo",
     testResultsLead: "Ogni domanda di nuovo, con quello che hai scelto e la strada verso la spiegazione.",
@@ -1815,7 +1771,6 @@ export const it: Dictionary = {
     lead: "Perché la Svizzera tedesca parla come parla. Testi più lunghi, con le fonti — per le domande che non stanno su una cartina.",
     none: "Qui non c'è ancora nulla.",
     backToAll: "Tutti i testi",
-    notTranslated: "Questo testo non esiste ancora in italiano. Lo stai leggendo in",
     sourcesTitle: "Fonti",
   },
   dialect: {
@@ -2050,7 +2005,6 @@ export const it: Dictionary = {
     title: "Da ripassare",
     lead: "Le parole che hai tenuto tornano qui — dopo un giorno, poi tre, poi una settimana. Chiedere più tardi funziona meglio che chiedere più spesso.",
     due: "da ripassare",
-    noneHint: "Torna domani — oppure cerca qualcosa di nuovo.",
     tomorrow: "domani",
     settled: "acquisite",
     prompt: "Che cosa vuol dire?",
@@ -2304,7 +2258,6 @@ export const it: Dictionary = {
   organisations: {
     title: "Per le organizzazioni",
     lead: "Dove il dialetto non è un problema tuo ma delle tue persone.",
-    momentLabel: "Il momento",
     stakeLabel: "Quanto costa",
     offerLabel: "Cosa fa Heidi",
     unknownLabel: "Cosa dovremmo chiederti",
@@ -2473,29 +2426,10 @@ export const it: Dictionary = {
       other: "Rivedere {n} parole",
     },
     startRound: "Fare una serie",
-    wordsTitle: "Le tue parole",
-    wordsDue: {
-      one: "1 da rivedere",
-      few: "{n} da rivedere",
-      many: "{n} da rivedere",
-      other: "{n} da rivedere",
-    },
-    wordsNone: "Niente da rivedere",
-    wordsOpen: "Vedere le tue parole",
     courseTitle: "Il tuo corso",
     courseProgress: "{started} situazioni iniziate su {total}",
-    courseSteady: {
-      one: "di cui {n} acquisita",
-      few: "di cui {n} acquisite",
-      many: "di cui {n} acquisite",
-      other: "di cui {n} acquisite",
-    },
     courseOpen: "Tutte le situazioni",
-    resumeTitle: "Continuare",
-    resumeProgress: "{held} frasi acquisite su {total}",
     resumeOpen: "Continuare a esercitarsi",
-    resumeNone: "Ancora niente di iniziato. Scegli una situazione che conosci.",
-    resumeStart: "Scegliere una situazione",
     minutes: "{n} min",
   },
 

@@ -55,12 +55,3 @@ export function CowMark({
   );
 }
 
-/** Mark plus wordmark, the way the site signs itself. */
-export function CowLockup({ size = 28 }: { size?: number }) {
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <CowMark size={size} />
-      <span className="font-heading text-xl font-bold tracking-display sm:text-2xl">Heidi</span>
-    </span>
-  );
-}

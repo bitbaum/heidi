@@ -328,13 +328,3 @@ export function frontierOf(model: LearnerModel): 1 | 2 | 3 {
   return 3;
 }
 
-/**
- * How far above the learner's level a question is: 0 at or below it. A
- * tie-break after the schedule, the pressure and the ladder — so harder
- * questions wait their turn, but still fill a sitting when nothing easier of
- * that kind is left. A gradient, not a wall.
- */
-export function stretchOf(item: PracticeItem, frontier: 1 | 2 | 3): number {
-  const level = item.source.level;
-  return level ? Math.max(0, level - frontier) : 0;
-}

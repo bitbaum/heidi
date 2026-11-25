@@ -198,11 +198,6 @@ export function moveKey(move: NextMove): string {
   return move.id;
 }
 
-/** A stable React key, since two grammar chips differ only by topic. */
-export function moveId(move: NextMove): string {
-  return move.id === "grammar" ? `grammar:${move.topic}` : moveKey(move);
-}
-
 /** The tone dials a suggestion can be labelled with — the first six axes. */
 const LABEL_AXES = ["shorter", "warmer", "firmer", "formal", "casual", "simpler"] as const satisfies readonly RephraseAxis[];
 

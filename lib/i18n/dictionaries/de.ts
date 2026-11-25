@@ -130,16 +130,7 @@ export const de = {
       "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Heidi beherrscht heute Zürichdeutsch richtig gut und sagt dir das lieber, als so zu tun, als könnte es alles. Genau darum weist die Prüfung Berner Formen zurück: nicht weil Berndeutsch falsch wäre, sondern weil wir gerade Zürich unterrichten. Weitere Dialekte kommen dazu — jeder mit eigenen Stimmen und eigener Prüfung.",
     dialectPlanned: "Geplant",
     dialectOthers: "Weitere Mundarten",
-    trustTitle: "Jede Zeile wird geprüft, bevor du sie siehst",
-    trustBody:
-      "Ein Sprachmodell, das man um Schweizerdeutsch bittet, liefert bereitwillig Berndeutsch — und du hättest keine Möglichkeit, das zu merken. Deshalb entscheidet bei Heidi nicht das Modell, ob etwas Zürichdeutsch ist, sondern eine feste Regelprüfung, die du selbst aufrufen kannst.",
-    trustLink: "Prüfung selbst ausprobieren",
     correspondencesTitle: "Ein Dutzend Regeln öffnen Hunderte Wörter",
-    pillarsTitle: "Wie Heidi arbeitet",
-    methodLink: "Die ganze Methode",
-    researchLink: "Was die Forschung sagt",
-    contributeTitle: "Wir suchen Zürcher Stimmen",
-    contributeCta: "Mitmachen",
     eyebrow: "Züridütsch · für alle, die schon Deutsch können",
     ctaSituations: "Situationen entdecken",
     ctaTry: "Jetzt ausprobieren",
@@ -454,20 +445,6 @@ export const de = {
     close: "Schliessen",
   },
 
-  pillars: [
-    {
-      title: "Verstehen kommt zuerst",
-      body: "Hören vor Sprechen. In der Schweiz ist es ein vollwertiger und anerkannter Weg dazuzugehören, Dialekt zu verstehen und auf Hochdeutsch zu antworten. Es ist ausserdem der einzige Weg, den Input nicht zu verlieren: Sobald jemand merkt, dass du kämpfst, wird auf Hochdeutsch gewechselt.",
-    },
-    {
-      title: "Das echte Leben ist der Lehrplan",
-      body: "Keine erfundenen Übungen. Die Nachricht, die heute Morgen angekommen ist, der Satz vom Mittagstisch, die Absage, die du schreiben musst — das ist das Material. Heidi hilft sofort und merkt sich dabei, was du noch nicht konntest.",
-    },
-    {
-      title: "Gemessen, nicht vergoldet",
-      body: "Keine Punkte, keine erfundenen Prozentzahlen. Die Zahl, die wir dir zeigen wollen, ist, wie viel du von einer unbekannten Zürcher Stimme verstehst — vorher und nachher.",
-    },
-  ],
 
   method: {
     contents: "Auf dieser Seite",
@@ -602,12 +579,10 @@ export const de = {
     failed: "Die Prüfung war gerade nicht erreichbar. Bitte nochmals versuchen.",
     ok: "Keine fremden Formen gefunden. Das kann als Zürichdeutsch durchgehen.",
     okShort: "Sauber",
-    failShort: "Gefunden",
     suggests: "besser",
     whyTitle: "Warum das keine Kleinigkeit ist",
     whyBody:
       "Berndeutsch, Baseldeutsch und Ostschweizer Formen sind vollkommen korrekte Wörter — einfach nicht hier. Wer Zürichdeutsch lernt, kann den Unterschied per Definition nicht hören. Genau deshalb darf diese Entscheidung nicht bei einem Sprachmodell liegen.",
-    noteTitle: "Zur Rechtschreibung",
     noteBody:
       "Zürichdeutsch hat keine offizielle Rechtschreibung. Diese Prüfung sagt dir nie, dass deine Schreibweise falsch ist — nur, dass eine Form aus einer anderen Region kommt.",
   },
@@ -649,7 +624,6 @@ export const de = {
       "Keines dieser Modelle ist die Instanz für Zürichdeutsch. Das sind Heidis geprüfte Regeln und Beispiele. Jede erzeugte Zeile läuft durch eine regelbasierte Prüfung, bevor sie jemand sieht — und diese Prüfung ist selbst kein Modell.",
       "Ohne Schlüssel oder ohne Kontingent antwortet die Route mit 503 und sagt das. Sie tut nicht so, als hätte sie eine Antwort.",
     ],
-    directionLabel: "Richtung",
     directions: {
       "speech-to-standard": "Mundart gehört → Hochdeutsch geschrieben",
       "speech-to-dialect": "Mundart gehört → Mundart geschrieben",
@@ -812,7 +786,6 @@ export const de = {
     rightsTitle: "Löschen",
     rightsBody: "Was auf deinem Gerät liegt, entfernst du selbst in den Einstellungen. Gespeicherte Gespräche löschst du im Chat; dabei verschwindet der Text wirklich. Für alles andere schreibst du uns.",
     contactTitle: "Kontakt",
-    updatedLabel: "Stand",
   },
 
   /** The photographs: their credit line, and what each one shows (`lib/config/photos.ts`). */
@@ -843,13 +816,6 @@ export const de = {
     whyTitle: "Warum nicht einfach synthetische Stimmen",
     whyBody:
       "Der ehrliche Grund ist nicht, dass es keine Schweizerdeutsch-Sprachsynthese gäbe — es gibt inzwischen welche. Der Grund ist die Lizenz. Jedes Zürcher Sprachkorpus, das wir gefunden haben, ist für die Forschung freigegeben und nicht für ein Produkt. Wer echtes, sauber lizenziertes Zürichdeutsch mit Einwilligung braucht, muss es selbst aufnehmen. Dazu kommt, was synthetische Stimmen ohnehin schlecht können: Tempo, Nuscheln, Zögern, der Unterschied zwischen zwei Menschen aus demselben Quartier.",
-    needTitle: "Was wir brauchen",
-    needList: [
-      "Menschen, die im Kanton Zürich aufgewachsen sind oder lange hier leben.",
-      "Ganz gewöhnliche Sätze — kein Vorlesen von Literatur.",
-      "Verschiedene Altersgruppen, Geschlechter, Quartiere, Sprechtempi.",
-      "Zwanzig Minuten deiner Zeit, bei dir oder bei uns.",
-    ],
     rolesTitle: "Vier Arten mitzumachen",
     rolesLead:
       "Nach Aufwand geordnet, das Kleinste zuerst — und das Kleinste ist uns am meisten wert. Bei jeder steht, was es dafür heute im Produkt schon gibt.",
@@ -935,10 +901,7 @@ export const de = {
     signInWith: "Anmelden oder Konto erstellen",
     account: "Konto",
     portalTitle: "Mein Bereich",
-    portalLead:
-      "Was heute ansteht, woran du arbeitest und was du schon kannst.",
     signedInAs: "Angemeldet als",
-    notSignedIn: "Du bist nicht angemeldet",
     notSignedInBody:
       "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Übersetzen, Üben und die Dialektprüfung gehen auch ohne Konto.",
     whyTitle: "Dein Konto",
@@ -1430,7 +1393,6 @@ export const de = {
     start: "Heute anfangen — ein paar Fragen genügen.",
     doneToday: "Heute schon geübt.",
     weekReached: "Wochenziel erreicht.",
-    goalLabel: "Wochenziel",
     freezes: "Ein verpasster Tag wird automatisch überbrückt ({n} übrig).",
     practise: "Üben",
     nothingDue: "Heute ist nichts fällig. Üb, worauf du Lust hast — oder frag Heidi.",
@@ -1674,14 +1636,11 @@ export const de = {
     missed: "Noch nicht",
     next: "Weiter",
     cheers: ["Richtig!", "Genau.", "Sitzt.", "Perfekt.", "Stark."],
-    correctIs: "Richtig ist: {answer}",
     whyAnswer: "Warum?",
     inARow: {"one": "{n} in Folge", "few": "{n} in Folge", "many": "{n} in Folge", "other": "{n} in Folge"},
-    buildPrompt: "Bau den Satz auf Züridütsch",
     buildCheck: "Prüfen",
     buildClear: "Neu anfangen",
     buildSaid: "So sagt man es hier:",
-    verifyPrompt: "Stimmt die Übersetzung?",
     verifyYes: "Stimmt",
     verifyNo: "Stimmt nicht",
     verifyMeans: "Es heisst: {meaning}",
@@ -1771,7 +1730,6 @@ export const de = {
     gapHint:
       "Tipp ein Wort an — es rutscht in die nächste Lücke. Auf eine gefüllte Lücke tippen nimmt es zurück.",
     check: "Prüfen",
-    typeLabel: "Selbst schreiben — freiwillig",
     typePlaceholder: "Tipp deine Antwort …",
     youWrote: "Du hast geschrieben",
     /**
@@ -1831,14 +1789,12 @@ export const de = {
       "Im Test kommen nur Fragen vor, die sich eindeutig prüfen lassen. Geschriebenes und Karten bewertest du selbst — das kann man üben, aber nicht messen.",
     testStart: "Test starten",
     testProgress: "{n} von {total}",
-    testAnswer: "Antwort merken",
     testTimerOff: "Ohne Zeit",
     testTimerSet: "{n} Min.",
     testTimerAdd: "+{n} Min.",
     testTimerLabel: "Zeit nehmen?",
     testTimerLeft: "Noch {time}",
     testTimeUp: "Die Zeit ist um. Alles, was du beantwortet hast, steht unten.",
-    testDone: "Fertig",
     testResultsTitle: "Deine Antworten",
     testResultsCount: "{right} von {asked} auf Anhieb richtig",
     testResultsLead: "Jede Frage nochmals, mit dem, was du gewählt hast, und dem Weg dorthin, wo es erklärt wird.",
@@ -1982,7 +1938,6 @@ export const de = {
     lead: "Warum die Deutschschweiz so spricht, wie sie spricht. Längere Texte mit Quellen — für die Fragen, die auf eine Karte nicht passen.",
     none: "Hier steht noch nichts.",
     backToAll: "Alle Texte",
-    notTranslated: "Dieser Text ist noch nicht auf Deutsch. Du liest ihn auf",
     sourcesTitle: "Quellen",
   },
   dialect: {
@@ -2238,7 +2193,6 @@ export const de = {
     title: "Zum Wiederholen",
     lead: "Wörter, die du behalten wolltest, kommen hier zurück — erst nach einem Tag, dann nach drei, dann nach einer Woche. Später zu fragen wirkt besser als öfter zu fragen.",
     due: "fällig",
-    noneHint: "Komm morgen wieder — oder schlag etwas Neues nach.",
     tomorrow: "morgen fällig",
     settled: "sitzen",
     prompt: "Was heisst das?",
@@ -2502,7 +2456,6 @@ export const de = {
   organisations: {
     title: "Für Organisationen",
     lead: "Wo Mundart nicht dein Problem ist, sondern das deiner Leute.",
-    momentLabel: "Der Moment",
     stakeLabel: "Was es kostet",
     offerLabel: "Was Heidi tut",
     unknownLabel: "Was wir dich fragen müssten",
@@ -2686,29 +2639,10 @@ export const de = {
       other: "{n} Wörter wiederholen",
     },
     startRound: "Eine Runde üben",
-    wordsTitle: "Deine Wörter",
-    wordsDue: {
-      one: "1 zum Wiederholen",
-      few: "{n} zum Wiederholen",
-      many: "{n} zum Wiederholen",
-      other: "{n} zum Wiederholen",
-    },
-    wordsNone: "Nichts fällig",
-    wordsOpen: "Wörter ansehen",
     courseTitle: "Dein Kurs",
     courseProgress: "{started} von {total} Situationen angefangen",
-    courseSteady: {
-      one: "{n} davon sitzt",
-      few: "{n} davon sitzen",
-      many: "{n} davon sitzen",
-      other: "{n} davon sitzen",
-    },
     courseOpen: "Alle Situationen",
-    resumeTitle: "Weitermachen",
-    resumeProgress: "{held} von {total} Sätzen sitzen",
     resumeOpen: "Weiter üben",
-    resumeNone: "Noch nichts angefangen. Such dir eine Situation aus, die du kennst.",
-    resumeStart: "Situation wählen",
     minutes: "{n} Min.",
   },
 

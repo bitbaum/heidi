@@ -22,7 +22,7 @@ const store = createBrowserStore<Theme>(
   (raw) => decodeTheme(raw.replace(/^"|"$/g, "")),
 );
 
-export function useTheme() {
+function useTheme() {
   const stored = useBrowserStore(store);
   const ready = useStorageReady();
   const theme = stored ?? DEFAULT_THEME;
