@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { crossedEnd, type Bounds } from "@/lib/channels/clip";
 
 /**
  * The YouTube IFrame player, as a hook: embed once, seek on demand.
@@ -109,17 +110,50 @@ export function useYouTubePlayer(videoId: string, locale: string, enabled = true
     };
   }, [videoId, locale, enabled]);
 
+  const bounds = useRef<Bounds | null>(null);
+  const last = useRef(0);
+
+  /** Hold playback to a clip (`lib/channels/clip.ts`), or to nothing. */
+  const setBounds = useCallback((next: Bounds | null) => {
+    bounds.current = next;
+  }, []);
+
+  // The iframe reports no time updates, so the clock is read: four times a
+  // second is finer than a syllable and costs nothing.
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setInterval(() => {
+      const p = player.current;
+      if (!p) return;
+      const now = p.getCurrentTime();
+      if (crossedEnd(last.current, now, bounds.current)) p.pauseVideo();
+      last.current = now;
+    }, 250);
+    return () => clearInterval(timer);
+  }, [ready]);
+
   const seekTo = useCallback((seconds: number) => {
     const p = player.current;
     if (!p) return;
-    p.seekTo(Math.max(0, seconds - 0.5), true);
+    last.current = Math.max(0, seconds - 0.5);
+    p.seekTo(last.current, true);
+    p.playVideo();
+  }, []);
+
+  /** The clip from its start; the whole piece when there is no clip. */
+  const replay = useCallback(() => {
+    const p = player.current;
+    if (!p) return;
+    last.current = Math.max(0, bounds.current?.start ?? 0);
+    p.seekTo(last.current, true);
     p.playVideo();
   }, []);
 
   const back = useCallback((seconds: number) => {
     const p = player.current;
     if (!p) return;
-    p.seekTo(Math.max(0, p.getCurrentTime() - seconds), true);
+    last.current = Math.max(0, p.getCurrentTime() - seconds);
+    p.seekTo(last.current, true);
   }, []);
 
   const toggleSlow = useCallback(() => {
@@ -133,5 +167,5 @@ export function useYouTubePlayer(videoId: string, locale: string, enabled = true
   // A tuple, not one object: the ref travels on its own so the component can
   // hand it to `ref=` directly, and the controls are plain values the React
   // Compiler's lint can see are not a ref being read during render.
-  return [mount, { ready, seekTo, back, slow, toggleSlow }] as const;
+  return [mount, { ready, seekTo, back, slow, toggleSlow, setBounds, replay }] as const;
 }
