@@ -3,6 +3,7 @@ import { requireActor } from "../../../../../lib/domain/actor.ts";
 import { actorKey, tooMany, videoQuestions } from "../../../../../lib/domain/limits.ts";
 import { byokChain, readByok, redact } from "../../../../../lib/domain/model/byok.ts";
 import { questionLanguage } from "../../../../../lib/channels/accepted.ts";
+import { questionScope } from "../../../../../lib/channels/policy.ts";
 import { parseQuestions, questionsPrompt } from "../../../../../lib/channels/questions.ts";
 import { isFollowing, saveQuestions, videoById } from "../../../../../lib/channels/store.ts";
 import { isItemId } from "../../../../../lib/channels/rss.ts";
@@ -28,6 +29,10 @@ const TIMEOUT_MS = 40_000;
  * `parseQuestions`, which refuses a set whose answers are not in the
  * transcript; a second refusal is reported as "could not write questions"
  * rather than shown.
+ *
+ * HOW MUCH is asked is `policy.ts`: machine text of speech the recogniser
+ * does not return faithfully gets the one question about the whole and no
+ * detail questions, because a key built on one such line can be wrong.
  */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const who = await requireActor(FEATURE);
@@ -39,7 +44,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!video) return Response.json({ error: "not-found" }, { status: 404 });
   if (!(await isFollowing(who.actorId, video.channelId))) return Response.json({ error: "not-following" }, { status: 403 });
   if (!video.transcript) return Response.json({ error: "no-transcript" }, { status: 409 });
+  // `videoById` has already dropped a stored set from before the scope
+  // existed or written under another one, so what is here is current.
   if (video.questions) return Response.json({ questions: video.questions });
+  const scope = questionScope(video.transcript.source, video.channelSpoken, VARIETY);
+  if (scope === "none") return Response.json({ error: "no-transcript" }, { status: 409 });
 
   const allowed = videoQuestions.check(actorKey(who.actorId, "video-questions"));
   if (!allowed.allowed) return tooMany(allowed);
@@ -56,6 +65,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     lines: video.transcript.lines,
     askIn: questionLanguage(VARIETY),
     rendering: video.transcript.source === "rendering",
+    scope,
   });
   const lineCount = video.transcript.lines.length;
 
@@ -66,7 +76,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         env,
         health: llmHealth,
         temperature: 0.3,
-        maxTokens: 1500,
+        maxTokens: scope === "gist" ? 500 : 1500,
         timeoutMs: TIMEOUT_MS,
         signal: request.signal,
         messages: [
@@ -74,7 +84,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           { role: "user", content: prompt.user },
         ],
       });
-      const set = parseQuestions(text, { lineCount, linesUsed: prompt.linesUsed, truncated: prompt.truncated, model });
+      const set = parseQuestions(text, { lineCount, linesUsed: prompt.linesUsed, truncated: prompt.truncated, model, scope, variety: VARIETY.tag });
       if (set) {
         await saveQuestions(id, set);
         return Response.json({ questions: set });
