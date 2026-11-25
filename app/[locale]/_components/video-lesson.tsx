@@ -3,7 +3,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import type { Question, QuestionSet } from "@/lib/channels/questions";
 import type { Transcript } from "@/lib/channels/transcript";
@@ -17,7 +16,6 @@ import { PastePanel, TranscriptView } from "./video-transcript";
 import { videoStore, writeRecord } from "./video-store";
 import { useYouTubePlayer } from "./youtube-player";
 import { useAudioPlayer } from "./audio-player";
-import { modelLabel } from "@/lib/domain/chat/model-label";
 
 type T = Dictionary["channels"]["lesson"];
 
@@ -311,7 +309,7 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
       )}
 
       {questions?.model && phase !== "before" && (
-        <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{fill(t.writtenBy, { model: modelLabel(questions.model) })}</p>
+        <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.writtenBy}</p>
       )}
     </div>
   );

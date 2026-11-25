@@ -1067,7 +1067,7 @@ export const en: Dictionary = {
       truncatedNote: "The questions cover the start of the video, not all of it.",
       questionsFailed: "Heidi could not write usable questions for this video. You can still read the transcript.",
       questionsUnconfigured: "No language model is set up on this server to write questions.",
-      writtenBy: "Questions: {model}, each checked against the transcript.",
+      writtenBy: "Questions: written by a language model, each checked against the transcript.",
       again: "Start over",
       slower: "Slower",
       normalSpeed: "Normal speed",

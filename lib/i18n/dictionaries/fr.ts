@@ -1072,7 +1072,7 @@ export const fr: Dictionary = {
       truncatedNote: "Les questions portent sur le début de la vidéo, pas sur tout.",
       questionsFailed: "Heidi n’a pas pu rédiger de questions utilisables pour cette vidéo. Vous pouvez quand même lire la transcription.",
       questionsUnconfigured: "Aucun modèle de langue n’est configuré sur ce serveur pour rédiger des questions.",
-      writtenBy: "Questions : {model}, chacune vérifiée contre la transcription.",
+      writtenBy: "Questions : rédigées par un modèle de langue, chacune vérifiée contre la transcription.",
       again: "Recommencer",
       slower: "Plus lent",
       normalSpeed: "Vitesse normale",

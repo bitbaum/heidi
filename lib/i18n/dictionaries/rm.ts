@@ -1088,7 +1088,7 @@ export const rm: Dictionary = {
       truncatedNote: "Las dumondas pertutgan l’entschatta dal video, betg tut.",
       questionsFailed: "Heidi n’ha betg pudì scriver dumondas nizzaivlas per quest video. La transcripziun pudais Vus tuttina leger.",
       questionsUnconfigured: "Sin quest server n’è configurà nagin model linguistic che pudess scriver dumondas.",
-      writtenBy: "Dumondas: {model}, mintgina controllada cun la transcripziun.",
+      writtenBy: "Dumondas: scrittas d’in model linguistic, mintgina controllada cun la transcripziun.",
       again: "Anc ina giada da l’entschatta",
       slower: "Pli plaun",
       normalSpeed: "Tempo normal",
