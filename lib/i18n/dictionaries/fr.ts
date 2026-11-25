@@ -736,6 +736,16 @@ export const fr: Dictionary = {
     updatedLabel: "État",
   },
 
+  photos: {
+    title: "Crédits photo",
+    credit: "Photo : {author}, {licence}",
+    changed: "recadrée et réduite",
+    alt: {
+      zurichDay: "Le lac de Zurich un jour d’hiver : des bateaux à leurs bouées et, derrière, les Alpes enneigées.",
+      zurichNight: "Zurich à l’heure bleue : la Limmat entre le Fraumünster et le Grossmünster, les lumières de la ville se reflètent dans l’eau.",
+    },
+  },
+
   impressum: {
     title: "Mentions légales",
     operatorLabel: "Exploité par",

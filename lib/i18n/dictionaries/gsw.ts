@@ -810,6 +810,16 @@ export const gsw: Dictionary = {
     updatedLabel: "Stand",
   },
 
+  photos: {
+    title: "Bildnachwiis",
+    credit: "Foti: {author}, {licence}",
+    changed: "zuegschnitte und verchlineret",
+    alt: {
+      zurichDay: "De Zürisee amene Wintertag: Boot a ihrne Boje, dehinder di verschneite Alpe.",
+      zurichNight: "Züri i de blaue Stund: d Limmat zwüsched Fraumünschter und Grossmünschter, d Liechter vo de Stadt spiegled sich im Wasser.",
+    },
+  },
+
   impressum: {
     title: "Impressum",
     operatorLabel: "Betriebe vo",

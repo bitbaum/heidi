@@ -798,6 +798,17 @@ export const de = {
     updatedLabel: "Stand",
   },
 
+  /** The photographs: their credit line, and what each one shows (`lib/config/photos.ts`). */
+  photos: {
+    title: "Bildnachweis",
+    credit: "Foto: {author}, {licence}",
+    changed: "zugeschnitten und verkleinert",
+    alt: {
+      zurichDay: "Der Zürichsee an einem Wintertag: Boote an ihren Bojen, dahinter die verschneiten Alpen.",
+      zurichNight: "Zürich zur blauen Stunde: die Limmat zwischen Fraumünster und Grossmünster, die Lichter der Stadt spiegeln sich im Wasser.",
+    },
+  },
+
   impressum: {
     title: "Impressum",
     operatorLabel: "Betrieben von",

@@ -736,6 +736,16 @@ export const it: Dictionary = {
     updatedLabel: "Stato",
   },
 
+  photos: {
+    title: "Crediti fotografici",
+    credit: "Foto: {author}, {licence}",
+    changed: "ritagliata e ridotta",
+    alt: {
+      zurichDay: "Il lago di Zurigo in un giorno d’inverno: barche alle boe e, dietro, le Alpi innevate.",
+      zurichNight: "Zurigo all’ora blu: la Limmat tra il Fraumünster e il Grossmünster, le luci della città si riflettono nell’acqua.",
+    },
+  },
+
   impressum: {
     title: "Note legali",
     operatorLabel: "Gestito da",

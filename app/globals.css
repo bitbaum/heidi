@@ -435,6 +435,38 @@
 }
 
 /*
+ * A photograph ends by fading into the sky ground, not at an edge — so the
+ * headline under it sits on the ground's own colour, whatever the picture.
+ */
+@utility photo-fade {
+  background-image: linear-gradient(to bottom, transparent, var(--color-surface-sky));
+}
+
+/*
+ * Shown in one theme only — a picture taken by day, and its counterpart at
+ * night. On the same selectors as the dark tokens above, so the system's
+ * setting and the reader's own choice in the settings both decide. The hidden
+ * one is `display: none`, which is what keeps a lazy image from loading.
+ */
+.only-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .only-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .only-dark {
+    display: block;
+  }
+}
+:root[data-theme="dark"] .only-light {
+  display: none;
+}
+:root[data-theme="dark"] .only-dark {
+  display: block;
+}
+
+/*
  * One card, and one lifted card.
  *
  * `card` is what lies on the page; `card-lift` is the single thing a screen

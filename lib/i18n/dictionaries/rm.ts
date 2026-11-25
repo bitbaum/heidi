@@ -752,6 +752,16 @@ export const rm: Dictionary = {
     updatedLabel: "Stadi",
   },
 
+  photos: {
+    title: "Funtaunas da las fotografias",
+    credit: "Foto: {author}, {licence}",
+    changed: "tagliada e reducida",
+    alt: {
+      zurichDay: "Il Lai da Turitg in di d’enviern: bartgas vi da las boias, davos las Alps cuvridas da naiv.",
+      zurichNight: "Turitg a l’ura blaua: la Limmat tranter il Fraumünster ed il Grossmünster, las glischs da la citad sa reflecteschan en l’aua.",
+    },
+  },
+
   impressum: {
     title: "Infurmaziuns legalas",
     operatorLabel: "Gestì da",
