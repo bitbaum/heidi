@@ -298,7 +298,7 @@ function NextWords({
   }
 
   return (
-    <section aria-labelledby="next-words" className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-8">
+    <section aria-labelledby="next-words" className="card p-5 sm:p-8">
       <h2 id="next-words" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
         {t.nextTitle}
       </h2>
@@ -374,11 +374,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex min-h-9 items-center gap-2 rounded-control border px-3 text-sm transition-colors max-sm:min-h-11 ${
-        pressed
-          ? "border-fg-primary text-fg-primary"
-          : "border-border-subtle text-fg-secondary hover:border-border-strong hover:text-fg-primary"
-      }`}
+      className="choice inline-flex min-h-9 items-center gap-2 px-3 text-sm max-sm:min-h-11"
     >
       {children}
     </button>

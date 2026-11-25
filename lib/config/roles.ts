@@ -70,11 +70,11 @@ export const ROLES: readonly Role[] = [
     id: "read",
     name: { de: "Zeilen gegenlesen", en: "Read our lines" },
     who: {
-      de: "Sie sind in Zürich oder Umgebung aufgewachsen. Zwanzig Minuten, einmalig oder gelegentlich.",
+      de: "Du bist in Zürich oder Umgebung aufgewachsen. Zwanzig Minuten, einmalig oder gelegentlich.",
       en: "You grew up in or around Zurich. Twenty minutes, once or now and then.",
     },
     ask: {
-      de: "Sie lesen Sätze, die wir geschrieben haben, und sagen bei jedem: sagt man das so, sagt man das anders, oder sagt das niemand.",
+      de: "Du liest Sätze, die wir geschrieben haben, und sagst bei jedem: sagt man das so, sagt man das anders, oder sagt das niemand.",
       en: "You read sentences we wrote and say, for each one: that is how it is said, that is not, or nobody says that at all.",
     },
     why: {
@@ -82,20 +82,20 @@ export const ROLES: readonly Role[] = [
       en: "All 390 lines from everyday and care scenes are machine-checked for Zurich forms. An ear from here hears what no rule can: a sentence that is correct and that still nobody says. And these are sentences somebody says to a frightened person at half past six in the morning.",
     },
     today: {
-      de: "Jede Situation ist offen zum Lesen. Zeigen Sie über das Rückmelde-Fenster auf den Satz, der nicht stimmt.",
+      de: "Jede Situation ist offen zum Lesen. Zeig über das Rückmelde-Fenster auf den Satz, der nicht stimmt.",
       en: "Every situation is open to read. Point at the line that is wrong through the feedback window on the page.",
     },
     segment: "situations",
   },
   {
     id: "record",
-    name: { de: "Ihre Stimme aufnehmen", en: "Record your voice" },
+    name: { de: "Deine Stimme aufnehmen", en: "Record your voice" },
     who: {
       de: "Zürcher Mundart als Erstsprache, jedes Alter, jede Ecke des Kantons.",
       en: "Zurich dialect as a first language — any age, any corner of the canton.",
     },
     ask: {
-      de: "Ein paar Minuten sprechen, zu Themen, die wir vorgeben, mit einer Einwilligung, die Sie lesen können, bevor Sie zusagen.",
+      de: "Ein paar Minuten sprechen, zu Themen, die wir vorgeben, mit einer Einwilligung, die du lesen kannst, bevor du zusagst.",
       en: "A few minutes of speech on topics we suggest, with a consent form you read before you agree to anything.",
     },
     why: {
@@ -112,11 +112,11 @@ export const ROLES: readonly Role[] = [
     id: "talk",
     name: { de: "Sprechpartnerin sein", en: "Be a speaking partner" },
     who: {
-      de: "Sie sprechen Mundart und haben gelegentlich eine halbe Stunde.",
+      de: "Du sprichst Mundart und hast gelegentlich eine halbe Stunde.",
       en: "You speak dialect and have half an hour now and then.",
     },
     ask: {
-      de: "An einer Sprechrunde teilnehmen: eine kleine Gruppe, ein Thema, ein Termin. Sie sprechen einfach, wie Sie sprechen.",
+      de: "An einer Sprechrunde teilnehmen: eine kleine Gruppe, ein Thema, ein Termin. Du sprichst einfach, wie du sprichst.",
       en: "Join a speaking round: a small group, a topic, a time. You simply talk the way you talk.",
     },
     why: {
@@ -124,7 +124,7 @@ export const ROLES: readonly Role[] = [
       en: "The speaking loop in Heidi deliberately ends not in a score but in a room with other people — because that is where a language is spoken. A score is what a product offers instead of that.",
     },
     today: {
-      de: "Gebaut: Runden, Themen, Anmeldungen und Anwesenheit. Eröffnen Sie eine Runde oder tragen Sie sich ein.",
+      de: "Gebaut: Runden, Themen, Anmeldungen und Anwesenheit. Eröffne eine Runde oder trag dich ein.",
       en: "Built: rounds, topics, sign-ups and attendance. Open a round or sign up for one.",
     },
     segment: "speaking",
@@ -133,11 +133,11 @@ export const ROLES: readonly Role[] = [
     id: "teach",
     name: { de: "Unterrichten", en: "Teach" },
     who: {
-      de: "Sie unterrichten Deutsch oder Mundart, freiberuflich oder an einer Sprachschule.",
+      de: "Du unterrichtest Deutsch oder Mundart, freiberuflich oder an einer Sprachschule.",
       en: "You teach German or dialect, freelance or at a language school.",
     },
     ask: {
-      de: "Sagen Sie uns, was Sie anbieten und was Ihre Lernenden hier brauchen würden. Wir bauen keinen Marktplatz gegen Sie, sondern das Material darunter.",
+      de: "Sag uns, was du anbietest und was deine Lernenden hier brauchen würden. Wir bauen keinen Marktplatz gegen dich, sondern das Material darunter.",
       en: "Tell us what you offer and what your learners would need here. We are not building a marketplace against you — we are building the material underneath.",
     },
     why: {
@@ -160,7 +160,7 @@ export const ROLES: readonly Role[] = [
  * groups and rounds are open, and the rest depends on who joins.
  */
 export const LEARNER_NOTE: Copy = {
-  de: "Als Lernende können Sie heute schon eine Gruppe aufmachen und einen Link weitergeben, und Sie können sich für eine Sprechrunde eintragen. Beides funktioniert ab null Mitgliedern — es wird nur besser, wenn oben jemand zusagt.",
+  de: "Als Lernende kannst du heute schon eine Gruppe aufmachen und einen Link weitergeben, und du kannst dich für eine Sprechrunde eintragen. Beides funktioniert ab null Mitgliedern — es wird nur besser, wenn oben jemand zusagt.",
   en: "As a learner you can already open a group and pass on a link, and you can sign up for a speaking round. Both work from zero members — they only get better when somebody above says yes.",
 };
 

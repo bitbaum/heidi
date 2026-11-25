@@ -163,7 +163,7 @@ export function WarmupSession({
       <SessionFrame
         t={sessionT}
         closeHref={closeHref}
-        progress={{ at: Math.min(answers.length, LENGTH - 1), total: LENGTH, label: progress }}
+        progress={{ n: Math.min(answers.length + 1, LENGTH), done: Math.min(answers.length, LENGTH - 1), total: LENGTH, label: progress }}
         scrollKey={item.id}
       >
         {/* The bar above counts to eight; the bonus line is the one it cannot say. */}

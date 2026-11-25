@@ -145,11 +145,7 @@ export default async function OrganisationsPage({
                   <Link
                     href={`${base}?sector=${sector.id}`}
                     aria-current={current ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-control border px-4 text-sm font-medium ${
-                      current
-                        ? "border-action bg-action text-on-action"
-                        : "border-border-strong text-fg-primary hover:bg-surface-raised"
-                    }`}
+                    className="choice inline-flex min-h-11 items-center px-4 text-sm font-medium"
                   >
                     {sector.name[lang]}
                   </Link>
