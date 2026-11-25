@@ -162,24 +162,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           />
         </div>
         {/* THE OTHER WAYS IN, as one list. They were two buttons and a box —
-            three shapes for three things of the same kind, the first of them
-            a second black button a thumb's width under the first. One card,
-            three rows, each a whole-row target. */}
+            three shapes for things of the same kind, the first of them a
+            second black button a thumb's width under the first. One card,
+            each row a whole-row target. Practice is not a row here: «Üben» is
+            in the bar at the foot of every screen, and a third door to the
+            same room on one page is how a page stops saying where to start. */}
         <div className="lg:col-start-1 lg:row-start-2">
           <ul className="card max-w-measure divide-y divide-border-subtle">
-            {[
-              { to: href(locale, "situations"), title: t.ctaSituations },
-              { to: href(locale, "practice"), title: dict.nav.practice },
-            ].map((way) => (
-              <li key={way.to}>
-                <Link href={way.to} className="group flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-surface-raised">
-                  <span className="min-w-0 font-medium text-fg-primary">{way.title}</span>
-                  <span aria-hidden="true" className="shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fg-primary">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
+            <li>
+              <Link href={href(locale, "situations")} className="group flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-surface-raised">
+                <span className="min-w-0 font-medium text-fg-primary">{t.ctaSituations}</span>
+                <span aria-hidden="true" className="shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fg-primary">
+                  →
+                </span>
+              </Link>
+            </li>
             <li>
               {/* The third way in, for somebody who does not have a message to
                   paste yet: find out what already lands. See `warmup-invite.tsx`. */}
