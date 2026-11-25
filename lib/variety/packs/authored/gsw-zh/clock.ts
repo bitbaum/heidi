@@ -1,4 +1,4 @@
-import type { ClockTemplate, LineRef, Written } from "../template.ts";
+import type { ClockTemplate, LineRef, Written } from "../../../../domain/practice/templates/template.ts";
 
 /**
  * "What time is that? How much is that?" — said in Zurich German, answered

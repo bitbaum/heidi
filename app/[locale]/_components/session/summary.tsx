@@ -13,10 +13,12 @@ import type { Difficulty } from "@/lib/domain/practice/difficulty";
 import type { SavedSession, SittingPlan } from "@/lib/domain/practice/resume";
 import { NEW_SHOWN, newlyMet, takeaway, type Catalog } from "@/lib/domain/practice/round";
 import { summarise } from "@/lib/domain/practice/session";
+import { shownText } from "@/lib/domain/meaning/meaning";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Actions, PRIMARY, SECONDARY } from "../exercises/actions";
 import { Trace } from "../exercises/chrome";
 import { Meaning } from "../meaning";
+import { useMeaning } from "../use-meaning";
 import { SittingCelebration } from "../sitting-celebration";
 import { useMemoryView } from "../sync-stores";
 import { CourseProgress } from "./course-progress";
@@ -82,6 +84,9 @@ export function Summary({
   const isNew = [...plan.fresh, ...plan.beyond];
   const met = newlyMet(session, outcomes, isNew);
   const learned = takeaway(session, outcomes, isNew);
+  /** The takeaway is one sentence, so its meaning goes through the same rule as a string. */
+  const { show } = useMeaning();
+  const learnedGerman = learned ? shownText(show(learned.german)) : "";
   const nearlyDone = Boolean(widenHref && scopeLabel) && plan.left < size;
 
   /**
@@ -116,7 +121,7 @@ export function Summary({
       {learned && (
         <Section title={f.learnedTitle}>
           <p className="mb-0 max-w-measure wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
-            {fill(f.learned, learned)}
+            {fill(f.learned, { ...learned, german: learnedGerman })}
           </p>
         </Section>
       )}
@@ -130,7 +135,7 @@ export function Summary({
                   {entry.dialect}
                 </span>
                 {entry.german && (
-                  <span lang="de" className="wrap-anywhere text-base text-fg-secondary">
+                  <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
                     <Meaning text={entry.german} />
                   </span>
                 )}
@@ -149,7 +154,7 @@ export function Summary({
                   {recapOf(item).dialect}
                 </span>
                 {recapOf(item).german && (
-                  <span lang="de" className="wrap-anywhere text-base text-fg-secondary">
+                  <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
                     <Meaning text={recapOf(item).german!} />
                   </span>
                 )}

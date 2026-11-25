@@ -1,6 +1,6 @@
 import { caller } from "../../../../../../lib/domain/speaking/session.ts";
 import { addInterest, removeInterest, topicExists } from "../../../../../../lib/domain/speaking/store.ts";
-import { callerKey, speakingWrite, tooMany } from "../../../../../../lib/domain/limits.ts";
+import { allow, speakingWrite, tooMany } from "../../../../../../lib/domain/limits.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 }
 
 async function setInterest(request: Request, params: Promise<{ id: string }>, wanted: boolean) {
-  const allowed = speakingWrite.check(callerKey(request, "speaking-interest"));
+  const allowed = await allow(speakingWrite, request, "speaking-interest");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();

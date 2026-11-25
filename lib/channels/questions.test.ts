@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { QUESTION_SET_VERSION, copyFault, decodeQuestionSet, fuller, parseQuestions, questionsPrompt, withoutCopies } from "./questions.ts";
 import { acceptedLanguages, allowAutomatic, questionLanguage } from "./accepted.ts";
 import { VARIETY } from "../variety/active.ts";
+import { DEFAULT_COURSE } from "../course/registry.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
 import { UKRAINIAN } from "../variety/packs/uk.ts";
 
@@ -145,6 +146,14 @@ describe("what was stored before", () => {
 
   test("a set written for another variety is not this one's", () => {
     assert.equal(decodeQuestionSet(stored, LINES.length, { scope: "full", variety: "yy" }), null);
+  });
+
+  test("a set stored under the pack's tag is the course's set: it is not written again for a rename", () => {
+    const tagged = { ...stored!, variety: DEFAULT_COURSE.pack };
+    const read = decodeQuestionSet(tagged, LINES.length, { scope: "full", variety: DEFAULT_COURSE.id });
+    assert.equal(read?.variety, DEFAULT_COURSE.id);
+    assert.equal(read?.detail.length, stored!.detail.length);
+    assert.equal(decodeQuestionSet({ ...stored!, variety: DEFAULT_COURSE.id }, LINES.length, { scope: "full", variety: DEFAULT_COURSE.id })?.variety, DEFAULT_COURSE.id);
   });
 
   test("a stored gist set never yields detail questions, whatever the row holds", () => {

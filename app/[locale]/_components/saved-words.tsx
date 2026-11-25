@@ -8,6 +8,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { useSaved } from "./use-saved";
 import { CowMark } from "./cow-mark";
 import { DISPLAY } from "@/lib/variety/display";
+import { Meaning } from "./meaning";
 
 /**
  * The words a learner kept, on the page that promised them.
@@ -97,8 +98,8 @@ export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Loca
               <p lang={DISPLAY.tag} className="font-heading text-xl leading-tight tracking-display text-dialect">
                 {w.target}
               </p>
-              <p lang="de" className="mt-0.5 text-base leading-snug text-fg-secondary">
-                {w.bridge}
+              <p lang={DISPLAY.bridgeTag} className="mt-0.5 text-base leading-snug text-fg-secondary">
+                <Meaning text={w.bridge} />
               </p>
               {/* CLAMPED, NOT TRUNCATED. `truncate` is one line and an
                   ellipsis, with the rest of the sentence behind `title` — and

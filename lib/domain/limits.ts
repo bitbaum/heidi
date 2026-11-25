@@ -1,4 +1,8 @@
-import { clientIp, slidingWindow, toHeaders, type LimitResult } from "@bitbaum/limitkit";
+import { clientIp, slidingWindow, toHeaders, type Limiter, type LimitResult, type LimitRule } from "@bitbaum/limitkit";
+import { ACTIVE_COURSE } from "../course/registry.ts";
+import { dbConfigured } from "../db/index.ts";
+import { run } from "../db/run.ts";
+import { hit, sweep, sweepDue } from "./limit-counter.ts";
 import { PASS_CHAT_MULTIPLIER } from "../config/payments.ts";
 
 /**
@@ -14,6 +18,16 @@ import { PASS_CHAT_MULTIPLIER } from "../config/payments.ts";
  */
 
 /**
+ * A limit: its rule, and the in-memory window that counts callers nobody
+ * knows. Which store counts a given request is `allow`'s decision, below.
+ */
+export type Limit = { rule: LimitRule; memory: Limiter };
+
+function limit(rule: LimitRule): Limit {
+  return { rule, memory: slidingWindow(rule) };
+}
+
+/**
  * The assistant. Each call spends from a shared free-tier budget that is the
  * same pool every other visitor draws on — so the ceiling protects other
  * learners, not the server.
@@ -21,7 +35,7 @@ import { PASS_CHAT_MULTIPLIER } from "../config/payments.ts";
  * Generous on purpose: a real conversation is a dozen turns, and someone
  * working through a long WhatsApp thread should never meet this.
  */
-export const chat = slidingWindow({ limit: 30, windowMs: 5 * 60_000 });
+export const chat = limit({ limit: 30, windowMs: 5 * 60_000 });
 
 /**
  * The connection probe. Tighter, because it makes a real outbound call per
@@ -29,7 +43,7 @@ export const chat = slidingWindow({ limit: 30, windowMs: 5 * 60_000 });
  * that could be pointed at a vendor to test stolen credentials in bulk.
  * Nobody legitimately needs more than a few attempts to paste a key correctly.
  */
-export const modelCheck = slidingWindow({ limit: 6, windowMs: 5 * 60_000 });
+export const modelCheck = limit({ limit: 6, windowMs: 5 * 60_000 });
 
 /**
  * Dictation that falls back to the server.
@@ -40,7 +54,7 @@ export const modelCheck = slidingWindow({ limit: 6, windowMs: 5 * 60_000 });
  * bandwidth as well as budget. Enough for a long conversation dictated a
  * sentence at a time; nowhere near enough to transcribe a podcast.
  */
-export const dictation = slidingWindow({ limit: 20, windowMs: 5 * 60_000 });
+export const dictation = limit({ limit: 20, windowMs: 5 * 60_000 });
 
 /**
  * Lines read aloud by the server voice (`/api/speak`), for a device with no
@@ -50,15 +64,15 @@ export const dictation = slidingWindow({ limit: 20, windowMs: 5 * 60_000 });
  * still count here, so the limit is about the caller, not the bill.
  */
 /** Each one mints a real invoice through the payee's wallet. */
-export const payCheckout = slidingWindow({ limit: 6, windowMs: 10 * 60_000 });
+export const payCheckout = limit({ limit: 6, windowMs: 10 * 60_000 });
 
 /**
  * The chat allowance of somebody holding a pass (`PASS_CHAT_MULTIPLIER` times
  * the open one). The one thing a pass changes.
  */
-export const chatWithPass = slidingWindow({ limit: 30 * PASS_CHAT_MULTIPLIER, windowMs: 5 * 60_000 });
+export const chatWithPass = limit({ limit: 30 * PASS_CHAT_MULTIPLIER, windowMs: 5 * 60_000 });
 
-export const speak = slidingWindow({ limit: 40, windowMs: 5 * 60_000 });
+export const speak = limit({ limit: 40, windowMs: 5 * 60_000 });
 
 /**
  * Sentences generated for a word somebody just kept.
@@ -69,7 +83,7 @@ export const speak = slidingWindow({ limit: 40, windowMs: 5 * 60_000 });
  * row. Rationing it at chat rates would punish exactly the behaviour the
  * feature exists to encourage.
  */
-export const example = slidingWindow({ limit: 60, windowMs: 5 * 60_000 });
+export const example = limit({ limit: 60, windowMs: 5 * 60_000 });
 
 /**
  * Making and joining study groups.
@@ -81,7 +95,7 @@ export const example = slidingWindow({ limit: 60, windowMs: 5 * 60_000 });
  *
  * Nowhere near what a person does — you make a study group about once.
  */
-export const groupWrite = slidingWindow({ limit: 20, windowMs: 10 * 60_000 });
+export const groupWrite = limit({ limit: 20, windowMs: 10 * 60_000 });
 
 /**
  * Posting into a group.
@@ -90,7 +104,7 @@ export const groupWrite = slidingWindow({ limit: 20, windowMs: 10 * 60_000 });
  * wake Heidi, which spends from the same shared budget, and a group has
  * several people drawing on it at once.
  */
-export const groupMessage = slidingWindow({ limit: 40, windowMs: 5 * 60_000 });
+export const groupMessage = limit({ limit: 40, windowMs: 5 * 60_000 });
 
 /**
  * Private conversations: creating, renaming, deleting.
@@ -99,7 +113,7 @@ export const groupMessage = slidingWindow({ limit: 40, windowMs: 5 * 60_000 });
  * or a university shares one address, and rate-limiting a signed-in person by
  * their neighbours' traffic is a limit on the wrong thing.
  */
-export const conversationWrite = slidingWindow({ limit: 40, windowMs: 10 * 60_000 });
+export const conversationWrite = limit({ limit: 40, windowMs: 10 * 60_000 });
 
 /**
  * Posting into a private conversation.
@@ -107,7 +121,7 @@ export const conversationWrite = slidingWindow({ limit: 40, windowMs: 10 * 60_00
  * The same ceiling as the solo chat, because it is the same act — the only
  * difference is that the server now remembers it.
  */
-export const conversationMessage = slidingWindow({ limit: 30, windowMs: 5 * 60_000 });
+export const conversationMessage = limit({ limit: 30, windowMs: 5 * 60_000 });
 
 /**
  * Proposing topics, opening rounds, saying you will come.
@@ -117,7 +131,7 @@ export const conversationMessage = slidingWindow({ limit: 30, windowMs: 5 * 60_0
  * see, so a script filling it with rounds is defacement rather than cost. You
  * propose a topic roughly never; twenty in ten minutes is already generous.
  */
-export const speakingWrite = slidingWindow({ limit: 20, windowMs: 10 * 60_000 });
+export const speakingWrite = limit({ limit: 20, windowMs: 10 * 60_000 });
 
 /**
  * One comment on one spoken take.
@@ -127,13 +141,18 @@ export const speakingWrite = slidingWindow({ limit: 20, windowMs: 10 * 60_000 })
  * never reaches this — only the sentence the learner confirmed — so it costs
  * no more than any other turn.
  */
-export const speakingTake = slidingWindow({ limit: 30, windowMs: 5 * 60_000 });
+export const speakingTake = limit({ limit: 30, windowMs: 5 * 60_000 });
 
 /**
  * The dialect checker. Pure, local, costs nothing but CPU — so this is only
  * about not letting one client monopolise the box.
  */
-export const dialectCheck = slidingWindow({ limit: 120, windowMs: 60_000 });
+export const dialectCheck = limit({ limit: 120, windowMs: 60_000 });
+
+/** The key of a signed-in caller: the limit's purpose, the course, the account. */
+export function actorKey(actorId: string, prefix: string): string {
+  return `${prefix}:${ACTIVE_COURSE.id}:${actorId}`;
+}
 
 /**
  * Identify the caller.
@@ -142,23 +161,79 @@ export const dialectCheck = slidingWindow({ limit: 120, windowMs: 60_000 });
  * forwarded headers — which is also why this is a rate limit and not a
  * security boundary: a header can be forged. It exists to stop accidental and
  * casual abuse from spending a budget shared with everybody else.
- */
-/**
- * Identify a SIGNED-IN caller by who they are.
  *
- * `clientIp` is the right key for an anonymous route and the wrong one here:
- * everyone behind one office NAT shares an address, so an IP limit on a
- * signed-in feature rations a person by their colleagues' traffic.
+ * The key of everybody who is not signed in: the purpose and the address.
  */
-export function actorKey(actorId: string, prefix: string): string {
-  return `${prefix}:actor:${actorId}`;
-}
-
 export function callerKey(request: Request, prefix: string): string {
   return `${prefix}:${clientIp(request.headers) ?? "unknown"}`;
 }
 
-/** A 429 that says how long to wait, in the shape every client already reads. */
+/**
+ * WHO COUNTS WHERE, and why it is two stores.
+ *
+ * A SIGNED-IN caller is counted in Postgres, by account and course
+ * (`limit-counter.ts`). The allowance is theirs: it does not reset when the
+ * app is deployed, it is the same on their phone and their laptop, and it is
+ * not shared with the forty other people behind one care home's address.
+ *
+ * AN ANONYMOUS caller is counted in memory, by address, as before. That is a
+ * decision and not a leftover. The keys of anonymous traffic are addresses,
+ * which strangers can mint without end, and a database write per request
+ * from an address nobody knows is a way to make a small shared Postgres do
+ * work on a stranger's behalf. Counted in memory, the worst a flood does is
+ * evict an old bucket (limitkit's store is bounded). The cost is the known
+ * one: an anonymous allowance starts again after a deploy. It exists to blunt
+ * scripts, and a script gains one window by it.
+ *
+ * THE COST: one statement per limited request for a signed-in caller, none
+ * for anybody else. Knowing that a caller is signed in is the session read
+ * the route makes anyway (`auth()` reads it once per request); it is skipped
+ * entirely when the request carries no session cookie, and it is itself
+ * rationed per address, so a made-up cookie cannot be used to make the
+ * database look up sessions without limit.
+ *
+ * IF THE DATABASE CANNOT ANSWER the caller is counted in memory under the
+ * same key. A limit that fails open would make an outage the moment every
+ * ceiling disappears; one that fails shut would turn it into a lock-out.
+ */
+export async function allow(of: Limit, request: Request, purpose: string, actorId?: string | null): Promise<LimitResult>;
+/** For code that already knows the account and holds no request. */
+export async function allow(of: Limit, request: null, purpose: string, actorId: string): Promise<LimitResult>;
+export async function allow(of: Limit, request: Request | null, purpose: string, actorId?: string | null): Promise<LimitResult> {
+  const account = actorId ?? (request ? await signedIn(request) : null);
+  if (!account) return of.memory.check(request ? callerKey(request, purpose) : `${purpose}:unknown`);
+  const key = actorKey(account, purpose);
+  if (!dbConfigured()) return of.memory.check(key);
+  try {
+    const result = await hit(run, of.rule, key);
+    if (sweepDue(swept, Date.now())) void sweep(run).catch(() => undefined);
+    return result;
+  } catch (error) {
+    console.error("[limits] the counter could not be reached; counting in memory", { purpose, error: (error as Error).name });
+    return of.memory.check(key);
+  }
+}
+
+/** When this process last swept old counters (`sweepDue`). */
+const swept = { last: 0 };
+
+/** Session lookups one address may cause: far above any honest use, far below a flood. */
+const sessionLookups = limit({ limit: 300, windowMs: 5 * 60_000 });
+
+const SESSION_COOKIE = /session_token=/;
+
+/** The account behind a request, or null: no cookie, no accounts, or no session. */
+async function signedIn(request: Request): Promise<string | null> {
+  if (!dbConfigured() || !SESSION_COOKIE.test(request.headers.get("cookie") ?? "")) return null;
+  if (!sessionLookups.memory.check(callerKey(request, "session")).allowed) return null;
+  try {
+    const { auth, authEnabled } = await import("../auth/index.ts");
+    return authEnabled ? ((await auth())?.actorId ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function tooMany(result: LimitResult): Response {
   return Response.json(
     { error: "Too many requests. Give it a moment.", operator: false },
@@ -170,13 +245,13 @@ export function tooMany(result: LimitResult): Response {
  * Progress sync. A device pushes a few seconds after practice and pulls every
  * few minutes; this is room for several devices at once and nothing more.
  */
-export const progressSync = slidingWindow({ limit: 60, windowMs: 5 * 60_000 });
+export const progressSync = limit({ limit: 60, windowMs: 5 * 60_000 });
 
 /**
  * Saving the site language. One write per click in a language menu — nobody
  * changes language thirty times in ten minutes on purpose.
  */
-export const preferenceWrite = slidingWindow({ limit: 30, windowMs: 10 * 60_000 });
+export const preferenceWrite = limit({ limit: 30, windowMs: 10 * 60_000 });
 
 /**
  * Following a channel. One follow resolves a handle against YouTube and reads
@@ -184,14 +259,14 @@ export const preferenceWrite = slidingWindow({ limit: 30, windowMs: 10 * 60_000 
  * like every signed-in write. Twenty in ten minutes is a whole afternoon of
  * curating; a script hits it in a second.
  */
-export const channelWrite = slidingWindow({ limit: 20, windowMs: 10 * 60_000 });
+export const channelWrite = limit({ limit: 20, windowMs: 10 * 60_000 });
 
 /**
  * Fetching or pasting a video's transcript. A fetch is two requests to
  * YouTube; a paste is a few kilobytes written once per video. Shared by the
  * people following the channel, so one person doing it is enough for all.
  */
-export const videoTranscript = slidingWindow({ limit: 20, windowMs: 10 * 60_000 });
+export const videoTranscript = limit({ limit: 20, windowMs: 10 * 60_000 });
 
 /**
  * Writing the questions for a video SPENDS A MODEL CALL from the shared free
@@ -200,10 +275,10 @@ export const videoTranscript = slidingWindow({ limit: 20, windowMs: 10 * 60_000 
  * ceiling is low on purpose: ten new videos in ten minutes is not a person
  * learning, it is a loop.
  */
-export const videoQuestions = slidingWindow({ limit: 10, windowMs: 10 * 60_000 });
+export const videoQuestions = limit({ limit: 10, windowMs: 10 * 60_000 });
 
 /** Turning notifications on or off in a browser. A handful per device. */
-export const pushWrite = slidingWindow({ limit: 20, windowMs: 10 * 60_000 });
+export const pushWrite = limit({ limit: 20, windowMs: 10 * 60_000 });
 
 /**
  * A thumb under an answer.
@@ -212,14 +287,14 @@ export const pushWrite = slidingWindow({ limit: 20, windowMs: 10 * 60_000 });
  * account, like the chat it sits under. Thirty in five minutes is somebody
  * rating every answer of a long conversation; a script hits it in a second.
  */
-export const chatFeedback = slidingWindow({ limit: 30, windowMs: 5 * 60_000 });
+export const chatFeedback = limit({ limit: 30, windowMs: 5 * 60_000 });
 
 /**
  * Heidi listening to a podcast's opening minutes herself. Audio seconds on
  * the shared speech tier, once per episode for everybody who follows the
  * show — six in ten minutes is a person opening episodes, not a loop.
  */
-export const episodeTranscribe = slidingWindow({ limit: 6, windowMs: 10 * 60_000 });
+export const episodeTranscribe = limit({ limit: 6, windowMs: 10 * 60_000 });
 
 /**
  * "Tell me when this language is ready" (`/api/languages/interest`).
@@ -228,4 +303,4 @@ export const episodeTranscribe = slidingWindow({ limit: 6, windowMs: 10 * 60_000
  * tight: a person asks for one to five languages once; a script filling the
  * list with other people's addresses is the thing to stop.
  */
-export const languageInterest = slidingWindow({ limit: 6, windowMs: 10 * 60_000 });
+export const languageInterest = limit({ limit: 6, windowMs: 10 * 60_000 });

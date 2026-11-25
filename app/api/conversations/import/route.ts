@@ -4,7 +4,7 @@ import { appendMessage, countFor, createConversation } from "../../../../lib/dom
 import { decodeAnswer } from "../../../../lib/domain/chat/answer.ts";
 import { HEIDI_ID } from "../../../../lib/domain/chat/types.ts";
 import { DEFAULT_LOCALE, isLocale } from "../../../../lib/i18n/locales.ts";
-import { callerKey, conversationWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, conversationWrite, tooMany } from "../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -31,7 +31,7 @@ const chatFeature = { name: "The chat history", toDo: "to keep your conversation
  * localStorage, which is a place anyone can edit with a dev console.
  */
 export async function POST(request: Request) {
-  const allowed = conversationWrite.check(callerKey(request, "conversation-import"));
+  const allowed = await allow(conversationWrite, request, "conversation-import");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await requireActor(chatFeature);

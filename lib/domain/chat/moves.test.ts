@@ -218,3 +218,14 @@ describe("the reply offer does not depend on the model remembering", () => {
     assert.ok(!result.some((m) => m.id === "grammar"));
   });
 });
+
+test("the variety axis is the pack's: a bridge declares it, and a pack that declares none has only the tones", async () => {
+  const { TONE_AXES } = await import("./moves.ts");
+  const { bridgeAxes } = await import("../../variety/pack.ts");
+  const { VARIETY } = await import("../../variety/active.ts");
+  const { UKRAINIAN } = await import("../../variety/packs/uk.ts");
+  assert.deepEqual([...REPHRASE_AXES], [...TONE_AXES, ...bridgeAxes(VARIETY)]);
+  assert.deepEqual(bridgeAxes(UKRAINIAN), []);
+  assert.deepEqual(bridgeAxes({ bridges: [{ tag: "x", name: "X", relation: "sibling", rephraseAs: "written" }, { tag: "y", name: "Y", relation: "roof", rephraseAs: "written" }] }), ["written"]);
+  for (const axis of bridgeAxes(VARIETY)) assert.ok(!(TONE_AXES as readonly string[]).includes(axis), `${axis} is already a tone`);
+});

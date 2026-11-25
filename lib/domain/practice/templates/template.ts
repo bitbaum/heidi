@@ -12,14 +12,15 @@ import { QUESTION_OPTIONS, type ItemSource, type LessonId, type QuestionItem, ty
  * replies do NOT fit, and "what does she mean" needs somebody to write the
  * wrong readings a German reader actually makes. Before this file each such
  * question would have been a new kind — a type, a generator, a view, a
- * keyboard handler. Now it is one of the records below, in `authored/`, and it
+ * keyboard handler. Now it is one of the records below, kept with its pack
+ * in `lib/variety/packs/authored/<pack>/` (`lib/variety/authored.ts`), and it
  * reaches `/practice`, the test run, the learner model and the explanation
  * panel through the same registry every other kind uses.
  *
  * HOW TO ADD A QUESTION (the whole procedure):
  *
- *   1. Open the file in `authored/` for the kind — `reply.ts`, `gist.ts`,
- *      `transform.ts`, `clock.ts` — and append a record. Point at lines the
+ *   1. Open the pack's file for the kind in `lib/variety/packs/authored/<pack>/`
+ *      — `reply.ts`, `gist.ts`, `transform.ts`, `clock.ts` — and append a record. Point at lines the
  *      packs already have (`{ scene, line }`, `{ topic, example }`) whenever
  *      you can: those are gated, sourced and translated already. Write a new
  *      Zurich sentence only as `{ target, bridge, cite }`.

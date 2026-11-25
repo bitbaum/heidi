@@ -13,7 +13,7 @@ import {
   MAX_AHEAD_MS,
 } from "./rules.ts";
 import { CIRCLE_CAPACITY, MAX_PITCH_LENGTH, MAX_TITLE_LENGTH, WEBINAR_CAPACITY } from "./types.ts";
-import { DEFAULT_TIME_ZONE } from "./schedule.ts";
+import { SITE_TIME_ZONE as DEFAULT_TIME_ZONE } from "../../config/site.ts";
 
 const NOW = new Date("2026-09-17T12:00:00.000Z");
 

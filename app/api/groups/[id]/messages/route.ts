@@ -6,9 +6,10 @@ import { HEIDI_ID } from "../../../../../lib/domain/groups/types.ts";
 import { respondInThread } from "../../../../../lib/domain/chat/respond.ts";
 import { redact } from "../../../../../lib/domain/model/byok.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../../lib/i18n/locales.ts";
-import { callerKey, groupMessage, tooMany } from "../../../../../lib/domain/limits.ts";
+import { allow, groupMessage, tooMany } from "../../../../../lib/domain/limits.ts";
 import type { ChatMessage } from "../../../../../lib/domain/chat/types.ts";
 import type { GroupMessage } from "../../../../../lib/domain/groups/types.ts";
+import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -86,7 +87,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
  * to each other is not an invitation. So most posts here cost nothing.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = groupMessage.check(callerKey(request, "group-message"));
+  const allowed = await allow(groupMessage, request, "group-message");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();
@@ -151,6 +152,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // redact(): a vendor error can echo the request, and the request may have
     // carried somebody's key.
     console.error("[heidi/groups]", redact(error instanceof Error ? error.message : String(error)));
+    void reportServerError("/api/groups/[id]/messages", error);
   }
 
   return Response.json({ messages: reply ? [mine, reply] : [mine] }, { status: 201 });

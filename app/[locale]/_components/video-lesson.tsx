@@ -5,6 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
 import { DISPLAY } from "@/lib/variety/display";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { pickClip } from "@/lib/channels/clip";
 import { keyWords } from "@/lib/channels/keywords";
 import { BLANK, missed as missedLines, reduce, resume, tally, toRecord, transcriptVisible, type LessonEvent, type LessonShape, type LessonState } from "@/lib/channels/lesson";
@@ -81,7 +82,7 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
       const next = reduce(state, event, withShape);
       if (next === state) return;
       setLocal(next);
-      writeRecord(video.id, { ...toRecord(next), at: new Date().toISOString(), variety: DISPLAY.tag });
+      writeRecord(video.id, { ...toRecord(next), at: new Date().toISOString(), variety: ACTIVE_COURSE.id });
       if (next.stage === "done" && state.stage !== "done") recordPractice();
     },
     [state, shape, video.id],

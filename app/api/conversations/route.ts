@@ -2,7 +2,7 @@ import { requireActor } from "../../../lib/domain/actor.ts";
 import { mayCreate } from "../../../lib/domain/conversations/rules.ts";
 import { conversationsFor, countFor, createConversation } from "../../../lib/domain/conversations/store.ts";
 import { DEFAULT_LOCALE, isLocale } from "../../../lib/i18n/locales.ts";
-import { callerKey, conversationWrite, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, conversationWrite, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -21,7 +21,7 @@ export async function GET() {
 
 /** Start a conversation. Empty — the first message names it. */
 export async function POST(request: Request) {
-  const allowed = conversationWrite.check(callerKey(request, "conversation-create"));
+  const allowed = await allow(conversationWrite, request, "conversation-create");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await requireActor(chatFeature);

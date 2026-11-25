@@ -82,7 +82,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "french",
             title: "Dasselbe für Französisch",
-            line: "Derselbe Bau, ein anderes Sprachpaket und ein anderer Name — für alle, die in der Romandie arbeiten. Danach Ukrainisch.",
+            line: "Derselbe Bau, eine andere Sprache und ein anderer Name — für alle, die in der Romandie arbeiten. Danach Ukrainisch.",
           },
           {
             id: "listening-lab",
@@ -152,7 +152,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "french",
             title: "The same for French",
-            line: "The same build, another language pack and another name — for everyone who works in Romandie. Ukrainian after that.",
+            line: "The same build, another language and another name — for everyone who works in Romandie. Ukrainian after that.",
           },
           {
             id: "listening-lab",

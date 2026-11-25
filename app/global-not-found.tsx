@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "@bitbaum/design-tokens/composition.css";
 import { getDictionary } from "@/lib/i18n";
-import { LOCALES } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n/locales";
 import { LocalizedNotFound } from "./not-found-body";
 
 export const metadata: Metadata = { title: "404 · Heidi", robots: { index: false, follow: false } };
@@ -25,7 +25,7 @@ export default function GlobalNotFound() {
     }),
   );
   return (
-    <html lang="de">
+    <html lang={DEFAULT_LOCALE}>
       <body>
         <LocalizedNotFound words={words} />
       </body>

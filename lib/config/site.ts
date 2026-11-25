@@ -54,3 +54,11 @@ export const SOURCE_URL = "https://github.com/bitbaum/heidi";
  * speaks when addressed, and people address it by this name.
  */
 export const ASSISTANT_NAME = "Heidi";
+
+/**
+ * Where this deployment is: the time zone a speaking round is scheduled in
+ * when its host's browser names none, and the one a time without a zone is
+ * read in. A fact about the deployment, so it is config; the schedule engine
+ * takes a zone as a parameter and names none itself.
+ */
+export const SITE_TIME_ZONE = "Europe/Zurich";

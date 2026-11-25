@@ -13,9 +13,9 @@ export function spokenFor(url: string, register: string | null, show?: { name: s
   const byRow = LISTENING_SOURCES.find((s) => (register && s.id === register) || same(s.url, url));
   if (byRow) return byRow.spoken;
   if (!show) return null;
-  const name = show.name.trim().toLocaleLowerCase("de");
+  const name = show.name.trim().toLowerCase();
   const hosts = [url, show.feedUrl].map(domainOf).filter(Boolean);
-  const byName = LISTENING_SOURCES.find((s) => s.name.trim().toLocaleLowerCase("de") === name && hosts.includes(domainOf(s.url)));
+  const byName = LISTENING_SOURCES.find((s) => s.name.trim().toLowerCase() === name && hosts.includes(domainOf(s.url)));
   return byName ? byName.spoken : null;
 }
 

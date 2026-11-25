@@ -14,6 +14,8 @@ import { SessionSettings } from "../../_components/session/settings";
 import { scopeName } from "../scope-name";
 import { modeLabels } from "../mode-label";
 import { pageMetadata } from "@/lib/config/seo";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { levelNames } from "@/lib/domain/practice/levels";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -139,7 +141,7 @@ export default async function PracticeSessionPage({
       scope={scope}
       beyondItems={itemsFor(adjacentPool(scope), mode, flow)}
       catalog={CATALOG}
-      levels={dict.progressBy.levels}
+      levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
     />

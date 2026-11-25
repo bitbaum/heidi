@@ -5,6 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { DISPLAY } from "@/lib/variety/display";
 import { useGrade, useReview } from "./use-review";
 import { sentenceFor } from "@/lib/domain/saved/context";
+import { Meaning } from "./meaning";
 
 /**
  * The review surface: one word, asked rather than shown.
@@ -96,7 +97,9 @@ export function ReviewPanel({ t }: { t: Dictionary["review"] }) {
 
         {revealed ? (
           <div className="mt-5 border-t border-border-subtle pt-4">
-            <p className="text-lg leading-snug text-fg-primary">{current.bridge}</p>
+            <p lang={DISPLAY.bridgeTag} className="text-lg leading-snug text-fg-primary">
+              <Meaning text={current.bridge} />
+            </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="button"

@@ -29,6 +29,7 @@
 import type { Delivery } from "@bitbaum/speechkit";
 import { decodeLadderTag, type LadderTag } from "./ladder.ts";
 import { decodeMeaning, type Meaning } from "./meaning.ts";
+import { DEFAULT_COURSE, courseOfStored, type CourseId } from "../../course/registry.ts";
 
 /**
  * One line, generously. A take is a thing you SAY in one breath-group or two,
@@ -52,7 +53,13 @@ export type Take = {
   roundId?: string | null;
   topicId?: string | null;
   /** The title, copied so a take still reads after the round is gone. */
-  about?: string;  /** Which variety was practised. Absent on a take from before it was kept. */
+  about?: string;
+  /**
+   * The course it was practice for (`lib/course/registry.ts`). Absent on a
+   * take from before courses, which reads as the default course.
+   */
+  course?: CourseId;
+  /** Which variety was practised. Absent on a take from before it was kept. */
   variety?: "target" | "bridge";
   /** The task it answered (`tasks.ts`); absent for free talk before tasks existed. */
   taskId?: string;
@@ -113,10 +120,14 @@ function decodeTake(value: unknown): Take | null {
  * What a take is tagged with since tasks and the ladder exist. All optional:
  * a take from before them stays untagged and is still a take.
  */
-function tagsOf(row: Record<string, unknown>): Pick<Take, "variety" | "taskId" | "ladder" | "meaning"> {
+function tagsOf(row: Record<string, unknown>): Pick<Take, "course" | "variety" | "taskId" | "ladder" | "meaning"> {
   const ladder = decodeLadderTag(row.ladder);
   const meaning = decodeMeaning(row.meaning);
+  // A course this build does not list is kept under its own name: the take is
+  // still the learner's, it is only not shown in another course.
+  const course = courseOfStored(row.course) ?? (typeof row.course === "string" && COURSE_NAME.test(row.course) ? row.course : null);
   return {
+    ...(course ? { course } : {}),
     ...(row.variety === "target" || row.variety === "bridge" ? { variety: row.variety } : {}),
     ...(typeof row.taskId === "string" && row.taskId && row.taskId.length <= 120 ? { taskId: row.taskId } : {}),
     ...(ladder ? { ladder } : {}),
@@ -159,6 +170,18 @@ function decodeDelivery(value: unknown): Delivery | null {
  * first and a bug that compared a take with itself would look exactly like a
  * learner who never improves.
  */
+const COURSE_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The course a take belongs to: the one it names, or the one every take was for before it named any. */
+export function courseOfTake(take: Pick<Take, "course">): CourseId {
+  return take.course ?? DEFAULT_COURSE.id;
+}
+
+/** The takes of one course, in the order they are stored. */
+export function takesOf(takes: Take[], course: CourseId): Take[] {
+  return takes.filter((take) => courseOfTake(take) === course);
+}
+
 export function previousTake(takes: Take[], id: string): Take | undefined {
   const index = takes.findIndex((t) => t.id === id);
   if (index < 0) return undefined;

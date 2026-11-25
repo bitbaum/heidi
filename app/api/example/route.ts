@@ -6,7 +6,8 @@ import { isKeepable } from "@/lib/domain/saved/collection";
 import { byokChain, readByok, redact } from "@/lib/domain/model/byok";
 import { extractJson } from "@/lib/domain/chat/parse";
 import { llmHealth } from "../chat/route";
-import { callerKey, example as exampleLimit, tooMany } from "@/lib/domain/limits";
+import { allow, example as exampleLimit, tooMany } from "@/lib/domain/limits";
+import { reportServerError } from "../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ const TIMEOUT_MS = 15_000;
  * lost by this route doing nothing.
  */
 export async function POST(request: Request) {
-  const allowed = exampleLimit.check(callerKey(request, "example"));
+  const allowed = await allow(exampleLimit, request, "example");
   if (!allowed.allowed) return tooMany(allowed);
 
   let body: unknown;
@@ -89,6 +90,7 @@ export async function POST(request: Request) {
     // redact(): a vendor error can echo the request, and the request may have
     // carried somebody's key.
     console.error("[heidi/example]", redact(error instanceof Error ? error.message : String(error)));
+    void reportServerError("/api/example", error);
     return Response.json({ examples: [] });
   }
 }

@@ -47,19 +47,24 @@ const EXEMPT = [
   // The seams: the one line each that says which pack this build teaches.
   "variety/active.ts",
   "situations/active.ts",
+  // The same seam for the hand-written questions: which pack's set is whose.
+  "variety/authored.ts",
   // The list of courses: an id and a pack tag each.
   "course/registry.ts",
 ];
 
+/**
+ * WHAT THE EXEMPTIONS ARE, so the list is not mistaken for a to-do list: the
+ * packs (the language; the hand-written questions moved in beside them on
+ * 2026-11-25, `variety/authored.ts`), the dictionaries (interface copy,
+ * which now includes the account and reminder mail), and the deployment's
+ * own facts (`config/`, `research/`, `essays/`, `geo/`, the listening
+ * register). None of them is engine code. The two seams and the registry are
+ * the single lines that say which pack this build teaches.
+ */
+
 /** Files and how many offending literals each may hold. Lower it when you fix one. */
-export const BASELINE: Record<string, number> = {
-  "domain/chat/moves.ts": 1,
-  "domain/practice/templates/authored/gist.ts": 5,
-  "domain/practice/templates/authored/reply.ts": 1,
-  "domain/practice/templates/authored/transform.ts": 9,
-  "domain/speaking/schedule.ts": 1,
-  "variety/prompt.ts": 2,
-};
+export const BASELINE: Record<string, number> = {};
 
 function sources(dir: string): string[] {
   const out: string[] = [];
@@ -104,20 +109,22 @@ export function leaks(): Record<string, string[]> {
  *     letters or longer («isch», «mir», «der», «Velo»). Exact, because short
  *     plain-letter words also occur inside ordinary English.
  *
- * Its exemptions are the first pass's plus the authored question templates,
- * which are a course's hand-written content that happens to live beside the
- * engine (`docs/clone-a-language-app.md` lists them as content).
+ * Its exemptions are the first pass's.
  */
-const FORMS_EXEMPT = [...EXEMPT, "domain/practice/templates/authored/"];
+const FORMS_EXEMPT = EXEMPT;
 
-/** Files and how many literals in the pack's language each may hold. It may only fall. */
+/**
+ * Files and how many literals in the pack's language each may hold. It may
+ * only fall. What is left is not the taught language at all, and each row
+ * says what it is:
+ */
 export const FORMS_BASELINE: Record<string, number> = {
-  // Account and reminder mail in the interface's German, not the taught variety.
-  "auth/mail-copy.ts": 2,
-  "mail/reminder-mail.ts": 1,
-  // A sentence recognisers invent over silence, in the bridge language.
+  // A sentence speech recognisers invent over silence. It is a fact about
+  // the recognisers, listed with the same sentence in five other languages,
+  // and matching it is how a hallucinated transcript is refused.
   "domain/chat/transcription.ts": 1,
-  // The navigation group `use`, spelled like a word the pack teaches.
+  // The navigation group `use`: an English identifier that happens to be
+  // spelled like a word the pack teaches.
   "i18n/routes.ts": 4,
 };
 

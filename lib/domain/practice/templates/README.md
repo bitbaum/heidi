@@ -3,12 +3,16 @@
 A new question is a record, not a feature. The full contract is the header of
 `template.ts`; this is the short version.
 
-| Kind        | File                    | The learner sees                       | Options          |
+The records are a course's content and live with its pack, in
+`lib/variety/packs/authored/<pack>/`; `lib/variety/authored.ts` hands the
+engine the set of the pack it runs. The files below are the Zurich course's.
+
+| Kind        | File (in `lib/variety/packs/authored/gsw-zh/`) | The learner sees | Options |
 | ----------- | ----------------------- | -------------------------------------- | ---------------- |
-| `reply`     | `authored/reply.ts`     | a heard line                           | 4 Zurich replies |
-| `gist`      | `authored/gist.ts`      | a heard line                           | 4 German readings |
-| `transform` | `authored/transform.ts` | a German sentence                      | 4 Zurich sentences, each meaning something else |
-| `clock`     | `authored/clock.ts`     | a time or price said in Zurich German  | 4 numbers        |
+| `reply`     | `reply.ts`     | a heard line                           | 4 Zurich replies |
+| `gist`      | `gist.ts`      | a heard line                           | 4 German readings |
+| `transform` | `transform.ts` | a German sentence                      | 4 Zurich sentences, each meaning something else |
+| `clock`     | `clock.ts`     | a time or price said in Zurich German  | 4 numbers        |
 | `meaning`   | generated (`../kinds/question.ts`) | a word in its sentence         | 4 glosses, the false friend's trap among them |
 
 ## Adding a question

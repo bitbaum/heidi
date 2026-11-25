@@ -79,7 +79,7 @@ export function GapTextView({ item, t, grammarT, situationsT, vocabularyT, learn
                   </>
                 )}
               </p>
-              <p lang="de" className="wrap-anywhere text-sm leading-snug text-fg-muted">
+              <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-sm leading-snug text-fg-muted">
                 <Meaning text={line.bridge} />
               </p>
             </li>

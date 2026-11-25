@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLive, nextSitting, nextSittings, wallClockIn, zonedToUtc, DEFAULT_TIME_ZONE } from "./schedule.ts";
+import { isLive, nextSitting, nextSittings, wallClockIn, zonedToUtc } from "./schedule.ts";
+import { SITE_TIME_ZONE as DEFAULT_TIME_ZONE } from "../../config/site.ts";
 
 const ZURICH = DEFAULT_TIME_ZONE;
 

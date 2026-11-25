@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { ACTIVE_COURSE, COURSES, DEFAULT_COURSE, courseById, parseScopedId, scopedId } from "./registry.ts";
+import { ACTIVE_COURSE, COURSES, DEFAULT_COURSE, courseById, courseOfStored, parseScopedId, scopedId } from "./registry.ts";
 import { COURSE, SHIPPED_PACKS, VARIETY, packOf } from "../variety/active.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { inCourse, packItems } from "../domain/practice/generate.ts";
@@ -64,5 +64,16 @@ describe("ids that are unique across courses", () => {
     const first = new Set(inCourse(DEFAULT_COURSE, bare).map((i) => i.id));
     for (const item of second) assert.ok(!first.has(item.id));
     assert.equal(second[0]!.kind, bare[0]!.kind);
+  });
+
+  test("a stored record's course: nothing is the default, a pack tag is its course, an unknown name is nobody's", () => {
+    assert.equal(courseOfStored(undefined), DEFAULT_COURSE.id);
+    assert.equal(courseOfStored(""), DEFAULT_COURSE.id);
+    for (const course of COURSES) {
+      assert.equal(courseOfStored(course.id), course.id);
+      assert.equal(courseOfStored(course.pack), course.id, "what the listening records named until 2026-11-25");
+    }
+    assert.equal(courseOfStored("xx"), null);
+    assert.equal(courseOfStored(7), null);
   });
 });

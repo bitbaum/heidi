@@ -1,7 +1,7 @@
 import { caller } from "../../../../../lib/domain/groups/session.ts";
 import { mayInvite } from "../../../../../lib/domain/groups/rules.ts";
 import { groupById, rotateInvite } from "../../../../../lib/domain/groups/store.ts";
-import { callerKey, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
+import { allow, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -41,7 +41,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 /** Rotate it. The only way to un-invite a link already sitting in a chat. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = groupWrite.check(callerKey(request, "group-invite"));
+  const allowed = await allow(groupWrite, request, "group-invite");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();

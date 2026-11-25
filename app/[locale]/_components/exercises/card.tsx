@@ -99,7 +99,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
         {turned ? (
           <>
             <p
-              lang={frontIsDialect ? "de" : DISPLAY.tag}
+              lang={frontIsDialect ? DISPLAY.bridgeTag : DISPLAY.tag}
               className="wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect sm:text-3xl"
             >
               {card.article && !frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
@@ -109,7 +109,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
                 losing the thing you were asked is how somebody ends up
                 marking a card they can no longer see the question for. */}
             <p
-              lang={frontIsDialect ? DISPLAY.tag : "de"}
+              lang={frontIsDialect ? DISPLAY.tag : DISPLAY.bridgeTag}
               className="wrap-anywhere text-base leading-relaxed text-fg-muted"
             >
               {card.article && frontIsDialect && <span>{card.article} </span>}
@@ -118,7 +118,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
           </>
         ) : (
           <p
-            lang={frontIsDialect ? DISPLAY.tag : "de"}
+            lang={frontIsDialect ? DISPLAY.tag : DISPLAY.bridgeTag}
             className="wrap-anywhere font-heading text-3xl font-semibold leading-snug tracking-display text-fg-primary sm:text-4xl"
           >
             {card.article && frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
@@ -137,7 +137,7 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
             {card.example.target}
           </span>
           <br />
-          <span lang="de" className="wrap-anywhere text-fg-muted">
+          <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-fg-muted">
             <Meaning text={card.example.bridge} />
           </span>
         </p>

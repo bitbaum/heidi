@@ -184,10 +184,13 @@ describe("every stored record type names its course", () => {
     "heidi.dictation.recogniser-dead.v1": "a fact about this browser",
     "heidi.chats": "conversations, kept by the chat package",
     "heidi.chat.open.v1": "which conversation is open",
-    // Owned by the speaking and listening code, which records the variety on
-    // each entry itself (an optional `variety` field) rather than by envelope.
-    "heidi.videos.v1": "names its variety per entry",
-    "heidi.takes.v1": "names its variety per entry",
+    // Owned by the speaking and listening code: one list for every course,
+    // each entry naming its course id itself (`course` on a take, `variety`
+    // on a listening record) rather than by envelope. An entry without one,
+    // or with the pack tag listening wrote before, is the default course's
+    // (`courseOfStored`).
+    "heidi.videos.v1": "names its course per entry",
+    "heidi.takes.v1": "names its course per entry",
   };
 
   /** The course stores that existed before courses did, and so have an old key. */
@@ -259,6 +262,11 @@ describe("every stored record type names its course", () => {
     // A wish for a language that has no course yet: its `language` names what
     // is NOT taught, so there is no course for the row to belong to.
     "language_interest",
+    // Counters against abuse. The course is part of each row's key
+    // (`<purpose>:<course>:<account>`), not a column: nothing reads them by course.
+    "rate_limits",
+    // Server errors by kind: about the site, with nothing of a person in them.
+    "error_events",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

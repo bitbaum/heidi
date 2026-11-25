@@ -1,4 +1,4 @@
-import type { Dictionary } from "./de.ts";
+import { de, type Dictionary } from "./de.ts";
 
 /**
  * Züridütsch — the site speaking the language it teaches.
@@ -398,6 +398,7 @@ export const gsw: Dictionary = {
       ask: { label: "Nachefrage", say: "Formulier e Rückfrag — i ha das nöd ganz verstande." },
       swiss: { label: "Uf Schriftdütsch", say: "Schriibeds das uf Schwiizer Schriftdütsch, nöd uf Mundart." },
     },
+    outOfScope: "Für das bin ich nöd da. Ich hilf dir mit Züridütsch: Säg mer, was du wotsch säge, zeig mer e Nachricht zum Erkläre, oder mir üebed e Situation.",
   },
 
   model: {
@@ -751,6 +752,7 @@ export const gsw: Dictionary = {
       pushSubscriptions: "d Adrässe, wo de Push-Dienscht vo dim Browser das Grät erreicht; d Nachricht nännt nu de Kanal und de Titel vom Video",
       videoTranscripts: "de Text vo de Untertitel vom Sänder oder vo de automatische, eimal pro Video und für alli gliich; zum d Frage schriibe gaht er zu eme Modell-Aabieter",
       videoEmbed: "YouTube gseht bim Abspile dini IP-Adrässe, wie uf YouTube sälber",
+      requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorläse, Uufnahm …) e Zahl — wie vill Aafroge i de letschte Minute. Kei Inhalt, kei Adrässe. Nach eim Tag glöscht, mit dim Konto sofort.",
     },
     place: { device: "Nur uf dim Grät", server: "Uf eusem Server", vendor: "Bi eme Aabieter" },
     col: { what: "Was", where: "Wo", who: "Wer s susch gseht" },
@@ -797,6 +799,7 @@ export const gsw: Dictionary = {
       videoTranscripts: "Untertitel und Frage zu Videos",
       videoAnswers: "Dini Antworte zu Videos",
       videoEmbed: "Es iibettets Video abspile",
+      requestCounts: "Zähler gäge Missbruuch",
     },
     hostingTitle: "Wo de Server staht",
     hostingNote: "Nöd i de Schwiiz. Das säged mer lieber sälber, als dass du s usefindsch.",
@@ -1393,6 +1396,7 @@ export const gsw: Dictionary = {
     holds: "sitzt",
     building: "im Ufbau",
     frontier: "Du üebsch grad: {level}",
+    levelsFromZero: {"1": "Erschti Wörter (A1)", "2": "Eifachi Sätz (A2)", "3": "Im Alltag (ab B1)"},
   },
   mySituations: {
     welcome: "Willkomme zrugg",
@@ -2434,6 +2438,13 @@ export const gsw: Dictionary = {
       errorConsent: "Ohni dis Iiverständnis speichered mir nüt.",
       errorLater: "Das hät grad nöd klappet. Probier s spöter nomal.",
       errorMany: "Z vill Versüech. Wart en Momänt.",
+      doneConfirm: "Fascht fertig. Mir händ dir es Mail gschickt: Mach de Link drin uf, dänn zellt din Iitrag für {language}.",
+      confirmed: "Bestätiget. Mir schriibed dir, wänn s d Sprach git.",
+      confirmExpired: "De Link gilt nüme. Träg dich eifach nomal ii.",
     },
   },
+  // Mail to a Swiss German reader is written in Standard German, like the
+  // account screens: the written standard is what a form is read in. One
+  // text, so it is the German dictionary's and not a second copy of it.
+  mail: de.mail,
 };

@@ -2,7 +2,7 @@ import { caller } from "../../../../../lib/domain/groups/session.ts";
 import { mayPost } from "../../../../../lib/domain/groups/rules.ts";
 import { groupById, membersOf } from "../../../../../lib/domain/groups/store.ts";
 import { setSharing } from "../../../../../lib/domain/teams/store.ts";
-import { callerKey, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
+import { allow, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * there is no way to set it for somebody else.
  */
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = groupWrite.check(callerKey(request, "team-share"));
+  const allowed = await allow(groupWrite, request, "team-share");
   if (!allowed.allowed) return tooMany(allowed);
   const who = await caller();
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });

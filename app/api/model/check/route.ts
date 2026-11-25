@@ -1,7 +1,7 @@
 import { probeByokKey } from "@bitbaum/ai-kit/byok-probe";
 import { redact } from "../../../../lib/domain/model/byok.ts";
 import { findProvider } from "../../../../lib/domain/model/providers.ts";
-import { callerKey, modelCheck, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, modelCheck, tooMany } from "../../../../lib/domain/limits.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ const MAX_MODELS = 200;
  * box and a guess.
  */
 export async function POST(request: Request) {
-  const allowed = modelCheck.check(callerKey(request, "model-check"));
+  const allowed = await allow(modelCheck, request, "model-check");
   if (!allowed.allowed) return tooMany(allowed);
 
   let body: unknown;

@@ -44,10 +44,32 @@ export const authEnabled = authStatus().ready;
  * every row uses. An address that cannot receive mail (one invented for a
  * person who came in through OrangeCat) is never passed on as an email.
  */
-export async function auth(): Promise<{
+type Signed = {
   actorId: string;
   user: { name: string | null; email: string | null; image: string | null };
-} | null> {
+};
+
+/**
+ * ONE SESSION READ PER REQUEST. A route asks who is calling more than once
+ * (the rate limit, then the handler; the pass, then the handler), and each
+ * ask was a query. Next hands every `headers()` call of one request the same
+ * object, so the answer is kept against that object: no clock, no token, and
+ * nothing that outlives the request, so a sign-out is seen by the very next
+ * one.
+ */
+const SESSIONS = new WeakMap<object, Promise<Signed | null>>();
+
+export async function auth(): Promise<Signed | null> {
+  const request = await headers();
+  let found = SESSIONS.get(request);
+  if (!found) {
+    found = readSession();
+    SESSIONS.set(request, found);
+  }
+  return found;
+}
+
+async function readSession(): Promise<Signed | null> {
   const session = await getSession();
   if (!session) return null;
   const { user } = session;
@@ -61,11 +83,6 @@ export async function auth(): Promise<{
   };
 }
 
-/**
- * Start signing in: Heidi's own sign-in page, which offers every method this
- * deployment has. The provider argument is accepted for the call sites written
- * when OrangeCat was the only way in.
- */
 export async function signIn(
   _provider: string,
   options: { redirectTo: string },

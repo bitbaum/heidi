@@ -248,6 +248,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       tag: "de-CH",
       name: "Swiss Standard German",
       relation: "sibling",
+      // «Auf Schriftdeutsch»: the move that gives a line in this bridge.
+      rephraseAs: "swiss",
       /**
        * For the model, when it writes this bridge. It was five lines of the
        * prompt builder, which is engine code.

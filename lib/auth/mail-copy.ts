@@ -1,6 +1,7 @@
 import type { RenderedAuthMail } from "@bitbaum/accountkit/auth/mail";
 import type { AuthMailExtra, AuthMailKind } from "@bitbaum/accountkit/auth/server";
 import { spacedCode } from "@bitbaum/accountkit/auth/mail";
+import { getDictionary, type Dictionary } from "../i18n/index.ts";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales.ts";
 import { renderMail, type MailBrand } from "@bitbaum/mail-kit";
 import { ASSISTANT_NAME, SITE_URL } from "../config/site.ts";
@@ -24,133 +25,22 @@ import { localeIn } from "./paths.ts";
  * Swiss German mail is written in Standard German, like the account screens
  * (`auth-labels.ts`): a form is where a learner expects the written standard.
  */
-type Copy = {
-  subject: Record<AuthMailKind, string>;
-  /** Shown above the link. */
-  lead: Record<AuthMailKind, string>;
-  /** The magic-link code line; `{code}` is the spaced code. */
-  code: string;
-  expires: string;
-  ignore: string;
-  /** The page's heading, the button that does the thing, and why this mail arrived. */
-  heading: Record<AuthMailKind, string>;
-  button: Record<AuthMailKind, string>;
-  reason: Record<AuthMailKind, string>;
-};
+type Copy = Dictionary["mail"]["auth"];
 
-/** A site language without its own mail falls back to the default (German). */
-const COPY: Partial<Record<Locale, Copy>> = {
-  de: {
-    subject: {
-      verify: "Bestätige deine E-Mail-Adresse für {site}",
-      magicLink: "Dein Anmeldelink für {site}",
-      reset: "{site}: Passwort zurücksetzen",
-    },
-    lead: {
-      verify: "Dein Konto funktioniert schon. Öffne diesen Link, um die Adresse zu bestätigen — dann erreicht dich {site}, wenn du einmal dein Passwort vergisst:",
-      magicLink: "Öffne diesen Link, um dich bei {site} anzumelden:",
-      reset: "Öffne diesen Link, um ein neues Passwort festzulegen:",
-    },
-    code: "Auf einem anderen Gerät? Gib dort diesen Code ein: {code}",
-    expires: "Der Link gilt 10 Minuten.",
-    ignore: "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.",
-    heading: { verify: "Bestätige deine Adresse", magicLink: "Dein Link zum Anmelden", reset: "Neues Passwort festlegen" },
-    button: { verify: "Adresse bestätigen", magicLink: "Bei {site} anmelden", reset: "Passwort festlegen" },
-    reason: { verify: "Du hast gerade ein Konto bei {site} erstellt.", magicLink: "Du hast diesen Link gerade angefordert.", reset: "Du hast gerade ein neues Passwort angefordert." },
-  },
-  fr: {
-    subject: {
-      verify: "Confirmez votre adresse e-mail pour {site}",
-      magicLink: "Votre lien de connexion à {site}",
-      reset: "{site} : réinitialiser le mot de passe",
-    },
-    lead: {
-      verify: "Votre compte fonctionne déjà. Ouvrez ce lien pour confirmer votre adresse — ainsi {site} peut vous joindre si vous oubliez votre mot de passe :",
-      magicLink: "Ouvrez ce lien pour vous connecter à {site} :",
-      reset: "Ouvrez ce lien pour choisir un nouveau mot de passe :",
-    },
-    code: "Sur un autre appareil ? Saisissez-y ce code : {code}",
-    expires: "Le lien est valable 10 minutes.",
-    ignore: "Si vous n'avez rien demandé, vous pouvez ignorer cet e-mail.",
-    heading: { verify: "Confirmez votre adresse", magicLink: "Votre lien de connexion", reset: "Choisissez un nouveau mot de passe" },
-    button: { verify: "Confirmer l’adresse", magicLink: "Se connecter à {site}", reset: "Choisir un mot de passe" },
-    reason: { verify: "Vous venez de créer un compte {site}.", magicLink: "Vous venez de demander ce lien.", reset: "Vous venez de demander un nouveau mot de passe." },
-  },
-  it: {
-    subject: {
-      verify: "Conferma il tuo indirizzo e-mail per {site}",
-      magicLink: "Il tuo link di accesso a {site}",
-      reset: "{site}: reimposta password",
-    },
-    lead: {
-      verify: "Il tuo account funziona già. Apri questo link per confermare l'indirizzo — così {site} ti raggiunge se dimentichi la password:",
-      magicLink: "Apri questo link per accedere a {site}:",
-      reset: "Apri questo link per scegliere una nuova password:",
-    },
-    code: "Su un altro dispositivo? Inserisci lì questo codice: {code}",
-    expires: "Il link vale 10 minuti.",
-    ignore: "Se non l'hai richiesto tu, puoi ignorare questa e-mail.",
-    heading: { verify: "Conferma il tuo indirizzo", magicLink: "Il tuo link di accesso", reset: "Scegli una nuova password" },
-    button: { verify: "Conferma l’indirizzo", magicLink: "Accedi a {site}", reset: "Scegli una password" },
-    reason: { verify: "Hai appena creato un account {site}.", magicLink: "Hai appena richiesto questo link.", reset: "Hai appena richiesto una nuova password." },
-  },
-  rm: {
-    subject: {
-      verify: "Confermai Vossa adressa d'e-mail per {site}",
-      magicLink: "Vossa colliaziun d'annunzia per {site}",
-      reset: "{site}: Redefinir il pled-clav",
-    },
-    lead: {
-      verify: "Voss conto funcziuna gia. Avri questa colliaziun per confermar l'adressa — uschia As cuntanscha {site}, sche Vus emblidais Voss pled-clav:",
-      magicLink: "Avri questa colliaziun per s'annunziar tar {site}:",
-      reset: "Avri questa colliaziun per redefinir il pled-clav:",
-    },
-    code: "Sin in auter apparat? Endatai là quest code: {code}",
-    expires: "La colliaziun vala 10 minutas.",
-    ignore: "Sche Vus n'avais betg dumandà quai, pudais Vus ignorar quest e-mail.",
-    heading: { verify: "Confermai Vossa adressa", magicLink: "Vossa colliaziun per s’annunziar", reset: "Tscherner in nov pled-clav" },
-    button: { verify: "Confermar l’adressa", magicLink: "S’annunziar tar {site}", reset: "Tscherner in pled-clav" },
-    reason: { verify: "Vus avais gist creà in conto {site}.", magicLink: "Vus avais gist dumandà questa colliaziun.", reset: "Vus avais gist dumandà in nov pled-clav." },
-  },
-  en: {
-    subject: {
-      verify: "Confirm your email for {site}",
-      magicLink: "Sign in to {site}",
-      reset: "Reset your {site} password",
-    },
-    lead: {
-      verify: "Your account already works. Open this link to confirm your address — then {site} can reach you if you ever forget your password:",
-      magicLink: "Open this link to sign in to {site}:",
-      reset: "Open this link to choose a new password:",
-    },
-    code: "On another device? Type this code there: {code}",
-    expires: "The link works for 10 minutes.",
-    ignore: "If you did not request this, you can ignore this email.",
-    heading: { verify: "Confirm your address", magicLink: "Your sign-in link", reset: "Choose a new password" },
-    button: { verify: "Confirm address", magicLink: "Sign in to {site}", reset: "Choose a password" },
-    reason: { verify: "You just created a {site} account.", magicLink: "You just asked for this link.", reset: "You just asked for a new password." },
-  },
-  ru: {
-    subject: {
-      verify: "Подтвердите адрес e-mail для {site}",
-      magicLink: "Ссылка для входа в {site}",
-      reset: "{site}: сброс пароля",
-    },
-    lead: {
-      verify: "Ваш аккаунт уже работает. Откройте эту ссылку, чтобы подтвердить адрес, — тогда {site} сможет связаться с вами, если вы забудете пароль:",
-      magicLink: "Откройте эту ссылку, чтобы войти в {site}:",
-      reset: "Откройте эту ссылку, чтобы задать новый пароль:",
-    },
-    code: "На другом устройстве? Введите там этот код: {code}",
-    expires: "Ссылка действует 10 минут.",
-    ignore: "Если вы этого не запрашивали, просто проигнорируйте письмо.",
-    heading: { verify: "Подтвердите адрес", magicLink: "Ваша ссылка для входа", reset: "Задайте новый пароль" },
-    button: { verify: "Подтвердить адрес", magicLink: "Войти в {site}", reset: "Задать пароль" },
-    reason: { verify: "Вы только что создали аккаунт {site}.", magicLink: "Вы только что запросили эту ссылку.", reset: "Вы только что запросили новый пароль." },
-  },
-};
+/**
+ * The language a locale's mail is WRITTEN in.
+ *
+ * The words live in the dictionaries (`mail`), like every other sentence the
+ * product says. A locale whose dictionary hands back the default locale's
+ * mail (Swiss German does, on purpose) is mailed in the default language, and
+ * the mail's `lang` has to say so: derived from the dictionaries themselves,
+ * so there is no second list of which locale borrows.
+ */
+export function mailLanguage(locale: Locale): Locale {
+  return getDictionary(locale).mail === getDictionary(DEFAULT_LOCALE).mail ? DEFAULT_LOCALE : locale;
+}
 
-/** The locale of the page the link lands on, if it has mail of its own; else the default. */
+/** The language of the page the link lands on, as its mail is written; else the default. */
 export function mailLocale(url: string): Locale {
   let callback: string | null = null;
   try {
@@ -158,14 +48,7 @@ export function mailLocale(url: string): Locale {
   } catch {
     // not a URL: fall through to the default
   }
-  const locale = callback ? localeIn(callback) : DEFAULT_LOCALE;
-  return COPY[locale] ? locale : DEFAULT_LOCALE;
-}
-
-function fallback(): Copy {
-  const copy = COPY[DEFAULT_LOCALE];
-  if (!copy) throw new Error("account mail has no copy in the default locale");
-  return copy;
+  return mailLanguage(callback ? localeIn(callback) : DEFAULT_LOCALE);
 }
 
 /** Heidi's own look: the site's red, the cow mark as a PNG (SVG does not render in Gmail or Outlook). */
@@ -180,7 +63,7 @@ export const MAIL_BRAND: MailBrand = {
 
 export function renderAuthMail(kind: AuthMailKind, url: string, extra: AuthMailExtra): RenderedAuthMail {
   const locale = mailLocale(url);
-  const copy = COPY[locale] ?? fallback();
+  const copy: Copy = getDictionary(locale).mail.auth;
   const notes: string[] = [];
   if (kind === "magicLink" && extra.code) notes.push(copy.code.replace("{code}", spacedCode(extra.code)));
   // Only the sign-in link is known to expire in ten minutes; the others keep

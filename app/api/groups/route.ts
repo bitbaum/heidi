@@ -1,7 +1,7 @@
 import { caller } from "../../../lib/domain/groups/session.ts";
 import { checkName } from "../../../lib/domain/groups/rules.ts";
 import { createGroup, groupsFor } from "../../../lib/domain/groups/store.ts";
-import { callerKey, groupWrite, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, groupWrite, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -18,7 +18,7 @@ export async function GET() {
 
 /** Make a group. You are its organiser and its first member. */
 export async function POST(request: Request) {
-  const allowed = groupWrite.check(callerKey(request, "group-write"));
+  const allowed = await allow(groupWrite, request, "group-write");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();

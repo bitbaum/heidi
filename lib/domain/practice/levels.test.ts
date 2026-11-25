@@ -7,7 +7,9 @@ import { VARIETY } from "../../variety/active.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { closenessOf, levelOf, yardstickOf } from "../vocabulary/distance.ts";
 import { packItems } from "./generate.ts";
-import { declaredLevels, distanceLevels, levelSourceFor, STEP_OF, withLevels } from "./levels.ts";
+import { declaredLevels, distanceLevels, levelNames, levelSourceFor, STEP_OF, withLevels } from "./levels.ts";
+import { getDictionary } from "../../i18n/index.ts";
+import { LOCALES } from "../../i18n/locales.ts";
 import { PACK_ITEMS } from "./published.ts";
 import type { PracticeItem } from "./types.ts";
 
@@ -101,4 +103,20 @@ describe("a course entered from zero reads the level somebody declared", () => {
     assert.deepEqual(steps, [...steps].sort((a, b) => a - b));
     assert.deepEqual([...new Set(steps)], [1, 2, 3]);
   });
+});
+
+test("the names of the levels follow the course's entry: a distance for a sibling course, a band from zero", () => {
+  for (const locale of LOCALES) {
+    const t = getDictionary(locale).progressBy;
+    assert.equal(levelNames(t, "sibling"), t.levels);
+    assert.equal(levelNames(t, "zero"), t.levelsFromZero);
+    for (const step of ["1", "2", "3"] as const) {
+      assert.ok(t.levelsFromZero[step].trim(), `${locale} has no name for step ${step} of a course entered from zero`);
+      assert.notEqual(t.levelsFromZero[step], t.levels[step], `${locale}: step ${step} from zero is still worded as a distance`);
+    }
+    // The step a band lands on is named by that band, in every language.
+    for (const [band, step] of Object.entries(STEP_OF)) {
+      if (band === "A1" || band === "A2" || band === "B1") assert.ok(t.levelsFromZero[String(step) as "1"].includes(band), `${locale}: ${band}`);
+    }
+  }
 });

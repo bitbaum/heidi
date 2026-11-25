@@ -32,16 +32,6 @@ export type WallClock = {
   minute: number;
 };
 
-/**
- * Zurich, because that is where the variety is spoken and the rounds are held.
- *
- * A DEFAULT, not a hardcode: the field lives on the round, so a Ukrainian
- * deployment schedules in Kyiv without touching this engine. Naming a Swiss
- * fact in engine code would break §4's house rule; naming it as the default
- * value of a parameter the caller may set does not.
- */
-export const DEFAULT_TIME_ZONE = "Europe/Zurich";
-
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 

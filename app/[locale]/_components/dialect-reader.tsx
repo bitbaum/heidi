@@ -11,6 +11,7 @@ import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { DISPLAY } from "@/lib/variety/display";
 import { HighlightedText } from "./highlighted-text";
+import { Meaning } from "./meaning";
 
 type Response = CheckResult & { reading: Reading };
 
@@ -129,7 +130,10 @@ export function DialectReader({ t, locale }: { t: Dictionary["dialect"]["reader"
                     <span lang={DISPLAY.tag} className="font-medium text-dialect">
                       {k.form}
                     </span>{" "}
-                    = {k.bridge}
+                    ={" "}
+                    <span lang={DISPLAY.bridgeTag}>
+                      <Meaning text={k.bridge} />
+                    </span>
                   </li>
                 ))}
               </ul>

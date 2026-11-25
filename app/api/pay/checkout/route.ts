@@ -1,5 +1,5 @@
 import { requireActor } from "../../../../lib/domain/actor.ts";
-import { callerKey, payCheckout, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, payCheckout, tooMany } from "../../../../lib/domain/limits.ts";
 import { startCheckout } from "../../../../lib/pay/service.ts";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const who = await requireActor(FEATURE);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
 
-  const allowed = payCheckout.check(callerKey(request, "pay"));
+  const allowed = await allow(payCheckout, request, "pay");
   if (!allowed.allowed) return tooMany(allowed);
 
   const body = (await request.json().catch(() => null)) as { plan?: unknown } | null;

@@ -73,7 +73,11 @@ export function shownMeaning(meaning: Meaning, level: BridgeLevel): ShownMeaning
 
 /** The same rule as one line of text, for places that can only hold a string. */
 export function meaningText(meaning: Meaning, level: BridgeLevel): string {
-  const shown = shownMeaning(meaning, level);
+  return shownText(shownMeaning(meaning, level));
+}
+
+/** What the rule decided, as one line: for a sentence that quotes a meaning inside itself. */
+export function shownText(shown: ShownMeaning): string {
   if (shown.bridge === undefined) return shown.gloss;
   return shown.gloss === undefined ? shown.bridge : `${shown.bridge} · ${shown.gloss}`;
 }

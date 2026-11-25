@@ -1,7 +1,7 @@
 import { VARIETY } from "./active.ts";
 import { check } from "./check.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
-import { ruleLabel, spellingOf, type Severity, type Spelling } from "./pack.ts";
+import { bridgeLanguageTag, ruleLabel, spellingOf, type Severity, type Spelling } from "./pack.ts";
 import { yardstickOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
@@ -134,6 +134,12 @@ export type DisplayVariety = {
    * building a prompt for a model, and the prompt is meant to be English.
    */
   endonym: string;
+  /**
+   * The language a meaning is written in, as a `lang` attribute wants it
+   * (`de`). A tag, not prose. Every element that prints a bridge form names
+   * it from here; it was the literal `"de"` in forty components.
+   */
+  bridgeTag: string;
   /**
    * The family, by its endonym only — «Schwiizerdütsch». `family.name` was
    * "Swiss German" and went the same way as `name` above, for the same reason.
@@ -272,6 +278,7 @@ export type DisplayVariety = {
 export const DISPLAY: DisplayVariety = {
   tag: VARIETY.tag,
   endonym: VARIETY.endonym,
+  bridgeTag: bridgeLanguageTag(VARIETY),
   family: VARIETY.family
     ? {
 
@@ -380,6 +387,6 @@ export const DISPLAY: DisplayVariety = {
 export function preferredForms(text: string): { form: string; suggest: string; index: number }[] {
   if (!text.trim()) return [];
   return check(text, VARIETY, "dispreferred")
-    .findings.filter((f) => f.suggest && f.suggest.toLocaleLowerCase("de") !== f.form.toLocaleLowerCase("de"))
+    .findings.filter((f) => f.suggest && f.suggest.toLocaleLowerCase(VARIETY.orthography.locale) !== f.form.toLocaleLowerCase(VARIETY.orthography.locale))
     .map((f) => ({ form: f.form, suggest: f.suggest ?? "", index: f.index }));
 }

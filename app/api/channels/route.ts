@@ -1,5 +1,5 @@
 import { requireActor } from "../../../lib/domain/actor.ts";
-import { actorKey, channelWrite, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, channelWrite, tooMany } from "../../../lib/domain/limits.ts";
 import { resolveChannel } from "../../../lib/channels/remote.ts";
 import { sweepFor } from "../../../lib/channels/service.ts";
 import { follow, followsFor, recentVideosFor } from "../../../lib/channels/store.ts";
@@ -48,7 +48,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const who = await requireActor(FEATURE);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
-  const allowed = channelWrite.check(actorKey(who.actorId, "channel-write"));
+  const allowed = await allow(channelWrite, request, "channel-write", who.actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
   let body: unknown;

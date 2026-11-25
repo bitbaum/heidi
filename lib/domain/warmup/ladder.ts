@@ -1,8 +1,8 @@
 /**
  * The warm-up's questions, from gentle to between-the-lines.
  *
- * Every one is an existing "What is meant?" question (`templates/authored/
- * gist.ts`): a real line from an everyday scene and four German readings that
+ * Every one is an existing "What is meant?" question (the active pack's
+ * `gist.ts`, `lib/variety/authored.ts`): a real line from an everyday scene and four German readings that
  * differ in MEANING. Nothing new is claimed here; this file only says which
  * of them to ask first.
  *

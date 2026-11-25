@@ -8,8 +8,9 @@ import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "../../../lib/domain/chat
 import { redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
-import { callerKey, chat as chatLimit, chatWithPass, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, chat as chatLimit, chatWithPass, tooMany } from "../../../lib/domain/limits.ts";
 import { callerHasPass } from "../../../lib/pay/service.ts";
+import { reportServerError } from "../../../lib/domain/errors/report.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // this handler directly, and the alias only resolves inside Next's build. Same
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
   // only when payments are switched on, so nothing is added to a request
   // while they are off.
   const pass = await callerHasPass();
-  const allowed = (pass ? chatWithPass : chatLimit).check(callerKey(request, "chat"));
+  const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
   if (!allowed.allowed) return tooMany(allowed);
 
   let body: unknown;
@@ -166,6 +167,7 @@ export async function POST(request: Request) {
         onError: (error) => {
           if (!request.signal.aborted) {
             console.error("[heidi/chat:stream]", redact(error instanceof Error ? error.message : String(error)));
+            void reportServerError("/api/chat", error);
           }
           return { type: "error", kind: "failed" };
         },
@@ -205,6 +207,7 @@ export async function POST(request: Request) {
     // redact(): a vendor error can echo the request, and the request carried
     // somebody's credential. A key must never reach a log line.
     console.error("[heidi/chat]", redact(error instanceof Error ? error.message : String(error)));
+    void reportServerError("/api/chat", error);
     return bad("Heidi could not answer that just now. Try again in a moment.", 502, true);
   }
 }

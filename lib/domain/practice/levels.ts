@@ -33,6 +33,18 @@ export function levelSourceFor(
   return entry === "sibling" ? distanceLevels(pack, situations) : declaredLevels(pack, situations);
 }
 
+/**
+ * The NAMES of the three levels, for the course the learner is in.
+ *
+ * A name says what the level measures, so it follows the same choice as the
+ * level itself: «like German / by a sound rule / quite different» is true of
+ * a `sibling` course and says nothing in a course entered from zero, whose
+ * steps are CEFR bands. Both sets are in the dictionaries; this picks one.
+ */
+export function levelNames<T>(names: { levels: T; levelsFromZero: T }, entry: EntryMode): T {
+  return entry === "sibling" ? names.levels : names.levelsFromZero;
+}
+
 export function withLevels(items: readonly PracticeItem[], source: LevelSource): PracticeItem[] {
   return items.map((item) => {
     const level = source(item);

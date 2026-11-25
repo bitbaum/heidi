@@ -130,6 +130,7 @@ test("the projection carries no English name for anything", () => {
     Object.keys(DISPLAY).sort(),
     [
       "areas",
+      "bridgeTag",
       "capabilities",
       "correspondences",
       "dialectGroups",

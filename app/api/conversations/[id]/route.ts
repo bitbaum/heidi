@@ -7,7 +7,7 @@ import {
   messagesIn,
   renameConversation,
 } from "../../../../lib/domain/conversations/store.ts";
-import { callerKey, conversationWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, conversationWrite, tooMany } from "../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -46,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 /** Rename. The only edit a conversation supports. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = conversationWrite.check(callerKey(request, "conversation-patch"));
+  const allowed = await allow(conversationWrite, request, "conversation-patch");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await requireActor(chatFeature);
@@ -76,7 +76,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
 /** Delete, and mean it — the messages are destroyed, not flagged. */
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = conversationWrite.check(callerKey(request, "conversation-delete"));
+  const allowed = await allow(conversationWrite, request, "conversation-delete");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await requireActor(chatFeature);

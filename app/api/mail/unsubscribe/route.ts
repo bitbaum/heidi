@@ -1,6 +1,7 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { localeIn } from "../../../../lib/auth/paths.ts";
 import { href } from "../../../../lib/i18n/routes.ts";
+import { DEFAULT_LOCALE } from "../../../../lib/i18n/locales.ts";
 import { setReminders } from "../../../../lib/mail/store.ts";
 import { actorOfToken } from "../../../../lib/mail/unsubscribe.ts";
 
@@ -34,5 +35,5 @@ export async function POST(request: Request) {
 export function GET(request: Request) {
   const url = new URL(request.url);
   const token = url.searchParams.get("t") ?? "";
-  return new Response(null, { status: 303, headers: { Location: `${href("de", "unsubscribe")}?t=${encodeURIComponent(token)}` } });
+  return new Response(null, { status: 303, headers: { Location: `${href(DEFAULT_LOCALE, "unsubscribe")}?t=${encodeURIComponent(token)}` } });
 }

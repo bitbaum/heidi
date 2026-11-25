@@ -9,12 +9,12 @@ import { KIND_BY_ID } from "../kinds/registry.ts";
 import { glossesOverlap, meaningItems } from "../kinds/question.ts";
 import { PACK_ITEMS } from "../published.ts";
 import { LESSON_IDS, QUESTION_OPTIONS, type QuestionItem } from "../types.ts";
-import { REPLY } from "./authored/reply.ts";
-import { GIST } from "./authored/gist.ts";
-import { TRANSFORM } from "./authored/transform.ts";
-import { CLOCK } from "./authored/clock.ts";
+import { NO_AUTHORED, authoredFor } from "../../../variety/authored.ts";
+import { UKRAINIAN } from "../../../variety/packs/uk.ts";
 import { templateProblems } from "./validate.ts";
 import { slotFor, type Library } from "./template.ts";
+
+const { reply: REPLY, gist: GIST, transform: TRANSFORM, clock: CLOCK } = authoredFor(VARIETY);
 
 const LIBRARY: Library = { pack: VARIETY, situations: SITUATIONS };
 const SETS = { reply: REPLY, gist: GIST, transform: TRANSFORM, clock: CLOCK };
@@ -22,6 +22,14 @@ const SETS = { reply: REPLY, gist: GIST, transform: TRANSFORM, clock: CLOCK };
 const QUESTIONS = PACK_ITEMS.filter((item): item is QuestionItem => "lesson" in item);
 
 describe("the exercise templates", () => {
+  test("hand-written questions belong to their pack: another pack is not handed them", () => {
+    assert.equal(authoredFor(UKRAINIAN), NO_AUTHORED);
+    assert.ok(REPLY.length + GIST.length + TRANSFORM.length + CLOCK.length > 0, "the active course has its own");
+    for (const kind of ["reply", "gist", "transform", "clock"] as const) {
+      assert.deepEqual(KIND_BY_ID.get(kind)?.generate({ pack: UKRAINIAN, situations: [], saved: [] }) ?? [], [], kind);
+    }
+  });
+
   test("every authored record resolves, passes the gate, and cannot be marked wrongly", () => {
     // The whole contract of `templates/`, in one assertion. See `validate.ts`
     // for what each refusal protects.

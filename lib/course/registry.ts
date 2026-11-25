@@ -49,6 +49,21 @@ export function courseById(id: unknown): Course | undefined {
   return typeof id === "string" ? COURSES.find((c) => c.id === id) : undefined;
 }
 
+/**
+ * Which course a stored record belongs to, from what the record says.
+ *
+ * Three things were written over time and all three are read: nothing at all
+ * (before courses: the default course), the TAG of the variety pack (what the
+ * listening records and the shared question sets named until 2026-11-25), and
+ * a course id (what everything writes now). A name this build does not know
+ * is null: the record is somebody's, but not this course's.
+ */
+export function courseOfStored(value: unknown): CourseId | null {
+  if (value === undefined || value === null || value === "") return DEFAULT_COURSE.id;
+  if (typeof value !== "string") return null;
+  return (courseById(value) ?? COURSES.find((c) => c.pack === value))?.id ?? null;
+}
+
 const SEPARATOR = "/";
 
 /**

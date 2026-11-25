@@ -7,6 +7,7 @@ import { href } from "@/lib/i18n/routes";
 import { GRAMMAR_BANDS } from "@/lib/variety/bands";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { BandHeader, Shell } from "../_components/page-shell";
+import { Meaning } from "../_components/meaning";
 import { SessionLink } from "../_components/session/links";
 import { pageMetadata } from "@/lib/config/seo";
 
@@ -107,8 +108,8 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                             {first.target}
                           </span>
                           <br />
-                          <span lang="de" className="text-fg-muted">
-                            {first.bridge}
+                          <span lang={DISPLAY.bridgeTag} className="text-fg-muted">
+                            <Meaning text={first.bridge} />
                           </span>
                         </p>
                       )}

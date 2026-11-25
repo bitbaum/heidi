@@ -178,13 +178,13 @@ export function AnswerView({
                   {g.form}
                 </span>
                 {g.standard && (
-                  <span lang="de" className="font-mono text-xs text-fg-muted">
+                  <span lang={DISPLAY.bridgeTag} className="font-mono text-xs text-fg-muted">
                     {g.standard}
                   </span>
                 )}
                 {/* For a German reader the reader's-language gloss IS the
                     German: «hüt Abig · heute Abend · heute Abend». Said once. */}
-                {g.english && g.english.trim().toLocaleLowerCase("de") !== g.standard?.trim().toLocaleLowerCase("de") && (
+                {g.english && g.english.trim().toLocaleLowerCase(DISPLAY.bridgeTag) !== g.standard?.trim().toLocaleLowerCase(DISPLAY.bridgeTag) && (
                   <span lang={readerLang} className="text-sm text-fg-secondary">
                     {g.english}
                   </span>
@@ -243,7 +243,7 @@ export function AnswerView({
                      not implement it: it set the COLOUR conditionally and the
                      language never, so a dialect line was coloured as dialect
                      and still read aloud as the page's language. */
-                  {...(s.variety === "bridge" ? { lang: "de" } : { lang: DISPLAY.tag })}
+                  {...(s.variety === "bridge" ? { lang: DISPLAY.bridgeTag } : { lang: DISPLAY.tag })}
                   className={`mt-0.5 text-base leading-relaxed ${
                     s.variety === "bridge" ? "text-fg-primary" : "text-dialect"
                   }`}

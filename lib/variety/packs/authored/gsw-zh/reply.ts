@@ -1,4 +1,4 @@
-import type { LineRef, ReplyTemplate, Written } from "../template.ts";
+import type { LineRef, ReplyTemplate, Written } from "../../../../domain/practice/templates/template.ts";
 
 /**
  * "Which reply fits?" — a line is heard, four Zurich lines are offered.

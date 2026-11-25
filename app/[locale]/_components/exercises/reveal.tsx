@@ -82,7 +82,7 @@ export function RevealView({ item, t, grammarT, situationsT, vocabularyT, learnT
           <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
             {reveal.prompt}
           </p>
-          <p lang="de" className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
+          <p lang={DISPLAY.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
             <Meaning text={reveal.bridge} />
           </p>
           {/* The ANSWER is in the dialect exactly as the prompt above it is, and

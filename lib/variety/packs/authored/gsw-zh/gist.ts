@@ -1,4 +1,4 @@
-import type { GistTemplate } from "../template.ts";
+import type { GistTemplate } from "../../../../domain/practice/templates/template.ts";
 
 /**
  * "What is meant?" — a line is heard, four German readings are offered.

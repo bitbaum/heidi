@@ -9,6 +9,7 @@ import { scenesUsingTopic } from "@/lib/situations/display";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { fill } from "@/lib/i18n/fill";
 import { PageHeader, Shell } from "../../_components/page-shell";
+import { Meaning } from "../../_components/meaning";
 import { SessionLink } from "../../_components/session/links";
 import { AskButton } from "../../_components/ask-button";
 import { pageMetadata } from "@/lib/config/seo";
@@ -115,8 +116,8 @@ export default async function GrammarTopicPage({
             <p lang={DISPLAY.tag} className="wrap-anywhere text-base font-medium leading-relaxed text-dialect">
               {example.target}
             </p>
-            <p lang="de" className="wrap-anywhere text-base leading-relaxed text-fg-secondary">
-              {example.bridge}
+            <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base leading-relaxed text-fg-secondary">
+              <Meaning text={example.bridge} />
             </p>
           </li>
         ))}
@@ -177,8 +178,8 @@ export default async function GrammarTopicPage({
                         <p lang={DISPLAY.tag} className="wrap-anywhere text-base font-medium leading-snug text-dialect">
                           {line.target}
                         </p>
-                        <p lang="de" className="wrap-anywhere text-sm leading-snug text-fg-muted">
-                          {line.bridge}
+                        <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-sm leading-snug text-fg-muted">
+                          <Meaning text={line.bridge} />
                         </p>
                       </li>
                     ))}

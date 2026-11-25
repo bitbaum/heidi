@@ -419,6 +419,8 @@ export const de = {
       ask: { label: "Nachfragen", say: "Formuliere eine Rückfrage — ich habe das nicht ganz verstanden." },
       swiss: { label: "Auf Schriftdeutsch", say: "Schreib das auf Schweizer Schriftdeutsch, nicht auf Mundart." },
     },
+    // What a learner reads when an answer was work Heidi is not for (`domain/chat/scope.ts`).
+    outOfScope: "Dafür bin ich nicht da. Ich helfe dir mit Züridütsch: Sag mir, was du sagen willst, zeig mir eine Nachricht zum Erklären, oder wir üben eine Situation.",
   },
 
   model: {
@@ -739,6 +741,7 @@ export const de = {
       pushSubscriptions: "die Adresse, unter der der Push-Dienst deines Browsers dieses Gerät erreicht; die Nachricht nennt nur Kanal und Videotitel",
       videoTranscripts: "der Text des Senders oder der automatischen Untertitel, einmal pro Video und für alle gleich; um die Fragen zu schreiben, geht er an einen Modellanbieter",
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
+      requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
     },
     place: { device: "Nur auf deinem Gerät", server: "Auf unserem Server", vendor: "Bei einem Anbieter" },
     col: { what: "Was", where: "Wo", who: "Wer es sonst sieht" },
@@ -785,6 +788,7 @@ export const de = {
       videoTranscripts: "Untertitel und Fragen zu Videos",
       videoAnswers: "Deine Antworten zu Videos",
       videoEmbed: "Ein eingebettetes Video abspielen",
+      requestCounts: "Zähler gegen Missbrauch",
     },
     hostingTitle: "Wo der Server steht",
     hostingNote: "Nicht in der Schweiz. Das sagen wir lieber selbst, als dass du es herausfindest.",
@@ -1492,6 +1496,9 @@ export const de = {
     holds: "sitzt",
     building: "im Aufbau",
     frontier: "Du übst gerade: {level}",
+    // The same three steps for a course entered from nothing (`entry: "zero"`),
+    // where a step is a declared CEFR band and not a distance from German.
+    levelsFromZero: {"1": "Erste Wörter (A1)", "2": "Einfache Sätze (A2)", "3": "Im Alltag (ab B1)"},
   },
   mySituations: {
     welcome: "Willkommen zurück",
@@ -2619,6 +2626,82 @@ export const de = {
       errorConsent: "Ohne dein Einverständnis speichern wir nichts.",
       errorLater: "Das hat gerade nicht geklappt. Versuch es später nochmals.",
       errorMany: "Zu viele Versuche. Wart einen Moment.",
+      // With mail switched on: the wish counts once the link in the one mail was opened.
+      doneConfirm: "Fast fertig. Wir haben dir eine Mail geschickt: Öffne den Link darin, damit dein Eintrag für {language} zählt.",
+      confirmed: "Bestätigt. Wir schreiben dir, wenn es die Sprache gibt.",
+      confirmExpired: "Dieser Link gilt nicht mehr. Trag dich einfach nochmals ein.",
+    },
+  },
+  /**
+   * Mail: account mail (`auth`) and the practice reminder (`reminder`).
+   * `{site}` is the product's name, `{code}` a sign-in code, `{n}` a count;
+   * `**…**` marks the figure a mail client shows in bold.
+   */
+  mail: {
+    auth: {
+      subject: {
+        verify: "Bestätige deine E-Mail-Adresse für {site}",
+        magicLink: "Dein Anmeldelink für {site}",
+        reset: "{site}: Passwort zurücksetzen",
+      },
+      lead: {
+        verify: "Dein Konto funktioniert schon. Öffne diesen Link, um die Adresse zu bestätigen — dann erreicht dich {site}, wenn du einmal dein Passwort vergisst:",
+        magicLink: "Öffne diesen Link, um dich bei {site} anzumelden:",
+        reset: "Öffne diesen Link, um ein neues Passwort festzulegen:",
+      },
+      code: "Auf einem anderen Gerät? Gib dort diesen Code ein: {code}",
+      expires: "Der Link gilt 10 Minuten.",
+      ignore: "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.",
+      heading: {
+        verify: "Bestätige deine Adresse",
+        magicLink: "Dein Link zum Anmelden",
+        reset: "Neues Passwort festlegen",
+      },
+      button: {
+        verify: "Adresse bestätigen",
+        magicLink: "Bei {site} anmelden",
+        reset: "Passwort festlegen",
+      },
+      reason: {
+        verify: "Du hast gerade ein Konto bei {site} erstellt.",
+        magicLink: "Du hast diesen Link gerade angefordert.",
+        reset: "Du hast gerade ein neues Passwort angefordert.",
+      },
+    },
+    reminder: {
+      subject: {
+        one: "1 Frage wartet auf dich",
+        few: "{n} Fragen warten auf dich",
+        many: "{n} Fragen warten auf dich",
+        other: "{n} Fragen warten auf dich",
+      },
+      heading: {
+        one: "Heute ist **1 Frage** fällig",
+        few: "Heute sind **{n} Fragen** fällig",
+        many: "Heute sind **{n} Fragen** fällig",
+        other: "Heute sind **{n} Fragen** fällig",
+      },
+      preheader: "Der beste Zeitpunkt zum Festigen: etwa drei Minuten.",
+      lead: "Jetzt ist der richtige Moment, diese Wörter und Sätze zu festigen. Drei Minuten, und du behältst sie ein paar Tage länger.",
+      stats: {
+        due: "fällig",
+        streak: "Tage in Folge",
+      },
+      recall: "Eines davon — weisst du noch, was es heisst?",
+      button: "Üben",
+      reason: "Du bekommst diese Mail, weil du in {site} Erinnerungen eingeschaltet hast — höchstens alle zwei Tage und nur, wenn mindestens fünf Fragen fällig sind. Nach drei unbeantworteten hören wir von selbst auf.",
+      unsubscribe: "Nicht mehr erinnern",
+      preferences: "Einstellungen",
+    },
+    // The one confirmation mail of a language wish. `{language}` is the language's name, `{site}` the product's.
+    interest: {
+      subject: "Bestätige deinen Eintrag für {language}",
+      heading: "Zählt dein Eintrag für {language}?",
+      lead: "Jemand hat diese Adresse bei {site} eingetragen, um einmal zu erfahren, wenn es {language} gibt. Wenn du das warst, bestätige es mit einem Klick:",
+      button: "Eintrag bestätigen",
+      expires: "Der Link gilt sieben Tage.",
+      ignore: "Wenn du das nicht warst, tu nichts: Ohne Bestätigung zählt der Eintrag nicht, und wir schreiben dir nicht wieder.",
+      reason: "Diese Adresse wurde bei {site} unter «Sag mir Bescheid» eingetragen.",
     },
   },
 };

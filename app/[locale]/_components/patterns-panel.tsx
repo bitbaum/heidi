@@ -3,6 +3,7 @@
 import type { Dictionary } from "@/lib/i18n";
 import { DISPLAY } from "@/lib/variety/display";
 import { useReview } from "./use-review";
+import { Meaning } from "./meaning";
 
 /**
  * What keeps catching you — read off their own list, not measured about them.
@@ -89,7 +90,9 @@ export function PatternsPanel({ t }: { t: Dictionary["review"] }) {
                   </span>
                   {/* The target was marked and the bridge was not — a
                       bare German text node beside a declared dialect one. */}
-                  <span lang="de">{w.bridge}</span>
+                  <span lang={DISPLAY.bridgeTag}>
+                    <Meaning text={w.bridge} />
+                  </span>
                 </li>
               ))}
             </ul>

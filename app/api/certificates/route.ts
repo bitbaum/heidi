@@ -3,7 +3,7 @@ import { deviceModels, issueCertificate } from "../../../lib/domain/progress/sto
 import { evidenceFor, qualifies } from "../../../lib/domain/progress/certificate.ts";
 import { askableLines } from "../../../lib/domain/practice/situation-strength.ts";
 import { PACK_ITEMS } from "../../../lib/domain/practice/published.ts";
-import { callerKey, progressSync, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, progressSync, tooMany } from "../../../lib/domain/limits.ts";
 import { ACTIVE_COURSE } from "../../../lib/course/registry.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -22,7 +22,7 @@ const feature = { name: "Certificates", toDo: "to get a certificate" };
  *   409         synced progress does not reach "sure" yet: `{ held, askable }`
  */
 export async function POST(request: Request) {
-  const allowed = progressSync.check(callerKey(request, "certificate"));
+  const allowed = await allow(progressSync, request, "certificate");
   if (!allowed.allowed) return tooMany(allowed);
   const who = await requireActor(feature);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });

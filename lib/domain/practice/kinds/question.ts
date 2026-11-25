@@ -2,10 +2,7 @@ import type { VarietyPack, VocabularyEntry } from "../../../variety/pack.ts";
 import { saysWord } from "../../../text/words.ts";
 import { QUESTION_OPTIONS, type QuestionItem } from "../types.ts";
 import { clockItem, gistItem, place, replyItem, transformItem, type Library } from "../templates/template.ts";
-import { REPLY } from "../templates/authored/reply.ts";
-import { GIST } from "../templates/authored/gist.ts";
-import { TRANSFORM } from "../templates/authored/transform.ts";
-import { CLOCK } from "../templates/authored/clock.ts";
+import { authoredFor } from "../../../variety/authored.ts";
 import { words } from "./text.ts";
 import { closenessOf, ruleBehind, yardstickOf } from "../../vocabulary/distance.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
@@ -35,7 +32,7 @@ export const REPLY_KIND: ExerciseKind = {
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (m) => REPLY.map((t) => replyItem(t, library(m))).filter(defined),
+  generate: (m) => authoredFor(m.pack).reply.map((t) => replyItem(t, library(m))).filter(defined),
 };
 
 export const GIST_KIND: ExerciseKind = {
@@ -44,7 +41,7 @@ export const GIST_KIND: ExerciseKind = {
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (m) => GIST.map((t) => gistItem(t, library(m))).filter(defined),
+  generate: (m) => authoredFor(m.pack).gist.map((t) => gistItem(t, library(m))).filter(defined),
 };
 
 export const TRANSFORM_KIND: ExerciseKind = {
@@ -53,7 +50,7 @@ export const TRANSFORM_KIND: ExerciseKind = {
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (m) => TRANSFORM.map((t) => transformItem(t, library(m))).filter(defined),
+  generate: (m) => authoredFor(m.pack).transform.map((t) => transformItem(t, library(m))).filter(defined),
 };
 
 export const CLOCK_KIND: ExerciseKind = {
@@ -62,7 +59,7 @@ export const CLOCK_KIND: ExerciseKind = {
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (m) => CLOCK.map((t) => clockItem(t, library(m))).filter(defined),
+  generate: (m) => authoredFor(m.pack).clock.map((t) => clockItem(t, library(m))).filter(defined),
 };
 
 /**
