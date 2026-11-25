@@ -1552,18 +1552,50 @@ forms in a transcript, which is the one that is easy to get wrong and silently
 ruins the feature: §7.4 says recognition transcribes dialect into Standard
 German, so a learner who said `isch` and `nöd` perfectly gets back `ist` and
 `nicht` and would be corrected, confidently and in detail, for being right. So
-speech is not variety-checked at any level, and the three silences — you turned
-this off, this cannot be judged, you made no mistakes — are told apart rather
-than collapsed into a blank space.
+speech is not variety-checked at any level.
 
-**Two correction surfaces, and they disagree on purpose.** `feedback.ts` judges
-a spoken take the learner WROTE DOWN, and keeps only `foreign` findings: an
-`unattested` finding is orthographic and there is no way to say a `ß`.
-`lib/voice/correction.ts` judges typed text, where orthography is exactly what
-the learner produced and `unattested` is the most certain judgement available,
-so its default keeps that and nothing else. Same gate, two surfaces, two
-defensible mappings. Both files say so, because the next person to meet them
-will reasonably assume one is a copy of the other.
+**One correction surface.** `feedback.ts` judges a spoken take the learner
+WROTE DOWN, and keeps only `foreign` findings: an `unattested` finding is
+orthographic and there is no way to say a `ß`. `lib/voice/correction.ts` holds
+the setting and its three levels. A second mapping for typed text
+(`corrections`, with its three named silences) was written, tested and never
+called by any screen; it was removed on 2026-11-25 rather than kept as an
+engine nothing runs.
+
+**The practice screen is a composition** (`speaking-practice.tsx`) of pieces
+under `_components/speaking/`: `use-take.ts` (the variety, the recorder, what
+was measured and typed), `use-heard.ts` (the one upload and what came back),
+and the views `variety-switch`, `record-control`, `said-panel`, `take-figures`,
+`heard-analysis`, `progress-strip` and `history`. The wired tests read all of
+them as one text, so moving a line between pieces cannot hide a broken join.
+
+**A take can answer a task.** `lib/domain/speaking/tasks.ts` builds tasks from
+the `say` lines of the situation packs and shows each as its Standard German
+meaning («Sag: …»), never as the sentence to read out; free talk stays the
+default. Whether the meaning got across is one of three words — yes, partly,
+no — with the first missing content point (`meaning.ts`), and the points a
+verdict may name are the task's own: the route looks the task up by its id, so
+no text from the browser reaches a prompt except the learner's sentence. On
+the dialect the verdict rides in the take's existing model call and judges the
+sentence the learner typed; with nothing typed the screen says «Heidi kann
+Dialekt nicht mitschreiben — tipp, was du gesagt hast». In Standard German it
+is one call, about the meaning only, made when the learner presses «Ist es
+angekommen?» and never by itself. There is no pronunciation score.
+
+**After a take there is ONE next step** (`advice.ts`): fix the recording, type
+what was said, say the missing point, the same again in less time, the same
+once more, or a new task — in that order. «Nochmal, kürzer» climbs speechkit's
+pocket ladder (120, 90, 60 seconds; `ladder.ts` adapts a signal measurement to
+its `Attempt`), and the recorder stops at the step's limit. The pause trend is
+shown from the second delivery on; the rate trend only when every delivery had
+words. Takes in `heidi.takes.v1` gain optional `variety`, `taskId`, `ladder`
+and `meaning`; older takes stay untagged.
+
+**The task's own line is shown after the attempt** (`model-line.tsx`). In
+Standard German it can be heard in the device's or the server's voice, labelled
+as a machine voice. In the dialect it can only be read: the pack says
+`tts: false`, so nothing is synthesised and the screen says Heidi has no Zurich
+voice for it yet.
 
 **Built: where to hear it, as a register.** The recordings the listening lab
 waits on do not exist yet. The largest source of dialect exposure in the world
@@ -2281,7 +2313,20 @@ page that recorded it. What is KEPT is a handful of numbers and your own
 write-up of what you said, in your browser, under `heidi.takes.v1` — there is
 no audio table and no upload endpoint that stores anything, in any mode.
 
-On the dialect the audio is then dropped and never sent. That is the default,
+On the dialect the audio is never sent. In both modes the take stays in the
+page's memory as an object URL so the learner can hear it again
+(`take-playback.tsx`), with the measured pauses drawn on the bar and a tap to
+jump there; it is never stored, and it is revoked when the next take starts,
+on reset and when the screen goes away. A take stops by itself after two
+minutes, with a countdown for the last fifteen seconds
+(`lib/domain/speaking/recording.ts`). The recorder asks the browser to switch
+noise suppression and echo cancellation off, because both gate the quiet the
+pause measurement reads, and says so in one line when the browser reports it
+kept them on. Automatic gain stays on: measured on 2026-11-25, speech 40 dB
+down reads -52.8 dBFS with gain off against the -45 dBFS floor and would be
+refused as too quiet.
+
+Not sending the dialect take is the default,
 and it is enforced rather than remembered: `useRecorder` hands the recording
 back only under `retainAudio`, which defaults to false and is fixed for the
 take before the microphone opens, so there is no path from "recorded without
