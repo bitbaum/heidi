@@ -43,7 +43,12 @@ export default function LocaleError({ error, retry }: { error: unknown; retry: (
         <h1
           ref={heading}
           tabIndex={-1}
-          className="font-heading text-3xl font-semibold leading-tight tracking-display text-fg-primary outline-none sm:text-5xl"
+          // No ring: the heading is focused by the page so a screen reader
+          // starts here, it cannot be reached with Tab, and a box drawn round
+          // it reads as a text field. Inline, because the site's own
+          // `:focus-visible` rule outranks a utility class.
+          style={{ outline: "none" }}
+          className="font-heading text-3xl font-semibold leading-tight tracking-display text-fg-primary sm:text-5xl"
         >
           {t.failedTitle}
         </h1>
