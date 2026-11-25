@@ -1060,6 +1060,7 @@ export const en: Dictionary = {
       pasteBad: "That does not look like a transcript with times. Copy from «Show transcript», not from the description.",
       gistTitle: "First listen",
       gistHint: "Listen for this one question. Answer when you are ready — the video need not be over.",
+      gistOnly: "There is only one question here, about the whole: the text is machine-made, and single lines of it can be wrong.",
       detailTitle: "Second listen",
       detailHint: "Now the details. Rewinding is allowed and encouraged.",
       saidHere: "Said here:",
