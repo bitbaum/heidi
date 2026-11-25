@@ -42,21 +42,21 @@ type Copy = {
 const COPY: Partial<Record<Locale, Copy>> = {
   de: {
     subject: {
-      verify: "Bestätigen Sie Ihre E-Mail-Adresse für {site}",
-      magicLink: "Ihr Anmeldelink für {site}",
+      verify: "Bestätige deine E-Mail-Adresse für {site}",
+      magicLink: "Dein Anmeldelink für {site}",
       reset: "{site}: Passwort zurücksetzen",
     },
     lead: {
-      verify: "Ihr Konto funktioniert schon. Öffnen Sie diesen Link, um die Adresse zu bestätigen — dann erreicht Sie {site}, wenn Sie einmal Ihr Passwort vergessen:",
-      magicLink: "Öffnen Sie diesen Link, um sich bei {site} anzumelden:",
-      reset: "Öffnen Sie diesen Link, um ein neues Passwort festzulegen:",
+      verify: "Dein Konto funktioniert schon. Öffne diesen Link, um die Adresse zu bestätigen — dann erreicht dich {site}, wenn du einmal dein Passwort vergisst:",
+      magicLink: "Öffne diesen Link, um dich bei {site} anzumelden:",
+      reset: "Öffne diesen Link, um ein neues Passwort festzulegen:",
     },
-    code: "Auf einem anderen Gerät? Geben Sie dort diesen Code ein: {code}",
+    code: "Auf einem anderen Gerät? Gib dort diesen Code ein: {code}",
     expires: "Der Link gilt 10 Minuten.",
-    ignore: "Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren.",
-    heading: { verify: "Bestätigen Sie Ihre Adresse", magicLink: "Ihr Link zum Anmelden", reset: "Neues Passwort festlegen" },
+    ignore: "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.",
+    heading: { verify: "Bestätige deine Adresse", magicLink: "Dein Link zum Anmelden", reset: "Neues Passwort festlegen" },
     button: { verify: "Adresse bestätigen", magicLink: "Bei {site} anmelden", reset: "Passwort festlegen" },
-    reason: { verify: "Sie haben gerade ein Konto bei {site} erstellt.", magicLink: "Sie haben diesen Link gerade angefordert.", reset: "Sie haben gerade ein neues Passwort angefordert." },
+    reason: { verify: "Du hast gerade ein Konto bei {site} erstellt.", magicLink: "Du hast diesen Link gerade angefordert.", reset: "Du hast gerade ein neues Passwort angefordert." },
   },
   fr: {
     subject: {
