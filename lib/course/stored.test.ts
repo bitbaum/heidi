@@ -1,0 +1,242 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DEFAULT_COURSE, type Course } from "./registry.ts";
+import { COURSE_STORES, decodeByCourse, legacyKeyOf, readStored, valueFor, type CourseStoreName } from "./stored.ts";
+import { createCourseStore, type KeyValue } from "../browser/course-store.ts";
+import { declaredKeys } from "../browser/stores.ts";
+import { decodeModel } from "../domain/practice/model.ts";
+import { decodeMemory } from "../domain/practice/memory.ts";
+import { decodeHistory } from "../domain/practice/history.ts";
+import { decodeSaved as decodeSession } from "../domain/practice/resume.ts";
+import { decodeFocus } from "../domain/practice/focus.ts";
+import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
+import { decodeOthers } from "../domain/progress/sync.ts";
+import { decodeStreak } from "../domain/progress/streak.ts";
+import * as schema from "../db/schema.ts";
+import { getTableColumns, getTableName, is } from "drizzle-orm";
+import { PgTable } from "drizzle-orm/pg-core";
+
+/**
+ * WHAT A LEARNER'S BROWSER HOLDS TODAY, written out by hand.
+ *
+ * Literal strings, not values built with today's code: these are the shapes
+ * that were in `localStorage` the day courses were introduced, and they have
+ * to keep reading as the Zurich course whatever the code that wrote them
+ * turns into.
+ */
+const TRACE = { asked: 4, missed: 1 };
+const LEGACY: Record<CourseStoreName, string> = {
+  model: JSON.stringify({
+    topics: { "no-preterite": TRACE },
+    scenes: { restaurant: TRACE },
+    groups: { function: TRACE },
+    words: { nöd: TRACE },
+    skills: { reading: TRACE },
+    levels: { "3": TRACE },
+    lines: { "restaurant:0": TRACE },
+  }),
+  memory: JSON.stringify({ "article:tram": { step: 2, due: 1795000000000, seen: 1794000000000, lapses: 1 } }),
+  history: JSON.stringify(["article:tram", "form:sii:ich"]),
+  session: JSON.stringify({
+    key: "all",
+    ids: ["article:tram", "form:sii:ich"],
+    at: 1,
+    outcomes: [{ id: "article:tram", outcome: "right" }],
+    savedAt: "2026-11-20T08:00:00.000Z",
+  }),
+  saved: JSON.stringify({
+    version: 1,
+    words: [{ target: "nöd", bridge: "nicht", savedAt: "2026-09-24T10:00:00Z", step: 1, dueAt: "2026-09-27T10:00:00Z" }],
+  }),
+  focus: JSON.stringify({ scenes: ["restaurant", "doctor"], at: "2026-11-01T09:00:00.000Z" }),
+  others: JSON.stringify({ model: [], history: [["article:tram"]], memory: [], streak: [] }),
+};
+
+const DECODE: { [K in CourseStoreName]: (raw: string) => unknown } = {
+  model: decodeModel,
+  memory: decodeMemory,
+  history: decodeHistory,
+  session: decodeSession,
+  saved: decodeSavedWords,
+  focus: decodeFocus,
+  others: (raw) => decodeOthers(raw, { model: decodeModel, history: decodeHistory, memory: decodeMemory, streak: decodeStreak }),
+};
+
+const NAMES = Object.keys(COURSE_STORES) as CourseStoreName[];
+const FRENCH: Course = { id: "fr-ch", pack: "fr-CH", entry: "zero" };
+
+function memoryStorage(initial: Record<string, string> = {}): KeyValue & { data: Map<string, string> } {
+  const data = new Map(Object.entries(initial));
+  return {
+    data,
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+  };
+}
+
+describe("progress stored before courses existed", () => {
+  for (const name of NAMES) {
+    const { key, legacy } = COURSE_STORES[name];
+
+    test(`${name}: is read as the default course, complete, without being rewritten`, () => {
+      const storage = memoryStorage({ [legacy]: LEGACY[name] });
+      const store = createCourseStore(name, DECODE[name], DEFAULT_COURSE, () => storage);
+      const expected = DECODE[name](LEGACY[name]);
+      assert.notEqual(expected, null, "the fixture is not a value today's decoder reads");
+      assert.deepEqual(store.getSnapshot(), expected);
+      assert.equal(storage.data.get(legacy), LEGACY[name], "reading must not touch the old key");
+      assert.equal(storage.data.has(key), false, "reading must not write");
+    });
+
+    test(`${name}: is invisible to another course and survives that course writing`, () => {
+      const storage = memoryStorage({ [legacy]: LEGACY[name] });
+      const zurich = createCourseStore(name, DECODE[name], DEFAULT_COURSE, () => storage);
+      const french = createCourseStore(name, DECODE[name], FRENCH, () => storage);
+      const before = zurich.getSnapshot();
+      assert.equal(french.getSnapshot(), null);
+
+      french.write(before as never);
+      assert.deepEqual(zurich.getSnapshot(), before, "the default course's record was lost when another course wrote");
+      french.clear();
+      assert.deepEqual(zurich.getSnapshot(), before, "clearing another course took the default course with it");
+      assert.equal(french.getSnapshot(), null);
+    });
+
+    test(`${name}: every new write names its course`, () => {
+      const storage = memoryStorage({ [legacy]: LEGACY[name] });
+      const store = createCourseStore(name, DECODE[name], DEFAULT_COURSE, () => storage);
+      const value = store.getSnapshot();
+      store.write(value as never);
+      const written = JSON.parse(storage.data.get(key)!) as { v: number; courses: Record<string, unknown> };
+      assert.equal(written.v, 2);
+      assert.deepEqual(Object.keys(written.courses), [DEFAULT_COURSE.id]);
+      assert.deepEqual(store.getSnapshot(), value, "the store cannot read what it wrote");
+      assert.equal(storage.data.get(legacy), LEGACY[name], "the old key is left for a tab still running the old code");
+    });
+
+    test(`${name}: clearing the default course also removes the old value, or it would come back`, () => {
+      const storage = memoryStorage({ [legacy]: LEGACY[name] });
+      const store = createCourseStore(name, DECODE[name], DEFAULT_COURSE, () => storage);
+      store.write(store.getSnapshot() as never);
+      store.clear();
+      assert.equal(store.getSnapshot(), null);
+      assert.equal(storage.data.size, 0);
+    });
+  }
+
+  test("an unreadable new record falls back to the old value, never to nothing", () => {
+    const { key, legacy } = COURSE_STORES.history;
+    for (const damaged of ["", "{", "null", '{"v":3,"courses":{}}', '{"v":2}', "[1]"]) {
+      const storage = memoryStorage({ [key]: damaged, [legacy]: LEGACY.history });
+      const store = createCourseStore("history", decodeHistory, DEFAULT_COURSE, () => storage);
+      assert.deepEqual(store.getSnapshot(), ["article:tram", "form:sii:ich"], `damaged as ${damaged}`);
+    }
+  });
+
+  test("once a new record exists it wins over the old value", () => {
+    const { key, legacy } = COURSE_STORES.history;
+    const storage = memoryStorage({
+      [key]: JSON.stringify({ v: 2, courses: { [DEFAULT_COURSE.id]: ["new"] } }),
+      [legacy]: LEGACY.history,
+    });
+    assert.deepEqual(createCourseStore("history", decodeHistory, DEFAULT_COURSE, () => storage).getSnapshot(), ["new"]);
+  });
+
+  test("a course this build does not know is kept, and a key that is not a course id is not read", () => {
+    const raw = JSON.stringify({ v: 2, courses: { "later-course": ["a"], "Not A Course": ["b"], [DEFAULT_COURSE.id]: ["c"] } });
+    const stored = decodeByCourse(raw, decodeHistory)!;
+    assert.deepEqual(Object.keys(stored.courses).sort(), [DEFAULT_COURSE.id, "later-course"].sort());
+    assert.equal(valueFor(stored, "toString"), null);
+    assert.deepEqual(readStored(null, null, decodeHistory).courses, {});
+  });
+
+  test("the snapshot is the same reference while storage is unchanged", () => {
+    const storage = memoryStorage({ [COURSE_STORES.model.legacy]: LEGACY.model });
+    const store = createCourseStore("model", decodeModel, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), store.getSnapshot());
+  });
+});
+
+/**
+ * EVERY STORED RECORD TYPE NAMES ITS COURSE, OR SAYS WHY IT HAS NONE.
+ *
+ * The failure this stops: a new store or table is added, holds something
+ * about what a learner has learned, and is written without a course, so the
+ * day a second course exists its rows are one course's progress shown under
+ * another's name. Both lists below are closed: a store or a table that is in
+ * neither fails here, and whoever adds it has to decide.
+ */
+describe("every stored record type names its course", () => {
+  /** Device stores that are about the person or the device, not about a course. */
+  const NOT_COURSE_STORES: Record<string, string> = {
+    "heidi.chat.draft.v1": "an unsent message",
+    "heidi.warmup.v1": "whether the first-visit warm-up was done",
+    "heidi.progress.streak.v1": "days practised, whichever course it was",
+    "heidi.sync.v1": "this device's sync switch and id",
+    "heidi.byok.v1": "the learner's own model key",
+    "heidi.theme.v1": "light or dark",
+    "heidi.dictation.recogniser-dead.v1": "a fact about this browser",
+    "heidi.chats": "conversations, kept by the chat package",
+    "heidi.chat.open.v1": "which conversation is open",
+    // Owned by the speaking and listening code, which records the variety on
+    // each entry itself (an optional `variety` field) rather than by envelope.
+    "heidi.videos.v1": "names its variety per entry",
+    "heidi.takes.v1": "names its variety per entry",
+  };
+
+  test("every device store on the privacy page is a course store or is listed as not one", () => {
+    const course = new Set<string>(Object.values(COURSE_STORES).map((s) => s.key));
+    const undecided = declaredKeys()
+      .map((d) => d.key)
+      .filter((key) => !course.has(key) && !(key in NOT_COURSE_STORES));
+    assert.deepEqual(undecided, [], `decide whether these belong to a course: ${undecided.join(", ")}`);
+    for (const key of course) {
+      assert.ok(declaredKeys().some((d) => d.key === key), `${key} is stored and not on the privacy page`);
+      assert.ok(legacyKeyOf(key), `${key} has no old key to read from`);
+    }
+  });
+
+  test("no store is created under a course key except through the course store", () => {
+    for (const file of [
+      "app/[locale]/_components/practice-stores.ts",
+      "app/[locale]/_components/use-saved.ts",
+      "app/[locale]/_components/focus-store.ts",
+      "app/[locale]/_components/sync-stores.ts",
+    ]) {
+      const code = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+      for (const { key, legacy } of Object.values(COURSE_STORES)) {
+        assert.ok(!code.includes(`"${key}"`) && !code.includes(`"${legacy}"`), `${file} names ${key} directly`);
+      }
+    }
+  });
+
+  /** Tables that hold what a learner did in a course. Each must have the column. */
+  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements"];
+  /** Tables that are about a person, a group, a conversation or the site. */
+  const NOT_COURSE_TABLES = [
+    "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",
+    "speaking_topics", "topic_interest", "speaking_rounds", "round_attendance",
+    "feedback_stances", "feedback_comments", "feedback_suggestions", "feedback_support",
+    "preferences", "mail_preferences", "channels", "channel_videos", "channel_follows",
+    "push_subscriptions", "chat_feedback", "pay_checkouts",
+    "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
+  ];
+
+  test("every table is a course table with a course column, or is listed as not one", () => {
+    const tables = (Object.values(schema) as unknown[]).filter((t): t is PgTable => is(t, PgTable));
+    assert.ok(tables.length > 10);
+    const undecided: string[] = [];
+    for (const table of tables) {
+      const name = getTableName(table);
+      const column = (getTableColumns(table) as Record<string, { name: string; notNull: boolean; default?: unknown }>).course;
+      if (COURSE_TABLES.includes(name)) {
+        assert.ok(column, `${name} holds course progress and has no course column`);
+        assert.equal(column.notNull, true);
+        assert.equal(column.default, DEFAULT_COURSE.id, `${name}.course must default to the course old rows belong to`);
+      } else if (!NOT_COURSE_TABLES.includes(name)) undecided.push(name);
+    }
+    assert.deepEqual(undecided, [], `decide whether these tables belong to a course: ${undecided.join(", ")}`);
+  });
+});

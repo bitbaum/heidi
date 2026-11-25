@@ -1,4 +1,4 @@
-import { createBrowserStore } from "@/lib/browser/store";
+import { createCourseStore } from "@/lib/browser/course-store";
 import { decodeHistory } from "@/lib/domain/practice/history";
 import { decodeMemory } from "@/lib/domain/practice/memory";
 import { decodeModel } from "@/lib/domain/practice/model";
@@ -17,7 +17,7 @@ import { decodeSaved } from "@/lib/domain/practice/resume";
  * So they are module-level here and imported, which is the one arrangement
  * that cannot go wrong.
  */
-export const historyStore = createBrowserStore("heidi.practice.seen.v1", decodeHistory);
+export const historyStore = createCourseStore("history", decodeHistory);
 
 /**
  * What this learner keeps getting wrong.
@@ -26,10 +26,10 @@ export const historyStore = createBrowserStore("heidi.practice.seen.v1", decodeH
  * most personal thing the product holds: a record of what a particular person
  * cannot yet understand. It never leaves the browser.
  */
-export const modelStore = createBrowserStore("heidi.practice.model.v1", decodeModel);
+export const modelStore = createCourseStore("model", decodeModel);
 
 /** When each question is due again — see `memory.ts`. Declared and deletable like the model. */
-export const memoryStore = createBrowserStore("heidi.practice.memory.v1", decodeMemory);
+export const memoryStore = createCourseStore("memory", decodeMemory);
 
 /** The sitting in progress, so closing the screen does not lose it — see `resume.ts`. */
-export const sessionStore = createBrowserStore("heidi.practice.session.v1", decodeSaved);
+export const sessionStore = createCourseStore("session", decodeSaved);

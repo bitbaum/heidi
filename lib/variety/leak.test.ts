@@ -44,6 +44,8 @@ const EXEMPT = [
   // The seams: the one line each that says which pack this build teaches.
   "variety/active.ts",
   "situations/active.ts",
+  // The list of courses: an id and a pack tag each.
+  "course/registry.ts",
 ];
 
 /** Files and how many offending literals each may hold. Lower it when you fix one. */

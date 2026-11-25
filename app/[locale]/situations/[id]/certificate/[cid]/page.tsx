@@ -8,6 +8,7 @@ import { fill } from "@/lib/i18n/fill";
 import { formatDate } from "@/lib/i18n/dates";
 import { dbConfigured } from "@/lib/db";
 import { certificateById } from "@/lib/domain/progress/store";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { Shell } from "../../../../_components/page-shell";
 import { CertificatePrint } from "../../../../_components/certificate-print";
 import { pageMetadata } from "@/lib/config/seo";
@@ -39,7 +40,8 @@ export default async function CertificatePage({ params }: { params: Params }) {
   const t = dict.certificate;
 
   const cert = dbConfigured() ? await certificateById(cid) : null;
-  if (!cert || cert.sceneId !== id) notFound();
+  // Scene ids are unique within a course: another course's certificate is not this scene's.
+  if (!cert || cert.sceneId !== id || cert.course !== ACTIVE_COURSE.id) notFound();
 
   const scene = dict.situations.scenes[cert.sceneId as keyof typeof dict.situations.scenes];
   const sceneTitle = scene?.title ?? cert.sceneId;

@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { decodeOthers, newestSaved, type SyncKey } from "@/lib/domain/progress/sync";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { COURSE_HEADER, decodeOthers, newestSaved, type SyncKey } from "@/lib/domain/progress/sync";
 import { decodeModel } from "@/lib/domain/practice/model";
 import { decodeHistory } from "@/lib/domain/practice/history";
 import { decodeMemory } from "@/lib/domain/practice/memory";
@@ -50,7 +51,7 @@ export function SyncRunner() {
     let stopped = false;
     let adopting = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const headers = { "content-type": "application/json", "x-heidi-device": device };
+    const headers = { "content-type": "application/json", "x-heidi-device": device, [COURSE_HEADER]: ACTIVE_COURSE.id };
 
     const push = async () => {
       if (stopped) return;

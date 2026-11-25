@@ -51,6 +51,24 @@ describe("progress sync routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }
     assert.deepEqual(fromPhone.devices, []);
   });
 
+  test("a request that names no course is the default course's, and an unknown course is refused", async () => {
+    current = { ok: true, actorId: "carol", displayName: "carol" };
+    const withCourse = (method: string, device: string, course: string, body?: unknown) =>
+      new Request("https://heidi.test/api/progress", {
+        method,
+        headers: { "content-type": "application/json", "x-heidi-device": device, "x-heidi-course": course },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    // A tab opened before courses existed sends no header.
+    assert.equal((await route.PUT(req("PUT", PHONE, { values: { model } }))).status, 200);
+    const named = await (await route.GET(withCourse("GET", LAPTOP, "gsw-zh"))).json();
+    assert.equal(named.devices.length, 1, "the record pushed without a course is the default course's");
+    const [row] = (await db.execute(sql`select course from progress_devices where actor_id = 'carol'`)).rows;
+    assert.equal((row as { course: string }).course, "gsw-zh");
+    assert.equal((await route.GET(withCourse("GET", LAPTOP, "no-such-course"))).status, 400);
+    assert.equal((await route.PUT(withCourse("PUT", PHONE, "no-such-course", { values: { model } }))).status, 400);
+  });
+
   test("another learner sees nothing of alice's", async () => {
     current = { ok: true, actorId: "bob", displayName: "bob" };
     const res = await (await route.GET(req("GET", LAPTOP))).json();
