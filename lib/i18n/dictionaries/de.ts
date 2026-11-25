@@ -138,7 +138,7 @@ export const de = {
     contributeCta: "Mitmachen",
     eyebrow: "Züridütsch · für alle, die schon Deutsch können",
     ctaSituations: "Situationen entdecken",
-    ctaTry: "Jetzt testen",
+    ctaTry: "Jetzt ausprobieren",
     trustLine: "Gratis, ohne Konto — jede Zeile auf Zürcher Formen geprüft.",
     illustration: "Eine Kuh mit Glocke vor den Alpen sagt «Grüezi mitenand!»",
     stepsTitle: "So kommst du weiter",
@@ -1173,8 +1173,6 @@ export const de = {
     button: "Auf OrangeCat in Bitcoin bezahlen",
     howTitle: "So geht es",
     how: "Der Knopf öffnet Heidis öffentliche Seite bei OrangeCat. Dort erstellst du eine Bitcoin-Zahlungsanfrage und bezahlst sie mit deinem eigenen Wallet. Ein Konto brauchst du dafür nicht.",
-    notYetTitle: "Was noch nicht automatisch geht",
-    notYet: "Nach der Zahlung wird dein Pass noch nicht automatisch freigeschaltet. Heidi sieht heute nicht, welche Zahlung zu welchem Konto gehört.",
     auto: {
       title: "Pass",
       lead: "Ein Pass verdreifacht, wie viel du Heidi im Chat fragen kannst. Alles andere bleibt gleich, mit oder ohne Pass.",

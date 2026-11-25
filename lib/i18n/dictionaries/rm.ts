@@ -1112,8 +1112,6 @@ export const rm: Dictionary = {
     button: "Pajar en Bitcoin sin OrangeCat",
     howTitle: "Co che quai funcziuna",
     how: "Il buttun avra la pagina publica da Heidi tar OrangeCat. Là creais Vus ina dumonda da pajament en Bitcoin e pajais ella cun Voss agen portafegl. In conto na dovri betg.",
-    notYetTitle: "Quai che na va anc betg automaticamain",
-    notYet: "Suenter il pajament na vegn Voss pass anc betg activà automaticamain. Oz na vesa Heidi betg tge pajament che tutga tar tge conto.",
     auto: {
       title: "Pass",
       lead: "In pass triplitgescha quant che Vus pudais dumandar Heidi en il chat. Tut l'auter resta tuttina, cun u senza pass.",
