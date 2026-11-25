@@ -29,10 +29,19 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     row("rhythm", plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)),
     ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
     row("situations", profile.situations.length > 0 ? plural(t.situations.picked, profile.situations.length, kit.locale) : t.situations.all),
+    row("interests", interestsValue(profile, kit)),
     row("difficulty", kit.freshT[profile.difficulty]),
     row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null),
     row("language", LOCALE_NAMES[kit.locale]),
   ];
+}
+
+/** Up to two interests by name, more as a count: a row is one line on a phone. Nothing chosen is still open. */
+function interestsValue(profile: Profile, kit: ProfileKit): string | null {
+  const { interests } = profile;
+  if (interests.length === 0) return null;
+  if (interests.length > 2) return plural(kit.t.situations.picked, interests.length, kit.locale);
+  return interests.map((interest) => kit.t.interests.options[interest]).join(", ");
 }
 
 /** The rows as a list. With `onOpen` each is a button that opens its question; without, it is read only. */

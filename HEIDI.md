@@ -2068,6 +2068,20 @@ exactly one observation with one action, chosen by the ordered rule set in
 `lib/domain/profile/usage.ts`. For that the streak keeps, per finished week of
 the last four, a day count and the goal it had; still never a date.
 
+**Built: interests lead the listening.** The profile asks one more question,
+«Was interessiert dich?» (several answers, none required), and its nine
+choices are names for the topics every row of the listening register already
+carried (`lib/listening/interests.ts`; a test holds that every row answers to
+an interest and every interest has rows that can be followed). The listening
+page then opens with the rows that fit, each saying which choice it is there
+for, and «Nutze ich Heidi gut?» names one of them when the thing to do is
+listen. Rows whose lessons can ask about details come first (publisher
+captions, or Standard German a recogniser reads faithfully; `expectedScope`
+in `lib/channels/policy.ts`), at most one of them Standard German; a row that
+supports only the question about the whole says so. The choice is made in the
+browser: the page stays cached and the same for everyone. There is no
+«Fussball»: the register has sport as a whole.
+
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

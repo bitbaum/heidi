@@ -242,8 +242,8 @@ export const FLOWS: readonly Flow[] = [
   {
     // WITH AN ACCOUNT, BY DEFAULT (since 2026-11-26): this device's practice
     // record, seen questions, question schedule, streak and weekly goal, saved
-    // words, chosen situations, and the profile (reason for learning, German
-    // level, difficulty), under the account. Never without an account. The
+    // words, chosen situations, and the profile (reason for learning, interests,
+    // German level, difficulty), under the account. Never without an account. The
     // sign-in screen says so before anything is sent; a learner who was
     // already signed in when the default changed is asked once instead. One
     // tap on the personal page keeps everything on the device and deletes
@@ -404,7 +404,8 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   // Why the learner is learning (work, care work, family, everyday life, new
-  // here) and whether the profile setup is done. Their own answers; with an
+  // here), what they said interests them (sport, politics, …: it orders the
+  // listening sources they are shown) and whether the profile setup is done. Their own answers; with an
   // account it travels inside `progressSync`.
   {
     id: "profile",

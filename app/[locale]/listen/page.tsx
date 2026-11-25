@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { byMedium, flow } from "@/lib/listening/flow";
+import { suggested } from "@/lib/listening/suggested";
 import { dayCursor } from "@/lib/listening/today";
 import { DISPLAY } from "@/lib/variety/display";
-import { ListeningRow } from "../_components/listening-row";
+import { ForYou } from "../_components/for-you";
+import { ListeningRow, ListeningRowBody } from "../_components/listening-row";
 import { ChannelsInvite } from "../_components/channels-invite";
 import { BandHeader, Shell } from "../_components/page-shell";
 import { SectionNav, SectionNavLayout } from "../_components/section-nav";
@@ -70,6 +72,18 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
   // test that refuses it. The projection is the reader-facing half.
   const areaNames = new Map(DISPLAY.areas.map((area) => [area.id, area.endonym]));
 
+  /**
+   * What can be suggested for an interest, ranked, and each of those rows
+   * drawn here. Which of them a learner sees is decided in their browser
+   * (`ForYou`), where their interests are; this page stays the same page for
+   * everyone and stays cached.
+   */
+  const suggestions = suggested();
+  const candidates = suggestions.map((s) => s.candidate);
+  const suggestionRows = Object.fromEntries(
+    suggestions.map(({ source }) => [source.id, <ListeningRowBody key={source.id} source={source} t={t} areaNames={areaNames} follow={{ t: dictionary.channels, locale }} />]),
+  );
+
   return (
     <Shell>
       <BandHeader tone="sky" title={t.title} lead={t.lead} />
@@ -110,6 +124,9 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
         {/* The one thing on this page that is yours: channels Heidi watches
             for you. Between the warning and the picks, because it is what
             turns a catalogue into a habit. */}
+        {/* What fits THIS learner, before anything picked for everyone. */}
+        <ForYou t={t.forYou} options={dictionary.profile.interests.options} candidates={candidates} rows={suggestionRows} allHref={`#${groups[0]?.medium ?? "today"}`} />
+
         <ChannelsInvite t={dictionary.channels.invite} locale={locale} />
 
         {/* After the warning and before the catalogue: the trap first, then

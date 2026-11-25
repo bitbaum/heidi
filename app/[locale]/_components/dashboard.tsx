@@ -26,6 +26,7 @@ import { ProgressBy } from "./progress-by";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { DISPLAY } from "@/lib/variety/display";
 import { CourseMap } from "./profile/course-map";
+import { suggested } from "@/lib/listening/suggested";
 import { UsagePanel } from "./profile/usage-panel";
 import { ProfileCard } from "./profile/card";
 import { profileKit } from "./profile/profile-kit";
@@ -109,6 +110,13 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           locale={locale}
           scenes={scenes.filter((scene) => PRACTISABLE.scene.includes(scene.id))}
           firstSkill={DISPLAY.frontDoor}
+          listening={{
+            t: dict.listening.forYou,
+            options: dict.profile.interests.options,
+            channelsT: dict.channels,
+            spokenT: dict.listening.spoken,
+            candidates: suggested().map(({ candidate, source }) => ({ ...candidate, name: source.name, publisher: source.publisher, url: source.url, spoken: source.spoken })),
+          }}
         />
         <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled })} />
 

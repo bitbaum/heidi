@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import type { ListeningSource } from "@/lib/listening/sources";
+import { hasFeed } from "@/lib/listening/feed";
 import { DISPLAY } from "@/lib/variety/display";
 import { FollowButton } from "./follow-button";
 
@@ -32,12 +33,15 @@ type T = Dictionary["listening"];
  * number would turn a derivation into a claim, and there is no scale behind it
  * to defend. A test in `sources.test.ts` keeps the data side of that promise.
  */
-export function ListeningRow({
-  source,
-  t,
-  areaNames,
-  follow,
-}: {
+export function ListeningRow(props: ListeningRowProps) {
+  return (
+    <li className="border-t border-border-subtle py-4 first:border-t-0">
+      <ListeningRowBody {...props} />
+    </li>
+  );
+}
+
+type ListeningRowProps = {
   source: ListeningSource;
   t: T;
   areaNames: Map<string, string>;
@@ -47,7 +51,13 @@ export function ListeningRow({
    * are not where somebody decides what to keep up with.
    */
   follow?: { t: Dictionary["channels"]; locale: Locale };
-}) {
+};
+
+/**
+ * The row without its list item: for a list that says something of its own
+ * above each row («Für dich, weil …») and so brings its own `<li>`.
+ */
+export function ListeningRowBody({ source, t, areaNames, follow }: ListeningRowProps) {
   const chips = [
     t.voices[source.voices],
     source.scripted ? t.scripted : t.spontaneous,
@@ -63,7 +73,7 @@ export function ListeningRow({
   const commentary = (t.commentary as Record<string, string | undefined>)[source.id];
 
   return (
-    <li className="border-t border-border-subtle py-4 first:border-t-0">
+    <>
       {/* The publisher sits beside the name rather than pushed to the far
           right of the page. Right-aligned, it drifted an inch of empty space
           away from the thing it names at desktop width, and read as belonging
@@ -93,7 +103,7 @@ export function ListeningRow({
         </div>
         {/* The one action, at the end of the row: only where there is a feed
             to follow, so «Folgen» never promises what a film cannot keep. */}
-        {follow && (source.medium === "podcast" || source.medium === "youtube") && source.linkKind === "play" && (
+        {follow && hasFeed(source) && (
           <span className="ml-auto shrink-0">
             <FollowButton input={source.url} register={source.id} t={follow.t} locale={follow.locale} />
           </span>
@@ -127,7 +137,7 @@ export function ListeningRow({
           that the fields cannot say themselves — an empty paragraph under
           forty rows would be a page of grey noise. */}
       {commentary && <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{commentary}</p>}
-    </li>
+    </>
   );
 }
 

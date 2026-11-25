@@ -19,6 +19,7 @@ import { DifficultyControl } from "../session/difficulty";
 import { setWeekGoal } from "../streak-store";
 import { syncSettingStore } from "../sync-stores";
 import { bridgeLevelStore } from "../use-meaning";
+import { InterestTiles } from "./interest-tiles";
 import { profileStore } from "./profile-store";
 import { useReminders, type ProfileKit } from "./use-profile";
 
@@ -136,6 +137,18 @@ export function ProfileQuestion({
           />
           <p aria-live="polite" className="mb-0 mt-4 font-mono text-caption uppercase tracking-caps text-fg-muted">
             {plural(t.situations.picked, profile.situations.length, kit.locale)}
+          </p>
+        </div>
+      );
+    case "interests":
+      return (
+        <div>
+          {head(t.interests.question, t.interests.help)}
+          <div className="mt-5">
+            <InterestTiles options={t.interests.options} label={t.interests.question} chosen={profile.interests} />
+          </div>
+          <p aria-live="polite" className="mb-0 mt-4 font-mono text-caption uppercase tracking-caps text-fg-muted">
+            {plural(t.situations.picked, profile.interests.length, kit.locale)}
           </p>
         </div>
       );

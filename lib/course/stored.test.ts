@@ -15,7 +15,7 @@ import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
 import { decodeOthers } from "../domain/progress/sync.ts";
 import { decodeStreak } from "../domain/progress/streak.ts";
 import { decodeBridgeLevel } from "../domain/meaning/meaning.ts";
-import { decodeProfile, withReason } from "../domain/profile/profile.ts";
+import { decodeProfile, withInterests, withReason } from "../domain/profile/profile.ts";
 import * as schema from "../db/schema.ts";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
@@ -234,6 +234,27 @@ describe("every stored record type names its course", () => {
     assert.equal(createCourseStore("profile", decodeProfile, FRENCH, () => storage).getSnapshot(), null);
     store.clear();
     assert.equal(storage.data.size, 0);
+  });
+
+  test("interests are part of the profile record: per course, in the same key, and read back checked", () => {
+    // What somebody would listen to is asked about ONE language's media. It is
+    // a field of the profile's record, so it is stored, synced and deleted
+    // with it and needs no key, no table and no line of its own on the
+    // privacy page beyond the profile's.
+    const storage = memoryStorage();
+    const store = createCourseStore("profile", decodeProfile, DEFAULT_COURSE, () => storage);
+    const record = withInterests(withReason(null, "work", new Date("2026-11-25T10:00:00.000Z")), ["sport", "politics"], new Date("2026-11-25T10:01:00.000Z"));
+    store.write(record);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.profile.key)!), {
+      v: 2,
+      courses: { [DEFAULT_COURSE.id]: { reason: "work", interests: ["politics", "sport"], at: "2026-11-25T10:01:00.000Z" } },
+    });
+    assert.deepEqual(store.getSnapshot(), record);
+    assert.equal(createCourseStore("profile", decodeProfile, FRENCH, () => storage).getSnapshot(), null);
+    assert.equal(storage.data.size, 1, "interests made a second key");
+    // A record written before the question existed reads as "not answered", and an unknown value is dropped.
+    assert.equal(decodeProfile(JSON.stringify({ reason: "work", at: "2026-11-25T10:00:00.000Z" }))?.interests, undefined);
+    assert.deepEqual(decodeProfile(JSON.stringify({ interests: ["sport", "chess"], at: "2026-11-25T10:00:00.000Z" }))?.interests, ["sport"]);
   });
 
   test("every device store on the privacy page is a course store or is listed as not one", () => {

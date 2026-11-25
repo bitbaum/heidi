@@ -35,3 +35,17 @@ export function questionScope(source: TranscriptSource | null | undefined, spoke
   if (source === "rendering") return "gist";
   return spoken === "standard" ? "full" : "gist";
 }
+
+/**
+ * How much could be asked about a register row BEFORE anybody has followed
+ * it, read from what the register says about it.
+ *
+ * The same rule as above, applied to the text a lesson on that row would
+ * get: the publisher's own captions where the row has them, a machine's text
+ * otherwise. So a suggestion can say honestly, in advance, whether following
+ * it leads to detail questions or to the one question about the whole.
+ */
+export function expectedScope(row: { subtitles: "none" | "standard" | "auto"; spoken: Spoken }, pack: VarietyPack): Exclude<QuestionScope, "none"> {
+  const scope = questionScope(row.subtitles === "standard" ? "publisher" : "auto", row.spoken, pack);
+  return scope === "full" ? "full" : "gist";
+}

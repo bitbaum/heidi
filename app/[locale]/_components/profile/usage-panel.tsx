@@ -23,6 +23,7 @@ import { useMemoryView, useModelView, useStreakView } from "../sync-stores";
 import { useReview } from "../use-review";
 import { useTakes } from "../use-takes";
 import { videoStore } from "../video-store";
+import { ListeningSuggestion, type ListeningOffer } from "./listening-suggestion";
 
 const ACTION =
   "mt-4 inline-flex min-h-12 items-center justify-center rounded-control border border-border-strong px-5 text-center font-medium text-fg-primary transition-colors hover:bg-surface-raised";
@@ -46,6 +47,7 @@ export function UsagePanel({
   locale,
   scenes,
   firstSkill,
+  listening,
 }: {
   t: Dictionary["profile"]["usage"];
   locale: Locale;
@@ -53,6 +55,8 @@ export function UsagePanel({
   scenes: readonly { id: string; title: string }[];
   /** The skill this course's pack puts first (`learner.priority`). */
   firstSkill: Skill;
+  /** The listening sources that can be named when the thing to do is listen. */
+  listening: ListeningOffer;
 }) {
   const stored = useStreakView();
   const memory = useMemoryView();
@@ -140,6 +144,7 @@ export function UsagePanel({
                   locale={locale}
                   questionsDue={questions}
                   sceneTitle={sceneTitle}
+                  listening={listening}
                   onGoal={(to) => {
                     setWeekGoal(to);
                     setChangedTo(to);
@@ -173,6 +178,7 @@ function ActionButton({
   locale,
   questionsDue,
   sceneTitle,
+  listening,
   onGoal,
 }: {
   action: Action;
@@ -181,6 +187,7 @@ function ActionButton({
   locale: Locale;
   questionsDue: number;
   sceneTitle: (id: string) => string;
+  listening: ListeningOffer;
   onGoal: (to: number) => void;
 }) {
   const focus = useBrowserStore(focusStore);
@@ -215,11 +222,7 @@ function ActionButton({
         </Link>
       );
     case "listen":
-      return (
-        <Link href={href(locale, "listen")} className={ACTION}>
-          {t.listen} →
-        </Link>
-      );
+      return <ListeningSuggestion offer={listening} locale={locale} fallbackLabel={t.listen} className={ACTION} />;
     case "speak":
       return (
         <Link href={href(locale, "speaking")} className={ACTION}>

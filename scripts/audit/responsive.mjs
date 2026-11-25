@@ -313,6 +313,14 @@ for (const theme of THEMES) {
             "heidi.practice.session.v2",
             JSON.stringify({ v: 2, courses: { "gsw-zh": { key: answered.key, ids: answered.ids, at: 0, outcomes: [], savedAt: new Date().toISOString() } } }),
           );
+          // A learner who said what interests them: `/listen` then opens with
+          // «Für dich» (a caption, a row and a note per suggestion, the widest
+          // thing on that page), and `/profile` resumes on the interests
+          // question, the one with nine tiles.
+          localStorage.setItem(
+            "heidi.profile.v2",
+            JSON.stringify({ v: 2, courses: { "gsw-zh": { interests: ["politics", "sport", "science"], step: "interests", at: new Date().toISOString() } } }),
+          );
         } catch {
           // A browser with storage denied still has to render; so does this.
         }

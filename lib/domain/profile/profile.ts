@@ -4,6 +4,7 @@ import { DEFAULT_DIFFICULTY, type Difficulty } from "../practice/difficulty.ts";
 import type { Focus } from "../practice/focus.ts";
 import { EMPTY_STREAK, type Streak } from "../progress/streak.ts";
 import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
+import { decodeInterests, type Interest } from "../../listening/interests.ts";
 import { isReason, type Reason } from "./reasons.ts";
 
 /**
@@ -19,6 +20,8 @@ import { isReason, type Reason } from "./reasons.ts";
  * those stores and the profile's own record holds only what had no home:
  *
  *   reason   why this person is learning (`reasons.ts`), per course
+ *   interests what they would listen to anyway (`lib/listening/interests.ts`),
+ *            which decides the listening sources they are shown first
  *   setup    whether the setup was finished or skipped, and when
  *   step     where an unfinished setup stands, so it resumes there
  *   offered  that the setup was opened by itself once, so it is not again
@@ -31,6 +34,8 @@ import { isReason, type Reason } from "./reasons.ts";
  */
 export type ProfileRecord = {
   reason?: Reason;
+  /** Absent: never answered. Empty: answered, and nothing chosen. */
+  interests?: Interest[];
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
@@ -39,7 +44,7 @@ export type ProfileRecord = {
 };
 
 /** The single-question screens, by name. `STEP_ORDER` is the order the setup asks them in. */
-export const STEP_ORDER = ["reason", "bridge", "rhythm", "reminders", "situations", "warmup"] as const;
+export const STEP_ORDER = ["reason", "bridge", "rhythm", "reminders", "situations", "interests", "warmup"] as const;
 /** Questions the profile card can open that the setup does not ask. */
 export const EXTRA_STEPS = ["difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
@@ -59,11 +64,12 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, setup, step, offered, at } = value as Record<string, unknown>;
+  const { reason, interests, setup, step, offered, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
     ...(isReason(reason) ? { reason } : {}),
+    ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
@@ -75,6 +81,10 @@ const stamp = (now: Date) => now.toISOString();
 
 export function withReason(record: ProfileRecord | null, reason: Reason, now: Date = new Date()): ProfileRecord {
   return { ...record, reason, at: stamp(now) };
+}
+
+export function withInterests(record: ProfileRecord | null, interests: readonly Interest[], now: Date = new Date()): ProfileRecord {
+  return { ...record, interests: decodeInterests(interests) ?? [], at: stamp(now) };
 }
 
 export function withStep(record: ProfileRecord | null, step: StepId, now: Date = new Date()): ProfileRecord {
@@ -143,6 +153,8 @@ export type Reminders = { state: "on" | "off"; channel: "email" } | { state: "un
 export type Profile = {
   course: CourseId;
   reason: Reason | null;
+  /** What they said interests them; empty until chosen. */
+  interests: Interest[];
   /** How good their German is, as they said; null until answered. */
   bridge: BridgeLevel | null;
   /** The language Heidi explains in: the interface language. */
@@ -179,6 +191,7 @@ export function profileOf(s: ProfileSources): Profile {
   return {
     course: s.course,
     reason: s.record?.reason ?? null,
+    interests: s.record?.interests ?? [],
     bridge: s.bridge,
     ownLanguage: s.locale,
     startAt: p?.startAt ?? null,

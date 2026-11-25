@@ -13,6 +13,7 @@ import {
   withOffered,
   withReason,
   withSetup,
+  withInterests,
   withStep,
   type ProfileSources,
 } from "./profile.ts";
@@ -61,6 +62,14 @@ describe("the profile's own record", () => {
     assert.deepEqual(decodeProfile(JSON.stringify(second)), second);
   });
 
+  test("interests are kept as chosen, in the offered order, and an empty answer is an answer", () => {
+    const some = withInterests(withReason(null, "work", NOW), ["sport", "politics"], NOW);
+    assert.deepEqual(some, { reason: "work", interests: ["politics", "sport"], at: NOW.toISOString() });
+    assert.deepEqual(decodeProfile(JSON.stringify(some)), some);
+    assert.deepEqual(withInterests(some, [], NOW).interests, []);
+    assert.equal(decodeProfile(JSON.stringify({ at: NOW.toISOString() }))?.interests, undefined);
+  });
+
   test("finishing or skipping the setup forgets the step it stood at", () => {
     const done = withSetup(withStep(withReason(null, "family", NOW), "situations", NOW), "done", NOW);
     assert.deepEqual(done, { reason: "family", setup: { state: "done", at: NOW.toISOString() }, at: NOW.toISOString() });
@@ -70,9 +79,9 @@ describe("the profile's own record", () => {
 
 describe("the setup", () => {
   test("asks only the questions that can change something for this learner", () => {
-    assert.deepEqual(stepsFor({ bridge: true, reminders: true }), ["reason", "bridge", "rhythm", "reminders", "situations", "warmup"]);
+    assert.deepEqual(stepsFor({ bridge: true, reminders: true }), ["reason", "bridge", "rhythm", "reminders", "situations", "interests", "warmup"]);
     // German interface, signed out: no meanings to choose a language for, no address to remind.
-    assert.deepEqual(stepsFor({ bridge: false, reminders: false }), ["reason", "rhythm", "situations", "warmup"]);
+    assert.deepEqual(stepsFor({ bridge: false, reminders: false }), ["reason", "rhythm", "situations", "interests", "warmup"]);
   });
 
   test("the warm-up is offered last, and the reason first", () => {
@@ -129,6 +138,7 @@ describe("the profile is a view over the stores that already hold each answer", 
     assert.deepEqual(profileOf(base), {
       course: DEFAULT_COURSE.id,
       reason: null,
+      interests: [],
       bridge: null,
       ownLanguage: "ru",
       startAt: null,
