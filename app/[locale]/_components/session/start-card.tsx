@@ -7,10 +7,22 @@ import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import type { Locale } from "@/lib/i18n/locales";
 import { dueCount } from "@/lib/domain/practice/memory";
-import { useBrowserStore } from "@/lib/browser/store";
+import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
+import type { Flow, Mode } from "@/lib/domain/practice/mode";
 import { RESUME_WITHIN_MS } from "@/lib/domain/practice/resume";
+import type { Scope } from "@/lib/domain/practice/scope";
+import { sessionPath, sittingKey } from "@/lib/domain/practice/sitting";
+import { sittingProgress } from "@/lib/domain/practice/session";
+import { startScope } from "@/lib/domain/practice/start";
+import { focusStore } from "../focus-store";
 import { sessionStore } from "../practice-stores";
 import { useMemoryView } from "../sync-stores";
+
+/** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
+function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {
+  const stand = sittingProgress(ids, at);
+  return { n: String(stand.n), total: String(stand.total) };
+}
 
 /**
  * The way into the session screen from `/practice`: one button, and — when
@@ -18,32 +30,47 @@ import { useMemoryView } from "../sync-stores";
  *
  * The questions are not on the page any more (`session/frame.tsx`), so this is
  * what the chooser above configures. "Weitermachen — Frage 4 von 8" instead of
- * "Losgehen" is the only difference a half-done sitting makes, because opening
- * the screen picks it up by itself (`resume.ts`).
+ * the plain start is the only difference a half-done sitting makes, because
+ * opening the screen picks it up by itself (`resume.ts`).
+ *
+ * IT HONOURS THE LEARNER'S OWN SITUATIONS. The page asks "what do you need it
+ * for?" a few lines below, and this button used to start everything whatever
+ * the answer was — the choice was only read by the form's own button. Now an
+ * unscoped practice sitting starts from the chosen situations (`startScope`),
+ * and one line under the button says which of the two it is, so nobody has to
+ * choose anything to start and nobody is surprised by what they get.
  */
 export function StartCard({
-  sessionHref,
-  sessionKey,
-  test,
+  scope,
+  mode,
+  flow,
   t,
   sessionT,
   locale,
   ids,
 }: {
-  sessionHref: string;
-  sessionKey: string;
-  /** The test has its own button, and never resumes. */
-  test: boolean;
+  /** What the URL asks for. `all` means "whatever this learner practises". */
+  scope: Scope;
+  mode: Mode;
+  flow: Flow;
   t: Dictionary["practice"];
   sessionT: Dictionary["session"];
   locale: Locale;
-  /** The questions this sitting draws from, for the due count. Absent: all of them. */
+  /** The questions the URL's own sitting draws from, for the due count. Absent: all of them. */
   ids?: readonly string[];
 }) {
+  const ready = useStorageReady();
   const saved = useBrowserStore(sessionStore);
+  const focus = useBrowserStore(focusStore);
   const memory = useMemoryView();
   const [now] = useState(Date.now);
-  const due = test ? 0 : dueCount(memory, new Date(now), ids);
+  // The test has its own button, and never resumes.
+  const test = flow === "test";
+  const start = startScope(scope, flow, focus);
+  const sessionKey = sittingKey({ scope: start.scope, mode });
+  // The due count is known for the sitting the server built; a sitting
+  // narrowed here, in the browser, says nothing rather than the wrong number.
+  const due = test || start.from === "focus" ? 0 : dueCount(memory, new Date(now), ids);
   const resumable =
     !test &&
     saved?.key === sessionKey &&
@@ -51,22 +78,30 @@ export function StartCard({
     now - Date.parse(saved.savedAt) <= RESUME_WITHIN_MS;
 
   const label = resumable
-    ? fill(sessionT.resume, { n: String(saved.at + 1), total: String(saved.ids.length) })
+    ? fill(sessionT.resume, resumeAt(saved.ids, saved.at))
     : test
       ? t.testStart
       : t.start;
 
   return (
-    <div className="mb-8 max-w-measure">
+    <div className="max-w-measure">
       <Link
-        href={sessionHref}
-        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90 sm:w-auto sm:justify-start"
+        href={sessionPath(locale, { scope: start.scope, mode, flow })}
+        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90 sm:w-auto sm:min-w-64"
       >
         {label}
         <span aria-hidden="true">→</span>
       </Link>
+      {/* What the button starts, in one line. Held back until this browser's
+          record is read, and its room is kept, so the line neither says
+          "everything" to somebody who has chosen nor moves the page. */}
+      {start.from !== "url" && (
+        <p className="mb-0 mt-3 min-h-5 text-sm text-fg-secondary">
+          {ready ? (start.from === "focus" ? t.startFocus : t.startAll) : ""}
+        </p>
+      )}
       {/* Why the first questions are ones already seen: they are due. */}
-      {due > 0 && <p className="mt-3 text-sm text-fg-secondary">{plural(t.dueToday, due, locale)}</p>}
+      {due > 0 && <p className="mb-0 mt-1 text-sm text-fg-secondary">{plural(t.dueToday, due, locale)}</p>}
     </div>
   );
 }

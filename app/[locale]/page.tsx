@@ -12,6 +12,9 @@ import { SwissScene } from "./_components/swiss-scene";
 import { WarmupInvite } from "./_components/warmup-invite";
 import { ProblemsSection } from "./_components/problems-section";
 import { WelcomeBack } from "./_components/welcome-back";
+import { HeroPhoto } from "./_components/hero-photo";
+import { fill } from "@/lib/i18n/fill";
+import { PHOTOS } from "@/lib/config/photos";
 import { auth, authEnabled } from "@/lib/auth";
 
 /**
@@ -94,6 +97,19 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <Shell>
+      {/* The sky holds the greeting too: a returning learner's card lies in
+          the same light as the headline under it. */}
+      <div data-home className="-mx-5 bg-sky px-5 sm:-mx-8 sm:px-8">
+      {/* THE FIRST THING ON THE PAGE IS WHERE THIS IS: Zürich, its water and
+          the Alps behind it — by day in the light theme, at blue hour in the
+          dark one. Edge to edge, and it fades into the sky ground the
+          headline stands on. See `hero-photo.tsx`; credits on the Impressum. */}
+      <HeroPhoto
+        light="zurichDay"
+        dark="zurichNight"
+        alt={dict.photos.alt}
+        className="-mx-5 h-44 xs:h-52 sm:-mx-8 sm:h-64 lg:h-72"
+      />
       {/* Somebody who has practised here before, signed out: their next step
           before the introduction. Renders nothing on a first visit. */}
       <WelcomeBack
@@ -113,60 +129,86 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           a phone: a whole screen of buttons above it hid the thing the page
           is for. On a wide screen the grid puts the chat in the second column
           across both rows. */}
-      <section className="grid grid-cols-safe items-start gap-x-12 gap-y-8 pb-10 pt-8 sm:pb-14 sm:pt-12 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-[auto_1fr]">
+      {/* THE OPENING, UNDER A SKY. The tinted ground runs edge to edge and
+          fades into the page, so the headline sits in light rather than in a
+          box, under the photograph that fades into it. One button here and
+          only one — the chat, which is the thing the page is for. */}
+      <section className="grid grid-cols-safe items-start gap-x-12 gap-y-7 pb-10 pt-6 sm:pb-14 sm:pt-8 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.eyebrow}</p>
           <h1
             id="headline"
-            className="mt-3 max-w-measure font-heading text-3xl font-bold leading-tight tracking-display text-fg-primary sm:text-4xl lg:text-3xl"
+            className="mt-4 max-w-measure font-heading text-hero font-extrabold leading-[1.02] tracking-display text-fg-primary lg:text-title"
           >
             {headline}
           </h1>
           {subheadline ? (
-            <p className="mt-3 max-w-measure font-heading text-section font-semibold leading-snug tracking-display text-fg-secondary">
+            <p className="mt-3 max-w-measure font-heading text-xl font-medium leading-snug tracking-display text-fg-secondary sm:text-2xl">
               {subheadline}
             </p>
           ) : null}
-          {/* Phones only. It jumps to the chat, which on a phone is under the
-              fold; from `lg` the chat IS the column beside it, so the button
-              scrolled nowhere and was a second black button in the fold next
-              to "Situationen entdecken" — two primaries on one screen. */}
-          <a
-            href="#try"
-            className="mt-6 inline-flex min-h-12 items-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90 lg:hidden"
-          >
-            {t.ctaTry}
-          </a>
-          <p className="mt-4 max-w-measure text-lead leading-relaxed text-fg-secondary">{t.sub}</p>
+          <p className="mt-5 max-w-measure text-lead leading-relaxed text-fg-secondary">{t.sub}</p>
+          {/* Phones only, and only on a first visit (see `data-first-visit` in
+              globals.css). It jumps to the chat, which on a phone is under the
+              fold; from `lg` the chat IS the column beside it. Full width: on a
+              phone the one thing to press is as wide as the thumb's reach. */}
+          <div data-first-visit className="lg:hidden">
+            <a
+              href="#try"
+              className="mt-7 flex min-h-14 w-full items-center justify-between rounded-control bg-action px-6 text-lg font-semibold text-on-action shadow-card hover:opacity-90"
+            >
+              {t.ctaTry}
+              <span aria-hidden="true">↓</span>
+            </a>
+            <p className="mb-0 mt-3 text-sm text-fg-muted">{t.trustLine}</p>
+          </div>
         </div>
-        <div id="try" className="scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        {/* On a wide screen the chat is lifted onto the photograph: the card
+            overlaps the picture's lower edge, which is the depth the page has
+            no other way to show. `relative` puts it above the fade. */}
+        <div id="try" className="relative scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mt-36">
           <Chat
             locale={locale}
             dict={dict}
             dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }}
           />
         </div>
+        {/* THE OTHER WAYS IN, as one list. They were two buttons and a box —
+            three shapes for things of the same kind, the first of them a
+            second black button a thumb's width under the first. One card,
+            each row a whole-row target. Practice is not a row here: «Üben» is
+            in the bar at the foot of every screen, and a third door to the
+            same room on one page is how a page stops saying where to start. */}
         <div className="lg:col-start-1 lg:row-start-2">
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href={href(locale, "situations")}
-              className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90"
-            >
-              {t.ctaSituations} →
+          <ul className="card max-w-measure divide-y divide-border-subtle">
+            <li>
+              <Link href={href(locale, "situations")} className="group flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-surface-raised">
+                <span className="min-w-0 font-medium text-fg-primary">{t.ctaSituations}</span>
+                <span aria-hidden="true" className="shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fg-primary">
+                  →
+                </span>
+              </Link>
+            </li>
+            <li>
+              {/* The third way in, for somebody who does not have a message to
+                  paste yet: find out what already lands. See `warmup-invite.tsx`. */}
+              <WarmupInvite t={dict.warmup} locale={locale} variant="hero" />
+            </li>
+          </ul>
+          <p className="mb-0 mt-4 hidden text-sm text-fg-muted lg:block">{t.trustLine}</p>
+          {/* Who took the picture above, for the theme that shows it. */}
+          <p className="mb-0 mt-1 text-sm text-fg-muted">
+            <Link href={`${href(locale, "impressum")}#photos`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-fg-primary">
+              {(["zurichDay", "zurichNight"] as const).map((id) => (
+                <span key={id} className={id === "zurichDay" ? "only-light" : "only-dark"}>
+                  {fill(dict.photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
+                </span>
+              ))}
             </Link>
-            <Link
-              href={href(locale, "practice")}
-              className="inline-flex min-h-12 items-center rounded-control border border-border-strong px-6 font-medium text-fg-primary hover:bg-surface-raised"
-            >
-              {dict.nav.practice} →
-            </Link>
-          </div>
-          {/* The third way in, for somebody who does not have a message to
-              paste yet: find out what already lands. See `warmup-invite.tsx`. */}
-          <WarmupInvite t={dict.warmup} locale={locale} variant="hero" />
-          <p className="mt-5 text-sm text-fg-muted">{t.trustLine}</p>
+          </p>
         </div>
       </section>
+      </div>
 
       {/* What it is FOR, straight under the fold: concrete moments a reader
           recognises, each answered by a page that exists today. Before the
@@ -189,7 +231,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <li key={step.n}>
                 <Link
                   href={step.href}
-                  className="group flex h-full flex-col rounded-control border border-border-subtle p-5 transition-colors hover:border-border-strong"
+                  className="card group flex h-full flex-col p-5 transition-colors hover:border-border-strong"
                 >
                   <span className="font-mono text-caption uppercase tracking-caps text-accent">{step.n}</span>
                   <span className="mt-2 font-heading text-xl font-semibold tracking-display text-fg-primary">{step.title}</span>
@@ -202,7 +244,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             ))}
           </ol>
         </div>
-        <div className="mx-auto w-full max-w-sm sm:max-w-md lg:max-w-none">
+        {/* The mascot, small and lower down: the page opens with a photograph. */}
+        <div className="mx-auto w-full max-w-[15rem] lg:max-w-xs">
           <SwissScene label={t.illustration} bubble={t.bubble} />
         </div>
       </section>

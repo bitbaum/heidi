@@ -304,6 +304,35 @@ export function label(dict: Dictionary, key: RouteKey): string {
   return dict.nav[key];
 }
 
+/**
+ * THE MENU, as opposed to the site map.
+ *
+ * `navGroups()` is every navigable page and is what the footer and the
+ * sitemap list. The MENU — the phone sheet and the desktop bar — is for the
+ * learner: what there is to learn, what to do with it, and their own space.
+ * The ten pages about the project are one entry there, which opens the hub
+ * (`ABOUT_HUB`); they keep their addresses and their place in the footer.
+ */
+export type MenuGroup = Extract<NavGroup, "learn" | "practise">;
+export const MENU_GROUPS: readonly MenuGroup[] = ["learn", "practise"];
+
+/** The page that lists every page about the project. */
+export const ABOUT_HUB = "about";
+
+/**
+ * The learner's own space in the menu: where they stand, and their settings.
+ *
+ * The first is the locale root — the dashboard when signed in, the start page
+ * with its welcome-back card when not — under its own name, `home`: `/portal`
+ * only redirects there, and `redirect-links.test.ts` forbids linking through
+ * it.
+ */
+export const OWN_MENU: readonly Route[] = (["home", "settings"] as const).map((key) => {
+  const route = ROUTES.find((r) => r.key === key);
+  if (!route) throw new Error(`the menu names a route that does not exist: ${key}`);
+  return route;
+});
+
 export const NAV_ROUTES = ROUTES.filter((r) => r.group !== undefined);
 export const INDEXED_ROUTES = ROUTES.filter((r) => r.indexed);
 

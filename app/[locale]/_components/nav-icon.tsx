@@ -23,6 +23,7 @@ const PATHS: Record<string, string> = {
   technology: "M7 7h10v10H7zM10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4",
   contribute: "M12 5v14M5 12h14",
   about: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20a7 7 0 0 1 14 0",
+  settings: "M4 6h10M18 6h2M14 4v4M4 12h4M12 12h8M8 10v4M4 18h12M20 18h0M16 16v4",
   organisations: "M4 20V8l6-4v16M10 20V10l10 3v7M4 20h16M7 10h0M7 14h0M14 15h3",
 };
 

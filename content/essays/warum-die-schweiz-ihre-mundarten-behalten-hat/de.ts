@@ -51,10 +51,10 @@ export const de: EssayText = {
       kind: "p",
       text: "Daraus lässt sich ein Muster vermuten: Nicht die Topographie erhält Mundarten, sondern das Fehlen eines Zentrums, das eine gesprochene Norm ausstrahlt. Wir halten das für plausibel und nennen es hier ausdrücklich eine Vermutung. Es ist ein Satz über politische Geschichte, nicht über Laute, und die Quellen unten decken die Sprachsituation ab, nicht die Kausalität.",
     },
-    { kind: "h", text: "Und warum Sie trotzdem nichts verstehen" },
+    { kind: "h", text: "Und warum du trotzdem nichts verstehst" },
     {
       kind: "p",
-      text: "Weil diese Geschichte einen Nebeneffekt hat: Es gibt keine richtige Schreibweise. Eine Sprache, die nie verschriftlicht werden musste, hat nie eine Rechtschreibung bekommen. Dasselbe Wort schreiben zwei Leute unterschiedlich, und beide haben recht — weshalb Heidi Ihnen nie sagt, Ihre Schreibweise sei falsch, sondern nur, wie wir sie schreiben. Mehr dazu auf [der Methodenseite](/de/method).",
+      text: "Weil diese Geschichte einen Nebeneffekt hat: Es gibt keine richtige Schreibweise. Eine Sprache, die nie verschriftlicht werden musste, hat nie eine Rechtschreibung bekommen. Dasselbe Wort schreiben zwei Leute unterschiedlich, und beide haben recht — weshalb Heidi dir nie sagt, deine Schreibweise sei falsch, sondern nur, wie wir sie schreiben. Mehr dazu auf [der Methodenseite](/de/method).",
     },
     {
       kind: "contrast",
@@ -67,7 +67,7 @@ export const de: EssayText = {
     },
     {
       kind: "p",
-      text: "Welche Mundart wo gesprochen wird und woran man sie erkennt, steht auf der [Mundartseite](/de/dialect). Zürichdeutsch lernen Sie hier — und Heidi sagt Ihnen, wenn eine Form aus einem anderen Tal stammt, statt so zu tun, als gäbe es nur eine.",
+      text: "Welche Mundart wo gesprochen wird und woran man sie erkennt, steht auf der [Mundartseite](/de/dialect). Zürichdeutsch lernst du hier — und Heidi sagt dir, wenn eine Form aus einem anderen Tal stammt, statt so zu tun, als gäbe es nur eine.",
     },
   ],
 };
