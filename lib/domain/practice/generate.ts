@@ -3,8 +3,8 @@ import type { SituationPack } from "../../situations/pack.ts";
 import type { SavedWord } from "../saved/types.ts";
 import { generateAll, KINDS, PACK_KINDS } from "./kinds/registry.ts";
 import type { PracticeItem } from "./types.ts";
-import { withLevels } from "./levels.ts";
-import { scopedId, type Course } from "../../course/registry.ts";
+import { levelSourceFor, withLevels } from "./levels.ts";
+import { DEFAULT_COURSE, scopedId, type Course, type EntryMode } from "../../course/registry.ts";
 
 /**
  * Turning material into things to be asked.
@@ -59,8 +59,12 @@ export function allItems(
  * because those words live in the browser and have never been sent anywhere —
  * see `ExerciseKind.fromPack`.
  */
-export function packItems(pack: VarietyPack, situations: readonly SituationPack[] = []): PracticeItem[] {
-  return withLevels(generateAll({ pack, saved: [], situations }, PACK_KINDS), pack, situations);
+export function packItems(
+  pack: VarietyPack,
+  situations: readonly SituationPack[] = [],
+  entry: EntryMode = DEFAULT_COURSE.entry,
+): PracticeItem[] {
+  return withLevels(generateAll({ pack, saved: [], situations }, PACK_KINDS), levelSourceFor(entry, pack, situations));
 }
 
 /**

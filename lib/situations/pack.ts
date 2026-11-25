@@ -45,7 +45,7 @@
  * somebody will say to a frightened person at six in the morning.
  */
 
-import type { GrammarTopic, VarietyTag } from "../variety/pack.ts";
+import type { DeclaredLevel, GrammarTopic, VarietyTag } from "../variety/pack.ts";
 
 /**
  * A domain, as a stable id.
@@ -81,6 +81,8 @@ export type Phrase = {
   /** The same line in the bridge, so a reader of German can anchor it. */
   bridge: string;
   direction: Direction;
+  /** The level of this line, for a course that declares levels (`DeclaredLevel` in the variety contract). */
+  level?: DeclaredLevel;
   /**
    * The grammar topic this line turns on, when one of the pack's topics does.
    *

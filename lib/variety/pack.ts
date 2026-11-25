@@ -213,6 +213,8 @@ export type GrammarTopic = {
    * the page. Checked against the vocabulary by a test.
    */
   words?: readonly string[];
+  /** The level of this topic, for a course that declares levels. See `DeclaredLevel`. */
+  level?: DeclaredLevel;
 };
 
 /**
@@ -389,6 +391,8 @@ export type VocabularyEntry = {
    * A test refuses a `slang` entry without a register.
    */
   register?: "casual" | "rude";
+  /** The level of this word, for a course that declares levels. See `DeclaredLevel`. */
+  level?: DeclaredLevel;
   /**
    * Who vouches for the detail above.
    *
@@ -399,6 +403,16 @@ export type VocabularyEntry = {
    */
   source?: string;
 };
+
+/**
+ * How advanced something is, when somebody DECLARES it rather than measures
+ * it: the six bands of the Common European Framework.
+ *
+ * For a course entered from zero. A course entered from a sibling language
+ * measures how far each item sits from that language and never reads this
+ * (`lib/domain/practice/levels.ts`), so the Zurich pack declares none.
+ */
+export type DeclaredLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
 /** How confident we are that a flagged form is actually wrong. */
 export type Severity =
