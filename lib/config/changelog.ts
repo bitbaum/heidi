@@ -1566,7 +1566,3 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 };
 
-/** The date of the most recent entry, for the page and for the roadmap eyebrow. */
-export function lastChanged(locale: SectorLocale): string {
-  return CHANGELOG[locale][0]?.date ?? "";
-}

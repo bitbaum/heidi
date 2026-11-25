@@ -1,140 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
-import { LEARNER_ID } from "@/lib/domain/chat/types";
 import { ASK_EVENT, askedText } from "@/lib/browser/ask";
-import { useDismiss } from "../use-dismiss";
-import { ModelSheet } from "../model-sheet";
-import { CowMark } from "../cow-mark";
-import { Composer } from "./composer";
-import { EmptyChat } from "./empty-chat";
-import { DISPLAY } from "@/lib/variety/display";
-import { Transcript } from "./transcript";
-import { draftFeedback } from "./feedback";
-import { WordPick } from "./word-pick";
-import { useDraftChat } from "./use-draft-chat";
-import { useKeyboardViewport } from "../use-keyboard-viewport";
-import { NewChatButton } from "./new-chat-button";
-import { SessionLink } from "../session/links";
-import { quickScope } from "@/lib/domain/practice/sitting";
-import { pageOrFocus } from "@/lib/domain/practice/focus";
 import { useBrowserStore } from "@/lib/browser/store";
+import { pageOrFocus } from "@/lib/domain/practice/focus";
+import { quickScope } from "@/lib/domain/practice/sitting";
 import { focusStore } from "../focus-store";
-
+import { SessionLink } from "../session/links";
+import { useDismiss } from "../use-dismiss";
+import { DockPanel } from "./dock-panel";
+import { useCoversControl, usePublishHeight } from "./use-dock-launcher";
 
 /** Ids for asks. A counter cannot collide; a clock can, and text repeats. */
 let askCounter = 0;
 function nextAskId(): number {
   askCounter += 1;
   return askCounter;
-}
-
-/** What a finger is aiming at. The launcher must never lie on top of one. */
-const CONTROLS = 'a[href], button, input, select, textarea, summary, label, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"]';
-
-/**
- * Is the launcher lying on a control the page put there.
- *
- * WHAT WAS REPORTED. The pill floats bottom-right on every page, and whatever
- * the page has at that spot when it comes to rest is underneath it: «Start»
- * on `/practice` at 390px, the password field on the sign-in page, the
- * warm-up's «Try it» on a tablet. Each of those is the one thing the person
- * came to press, and the pill took the tap.
- *
- * Padding the page cannot fix that. Padding only helps at the very end of a
- * page; these controls are mid-page and simply happen to stop there. So the
- * launcher looks at what is under its own resting place and, while that is a
- * control, slides out of the way. It comes back as soon as the control has
- * scrolled past.
- *
- * It measures the RESTING box rather than its own current box, because once
- * it has slid away its current box is below the screen and would always read
- * as clear. `elementsFromPoint` rather than a list of known buttons: this has
- * to hold for pages that do not exist yet.
- */
-function useCoversControl(launcher: React.RefObject<HTMLElement | null>, enabled: boolean): boolean {
-  const [covers, setCovers] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const el = launcher.current;
-      if (!el || !el.offsetWidth) return;
-      const style = getComputedStyle(el);
-      const right = window.innerWidth - (parseFloat(style.right) || 0);
-      const bottom = window.innerHeight - (parseFloat(style.bottom) || 0);
-      const left = right - el.offsetWidth;
-      const top = bottom - el.offsetHeight;
-      let hit = false;
-      // A 9 × 5 grid that includes the pill's own edges (inset a pixel): a
-      // control that only clips a corner or a rim still counts.
-      const COLS = 9;
-      const ROWS = 5;
-      for (let ix = 0; ix < COLS && !hit; ix++) {
-        for (let iy = 0; iy < ROWS && !hit; iy++) {
-          const x = left + 1 + (ix * (right - left - 2)) / (COLS - 1);
-          const y = top + 1 + (iy * (bottom - top - 2)) / (ROWS - 1);
-          const under = document.elementsFromPoint(x, y).find((node) => !el.contains(node) && !node.closest("[data-dock]"));
-          hit = Boolean(under?.closest(CONTROLS));
-        }
-      }
-      setCovers(hit);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    schedule();
-    // Late layout (fonts, images, a list that loads) moves what is underneath.
-    const settle = window.setTimeout(schedule, 600);
-    const observer = new ResizeObserver(schedule);
-    observer.observe(document.body);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      window.clearTimeout(settle);
-      observer.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [launcher, enabled]);
-
-  return enabled && covers;
-}
-
-/**
- * The launcher's real height, published as `--dock-height` on `<html>`.
- *
- * The room every page reserves for it (`--dock-room` in globals.css) was a
- * fixed 3rem. The pill is 3rem only while both labels fit on one line: a
- * longer label, a larger default font or a zoomed phone makes it taller, and
- * a fixed reservation would then be short. Measured, the room is the bar's
- * height whatever its words. (QA, 12 Nov: the bar over /pass at 390px.)
- */
-function usePublishHeight(el: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const node = el.current;
-    if (!node) return;
-    const root = document.documentElement;
-    const publish = () => {
-      if (node.offsetHeight) root.style.setProperty("--dock-height", `${node.offsetHeight}px`);
-    };
-    publish();
-    const observer = new ResizeObserver(publish);
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty("--dock-height");
-    };
-  }, [el]);
 }
 
 /**
@@ -329,217 +214,6 @@ export function ChatDock({
   );
 }
 
-/**
- * The panel — the conversation itself.
- *
- * Separate from the launcher so that everything stateful (the draft store, the
- * transport, the key sheet) exists only while it is open. See the note at its
- * mount point.
- */
-function DockPanel({
-  id,
-  locale,
-  dict,
-  asked,
-  onAskHandled,
-  onClose,
-}: {
-  id: string;
-  locale: Locale;
-  dict: Dictionary;
-  /** A question handed in by a page, waiting to be sent. Identified by id. */
-  asked: { id: number; text: string } | null;
-  onAskHandled: () => void;
-  onClose: () => void;
-}) {
-  const t = dict.chat;
-  const endRef = useRef<HTMLDivElement>(null);
-  const transcriptRef = useRef<HTMLDivElement>(null);
-  const { chat, byok, reset, started, ready, earlier, touch, modelSheet } = useDraftChat({ locale, dict });
-  useKeyboardViewport();
-
-  /**
-   * Send what a page asked for, exactly once, and not before the stored thread
-   * has been restored.
-   *
-   * `ready` is the half that is easy to miss: sending in the flush that
-   * restores the conversation would send from an empty one and silently drop
-   * whatever the reader already had.
-   *
-   * The `sent` ref rather than the dependency list alone, because React mounts
-   * every component twice in development. Without it, pressing "show it in a
-   * sentence" asks twice and spends two model calls.
-   *
-   * `onAskHandled` clears it upstream so that closing and reopening the dock
-   * does not replay a question some page asked an hour ago.
-   */
-  const sent = useRef<number | null>(null);
-  const send = chat.send;
-  useEffect(() => {
-    if (!ready || !asked || sent.current === asked.id) return;
-    sent.current = asked.id;
-    send(asked.text);
-    onAskHandled();
-  }, [ready, asked, send, onAskHandled]);
-
-  // Follow the conversation down. No "only once started" guard is needed here:
-  // the panel exists because the reader opened it, so there is no page under
-  // them to yank away.
-  useEffect(() => {
-    if (chat.messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [chat.messages]);
-
-  // A ref, not an id: the dock floats over pages with a composer of their own,
-  // and an id lookup finds whichever box comes first in the document.
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-
-  /**
-   * Focus the box.
-   *
-   * Someone who pressed "Ask Heidi" has a question ready; landing them on the
-   * panel's outer div means their next keystroke goes nowhere. Safe to do on
-   * mount precisely because the panel mounts on that press.
-   */
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  return (
-    <div
-      id={id}
-      role="dialog"
-      aria-label={t.dock.title}
-      /**
-       * Full-screen on a phone, a card on a laptop.
-       *
-       * `dvh`, not `vh`: `vh` measures the viewport WITHOUT the browser
-       * toolbar, so on a phone the panel ends up taller than the screen and the
-       * composer sits underneath the toolbar — the trap the full-screen chat
-       * already documents in globals.css. On a phone the top and height
-       * follow `--app-top` / `--app-height`, so the header stays on screen
-       * while the keyboard is open.
-       */
-      /*
-       * `sm:bottom-20` clears the launcher rather than covering it. At
-       * `bottom-4` the card sat exactly on top of the button that opened it,
-       * so on a laptop the one control that closes the dock was underneath the
-       * dock. Measured on screen, not reasoned about.
-       */
-      className="fixed inset-x-0 top-[var(--app-top,0px)] z-50 flex h-[var(--app-height,100dvh)] flex-col border-border-strong bg-surface-page sm:inset-auto sm:bottom-20 sm:right-4 sm:h-[min(34rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-control sm:border sm:shadow-lg"
-    >
-      <header className="flex items-center justify-between gap-2 border-b border-border-strong py-1 pl-4 pr-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <CowMark size={22} className="shrink-0 text-fg-primary" />
-          <p className="truncate font-heading text-base font-bold tracking-display text-fg-primary">{t.dock.title}</p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          {started && <NewChatButton variant="icon" label={t.newChat} onClick={reset} />}
-          {/* The way out of a small box and into the room. Offered only once
-              there is something to expand — on an empty panel it is a second
-              front door to the same empty panel. */}
-          {started && (
-            <Link
-              href={href(locale, "chat")}
-              prefetch={false}
-              onClick={() => {
-                touch();
-                onClose();
-              }}
-              aria-label={t.full.expand}
-              title={t.full.expand}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-surface-raised hover:text-fg-primary"
-            >
-              <ExpandIcon />
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.dock.close}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-surface-raised hover:text-fg-primary"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-      </header>
-
-      {/*
-        `min-h-0` is the load-bearing line: a flex child defaults to
-        `min-height: auto` and refuses to shrink below its content, so without
-        it the transcript pushes the composer off the bottom instead of
-        scrolling inside the panel.
-
-        `overscroll-contain` stops a flick at the end of the transcript from
-        scrolling the page behind — which is why there is no body scroll lock
-        here, and so nothing left behind if the panel unmounts unexpectedly.
-      */}
-      <div ref={transcriptRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
-        {started || chat.busy ? (
-          <Transcript
-            voiceT={dict.voice}
-            messages={chat.messages}
-            me={LEARNER_ID}
-            t={t}
-            busy={chat.busy}
-            streaming={chat.streaming}
-            onRetry={chat.retry}
-            onMove={chat.send}
-            onFeedback={draftFeedback}
-            locale={locale}
-            endRef={endRef}
-            className="flex flex-col gap-4"
-          />
-        ) : (
-          // Bottom-aligned, so the invitation sits just above the box it is
-          // about rather than floating at the top of an empty panel. `min-h`,
-          // not `h`: a fixed height with `justify-end` cuts the TOP off when the
-          // content is taller than the panel, and the top is the question.
-          <div className="flex min-h-full flex-col justify-end">
-            <EmptyChat
-              t={t}
-              locale={locale}
-              dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }}
-              onPick={chat.send}
-              earlier={earlier}
-              heading="h2"
-              compact
-            />
-          </div>
-        )}
-      </div>
-
-      <div className="border-t border-border-subtle px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-        <Composer
-          inputRef={inputRef}
-          value={chat.input}
-          onChange={chat.setInput}
-          onSend={chat.send}
-          busy={chat.busy}
-          onStop={chat.stop}
-          t={t}
-          modelT={dict.model}
-          placeholder={t.composer}
-          locale={locale}
-          images
-        />
-      </div>
-
-      <WordPick containerRef={transcriptRef} t={t} onAsk={chat.send} />
-
-      {modelSheet.open && (
-        <ModelSheet
-          t={dict.model}
-          current={byok.config}
-          onSave={byok.save}
-          onClear={byok.clear}
-          onClose={modelSheet.hide}
-        />
-      )}
-    </div>
-  );
-}
-
 function PlayIcon() {
   return (
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -556,22 +230,6 @@ function ChatIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ExpandIcon() {
-  return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M15 3h6v6M9 21H3v-6M21 3l-8 8M3 21l8-8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

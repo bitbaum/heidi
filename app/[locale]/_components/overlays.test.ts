@@ -104,4 +104,20 @@ describe("overlays share one dismiss implementation", () => {
       "Escape must both dismiss and return focus to the trigger",
     );
   });
+
+  test("nothing claims to be modal without being one", () => {
+    /**
+     * `aria-modal="true"` tells a screen reader the page behind is out of
+     * reach. Two sheets said so on a plain `<div>` with no focus trap: Tab
+     * left the sheet for the page underneath, which a sighted keyboard user
+     * could not see. A modal here is `ModalSheet` (chatkit's `Sheet`, a native
+     * `<dialog>` opened with `showModal()`), where the browser makes the claim
+     * true; nothing else writes the attribute.
+     */
+    const offenders = sources(COMPONENTS)
+      .filter((file) => !file.endsWith(".test.ts"))
+      .filter((file) => /aria-modal=/.test(readFileSync(file, "utf8")));
+    assert.deepEqual(offenders.map((f) => f.slice(COMPONENTS.length)), [], "use ModalSheet for a modal sheet");
+    assert.match(readFileSync(join(COMPONENTS, "modal-sheet.tsx"), "utf8"), /from "@bitbaum\/chatkit\/react"/, "the modal sheet is no longer the package's");
+  });
 });

@@ -31,7 +31,7 @@ export function History({ t, num, takes, forget }: { t: T; num: Num; takes: Take
             <button
               type="button"
               onClick={() => forget(take.id)}
-              className="min-h-10 shrink-0 px-2 font-mono text-caption uppercase tracking-caps text-fg-muted"
+              className="min-h-11 shrink-0 px-2 font-mono text-caption uppercase tracking-caps text-fg-muted"
             >
               {t.deleteTake}
             </button>

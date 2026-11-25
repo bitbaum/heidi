@@ -105,16 +105,7 @@ export const fr: Dictionary = {
       "Le suisse allemand n'est pas une langue mais une famille. Aujourd'hui Heidi maîtrise vraiment bien le zurichois, et préfère te le dire plutôt que de faire semblant de tout couvrir. C'est aussi exactement pourquoi la vérification rejette les formes bernoises : non parce que le bernois serait faux, mais parce que c'est Zurich que nous enseignons pour l'instant. D'autres dialectes suivront — chacun avec ses propres voix et sa propre vérification.",
     dialectPlanned: "Prévu",
     dialectOthers: "Autres dialectes",
-    trustTitle: "Chaque ligne est vérifiée avant de te parvenir",
-    trustBody:
-      "Un modèle de langue à qui l'on demande du suisse allemand te donnera volontiers du bernois, sans que tu puisses le remarquer. Chez Heidi, ce n'est donc pas le modèle qui décide de ce qui est zurichois : c'est une vérification par règles fixes, que tu peux lancer toi-même.",
-    trustLink: "Essayer la vérification",
     correspondencesTitle: "Une douzaine de règles ouvrent des centaines de mots",
-    pillarsTitle: "Comment Heidi travaille",
-    methodLink: "Toute la méthode",
-    researchLink: "Ce que dit la recherche",
-    contributeTitle: "Nous cherchons des voix zurichoises",
-    contributeCta: "Participer",
     eyebrow: "Zurichois · pour qui parle déjà allemand",
     ctaSituations: "Découvrir les situations",
     ctaTry: "Essayer maintenant",
@@ -406,22 +397,9 @@ export const fr: Dictionary = {
     unreachable: "Le fournisseur n’a pas pu être joint. Ta clé est peut-être correcte — réessaie dans un instant.",
     disconnect: "Retirer la clé",
     open: "Ton propre modèle",
+    close: "Fermer",
   },
 
-  pillars: [
-    {
-      title: "Comprendre vient d'abord",
-      body: "Écouter avant de parler. En Suisse, comprendre le dialecte et répondre en allemand standard est une manière complète et respectée d'appartenir. C'est aussi le seul moyen de ne pas perdre l'exposition : dès qu'on voit que tu peines, on passe au Hochdeutsch.",
-    },
-    {
-      title: "La vraie vie est le programme",
-      body: "Pas d'exercices inventés. Le message arrivé ce matin, la phrase entendue à midi, le refus que tu dois écrire — voilà le matériau. Heidi aide tout de suite et retient ce que tu ne savais pas.",
-    },
-    {
-      title: "Mesuré, pas gamifié",
-      body: "Pas de points, pas de pourcentages inventés. Le chiffre que nous voulons te montrer, c'est la part que tu comprends d'une voix zurichoise inconnue — avant et après.",
-    },
-  ],
 
   method: {
     contents: "Sur cette page",
@@ -555,12 +533,10 @@ export const fr: Dictionary = {
     failed: "La vérification n'était pas joignable. Réessaie.",
     ok: "Aucune forme étrangère trouvée. Cela peut passer pour du zurichois.",
     okShort: "Propre",
-    failShort: "Trouvé",
     suggests: "mieux",
     whyTitle: "Pourquoi ce n'est pas un détail",
     whyBody:
       "Les formes bernoises, bâloises et de Suisse orientale sont des mots parfaitement corrects — simplement pas ici. Qui apprend le zurichois ne peut, par définition, pas entendre la différence. C'est précisément pourquoi cette décision ne doit pas revenir à un modèle de langue.",
-    noteTitle: "À propos de l'orthographe",
     noteBody:
       "Le zurichois n'a pas d'orthographe officielle. Cette vérification ne te dira jamais que ta graphie est fausse — seulement qu'une forme vient d'une autre région.",
   },
@@ -596,7 +572,6 @@ export const fr: Dictionary = {
       "Aucun de ces modèles ne fait autorité sur le zurichois. Ce sont les règles et les exemples vérifiés de Heidi. Chaque ligne produite passe un contrôle à base de règles avant d\u2019être montrée — et ce contrôle n\u2019est pas un modèle.",
       "Sans clé ou sans quota, la route répond 503 et le dit. Elle ne fait pas semblant d\u2019avoir une réponse.",
     ],
-    directionLabel: "Sens",
     directions: {
       "speech-to-standard": "dialecte entendu → standard écrit",
       "speech-to-dialect": "dialecte entendu → dialecte écrit",
@@ -728,6 +703,8 @@ export const fr: Dictionary = {
       videoAnswers: "Tes réponses sur les vidéos",
       videoEmbed: "Lecture d’une vidéo intégrée",
       requestCounts: "Compteurs contre les abus",
+      practiceTest: "Un test en cours, pour le reprendre après un rechargement",
+      voiceSettings: "Tes réglages de lecture à voix haute et de correction (activé ou non, vitesse, niveau d’exigence)",
     },
     hostingTitle: "Où se trouve le serveur",
     hostingNote: "Pas en Suisse. Nous préférons le dire que tu le découvres.",
@@ -746,7 +723,6 @@ export const fr: Dictionary = {
     rightsTitle: "Suppression",
     rightsBody: "Ce qui est sur ton appareil, tu le supprimes toi-même dans les réglages. Les conversations enregistrées se suppriment dans le chat, et le texte disparaît vraiment. Pour le reste, écris-nous.",
     contactTitle: "Contact",
-    updatedLabel: "État",
   },
 
   photos: {
@@ -776,13 +752,6 @@ export const fr: Dictionary = {
     whyTitle: "Pourquoi pas simplement des voix synthétiques",
     whyBody:
       "La raison honnête n'est pas qu'il n'existe pas de synthèse vocale suisse allemande — il en existe désormais. La raison est la licence. Chaque corpus de parole zurichoise que nous avons trouvé est publié pour la recherche et non pour un produit. Qui a besoin de vrai zurichois, proprement licencié et consenti, doit l'enregistrer lui-même. S'ajoute ce que les voix synthétiques font mal de toute façon : le rythme, les mots avalés, l'hésitation, la différence entre deux personnes du même quartier.",
-    needTitle: "Ce dont nous avons besoin",
-    needList: [
-      "Des personnes ayant grandi dans le canton de Zurich, ou y vivant depuis longtemps.",
-      "Des phrases tout à fait ordinaires — pas de lecture de littérature.",
-      "Des âges, des genres, des quartiers et des débits différents.",
-      "Vingt minutes de ton temps, chez toi ou chez nous.",
-    ],
     rolesTitle: "Quatre façons de participer",
     rolesLead:
       "Classées par engagement, la plus petite d\u2019abord — et c\u2019est la plus petite qui nous vaut le plus. Chacune indique ce qui existe déjà pour elle aujourd\u2019hui.",
@@ -858,10 +827,7 @@ export const fr: Dictionary = {
     signInWith: "Se connecter ou créer un compte",
     account: "Compte",
     portalTitle: "Mon espace",
-    portalLead:
-      "Ce qui t’attend aujourd’hui, ce sur quoi tu travailles et ce que tu sais déjà.",
     signedInAs: "Connecté en tant que",
-    notSignedIn: "Tu n'es pas connecté",
     notSignedInBody:
       "Connecte-toi pour enregistrer tes conversations, retrouver tes progrès sur tous tes appareils et obtenir des attestations. La traduction, les exercices et la vérification du dialecte fonctionnent sans compte.",
     whyTitle: "Ton compte",
@@ -1189,6 +1155,10 @@ export const fr: Dictionary = {
     notFoundTitle: "Cette page n'existe pas",
     notFoundBody: "Le lien est peut-être ancien, ou nous avons déplacé quelque chose.",
     backHome: "Retour à l'accueil",
+    failedTitle: "Cela n’a pas fonctionné",
+    failedBody: "Cette page n’a pas pu être chargée à l’instant. Cela vient de nous. Réessaie, ou retourne à l’accueil.",
+    retry: "Réessayer",
+    loading: "La page se charge",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is
@@ -1329,7 +1299,6 @@ export const fr: Dictionary = {
     start: "Commence aujourd'hui — quelques questions suffisent.",
     doneToday: "Déjà pratiqué aujourd'hui.",
     weekReached: "Objectif de la semaine atteint.",
-    goalLabel: "Objectif hebdomadaire",
     freezes: "Un jour manqué est comblé automatiquement ({n} restant).",
     practise: "S’exercer",
     nothingDue: "Rien à revoir aujourd’hui. Exerce-toi à ce qui te plaît — ou demande à Heidi.",
@@ -1510,6 +1479,11 @@ export const fr: Dictionary = {
       signedOut: "Enregistré uniquement dans ce navigateur.",
       account: "Créer un compte",
       failed: "Cela n’a pas fonctionné. Réessaie.",
+      synced: "Dernière synchronisation à {time}.",
+      syncFailed: "La synchronisation n’a pas fonctionné à l’instant. Tes progrès sont en sécurité sur cet appareil, et Heidi réessaie toute seule.",
+      syncSignedOut: "Ta session a expiré dans ce navigateur. Tant que tu ne te reconnectes pas, les nouveaux progrès restent uniquement ici.",
+      tryAgain: "Synchroniser maintenant",
+      signInAgain: "Se reconnecter",
     },
     map: {
       title: "Où en suis-je ?",
@@ -1573,14 +1547,11 @@ export const fr: Dictionary = {
     missed: "Pas encore",
     next: "Suivant",
     cheers: ["Juste !", "Exactement.", "Bien vu.", "Parfait.", "Bravo."],
-    correctIs: "La réponse : {answer}",
     whyAnswer: "Pourquoi ?",
     inARow: {"one": "{n} d'affilée", "few": "{n} d'affilée", "many": "{n} d'affilée", "other": "{n} d'affilée"},
-    buildPrompt: "Construis la phrase en zurichois",
     buildCheck: "Vérifier",
     buildClear: "Recommencer",
     buildSaid: "Voici comment on le dit ici :",
-    verifyPrompt: "La traduction est-elle juste ?",
     verifyYes: "Juste",
     verifyNo: "Fausse",
     verifyMeans: "Cela veut dire : {meaning}",
@@ -1668,7 +1639,6 @@ export const fr: Dictionary = {
     auxiliaryHint: "Choisis l'auxiliaire de chaque verbe, puis vérifie.",
     gapHint: "Touche un mot — il se place dans le trou suivant. Touche un trou rempli pour le reprendre.",
     check: "Vérifier",
-    typeLabel: "Écris-le toi-même — facultatif",
     typePlaceholder: "Tape ta réponse …",
     youWrote: "Tu as écrit",
     translateLabel: "Écris-le en zurichois",
@@ -1707,14 +1677,12 @@ export const fr: Dictionary = {
       "Un test ne pose que des questions qui se corrigent sans discussion. L’écriture et les cartes, c’est toi qui les juges : cela s’exerce, cela ne se mesure pas.",
     testStart: "Commencer le test",
     testProgress: "{n} sur {total}",
-    testAnswer: "Enregistrer",
     testTimerOff: "Sans chrono",
     testTimerSet: "{n} min",
     testTimerAdd: "+{n} min",
     testTimerLabel: "Mettre un chrono ?",
     testTimerLeft: "Il reste {time}",
     testTimeUp: "Le temps est écoulé. Tout ce que tu as répondu est ci-dessous.",
-    testDone: "Terminer",
     testResultsTitle: "Tes réponses",
     testResultsCount: "{right} sur {asked} justes du premier coup",
     testResultsLead: "Chaque question à nouveau, avec ce que tu as choisi et le chemin vers l’explication.",
@@ -1841,7 +1809,6 @@ export const fr: Dictionary = {
     lead: "Pourquoi la Suisse alémanique parle comme elle parle. Des textes plus longs, avec leurs sources — pour les questions qui ne tiennent pas sur une carte.",
     none: "Rien ici pour l'instant.",
     backToAll: "Tous les textes",
-    notTranslated: "Ce texte n'existe pas encore en français. Tu le lis en",
     sourcesTitle: "Sources",
   },
   dialect: {
@@ -2076,7 +2043,6 @@ export const fr: Dictionary = {
     title: "À réviser",
     lead: "Les mots que tu as gardés reviennent ici — après un jour, puis trois, puis une semaine. Demander plus tard marche mieux que demander plus souvent.",
     due: "à réviser",
-    noneHint: "Reviens demain — ou cherche quelque chose de nouveau.",
     tomorrow: "demain",
     settled: "acquis",
     prompt: "Ça veut dire quoi ?",
@@ -2305,6 +2271,8 @@ export const fr: Dictionary = {
     progressNote: "Compté, pas noté. Ce nombre ne baisse jamais — quinze jours d'absence ne coûtent rien.",
     privacy: "Le son ne quitte jamais ton appareil. Seules les mesures et ton propre texte sont conservés — dans ce navigateur, pas chez nous.",
     privacyTranscribed: "Dans cette langue, l’enregistrement part une fois vers un service qui le transforme en texte, et n’y est pas conservé. Chez nous il ne reste que les mesures et le texte — dans ce navigateur.",
+    checkLimit: "Cela fait beaucoup de vérifications en peu de temps. Attends quelques minutes et cela fonctionnera de nouveau. Tes mesures ci-dessus restent.",
+    checkFailed: "Heidi n’a pas pu vérifier ta phrase à l’instant. Cela vient de nous, pas de ta phrase. Réessaie dans un instant ; les mesures ci-dessus restent valables.",
   },
 
   paper: {
@@ -2328,7 +2296,6 @@ export const fr: Dictionary = {
   organisations: {
     title: "Pour les organisations",
     lead: "Là où le dialecte n’est pas ton problème mais celui de tes équipes.",
-    momentLabel: "Le moment",
     stakeLabel: "Ce que cela coûte",
     offerLabel: "Ce que fait Heidi",
     unknownLabel: "Ce que nous devrions te demander",
@@ -2497,29 +2464,10 @@ export const fr: Dictionary = {
       other: "Revoir {n} mots",
     },
     startRound: "Faire une série",
-    wordsTitle: "Tes mots",
-    wordsDue: {
-      one: "1 à revoir",
-      few: "{n} à revoir",
-      many: "{n} à revoir",
-      other: "{n} à revoir",
-    },
-    wordsNone: "Rien à revoir",
-    wordsOpen: "Voir tes mots",
     courseTitle: "Ton cours",
     courseProgress: "{started} situations commencées sur {total}",
-    courseSteady: {
-      one: "dont {n} acquise",
-      few: "dont {n} acquises",
-      many: "dont {n} acquises",
-      other: "dont {n} acquises",
-    },
     courseOpen: "Toutes les situations",
-    resumeTitle: "Continuer",
-    resumeProgress: "{held} phrases acquises sur {total}",
     resumeOpen: "Continuer l’exercice",
-    resumeNone: "Rien de commencé pour l’instant. Choisis une situation que tu connais.",
-    resumeStart: "Choisir une situation",
     minutes: "{n} min",
   },
 

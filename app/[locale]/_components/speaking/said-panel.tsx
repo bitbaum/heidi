@@ -17,7 +17,7 @@ type T = Dictionary["speaking"];
  * recording was worth keeping.
  */
 export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: SpeakingTask }) {
-  const { recorder, transcribes, varietyId, said, saveSaid, hearing, heardFailed, unreadable, grammar, hesitated, language, ask, asking, suggestion, askedOnce, num } = take;
+  const { recorder, transcribes, varietyId, said, saveSaid, hearing, heardFailed, unreadable, grammar, hesitated, language, ask, asking, suggestion, askedOnce, asked, num } = take;
   if (!recorder.delivery || !usable(recorder.delivery)) return null;
   return (
     <div className="mt-6 border-t border-border-subtle pt-5">
@@ -106,8 +106,19 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
           )}
         </div>
       )}
-      {varietyId === "target" && askedOnce && !asking && !suggestion && (
-        <p className="mt-3 text-sm text-fg-muted">{t.noSuggestion}</p>
+      {/* WHICH KIND OF NOTHING. A limit, a model that could not be reached and
+          a model with nothing to add used to print the same line, so a learner
+          who had hit the limit kept pressing. Each has its own sentence, on
+          either variety; "nothing to add" stays the dialect's, where an
+          improvement was what was asked for. */}
+      {askedOnce && !asking && asked === "limit" && (
+        <p role="status" data-check="limit" className="mb-0 mt-3 text-sm leading-relaxed text-fg-primary">{t.checkLimit}</p>
+      )}
+      {askedOnce && !asking && asked === "failed" && (
+        <p role="status" data-check="failed" className="mb-0 mt-3 text-sm leading-relaxed text-fg-primary">{t.checkFailed}</p>
+      )}
+      {varietyId === "target" && askedOnce && !asking && !suggestion && asked === "nothing" && (
+        <p role="status" data-check="nothing" className="mb-0 mt-3 text-sm text-fg-muted">{t.noSuggestion}</p>
       )}
     </div>
   );

@@ -128,16 +128,7 @@ export const gsw: Dictionary = {
       "Schwiizerdütsch isch kei Sprach, sondern e Familie. Heidi cha hüt Züridütsch würklich guet und seit dir das lieber, als so z tue, als ob si alles chönnti. Grad drum wiist d Prüefig Berner Forme zrugg: nöd wil Bärndütsch falsch wär, sondern wil mir grad Züri unterrichted. Wiiteri Dialekt chömed dezue — jede mit eigene Stimme und eigener Prüefig.",
     dialectPlanned: "Planet",
     dialectOthers: "Anderi Mundarte",
-    trustTitle: "Jedi Zile wird prüeft, bevor du si gsehsch",
-    trustBody:
-      "E Sprachmodell wo mer um Schwiizerdütsch bittet, liferet bereitwillig Bärndütsch — und du hettisch kei Möglichkeit, das z merke. Drum entscheidet bi Heidi nöd s Modell, öb öppis Züridütsch isch, sondern e feschti Regelprüefig, wo du sälber chasch ufrüefe.",
-    trustLink: "Prüefig sälber probiere",
     correspondencesTitle: "E Dotzed Regle öffned Hunderti Wörter",
-    pillarsTitle: "Wie Heidi schaffet",
-    methodLink: "Di ganz Methode",
-    researchLink: "Was d Forschig seit",
-    contributeTitle: "Mir suechet Zürcher Stimme",
-    contributeCta: "Mitmache",
     eyebrow: "Züridütsch · für alli, wo scho Dütsch chönd",
     ctaSituations: "Situatione entdecke",
     ctaTry: "Jetzt uusprobiere",
@@ -429,6 +420,7 @@ export const gsw: Dictionary = {
     unreachable: "De Aabieter isch grad nöd erreichbar gsi. Din Schlüssel chan trotzdem stimme — bitte gli nomal probiere.",
     disconnect: "Schlüssel ewägnäh",
     open: "Eigens Modell",
+    close: "Zuemache",
   },
 
   settings: {
@@ -473,10 +465,7 @@ export const gsw: Dictionary = {
     signInWith: "Aamälde oder Konto mache",
     account: "Konto",
     portalTitle: "Min Bereich",
-    portalLead:
-      "Was hüt aastaht, woraa du schaffsch und was du scho chasch.",
     signedInAs: "Aagmäldet als",
-    notSignedIn: "Du bisch nöd aagmäldet",
     notSignedInBody:
       "Mäld dich a, zum Gspräch spichere, din Fortschritt uf jedes Grät mitnää und Nachwiis hole. Übersetze, Üebe und d Dialektprüefig gönd au ohni Konto.",
     whyTitle: "Dis Konto",
@@ -489,20 +478,6 @@ export const gsw: Dictionary = {
     tryAgain: "Nomal probiere",
   },
 
-  pillars: [
-    {
-      title: "Verstaa chunt zerscht",
-      body: "Lose vor Rede. I de Schwiiz isch es en vollwertige und aakannte Wäg dezuezghöre, Dialekt z verstaa und uf Hochdütsch z antworte. Es isch ussedem de einzig Wäg, de Input nöd z verlüüre: Sobald öpper merkt, dass du kämpfsch, wird uf Hochdütsch gwächslet.",
-    },
-    {
-      title: "S echte Läbe isch de Lehrplan",
-      body: "Kei erfundene Üebige. D Nachricht wo hüt am Morge cho isch, de Satz vom Mittagstisch, d Absag wo du muesch schriibe — das isch s Material. Heidi hilft sofort und merkt sich debii, was du na nöd chönnt häsch.",
-    },
-    {
-      title: "Gmässe, nöd vergoldet",
-      body: "Kei Pünkt, kei erfundeni Prozäntzahle. D Zahl wo mir dir wänd zeige isch, wie vill du vo ere unbekannte Zürcher Stimm verstaasch — vorher und nachher.",
-    },
-  ],
 
   method: {
     contents: "Uf dere Site",
@@ -637,12 +612,10 @@ export const gsw: Dictionary = {
     failed: "D Prüefig isch grad nöd erreichbar gsi. Bitte nomal probiere.",
     ok: "Kei fremdi Forme gfunde. Das cha als Züridütsch duregah.",
     okShort: "Suuber",
-    failShort: "Gfunde",
     suggests: "besser",
     whyTitle: "Werum das kei Chliinigkeit isch",
     whyBody:
       "Bärndütschi, Baseldütschi und Ostschwiizer Forme sind vollkomme korrekti Wörter — eifach nöd do. Wer Züridütsch lernt, cha de Unterschied per Definition nöd ghöre. Grad drum dörf de Entscheid nöd bimene Sprachmodell liege.",
-    noteTitle: "Zur Rächtschriibig",
     noteBody:
       "Züridütsch hät kei offizielli Rächtschriibig. Die Prüefig seit dir nie, dass dini Schriibwiis falsch sig — nur, dass e Form us ere andere Region chunt.",
   },
@@ -678,7 +651,6 @@ export const gsw: Dictionary = {
       "Keis vo dene Modäll isch d Instanz für Züridütsch. Das sind de Heidi iri prüefte Regle und Bispil. Jedi erzügti Zeile lauft dur e regelbasierti Prüefig, bevor sie öpper gseht — und die Prüefig isch sälber kei Modäll.",
       "Ohni Schlüssel oder ohni Kontingänt antwortet d Route mit 503 und seit das. Sie tuet nöd so, als hät sie e Antwort.",
     ],
-    directionLabel: "Richtig",
     directions: {
       "speech-to-standard": "Mundart ghört → Hochdütsch gschriebe",
       "speech-to-dialect": "Mundart ghört → Mundart gschriebe",
@@ -809,6 +781,8 @@ export const gsw: Dictionary = {
       videoAnswers: "Dini Antworte zu Videos",
       videoEmbed: "Es iibettets Video abspile",
       requestCounts: "Zähler gäge Missbruuch",
+      practiceTest: "En aagfangene Test, dass du nach em Neulade chasch wiitermache",
+      voiceSettings: "Dini Iistellige zum Vorläse und Korrigiere (aa oder us, Tempo, wie gnau)",
     },
     hostingTitle: "Wo de Server staht",
     hostingNote: "Nöd i de Schwiiz. Das säged mer lieber sälber, als dass du s usefindsch.",
@@ -827,7 +801,6 @@ export const gsw: Dictionary = {
     rightsTitle: "Lösche",
     rightsBody: "Was uf dim Grät liit, entfernsch du sälber i de Iistellige. Gspeicherti Gspräch löschisch du im Chat; debii verschwindt de Text würklich. Für alles andere schriibsch du eus.",
     contactTitle: "Kontakt",
-    updatedLabel: "Stand",
   },
 
   photos: {
@@ -857,13 +830,6 @@ export const gsw: Dictionary = {
     whyTitle: "Werum nöd eifach synthetischi Stimme",
     whyBody:
       "De ehrlich Grund isch nöd, dass es kei Schwiizerdütsch-Sprachsynthese gäbti — es git inzwüsche weli. De Grund isch d Lizänz. Jedes Zürcher Sprachkorpus wo mir gfunde händ, isch für d Forschig freigäh und nöd für es Produkt. Wer echts, suuber lizenzierts Züridütsch mit Iiverständnis bruucht, mues es sälber ufnäh. Dezue chunt, was synthetischi Stimme sowieso schlächt chönd: Tempo, Nuschle, Zögere, de Unterschied zwüsche zwei Mensche us em gliiche Quartier.",
-    needTitle: "Was mir bruuched",
-    needList: [
-      "Lüüt wo im Kanton Züri ufgwachse sind oder lang do läbed.",
-      "Ganz gwöhnlichi Sätz — kei Vorläse vo Literatur.",
-      "Verschideni Altersgruppe, Gschlächter, Quartier, Redetempi.",
-      "Zwänzg Minute vo dinere Ziit, bi dir oder bi öis.",
-    ],
     rolesTitle: "Vier Arte mitzmache",
     rolesLead:
       "Nach Ufwand gordnet, s Chlyschte zerscht — und s Chlyschte isch is am meischte wert. Bi jedere staht, was es derfür hüt scho git.",
@@ -1209,6 +1175,10 @@ export const gsw: Dictionary = {
     notFoundTitle: "Die Siite git es nöd",
     notFoundBody: "Villicht isch de Link alt, villicht händ mir öppis verschobe.",
     backHome: "Zrugg zum Afang",
+    failedTitle: "Das hät nöd klappet",
+    failedBody: "Die Siite hät grad nöd chöne glade werde. Das liit a eus. Probier s nomal, oder gang zrugg zum Start.",
+    retry: "Nomal probiere",
+    loading: "D Siite ladet",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is
@@ -1349,7 +1319,6 @@ export const gsw: Dictionary = {
     start: "Hüt aafange — es paar Frage länged.",
     doneToday: "Hüt scho güebt.",
     weekReached: "Wucheziel erreicht.",
-    goalLabel: "Wucheziel",
     freezes: "En verpasste Tag wird automatisch überbrückt ({n} übrig).",
     practise: "Üebe",
     nothingDue: "Hüt isch nüt fällig. Üeb, worauf du Luscht häsch — oder frög d Heidi.",
@@ -1530,6 +1499,11 @@ export const gsw: Dictionary = {
       signedOut: "Gspeicheret nur i dem Browser.",
       account: "Konto mache",
       failed: "Das hät nöd klappet. Probier s nomal.",
+      synced: "Zletscht abgliche am {time}.",
+      syncFailed: "Der Abglich hät grad nöd klappet. Din Fortschritt isch uf dem Grät sicher, und d Heidi probiert s vo sälber wider.",
+      syncSignedOut: "Du bisch i dem Browser nüme aagmäldet. Bis du dich wider aamäldisch, bliibt neue Fortschritt nur da.",
+      tryAgain: "Jetzt abgliiche",
+      signInAgain: "Wider aamälde",
     },
     map: {
       title: "Wo stah ich?",
@@ -1593,14 +1567,11 @@ export const gsw: Dictionary = {
     missed: "Na nöd",
     next: "Wiiter",
     cheers: ["Richtig!", "Genau.", "Sitzt.", "Perfekt.", "Stark."],
-    correctIs: "Richtig isch: {answer}",
     whyAnswer: "Werum?",
     inARow: {"one": "{n} hintereinand", "few": "{n} hintereinand", "many": "{n} hintereinand", "other": "{n} hintereinand"},
-    buildPrompt: "Bou de Satz uf Züridütsch",
     buildCheck: "Prüefe",
     buildClear: "Nöi aafange",
     buildSaid: "So seit mer das da:",
-    verifyPrompt: "Stimmt d Übersetzig?",
     verifyYes: "Stimmt",
     verifyNo: "Stimmt nöd",
     verifyMeans: "Es heisst: {meaning}",
@@ -1688,7 +1659,6 @@ export const gsw: Dictionary = {
     auxiliaryHint: "Wähl für jedes Verb s Hilfsverb, dänn prüefe.",
     gapHint: "Tipp es Wort aa — es rutscht i di nächscht Lugge. Uf e gfülti Lugge tippe nimmt s zrugg.",
     check: "Prüefe",
-    typeLabel: "Sälber schriibe — friiwillig",
     typePlaceholder: "Tipp dini Antwort …",
     youWrote: "Du häsch gschribe",
     translateLabel: "Uf Züridütsch schriibe",
@@ -1727,14 +1697,12 @@ export const gsw: Dictionary = {
       "Im Test chömed nu Fräge, wo mer eidütig cha prüefe. S Gschriibene und d Charte bewertisch du sälber — das cha mer üebe, aber nöd mässe.",
     testStart: "Test aafange",
     testProgress: "{n} vo {total}",
-    testAnswer: "Antwort merke",
     testTimerOff: "Ohni Ziit",
     testTimerSet: "{n} Min.",
     testTimerAdd: "+{n} Min.",
     testTimerLabel: "Ziit näh?",
     testTimerLeft: "No {time}",
     testTimeUp: "D Ziit isch ume. Alles, wo du beantwortet häsch, staht unde.",
-    testDone: "Fertig",
     testResultsTitle: "Dini Antworte",
     testResultsCount: "{right} vo {asked} uf Aahieb richtig",
     testResultsLead: "Jedi Frag nomal, mit dem wo du gwählt häsch und em Wäg dörthi, wos erklärt wird.",
@@ -1861,7 +1829,6 @@ export const gsw: Dictionary = {
     lead: "Worum d Dütschschwiiz so redt, wie si redt. Längeri Täxt mit Quelle — für d Frooge, wo uf e Charte nöd passed.",
     none: "Da staht no nüt.",
     backToAll: "Alli Täxt",
-    notTranslated: "De Täxt gits no nöd uf Schwiizerdütsch. Du lisisch en uf",
     sourcesTitle: "Quelle",
   },
   dialect: {
@@ -2096,7 +2063,6 @@ export const gsw: Dictionary = {
     title: "Zum Wiederhole",
     lead: "Wörter, wo du häsch wele bhalte, chömed da zrugg — zerscht nach eim Tag, dänn nach drü, dänn nach ere Wuche. Spöter frage bringt meh als öfters frage.",
     due: "fällig",
-    noneHint: "Chumm morn wieder — oder schlaa öppis Neus nache.",
     tomorrow: "morn fällig",
     settled: "sitzed",
     prompt: "Was heisst das?",
@@ -2325,6 +2291,8 @@ export const gsw: Dictionary = {
     progressNote: "Zellt, nöd bewertet. Die Zahl gaat nie abe — zwei Wuche Pause choschtet nüt.",
     privacy: "De Ton verlaat dis Grät nie. Gspeicheret wird nu was gmässe worde isch und din eigen Text — i dem Browser, nöd bii öis.",
     privacyTranscribed: "I dere Sprach gaat d Ufnahm eimal a en Dienscht, wo si i Text verwandlet, und wird det nöd gspeicheret. Bi öis bliibed nur d Mässwert und de Text — i dem Browser.",
+    checkLimit: "Das sind vill Prüefige i churzer Ziit gsi. Wart es paar Minute, dänn gaht s wider. Dini Mässig obe bliibt.",
+    checkFailed: "D Heidi hät din Satz grad nöd chöne prüefe. Das liit a eus, nöd a dim Satz. Probier s grad nomal; d Mässig obe gilt trotzdem.",
   },
 
   paper: {
@@ -2348,7 +2316,6 @@ export const gsw: Dictionary = {
   organisations: {
     title: "Für Organisatione",
     lead: "Wo Mundart nöd dis Problem isch, sondern das vo dine Lüt.",
-    momentLabel: "De Moment",
     stakeLabel: "Was es choschtet",
     offerLabel: "Was d Heidi macht",
     unknownLabel: "Was mir dich fraage müessted",
@@ -2517,29 +2484,10 @@ export const gsw: Dictionary = {
       other: "{n} Wörter wiederhole",
     },
     startRound: "E Rundi üebe",
-    wordsTitle: "Dini Wörter",
-    wordsDue: {
-      one: "1 zum Wiederhole",
-      few: "{n} zum Wiederhole",
-      many: "{n} zum Wiederhole",
-      other: "{n} zum Wiederhole",
-    },
-    wordsNone: "Nüt fällig",
-    wordsOpen: "Wörter aaluege",
     courseTitle: "Din Kurs",
     courseProgress: "{started} vo {total} Situatione aagfange",
-    courseSteady: {
-      one: "{n} devo sitzt",
-      few: "{n} devo sitzed",
-      many: "{n} devo sitzed",
-      other: "{n} devo sitzed",
-    },
     courseOpen: "Alli Situatione",
-    resumeTitle: "Wiitermache",
-    resumeProgress: "{held} vo {total} Sätz sitzed",
     resumeOpen: "Wiiter üebe",
-    resumeNone: "Na nüt aagfange. Suech dir e Situation us, wo du kännsch.",
-    resumeStart: "Situation wähle",
     minutes: "{n} Min.",
   },
 

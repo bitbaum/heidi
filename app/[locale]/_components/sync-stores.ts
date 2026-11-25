@@ -68,12 +68,6 @@ export function useModelView(): LearnerModel {
   return useMemo(() => modelView(own, others ?? NO_OTHERS), [own, others]);
 }
 
-export function useHistoryView(): History {
-  const own = useBrowserStore(historyStore);
-  const others = useBrowserStore(othersStore);
-  return useMemo(() => historyView(own, others ?? NO_OTHERS), [own, others]);
-}
-
 export function useMemoryView(): Memory {
   const own = useBrowserStore(memoryStore);
   const others = useBrowserStore(othersStore);

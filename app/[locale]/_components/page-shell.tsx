@@ -223,10 +223,6 @@ export function Section({
   );
 }
 
-export function Prose({ children }: { children: React.ReactNode }) {
-  return <p className="max-w-measure text-base leading-relaxed text-fg-secondary sm:text-lg">{children}</p>;
-}
-
 /** A numbered list of substantial points — used by the method and about pages. */
 export function NumberedList({ items }: { items: ReadonlyArray<{ title: string; body: string }> }) {
   return (

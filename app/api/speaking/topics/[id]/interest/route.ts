@@ -1,10 +1,9 @@
 import { caller } from "../../../../../../lib/domain/speaking/session.ts";
 import { addInterest, removeInterest, topicExists } from "../../../../../../lib/domain/speaking/store.ts";
 import { allow, speakingWrite, tooMany } from "../../../../../../lib/domain/limits.ts";
+import { UUID } from "../../../../../../lib/http/ids.ts";
 
 export const dynamic = "force-dynamic";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * "I would come to that", and taking it back.

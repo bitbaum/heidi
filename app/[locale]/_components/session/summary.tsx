@@ -161,7 +161,7 @@ export function Summary({
                     <Meaning text={recapOf(item).german!} />
                   </span>
                 )}
-                <Trace item={item} t={t} locale={locale} compact />
+                <Trace item={item} compact />
               </li>
             ))}
           </ul>

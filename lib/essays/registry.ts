@@ -53,7 +53,3 @@ export function essayBySlug(slug: string, locale: Locale): Served | null {
   return found ? { essay, text: found.text, asked: locale, got: found.got } : null;
 }
 
-/** Every essay about a given dialect area, so that area's page can offer them. */
-export function essaysAbout(areaId: string, locale: Locale): Served[] {
-  return essaysFor(locale).filter((served) => served.essay.areas?.includes(areaId));
-}

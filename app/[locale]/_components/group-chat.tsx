@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { useByok } from "./use-byok";
 import { Composer } from "./chat/composer";
 import { Transcript } from "./chat/transcript";
+import { useFollow } from "./chat/use-follow";
 import { useConversation } from "./chat/use-conversation";
 import { fromApi, groupTransport } from "./chat/transports";
 
@@ -60,7 +61,6 @@ export function GroupChat({
   initialMessages: ChatMessage[];
   initialMembers: Member[];
 }) {
-  const endRef = useRef<HTMLDivElement>(null);
   const byok = useByok();
   const membersRef = useRef<Member[]>(initialMembers);
 
@@ -95,9 +95,9 @@ export function GroupChat({
     return () => clearInterval(timer);
   }, [load]);
 
-  useEffect(() => {
-    if (chat.messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [chat.messages]);
+  // Follow the thread down until the reader scrolls up (`useFollow`): a
+  // message from somebody else no longer pulls them away from an older one.
+  const { scrollRef, endRef } = useFollow(chat.messages, me);
 
   const nameFor = useCallback(
     (actorId: string) => membersRef.current.find((m) => m.actorId === actorId)?.displayName ?? actorId,
@@ -106,17 +106,19 @@ export function GroupChat({
 
   return (
     <section aria-label={t.title} className="flex w-full flex-col">
-      <Transcript
-        messages={chat.messages}
-        me={me}
-        t={chatT}
-        voiceT={voiceT}
-        busy={chat.busy}
-        nameFor={nameFor}
-        onRetry={chat.retry}
-        endRef={endRef}
-        className="flex min-h-48 flex-col gap-3 rounded-control border border-border-strong bg-surface-raised p-3 sm:p-4"
-      />
+      <div ref={scrollRef}>
+        <Transcript
+          messages={chat.messages}
+          me={me}
+          t={chatT}
+          voiceT={voiceT}
+          busy={chat.busy}
+          nameFor={nameFor}
+          onRetry={chat.retry}
+          endRef={endRef}
+          className="flex min-h-48 flex-col gap-3 rounded-control border border-border-strong bg-surface-raised p-3 sm:p-4"
+        />
+      </div>
 
       {/* No pictures in a group: an image is sent to whoever is in the room,
           and the attachment path is built for a private thread. Dictation is

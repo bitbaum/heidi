@@ -123,7 +123,7 @@ export function TopicBoard({
         </ul>
       )}
 
-      {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
 
       {signedIn ? <ProposeTopic t={t} micT={micT} locale={locale} onDone={() => router.refresh()} /> : null}
     </section>
@@ -210,7 +210,7 @@ function ProposeTopic({
             className="mt-1"
           />
         </div>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <button
           type="submit"
           disabled={busy}

@@ -52,11 +52,6 @@ export function decodeVideoProgress(raw: string): VideoProgress | null {
 
 export const videoStore = createBrowserStore("heidi.videos.v1", decodeVideoProgress);
 
-/** The record of one video, or a blank one. */
-export function recordFor(videoId: string): VideoRecord {
-  return videoStore.read()?.[videoId] ?? { chosen: [], done: false, at: new Date(0).toISOString() };
-}
-
 export function writeRecord(videoId: string, record: VideoRecord): void {
   if (typeof window === "undefined") return;
   const all = videoStore.read() ?? {};

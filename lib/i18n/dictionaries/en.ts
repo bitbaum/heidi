@@ -105,16 +105,7 @@ export const en: Dictionary = {
       "Swiss German is not one language but a family. Today Heidi is genuinely good at Zurich German, and would rather tell you that than pretend to cover everything. It is also exactly why the check rejects Bernese forms: not because Bernese is wrong, but because Zurich is what we are teaching right now. More dialects follow — each with its own voices and its own check.",
     dialectPlanned: "Planned",
     dialectOthers: "Other dialects",
-    trustTitle: "Every line is checked before you see it",
-    trustBody:
-      "A language model asked for Swiss German will happily hand you Bernese, and you would have no way to tell. So at Heidi the model does not decide what counts as Zurich German. A fixed rule check does, and you can run it yourself.",
-    trustLink: "Try the check",
     correspondencesTitle: "A dozen rules unlock hundreds of words",
-    pillarsTitle: "How Heidi works",
-    methodLink: "The full method",
-    researchLink: "What the research says",
-    contributeTitle: "We are looking for Zurich voices",
-    contributeCta: "Take part",
     eyebrow: "Zurich German · for people who already know German",
     ctaSituations: "Explore the situations",
     ctaTry: "Try it now",
@@ -406,22 +397,9 @@ export const en: Dictionary = {
     unreachable: "The provider could not be reached just now. Your key may well be fine — please try again in a moment.",
     disconnect: "Remove key",
     open: "Your own model",
+    close: "Close",
   },
 
-  pillars: [
-    {
-      title: "Understanding comes first",
-      body: "Listening before speaking. In Switzerland, understanding dialect and replying in Standard German is a complete and respected way to belong. It is also the only way to keep the input coming: the moment people notice you struggling, they switch to Hochdeutsch.",
-    },
-    {
-      title: "Real life is the curriculum",
-      body: "No invented exercises. The message that arrived this morning, the sentence from the lunch table, the refusal you have to write — that is the material. Heidi helps immediately, and notes what you did not know.",
-    },
-    {
-      title: "Measured, not gamified",
-      body: "No points, no invented percentages. The number we want to show you is how much of an unfamiliar Zurich speaker you understand — before and after.",
-    },
-  ],
 
   method: {
     contents: "On this page",
@@ -555,12 +533,10 @@ export const en: Dictionary = {
     failed: "The check could not be reached. Please try again.",
     ok: "No foreign forms found. This can pass as Zurich German.",
     okShort: "Clean",
-    failShort: "Found",
     suggests: "better",
     whyTitle: "Why this is not a detail",
     whyBody:
       "Bernese, Basel and Eastern Swiss forms are perfectly correct words — just not here. Someone learning Zurich German cannot, by definition, hear the difference. Which is exactly why that decision must not sit with a language model.",
-    noteTitle: "About spelling",
     noteBody:
       "Zurich German has no official spelling. This check never tells you your spelling is wrong — only that a form comes from another region.",
   },
@@ -596,7 +572,6 @@ export const en: Dictionary = {
       "None of these models is the authority on Zurich German. Heidi’s checked rules and examples are. Every generated line passes a rule-based check before anybody sees it — and that check is not itself a model.",
       "With no key or no quota the route answers 503 and says so. It does not pretend to have an answer.",
     ],
-    directionLabel: "Direction",
     directions: {
       "speech-to-standard": "dialect heard → standard written",
       "speech-to-dialect": "dialect heard → dialect written",
@@ -727,6 +702,8 @@ export const en: Dictionary = {
       videoAnswers: "Your answers about videos",
       videoEmbed: "Playing an embedded video",
       requestCounts: "Counters against abuse",
+      practiceTest: "A test in progress, so you can pick it up again after a reload",
+      voiceSettings: "Your settings for reading aloud and correcting (on or off, speed, how strict)",
     },
     hostingTitle: "Where the server is",
     hostingNote: "Not in Switzerland. We would rather say so than have you find out.",
@@ -745,7 +722,6 @@ export const en: Dictionary = {
     rightsTitle: "Deleting",
     rightsBody: "What is on your device you remove yourself, in settings. Saved conversations you delete in the chat, and the text really goes. For anything else, write to us.",
     contactTitle: "Contact",
-    updatedLabel: "As of",
   },
 
   photos: {
@@ -775,13 +751,6 @@ export const en: Dictionary = {
     whyTitle: "Why not just synthetic voices",
     whyBody:
       "The honest reason is not that Swiss German speech synthesis does not exist — by now it does. The reason is licensing. Every Zurich speech corpus we found is released for research and not for a product. Anyone who needs real, cleanly licensed, consented Zurich German has to record it themselves. On top of that there is what synthetic voices are bad at anyway: pace, mumbling, hesitation, the difference between two people from the same neighbourhood.",
-    needTitle: "What we need",
-    needList: [
-      "People who grew up in the canton of Zurich, or have lived here a long time.",
-      "Completely ordinary sentences — not reading literature aloud.",
-      "Different ages, genders, neighbourhoods and speaking speeds.",
-      "Twenty minutes of your time, at your place or ours.",
-    ],
     rolesTitle: "Four ways to take part",
     rolesLead:
       "Ordered by commitment, smallest first — and the smallest is worth the most to us. Each one says what already exists in the product for it today.",
@@ -857,10 +826,7 @@ export const en: Dictionary = {
     signInWith: "Sign in or create an account",
     account: "Account",
     portalTitle: "My space",
-    portalLead:
-      "What today asks of you, what you are working on, and what you can already do.",
     signedInAs: "Signed in as",
-    notSignedIn: "You are not signed in",
     notSignedInBody:
       "Sign in to save conversations, take your progress to every device and get certificates. Translating, practising and the dialect check work without an account.",
     whyTitle: "Your account",
@@ -1184,6 +1150,10 @@ export const en: Dictionary = {
     notFoundTitle: "This page does not exist",
     notFoundBody: "Maybe the link is old, maybe we moved something.",
     backHome: "Back to the start",
+    failedTitle: "That did not work",
+    failedBody: "This page could not be loaded just now. That is on us. Try again, or go back to the start.",
+    retry: "Try again",
+    loading: "The page is loading",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is
@@ -1324,7 +1294,6 @@ export const en: Dictionary = {
     start: "Start today — a few questions is enough.",
     doneToday: "Practised today.",
     weekReached: "Weekly goal reached.",
-    goalLabel: "Weekly goal",
     freezes: "A missed day is bridged automatically ({n} left).",
     practise: "Practise",
     nothingDue: "Nothing is due today. Practise whatever you like — or ask Heidi.",
@@ -1505,6 +1474,11 @@ export const en: Dictionary = {
       signedOut: "Saved in this browser only.",
       account: "Create an account",
       failed: "That did not work. Please try again.",
+      synced: "Last synced at {time}.",
+      syncFailed: "Syncing did not work just now. Your progress is safe on this device, and Heidi will try again by itself.",
+      syncSignedOut: "You are no longer signed in on this browser. Until you sign in again, new progress stays here only.",
+      tryAgain: "Sync now",
+      signInAgain: "Sign in again",
     },
     map: {
       title: "Where am I?",
@@ -1568,14 +1542,11 @@ export const en: Dictionary = {
     missed: "Not yet",
     next: "Next",
     cheers: ["Right!", "Exactly.", "Nailed it.", "Perfect.", "Nice."],
-    correctIs: "The answer: {answer}",
     whyAnswer: "Why?",
     inARow: {"one": "{n} in a row", "few": "{n} in a row", "many": "{n} in a row", "other": "{n} in a row"},
-    buildPrompt: "Build the sentence in Zurich German",
     buildCheck: "Check",
     buildClear: "Start over",
     buildSaid: "This is how it's said here:",
-    verifyPrompt: "Is the translation right?",
     verifyYes: "Right",
     verifyNo: "Wrong",
     verifyMeans: "It means: {meaning}",
@@ -1665,7 +1636,6 @@ export const en: Dictionary = {
     auxiliaryHint: "Choose the auxiliary for each verb, then check.",
     gapHint: "Tap a word — it drops into the next gap. Tap a filled gap to take it back.",
     check: "Check",
-    typeLabel: "Write it yourself — optional",
     typePlaceholder: "Type your answer …",
     youWrote: "You wrote",
     translateLabel: "Write it in Zurich German",
@@ -1704,14 +1674,12 @@ export const en: Dictionary = {
       "A test only asks questions that can be marked outright. Writing and cards are marked by you, which you can practise but nobody can measure.",
     testStart: "Start the test",
     testProgress: "{n} of {total}",
-    testAnswer: "Record answer",
     testTimerOff: "No clock",
     testTimerSet: "{n} min",
     testTimerAdd: "+{n} min",
     testTimerLabel: "Put a clock on it?",
     testTimerLeft: "{time} left",
     testTimeUp: "Time is up. Everything you answered is below.",
-    testDone: "Finish",
     testResultsTitle: "Your answers",
     testResultsCount: "{right} of {asked} right first time",
     testResultsLead: "Every question again, with what you chose and the way to where it is explained.",
@@ -1838,7 +1806,6 @@ export const en: Dictionary = {
     lead: "Why German-speaking Switzerland sounds the way it does. Longer pieces, with their sources — for the questions that do not fit on a map.",
     none: "Nothing here yet.",
     backToAll: "All pieces",
-    notTranslated: "This piece is not in English yet. You are reading it in",
     sourcesTitle: "Sources",
   },
   dialect: {
@@ -2073,7 +2040,6 @@ export const en: Dictionary = {
     title: "Due for review",
     lead: "Words you kept come back here — after a day, then three, then a week. Asking later works better than asking more often.",
     due: "due",
-    noneHint: "Come back tomorrow — or go and look something up.",
     tomorrow: "due tomorrow",
     settled: "settled",
     prompt: "What does this mean?",
@@ -2302,6 +2268,8 @@ export const en: Dictionary = {
     progressNote: "Counted, not graded. This number never falls — a fortnight away costs nothing.",
     privacy: "The sound never leaves your device. What is kept is the measurements and your own text — in this browser, not with us.",
     privacyTranscribed: "In this language the recording goes once to a service that turns it into text, and is not kept there. What stays with us is the measurements and the text — in this browser.",
+    checkLimit: "That was a lot of checks in a short time. Wait a few minutes and it will work again. Your measurements above stay.",
+    checkFailed: "Heidi could not check your sentence just now. That is on us, not on your sentence. Try again in a moment; the measurements above still stand.",
   },
 
   paper: {
@@ -2325,7 +2293,6 @@ export const en: Dictionary = {
   organisations: {
     title: "For organisations",
     lead: "Where dialect is not your problem but your people's.",
-    momentLabel: "The moment",
     stakeLabel: "What it costs",
     offerLabel: "What Heidi does",
     unknownLabel: "What we would have to ask you",
@@ -2494,29 +2461,10 @@ export const en: Dictionary = {
       other: "Review {n} words",
     },
     startRound: "Practise a round",
-    wordsTitle: "Your words",
-    wordsDue: {
-      one: "1 to review",
-      few: "{n} to review",
-      many: "{n} to review",
-      other: "{n} to review",
-    },
-    wordsNone: "Nothing due",
-    wordsOpen: "See your words",
     courseTitle: "Your course",
     courseProgress: "{started} of {total} situations started",
-    courseSteady: {
-      one: "{n} of them holds",
-      few: "{n} of them hold",
-      many: "{n} of them hold",
-      other: "{n} of them hold",
-    },
     courseOpen: "All situations",
-    resumeTitle: "Carry on",
-    resumeProgress: "{held} of {total} sentences hold",
     resumeOpen: "Keep practising",
-    resumeNone: "Nothing started yet. Pick a situation you know.",
-    resumeStart: "Choose a situation",
     minutes: "{n} min",
   },
 

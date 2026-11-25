@@ -1,12 +1,11 @@
 "use client";
 
-import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
 import { useState } from "react";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { presented } from "@/lib/domain/practice/present";
 import { seeded } from "@/lib/domain/practice/random";
 import { VIEWS } from "./registry";
+import { useExerciseWords } from "./words";
 import { readModelView } from "../sync-stores";
 
 /**
@@ -25,27 +24,16 @@ import { readModelView } from "../sync-stores";
  */
 export function QuestionCard({
   item,
-  t,
-  grammarT,
-  situationsT,
-  vocabularyT,
-  learnT,
-  locale,
   reveal,
   onAnswer,
   onRecall,
 }: {
   item: PracticeItem;
-  t: Dictionary["practice"];
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  learnT: Dictionary["chat"]["learn"];
-  locale: Locale;
   reveal: "now" | "later";
   onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string) => void;
   onRecall: (id: string, prompt: string, knew: boolean) => void;
 }) {
+  const { t } = useExerciseWords();
   const View = VIEWS[item.kind];
   // A fresh layout each time this question is shown (`present.ts`): options,
   // banks and matching columns move, so a returning question is answered by
@@ -85,9 +73,6 @@ export function QuestionCard({
       <View
         key={item.id}
         item={shown}
-        t={t}
-        grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT}
-        locale={locale}
         reveal={reveal}
         onAnswer={(outcome, chose) => onAnswer(item.id, outcome, chose)}
         onRecall={(prompt, knew) => onRecall(item.id, prompt, knew)}

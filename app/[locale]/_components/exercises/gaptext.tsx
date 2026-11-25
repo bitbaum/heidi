@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords } from "./words";
 import { Verdict } from "./chrome";
 import { Actions, PRIMARY } from "./actions";
 import { Meaning } from "../meaning";
@@ -26,7 +27,8 @@ import { PICKED } from "../picked";
  * lands would turn the passage into three separate questions and destroy the
  * point: the third gap is supposed to be informed by the first two.
  */
-export function GapTextView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, onAnswer }: ExerciseViewProps) {
+export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const gap = item as Extract<PracticeItem, { kind: "gaptext" }>;
 
   /** `filled[g]` is the index in `bank` placed at gap `g`, or null. */
@@ -118,7 +120,7 @@ export function GapTextView({ item, t, grammarT, situationsT, vocabularyT, learn
         </Actions>
       )}
 
-      {checked && <Verdict right={right} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} item={item} locale={locale} onNext={() => onAnswer(right ? "right" : "wrong")} />}
+      {checked && <Verdict right={right} item={item} onNext={() => onAnswer(right ? "right" : "wrong")} />}
     </div>
   );
 }

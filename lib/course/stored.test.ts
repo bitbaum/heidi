@@ -11,6 +11,7 @@ import { decodeMemory } from "../domain/practice/memory.ts";
 import { decodeHistory } from "../domain/practice/history.ts";
 import { decodeSaved as decodeSession } from "../domain/practice/resume.ts";
 import { decodeFocus } from "../domain/practice/focus.ts";
+import { decodeSavedTest } from "../domain/practice/test-run.ts";
 import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
 import { decodeOthers } from "../domain/progress/sync.ts";
 import { decodeStreak } from "../domain/progress/streak.ts";
@@ -29,8 +30,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-/** The stores that existed before courses. `bridge`, `difficulty` and `profile` are newer and have no old key. */
-type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile">;
+/** The stores that existed before courses. `bridge`, `difficulty`, `profile` and `test` are newer and have no old key. */
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -182,6 +183,7 @@ describe("every stored record type names its course", () => {
     "heidi.sync.v1": "this device's sync switch and id",
     "heidi.byok.v1": "the learner's own model key",
     "heidi.theme.v1": "light or dark",
+    "heidi.voice.v1": "how Heidi reads aloud and corrects, whichever course",
     "heidi.dictation.recogniser-dead.v1": "a fact about this browser",
     "heidi.chats": "conversations, kept by the chat package",
     "heidi.chat.open.v1": "which conversation is open",
@@ -255,6 +257,21 @@ describe("every stored record type names its course", () => {
     // A record written before the question existed reads as "not answered", and an unknown value is dropped.
     assert.equal(decodeProfile(JSON.stringify({ reason: "work", at: "2026-11-25T10:00:00.000Z" }))?.interests, undefined);
     assert.deepEqual(decodeProfile(JSON.stringify({ interests: ["sport", "chess"], at: "2026-11-25T10:00:00.000Z" }))?.interests, ["sport"]);
+  });
+
+  test("a test in progress is stored per course, from its first write", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.test.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("test", decodeSavedTest, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    const run = { key: "all|mixed", ids: ["a", "b"], given: [{ id: "a", outcome: "right" as const }], deadline: null, savedAt: "2026-11-25T10:00:00.000Z" };
+    store.write(run);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.test.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: run } });
+    assert.deepEqual(store.getSnapshot(), run);
+    // A test of one course is not a test of another.
+    assert.equal(createCourseStore("test", decodeSavedTest, FRENCH, () => storage).getSnapshot(), null);
+    store.clear();
+    assert.equal(storage.data.size, 0);
   });
 
   test("every device store on the privacy page is a course store or is listed as not one", () => {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { CardItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords } from "./words";
 import { Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
@@ -30,7 +31,8 @@ import { Meaning } from "../meaning";
  * grey rectangle on a browser that does not do it. The face changes; the card
  * stays still.
  */
-export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, onRecall }: ExerciseViewProps) {
+export function CardView({ item, onRecall }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const card = item as CardItem;
   const [turned, setTurned] = useState(false);
 
@@ -145,8 +147,8 @@ export function CardView({ item, t, grammarT, situationsT, vocabularyT, learnT, 
 
       {turned ? (
         <>
-          <Trace item={item} t={t} locale={locale} />
-          <Explanation item={item} locale={locale} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} />
+          <Trace item={item} />
+          <Explanation item={item} />
           <Actions>
             <button type="button" onClick={() => mark(true)} className={PRIMARY}>
               {t.knew}

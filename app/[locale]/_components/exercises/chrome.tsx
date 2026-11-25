@@ -3,12 +3,12 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { wordSlug } from "@/lib/domain/practice/slug";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Explanation } from "./explanation";
+import { useExerciseWords } from "./words";
 import { Actions, PRIMARY } from "./actions";
 
 /**
@@ -40,28 +40,17 @@ export const AUTO_ADVANCE_MS = 1300;
 
 export function Verdict({
   right,
-  t,
-  grammarT,
-  situationsT,
-  vocabularyT,
-  learnT,
   item,
-  locale,
   mine,
   onNext,
 }: {
   right: boolean;
-  t: Dictionary["practice"];
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  learnT: Dictionary["chat"]["learn"];
   item: PracticeItem;
-  locale: Locale;
   /** The option they chose, when it was not the right one. */
   mine?: string;
   onNext: () => void;
 }) {
+  const { t } = useExerciseWords();
   /*
     FAST WHEN RIGHT, PATIENT WHEN WRONG.
 
@@ -97,8 +86,8 @@ export function Verdict({
           {item.kind === "pair" && item.origin && (
             <p className="mt-5 text-sm leading-relaxed text-fg-secondary">{fill(t.origin, { origin: item.origin })}</p>
           )}
-          <Explanation item={item} locale={locale} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} mine={mine} />
-          <Trace item={item} t={t} locale={locale} />
+          <Explanation item={item} mine={mine} />
+          <Trace item={item} />
         </div>
       )}
 
@@ -202,16 +191,13 @@ const TRACE_LINK_COMPACT = "text-sm text-link underline underline-offset-4 hover
  */
 export function Trace({
   item,
-  t,
-  locale,
   compact = false,
 }: {
   item: PracticeItem;
-  t: Dictionary["practice"];
-  locale: Locale;
   /** In the end-of-session list these sit on one line each, not stacked. */
   compact?: boolean;
 }) {
+  const { t, locale } = useExerciseWords();
   const className = compact ? TRACE_LINK_COMPACT : TRACE_LINK;
 
   if (item.source.kind === "grammar") {

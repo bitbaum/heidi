@@ -120,6 +120,10 @@ export const COURSE_STORES = {
   // done (`lib/domain/profile/profile.ts`). Per course: a reason for one
   // language is not a reason for another. Newer than courses.
   profile: { key: "heidi.profile.v2" },
+  // A test left half way (`lib/domain/practice/test-run.ts`): which questions,
+  // what was answered, when its clock runs out. Per course, like the sitting
+  // in progress. Newer than courses.
+  test: { key: "heidi.practice.test.v2" },
 } as const satisfies Record<string, { key: string; legacy?: string }>;
 
 export type CourseStoreName = keyof typeof COURSE_STORES;

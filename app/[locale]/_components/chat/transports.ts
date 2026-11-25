@@ -120,55 +120,6 @@ function historyPayload(history: ChatMessage[]) {
 }
 
 /**
- * The stateless route. The client owns the thread and posts it every time —
- * which is also why this one works with no database and no account.
- */
-export function draftTransport(): Transport {
-  return async ({ text, history, locale, byok, images, signal }) => {
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          input: text,
-          history: historyPayload(history),
-          locale,
-          byok,
-          images,
-        }),
-        signal,
-      });
-
-      if (!res.ok) return errorFor(res.status);
-
-      const data = (await readJson(res)) as { skipped?: boolean } | null;
-      if (!data) return { status: "error", kind: "failed" };
-      if (data.skipped) return { status: "silent" };
-
-      // /api/chat returns the Answer itself as the body. Decoded, not cast:
-      // the parse guards run server-side, but the shape still crosses a wire.
-      const answer = decodeAnswer(data);
-      if (!answer) return { status: "error", kind: "failed" };
-
-      return {
-        status: "ok",
-        messages: [
-          {
-            id: localId("heidi"),
-            authorId: HEIDI_ID,
-            body: answer.text,
-            createdAt: new Date().toISOString(),
-            answer,
-          },
-        ],
-      };
-    } catch {
-      return { status: "error", kind: "unreachable" };
-    }
-  };
-}
-
-/**
  * The same stateless route, watched as it answers.
  *
  * WHY IT IS A SEPARATE TRANSPORT AND NOT A FLAG. A transport is exactly "where

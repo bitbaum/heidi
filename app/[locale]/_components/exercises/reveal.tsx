@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords } from "./words";
 import { PROMPT_TEXT, Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
@@ -39,7 +40,8 @@ type RevealItem = Extract<PracticeItem, { kind: "cloze" | "recall" }>;
  * on purpose. What is left here is what these two kinds always were: look,
  * remember, turn it over, say whether you had it.
  */
-export function RevealView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, onAnswer, onRecall }: ExerciseViewProps) {
+export function RevealView({ item, onAnswer, onRecall }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const reveal = item as RevealItem;
   const [shown, setShown] = useState(false);
 
@@ -114,8 +116,8 @@ export function RevealView({ item, t, grammarT, situationsT, vocabularyT, learnT
       {shown ? (
         <>
           <div className="mt-2">
-            <Trace item={item} t={t} locale={locale} />
-            <Explanation item={item} locale={locale} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} />
+            <Trace item={item} />
+            <Explanation item={item} />
           </div>
           <Actions>
             <button type="button" onClick={() => mark(true)} className={PRIMARY}>

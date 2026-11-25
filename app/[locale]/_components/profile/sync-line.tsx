@@ -7,6 +7,7 @@ import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { syncStance } from "@/lib/domain/progress/sync";
 import { syncSettingStore } from "../sync-stores";
 import { acceptSyncDefault, keepSyncOff, turnSyncOff, turnSyncOn } from "../sync-switch";
+import { SyncStatusNote } from "./sync-status-note";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 hover:text-accent disabled:opacity-60";
 const OUTLINE =
@@ -24,6 +25,9 @@ const OUTLINE =
  *   ask      signed in before the default changed and never chose: the same
  *            sentence as a question. Nothing is sent until they answer.
  *   on, off  their choice, as one quiet line with the way back.
+ *
+ * While it is on, `SyncStatusNote` adds how the last attempt went: when it
+ * got through, that it did not, or that this browser is signed out.
  *
  * Signed out there is nothing to choose; the line says the browser holds it
  * and where an account is made.
@@ -73,6 +77,7 @@ export function SyncLine({ t, signedIn, signUpHref }: { t: Dictionary["profile"]
             {t.keepHere}
           </button>
         </div>
+        {stance === "told" && <div className="mt-2"><SyncStatusNote t={t} /></div>}
         {failed}
       </div>
     );
@@ -92,6 +97,7 @@ export function SyncLine({ t, signedIn, signUpHref }: { t: Dictionary["profile"]
           </button>
         )}
       </p>
+      {stance === "on" && <SyncStatusNote t={t} />}
       {failed}
     </div>
   );

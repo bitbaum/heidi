@@ -4,6 +4,7 @@ import { decodeHistory } from "@/lib/domain/practice/history";
 import { decodeMemory } from "@/lib/domain/practice/memory";
 import { decodeModel } from "@/lib/domain/practice/model";
 import { decodeSaved } from "@/lib/domain/practice/resume";
+import { decodeSavedTest } from "@/lib/domain/practice/test-run";
 
 /**
  * The practice stores, created ONCE.
@@ -34,6 +35,9 @@ export const memoryStore = createCourseStore("memory", decodeMemory);
 
 /** The sitting in progress, so closing the screen does not lose it — see `resume.ts`. */
 export const sessionStore = createCourseStore("session", decodeSaved);
+
+/** The test in progress, for the same reason — see `test-run.ts`. */
+export const testStore = createCourseStore("test", decodeSavedTest);
 
 /** The learner's own setting for how hard new questions are. This device only. */
 export const difficultyStore = createCourseStore("difficulty", decodeDifficulty);

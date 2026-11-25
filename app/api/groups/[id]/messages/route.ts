@@ -10,6 +10,7 @@ import { allow, groupMessage, tooMany } from "../../../../../lib/domain/limits.t
 import type { ChatMessage } from "../../../../../lib/domain/chat/types.ts";
 import type { GroupMessage } from "../../../../../lib/domain/groups/types.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
+import { UUID } from "../../../../../lib/http/ids.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -17,7 +18,6 @@ import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 export const dynamic = "force-dynamic";
 
 /** A uuid, before it is allowed near a query. */
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * The thread as THIS reader may see it.

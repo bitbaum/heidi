@@ -1,3 +1,4 @@
+import { DISPLAY } from "@/lib/variety/display";
 import { useId } from "react";
 
 /**
@@ -146,7 +147,7 @@ export function SwissScene({ label, bubble }: { label: string; bubble: string })
           x="389"
           y="165"
           textAnchor="middle"
-          lang="gsw"
+          lang={DISPLAY.tag}
           fontSize="19"
           fontWeight="600"
           fill="var(--color-dialect)"

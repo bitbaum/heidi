@@ -8,13 +8,12 @@ import {
   renameConversation,
 } from "../../../../lib/domain/conversations/store.ts";
 import { allow, conversationWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { UUID } from "../../../../lib/http/ids.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
 
 export const dynamic = "force-dynamic";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const chatFeature = { name: "The chat history", toDo: "to keep your conversations" };
 

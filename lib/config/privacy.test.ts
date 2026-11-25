@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { freeChain } from "@bitbaum/ai-kit";
 import { BROUGHT_KEY_VENDORS, FLOWS, MODEL_VENDORS, NOT_DONE, VENDOR_PLACES } from "./privacy.ts";
 import { BYOK_PROVIDERS } from "../domain/model/providers.ts";
-import { STORAGE_KEY_PATTERN } from "../browser/stores.ts";
+import { declaredKeys, STORAGE_KEY_PATTERN } from "../browser/stores.ts";
+import { COURSE_STORES } from "../course/stored.ts";
 
 /**
  * A privacy page is only worth having if it is true, and it is the page most
@@ -82,6 +83,45 @@ describe("the claims that must stay true", () => {
       if (!key) continue;
       assert.ok(code.includes(`"${key}"`), `the page names ${key}, which no longer appears in the code`);
     }
+  });
+
+  test("every key the code stores under is on the privacy page", () => {
+    /**
+     * The other direction, and the one that had failed: `heidi.voice.v1` was
+     * written by the chat's voice settings for months with no row on the
+     * page, so the page omitted it and "delete everything on this device"
+     * (which walks the flows) left it behind.
+     *
+     * Every `"heidi.…"` string in the code is therefore one of three things:
+     * a key a flow declares, the older name of one (read once, to migrate),
+     * or a name listed here that is not browser storage at all.
+     */
+    const NOT_STORAGE: Record<string, string> = {
+      "heidi.orangecat.ch": "the site's host name",
+      "heidi.db": "a process-wide symbol for the database pool",
+      "heidi.mail.sender": "a process-wide symbol for the mail sender",
+      "heidi.investors": "a cookie, declared with the investor page's gate",
+    };
+    const declared = new Set(declaredKeys().map((d) => d.key));
+    const legacy = new Set(
+      Object.values(COURSE_STORES).flatMap((s: { key: string; legacy?: string }) => (s.legacy ? [s.legacy] : [])),
+    );
+    const undeclared = new Set<string>();
+    for (const file of [...sources(join(ROOT, "app")), ...sources(join(ROOT, "lib"))]) {
+      if (file.endsWith(".test.ts")) continue;
+      for (const m of readFileSync(file, "utf8").matchAll(/"(heidi\.[a-z0-9.-]+)"/g)) {
+        const key = m[1];
+        if (!declared.has(key) && !legacy.has(key) && !(key in NOT_STORAGE)) undeclared.add(key);
+      }
+    }
+    assert.deepEqual([...undeclared], [], `stored in the browser and not on the privacy page: ${[...undeclared].join(", ")}`);
+  });
+
+  test("every device flow names a key, and no two flows name the same one", () => {
+    const device = FLOWS.filter((f) => f.place === "device" && f.where.startsWith("localStorage"));
+    for (const flow of device) assert.match(flow.where, STORAGE_KEY_PATTERN, `${flow.id} says localStorage and names no key`);
+    const keys = declaredKeys().map((d) => d.key);
+    assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), [], "two flows declare the same key");
   });
 
   test("the brought-key vendors are the allowlist, not a second copy of it", () => {

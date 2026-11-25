@@ -2,21 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ChatApp,
-  ChatTurnError,
-  type ChatAppHandle,
-  type ChatAppLabels,
-  type ChatTransport,
-  type Starter,
-} from "@bitbaum/chatkit/react";
-import { HEIDI_ID } from "@/lib/domain/chat/types";
+import { ChatApp, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Dictionary } from "@/lib/i18n";
-import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { formatDate } from "@/lib/i18n/dates";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../use-byok";
 import { ModelSheet } from "../model-sheet";
@@ -27,8 +17,10 @@ import { AnswerFooter } from "./transcript";
 import { WordPick } from "./word-pick";
 import { EarlierRow } from "./earlier-row";
 import { postFeedback } from "./feedback";
-import { savedConversationTransport, streamingDraftTransport } from "./transports";
-import { failureSentence, fromWire, toAnswer, toThread, type HeidiMessage } from "./chat-app";
+import { AdoptPrompt } from "./adopt-prompt";
+import type { HeidiMessage } from "./chat-app";
+import { useWorkspaceTransport } from "./use-workspace-transport";
+import { chatAppLabels, chatStarters, threadLabels } from "./workspace-words";
 import { OPEN_CHAT_KEY, deviceStore, serverStore } from "./stores";
 import { useSpeakArrival } from "./use-spoken-answers";
 import { useAdoptOffer, useDraftHandoff } from "./use-earlier-writing";
@@ -39,6 +31,10 @@ import { useAdoptOffer, useDraftHandoff } from "./use-earlier-writing";
  * 64rem), New chat, Temporary chat, rename and delete, the queue, Stop, and
  * reopening the conversation that was open. Heidi supplies its transport and
  * its words and draws its own answer under chatkit's (`AnswerFooter`).
+ *
+ * The transport is `use-workspace-transport.ts`, the words handed to ChatApp
+ * are `workspace-words.ts`, and the offer to keep a browser conversation
+ * after signing in is `adopt-prompt.tsx`.
  *
  * Two modes, and the difference is still only where things go:
  *
@@ -131,85 +127,14 @@ export function ChatWorkspace({
     });
   }, [keepOnArrival, adoption, locale, router]);
 
-  const transport = useCallback<ChatTransport>(
-    async (turn) => {
-      const [text, images] = fromWire(turn.text, turn.attachments);
-      // Signed in, a saved conversation answers in one piece: the route writes
-      // both rows before replying, and streaming an answer whose storage could
-      // still fail would show something that may not be kept.
-      const send =
-        signedIn && turn.conversationId ? savedConversationTransport(turn.conversationId) : streamingDraftTransport();
-      const result = await send({
-        text,
-        history: toThread(turn.history),
-        locale,
-        byok: byok.config,
-        images,
-        signal: turn.signal,
-        onText: (soFar) => turn.update({ text: soFar }),
-      });
-
-      if (result.status === "ok") {
-        const answer = result.messages.find((m) => m.authorId === HEIDI_ID)?.answer;
-        if (answer) {
-          speakArrival(answer.text);
-          return toAnswer(answer, turn.text);
-        }
-      }
-      // A private conversation has no "silence": the reader asked her.
-      const kind = result.status === "error" ? result.kind : "failed";
-      throw new ChatTurnError(failureSentence(kind, t), { kind });
-    },
-    [byok.config, locale, signedIn, speakArrival, t],
-  );
+  const transport = useWorkspaceTransport({ signedIn, locale, byok: byok.config, t, onAnswer: speakArrival });
 
   /** The word pick asks, in one tap, like a move chip. */
   const ask = useCallback((say: string) => void chatRef.current?.send(say), []);
 
-  const starters: Starter[] = useMemo(
-    () =>
-      [
-        ...(DISPLAY.showcase?.line ? [{ kind: "dialect" as const, text: DISPLAY.showcase.line }] : []),
-        ...t.examples,
-      ]
-        .sort((a, b) => Number(a.kind === "compose") - Number(b.kind === "compose"))
-        // A dialect line carries its language, so a screen reader and the
-        // font read it as Swiss German, not as the page's language.
-        .map((ex) => (ex.kind === "dialect" ? { text: ex.text, label: `«${ex.text}»`, lang: DISPLAY.tag } : ex.text)),
-    [t.examples],
-  );
+  const starters = useMemo(() => chatStarters(t.examples, DISPLAY.showcase?.line, DISPLAY.tag), [t.examples]);
 
-  const labels: Partial<ChatAppLabels> = {
-    chats: f.yourChats,
-    openChats: f.menuOpen,
-    closeChats: f.menuClose,
-    newChat: t.newChat,
-    untitled: f.untitled,
-    more: f.more,
-    temporary: f.temporary,
-    temporaryNote: f.temporaryNote,
-    rename: f.rename,
-    renameField: f.renameField,
-    delete: f.delete,
-    deleteAsk: () => f.deleteAsk,
-    save: f.save,
-    cancel: f.cancel,
-    search: f.search,
-    today: f.today,
-    yesterday: f.yesterday,
-    earlier: f.older,
-    noChats: f.noChats,
-    noMatch: (query) => fill(f.noMatch, { query }),
-    loadingChats: f.loading,
-    listFailed: f.listFailed,
-    tryAgain: f.tryAgain,
-    answering: f.answering,
-    chatActions: (title) => fill(f.chatActions, { title }),
-    queued: f.queued,
-    unqueue: (text) => fill(f.unqueue, { text }),
-    dismiss: t.dismiss,
-    problems: { load: f.listFailed, save: f.notSaved, open: f.notOpened },
-  };
+  const labels = useMemo(() => chatAppLabels(t), [t]);
 
   // The word pick reads selections in the answers only — not in the list of
   // conversations or the box.
@@ -303,27 +228,7 @@ export function ChatWorkspace({
           // A thumb goes to the conversation it was given in — or to `draft`
           // while it lives only in this browser or is temporary.
           onFeedback: ({ conversationId, ...feedback }) => postFeedback(signedIn ? conversationId : null, feedback),
-          labels: {
-            copy: t.copy,
-            copied: t.copied,
-            listen: dict.voice.speak,
-            stop: dict.voice.stop,
-            retry: t.retry,
-            good: t.feedback.good,
-            bad: t.feedback.bad,
-            feedbackTitle: t.feedback.title,
-            feedbackReasons: t.feedback.reasons,
-            feedbackMore: t.feedback.more,
-            feedbackSend: t.feedback.send,
-            feedbackThanks: t.feedback.thanks,
-            thinking: t.thinking,
-            working: t.thinking,
-            stopped: t.stopped,
-            failed: t.failed,
-            loading: f.loading,
-            jump: f.jump,
-            replies: t.moves.title,
-          },
+          labels: threadLabels(t, dict.voice),
         }}
         headerEnd={
           byok.ready && byok.config ? (
@@ -353,63 +258,6 @@ export function ChatWorkspace({
           onClose={() => setSheetOpen(false)}
         />
       )}
-    </div>
-  );
-}
-
-/**
- * The offer to keep what was written in this browser before signing in.
- *
- * Offered, never automatic. This product's privacy section says a person's
- * chats are among the most private things they own, and the first act of a
- * new account should not be to quietly upload what was device-local a second
- * ago.
- */
-function AdoptPrompt({
-  t,
-  wrote,
-  when,
-  locale,
-  onKeep,
-  onDiscard,
-}: {
-  t: Dictionary["chat"]["full"];
-  /** The learner's own first line, so the offer names what it is about. */
-  wrote: string;
-  /** When it was last written, ISO. Empty for a draft stored before the field. */
-  when: string;
-  locale: Locale;
-  onKeep: () => void;
-  onDiscard: () => void;
-}) {
-  // Nothing at all rather than "Invalid Date" for an unparseable stamp.
-  const day = when ? formatDate(when, locale, "numeric") : "";
-
-  return (
-    <div className="border-b border-border-subtle bg-surface-raised px-4 py-3">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-fg-primary">{t.adoptTitle}</p>
-          <p className="max-w-measure text-sm leading-relaxed text-fg-secondary">{t.adoptBody}</p>
-          {/* Two lines: enough to recognise, never enough to take over the screen. */}
-          <p className="mt-2 line-clamp-2 max-w-measure wrap-anywhere text-sm italic leading-snug text-fg-muted">
-            «{wrote.trim()}»
-            {day && <span className="not-italic"> · {day}</span>}
-          </p>
-        </div>
-        <div className="flex shrink-0 gap-3">
-          <button
-            type="button"
-            onClick={onKeep}
-            className="min-h-11 rounded-control bg-action px-3 py-1.5 text-sm font-medium text-on-action"
-          >
-            {t.adoptKeep}
-          </button>
-          <button type="button" onClick={onDiscard} className="min-h-11 text-sm text-fg-muted hover:text-fg-primary">
-            {t.adoptDiscard}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
