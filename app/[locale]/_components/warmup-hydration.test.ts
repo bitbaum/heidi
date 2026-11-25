@@ -33,9 +33,11 @@ test("the other sittings cannot reach a card on the server either", () => {
   // Practice builds its session after storage is read; the test starts on a
   // button. If either stops being true, this is where it is noticed.
   const practice = read("practice-session.tsx");
+  // The sitting (and so its first card) is a component the wrapper mounts
+  // only after the read: `Sitting` appears in JSX once, behind that return.
+  const waits = practice.indexOf("if (!saved.ready) return <SessionFrame");
   assert.ok(
-    practice.indexOf("if (!saved.ready || session === null)") > 0 &&
-      practice.indexOf("if (!saved.ready || session === null)") < practice.indexOf("<QuestionCard"),
+    waits > 0 && waits < practice.indexOf("<Sitting {...props}") && practice.split("<Sitting ").length === 2,
     "practice no longer waits for storage before its first card",
   );
   const sitting = read("test-session.tsx");

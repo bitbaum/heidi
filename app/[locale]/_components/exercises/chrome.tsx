@@ -127,9 +127,11 @@ function buzz(right: boolean) {
 }
 
 /** A word of encouragement that is not the same every time: picked from the item, so it is stable on re-render. */
-function cheerFor(t: Dictionary["practice"], id: string): string {
-  const list = t.cheers;
-  if (!list?.length) return t.right;
+function cheerFor(t: Dictionary["practice"], id: string, right = true): string {
+  // The same variation for a miss: «Nicht ganz» on every wrong answer of a
+  // sitting reads as a stamp. Plain words, none of them a consolation prize.
+  const list = right ? t.cheers : t.fresh.misses;
+  if (!list?.length) return right ? t.right : t.wrong;
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return list[h % list.length];
@@ -155,7 +157,7 @@ export function VerdictLine({ right, t, item }: { right: boolean; t: Dictionary[
         </svg>
       </span>
       <p className={`mb-0 text-lg font-semibold ${right ? "text-fg-primary" : "text-incorrect"}`}>
-        {right ? cheerFor(t, item?.id ?? "") : t.wrong}
+        {cheerFor(t, item?.id ?? "", right)}
       </p>
       {right && run + 1 >= 3 && (
         <span className="oc-pop ml-auto rounded-full bg-correct px-2.5 py-1 font-mono text-caption font-semibold uppercase tracking-caps text-on-correct">
@@ -296,13 +298,13 @@ export function optionClass(index: number, chose: number | null, answer: number,
     return `${base} border-border-strong text-fg-primary hover:bg-surface-page active:scale-[0.98]`;
   }
   /*
-    The answer the learner TOUCHED carries the verdict: filled with ink and a
-    tick if it was right; a red outline and a cross if not — and the right one
-    is then outlined in ink with its tick, so the eye goes there next. It used
-    to fill the right answer black whether or not they had picked it, which
-    looked identical to being right. Heidi's two colours only (globals.css).
+    The answer the learner TOUCHED carries the verdict, and none of them is a
+    filled block — that shape belongs to the one button the screen wants
+    pressed (`choice`, globals.css). Right: the verdict's outline, its tint
+    and a tick. Wrong: a red outline, a red tint and a cross — and the right
+    one is then outlined with its tick, so the eye goes there next.
   */
-  if (index === answer && chose === answer) return `${base} oc-pop border-correct bg-correct text-on-correct`;
+  if (index === answer && chose === answer) return `${base} oc-pop border-correct bg-correct-tint text-fg-primary`;
   if (index === answer) return `${base} border-correct bg-surface-page text-fg-primary`;
   if (index === chose) return `${base} oc-shake border-incorrect bg-incorrect-tint text-incorrect`;
   return `${base} border-border-subtle text-fg-muted opacity-60`;

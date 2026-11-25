@@ -2,7 +2,9 @@ import type { VarietyPack } from "../../variety/pack.ts";
 import type { SavedWord } from "../saved/types.ts";
 import { due } from "../saved/review.ts";
 import { allItems } from "./generate.ts";
-import { EMPTY_MODEL, frontierOf, ladderOf, pressureOf, stretchOf, type LearnerModel } from "./model.ts";
+import { EMPTY_MODEL, ladderOf, pressureOf, type LearnerModel } from "./model.ts";
+import { DEFAULT_DIFFICULTY, fadedOut, levelCost, targetLevel, type Difficulty } from "./difficulty.ts";
+import type { Level } from "../vocabulary/distance.ts";
 import { NO_MEMORY, dueOrder, urgency, type Memory } from "./memory.ts";
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 import type { Random } from "./random.ts";
@@ -68,17 +70,75 @@ export function buildSession({
  * due first, then a balanced mix, then interleaved — is the part that must not
  * fork, and now cannot.
  */
-export function orderSession({
-  items,
-  saved,
-  now,
-  seen = [],
-  size = SESSION_SIZE,
-  model = EMPTY_MODEL,
-  memory = NO_MEMORY,
-  cover = [],
-  random,
-}: {
+export function orderSession(options: PlanOptions): PracticeItem[] {
+  return planSession(options).items;
+}
+
+/**
+ * HOW MUCH OF A SITTING IS NEW, while there is anything new to ask.
+ *
+ * WHAT THIS FIXES, with the numbers that found it. Every answer is due again
+ * a day later (`REVIEW_STEPS` starts at 1), and due questions were seated
+ * before anything new, without limit. So a learner who practised once a day
+ * met, in ten sittings of eight, 24 different questions in 80 seats: half the
+ * sittings held nothing new at all, and four seats in five were questions
+ * already seen. That is the schedule working and the product feeling like a
+ * loop. The owner's report, 2026-11-25: "the same exact exercises over and
+ * over again".
+ *
+ * So the sitting is SHARED: at least half its seats go to questions never
+ * answered, as long as the scope still has some; the rest go to what is due,
+ * most overdue first. A due question that finds no seat stays due and leads
+ * the next sitting — reviews are delayed by a sitting, never dropped.
+ *
+ * Half is OURS, not a finding. The spacing literature says reviews must come
+ * back; it does not say they must fill the room.
+ */
+export const NEW_SHARE = 0.5;
+
+/**
+ * How much of a sitting on the learner's own situations comes from the
+ * situations NEXT to them (`adjacent.ts`). A quarter: enough that the chosen
+ * scenes still own the sitting, and that it does not close in on the same
+ * hundred and fifty questions.
+ */
+export const BEYOND_SHARE = 0.25;
+
+/**
+ * How far above the level aimed at a new question may be: one band. A sitting
+ * is "your level, with a stretch" — which also keeps the kinds that have
+ * nothing on level 1 (sound-rule pairs, grammar) in a beginner's sitting.
+ * Never below: see `levelCost`.
+ */
+export const STRETCH = 1;
+
+/**
+ * How many past sittings a question stays out for once it has been shown and
+ * left unanswered (a skip, or a sitting closed half way). An answered question
+ * has a due date and waits for it; this covers the ones with no date.
+ */
+export const RECENT_SITTINGS = 3;
+
+/** Why each question is in the sitting, and what the scope has left. */
+export type Plan = {
+  items: PracticeItem[];
+  /** Ids here because their day has come (kept words included). */
+  due: string[];
+  /** Ids never answered before, from the scope itself. */
+  fresh: string[];
+  /** Ids never answered before, from next to the scope. */
+  beyond: string[];
+  /** Ids asked before their day, because the caller asked for that (`rest: "fill"`). */
+  early: string[];
+  /** Questions of the scope never answered and not in this sitting: what is left to meet. */
+  left: number;
+  /** Due questions that found no seat this time. They lead the next sitting. */
+  waiting: number;
+  /** The level band the new questions were drawn for (`difficulty.ts`). */
+  target: Level;
+};
+
+export type PlanOptions = {
   items: readonly PracticeItem[];
   saved: readonly SavedWord[];
   now: Date;
@@ -91,14 +151,13 @@ export function orderSession({
    */
   cover?: readonly string[];
   /**
-   * What this learner keeps getting wrong. Empty by default, which reproduces
-   * the old behaviour exactly — a new learner has no model and gets the same
-   * recency ordering as before.
+   * What this learner keeps getting wrong. Empty by default — a new learner
+   * has no model and gets the plain ordering.
    */
   model?: LearnerModel;
   /**
    * When each question is due again (`memory.ts`). Empty by default, which
-   * makes every item "new" and reproduces the ordering without it.
+   * makes every item "new".
    */
   memory?: Memory;
   /**
@@ -107,18 +166,86 @@ export function orderSession({
    * of the alphabet (`random.ts`). Omitted, the old deterministic order.
    */
   random?: Random;
-}): PracticeItem[] {
+  /** The learner's own setting for how hard the new questions are (`difficulty.ts`). */
+  difficulty?: Difficulty;
+  /**
+   * Questions from NEXT to the scope: a share of the new seats (`BEYOND_SHARE`),
+   * and the first place a sitting looks when its own scope has nothing new.
+   */
+  beyond?: readonly PracticeItem[];
+  /**
+   * What to do when neither a due nor a new question is left: `skip` leaves
+   * the seat empty — the caller says the scope is used up and offers to widen
+   * it — and `fill` asks questions before their day, soonest first, which is
+   * what "again anyway" means.
+   */
+  rest?: "skip" | "fill";
+  /** Ids that must not be seated: what a sitting in progress already holds. */
+  without?: readonly string[];
+  /** Only new questions — for swapping the rest of a sitting to another level. */
+  newOnly?: boolean;
+};
+
+/**
+ * One thing a question is ABOUT: a word, a line of a scene, a rule. Two
+ * questions about the same thing in one sitting give each other's answer away
+ * («Stimmt das?» on a line, then building the same line), and are also the
+ * sameness the learner reported. One per sitting, while there is a choice.
+ */
+export function subjectOf(item: PracticeItem): string {
+  const source = item.source;
+  switch (source.kind) {
+    case "word":
+      return `word:${source.word}`;
+    case "situation":
+      return source.line === undefined ? `item:${item.id}` : `line:${source.scene}:${source.line}`;
+    case "rule":
+      return `rule:${source.rule}`;
+    default:
+      return `item:${item.id}`;
+  }
+}
+
+/**
+ * The sitting, and why each question is in it.
+ *
+ * `orderSession` above is this without the reasons; the session screen uses
+ * the reasons to say what the sitting is before it starts and what was new at
+ * the end.
+ */
+export function planSession({
+  items,
+  saved,
+  now,
+  seen = [],
+  size = SESSION_SIZE,
+  model = EMPTY_MODEL,
+  memory = NO_MEMORY,
+  cover = [],
+  random,
+  difficulty = DEFAULT_DIFFICULTY,
+  beyond = [],
+  rest = "skip",
+  without = [],
+  newOnly = false,
+}: PlanOptions): Plan {
   const dueIds = new Set(due([...saved], now).map((word) => `recall:${word.target.trim().toLocaleLowerCase()}`));
-  const everything = items;
+  const barred = new Set(without);
+  const own = new Set(items.map((item) => item.id));
+  const outside = beyond.filter((item) => !own.has(item.id));
+  const isOutside = new Set(outside.map((item) => item.id));
 
   const isDueRecall = (item: PracticeItem) => item.kind === "recall" && dueIds.has(item.id);
 
   // A word that is NOT due is not asked at all. It is not filler: showing it
   // early is the one thing the schedule is there to prevent.
-  const candidates = everything.filter((item) => item.kind !== "recall" || isDueRecall(item));
+  const candidates = [...items, ...outside].filter(
+    (item) => !barred.has(item.id) && (item.kind !== "recall" || isDueRecall(item)),
+  );
 
   const seenAt = new Map(seen.map((id, i) => [id, i]));
   const freshness = (item: PracticeItem) => (seenAt.has(item.id) ? seenAt.get(item.id)! : -1);
+  const recent = new Set(seen.slice(-RECENT_SITTINGS * size));
 
   /**
    * Pressure first, then recency — and the order of those two is the whole of
@@ -139,11 +266,11 @@ export function orderSession({
    * preserved; the weight is on the weak half.
    *
    * A learner with no model has every pressure at 0, so this collapses to the
-   * old recency ordering exactly — which is what makes it safe to turn on for
+   * recency ordering exactly — which is what makes it safe to turn on for
    * everybody from the first answer.
    */
   const band = (item: PracticeItem) => Math.round(pressureOf(model, item) * 4);
-  const frontier = frontierOf(model);
+  const target = targetLevel(model, difficulty);
 
   // One draw per question and per kind, made once, so the sort stays a
   // consistent order rather than a different coin on every comparison.
@@ -159,27 +286,34 @@ export function orderSession({
   };
 
   /**
-   * And before either: WHEN. A question whose day has come is asked before
-   * anything new, and one answered recently and not due yet waits until
-   * nothing else is left (`memory.ts`) — asking it early spends the spacing.
+   * WHEN. A question whose day has come is a review; one never answered is
+   * new; one answered and not due yet is resting, and is not asked at all
+   * unless the caller says "again anyway" (`memory.ts`) — asking it early
+   * spends the spacing. A question shown lately and left unanswered rests too.
    */
-  const urgent = (item: PracticeItem) => urgency(memory, item.id, now);
+  type State = "due" | "new" | "resting";
+  const stateOf = (item: PracticeItem): State => {
+    if (isDueRecall(item)) return "due";
+    const when = urgency(memory, item.id, now);
+    // «Like German», never missed, and the learner is past that level: it
+    // has done its work (`fadedOut`).
+    if (when !== 1 && fadedOut(item, memory[item.id], target)) return "resting";
+    if (when === 0) return "due";
+    if (when === 2) return "resting";
+    return recent.has(item.id) ? "resting" : "new";
+  };
 
   const rank = (a: PracticeItem, b: PracticeItem) => {
-    const urgencyGap = urgent(a) - urgent(b);
-    if (urgencyGap !== 0) return urgencyGap;
-    if (urgent(a) !== 1) {
-      const dueGap = dueOrder(memory, a.id, b.id);
-      if (dueGap !== 0) return dueGap;
-    }
+    const dueGap = dueOrder(memory, a.id, b.id);
+    if (dueGap !== 0) return dueGap;
     const pressureGap = band(b) - band(a);
     if (pressureGap !== 0) return pressureGap;
     // Recognise a line first, produce it once it is recognised (`ladderOf`).
     const ladderGap = ladderOf(model, a) - ladderOf(model, b);
     if (ladderGap !== 0) return ladderGap;
-    // At the learner's level before above it (`frontierOf`).
-    const stretchGap = stretchOf(a, frontier) - stretchOf(b, frontier);
-    if (stretchGap !== 0) return stretchGap;
+    // On the level aimed at before off it (`levelCost`).
+    const levelGap = levelCost(a, target) - levelCost(b, target);
+    if (levelGap !== 0) return levelGap;
     // Whatever has been asked least recently. Never-seen items (-1) come before
     // anything seen, oldest-seen before newest.
     const freshGap = freshness(a) - freshness(b);
@@ -200,85 +334,184 @@ export function orderSession({
    * it produced eight cloze items in a row: the tiebreak is alphabetical, and
    * "cloze" sorts before "pair". Interleaving afterwards could not fix it,
    * because by then the eight were all one kind. Selection has to be the thing
-   * that balances.
+   * that balances. So every group below is kept BY KIND, and seats are dealt
+   * to the kinds in turn.
    */
-  const dueRecalls = candidates.filter(isDueRecall).sort(rank);
-  const buckets = new Map<string, PracticeItem[]>();
-  for (const item of candidates.filter((i) => !isDueRecall(i))) {
-    const bucket = buckets.get(item.kind) ?? [];
-    bucket.push(item);
-    buckets.set(item.kind, bucket);
-  }
-  for (const bucket of buckets.values()) bucket.sort(rank);
+  type Buckets = Map<string, PracticeItem[]>;
+  const bucketsOf = (group: readonly PracticeItem[]): Buckets => {
+    const buckets: Buckets = new Map();
+    for (const item of group) {
+      const bucket = buckets.get(item.kind) ?? [];
+      bucket.push(item);
+      buckets.set(item.kind, bucket);
+    }
+    for (const bucket of buckets.values()) bucket.sort(rank);
+    return buckets;
+  };
 
-  // Due words lead: they are the only items with a deadline.
-  const picked: PracticeItem[] = dueRecalls.slice(0, size);
+  const dueRecalls = newOnly ? [] : candidates.filter(isDueRecall).sort(rank);
+  const others = candidates.filter((item) => !isDueRecall(item));
+  const reviews = bucketsOf(newOnly ? [] : others.filter((item) => stateOf(item) === "due"));
+  const fresh = bucketsOf(others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "new"));
+  const adjacent = bucketsOf(others.filter((item) => isOutside.has(item.id) && stateOf(item) === "new"));
+  const resting = bucketsOf(
+    rest === "fill" && !newOnly ? others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "resting") : [],
+  );
+  const count = (buckets: Buckets) => [...buckets.values()].reduce((n, bucket) => n + bucket.length, 0);
+  const freshInScope = count(fresh);
 
-  // Then one question per promised word, of whichever kind the sitting has
-  // least of so far, so ten named words do not become ten cards in a row.
-  const used = (kind: string) => picked.filter((item) => item.kind === kind).length;
-  for (const word of cover) {
-    const options = [...buckets.values()]
-      .map((bucket) => bucket.find((item) => item.source.kind === "word" && item.source.word === word))
-      .filter((item): item is PracticeItem => item !== undefined)
-      .sort((a, b) => used(a.kind) - used(b.kind) || rank(a, b));
-    const choice = options[0];
-    if (!choice) continue;
-    picked.push(choice);
-    const bucket = buckets.get(choice.kind)!;
-    bucket.splice(bucket.indexOf(choice), 1);
-    if (bucket.length === 0) buckets.delete(choice.kind);
-  }
-  const seats = Math.max(size, picked.length);
-
-  // Then round-robin across the remaining kinds, in an order that is fixed for
-  // the same inputs and still MOVES between sittings.
-  //
-  // It was alphabetical, and with more kinds than seats that was a bug: the
-  // first eight names took the eight seats every time, so `translate` — ninth
-  // of nine — never appeared in a mixed sitting at all. Now a kind that the
-  // model says is weak still goes first (the head item's pressure band), and
-  // among the rest the kind asked LEAST RECENTLY sits first. Item freshness
-  // cannot do this on its own: every kind has an unseen item at its head for
-  // weeks, so they would all tie and fall back to the alphabet again.
+  // The order the kinds take turns in: fixed for the same inputs, and still
+  // MOVING between sittings. It was alphabetical, and with more kinds than
+  // seats the first eight names took the eight seats every time — `translate`
+  // never appeared in a mixed sitting at all. Now the kind asked LEAST
+  // RECENTLY sits first. Item freshness cannot do this on its own: every kind
+  // has an unseen item at its head for weeks, so they would all tie.
   const kindOf = new Map(candidates.map((item) => [item.id, item.kind]));
   const lastAsked = new Map<string, number>();
   for (const [at, id] of seen.entries()) {
     const kind = kindOf.get(id);
     if (kind) lastAsked.set(kind, at);
   }
-  const kinds = [...buckets.keys()].sort((a, b) => {
-    const urgencyGap = urgent(buckets.get(a)![0]!) - urgent(buckets.get(b)![0]!);
-    if (urgencyGap !== 0) return urgencyGap;
-    const pressureGap = band(buckets.get(b)![0]!) - band(buckets.get(a)![0]!);
-    if (pressureGap !== 0) return pressureGap;
-    const recencyGap = (lastAsked.get(a) ?? -1) - (lastAsked.get(b) ?? -1);
-    if (recencyGap !== 0) return recencyGap;
-    const luck = draw(`kind:${a}`) - draw(`kind:${b}`);
-    if (luck !== 0) return luck;
-    return a.localeCompare(b);
-  });
-  let exhausted = false;
-  // One pass per urgency: every due question is seated before anything new,
-  // however the due ones are spread across kinds — a plain round-robin gave
-  // ten due questions of one kind a single seat. Within a pass the kinds
-  // still take turns. With no memory everything is "new" and this is one pass.
-  for (const level of [0, 1, 2] as const) {
-    exhausted = false;
-    while (picked.length < seats && !exhausted) {
-      exhausted = true;
-      for (const kind of kinds) {
-        if (picked.length >= seats) break;
-        const bucket = buckets.get(kind);
-        if (bucket?.[0] && urgent(bucket[0]) === level) {
-          picked.push(bucket.shift()!);
-          exhausted = false;
+  const turnsOf = (buckets: Buckets) =>
+    [...buckets.keys()].filter((kind) => buckets.get(kind)!.length > 0).sort((a, b) => {
+      // A kind the model says is weak goes first (its head item's band).
+      const pressureGap = band(buckets.get(b)![0]!) - band(buckets.get(a)![0]!);
+      if (pressureGap !== 0) return pressureGap;
+      const recencyGap = (lastAsked.get(a) ?? -1) - (lastAsked.get(b) ?? -1);
+      if (recencyGap !== 0) return recencyGap;
+      const luck = draw(`kind:${a}`) - draw(`kind:${b}`);
+      if (luck !== 0) return luck;
+      return a.localeCompare(b);
+    });
+
+  const picked: PracticeItem[] = [];
+  const subjects = new Set<string>();
+  const why = { due: [] as string[], fresh: [] as string[], beyond: [] as string[], early: [] as string[] };
+  const seat = (item: PracticeItem, reason: keyof typeof why) => {
+    picked.push(item);
+    subjects.add(subjectOf(item));
+    why[reason].push(item.id);
+  };
+
+  /**
+   * Deal up to `upTo` seats from one group, the kinds taking turns. First
+   * only questions about something this sitting has not touched (`subjectOf`);
+   * a second pass relaxes that, because a short scope is better asked twice
+   * about one line than not asked.
+   *
+   * `onLevel` is for NEW questions: in each round only the kinds whose next
+   * question is on the level aimed at, or one band above it (`STRETCH`), take
+   * a seat. Without it the kinds simply took turns, and a kind with nothing
+   * on the learner's level (the clock times are all level 3) handed a
+   * beginner its hardest question, while a learner past level 1 kept being
+   * dealt «like German» ones. A review is asked when it is due, whatever its
+   * level.
+   */
+  const deal = (buckets: Buckets, reason: keyof typeof why, upTo: number, onLevel = false) => {
+    const kinds = turnsOf(buckets);
+    for (const distinct of [true, false]) {
+      let moved = true;
+      while (picked.length < upTo && moved) {
+        moved = false;
+        const next = (kind: string) => {
+          const bucket = buckets.get(kind) ?? [];
+          return distinct ? bucket.findIndex((item) => !subjects.has(subjectOf(item))) : bucket.length > 0 ? 0 : -1;
+        };
+        const costs = onLevel
+          ? kinds.map((kind) => (next(kind) === -1 ? Infinity : levelCost(buckets.get(kind)![next(kind)]!, target)))
+          : [];
+        const nearest = Math.min(...costs);
+        for (const [turn, kind] of kinds.entries()) {
+          if (picked.length >= upTo) break;
+          if (onLevel && costs[turn]! > nearest + STRETCH) continue;
+          const at = next(kind);
+          if (at === -1) continue;
+          seat(buckets.get(kind)!.splice(at, 1)[0]!, reason);
+          moved = true;
         }
       }
     }
-  }
+  };
 
-  return interleave(picked);
+  // Due words lead: they are the learner's own, and the only items with a
+  // deadline on the word itself.
+  for (const word of dueRecalls.slice(0, size)) seat(word, "due");
+
+  // Then one question per promised word, of whichever kind the sitting has
+  // least of so far, so ten named words do not become ten cards in a row.
+  const used = (kind: string) => picked.filter((item) => item.kind === kind).length;
+  for (const word of cover) {
+    const options = [reviews, fresh, resting]
+      .flatMap((buckets) => [...buckets.values()])
+      .map((bucket) => bucket.find((item) => item.source.kind === "word" && item.source.word === word))
+      .filter((item): item is PracticeItem => item !== undefined)
+      .sort((a, b) => used(a.kind) - used(b.kind) || rank(a, b));
+    const choice = options[0];
+    if (!choice) continue;
+    const state = stateOf(choice);
+    const home = state === "due" ? reviews : state === "new" ? fresh : resting;
+    const bucket = home.get(choice.kind)!;
+    bucket.splice(bucket.indexOf(choice), 1);
+    if (bucket.length === 0) home.delete(choice.kind);
+    seat(choice, state === "due" ? "due" : state === "new" ? "fresh" : "early");
+  }
+  const seats = Math.max(size, picked.length);
+
+  // THE SHARE (`NEW_SHARE`): seats held back for new questions, as many as
+  // there are new questions to put in them.
+  const newSeats = Math.min(count(fresh) + count(adjacent), Math.max(1, Math.round(seats * NEW_SHARE)));
+  deal(reviews, "due", seats - newSeats);
+
+  // New questions: the scope's own, less the share from next to it; then the
+  // neighbours; then whichever of the two still has something.
+  const outsideSeats = Math.min(count(adjacent), Math.round(seats * BEYOND_SHARE));
+  deal(fresh, "fresh", seats - outsideSeats, true);
+  deal(adjacent, "beyond", seats, true);
+  deal(fresh, "fresh", seats, true);
+  // Nothing new anywhere: the reviews that were held back take the room.
+  deal(reviews, "due", seats);
+  // And only on request, questions before their day — soonest first.
+  deal(resting, "early", seats);
+
+  return {
+    items: interleave(picked),
+    ...why,
+    left: freshInScope - why.fresh.length,
+    waiting: count(reviews) + Math.max(0, dueRecalls.length - size),
+    target,
+  };
+}
+
+/**
+ * Swap the NEW questions still ahead in a sitting for others — what "too
+ * easy?" does half way through.
+ *
+ * Only questions not yet reached, and only the new ones: a review is here
+ * because its day came, and a missed question waiting for its second attempt
+ * is here because it was missed; neither is a matter of level. Each new one
+ * ahead takes the next replacement, in order; with fewer replacements than
+ * places, the rest stay as they were.
+ */
+export function swapFresh({
+  queue,
+  at,
+  fresh,
+  replacements,
+}: {
+  queue: readonly PracticeItem[];
+  /** The question on screen. Everything after it may be swapped. */
+  at: number;
+  /** Ids that were new when the sitting was planned. */
+  fresh: readonly string[];
+  replacements: readonly PracticeItem[];
+}): PracticeItem[] {
+  const isNew = new Set(fresh);
+  const reached = new Set(queue.slice(0, at + 1).map((item) => item.id));
+  const next = [...replacements];
+  return queue.map((item, i) => {
+    if (i <= at || !isNew.has(item.id) || reached.has(item.id)) return item;
+    return next.shift() ?? item;
+  });
 }
 
 /**

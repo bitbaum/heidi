@@ -10,6 +10,7 @@ import { Actions, PRIMARY, SECONDARY } from "./actions";
 import { PROMPT_TEXT, Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
 import { Meaning } from "../meaning";
+import { PICKED } from "../picked";
 
 const TILE =
   "min-h-11 rounded-control border-2 px-3 py-1.5 font-heading text-base font-semibold tracking-display transition-[transform,background-color,border-color] active:scale-95";
@@ -92,7 +93,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
             lang={DISPLAY.tag}
             disabled={checked}
             onClick={() => setPlaced((p) => p.filter((_, i) => i !== at))}
-            className={`${TILE} border-action bg-action text-on-action`}
+            className={`${TILE} ${PICKED}`}
           >
             {tiles[tileIndex]}
           </button>

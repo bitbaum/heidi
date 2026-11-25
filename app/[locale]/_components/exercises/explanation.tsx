@@ -77,8 +77,9 @@ export function Explanation({
   // error here rather than an empty paragraph on a French reader's screen.
   const lessons: Record<LessonId, string> = t.lessons;
 
-  const body = (
-    <div className="flex flex-col gap-5">
+  const hasLesson = Boolean(e.listen || e.lesson);
+  const lessonPart = (
+    <>
       {/* FIRST, because it is the only part written for THIS question: the
           word the answer turned on, and the one-sentence reason. Everything
           below it is about the topic, the scene or the word in general. */}
@@ -101,6 +102,10 @@ export function Explanation({
         </Part>
       )}
 
+    </>
+  );
+  const rulePart = (
+    <>
       {topic && e.topic && (
         <Part title={x.ruleTitle}>
           <p className="text-sm font-medium text-fg-primary">{topic.title}</p>
@@ -122,6 +127,10 @@ export function Explanation({
         </Part>
       )}
 
+    </>
+  );
+  const morePart = (
+    <>
       {e.scene?.phrase && (
         <Part title={sceneTitle ? `${x.contextTitle} · ${sceneTitle}` : x.contextTitle}>
           <ol className="flex flex-col gap-2">
@@ -211,10 +220,40 @@ export function Explanation({
           </div>
           <p className="mt-2 max-w-measure text-xs leading-relaxed text-fg-muted">{learnT.aiNote}</p>
       </Part>
+    </>
+  );
+
+  /**
+   * SHORT FIRST, THE REST ONE TAP AWAY.
+   *
+   * A wrong answer used to open everything at once: the reason, the rule,
+   * three lines of the scene, the word, and five buttons — two screens on a
+   * phone, between the learner and the next question. The one part written
+   * for THIS question (or, without one, the rule) stays in sight; the scene,
+   * the word and the questions to Heidi fold under «more on this».
+   */
+  const lead = hasLesson ? lessonPart : rulePart;
+  const more = (
+    <div className="flex flex-col gap-5">
+      {hasLesson && rulePart}
+      {morePart}
     </div>
   );
 
-  if (!compact) return <div className="mt-5 border-t border-border-subtle pt-4">{body}</div>;
+  if (!compact) {
+    return (
+      <div className="mt-5 border-t border-border-subtle pt-4">
+        <div className="flex flex-col gap-5 empty:hidden">{lead}</div>
+        <details className="group mt-1">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm text-link underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true" className="transition-transform group-open:rotate-90">&rsaquo;</span>
+            {t.fresh.more}
+          </summary>
+          <div className="mt-3">{more}</div>
+        </details>
+      </div>
+    );
+  }
 
   return (
     <details className="group mt-2">
@@ -222,7 +261,11 @@ export function Explanation({
         <span aria-hidden="true" className="transition-transform group-open:rotate-90">&rsaquo;</span>
         {x.show}
       </summary>
-      <div className="mt-3">{body}</div>
+      <div className="mt-3 flex flex-col gap-5">
+        {lessonPart}
+        {rulePart}
+        {morePart}
+      </div>
     </details>
   );
 }

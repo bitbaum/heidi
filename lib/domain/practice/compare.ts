@@ -111,3 +111,49 @@ export function compareWords(typed: string, target: string, spelling: Spelling):
 export function missingWords(typed: string, target: string, spelling: Spelling): string[] {
   return compareWords(typed, target, spelling).missing;
 }
+
+/**
+ * WHAT A TYPED ANSWER IS, next to the line it is compared with — so the
+ * screen can say whether it counts instead of leaving two strings side by
+ * side. The owner, 2026-11-25: after «Gärn, s'wär schön» against «Gern, das
+ * wär schön.» "it was unclear whether it was right".
+ *
+ *   `none`      nothing was typed;
+ *   `same`      the same words, letter for letter (case and punctuation aside);
+ *   `spelling`  every word is there and only the spelling differs — which
+ *               this variety allows (§6), so it COUNTS, and the screen says so;
+ *   `differs`   a word is missing or is a different form. The learner
+ *               decides; the screen marks which words.
+ *
+ * Never "wrong": nothing here can prove a typed dialect answer wrong.
+ */
+export type SelfVerdict = "none" | "same" | "spelling" | "differs";
+
+export function selfVerdict(typed: string, target: string, spelling: Spelling): SelfVerdict {
+  const mine = typed.match(WORD) ?? [];
+  if (mine.length === 0) return "none";
+  const words = target.match(WORD) ?? [];
+  const plain = (list: readonly string[]) => list.map((w) => lower(w.normalize("NFC"), spelling)).join(" ");
+  if (plain(mine) === plain(words)) return "same";
+  const { missing, differs } = compareWords(typed, target, spelling);
+  return missing.length === 0 && differs.length === 0 ? "spelling" : "differs";
+}
+
+/**
+ * The target line cut into pieces, each saying whether it is one of the words
+ * the typed answer lacks or has in another form — so only what differs is
+ * marked, and the rest of the line stays quiet.
+ */
+export function markDiffering(target: string, comparison: WordComparison): { text: string; marked: boolean }[] {
+  const off = new Set([...comparison.missing, ...comparison.differs.map(([, word]) => word)]);
+  const out: { text: string; marked: boolean }[] = [];
+  let last = 0;
+  for (const match of target.matchAll(WORD)) {
+    const at = match.index;
+    if (at > last) out.push({ text: target.slice(last, at), marked: false });
+    out.push({ text: match[0], marked: off.has(match[0]) });
+    last = at + match[0].length;
+  }
+  if (last < target.length) out.push({ text: target.slice(last), marked: false });
+  return out;
+}

@@ -7,6 +7,7 @@ import type { ExerciseViewProps } from "./view";
 import { Verdict } from "./chrome";
 import { Actions, PRIMARY } from "./actions";
 import { Meaning } from "../meaning";
+import { PICKED } from "../picked";
 
 /**
  * A passage with its words taken out, and the words offered back.
@@ -134,7 +135,7 @@ function gapClass(filled: boolean, checked: boolean, correct: boolean): string {
   const base = "mx-1 inline-flex min-h-8 min-w-16 items-baseline justify-center rounded-control border px-2 align-baseline";
   if (checked) {
     return correct
-      ? `${base} border-action bg-action text-on-action`
+      ? `${base} ${PICKED}`
       : `${base} border-border-strong text-fg-muted line-through`;
   }
   if (filled) return `${base} border-border-strong bg-surface-sunk text-fg-primary`;

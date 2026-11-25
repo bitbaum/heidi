@@ -1,6 +1,7 @@
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 import { KINDS } from "./kinds/registry.ts";
 import type { Answering } from "./kinds/kind.ts";
+import { KIND_META, type Skill } from "./kinds/meta.ts";
 
 /**
  * The two things a learner is actually choosing when they open this page, and
@@ -31,17 +32,48 @@ import type { Answering } from "./kinds/kind.ts";
  */
 
 /**
- * What the learner does with their hands.
+ * What a sitting is made of, as the learner chooses it.
  *
- * DERIVED FROM THE KINDS, never listed here. Each kind declares its own
- * `answering` in `kinds/`, and a mode is the set of kinds that answer that
- * way. A list in this file would be the second place a kind is classified, and
- * the one that silently stops matching the first — exactly the drift the kind
- * registry was built to end.
+ * TWO WAYS TO NARROW, BOTH DERIVED FROM THE KINDS, never listed here.
+ *
+ *   by what is PRACTISED — `understand`, `words`, `grammar`, `write`: the
+ *     skill each kind declares in `kinds/meta.ts`. These are the modes the
+ *     chooser shows, because "what do I want to get better at" is the
+ *     question a learner arrives with. Seventeen kinds are too many to pick
+ *     from and one drill is too few to steer; five named mixes are neither.
+ *
+ *   by what the HANDS do — `tap`, `card`: the `answering` each kind declares
+ *     in `kinds/`. `card` is in the chooser (it is the fast one); `tap` is
+ *     kept for the links that carry it and is no longer offered — a learner
+ *     who wants no keyboard gets that from `understand`, `words` and
+ *     `grammar`, which hold no typed kind.
+ *
+ * A list of kind ids per mode in this file would be the second place a kind
+ * is classified, and the one that silently stops matching the first — exactly
+ * the drift the kind registry was built to end. So a mode is a rule over what
+ * the kind already says about itself (`MODE_RULE`), and `mode.test.ts` checks
+ * that every kind lands in at least one of the practised modes.
  */
-export type Mode = "mixed" | Answering;
+export type Mode = "mixed" | "understand" | "words" | "grammar" | "write" | "card" | "tap";
 
-export const MODES: readonly Mode[] = ["mixed", "tap", "write", "card"];
+/** Every mode a URL may carry. */
+export const MODES: readonly Mode[] = ["mixed", "understand", "words", "grammar", "write", "card", "tap"];
+
+/** The modes the chooser offers, in the order it shows them. */
+export const OFFERED_MODES: readonly Mode[] = ["mixed", "understand", "words", "grammar", "write", "card"];
+
+const MODE_RULE: Record<Exclude<Mode, "mixed">, (kind: { answering: Answering; skill: Skill }) => boolean> = {
+  // Hear or read it and get the meaning.
+  understand: (kind) => kind.skill === "understand",
+  // Single words: what they mean, which one fits.
+  words: (kind) => kind.skill === "words",
+  // Verb forms, articles and the sound rules.
+  grammar: (kind) => kind.skill === "forms" || kind.skill === "articles" || kind.skill === "sounds",
+  // Saying it yourself: build the sentence, translate it, pick the one that says it.
+  write: (kind) => kind.skill === "produce",
+  card: (kind) => kind.answering === "card",
+  tap: (kind) => kind.answering === "tap",
+};
 
 export const DEFAULT_MODE: Mode = "mixed";
 
@@ -108,8 +140,6 @@ export function testable(pool: readonly PracticeItem[]): boolean {
 export const TEST_MINUTES = [3, 5, 10] as const;
 export const TEST_EXTEND_MINUTES = 3;
 
-/** Every kind's answering style, by id. Built from the registry, once. */
-export const KIND_ANSWERING = new Map<PracticeItem["kind"], Answering>(KINDS.map((kind) => [kind.id, kind.answering]));
 
 /**
  * The kinds a test may draw from: markable without anybody's opinion, AND
@@ -144,10 +174,21 @@ export function markableInTest(item: PracticeItem): boolean {
   return TEST_KINDS.has(item.kind);
 }
 
+/** The kinds each mode holds. Built from the registry and `KIND_META`, once. */
+export const MODE_KINDS: ReadonlyMap<Mode, ReadonlySet<PracticeItem["kind"]>> = new Map(
+  MODES.map((mode) => [
+    mode,
+    new Set(
+      KINDS.filter(
+        (kind) => mode === "mixed" || MODE_RULE[mode]({ answering: kind.answering, skill: KIND_META[kind.id].skill }),
+      ).map((kind) => kind.id),
+    ),
+  ]),
+);
+
 /** Whether an item belongs in this mode. `mixed` takes everything. */
 export function inMode(item: PracticeItem, mode: Mode): boolean {
-  if (mode === "mixed") return true;
-  return KIND_ANSWERING.get(item.kind) === mode;
+  return MODE_KINDS.get(mode)!.has(item.kind);
 }
 
 /**

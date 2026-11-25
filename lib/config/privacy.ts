@@ -373,6 +373,15 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // Easier, as the model has it, or harder: the learner's own setting for
+  // practice. Read in the browser only.
+  {
+    id: "difficulty",
+    place: "device",
+    where: "localStorage · heidi.practice.difficulty.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
   /**
    * THE ONE THAT WAS MISSING, found by an audit rather than by this file.
    *
