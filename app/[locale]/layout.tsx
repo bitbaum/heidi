@@ -76,6 +76,16 @@ export default async function LocaleLayout({
     <html
       lang={LOCALE_TAGS[locale]}
       /**
+       * The Loki feedback launcher starts in its smallest form: the slim edge
+       * tab, on every page and at every width, rather than the corner pill.
+       *
+       * `data-fc-place="tab"` on `<html>` is the widget's own site-wide
+       * default (loki `widget/README.md`, "Placement"); a rendered region may
+       * still override it. One tap on the tab opens the same panel. Set only
+       * when the widget is, so a local run and a fork carry neither.
+       */
+      data-fc-place={process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN ? "tab" : undefined}
+      /**
        * Because the script below deliberately changes this element before
        * React ever sees it.
        *
@@ -160,8 +170,8 @@ export default async function LocaleLayout({
             strategy="lazyOnload"
             // No data-fc-bottom. It used to lift Loki ABOVE Heidi's own
             // "Practise / Ask Heidi" button — two assistants stacked in one
-            // corner. The widget now sees that button and takes the other
-            // corner (or its edge tab) by itself.
+            // corner. The launcher is the edge tab everywhere now — see
+            // `data-fc-place` on <html> above.
             data-fc-project={process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN}
           />
         )}
