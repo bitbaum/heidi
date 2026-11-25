@@ -36,10 +36,10 @@ function sources(dir: string): string[] {
 
 /** Files allowed at 50, each because it is meant to cover the header. */
 const OVERLAYS: Record<string, string> = {
-  "app/[locale]/_components/model-sheet.tsx": "a dialog",
-  "app/[locale]/_components/session/settings.tsx": "a bottom sheet",
+  // The model sheet and the sitting's settings are not here: they are native
+  // dialogs in the browser's top layer (`modal-sheet.tsx`), above any z-index.
   "app/[locale]/_components/focus-surface.tsx": "a full-screen task on a phone",
-  "app/[locale]/_components/chat/dock.tsx": "the open chat panel",
+  "app/[locale]/_components/chat/dock-panel.tsx": "the open chat panel",
   "app/[locale]/layout.tsx": "the skip link, while focused",
   // Inside the header's own layer (the phone menu sheet), so 50 there is
   // relative to the header and cannot rise above a real overlay.

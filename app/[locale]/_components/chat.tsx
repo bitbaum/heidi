@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { LEARNER_ID } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
@@ -11,6 +11,7 @@ import { Composer } from "./chat/composer";
 import { Transcript } from "./chat/transcript";
 import { draftFeedback } from "./chat/feedback";
 import { useDraftChat } from "./chat/use-draft-chat";
+import { useFollow } from "./chat/use-follow";
 import { WordPick } from "./chat/word-pick";
 import { NewChatButton } from "./chat/new-chat-button";
 import { href } from "@/lib/i18n/routes";
@@ -41,8 +42,6 @@ export function Chat({
   dialect: { tag: string; showcase?: string };
 }) {
   const t = dict.chat;
-  const endRef = useRef<HTMLDivElement>(null);
-  const transcriptRef = useRef<HTMLDivElement>(null);
 
   /**
    * The same wiring the dock and the full-screen chat use, so all three really
@@ -63,11 +62,10 @@ export function Chat({
     if (chat.busy) setMinimized(false);
   }
 
-  // Follow the conversation down, but only once it has started — an empty
-  // thread scrolling itself on load would yank the page away from the reader.
-  useEffect(() => {
-    if (chat.messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [chat.messages]);
+  // Follow the conversation down until the reader scrolls up (`useFollow`).
+  // While the page owns the scroll and the reader has written nothing, it
+  // does not move the page at all: an empty thread must not yank it away.
+  const { scrollRef: transcriptRef, endRef } = useFollow(chat.messages, LEARNER_ID);
 
   return (
     <FocusSurface open={started} title={t.dock.title} t={dict.focus} minimized={minimized} onMinimizedChange={setMinimized}>
