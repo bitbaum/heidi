@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { modelChain, ownChain } from "./chain.ts";
+
+const OWN = { provider: "groq", key: "gsk_test_0123456789abcdef", model: "llama-3.3-70b-versatile" };
+
+test("without a key the free chain answers, and only links this deployment has a key for", () => {
+  const none = modelChain(undefined, {});
+  assert.equal(none.own, false);
+  assert.deepEqual(none.chain, []);
+  const some = modelChain(null, { GROQ_API_KEY: "x" });
+  assert.equal(some.own, false);
+  assert.ok(some.chain.length > 0, "a configured vendor is not in the chain");
+});
+
+test("a brought key replaces the free chain; it does not extend it", () => {
+  const mine = modelChain(OWN, { GROQ_API_KEY: "ours", OPENROUTER_API_KEY: "ours" });
+  assert.equal(mine.own, true);
+  assert.equal(mine.chain.length, 1);
+  // The key travels in the env the call reads, never in the chain itself.
+  assert.ok(!JSON.stringify(mine.chain).includes(OWN.key));
+  assert.ok(Object.values(mine.env).includes(OWN.key));
+});
+
+test("a key that is not one falls back to the free chain rather than failing the request", () => {
+  for (const bad of ["sk-x", 4, { provider: "groq" }, { provider: "nobody", key: "k".repeat(20), model: "m" }]) {
+    assert.equal(modelChain(bad, {}).own, false);
+  }
+});
+
+test("the caller's env is not changed", () => {
+  const env = { GROQ_API_KEY: "ours" };
+  modelChain(OWN, env);
+  assert.deepEqual(env, { GROQ_API_KEY: "ours" });
+});
+
+test("ownChain is the learner's key or nothing: never the free tier", () => {
+  assert.equal(ownChain(undefined, { GROQ_API_KEY: "ours" }), null);
+  assert.equal(ownChain(OWN, {})?.own, true);
+});
+
+test("no file builds the chain by hand again, and no route lends another its health tracker", () => {
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const walk = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      if (e.name === "node_modules" || e.name.startsWith(".")) return [];
+      const full = join(dir, e.name);
+      return e.isDirectory() ? walk(full) : /\.tsx?$/.test(e.name) && !e.name.endsWith(".test.ts") ? [full] : [];
+    });
+  for (const file of [...walk(join(root, "app")), ...walk(join(root, "lib"))]) {
+    if (file.endsWith(join("model", "chain.ts"))) continue;
+    const code = readFileSync(file, "utf8");
+    assert.ok(!/usableChain\(freeChain\(/.test(code), `${file} builds the free chain itself; use modelChain()`);
+    assert.ok(!/from "[^"]*\/chat\/route(\.ts)?"/.test(code), `${file} imports from the chat route`);
+  }
+});

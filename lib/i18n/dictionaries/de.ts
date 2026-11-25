@@ -2462,6 +2462,8 @@ export const de = {
     progressNote: "Gezählt, nicht bewertet. Diese Zahl fällt nie — eine Pause von zwei Wochen kostet nichts.",
     privacy: "Der Ton verlässt dein Gerät nie. Gespeichert werden nur die Messwerte und dein eigener Text — in diesem Browser, nicht bei uns.",
     privacyTranscribed: "In dieser Sprache geht die Aufnahme einmal an einen Dienst, der sie in Text verwandelt, und wird dort nicht gespeichert. Bei uns bleiben nur die Messwerte und der Text — in diesem Browser.",
+    checkLimit: "Das waren viele Prüfungen in kurzer Zeit. Warte ein paar Minuten, dann geht es wieder. Deine Messung oben bleibt stehen.",
+    checkFailed: "Heidi konnte deinen Satz gerade nicht prüfen. Das liegt an uns, nicht an deinem Satz. Versuch es gleich noch einmal; die Messung oben steht trotzdem.",
   },
 
   /**

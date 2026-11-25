@@ -2290,6 +2290,8 @@ export const rm: Dictionary = {
     progressNote: "Dumbrà, betg giuditgà. Quest dumber na sbassa mai — duas emnas da pausa na custan nagut.",
     privacy: "Il tun na bandunescha mai tes apparat. Vegnan tegnidas mo las mesiraziuns e tes agen text — en quest navigatur, betg tar nus.",
     privacyTranscribed: "En questa lingua va la registraziun ina giada tar in servetsch che la mida en text, e là na vegn ella betg tegnida. Tar nus restan mo las mesiras ed il text — en quest navigatur.",
+    checkLimit: "Quai èn stadas bleras controllas en curt temp. Spetga in pèr minutas, lura funcziuni puspè. Tias mesiraziuns survart restan.",
+    checkFailed: "Heidi n’ha betg pudì controllar tia frasa gist ussa. Quai è nossa culpa, betg quella da tia frasa. Emprova anc ina giada; las mesiraziuns survart valan tuttina.",
   },
 
   paper: {

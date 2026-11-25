@@ -3,9 +3,9 @@ import { VARIETY } from "@/lib/variety/active";
 import { examplePrompt } from "@/lib/variety/prompt";
 import { usableExamples } from "@/lib/domain/saved/example";
 import { isKeepable } from "@/lib/domain/saved/collection";
-import { byokChain, readByok, redact } from "@/lib/domain/model/byok";
+import { redact } from "@/lib/domain/model/byok";
+import { llmHealth, ownChain } from "@/lib/domain/model/chain";
 import { extractJson } from "@/lib/domain/chat/parse";
-import { llmHealth } from "../chat/route";
 import { allow, example as exampleLimit, tooMany } from "@/lib/domain/limits";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 
@@ -56,11 +56,9 @@ export async function POST(request: Request) {
   // must not spend the free tier every app on the box shares, so without a
   // key there are no examples and the review card shows the sentence the word
   // came from — which is what it did before this route existed.
-  const own = readByok(byok);
-  const byokLinks = own.ok ? byokChain(own.config) : null;
-  if (!byokLinks || byokLinks.chain.length === 0) return Response.json({ examples: [] });
-  const { chain } = byokLinks;
-  const env = { ...process.env, ...byokLinks.env };
+  const mine = ownChain(byok);
+  if (!mine) return Response.json({ examples: [] });
+  const { chain, env } = mine;
 
   try {
     const { text: raw } = await complete({

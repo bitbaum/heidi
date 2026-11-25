@@ -1,7 +1,7 @@
-import { complete, freeChain, usableChain } from "@bitbaum/ai-kit";
+import { complete } from "@bitbaum/ai-kit";
 import { requireActor } from "../../../../../lib/domain/actor.ts";
 import { allow, tooMany, videoQuestions } from "../../../../../lib/domain/limits.ts";
-import { byokChain, readByok, redact } from "../../../../../lib/domain/model/byok.ts";
+import { redact } from "../../../../../lib/domain/model/byok.ts";
 import { questionLanguage } from "../../../../../lib/channels/accepted.ts";
 import { questionScope } from "../../../../../lib/channels/policy.ts";
 import { pickClip } from "../../../../../lib/channels/clip.ts";
@@ -10,7 +10,7 @@ import { isFollowing, saveQuestions, videoById } from "../../../../../lib/channe
 import { isItemId } from "../../../../../lib/channels/rss.ts";
 import { VARIETY } from "../../../../../lib/variety/active.ts";
 import { ACTIVE_COURSE } from "../../../../../lib/course/registry.ts";
-import { llmHealth } from "../../../chat/route.ts";
+import { llmHealth, modelChain } from "../../../../../lib/domain/model/chain.ts";
 import { FEATURE } from "../../../channels/route.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 
@@ -57,10 +57,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!allowed.allowed) return tooMany(allowed);
 
   const body = (await request.json().catch(() => ({}))) as { byok?: unknown };
-  const own = readByok(body?.byok);
-  const byokLinks = own.ok ? byokChain(own.config) : null;
-  const chain = byokLinks ? byokLinks.chain : usableChain(freeChain("HEIDI"), process.env);
-  const env = byokLinks ? { ...process.env, ...byokLinks.env } : process.env;
+  const { chain, env } = modelChain(body?.byok);
   if (chain.length === 0) return Response.json({ error: "unconfigured" }, { status: 503 });
 
   const clip = pickClip(video.transcript.lines);

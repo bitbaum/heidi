@@ -2294,6 +2294,8 @@ export const gsw: Dictionary = {
     progressNote: "Zellt, nöd bewertet. Die Zahl gaat nie abe — zwei Wuche Pause choschtet nüt.",
     privacy: "De Ton verlaat dis Grät nie. Gspeicheret wird nu was gmässe worde isch und din eigen Text — i dem Browser, nöd bii öis.",
     privacyTranscribed: "I dere Sprach gaat d Ufnahm eimal a en Dienscht, wo si i Text verwandlet, und wird det nöd gspeicheret. Bi öis bliibed nur d Mässwert und de Text — i dem Browser.",
+    checkLimit: "Das sind vill Prüefige i churzer Ziit gsi. Wart es paar Minute, dänn gaht s wider. Dini Mässig obe bliibt.",
+    checkFailed: "D Heidi hät din Satz grad nöd chöne prüefe. Das liit a eus, nöd a dim Satz. Probier s grad nomal; d Mässig obe gilt trotzdem.",
   },
 
   paper: {

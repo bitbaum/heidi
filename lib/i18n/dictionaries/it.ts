@@ -2274,6 +2274,8 @@ export const it: Dictionary = {
     progressNote: "Contato, non valutato. Questo numero non cala mai — due settimane di pausa non costano nulla.",
     privacy: "L’audio non lascia mai il tuo dispositivo. Restano solo le misure e il tuo testo — in questo browser, non da noi.",
     privacyTranscribed: "In questa lingua la registrazione va una volta a un servizio che la trasforma in testo, e lì non viene conservata. Da noi restano solo le misure e il testo — in questo browser.",
+    checkLimit: "Sono state molte verifiche in poco tempo. Aspetta qualche minuto e funzionerà di nuovo. Le tue misure qui sopra restano.",
+    checkFailed: "Heidi non è riuscita a controllare la tua frase in questo momento. Dipende da noi, non dalla tua frase. Riprova tra un attimo; le misure qui sopra restano valide.",
   },
 
   paper: {

@@ -2271,6 +2271,8 @@ export const en: Dictionary = {
     progressNote: "Counted, not graded. This number never falls — a fortnight away costs nothing.",
     privacy: "The sound never leaves your device. What is kept is the measurements and your own text — in this browser, not with us.",
     privacyTranscribed: "In this language the recording goes once to a service that turns it into text, and is not kept there. What stays with us is the measurements and the text — in this browser.",
+    checkLimit: "That was a lot of checks in a short time. Wait a few minutes and it will work again. Your measurements above stay.",
+    checkFailed: "Heidi could not check your sentence just now. That is on us, not on your sentence. Try again in a moment; the measurements above still stand.",
   },
 
   paper: {

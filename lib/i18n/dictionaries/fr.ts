@@ -2274,6 +2274,8 @@ export const fr: Dictionary = {
     progressNote: "Compté, pas noté. Ce nombre ne baisse jamais — quinze jours d'absence ne coûtent rien.",
     privacy: "Le son ne quitte jamais ton appareil. Seules les mesures et ton propre texte sont conservés — dans ce navigateur, pas chez nous.",
     privacyTranscribed: "Dans cette langue, l’enregistrement part une fois vers un service qui le transforme en texte, et n’y est pas conservé. Chez nous il ne reste que les mesures et le texte — dans ce navigateur.",
+    checkLimit: "Cela fait beaucoup de vérifications en peu de temps. Attends quelques minutes et cela fonctionnera de nouveau. Tes mesures ci-dessus restent.",
+    checkFailed: "Heidi n’a pas pu vérifier ta phrase à l’instant. Cela vient de nous, pas de ta phrase. Réessaie dans un instant ; les mesures ci-dessus restent valables.",
   },
 
   paper: {

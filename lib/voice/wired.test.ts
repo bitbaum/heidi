@@ -20,8 +20,22 @@ import { readFileSync } from "node:fs";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
+/**
+ * The take route is the HTTP around `judgeTake`; the judgement is in
+ * `lib/domain/speaking/judge.ts`. Both halves are read, so the join between
+ * them is part of what is checked.
+ */
+const JUDGE = "../domain/speaking/judge.ts";
+const TAKE_ROUTE = "../../app/api/speaking/take/route.ts";
+
+test("the route judges through judgeTake, with the request it was sent", () => {
+  const route = read(TAKE_ROUTE);
+  assert.match(route, /readTakeRequest\(body, SCENES\)/, "the take route does not read the request");
+  assert.match(route, /await judgeTake\(take, /, "the take route does not judge the take");
+});
+
 test("something actually reads the correction level", () => {
-  const route = read("../../app/api/speaking/take/route.ts");
+  const route = read(JUDGE);
   assert.match(
     route,
     /isCorrectionLevel\(correction\)/,
@@ -43,7 +57,7 @@ test("the browser sends it, or the route can only ever see the default", () => {
 test("`off` is honoured before the gate runs, not after", () => {
   // Judging a learner's sentence and then discarding the verdict would be the
   // same product behaviour and a worse promise: they asked not to be assessed.
-  const route = read("../../app/api/speaking/take/route.ts");
+  const route = read(JUDGE);
   const offIndex = route.indexOf('level === "off"');
   const notesIndex = route.indexOf("languageNotes(text");
   assert.ok(offIndex > 0 && offIndex <= notesIndex, "the level is checked after the gate has already judged");
@@ -69,13 +83,14 @@ test("a Standard German take is not judged as failed dialect", () => {
   // the Standard German mode, came back with «nicht → nöd» as a foreign form
   // and a rewrite into Zurich German. Both ends have to be joined, and the
   // variety has to be read BEFORE the gate, for the same reason `off` is.
-  const route = read("../../app/api/speaking/take/route.ts");
+  const route = read(JUDGE);
   // The request is made in the take hook; the button is in the words panel.
   const client = read("../../app/[locale]/_components/speaking/use-take.ts") + read("../../app/[locale]/_components/speaking/said-panel.tsx");
   assert.match(client, /variety: varietyId,\s+locale,/, "the take request omits the practice variety");
   assert.match(client, /varietyId === "target" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the dialect check is offered outside the dialect mode");
-  const stop = route.indexOf('takeVariety(variety) !== "target"');
-  assert.ok(stop > 0, "the take route does not read the variety");
+  assert.match(route, /variety: takeVariety\(variety\),/, "the take route does not read the variety");
+  const stop = route.indexOf('if (request.variety !== "target") {');
+  assert.ok(stop > 0, "a bridge take is not stopped before the dialect's half");
   assert.ok(stop < route.indexOf("languageNotes(text"), "the dialect gate runs before the variety is read");
   assert.ok(stop < route.indexOf("takePrompt("), "the dialect rewrite runs before the variety is read");
 });
