@@ -374,11 +374,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex min-h-9 items-center gap-2 rounded-control border px-3 text-sm transition-colors max-sm:min-h-11 ${
-        pressed
-          ? "border-fg-primary text-fg-primary"
-          : "border-border-subtle text-fg-secondary hover:border-border-strong hover:text-fg-primary"
-      }`}
+      className="choice inline-flex min-h-9 items-center gap-2 px-3 text-sm max-sm:min-h-11"
     >
       {children}
     </button>
