@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Sheet } from "@bitbaum/chatkit/react";
 
 /**
@@ -34,12 +34,17 @@ export function ModalSheet({
   onClose: () => void;
   children: React.ReactNode;
 }) {
-  useEffect(() => {
-    const opener = document.activeElement;
-    return () => {
+  // Read while rendering, not in an effect: the sheet's own effect (which
+  // opens the dialog and moves focus into it) runs before this component's,
+  // so by then the opener is no longer the active element. A sheet is mounted
+  // by a press, so this never runs on the server.
+  const [opener] = useState<Element | null>(() => (typeof document === "undefined" ? null : document.activeElement));
+  useEffect(
+    () => () => {
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+    },
+    [opener],
+  );
 
   return (
     <Sheet open onClose={onClose} title={title} closeLabel={closeLabel}>
