@@ -5,14 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { href, navGroups, NAV_SECTIONS, type NavGroup } from "@/lib/i18n/routes";
+import { ABOUT_HUB, href, MENU_GROUPS, navGroups, type MenuGroup, type NavGroup } from "@/lib/i18n/routes";
 import { LanguageSwitcher } from "./language-switcher";
 import { CowMark } from "./cow-mark";
-import { NavIcon } from "./nav-icon";
 import { useDismiss } from "./use-dismiss";
-import { SessionLink } from "./session/links";
-import { DISPLAY } from "@/lib/variety/display";
-import { ALL } from "@/lib/domain/practice/scope";
+import { MegaGroup } from "./mega-group";
+import { MenuSheet } from "./menu-sheet";
 
 /**
  * The site header: brand, navigation, language, account.
@@ -26,20 +24,25 @@ import { ALL } from "@/lib/domain/practice/scope";
  * really are three different kinds of page. On a phone the groups are headed
  * sections; on a wide screen they are clusters with a rule between them, which
  * is enough structure for six links and less machinery than a dropdown.
+ *
+ * THE MENU IS FOR THE LEARNER. It listed ten pages about the project — blog,
+ * white paper, roadmap, changelog, method, technology … — beside the seven a
+ * learner uses, so most of the menu was not for the person holding the phone.
+ * Now it lists what there is to learn, what to do with it, and the learner's
+ * own space; everything about the project is ONE entry, «Über Heidi», which
+ * opens the hub on `/about`. No page went away and no address changed: the
+ * footer still lists every one of them (`navGroups()`).
  */
 export function SiteHeader({
   locale,
   dict,
   account,
-  accountSheet,
 }: {
   locale: Locale;
   dict: Dictionary;
   /** Rendered on the server (it reads the session) and passed in as a slot,
    *  because a client component cannot render a server component as a child. */
   account?: React.ReactNode;
-  /** The same control, for the mobile menu sheet. See `account-control.tsx`. */
-  accountSheet?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -69,7 +72,7 @@ export function SiteHeader({
    * outside to close" is obvious, and moving to another trigger while it is
    * open swaps the contents in place instead of closing and reopening.
    */
-  const [mega, setMega] = useState<NavGroup | null>(null);
+  const [mega, setMega] = useState<MenuGroup | null>(null);
   const closeMega = useCallback(() => setMega(null), []);
   useDismiss({ open: mega !== null, onDismiss: closeMega, containerRef: bar });
 
@@ -96,6 +99,8 @@ export function SiteHeader({
     const target = href(locale, segment);
     return segment === "" ? pathname === target : pathname.startsWith(target);
   };
+  // On any page about the project, the one entry that leads to them is current.
+  const aboutCurrent = groups.some((g) => g.group === "about" && g.routes.some((r) => isCurrent(r.segment)));
 
   return (
     <header
@@ -233,7 +238,7 @@ export function SiteHeader({
           <span aria-hidden="true" className="mx-3 h-4 w-px bg-border-subtle" />
 
           {/* The material, what you do with it, and why it works this way. */}
-          {(["learn", "practise", "about"] as const).map((group) => {
+          {MENU_GROUPS.map((group) => {
             const isOpen = mega === group;
             const current = groups.some((g) => g.group === group && g.routes.some((r) => isCurrent(r.segment)));
             return (
@@ -266,6 +271,20 @@ export function SiteHeader({
               </button>
             );
           })}
+
+          {/* Everything about the project, behind one door: the hub on /about. */}
+          <Link
+            href={href(locale, ABOUT_HUB)}
+            prefetch={false}
+            aria-current={aboutCurrent ? "page" : undefined}
+            className={`mx-1.5 inline-flex min-h-11 items-center whitespace-nowrap px-1.5 text-sm transition-colors ${
+              aboutCurrent
+                ? "font-semibold text-fg-primary underline decoration-accent decoration-2 underline-offset-8"
+                : "text-fg-secondary hover:text-fg-primary"
+            }`}
+          >
+            {groupLabel("about")}
+          </Link>
         </nav>
 
         {/* `relative` is the anchor every control in this row hangs its panel
@@ -327,184 +346,16 @@ export function SiteHeader({
           id="site-menu"
           className="fixed inset-x-0 bottom-0 top-[var(--header-height)] z-50 overflow-y-auto overscroll-contain bg-surface-page lg:hidden"
         >
-          <nav aria-label={dict.nav.menu} className="mx-auto w-full max-w-shell px-5 pb-10 pt-5 sm:px-8">
-            {/* The two things people open the menu for, as buttons. */}
-            <div className="grid grid-cols-2 gap-3">
-              <Link
-                href={href(locale, "chat")}
-                prefetch={false}
-                onClick={() => setOpen(false)}
-                className="flex min-h-14 items-center justify-center gap-2 rounded-control bg-action px-3 text-center font-medium text-on-action"
-              >
-                <NavIcon route="chat" />
-                {dict.chat.dock.open}
-              </Link>
-              <SessionLink
-                locale={locale}
-                scope={ALL}
-                onClick={() => setOpen(false)}
-                className="flex min-h-14 items-center justify-center gap-2 rounded-control border border-border-strong px-3 text-center font-medium text-fg-primary"
-              >
-                <NavIcon route="practice" />
-                {dict.nav.quickPractice}
-              </SessionLink>
-            </div>
-
-            {groups
-              .filter(({ group }) => group !== "use")
-              .map(({ group, routes }) => (
-                <section key={group} className="mt-7">
-                  <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{groupLabel(group)}</h2>
-                  <ul className="mt-3 grid grid-cols-safe gap-2 xs:grid-cols-2">
-                    {routes.map((route) => (
-                      <li key={route.key} className="min-w-0">
-                        <Link
-                          href={href(locale, route.segment)}
-                          prefetch={false}
-                          onClick={() => setOpen(false)}
-                          aria-current={isCurrent(route.segment) ? "page" : undefined}
-                          className={`flex min-h-12 items-center gap-2.5 rounded-control border px-3 py-2 text-base ${
-                            isCurrent(route.segment)
-                              ? "border-border-strong font-semibold text-fg-primary"
-                              : "border-border-subtle text-fg-secondary"
-                          }`}
-                        >
-                          <NavIcon route={route.key} className="text-fg-muted" />
-                          <span className="min-w-0 wrap-anywhere">{dict.nav[route.key]}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-
-            {/* Signed out only: the sign-in button and the gear, which do not
-                fit in the bar beside everything else. Signed in this renders
-                nothing at all, so the dropdown exists once in the document. */}
-            {accountSheet && (
-              <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-5">
-                {accountSheet}
-              </div>
-            )}
-          </nav>
+          <MenuSheet
+            locale={locale}
+            dict={dict}
+            isCurrent={isCurrent}
+            aboutCurrent={aboutCurrent}
+            groupLabel={groupLabel}
+            onPick={dismiss}
+          />
         </div>
       )}
     </header>
-  );
-}
-
-/**
- * The reference panel, with the weight the right way up.
- *
- * WHAT WAS WRONG. Three pages sat in a narrow left column and eleven dialect
- * endonyms filled a two-column grid beside them, so four fifths of the panel
- * was the part that matters least — sub-pages of one of the three links next
- * to them. A reader opening "look things up" met a wall of names for dialects
- * this product does not teach yet, and the three pages that ARE the reference
- * section read as a caption to it.
- *
- * WHAT IT IS NOW. The three pages lead, at reading size. The dialects follow
- * underneath as one quiet wrapped line, which is a list you scan rather than a
- * grid you read — and the one Heidi actually teaches is marked, because
- * "eleven areas exist, we teach this one" is the true shape and the grid said
- * all eleven were equal.
- *
- * Every dialect is still one tap from anywhere, which is why they were put
- * here in the first place. Nothing was removed; the hierarchy was.
- */
-/**
- * A panel that is just its group's routes.
- *
- * No heading inside it: the trigger the reader just pressed already says
- * «Üben», and repeating it one line below is the menu explaining itself to
- * somebody who is looking at the answer.
- */
-/**
- * One group's pages as cards — icon, name, and what is behind it — with the
- * dialect areas under "learn" and the project pages under "about" in their
- * headed columns. `onPick` closes the panel when a card is followed.
- */
-function MegaGroup({
-  group,
-  locale,
-  dict,
-  isCurrent,
-  onPick,
-}: {
-  group: NavGroup;
-  locale: Locale;
-  dict: Dictionary;
-  isCurrent: (segment: string) => boolean;
-  onPick: () => void;
-}) {
-  const routes = navGroups().find((g) => g.group === group)?.routes ?? [];
-  const blurbs = dict.nav.blurbs as Record<string, string>;
-
-  const card = (route: (typeof routes)[number]) => (
-    <li key={route.key} className="min-w-0">
-      <Link
-        href={href(locale, route.segment)}
-        prefetch={false}
-        onClick={onPick}
-        aria-current={isCurrent(route.segment) ? "page" : undefined}
-        className={`group flex h-full gap-3 rounded-control border p-4 transition-colors hover:border-border-strong hover:bg-surface-raised ${
-          isCurrent(route.segment) ? "border-border-strong" : "border-border-subtle"
-        }`}
-      >
-        <NavIcon route={route.key} className="mt-0.5 text-fg-muted group-hover:text-accent" />
-        <span className="min-w-0">
-          <span className="block font-medium text-fg-primary">{dict.nav[route.key]}</span>
-          {blurbs[route.key] && (
-            <span className="mt-0.5 block text-sm leading-snug text-fg-secondary">{blurbs[route.key]}</span>
-          )}
-        </span>
-      </Link>
-    </li>
-  );
-
-  if (group === "about") {
-    return (
-      <div className="grid grid-cols-3 gap-6">
-        {NAV_SECTIONS.map((section) => {
-          const inSection = routes.filter((route) => route.section === section);
-          if (inSection.length === 0) return null;
-          return (
-            <div key={section}>
-              <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.nav.sections[section]}</h3>
-              <ul className="mt-3 flex flex-col gap-2">{inSection.map(card)}</ul>
-            </div>
-          );
-        })}
-        {routes.some((route) => route.section === undefined) && (
-          <ul className="flex flex-col gap-2">{routes.filter((r) => r.section === undefined).map(card)}</ul>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <ul className={`grid gap-3 ${routes.length >= 4 ? "grid-cols-4" : "grid-cols-3"}`}>{routes.map(card)}</ul>
-      {group === "learn" && (
-        <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-border-subtle pt-4">
-          <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.dialect.areasTitle}</span>
-          {DISPLAY.areas.map((area) => (
-            <Link
-              key={area.id}
-              href={`${href(locale, "dialect")}/${area.id}`}
-              prefetch={false}
-              onClick={onPick}
-              lang={DISPLAY.tag}
-              title={area.taught ? dict.dialect.taught : undefined}
-              className={`whitespace-nowrap text-sm ${
-                area.taught ? "font-semibold text-dialect hover:text-accent" : "text-fg-secondary hover:text-fg-primary"
-              }`}
-            >
-              {area.endonym}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

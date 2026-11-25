@@ -7,7 +7,7 @@ import { href } from "@/lib/i18n/routes";
 import { sittingPool } from "@/lib/domain/practice/pool";
 import { parseScope } from "@/lib/domain/practice/scope";
 import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
-import { sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
+import { sittingQuery } from "@/lib/domain/practice/sitting";
 import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
 import { scopeName } from "./scope-name";
@@ -99,68 +99,80 @@ export default async function PracticePage({
    * would drop somebody into a blank session with no explanation.
    */
   const empty = items.length === 0;
-  const sitting = sittingQuery({ scope, mode, flow });
 
   return (
     <Shell>
-      <BandHeader title={t.title} lead={t.lead} />
+      <BandHeader title={t.title} lead={t.lead} tone="sky" />
 
-      <div className="border-t border-border-subtle pt-8">
-        <div className="mb-6">
-          <StreakLine t={dict.streak} locale={locale} />
-        </div>
-        {/* The subject of a scoped sitting, named, with the door back to
-            everything. A drill that has silently been narrowed is worse than
-            one that has not: the learner cannot tell whether the pool is small
-            or the product is broken. */}
-        {scope.kind !== "all" && (
-          <p className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control border border-border-subtle bg-surface-raised px-4 py-3 text-sm text-fg-secondary">
-            <span>{fill(t.scopedTo, { what: named })}</span>
-            <Link href={href(locale, "practice")} className="text-link underline underline-offset-4 hover:text-accent">
-              {t.scopeAll}
-            </Link>
-          </p>
-        )}
+      <div className="pb-2">
+        {/*
+          THE START, FIRST, IN ONE CARD.
 
-        {/* What kind of sitting this is. Above the questions rather than
-            behind a settings link, because it is the first decision and it
-            changes every question that follows. */}
+          It was under the header, a streak line, a seventeen-tile form and two
+          rows of options: on a phone the button this page exists for was on
+          the second screen, below three other buttons that also start a
+          sitting. Now the card holds what a sitting is (practise or test, and
+          how) and the button that starts it, and it is the first thing under
+          the title. Everything that tailors or explains comes after.
+        */}
+        <section aria-label={t.title} className="card-lift relative z-10 -mt-2 mb-8 p-5 sm:p-6">
+          <div className="mb-5">
+            <StreakLine t={dict.streak} locale={locale} />
+          </div>
+          {/* The subject of a scoped sitting, named, with the door back to
+              everything. A drill that has silently been narrowed is worse than
+              one that has not: the learner cannot tell whether the pool is small
+              or the product is broken. */}
+          {scope.kind !== "all" && (
+            <p className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control bg-surface-raised px-4 py-3 text-sm text-fg-secondary">
+              <span>{fill(t.scopedTo, { what: named })}</span>
+              <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+                {t.scopeAll}
+              </Link>
+            </p>
+          )}
+
+          {/* What kind of sitting this is. Above the button rather than behind
+              a settings link, because it changes every question that follows. */}
+          <PracticeChooser
+            mode={mode}
+            flow={flow}
+            scope={scope}
+            t={t}
+            locale={locale}
+            className="mb-6"
+            available={{
+              modes: MODES.filter((m) => itemsFor(pool, m, "practice").length > 0),
+              test: testable(pool),
+            }}
+          />
+
+          {/* The questions are on the session screen, not on this page — see
+              `session/frame.tsx`. This is the button the chooser configures. */}
+          {empty ? (
+            <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
+          ) : (
+            <StartCard
+              scope={scope}
+              mode={mode}
+              flow={flow}
+              t={t}
+              sessionT={dict.session}
+              locale={locale}
+              ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
+            />
+          )}
+        </section>
+
         {/* The learner's own situations, chosen or to choose — the one place a
-            signed-out learner can tell Heidi what they need it for. */}
+            signed-out learner can tell Heidi what they need it for. After the
+            start: it tailors the sitting, it is not a gate in front of it. */}
         {scope.kind === "all" && (
           <div className="mb-6">
-            <MySituations locale={locale} t={dict.mySituations} domains={situationDomains(locale)} />
+            <MySituations t={dict.mySituations} domains={situationDomains(locale)} />
           </div>
         )}
         {scope.kind === "all" && <WarmupInvite t={dict.warmup} locale={locale} variant="line" />}
-
-        <PracticeChooser
-          mode={mode}
-          flow={flow}
-          scope={scope}
-          t={t}
-          locale={locale}
-          available={{
-            modes: MODES.filter((m) => itemsFor(pool, m, "practice").length > 0),
-            test: testable(pool),
-          }}
-        />
-
-        {/* The questions are on the session screen, not on this page — see
-            `session/frame.tsx`. This is the button the chooser configures. */}
-        {empty ? (
-          <p className="mb-8 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
-        ) : (
-          <StartCard
-            sessionHref={`${href(locale, "practice")}/session${sitting ? `?${sitting}` : ""}`}
-            sessionKey={sittingKey({ scope, mode })}
-            test={flow === "test"}
-            t={t}
-            sessionT={dict.session}
-            locale={locale}
-            ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
-          />
-        )}
 
         {/* Where the answers are kept. It was a second paragraph in the header,
             which pushed the start button below the first screen of a phone for

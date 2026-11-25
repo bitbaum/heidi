@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /**
  * The home page's picture: a cow with a bell in front of the Alps, a Swiss
  * flag on the peak, and the one thing she says.
@@ -12,6 +14,12 @@
  * as such; the whole figure carries one accessible name.
  */
 export function SwissScene({ label, bubble }: { label: string; bubble: string }) {
+  // The picture is on the page twice — in the opening on a phone, beside the
+  // three steps on a wide screen — and an SVG id is a document id: the second
+  // copy would clip against the first, which is hidden. So each copy has its own.
+  const id = useId();
+  const body = `${id}cow-body`;
+  const head = `${id}cow-head`;
   const ink = "var(--color-fg-primary)";
   const page = "var(--color-surface-page)";
   const rock = "var(--color-surface-sunk)";
@@ -20,10 +28,10 @@ export function SwissScene({ label, bubble }: { label: string; bubble: string })
   return (
     <svg viewBox="0 0 520 440" role="img" aria-label={label} className="h-auto w-full">
       <defs>
-        <clipPath id="cow-body">
+        <clipPath id={body}>
           <path d="M150 272c0-24 24-34 55-34h86c27 0 39 14 39 37v40c0 16-12 25-30 25H181c-20 0-31-10-31-28z" />
         </clipPath>
-        <clipPath id="cow-head">
+        <clipPath id={head}>
           <path d="M318 236c0-20 14-30 34-30h20c18 0 26 14 24 34l-4 46c-2 16-14 24-30 24h-14c-16 0-26-10-26-26z" />
         </clipPath>
       </defs>
@@ -96,7 +104,7 @@ export function SwissScene({ label, bubble }: { label: string; bubble: string })
         stroke={ink}
         strokeWidth="3"
       />
-      <g clipPath="url(#cow-body)" fill={ink}>
+      <g clipPath={`url(#${body})`} fill={ink}>
         <path d="M150 236h58c6 14-4 30-22 34-14 3-30-2-36 10z" />
         <path d="M232 238h40c4 20-6 38-26 42-18 3-26-12-20-26 3-7 8-10 6-16z" />
         <path d="M262 340c2-18 18-30 38-28 14 1 26 10 32 22v6z" />
@@ -114,7 +122,7 @@ export function SwissScene({ label, bubble }: { label: string; bubble: string })
         stroke={ink}
         strokeWidth="3"
       />
-      <g clipPath="url(#cow-head)" fill={ink}>
+      <g clipPath={`url(#${head})`} fill={ink}>
         <path d="M366 204h34v44c-10 6-26 4-32-8-4-8-6-20-2-36z" />
       </g>
       <circle cx="344" cy="242" r="4.5" fill={ink} />

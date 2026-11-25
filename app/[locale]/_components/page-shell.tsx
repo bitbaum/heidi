@@ -117,10 +117,21 @@ export function BandHeader({
   lead,
   note,
   caption,
+  tone = "hide",
   children,
 }: {
   title: string;
   lead?: string;
+  /**
+   * `sky` is the calm one: a tinted ground that fades into the page, for a
+   * page whose first job is one action a short scroll below the title. The
+   * hide's patches sit behind the words and pull the eye to the header; above
+   * a start button that is the wrong place for it to rest. The pages a
+   * learner works in open this way — practice, situations, grammar,
+   * vocabulary, speaking, listening — so they read as one product; the pages
+   * ABOUT things keep the hide.
+   */
+  tone?: "hide" | "sky";
   /** A smaller paragraph under the lead. */
   note?: string;
   /** A mono, uppercase line — a status about the page rather than more of it. */
@@ -128,12 +139,17 @@ export function BandHeader({
   /** Room under the small print — the same `mt-6` slot `PageHeader` gives. */
   children?: React.ReactNode;
 }) {
+  const sky = tone === "sky";
   return (
-    <header className="-mx-5 bg-hide px-5 py-10 sm:-mx-8 sm:px-8 sm:py-12">
-      <h1 className="font-heading text-title font-semibold leading-[1.1] tracking-display text-fg-primary">
+    <header className={`-mx-5 px-5 sm:-mx-8 sm:px-8 ${sky ? "bg-sky pb-8 pt-9 sm:pb-10 sm:pt-12" : "bg-hide py-10 sm:py-12"}`}>
+      <h1
+        className={`font-heading text-title leading-[1.1] tracking-display text-fg-primary ${sky ? "font-extrabold" : "font-semibold"}`}
+      >
         {title}
       </h1>
-      {lead && <p className="mt-4 max-w-measure text-lead leading-relaxed text-fg-secondary">{lead}</p>}
+      {lead && (
+        <p className={`max-w-measure leading-relaxed text-fg-secondary ${sky ? "mt-3 text-base" : "mt-4 text-lead"}`}>{lead}</p>
+      )}
       {note && <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">{note}</p>}
       {caption && <p className="mt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{caption}</p>}
       {children && <div className="mt-6">{children}</div>}

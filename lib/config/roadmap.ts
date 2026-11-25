@@ -97,7 +97,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "speaking",
             title: "Selbst sagen",
-            line: "Von der Bedeutung zur Mundart: für Wörter, die Sie schon sicher verstehen.",
+            line: "Von der Bedeutung zur Mundart: für Wörter, die du schon sicher verstehst.",
           },
           {
             id: "pro",
@@ -107,7 +107,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "learning-together",
             title: "Gemeinsam lernen",
-            line: "Sehen, wie Sie im Vergleich vorankommen, und mit anderen ins Gespräch kommen, die dieselben Situationen üben.",
+            line: "Sehen, wie du im Vergleich vorankommst, und mit anderen ins Gespräch kommen, die dieselben Situationen üben.",
           },
         ],
       },
