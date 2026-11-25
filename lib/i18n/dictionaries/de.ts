@@ -798,6 +798,17 @@ export const de = {
     updatedLabel: "Stand",
   },
 
+  /** The photographs: their credit line, and what each one shows (`lib/config/photos.ts`). */
+  photos: {
+    title: "Bildnachweis",
+    credit: "Foto: {author}, {licence}",
+    changed: "zugeschnitten und verkleinert",
+    alt: {
+      zurichDay: "Der Zürichsee an einem Wintertag: Boote an ihren Bojen, dahinter die verschneiten Alpen.",
+      zurichNight: "Zürich zur blauen Stunde: die Limmat zwischen Fraumünster und Grossmünster, die Lichter der Stadt spiegeln sich im Wasser.",
+    },
+  },
+
   impressum: {
     title: "Impressum",
     operatorLabel: "Betrieben von",
@@ -1477,6 +1488,7 @@ export const de = {
     startAll: "Aus allem: Situationen, Grammatik und Wortschatz.",
     restart: "Nochmals",
     progress: "Frage {n} von {total}",
+    repeats: {"one": "+{n} Wiederholung", "few": "+{n} Wiederholungen", "many": "+{n} Wiederholungen", "other": "+{n} Wiederholungen"},
     secondTry: "Zweiter Anlauf",
     revealHint: "Sag die Antwort laut oder im Kopf — dann auflösen.",
     skip: "Überspringen",

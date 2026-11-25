@@ -118,7 +118,7 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
 
   return (
     <Shell>
-      <BandHeader title={t.title} lead={t.lead} note={t.note} />
+      <BandHeader tone="sky" title={t.title} lead={t.lead} note={t.note} />
 
       <VocabularyBrowser
         rows={rows}

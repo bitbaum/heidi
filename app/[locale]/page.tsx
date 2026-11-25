@@ -12,6 +12,9 @@ import { SwissScene } from "./_components/swiss-scene";
 import { WarmupInvite } from "./_components/warmup-invite";
 import { ProblemsSection } from "./_components/problems-section";
 import { WelcomeBack } from "./_components/welcome-back";
+import { HeroPhoto } from "./_components/hero-photo";
+import { fill } from "@/lib/i18n/fill";
+import { PHOTOS } from "@/lib/config/photos";
 import { auth, authEnabled } from "@/lib/auth";
 
 /**
@@ -96,7 +99,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <Shell>
       {/* The sky holds the greeting too: a returning learner's card lies in
           the same light as the headline under it. */}
-      <div data-home className="-mx-5 bg-sky px-5 pt-px sm:-mx-8 sm:px-8">
+      <div data-home className="-mx-5 bg-sky px-5 sm:-mx-8 sm:px-8">
+      {/* THE FIRST THING ON THE PAGE IS WHERE THIS IS: Zürich, its water and
+          the Alps behind it — by day in the light theme, at blue hour in the
+          dark one. Edge to edge, and it fades into the sky ground the
+          headline stands on. See `hero-photo.tsx`; credits on the Impressum. */}
+      <HeroPhoto
+        light="zurichDay"
+        dark="zurichNight"
+        alt={dict.photos.alt}
+        className="-mx-5 h-44 xs:h-52 sm:-mx-8 sm:h-64 lg:h-72"
+      />
       {/* Somebody who has practised here before, signed out: their next step
           before the introduction. Renders nothing on a first visit. */}
       <WelcomeBack
@@ -118,10 +131,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           across both rows. */}
       {/* THE OPENING, UNDER A SKY. The tinted ground runs edge to edge and
           fades into the page, so the headline sits in light rather than in a
-          box; the cow stands on its horizon on a phone, where the picture
-          used to be four screens down. One button here and only one — the
-          chat, which is the thing the page is for. */}
-      <section className="grid grid-cols-safe items-start gap-x-12 gap-y-7 pb-10 pt-9 sm:pb-14 sm:pt-12 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-[auto_1fr]">
+          box, under the photograph that fades into it. One button here and
+          only one — the chat, which is the thing the page is for. */}
+      <section className="grid grid-cols-safe items-start gap-x-12 gap-y-7 pb-10 pt-6 sm:pb-14 sm:pt-8 lg:grid-cols-[1fr_1.05fr] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.eyebrow}</p>
           <h1
@@ -149,12 +161,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <span aria-hidden="true">↓</span>
             </a>
             <p className="mb-0 mt-3 text-sm text-fg-muted">{t.trustLine}</p>
-            <div className="mx-auto -mb-10 mt-6 w-full max-w-[17rem]">
-              <SwissScene label={t.illustration} bubble={t.bubble} />
-            </div>
           </div>
         </div>
-        <div id="try" className="scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        {/* On a wide screen the chat is lifted onto the photograph: the card
+            overlaps the picture's lower edge, which is the depth the page has
+            no other way to show. `relative` puts it above the fade. */}
+        <div id="try" className="relative scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mt-36">
           <Chat
             locale={locale}
             dict={dict}
@@ -184,6 +196,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </li>
           </ul>
           <p className="mb-0 mt-4 hidden text-sm text-fg-muted lg:block">{t.trustLine}</p>
+          {/* Who took the picture above, for the theme that shows it. */}
+          <p className="mb-0 mt-1 text-sm text-fg-muted">
+            <Link href={`${href(locale, "impressum")}#photos`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-fg-primary">
+              {(["zurichDay", "zurichNight"] as const).map((id) => (
+                <span key={id} className={id === "zurichDay" ? "only-light" : "only-dark"}>
+                  {fill(dict.photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
+                </span>
+              ))}
+            </Link>
+          </p>
         </div>
       </section>
       </div>
@@ -222,8 +244,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             ))}
           </ol>
         </div>
-        {/* From `lg` only: on a phone the cow is in the opening. */}
-        <div className="mx-auto hidden w-full lg:block">
+        {/* The mascot, small and lower down: the page opens with a photograph. */}
+        <div className="mx-auto w-full max-w-[15rem] lg:max-w-xs">
           <SwissScene label={t.illustration} bubble={t.bubble} />
         </div>
       </section>

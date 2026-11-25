@@ -379,6 +379,46 @@ export function requeue({
 }
 
 /**
+ * Where a sitting stands, with a total that does not move.
+ *
+ * WHAT THIS FIXES. The counter read "1/8", then "2/9", then "4/10": a missed
+ * question is put back into the queue (`requeue`), and the screen counted the
+ * queue. So the finish line moved away every time the learner got something
+ * wrong — shown, again, to exactly the person finding it hard — and nobody
+ * could tell how long the sitting they had started actually was.
+ *
+ * The PLAN is the distinct questions in the queue; a requeued miss is the same
+ * question a second time and does not add to it. So:
+ *
+ *   total    the questions planned — fixed for the whole sitting
+ *   n        which of them the learner is on (a second attempt keeps the
+ *            number of the last new question reached)
+ *   done     how many of them have had their first answer — the bar
+ *   repeats  second attempts still to come, the current one included; shown
+ *            beside the counter as its own small figure, never added to it
+ *
+ * Pure, and read from the queue alone, so a resumed sitting (`resume.ts`
+ * stores exactly these ids) says the same thing it said before it was left.
+ */
+export function sittingProgress(
+  ids: readonly string[],
+  at: number,
+): { n: number; done: number; total: number; repeats: number } {
+  const total = new Set(ids).size;
+  const here = Math.max(0, Math.min(at, ids.length));
+  const before = new Set(ids.slice(0, here));
+  const reached = new Set(ids.slice(0, here + 1));
+  // An id whose earlier copy has been passed is a second attempt.
+  let repeats = 0;
+  const seen = new Set(before);
+  for (const id of ids.slice(here)) {
+    if (seen.has(id)) repeats++;
+    seen.add(id);
+  }
+  return { n: Math.max(1, Math.min(reached.size, total)), done: before.size, total, repeats };
+}
+
+/**
  * What to say at the end, without inventing a score.
  *
  * Counts of what happened, which are true, and nothing derived from them. No

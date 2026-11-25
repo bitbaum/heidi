@@ -736,6 +736,16 @@ export const it: Dictionary = {
     updatedLabel: "Stato",
   },
 
+  photos: {
+    title: "Crediti fotografici",
+    credit: "Foto: {author}, {licence}",
+    changed: "ritagliata e ridotta",
+    alt: {
+      zurichDay: "Il lago di Zurigo in un giorno d’inverno: barche alle boe e, dietro, le Alpi innevate.",
+      zurichNight: "Zurigo all’ora blu: la Limmat tra il Fraumünster e il Grossmünster, le luci della città si riflettono nell’acqua.",
+    },
+  },
+
   impressum: {
     title: "Note legali",
     operatorLabel: "Gestito da",
@@ -1365,6 +1375,7 @@ export const it: Dictionary = {
     startAll: "Da tutto: situazioni, grammatica e vocabolario.",
     restart: "Ancora",
     progress: "Domanda {n} di {total}",
+    repeats: {"one": "+{n} ripetizione", "few": "+{n} ripetizioni", "many": "+{n} ripetizioni", "other": "+{n} ripetizioni"},
     secondTry: "Secondo tentativo",
     revealHint: "Dica la risposta ad alta voce o tra sé — poi la mostri.",
     skip: "Salta",

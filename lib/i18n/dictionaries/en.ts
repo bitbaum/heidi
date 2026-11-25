@@ -735,6 +735,16 @@ export const en: Dictionary = {
     updatedLabel: "As of",
   },
 
+  photos: {
+    title: "Photo credits",
+    credit: "Photo: {author}, {licence}",
+    changed: "cropped and resized",
+    alt: {
+      zurichDay: "Lake Zurich on a winter day: boats at their moorings, the snow-covered Alps behind them.",
+      zurichNight: "Zurich at blue hour: the Limmat between the Fraumünster and the Grossmünster, the city's lights reflected in the water.",
+    },
+  },
+
   impressum: {
     title: "Legal notice",
     operatorLabel: "Operated by",
@@ -1360,6 +1370,7 @@ export const en: Dictionary = {
     startAll: "From everything: situations, grammar and vocabulary.",
     restart: "Again",
     progress: "Question {n} of {total}",
+    repeats: {"one": "+{n} repeat", "few": "+{n} repeats", "many": "+{n} repeats", "other": "+{n} repeats"},
     secondTry: "Second attempt",
     revealHint: "Say the answer out loud or in your head — then show it.",
     skip: "Skip",

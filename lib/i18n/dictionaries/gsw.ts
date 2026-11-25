@@ -810,6 +810,16 @@ export const gsw: Dictionary = {
     updatedLabel: "Stand",
   },
 
+  photos: {
+    title: "Bildnachwiis",
+    credit: "Foti: {author}, {licence}",
+    changed: "zuegschnitte und verchlineret",
+    alt: {
+      zurichDay: "De Zürisee amene Wintertag: Boot a ihrne Boje, dehinder di verschneite Alpe.",
+      zurichNight: "Züri i de blaue Stund: d Limmat zwüsched Fraumünschter und Grossmünschter, d Liechter vo de Stadt spiegled sich im Wasser.",
+    },
+  },
+
   impressum: {
     title: "Impressum",
     operatorLabel: "Betriebe vo",
@@ -1385,6 +1395,7 @@ export const gsw: Dictionary = {
     startAll: "Us allem: Situatione, Grammatik und Wortschatz.",
     restart: "Nomal",
     progress: "Frag {n} vo {total}",
+    repeats: {"one": "+{n} Widerholig", "few": "+{n} Widerholige", "many": "+{n} Widerholige", "other": "+{n} Widerholige"},
     secondTry: "Zwöite Aalauf",
     revealHint: "Säged Sie d Antwort lut oder im Chopf — dänn uflöse.",
     skip: "Überspringe",
