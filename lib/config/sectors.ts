@@ -110,7 +110,7 @@ export const SECTORS: readonly Sector[] = [
      * minutes, which is a better argument than any sentence here could be.
      */
     offer: {
-      de: "Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu sechs Szenen aus einer Schicht — Übergabe, Morgen, Schmerz, Essen, Abend, Besuch — mit 120 Sätzen, maschinell auf Zürcher Formen geprüft. Lesen Sie sie, bevor Sie mit uns reden.",
+      de: "Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu sechs Szenen aus einer Schicht — Übergabe, Morgen, Schmerz, Essen, Abend, Besuch — mit 120 Sätzen, maschinell auf Zürcher Formen geprüft. Lies sie, bevor du mit uns redest.",
       en: "Heidi translates and explains dialect — on a phone, in the corridor, in seconds. Plus six scenes from a shift — handover, the morning, pain, meals, the evening, visitors — 120 lines, machine-checked for Zurich forms. Read them before you talk to us.",
     },
     proof: {
@@ -118,7 +118,7 @@ export const SECTORS: readonly Sector[] = [
       label: { de: "Die sechs Szenen ansehen", en: "Read the six scenes" },
     },
     unknown: {
-      de: "Wir wissen nicht, ob Ihr Personal in diesem Moment ein Handy in der Hand haben darf. Das entscheidet alles am Ablauf.",
+      de: "Wir wissen nicht, ob dein Personal in diesem Moment ein Handy in der Hand haben darf. Das entscheidet alles am Ablauf.",
       en: "We do not know whether your staff may hold a phone at that moment. That decides everything about how this would work.",
     },
   },
@@ -138,7 +138,7 @@ export const SECTORS: readonly Sector[] = [
       en: "Understanding first: what was said, immediately and re-readable. Not a substitute for professional interpreting — the case before that, which today is covered by nothing.",
     },
     unknown: {
-      de: "Ob so etwas in Ihrem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist Ihre Frage, nicht unsere.",
+      de: "Ob so etwas in deinem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist deine Frage, nicht unsere.",
       en: "Whether this is permissible in your setting at all, before it could be useful. That is your question, not ours.",
     },
   },
@@ -173,11 +173,11 @@ export const SECTORS: readonly Sector[] = [
     id: "languageSchools",
     name: { de: "Sprachschulen", en: "Language schools" },
     moment: {
-      de: "Ihre Kursteilnehmerin besteht B2 und versteht am Mittagstisch trotzdem nichts. Sie glaubt, das liege an ihr.",
+      de: "Deine Kursteilnehmerin besteht B2 und versteht am Mittagstisch trotzdem nichts. Sie glaubt, das liege an ihr.",
       en: "Your student passes B2 and still understands nothing at the lunch table. She concludes it is her fault.",
     },
     stake: {
-      de: "Es liegt nicht an ihr und nicht an Ihrem Unterricht — sie hat die andere Sprache gelernt. Aber erklärt hat es ihr niemand, und der Frust landet bei Ihnen.",
+      de: "Es liegt nicht an ihr und nicht an deinem Unterricht — sie hat die andere Sprache gelernt. Aber erklärt hat es ihr niemand, und der Frust landet bei dir.",
       en: "It is not her fault and not your teaching — she learned the other language. But nobody told her that, and the disappointment lands with you.",
     },
     offer: {
@@ -185,7 +185,7 @@ export const SECTORS: readonly Sector[] = [
       en: "The dialect half no Standard German course covers, as a complement rather than a competitor. We do not teach Standard German and do not intend to.",
     },
     unknown: {
-      de: "Ob Sie so etwas lieber weiterverkaufen oder empfehlen. Das ändert das ganze Modell.",
+      de: "Ob du so etwas lieber weiterverkaufst oder empfiehlst. Das ändert das ganze Modell.",
       en: "Whether you would rather resell this or recommend it. That changes the entire model.",
     },
   },
@@ -209,19 +209,19 @@ export const SECTORS: readonly Sector[] = [
       en: "Relocation services for professionals",
     },
     moment: {
-      de: "Sie holen eine Oberärztin aus Heidelberg an ein Zürcher Spital: Bewilligung, Anmeldung, Schulplatz, Versicherung. Alles läuft. Was als Erstes bricht, ist die Visite auf der Abteilung — und das Gespräch mit der Hauswartin am Abend.",
+      de: "Du holst eine Oberärztin aus Heidelberg an ein Zürcher Spital: Bewilligung, Anmeldung, Schulplatz, Versicherung. Alles läuft. Was als Erstes bricht, ist die Visite auf der Abteilung — und das Gespräch mit der Hauswartin am Abend.",
       en: "You bring a consultant from Heidelberg to a Zurich hospital: permit, registration, a school place, insurance. All of it runs. The first thing that breaks is the ward round — and the conversation with the caretaker that evening.",
     },
     stake: {
-      de: "Ihr Leistungskatalog endet genau dort, wo das eigentliche Problem beginnt — und Sie haben den Menschen im Moment der höchsten Aufmerksamkeit. Wer nach acht Wochen wieder geht, geht selten wegen der Wohnung.",
+      de: "Dein Leistungskatalog endet genau dort, wo das eigentliche Problem beginnt — und du hast den Menschen im Moment der höchsten Aufmerksamkeit. Wer nach acht Wochen wieder geht, geht selten wegen der Wohnung.",
       en: "Your service catalogue ends exactly where the real problem starts — and you have the person at the moment of highest attention. Somebody who leaves after eight weeks rarely leaves over the flat.",
     },
     offer: {
-      de: "Etwas, das Sie am ersten Tag mitgeben können und das in Woche drei noch benutzt wird. Kein Kurstermin, den eine Assistenzärztin im Schichtbetrieb ohnehin absagt — sondern eine echte Nachricht, erklärt, auf dem Handy, in Sekunden.",
+      de: "Etwas, das du am ersten Tag mitgeben kannst und das in Woche drei noch benutzt wird. Kein Kurstermin, den eine Assistenzärztin im Schichtbetrieb ohnehin absagt — sondern eine echte Nachricht, erklärt, auf dem Handy, in Sekunden.",
       en: "Something you can hand over on day one that is still in use in week three. Not a course slot a junior doctor on shifts will cancel anyway — a real message, explained, on a phone, in seconds.",
     },
     unknown: {
-      de: "Was Sie heute stattdessen mitgeben, und ob Sprache bei Ihnen überhaupt im Mandat steht oder beim Arbeitgeber liegt. Wenn das heute funktioniert, ist diese Seite falsch.",
+      de: "Was du heute stattdessen mitgibst, und ob Sprache bei dir überhaupt im Mandat steht oder beim Arbeitgeber liegt. Wenn das heute funktioniert, ist diese Seite falsch.",
       en: "What you hand over instead today — and whether language is in your mandate at all or sits with the employer. If that works today, this page is wrong.",
     },
   },
@@ -237,7 +237,7 @@ export const SECTORS: readonly Sector[] = [
       en: "Somebody who cannot follow that part is present without taking part. That is a question of promotion and retention, not of wellbeing.",
     },
     offer: {
-      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch.",
+      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt deine Leute sonst aus dem Gespräch.",
       en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation.",
     },
     unknown: {
@@ -293,23 +293,23 @@ export function sectorLocale(locale: string): SectorLocale {
  */
 export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
   {
-    step: { de: "Sie schreiben, wir antworten mit Fragen", en: "You write, we answer with questions" },
+    step: { de: "Du schreibst, wir antworten mit Fragen", en: "You write, we answer with questions" },
     detail: {
       de: "Kein Verkaufsgespräch. Wir wollen wissen, wo genau dieser Moment passiert, wer dabei ein Handy in der Hand haben darf und was heute stattdessen getan wird.",
       en: "Not a sales call. We want to know where exactly that moment happens, who is allowed to hold a phone during it, and what is done instead today.",
     },
   },
   {
-    step: { de: "Ihre Leute probieren es, kostenlos", en: "Your people try it, at no cost" },
+    step: { de: "Deine Leute probieren es, kostenlos", en: "Your people try it, at no cost" },
     detail: {
-      de: "Heidi ist offen zugänglich. Geben Sie den Link fünf Mitarbeitenden und lassen Sie sie eine Woche damit üben, bevor irgendjemand über Geld redet.",
+      de: "Heidi ist offen zugänglich. Gib den Link fünf Mitarbeitenden und lass sie eine Woche damit üben, bevor irgendjemand über Geld redet.",
       en: "Heidi is openly available. Give the link to five of your staff and let them practise with it for a week before anybody talks about money.",
     },
   },
   {
-    step: { de: "Wir bauen Ihre Szenen — oder sagen ab", en: "We build your scenes — or say no" },
+    step: { de: "Wir bauen deine Szenen — oder sagen ab", en: "We build your scenes — or say no" },
     detail: {
-      de: "Wenn es taugt, schreiben wir die Sätze für Ihren Betrieb, geprüft auf Zürcher Formen wie alle anderen, und Ihr Team übt sie als eigene Situationen. Wenn nicht, sagen wir das. Preise stehen hier keine, weil wir noch nie einen verlangt haben — eine erfundene Zahl wäre schlechter als gar keine.",
+      de: "Wenn es taugt, schreiben wir die Sätze für deinen Betrieb, geprüft auf Zürcher Formen wie alle anderen, und dein Team übt sie als eigene Situationen. Wenn nicht, sagen wir das. Preise stehen hier keine, weil wir noch nie einen verlangt haben — eine erfundene Zahl wäre schlechter als gar keine.",
       en: "If it holds up, we write the lines for your setting, checked for Zurich forms like every other, and your team practises them as its own situations. If it does not, we say so. There are no prices here because we have never charged one — an invented number would be worse than none.",
     },
   },
@@ -330,10 +330,10 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
 export const DATA_BOUNDARY: { title: Copy; body: Copy; link: Copy } = {
   title: { de: "Wofür Heidi nicht da ist", en: "What Heidi is not for" },
   body: {
-    de: "Heidi ist zum Üben da und zum Verstehen von Mundart, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Geben Sie keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, mit denen wir keinen Vertrag über die Auftragsbearbeitung geschlossen haben.",
+    de: "Heidi ist zum Üben da und zum Verstehen von Mundart, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Gib keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, mit denen wir keinen Vertrag über die Auftragsbearbeitung geschlossen haben.",
     en: "Heidi is for practising and for understanding dialect, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States with which we have concluded no data-processing agreement.",
   },
-  link: { de: "Was mit Ihren Worten geschieht", en: "What happens to your words" },
+  link: { de: "Was mit deinen Worten geschieht", en: "What happens to your words" },
 };
 
 export const FORBIDDEN_CLAIMS: readonly string[] = [

@@ -41,7 +41,7 @@ test("the sign-in code is printed, spaced, only in the sign-in mail", () => {
 
 test("a German reader gets German, not the shared English template", () => {
   const mail = renderAuthMail("verify", verify("/de/settings"), {});
-  assert.match(mail.subject, /Bestätigen/);
+  assert.match(mail.subject, /Bestätige/);
   assert.doesNotMatch(mail.subject, /Confirm/);
 });
 
