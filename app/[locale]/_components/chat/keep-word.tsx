@@ -4,6 +4,7 @@ import type { Gloss } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
 import { useSaved } from "../use-saved";
 import { useByok } from "../use-byok";
+import { PICKED } from "../picked";
 
 /**
  * Keep a word, or let go of one.
@@ -58,7 +59,7 @@ export function KeepWord({
          on the chat surface, for one of its two core actions. */
       className={`inline-flex h-6 w-6 shrink-0 translate-y-0.5 items-center justify-center rounded-control border text-xs transition-colors max-sm:h-11 max-sm:w-11 ${
         kept
-          ? "border-action bg-action text-on-action"
+          ? PICKED
           : "border-border-subtle text-fg-muted hover:border-border-strong hover:text-fg-primary"
       }`}
     >

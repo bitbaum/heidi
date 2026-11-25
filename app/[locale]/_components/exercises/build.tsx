@@ -10,6 +10,7 @@ import { Actions, PRIMARY, SECONDARY } from "./actions";
 import { PROMPT_TEXT, Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
 import { Meaning } from "../meaning";
+import { PICKED } from "../picked";
 
 const TILE =
   "min-h-11 rounded-control border-2 px-3 py-1.5 font-heading text-base font-semibold tracking-display transition-[transform,background-color,border-color] active:scale-95";
@@ -92,7 +93,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
             lang={DISPLAY.tag}
             disabled={checked}
             onClick={() => setPlaced((p) => p.filter((_, i) => i !== at))}
-            className={`${TILE} border-action bg-action text-on-action`}
+            className={`${TILE} ${PICKED}`}
           >
             {tiles[tileIndex]}
           </button>
@@ -184,7 +185,7 @@ export function VerifyView({ item, t, grammarT, situationsT, vocabularyT, learnT
 
   const tone = (yes: boolean) => {
     if (said === null) return "border-border-strong text-fg-primary hover:bg-surface-page";
-    if (yes === verify.correct) return yes === said ? "oc-pop border-correct bg-correct text-on-correct" : "border-correct bg-surface-page text-fg-primary";
+    if (yes === verify.correct) return yes === said ? "oc-pop border-correct bg-correct-tint text-fg-primary" : "border-correct bg-surface-page text-fg-primary";
     if (yes === said) return "oc-shake border-incorrect bg-incorrect-tint text-incorrect";
     return "border-border-subtle text-fg-muted opacity-60";
   };

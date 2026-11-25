@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { PRACTISABLE, sittingPool } from "@/lib/domain/practice/pool";
+import { CATALOG, PRACTISABLE, adjacentPool, sittingPool } from "@/lib/domain/practice/pool";
 import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/domain/practice/scope";
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
@@ -12,6 +12,7 @@ import { TestSession } from "../../_components/test-session";
 import { PracticeChooser } from "../../_components/practice-chooser";
 import { SessionSettings } from "../../_components/session/settings";
 import { scopeName } from "../scope-name";
+import { modeLabels } from "../mode-label";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -135,6 +136,12 @@ export default async function PracticeSessionPage({
       mode={mode}
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}
+      scope={scope}
+      beyondItems={itemsFor(adjacentPool(scope), mode, flow)}
+      catalog={CATALOG}
+      levels={dict.progressBy.levels}
+      scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
+      widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
     />
   );
 }
@@ -145,6 +152,5 @@ function chipLabel(dict: ReturnType<typeof getDictionary>, scope: Scope, mode: M
   const what = scopeName(dict, scope) || dict.session.everything;
   if (flow === "test") return `${what} · ${t.flowTest}`;
   if (mode === "mixed") return what;
-  const how: Record<Exclude<Mode, "mixed">, string> = { tap: t.modeTap, write: t.modeWrite, card: t.modeCard };
-  return `${what} · ${how[mode]}`;
+  return `${what} · ${modeLabels(t)[mode].label}`;
 }

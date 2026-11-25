@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { MODES, FLOWS, type Mode, type Flow } from "@/lib/domain/practice/mode";
+import { OFFERED_MODES, FLOWS, type Mode, type Flow } from "@/lib/domain/practice/mode";
+import { modeLabels } from "../practice/mode-label";
 import type { Scope } from "@/lib/domain/practice/scope";
 import { sittingQuery } from "@/lib/domain/practice/sitting";
 
@@ -81,14 +82,13 @@ export function PracticeChooser({
   }
 
   const flows = FLOWS.filter((value) => value !== "test" || (available?.test ?? true));
-  const modes = MODES.filter((value) => available?.modes.includes(value) ?? true);
+  // The mode in the URL stays visible even when it is not one the chooser
+  // offers (`tap`), so the current choice is never missing from its own row.
+  const modes = [...OFFERED_MODES, ...(OFFERED_MODES.includes(mode) ? [] : [mode])].filter(
+    (value) => available?.modes.includes(value) ?? true,
+  );
 
-  const modeLabel: Record<Mode, { label: string; note: string }> = {
-    mixed: { label: t.modeMixed, note: t.modeMixedNote },
-    tap: { label: t.modeTap, note: t.modeTapNote },
-    write: { label: t.modeWrite, note: t.modeWriteNote },
-    card: { label: t.modeCard, note: t.modeCardNote },
-  };
+  const modeLabel = modeLabels(t);
 
   const flowLabel: Record<Flow, { label: string; note: string }> = {
     practice: { label: t.flowPractice, note: t.flowPracticeNote },

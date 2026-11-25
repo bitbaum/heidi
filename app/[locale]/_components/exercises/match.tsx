@@ -6,6 +6,7 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { Verdict } from "./chrome";
 import { Meaning } from "../meaning";
+import { PICKED } from "../picked";
 
 /**
  * Four words, four meanings, joined up — the one exercise here that is
@@ -144,6 +145,6 @@ function tileClass(solved: boolean, picked: boolean, wrong: boolean): string {
 
   if (solved) return `${base} border-border-subtle bg-surface-page text-fg-muted line-through`;
   if (wrong) return `${base} border-fg-muted text-fg-muted`;
-  if (picked) return `${base} border-action bg-action text-on-action`;
+  if (picked) return `${base} ${PICKED}`;
   return `${base} border-border-strong text-fg-primary hover:bg-surface-page`;
 }

@@ -7,6 +7,7 @@ import type { ExerciseViewProps } from "./view";
 import { Verdict } from "./chrome";
 import { Actions, PRIMARY } from "./actions";
 import { Meaning } from "../meaning";
+import { PICKED } from "../picked";
 
 /**
  * Four verbs, each given its auxiliary: «er [isch | hät] gange».
@@ -90,10 +91,10 @@ export function AuxiliaryView({ item, t, grammarT, situationsT, vocabularyT, lea
 function optionClass(selected: boolean, checked: boolean, correct: boolean): string {
   const base = "min-h-11 min-w-14 rounded-control border px-3 text-base transition-colors disabled:cursor-default";
   if (checked) {
-    if (correct) return `${base} border-action bg-action text-on-action`;
+    if (correct) return `${base} ${PICKED}`;
     if (selected) return `${base} border-border-strong text-fg-muted line-through`;
     return `${base} border-border-subtle text-fg-muted`;
   }
-  if (selected) return `${base} border-action bg-action text-on-action`;
+  if (selected) return `${base} ${PICKED}`;
   return `${base} border-border-strong text-fg-primary hover:bg-surface-page`;
 }

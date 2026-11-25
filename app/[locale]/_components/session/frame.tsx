@@ -75,7 +75,11 @@ export function SessionFrame({
 
   return (
     <SessionBack.Provider value={closeHref}>
-    <div data-chrome="session" className="flex min-h-0 w-full flex-1 flex-col">
+    {/* `touch-manipulation`: two quick taps on an answer must not double-tap
+        ZOOM the page. A zoomed session screen is cut off on both sides and,
+        being a fixed full-height layout, cannot be panned back — the report
+        of 2026-11-25 (Android, after «Prüefe»). Pinch-zoom still works. */}
+    <div data-chrome="session" className="flex min-h-0 w-full flex-1 touch-manipulation flex-col">
       <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6">
         <CloseLink
           href={closeHref}
@@ -113,7 +117,13 @@ export function SessionFrame({
       {about && <div className="mx-auto w-full max-w-2xl px-4 pb-1 sm:px-6">{about}</div>}
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto w-full max-w-2xl px-4 pb-8 pt-2 sm:px-6">
+        {/* On a tall phone a short question sat at the very top with half a
+            screen of nothing under it, and its answers out of the thumb's
+            easy reach. The top padding grows with the height the screen has
+            to spare — a third of what is over 40rem — so the card sits lower
+            and its answers nearer the hand. It depends on the screen alone,
+            never on the question, so nothing moves when an answer is given. */}
+        <div className="mx-auto w-full max-w-2xl px-4 pb-8 pt-[max(0.5rem,calc((100dvh-40rem)/3))] sm:px-6 sm:pt-2">
           <ActionSlot.Provider value={slot}>{children}</ActionSlot.Provider>
         </div>
       </div>

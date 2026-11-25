@@ -6,6 +6,7 @@ import { COURSE_STORES, decodeByCourse, legacyKeyOf, readStored, valueFor, type 
 import { createCourseStore, type KeyValue } from "../browser/course-store.ts";
 import { declaredKeys } from "../browser/stores.ts";
 import { decodeModel } from "../domain/practice/model.ts";
+import { decodeDifficulty } from "../domain/practice/difficulty.ts";
 import { decodeMemory } from "../domain/practice/memory.ts";
 import { decodeHistory } from "../domain/practice/history.ts";
 import { decodeSaved as decodeSession } from "../domain/practice/resume.ts";
@@ -27,7 +28,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-type LegacyStore = Exclude<CourseStoreName, "bridge">;
+/** The stores that existed before courses. `bridge` and `difficulty` are newer and have no old key. */
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -201,6 +203,19 @@ describe("every stored record type names its course", () => {
     assert.equal(createCourseStore("bridge", decodeBridgeLevel, FRENCH, () => storage).getSnapshot(), null);
     store.clear();
     assert.equal(storage.data.size, 0);
+  });
+
+  test("the difficulty setting is stored per course, from its first write, and refuses anything else", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.difficulty.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("difficulty", decodeDifficulty, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    store.write("harder");
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.difficulty.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: "harder" } });
+    // Harder in Zurich German says nothing about another course.
+    assert.equal(createCourseStore("difficulty", decodeDifficulty, FRENCH, () => storage).getSnapshot(), null);
+    assert.equal(decodeDifficulty(JSON.stringify("hardest")), null);
+    assert.equal(decodeDifficulty("{"), null);
   });
 
   test("every device store on the privacy page is a course store or is listed as not one", () => {

@@ -11,6 +11,7 @@ import { PACK_ITEMS } from "./published.ts";
 import { MIN_FORMS_TO_ASK, SESSION_SIZE, type PracticeItem } from "./types.ts";
 import { LIMIT, NO_HISTORY, decodeHistory, remember } from "./history.ts";
 import type { SavedWord } from "../saved/types.ts";
+import { modelFrom } from "./model.ts";
 
 /**
  * The properties that make practice safe to ship in a product that refuses to
@@ -22,6 +23,8 @@ import type { SavedWord } from "../saved/types.ts";
  */
 
 const NOW = new Date("2026-09-17T09:00:00Z");
+/** Level 1 holds (`LEVEL_HOLDS`): this learner is working at level 2. */
+const PAST_LEVEL_ONE = modelFrom((name): Record<string, { asked: number; missed: number }> => (name === "levels" ? { "1": { asked: 16, missed: 0 } } : {}));
 
 function word(target: string, bridge: string, extra: Partial<SavedWord> = {}): SavedWord {
   return { target, bridge, savedAt: "2026-09-01T09:00:00Z", ...extra };
@@ -204,7 +207,10 @@ describe("a sitting", () => {
     const met = new Set<string>();
     const sittings = Math.ceil(PACK_KINDS.length / SESSION_SIZE) + 1;
     for (let i = 0; i < sittings; i++) {
-      const session = orderSession({ items: PACK_ITEMS, saved: [], now: NOW, seen });
+      // A learner past level 1: two kinds (the clock times, the articles)
+      // have only level-3 questions, and a sitting reaches one band above
+      // the learner's level and no further (`STRETCH`).
+      const session = orderSession({ items: PACK_ITEMS, saved: [], now: NOW, seen, model: PAST_LEVEL_ONE });
       for (const item of session) {
         met.add(item.kind);
         seen.push(item.id);

@@ -1,4 +1,5 @@
 import { createCourseStore } from "@/lib/browser/course-store";
+import { decodeDifficulty } from "@/lib/domain/practice/difficulty";
 import { decodeHistory } from "@/lib/domain/practice/history";
 import { decodeMemory } from "@/lib/domain/practice/memory";
 import { decodeModel } from "@/lib/domain/practice/model";
@@ -33,3 +34,6 @@ export const memoryStore = createCourseStore("memory", decodeMemory);
 
 /** The sitting in progress, so closing the screen does not lose it — see `resume.ts`. */
 export const sessionStore = createCourseStore("session", decodeSaved);
+
+/** The learner's own setting for how hard new questions are. This device only. */
+export const difficultyStore = createCourseStore("difficulty", decodeDifficulty);

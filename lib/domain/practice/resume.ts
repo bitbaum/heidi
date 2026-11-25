@@ -29,7 +29,30 @@ export type SavedSession = {
   at: number;
   outcomes: { id: string; outcome: Outcome }[];
   savedAt: string;
+  /**
+   * Why the questions are here (`session.ts`, `Plan`): which were new, which
+   * came from next to the scope, and how many new ones the scope had left. So
+   * a sitting picked up again can still say what was new at its end. Absent
+   * on a record written before plans existed — the sitting resumes all the
+   * same, and simply names nothing as new.
+   */
+  plan?: SittingPlan;
 };
+
+export type SittingPlan = { fresh: string[]; beyond: string[]; left: number };
+
+export const NO_PLAN: SittingPlan = { fresh: [], beyond: [], left: 0 };
+
+function decodePlan(value: unknown): SittingPlan | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { fresh, beyond, left } = value as Record<string, unknown>;
+  const ids = (list: unknown) =>
+    Array.isArray(list) && list.length <= MAX_ITEMS && list.every((id) => typeof id === "string") ? (list as string[]) : null;
+  const a = ids(fresh);
+  const b = ids(beyond);
+  if (!a || !b || typeof left !== "number" || !Number.isInteger(left) || left < 0) return undefined;
+  return { fresh: a, beyond: b, left };
+}
 
 /** A sitting older than this is yesterday's, and starts fresh. */
 export const RESUME_WITHIN_MS = 12 * 60 * 60 * 1000;
@@ -47,7 +70,7 @@ export function decodeSaved(raw: string): SavedSession | null {
     return null;
   }
   if (!value || typeof value !== "object") return null;
-  const { key, ids, at, outcomes, savedAt } = value as Record<string, unknown>;
+  const { key, ids, at, outcomes, savedAt, plan: rawPlan } = value as Record<string, unknown>;
   if (typeof key !== "string" || typeof savedAt !== "string" || Number.isNaN(Date.parse(savedAt))) return null;
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > MAX_ITEMS) return null;
   if (!ids.every((id) => typeof id === "string")) return null;
@@ -60,7 +83,8 @@ export function decodeSaved(raw: string): SavedSession | null {
     if (typeof id !== "string" || typeof outcome !== "string" || !OUTCOMES.includes(outcome)) return null;
     clean.push({ id, outcome: outcome as Outcome });
   }
-  return { key, ids: ids as string[], at, outcomes: clean, savedAt };
+  const plan = decodePlan(rawPlan);
+  return { key, ids: ids as string[], at, outcomes: clean, savedAt, ...(plan ? { plan } : {}) };
 }
 
 /**
@@ -74,7 +98,7 @@ export function restore(
   key: string,
   pool: readonly PracticeItem[],
   now: Date,
-): { session: PracticeItem[]; at: number; outcomes: SavedSession["outcomes"] } | null {
+): { session: PracticeItem[]; at: number; outcomes: SavedSession["outcomes"]; plan: SittingPlan } | null {
   if (!saved || saved.key !== key) return null;
   if (now.getTime() - Date.parse(saved.savedAt) > RESUME_WITHIN_MS) return null;
   if (saved.at >= saved.ids.length) return null;
@@ -85,5 +109,5 @@ export function restore(
     if (!item) return null;
     session.push(item);
   }
-  return { session, at: saved.at, outcomes: saved.outcomes };
+  return { session, at: saved.at, outcomes: saved.outcomes, plan: saved.plan ?? NO_PLAN };
 }

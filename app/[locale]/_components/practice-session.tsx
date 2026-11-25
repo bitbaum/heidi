@@ -1,36 +1,45 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
 import { useStoreWriter } from "@/lib/browser/store";
 import { inCourse, recallItems } from "@/lib/domain/practice/generate";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { inMode, sessionSize, type Mode } from "@/lib/domain/practice/mode";
 import { QuestionCard } from "./exercises/question-card";
+import Link from "next/link";
 import { CloseLink } from "./session/links";
 import { Actions, PRIMARY, SECONDARY } from "./exercises/actions";
+import { Summary } from "./session/summary";
 import { SessionFrame } from "./session/frame";
 import { NO_HISTORY, remember } from "@/lib/domain/practice/history";
-import { restore, type SavedSession } from "@/lib/domain/practice/resume";
-import { historyStore, memoryStore, modelStore, sessionStore } from "./practice-stores";
-import { Trace } from "./exercises/chrome";
-import { recapOf } from "@/lib/domain/practice/answer";
-import { orderSession, requeue, sittingProgress, summarise } from "@/lib/domain/practice/session";
+import { restore, type SavedSession, type SittingPlan } from "@/lib/domain/practice/resume";
+import { difficultyStore, historyStore, memoryStore, modelStore, sessionStore } from "./practice-stores";
+import { planSession, requeue, sittingProgress, swapFresh } from "@/lib/domain/practice/session";
 import { EMPTY_MODEL, observe } from "@/lib/domain/practice/model";
-import { NO_MEMORY, comingBack, scheduleAnswer } from "@/lib/domain/practice/memory";
+import { NO_MEMORY, scheduleAnswer } from "@/lib/domain/practice/memory";
+import {
+  DEFAULT_DIFFICULTY,
+  nudgeOf,
+  stepDifficulty,
+  targetLevel,
+  type Difficulty,
+} from "@/lib/domain/practice/difficulty";
+import { focusScope } from "@/lib/domain/practice/focus";
+import type { Catalog } from "@/lib/domain/practice/round";
+import type { Scope } from "@/lib/domain/practice/scope";
+import { sittingKey } from "@/lib/domain/practice/sitting";
+import { focusStore } from "./focus-store";
 import { plural } from "@/lib/i18n/plural";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { useSaved } from "./use-saved";
 import { useGrade } from "./use-review";
 import { recordPractice } from "./streak-store";
-import { readHistoryView, readMemoryView, readModelView, useHistoryView, useMemoryView } from "./sync-stores";
-import { SittingCelebration } from "./sitting-celebration";
+import { readHistoryView, readMemoryView, readModelView } from "./sync-stores";
 import { Momentum } from "./exercises/chrome";
 import { seeded } from "@/lib/domain/practice/random";
-import { Meaning } from "./meaning";
 
 /**
  * A practice sitting, on the session screen (`session/frame.tsx`) — the first
@@ -65,8 +74,23 @@ import { Meaning } from "./meaning";
 // One empty list for every sitting without one: a fresh `[]` default would be
 // a new dependency each render and rebuild the session under the learner.
 const NOTHING: readonly string[] = [];
+const NO_ITEMS: readonly PracticeItem[] = [];
 
-export function PracticeSession({
+/** What the line under the question says after the level moved, and how to take it back. */
+type LevelNotice = { text: string; undo: Difficulty };
+
+export function PracticeSession(props: Omit<Parameters<typeof Sitting>[0], "saved">) {
+  const saved = useSaved();
+  // Once storage has been read, and not before: a sitting planned on an empty
+  // word list would leave out every word that was actually due. Until then,
+  // nothing rather than a flash of the signed-out shape at somebody who has
+  // forty words waiting. `Sitting` mounts on the read and plans as it mounts.
+  if (!saved.ready) return <SessionFrame t={props.sessionT} closeHref={props.closeHref} about={props.about} />;
+  return <Sitting {...props} saved={saved} />;
+}
+
+function Sitting({
+  saved,
   packItems,
   t,
   grammarT,
@@ -82,7 +106,15 @@ export function PracticeSession({
   mode,
   includeSaved = true,
   cover = NOTHING,
+  scope,
+  beyondItems = NO_ITEMS,
+  catalog,
+  levels,
+  scopeLabel,
+  widenHref,
 }: {
+  /** The learner's kept words, already read from storage. */
+  saved: ReturnType<typeof useSaved>;
   /**
    * What the pack can ask, generated on the server — already NARROWED to the
    * scope, if there is one. The filtering happens up there because that is
@@ -127,95 +159,160 @@ export function PracticeSession({
    * wearing the topic's name.
    */
   includeSaved?: boolean;
-  /** Words this sitting promised to ask, each at least once. See `orderSession`. */
+  /** Words this sitting promised to ask, each at least once. See `planSession`. */
   cover?: readonly string[];
+  /** What the sitting is about — compared with the learner's own situations, below. */
+  scope: Scope;
+  /**
+   * The questions NEXT to the scope (`adjacentPool`), already narrowed to the
+   * mode. Used only when this sitting IS the learner's chosen situations: a
+   * sitting opened from one scene's page promised that scene.
+   */
+  beyondItems?: readonly PracticeItem[];
+  /** What the course holds, for "how far through" at the end. */
+  catalog: Catalog;
+  /** The three level names. */
+  levels: Dictionary["progressBy"]["levels"];
+  /** The scope's name and the way to everything — absent when the sitting is everything. */
+  scopeLabel?: string;
+  widenHref?: string;
 }) {
-  const saved = useSaved();
   const grade = useGrade();
-
-  const [session, setSession] = useState<PracticeItem[] | null>(null);
-  const [at, setAt] = useState(0);
-  const [outcomes, setOutcomes] = useState<SavedSession["outcomes"]>([]);
   const writeSaved = useStoreWriter(sessionStore);
 
-  /**
-   * What this browser has already been asked — STORED, not held in a ref.
-   *
-   * It was a ref, and that made `session.ts`'s promise of "a different session
-   * tomorrow" false: the list died with the page, so every visit re-served the
-   * identical eight questions in the identical order. The ordering that
-   * delivers variety already existed and was being fed nothing.
-   */
-  const history = useHistoryView();
   const writeHistory = useStoreWriter(historyStore);
-
-  /**
-   * Read once per round rather than subscribed-to while answering.
-   *
-   * Writing an id mid-session updates the store, which would otherwise rebuild
-   * the session under the learner's hands — the same reason the session is
-   * state and not a memo.
-   */
-  const historyAtBuild = useRef(history);
 
   const writeModel = useStoreWriter(modelStore);
   const writeMemory = useStoreWriter(memoryStore);
 
-  /** `fresh` for "Nochmals"; otherwise a sitting left half way is picked up again. */
-  const build = useCallback((fresh: boolean) => {
-    historyAtBuild.current = readHistoryView();
-    const own = includeSaved ? inCourse(ACTIVE_COURSE, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
-    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...own], new Date());
-    const next = back ?? {
-      session: orderSession({
-        // Read at build rather than subscribed to, for the same reason the
-        // history is: writing to it mid-session would rebuild the session
-        // under the learner's hands, one question at a time.
-        model: readModelView(),
-        memory: readMemoryView(),
-        items: [...packItems, ...own],
-        // Empty in a scoped sitting, so the due-words-first rule has nothing
-        // to promote. Passing the full list while withholding the items would
-        // make `orderSession` reserve places for questions that do not exist.
-        saved: includeSaved ? saved.words : [],
-        now: new Date(),
-        seen: historyAtBuild.current,
-        // A card run is longer because a card is faster. See `sessionSize`.
-        size: sessionSize(mode),
-        cover,
-        // A new seed per sitting: tomorrow, and "Nochmals", are not today again.
-        random: seeded(Date.now()),
-      }),
-      at: 0,
-      outcomes: [],
+  /**
+   * Plan a sitting from what this browser holds NOW. Read at the call rather
+   * than subscribed to, for the same reason the history is: writing to a
+   * store mid-session would rebuild the session under the learner's hands.
+   */
+  const planNow = (options: { size: number; rest?: "skip" | "fill"; without?: readonly string[]; newOnly?: boolean; difficulty: Difficulty }) => {
+      const own = includeSaved ? inCourse(ACTIVE_COURSE, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
+      // The neighbours join only the sitting on the learner's own situations.
+      const mine = sittingKey({ scope, mode }) === sittingKey({ scope: focusScope(focusStore.read()), mode });
+      return {
+        own,
+        plan: planSession({
+          model: readModelView(),
+          memory: readMemoryView(),
+          items: [...packItems, ...own],
+          beyond: mine && scope.kind !== "all" ? beyondItems : [],
+          // Empty in a scoped sitting, so the due-words-first rule has nothing
+          // to promote. Passing the full list while withholding the items would
+          // make the plan reserve places for questions that do not exist.
+          saved: includeSaved ? saved.words : [],
+          now: new Date(),
+          seen: readHistoryView(),
+          cover: options.newOnly ? [] : cover,
+          // A new seed per sitting: tomorrow, and the next round, are not today again.
+          random: seeded(Date.now()),
+          ...options,
+        }),
+      };
+  };
+
+  /** `fresh` for the next round; otherwise a sitting left half way is picked up again. */
+  const start = (fresh: boolean, rest: "skip" | "fill" = "skip") => {
+    const setting = difficultyStore.read() ?? DEFAULT_DIFFICULTY;
+    // A card run is longer because a card is faster. See `sessionSize`.
+    const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
+    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...beyondItems, ...planned.own], new Date());
+    return {
+      session: back?.session ?? planned.plan.items,
+      at: back?.at ?? 0,
+      outcomes: back?.outcomes ?? [],
+      // Why each question is here: which were new, and what the scope has left (`Plan`).
+      plan: back?.plan ?? { fresh: planned.plan.fresh, beyond: planned.plan.beyond, left: planned.plan.left },
+      // A sitting picked up again does not know its reviews; the line is for a new one.
+      dueSeats: back ? 0 : planned.plan.due.length,
+      difficulty: setting,
     };
+  };
+
+  /**
+   * HELD IN STATE, PLANNED ONCE PER ROUND. Answering writes the stores the
+   * plan was made from; derived, the sitting would reshuffle under the
+   * learner the moment they answered something.
+   */
+  const [first] = useState(() => start(false));
+  const [session, setSession] = useState<PracticeItem[]>(first.session);
+  const [at, setAt] = useState(first.at);
+  const [outcomes, setOutcomes] = useState<SavedSession["outcomes"]>(first.outcomes);
+  const [plan, setPlan] = useState<SittingPlan>(first.plan);
+  const [dueSeats, setDueSeats] = useState(first.dueSeats);
+  const [difficulty, setDifficulty] = useState<Difficulty>(first.difficulty);
+  const [notice, setNotice] = useState<LevelNotice | null>(null);
+  /** Where the run that `nudgeOf` reads starts: after the last change of level. */
+  const nudgeFrom = useRef(firstCount(first.outcomes));
+  /** Once the learner has taken a change back, the sitting stops suggesting. */
+  const autoOff = useRef(false);
+
+  /** The next round, from a button. */
+  function build(rest: "skip" | "fill" = "skip") {
+    const next = start(true, rest);
+    nudgeFrom.current = 0;
+    autoOff.current = false;
     setSession(next.session);
     setAt(next.at);
     setOutcomes(next.outcomes);
-  }, [packItems, saved.words, includeSaved, mode, sessionKey, cover]);
+    setPlan(next.plan);
+    setDueSeats(next.dueSeats);
+    setDifficulty(next.difficulty);
+    setNotice(null);
+  }
 
-  // Once storage has been read, and not before: a session built on an empty
-  // word list would leave out every word that was actually due.
-  useEffect(() => {
-    if (saved.ready && session === null) build(false);
-  }, [saved.ready, session, build]);
+  /**
+   * Move the level, now: the setting is stored, and the NEW questions still
+   * ahead are swapped for ones at the new level (`swapFresh`). Reviews and
+   * second attempts stay — they are not here because of a level.
+   */
+  function changeLevel(next: Difficulty, notice: LevelNotice | null, answered = firstCount(outcomes)) {
+    difficultyStore.write(next);
+    setDifficulty(next);
+    setNotice(notice);
+    // The next run is counted from here: one streak is not two suggestions.
+    nudgeFrom.current = answered;
+    const isNew = new Set([...plan.fresh, ...plan.beyond]);
+    const reached = new Set(session.slice(0, at + 1).map((i) => i.id));
+    const ahead = session.slice(at + 1).filter((i) => isNew.has(i.id) && !reached.has(i.id));
+    if (ahead.length === 0) return;
+    const swap = planNow({ size: ahead.length, without: session.map((i) => i.id), newOnly: true, difficulty: next }).plan;
+    const gone = new Set(ahead.slice(0, swap.items.length).map((i) => i.id));
+    setSession(swapFresh({ queue: session, at, fresh: [...isNew], replacements: swap.items }));
+    setPlan({
+      fresh: [...plan.fresh.filter((id) => !gone.has(id)), ...swap.fresh],
+      beyond: [...plan.beyond.filter((id) => !gone.has(id)), ...swap.beyond],
+      left: plan.left,
+    });
+  }
+
+  /** One step easier or harder, if this learner has such a step. */
+  function stepLevel(by: -1 | 1, auto: boolean, run = 0, answered?: number) {
+    const model = readModelView();
+    const next = stepDifficulty(difficulty, by);
+    const level = targetLevel(model, next);
+    if (level === targetLevel(model, difficulty)) return;
+    const f = t.fresh;
+    const name = levels[String(level) as keyof typeof levels];
+    const text = auto
+      ? fill(by > 0 ? f.autoHarder : f.autoEasier, { n: String(run), level: name })
+      : fill(by > 0 ? f.nowHarder : f.nowEasier, { level: name });
+    changeLevel(next, { text, undo: difficulty }, answered);
+  }
 
   // Written after every answer, so closing the screen keeps the place. A
   // finished sitting is cleared: reopening means "again", not the summary.
   useEffect(() => {
-    if (!session) return;
     if (at >= session.length) {
       writeSaved.clear();
       return;
     }
-    writeSaved.write({ key: sessionKey, ids: session.map((i) => i.id), at, outcomes, savedAt: new Date().toISOString() });
-  }, [session, at, outcomes, sessionKey, writeSaved]);
-
-  if (!saved.ready || session === null) {
-    // Nothing rather than a flash of the signed-out shape at somebody who has
-    // forty words waiting.
-    return <SessionFrame t={sessionT} closeHref={closeHref} about={about} />;
-  }
+    writeSaved.write({ key: sessionKey, ids: session.map((i) => i.id), at, outcomes, savedAt: new Date().toISOString(), plan });
+  }, [session, at, outcomes, sessionKey, writeSaved, plan]);
 
   const item = session[at];
   /** Answered earlier in this sitting, and requeued because it was missed. */
@@ -237,7 +334,7 @@ export function PracticeSession({
      * let a learner talk their weakest topic out of the model by being shown
      * the answer and repeating it back.
      */
-    const answered = session?.[at];
+    const answered = session[at];
     if (answered && !outcomes.some((o) => o.id === id)) {
       writeModel.write(observe(modelStore.read() ?? EMPTY_MODEL, answered, outcome));
       writeMemory.write(scheduleAnswer(memoryStore.read() ?? NO_MEMORY, answered, outcome, new Date()));
@@ -245,6 +342,19 @@ export function PracticeSession({
     }
 
     setOutcomes((previous) => [...previous, { id, outcome }]);
+
+    /**
+     * And the level listens to the same first answers: a run of right ones
+     * suggests a step up, repeated misses a step down (`nudgeOf`). Applied to
+     * the questions still ahead, said in a line under the next question, and
+     * one tap takes it back.
+     */
+    if (answered && !outcomes.some((o) => o.id === id) && !autoOff.current) {
+      const all = [...outcomes, { id, outcome }].filter((o, i, list) => list.findIndex((other) => other.id === o.id) === i);
+      const run = all.slice(nudgeFrom.current);
+      const nudge = nudgeOf(run.map((o) => o.outcome));
+      if (nudge !== 0) stepLevel(nudge, true, run.filter((o) => o.outcome === "right").length, all.length);
+    }
 
     /**
      * A missed item comes back before the sitting ends.
@@ -259,7 +369,6 @@ export function PracticeSession({
      */
     if (outcome === "wrong") {
       setSession((previous) => {
-        if (!previous) return previous;
         const missed = previous[at];
         if (!missed) return previous;
         return [
@@ -305,6 +414,12 @@ export function PracticeSession({
     record(id, knew ? "right" : "wrong");
   }
 
+  /** Whether this learner has a step in that direction at all (nothing is easier than level 1). */
+  const canStep = (by: -1 | 1) => {
+    const model = readModelView();
+    return targetLevel(model, stepDifficulty(difficulty, by)) !== targetLevel(model, difficulty);
+  };
+
   // The planned total stays put; a requeued miss is counted beside it.
   const stand = sittingProgress(session.map((i) => i.id), at);
   const progress = item ? fill(t.progress, { n: String(stand.n), total: String(stand.total) }) : undefined;
@@ -318,10 +433,49 @@ export function PracticeSession({
       progress={item ? { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats } : undefined}
       scrollKey={item ? `${at}:${item.id}` : "done"}
     >
-      {!item ? (
-        <Done t={t} sessionT={sessionT} streakT={streakT} outcomes={outcomes} session={session} locale={locale} closeHref={closeHref} onRestart={() => build(true)} />
+      {!item && session.length === 0 ? (
+        <UsedUp
+          t={t}
+          sessionT={sessionT}
+          scopeLabel={scopeLabel}
+          widenHref={widenHref}
+          closeHref={closeHref}
+          onAgain={() => build("fill")}
+        />
+      ) : !item ? (
+        <Summary
+          t={t}
+          sessionT={sessionT}
+          streakT={streakT}
+          levels={levels}
+          outcomes={outcomes}
+          session={session}
+          plan={plan}
+          size={sessionSize(mode)}
+          catalog={catalog}
+          scopeLabel={scopeLabel}
+          widenHref={widenHref}
+          locale={locale}
+          closeHref={closeHref}
+          onRestart={() => build()}
+          onDifficulty={setDifficulty}
+        />
       ) : (
         <>
+          {/* What this sitting is, in one line, before its first answer:
+              how much is new, how much is coming back, and from where. */}
+          {outcomes.length === 0 && plan.fresh.length + plan.beyond.length + dueSeats > 0 && (
+            <p className="mb-0 text-sm text-fg-secondary">
+              {[
+                plan.fresh.length > 0 && fill(t.fresh.aboutNew, { n: String(plan.fresh.length) }),
+                dueSeats > 0 && fill(t.fresh.aboutDue, { n: String(dueSeats) }),
+                plan.beyond.length > 0 && fill(t.fresh.aboutBeyond, { n: String(plan.beyond.length) }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+
           {/* Said, not hidden. A question the learner already answered arriving
               again with no explanation reads as a bug; saying it is the second
               attempt is also the honest reason the total just went up by one. */}
@@ -342,121 +496,121 @@ export function PracticeSession({
             onRecall={recordRecall}
           />
           </Momentum.Provider>
+
+          <LevelRow
+            t={t.fresh}
+            notice={notice}
+            canEasier={canStep(-1)}
+            canHarder={canStep(1)}
+            onStep={(by) => stepLevel(by, false)}
+            onUndo={() => {
+              if (!notice) return;
+              autoOff.current = true;
+              changeLevel(notice.undo, null);
+            }}
+          />
         </>
       )}
     </SessionFrame>
   );
 }
 
-function Done({
+/**
+ * Under every question: «Too easy? · Too hard?» — one tap, applied to the
+ * questions still ahead — and, after the level moved (by that tap or by the
+ * sitting itself), a line saying so with the way back.
+ */
+function LevelRow({
+  t,
+  notice,
+  canEasier,
+  canHarder,
+  onStep,
+  onUndo,
+}: {
+  t: Dictionary["practice"]["fresh"];
+  notice: LevelNotice | null;
+  canEasier: boolean;
+  canHarder: boolean;
+  onStep: (by: -1 | 1) => void;
+  onUndo: () => void;
+}) {
+  const QUIET_LINK = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
+  if (notice) {
+    return (
+      <p role="status" className="mb-0 mt-3 flex flex-wrap items-center gap-x-4 text-sm text-fg-secondary">
+        <span className="min-w-0">{notice.text}</span>
+        <button type="button" onClick={onUndo} className={QUIET_LINK}>
+          {t.undo}
+        </button>
+      </p>
+    );
+  }
+  if (!canEasier && !canHarder) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-6">
+      {canEasier && (
+        <button type="button" onClick={() => onStep(-1)} className={QUIET_LINK}>
+          {t.tooHard}
+        </button>
+      )}
+      {canHarder && (
+        <button type="button" onClick={() => onStep(1)} className={QUIET_LINK}>
+          {t.tooEasy}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Nothing due and nothing new: the scope is used up for now. Said, with the
+ * way on — instead of dealing the same questions again as if they were a
+ * sitting. "Again anyway" is there for the learner who wants exactly that.
+ */
+function UsedUp({
   t,
   sessionT,
-  streakT,
-  outcomes,
-  session,
-  locale,
+  scopeLabel,
+  widenHref,
   closeHref,
-  onRestart,
+  onAgain,
 }: {
   t: Dictionary["practice"];
   sessionT: Dictionary["session"];
-  streakT: Dictionary["streak"];
-  outcomes: SavedSession["outcomes"];
-  /** The items just asked, so the misses can be named rather than counted. */
-  session: readonly PracticeItem[];
-  locale: Locale;
+  scopeLabel?: string;
+  widenHref?: string;
   closeHref: string;
-  onRestart: () => void;
+  onAgain: () => void;
 }) {
-  const summary = summarise(outcomes);
-  const memory = useMemoryView();
-  const [now] = useState(() => new Date());
-  /** What comes back tomorrow: the schedule said out loud, as a fact about their own questions. */
-  const tomorrow = comingBack(memory, now, 1);
-
-  /**
-   * WHICH ones to come back to, not just how many.
-   *
-   * "2 kommen nochmals" is true and almost useless: the learner has just been
-   * told a number about eight things they can no longer see. Naming them costs
-   * two lines and turns the end of a session into somewhere to look, with each
-   * one still carrying the link to where its answer is explained.
-   *
-   * This is not a score creeping back in. A score ranks the person; this is a
-   * list of the specific things that went wrong, which is the opposite —
-   * §8 objects to measuring consumption and dressing it as learning, not to
-   * telling somebody what they missed.
-   *
-   * Once each: a question missed on both attempts left two `wrong` outcomes
-   * and was listed twice — the same count bug `summarise` had, in the list.
-   */
-  const missed = [...new Set(outcomes.filter((o) => o.outcome === "wrong").map((o) => o.id))]
-    .map((id) => session.find((item) => item.id === id))
-    .filter((item): item is PracticeItem => Boolean(item));
-
+  const f = t.fresh;
   return (
     <div className="mt-3 rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
-      <p className="font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{t.doneTitle}</p>
-      <div className="mt-4">
-        <SittingCelebration t={streakT} locale={locale} />
-      </div>
-
-      <ul className="mt-4 flex flex-col gap-1 text-base text-fg-secondary">
-        <li>
-          <span className="font-heading text-lg font-semibold text-fg-primary">{summary.asked}</span> {plural(t.doneAsked, summary.asked, locale)}
-        </li>
-        <li>
-          <span className="font-heading text-lg font-semibold text-fg-primary">{summary.right}</span> {t.doneRight}
-        </li>
-        {summary.again > 0 && (
-          <li>
-            <span className="font-heading text-lg font-semibold text-fg-primary">{summary.again}</span> {plural(t.doneAgain, summary.again, locale)}
-          </li>
-        )}
-      </ul>
-
-      {tomorrow > 0 && (
-        <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-secondary">{plural(t.dueTomorrow, tomorrow, locale)}</p>
-      )}
-
-      {missed.length > 0 && (
-        <div className="mt-5 border-t border-border-subtle pt-4">
-          <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.againTitle}</p>
-          <ul className="mt-2 flex flex-col gap-2">
-            {missed.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} className="font-heading text-base font-semibold text-dialect">
-                  {recapOf(item).dialect}
-                </span>
-                {recapOf(item).german && (
-                  <span lang="de" className="text-base text-fg-secondary">
-                    <Meaning text={recapOf(item).german!} />
-                  </span>
-                )}
-                <Trace item={item} t={t} locale={locale} compact />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <p className="mt-5 max-w-measure text-sm leading-relaxed text-fg-muted">{t.savedHint}</p>
-
+      <p className="mb-0 max-w-measure font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
+        {scopeLabel ? fill(f.allSeen, { what: scopeLabel }) : f.allSeenPlain}
+      </p>
       <Actions>
-        <button type="button" onClick={onRestart} className={PRIMARY}>
-          {t.restart}
+        {widenHref ? (
+          <Link href={widenHref} replace className={`${PRIMARY} inline-flex items-center justify-center`}>
+            {f.widen}
+          </Link>
+        ) : (
+          <CloseLink href={closeHref} className={`${PRIMARY} inline-flex items-center justify-center`}>
+            {sessionT.finish}
+          </CloseLink>
+        )}
+        <button type="button" onClick={onAgain} className={SECONDARY}>
+          {f.againAnyway}
         </button>
-        <CloseLink href={closeHref} className={`${SECONDARY} inline-flex items-center justify-center`}>
-          {sessionT.finish}
-        </CloseLink>
       </Actions>
     </div>
   );
 }
 
-
-
-
+/** How many questions have had their first answer: where the next run starts. */
+function firstCount(outcomes: readonly { id: string }[]): number {
+  return new Set(outcomes.map((o) => o.id)).size;
+}
 
 /** Answers right in a row at the end of the sitting so far: what "3 in Folge" counts. */
 function runOf(outcomes: readonly { outcome: string }[]): number {

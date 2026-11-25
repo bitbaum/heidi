@@ -9,7 +9,7 @@ import { PROMPT_TEXT, Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
 import { fill } from "@/lib/i18n/fill";
-import { compareWords } from "@/lib/domain/practice/compare";
+import { compareWords, markDiffering, selfVerdict } from "@/lib/domain/practice/compare";
 import { Meaning } from "../meaning";
 
 /**
@@ -74,7 +74,19 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
   return () => window.removeEventListener("keydown", onKey);
   });
 
+  /**
+   * Close the keyboard on a field that still exists, THEN show the answer.
+   * Unmounting a focused field makes the browser drop the keyboard and
+   * re-fit the page in the same frame the layout changes under it.
+   */
+  function reveal() {
+    field.current?.blur();
+    setShown(true);
+  }
+
   const { missing, differs } = shownComparison(wrote, translate.answer);
+  const verdict = selfVerdict(wrote, translate.answer, DISPLAY.spelling);
+  const f = t.fresh;
 
   return (
     <>
@@ -105,17 +117,33 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
             </>
           )}
           <p className="mt-4 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.packSays}</p>
+          {/* Only what differs is marked: a word the answer lacks, or has in
+              another form. Respellings are not marked — they are not
+              differences here (§6). */}
           <p
             lang={DISPLAY.tag}
             className="mt-1 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect"
           >
-            {translate.answer}
+            {markDiffering(translate.answer, { missing, differs }).map((part, i) =>
+              part.marked ? (
+                <mark key={i} lang={DISPLAY.tag} className="rounded-sm bg-transparent text-dialect underline decoration-2 underline-offset-4">
+                  {part.text}
+                </mark>
+              ) : (
+                <span key={i}>{part.text}</span>
+              ),
+            )}
           </p>
 
-          {/* The spelling caveat, ON the item rather than only in a footnote.
-              A learner comparing two strings that differ by one letter needs
-              to know, right there, that this product is not claiming theirs is
-              wrong. */}
+          {/* WHETHER IT COUNTS, said in one line. The two strings used to sit
+              side by side with a general note about spelling under them, and
+              the learner could not tell whether theirs was right. Now: the
+              same; only spelled differently, which counts; or — a word is
+              missing or different — theirs to decide, with the words marked. */}
+          <p className="mt-3 max-w-measure text-base font-medium leading-relaxed text-fg-primary">
+            {verdict === "same" ? f.sameAsHeidi : verdict === "spelling" ? f.spellingOnly : verdict === "differs" ? f.youDecide : t.spellingNote}
+          </p>
+
           {/* Words of the pack's line that were not in the answer AT ALL —
               respellings are folded away first, so this can never become the
               spelling judgement the note below promises not to make. It says
@@ -152,7 +180,6 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
               {fill(t.explain.houseForm, { form: f.form, suggest: f.suggest })}
             </p>
           ))}
-          <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-muted">{t.spellingNote}</p>
 
           <Trace item={item} t={t} locale={locale} />
           <Explanation item={item} locale={locale} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} mine={wrote.trim() || undefined} />
@@ -190,7 +217,7 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
               // it ignores keys aimed at a text field on purpose.
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
-                setShown(true);
+                reveal();
               }
             }}
             lang={DISPLAY.tag}
@@ -202,7 +229,7 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
           />
 
           <Actions>
-            <button type="button" onClick={() => setShown(true)} className={PRIMARY}>
+            <button type="button" onClick={reveal} className={PRIMARY}>
               {t.check}
             </button>
             <button type="button" onClick={() => onAnswer("skipped")} className={QUIET}>

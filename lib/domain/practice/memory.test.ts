@@ -73,7 +73,7 @@ test("the decoder keeps good cards and refuses what is not a memory", () => {
   assert.equal(decoded!.ok!.step, REVIEW_STEPS.length - 1);
 });
 
-test("a sitting asks what is due first, then new, and resting last", async () => {
+test("a sitting shares its seats between what is due and what is new, and leaves resting questions alone", async () => {
   const { PACK_ITEMS } = await import("./published.ts");
   const { orderSession } = await import("./session.ts");
   const translate = PACK_ITEMS.filter((i) => i.kind === "translate").slice(0, 10);
@@ -84,8 +84,11 @@ test("a sitting asks what is due first, then new, and resting last", async () =>
   for (const item of resting) memory = scheduleAnswer(memory, item, "right", now);
 
   const session = orderSession({ items: PACK_ITEMS, saved: [], now, memory, size: 8 });
-  // Ten due questions of ONE kind take all eight seats, not one of them.
-  assert.equal(session.filter((i) => translate.some((t) => t.id === i.id)).length, 8);
+  // Ten due questions of ONE kind take every review seat, not one of them —
+  // and the review seats are the sitting less its share of new questions.
+  const { NEW_SHARE } = await import("./session.ts");
+  assert.equal(session.filter((i) => translate.some((t) => t.id === i.id)).length, 8 - Math.round(8 * NEW_SHARE));
+  assert.equal(session.length, 8);
 
   // A day and a half earlier nothing is due yet: every answered question is
   // resting, and new ones fill the sitting.

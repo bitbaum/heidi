@@ -2,7 +2,8 @@ import { SCENES } from "../../situations/display.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
 import { PACK_ITEMS } from "./published.ts";
-import { itemsInScope, scenesIn, type Scope } from "./scope.ts";
+import { itemsInScope, scenesIn, scenesScope, type Scope } from "./scope.ts";
+import { catalogOf, type Catalog } from "./round.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -53,3 +54,31 @@ export const PRACTISABLE: { scene: readonly string[]; topic: readonly string[] }
     .filter((t) => sittingPool({ kind: "topic", id: t.id }).length > 0)
     .map((t) => t.id),
 };
+
+/**
+ * The questions NEXT to a sitting on one or more scenes: the other scenes of
+ * the same domains, or — when the chosen scenes are their whole domain — every
+ * other scene.
+ *
+ * WHY. A learner who chose «Am Apéro» practised inside 147 questions and
+ * nothing else; the sitting never opened onto the scene beside it. The session
+ * gives these a share of the new seats (`BEYOND_SHARE`) and turns to them
+ * first when the scene itself has nothing new left, so a chosen situation is
+ * where practice starts and not a room it cannot leave.
+ *
+ * Empty for every other scope: a sitting on one grammar topic, one word group
+ * or ten named words promised exactly that.
+ */
+export function adjacentPool(scope: Scope, items: readonly PracticeItem[] = PACK_ITEMS): PracticeItem[] {
+  if (scope.kind !== "scene" && scope.kind !== "scenes") return [];
+  const chosen = new Set(scope.kind === "scene" ? [scope.id] : scenesIn(scope.id));
+  const domains = new Set(SCENES.filter((s) => chosen.has(s.id)).map((s) => s.domain));
+  const near = SCENES.filter((s) => !chosen.has(s.id) && domains.has(s.domain));
+  const next = (near.length > 0 ? near : SCENES.filter((s) => !chosen.has(s.id))).map((s) => s.id);
+  if (next.length === 0) return [];
+  const own = new Set(sittingPool(scope, items).map((item) => item.id));
+  return sittingPool(scenesScope(next), items).filter((item) => !own.has(item.id));
+}
+
+/** The words and scenes the course holds: what "met so far" is counted against (`round.ts`). */
+export const CATALOG: Catalog = catalogOf(PACK_ITEMS);
