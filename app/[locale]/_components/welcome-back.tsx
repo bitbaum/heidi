@@ -40,6 +40,7 @@ export function WelcomeBack({
   return (
     <section
       aria-labelledby="welcome-back"
+      data-welcome-back
       className="mt-6 rounded-control border border-border-strong bg-surface-raised p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"
     >
       <div className="min-w-0">
