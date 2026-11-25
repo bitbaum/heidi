@@ -88,6 +88,14 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
     <Shell>
       <BandHeader tone="sky" title={t.title} lead={t.lead} />
 
+      {/* What fits THIS learner comes first, straight under the title and its
+          one line: with interests chosen it is their rows, without it is the
+          one card that asks. The warning, the day's picks and the whole
+          register stay below, for everyone. */}
+      <div className="pb-10">
+        <ForYou t={t.forYou} options={dictionary.profile.interests.options} candidates={candidates} rows={suggestionRows} allHref={`#${groups[0]?.medium ?? "today"}`} />
+      </div>
+
       {/*
         A CONTENTS RAIL, because this page is a catalogue.
 
@@ -124,9 +132,6 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
         {/* The one thing on this page that is yours: channels Heidi watches
             for you. Between the warning and the picks, because it is what
             turns a catalogue into a habit. */}
-        {/* What fits THIS learner, before anything picked for everyone. */}
-        <ForYou t={t.forYou} options={dictionary.profile.interests.options} candidates={candidates} rows={suggestionRows} allHref={`#${groups[0]?.medium ?? "today"}`} />
-
         <ChannelsInvite t={dictionary.channels.invite} locale={locale} />
 
         {/* After the warning and before the catalogue: the trap first, then

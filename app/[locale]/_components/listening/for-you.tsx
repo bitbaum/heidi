@@ -13,7 +13,8 @@ const QUIET =
 
 /**
  * «Für dich» on the listening page: the rows that fit what this learner said
- * interests them, before the catalogue.
+ * interests them, first on the page: under the title, above the warning and
+ * the catalogue.
  *
  * THE PAGE IS PUBLIC AND CACHED, the interests are in this browser. So the
  * server sends every row that could be suggested, already drawn (`rows`) and
@@ -50,7 +51,7 @@ export function ForYou({
   const picks = forYou(chosen, candidates);
 
   // Until the browser's stores are read nothing is known: the room is kept so the page does not jump.
-  if (!ready) return <div aria-hidden="true" className="mt-10 min-h-24" />;
+  if (!ready) return <div aria-hidden="true" className="mt-8 min-h-24" />;
 
   const tiles = (
     <div className="mt-4">
@@ -63,7 +64,7 @@ export function ForYou({
 
   if (picks.length === 0) {
     return (
-      <section aria-labelledby="for-you" className="mt-10 max-w-measure rounded-control border border-border-subtle px-4 py-4">
+      <section aria-labelledby="for-you" className="mt-8 max-w-measure rounded-control border border-border-subtle px-4 py-4">
         <h2 id="for-you" className="scroll-mt-anchor font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
           {t.inviteTitle}
         </h2>
@@ -80,7 +81,7 @@ export function ForYou({
   }
 
   return (
-    <section aria-labelledby="for-you" className="mt-10 border-t border-border-subtle pt-8">
+    <section aria-labelledby="for-you" className="mt-8">
       <h2 id="for-you" className="scroll-mt-anchor font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
         {t.title}
       </h2>
