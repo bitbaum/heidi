@@ -1254,6 +1254,10 @@ export const de = {
     notFoundTitle: "Diese Seite gibt es nicht",
     notFoundBody: "Vielleicht ist der Link alt, vielleicht haben wir etwas verschoben.",
     backHome: "Zurück zum Start",
+    failedTitle: "Das hat nicht geklappt",
+    failedBody: "Diese Seite konnte gerade nicht geladen werden. Das liegt an uns. Versuch es noch einmal, oder geh zurück zum Start.",
+    retry: "Noch einmal versuchen",
+    loading: "Die Seite lädt",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is

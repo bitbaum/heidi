@@ -1169,6 +1169,10 @@ export const it: Dictionary = {
     notFoundTitle: "Questa pagina non esiste",
     notFoundBody: "Forse il link è vecchio, forse abbiamo spostato qualcosa.",
     backHome: "Tornare all'inizio",
+    failedTitle: "Non ha funzionato",
+    failedBody: "Non è stato possibile caricare questa pagina in questo momento. Dipende da noi. Riprova, oppure torna all’inizio.",
+    retry: "Riprova",
+    loading: "La pagina si sta caricando",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is

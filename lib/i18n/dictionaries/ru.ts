@@ -1177,6 +1177,10 @@ export const ru: Dictionary = {
     notFoundTitle: "Такой страницы нет",
     notFoundBody: "Возможно, ссылка устарела, а возможно, мы что-то перенесли.",
     backHome: "Вернуться в начало",
+    failedTitle: "Не получилось",
+    failedBody: "Сейчас эту страницу не удалось загрузить. Дело в нас. Попробуй ещё раз или вернись на главную.",
+    retry: "Попробовать ещё раз",
+    loading: "Страница загружается",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is

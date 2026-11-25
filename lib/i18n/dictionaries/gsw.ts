@@ -1189,6 +1189,10 @@ export const gsw: Dictionary = {
     notFoundTitle: "Die Siite git es nöd",
     notFoundBody: "Villicht isch de Link alt, villicht händ mir öppis verschobe.",
     backHome: "Zrugg zum Afang",
+    failedTitle: "Das hät nöd klappet",
+    failedBody: "Die Siite hät grad nöd chöne glade werde. Das liit a eus. Probier s nomal, oder gang zrugg zum Start.",
+    retry: "Nomal probiere",
+    loading: "D Siite ladet",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is

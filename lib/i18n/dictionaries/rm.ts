@@ -1185,6 +1185,10 @@ export const rm: Dictionary = {
     notFoundTitle: "Questa pagina n'exista betg",
     notFoundBody: "Forsa è il link vegl, forsa avain nus spustà insatge.",
     backHome: "Turnar al cumenzament",
+    failedTitle: "Quai n’ha betg funcziunà",
+    failedBody: "Questa pagina n’ha betg pudì vegnir chargiada gist ussa. Quai è nossa culpa. Emprova anc ina giada, u turna a l’entschatta.",
+    retry: "Empruvar anc ina giada",
+    loading: "La pagina vegn chargiada",
   },
   /**
    * The grammar area. The FORMS live in the variety pack — `Ich bi gange` is
