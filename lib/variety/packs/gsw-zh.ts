@@ -464,6 +464,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     si: "si",
   },
   persons: ["ich", "du", "er", "mir", "ihr", "si"],
+  personOf: { ich: "first", du: "second", er: "third", mir: "plural", ihr: "plural", si: "plural" },
 
   /**
    * Three articles, and they are not the German three. `fromBridge` is the

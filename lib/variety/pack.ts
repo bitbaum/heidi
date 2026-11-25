@@ -295,6 +295,17 @@ export type FormLabel = string;
  */
 export const FORM_CATEGORIES = ["plural", "past"] as const;
 
+/**
+ * Which grammatical person a person label stands for.
+ *
+ * The labels are the pack's own pronouns, so the engine cannot know that
+ * «ich» is the first person and «mir» a plural; where it has to (a gloss
+ * whose two sides are different persons, the prompt's table of auxiliaries)
+ * it asks `VarietyPack.personOf`. `plural` is one value on purpose: the
+ * taught paradigms print one plural row.
+ */
+export type GrammaticalPerson = "first" | "second" | "third" | "plural";
+
 /** The labels a form of this pack may carry: its persons and the categories. */
 export function formLabelsOf(pack: Pick<VarietyPack, "persons">): readonly FormLabel[] {
   return [...(pack.persons ?? []), ...FORM_CATEGORIES];
@@ -870,6 +881,8 @@ export type VarietyPack = {
    * and nothing else; a test over every pack holds it to that.
    */
   persons?: readonly FormLabel[];
+  /** The grammatical person behind each of `persons`. See `GrammaticalPerson`. */
+  personOf?: Partial<Record<FormLabel, GrammaticalPerson>>;
   /** The articles, for a variety that has them. See `Articles`. */
   articles?: Articles;
   /**

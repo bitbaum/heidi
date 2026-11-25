@@ -117,7 +117,7 @@ product leans on them:
 | `rules`, `leaks` | what makes a form wrong for this variety; this is what "every answer is checked" means, so an empty list is an unchecked product |
 | `orthography` | whether there is a standard spelling (decides if a variant is an error), the `locale` its text is case-folded by, and, only without a standard, the `respellings` that are one word written two ways |
 | `grammar`, `vocabulary`, `explains` | the reference pages and most of the exercises |
-| `articles`, `persons`, `vocabularyGroups` | the pack's own closed sets: its articles and which one a bridge article reads as, the person labels its paradigms use, its word groups in display order. An entry may only use what is declared here; a variety without articles leaves `articles` out |
+| `articles`, `persons`, `personOf`, `vocabularyGroups` | the pack's own closed sets: its articles and which one a bridge article reads as, the person labels its paradigms use and the grammatical person behind each, its word groups in display order. An entry may only use what is declared here; a variety without articles leaves `articles` out |
 | `bridges[].writing`, `toneExample` | the lines of the model's prompt that are about this language |
 | `capabilities`, `speech` | what a computer can honestly do with this language: transcription, synthesis (`speech.voices` ranks the device voices that may read it, each with the claim the page makes), and what the page must refuse to claim |
 | `level` on a word, a line or a topic | only for an `entry: "zero"` course: the CEFR band each item's level is read from. A `sibling` course measures the distance from the sibling and ignores it |

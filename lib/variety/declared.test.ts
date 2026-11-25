@@ -45,6 +45,9 @@ for (const pack of PACKS) {
       for (const label of Object.keys(pack.subjects ?? {})) {
         assert.ok((pack.persons ?? []).includes(label), `a subject is given for "${label}", which is not a person of the pack`);
       }
+      for (const label of Object.keys(pack.personOf ?? {})) {
+        assert.ok((pack.persons ?? []).includes(label), `a grammatical person is given for "${label}", which is not a person of the pack`);
+      }
       for (const category of FORM_CATEGORIES) {
         assert.ok(!(pack.persons ?? []).includes(category), `"${category}" is a category, not a person`);
       }

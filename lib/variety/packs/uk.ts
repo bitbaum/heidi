@@ -52,6 +52,7 @@ export const UKRAINIAN: VarietyPack = {
    * er» would not accept this pack.
    */
   persons: ["я", "ти", "він"],
+  personOf: { я: "first", ти: "second", він: "third" },
   vocabularyGroups: ["verbs"],
   vocabulary: [
     {

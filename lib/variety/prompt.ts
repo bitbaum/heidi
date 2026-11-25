@@ -57,13 +57,13 @@ function auxiliaryForms(pack: VarietyPack): string[] {
   const lines: string[] = [];
   for (const verb of verbs) {
     const forms = verb.forms ?? [];
-    const third = forms.find((f) => f.label === "er");
+    const third = forms.find((f) => pack.personOf?.[f.label] === "third");
     if (!third || !starts.has(third.target)) continue;
     const parts = forms
       .filter((f) => f.label !== "past" && f.label !== "plural")
       .map((f) => `${pack.subjects?.[f.label] ?? f.label} ${f.target} = ${f.bridge}`);
     const past = forms.find((f) => f.label === "past");
-    const mine = forms.find((f) => f.label === "ich");
+    const mine = forms.find((f) => pack.personOf?.[f.label] === "first");
     if (past && mine && first(past.target) === third.target && first(past.bridge) === third.bridge) {
       // The pack prints the past in the third person; the first is the one
       // that was confused with it, so both are spelled out.
