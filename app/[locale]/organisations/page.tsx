@@ -124,6 +124,24 @@ export default async function OrganisationsPage({
           </Link>
         </div>
 
+        {/* The second thing an organisation can do today, in the same frame:
+            passes for its people, issued as codes (`lib/pay/codes.ts`). No
+            price is printed, because none is decided for organisations; the
+            sentence says how one is reached, and the button asks. */}
+        <div className="mt-4 max-w-measure rounded-control border border-border-subtle bg-surface-raised p-5">
+          <h2 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+            {t.passesTitle}
+          </h2>
+          <p className="mt-2 text-base leading-relaxed text-fg-secondary">{t.passesBody}</p>
+          <a
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Heidi — ${t.passesTitle}`)}`}
+            data-org="passes"
+            className="mt-4 inline-flex min-h-11 items-center border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+          >
+            {t.passesCta} →
+          </a>
+        </div>
+
         {/*
           THE WAY IN. Six names, and the one you are reading is marked.
 

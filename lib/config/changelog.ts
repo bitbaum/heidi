@@ -41,6 +41,19 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-11-26",
+      tag: "feature",
+      title: "Pass-Codes: ein Pass ohne Bitcoin, auch für Teams und Organisationen",
+      summary:
+        "Ein Pass kann jetzt mit einem Code beginnen. Wer Heidi betreibt, stellt pro Person einen Code aus, etwa für eine Organisation, die für ihre Leute bezahlt hat, und jede Person löst ihren Code auf der Pass-Seite ein. Die Seite nimmt einen Code an, ob Pässe für Bitcoin verkauft werden oder nicht.",
+      items: [
+        "Pass-Seite: ein Feld für einen Pass-Code. Ein Code lässt sich einmal einlösen und hängt seine Tage hinten an einen laufenden Pass an.",
+        "Für Organisationen: eine Karte, die sagt, wie ein Team zu Pässen kommt, mit einem Knopf, der uns schreibt. Ein Preis steht nicht da; für Organisationen ist keiner festgelegt.",
+        "Behoben: Ein Pass verdreifachte nur im Chat ohne gespeicherte Gespräche, wie viel man fragen kann. In gespeicherten Gesprächen, wo jemand mit Pass schreibt, galt die offene Grenze. Jetzt gilt das Dreifache an beiden Orten.",
+        "Heidi kann Leuten mit Pass mit einem stärkeren Sprachmodell antworten. Eingeschaltet ist noch keines; die Pass-Seite sagt es erst, wenn eines eingeschaltet ist.",
+      ],
+    },
+    {
       date: "2026-11-25",
       tag: "feature",
       title: "Ruhigeres Design, Übungen, die frisch bleiben, Sprechaufgaben und Bedeutungen in deiner Sprache",
@@ -798,6 +811,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-26",
+      tag: "feature",
+      title: "Pass codes: a pass without Bitcoin, for teams and organisations too",
+      summary:
+        "A pass can now start from a code. Whoever runs Heidi issues one code per person, for example to an organisation that paid for its people, and each person redeems theirs on the pass page. The page takes a code whether or not passes are sold for Bitcoin.",
+      items: [
+        "Pass page: a field for a pass code. A code is redeemed once and adds its days to the end of a running pass.",
+        "For organisations: a card that says how a team gets passes, with a button that writes to us. No price is printed; none is set for organisations.",
+        "Fixed: a pass tripled how much you can ask only in the chat without saved conversations. In saved conversations, where a pass holder writes, the open limit applied. It is now three times as much in both places.",
+        "Heidi can answer pass holders with a stronger language model. None is switched on yet; the pass page says so only once one is.",
+      ],
+    },
     {
       date: "2026-11-25",
       tag: "feature",

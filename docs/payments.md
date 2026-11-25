@@ -2,8 +2,14 @@
 
 A pass is one payment for a number of days. Bitcoin has no recurring charge, so
 nothing renews by itself; paying again before a pass runs out adds the days to
-the end. What a pass changes is one thing: the chat allowance is three times the
-open one (`PASS_CHAT_MULTIPLIER` in `lib/config/payments.ts`).
+the end. A pass changes two things. The chat allowance is three times the open
+one, in the open chat and in saved conversations (`PASS_CHAT_MULTIPLIER` in
+`lib/config/payments.ts`). And where the deployment names a model for pass
+holders, their turn tries it first (see "The model a pass buys" below).
+
+A pass starts in one of two ways: a Bitcoin invoice paid here, or a code the
+owner issued (see "Pass codes" below). The first needs a price; the second
+needs only a database and accounts.
 
 The money goes from the learner's wallet to the wallet behind Heidi's OrangeCat
 entity. Heidi never holds it and stores no wallet address.
@@ -23,7 +29,12 @@ This app owns configuration, storage and words:
 | `lib/pay/service.ts` | joins the package to the config and the database |
 | `app/api/pay/checkout` | `POST {plan}` creates an invoice; `GET /<id>` reads its state and settles when paid |
 | `app/api/pay/webhook` | receives OrangeCat's `payment.settled` |
-| `app/[locale]/pass` | when switched on, the passes and the link to OrangeCat; while off, one line that says so; `/pass/checkout/<id>` shows the invoice |
+| `app/[locale]/pass` | the field that takes a pass code; when a price is set, the passes and the link to OrangeCat; while none is, one line that says so; `/pass/checkout/<id>` shows the invoice |
+| `lib/pay/codes.ts` | pass codes: making one, keeping its hash, granting it once (`drizzle/0020_pass_codes.sql`) |
+| `app/api/pay/redeem` | `POST {code}` redeems a code for the signed-in person |
+| `app/api/owner/pass-codes` | owner only: `GET` what was issued and how much is used, `POST {count, days, label}` issues codes |
+| `app/[locale]/owner/pass-codes` | the owner's form for the same, since a phone cannot send a POST from its address bar |
+| `lib/domain/model/pass-model.ts` | the model a pass buys, as one paid row in front of the free chain |
 
 ## How a payment runs
 
@@ -87,7 +98,52 @@ verification, or an on-chain address. With a bare Lightning address OrangeCat
 cannot see the payment arrive, and neither the webhook nor the poll will ever
 report it paid.
 
+## Pass codes
+
+For a pass that was paid for where Heidi cannot see it: an organisation paying
+in francs for its people, or a pass given away. The owner issues one code per
+person; each person redeems theirs on `/pass`, signed in. A code grants its
+days once, through the same `extendEntitlement` of `@bitbaum/paykit` a settled
+payment goes through, so codes and payments add up.
+
+1. Name the owner in the app's `.env` (`OWNER_EMAILS` or `OWNER_ACTOR_IDS`,
+   the same gate as `/api/owner/numbers`).
+2. Signed in as the owner, open `/owner/pass-codes`. Say who the codes are
+   for, how many, and how many days each. Up to 200 codes and 366 days a time.
+3. The codes are shown once. Copy them and send them on. The database keeps
+   only each code's SHA-256 and its last four characters.
+4. The same page lists what was issued, by label, and how many are used.
+
+A code is sixteen characters without I, L, O and U, written in four groups.
+What somebody types is read forgivingly: case, spaces and dashes do not
+matter. Redeeming is limited to ten attempts in ten minutes per account.
+
+Nothing here sets a price. What an organisation pays, and how, is agreed with
+it directly; the page for organisations says so and offers a mail link.
+
+## The model a pass buys
+
+Off until configured. `HEIDI_PASS_MODELS` names one or more model ids at
+OpenRouter, in order; they use the deployment's `OPENROUTER_API_KEY`. A pass
+holder's turn tries them first and falls back to the free chain. Somebody who
+brought their own key still gets their own model.
+
+The row is marked paid, so every rule of `@bitbaum/ai-kit`'s `spend` module
+applies and none is restated here: it is in the chain only with
+`AI_PAID_DISABLED=0` and `HEIDI_AI_PAID_OK=1`, and a call is made only inside
+Heidi's daily paid cap (`HEIDI_DAILY_PAID_CALLS`, `_INPUT_TOKENS`,
+`_OUTPUT_TOKENS`) and the fleet's. A call the rules refuse is not made and the
+free chain answers.
+
+`/pass` promises the stronger model only while all of that is set. No model
+id is written in this repository.
+
 ## Trying it without money
+
+`lib/pay/codes.test.ts` issues and redeems against the real migrations,
+including one code redeemed three times at once.
+`lib/domain/model/pass-model.test.ts` asks ai-kit itself whether a pass link
+would be let through.
 
 `lib/pay/store.test.ts` settles against the real migrations on an in-process
 Postgres, including the same payment reported three times at once.

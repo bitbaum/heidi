@@ -10,6 +10,7 @@ import {
   groupMessages,
   languageInterest,
   mailPreferences,
+  passCodes,
   payCheckouts,
   preferences,
   progressDevices,
@@ -41,6 +42,7 @@ export const ERASED = {
   preferences: "deleted",
   entitlements: "deleted: a pass ends with the account",
   pay_checkouts: "deleted; the payment itself is OrangeCat's record, which holds no Heidi account",
+  pass_codes: "kept, so a redeemed code stays used; no longer attributed to whoever redeemed or issued it",
   certificates: "deleted",
   channel_follows: "deleted",
   push_subscriptions: "deleted",
@@ -103,6 +105,10 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.delete(mailPreferences).where(eq(mailPreferences.actorId, actorId));
     await tx.delete(entitlements).where(eq(entitlements.actorId, actorId));
     await tx.delete(payCheckouts).where(eq(payCheckouts.actorId, actorId));
+    // A redeemed code stays redeemed (deleting the row would make it look
+    // never issued), with nobody's name on it.
+    await tx.update(passCodes).set({ redeemedBy: NOBODY }).where(eq(passCodes.redeemedBy, actorId));
+    await tx.update(passCodes).set({ createdBy: NOBODY }).where(eq(passCodes.createdBy, actorId));
     await tx.delete(preferences).where(eq(preferences.actorId, actorId));
     // Their request counters: the account is the last part of the key.
     await tx.delete(rateLimits).where(like(rateLimits.key, `%:${actorId.replace(/[\\%_]/g, "\\$&")}`));
