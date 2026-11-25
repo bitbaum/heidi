@@ -73,13 +73,13 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       {/* A personal space is the one page that may be warm. The pattern is
           6% black — felt, not read — and it stops at the rule, so the working
           part of the page stays plain. */}
-      <header className="-mx-5 flex items-start gap-4 bg-hide px-5 py-8 sm:-mx-8 sm:px-8 sm:py-10">
+      <header className="-mx-5 flex items-start gap-4 bg-sky px-5 pb-8 pt-9 sm:-mx-8 sm:px-8 sm:pb-10 sm:pt-12">
         <CowMark size={44} className="mt-1 shrink-0 text-fg-primary" />
         <div>
-          <h1 className="font-heading text-title font-semibold leading-[1.1] tracking-display text-fg-primary">
+          <h1 className="font-heading text-title font-extrabold leading-[1.1] tracking-display text-fg-primary">
             {t.portalTitle}
           </h1>
-          <p className="mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{t.portalLead}</p>
+          <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.portalLead}</p>
         </div>
       </header>
 
@@ -100,14 +100,19 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         The gap between blocks is set HERE, once. Panels carry no outer margin,
         so no two of them can disagree about spacing again.
       */}
-      <div className="flex flex-col gap-12 border-t border-border-subtle pt-8 pb-4 lg:pt-10">
-        {/* The one question that makes this theirs, then their next step. */}
+      <div className="flex flex-col gap-10 pb-4">
+        {/* TODAY FIRST. "What does today want from me, and where do I start?"
+            is the first question in the list above, and its answer was under a
+            seventeen-tile form — on a phone, two screens down. The form that
+            tailors the practice follows the button that starts it. */}
+        <div className="relative z-10 -mt-2">
+          <TodayPanel t={dict.streak} locale={locale} askLabel={dict.chat.dock.open} dueQuestions={dict.practice.dueToday} />
+        </div>
+
         <MySituations locale={locale} t={dict.mySituations} domains={situationDomains(locale)} />
         {signedIn && <SyncOffer t={dict.sync} />}
 
         <WarmupInvite t={dict.warmup} locale={locale} variant="line" />
-
-        <TodayPanel t={dict.streak} locale={locale} askLabel={dict.chat.dock.open} dueQuestions={dict.practice.dueToday} />
 
         {/* Progress: each renders nothing until it has something true to say. */}
         <FocusPanel t={dict.practice} grammarT={dict.grammar} situationsT={dict.situations} locale={locale} />
