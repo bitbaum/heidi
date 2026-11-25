@@ -53,7 +53,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
  */
 export const LOCALE_SHORT: Record<Locale, string> = {
   de: "DE",
-  gsw: "CH",
+  gsw: "GSW",
   fr: "FR",
   it: "IT",
   rm: "RM",

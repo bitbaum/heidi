@@ -29,7 +29,10 @@ export function useKeyboardViewport({ pin = false }: { pin?: boolean } = {}) {
       if (viewport.scale > 1.01) return;
       root.style.setProperty("--app-height", `${viewport.height}px`);
       root.style.setProperty("--app-top", `${viewport.offsetTop}px`);
-      if (pin && window.scrollY !== 0) window.scrollTo(0, 0);
+      // Both axes: a keyboard closing under a focused field can leave the
+      // page scrolled sideways as well as up, and a pinned layout has no
+      // scrollbar to bring it back with.
+      if (pin && (window.scrollY !== 0 || window.scrollX !== 0)) window.scrollTo(0, 0);
     };
 
     sync();

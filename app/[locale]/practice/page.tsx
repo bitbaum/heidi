@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { sittingPool } from "@/lib/domain/practice/pool";
+import { CATALOG, sittingPool } from "@/lib/domain/practice/pool";
 import { parseScope } from "@/lib/domain/practice/scope";
 import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
 import { sittingQuery } from "@/lib/domain/practice/sitting";
@@ -16,6 +16,8 @@ import { MeaningQuestion } from "../_components/meaning";
 import { FocusPanel } from "../_components/focus-panel";
 import { PracticeChooser } from "../_components/practice-chooser";
 import { StartCard } from "../_components/session/start-card";
+import { DifficultyControl } from "../_components/session/difficulty";
+import { CourseProgress } from "../_components/session/course-progress";
 import { StreakLine } from "../_components/streak-card";
 import { WarmupInvite } from "../_components/warmup-invite";
 import { MySituations } from "../_components/my-situations";
@@ -148,6 +150,11 @@ export default async function PracticePage({
             }}
           />
 
+          {/* How hard, in one row of three — the learner's own lever, kept
+              per course in this browser. A test is not levelled: it asks what
+              it asks. */}
+          {flow === "practice" && <DifficultyControl t={t.fresh} levels={dict.progressBy.levels} className="mb-6" />}
+
           {/* The questions are on the session screen, not on this page — see
               `session/frame.tsx`. This is the button the chooser configures. */}
           {empty ? (
@@ -164,6 +171,9 @@ export default async function PracticePage({
             />
           )}
         </section>
+
+        {/* How far through the course, from the learner's own answers. */}
+        {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={CATALOG} className="mb-8" />}
 
         {/* Asked once, after the start and never in front of it: which
             language meanings are shown in. Renders nothing in an interface

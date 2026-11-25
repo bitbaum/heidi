@@ -65,6 +65,7 @@ export const de = {
     impressum: "Impressum",
     investors: "Investoren",
     pass: "Heidi bezahlen",
+    languages: "Sprachen der Schweiz",
     groupUse: "Benutzen",
     groupLearn: "Lernen",
     groupPractise: "Üben",
@@ -82,6 +83,9 @@ export const de = {
     langDialect: "Dialekt",
     langOther: "Weitere Sprachen",
     blurbs: {
+      languages: "Was es heute gibt und was geplant ist",
+      settings: "Sprache, Darstellung und deine Daten",
+      aboutHub: "Methode, Blog, Fahrplan und wer dahintersteht",
       home: "Die Startseite",
       chat: "Nachricht einfügen, erklären lassen, antworten",
       situations: "Echte Sätze aus Alltag, Arbeit und Pflege",
@@ -639,7 +643,7 @@ export const de = {
       "Gelesen aus der Kette, die die Anfrage tatsächlich nimmt — nicht aus einem Satz, den jemand einmal aufgeschrieben hat. Darum kann hier kein Modell stehen, das es längst nicht mehr gibt.",
     engineNotes: [
       "Die Reihenfolge ist keine Rangliste. Die Kette ist nach Knappheit geordnet: Wer am wenigsten Kapazität hat, wird zuletzt belastet. Der erste Eintrag ist der mit Platz, nicht der beste.",
-      "Keines dieser Modelle ist die Instanz für Zürichdeutsch. Das ist das Pack. Jede erzeugte Zeile läuft durch eine regelbasierte Prüfung, bevor sie jemand sieht — und diese Prüfung ist selbst kein Modell.",
+      "Keines dieser Modelle ist die Instanz für Zürichdeutsch. Das sind Heidis geprüfte Regeln und Beispiele. Jede erzeugte Zeile läuft durch eine regelbasierte Prüfung, bevor sie jemand sieht — und diese Prüfung ist selbst kein Modell.",
       "Ohne Schlüssel oder ohne Kontingent antwortet die Route mit 503 und sagt das. Sie tut nicht so, als hätte sie eine Antwort.",
     ],
     directionLabel: "Richtung",
@@ -725,6 +729,7 @@ export const de = {
     flowsTitle: "Was wo liegt",
     flowsLead: "Jede Zeile nennt den Speicherort, damit du es selbst nachprüfen kannst.",
     detail: {
+      languageInterest: "E-Mail-Adresse, Sprache, auf Wunsch die Region, die Sprache der Seite und das Datum. Nur um zu sehen, welche Sprache wir als Nächstes bauen, und um dir einmal zu schreiben, wenn es sie gibt. Wird mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
       pictures: "im Browser verkleinert; gespeichert wird nur die Anzahl",
       speakingTranscription: "nur wenn du Hochdeutsch wählst; die Aufnahme bewahren wir nicht auf, die Grammatik wird auf unserem eigenen Server geprüft",
       speakingSuggestion: "nur der Satz, den du bestätigt hast",
@@ -739,6 +744,7 @@ export const de = {
     col: { what: "Was", where: "Wo", who: "Wer es sonst sieht" },
     nobody: "niemand sonst",
     flows: {
+      languageInterest: "«Sag mir Bescheid»: deine Adresse und die Sprache, auf die du wartest",
       draftConversation: "Gespräch ohne Konto",
       savedConversation: "Gespräch mit Konto",
       savedWords: "Gemerkte Wörter",
@@ -762,6 +768,7 @@ export const de = {
       ownKey: "Dein eigener API-Schlüssel",
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
+      difficulty: "Wie schwer du üben willst (deine Wahl)",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",
@@ -1513,8 +1520,8 @@ export const de = {
     revealHint: "Sag die Antwort laut oder im Kopf — dann auflösen.",
     skip: "Überspringen",
     show: "Auflösen",
-    knew: "Gewusst",
-    missed: "Nochmals",
+    knew: "Hatte ich",
+    missed: "Noch nicht",
     next: "Weiter",
     cheers: ["Richtig!", "Genau.", "Sitzt.", "Perfekt.", "Stark."],
     correctIs: "Richtig ist: {answer}",
@@ -1541,9 +1548,9 @@ export const de = {
       openScene: "Ganze Situation",
       practiseScene: "Diese Situation üben",
       practiseWord: "Dieses Wort üben",
-      formDiffers: "Anders als im Pack: ",
+      formDiffers: "Anders als bei Heidi: ",
       houseForm: "«{form}» versteht man auch — hier sagt man «{suggest}».",
-      alsoInPack: "Im Pack steht zusätzlich: {words}",
+      alsoInPack: "Bei Heidi steht zusätzlich: {words}",
       lessonTitle: "Warum",
       listenTitle: "Achte auf",
     },
@@ -1626,7 +1633,7 @@ export const de = {
      * werten. §6 — diese Mundart hat keine festgelegte Rechtschreibung.
      */
     translateLabel: "Auf Züridütsch schreiben",
-    packSays: "Im Pack steht",
+    packSays: "So steht es bei Heidi",
     spellingNote:
       "Züridütsch hat keine festgelegte Rechtschreibung. Anders geschrieben heisst nicht falsch geschrieben — vergleich selbst und entscheide.",
     cardRecognise: "Mundart → Bedeutung",
@@ -1638,13 +1645,19 @@ export const de = {
      * tun die Hände, und wann erfahre ich es. Beide stehen in der URL, damit
      * ein Link «Schreiben, Test» weitergeben kann.
      */
-    modeTitle: "Wie üben?",
+    modeTitle: "Was üben?",
     modeMixed: "Gemischt",
     modeMixedNote: "Alles durcheinander — der normale Weg.",
     modeTap: "Antippen",
     modeTapNote: "Nur auswählen. Keine Tastatur, eine Hand reicht.",
     modeWrite: "Schreiben",
-    modeWriteNote: "Ganze Sätze selbst tippen. Du vergleichst selbst.",
+    modeWriteNote: "Sätze bauen und übersetzen.",
+    modeUnderstand: "Verstehen",
+    modeUnderstandNote: "Hören oder lesen und den Sinn erfassen.",
+    modeWords: "Wörter",
+    modeWordsNote: "Einzelne Wörter und was sie heissen.",
+    modeGrammar: "Grammatik",
+    modeGrammarNote: "Formen, Artikel und Lautregeln.",
     modeCard: "Karten",
     modeCardNote: "Wort vorn, Bedeutung hinten. Am schnellsten.",
 
@@ -1697,7 +1710,7 @@ export const de = {
     scopedTo: "Nur zu: {what}",
     scopeAll: "Alles üben",
     scopeEmpty:
-      "Dazu gibt es noch keine Fragen. Das heisst nicht, dass das Thema unwichtig wäre — nur, dass das Pack dafür noch keine Beispiele hat.",
+      "Dazu gibt es noch keine Fragen. Das heisst nicht, dass das Thema unwichtig wäre — nur, dass Heidi dafür noch keine Beispiele hat.",
     origin: "Das andere ist {origin}.",
     /**
      * Die Personen einer Verbtabelle, in der Sprache der Leserin.
@@ -1728,6 +1741,41 @@ export const de = {
     dueToday: { one: "1 Frage ist heute zum Wiederholen fällig.", few: "{n} Fragen sind heute zum Wiederholen fällig.", many: "{n} Fragen sind heute zum Wiederholen fällig.", other: "{n} Fragen sind heute zum Wiederholen fällig." },
     dueTomorrow: { one: "Morgen wieder fällig: 1 Frage. Heidi fragt, kurz bevor du es vergessen würdest.", few: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest.", many: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest.", other: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest." },
     againTitle: "Nochmals anschauen",
+    /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
+    fresh: {
+      difficultyTitle: "Wie schwer?",
+      easier: "Leichter",
+      fit: "Passend",
+      harder: "Schwerer",
+      levelNow: "Neue Fragen: {level}",
+      tooEasy: "Zu leicht?",
+      tooHard: "Zu schwer?",
+      nowHarder: "Ab jetzt schwerer: {level}.",
+      nowEasier: "Ab jetzt leichter: {level}.",
+      autoHarder: "{n} auf Anhieb richtig — ab jetzt etwas schwerer: {level}.",
+      autoEasier: "Das war viel auf einmal — ab jetzt etwas leichter: {level}.",
+      undo: "Rückgängig",
+      aboutNew: "Neu: {n}",
+      aboutDue: "Wiederholung: {n}",
+      aboutBeyond: "Aus Situationen daneben: {n}",
+      nearlyDone: "Du hast fast alles aus «{what}» gesehen — mit allem weiterüben?",
+      allSeen: "Du hast alles aus «{what}» gesehen. Die Wiederholungen kommen, sobald sie fällig sind.",
+      allSeenPlain: "Hier hast du für heute alles gesehen. Die Wiederholungen kommen, sobald sie fällig sind.",
+      widen: "Mit allem weiterüben",
+      againAnyway: "Trotzdem nochmals",
+      nextRound: "Nächste Runde",
+      newTitle: "Neu in dieser Runde",
+      learnedTitle: "Zum Mitnehmen",
+      learned: "«{dialect}» heisst «{german}».",
+      courseTitle: "Dein Weg durch den Kurs",
+      courseWords: "Wörter getroffen: {n} von {total}",
+      courseScenes: "Situationen angefangen: {n} von {total}",
+      more: "Mehr dazu",
+      misses: ["Nicht ganz.", "Noch nicht.", "Das war es nicht.", "Diesmal nicht."],
+      sameAsHeidi: "Genau so steht es bei Heidi.",
+      spellingOnly: "Nur anders geschrieben — das zählt. Züridütsch hat keine feste Rechtschreibung.",
+      youDecide: "Vergleich die markierten Wörter und entscheide selbst, ob es zählt.",
+    },
     whyTitle: "Warum die Übungen so gebaut sind",
     whyLead:
       "Jede Entscheidung hier lässt sich nachlesen. Wo die Forschung eine Richtung vorgibt und keine Zahl, steht die Zahl als unser Ermessen da — nicht als Befund.",
@@ -2062,7 +2110,7 @@ export const de = {
     masteredGroups: "Wortgruppen",
     masteredScenes: "Situationen",
     masteredNote:
-      "Das sagt etwas über dieses Pack, nicht über Schweizerdeutsch insgesamt. Was hier steht, sitzt — daraus folgt nicht, dass ein Gespräch in Zürich klappt.",
+      "Das sagt etwas über das, was Heidi fragt, nicht über Schweizerdeutsch insgesamt. Was hier steht, sitzt — daraus folgt nicht, dass ein Gespräch in Zürich klappt.",
     recentTitle: "Weitermachen",
     recentEmpty: "Noch keine Gespräche.",
   },
@@ -2455,6 +2503,124 @@ export const de = {
     },
   },
 
+  /** The shell: the menu, the personal page's summary, small shared labels. */
+  shell: {
+    feedback: "Rückmeldung geben",
+    more: "Mehr",
+    moreLead: "Deine Situationen, dein Fortschritt im Einzelnen, deine Wörter, Gespräche und Gruppen",
+    dueBoth: "{n} fällig: {questions}, {words}",
+    questionsShort: {
+      one: "1 Frage",
+      few: "{n} Fragen",
+      many: "{n} Fragen",
+      other: "{n} Fragen",
+    },
+    wordsShort: {
+      one: "1 Wort",
+      few: "{n} Wörter",
+      many: "{n} Wörter",
+      other: "{n} Wörter",
+    },
+    reviewQuestions: {
+      one: "1 Frage wiederholen",
+      few: "{n} Fragen wiederholen",
+      many: "{n} Fragen wiederholen",
+      other: "{n} Fragen wiederholen",
+    },
+    reviewWords: {
+      one: "1 Wort wiederholen",
+      few: "{n} Wörter wiederholen",
+      many: "{n} Wörter wiederholen",
+      other: "{n} Wörter wiederholen",
+    },
+    startRound: "Eine Runde üben",
+    wordsTitle: "Deine Wörter",
+    wordsDue: {
+      one: "1 zum Wiederholen",
+      few: "{n} zum Wiederholen",
+      many: "{n} zum Wiederholen",
+      other: "{n} zum Wiederholen",
+    },
+    wordsNone: "Nichts fällig",
+    wordsOpen: "Wörter ansehen",
+    courseTitle: "Dein Kurs",
+    courseProgress: "{started} von {total} Situationen angefangen",
+    courseSteady: {
+      one: "{n} davon sitzt",
+      few: "{n} davon sitzen",
+      many: "{n} davon sitzen",
+      other: "{n} davon sitzen",
+    },
+    courseOpen: "Alle Situationen",
+    resumeTitle: "Weitermachen",
+    resumeProgress: "{held} von {total} Sätzen sitzen",
+    resumeOpen: "Weiter üben",
+    resumeNone: "Noch nichts angefangen. Such dir eine Situation aus, die du kennst.",
+    resumeStart: "Situation wählen",
+    minutes: "{n} Min.",
+  },
+
+  /**
+   * The languages of Switzerland: the home section, `/languages` and its form.
+   * The STATUS of each language is a fact and lives in `lib/config/languages.ts`.
+   */
+  languages: {
+    title: "Die Sprachen der Schweiz",
+    tagline: "Heidi. Die Sprache, in der du lebst.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz lernt — für Menschen, die hier leben. Heute gibt es eine davon: Zürichdeutsch. Die anderen sind geplant. Wann, wissen wir noch nicht; darum steht hier kein Datum.",
+    homeLead: "Heute lernst du hier Zürichdeutsch. Die anderen Sprachen des Landes sind geplant.",
+    homeCta: "Alle Sprachen ansehen",
+    builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
+    status: {
+      available: "Jetzt verfügbar",
+      planned: "Geplant",
+    },
+    items: {
+      "gsw-zh": {
+        name: "Zürichdeutsch",
+        body: "Verstehen, was in Zürich gesprochen wird, und mitreden: Situationen, Grammatik, Wortschatz und Übungen.",
+      },
+      gsw: {
+        name: "Weitere Schweizer Dialekte",
+        body: "Bern, Basel, Wallis und die anderen Mundarten der Deutschschweiz.",
+      },
+      de: {
+        name: "Hochdeutsch",
+        body: "Die Schriftsprache der Deutschschweiz: für Briefe, Behörden und die Arbeit.",
+      },
+      fr: {
+        name: "Französisch",
+        body: "Die Sprache der Romandie.",
+      },
+      it: {
+        name: "Italienisch",
+        body: "Die Sprache des Tessins und der Bündner Südtäler.",
+      },
+      rm: {
+        name: "Rätoromanisch",
+        body: "Die vierte Landessprache, gesprochen in Graubünden.",
+      },
+    },
+    start: "Jetzt anfangen",
+    notify: "Sag mir Bescheid",
+    honest: "Diese Liste zeigt uns, welche Sprache wir als Nächstes bauen sollen. Das ist kein Versprechen und keine Warteliste mit Termin.",
+    form: {
+      title: "Sag mir Bescheid",
+      lead: "Wir schreiben dir einmal, wenn es die Sprache gibt. Sonst nichts.",
+      language: "Welche Sprache?",
+      email: "Deine E-Mail-Adresse",
+      region: "Kanton oder Region (freiwillig)",
+      regionHint: "Wo du lebst oder hinziehen möchtest.",
+      consent: "Ich bin einverstanden, dass Heidi meine Adresse, die Sprache und die Region speichert — nur um zu sehen, welche Sprache als Nächstes gebaut wird, und um mir einmal zu schreiben, wenn es sie gibt.",
+      submit: "Eintragen",
+      done: "Eingetragen. Wir schreiben dir, wenn es {language} gibt. Eine Bestätigungs-Mail kommt nicht.",
+      privacy: "Was wir speichern",
+      errorEmail: "Das sieht nicht nach einer E-Mail-Adresse aus.",
+      errorConsent: "Ohne dein Einverständnis speichern wir nichts.",
+      errorLater: "Das hat gerade nicht geklappt. Versuch es später nochmals.",
+      errorMany: "Zu viele Versuche. Wart einen Moment.",
+    },
+  },
 };
 
 /**

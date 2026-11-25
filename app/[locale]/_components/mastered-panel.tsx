@@ -43,8 +43,11 @@ export function MasteredPanel({
   t,
   grammarT,
   vocabularyT,
+  sceneTitles,
   locale,
 }: {
+  /** A situation's name by its id: «Am Apéro», never the raw `apero`. */
+  sceneTitles: Readonly<Record<string, string>>;
   t: Dictionary["review"];
   grammarT: Dictionary["grammar"];
   vocabularyT: Dictionary["vocabulary"];
@@ -127,7 +130,7 @@ export function MasteredPanel({
                   href={`${href(locale, "situations")}/${id}`}
                   className="inline-flex min-h-11 items-center wrap-anywhere text-sm text-link underline underline-offset-4 hover:text-accent"
                 >
-                  {id}
+                  {sceneTitles[id] ?? id}
                 </Link>
               </li>
             ))}

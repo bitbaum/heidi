@@ -62,14 +62,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-10",
       tag: "improvement",
-      title: "E-Mails, neu gebaut — Konto löschen löscht wirklich — und eine Erinnerung, die Sie selbst einschalten",
+      title: "E-Mails, neu gebaut — Konto löschen löscht wirklich — und eine Erinnerung, die du selbst einschaltest",
       summary:
-        "Die Mails von Heidi — Adresse bestätigen, Anmeldelink, Passwort — sind gestaltet, mit Dunkelmodus und in Ihrer Sprache. Dazu gibt es eine Erinnerung, die aus ist, bis Sie sie einschalten: eine Mail am Abend, höchstens alle zwei Tage, erst ab fünf fälligen Fragen, und nach drei unbeantworteten keine mehr. Abmelden geht mit einem Tipp.",
+        "Die Mails von Heidi — Adresse bestätigen, Anmeldelink, Passwort — sind gestaltet, mit Dunkelmodus und in deiner Sprache. Dazu gibt es eine Erinnerung, die aus ist, bis du sie einschaltest: eine Mail am Abend, höchstens alle zwei Tage, erst ab fünf fälligen Fragen, und nach drei unbeantworteten keine mehr. Abmelden geht mit einem Tipp.",
       items: [
-        "Nach der Anmeldung fragt Heidi einmal, ob Ihr Fortschritt auf jedes Gerät mitkommen soll.",
+        "Nach der Anmeldung fragt Heidi einmal, ob dein Fortschritt auf jedes Gerät mitkommen soll.",
         "Wer sein Konto löscht, löscht auch Fortschritt, Gespräche, Gruppen-Mitgliedschaften und Einstellungen — nicht nur den Zugang.",
-        "Ein falscher oder alter Link führt nicht mehr in eine leere «404», sondern in Ihrer Sprache zurück zum Start.",
-        "Ihre Situationen kommen mit: ein zweites Gerät fragt nicht nochmals.",
+        "Ein falscher oder alter Link führt nicht mehr in eine leere «404», sondern in deiner Sprache zurück zum Start.",
+        "Deine Situationen kommen mit: ein zweites Gerät fragt nicht nochmals.",
         "Die Bestätigungs-E-Mail sagt, dass das Konto schon funktioniert und wozu die Bestätigung dient.",
         "Im Chat steht der Name des Modells, nicht seine technische Kennung.",
       ],
@@ -94,17 +94,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Eine Folge auf Züridütsch ohne Transkript des Senders lief bisher ohne Fragen. Jetzt gibt es die ersten Minuten auf Hochdeutsch, automatisch und sinngemäss — ausdrücklich nicht der Dialekt, wie er klingt — und dazu Verständnisfragen zum Inhalt.",
       items: [
-        "Eine Sendung, der Sie über den Feed oder eine Podcast-App folgen, wird am Namen beim selben Sender erkannt.",
+        "Eine Sendung, der du über den Feed oder eine Podcast-App folgst, wird am Namen beim selben Sender erkannt.",
       ],
     },
     {
       date: "2026-11-09",
       tag: "feature",
-      title: "Jede Übung kennt ihr Niveau — und Sie sehen, was sitzt",
+      title: "Jede Übung kennt ihr Niveau — und du siehst, was sitzt",
       summary:
-        "Jede Frage weiss, wie weit ihr Züridütsch vom Deutschen weg ist: wie im Deutschen, mit einer Lautregel (Chind, chaufe) oder ganz anders (nöd, öppis, und falsche Freunde wie Estrich). Am Anfang üben Sie vor allem die erste Stufe; sitzt sie, geht es weiter.",
+        "Jede Frage weiss, wie weit ihr Züridütsch vom Deutschen weg ist: wie im Deutschen, mit einer Lautregel (Chind, chaufe) oder ganz anders (nöd, öppis, und falsche Freunde wie Estrich). Am Anfang übst du vor allem die erste Stufe; sitzt sie, geht es weiter.",
       items: [
-        "«Was sitzt» auf Ihrer Seite zählt Ihre Antworten nach dem, was geprüft wurde — Verstehen, Wörter, Lautregeln, Verbformen, Artikel, selber sagen — und nach der Stufe. Zahlen, keine Note.",
+        "«Was sitzt» auf deiner Seite zählt deine Antworten nach dem, was geprüft wurde — Verstehen, Wörter, Lautregeln, Verbformen, Artikel, selber sagen — und nach der Stufe. Zahlen, keine Note.",
       ],
     },
     {
@@ -115,14 +115,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Die angetippte Antwort füllt sich schwarz mit Häkchen oder bekommt einen roten Rahmen mit Kreuz, die richtige wird dann umrandet — in Heidis eigenen zwei Farben. Richtig geht es nach einem Moment von selbst weiter; falsch bleibt die Erklärung stehen.",
       items: [
         "Nie zweimal dieselbe Übung: Fragen, die gleich dringend sind, kommen in zufälliger Reihenfolge, und Antworten, Wortbanken und Zuordnungen stehen jedes Mal anders. Fälliges und Schwaches kommen weiterhin zuerst.",
-        "Neu: «Satz bauen» — die Wörter eines Satzes, den Sie sagen, gemischt und mit einem, das nicht dazugehört — und «Stimmt das?», ein gehörter Satz mit einer Bedeutung daneben, mit einem Tippen beantwortet.",
+        "Neu: «Satz bauen» — die Wörter eines Satzes, den du sagst, gemischt und mit einem, das nicht dazugehört — und «Stimmt das?», ein gehörter Satz mit einer Bedeutung daneben, mit einem Tippen beantwortet.",
         "Erst erkennen, dann selber sagen: Ein Satz kommt zuerst zum Erkennen; sitzt er, kommt er zum Bauen oder Übersetzen zurück.",
       ],
     },
     {
       date: "2026-11-09",
       tag: "feature",
-      title: "Heidi fragt, wofür Sie Schweizerdeutsch brauchen — und übt genau das",
+      title: "Heidi fragt, wofür du Schweizerdeutsch brauchst — und übt genau das",
       summary:
         "Neue Lernende wählen die Situationen, in denen sie wirklich stehen: in der Arztpraxis, im Kindsgi, am Mittagstisch bei der Arbeit. Jeder «Üben»-Knopf übt danach zuerst aus diesen.",
       items: [
@@ -135,12 +135,12 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-09",
       tag: "fix",
-      title: "Ihre E-Mail-Adresse steht nirgends mehr, wo andere sie sehen",
+      title: "Deine E-Mail-Adresse steht nirgends mehr, wo andere sie sehen",
       summary:
-        "Wer sich ohne Anzeigenamen angemeldet hatte — also fast alle, denn danach wird nicht gefragt —, erschien mit der E-Mail-Adresse: bei einem vorgeschlagenen Gesprächsthema, einer Runde, in einer Lerngruppe. Die Themenliste ist ohne Anmeldung lesbar. Jetzt steht dort Ihr Anzeigename oder ein kurzes Kürzel wie «#4F2A»; gespeicherte Adressen wurden ersetzt.",
+        "Wer sich ohne Anzeigenamen angemeldet hatte — also fast alle, denn danach wird nicht gefragt —, erschien mit der E-Mail-Adresse: bei einem vorgeschlagenen Gesprächsthema, einer Runde, in einer Lerngruppe. Die Themenliste ist ohne Anmeldung lesbar. Jetzt steht dort dein Anzeigename oder ein kurzes Kürzel wie «#4F2A»; gespeicherte Adressen wurden ersetzt.",
       items: [
-        "Einen Anzeigenamen wählen Sie unter «Konto».",
-        "Die E-Mails zum Konto (Adresse bestätigen, Anmeldelink, Passwort zurücksetzen) kommen in der Sprache der Seite, auf der Sie waren, statt immer auf Englisch.",
+        "Einen Anzeigenamen wählst du unter «Konto».",
+        "Die E-Mails zum Konto (Adresse bestätigen, Anmeldelink, Passwort zurücksetzen) kommen in der Sprache der Seite, auf der du warst, statt immer auf Englisch.",
         "Die Anmeldung steht jetzt in jeder Kopfzeile, auch auf Seiten, die zuvor ohne sie ausgeliefert werden konnten; auf dem Telefon liegt das schwebende «Üben | Heidi fragen» nicht mehr über den Knöpfen des Anmeldeformulars.",
         "Kanäle und Podcasts: Ein Feed kann nur noch öffentliche Adressen abrufen lassen, ein einzelner fehlerhafter Feed hält die stündliche Aktualisierung der anderen nicht mehr auf, und ein Abschrift-Einfügen ersetzt nie die Abschrift des Herausgebers.",
       ],
@@ -150,9 +150,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "improvement",
       title: "Der Chat ist die Chat-App der ganzen Flotte",
       summary:
-        "«/chat» ist jetzt dieselbe Chat-App wie bei Loki und OrangeCat (chatkits `ChatApp`): Ihre Gespräche liegen auf dem Telefon in einer Schublade und auf dem breiten Bildschirm neben dem Chat, mit Suche und «Heute / Gestern / Früher».",
+        "«/chat» ist jetzt dieselbe Chat-App wie bei Loki und OrangeCat (chatkits `ChatApp`): Deine Gespräche liegen auf dem Telefon in einer Schublade und auf dem breiten Bildschirm neben dem Chat, mit Suche und «Heute / Gestern / Früher».",
       items: [
-        "Neu: ein vorübergehendes Gespräch, das nirgends gespeichert wird; eine Nachricht, die Sie schreiben, während Heidi antwortet, wartet über dem Eingabefeld und geht, wenn sie fertig ist; und das Gespräch, das offen war, ist nach dem Neuladen wieder da.",
+        "Neu: ein vorübergehendes Gespräch, das nirgends gespeichert wird; eine Nachricht, die du schreibst, während Heidi antwortet, wartet über dem Eingabefeld und geht, wenn sie fertig ist; und das Gespräch, das offen war, ist nach dem Neuladen wieder da.",
         "Ohne Anmeldung bleibt die Liste in diesem Browser, und nichts erreicht die Datenbank. Ein Gespräch aus der Heidi-Box oder dem schwebenden Fenster kommt mit; ein älteres wird angeboten, nicht zurückgelegt. «Alles löschen» in den Einstellungen erreicht jedes Gespräch der Liste.",
         "Anhalten wirft die halbe Antwort weiterhin weg — sie war noch nicht auf Zürcher Formen geprüft —, und ein Fehler sagt weiterhin, warum. Die Knöpfe unter einer Antwort («Kürzer», «Wort für Wort») und «Was heisst das?» auf einem markierten Wort schreiben ihren Satz jetzt ins Eingabefeld, statt ihn sofort zu senden.",
         "Später am selben Tag, mit chatkit 0.19: Die Knöpfe unter einer Antwort und «Was heisst das?» senden wieder mit einem Tippen. Jeder Fehler behält seinen eigenen Satz, auch wenn zwei in einem Gespräch stehen; «Erneut versuchen» schickt die Bilder mit; der Satz, dass die Gespräche nur in diesem Browser liegen, steht ohne Anmeldung über der Liste der Gespräche, mit dem Anmelden daneben.",
@@ -165,12 +165,12 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Wer Heidi öffnet, will fast immer etwas Neues fragen: eine Nachricht, die eben eingetroffen ist, ein Wort vom Mittagstisch. Bisher landete man im Gespräch von letzter Woche und musste erst den Weg hinaus suchen. Jetzt öffnet sich ein leeres Gespräch mit bereitem Eingabefeld; das letzte steht darüber als eine Zeile, ein Tippen entfernt.",
       items: [
-        "Was vor weniger als einer halben Stunde noch lief, bleibt, wie es war: Sie fragen etwas, lesen auf einer Grammatikseite weiter und kommen zurück — dasselbe Gespräch. Was älter ist, wird angeboten, nicht zurückgelegt; es wird auch nicht gelöscht. Angemeldet ist es Ihr zuletzt gespeichertes Gespräch.",
+        "Was vor weniger als einer halben Stunde noch lief, bleibt, wie es war: Du fragst etwas, liest auf einer Grammatikseite weiter und kommst zurück — dasselbe Gespräch. Was älter ist, wird angeboten, nicht zurückgelegt; es wird auch nicht gelöscht. Angemeldet ist es dein zuletzt gespeichertes Gespräch.",
         "Das gilt für die Heidi-Box auf der Startseite, das schwebende «Heidi fragen» und «/chat» gleichermassen — alle drei folgen jetzt derselben Regel, und das schwebende Fenster zeigt dieselben Beispiele wie der Chat statt eigener Fragen.",
-        "Die Überschrift des leeren Gesprächs fragt jetzt, was Sie verstehen oder sagen möchten, statt unter dem Knopf «Heidi fragen» noch einmal «Fragen Sie Heidi» zu sagen. Die Symbole oben im schwebenden Fenster (neues Gespräch, Vollbild, Schliessen) sind jetzt 44 Pixel gross.",
-        "Das Gespräch mit Heidi hat jetzt einen Namen: Kopfzeile, Startseite und schwebender Knopf sagen alle «Heidi fragen» (Kopfzeile und Startseite sagten bisher «Schnell chatten» für dasselbe). Auf dem Telefon schiebt sich der schwebende Knopf beim Abwärtsscrollen weg und kommt beim Hinaufscrollen, oben und am Seitenende zurück — er deckt nicht mehr die Zeilen zu, die Sie gerade lesen.",
-        "Ein leeres Eingabefeld hat einen Knopf «Einfügen»: Die meisten ersten Nachrichten sind eine Zeile, die jemand anders geschrieben hat und die Sie gerade kopiert haben. Ein Tippen füllt das Feld (gesendet wird nichts); die Zwischenablage wird nur beim Tippen gelesen, und wo der Browser das nicht erlaubt, erscheint der Knopf gar nicht.",
-        "Die ersten Bildschirme für wen zurückkehrt: In «Mein Bereich» bekommt, wer schon geübt hat, das Aufwärmen nicht mehr als zweiten dunklen Knopf über «Jetzt üben» (es ist eine ruhige Zeile; Neue sehen weiter die Karte), und die leere Überschrift «Weitermachen» über «Noch keine Gespräche» ist weg. Bei «Übungen» steht der Hinweis, wo Ihre Antworten bleiben, jetzt unter dem Startknopf — «Losgehen» ist auf dem Telefon im ersten Bildschirm statt darunter.",
+        "Die Überschrift des leeren Gesprächs fragt jetzt, was du verstehst oder sagen möchtest, statt unter dem Knopf «Heidi fragen» noch einmal «Fragen Sie Heidi» zu sagen. Die Symbole oben im schwebenden Fenster (neues Gespräch, Vollbild, Schliessen) sind jetzt 44 Pixel gross.",
+        "Das Gespräch mit Heidi hat jetzt einen Namen: Kopfzeile, Startseite und schwebender Knopf sagen alle «Heidi fragen» (Kopfzeile und Startseite sagten bisher «Schnell chatten» für dasselbe). Auf dem Telefon schiebt sich der schwebende Knopf beim Abwärtsscrollen weg und kommt beim Hinaufscrollen, oben und am Seitenende zurück — er deckt nicht mehr die Zeilen zu, die du gerade liest.",
+        "Ein leeres Eingabefeld hat einen Knopf «Einfügen»: Die meisten ersten Nachrichten sind eine Zeile, die jemand anders geschrieben hat und die du gerade kopiert hast. Ein Tippen füllt das Feld (gesendet wird nichts); die Zwischenablage wird nur beim Tippen gelesen, und wo der Browser das nicht erlaubt, erscheint der Knopf gar nicht.",
+        "Die ersten Bildschirme für wen zurückkehrt: In «Mein Bereich» bekommt, wer schon geübt hat, das Aufwärmen nicht mehr als zweiten dunklen Knopf über «Jetzt üben» (es ist eine ruhige Zeile; Neue sehen weiter die Karte), und die leere Überschrift «Weitermachen» über «Noch keine Gespräche» ist weg. Bei «Übungen» steht der Hinweis, wo deine Antworten bleiben, jetzt unter dem Startknopf — «Losgehen» ist auf dem Telefon im ersten Bildschirm statt darunter.",
         "Ungleich breite Auswahlknöpfe sind jetzt gleich grosse Felder: In den Einstellungen waren Sprache und Darstellung Knöpfe so breit wie ihr Wort, drei pro Zeile und einer übrig; jetzt ein gleichmässiges Raster. Die Sprachliste im Seitenfuss bekam auf dem Telefon nur eine halbe Spalte und trennte «Schwiizerdütsch» und «Rumantsch» mitten im Wort; sie hat jetzt die ganze Breite.",
         "Bei «Die wichtigsten Wörter» steht der Knopf, der die nächsten zehn Wörter lernen lässt, auf dem Telefon im ersten Bildschirm — über den zehn Wörtern statt zehn Zeilen darunter (auf einem breiten Bildschirm bleibt er unter der Liste).",
       ],
@@ -178,15 +178,15 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-10-22",
       tag: "feature",
-      title: "Ihre Kanäle: YouTube schauen, verstehen, gefragt werden",
+      title: "Deine Kanäle: YouTube schauen, verstehen, gefragt werden",
       summary:
-        "Unter «Ihre Kanäle» folgen Sie YouTube-Kanälen, die Sie ohnehin schauen — per Link, Video-Link oder @Name, oder aus dem Verzeichnis unter «Hören». Heidi liest die Kanäle stündlich, zeigt, was seit Ihrem letzten Besuch neu ist, und sagt Ihrem Telefon Bescheid, wenn Sie Benachrichtigungen einschalten. Zu jedem Video gibt es dann Fragen: eine vor dem ersten Hören, drei bis fünf danach, jede falsche Antwort mit der Stelle, an der es gesagt wurde.",
+        "Unter «Deine Kanäle» folgst du YouTube-Kanälen, die du ohnehin schaust — per Link, Video-Link oder @Name, oder aus dem Verzeichnis unter «Hören». Heidi liest die Kanäle stündlich, zeigt, was seit deinem letzten Besuch neu ist, und sagt deinem Telefon Bescheid, wenn du Benachrichtigungen einschaltest. Zu jedem Video gibt es dann Fragen: eine vor dem ersten Hören, drei bis fünf danach, jede falsche Antwort mit der Stelle, an der es gesagt wurde.",
       items: [
         "Das Transkript sind die Untertitel der Plattform — und es steht jedes Mal dabei, ob vom Sender, automatisch («bei Mundart oft falsch») oder von Hand eingefügt. Gibt YouTube einem Server das Transkript nicht heraus, zeigt der Bildschirm die drei Schritte zum Kopieren aus YouTubes eigenem Transkript-Fenster.",
         "Die Fragen schreibt das Modell einmal pro Video aus dem Transkript; jede wird gegen das Transkript geprüft, bevor jemand sie sieht, und alle, die dem Kanal folgen, bekommen dieselben. Keine Note: eine Zahl mit Nenner und die Stellen zum Nachhören.",
         "Podcasts gehören dazu: Der Feed eines Podcasts wird gelesen wie der eines Kanals, die Seite des Senders oder ein Apple-Podcasts-Link führt dorthin, und unter «Hören» hat jeder Podcast und jeder YouTube-Kanal einen Knopf «Folgen». Eine Folge läuft im Player des Browsers, mit fünf Sekunden zurück und 0,75×. Gibt der Sender kein Transkript mit, hört Heidi die ersten Minuten selbst mit — gekennzeichnet als automatisch, und nie bei Mundart, wo die Erkennung übersetzen statt mitschreiben würde.",
         "Behoben, gefunden beim angemeldeten Durchgang: Jede angemeldete Seite zeigte den abgemeldeten Zustand — das Konto-Paket gab Seiten den Nutzer ohne die Kennung, an der sie hängen, den API-Routen aber mit. Deshalb baten «Mein Bereich» und «Ihre Kanäle» ums Anmelden, während das Folgen selbst funktionierte. Ein Leser für beide (accountkit 0.5.2).",
-        "Folgen läutet beim nächsten Video, nie bei den letzten fünfzehn, und nichts hier mahnt ans Üben. Was Sie geantwortet haben, bleibt in Ihrem Browser; auf dem Server liegt nur, welchen Kanälen Sie folgen — nachlesbar unter «Datenschutz».",
+        "Folgen läutet beim nächsten Video, nie bei den letzten fünfzehn, und nichts hier mahnt ans Üben. Was du geantwortet hast, bleibt in deinem Browser; auf dem Server liegt nur, welchen Kanälen du folgst — nachlesbar unter «Datenschutz».",
       ],
     },
     {
@@ -250,7 +250,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Unter dem Chat steht neu «Was Heidi löst»: konkrete Momente, zuerst die einer Person, dann die einer Stadt — jeder mit dem, was Heidi heute dagegen tut, und einem Link auf die Seite, die es tut.",
       items: [
-        "Für Sie: der Gruppenchat in Mundart, der Mittagstisch, der Kindsgi, die Arztpraxis, die Gemeinde und das Nein, das nicht Nein heisst.",
+        "Für dich: der Gruppenchat in Mundart, der Mittagstisch, der Kindsgi, die Arztpraxis, die Gemeinde und das Nein, das nicht Nein heisst.",
         "Für alle: das Gespräch, das ins Hochdeutsche wechselt, Pflegeheime, Arbeitsplätze, Medien, die niemand als Mundart oder Hochdeutsch bezeichnet, und Lernende, die nicht prüfen können, was man ihnen beibringt.",
         "Jeder Link führt auf eine Seite, die es gibt; ein Test hält das fest, in allen sieben Sprachen.",
       ],
@@ -264,10 +264,10 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Auf der Züridütsch-Seite wird jetzt auch die Erklärung geprüft, nicht nur der Satz zum Schicken.",
         "Fällt eine Antwort durch, fragt Heidi einmal nach — mit den beanstandeten Formen beim Namen — und nimmt die sauberere Antwort.",
-        "Ein beanstandeter Satz steht nicht mehr unter «Das können Sie schicken» und hat keinen Kopieren-Knopf.",
+        "Ein beanstandeter Satz steht nicht mehr unter «Das kannst du schicken» und hat keinen Kopieren-Knopf.",
         "Die Prüfung erkennt neu «stöh» und «göh» (Berner Mehrzahl; Zürich sagt stönd, gönd) und doppelte Artikel wie «d'Le Bilan».",
         "Unter der Antwort steht das Modell, das wirklich geantwortet hat — nicht das erste in der Liste.",
-        "Wörter aus Ihrer eigenen Frage werden nicht mehr als Vokabeln zurückgegeben.",
+        "Wörter aus deiner eigenen Frage werden nicht mehr als Vokabeln zurückgegeben.",
         "Heidi fragt für Zürichdeutsch zuerst Gemini: Im Vergleich auf Heidis eigenen Fragen schrieb das bisher erste Modell den Namen der Mundart falsch und verwechselte, wer wen fragt.",
       ],
     },
@@ -369,7 +369,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Die Seite zeigte alle 226 Wörter mit je bis zu siebzehn Szenenlinks und sagte nie, welches Wort zählt oder ob man es schon kann. Jetzt stehen zuoberst die zehn Wörter, die am meisten bringen, und ein Knopf, der genau diese übt.",
       items: [
         "Die Reihenfolge ist gemessen: Zuerst kommen Wörter, die man in den Situationen oft hört und vom Deutschen her nicht erraten kann; Wörter, die fast wie Deutsch klingen, kommen zuletzt; falsche Freunde gehen bei Gleichstand vor.",
-        "Bei jedem Wort steht, ob es neu ist, am Lernen oder sitzt, abgeleitet aus Ihren Übungsantworten und gemerkten Wörtern.",
+        "Bei jedem Wort steht, ob es neu ist, am Lernen oder sitzt, abgeleitet aus deinen Übungsantworten und gemerkten Wörtern.",
         "Einträge öffnen sich auf Wunsch mit Beispielsatz, Formen, den Situationen, in denen das Wort vorkommt, «Nur dieses Wort üben» und «Im Satz zeigen». Die Suche übersieht Akzente und Schreibweisen: hardopfel findet Härdöpfel.",
       ],
     },
@@ -390,11 +390,11 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "fix",
       title: "Heidi fragen, warum — und keine Fragen mehr ohne Züridütsch",
       summary:
-        "Unter jeder Antwort beim Üben und Aufwärmen steht jetzt «Heidi fragen, warum»: Die Frage, die richtige Antwort und Ihre eigene gehen an Heidi, und der Chat öffnet sich über der Übung.",
+        "Unter jeder Antwort beim Üben und Aufwärmen steht jetzt «Heidi fragen, warum»: Die Frage, die richtige Antwort und deine eigene gehen an Heidi, und der Chat öffnet sich über der Übung.",
       items: [
         "Beim Schreiben wird ein Wort in anderer Form neben dem aus dem Pack genannt («Anders als im Pack: schlof – schlaft»). Andere Schreibweisen werden weiterhin nie genannt. «D'Chatz» gilt als zwei Wörter; «Chatz» wird nicht mehr als fehlend gemeldet.",
         "«Welcher Artikel?» wird nur noch gefragt, wo der Zürcher Artikel vom deutschen abweicht (s Tram, s Billett, s Grosi, s Säckli, d Chilbi). Bei «s Ässe» genügte es, «das Essen» zu kennen.",
-        "Ein gemerktes Wort kam mit dem Satz wieder, aus dem es stammte, auch wenn das Ihre englische Frage war. Jetzt steht darunter immer ein Satz, der das Wort enthält, auch bei früher gemerkten Wörtern.",
+        "Ein gemerktes Wort kam mit dem Satz wieder, aus dem es stammte, auch wenn das deine englische Frage war. Jetzt steht darunter immer ein Satz, der das Wort enthält, auch bei früher gemerkten Wörtern.",
         "Im dunklen Modus waren der schwebende Knopf «Üben | Heidi fragen» und das Profilbild weiss, und hinter Dialogen und offenen Menüs lag ein weisser Schleier. Beides bleibt jetzt dunkel.",
       ],
     },
@@ -406,9 +406,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Auf der Chat-Seite öffneten sich die Menüs im Kopf (Lernen, Üben, Über Heidi) unsichtbar: unter dem unteren Bildschirmrand und hinter der Gesprächsliste, am Computer, hell wie dunkel. Sie liegen jetzt immer obenauf. Die Sprachwahl steht links vom Konto.",
       items: [
         "Jedes aufklappbare Element der Website wird jetzt bei jeder Änderung automatisch geöffnet und geprüft, ob es sichtbar und zuoberst ist, am Computer und am Handy, hell und dunkel.",
-        "«Mein Bereich» beginnt mit «Heute»: Ihre Serie, wie viele Fragen und Wörter fällig sind, «Jetzt üben» und «Mit Heidi chatten», darunter das Wochenziel.",
-        "Was Sie üben und schon können, erscheint erst, wenn es etwas zu zeigen gibt. Vorher waren es sechs leere Kästen mit «Noch nichts».",
-        "Ihre Wörter sind ein Abschnitt; Gespräche und Lerngruppen stehen am Computer nebeneinander. Die Sprungleiste links und der doppelte Chat-Knopf am Ende sind weg.",
+        "«Mein Bereich» beginnt mit «Heute»: Deine Serie, wie viele Fragen und Wörter fällig sind, «Jetzt üben» und «Mit Heidi chatten», darunter das Wochenziel.",
+        "Was du übst und schon kannst, erscheint erst, wenn es etwas zu zeigen gibt. Vorher waren es sechs leere Kästen mit «Noch nichts».",
+        "Deine Wörter sind ein Abschnitt; Gespräche und Lerngruppen stehen am Computer nebeneinander. Die Sprungleiste links und der doppelte Chat-Knopf am Ende sind weg.",
       ],
     },
     {
@@ -416,7 +416,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "fix",
       title: "Kein Test aus zwei Fragen, keine Fragen ohne Züridütsch",
       summary:
-        "Ein Test zu «Bsitz andersume» hatte zwei Fragen, egal welche Zeit Sie wählten: Das Thema hat nur zwei Fragen, die sich prüfen lassen. Einen Test gibt es jetzt nur ab zehn solchen Fragen, sonst wird geübt.",
+        "Ein Test zu «Bsitz andersume» hatte zwei Fragen, egal welche Zeit du wähltest: Das Thema hat nur zwei Fragen, die sich prüfen lassen. Einen Test gibt es jetzt nur ab zehn solchen Fragen, sonst wird geübt.",
       items: [
         "Bei «Annas Schwester kommt auch noch» nannten die falschen Antworten eine andere Person, liessen die Schwester weg oder sagten «nöd». Die richtige fand man, indem man das Deutsche verglich. Jetzt kommen in allen Antworten Anna und ihre Schwester vor, und nur «de Anna ihri» sagt, wer kommt.",
         "Ebenso bei «Herrn Meiers Zimmer» und den beiden «wo»-Fragen, deren falsche Antworten «wo» jetzt als Frage nach dem Ort lesen.",
@@ -426,14 +426,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-09-30",
       tag: "feature",
-      title: "Fragen kommen wieder, bevor Sie sie vergessen",
+      title: "Fragen kommen wieder, bevor du sie vergisst",
       summary:
         "Jede Frage hat jetzt ihr eigenes Datum, an dem sie wiederkommt: nach der ersten richtigen Antwort morgen, dann nach 3, 7, 16 und 35 Tagen, nach einem Fehler wieder morgen. Eine Übung beginnt mit den fälligen Fragen und bringt dann neue.",
       items: [
-        "Bisher kam eine einmal richtig beantwortete Frage nie gezielt wieder; nur Ihre gespeicherten Wörter hatten einen Plan.",
+        "Bisher kam eine einmal richtig beantwortete Frage nie gezielt wieder; nur deine gespeicherten Wörter hatten einen Plan.",
         "Die Übungsseite sagt, wie viele Fragen heute fällig sind, das Ende einer Übung, wie viele morgen wiederkommen.",
         "Üben und Aufwärmen zählen, der Test nicht. Es zählt nur die erste Antwort in einer Übung.",
-        "Gespeichert im Browser, auf der Datenschutzseite aufgeführt, in den Einstellungen löschbar und mit Ihren anderen Geräten abgeglichen, wenn der Abgleich eingeschaltet ist.",
+        "Gespeichert im Browser, auf der Datenschutzseite aufgeführt, in den Einstellungen löschbar und mit deinen anderen Geräten abgeglichen, wenn der Abgleich eingeschaltet ist.",
       ],
     },
     {
@@ -441,10 +441,10 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Üben mit einem Tippen, von jeder Seite",
       summary:
-        "Unten rechts steht neben «Heidi fragen» jetzt «Üben». Ein Tippen öffnet die Übung zu der Seite, auf der Sie sind: auf «Beim Arzt» die Sätze und Wörter aus dieser Situation, auf einem Grammatikthema dieses Thema, sonst alles gemischt. Schliessen bringt Sie auf dieselbe Seite zurück, an dieselbe Stelle.",
+        "Unten rechts steht neben «Heidi fragen» jetzt «Üben». Ein Tippen öffnet die Übung zu der Seite, auf der du bist: auf «Beim Arzt» die Sätze und Wörter aus dieser Situation, auf einem Grammatikthema dieses Thema, sonst alles gemischt. Schliessen bringt dich auf dieselbe Seite zurück, an dieselbe Stelle.",
       items: [
         "Bisher waren es vier Schritte: bis zum Knopf unter der Situation scrollen, tippen, auf der Übungsseite noch einmal scrollen und «Losgehen» tippen.",
-        "Worüber und wie Sie üben, ändern Sie in der Übung selbst: Tippen Sie oben auf den Namen der Übung. Karten, Schreiben, Test oder alles gemischt, ohne die Übung zu verlassen.",
+        "Worüber und wie du übst, änderst du in der Übung selbst: Tipp oben auf den Namen der Übung. Karten, Schreiben, Test oder alles gemischt, ohne die Übung zu verlassen.",
         "Eine Situation fragt jetzt auch die Wörter ab, die darin gesagt werden, nicht nur die Sätze.",
         "Alle «Üben»-Links (Grammatik, Situationen, Wortschatz, Wiederholung, Startseite) öffnen die Übung direkt, statt zuerst die Übungsseite.",
       ],
@@ -456,8 +456,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Übungen, Test und Aufwärmen laufen nicht mehr als Kasten mitten auf einer Seite. «Losgehen» öffnet einen Bildschirm nur mit der Übung: oben Schliessen und ein Fortschrittsbalken, in der Mitte die Frage, unten die Antwortknöpfe, dort wo der Daumen ist. Kein Seitenkopf, keine Fusszeile und nichts über der Frage, das sie verschieben könnte.",
       items: [
-        "Wer mittendrin schliesst, verliert nichts: Öffnen Sie dieselbe Übung innerhalb von 12 Stunden wieder, geht es dort weiter, wo Sie aufgehört haben. Der Knopf auf der Übungsseite sagt es («Weitermachen — Frage 4 von 8»). Gespeichert nur im Browser.",
-        "Auf der Übungsseite wählen Sie jetzt, was Sie üben; die Seite zum Aufwärmen erklärt es und startet es. Links von Grammatik, Situationen und Wortgruppen öffnen dieselben Übungen wie bisher.",
+        "Wer mittendrin schliesst, verliert nichts: Öffne dieselbe Übung innerhalb von 12 Stunden wieder, geht es dort weiter, wo du aufgehört hast. Der Knopf auf der Übungsseite sagt es («Weitermachen — Frage 4 von 8»). Gespeichert nur im Browser.",
+        "Auf der Übungsseite wählst du jetzt, was du übst; die Seite zum Aufwärmen erklärt es und startet es. Links von Grammatik, Situationen und Wortgruppen öffnen dieselben Übungen wie bisher.",
         "Die Uhr des Tests steht oben in der Leiste. Auf dem Computer ist der Bildschirm derselbe, zentriert, mit den Knöpfen unten.",
         "Behoben: «Gewusst» auf einer Karte übersprang die nächste Frage. Die Karte meldete ihre Antwort doppelt, wurde doppelt gezählt, und die Übung sprang zwei Fragen weiter. Ein Tippen ist jetzt eine Antwort.",
       ],
@@ -470,7 +470,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Nach jeder Antwort rutschte die nächste Frage an eine andere Stelle, und man musste zurückscrollen. Über der Frage wuchsen die Serie und «Woran Sie arbeiten» mit jeder Antwort, und das iPhone schiebt dann die ganze Seite. Jetzt läuft eine Übung auf dem Handy im Vollbild, wie in einer App, und jede neue Frage beginnt oben.",
       items: [
         "Übungen, Test, Aufwärmen und der Chat auf der Startseite öffnen sich auf dem Handy über den ganzen Bildschirm. «Verkleinern» bringt sie zurück in die Seite, ohne dass Antworten oder Gespräch verloren gehen; «Im Vollbild weiter» öffnet sie wieder.",
-        "Im Chat steht das Eingabefeld unten am Bildschirm. Ein gespeichertes Gespräch öffnet sich erst, wenn Sie schreiben, nicht schon beim Laden der Startseite.",
+        "Im Chat steht das Eingabefeld unten am Bildschirm. Ein gespeichertes Gespräch öffnet sich erst, wenn du schreibst, nicht schon beim Laden der Startseite.",
         "Auf dem Computer bleibt alles in der Seite. Beginnt eine neue Frage oberhalb des sichtbaren Bereichs, scrollt die Seite zu ihr.",
         "Die Sprachauswahl zeigt für Schwiizerdütsch «CH» statt «GSW». «GSW» ist der Sprachcode aus der Adresse und sah im Kopf der Seite wie ein Fehler aus.",
       ],
@@ -478,20 +478,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-09-30",
       tag: "feature",
-      title: "Aufwärmen: Wie viel Züridütsch verstehen Sie schon?",
+      title: "Aufwärmen: Wie viel Züridütsch verstehst du schon?",
       summary:
-        "Acht Zürcher Sätze in zwei Minuten, ohne Note und ohne Niveau. Danach sehen Sie, welche Situationen Sie schon verstehen und wo sich der Anfang lohnt.",
+        "Acht Zürcher Sätze in zwei Minuten, ohne Note und ohne Niveau. Danach siehst du, welche Situationen du schon verstehst und wo sich der Anfang lohnt.",
       items: [
-        "Die Sätze werden schwieriger, solange Sie mithalten, und leichter nach einem Fehler. Nach jeder Antwort steht das Wort, an dem der Satz hängt.",
-        "Die Antworten fliessen in Ihre Übungen ein: Die erste Übung beginnt dort, wo das Aufwärmen die Lücken gefunden hat.",
+        "Die Sätze werden schwieriger, solange du mithältst, und leichter nach einem Fehler. Nach jeder Antwort steht das Wort, an dem der Satz hängt.",
+        "Die Antworten fliessen in deine Übungen ein: Die erste Übung beginnt dort, wo das Aufwärmen die Lücken gefunden hat.",
         "Wer auch die Sätze zwischen den Zeilen versteht, bekommt das Angebot, die Seite auf Schwiizerdütsch zu lesen. Ein Nein wird nicht wiederholt.",
-        "Angeboten auf der Startseite, im eigenen Bereich (bis Sie es gemacht haben) und bei den Übungen. Gespeichert nur in Ihrem Browser.",
+        "Angeboten auf der Startseite, im eigenen Bereich (bis du es gemacht hast) und bei den Übungen. Gespeichert nur in deinem Browser.",
       ],
     },
     {
       date: "2026-09-30",
       tag: "fix",
-      title: "Heidi antwortet auf das, was Sie zuletzt geschrieben haben",
+      title: "Heidi antwortet auf das, was du zuletzt geschrieben hast",
       summary:
         "Nach drei Antworten zu «Le Bilan» fragte jemand «Pire» — und bekam einen vierten Satz über «Le Bilan», zweimal. Der Chat gab dem Modell das ganze Gespräch als eine Liste, ohne zu sagen, welche Nachricht die Frage ist. Jetzt steht die neue Nachricht für sich, und ein einzelnes Wort gilt als Frage nach genau diesem Wort.",
       items: [
@@ -511,10 +511,10 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Schwiizerdütsch steht jetzt zuoberst in der Sprachauswahl. Wer die Seite auf Schwiizerdütsch liest, bekommt Heidis Erklärungen auch in gespeicherten Gesprächen auf Züridütsch — bisher behielten sie die Sprache, in der sie begonnen hatten.",
       items: [
         "Sprachauswahl, Fusszeile und Einstellungen zeigen die Sprachen in derselben Reihenfolge: zuerst die Mundart, dann die vier Landessprachen, dann Englisch und Russisch.",
-        "Ein Gespräch folgt der Sprache der Seite, von der aus Sie schreiben — nicht der, in der es begonnen hat.",
+        "Ein Gespräch folgt der Sprache der Seite, von der aus du schreibst — nicht der, in der es begonnen hat.",
         "Die Beschriftungen der Vorschläge («Wärmer», «Chürzer») und der Ton kommen aus dem Wörterbuch, statt als Englisch des Modells zu erscheinen («warmer», «shorter», «bridge»).",
-        "Die Übersetzung unter einem Vorschlag steht in Ihrer Sprache; wer Schwiizerdütsch liest, bekommt unter einer Mundartzeile keine. Im Test mit dem echten Modell: vorher englische Übersetzungen in 2 von 2 Antworten mit Übersetzung, nachher in keiner von 4.",
-        "Angemeldet folgt Ihnen die gewählte Sprache auf jedes Gerät: Nach dem Anmelden öffnet sich die Seite in der Sprache, die Sie zuletzt gewählt haben. Deutsch bleibt der Standard für alle anderen.",
+        "Die Übersetzung unter einem Vorschlag steht in deiner Sprache; wer Schwiizerdütsch liest, bekommt unter einer Mundartzeile keine. Im Test mit dem echten Modell: vorher englische Übersetzungen in 2 von 2 Antworten mit Übersetzung, nachher in keiner von 4.",
+        "Angemeldet folgt dir die gewählte Sprache auf jedes Gerät: Nach dem Anmelden öffnet sich die Seite in der Sprache, die du zuletzt gewählt hast. Deutsch bleibt der Standard für alle anderen.",
       ],
     },
     {
@@ -562,14 +562,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-09-26",
       tag: "improvement",
-      title: "Das stärkste Modell, das Ihr Schlüssel kann",
+      title: "Das stärkste Modell, das dein Schlüssel kann",
       summary:
         "Wer einen eigenen API-Schlüssel mitbringt, fügt ihn ein — Heidi prüft ihn sofort und zeigt die Modelle, die er erreicht, das stärkste vorausgewählt.",
       items: [
         "Zehn Anbieter statt fünf, neu auch Anthropic, Google Gemini, Mistral, xAI und Cerebras.",
         "Die Prüfung kostet nichts mehr: Heidi fragt den Anbieter, welche Modelle der Schlüssel kann, statt eine Probeanfrage zu bezahlen.",
         "Klappt es nicht, steht dort, was der Anbieter meldet — etwa ein leeres Guthaben. «Nicht erreichbar» heisst nicht «falscher Schlüssel».",
-        "Der Schlüssel bleibt wie bisher nur in Ihrem Browser.",
+        "Der Schlüssel bleibt wie bisher nur in deinem Browser.",
       ],
     },
     {
@@ -613,14 +613,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-09-25",
       tag: "feature",
-      title: "Ihr Fortschritt auf allen Geräten, und ein Nachweis pro Situation",
+      title: "Dein Fortschritt auf allen Geräten, und ein Nachweis pro Situation",
       summary:
-        "Angemeldet können Sie in den Einstellungen «Fortschritt auf allen Geräten» einschalten: Übungen, Serie und gemerkte Wörter sind dann auf Handy und Laptop dieselben. Wer eine Situation sicher versteht, kann dafür einen Nachweis ausstellen lassen.",
+        "Angemeldet kannst du in den Einstellungen «Fortschritt auf allen Geräten» einschalten: Übungen, Serie und gemerkte Wörter sind dann auf Handy und Laptop dieselben. Wer eine Situation sicher versteht, kann dafür einen Nachweis ausstellen lassen.",
       items: [
-        "Ausgeschaltet — so ist es, bis Sie es ändern — bleibt alles in Ihrem Browser.",
+        "Ausgeschaltet — so ist es, bis du es änderst — bleibt alles in deinem Browser.",
         "Jedes Gerät zählt nur, was auf ihm geübt wurde; angezeigt wird die Summe. So wird nie etwas doppelt gezählt.",
         "Ein gelöschtes gemerktes Wort bleibt gelöscht, auch auf den anderen Geräten.",
-        "Der Nachweis wird auf dem Server aus Ihrem abgeglichenen Fortschritt ausgestellt, nach denselben Regeln wie die Anzeige auf der Situationsseite. Er hat eine eigene Seite, die jede Person mit dem Link prüfen kann — ohne Ihren Namen.",
+        "Der Nachweis wird auf dem Server aus deinem abgeglichenen Fortschritt ausgestellt, nach denselben Regeln wie die Anzeige auf der Situationsseite. Er hat eine eigene Seite, die jede Person mit dem Link prüfen kann — ohne deinen Namen.",
         "Ausschalten entfernt die Kopie dieses Geräts vom Server; «Alles Abgeglichene löschen» entfernt alles.",
       ],
     },
@@ -633,7 +633,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "19 Situationen mit zusammen 390 Sätzen, vorher 14 mit 140.",
         "«Wenn Nein nicht Nein heisst»: «Mer chönnt sich das überlegge», «Das isch ächli schwierig» — und was man darauf sagt.",
-        "Neue Sätze stehen hinten an; was Sie schon geübt haben, bleibt dort, wo es war.",
+        "Neue Sätze stehen hinten an; was du schon geübt hast, bleibt dort, wo es war.",
         "Jede Übersetzung wird jetzt auch auf Schweizer Hochdeutsch geprüft: «das Velo», nicht «das Fahrrad».",
       ],
     },
@@ -642,11 +642,11 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Mitreden beim Fahrplan und bei jeder Änderung",
       summary:
-        "Bei jedem Punkt des Fahrplans können Sie sagen, ob Sie ihn brauchen, und darunter kommentieren. Was fehlt, schlagen Sie vor. Unter jeder Änderung hier können Sie etwas sagen. Ein Konto brauchen Sie dafür nicht.",
+        "Bei jedem Punkt des Fahrplans kannst du sagen, ob du ihn brauchst, und darunter kommentieren. Was fehlt, schlägst du vor. Unter jeder Änderung hier kannst du etwas sagen. Ein Konto brauchst du dafür nicht.",
       items: [
         "Pro Browser zählt eine Stimme pro Punkt; ein zweiter Klick nimmt sie zurück.",
-        "Ein Vorschlag, den es ähnlich schon gibt, wird Ihnen gezeigt, bevor Sie ihn senden — mit «Ich auch» statt einer zweiten Zeile.",
-        "Gespeichert wird nur, was Sie schreiben, mit einem zufälligen Schlüssel Ihres Browsers — nicht, wer Sie sind. Die Datenschutzseite führt es auf.",
+        "Ein Vorschlag, den es ähnlich schon gibt, wird dir gezeigt, bevor du ihn sendest — mit «Ich auch» statt einer zweiten Zeile.",
+        "Gespeichert wird nur, was du schreibst, mit einem zufälligen Schlüssel deines Browsers — nicht, wer du bist. Die Datenschutzseite führt es auf.",
       ],
     },
     {
@@ -667,18 +667,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Serien und ein Wochenziel",
       summary:
-        "Mein Bereich zeigt jetzt, wie viele Tage in Folge Sie geübt haben, Ihren Bestwert und ein Wochenziel, das Sie selbst wählen.",
+        "Mein Bereich zeigt jetzt, wie viele Tage in Folge du geübt hast, deinen Bestwert und ein Wochenziel, das du selbst wählst.",
       items: [
         "Ein verpasster Tag wird automatisch überbrückt; alle sieben Tage kommt eine Überbrückung dazu.",
         "Endet eine Serie, steht dort «Heute anfangen» neben dem Bestwert — kein «verloren».",
         "Das Wochenziel: 1 bis 7 Tage, Vorgabe 3. Über jeder Übung steht der Stand in einer Zeile.",
-        "Alles bleibt in Ihrem Browser.",
+        "Alles bleibt in deinem Browser.",
       ],
     },
     {
       date: "2026-09-22",
       tag: "feature",
-      title: "Üben ist jetzt etwas, das Sie wählen",
+      title: "Üben ist jetzt etwas, das du wählst",
       summary:
         "Tippen war überall und Karten gab es nicht. Beides ist jetzt eine eigene Übungsart, und dazu kam ein Test, der erst am Schluss etwas sagt.",
       items: [
@@ -719,14 +719,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Grammatik, Wortschatz und Situationen waren zum Lesen da. Jetzt führt jede Seite in Übungen, die genau bei ihrem Thema bleiben.",
       items: [
         "Jedes Grammatikthema hat eine eigene Seite und einen Knopf, der nur dieses Thema übt.",
-        "Heidi merkt sich, welche Themen und Wörter Ihnen Mühe machen, und zieht sie vor.",
+        "Heidi merkt sich, welche Themen und Wörter dir Mühe machen, und zieht sie vor.",
         "Der Stoff wuchs deutlich: 11 Grammatikthemen, 83 Wörter, 14 Szenen.",
       ],
     },
     {
       date: "2026-09-20",
       tag: "feature",
-      title: "Wo Sie es brauchen: sechs Szenen aus einer Schicht",
+      title: "Wo du es brauchst: sechs Szenen aus einer Schicht",
       summary:
         "Übergabe, Morgen, Schmerz, Essen, Abend, Besuch — Sätze, wie sie in der Pflege wirklich fallen, maschinell auf Zürcher Formen geprüft.",
       items: [
@@ -739,7 +739,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Ein Ort, um den Mund aufzumachen",
       summary:
-        "Nehmen Sie sich auf und sehen Sie, was die Aufnahme tatsächlich zeigt: Sprechzeit, Pausen, und welche Wörter aus einer anderen Mundart stammen.",
+        "Nimm dich auf und sieh, was die Aufnahme tatsächlich zeigt: Sprechzeit, Pausen, und welche Wörter aus einer anderen Mundart stammen.",
       items: [
         "Keine Note für die Aussprache. Das kann heute niemand ehrlich messen, und eine Zahl wäre eine Behauptung über einen Menschen.",
         "Auf Züridütsch wird bewusst nicht transkribiert: kein System schreibt diese Mundart zuverlässig auf.",
@@ -750,7 +750,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Was ein Computer mit Schweizerdeutsch kann — mit Zahlen",
       summary:
-        "Korpora, Worterkennungsraten, Sprachsynthese und Sprachmodelle, jedes mit Quelle. Damit Sie unsere Behauptungen dagegen prüfen können.",
+        "Korpora, Worterkennungsraten, Sprachsynthese und Sprachmodelle, jedes mit Quelle. Damit du unsere Behauptungen dagegen prüfen kannst.",
       items: [
         "Die beste nachprüfbare Wortfehlerrate liegt bei 12,1 % — und diese Gewichte sind nicht veröffentlicht.",
         "Fast jedes Zürcher Korpus ist forschungslizenziert oder hat eine strittige Lizenz.",
@@ -770,7 +770,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       date: "2026-09-10",
       tag: "platform",
       title: "Heidi fängt an",
-      summary: "Ein Feld auf einer Seite: fügen Sie eine echte Nachricht ein und bekommen Sie sie erklärt.",
+      summary: "Ein Feld auf einer Seite: füg eine echte Nachricht ein und bekomm sie erklärt.",
       items: [
         "Vier deterministische Wächter zwischen Modell und Lernender, weil genau diese Person die Arbeit nicht prüfen kann.",
         "Jede erzeugte Zeile geht durch das Varietäten-Gate, bevor sie jemand sieht.",

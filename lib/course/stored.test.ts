@@ -6,6 +6,7 @@ import { COURSE_STORES, decodeByCourse, legacyKeyOf, readStored, valueFor, type 
 import { createCourseStore, type KeyValue } from "../browser/course-store.ts";
 import { declaredKeys } from "../browser/stores.ts";
 import { decodeModel } from "../domain/practice/model.ts";
+import { decodeDifficulty } from "../domain/practice/difficulty.ts";
 import { decodeMemory } from "../domain/practice/memory.ts";
 import { decodeHistory } from "../domain/practice/history.ts";
 import { decodeSaved as decodeSession } from "../domain/practice/resume.ts";
@@ -27,7 +28,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-type LegacyStore = Exclude<CourseStoreName, "bridge">;
+/** The stores that existed before courses. `bridge` and `difficulty` are newer and have no old key. */
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -203,6 +205,19 @@ describe("every stored record type names its course", () => {
     assert.equal(storage.data.size, 0);
   });
 
+  test("the difficulty setting is stored per course, from its first write, and refuses anything else", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.difficulty.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("difficulty", decodeDifficulty, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    store.write("harder");
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.difficulty.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: "harder" } });
+    // Harder in Zurich German says nothing about another course.
+    assert.equal(createCourseStore("difficulty", decodeDifficulty, FRENCH, () => storage).getSnapshot(), null);
+    assert.equal(decodeDifficulty(JSON.stringify("hardest")), null);
+    assert.equal(decodeDifficulty("{"), null);
+  });
+
   test("every device store on the privacy page is a course store or is listed as not one", () => {
     const course = new Set<string>(Object.values(COURSE_STORES).map((s) => s.key));
     const undecided = declaredKeys()
@@ -241,6 +256,9 @@ describe("every stored record type names its course", () => {
     "feedback_stances", "feedback_comments", "feedback_suggestions", "feedback_support",
     "preferences", "mail_preferences", "channels", "channel_videos", "channel_follows",
     "push_subscriptions", "chat_feedback", "pay_checkouts",
+    // A wish for a language that has no course yet: its `language` names what
+    // is NOT taught, so there is no course for the row to belong to.
+    "language_interest",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

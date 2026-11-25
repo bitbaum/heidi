@@ -18,6 +18,7 @@ import { useByok } from "./use-byok";
 import { useDismiss } from "./use-dismiss";
 import type { VocabRow } from "./vocabulary-browser";
 import { Meaning } from "./meaning";
+import { PICKED } from "./picked";
 
 /** Scene links shown before "+ n more": enough to picture it, not a wall. */
 const SCENES_SHOWN = 3;
@@ -132,7 +133,7 @@ export function WordRow({
             title={kept ? chatT.savedWord : chatT.saveWord}
             className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border text-sm transition-colors max-sm:h-11 max-sm:w-11 ${
               kept
-                ? "border-action bg-action text-on-action"
+                ? PICKED
                 : "border-border-subtle text-fg-muted hover:border-border-strong hover:text-fg-primary"
             }`}
           >

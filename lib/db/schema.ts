@@ -1,6 +1,6 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
-import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
 /**
@@ -644,3 +644,36 @@ export const entitlements = pgTable("entitlements", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Who asked to be told when a language Heidi does not teach yet is ready.
+ *
+ * WHAT IT IS FOR, AND NOTHING ELSE: to learn which language to build next,
+ * and to write to that address once when it exists. It is a list of
+ * addresses and a wish each — never an account, never a subscription to
+ * anything else, and no page may call it a waiting list for a product that
+ * has a date. `lib/config/languages.ts` holds which languages can be asked
+ * for; `lib/config/privacy.ts` states this table on the privacy page.
+ *
+ * The person is the `email`: there is no `actor_id`, because the form works
+ * signed out. Deleting an account deletes the rows with that account's
+ * address (`eraseActorData`). One row per address and language, so asking
+ * twice changes nothing but the region.
+ *
+ * `region` is their own words for the canton or region they live in or are
+ * moving to, when they gave one. `locale` is the interface language they
+ * asked in, so the one mail can be written in it.
+ */
+export const languageInterest = pgTable(
+  "language_interest",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    /** A `PlannedLanguageId` from `lib/config/languages.ts`. */
+    language: text("language").notNull(),
+    region: text("region"),
+    locale: text("locale").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("language_interest_email_language_idx").on(t.email, t.language)],
+);

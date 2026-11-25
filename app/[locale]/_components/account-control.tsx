@@ -100,7 +100,7 @@ function SignInCorner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         href={href(locale, "settings")}
         aria-label={dict.nav.settings}
         title={dict.nav.settings}
-        className="hidden h-11 w-11 items-center justify-center rounded-control border border-border-strong text-fg-secondary transition-colors hover:text-fg-primary lg:inline-flex"
+        className="hidden h-11 w-11 items-center justify-center rounded-control text-fg-secondary transition-colors hover:text-fg-primary lg:inline-flex"
       >
         <GearIcon />
       </Link>
@@ -114,8 +114,10 @@ function SignInCorner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           type="submit"
           aria-label={dict.auth.signIn}
           title={dict.auth.signIn}
-          className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-border-strong text-sm text-fg-primary transition-colors hover:bg-surface-sunk lg:px-3"
+          className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-control text-sm font-medium text-fg-primary transition-colors hover:bg-surface-sunk lg:border lg:border-border-subtle lg:px-3 lg:hover:border-border-strong"
         >
+          {/* No box on a phone: a plain glyph in the slot the avatar takes once
+              you are signed in. From `lg` it is the labelled button. */}
           <PersonIcon />
           <span className="sr-only lg:not-sr-only">{dict.auth.signIn}</span>
         </button>

@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { compareWords as compare, missingWords as missing, spellingKey } from "./compare.ts";
+import { compareWords as compare, markDiffering, missingWords as missing, selfVerdict, spellingKey } from "./compare.ts";
 import { spellingOf } from "../../variety/pack.ts";
 import { ZURICH_GERMAN } from "../../variety/packs/gsw-zh.ts";
 import { UKRAINIAN } from "../../variety/packs/uk.ts";
@@ -98,5 +98,42 @@ describe("which spellings are one word is the pack's to say", () => {
   test("respellings declared on a standardised pack are not applied", () => {
     const strict = spellingOf({ orthography: { ...UKRAINIAN.orthography, respellings: [["і", "и"]] } });
     assert.deepEqual(strict.respellings, []);
+  });
+});
+
+describe("whether a typed answer counts, said instead of left to guess", () => {
+  const verdict = (typed: string, target: string) => selfVerdict(typed, target, ZURICH);
+
+  test("the reported case: a word is missing, so the learner decides — and only that word is marked", () => {
+    // «Gärn, s'wär schön» against «Gern, das wär schön.»: «Gärn» is a spelling
+    // of «Gern» and is NOT marked; «das» is not in the answer at all.
+    const target = "Gern, das wär schön.";
+    const typed = "Gärn, s'wär schön";
+    assert.equal(verdict(typed, target), "differs");
+    const marked = markDiffering(target, compareWords(typed, target)).filter((part) => part.marked).map((part) => part.text);
+    assert.deepEqual(marked, ["das"]);
+  });
+
+  test("only spelled differently counts, and nothing is marked", () => {
+    const target = "Gern, das wär schön.";
+    const typed = "gärn das wär schöön";
+    assert.equal(verdict(typed, target), "spelling");
+    assert.ok(markDiffering(target, compareWords(typed, target)).every((part) => !part.marked));
+  });
+
+  test("the same words are the same, whatever the case and the punctuation", () => {
+    assert.equal(verdict("gern das wär schön", "Gern, das wär schön."), "same");
+  });
+
+  test("nothing typed is no verdict", () => {
+    assert.equal(verdict("  ", "Gern, das wär schön."), "none");
+    assert.equal(verdict("…", "Gern."), "none");
+  });
+
+  test("the marked pieces put the line back together exactly", () => {
+    const target = "Äbe, gnau das han ich gmeint.";
+    const parts = markDiffering(target, compareWords("Ebe, das han ich gmeint.", target));
+    assert.equal(parts.map((part) => part.text).join(""), target);
+    assert.deepEqual(parts.filter((part) => part.marked).map((part) => part.text), ["gnau"]);
   });
 });

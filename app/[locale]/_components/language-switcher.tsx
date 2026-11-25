@@ -31,10 +31,13 @@ export function LanguageSwitcher({
   current,
   label,
   groupLabels,
+  footer,
 }: {
   current: Locale;
   label: string;
   groupLabels: Record<LocaleGroup, string>;
+  /** Shown under the languages — the appearance choice, in the header. */
+  footer?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -71,21 +74,21 @@ export function LanguageSwitcher({
         aria-controls={open ? panel : undefined}
         aria-haspopup="true"
         aria-label={label}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border-strong px-3 text-fg-secondary transition-colors hover:text-fg-primary"
+        /* No box: a plain glyph and the code. The colour emoji that stood
+           here was the one blue thing in a black-and-white bar. */
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-fg-secondary transition-colors hover:text-fg-primary"
       >
-        <span aria-hidden="true" className="text-sm">
-          🌐
-        </span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+        </svg>
         <span className="font-mono text-caption uppercase tracking-caps">{LOCALE_SHORT[current]}</span>
-        <span aria-hidden="true" className="text-caption leading-none text-fg-muted">
-          ▼
-        </span>
       </button>
 
       {open && (
         <div
           id={panel}
-          className="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-control border border-border-strong bg-surface-raised shadow-lg"
+          className="absolute right-0 top-full z-40 mt-1 w-64 overflow-hidden rounded-control border border-border-subtle bg-surface-card shadow-lift"
         >
           {GROUP_ORDER.map((group) => (
             <div key={group} className="border-b border-border-subtle last:border-b-0">
@@ -120,6 +123,7 @@ export function LanguageSwitcher({
               </ul>
             </div>
           ))}
+          {footer && <div className="border-t border-border-subtle px-3 py-3">{footer}</div>}
         </div>
       )}
     </div>

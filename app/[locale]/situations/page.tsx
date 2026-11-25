@@ -71,7 +71,7 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
       <BandHeader tone="sky" title={t.title} lead={t.lead} note={t.note} />
 
       <div className="mt-4 empty:hidden">
-        <SituationBoard scenes={scenes} askable={askableByScene} t={t} locale={locale} />
+        <SituationBoard s={dict.shell} scenes={scenes} askable={askableByScene} t={t} locale={locale} />
       </div>
 
       <div className="mt-12 flex flex-col gap-16">

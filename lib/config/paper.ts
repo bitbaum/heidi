@@ -172,15 +172,15 @@ const EN: Paper = {
 const DE: Paper = {
   title: "Wie Heidi gebaut ist, und wie man das prüft",
   standfirst:
-    "Ein Arbeitsdokument über die Technik. Es steht auf der Website und nicht als PDF, weil eine Momentaufnahme ab dem Tag der Veröffentlichung vom Produkt abdriftet — und jeder Abschnitt hier endet in etwas, das Sie öffnen können.",
-  lead: "Heidi bringt Zürichdeutsch Menschen bei, die bereits Deutsch können und am Mittagstisch trotzdem nichts verstehen. Hier steht, wie das funktioniert und wie Sie jede einzelne Aussage nachprüfen.",
+    "Ein Arbeitsdokument über die Technik. Es steht auf der Website und nicht als PDF, weil eine Momentaufnahme ab dem Tag der Veröffentlichung vom Produkt abdriftet — und jeder Abschnitt hier endet in etwas, das du öffnen kannst.",
+  lead: "Heidi bringt Zürichdeutsch Menschen bei, die bereits Deutsch können und am Mittagstisch trotzdem nichts verstehen. Hier steht, wie das funktioniert und wie du jede einzelne Aussage nachprüfst.",
   sections: [
     {
       id: "what",
       short: "Was es tut",
       title: "Ein Feld, und eine echte Nachricht darin",
       body: [
-        "Fügen Sie ein, was Ihnen jemand aus Zürich wirklich geschrieben hat. Heidi erklärt es — was gesagt wurde, welche Wörter die Arbeit tun und warum der Satz so gebaut ist. Danach bietet sie die Wörter an, die zu behalten sich lohnt, und bringt sie später zurück, nach einem Plan aus der Forschung zum verteilten Lernen und nicht aus einem Marketingkalender.",
+        "Füg ein, was dir jemand aus Zürich wirklich geschrieben hat. Heidi erklärt es — was gesagt wurde, welche Wörter die Arbeit tun und warum der Satz so gebaut ist. Danach bietet sie die Wörter an, die zu behalten sich lohnt, und bringt sie später zurück, nach einem Plan aus der Forschung zum verteilten Lernen und nicht aus einem Marketingkalender.",
         "Darum herum steht, was eine Lernende als Nächstes braucht: einundzwanzig Grammatikthemen, zweihundertzweiundsechzig Wörter — ausgewählt, weil sie Sätze blockieren, nicht weil sie häufig sind —, neunzehn Szenen aus dem Alltag und aus einer echten Schicht und 2482 Übungsfragen, gebaut aus genau diesem geprüften Material und vom selben Gate geprüft.",
         "Nichts in diesem Produkt erfindet Sprache. Jede Frage, jedes Beispiel und jede Bedeutung wird aus Material zusammengesetzt, für das das Varietäten-Pack bereits geradesteht. Diese Einschränkung ist es, die den Rest dieses Dokuments überhaupt möglich macht.",
       ],
@@ -218,7 +218,7 @@ const DE: Paper = {
     {
       id: "gate",
       short: "Das Gate",
-      title: "Jede Zeile wird geprüft, bevor Sie sie sehen",
+      title: "Jede Zeile wird geprüft, bevor du sie siehst",
       body: [
         "Zwischen Modell und Lernender steht ein deterministisches Gate. Jede erzeugte Zeile wird gegen die Liste der Formen anderer Mundarten aus dem Pack geprüft — als Code, mit einer Schwelle, nicht als zweites Modell, das man höflich fragt. Eine auffällige Zeile wird markiert und nicht stillschweigend entfernt, damit Abdrift sichtbar bleibt.",
         "Drei weitere Wächter stehen daneben, jeder nach einem konkreten Vorfall entstanden. Eine Lautentsprechung darf nur zitiert werden, wenn das Pack sie kennt. Ein Wort, das mit sich selbst erklärt wird, fällt weg. Eine kreisende Antwort wird verworfen und neu geholt statt ausgeliefert. Zusammen entfernen sie die Fehler, auf die es hier ankommt: eine flüssige, selbstsichere Erklärung, die auf eine Weise falsch ist, die die Lernende nicht bemerken kann.",
@@ -235,7 +235,7 @@ const DE: Paper = {
       title: "Ein Register der Aussagen, die wir nicht machen",
       body: [
         "Die Spezifikation führt eine Liste von Sätzen, die dieses Produkt nicht sagen darf, und Tests setzen sie durch, statt dass Menschen sich an sie erinnern. Kein Versprechen, Mundart zu transkribieren. Keine Note für die Aussprache. Kein Mass für Gelerntes, das in Wahrheit ein Mass für Nutzung ist.",
-        "Jede Ablehnung steht da, weil sich die Sache heute nicht ehrlich machen lässt. Nichts schreibt diese Mundart zuverlässig auf — also schreibt die Diktierfunktion das mit, was Sie SAGEN wollen, in einer Sprache, die Sie schon haben, und sagt das auch. Niemand kann Aussprache in einer Varietät ohne Norm beurteilen — also zeigt die Sprechseite, wie lange Sie gesprochen haben und wo die Pausen lagen. Tatsachen über eine Aufnahme statt eines Urteils über einen Menschen.",
+        "Jede Ablehnung steht da, weil sich die Sache heute nicht ehrlich machen lässt. Nichts schreibt diese Mundart zuverlässig auf — also schreibt die Diktierfunktion das mit, was du SAGEN willst, in einer Sprache, die du schon hast, und sagt das auch. Niemand kann Aussprache in einer Varietät ohne Norm beurteilen — also zeigt die Sprechseite, wie lange du gesprochen hast und wo die Pausen lagen. Tatsachen über eine Aufnahme statt eines Urteils über einen Menschen.",
         "Diese Liste aufzuschreiben ist der Punkt. Sie ist der Teil eines Produkts, der am billigsten zu schreiben und am teuersten zu halten ist — darum steht sie dort, wo sie etwas kostet: in der Testsuite, die den Build anhält, sobald ein Satz auf dieser Website eine dieser Aussagen macht.",
       ],
       check: [
@@ -245,10 +245,10 @@ const DE: Paper = {
     },
     {
       id: "privacy",
-      short: "Wo Ihre Daten sind",
+      short: "Wo deine Daten sind",
       title: "Das Gerät behält, was es behalten kann",
       body: [
-        "Gemerkte Wörter, ihr Wiederholungsplan, Ihre Aufnahmen und deren Messwerte liegen in Ihrem Browser. Nicht als Richtlinie, die man später ändern könnte — als Architektur, in der der Server sie nie bekommen hat.",
+        "Gemerkte Wörter, ihr Wiederholungsplan, deine Aufnahmen und deren Messwerte liegen in deinem Browser. Nicht als Richtlinie, die man später ändern könnte — als Architektur, in der der Server sie nie bekommen hat.",
         "Wo Ton das Gerät doch verlässt, geschieht das zu einem genannten Zweck, gesagt auf demselben Bildschirm statt in einer Datenschutzseite, und nur für die Varietät, bei der Transkription ehrlich ist. Auf Züridütsch wird gar nichts gesendet.",
         "Für eine Institution ist die entscheidende Grenze diese: Es gibt heute keinen Auftragsverarbeitungsvertrag mit einem Modellanbieter, Heidi eignet sich also nicht für Material unter Berufsgeheimnis. Das ist ein Vertrag, den man unterschreibt, kein Problem, das man löst — und es steht hier, weil es die erste Frage einer Beschaffungsstelle ist.",
       ],
@@ -256,12 +256,12 @@ const DE: Paper = {
     },
     {
       id: "check",
-      short: "Wie Sie uns prüfen",
+      short: "Wie du uns prüfst",
       title: "Wie man das alles an einem Nachmittag prüft",
       body: [
-        "Lesen Sie das Varietäten-Pack — eine Datei, und darin alles, was wir über Zürichdeutsch behaupten. Halten Sie die Technikseite gegen die veröffentlichten Wortfehlerraten; die beste nachprüfbare Zahl im Feld liegt bei 12,1 %, und diese Gewichte sind nicht veröffentlicht. Lassen Sie die Testsuite laufen; der Befehl steht im Readme.",
-        "Und dann benutzen Sie es an etwas, das wir nicht kontrollieren. Fügen Sie eine Nachricht einer echten Zürcher Sprecherin ein und sehen Sie, ob die Erklärung trägt. Das ist die Messung, auf die es ankommt, und die einzige, die wir nicht inszenieren können.",
-        "Wenn eine Zeile falsch ist, sagen Sie es uns — das Rückmelde-Fenster ist auf jeder Seite. Die Sätze der Situationen wurden für dieses Produkt geschrieben und maschinell auf Zürcher Formen geprüft, und eine Korrektur von jemandem, der mit dieser Sprache aufgewachsen ist, ist uns mehr wert als jede Funktion auf dem Fahrplan.",
+        "Lies das Varietäten-Pack — eine Datei, und darin alles, was wir über Zürichdeutsch behaupten. Halt die Technikseite gegen die veröffentlichten Wortfehlerraten; die beste nachprüfbare Zahl im Feld liegt bei 12,1 %, und diese Gewichte sind nicht veröffentlicht. Lass die Testsuite laufen; der Befehl steht im Readme.",
+        "Und dann benutz es an etwas, das wir nicht kontrollieren. Füg eine Nachricht einer echten Zürcher Sprecherin ein und sieh, ob die Erklärung trägt. Das ist die Messung, auf die es ankommt, und die einzige, die wir nicht inszenieren können.",
+        "Wenn eine Zeile falsch ist, sag es uns — das Rückmelde-Fenster ist auf jeder Seite. Die Sätze der Situationen wurden für dieses Produkt geschrieben und maschinell auf Zürcher Formen geprüft, und eine Korrektur von jemandem, der mit dieser Sprache aufgewachsen ist, ist uns mehr wert als jede Funktion auf dem Fahrplan.",
       ],
       check: [
         { label: "Was sich geändert hat, und wann", segment: "changelog" },

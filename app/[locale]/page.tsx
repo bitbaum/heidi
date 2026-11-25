@@ -13,6 +13,7 @@ import { WarmupInvite } from "./_components/warmup-invite";
 import { ProblemsSection } from "./_components/problems-section";
 import { WelcomeBack } from "./_components/welcome-back";
 import { HeroPhoto } from "./_components/hero-photo";
+import { LanguagesSection } from "./_components/languages-section";
 import { fill } from "@/lib/i18n/fill";
 import { PHOTOS } from "@/lib/config/photos";
 import { auth, authEnabled } from "@/lib/auth";
@@ -279,6 +280,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           {DISPLAY.family && <DialectFigure plannedLabel={t.dialectPlanned} othersLabel={t.dialectOthers} />}
         </div>
       </section>
+
+      {/* Where this is going, said as plainly as where it is: the languages
+          of the country, one available and the rest planned, no dates. */}
+      <LanguagesSection locale={locale} dict={dict} />
 
       <section className="my-10 flex flex-col gap-4 rounded-control bg-surface-raised p-6 sm:my-14 sm:flex-row sm:items-center sm:justify-between">
         <div>

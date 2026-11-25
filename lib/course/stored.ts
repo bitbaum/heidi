@@ -113,6 +113,9 @@ export const COURSE_STORES = {
   // How well the learner knows this course's bridge language. Newer than
   // courses, so there is no older key to read.
   bridge: { key: "heidi.bridge.v2" },
+  // How hard the learner asked practice to be (`difficulty.ts`). Per course:
+  // "harder" in one language says nothing about another. Newer than courses.
+  difficulty: { key: "heidi.practice.difficulty.v2" },
 } as const satisfies Record<string, { key: string; legacy?: string }>;
 
 export type CourseStoreName = keyof typeof COURSE_STORES;

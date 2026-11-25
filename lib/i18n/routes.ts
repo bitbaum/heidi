@@ -26,6 +26,7 @@ export type RouteKey =
   | "dialect"
   | "essays"
   | "vocabulary"
+  | "languages"
   | "situations"
   | "grammar"
   | "method"
@@ -163,6 +164,12 @@ export const ROUTES: readonly Route[] = [
   { key: "grammar", segment: "grammar", group: "learn", indexed: true, priority: 0.7 },
   { key: "dialect", segment: "dialect", group: "learn", indexed: true, priority: 0.7 },
   { key: "vocabulary", segment: "vocabulary", group: "learn", indexed: true, priority: 0.7 },
+  // LAST in `learn`: the five languages of the country, which one Heidi
+  // teaches today and which are planned (`lib/config/languages.ts`). It is in
+  // the menu because it answers "is my language here?" before a reader has to
+  // ask — and it is indexed, because that is a question people search for.
+  // The segment is English like every other (see the note at the top).
+  { key: "languages", segment: "languages", group: "learn", indexed: true, priority: 0.7 },
   // `why`, beside the method: both answer "why does it work like this", and an
   // essay about how the dialect landscape came to be is the long form of the
   // sentence the dialect page states in a paragraph. Indexed and high: "warum
