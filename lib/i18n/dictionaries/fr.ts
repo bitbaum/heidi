@@ -846,7 +846,6 @@ export const fr: Dictionary = {
     notConfigured: "Cet espace n’est pas configuré ici. Écris à",
   },
   auth: {
-    passwordTooShort: "Ton mot de passe doit compter au moins 8 caractères.",
     sections: {
       groups: "Groupes",
     },

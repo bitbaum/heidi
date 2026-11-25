@@ -854,7 +854,6 @@ export const ru: Dictionary = {
     notConfigured: "Эта комната здесь не настроена. Напиши на",
   },
   auth: {
-    passwordTooShort: "В пароле должно быть не меньше 8 символов.",
     sections: {
       groups: "Группы",
     },

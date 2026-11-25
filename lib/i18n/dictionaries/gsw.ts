@@ -461,7 +461,6 @@ export const gsw: Dictionary = {
     notConfigured: "De Ruum isch da nöd iigrichtet. Schriib a",
   },
   auth: {
-    passwordTooShort: "Dis Passwort bruucht mindeschtens 8 Zeiche.",
     sections: {
       groups: "Gruppe",
     },

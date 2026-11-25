@@ -2082,11 +2082,6 @@ supports only the question about the whole says so. The choice is made in the
 browser: the page stays cached and the same for everyone. There is no
 «Fussball»: the register has sport as a whole.
 
-**Built: a new password has eight characters.** The account package's floor is
-one character and it has no setting for it; Heidi adds the floor as a plugin
-the package accepts (`lib/auth/password-floor.ts`) on sign-up, change and
-reset. Signing in is not touched, so an older, shorter password still works.
-
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

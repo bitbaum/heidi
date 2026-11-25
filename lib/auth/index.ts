@@ -4,7 +4,6 @@ import { createAuthRuntime } from "@bitbaum/accountkit/auth/next";
 import { isDeliverable } from "@bitbaum/accountkit/auth";
 import { dbConfigured, getDb } from "../db/index.ts";
 import { authSite, heidiAuthMailer } from "./mail.ts";
-import { passwordFloor } from "./password-floor.ts";
 import { signInPath } from "./paths.ts";
 
 /**
@@ -29,8 +28,6 @@ export const { GET, POST, getSession, requireUser, authStatus, getAuth } =
     isDatabaseConfigured: () => dbConfigured(),
     getDatabase: () => getDb(),
     legacyIdentityProvider: "orangecat",
-    // A new password has at least eight characters (`password-floor.ts`).
-    plugins: [passwordFloor()],
   });
 
 /** Kept for the route file: `export const { GET, POST } = handlers`. */

@@ -862,7 +862,6 @@ export const rm: Dictionary = {
     notConfigured: "Quest spazi n’è betg endrizzà qua. Scriva a",
   },
   auth: {
-    passwordTooShort: "Tes pled-clav dovra almain 8 caracters.",
     sections: {
       groups: "Gruppas",
     },

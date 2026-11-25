@@ -918,7 +918,6 @@ export const de = {
     notConfigured: "Dieser Raum ist hier nicht eingerichtet. Schreib an",
   },
   auth: {
-    passwordTooShort: "Dein Passwort braucht mindestens 8 Zeichen.",
     sections: {
       groups: "Gruppen",
     },

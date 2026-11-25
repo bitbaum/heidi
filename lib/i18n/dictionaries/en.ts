@@ -845,7 +845,6 @@ export const en: Dictionary = {
     notConfigured: "This room is not set up here. Write to",
   },
   auth: {
-    passwordTooShort: "Your password needs at least 8 characters.",
     sections: {
       groups: "Groups",
     },
