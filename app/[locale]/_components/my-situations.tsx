@@ -2,20 +2,15 @@
 
 import { useState } from "react";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { focusOf, focusScope } from "@/lib/domain/practice/focus";
-import { ALL } from "@/lib/domain/practice/scope";
+import { focusOf } from "@/lib/domain/practice/focus";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import type { Locale } from "@/lib/i18n/locales";
 import { focusStore } from "./focus-store";
-import { SessionLink } from "./session/links";
 
 export type SituationDomain = { id: string; title: string; scenes: { id: string; title: string }[] };
 
-const PRIMARY =
-  "inline-flex min-h-12 items-center justify-center rounded-control bg-action px-3 text-center font-medium text-on-action transition-opacity hover:opacity-90";
 const SECONDARY =
-  "inline-flex min-h-12 items-center justify-center rounded-control border border-border-strong px-3 text-center font-medium text-fg-primary transition-colors hover:bg-surface-raised";
+  "inline-flex min-h-12 items-center justify-center rounded-control border border-border-strong px-5 text-center font-medium text-fg-primary transition-colors hover:bg-surface-raised";
 
 /**
  * "Meine Situationen" — the first thing a new learner is asked, and from then
@@ -24,22 +19,24 @@ const SECONDARY =
  * Nobody asked what somebody needs Swiss German FOR, so a nurse, a parent and
  * a new colleague all met the same items. Asked once, here, the answer decides
  * what every "practise" button draws from (`focusScope`). It is never a wall:
- * "practise everything" sits beside the choice, and the choice changes in one
- * tap.
+ * the button that starts a sitting is above it, on every page it is on, and
+ * works with nothing chosen.
+ *
+ * A TAP IS THE CHOICE. Each tile writes the record as it is pressed, so the
+ * start button above already means "these" — it used to start everything
+ * unless the learner found this form's own button. That is also why the form
+ * carries no filled button: it tailors the sitting, it does not start one.
  */
 export function MySituations({
-  locale,
   t,
   domains,
 }: {
-  locale: Locale;
   t: Dictionary["mySituations"];
   domains: SituationDomain[];
 }) {
   const ready = useStorageReady();
   const focus = useBrowserStore(focusStore);
   const [editing, setEditing] = useState(false);
-  const [picked, setPicked] = useState<string[] | null>(null);
 
   // Nothing is drawn until the browser's record is read: a learner who has
   // chosen must not watch the question flash up and vanish.
@@ -63,34 +60,17 @@ export function MySituations({
             </li>
           ))}
         </ul>
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <SessionLink locale={locale} scope={focusScope(focus)} className={PRIMARY}>
-            {t.cont}
-          </SessionLink>
-          <button
-            type="button"
-            onClick={() => {
-              setPicked(chosen);
-              setEditing(true);
-            }}
-            className={SECONDARY}
-          >
-            {t.change}
-          </button>
-        </div>
+        <button type="button" onClick={() => setEditing(true)} className={`${SECONDARY} mt-5`}>
+          {t.change}
+        </button>
       </section>
     );
   }
 
-  const selection = picked ?? [];
-  const toggle = (id: string) =>
-    setPicked((current) => {
-      const now = current ?? [];
-      return now.includes(id) ? now.filter((s) => s !== id) : [...now, id];
-    });
-  const save = () => {
-    focusStore.write(focusOf(selection));
-    setEditing(false);
+  const toggle = (id: string) => {
+    // Stay on the form: the first tile pressed must not swap it for the summary.
+    setEditing(true);
+    focusStore.write(focusOf(chosen.includes(id) ? chosen.filter((s) => s !== id) : [...chosen, id]));
   };
 
   return (
@@ -104,65 +84,33 @@ export function MySituations({
         <fieldset key={domain.id} className="mt-6">
           <legend className="font-mono text-caption uppercase tracking-caps text-fg-muted">{domain.title}</legend>
           <div className="mt-3 grid grid-cols-safe gap-2 xs:grid-cols-2 lg:grid-cols-3">
-            {domain.scenes.map((scene) => {
-              const on = selection.includes(scene.id);
-              return (
-                <button
-                  key={scene.id}
-                  type="button"
-                  /* No checkbox square: the fill IS the state (and aria-pressed
-                     says it). The square cost 30px of a 148px tile, and
-                     «Treppenhaus» or «Вечернее беспокойство» then did not fit
-                     at 390px — a known word gets the room, never a break. */
-                  aria-pressed={on}
-                  onClick={() => toggle(scene.id)}
-                  className={`flex min-h-12 min-w-0 items-center rounded-control border px-3 py-2 text-left text-base transition-colors ${
-                    on
-                      ? "border-action bg-action text-on-action"
-                      : "border-border-subtle bg-surface-page text-fg-primary hover:border-border-strong"
-                  }`}
-                >
-                  <span className="min-w-0">{scene.title}</span>
-                </button>
-              );
-            })}
+            {domain.scenes.map((scene) => (
+              <button
+                key={scene.id}
+                type="button"
+                /* No checkbox square inside the tile: the square cost 30px of
+                   a 148px tile, and «Treppenhaus» or «Вечернее беспокойство»
+                   then did not fit at 390px. `choice` (globals.css) draws the
+                   chosen state — outline, tint, and a mark in the corner. */
+                aria-pressed={chosen.includes(scene.id)}
+                onClick={() => toggle(scene.id)}
+                className="choice flex min-h-12 min-w-0 items-center px-3 py-2 text-left text-base"
+              >
+                <span className="min-w-0">{scene.title}</span>
+              </button>
+            ))}
           </div>
         </fieldset>
       ))}
 
-      <p aria-live="polite" className="mb-0 mt-5 font-mono text-caption uppercase tracking-caps text-fg-muted">
-        {fill(t.picked, { n: String(selection.length) })}
-      </p>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        {editing ? (
-          <>
-            <button type="button" onClick={save} disabled={selection.length === 0} className={`${PRIMARY} disabled:opacity-40`}>
-              {t.save}
-            </button>
-            <button type="button" onClick={() => setEditing(false)} className={SECONDARY}>
-              {t.cancel}
-            </button>
-          </>
-        ) : (
-          <>
-            {selection.length > 0 ? (
-              <SessionLink
-                locale={locale}
-                scope={focusScope(focusOf(selection))}
-                onClick={() => focusStore.write(focusOf(selection))}
-                className={PRIMARY}
-              >
-                {t.start}
-              </SessionLink>
-            ) : (
-              <span aria-disabled="true" className={`${PRIMARY} cursor-not-allowed opacity-40`}>
-                {t.start}
-              </span>
-            )}
-            <SessionLink locale={locale} scope={ALL} className={SECONDARY}>
-              {t.skip}
-            </SessionLink>
-          </>
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <p aria-live="polite" className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">
+          {fill(t.picked, { n: String(chosen.length) })}
+        </p>
+        {chosen.length > 0 && (
+          <button type="button" onClick={() => setEditing(false)} className={SECONDARY}>
+            {t.done}
+          </button>
         )}
       </div>
     </section>

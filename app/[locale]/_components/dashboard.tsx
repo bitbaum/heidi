@@ -109,7 +109,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           <TodayPanel t={dict.streak} locale={locale} askLabel={dict.chat.dock.open} dueQuestions={dict.practice.dueToday} />
         </div>
 
-        <MySituations locale={locale} t={dict.mySituations} domains={situationDomains(locale)} />
+        <MySituations t={dict.mySituations} domains={situationDomains(locale)} />
         {signedIn && <SyncOffer t={dict.sync} />}
 
         <WarmupInvite t={dict.warmup} locale={locale} variant="line" />

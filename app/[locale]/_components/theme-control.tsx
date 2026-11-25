@@ -77,11 +77,7 @@ export function ThemeControl({
             type="button"
             onClick={() => set(value)}
             aria-pressed={chosen}
-            className={`flex min-h-11 min-w-0 items-center justify-center rounded-control border px-2 text-center text-sm transition-colors ${
-              chosen
-                ? "border-border-strong bg-fg-primary font-medium text-surface-page"
-                : "border-border-subtle text-fg-secondary hover:border-border-strong hover:text-fg-primary"
-            }`}
+            className="choice flex min-h-11 min-w-0 items-center justify-center px-2 text-center text-sm"
           >
             {label(value)}
           </button>
@@ -128,11 +124,7 @@ export function ThemeRow({
               aria-pressed={chosen}
               // Short labels, but real ones: an icon-only sun and moon leaves
               // "system" with no glyph anybody recognises.
-              className={`inline-flex min-h-9 items-center rounded-control border px-2 text-xs transition-colors ${
-                chosen
-                  ? "border-border-strong bg-fg-primary text-surface-page"
-                  : "border-border-subtle text-fg-secondary hover:border-border-strong hover:text-fg-primary"
-              }`}
+              className="choice inline-flex min-h-9 items-center px-2 text-xs"
             >
               {value === "system" ? t.system : value === "light" ? t.light : t.dark}
             </button>

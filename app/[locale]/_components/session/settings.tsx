@@ -85,11 +85,7 @@ export function SessionSettings({
                       href={scope.href}
                       replace
                       aria-current={scope.current ? "page" : undefined}
-                      className={`min-w-0 flex-1 basis-[calc(50%-0.25rem)] rounded-control border px-4 py-3 text-left font-heading text-base font-semibold tracking-display sm:flex-none sm:basis-auto ${
-                        scope.current
-                          ? "border-action bg-action text-on-action"
-                          : "border-border-strong text-fg-primary hover:bg-surface-raised"
-                      }`}
+                      className="choice min-w-0 flex-1 basis-[calc(50%-0.25rem)] px-4 py-3 text-left font-heading text-base font-semibold tracking-display sm:flex-none sm:basis-auto"
                     >
                       {scope.label}
                     </Link>

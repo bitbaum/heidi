@@ -100,11 +100,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
                 hrefLang={l}
                 lang={l}
                 aria-current={l === locale ? "true" : undefined}
-                className={`flex min-h-11 w-full items-center justify-center border px-2 text-center text-sm transition-colors ${
-                  l === locale
-                    ? "border-border-strong bg-fg-primary font-medium text-surface-page"
-                    : "border-border-subtle text-fg-secondary hover:border-border-strong hover:text-fg-primary"
-                }`}
+                className="choice flex min-h-11 w-full items-center justify-center px-2 text-center text-sm"
               >
                 {LOCALE_NAMES[l]}
               </LanguageLink>

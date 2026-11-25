@@ -149,7 +149,7 @@ function Row({ title, children }: { title: string; children: React.ReactNode }) 
           nobody on this side wrote, so each one gets `min-w-0` and the row is
           allowed to wrap. See AGENTS.md — a flex item refuses to shrink below
           its content unless it is told to. */}
-      <div className="mt-2 flex flex-wrap gap-2">{children}</div>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">{children}</div>
     </div>
   );
 }
@@ -167,16 +167,13 @@ function Choice({
   note: string;
   replace?: boolean;
 }) {
-  const base =
-    "min-w-0 flex-1 basis-[calc(50%-0.25rem)] rounded-control border px-4 py-3 text-left sm:flex-none sm:basis-auto";
-  const state = current
-    ? "border-action bg-action text-on-action"
-    : "border-border-strong text-fg-primary hover:bg-surface-raised";
-
   return (
-    <Link href={to} replace={replace} aria-current={current ? "page" : undefined} className={`${base} ${state}`}>
-      <span className="block font-heading text-base font-semibold tracking-display">{label}</span>
-      <span className={`mt-0.5 hidden text-sm leading-snug sm:block ${current ? "opacity-90" : "text-fg-muted"}`}>
+    <Link href={to} replace={replace} aria-current={current ? "page" : undefined} /* `px-2` and the smaller label under `xs`: two tiles share a 238px
+         card at 320px, and «Вперемешку» at full size is wider than its half. */
+      className="choice flex min-h-11 min-w-0 flex-col justify-center px-2 py-2 text-left xs:px-4"
+    >
+      <span className="block font-heading text-sm font-semibold tracking-display xs:text-base">{label}</span>
+      <span className="mt-0.5 hidden text-sm leading-snug text-fg-muted sm:block">
         {note}
       </span>
     </Link>
