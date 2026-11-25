@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { CAPTURE_CONSTRAINTS, COUNTDOWN_FROM_MS, MAX_TAKE_MS, countdownSeconds, ignoredConstraints, shouldStop } from "./recording.ts";
+import { CAPTURE_CONSTRAINTS, COUNTDOWN_FROM_MS, MAX_TAKE_MS, countdownSeconds, ignoredConstraints, shouldStop, takeLimitMs } from "./recording.ts";
 
 describe("what is asked of the browser", () => {
   test("the processing that gates the quiet between words is asked off", () => {
@@ -37,6 +37,26 @@ describe("a take stops by itself", () => {
     assert.equal(countdownSeconds(MAX_TAKE_MS), 0);
     assert.equal(countdownSeconds(MAX_TAKE_MS + 900), 0, "never negative");
     assert.equal(countdownSeconds(Number.NaN), null);
+  });
+});
+
+describe("a ladder step may ask for less than the ceiling, never more", () => {
+  test("the limit of a take", () => {
+    assert.equal(takeLimitMs(), MAX_TAKE_MS);
+    assert.equal(takeLimitMs(null), MAX_TAKE_MS);
+    assert.equal(takeLimitMs(90), 90_000);
+    assert.equal(takeLimitMs(60), 60_000);
+    assert.equal(takeLimitMs(600), MAX_TAKE_MS);
+    assert.equal(takeLimitMs(0), MAX_TAKE_MS);
+    assert.equal(takeLimitMs(Number.NaN), MAX_TAKE_MS);
+  });
+
+  test("the stop and the countdown follow it", () => {
+    assert.equal(shouldStop(60_000, 60_000), true);
+    assert.equal(shouldStop(59_999, 60_000), false);
+    assert.equal(countdownSeconds(44_000, 60_000), null);
+    assert.equal(countdownSeconds(45_000, 60_000), 15);
+    assert.equal(countdownSeconds(60_000, 60_000), 0);
   });
 });
 

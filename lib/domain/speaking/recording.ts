@@ -46,19 +46,27 @@ export const MAX_TAKE_MS = 120_000;
 /** The countdown is shown for the last stretch only: before that it is noise. */
 export const COUNTDOWN_FROM_MS = 15_000;
 
+/**
+ * The limit of THIS take: the ladder may ask for less than the ceiling
+ * (ninety seconds, a minute), never for more.
+ */
+export function takeLimitMs(limitSeconds?: number | null): number {
+  if (typeof limitSeconds !== "number" || !Number.isFinite(limitSeconds) || limitSeconds <= 0) return MAX_TAKE_MS;
+  return Math.min(MAX_TAKE_MS, Math.round(limitSeconds * 1000));
+}
+
 /** The stop decision: true once the take has reached its limit. */
-export function shouldStop(elapsedMs: number): boolean {
-  return Number.isFinite(elapsedMs) && elapsedMs >= MAX_TAKE_MS;
+export function shouldStop(elapsedMs: number, limitMs: number = MAX_TAKE_MS): boolean {
+  return Number.isFinite(elapsedMs) && elapsedMs >= limitMs;
 }
 
 /** Whole seconds left, once the countdown is on; null before that. Never below zero. */
-export function countdownSeconds(elapsedMs: number): number | null {
+export function countdownSeconds(elapsedMs: number, limitMs: number = MAX_TAKE_MS): number | null {
   if (!Number.isFinite(elapsedMs)) return null;
-  const left = MAX_TAKE_MS - elapsedMs;
+  const left = limitMs - elapsedMs;
   if (left > COUNTDOWN_FROM_MS) return null;
   return Math.max(0, Math.ceil(left / 1000));
 }
-
 /**
  * Which of the constraints asked OFF the browser left ON.
  *
