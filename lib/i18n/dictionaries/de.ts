@@ -102,7 +102,7 @@ export const de = {
       organisations: "Heidi für Teams, Heime und Spitäler",
     },
     closeMenu: "Menü schliessen",
-    quickPractice: "Jetzt üben",
+    quickPractice: "Üben",
   },
 
   footer: {
@@ -142,7 +142,7 @@ export const de = {
     trustLine: "Gratis, ohne Konto — jede Zeile auf Zürcher Formen geprüft.",
     illustration: "Eine Kuh mit Glocke vor den Alpen sagt «Grüezi mitenand!»",
     stepsTitle: "So kommst du weiter",
-    steps: [{"title": "Verstehen", "body": "Echte Sätze aus Alltag, Arbeit und Pflege — Situation für Situation.", "cta": "Zu den Situationen"}, {"title": "Üben", "body": "Ein paar Minuten am Tag, mit Erklärungen, die hängen bleiben.", "cta": "Zu den Übungen"}, {"title": "Selber schreiben", "body": "Heidi hilft dir, zu antworten wie jemand von hier.", "cta": "Mit Heidi schreiben"}],
+    steps: [{"title": "Verstehen", "body": "Echte Sätze aus Alltag, Arbeit und Pflege — Situation für Situation.", "cta": "Zu den Situationen"}, {"title": "Üben", "body": "Ein paar Minuten am Tag, mit Erklärungen, die hängen bleiben.", "cta": "Üben"}, {"title": "Selber schreiben", "body": "Heidi hilft dir, zu antworten wie jemand von hier.", "cta": "Mit Heidi schreiben"}],
     dialectLead: "Zürichdeutsch zuerst — und Heidi erkennt schon heute, woher eine Nachricht kommt.",
     orgTitle: "Für Teams und Organisationen",
     orgBody: "Pflegeheime, Spitäler, Arbeitgeber: Dein Team übt genau die Situationen, die es braucht.",
@@ -798,6 +798,17 @@ export const de = {
     updatedLabel: "Stand",
   },
 
+  /** The photographs: their credit line, and what each one shows (`lib/config/photos.ts`). */
+  photos: {
+    title: "Bildnachweis",
+    credit: "Foto: {author}, {licence}",
+    changed: "zugeschnitten und verkleinert",
+    alt: {
+      zurichDay: "Der Zürichsee an einem Wintertag: Boote an ihren Bojen, dahinter die verschneiten Alpen.",
+      zurichNight: "Zürich zur blauen Stunde: die Limmat zwischen Fraumünster und Grossmünster, die Lichter der Stadt spiegeln sich im Wasser.",
+    },
+  },
+
   impressum: {
     title: "Impressum",
     operatorLabel: "Betrieben von",
@@ -1385,7 +1396,7 @@ export const de = {
     weekReached: "Wochenziel erreicht.",
     goalLabel: "Wochenziel",
     freezes: "Ein verpasster Tag wird automatisch überbrückt ({n} übrig).",
-    practise: "Jetzt üben",
+    practise: "Üben",
     nothingDue: "Heute ist nichts fällig. Üb, worauf du Lust hast — oder frag Heidi.",
     dueWords: {"one": "1 Wort ist zum Wiederholen fällig.", "few": "{n} Wörter sind zum Wiederholen fällig.", "many": "{n} Wörter sind zum Wiederholen fällig.", "other": "{n} Wörter sind zum Wiederholen fällig."},
     days: {"one": "{n} Tag in Folge", "few": "{n} Tage in Folge", "many": "{n} Tage in Folge", "other": "{n} Tage in Folge"},
@@ -1413,7 +1424,7 @@ export const de = {
     startPractice: "Gleich dazu üben",
     noMissTitle: "Kein einziger Satz hat dich erwischt.",
     noMissBody: "Dann los mit den Übungen — dort warten die Sätze, die dir noch fehlen.",
-    practiceAll: "Zu den Übungen",
+    practiceAll: "Üben",
     again: "Nochmals, mit anderen Sätzen",
     dialectTitle: "Du verstehst schon richtig viel.",
     dialectBody: "Möchtest du die Seite gleich auf Schwiizerdütsch lesen? Zurückwechseln geht jederzeit.",
@@ -1464,7 +1475,7 @@ export const de = {
     picked: "{n} gewählt",
     chosenTitle: "Deine Situationen",
     chosenLead: "Jede Übung kommt zuerst aus diesen.",
-    cont: "Weiter üben",
+    cont: "Üben",
     change: "Ändern",
     done: "Fertig",
   },
@@ -1472,11 +1483,12 @@ export const de = {
     title: "Übungen",
     lead: "Ein kurzer Satz Fragen, in ein paar Minuten. Aus den Regeln, die Heidi selbst anwendet, aus den Sätzen, die wirklich gesagt werden — und aus den Wörtern, die du behalten hast.",
     note: "Was du gemerkt hast, bleibt in deinem Browser — ausser du schaltest in den Einstellungen «Fortschritt auf allen Geräten» ein. Für die Fragen aus dem Wortschatz brauchst du kein Konto.",
-    start: "Losgehen",
+    start: "Üben",
     startFocus: "Aus deinen gewählten Situationen.",
     startAll: "Aus allem: Situationen, Grammatik und Wortschatz.",
     restart: "Nochmals",
     progress: "Frage {n} von {total}",
+    repeats: {"one": "+{n} Wiederholung", "few": "+{n} Wiederholungen", "many": "+{n} Wiederholungen", "other": "+{n} Wiederholungen"},
     secondTry: "Zweiter Anlauf",
     revealHint: "Sag die Antwort laut oder im Kopf — dann auflösen.",
     skip: "Überspringen",
@@ -2275,7 +2287,7 @@ export const de = {
     linesLabel: "Sätze",
     heardLabel: "zum Verstehen",
     grammarLabel: "Was hier immer wieder vorkommt",
-    practiseLabel: "Jetzt üben",
+    practiseLabel: "Üben",
     backLabel: "Alle Situationen",
     strength: {
       title: "Wie weit du hier bist",

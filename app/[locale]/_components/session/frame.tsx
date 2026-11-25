@@ -45,7 +45,17 @@ export function SessionFrame({
   /** Where closing goes: the page the session was opened from. */
   closeHref: string;
   /** How far along, as a bar. Position only — never how well it is going. */
-  progress?: { at: number; total: number; label: string };
+  progress?: {
+    /** Which question this is, of `total`. */
+    n: number;
+    /** How many are behind the learner — what the bar fills to. */
+    done: number;
+    /** The planned length. It does not change while the sitting runs. */
+    total: number;
+    label: string;
+    /** Beside the counter, never added to it: "+1 Wiederholung". */
+    note?: string;
+  };
   /** Beside the progress: a clock, when the learner asked for one. */
   aside?: React.ReactNode;
   /** Under the bar: what this sitting is about, which opens its choices. */
@@ -61,7 +71,7 @@ export function SessionFrame({
     scroller.current?.scrollTo({ top: 0 });
   }, [scrollKey]);
 
-  const share = progress && progress.total > 0 ? Math.min(1, progress.at / progress.total) : 0;
+  const share = progress && progress.total > 0 ? Math.min(1, progress.done / progress.total) : 0;
 
   return (
     <SessionBack.Provider value={closeHref}>
@@ -81,7 +91,7 @@ export function SessionFrame({
               aria-label={progress.label}
               aria-valuemin={0}
               aria-valuemax={progress.total}
-              aria-valuenow={progress.at}
+              aria-valuenow={progress.done}
               className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-border-subtle"
             >
               <div
@@ -90,8 +100,11 @@ export function SessionFrame({
               />
             </div>
             <span aria-hidden="true" className="shrink-0 font-mono text-caption tabular-nums text-fg-muted">
-              {Math.min(progress.at + 1, progress.total)}/{progress.total}
+              {Math.min(progress.n, progress.total)}/{progress.total}
             </span>
+            {progress.note && (
+              <span className="shrink-0 whitespace-nowrap font-mono text-caption tabular-nums text-fg-muted">{progress.note}</span>
+            )}
           </>
         )}
         {!progress && <div className="flex-1" />}

@@ -298,7 +298,7 @@ function NextWords({
   }
 
   return (
-    <section aria-labelledby="next-words" className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-8">
+    <section aria-labelledby="next-words" className="card p-5 sm:p-8">
       <h2 id="next-words" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
         {t.nextTitle}
       </h2>
