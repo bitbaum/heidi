@@ -17,7 +17,8 @@
     "audit:responsive": "node scripts/audit/responsive.mjs",
     "audit:overlays": "node scripts/audit/overlays.mjs",
     "audit:speaking": "node scripts/audit/speaking.mjs",
-    "audit:language": "node scripts/audit/language.mjs"
+    "audit:language": "node scripts/audit/language.mjs",
+    "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.18",
