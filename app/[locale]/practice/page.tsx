@@ -23,6 +23,8 @@ import { WarmupInvite } from "../_components/warmup-invite";
 import { MySituations } from "../_components/my-situations";
 import { situationDomains } from "../_components/situation-domains";
 import { pageMetadata } from "@/lib/config/seo";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { levelNames } from "@/lib/domain/practice/levels";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -153,7 +155,7 @@ export default async function PracticePage({
           {/* How hard, in one row of three — the learner's own lever, kept
               per course in this browser. A test is not levelled: it asks what
               it asks. */}
-          {flow === "practice" && <DifficultyControl t={t.fresh} levels={dict.progressBy.levels} className="mb-6" />}
+          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} className="mb-6" />}
 
           {/* The questions are on the session screen, not on this page — see
               `session/frame.tsx`. This is the button the chooser configures. */}

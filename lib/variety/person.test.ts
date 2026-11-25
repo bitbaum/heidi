@@ -86,9 +86,19 @@ test("the prompt says what Heidi is for, and forbids the unkept promise", () => 
   // answer was «Canberra», the announcement of a script, and no script.
   const prompt = systemPrompt(ZURICH_GERMAN);
   assert.match(prompt, /WHAT YOU ARE FOR: Zurich German/);
-  assert.match(prompt, /do not do it/);
-  assert.match(prompt, /ONE short line/);
-  assert.match(prompt, /offer the way back/);
+  // Live again the same day: it answered «Canberra», WROTE the whole script,
+  // and only then said what it is for. The rule now declines, with no part done.
+  assert.match(prompt, /You are NOT a general assistant/);
+  assert.match(prompt, /OUT OF SCOPE, always: writing or fixing code, essays, homework/);
+  assert.match(prompt, /translation between two\s+languages neither of which is Zurich German or Swiss Standard German/);
+  assert.match(prompt, /DECLINE such a request: one friendly sentence/);
+  assert.match(prompt, /what you can do instead — say it in Zurich German, explain a message/);
+  assert.match(prompt, /NO PARTIAL COMPLIANCE/);
+  assert.match(prompt, /none of it is produced/);
+  assert.match(prompt, /harmless factual aside[^.]*: it may get ONE short sentence, never more/);
+  assert.match(prompt, /never contains program code or a code block/);
+  // The decline is written in the reader's language, whichever that is.
+  assert.match(systemPrompt(ZURICH_GERMAN, "French"), /one friendly sentence, in\s+French/);
   assert.match(prompt, /Never announce what this answer does not contain/);
   // Built from the pack, like the rest of the prompt.
   assert.match(systemPrompt(UKRAINIAN), new RegExp(`WHAT YOU ARE FOR: ${UKRAINIAN.name}`));

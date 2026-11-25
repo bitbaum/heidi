@@ -31,6 +31,9 @@ test("Heidi's own Swiss German passes Heidi's own dialect gate", () => {
     // "Ig ha gseit, wosch es Miuch?" (Bernese: iig, wosch, Miuch) — a sentence chosen precisely because it fails,
     // so a reader can watch the checker catch something.
     if (path.startsWith("check.placeholder")) continue;
+    // Mail to a Swiss German reader is Standard German on purpose: the block
+    // IS the German dictionary's (`mail: de.mail`), which the next test holds.
+    if (path.startsWith("mail.")) continue;
 
     // A Standard German word inside «…» is a gloss — «war» heisst «isch gsi» —
     // and explaining the dialect needs it. Outside the quotes it is a leak.
@@ -44,6 +47,10 @@ test("Heidi's own Swiss German passes Heidi's own dialect gate", () => {
   }
 
   assert.deepEqual(failures, [], `Swiss German copy failed the gate:\n${failures.join("\n")}`);
+});
+
+test("Swiss German mail is the German mail, not a second copy of it", () => {
+  assert.equal(getDictionary("gsw").mail, getDictionary("de").mail);
 });
 
 test("Swiss German is offered, and is NOT claimed to be a national language", () => {

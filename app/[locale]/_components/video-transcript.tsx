@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { clock, type Transcript } from "@/lib/channels/transcript";
+import { DISPLAY } from "@/lib/variety/display";
 
 type T = Dictionary["channels"]["lesson"];
 
@@ -32,7 +33,7 @@ export function TranscriptView({ t, transcript, missed, onSeek, lang }: { t: T; 
       </p>
       <p className="mt-2 text-sm text-fg-secondary">{t.transcriptHint}</p>
       {/* A rendering is German, whatever the episode speaks: say so to the page too. */}
-      <ol className="mt-4 flex flex-col" lang={transcript.source === "rendering" ? "de" : lang}>
+      <ol className="mt-4 flex flex-col" lang={transcript.source === "rendering" ? DISPLAY.bridgeTag : lang}>
         {transcript.lines.map((line, i) => {
           const hit = missed.has(i);
           return (

@@ -29,6 +29,9 @@
  * re-read, and the thread is the product.
  */
 
+import { VARIETY } from "../../variety/active.ts";
+import { bridgeAxes } from "../../variety/pack.ts";
+
 /** The kinds of move. Anything not in here is not offered. */
 export const MOVE_IDS = ["reply", "rephrase", "grammar"] as const;
 export type MoveId = (typeof MOVE_IDS)[number];
@@ -44,7 +47,7 @@ export type MoveId = (typeof MOVE_IDS)[number];
  * under every answer is a toolbar, and a toolbar is what the mode switch was
  * removed for.
  */
-export const REPHRASE_AXES = [
+export const TONE_AXES = [
   "shorter",
   "warmer",
   "firmer",
@@ -77,21 +80,23 @@ export const REPHRASE_AXES = [
   "apologise",
   "thank",
   "ask",
-  /**
-   * The odd one out, and the most useful.
-   *
-   * Not a tone but a VARIETY: give me this in the written standard instead of
-   * dialect. It belongs here rather than in its own move because it is the
-   * same gesture from the person's side — "say that differently" — and giving
-   * it a separate mechanism would mean two ways to ask one question.
-   *
-   * It is the one people will need most and would never think to ask for,
-   * because nothing tells a learner that the language you speak to a
-   * neighbour is not the language you write to their insurer.
-   */
-  "swiss",
 ] as const;
-export type RephraseAxis = (typeof REPHRASE_AXES)[number];
+
+/**
+ * The odd one out, and the most useful: not a tone but a VARIETY — give me
+ * this in the written standard instead of the target. It belongs among the
+ * axes rather than in its own move because it is the same gesture from the
+ * person's side ("say that differently"), and a separate mechanism would mean
+ * two ways to ask one question. It is the one people need most and would
+ * never think to ask for, because nothing tells a learner that the language
+ * you speak to a neighbour is not the language you write to their insurer.
+ *
+ * WHICH standard, and under which key, is the pack's (`Bridge.rephraseAs`):
+ * a course whose bridges declare none has only the tone axes. This is the one
+ * place this module reads the pack; everything else in it is shape.
+ */
+export const REPHRASE_AXES: readonly string[] = [...TONE_AXES, ...bridgeAxes(VARIETY)];
+export type RephraseAxis = string;
 
 export type NextMove =
   | { id: "reply" }
@@ -102,7 +107,7 @@ export type NextMove =
 /**
  * A topic id is checked for SHAPE here and for existence at render time.
  *
- * This module stays free of any dependency on the variety pack, so the shape
+ * This module does not look a topic up in the variety pack, so the shape
  * check is all it can honestly do — and it is the half that matters for
  * safety, since the id becomes a URL fragment. Whether the topic actually
  * exists is the renderer's question, and it answers it by looking the words
@@ -117,7 +122,7 @@ const TOPIC = /^[a-z][a-z0-9-]{0,40}$/;
 export const MAX_MOVES = 3;
 
 function isAxis(value: unknown): value is RephraseAxis {
-  return typeof value === "string" && (REPHRASE_AXES as readonly string[]).includes(value);
+  return typeof value === "string" && REPHRASE_AXES.includes(value);
 }
 
 /**

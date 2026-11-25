@@ -8,8 +8,8 @@ export function tilesOf(line: string): string[] {
 }
 
 /** For comparing an order: case and the punctuation around words do not count. */
-export function sameWords(a: readonly string[], b: readonly string[]): boolean {
-  const norm = (w: string) => w.toLocaleLowerCase("de").replace(/^[«»„“"'(]+|[«»„“"'),.!?;:—–]+$/g, "");
+export function sameWords(a: readonly string[], b: readonly string[], locale: string): boolean {
+  const norm = (w: string) => w.toLocaleLowerCase(locale).replace(/^[«»„“"'(]+|[«»„“"'),.!?;:—–]+$/g, "");
   return a.length === b.length && a.every((w, i) => norm(w) === norm(b[i]));
 }
 
@@ -20,7 +20,8 @@ function hash(text: string): number {
   return h;
 }
 
-export function buildItems(packs: readonly SituationPack[]): BuildItem[] {
+/** `locale` is the pack's `orthography.locale`: the rule its text is case-folded by. */
+export function buildItems(packs: readonly SituationPack[], locale: string): BuildItem[] {
   const items: BuildItem[] = [];
   for (const pack of packs) {
     for (const scene of pack.situations) {
@@ -28,12 +29,12 @@ export function buildItems(packs: readonly SituationPack[]): BuildItem[] {
       for (const { phrase, index } of said) {
         const words = tilesOf(phrase.target);
         if (words.length < 3 || words.length > 9) continue;
-        const mine = new Set(words.map((w) => w.toLocaleLowerCase("de")));
+        const mine = new Set(words.map((w) => w.toLocaleLowerCase(locale)));
         // One word from another line of the same scene that this line does not use.
         const pool = said
           .filter((other) => other.index !== index)
           .flatMap((other) => tilesOf(other.phrase.target))
-          .filter((w) => w.length > 2 && !mine.has(w.toLocaleLowerCase("de")) && !/[.!?,]$/.test(w));
+          .filter((w) => w.length > 2 && !mine.has(w.toLocaleLowerCase(locale)) && !/[.!?,]$/.test(w));
         const extra = pool.length ? [pool[hash(`${scene.id}:${index}`) % pool.length]] : [];
         items.push({
           id: `build:${scene.id}:${index}`,
@@ -83,7 +84,7 @@ export const BUILD: ExerciseKind = {
   decisions: "several",
   marking: "objective",
   fromPack: true,
-  generate: (material: Material) => buildItems(material.situations),
+  generate: (material: Material) => buildItems(material.situations, material.pack.orthography.locale),
 };
 
 export const VERIFY: ExerciseKind = {

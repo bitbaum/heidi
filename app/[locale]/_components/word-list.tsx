@@ -103,7 +103,7 @@ export function WordRow({
             {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
             <Highlight text={row.target} ranges={match?.target ?? []} markClassName={MATCH_MARK} />
           </span>
-          <span lang="de" className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">
+          <span lang={DISPLAY.bridgeTag} className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">
             <Meaning
               text={row.bridge}
               bridge={<Highlight text={row.bridge} ranges={match?.bridge ?? []} markClassName={MATCH_MARK} />}
@@ -149,8 +149,8 @@ export function WordRow({
               <span lang={DISPLAY.tag} className="text-fg-primary">
                 «{row.example.target}»
               </span>
-              <span lang="de" className="mt-0.5 block text-sm text-fg-secondary">
-                {row.example.bridge}
+              <span lang={DISPLAY.bridgeTag} className="mt-0.5 block text-sm text-fg-secondary">
+                <Meaning text={row.example.bridge} />
                 {row.example.scene && (
                   <>
                     {" · "}
@@ -171,8 +171,8 @@ export function WordRow({
                   <dd lang={DISPLAY.tag} className="font-medium text-dialect">
                     {form.target}
                   </dd>
-                  <dd lang="de" className="text-fg-secondary">
-                    {form.bridge}
+                  <dd lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                    <Meaning text={form.bridge} />
                   </dd>
                 </div>
               ))}

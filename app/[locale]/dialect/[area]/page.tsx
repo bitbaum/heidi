@@ -174,7 +174,7 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
                     <div key={cell.label}>
                       <dt className="font-mono text-caption uppercase tracking-caps text-fg-muted">{cell.label}</dt>
                       <dd
-                        {...(cell.dialect ? { lang: DISPLAY.tag } : { lang: "de" })}
+                        {...(cell.dialect ? { lang: DISPLAY.tag } : { lang: DISPLAY.bridgeTag })}
                         className={`mt-1 font-heading text-xl leading-snug tracking-display ${
                           cell.dialect ? "text-dialect" : "text-fg-primary"
                         }`}

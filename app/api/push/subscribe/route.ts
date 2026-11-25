@@ -1,5 +1,5 @@
 import { requireActor } from "../../../../lib/domain/actor.ts";
-import { actorKey, pushWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, pushWrite, tooMany } from "../../../../lib/domain/limits.ts";
 import { subscribe, subscriptionCount, unsubscribe } from "../../../../lib/channels/store.ts";
 import { DEFAULT_LOCALE, isLocale } from "../../../../lib/i18n/locales.ts";
 import { isPushService } from "../../../../lib/push/endpoint.ts";
@@ -30,7 +30,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const who = await requireActor(FEATURE);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
-  const allowed = pushWrite.check(actorKey(who.actorId, "push"));
+  const allowed = await allow(pushWrite, request, "push", who.actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
   const body = (await request.json().catch(() => null)) as { subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }; locale?: unknown } | null;

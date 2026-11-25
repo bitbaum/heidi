@@ -79,7 +79,7 @@ const EN: Paper = {
       body: [
         "Paste something a Zurich speaker actually sent you. Heidi explains it — what was said, which words did the work, and why the sentence is shaped the way it is. Then it offers the words worth keeping, and brings them back later on a schedule built from the spacing research rather than from a marketing calendar.",
         "Around that sit the things a learner needs next: a grammar section of twenty-one topics, two hundred and sixty-two words chosen because they block sentences rather than because they are common, nineteen scenes of what is actually said — at the Gemeinde, in the laundry room, at the doctor's and during a working shift — and 2,482 practice questions built from that same checked material and held to the same gate.",
-        "Nothing in the product invents language. Every question, every example and every gloss is assembled from material the variety pack already vouches for, which is the constraint that makes the rest of this document possible.",
+        "Nothing in the product invents language. Every question, every example and every gloss is assembled from material the language file already vouches for, which is the constraint that makes the rest of this document possible.",
       ],
       check: [
         { label: "Open the chat and paste something", segment: "chat" },
@@ -106,9 +106,9 @@ const EN: Paper = {
       short: "The variety is data",
       title: "A dialect is data, not code",
       body: [
-        "Everything Zurich-specific in this product lives in one file: the variety pack. The forms, the rules, the grammar topics, the vocabulary, the articles, the sound correspondences, and what vouches for each of them. No module elsewhere holds a Swiss fact.",
+        "Everything Zurich-specific in this product lives in one file: the language file for Zurich German. The forms, the rules, the grammar topics, the vocabulary, the articles, the sound correspondences, and what vouches for each of them. No module elsewhere holds a Swiss fact.",
         "That is what makes the product reviewable by the people qualified to review it. A native speaker can read the whole of what Heidi asserts about Zurich German in an afternoon and mark what is wrong, without reading a line of code. A linguist can check a rule against an atlas. Neither has to take our word for anything.",
-        "It is also what makes a second dialect a pack rather than a rewrite. The proof that the seam is real is that a Ukrainian pack sits in the same repository and nothing about it is Swiss.",
+        "It is also what makes a second dialect a second file rather than a rewrite. The proof that the seam is real is that a Ukrainian language file sits in the same repository and nothing about it is Swiss.",
       ],
       check: [{ label: "The twenty-one grammar topics", segment: "grammar" }],
     },
@@ -117,8 +117,8 @@ const EN: Paper = {
       short: "The gate",
       title: "Every line is checked before you see it",
       body: [
-        "A deterministic gate sits between the model and the learner. Every generated line is checked against the pack's own list of forms belonging to other dialects — as code, with a severity threshold, not as a second model asked politely. A flagged line is marked rather than quietly removed, so anything drifting stays visible.",
-        "Three further guards sit beside it, each added after a specific failure. A sound correspondence may only be cited if the pack vouches for it. A word glossed against itself is dropped. An answer that loops is refused and retried rather than shipped. Together they remove the failure modes that matter most here: a fluent, confident explanation that is wrong in a way the learner cannot detect.",
+        "A deterministic gate sits between the model and the learner. Every generated line is checked against that file's own list of forms belonging to other dialects — as code, with a severity threshold, not as a second model asked politely. A flagged line is marked rather than quietly removed, so anything drifting stays visible.",
+        "Three further guards sit beside it, each added after a specific failure. A sound correspondence may only be cited if the language file vouches for it. A word glossed against itself is dropped. An answer that loops is refused and retried rather than shipped. Together they remove the failure modes that matter most here: a fluent, confident explanation that is wrong in a way the learner cannot detect.",
         "What the gate does not do is check a single fact. It governs rules and form, not whether a particular gloss is right, so a model can still be confidently wrong about one word. Closing that needs a Zurich lexicon to check against, it is the next piece of linguistic work, and it is on the roadmap rather than implied to be done.",
       ],
       check: [
@@ -156,7 +156,7 @@ const EN: Paper = {
       short: "How to check us",
       title: "How to check all of this in an afternoon",
       body: [
-        "Read the variety pack — one file, and the whole of what we assert about Zurich German. Compare the technology page against the published word error rates; the best verifiable figure in the field is 12.1 %, and those weights are not released. Run the test suite; the command is in the readme.",
+        "Read the language file for Zurich German — one file, and the whole of what we assert about Zurich German. Compare the technology page against the published word error rates; the best verifiable figure in the field is 12.1 %, and those weights are not released. Run the test suite; the command is in the readme.",
         "Then use it against something we do not control. Paste a message from a real Zurich speaker and see whether the explanation holds. That is the measurement that matters and the one we cannot stage.",
         "If a line is wrong, tell us — the feedback window is on every page. The situation lines were written for this product and machine-checked for Zurich forms, and a correction from somebody who grew up with this language is worth more to us than any feature on the roadmap.",
       ],
@@ -182,7 +182,7 @@ const DE: Paper = {
       body: [
         "Füg ein, was dir jemand aus Zürich wirklich geschrieben hat. Heidi erklärt es — was gesagt wurde, welche Wörter die Arbeit tun und warum der Satz so gebaut ist. Danach bietet sie die Wörter an, die zu behalten sich lohnt, und bringt sie später zurück, nach einem Plan aus der Forschung zum verteilten Lernen und nicht aus einem Marketingkalender.",
         "Darum herum steht, was eine Lernende als Nächstes braucht: einundzwanzig Grammatikthemen, zweihundertzweiundsechzig Wörter — ausgewählt, weil sie Sätze blockieren, nicht weil sie häufig sind —, neunzehn Szenen aus dem Alltag und aus einer echten Schicht und 2482 Übungsfragen, gebaut aus genau diesem geprüften Material und vom selben Gate geprüft.",
-        "Nichts in diesem Produkt erfindet Sprache. Jede Frage, jedes Beispiel und jede Bedeutung wird aus Material zusammengesetzt, für das das Varietäten-Pack bereits geradesteht. Diese Einschränkung ist es, die den Rest dieses Dokuments überhaupt möglich macht.",
+        "Nichts in diesem Produkt erfindet Sprache. Jede Frage, jedes Beispiel und jede Bedeutung wird aus Material zusammengesetzt, für das die Zürcher Sprachdatei bereits geradesteht. Diese Einschränkung ist es, die den Rest dieses Dokuments überhaupt möglich macht.",
       ],
       check: [
         { label: "Den Chat öffnen und etwas einfügen", segment: "chat" },
@@ -209,9 +209,9 @@ const DE: Paper = {
       short: "Die Varietät ist Daten",
       title: "Eine Mundart ist Daten, nicht Code",
       body: [
-        "Alles Zürcher an diesem Produkt steht in einer Datei: im Varietäten-Pack. Die Formen, die Regeln, die Grammatikthemen, der Wortschatz, die Artikel, die Lautentsprechungen — und wer für jede Angabe geradesteht. Kein anderes Modul kennt eine Schweizer Tatsache.",
+        "Alles Zürcher an diesem Produkt steht in einer Datei: in der Sprachdatei für Zürichdeutsch. Die Formen, die Regeln, die Grammatikthemen, der Wortschatz, die Artikel, die Lautentsprechungen — und wer für jede Angabe geradesteht. Kein anderes Modul kennt eine Schweizer Tatsache.",
         "Genau das macht das Produkt für die Leute prüfbar, die es prüfen können. Eine Muttersprachlerin liest an einem Nachmittag alles, was Heidi über Zürichdeutsch behauptet, und streicht an, was nicht stimmt — ohne eine Zeile Code zu lesen. Eine Linguistin hält eine Regel gegen einen Atlas. Keine von beiden muss uns etwas glauben.",
-        "Und es macht eine zweite Mundart zu einem Pack statt zu einem Umbau. Der Beweis, dass die Naht echt ist: Im selben Repository liegt ein ukrainisches Pack, und nichts daran ist schweizerisch.",
+        "Und es macht eine zweite Mundart zu einer zweiten Datei statt zu einem Umbau. Der Beweis, dass die Naht echt ist: Im selben Repository liegt eine ukrainische Sprachdatei, und nichts daran ist schweizerisch.",
       ],
       check: [{ label: "Die einundzwanzig Grammatikthemen", segment: "grammar" }],
     },
@@ -220,8 +220,8 @@ const DE: Paper = {
       short: "Das Gate",
       title: "Jede Zeile wird geprüft, bevor du sie siehst",
       body: [
-        "Zwischen Modell und Lernender steht ein deterministisches Gate. Jede erzeugte Zeile wird gegen die Liste der Formen anderer Mundarten aus dem Pack geprüft — als Code, mit einer Schwelle, nicht als zweites Modell, das man höflich fragt. Eine auffällige Zeile wird markiert und nicht stillschweigend entfernt, damit Abdrift sichtbar bleibt.",
-        "Drei weitere Wächter stehen daneben, jeder nach einem konkreten Vorfall entstanden. Eine Lautentsprechung darf nur zitiert werden, wenn das Pack sie kennt. Ein Wort, das mit sich selbst erklärt wird, fällt weg. Eine kreisende Antwort wird verworfen und neu geholt statt ausgeliefert. Zusammen entfernen sie die Fehler, auf die es hier ankommt: eine flüssige, selbstsichere Erklärung, die auf eine Weise falsch ist, die die Lernende nicht bemerken kann.",
+        "Zwischen Modell und Lernender steht ein deterministisches Gate. Jede erzeugte Zeile wird gegen die Liste der Formen anderer Mundarten aus dieser Datei geprüft — als Code, mit einer Schwelle, nicht als zweites Modell, das man höflich fragt. Eine auffällige Zeile wird markiert und nicht stillschweigend entfernt, damit Abdrift sichtbar bleibt.",
+        "Drei weitere Wächter stehen daneben, jeder nach einem konkreten Vorfall entstanden. Eine Lautentsprechung darf nur zitiert werden, wenn die Sprachdatei sie kennt. Ein Wort, das mit sich selbst erklärt wird, fällt weg. Eine kreisende Antwort wird verworfen und neu geholt statt ausgeliefert. Zusammen entfernen sie die Fehler, auf die es hier ankommt: eine flüssige, selbstsichere Erklärung, die auf eine Weise falsch ist, die die Lernende nicht bemerken kann.",
         "Was das Gate nicht prüft, ist ein einzelner Fakt. Es regelt Regeln und Form, nicht ob eine bestimmte Bedeutung stimmt — ein Modell kann also bei einem einzelnen Wort weiterhin selbstsicher falsch liegen. Das zu schliessen braucht ein Zürcher Lexikon, es ist die nächste linguistische Arbeit, und es steht auf dem Fahrplan, statt als erledigt angedeutet zu werden.",
       ],
       check: [
@@ -259,7 +259,7 @@ const DE: Paper = {
       short: "Wie du uns prüfst",
       title: "Wie man das alles an einem Nachmittag prüft",
       body: [
-        "Lies das Varietäten-Pack — eine Datei, und darin alles, was wir über Zürichdeutsch behaupten. Halt die Technikseite gegen die veröffentlichten Wortfehlerraten; die beste nachprüfbare Zahl im Feld liegt bei 12,1 %, und diese Gewichte sind nicht veröffentlicht. Lass die Testsuite laufen; der Befehl steht im Readme.",
+        "Lies die Sprachdatei für Zürichdeutsch — eine Datei, und darin alles, was wir über Zürichdeutsch behaupten. Halt die Technikseite gegen die veröffentlichten Wortfehlerraten; die beste nachprüfbare Zahl im Feld liegt bei 12,1 %, und diese Gewichte sind nicht veröffentlicht. Lass die Testsuite laufen; der Befehl steht im Readme.",
         "Und dann benutz es an etwas, das wir nicht kontrollieren. Füg eine Nachricht einer echten Zürcher Sprecherin ein und sieh, ob die Erklärung trägt. Das ist die Messung, auf die es ankommt, und die einzige, die wir nicht inszenieren können.",
         "Wenn eine Zeile falsch ist, sag es uns — das Rückmelde-Fenster ist auf jeder Seite. Die Sätze der Situationen wurden für dieses Produkt geschrieben und maschinell auf Zürcher Formen geprüft, und eine Korrektur von jemandem, der mit dieser Sprache aufgewachsen ist, ist uns mehr wert als jede Funktion auf dem Fahrplan.",
       ],

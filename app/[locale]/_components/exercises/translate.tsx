@@ -99,7 +99,7 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
       {/* German, the sentence translated FROM — so it takes the page's ink.
           It was painted in the dialect's while `PROMPT_TEXT` carried a colour;
           now each view states its own beside the `lang` that says why. */}
-      <p lang="de" className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
+      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
         <Meaning text={translate.prompt} />
       </p>
 

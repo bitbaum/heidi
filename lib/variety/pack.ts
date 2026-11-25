@@ -100,7 +100,21 @@ export type Bridge = {
    * engine code and may not know one country's spelling from another's.
    */
   writing?: string;
+  /**
+   * The key of the rephrase move that gives a line in THIS bridge instead of
+   * the target: «say it in the written standard». Declared only on a bridge
+   * the product can write and check (`rules`). The key is one the
+   * dictionaries render (`chat.moves`), like a voice claim or a person
+   * label, so each new one needs its wording in every interface language.
+   * It was a member of the engine's own list of axes, named after one country.
+   */
+  rephraseAs?: string;
 };
+
+/** The rephrase axes a pack's bridges add to the engine's own, in pack order. */
+export function bridgeAxes(pack: Pick<VarietyPack, "bridges">): string[] {
+  return [...new Set(pack.bridges.flatMap((b) => (b.rephraseAs ? [b.rephraseAs] : [])))];
+}
 
 /**
  * One systematic bridge->target sound/spelling correspondence.
@@ -985,6 +999,17 @@ export function ruleLabel(rule: VarietyRule): string {
 /** The sibling bridge a pack teaches from, if it has one. */
 export function siblingOf(pack: VarietyPack): Bridge | undefined {
   return pack.bridges.find((b) => b.relation === "sibling");
+}
+
+/**
+ * The language tag of the bridge a learner reads meanings in, without its
+ * region: `de-CH` → `de`. The sibling when there is one, else the first
+ * bridge. It is what a `lang` attribute around a meaning carries and what a
+ * recogniser is asked for; nothing outside the pack spells it.
+ */
+export function bridgeLanguageTag(pack: Pick<VarietyPack, "bridges">): string {
+  const bridge = pack.bridges.find((b) => b.relation === "sibling") ?? pack.bridges[0];
+  return bridge?.tag.split("-")[0] ?? "";
 }
 
 /**

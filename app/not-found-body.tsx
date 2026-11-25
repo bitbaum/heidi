@@ -2,10 +2,11 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { notFoundLocale } from "@/lib/i18n/not-found";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
 type Words = Record<string, { title: string; body: string; home: string }>;
 
-const FALLBACK = "de";
+const FALLBACK = DEFAULT_LOCALE;
 
 const noSubscription = () => () => {};
 

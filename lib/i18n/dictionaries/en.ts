@@ -375,6 +375,7 @@ export const en: Dictionary = {
       ask: { label: "Ask back", say: "Turn that into a question back — I did not quite understand it." },
       swiss: { label: "In written German", say: "Write that in Swiss Standard German, not dialect." },
     },
+    outOfScope: "That is not what I am here for. I help with Zurich German: tell me what you want to say, show me a message to explain, or let us practise a situation.",
   },
 
   model: {
@@ -676,6 +677,7 @@ export const en: Dictionary = {
       pushSubscriptions: "the address at which your browser's push service reaches this device; the message names only the channel and the video's title",
       videoTranscripts: "the publisher's or the automatic captions, once per video and the same for everyone; to write the questions it goes to a model vendor",
       videoEmbed: "YouTube sees your IP address while it plays, as on YouTube itself",
+      requestCounts: "Only with an account: one number per feature (chat, reading aloud, recording …) — how many requests in the last few minutes. No content, no address. Deleted after a day, and at once with your account.",
     },
     place: { device: "Your device only", server: "On our server", vendor: "At a vendor" },
     col: { what: "What", where: "Where", who: "Who else sees it" },
@@ -722,6 +724,7 @@ export const en: Dictionary = {
       videoTranscripts: "Captions and questions for videos",
       videoAnswers: "Your answers about videos",
       videoEmbed: "Playing an embedded video",
+      requestCounts: "Counters against abuse",
     },
     hostingTitle: "Where the server is",
     hostingNote: "Not in Switzerland. We would rather say so than have you find out.",
@@ -1368,6 +1371,7 @@ export const en: Dictionary = {
     holds: "holds",
     building: "building",
     frontier: "You are working at: {level}",
+    levelsFromZero: {"1": "First words (A1)", "2": "Simple sentences (A2)", "3": "Everyday life (B1 and up)"},
   },
   mySituations: {
     welcome: "Welcome back",
@@ -2411,6 +2415,75 @@ export const en: Dictionary = {
       errorConsent: "Without your agreement we store nothing.",
       errorLater: "That did not work just now. Try again later.",
       errorMany: "Too many attempts. Wait a moment.",
+      doneConfirm: "Almost done. We sent you an email: open the link in it so your entry for {language} counts.",
+      confirmed: "Confirmed. We will write to you when the language exists.",
+      confirmExpired: "This link no longer works. Just add yourself again.",
+    },
+  },
+  mail: {
+    auth: {
+      subject: {
+        verify: "Confirm your email for {site}",
+        magicLink: "Sign in to {site}",
+        reset: "Reset your {site} password",
+      },
+      lead: {
+        verify: "Your account already works. Open this link to confirm your address — then {site} can reach you if you ever forget your password:",
+        magicLink: "Open this link to sign in to {site}:",
+        reset: "Open this link to choose a new password:",
+      },
+      code: "On another device? Type this code there: {code}",
+      expires: "The link works for 10 minutes.",
+      ignore: "If you did not request this, you can ignore this email.",
+      heading: {
+        verify: "Confirm your address",
+        magicLink: "Your sign-in link",
+        reset: "Choose a new password",
+      },
+      button: {
+        verify: "Confirm address",
+        magicLink: "Sign in to {site}",
+        reset: "Choose a password",
+      },
+      reason: {
+        verify: "You just created a {site} account.",
+        magicLink: "You just asked for this link.",
+        reset: "You just asked for a new password.",
+      },
+    },
+    reminder: {
+      subject: {
+        one: "1 question is waiting for you",
+        few: "{n} questions are waiting for you",
+        many: "{n} questions are waiting for you",
+        other: "{n} questions are waiting for you",
+      },
+      heading: {
+        one: "**1 question** is due today",
+        few: "**{n} questions** are due today",
+        many: "**{n} questions** are due today",
+        other: "**{n} questions** are due today",
+      },
+      preheader: "The right moment to lock them in: about three minutes.",
+      lead: "Now is the right moment to lock these words and sentences in. Three minutes, and you keep them a few days longer.",
+      stats: {
+        due: "due",
+        streak: "days in a row",
+      },
+      recall: "One of them — do you still know what it means?",
+      button: "Practise",
+      reason: "You get this email because you switched reminders on in {site} — at most every two days, and only when at least five questions are due. After three that go unanswered, we stop on our own.",
+      unsubscribe: "Stop reminding me",
+      preferences: "Settings",
+    },
+    interest: {
+      subject: "Confirm your entry for {language}",
+      heading: "Does your entry for {language} count?",
+      lead: "Somebody entered this address at {site} to hear once when {language} exists. If that was you, confirm it with one click:",
+      button: "Confirm entry",
+      expires: "The link works for seven days.",
+      ignore: "If that was not you, do nothing: without confirmation the entry does not count, and we will not write again.",
+      reason: "This address was entered at {site} under “Let me know”.",
     },
   },
 };

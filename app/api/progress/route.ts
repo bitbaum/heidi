@@ -7,7 +7,7 @@ import { decodeMemory } from "../../../lib/domain/practice/memory.ts";
 import { decodeStreak } from "../../../lib/domain/progress/streak.ts";
 import { decode as decodeSaved } from "../../../lib/domain/saved/collection.ts";
 import { decodeFocus } from "../../../lib/domain/practice/focus.ts";
-import { callerKey, progressSync, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, progressSync, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -43,7 +43,7 @@ function deviceOf(request: Request): string | null {
 
 /** The learner's other devices. */
 export async function GET(request: Request) {
-  const allowed = progressSync.check(callerKey(request, "progress"));
+  const allowed = await allow(progressSync, request, "progress");
   if (!allowed.allowed) return tooMany(allowed);
   const who = await requireActor(feature);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
 
 /** This device's own records. */
 export async function PUT(request: Request) {
-  const allowed = progressSync.check(callerKey(request, "progress"));
+  const allowed = await allow(progressSync, request, "progress");
   if (!allowed.allowed) return tooMany(allowed);
   const who = await requireActor(feature);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
@@ -93,7 +93,7 @@ export async function PUT(request: Request) {
  * Without, every synced record of this learner is deleted.
  */
 export async function DELETE(request: Request) {
-  const allowed = progressSync.check(callerKey(request, "progress"));
+  const allowed = await allow(progressSync, request, "progress");
   if (!allowed.allowed) return tooMany(allowed);
   const who = await requireActor(feature);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });

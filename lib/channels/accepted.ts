@@ -1,4 +1,4 @@
-import type { VarietyPack } from "../variety/pack.ts";
+import { bridgeLanguageTag, type VarietyPack } from "../variety/pack.ts";
 
 /**
  * Which caption languages a transcript may be in, read from the pack.
@@ -37,6 +37,5 @@ export function questionLanguage(pack: VarietyPack): string {
 
 /** The bridge's language tag without its region, for a recogniser: `de-CH` → `de`. */
 export function questionLanguageTag(pack: VarietyPack): string {
-  const bridge = pack.bridges.find((b) => b.relation === "sibling") ?? pack.bridges[0];
-  return bridge.tag.split("-")[0];
+  return bridgeLanguageTag(pack);
 }

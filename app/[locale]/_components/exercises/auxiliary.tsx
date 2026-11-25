@@ -62,7 +62,7 @@ export function AuxiliaryView({ item, t, grammarT, situationsT, vocabularyT, lea
             <p className="mt-0.5 text-sm leading-snug text-fg-muted">
               <span lang={DISPLAY.tag}>{verb.word}</span>
               <span aria-hidden="true"> · </span>
-              <span lang="de">
+              <span lang={DISPLAY.bridgeTag}>
                 <Meaning text={verb.bridge} />
               </span>
             </p>

@@ -1,7 +1,7 @@
 import { check } from "../../../lib/variety/check.ts";
 import { readDialect } from "../../../lib/variety/detect.ts";
 import { VARIETY } from "../../../lib/variety/active.ts";
-import { callerKey, dialectCheck, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, dialectCheck, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // this handler directly, and the alias only resolves inside Next's build.
@@ -10,7 +10,7 @@ const MAX_LENGTH = 2000;
 
 export async function POST(request: Request) {
   // Pure and local, so this is only about one client not monopolising the box.
-  const allowed = dialectCheck.check(callerKey(request, "dialect-check"));
+  const allowed = await allow(dialectCheck, request, "dialect-check");
   if (!allowed.allowed) return tooMany(allowed);
 
   let body: unknown;

@@ -8,6 +8,7 @@ import { DISPLAY } from "@/lib/variety/display";
 import { nextAction, type Advice } from "@/lib/domain/speaking/advice";
 import { ladderView, type LadderTake } from "@/lib/domain/speaking/ladder";
 import { judgeable } from "@/lib/domain/speaking/meaning";
+import { useMeaning } from "../use-meaning";
 import type { Plan } from "./use-plan";
 import type { TakeState } from "./use-take";
 
@@ -48,6 +49,7 @@ function sentence(t: T, advice: Advice, num: (n: number) => string, bridge: bool
 export function NextStep({ t, take, plan }: { t: T; take: TakeState; plan: Plan }) {
   const { recorder, feedback, spokenFeedback, said, takes, varietyId, num, busy } = take;
   const { task, ladder: tag, meaning } = plan;
+  const { text } = useMeaning();
   const delivery = recorder.delivery;
 
   const view = useMemo(() => {
@@ -69,7 +71,7 @@ export function NextStep({ t, take, plan }: { t: T; take: TakeState; plan: Plan 
       {meaning && usable(delivery) && (
         <p role="status" className="mb-3 max-w-measure text-base leading-relaxed text-fg-primary">
           <span className="font-semibold">{meaning.verdict === "yes" ? t.meaningYes : meaning.verdict === "partly" ? t.meaningPartly : t.meaningNo}</span>
-          {meaning.missing.length > 0 && <> {fill(t.meaningMissing, { point: meaning.missing[0] })}</>}
+          {meaning.missing.length > 0 && <> {fill(t.meaningMissing, { point: text(meaning.missing[0]!) })}</>}
         </p>
       )}
       <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.adviceTitle}</p>

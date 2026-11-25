@@ -41,6 +41,25 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-11-25",
+      tag: "feature",
+      title: "Ruhigeres Design, Übungen, die frisch bleiben, Sprechaufgaben und Bedeutungen in deiner Sprache",
+      summary:
+        "Ein Tag, mehrere Veröffentlichungen. Kopfzeile, Menü, Fusszeile und «Mein Bereich» sind neu gezeichnet; eine Übungsrunde bringt Neues, solange es Neues gibt, und du stellst ein, wie schwer sie ist; eine Sprechaufnahme kann eine Aufgabe beantworten und lässt sich wieder anhören; und eine Bedeutung kann in der Sprache stehen, in der du die Seite liest.",
+      items: [
+        "Design: Die Startseite beginnt mit einem Bild, einem Knopf und dem Chat als Karte; wer zurückkommt, sieht eine Begrüssungskarte. Der dunkle Modus ist weicher. Auf dem Telefon besteht die Kopfzeile aus dem Namen, dem Konto und einem Menü; Sprache und Hell/Dunkel stehen im Menü.",
+        "Navigation: Das Menü führt auf, was man zum Lernen braucht, mit einer Zeile dazu, was hinter jeder Seite steht. Alles über das Projekt ist ein Eintrag. Die Fusszeile hat dieselben Gruppen.",
+        "Hören: Eine Lektion ist ein Ausschnitt, in einer festen Reihenfolge gefragt, mit Fragen, die sich nicht durch Wortvergleich beantworten lassen. Wo der Text einer Mundartaufnahme von einer Maschine stammt, gibt es nur eine Frage zum Ganzen.",
+        "Sprechen: Aufgaben aus den Sätzen der Situationen, die du selbst sagen würdest. Die eigene Aufnahme lässt sich wieder anhören, mit den Pausen auf dem Balken. Heidi sagt, ob die Bedeutung angekommen ist (ja, teilweise, nein) und nennt einen nächsten Schritt; «Nochmal, kürzer» gibt weniger Zeit für dasselbe. Eine Aufnahme hört nach zwei Minuten von selbst auf. Eine Note für die Aussprache gibt es weiterhin nicht.",
+        "Behoben beim Sprechen: Ein hochdeutscher Satz im Hochdeutsch-Modus wurde als Mundart korrigiert («nicht» sollte «nöd» werden).",
+        "Üben: Die Hälfte jeder Runde ist neu, solange es im gewählten Bereich Neues gibt. Was beantwortet und noch nicht fällig ist, wird nicht nochmals gefragt. Die Schwierigkeit neuer Fragen stellst du selbst ein (leichter, passend, schwerer); sie verschiebt sich auch von selbst, nach einer Reihe richtiger Antworten oder nach wiederholten Fehlern, und sagt es in einer Zeile. Fünf benannte Übungsarten. Am Ende einer Runde steht, was neu war, eine Sache zum Mitnehmen und was morgen wiederkommt.",
+        "Bedeutungen: Unter «Wie gut ist dein Deutsch?» wählst du, ob eine Bedeutung auf Deutsch, auf Deutsch und in deiner Sprache oder nur in deiner Sprache steht. Auf Englisch, Russisch, Französisch und Italienisch gibt es sie für alle 253 Wörter, alle 411 Sätze der Situationen und die 459 Texte der Fragen. Es sind Maschinenentwürfe, die noch kein Mensch geprüft hat; die Daten sagen das. Auf Rätoromanisch gibt es keine: Niemand hier kann für sie geradestehen.",
+        "Neu ist die Seite «Sprachen der Schweiz»: eine Sprache ist verfügbar, die anderen sind geplant, ohne Datum. Wer benachrichtigt werden will, hinterlässt Adresse, Sprache und auf Wunsch die Region; eine Bestätigungsmail wird nicht verschickt.",
+        "Anrede: Heidi sagt in jeder Sprache der Oberfläche du, jetzt auch auf Französisch, Italienisch, Rätoromanisch und Russisch. Was die Höflichkeitsform lehrt («Händ Sie …?»), bleibt, wie es ist.",
+        "Behoben: Unter einer Chat-Antwort stand der Name des Sprachmodells. Die Aufwärmrunde meldete bei jedem Besuch einen Fehler im Browser. Eine Wortkarte erklärte «isch gsi» mit «ich bin gewesen». Auf der Seite «Heidi bezahlen» stand ein Bezahlknopf, obwohl kein Pass verkauft wird.",
+      ],
+    },
+    {
       date: "2026-11-15",
       tag: "improvement",
       title: "Ein Mikrofon auch beim Gruppennamen, beim Thema und bei der Runde",
@@ -392,7 +411,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Unter jeder Antwort beim Üben und Aufwärmen steht jetzt «Heidi fragen, warum»: Die Frage, die richtige Antwort und deine eigene gehen an Heidi, und der Chat öffnet sich über der Übung.",
       items: [
-        "Beim Schreiben wird ein Wort in anderer Form neben dem aus dem Pack genannt («Anders als im Pack: schlof – schlaft»). Andere Schreibweisen werden weiterhin nie genannt. «D'Chatz» gilt als zwei Wörter; «Chatz» wird nicht mehr als fehlend gemeldet.",
+        "Beim Schreiben wird ein Wort in anderer Form neben der Form genannt, die bei Heidi steht («Anders als bei Heidi: schlof – schlaft»). Andere Schreibweisen werden weiterhin nie genannt. «D'Chatz» gilt als zwei Wörter; «Chatz» wird nicht mehr als fehlend gemeldet.",
         "«Welcher Artikel?» wird nur noch gefragt, wo der Zürcher Artikel vom deutschen abweicht (s Tram, s Billett, s Grosi, s Säckli, d Chilbi). Bei «s Ässe» genügte es, «das Essen» zu kennen.",
         "Ein gemerktes Wort kam mit dem Satz wieder, aus dem es stammte, auch wenn das deine englische Frage war. Jetzt steht darunter immer ein Satz, der das Wort enthält, auch bei früher gemerkten Wörtern.",
         "Im dunklen Modus waren der schwebende Knopf «Üben | Heidi fragen» und das Profilbild weiss, und hinter Dialogen und offenen Menüs lag ein weisser Schleier. Beides bleibt jetzt dunkel.",
@@ -696,7 +715,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Auf Russisch stand «мы ___» über der Frage, welche Zürcher Verbform passt. Wer sie richtig beantwortete, hatte `mir chömed` nie gesehen — und das war die einzige Zeichenfolge, um die es ging.",
       items: [
-        "Das Pronomen kommt jetzt aus dem Varietäten-Pack und steht in Mundart da; das Wort der Leserin rutscht in die Zeile darunter.",
+        "Das Pronomen kommt jetzt aus Heidis eigenen Zürcher Formen und steht in Mundart da; das Wort der Leserin rutscht in die Zeile darunter.",
         "Im Englischen hiess ein Menü «Practise» und sein erster Eintrag ebenfalls «Practise». Dasselbe in fünf von sieben Sprachen. Ein Test beendet diese Fehlerklasse.",
       ],
     },
@@ -779,6 +798,25 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-25",
+      tag: "feature",
+      title: "A calmer design, exercises that stay fresh, speaking tasks, and meanings in your own language",
+      summary:
+        "One day, several releases. The header, the menu, the footer and the personal page were redrawn; a practice round brings new questions for as long as there are any, and you set how hard they are; a spoken take can answer a task and be heard again; and a meaning can be shown in the language you read the site in.",
+      items: [
+        "Design: the home page opens with a picture, one button and the chat as a card; a returning learner sees one greeting card. Dark mode is softer. On a phone the header is the name, the account and one menu; language and light/dark are in the menu.",
+        "Navigation: the menu lists what a learner uses, with a line saying what is behind each page. Everything about the project is one entry. The footer has the same groups.",
+        "Listening: a lesson is one clip, asked in one fixed order, with questions that cannot be answered by matching words. Where the text of a dialect recording was written by a machine, there is one question only, about the whole.",
+        "Speaking: tasks from the lines of the situations you would say yourself. You can hear your own take again, with your pauses drawn on the bar. Heidi says whether the meaning got across (yes, partly, no) and names one next step; \u201cAgain, shorter\u201d gives less time for the same thing. A take stops by itself after two minutes. There is still no mark for pronunciation.",
+        "Fixed in speaking: a Standard German sentence in the Standard German mode was corrected as dialect (\u201cnicht\u201d was to become \u201cnöd\u201d).",
+        "Practice: half of every round is new while the chosen scope has anything new. A question answered and not yet due is not asked again. You set the difficulty of new questions yourself (easier, just right, harder); it also moves by itself after a run of right answers or repeated misses, and says so in one line. Five named ways to practise. The end of a round names what was new, one thing to take away and what comes back tomorrow.",
+        "Meanings: under \u201cHow good is your German?\u201d you choose whether a meaning is shown in German, in German and your language, or in your language only. In English, Russian, French and Italian they exist for all 253 words, all 411 lines of the situations and the 459 texts of the questions. They are machine drafts no person has checked yet, and the data says so. There are none in Romansh: nobody here can vouch for them.",
+        "New: the page \u201cLanguages of Switzerland\u201d. One language is available, the others are planned, without a date. Whoever wants to be told leaves an address, a language and, if they like, a region; no confirmation mail is sent.",
+        "Address: Heidi says the informal you in every interface language, now also in French, Italian, Romansh and Russian. Whatever teaches the polite form (\u201cHänd Sie …?\u201d) stays as it is.",
+        "Fixed: a chat answer named the language model underneath it. The warm-up reported an error in the browser on every visit. A word card explained \u201cisch gsi\u201d as \u201cich bin gewesen\u201d. The page \u201cPay Heidi\u201d showed a pay button although no pass is sold.",
+      ],
+    },
     {
       date: "2026-11-15",
       tag: "improvement",
@@ -1131,7 +1169,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Under each answer in practice and the warm-up there is now \u201cAsk Heidi why\u201d: the question, the right answer and yours go to Heidi, and the chat opens over the exercise.",
       items: [
-        "When writing, a word typed as a different form is named next to the pack\u2019s (\u201cschlof \u2013 schlaft\u201d). Other spellings are still never named. \u201cD'Chatz\u201d counts as two words, so \u201cChatz\u201d is no longer reported missing.",
+        "When writing, a word typed as a different form is named next to Heidi\u2019s (\u201cschlof \u2013 schlaft\u201d). Other spellings are still never named. \u201cD'Chatz\u201d counts as two words, so \u201cChatz\u201d is no longer reported missing.",
         "\u201cWhich article?\u201d is asked only where the Zurich article differs from the German one (s Tram, s Billett, s Grosi, s S\u00e4ckli, d Chilbi). For \u201cs \u00c4sse\u201d it was enough to know \u201cdas Essen\u201d.",
         "A kept word came back with the sentence it was kept from, even when that was your English request. Its sentence now always contains it, also for words kept before.",
         "In dark mode the floating \u201c\u00dcben | Heidi fragen\u201d button and the avatar were white, and a white haze lay behind dialogs and open menus. Both stay dark now.",
@@ -1447,7 +1485,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "In Russian the prompt read «мы ___» above a question about which Zurich verb form fits. Answering it correctly left you having never seen `mir chömed` — the only string it was ever about.",
       items: [
-        "The pronoun now comes from the variety pack and is printed in dialect; the reader's own word moves to the line underneath.",
+        "The pronoun now comes from Heidi's own Zurich forms and is printed in dialect; the reader's own word moves to the line underneath.",
         "In English a menu was called «Practise» and its first entry was also «Practise». The same in five of seven languages. A test ends that class of bug.",
       ],
     },

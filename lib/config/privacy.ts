@@ -342,13 +342,27 @@ export const FLOWS: readonly Flow[] = [
    * «Sag mir Bescheid» on `/languages`: an address, the language wished for,
    * an optional region, the interface language and the time. Kept only to see
    * which language to build next and to write once when it exists — see the
-   * note on the table in `lib/db/schema.ts`. Deleted with the account whose
-   * address it is (`eraseActorData`).
+   * note on the table in `lib/db/schema.ts`. Where mail is configured the
+   * wish counts only once the link in one confirmation mail was opened; the
+   * row then also holds when that was, and until then the hash of the link's
+   * token. Deleted with the account whose address it is (`eraseActorData`).
    */
   {
     id: "languageInterest",
     place: "server",
     where: "language_interest",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    // Signed in only: how many requests the account made per feature in the
+    // last few minutes (`lib/domain/limit-counter.ts`), so an allowance is the
+    // person's own and survives a deploy. A purpose and a count, no content;
+    // rows older than a day are removed. Anonymous callers are counted in
+    // memory by address and nothing about them is written anywhere.
+    id: "requestCounts",
+    place: "server",
+    where: "rate_limits",
     leavesDevice: true,
     recipients: [],
   },

@@ -1,6 +1,6 @@
 import { auth, authEnabled } from "../../../../lib/auth/index.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
-import { actorKey, preferenceWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, preferenceWrite, tooMany } from "../../../../lib/domain/limits.ts";
 import { inLocale, localeOf, safeNext, worthSeeding } from "../../../../lib/domain/preferences/language.ts";
 import { saveLocale, savedLocale } from "../../../../lib/domain/preferences/store.ts";
 import { DEFAULT_LOCALE, isLocale } from "../../../../lib/i18n/locales.ts";
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   if (!authEnabled || !dbConfigured()) return new Response(null, { status: 204 });
   const actorId = (await auth())?.actorId;
   if (!actorId) return new Response(null, { status: 204 });
-  const allowed = preferenceWrite.check(actorKey(actorId, "preferences"));
+  const allowed = await allow(preferenceWrite, request, "preferences", actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
   let body: unknown;

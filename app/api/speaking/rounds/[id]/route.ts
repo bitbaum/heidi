@@ -1,7 +1,7 @@
 import { caller } from "../../../../../lib/domain/speaking/session.ts";
 import { mayAttend, mayEditRound } from "../../../../../lib/domain/speaking/rules.ts";
 import { attend, cancelRound, hostOf, roundById, unattend } from "../../../../../lib/domain/speaking/store.ts";
-import { callerKey, speakingWrite, tooMany } from "../../../../../lib/domain/limits.ts";
+import { allow, speakingWrite, tooMany } from "../../../../../lib/domain/limits.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * distinguished by who is asking, not by a flag a stranger could set.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = speakingWrite.check(callerKey(request, "speaking-attend"));
+  const allowed = await allow(speakingWrite, request, "speaking-attend");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();
@@ -46,7 +46,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
 /** Stop coming — or, if you are the host, call the round off. */
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = speakingWrite.check(callerKey(request, "speaking-attend"));
+  const allowed = await allow(speakingWrite, request, "speaking-attend");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();

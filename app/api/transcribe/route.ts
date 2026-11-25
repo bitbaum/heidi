@@ -1,6 +1,6 @@
 import { transcribe, createHealthTracker, ChainExhaustedError } from "@bitbaum/ai-kit";
 import { isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { callerKey, dictation as dictationLimit, tooMany } from "@/lib/domain/limits";
+import { allow, dictation as dictationLimit, tooMany } from "@/lib/domain/limits";
 import { looksLikeSilence } from "@/lib/domain/chat/transcription";
 import { speechChain, speechConfigured } from "@/lib/domain/model/speech";
 import { redact } from "@/lib/domain/model/byok";
@@ -50,7 +50,7 @@ function bad(error: string, status: number, operator = false) {
 }
 
 export async function POST(request: Request) {
-  const limit = dictationLimit.check(callerKey(request, "dictation"));
+  const limit = await allow(dictationLimit, request, "dictation");
   if (!limit.allowed) return tooMany(limit);
 
   // `operator` marks a fault the visitor cannot fix, so the UI says "not

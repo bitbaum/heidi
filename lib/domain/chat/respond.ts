@@ -17,6 +17,8 @@ import { byokChain, readByok } from "../model/byok.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
 import { partialField } from "./partial.ts";
+import { declined, isCode, outOfScope } from "./scope.ts";
+import { getDictionary } from "../../i18n/index.ts";
 import { withReply } from "./moves.ts";
 import { HEIDI_ID } from "./types.ts";
 import { RICH_ANSWERS_INSTRUCTION, REPLIES_INSTRUCTION } from "@bitbaum/chatkit";
@@ -292,7 +294,11 @@ export async function respondInThread(args: {
         for await (const delta of completeStream(call)) {
           if (delta.type === "text") {
             raw += delta.text;
-            onText(partialField(raw));
+            // Nothing that reads as code is shown while it arrives either:
+            // the finished answer will be the decline, and a script must not
+            // flash past on the way to it.
+            const soFar = partialField(raw);
+            if (!isCode(soFar)) onText(soFar);
           } else if (delta.type === "end") {
             raw = delta.text;
             served = delta.id;
@@ -338,6 +344,11 @@ export async function respondInThread(args: {
       // The first answer stands, marked. A failed retry is not a failed turn.
     }
   }
+
+  // Held to its scope by code, after the gate and before anything is offered
+  // from it: an answer that did programming work is replaced by the decline
+  // sentence in the reader's language (`scope.ts`).
+  if (outOfScope(answer)) return { status: "answered", answer: declined(getDictionary(args.locale).chat.outOfScope) };
 
   const latest = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
   answer = withoutEchoedGlosses(answer, latest);

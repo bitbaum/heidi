@@ -2,7 +2,7 @@ import { caller } from "../../../../lib/domain/groups/session.ts";
 import { looksLikeToken } from "../../../../lib/domain/groups/invite.ts";
 import { mayJoin } from "../../../../lib/domain/groups/rules.ts";
 import { addMember, groupByToken, membersOf } from "../../../../lib/domain/groups/store.ts";
-import { callerKey, groupWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, groupWrite, tooMany } from "../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
  * and neither reveals anything to someone who did not already hold a link.
  */
 export async function POST(request: Request) {
-  const allowed = groupWrite.check(callerKey(request, "group-join"));
+  const allowed = await allow(groupWrite, request, "group-join");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();

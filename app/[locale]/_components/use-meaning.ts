@@ -9,6 +9,7 @@ import {
   DEFAULT_BRIDGE_LEVEL,
   decodeBridgeLevel,
   meaningOf,
+  meaningText,
   shownMeaning,
   type BridgeLevel,
   type Glossary,
@@ -78,7 +79,12 @@ export function useBridgeLevel(): {
 }
 
 /** How to show a bridge form to this learner, plus the language a gloss is in. */
-export function useMeaning(): { show: (bridge: string) => ShownMeaning; locale: string } {
+export function useMeaning(): {
+  show: (bridge: string) => ShownMeaning;
+  /** The same rule as one string, for a meaning that is set inside a sentence. */
+  text: (bridge: string) => string;
+  locale: string;
+} {
   const locale = useLocale();
   const { level, offered } = useBridgeLevel();
   const wanted = offered && level !== DEFAULT_BRIDGE_LEVEL;
@@ -93,5 +99,6 @@ export function useMeaning(): { show: (bridge: string) => ShownMeaning; locale: 
     NOTHING,
   );
   const show = useCallback((bridge: string) => shownMeaning(meaningOf(bridge, glossary), level), [glossary, level]);
-  return { show, locale };
+  const text = useCallback((bridge: string) => meaningText(meaningOf(bridge, glossary), level), [glossary, level]);
+  return { show, text, locale };
 }

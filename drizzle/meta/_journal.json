@@ -120,6 +120,27 @@
       "when": 1795615272510,
       "tag": "0016_language_interest",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795622471636,
+      "tag": "0017_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795623207690,
+      "tag": "0018_error_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795623541861,
+      "tag": "0019_interest_confirmation",
+      "breakpoints": true
     }
   ]
 }

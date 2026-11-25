@@ -2,6 +2,7 @@ import { extractJson } from "../domain/chat/parse.ts";
 import { excerpt, type TranscriptLine } from "./transcript.ts";
 import { decodeClip, inClip, type Clip } from "./clip.ts";
 import type { QuestionScope } from "./policy.ts";
+import { courseOfStored } from "../course/registry.ts";
 
 /**
  * Questions about a video, written by the model from its transcript and
@@ -48,7 +49,7 @@ export type QuestionSet = {
   version: typeof QUESTION_SET_VERSION;
   /** What `policy.ts` allowed when the set was written. */
   scope: SetScope;
-  /** The pack's tag: a set written for one variety is not another's. */
+  /** The course's id (`lib/course/registry.ts`): a set written for one course is not another's. */
   variety: string;
   gist: Question;
   /** Empty under the "gist" scope. */
@@ -248,7 +249,10 @@ export function decodeQuestionSet(raw: unknown, lineCount: number, expected: { s
   if (typeof raw !== "object" || raw === null) return null;
   const v = raw as Record<string, unknown>;
   if (v.version !== QUESTION_SET_VERSION) return null;
-  if (expected.scope === "none" || v.scope !== expected.scope || v.variety !== expected.variety) return null;
+  // The set names its course. Sets written until 2026-11-25 named the variety
+  // pack's tag instead, which `courseOfStored` reads as the same course: they
+  // cost a model call each and are not thrown away for a rename.
+  if (expected.scope === "none" || v.scope !== expected.scope || (courseOfStored(v.variety) ?? v.variety) !== expected.variety) return null;
   // A set from before clips existed has no `clip` key at all: written again.
   if (!("clip" in v)) return null;
   const clip = v.clip === null ? null : decodeClip(v.clip, lineCount);

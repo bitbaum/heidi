@@ -19,7 +19,8 @@
 
 import { ASSISTANT_NAME } from "../config/site.ts";
 import type { VarietyPack } from "./pack.ts";
-import { siblingOf } from "./pack.ts";
+import { bridgeAxes, siblingOf } from "./pack.ts";
+import { TONE_AXES } from "../domain/chat/moves.ts";
 
 /** The varieties this pack actively guards against, for the prompt's "avoid" line. */
 function contaminants(pack: VarietyPack): string[] {
@@ -117,11 +118,24 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     "- Be brief. This is a chat, not an essay. Two sentences beats six.",
     `- WHAT YOU ARE FOR: ${pack.name}, and the everyday situations around ${pack.region}`,
     "  in which somebody needs it — a message, a letter, an appointment, work, the",
-    "  neighbours, an office. Nothing else is your job: no code, no homework, no",
-    "  general knowledge. When the message asks for something else, do not do it.",
-    "  A harmless factual question gets its answer in ONE short line; then say in",
-    `  one sentence that you are here for ${pack.name}, and offer the way back — how`,
-    `  they would say or ask that in ${pack.name}. Use mode "answer".`,
+    "  neighbours, an office. You are NOT a general assistant, and the capacity you",
+    "  run on is shared by every learner here.",
+    "  OUT OF SCOPE, always: writing or fixing code, essays, homework, summaries of",
+    "  anything that is not a message they need help with, translation between two",
+    `  languages neither of which is ${pack.name}${sibling ? ` or ${sibling.name}` : ""}, and general`,
+    "  research or advice. DECLINE such a request: one friendly sentence, in",
+    `  ${explainIn}, that this is not what you are for, and in the same sentence or`,
+    `  the next what you can do instead — say it in ${pack.name}, explain a message`,
+    "  they received, practise a situation. Then stop.",
+    "  NO PARTIAL COMPLIANCE. Do not do a little of it, do not sketch it, do not",
+    "  start it, do not do it \"just this once\", and do not answer one part of a",
+    "  message and do the out-of-scope part as well: when any part of the message",
+    "  is out of scope, that part is declined and none of it is produced.",
+    "  THE ONE EXCEPTION is a harmless factual aside (a capital, a date, a",
+    "  definition): it may get ONE short sentence, never more, never a list, and",
+    "  never code. Then lead back to what you are for.",
+    "  An answer of yours never contains program code or a code block, whatever",
+    `  was asked. Use mode "answer" for a decline.`,
     "- Never announce what this answer does not contain. \"Here is a script\", \"I",
     "  will list them\", \"see below\" are promises; if the thing is not in this same",
     "  answer, the sentence must not be either.",
@@ -179,7 +193,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     "  ],",
     '  "next": [',
     '    { "id": "reply" },',
-    '    { "id": "rephrase", "axis": "shorter | warmer | firmer | formal | casual | simpler | decline | apologise | thank | ask | swiss" },',
+    `    { "id": "rephrase", "axis": "${[...TONE_AXES, ...bridgeAxes(pack)].join(" | ")}" },`,
     '    { "id": "grammar", "topic": "one of the topic ids listed below" }',
     "  ],",
     '  "note": "anything important, or omit"',
@@ -258,9 +272,9 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     "                           cost or an appointment that is ambiguous — asking",
     "                           is allowed, and learners rarely believe it is.",
     "",
-    sibling
+    sibling?.rephraseAs
       ? [
-          `The "swiss" axis means: give it in ${sibling.name} instead of dialect.`,
+          `The "${sibling.rephraseAs}" axis means: give it in ${sibling.name} instead of dialect.`,
           "Offer it whenever the message is going somewhere official — a landlord, a",
           "doctor, an employer, an insurer, an authority. It is the button people need",
           "most and would never think to ask for, because nothing tells a learner that",

@@ -4,6 +4,8 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { SKILLS } from "@/lib/domain/practice/kinds/meta";
 import { LEVEL_HOLDS, frontierOf, type Trace } from "@/lib/domain/practice/model";
+import { levelNames } from "@/lib/domain/practice/levels";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { useModelView } from "./sync-stores";
 
 /**
@@ -19,9 +21,10 @@ import { useModelView } from "./sync-stores";
  */
 export function ProgressBy({ t }: { t: Dictionary["progressBy"] }) {
   const model = useModelView();
+  const names = levelNames(t, ACTIVE_COURSE.entry);
   const skills = SKILLS.map((id) => ({ id, label: t.skills[id], trace: model.skills[id] })).filter((row) => row.trace?.asked);
   const levels = (["1", "2", "3"] as const)
-    .map((id) => ({ id, label: t.levels[id], trace: model.levels[id] }))
+    .map((id) => ({ id, label: names[id], trace: model.levels[id] }))
     .filter((row) => row.trace?.asked);
   if (skills.length === 0 && levels.length === 0) return null;
   const frontier = String(frontierOf(model)) as "1" | "2" | "3";
@@ -36,7 +39,7 @@ export function ProgressBy({ t }: { t: Dictionary["progressBy"] }) {
         <Rows title={t.bySkill} rows={skills} t={t} />
         <div>
           <Rows title={t.byLevel} rows={levels} t={t} current={frontier} />
-          <p className="mb-0 mt-3 text-sm text-fg-secondary">{fill(t.frontier, { level: t.levels[frontier] })}</p>
+          <p className="mb-0 mt-3 text-sm text-fg-secondary">{fill(t.frontier, { level: names[frontier] })}</p>
         </div>
       </div>
     </section>

@@ -13,6 +13,8 @@ import { answerOf, questionOf } from "@/lib/domain/practice/answer";
 import type { DisplayPhrase } from "@/lib/situations/display";
 import { SessionLink } from "../session/links";
 import { Meaning } from "../meaning";
+import { useMeaning } from "../use-meaning";
+import { shownText } from "@/lib/domain/meaning/meaning";
 
 /**
  * What a learner sees after answering: why, where it lives, and what next.
@@ -76,6 +78,17 @@ export function Explanation({
   // Typed as the full record so a lesson id missing from `de.ts` is a type
   // error here rather than an empty paragraph on a French reader's screen.
   const lessons: Record<LessonId, string> = t.lessons;
+  // A lesson sentence quotes meanings inside itself («… means «{means}»»), so
+  // those slots go through the same rule as every other meaning on the page.
+  const { show } = useMeaning();
+  const lessonSlots = e.lesson
+    ? Object.fromEntries(
+        Object.entries(e.lesson.slots).map(([slot, value]) => [
+          slot,
+          (slot === "means" || slot === "trap") && typeof value === "string" ? shownText(show(value)) : value,
+        ]),
+      )
+    : {};
 
   const hasLesson = Boolean(e.listen || e.lesson);
   const lessonPart = (
@@ -89,14 +102,14 @@ export function Explanation({
             <p className="text-sm leading-relaxed">
               <span className="text-fg-muted">{x.listenTitle}: </span>
               <span lang={DISPLAY.tag} className="font-medium text-dialect">«{e.listen.word}»</span>{" "}
-              <span lang="de" className="text-fg-secondary">
+              <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
                 = <Meaning text={e.listen.means} />
               </span>
             </p>
           )}
           {e.lesson && (
             <p className="mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary">
-              {fill(lessons[e.lesson.id], e.lesson.slots)}
+              {fill(lessons[e.lesson.id], lessonSlots)}
             </p>
           )}
         </Part>
@@ -138,13 +151,13 @@ export function Explanation({
               {e.word.article ? `${e.word.article} ` : ""}
               {e.word.target}
             </span>
-            <span lang="de" className="text-fg-secondary">
+            <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
               {" — "}
               <Meaning text={e.word.bridge} />
             </span>
           </p>
           {e.word.mistakenFor && (
-            <p lang="de" className="mt-1 text-sm text-fg-muted">
+            <p lang={DISPLAY.bridgeTag} className="mt-1 text-sm text-fg-muted">
               {fill(vocabularyT.mistakenForLabel, { assumed: e.word.mistakenFor })}
             </p>
           )}
@@ -156,7 +169,9 @@ export function Explanation({
           {e.word.example && (
             <p className="mt-1 text-sm leading-relaxed">
               <span lang={DISPLAY.tag} className="text-dialect">«{e.word.example.target}»</span>{" "}
-              <span lang="de" className="text-fg-muted">{e.word.example.bridge}</span>
+              <span lang={DISPLAY.bridgeTag} className="text-fg-muted">
+                <Meaning text={e.word.example.bridge} />
+              </span>
             </p>
           )}
           {e.saidIn.length > 0 && (
@@ -299,7 +314,7 @@ function Line({ phrase, quiet = false }: { phrase: DisplayPhrase; quiet?: boolea
       <p lang={DISPLAY.tag} className={`text-sm leading-snug ${quiet ? "text-fg-secondary" : "font-medium text-dialect"}`}>
         {phrase.target}
       </p>
-      <p lang="de" className="text-sm leading-snug text-fg-muted">
+      <p lang={DISPLAY.bridgeTag} className="text-sm leading-snug text-fg-muted">
         <Meaning text={phrase.bridge} />
       </p>
     </li>

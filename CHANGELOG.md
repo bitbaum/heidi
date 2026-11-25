@@ -21,6 +21,18 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-25
+
+- Design: the home page opens with a picture, one button and the chat as a card; a returning learner sees one greeting card; dark mode is softer; on a phone the header is the name, the account and one menu (#347, #348, #353).
+- Navigation: the menu lists what a learner uses, with a line for each page; everything about the project is one entry (#350).
+- Listening: a lesson is one clip, asked in one order, with questions that cannot be answered by matching words; machine text of dialect speech gets one question about the whole (#351, #354).
+- Speaking: tasks from the situations' own lines, playback of your own take with the pauses drawn, whether the meaning got across, one next step, and "again, shorter"; a take stops after two minutes; a Standard German take is no longer corrected as dialect (#356).
+- Practice: half of every round is new while there is anything new, a question not yet due is not asked again, and the learner sets the difficulty, which also moves by itself and says so.
+- Meanings can be shown in the learner's language (#355): in English, Russian, French and Italian for all 253 words, 411 scene lines and 459 question texts. Machine drafts, not reviewed. None in Romansh.
+- New page: the languages of Switzerland, one available, the rest planned without a date, with a form to be told.
+- Heidi addresses the reader informally in every interface language; French, Italian, Romansh and Russian were converted.
+- Fixed: the model name under a chat answer (#341), a browser error on every warm-up visit (#342), a word card glossing third person as first (#343), a pay button while no pass is sold (#340).
+
 ## 2026-11-15
 
 - Naming a group, proposing a topic (title and one line) and opening a speaking round now have a microphone beside the text: say it, and Heidi's transcription writes it into the field. Enter still sends the form, never mid-recording.

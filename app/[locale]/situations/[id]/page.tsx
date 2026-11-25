@@ -137,7 +137,7 @@ export default async function ScenePage({ params }: { params: Promise<{ locale: 
                   >
                     {phrase.target}
                   </p>
-                  <p lang="de" className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
+                  <p lang={DISPLAY.bridgeTag} className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
                     <Meaning text={phrase.bridge} />
                   </p>
 

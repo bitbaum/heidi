@@ -173,3 +173,19 @@ test("a tag that is not one is dropped, and the take is kept", () => {
   assert.equal(back.id, "t2");
   for (const key of ["variety", "taskId", "ladder", "meaning"] as const) assert.equal(key in back, false, `${key} survived`);
 });
+
+test("a take from before courses belongs to the default course, and a new one names its own", async () => {
+  const { DEFAULT_COURSE } = await import("../../course/registry.ts");
+  const { courseOfTake, takesOf } = await import("./take.ts");
+  const stored = decodeTakes(JSON.stringify([take("old"), { ...take("new"), course: DEFAULT_COURSE.id }, { ...take("other"), course: "fr-ch" }]))!;
+  assert.equal(stored[0]!.course, DEFAULT_COURSE.id, "nothing stored reads as the default course");
+  assert.equal(courseOfTake(take("bare")), DEFAULT_COURSE.id);
+  assert.equal(stored[2]!.course, "fr-ch", "a course this build does not list is kept, not dropped");
+  assert.deepEqual(takesOf(stored, DEFAULT_COURSE.id).map((t) => t.id), ["old", "new"]);
+  assert.deepEqual(takesOf(stored, "fr-ch").map((t) => t.id), ["other"]);
+});
+
+test("a course field that is not a course name is not kept", () => {
+  const [stored] = decodeTakes(JSON.stringify([{ ...take("x"), course: "../etc" }]))!;
+  assert.equal(stored!.course, undefined);
+});

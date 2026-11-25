@@ -53,3 +53,8 @@ export const EMAIL_MAX = 254;
 
 /** The route the form posts to. */
 export const INTEREST_ROUTE = "/api/languages/interest";
+
+/** Where the link in the confirmation mail points. One spelling, for the route file and the mail. */
+export const CONFIRM_ROUTE = "/api/languages/confirm";
+/** What the confirm route adds to the languages page's address (`ok` or `expired`), and the form reads. */
+export const CONFIRMED_PARAM = "confirmed";

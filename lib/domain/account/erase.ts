@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, like, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import {
   channelFollows,
@@ -14,6 +14,7 @@ import {
   preferences,
   progressDevices,
   pushSubscriptions,
+  rateLimits,
   roundAttendance,
   speakingTopics,
   studyGroups,
@@ -103,5 +104,7 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.delete(entitlements).where(eq(entitlements.actorId, actorId));
     await tx.delete(payCheckouts).where(eq(payCheckouts.actorId, actorId));
     await tx.delete(preferences).where(eq(preferences.actorId, actorId));
+    // Their request counters: the account is the last part of the key.
+    await tx.delete(rateLimits).where(like(rateLimits.key, `%:${actorId.replace(/[\\%_]/g, "\\$&")}`));
   });
 }

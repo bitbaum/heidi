@@ -1,4 +1,4 @@
-import type { VarietyPack } from "../../../variety/pack.ts";
+import { bridgeLanguageTag, type VarietyPack } from "../../../variety/pack.ts";
 import {
   AUXILIARY_SIZE,
   MATCH_SIZE,
@@ -146,6 +146,7 @@ export function formItems(pack: VarietyPack): FormItem[] {
  * which in this pack are example sentences promoted into the list.
  */
 export function matchItems(pack: VarietyPack): MatchItem[] {
+  const bridgeLocale = bridgeLanguageTag(pack);
   const items: MatchItem[] = [];
   const groups = new Map<string, Entry[]>();
 
@@ -168,7 +169,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
       if (four.filter((e) => !e.guessable).length < MATCH_HARD) continue;
       // «Hoi» and «Salü» both «Hallo»: two meanings that are one string make
       // half the grid a coin toss, whichever way it is marked.
-      if (new Set(four.map((e) => e.bridge.toLocaleLowerCase("de"))).size < MATCH_SIZE) continue;
+      if (new Set(four.map((e) => e.bridge.toLocaleLowerCase(bridgeLocale))).size < MATCH_SIZE) continue;
       const targets = four.map((e) => e.target);
       const meanings = four.map((e) => e.bridge);
 

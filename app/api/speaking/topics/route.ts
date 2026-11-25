@@ -1,7 +1,7 @@
 import { caller, optionalActor } from "../../../../lib/domain/speaking/session.ts";
 import { checkPitch, checkTitle } from "../../../../lib/domain/speaking/rules.ts";
 import { createTopic, listTopics } from "../../../../lib/domain/speaking/store.ts";
-import { callerKey, speakingWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, speakingWrite, tooMany } from "../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -22,7 +22,7 @@ export async function GET() {
 
 /** Propose one. You are counted as interested in your own idea. */
 export async function POST(request: Request) {
-  const allowed = speakingWrite.check(callerKey(request, "speaking-topic"));
+  const allowed = await allow(speakingWrite, request, "speaking-topic");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();

@@ -1,16 +1,19 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
-import { EMAIL_MAX, INTEREST_ROUTE, PLANNED_LANGUAGES, REGION_MAX, type PlannedLanguageId } from "@/lib/config/languages";
+import { CONFIRMED_PARAM, EMAIL_MAX, INTEREST_ROUTE, PLANNED_LANGUAGES, REGION_MAX, type PlannedLanguageId } from "@/lib/config/languages";
 
 const FIELD = "min-h-12 w-full rounded-control border border-border-subtle bg-surface-card px-3 text-base text-fg-primary focus:border-border-strong";
 const LABEL = "mb-1.5 block text-sm font-medium text-fg-primary";
 
-type State = { kind: "idle" } | { kind: "sending" } | { kind: "done"; language: PlannedLanguageId } | { kind: "error"; message: string };
+/** The address does not change under a mounted form, so there is nothing to subscribe to. */
+const noSubscription = () => () => undefined;
+
+type State = { kind: "idle" } | { kind: "sending" } | { kind: "done"; language: PlannedLanguageId; confirm: boolean } | { kind: "error"; message: string };
 
 /**
  * "Tell me when this language is ready."
@@ -19,8 +22,10 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "done"; language: 
  * said in the consent line itself and linked to the privacy page; the route
  * (`/api/languages/interest`) refuses a request without it.
  *
- * NO CONFIRMATION MAIL IS SENT, and the form says so when it succeeds rather
- * than letting somebody wait for one. See `lib/domain/languages/interest.ts`.
+ * DOUBLE OPT-IN where the deployment can send mail: the form then says a
+ * mail with a link is on its way, and a visit back from that link says the
+ * wish is confirmed. Without mail it says no mail will come, rather than
+ * letting somebody wait for one. See `lib/domain/languages/interest.ts`.
  */
 export function NotifyForm({
   t,
@@ -42,6 +47,13 @@ export function NotifyForm({
   const [region, setRegion] = useState("");
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<State>({ kind: "idle" });
+  // Read from the address without a state of its own: null on the server and
+  // on every ordinary visit.
+  const returned = useSyncExternalStore(
+    noSubscription,
+    () => new URLSearchParams(window.location.search).get(CONFIRMED_PARAM),
+    () => null,
+  );
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -53,7 +65,11 @@ export function NotifyForm({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, language, region, locale, consent: true }),
       });
-      if (response.ok) return setState({ kind: "done", language });
+      if (response.ok) {
+        // `confirm` says a mail with a link is on its way; without mail the wish is kept as typed.
+        const body = (await response.json().catch(() => null)) as { confirm?: unknown } | null;
+        return setState({ kind: "done", language, confirm: body?.confirm === true });
+      }
       // By status, never by the server's words: the form can only send a
       // wrong address (400) — the language and the consent are constrained here.
       const message = response.status === 429 ? t.errorMany : response.status === 400 ? t.errorEmail : t.errorLater;
@@ -63,11 +79,21 @@ export function NotifyForm({
     }
   }
 
+  // Back from the link in the confirmation mail (`/api/languages/confirm`).
+  if (state.kind === "idle" && returned) {
+    return (
+      <p role="status" className="card mb-0 p-5 text-base leading-relaxed text-fg-primary">
+        {returned === "ok" && <span aria-hidden="true">✓ </span>}
+        {returned === "ok" ? t.confirmed : t.confirmExpired}
+      </p>
+    );
+  }
+
   if (state.kind === "done") {
     return (
       <p role="status" className="card mb-0 p-5 text-base leading-relaxed text-fg-primary">
         <span aria-hidden="true">✓ </span>
-        {fill(t.done, { language: names[state.language] })}
+        {fill(state.confirm ? t.doneConfirm : t.done, { language: names[state.language] })}
       </p>
     );
   }

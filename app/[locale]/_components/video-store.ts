@@ -1,4 +1,5 @@
 import { createBrowserStore } from "@/lib/browser/store";
+import { courseOfStored } from "@/lib/course/registry";
 
 /**
  * What this browser answered about each video. Device-local, like every
@@ -37,7 +38,9 @@ export function decodeVideoProgress(raw: string): VideoProgress | null {
         done: v.done === true,
         at: typeof v.at === "string" ? v.at : new Date(0).toISOString(),
         ...(v.started === true ? { started: true } : {}),
-        ...(typeof v.variety === "string" && v.variety ? { variety: v.variety } : {}),
+        // The course it was answered in. Records named the variety pack's tag
+        // until 2026-11-25; both are read as the course (`courseOfStored`).
+        ...(typeof v.variety === "string" && v.variety ? { variety: courseOfStored(v.variety) ?? v.variety } : {}),
         ...(typeof v.replays === "number" && Number.isFinite(v.replays) && v.replays > 0 ? { replays: Math.floor(v.replays) } : {}),
       };
     }

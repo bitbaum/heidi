@@ -6,7 +6,7 @@ import { teamOverview } from "../../../../../lib/domain/teams/overview.ts";
 import { askableLines } from "../../../../../lib/domain/practice/situation-strength.ts";
 import { PACK_ITEMS } from "../../../../../lib/domain/practice/published.ts";
 import { DOMAINS } from "../../../../../lib/situations/display.ts";
-import { callerKey, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
+import { allow, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -42,7 +42,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 /** Make the group a team with a focus, or back into a study group (`null`). */
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const allowed = groupWrite.check(callerKey(request, "team-focus"));
+  const allowed = await allow(groupWrite, request, "team-focus");
   if (!allowed.allowed) return tooMany(allowed);
   const who = await caller();
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });

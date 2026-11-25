@@ -330,7 +330,7 @@ function NextWords({
                     {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
                     {row.target}
                   </span>
-                  <span lang="de" className="min-w-0 text-sm text-fg-secondary">
+                  <span lang={DISPLAY.bridgeTag} className="min-w-0 text-sm text-fg-secondary">
                     <Meaning text={row.bridge} />
                   </span>
                 </li>

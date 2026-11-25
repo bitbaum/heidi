@@ -1,6 +1,6 @@
 import { complete, freeChain, usableChain } from "@bitbaum/ai-kit";
 import { requireActor } from "../../../../../lib/domain/actor.ts";
-import { actorKey, tooMany, videoQuestions } from "../../../../../lib/domain/limits.ts";
+import { allow, tooMany, videoQuestions } from "../../../../../lib/domain/limits.ts";
 import { byokChain, readByok, redact } from "../../../../../lib/domain/model/byok.ts";
 import { questionLanguage } from "../../../../../lib/channels/accepted.ts";
 import { questionScope } from "../../../../../lib/channels/policy.ts";
@@ -9,8 +9,10 @@ import { fuller, parseQuestions, questionsPrompt, withoutCopies, type QuestionSe
 import { isFollowing, saveQuestions, videoById } from "../../../../../lib/channels/store.ts";
 import { isItemId } from "../../../../../lib/channels/rss.ts";
 import { VARIETY } from "../../../../../lib/variety/active.ts";
+import { ACTIVE_COURSE } from "../../../../../lib/course/registry.ts";
 import { llmHealth } from "../../../chat/route.ts";
 import { FEATURE } from "../../../channels/route.ts";
+import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +53,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const scope = questionScope(video.transcript.source, video.channelSpoken, VARIETY);
   if (scope === "none") return Response.json({ error: "no-transcript" }, { status: 409 });
 
-  const allowed = videoQuestions.check(actorKey(who.actorId, "video-questions"));
+  const allowed = await allow(videoQuestions, request, "video-questions", who.actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
   const body = (await request.json().catch(() => ({}))) as { byok?: unknown };
@@ -88,7 +90,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           { role: "user", content: prompt.user },
         ],
       });
-      const parsed = parseQuestions(text, { lineCount, linesUsed: prompt.linesUsed, truncated: prompt.truncated, model, scope, variety: VARIETY.tag, clip });
+      const parsed = parseQuestions(text, { lineCount, linesUsed: prompt.linesUsed, truncated: prompt.truncated, model, scope, variety: ACTIVE_COURSE.id, clip });
       // Questions that give themselves away by their wording are not asked:
       // one more attempt while any did, then whatever is left of the better one.
       const screened = parsed ? withoutCopies(parsed, video.transcript.lines) : { set: null, dropped: 0 };
@@ -97,6 +99,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       console.warn("[heidi/video-questions] refused", parsed ? `${screened.dropped} question(s)` : "the model's set", "for", id, "attempt", attempt + 1);
     } catch (error) {
       console.error("[heidi/video-questions]", redact(error instanceof Error ? error.message : String(error)));
+      void reportServerError("/api/videos/[id]/questions", error);
       return Response.json({ error: "failed" }, { status: 502 });
     }
   }

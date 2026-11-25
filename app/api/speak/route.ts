@@ -1,5 +1,5 @@
 import { serverVoiceConfigured, synthesize } from "../../../lib/voice/server-tts.ts";
-import { callerKey, speak as speakLimit, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, speak as speakLimit, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: the node test runner resolves
 // neither, the same reason as `app/api/check/route.ts`.
@@ -19,7 +19,7 @@ export function GET() {
 
 /** POST { text } — the line as a WAV file, or 503 when no voice answered. */
 export async function POST(request: Request) {
-  const allowed = speakLimit.check(callerKey(request, "speak"));
+  const allowed = await allow(speakLimit, request, "speak");
   if (!allowed.allowed) return tooMany(allowed);
   if (!serverVoiceConfigured()) return Response.json({ error: "no server voice here" }, { status: 503 });
 

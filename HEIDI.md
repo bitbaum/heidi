@@ -224,10 +224,12 @@ lib/variety/
   pack.ts        the contract — what any variety must declare
   check.ts       the deterministic gate, generic over packs
   active.ts      THE SEAM — resolves the active course's pack
+  authored.ts    the same seam for a pack's hand-written questions
   gloss.ts       meanings in the reader's language, per course and language
   packs/gsw-zh.ts  Zurich German   (Heidi)
   packs/uk.ts      Ukrainian       (the contract's second instance)
   packs/glosses/   one gloss file per course and interface language
+  packs/authored/  one folder of hand-written questions per pack
 ```
 
 **The house rule that keeps it honest:** nothing outside `lib/variety/packs/`
@@ -237,7 +239,10 @@ has a gate: `lib/variety/leak.test.ts` reads every string literal in `lib/`
 outside the packs (and the seams, the dictionaries, the register and the
 deployment's own config) and pins the count per file to a baseline that may
 only fall. The baseline IS the to-do list for the next product: each row is a
-file that still knows which language it teaches. Since 2026-11-25 the same
+file that still knows which language it teaches. Since 2026-11-25 it is
+empty: the hand-written questions live with their pack, the written-standard
+move is declared by the pack's bridge, the time zone is config and the mail
+texts are in the dictionaries. Since 2026-11-25 the same
 test has a second pass for the language itself: it asks the shipped packs
 what their words look like and fails on one of them in engine code, which is
 how `["de", "d", "s"]` in the question generator and «Velo not Fahrrad» in
@@ -265,36 +270,45 @@ today.
   that over everything. `progress_devices`, `certificates` and
   `entitlements` have a `course` column defaulting to the Zurich course.
   `lib/course/stored.test.ts` fails when a new device store or table has not
-  been placed as a course record or as not one.
+  been placed as a course record or as not one. Two device stores hold one
+  list for every course and name the course on each entry instead: a
+  speaking take (`course`) and a listening record (`variety`), as does a
+  stored question set; an entry without one, or with the pack tag listening
+  wrote before, is the default course's (`courseOfStored`). A signed-in
+  caller's rate-limit key carries the course too.
 - **Item ids are unique across courses** (`scopedId`): the default course's
   ids are bare and unchanged (`article:tram`), any other course's are
   prefixed (`fr-ch/article:tram`).
 - **Where an item's level comes from is the course's choice**
   (`lib/domain/practice/levels.ts`). A `sibling` course measures the
   distance from the sibling language, as Zurich always has; a `zero` course
-  reads a CEFR band declared on the word, the line or the topic.
+  reads a CEFR band declared on the word, the line or the topic. The names a
+  learner sees for the three levels follow the same choice (`levelNames`).
 - **The pack declares its forms.** Articles and the bridge's, the person
   labels of its paradigms, its vocabulary groups, the locale its text is
   case-folded by, the respellings that are one word (applied only without a
   standard orthography), the device voices that may read it, and the lines
-  of the prompt that are about its bridge. A contract test over every pack
+  of the prompt that are about its bridge, and the key of the chat's
+  "in the written standard" move (`rephraseAs`). A contract test over every pack
   (`lib/variety/declared.test.ts`) refuses a value the pack did not declare.
 - **A meaning has a gloss.** `lib/domain/meaning/meaning.ts` holds the one
   rule: a learner whose German is good sees the German meaning, as before
   and by default; «etwas» adds the gloss in their interface language;
   «keins» shows the gloss alone; without a gloss the German is always
-  shown. Glosses live in `lib/variety/packs/glosses/<course>.<locale>.ts`,
+  shown. Every surface that prints a meaning goes through it (practice, the
+  word list, scenes, saved words, the dashboard, the key words of a
+  listening lesson, the speaking task), and the element around a meaning
+  takes its `lang` from the pack's bridge. Glosses live in `lib/variety/packs/glosses/<course>.<locale>.ts`,
   keyed by the German the course gives, are fetched only for a reader who
   needs them, and say in their own data who wrote them and that nobody has
-  reviewed them. English, French, Italian and Russian exist for every word
-  and scene line; Romansh does not, because nobody here can vouch for one.
+  reviewed them. English, French, Italian and Russian exist for every word,
+  scene line and hand-written question text; Romansh does not, because nobody here can vouch for one.
 
 What is NOT done, so nobody assumes it: there is one course and no way to
 choose another; the primary key of `progress_devices` does not include the
 course and has to be widened, in its own migration, when a second course
-exists; the meaning texts of the hand-written questions have no glosses yet
-(`pnpm run glosses:coverage` prints the exact numbers); and the level names
-a learner sees are still worded for a sibling course.
+exists; and `pnpm run glosses:coverage` prints which meaning texts have no
+gloss in which language.
 
 ### Which product is next, and in what order
 
@@ -338,12 +352,11 @@ every product gets, and the list grows by one line so the next one does not.
    Swiss media, with `spoken` per row as here), `lib/research/*` and the
    essays, which are about THIS language and are replaced rather than
    translated.
-5. **The leak baseline to zero** — or at least to the files in step 4. What
-   is in it today (the authored practice templates that name Bern and
-   Hochdeutsch, the `swiss` rephrase axis, account mail in German) is the
-   real remaining coupling, and it is small. The authored templates,
-   including the clock phrasing in `templates/authored/clock.ts`, are a
-   course's hand-written content and are written new.
+5. **The hand-written questions.** The leak baseline is at zero
+   (2026-11-25), so what is left of this step is content: the questions in
+   `lib/variety/packs/authored/<pack>/`, including how the clock is said,
+   are a course's own and are written new, then registered in
+   `lib/variety/authored.ts`.
 6. **A repo, a box row, a domain.** Loki provisions the repository and the
    `apps.conf` row (loki `scripts/hetzner/new-site.sh`); the name picked in
    step 0 decides the host. The database is new and empty; the migrations
@@ -493,9 +506,16 @@ empty box promising later: a new account sees the invitation, «Heute», the
 words and the groups. The gap between blocks is set by the page; panels carry
 no outer margin.
 
-The header's right-hand row reads language, then account (or settings and
-sign-in), and the account keeps the corner. Its dropdowns hang from the row,
-not from their buttons, so none can leave a phone's screen. **One layer
+On a phone the header is the brand, the account and one menu control;
+language and light/dark are in the menu sheet (and in the settings and the
+footer). From 1024px the language stays in the bar and its panel carries the
+appearance. Dropdowns hang from the row, not from their buttons, so none can
+leave a phone's screen.
+
+Heidi says du to the reader in every interface language (du, tu, ti, ты);
+`address.test.ts` and `register.test.ts` fail on a formal form in any string.
+Lines that teach the polite form stay. A learner never reads the word «Pack»:
+what the pack says is shown as «bei Heidi». **One layer
 scale** for the site: a page uses 40 or below, the header and everything it
 opens is 45, and only overlays meant to cover it (dialogs, sheets, the open
 chat, a full-screen task) use 50. `lib/config/layers.test.ts` holds the scale
@@ -2085,10 +2105,14 @@ kept words were the only thing on a schedule. Now every question has one
 (`lib/domain/practice/memory.ts`, `heidi.practice.memory.v2`): the same
 expanding steps as kept words (1, 3, 7, 16, 35 days, `REVIEW_STEPS`), a miss
 back to the start, a right answer one step on, and at the last step it keeps
-returning every five weeks rather than vanishing. A sitting seats what is DUE
-first — all of it, however it is spread across kinds — then new questions,
-and a question answered recently and not due yet only when nothing else is
-left, because asking it early spends the spacing. First answer only, like the
+returning every five weeks rather than vanishing. A sitting is shared
+(`session.ts`): about half its seats go to questions never asked while the
+scope has any, the rest to what is DUE, and a review that finds no seat leads
+the next sitting. A question answered and not due yet is resting and is not
+asked; a used-up scope says so and offers the wider sitting. The level of new
+questions follows the learner's setting (easier, fitting, harder;
+`difficulty.ts`) and moves by itself on a run of right answers or repeated
+misses, saying so with the way back. First answer only, like the
 model; practice and the warm-up feed it, the test does not (it measures, and
 reveals nothing until the end). The practice page says how many are due
 today, and the end of a sitting how many come back tomorrow. Synced like the

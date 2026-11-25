@@ -9,7 +9,9 @@ import { fill } from "@/lib/i18n/fill";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
 import { PROMPT_TEXT, Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
+import { shownText } from "@/lib/domain/meaning/meaning";
 import { Meaning } from "../meaning";
+import { useMeaning } from "../use-meaning";
 import { PICKED } from "../picked";
 
 const TILE =
@@ -30,7 +32,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
   const [checked, setChecked] = useState(false);
 
   const answer = placed.map((i) => tiles[i]);
-  const right = sameWords(answer, build.words);
+  const right = sameWords(answer, build.words, DISPLAY.spelling.locale);
   const full = placed.length >= build.words.length;
 
   function check() {
@@ -60,7 +62,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
 
   return (
     <>
-      <p lang="de" className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
+      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
         <Meaning text={build.prompt} />
       </p>
 
@@ -80,7 +82,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
             {answer.map((word, at) => (
               <span key={at}>
                 {at > 0 && " "}
-                <span className={sameWords([word], [build.words[at] ?? ""]) ? "" : "text-incorrect underline decoration-2 underline-offset-4"}>
+                <span className={sameWords([word], [build.words[at] ?? ""], DISPLAY.spelling.locale) ? "" : "text-incorrect underline decoration-2 underline-offset-4"}>
                   {word}
                 </span>
               </span>
@@ -161,6 +163,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
  */
 export function VerifyView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, reveal, onAnswer }: ExerciseViewProps) {
   const verify = item as VerifyItem;
+  const { show } = useMeaning();
   const [said, setSaid] = useState<boolean | null>(null);
   const right = said !== null && said === verify.correct;
 
@@ -195,11 +198,13 @@ export function VerifyView({ item, t, grammarT, situationsT, vocabularyT, learnT
       <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
         «{verify.said}»
       </p>
-      <p lang="de" className="mt-3 flex items-baseline gap-2 text-lg leading-snug text-fg-primary">
+      <p lang={DISPLAY.bridgeTag} className="mt-3 flex items-baseline gap-2 text-lg leading-snug text-fg-primary">
         <span aria-hidden="true" className="font-heading text-2xl text-fg-muted">
           =
         </span>
-        <span className="wrap-anywhere">{verify.meaning}</span>
+        <span className="wrap-anywhere">
+          <Meaning text={verify.meaning} />
+        </span>
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3">
@@ -218,8 +223,8 @@ export function VerifyView({ item, t, grammarT, situationsT, vocabularyT, learnT
       </div>
 
       {said !== null && !verify.correct && (
-        <p lang="de" className="mt-4 text-base leading-relaxed text-fg-secondary">
-          {fill(t.verifyMeans, { meaning: verify.truth })}
+        <p lang={DISPLAY.bridgeTag} className="mt-4 text-base leading-relaxed text-fg-secondary">
+          {fill(t.verifyMeans, { meaning: shownText(show(verify.truth)) })}
         </p>
       )}
 

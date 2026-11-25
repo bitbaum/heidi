@@ -7,12 +7,13 @@ import { byokChain, readByok, redact } from "@/lib/domain/model/byok";
 import { extractJson } from "@/lib/domain/chat/parse";
 import { EXPLANATION_LANGUAGE, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { llmHealth } from "../../chat/route";
-import { callerKey, speakingTake, tooMany } from "@/lib/domain/limits";
+import { allow, speakingTake, tooMany } from "@/lib/domain/limits";
 import { MAX_SAID_LENGTH, takeVariety } from "@/lib/domain/speaking/take";
 import { meaningInstructions, meaningPrompt, parseMeaning, type Meaning } from "@/lib/domain/speaking/meaning";
 import { sayTasks } from "@/lib/domain/speaking/tasks";
 import { SCENES } from "@/lib/situations/display";
 import { DEFAULT_CORRECTION, isCorrectionLevel } from "@/lib/voice/correction";
+import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ const TIMEOUT_MS = 15_000;
  * nothing the learner did is lost by the model being unavailable.
  */
 export async function POST(request: Request) {
-  const allowed = speakingTake.check(callerKey(request, "speaking-take"));
+  const allowed = await allow(speakingTake, request, "speaking-take");
   if (!allowed.allowed) return tooMany(allowed);
 
   let body: unknown;
@@ -186,6 +187,7 @@ export async function POST(request: Request) {
     // redact(): a vendor error can echo the request, and the request may have
     // carried somebody's own key.
     console.error("[heidi/speaking-take]", redact(error instanceof Error ? error.message : String(error)));
+    void reportServerError("/api/speaking/take", error);
     // The gate findings are deterministic and already computed; a dead vendor
     // must not take them down with it.
     return Response.json({ language, suggestion: null });
@@ -214,6 +216,7 @@ async function meaningOnly(request: Request, said: string, asked: { meaning: str
     return Response.json({ ...none, meaning: parseMeaning(extractJson(raw), asked.points) });
   } catch (error) {
     console.error("[heidi/speaking-take]", redact(error instanceof Error ? error.message : String(error)));
+    void reportServerError("/api/speaking/take", error);
     return Response.json(none);
   }
 }

@@ -147,7 +147,7 @@ function optionsAreMeanings(item: ChoiceItem): boolean {
 function optionLang(item: ChoiceItem): { lang?: string } {
   if (!("optionsIn" in item)) return { lang: DISPLAY.tag };
   if (item.optionsIn === "target") return { lang: DISPLAY.tag };
-  if (item.optionsIn === "bridge") return { lang: "de" };
+  if (item.optionsIn === "bridge") return { lang: DISPLAY.bridgeTag };
   return {};
 }
 
@@ -178,7 +178,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"]
         <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
           {item.prompt}
         </p>
-        <p lang="de" className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
+        <p lang={DISPLAY.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
           <Meaning text={item.bridge} />
         </p>
       </>
@@ -194,7 +194,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"]
           </span>
           {item.noun}
         </p>
-        <p lang="de" className="mt-1 text-base text-fg-secondary">
+        <p lang={DISPLAY.bridgeTag} className="mt-1 text-base text-fg-secondary">
           <Meaning text={item.bridge} />
         </p>
       </>
@@ -234,7 +234,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"]
       <p className="mt-1 text-base text-fg-secondary">
         <span lang={DISPLAY.tag}>{item.word}</span>
         <span aria-hidden="true"> · </span>
-        <span lang="de">
+        <span lang={DISPLAY.bridgeTag}>
           <Meaning text={item.bridge} />
         </span>
         {item.subject && (
@@ -261,7 +261,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"]
 function QuestionPrompt({ item }: { item: QuestionItem }) {
   if (item.german) {
     return (
-      <p lang="de" className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
+      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
         <Meaning text={item.german} />
       </p>
     );

@@ -1,4 +1,4 @@
-import type { ExampleRef, LineRef, TransformTemplate, Written } from "../template.ts";
+import type { ExampleRef, LineRef, TransformTemplate, Written } from "../../../../domain/practice/templates/template.ts";
 
 /**
  * "Which sentence says exactly this?" — German shown, four Zurich sentences

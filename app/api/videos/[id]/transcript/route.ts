@@ -1,5 +1,5 @@
 import { requireActor } from "../../../../../lib/domain/actor.ts";
-import { actorKey, episodeTranscribe, tooMany, videoTranscript } from "../../../../../lib/domain/limits.ts";
+import { allow, episodeTranscribe, tooMany, videoTranscript } from "../../../../../lib/domain/limits.ts";
 import { acceptedLanguages, allowAutomatic, questionLanguageTag } from "../../../../../lib/channels/accepted.ts";
 import { fetchCaptions, fetchPublisherTranscript, transcribeOpening } from "../../../../../lib/channels/remote.ts";
 import { isItemId } from "../../../../../lib/channels/rss.ts";
@@ -9,6 +9,7 @@ import { VARIETY } from "../../../../../lib/variety/active.ts";
 import { FEATURE } from "../../../channels/route.ts";
 import { publicFetch } from "../../../../../lib/channels/public-fetch.ts";
 import { spokenFor } from "../../../../../lib/channels/spoken.ts";
+import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const who = await requireActor(FEATURE);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
-  const allowed = videoTranscript.check(actorKey(who.actorId, "video-transcript"));
+  const allowed = await allow(videoTranscript, request, "video-transcript", who.actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
   const { id } = await context.params;
@@ -100,7 +101,7 @@ async function episode(video: VideoDetail, actorId: string, signal: AbortSignal)
     return Response.json({ state: "none", reason: "no-recogniser" });
   }
 
-  const allowed = episodeTranscribe.check(actorKey(actorId, "episode-transcribe"));
+  const allowed = await allow(episodeTranscribe, null, "episode-transcribe", actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
   try {
@@ -116,6 +117,7 @@ async function episode(video: VideoDetail, actorId: string, signal: AbortSignal)
     // Not written down: a vendor that was down for a minute should not brand
     // the episode as having no transcript until somebody clears it.
     console.error("[heidi/episode-transcript]", error instanceof Error ? error.message : String(error));
+    void reportServerError("/api/videos/[id]/transcript", error);
     return Response.json({ state: "none", reason: "failed" });
   }
 }

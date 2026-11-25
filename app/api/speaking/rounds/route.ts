@@ -1,8 +1,8 @@
 import { caller, optionalActor } from "../../../../lib/domain/speaking/session.ts";
 import { checkRound, mayHost } from "../../../../lib/domain/speaking/rules.ts";
-import { DEFAULT_TIME_ZONE } from "../../../../lib/domain/speaking/schedule.ts";
+import { SITE_TIME_ZONE } from "../../../../lib/config/site.ts";
 import { createRound, listUpcomingRounds, topicExists } from "../../../../lib/domain/speaking/store.ts";
-import { callerKey, speakingWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, speakingWrite, tooMany } from "../../../../lib/domain/limits.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export async function GET() {
  * cannot be added to the form and quietly skipped here.
  */
 export async function POST(request: Request) {
-  const allowed = speakingWrite.check(callerKey(request, "speaking-round"));
+  const allowed = await allow(speakingWrite, request, "speaking-round");
   if (!allowed.allowed) return tooMany(allowed);
 
   const who = await caller();
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   }
 
   const input = (body ?? {}) as Record<string, unknown>;
-  const checked = checkRound(input, new Date(), DEFAULT_TIME_ZONE);
+  const checked = checkRound(input, new Date(), SITE_TIME_ZONE);
   if (!checked.ok) {
     const { field, problem } = checked.problem;
     return Response.json({ error: `Check the ${field}: ${String(problem).replace(/-/g, " ")}.` }, { status: 400 });

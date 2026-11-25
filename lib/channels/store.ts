@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-or
 import { db } from "../db/index.ts";
 import { channelFollows, channelVideos, channels, pushSubscriptions } from "../db/schema.ts";
 import { VARIETY } from "../variety/active.ts";
+import { ACTIVE_COURSE } from "../course/registry.ts";
 import { questionScope } from "./policy.ts";
 import { decodeQuestionSet, type QuestionSet } from "./questions.ts";
 import { isSpoken, type Item, type Source, type SourceKind, type Spoken } from "./source.ts";
@@ -198,7 +199,7 @@ export async function videoById(videoId: string): Promise<VideoDetail | null> {
   const video = videoOf(r);
   // A stored set counts only under the scope the policy gives this text
   // today; anything else reads as "none yet" and is written again on open.
-  const expected = { scope: questionScope(transcript?.source, video.channelSpoken, VARIETY), variety: VARIETY.tag };
+  const expected = { scope: questionScope(transcript?.source, video.channelSpoken, VARIETY), variety: ACTIVE_COURSE.id };
   return {
     ...video,
     transcript,

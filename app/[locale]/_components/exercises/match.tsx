@@ -114,7 +114,7 @@ export function MatchView({ item, t, grammarT, situationsT, vocabularyT, learnT,
                   onClick={() => choose(index)}
                   className={tileClass(isSolved, false, wrong === index)}
                 >
-                  <span lang="de" className="wrap-anywhere">
+                  <span lang={DISPLAY.bridgeTag} className="wrap-anywhere">
                     <Meaning text={bridge} />
                   </span>
                 </button>

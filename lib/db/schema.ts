@@ -1,6 +1,6 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
-import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
 /**
@@ -674,6 +674,66 @@ export const languageInterest = pgTable(
     region: text("region"),
     locale: text("locale").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * Double opt-in (2026-11-25). `confirmedAt` is when the person opened the
+     * link in the one confirmation mail; null on every row from before, and
+     * on a row whose mail was never opened. `confirmToken` is the SHA-256 of
+     * the link's token while one is outstanding, never the token itself;
+     * `confirmSentAt` is when that mail last went out, so an address is not
+     * mailed again and again by whoever types it into the form.
+     */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    confirmToken: text("confirm_token"),
+    confirmSentAt: timestamp("confirm_sent_at", { withTimezone: true }),
   },
-  (t) => [uniqueIndex("language_interest_email_language_idx").on(t.email, t.language)],
+  (t) => [
+    uniqueIndex("language_interest_email_language_idx").on(t.email, t.language),
+    uniqueIndex("language_interest_confirm_token_idx").on(t.confirmToken),
+  ],
+);
+
+/**
+ * Rate-limit counters for signed-in callers (`lib/domain/limit-counter.ts`).
+ *
+ * One row per key and time bucket; a key is `<purpose>:<course>:<account>`
+ * and has at most two live rows. Nothing here says what anybody did: a
+ * purpose is the name of a limit ("chat", "speak"), the count is how many
+ * requests were allowed in that bucket, and rows older than a day are
+ * removed. Anonymous callers are counted in memory and never reach this
+ * table, so it holds no address.
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    /** The start of the bucket, in epoch milliseconds. */
+    bucket: bigint("bucket", { mode: "number" }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.bucket] }), index("rate_limits_bucket_idx").on(t.bucket)],
+);
+
+/**
+ * Server errors, grouped (`lib/domain/errors/sink.ts`).
+ *
+ * One row per KIND of error, not per occurrence: the route pattern it
+ * happened in (`/api/chat`, `/[locale]/practice`: the file's path, never the
+ * address that was requested), the error's name and a message with
+ * addresses, ids and long tokens removed, how often, and when first and
+ * last. No request, no body, no header, no account. Capped at a few hundred
+ * rows; a row not seen for thirty days is removed.
+ */
+export const errorEvents = pgTable(
+  "error_events",
+  {
+    /** sha-256 of route, name and scrubbed message: what makes two errors "the same". */
+    hash: text("hash").primaryKey(),
+    route: text("route").notNull(),
+    name: text("name").notNull(),
+    message: text("message").notNull(),
+    count: integer("count").notNull().default(1),
+    firstSeen: timestamp("first_seen", { withTimezone: true }).notNull().defaultNow(),
+    lastSeen: timestamp("last_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("error_events_last_seen_idx").on(t.lastSeen)],
 );

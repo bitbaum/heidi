@@ -17,7 +17,7 @@ A clone changes two of them and none of the third.
 | --- | --- | --- | --- |
 | **Packages** | behaviour every bitbaum app shares | `@bitbaum/*` in `package.json`; `package-plan.json` says which file binds which | changes nothing |
 | **Config** | small typed values that name this product | `lib/config/`, `lib/course/registry.ts`, `lib/variety/active.ts`, `lib/situations/active.ts`, `lib/i18n/locales.ts`, the environment | edits a handful of lines |
-| **Content** | the language itself and the words on the pages | `lib/variety/packs/` (with `packs/glosses/`), `lib/situations/packs/`, `lib/domain/practice/templates/authored/`, `lib/i18n/dictionaries/`, `content/essays/`, `lib/listening/`, `lib/research/` | is written new |
+| **Content** | the language itself and the words on the pages | `lib/variety/packs/` (with `packs/glosses/` and `packs/authored/`), `lib/situations/packs/`, `lib/i18n/dictionaries/`, `content/essays/`, `lib/listening/`, `lib/research/` | is written new |
 
 The engine between config and content (`lib/variety/`, `lib/domain/`,
 `app/`) reads a pack through a typed contract and does not know which
@@ -28,6 +28,9 @@ second, deliberately small pack, and the contract suites
 assumption in the engine fails there. `lib/variety/leak.test.ts` reads the
 engine's string literals for names of the variety and for words of the
 taught language, and holds both counts to a baseline that may only fall.
+The baseline for names is empty; the one for words holds two rows that are
+not the taught language (a sentence recognisers invent over silence, and the
+identifier `use`), each with its reason in the test.
 
 A clone is one way to get a second language. The other is a second
 **course** in this repository: `lib/course/registry.ts` lists courses, every
@@ -50,7 +53,7 @@ what the new language needs, extend the package and release it.
 | speech in and out | `@bitbaum/speechkit` |
 | dates and times | `@bitbaum/whenkit` |
 | roadmap and changelog documents | `@bitbaum/bip-kit` |
-| rate limits | `@bitbaum/limitkit` |
+| rate limits | `@bitbaum/limitkit` for the rules, the headers and the in-memory window that counts anonymous callers. Its store interface is synchronous, so the counter for signed-in callers is the app's own (`lib/domain/limit-counter.ts`, one table) |
 
 `package-plan.json` is the list to keep true: review it before building
 anything, and keep its bindings pointing at real files.
@@ -74,7 +77,7 @@ writes one.
 
 | File | What to change |
 | --- | --- |
-| `lib/config/site.ts` | `ASSISTANT_NAME` (the product's name: page titles, share cards, the manifest, account mail and the name the assistant answers to in a group all read it), the default of `SITE_URL`, `CONTACT_EMAIL`, `SOURCE_URL` |
+| `lib/config/site.ts` | `ASSISTANT_NAME` (the product's name: page titles, share cards, the manifest, account mail and the name the assistant answers to in a group all read it), the default of `SITE_URL`, `CONTACT_EMAIL`, `SOURCE_URL`, and `SITE_TIME_ZONE` (the zone a speaking round is scheduled in when its host's browser names none) |
 | `lib/config/landing.ts` | `headline`, the one line on the share image |
 | `app/icon.svg` | the mark; then `node scripts/build-icons.mjs` regenerates `app/favicon.ico`, `app/apple-icon.png` and `public/apple-touch-icon.png` |
 | `lib/config/og-image.ts`, `app/globals.css` | colours, if the clone has its own palette |
@@ -89,6 +92,7 @@ deployment.
 | `lib/course/registry.ts` | the one entry of `COURSES`: a permanent `id`, the pack's `tag`, and `entry` (`sibling` when the learner comes from a close language, `zero` when from nothing) |
 | `lib/variety/active.ts` | put the new pack in `SHIPPED_PACKS`; `VARIETY` is resolved from the registry |
 | `lib/situations/active.ts` | list the new situation packs in `ALL` (they are filtered by `VARIETY.tag`) |
+| `lib/variety/authored.ts` | map the new pack's tag to its hand-written questions (step 6); a pack without an entry gets none |
 
 ### 4. Which languages the site speaks
 
@@ -119,12 +123,14 @@ product leans on them:
 | `grammar`, `vocabulary`, `explains` | the reference pages and most of the exercises |
 | `articles`, `persons`, `personOf`, `vocabularyGroups` | the pack's own closed sets: its articles and which one a bridge article reads as, the person labels its paradigms use and the grammatical person behind each, its word groups in display order. An entry may only use what is declared here; a variety without articles leaves `articles` out |
 | `bridges[].writing`, `toneExample` | the lines of the model's prompt that are about this language |
+| `bridges[].rephraseAs` | on a bridge the product can write and check: the key of the chat's "say it in the written standard" move. Without it the chat offers only the tone moves |
 | `capabilities`, `speech` | what a computer can honestly do with this language: transcription, synthesis (`speech.voices` ranks the device voices that may read it, each with the claim the page makes), and what the page must refuse to claim |
 | `level` on a word, a line or a topic | only for an `entry: "zero"` course: the CEFR band each item's level is read from. A `sibling` course measures the distance from the sibling and ignores it |
 
-A person label, a word group and a voice claim are keys the dictionaries
-render (`practice.persons`, `vocabulary.groups`, `voice.claim`), so each new
-one needs its word in every interface language; tests name the missing one.
+A person label, a word group, a voice claim and a `rephraseAs` key are keys
+the dictionaries render (`practice.persons`, `vocabulary.groups`,
+`voice.claim`, `chat.moves`), so each new one needs its word in every
+interface language; tests name the missing one.
 
 Every entry that is a claim about the language needs a source in
 `lib/research/sources.ts`; the vocabulary's sources are named in the pack
@@ -134,7 +140,8 @@ Every entry that is a claim about the language needs a source in
 
 - `lib/situations/packs/<tag>-<domain>.ts`, typed by `SituationPack`: the
   scenes and the lines said in them, each with its provenance.
-- `lib/domain/practice/templates/authored/`: hand-written questions.
+- `lib/variety/packs/authored/<tag>/`: hand-written questions, registered
+  for the pack in `lib/variety/authored.ts`.
   `lib/domain/practice/templates/README.md` explains the format. Questions
   generated from the pack (articles, forms, vocabulary) need nothing written.
 
@@ -151,7 +158,10 @@ covered; `packs/glosses/glosses.test.ts` refuses a key no entry carries.
 
 ### 7. The words on the pages (content)
 
-- `lib/i18n/dictionaries/*.ts`: interface copy. The product name and the name
+- `lib/i18n/dictionaries/*.ts`: interface copy, including the account,
+  reminder and confirmation mail (`mail`) and the names of the three levels
+  for both kinds of course (`progressBy.levels` for a `sibling` course,
+  `progressBy.levelsFromZero` for a `zero` one). The product name and the name
   of the language appear inside sentences here; they are prose, not
   placeholders, so this is a rewrite per language and not a search and
   replace.
@@ -183,7 +193,9 @@ do, change them in one commit with the privacy page's `where` values.
 
 `.env.example` lists every variable with what it switches on; the app runs
 with none of them and hides what is not configured. A clone needs its own
-`DATABASE_URL` and `BETTER_AUTH_SECRET`, and applies the migrations in
+`DATABASE_URL` and `BETTER_AUTH_SECRET`, and `OWNER_ACTOR_IDS` or
+`OWNER_EMAILS` if somebody is to read `/api/owner/numbers` (the numbers and
+the server's errors; 404 for everybody else). It applies the migrations in
 `drizzle/` unchanged, then adds one of its own: `progress_devices`,
 `certificates` and `entitlements` have a `course` column whose default is
 this repository's course id (`drizzle/0015_course.sql`), and a clone changes
@@ -220,10 +232,9 @@ Stated so nobody discovers it on the day:
   `lib/variety/neighbours.test.ts`). They belong to the Zurich pack; a clone
   replaces them with the equivalents for its own variety.
 - **The hand-written questions**, including how the clock is said
-  (`lib/domain/practice/templates/authored/clock.ts`), are one course's
-  content in a folder beside the engine. They are written new, not
-  configured.
+  (`lib/variety/packs/authored/gsw-zh/clock.ts`), are one course's content,
+  kept with its pack. They are written new, not configured.
 - **A second course in the same deployment.** The registry, the stored
-  records and the item ids are ready for one; choosing a course in the
-  interface, a wider primary key on `progress_devices`, and level names
-  worded for a course entered from zero are not built.
+  records, the item ids, the rate-limit keys and the level names are ready
+  for one; choosing a course in the interface and a wider primary key on
+  `progress_devices` are not built.

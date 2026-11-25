@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { DURATIONS, type Cadence, type Round, type RoundFormat } from "@/lib/domain/speaking/types";
-import { DEFAULT_TIME_ZONE } from "@/lib/domain/speaking/schedule";
+import { SITE_TIME_ZONE } from "@/lib/config/site";
 import { DisclosureForm, FIELD, LABEL } from "./disclosure-form";
 import { apiErrorMessage } from "./api-error";
 import { intlDate } from "@/lib/i18n/dates";
@@ -263,7 +263,7 @@ function OpenRound({
             // the HOST's local time, which is what they meant by typing it,
             // and converted to an instant here.
             startsAt: new Date(when).toISOString(),
-            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIME_ZONE,
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || SITE_TIME_ZONE,
             meetingUrl,
             ...(topicId ? { topicId } : {}),
           }),

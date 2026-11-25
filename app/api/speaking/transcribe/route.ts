@@ -4,7 +4,7 @@ import { checkGrammar, isFaithfulRendering, markerVerdict, mayJudgeForm } from "
 import { looksLikeSilence } from "@/lib/domain/chat/transcription";
 import { speechChain, speechConfigured } from "@/lib/domain/model/speech";
 import { redact } from "@/lib/domain/model/byok";
-import { callerKey, speakingTake, tooMany } from "@/lib/domain/limits";
+import { allow, speakingTake, tooMany } from "@/lib/domain/limits";
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import { spokenVarieties, type SpokenVarietyId } from "@/lib/domain/speaking/varieties";
 import { declaresTooLarge } from "../../../../lib/http/body-size.ts";
@@ -63,7 +63,7 @@ function bad(error: string, status: number, operator = false) {
 }
 
 export async function POST(request: Request) {
-  const limit = speakingTake.check(callerKey(request, "speaking-transcribe"));
+  const limit = await allow(speakingTake, request, "speaking-transcribe");
   if (!limit.allowed) return tooMany(limit);
 
   if (!speechConfigured()) return bad("transcription is not configured", 503, true);

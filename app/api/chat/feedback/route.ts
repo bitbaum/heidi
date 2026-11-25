@@ -2,7 +2,7 @@ import { mayRead } from "../../../../lib/domain/conversations/rules.ts";
 import { conversationById } from "../../../../lib/domain/conversations/store.ts";
 import { DRAFT_CONVERSATION, feedbackSchema, isSameOrigin, recordFeedback } from "../../../../lib/domain/chat-review/feedback.ts";
 import { db, dbConfigured } from "../../../../lib/db/index.ts";
-import { callerKey, chatFeedback, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, chatFeedback, tooMany } from "../../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // this handler directly, and the alias only resolves inside Next's build.
@@ -20,7 +20,7 @@ const chatFeature = { name: "Answer feedback", toDo: "to rate an answer in a sav
  * Both need a database, because a thumb that is not stored was never given.
  */
 export async function POST(request: Request) {
-  const allowed = chatFeedback.check(callerKey(request, "chat-feedback"));
+  const allowed = await allow(chatFeedback, request, "chat-feedback");
   if (!allowed.allowed) return tooMany(allowed);
 
   if (!isSameOrigin(request)) return Response.json({ error: "Not from this site." }, { status: 403 });
