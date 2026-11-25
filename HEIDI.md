@@ -217,12 +217,17 @@ matter is the problem. The right answer falls out of §2: if the product is
 *variety* is a parameter and the *engine* is general.
 
 ```
+lib/course/
+  registry.ts    THE LIST — the courses, the default one, the active one
+  stored.ts      what the browser keeps, by course
 lib/variety/
   pack.ts        the contract — what any variety must declare
   check.ts       the deterministic gate, generic over packs
-  active.ts      THE SEAM — one line saying which variety this build teaches
+  active.ts      THE SEAM — resolves the active course's pack
+  gloss.ts       meanings in the reader's language, per course and language
   packs/gsw-zh.ts  Zurich German   (Heidi)
   packs/uk.ts      Ukrainian       (the contract's second instance)
+  packs/glosses/   one gloss file per course and interface language
 ```
 
 **The house rule that keeps it honest:** nothing outside `lib/variety/packs/`
@@ -232,7 +237,64 @@ has a gate: `lib/variety/leak.test.ts` reads every string literal in `lib/`
 outside the packs (and the seams, the dictionaries, the register and the
 deployment's own config) and pins the count per file to a baseline that may
 only fall. The baseline IS the to-do list for the next product: each row is a
-file that still knows which language it teaches.
+file that still knows which language it teaches. Since 2026-11-25 the same
+test has a second pass for the language itself: it asks the shipped packs
+what their words look like and fails on one of them in engine code, which is
+how `["de", "d", "s"]` in the question generator and «Velo not Fahrrad» in
+the prompt builder were found and moved.
+
+### Courses (2026-11-25)
+
+*Decided by the owner:* Heidi becomes the place to learn the languages of
+Switzerland. So the engine holds several **courses**, where a course is a
+taught variety explained in the learner's language, and only one exists
+today.
+
+- **One registry.** `lib/course/registry.ts` lists the courses as `{ id,
+  pack, entry }`: a permanent id, the tag of the variety pack, and how a
+  learner enters (`sibling`: from a close language they already have;
+  `zero`: from nothing). `lib/variety/active.ts` resolves the active
+  course's pack, so every importer of `VARIETY` is unchanged.
+- **Every stored record names its course.** Browser stores that hold course
+  progress (learner model, schedule, history, the sitting in progress, kept
+  words, chosen situations, the other devices' records, and the answer to
+  «Wie gut ist dein Deutsch?») are written as `{ v: 2, courses: { <id>:
+  value } }` under `.v2` keys (`lib/course/stored.ts`). A value under the old
+  `.v1` key is read as the Zurich course and never rewritten in place: a tab
+  still running the old code would otherwise read "no progress" and write
+  that over everything. `progress_devices`, `certificates` and
+  `entitlements` have a `course` column defaulting to the Zurich course.
+  `lib/course/stored.test.ts` fails when a new device store or table has not
+  been placed as a course record or as not one.
+- **Item ids are unique across courses** (`scopedId`): the default course's
+  ids are bare and unchanged (`article:tram`), any other course's are
+  prefixed (`fr-ch/article:tram`).
+- **Where an item's level comes from is the course's choice**
+  (`lib/domain/practice/levels.ts`). A `sibling` course measures the
+  distance from the sibling language, as Zurich always has; a `zero` course
+  reads a CEFR band declared on the word, the line or the topic.
+- **The pack declares its forms.** Articles and the bridge's, the person
+  labels of its paradigms, its vocabulary groups, the locale its text is
+  case-folded by, the respellings that are one word (applied only without a
+  standard orthography), the device voices that may read it, and the lines
+  of the prompt that are about its bridge. A contract test over every pack
+  (`lib/variety/declared.test.ts`) refuses a value the pack did not declare.
+- **A meaning has a gloss.** `lib/domain/meaning/meaning.ts` holds the one
+  rule: a learner whose German is good sees the German meaning, as before
+  and by default; «etwas» adds the gloss in their interface language;
+  «keins» shows the gloss alone; without a gloss the German is always
+  shown. Glosses live in `lib/variety/packs/glosses/<course>.<locale>.ts`,
+  keyed by the German the course gives, are fetched only for a reader who
+  needs them, and say in their own data who wrote them and that nobody has
+  reviewed them. English, French, Italian and Russian exist for every word
+  and scene line; Romansh does not, because nobody here can vouch for one.
+
+What is NOT done, so nobody assumes it: there is one course and no way to
+choose another; the primary key of `progress_devices` does not include the
+course and has to be widened, in its own migration, when a second course
+exists; the meaning texts of the hand-written questions have no glosses yet
+(`pnpm run glosses:coverage` prints the exact numbers); and the level names
+a learner sees are still worded for a sibling course.
 
 ### Which product is next, and in what order
 
@@ -262,8 +324,9 @@ every product gets, and the list grows by one line so the next one does not.
    reads the pack and needs no edit: `accepted.ts` already takes the caption
    languages from `bridges`, the question language from the sibling, the
    recogniser's tag from the sibling.
-2. **Two seams.** `lib/variety/active.ts` names the pack; `lib/situations/
-   active.ts` keeps only the scenes that declare its tag.
+2. **Two seams.** `lib/course/registry.ts` lists the course and
+   `lib/variety/active.ts` ships its pack; `lib/situations/active.ts` keeps
+   only the scenes that declare its tag.
 3. **UI languages.** `lib/i18n/locales.ts` says which languages the product
    speaks to the learner in — for Romandie: French, German, English, and
    whichever a learner there arrives with. The dictionaries are UI copy and
@@ -277,12 +340,16 @@ every product gets, and the list grows by one line so the next one does not.
    translated.
 5. **The leak baseline to zero** — or at least to the files in step 4. What
    is in it today (the authored practice templates that name Bern and
-   Hochdeutsch, the voice-variety ids, two lines of the prompt) is the real
-   remaining coupling, and it is small.
+   Hochdeutsch, the `swiss` rephrase axis, account mail in German) is the
+   real remaining coupling, and it is small. The authored templates,
+   including the clock phrasing in `templates/authored/clock.ts`, are a
+   course's hand-written content and are written new.
 6. **A repo, a box row, a domain.** Loki provisions the repository and the
    `apps.conf` row (loki `scripts/hetzner/new-site.sh`); the name picked in
    step 0 decides the host. The database is new and empty; the migrations
-   here apply as they are, because no table knows the language.
+   here apply as they are. Three tables carry a `course` column whose
+   default is this repository's default course id, so a product with another
+   default course adds one migration that changes that default.
 
 What is deliberately NOT on the list: a shared package. Per the fleet's own
 rule the package is extracted at the second consumer, and the French product
@@ -334,8 +401,8 @@ first. The seam is drawn now so the extraction is mechanical then.
 ### The third axis: situations
 
 Two axes were already separate and deliberately so — `VARIETY` is what you
-learn, one per deployment; `locale` is what Heidi speaks to you while you learn
-it, seven of them. Neither answers the question a care assistant actually
+learn, the active course's pack; `locale` is what Heidi speaks to you while you
+learn it, seven of them. Neither answers the question a care assistant actually
 arrives with, which is not *what is Zurich German* but *what is said to me at
 half past six in the morning, and what do I say back*.
 
@@ -663,7 +730,7 @@ which of the two it is in, next to the button, in the learner's language. See
   - Each view owns its buttons and hands them to the bar (`exercises/
     actions.tsx`); outside a session screen they render in place.
   - Closing keeps the place. The sitting is saved in the browser after every
-    answer (`resume.ts`, `heidi.practice.session.v1`) and picked up for 12
+    answer (`resume.ts`, `heidi.practice.session.v2`) and picked up for 12
     hours when the same sitting is opened again; the button on `/practice`
     then reads "Weitermachen — Frage 4 von 8". A finished sitting is cleared,
     and the test never resumes.
@@ -1983,7 +2050,7 @@ undeclared since the exercises shipped.
 which AREAS are weak and the seen-history knows what was asked lately;
 neither knew TIME, so a question answered right in June never came back, and
 kept words were the only thing on a schedule. Now every question has one
-(`lib/domain/practice/memory.ts`, `heidi.practice.memory.v1`): the same
+(`lib/domain/practice/memory.ts`, `heidi.practice.memory.v2`): the same
 expanding steps as kept words (1, 3, 7, 16, 35 days, `REVIEW_STEPS`), a miss
 back to the start, a right answer one step on, and at the last step it keeps
 returning every five weeks rather than vanishing. A sitting seats what is DUE
