@@ -1,5 +1,5 @@
 import { SITUATIONS } from "./active.ts";
-import { topicsOf, type Direction, type DomainId } from "./pack.ts";
+import { topicsOf, type Direction, type DomainId, type Reason } from "./pack.ts";
 import { saysWord } from "../text/words.ts";
 
 /**
@@ -45,6 +45,8 @@ export type DisplayScene = {
   id: string;
   /** Which domain it belongs to, so the index can group without a second list. */
   domain: DomainId;
+  /** The reasons for learning it serves: ids from a closed list, not prose. */
+  reasons: readonly Reason[];
   phrases: readonly DisplayPhrase[];
   /** The grammar topics it touches, in first-appearance order. */
   topics: readonly string[];
@@ -74,6 +76,7 @@ export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
   scenes: pack.situations.map((situation) => ({
     id: situation.id,
     domain: pack.id,
+    reasons: situation.reasons,
     topics: topicsOf(situation),
     heard: situation.phrases.filter((p) => p.direction === "hear").length,
     phrases: situation.phrases.map((phrase) => ({

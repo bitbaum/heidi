@@ -7,6 +7,9 @@ import { decodeMemory } from "../../../lib/domain/practice/memory.ts";
 import { decodeStreak } from "../../../lib/domain/progress/streak.ts";
 import { decode as decodeSaved } from "../../../lib/domain/saved/collection.ts";
 import { decodeFocus } from "../../../lib/domain/practice/focus.ts";
+import { decodeDifficulty } from "../../../lib/domain/practice/difficulty.ts";
+import { decodeBridgeLevel } from "../../../lib/domain/meaning/meaning.ts";
+import { decodeProfile } from "../../../lib/domain/profile/profile.ts";
 import { allow, progressSync, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -32,6 +35,9 @@ const DECODE: Record<SyncKey, (raw: string) => unknown> = {
   streak: decodeStreak,
   saved: decodeSaved,
   focus: decodeFocus,
+  profile: decodeProfile,
+  bridge: decodeBridgeLevel,
+  difficulty: decodeDifficulty,
 };
 
 const UNKNOWN_COURSE = "x-heidi-course names a course this site does not have";

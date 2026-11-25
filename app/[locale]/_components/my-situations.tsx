@@ -5,9 +5,10 @@ import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { focusOf } from "@/lib/domain/practice/focus";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import type { Reason } from "@/lib/situations/pack";
 import { focusStore } from "./focus-store";
 
-export type SituationDomain = { id: string; title: string; scenes: { id: string; title: string }[] };
+export type SituationDomain = { id: string; title: string; scenes: { id: string; title: string; reasons: readonly Reason[] }[] };
 
 const SECONDARY =
   "inline-flex min-h-12 items-center justify-center rounded-control border border-border-strong px-5 text-center font-medium text-fg-primary transition-colors hover:bg-surface-raised";
@@ -80,6 +81,38 @@ export function MySituations({
       </h2>
       <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.lead}</p>
 
+      <SituationTiles domains={domains} chosen={chosen} onToggle={toggle} />
+
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <p aria-live="polite" className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">
+          {fill(t.picked, { n: String(chosen.length) })}
+        </p>
+        {chosen.length > 0 && (
+          <button type="button" onClick={() => setEditing(false)} className={SECONDARY}>
+            {t.done}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The situations as tiles, by domain. One grid for both places a learner
+ * chooses them: «Meine Situationen» on the practice page and the profile.
+ */
+export function SituationTiles({
+  domains,
+  chosen,
+  onToggle,
+}: {
+  domains: SituationDomain[];
+  chosen: readonly string[];
+  onToggle: (id: string) => void;
+}) {
+  const toggle = onToggle;
+  return (
+    <>
       {domains.map((domain) => (
         <fieldset key={domain.id} className="mt-6">
           <legend className="font-mono text-caption uppercase tracking-caps text-fg-muted">{domain.title}</legend>
@@ -102,17 +135,6 @@ export function MySituations({
           </div>
         </fieldset>
       ))}
-
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <p aria-live="polite" className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">
-          {fill(t.picked, { n: String(chosen.length) })}
-        </p>
-        {chosen.length > 0 && (
-          <button type="button" onClick={() => setEditing(false)} className={SECONDARY}>
-            {t.done}
-          </button>
-        )}
-      </div>
-    </section>
+    </>
   );
 }

@@ -4,6 +4,8 @@ import { db } from "../db/index.ts";
 import { mailPreferences, preferences, progressDevices, user } from "../db/schema.ts";
 import { combineMemories, decodeMemory, dueCount, type Memory } from "../domain/practice/memory.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../i18n/locales.ts";
+import { decodeStreak, type Streak } from "../domain/progress/streak.ts";
+import { combineStreaks } from "../domain/progress/sync.ts";
 import { validTimeZone } from "./reminder-policy.ts";
 
 /** Whether this person has agreed to reminders. No row is the same as off. */
@@ -43,6 +45,8 @@ export type Candidate = {
   memory: Memory;
   lastActiveAt: Date | null;
   streak: number;
+  /** The whole synced streak record: this week's days and the weekly goal are read from it. */
+  rhythm: Streak | null;
 };
 
 /**
@@ -71,7 +75,7 @@ export async function reminderCandidates(now: Date): Promise<Candidate[]> {
     .where(eq(mailPreferences.reminders, true));
   if (rows.length === 0) return [];
 
-  const records = await db
+  const synced = await db
     .select()
     .from(progressDevices)
     .where(
@@ -85,17 +89,18 @@ export async function reminderCandidates(now: Date): Promise<Candidate[]> {
     );
 
   return rows.map((r) => {
-    const mine = records.filter((x) => x.actorId === r.actorId);
+    const mine = synced.filter((x) => x.actorId === r.actorId);
     const memories = mine
       .filter((x) => x.key === "memory")
       .map((x) => decodeMemory(JSON.stringify(x.value)))
       .filter((m): m is Memory => m !== null);
     const memory = memories.length ? combineMemories(memories) : {};
     const seen = Object.values(memory).map((c) => c.seen);
-    const streaks = mine
+    const records = mine
       .filter((x) => x.key === "streak")
-      .map((x) => (x.value as { current?: unknown })?.current)
-      .filter((n): n is number => typeof n === "number");
+      .map((x) => decodeStreak(JSON.stringify(x.value)))
+      .filter((s): s is Streak => s !== null);
+    const streaks = records.map((s) => s.current);
     return {
       actorId: r.actorId,
       email: r.email,
@@ -110,6 +115,7 @@ export async function reminderCandidates(now: Date): Promise<Candidate[]> {
       memory,
       lastActiveAt: seen.length ? new Date(Math.max(...seen)) : null,
       streak: streaks.length ? Math.max(...streaks) : 0,
+      rhythm: records.length ? combineStreaks(records) : null,
     };
   });
 }

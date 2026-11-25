@@ -1,5 +1,6 @@
 "use client";
 
+import { useSetupDoor } from "../profile/use-setup-door";
 import { useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
@@ -75,6 +76,8 @@ export function Summary({
   onDifficulty: (next: Difficulty) => void;
 }) {
   const f = t.fresh;
+  // A newcomer's first «Fertig» opens the profile setup, once (`useSetupDoor`).
+  const door = useSetupDoor(locale, closeHref);
   const summary = summarise(outcomes);
   const memory = useMemoryView();
   const [now] = useState(() => new Date());
@@ -189,7 +192,7 @@ export function Summary({
             {f.nextRound}
           </button>
         )}
-        <CloseLink href={closeHref} className={`${SECONDARY} inline-flex items-center justify-center`}>
+        <CloseLink href={door} className={`${SECONDARY} inline-flex items-center justify-center`}>
           {sessionT.finish}
         </CloseLink>
       </Actions>

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
-import { COURSE_HEADER, decodeOthers, newestSaved, type SyncKey } from "@/lib/domain/progress/sync";
+import { COURSE_HEADER, decodeOthers, newestSaved, newerRecord, type SyncKey } from "@/lib/domain/progress/sync";
 import { decodeModel } from "@/lib/domain/practice/model";
 import { decodeHistory } from "@/lib/domain/practice/history";
 import { decodeMemory } from "@/lib/domain/practice/memory";
@@ -15,6 +15,13 @@ import { savedStore } from "./use-saved";
 import { othersStore, syncSettingStore } from "./sync-stores";
 import { focusStore } from "./focus-store";
 import { decodeFocus } from "@/lib/domain/practice/focus";
+import { decodeDifficulty } from "@/lib/domain/practice/difficulty";
+import { decodeBridgeLevel } from "@/lib/domain/meaning/meaning";
+import { decodeProfile, type ProfileRecord } from "@/lib/domain/profile/profile";
+import { difficultyStore } from "./practice-stores";
+import { bridgeLevelStore } from "./use-meaning";
+import { profileStore } from "./profile/profile-store";
+import { turnSyncOnByDefault } from "./sync-switch";
 
 /** What `/api/progress` returns for each OTHER device of the signed-in learner. */
 type Device = {
@@ -45,6 +52,23 @@ export function SyncRunner() {
   const ready = useStorageReady();
   const on = ready && setting?.on === true;
   const device = setting?.device;
+  const pending = ready && setting?.informed === true && !setting.on;
+
+  // The sign-in screen said what an account stores (`SyncSetting`). Whether
+  // this browser is signed in NOW is the server's to say: one request per
+  // page view while that is open, and nothing at all once it is answered.
+  useEffect(() => {
+    if (!pending || !device) return;
+    let live = true;
+    fetch("/api/progress", { headers: { "x-heidi-device": device, [COURSE_HEADER]: ACTIVE_COURSE.id } })
+      .then((res) => {
+        if (live && res.ok) turnSyncOnByDefault();
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [pending, device]);
 
   useEffect(() => {
     if (!on || !device) return;
@@ -62,6 +86,9 @@ export function SyncRunner() {
         streak: streakStore.read(),
         saved: savedStore.read(),
         focus: focusStore.read(),
+        profile: profileStore.read(),
+        bridge: bridgeLevelStore.read(),
+        difficulty: difficultyStore.read(),
       };
       try {
         const res = await fetch("/api/progress", { method: "PUT", headers, body: JSON.stringify({ device, values }) });
@@ -123,6 +150,29 @@ export function SyncRunner() {
           const focus = chosen ? decodeFocus(JSON.stringify(chosen.value)) : null;
           if (focus) focusStore.write(focus);
         }
+
+        // The same rule for the two other answers that are a choice: how good
+        // their German is, and how hard practice should be.
+        const newest = (key: "bridge" | "difficulty") =>
+          devices
+            .flatMap((d) => (d.values[key] !== undefined && d.updatedAt[key] ? [{ value: d.values[key], at: d.updatedAt[key] }] : []))
+            .sort((a, b) => b.at.localeCompare(a.at))[0]?.value;
+        if (bridgeLevelStore.read() === null) {
+          const level = decodeBridgeLevel(JSON.stringify(newest("bridge") ?? null));
+          if (level) bridgeLevelStore.write(level);
+        }
+        if (difficultyStore.read() === null) {
+          const difficulty = decodeDifficulty(JSON.stringify(newest("difficulty") ?? null));
+          if (difficulty) difficultyStore.write(difficulty);
+        }
+
+        // The profile carries when it was answered, so the NEWER one is kept:
+        // a reason changed on the phone reaches the laptop.
+        const profiles = devices
+          .map((d) => (d.values.profile ? decodeProfile(JSON.stringify(d.values.profile)) : null))
+          .filter((p): p is ProfileRecord => p !== null);
+        const profile = newerRecord(profileStore.read(), profiles);
+        if (profile) profileStore.write(profile);
       } catch {
         // Offline: keep showing the last fetched view.
       }
@@ -142,6 +192,9 @@ export function SyncRunner() {
       streakStore.subscribe(schedulePush),
       savedStore.subscribe(onSavedChange),
       focusStore.subscribe(schedulePush),
+      profileStore.subscribe(schedulePush),
+      bridgeLevelStore.subscribe(schedulePush),
+      difficultyStore.subscribe(schedulePush),
     ];
     const onVisible = () => {
       if (document.visibilityState === "visible") void pull();

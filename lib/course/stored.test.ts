@@ -15,6 +15,7 @@ import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
 import { decodeOthers } from "../domain/progress/sync.ts";
 import { decodeStreak } from "../domain/progress/streak.ts";
 import { decodeBridgeLevel } from "../domain/meaning/meaning.ts";
+import { decodeProfile, withReason } from "../domain/profile/profile.ts";
 import * as schema from "../db/schema.ts";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
@@ -28,8 +29,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-/** The stores that existed before courses. `bridge` and `difficulty` are newer and have no old key. */
-type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty">;
+/** The stores that existed before courses. `bridge`, `difficulty` and `profile` are newer and have no old key. */
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -221,6 +222,20 @@ describe("every stored record type names its course", () => {
     assert.equal(decodeDifficulty("{"), null);
   });
 
+  test("the profile is stored per course, from its first write: a reason for one language is not one for another", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.profile.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("profile", decodeProfile, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    const record = withReason(null, "care", new Date("2026-11-25T10:00:00.000Z"));
+    store.write(record);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.profile.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: record } });
+    assert.deepEqual(store.getSnapshot(), record);
+    assert.equal(createCourseStore("profile", decodeProfile, FRENCH, () => storage).getSnapshot(), null);
+    store.clear();
+    assert.equal(storage.data.size, 0);
+  });
+
   test("every device store on the privacy page is a course store or is listed as not one", () => {
     const course = new Set<string>(Object.values(COURSE_STORES).map((s) => s.key));
     const undecided = declaredKeys()
@@ -240,6 +255,7 @@ describe("every stored record type names its course", () => {
       "app/[locale]/_components/focus-store.ts",
       "app/[locale]/_components/sync-stores.ts",
       "app/[locale]/_components/use-meaning.ts",
+      "app/[locale]/_components/profile/profile-store.ts",
     ]) {
       const code = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
       const stores: readonly { key: string; legacy?: string }[] = Object.values(COURSE_STORES);

@@ -41,8 +41,9 @@ export function Meaning({
 /**
  * The three answers, in the same row of equal cells as the appearance
  * control. `current` marks the level in force even before anybody answered
- * (the setting); without it nothing is marked until an answer is given (the
- * question).
+ * (kept for a caller that shows the setting); without it nothing is marked
+ * until an answer is given (the question). The setting itself is a row of the
+ * profile now (`profile/question.tsx`).
  */
 function Levels({ t, current }: { t: Dictionary["meaning"]; current: boolean }) {
   const { level, answered, set } = useBridgeLevel();
@@ -63,29 +64,13 @@ function Levels({ t, current }: { t: Dictionary["meaning"]; current: boolean }) 
   );
 }
 
-/** The setting: always there for an interface language that has glosses. */
-export function MeaningSetting({ t }: { t: Dictionary["meaning"] }) {
-  const ready = useStorageReady();
-  const { offered } = useBridgeLevel();
-  // Nothing during the server pass: marking "good" and then flipping to the
-  // stored answer is a flash of the wrong setting.
-  if (!ready || !offered) return null;
-  return (
-    <div className="mt-8">
-      <h3 className="text-base font-semibold text-fg-primary">{t.question}</h3>
-      <p className="mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{t.help}</p>
-      <Levels t={t} current />
-    </div>
-  );
-}
-
 /**
  * The same question, asked once beside the exercises.
  *
  * It does not block anything: the exercises below it work unanswered, with
  * meanings in the bridge language as before. It appears only where an answer
  * changes something (the interface language has glosses) and only until one
- * is given, after which the setting is where to change it.
+ * is given, after which the profile is where to change it.
  */
 export function MeaningQuestion({ t }: { t: Dictionary["meaning"] }) {
   const ready = useStorageReady();

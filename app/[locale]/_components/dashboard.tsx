@@ -19,16 +19,16 @@ import { dbConfigured } from "@/lib/db";
 import { groupsFor } from "@/lib/domain/groups/store";
 import { conversationsFor } from "@/lib/domain/conversations/store";
 import { TodayPanel } from "./today-panel";
-import { StandingCards } from "./standing-cards";
 import { MoreSection } from "./more-section";
-import { WeekGoal } from "./week-goal";
-import { WarmupInvite } from "./warmup-invite";
 import { ChannelsPanel } from "./channels-panel";
 import { recentVideosFor } from "@/lib/channels/store";
-import { MySituations } from "./my-situations";
-import { SyncOffer } from "./sync-offer";
 import { ProgressBy } from "./progress-by";
-import { situationDomains } from "./situation-domains";
+import { PRACTISABLE } from "@/lib/domain/practice/pool";
+import { DISPLAY } from "@/lib/variety/display";
+import { CourseMap } from "./profile/course-map";
+import { UsagePanel } from "./profile/usage-panel";
+import { ProfileCard } from "./profile/card";
+import { profileKit } from "./profile/profile-kit";
 
 /**
  * The learner's own page, wherever it is rendered.
@@ -80,14 +80,22 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       </header>
 
       {/*
-        CALM, IN THIS ORDER: one thing to do today; three facts (where you
-        left off, how far through the course, your words); and everything
-        else behind one «Mehr».
+        THREE QUESTIONS, IN THIS ORDER, and everything else behind one «Mehr»:
+
+          «Was mache ich heute?»   one due line and ONE filled button
+          «Wo stehe ich?»          the course as a few rows, from real counts
+          «Nutze ich Heidi gut?»   the weeks against their own goal, and one
+                                   observation with one thing to do
+
+        then «Dein Profil»: how this learner learns, each answer changed in
+        place. The weekly goal, the situations, the warm-up and where progress
+        is kept all lived under «Mehr» as separate cards; they are rows of the
+        profile now, so there is one place for them.
 
         It was eleven sections in one column, every list in full on every
         visit — twenty-nine word cards, twenty situations of which seventeen
         said "not started" — and it was reported from a phone as overwhelming.
-        Nothing was removed: it is all under «Mehr», in the order it had.
+        The lists are all still under «Mehr», in the order they had.
 
         The gap between blocks is set HERE, once. Panels carry no outer margin.
       */}
@@ -95,13 +103,16 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         <div className="relative z-10 -mt-10 sm:-mt-12">
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} />
         </div>
-        <StandingCards scenes={scenes} askable={askableByScene} s={dict.shell} locale={locale} />
+        <CourseMap scenes={scenes} askable={askableByScene} t={dict.profile.map} resume={dict.shell.resumeOpen} locale={locale} />
+        <UsagePanel
+          t={dict.profile.usage}
+          locale={locale}
+          scenes={scenes.filter((scene) => PRACTISABLE.scene.includes(scene.id))}
+          firstSkill={DISPLAY.frontDoor}
+        />
+        <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled })} />
 
         <MoreSection label={dict.shell.more} lead={dict.shell.moreLead}>
-          <WeekGoal t={dict.streak} locale={locale} />
-          <MySituations t={dict.mySituations} domains={situationDomains(locale)} />
-          {signedIn && <SyncOffer t={dict.sync} />}
-          <WarmupInvite t={dict.warmup} locale={locale} variant="line" />
           {/* Progress: each renders nothing until it has something true to say. */}
           <FocusPanel t={dict.practice} grammarT={dict.grammar} situationsT={dict.situations} locale={locale} />
           <ProgressBy t={dict.progressBy} />

@@ -1,7 +1,7 @@
 import { EMPTY_MODEL, type LearnerModel, type Trace, modelFrom } from "../practice/model.ts";
 import type { History } from "../practice/history.ts";
 import type { Memory } from "../practice/memory.ts";
-import { EMPTY_STREAK, type Streak } from "./streak.ts";
+import { EMPTY_STREAK, PAST_WEEKS, type PastWeek, type Streak } from "./streak.ts";
 import { courseById, DEFAULT_COURSE, type Course } from "../../course/registry.ts";
 
 /**
@@ -33,10 +33,18 @@ import { courseById, DEFAULT_COURSE, type Course } from "../../course/registry.t
  *             count. A device that has not chosen adopts the newest choice
  *             from another; a device that has chosen keeps its own, so a
  *             second phone never asks again and never overrides the first.
+ *   bridge    The same rule as `focus`, for the same reason: how good the
+ *   difficulty learner's German is and how hard they want practice are
+ *             answers, not counts. Adopted where nothing is answered here.
+ *   profile   Why they are learning, and whether the setup is done. An
+ *             answer too, but one that carries when it was given, so the
+ *             NEWER record is adopted (`newerProfile`): a reason changed on
+ *             the phone reaches the laptop, and the setup finished on one is
+ *             not offered again on the other.
  */
 
-export type SyncKey = "model" | "history" | "memory" | "streak" | "saved" | "focus";
-export const SYNC_KEYS: readonly SyncKey[] = ["model", "history", "memory", "streak", "saved", "focus"];
+export type SyncKey = "model" | "history" | "memory" | "streak" | "saved" | "focus" | "profile" | "bridge" | "difficulty";
+export const SYNC_KEYS: readonly SyncKey[] = ["model", "history", "memory", "streak", "saved", "focus", "profile", "bridge", "difficulty"];
 
 /**
  * The records that are about the PERSON rather than a course: practising any
@@ -85,7 +93,27 @@ export function combineStreaks(streaks: readonly Streak[]): Streak {
   const newest = [...streaks].sort(
     (a, b) => (b.lastDay ?? "").localeCompare(a.lastDay ?? "") || b.current - a.current,
   )[0];
-  return { ...newest, best: Math.max(...streaks.map((s) => s.best), newest.current) };
+  return { ...newest, best: Math.max(...streaks.map((s) => s.best), newest.current), past: combinePast(streaks, newest.week) };
+}
+
+/**
+ * The finished weeks of every device, one entry per week. Two devices that
+ * each practised part of a week cannot be added (the days may be the same
+ * days), so the fuller count stands: a lower bound, never an invention.
+ */
+function combinePast(streaks: readonly Streak[], currentWeek: string | null): PastWeek[] {
+  const byWeek = new Map<string, PastWeek>();
+  const consider = (p: PastWeek) => {
+    if (currentWeek !== null && p.week >= currentWeek) return;
+    const have = byWeek.get(p.week);
+    if (!have || p.days > have.days) byWeek.set(p.week, p);
+  };
+  for (const s of streaks) {
+    s.past.forEach(consider);
+    // A device last used in an earlier week still holds that week as its current one.
+    if (s.week !== null && s.weekDays > 0) consider({ week: s.week, days: s.weekDays, goal: s.weekGoal });
+  }
+  return [...byWeek.values()].sort((a, b) => b.week.localeCompare(a.week)).slice(0, PAST_WEEKS);
 }
 
 /** One device's pushed record of one key, as the server returns it. */
@@ -101,6 +129,16 @@ export function newestSaved<T>(ownChangedAt: string | null, others: readonly Sna
   return ownChangedAt === null || newest.updatedAt > ownChangedAt ? newest.value : null;
 }
 
+/**
+ * A record from another device that is newer than this device's own, or null
+ * when this device's is the newest (or nothing came). Used for the profile.
+ */
+export function newerRecord<T extends { at: string }>(own: T | null, others: readonly T[]): T | null {
+  const newest = [...others].sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (!newest) return null;
+  return own === null || newest.at > own.at ? newest : null;
+}
+
 // ---------------------------------------------------------------------------
 // What the browser keeps about syncing
 // ---------------------------------------------------------------------------
@@ -108,12 +146,35 @@ export function newestSaved<T>(ownChangedAt: string | null, others: readonly Sna
 /**
  * Whether this browser syncs, and as which device.
  *
- * OFF UNTIL THE LEARNER TURNS IT ON, on the settings page, signed in. `device`
- * is random and names nothing but "this browser"; `savedChangedAt` is when the
- * saved list last changed HERE, so a newer list from elsewhere can be told
- * from an older one.
+ * WITH AN ACCOUNT, PROGRESS FOLLOWS THE ACCOUNT (the default since
+ * 2026-11-26). It was off until switched on in the settings, and a person who
+ * made an account to have their progress on their phone and their laptop had
+ * an account that did not do that, with nothing saying so. Now:
+ *
+ *   - The sign-in and sign-up screens say, in one line, what is stored with
+ *     the account, and note in this record that the line was shown
+ *     (`informed`). Nothing is sent by that.
+ *   - Once that browser is signed in, sync switches on (`by: "default"`), and
+ *     the personal page repeats the line with one tap to keep everything on
+ *     this device only. Either answer removes the notice.
+ *   - A learner who was ALREADY signed in when the default changed never saw
+ *     the line: they have no record here and are asked once, exactly as
+ *     before. Nobody is switched silently.
+ *   - Signed out, nothing is ever sent, whatever this record says.
+ *
+ * `device` is random and names nothing but "this browser"; `savedChangedAt`
+ * is when the saved list last changed HERE, so a newer list from elsewhere
+ * can be told from an older one.
  */
-export type SyncSetting = { on: boolean; device: string; savedChangedAt: string | null };
+export type SyncSetting = {
+  on: boolean;
+  device: string;
+  savedChangedAt: string | null;
+  /** The sign-in screen showed what is stored with an account; no choice has been made yet. */
+  informed?: boolean;
+  /** On because that is the default, not because of a tap: the page still owes the notice. */
+  by?: "default";
+};
 
 const DEVICE = /^[A-Za-z0-9_-]{16,64}$/;
 
@@ -121,14 +182,33 @@ export function decodeSyncSetting(raw: string): SyncSetting | null {
   try {
     const o = JSON.parse(raw) as Record<string, unknown>;
     if (!o || typeof o !== "object" || typeof o.device !== "string" || !DEVICE.test(o.device)) return null;
+    const on = o.on === true;
     return {
-      on: o.on === true,
+      on,
       device: o.device,
       savedChangedAt: typeof o.savedChangedAt === "string" ? o.savedChangedAt : null,
+      ...(o.informed === true && !on ? { informed: true } : {}),
+      ...(o.by === "default" && on ? { by: "default" as const } : {}),
     };
   } catch {
     return null;
   }
+}
+
+/**
+ * Where this browser stands on syncing, for a signed-in learner.
+ *
+ *   ask      never chose and never saw the line: ask once
+ *   pending  saw the line at sign-in: switch on now, by default
+ *   told     on by default: show the line and the one tap back
+ *   on, off  their own choice
+ */
+export type SyncStance = "ask" | "pending" | "told" | "on" | "off";
+
+export function syncStance(setting: SyncSetting | null): SyncStance {
+  if (!setting) return "ask";
+  if (setting.on) return setting.by === "default" ? "told" : "on";
+  return setting.informed ? "pending" : "off";
 }
 
 export function isDeviceId(value: unknown): value is string {

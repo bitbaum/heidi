@@ -176,8 +176,8 @@ export const FLOWS: readonly Flow[] = [
   },
   {
     // "Meine Situationen": which situations this learner chose to practise.
-    // Read by this browser, to decide what "practise" draws from; with sync
-    // switched on it travels inside `progressSync` like the saved words.
+    // Read by this browser, to decide what "practise" draws from; with an
+    // account it travels inside `progressSync` like the saved words.
     id: "focus",
     place: "device",
     where: "localStorage · heidi.focus.v2",
@@ -211,8 +211,10 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
-    // The current run only — last day, length, best, freezes, this week's
-    // count. Never a list of dates; see `lib/domain/progress/streak.ts`.
+    // The current run — last day, length, best, freezes, this week's count —
+    // and for each of the last four weeks how many days were practised and
+    // the goal that week had. Never a list of dates; see
+    // `lib/domain/progress/streak.ts`.
     id: "streak",
     place: "device",
     where: "localStorage · heidi.progress.streak.v1",
@@ -220,7 +222,9 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
-    // Off unless the learner turns sync on, signed in (settings).
+    // Whether this browser keeps progress with the account, and under which
+    // random device id. With an account that is the default; the sign-in
+    // screen says so and this record notes that it did (`SyncSetting`).
     id: "syncSetting",
     place: "device",
     where: "localStorage · heidi.sync.v1",
@@ -236,9 +240,15 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
-    // Only when switched on: this device's practice record, seen questions,
-    // question schedule, streak, saved words and chosen situations, under the account. Off deletes this device's
-    // copy; "delete everything synced" deletes all of it.
+    // WITH AN ACCOUNT, BY DEFAULT (since 2026-11-26): this device's practice
+    // record, seen questions, question schedule, streak and weekly goal, saved
+    // words, chosen situations, and the profile (reason for learning, German
+    // level, difficulty), under the account. Never without an account. The
+    // sign-in screen says so before anything is sent; a learner who was
+    // already signed in when the default changed is asked once instead. One
+    // tap on the personal page keeps everything on the device and deletes
+    // this device's copy; "delete everything synced" deletes all of it, and
+    // so does deleting the account (`eraseActorData`).
     id: "progressSync",
     place: "server",
     where: "progress_devices",
@@ -290,7 +300,8 @@ export const FLOWS: readonly Flow[] = [
   {
     // What the learner agreed to be written to about: one switch, the time zone
     // they were in when they turned it on, and when the last reminder went.
-    // Read only by the reminder sweep. Off by default.
+    // Read only by the reminder sweep, which also reads the synced streak to
+    // stay silent once this week's own goal is reached. Off by default.
     id: "mailPreferences",
     place: "server",
     where: "mail_preferences",
@@ -392,8 +403,18 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // Why the learner is learning (work, care work, family, everyday life, new
+  // here) and whether the profile setup is done. Their own answers; with an
+  // account it travels inside `progressSync`.
+  {
+    id: "profile",
+    place: "device",
+    where: "localStorage · heidi.profile.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
   // How good the learner said their German is, which decides the language a
-  // meaning is shown in. Read in the browser only.
+  // meaning is shown in. With an account it travels inside `progressSync`.
   {
     id: "bridgeLevel",
     place: "device",
@@ -402,7 +423,7 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   // Easier, as the model has it, or harder: the learner's own setting for
-  // practice. Read in the browser only.
+  // practice. With an account it travels inside `progressSync`.
   {
     id: "difficulty",
     place: "device",

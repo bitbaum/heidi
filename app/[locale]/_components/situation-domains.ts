@@ -16,6 +16,6 @@ export function situationDomains(locale: Locale): SituationDomain[] {
     title: t.domains[domain.id as keyof typeof t.domains]?.title ?? domain.id,
     scenes: domain.scenes
       .filter((scene) => PRACTISABLE.scene.includes(scene.id))
-      .map((scene) => ({ id: scene.id, title: t.scenes[scene.id as keyof typeof t.scenes]?.title ?? scene.id })),
+      .map((scene) => ({ id: scene.id, title: t.scenes[scene.id as keyof typeof t.scenes]?.title ?? scene.id, reasons: scene.reasons })),
   })).filter((domain) => domain.scenes.length > 0);
 }

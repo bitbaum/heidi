@@ -41,6 +41,7 @@ export const EVERYDAY: SituationPack = {
        * to repeat themselves feels most expensive.
        */
       id: "shopping",
+      reasons: ["everyday"],
       phrases: [
         { target: "Grüezi mitenand.", bridge: "Guten Tag zusammen.", direction: "hear", source: "idiotikon" },
         { target: "Händ Sie e Charte?", bridge: "Haben Sie eine Karte?", direction: "hear", source: "idiotikon" },
@@ -72,6 +73,7 @@ export const EVERYDAY: SituationPack = {
        * sentence.
        */
       id: "tram",
+      reasons: ["everyday"],
       phrases: [
         { target: "S Tram fahrt hüt nöd bis zum Bahnhof.", bridge: "Das Tram fährt heute nicht bis zum Bahnhof.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "Sie müend do umstiege.", bridge: "Sie müssen hier umsteigen.", direction: "hear", source: "idiotikon" },
@@ -105,6 +107,7 @@ export const EVERYDAY: SituationPack = {
        * without ever being told.
        */
       id: "neighbours",
+      reasons: ["family", "moving"],
       phrases: [
         { target: "D Waschchuchi isch am Zischtig frei.", bridge: "Die Waschküche ist am Dienstag frei.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "S Velo dörf nöd im Gang staa.", bridge: "Das Velo darf nicht im Gang stehen.", direction: "hear", grammar: "articles", source: "idiotikon" },
@@ -137,6 +140,7 @@ export const EVERYDAY: SituationPack = {
        * this scene.
        */
       id: "appointment",
+      reasons: ["everyday", "moving"],
       phrases: [
         { target: "Sind Sie scho bi eus gsi?", bridge: "Waren Sie schon bei uns?", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
         { target: "Händ Sie d Versicherteecharte debii?", bridge: "Haben Sie die Versichertenkarte dabei?", direction: "hear", source: "idiotikon" },
@@ -168,6 +172,7 @@ export const EVERYDAY: SituationPack = {
        * remembered by everybody at the table.
        */
       id: "restaurant",
+      reasons: ["everyday"],
       phrases: [
         { target: "Händ Sie reserviert?", bridge: "Haben Sie reserviert?", direction: "hear", source: "idiotikon" },
         { target: "Was dörf s sii?", bridge: "Was darf es sein?", direction: "hear", source: "idiotikon" },
@@ -202,6 +207,7 @@ export const EVERYDAY: SituationPack = {
        * lines it is made of.
        */
       id: "at-work",
+      reasons: ["work"],
       phrases: [
         { target: "Chasch mer schnäll hälfe?", bridge: "Kannst du mir kurz helfen?", direction: "hear", source: "idiotikon" },
         { target: "Mir händ am zäh e Sitzig.", bridge: "Wir haben um zehn eine Sitzung.", direction: "hear", grammar: "unified-plural", source: "idiotikon" },
@@ -239,6 +245,7 @@ export const EVERYDAY: SituationPack = {
        * than the children for the same reason.
        */
       id: "school-parents",
+      reasons: ["family"],
       phrases: [
         { target: "De Kindsgi fangt am achti aa.", bridge: "Der Kindergarten fängt um acht an.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "Mir händ am Zischtig en Elterenaabig.", bridge: "Wir haben am Dienstag einen Elternabend.", direction: "hear", grammar: "unified-plural", source: "idiotikon" },
@@ -273,6 +280,7 @@ export const EVERYDAY: SituationPack = {
        * when it would help. Every line is what gets said before that switch.
        */
       id: "small-talk",
+      reasons: ["work", "family"],
       phrases: [
         { target: "Wie isch s Wuchenend gsi?", bridge: "Wie war das Wochenende?", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
         { target: "Ganz guet, mir sind i de Bärge gsi.", bridge: "Ganz gut, wir waren in den Bergen.", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
@@ -310,6 +318,7 @@ export const EVERYDAY: SituationPack = {
        * means medically belongs to the person in the room.
        */
       id: "doctor",
+      reasons: ["everyday"],
       phrases: [
         { target: "Grüezi, händ Sie en Termin?", bridge: "Guten Tag, haben Sie einen Termin?", direction: "hear", grammar: "indefinite-article", source: "idiotikon" },
         { target: "Ja, am halbi drüü bim Dokter Huber.", bridge: "Ja, um halb drei bei Doktor Huber.", direction: "say", source: "idiotikon" },
@@ -348,6 +357,7 @@ export const EVERYDAY: SituationPack = {
        * the office says them in.
        */
       id: "municipality",
+      reasons: ["moving"],
       phrases: [
         { target: "Nämed Sie bitte e Nummere.", bridge: "Nehmen Sie bitte eine Nummer.", direction: "hear", grammar: "imperative", source: "idiotikon" },
         { target: "Grüezi, was chan ich für Sie tue?", bridge: "Guten Tag, was kann ich für Sie tun?", direction: "hear", source: "idiotikon" },
@@ -385,6 +395,7 @@ export const EVERYDAY: SituationPack = {
        * being told.
        */
       id: "laundry-room",
+      reasons: ["moving"],
       phrases: [
         { target: "Hüt isch min Wäschtag.", bridge: "Heute ist mein Waschtag.", direction: "hear", source: "idiotikon" },
         { target: "Im Plan staht, wer wänn dra isch.", bridge: "Im Plan steht, wer wann an der Reihe ist.", direction: "hear", source: "idiotikon" },
@@ -424,6 +435,7 @@ export const EVERYDAY: SituationPack = {
        * scene about that habit.
        */
       id: "apero",
+      reasons: ["work", "family"],
       phrases: [
         { target: "Schön, dass Sie cho sind.", bridge: "Schön, dass Sie gekommen sind.", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
         { target: "Nämed Sie sich es Glas.", bridge: "Nehmen Sie sich ein Glas.", direction: "hear", grammar: "imperative", source: "idiotikon" },
@@ -468,6 +480,7 @@ export const EVERYDAY: SituationPack = {
        * was said.
        */
       id: "indirect-no",
+      reasons: ["work"],
       phrases: [
         { target: "Mer chönnt sich das überlegge.", bridge: "Man könnte sich das überlegen.", direction: "hear", source: "idiotikon" },
         { target: "Das isch ächli schwierig.", bridge: "Das ist etwas schwierig.", direction: "hear", source: "idiotikon" },
@@ -521,6 +534,7 @@ export const EVERYDAY: SituationPack = {
        * a German reader needs the anchor.
        */
       id: "buenzli",
+      reasons: ["moving"],
       phrases: [
         { target: "Sie, das dörf mer da nöd.", bridge: "Sie, das darf man hier nicht.", direction: "hear", source: "idiotikon" },
         { target: "Das staht so i de Husordnig.", bridge: "Das steht so in der Hausordnung.", direction: "hear", grammar: "articles", source: "idiotikon" },

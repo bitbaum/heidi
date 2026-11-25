@@ -1,0 +1,205 @@
+import type { CourseId } from "../../course/registry.ts";
+import type { BridgeLevel } from "../meaning/meaning.ts";
+import { DEFAULT_DIFFICULTY, type Difficulty } from "../practice/difficulty.ts";
+import type { Focus } from "../practice/focus.ts";
+import { EMPTY_STREAK, type Streak } from "../progress/streak.ts";
+import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
+import { isReason, type Reason } from "./reasons.ts";
+
+/**
+ * The learner's profile: ONE model, and almost none of it is stored here.
+ *
+ * WHY A VIEW. Every answer a profile holds already had a home before there
+ * was a profile: the German level in the bridge store, the weekly rhythm in
+ * the streak, the situations in «Meine Situationen», the difficulty in its
+ * own store, the starting point in the warm-up record, the reminder switch on
+ * the server, the own language in the address. A profile that copied them
+ * would be a second place each of them is true, and the first edit made
+ * through the old control would make the profile wrong. So `profileOf` READS
+ * those stores and the profile's own record holds only what had no home:
+ *
+ *   reason   why this person is learning (`reasons.ts`), per course
+ *   setup    whether the setup was finished or skipped, and when
+ *   step     where an unfinished setup stands, so it resumes there
+ *   offered  that the setup was opened by itself once, so it is not again
+ *
+ * NO LEVEL, NO SCORE (HEIDI.md §8). Nothing here is a judgement about the
+ * person: every field is something they said, or (the starting point) a
+ * place in the material.
+ *
+ * Pure. `app/[locale]/_components/profile/` is the part that touches storage.
+ */
+export type ProfileRecord = {
+  reason?: Reason;
+  setup?: { state: "done" | "skipped"; at: string };
+  step?: StepId;
+  offered?: string;
+  /** When the record last changed, ISO 8601: what lets a newer one from another device be told from an older. */
+  at: string;
+};
+
+/** The single-question screens, by name. `STEP_ORDER` is the order the setup asks them in. */
+export const STEP_ORDER = ["reason", "bridge", "rhythm", "reminders", "situations", "warmup"] as const;
+/** Questions the profile card can open that the setup does not ask. */
+export const EXTRA_STEPS = ["difficulty", "language"] as const;
+export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
+
+export function isStep(value: unknown): value is StepId {
+  return typeof value === "string" && ([...STEP_ORDER, ...EXTRA_STEPS] as readonly string[]).includes(value);
+}
+
+const ISO = (value: unknown): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value));
+
+/** Read the stored record, dropping anything that is not one of the values above. */
+export function decodeProfile(raw: string): ProfileRecord | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const { reason, setup, step, offered, at } = value as Record<string, unknown>;
+  if (!ISO(at)) return null;
+  const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
+  return {
+    ...(isReason(reason) ? { reason } : {}),
+    ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
+    ...(isStep(step) ? { step } : {}),
+    ...(ISO(offered) ? { offered } : {}),
+    at,
+  };
+}
+
+const stamp = (now: Date) => now.toISOString();
+
+export function withReason(record: ProfileRecord | null, reason: Reason, now: Date = new Date()): ProfileRecord {
+  return { ...record, reason, at: stamp(now) };
+}
+
+export function withStep(record: ProfileRecord | null, step: StepId, now: Date = new Date()): ProfileRecord {
+  return { ...record, step, at: stamp(now) };
+}
+
+/** The setup is over: finished, or put aside. Either way it is not opened by itself again. */
+export function withSetup(record: ProfileRecord | null, state: "done" | "skipped", now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, setup: { state, at: stamp(now) }, at: stamp(now) };
+  delete next.step;
+  return next;
+}
+
+export function withOffered(record: ProfileRecord | null, now: Date = new Date()): ProfileRecord {
+  return { ...record, offered: stamp(now), at: record?.at ?? stamp(now) };
+}
+
+/**
+ * The questions the setup asks THIS learner, in order.
+ *
+ * A step that cannot change anything for them is left out rather than shown
+ * disabled: the German question where the interface language has no meanings
+ * to show, the reminder where there is no account an evening mail could go to.
+ */
+export function stepsFor(can: { bridge: boolean; reminders: boolean }): StepId[] {
+  return STEP_ORDER.filter((step) => (step === "bridge" ? can.bridge : step === "reminders" ? can.reminders : true));
+}
+
+/** Where a setup opens: the step it was left at when that is still asked, otherwise the first. */
+export function resumeAt(record: ProfileRecord | null, steps: readonly StepId[]): StepId {
+  return record?.step && steps.includes(record.step) ? record.step : steps[0]!;
+}
+
+/** The step after this one, or null when the summary is next. */
+export function stepAfter(step: StepId, steps: readonly StepId[]): StepId | null {
+  const at = steps.indexOf(step);
+  return at === -1 ? (steps[0] ?? null) : (steps[at + 1] ?? null);
+}
+
+export function stepBefore(step: StepId, steps: readonly StepId[]): StepId | null {
+  const at = steps.indexOf(step);
+  return at > 0 ? steps[at - 1]! : null;
+}
+
+/**
+ * Whether the setup should open by itself now.
+ *
+ * ONCE, AND ONLY AFTER SOMETHING WENT WELL. A newcomer is never met with
+ * questions: the chat and the first sitting work with nothing answered. The
+ * setup is offered after the first positive action (a finished sitting, a
+ * finished warm-up) and never a second time: `offered` is written the moment
+ * it opens, whether or not a single question is answered.
+ */
+export function setupDue(record: ProfileRecord | null): boolean {
+  return !record?.setup && !record?.offered;
+}
+
+/** Whether the profile card should still invite the setup. */
+export function setupOpen(record: ProfileRecord | null): boolean {
+  return record?.setup?.state !== "done";
+}
+
+/** Reminders: whether they are on and how they arrive. Mail is the only channel a reminder has. */
+export type Reminders = { state: "on" | "off"; channel: "email" } | { state: "unavailable" };
+
+export type Profile = {
+  course: CourseId;
+  reason: Reason | null;
+  /** How good their German is, as they said; null until answered. */
+  bridge: BridgeLevel | null;
+  /** The language Heidi explains in: the interface language. */
+  ownLanguage: string;
+  /** Where the warm-up says starting pays off, as a scene; null before a warm-up or when nothing was missed. */
+  startAt: string | null;
+  /** The scenes the warm-up found they already follow. */
+  followed: string[];
+  warmupDone: boolean;
+  /** Days per week they aim for. */
+  weekGoal: number;
+  reminders: Reminders;
+  situations: string[];
+  difficulty: Difficulty;
+  setup: "open" | "done" | "skipped";
+};
+
+export type ProfileSources = {
+  course: CourseId;
+  locale: string;
+  record: ProfileRecord | null;
+  bridge: BridgeLevel | null;
+  streak: Streak | null;
+  focus: Focus | null;
+  difficulty: Difficulty | null;
+  warmup: WarmupRecord | null;
+  sceneOf: SceneOf;
+  reminders: Reminders;
+};
+
+/** The profile, read from where each answer lives. */
+export function profileOf(s: ProfileSources): Profile {
+  const p = s.warmup ? portrait(s.warmup.answers, s.sceneOf) : null;
+  return {
+    course: s.course,
+    reason: s.record?.reason ?? null,
+    bridge: s.bridge,
+    ownLanguage: s.locale,
+    startAt: p?.startAt ?? null,
+    followed: p?.followed ?? [],
+    warmupDone: s.warmup !== null,
+    weekGoal: (s.streak ?? EMPTY_STREAK).weekGoal,
+    reminders: s.reminders,
+    situations: s.focus?.scenes ?? [],
+    difficulty: s.difficulty ?? DEFAULT_DIFFICULTY,
+    setup: s.record?.setup?.state ?? "open",
+  };
+}
+
+/**
+ * What the summary's one button starts: the scene the warm-up pointed at when
+ * the learner chose it (or chose nothing), else the first situation they
+ * chose, else everything.
+ */
+export function firstSession(profile: Pick<Profile, "startAt" | "situations">): { kind: "scene"; id: string } | { kind: "all" } {
+  const { startAt, situations } = profile;
+  if (startAt && (situations.length === 0 || situations.includes(startAt))) return { kind: "scene", id: startAt };
+  if (situations.length > 0) return { kind: "scene", id: situations[0]! };
+  return { kind: "all" };
+}

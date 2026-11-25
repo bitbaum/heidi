@@ -135,12 +135,36 @@ export type Provenance = {
   by?: string;
 };
 
+/**
+ * What a learner needs a scene FOR, in the product's own five words.
+ *
+ * `lib/config/sectors.ts` names the places this problem lives in (employers,
+ * care homes and hospitals, schools, relocation). A reason is the same
+ * division seen from the learner's side, and it is asked once in the profile
+ * («Wofür lernst du?»): work, care work, family and friends, everyday life,
+ * and having just moved here.
+ *
+ * A closed list and an id, never prose: the words a reader sees are in the
+ * seven dictionaries, keyed by these.
+ */
+export const REASONS = ["work", "care", "family", "everyday", "moving"] as const;
+export type Reason = (typeof REASONS)[number];
+
 export type Situation = {
   /**
    * Stable, lowercase, hyphenated. A URL segment and a dictionary key.
    * Permanent, for both reasons at once.
    */
   id: string;
+  /**
+   * Which reasons for learning this scene serves — at least one, so a new
+   * scene has to say who it is for. It decides the situations a learner
+   * starts with when they give their reason, and nothing else: every scene
+   * stays open to everybody. Declared HERE, beside the lines, because which
+   * moments belong to "work" is a fact about the content, and a list of scene
+   * ids kept in the profile code would be the second place it is written.
+   */
+  reasons: readonly Reason[];
   /**
    * The lines, in the order the moment unfolds.
    *

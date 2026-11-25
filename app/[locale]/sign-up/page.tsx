@@ -11,6 +11,7 @@ import { href } from "@/lib/i18n/routes";
 import { PageHeader, Shell } from "../_components/page-shell";
 import { HeidiSignUp } from "../_components/auth-screens";
 import { pageMetadata } from "@/lib/config/seo";
+import { SyncInformed } from "../_components/profile/sync-informed";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -49,6 +50,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
             {dict.auth.unavailable}
           </p>
         )}
+        {authStatus().ready && <SyncInformed line={dict.profile.sync.signIn} />}
       </div>
     </Shell>
   );

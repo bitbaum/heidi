@@ -17,6 +17,7 @@ import { QuestionCard } from "./exercises/question-card";
 import { historyStore, memoryStore, modelStore } from "./practice-stores";
 import { recordPractice } from "./streak-store";
 import { warmupStore } from "./warmup-store";
+import { useSetupDoor } from "./profile/use-setup-door";
 import { LanguageLink } from "./language-link";
 import { SessionFrame } from "./session/frame";
 import { CloseLink, SessionLink } from "./session/links";
@@ -66,6 +67,8 @@ export function WarmupSession({
   closeHref: string;
 }) {
   const ready = useStorageReady();
+  // A newcomer's first «Fertig» opens the profile setup, once (`useSetupDoor`).
+  const door = useSetupDoor(locale, closeHref);
   const record = useBrowserStore(warmupStore);
   const writeRecord = useStoreWriter(warmupStore);
   const writeModel = useStoreWriter(modelStore);
@@ -199,7 +202,7 @@ export function WarmupSession({
       {finishedHere && result}
       {finishedHere && result && (
         <Actions>
-          <CloseLink href={closeHref} className={`${PRIMARY} inline-flex items-center justify-center`}>
+          <CloseLink href={door} className={`${PRIMARY} inline-flex items-center justify-center`}>
             {sessionT.finish}
           </CloseLink>
         </Actions>

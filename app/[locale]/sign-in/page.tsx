@@ -11,6 +11,7 @@ import { href } from "@/lib/i18n/routes";
 import { PageHeader, Shell } from "../_components/page-shell";
 import { HeidiSignIn } from "../_components/auth-screens";
 import { pageMetadata } from "@/lib/config/seo";
+import { SyncInformed } from "../_components/profile/sync-informed";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -66,6 +67,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
             {dict.auth.unavailable}
           </p>
         )}
+        {ready && <SyncInformed line={dict.profile.sync.signIn} />}
         <p className="mt-10 max-w-measure text-sm leading-relaxed text-fg-secondary">
           {methods.signin ? `${dict.auth.whyBody} ${dict.auth.whyShared}` : dict.auth.whyBody}
         </p>

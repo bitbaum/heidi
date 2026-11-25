@@ -44,6 +44,7 @@ export async function sweepReminders(now = new Date()): Promise<SweepReport> {
         lastActiveAt: person.lastActiveAt,
         lastReminderAt: person.lastReminderAt,
         unheard: person.ignored,
+        streak: person.rhythm,
         now,
       });
       if (!verdict.send) {
