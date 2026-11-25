@@ -11,8 +11,10 @@ import type { Plan } from "@bitbaum/paykit/checkout";
  *
  * TWO THINGS HANG ON THIS FILE.
  *
- * 1. THE LINK, always there: the button on /pass that opens the payee's
- *    public page on OrangeCat (`payee().url`). It needs no configuration.
+ * 1. THE LINK: the button on /pass that opens the payee's public page on
+ *    OrangeCat (`payee().url`). It needs no configuration, and it is shown
+ *    only beside the passes: a payment there grants nothing here, so while
+ *    no pass is sold the page offers no payment at all.
  *
  * 2. THE AUTOMATIC PASS, off until configured: Heidi asks OrangeCat for an
  *    invoice through `@bitbaum/paykit`, remembers which learner it was for,
