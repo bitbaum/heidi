@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { ABOUT_HUB, href, MENU_GROUPS, navGroups, OWN_MENU, type NavGroup } from "@/lib/i18n/routes";
-import { ALL } from "@/lib/domain/practice/scope";
+import { useBrowserStore } from "@/lib/browser/store";
+import { focusScope } from "@/lib/domain/practice/focus";
+import { focusStore } from "./focus-store";
 import { NavIcon } from "./nav-icon";
 import { SessionLink } from "./session/links";
 
@@ -31,6 +33,8 @@ export function MenuSheet({
   onPick: () => void;
 }) {
   const groups = navGroups();
+  // "Practise" means this learner's own situations once they have chosen.
+  const practiseScope = focusScope(useBrowserStore(focusStore));
   return (
     <nav aria-label={dict.nav.menu} className="mx-auto w-full max-w-shell px-5 pb-10 pt-5 sm:px-8">
       {/* The two things people open the menu for, as buttons. */}
@@ -46,7 +50,7 @@ export function MenuSheet({
         </Link>
         <SessionLink
           locale={locale}
-          scope={ALL}
+          scope={practiseScope}
           onClick={onPick}
           className="flex min-h-14 items-center justify-center gap-2 rounded-control border border-border-strong px-3 text-center font-medium text-fg-primary"
         >
