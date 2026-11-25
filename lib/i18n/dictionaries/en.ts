@@ -406,6 +406,7 @@ export const en: Dictionary = {
     unreachable: "The provider could not be reached just now. Your key may well be fine — please try again in a moment.",
     disconnect: "Remove key",
     open: "Your own model",
+    close: "Close",
   },
 
   pillars: [

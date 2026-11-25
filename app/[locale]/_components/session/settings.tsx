@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useId, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
-import { useDismiss } from "../use-dismiss";
+import { ModalSheet } from "../modal-sheet";
 
 /**
  * What this sitting is — "Im Spital · Gemischt" — and, behind it, the choices.
@@ -15,6 +15,9 @@ import { useDismiss } from "../use-dismiss";
  * practise (this scene, or everything), how (tap, write, cards) and whether it
  * is a test. Each is a link that replaces the sitting, so closing still goes
  * back to the page the learner came from.
+ *
+ * The sheet is a real modal (`modal-sheet.tsx`): focus stays in it, Escape
+ * closes it, and the chip gets focus back.
  */
 export function SessionSettings({
   label,
@@ -31,50 +34,25 @@ export function SessionSettings({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const id = useId();
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss({ open, onDismiss: close, containerRef: panel, focusRef: trigger });
 
   return (
     <>
+      {/* `aria-haspopup="dialog"`: what opens is a modal sheet that takes
+          focus, not a disclosure that unfolds a region beside the chip. */}
       <button
-        ref={trigger}
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls={open ? id : undefined}
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
         aria-label={`${t.adjust}: ${label}`}
-        className="inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border border-border-subtle px-3 text-sm text-fg-secondary transition-colors hover:border-border-strong hover:text-fg-primary"
+        className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-border-subtle px-3 text-sm text-fg-secondary transition-colors hover:border-border-strong hover:text-fg-primary"
       >
         <span className="min-w-0 truncate">{label}</span>
         <SlidersIcon />
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/50 sm:items-center sm:p-6">
-          <div
-            ref={panel}
-            id={id}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`${id}-title`}
-            className="max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-card border border-border-subtle bg-surface-page px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 shadow-lg sm:max-w-xl sm:rounded-card"
-          >
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id={`${id}-title`} className="font-heading text-lg font-semibold tracking-display text-fg-primary">
-                {t.adjustTitle}
-              </h2>
-              <button
-                type="button"
-                onClick={close}
-                className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-medium text-fg-primary hover:bg-surface-raised"
-              >
-                {t.finish}
-              </button>
-            </div>
-
+        <ModalSheet title={t.adjustTitle} closeLabel={t.finish} onClose={() => setOpen(false)}>
+          <div data-session-settings>
             {scopes.length > 1 && (
               <div className="mb-6">
                 <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.what}</h3>
@@ -96,7 +74,7 @@ export function SessionSettings({
 
             {children}
           </div>
-        </div>
+        </ModalSheet>
       )}
     </>
   );

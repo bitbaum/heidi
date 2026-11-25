@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { useDismiss } from "./use-dismiss";
+import { ModalSheet } from "./modal-sheet";
 import type { ByokConfig } from "@/lib/domain/model/byok";
 import { BYOK_PROVIDERS, findProvider, type ProviderId } from "@/lib/domain/model/providers";
 import type { Dictionary } from "@/lib/i18n";
@@ -56,15 +56,8 @@ export function ModelSheet({
   const [saved, setSaved] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const seq = useRef(0);
-  const dialogRef = useRef<HTMLDivElement>(null);
 
   const provider = findProvider(providerId);
-
-  useDismiss({ open: true, onDismiss: onClose, containerRef: dialogRef, onPointerOutside: false });
-
-  useEffect(() => {
-    dialogRef.current?.focus();
-  }, []);
 
   /**
    * Ask the server to check a key — debounced, from the event that changed
@@ -135,30 +128,13 @@ export function ModelSheet({
   const listed = result.state === "ok" && result.models.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/50 p-0 sm:items-center sm:p-6">
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t.connectTitle}
-        tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-control border border-border-strong bg-surface-raised p-5 shadow-lg sm:p-6"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="font-heading text-xl font-semibold leading-tight tracking-display text-fg-primary">
-            {t.connectTitle}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="×"
-            className="-mr-1 -mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-fg-muted hover:text-fg-primary"
-          >
-            ✕
-          </button>
-        </div>
-
-        <p className="mt-3 text-base leading-relaxed text-fg-secondary">{t.connectLead}</p>
+    // A real modal (`modal-sheet.tsx`): focus stays inside, Escape closes it,
+    // and whatever opened it gets focus back. A tap on the dimmed page closes
+    // it too; nothing typed here is lost by that except an unsaved key, which
+    // was never stored.
+    <ModalSheet title={t.connectTitle} closeLabel={t.close} onClose={onClose}>
+      <div data-model-sheet>
+        <p className="mb-0 text-base leading-relaxed text-fg-secondary">{t.connectLead}</p>
 
         {current && (
           <p className="mt-4 flex flex-wrap items-center gap-2 rounded-control border border-ok bg-surface-page px-3 py-2 text-sm">
@@ -319,6 +295,6 @@ export function ModelSheet({
           <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{t.whyBody}</p>
         </div>
       </div>
-    </div>
+    </ModalSheet>
   );
 }

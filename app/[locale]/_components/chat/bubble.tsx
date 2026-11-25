@@ -76,7 +76,7 @@ export function Failed({ error, t, onRetry }: { error: string; t: Dictionary["ch
         <button
           type="button"
           onClick={onRetry}
-          className="mt-1 min-h-9 text-sm text-link underline underline-offset-4 hover:text-accent"
+          className="mt-1 inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
         >
           {t.retry}
         </button>

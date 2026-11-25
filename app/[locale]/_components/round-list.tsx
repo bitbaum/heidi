@@ -180,7 +180,7 @@ export function RoundList({
         </ul>
       )}
 
-      {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
 
       {signedIn ? (
         <OpenRound t={t} micT={micT} locale={locale} topics={topics} busy={opening} setBusy={setOpening} onDone={() => router.refresh()} />
@@ -401,7 +401,7 @@ function OpenRound({
           <p className="mt-1 max-w-measure text-sm leading-relaxed text-fg-muted">{t.linkHint}</p>
         </div>
 
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
         <button
           type="submit"

@@ -429,6 +429,7 @@ export const gsw: Dictionary = {
     unreachable: "De Aabieter isch grad nöd erreichbar gsi. Din Schlüssel chan trotzdem stimme — bitte gli nomal probiere.",
     disconnect: "Schlüssel ewägnäh",
     open: "Eigens Modell",
+    close: "Zuemache",
   },
 
   settings: {

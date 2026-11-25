@@ -406,6 +406,7 @@ export const it: Dictionary = {
     unreachable: "Il fornitore non era raggiungibile. La tua chiave può essere corretta — riprova tra un momento.",
     disconnect: "Rimuovere la chiave",
     open: "Il tuo modello",
+    close: "Chiudi",
   },
 
   pillars: [

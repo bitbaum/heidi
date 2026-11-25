@@ -422,6 +422,7 @@ export const rm: Dictionary = {
     unreachable: "Il purschider n’era betg cuntanschibel. Tia clav po tuttina esser endretg — emprova anc ina giada en in mument.",
     disconnect: "Allontanar la clav",
     open: "Tes agen model",
+    close: "Serrar",
   },
 
   pillars: [

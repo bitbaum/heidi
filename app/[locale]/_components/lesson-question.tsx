@@ -3,7 +3,7 @@
 import type { Dictionary } from "@/lib/i18n";
 import type { Question } from "@/lib/channels/questions";
 import type { Transcript } from "@/lib/channels/transcript";
-import { optionClass } from "./exercises/chrome";
+import { OptionMark, optionClass } from "./exercises/chrome";
 
 type T = Dictionary["channels"]["lesson"];
 
@@ -51,6 +51,8 @@ export function QuestionBlock({
         {q.options.map((option, i) => (
           <li key={option}>
             <button type="button" disabled={chosen !== null} onClick={() => onPick(i)} className={optionClass(i, chosen, q.answer, true)}>
+              {/* The tick or the cross, as in a drill: not the outline's colour alone. */}
+              <OptionMark index={i} chose={chosen} answer={q.answer} />
               {option}
             </button>
           </li>

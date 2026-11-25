@@ -451,6 +451,7 @@ export const de = {
     unreachable: "Der Anbieter war gerade nicht erreichbar. Dein Schlüssel kann trotzdem stimmen — bitte gleich nochmals versuchen.",
     disconnect: "Schlüssel entfernen",
     open: "Eigenes Modell",
+    close: "Schliessen",
   },
 
   pillars: [

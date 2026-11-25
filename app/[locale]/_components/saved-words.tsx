@@ -58,7 +58,7 @@ export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Loca
           <button
             type="button"
             onClick={() => download(saved.words, t.title)}
-            className="min-h-9 font-mono text-caption uppercase tracking-caps text-link underline underline-offset-4 hover:text-accent"
+            className="inline-flex min-h-11 items-center font-mono text-caption uppercase tracking-caps text-link underline underline-offset-4 hover:text-accent"
           >
             {t.exportLabel}
           </button>
@@ -76,7 +76,7 @@ export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Loca
               }
             }}
             onBlur={() => setConfirming(false)}
-            className={`min-h-9 font-mono text-caption uppercase tracking-caps underline underline-offset-4 ${
+            className={`inline-flex min-h-11 items-center font-mono text-caption uppercase tracking-caps underline underline-offset-4 ${
               confirming ? "text-fg-muted" : "text-fg-muted hover:text-fg-primary"
             }`}
           >
