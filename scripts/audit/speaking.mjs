@@ -226,7 +226,13 @@ async function panelText(page) {
 
 async function main() {
   const mic = fakeMicrophone();
-  const browser = await chromium.launch({ args: launchArgs(mic) });
+  // CHROMIUM names a browser to use instead of Playwright's own download, the
+  // same way `responsive.mjs` reads it: an environment that ships a Chromium
+  // elsewhere should not need a second copy to hear a microphone.
+  const browser = await chromium.launch({
+    args: launchArgs(mic),
+    ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+  });
   const context = await browser.newContext({ permissions: ["microphone"] });
   const page = await context.newPage();
 
