@@ -90,3 +90,17 @@ export function decodeClip(raw: unknown, lineCount: number): Clip | null {
 export function inClip(clip: Clip | null, line: number): boolean {
   return clip === null || (line >= clip.from && line < clip.to);
 }
+
+/** What a player is held to: seconds from the start of the piece. */
+export type Bounds = { start: number; end: number };
+
+/**
+ * Did playback just run past the end of the clip?
+ *
+ * "Just", because the stop happens once, on the way through. A learner who
+ * taps a later line in the transcript is already past the end, and a player
+ * that paused whenever it was past the end would refuse to play it.
+ */
+export function crossedEnd(previous: number, now: number, bounds: Bounds | null): boolean {
+  return bounds !== null && previous < bounds.end && now >= bounds.end;
+}

@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { CLIP_MAX_CHARS, CLIP_MAX_S, CLIP_MIN_S, CLIP_SKIP_S, decodeClip, inClip, pickClip } from "./clip.ts";
+import { CLIP_MAX_CHARS, CLIP_MAX_S, CLIP_MIN_S, CLIP_SKIP_S, crossedEnd, decodeClip, inClip, pickClip } from "./clip.ts";
 
 /** One line every `step` seconds, each a sentence unless `open` says otherwise. */
 const piece = (count: number, step = 5, text = (i: number) => `Satz Nummer ${i}.`) =>
@@ -79,5 +79,23 @@ describe("a stored clip", () => {
     assert.equal(inClip(clip, 8), true);
     assert.equal(inClip(clip, 9), false);
     assert.equal(inClip(null, 99), true);
+  });
+});
+
+describe("a player held to a clip", () => {
+  const bounds = { start: 20, end: 45 };
+
+  test("stops once, on the way through the end", () => {
+    assert.equal(crossedEnd(44.8, 45.05, bounds), true);
+    assert.equal(crossedEnd(44.2, 44.8, bounds), false);
+  });
+
+  test("does not hold back somebody who went past it on purpose", () => {
+    assert.equal(crossedEnd(45.05, 45.3, bounds), false);
+    assert.equal(crossedEnd(120, 120.25, bounds), false);
+  });
+
+  test("without bounds nothing stops", () => {
+    assert.equal(crossedEnd(44.8, 45.05, null), false);
   });
 });
