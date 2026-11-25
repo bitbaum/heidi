@@ -34,7 +34,6 @@ import { bridgeAxes } from "../../variety/pack.ts";
 
 /** The kinds of move. Anything not in here is not offered. */
 export const MOVE_IDS = ["reply", "rephrase", "grammar"] as const;
-export type MoveId = (typeof MOVE_IDS)[number];
 
 /**
  * How a sendable line can be changed.

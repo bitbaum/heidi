@@ -40,8 +40,6 @@ export type Draft = {
   updatedAt: string;
 };
 
-export const EMPTY_DRAFT: Draft = { locale: "", messages: [], updatedAt: "" };
-
 /**
  * Turn stored text back into a draft, or into nothing.
  *

@@ -60,7 +60,6 @@ export const ALL: Scope = { kind: "all" };
  * a parse error.
  */
 export const SCOPE_KEYS = ["topic", "scene", "group", "words", "scenes"] as const;
-export type ScopeKey = (typeof SCOPE_KEYS)[number];
 
 /**
  * Read a scope out of a URL's parameters.

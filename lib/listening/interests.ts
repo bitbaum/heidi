@@ -39,10 +39,6 @@ export const INTEREST_TOPICS: Record<Interest, readonly Topic[]> = {
   kids: ["kids"],
 };
 
-export function isInterest(value: unknown): value is Interest {
-  return typeof value === "string" && (INTERESTS as readonly string[]).includes(value);
-}
-
 /** The interests a row answers to, in the order they are offered. */
 export function interestsOf(source: Pick<ListeningSource, "topics">): Interest[] {
   return INTERESTS.filter((interest) => INTEREST_TOPICS[interest].some((topic) => source.topics.includes(topic)));

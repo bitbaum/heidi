@@ -149,9 +149,6 @@ export function localesInGroup(group: LocaleGroup): Locale[] {
 /** Every locale in the order the switcher shows them, for any other list of languages. */
 export const MENU_ORDER: readonly Locale[] = GROUP_ORDER.flatMap(localesInGroup);
 
-/** Locales whose assistant output is deliberately not in the site's own language. */
-export const EXPLANATION_FALLBACK: Partial<Record<Locale, Locale>> = { rm: "de" };
-
 /** Best match for an Accept-Language header, else the default. */
 export function negotiate(header: string | null): Locale {
   if (!header) return DEFAULT_LOCALE;
