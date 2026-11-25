@@ -30,6 +30,7 @@ import { readHistoryView, readMemoryView, readModelView, useHistoryView, useMemo
 import { SittingCelebration } from "./sitting-celebration";
 import { Momentum } from "./exercises/chrome";
 import { seeded } from "@/lib/domain/practice/random";
+import { Meaning } from "./meaning";
 
 /**
  * A practice sitting, on the session screen (`session/frame.tsx`) — the first
@@ -429,7 +430,7 @@ function Done({
                 </span>
                 {recapOf(item).german && (
                   <span lang="de" className="text-base text-fg-secondary">
-                    {recapOf(item).german}
+                    <Meaning text={recapOf(item).german!} />
                   </span>
                 )}
                 <Trace item={item} t={t} locale={locale} compact />

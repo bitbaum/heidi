@@ -17,6 +17,7 @@ import { useSaved } from "./use-saved";
 import { useByok } from "./use-byok";
 import { useDismiss } from "./use-dismiss";
 import type { VocabRow } from "./vocabulary-browser";
+import { Meaning } from "./meaning";
 
 /** Scene links shown before "+ n more": enough to picture it, not a wall. */
 const SCENES_SHOWN = 3;
@@ -102,7 +103,10 @@ export function WordRow({
             <Highlight text={row.target} ranges={match?.target ?? []} markClassName={MATCH_MARK} />
           </span>
           <span lang="de" className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">
-            <Highlight text={row.bridge} ranges={match?.bridge ?? []} markClassName={MATCH_MARK} />
+            <Meaning
+              text={row.bridge}
+              bridge={<Highlight text={row.bridge} ranges={match?.bridge ?? []} markClassName={MATCH_MARK} />}
+            />
             {/* A real space, not only a margin: copied or read aloud, a margin
                 stitches «Franken» and «umgangssprachlich» into one word. */}
             {row.register && " "}

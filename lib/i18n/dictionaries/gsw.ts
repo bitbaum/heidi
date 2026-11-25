@@ -773,6 +773,7 @@ export const gsw: Dictionary = {
       language: "Ihri gwählti Sprach (nu mit Konto)",
       ownKey: "Ihre eigne API-Schlüssel",
       theme: "Helli oder dunkli Darstellig",
+      bridgeLevel: "Wie guet Si Dütsch chönd (Ihri Aagab)",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
       openChat: "Weles Gspräch zletscht offe gsii isch",
@@ -899,6 +900,13 @@ export const gsw: Dictionary = {
       "Konkret heisst das: zerscht wiiteri Dütschschwiizer Dialekt, dänn e Sprach usserhalb vo de Schwiiz — diselb Maschine, en andere Sprachsatz. D gredti Helfti reist mit: Jedi vo dene Sprache wird vill öfter ghört als gschribe, und für jedi gits Medie, wo niemert na Mundart und Hochsprach sortiert hät. Was mir debii lerned, schriibed mir uf.",
   },
 
+  meaning: {
+    title: "Bedüütige",
+    question: "Wie guet chönd Si Dütsch?",
+    help: "Devo hanget ab, wie Heidi Ihne Bedüütige zeigt: uf Dütsch, uf Dütsch und i Ihrere Sprach, oder nur i Ihrere Sprach.",
+    levels: { good: "Guet", some: "Echli", none: "Gar nöd" },
+    change: "Das chönd Si i de Iistellige ändere.",
+  },
   voice: {
     speak: "Vorläse",
     stop: "Stopp",

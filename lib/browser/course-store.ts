@@ -41,7 +41,7 @@ export function createCourseStore<T>(
   course: Course = ACTIVE_COURSE,
   storage: () => KeyValue = browserStorage,
 ): BrowserStore<T> {
-  const { key, legacy } = COURSE_STORES[name];
+  const { key, legacy }: { key: string; legacy?: string } = COURSE_STORES[name];
   const listeners = new Set<() => void>();
   const announce = () => {
     for (const l of listeners) l();
@@ -56,7 +56,7 @@ export function createCourseStore<T>(
 
   function stored(): ByCourse<T> {
     const current = safe(() => storage().getItem(key), null);
-    const before = safe(() => storage().getItem(legacy), null);
+    const before = legacy ? safe(() => storage().getItem(legacy), null) : null;
     if (current !== cachedCurrent || before !== cachedLegacy) {
       cachedCurrent = current;
       cachedLegacy = before;
@@ -86,7 +86,7 @@ export function createCourseStore<T>(
         else storage().setItem(key, JSON.stringify(next));
         // The value from before courses IS the default course's. Left in
         // place it would come back the moment the envelope was gone.
-        if (course.id === DEFAULT_COURSE.id) storage().removeItem(legacy);
+        if (legacy && course.id === DEFAULT_COURSE.id) storage().removeItem(legacy);
       }, undefined);
       announce();
     },

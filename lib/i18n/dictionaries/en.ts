@@ -698,6 +698,7 @@ export const en: Dictionary = {
       language: "Your chosen language (with an account only)",
       ownKey: "Your own API key",
       theme: "Light or dark appearance",
+      bridgeLevel: "How good you said your German is",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
       openChat: "Which conversation was open last",
@@ -874,6 +875,13 @@ export const en: Dictionary = {
       "Concretely: more Swiss German dialects first, then a language outside Switzerland — the same machine, a different language pack. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
+  meaning: {
+    title: "Meanings",
+    question: "How good is your German?",
+    help: "It decides how Heidi shows you meanings: in German, in German and in your language, or in your language only.",
+    levels: { good: "Good", some: "Some", none: "None" },
+    change: "You can change this in the settings.",
+  },
   voice: {
     speak: "Read aloud",
     stop: "Stop",

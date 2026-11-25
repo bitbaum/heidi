@@ -699,6 +699,7 @@ export const it: Dictionary = {
       language: "La lingua scelta (solo con un account)",
       ownKey: "La sua chiave API",
       theme: "Aspetto chiaro o scuro",
+      bridgeLevel: "Quanto è buono il vostro tedesco (secondo voi)",
       dictationVerdict: "Se la dettatura funziona in questo browser",
       deviceConversations: "Conversazioni in questo browser",
       openChat: "Quale conversazione era aperta per ultima",
@@ -875,6 +876,13 @@ export const it: Dictionary = {
       "Concretamente: prima altri dialetti svizzero-tedeschi, poi una lingua fuori dalla Svizzera — la stessa macchina, un altro pacchetto linguistico. La metà parlata viaggia con noi: ognuna di queste lingue si sente molto più di quanto si scriva, e per ognuna esistono media che nessuno ha diviso fra dialetto e lingua standard. Quello che impariamo per strada, lo scriviamo.",
   },
 
+  meaning: {
+    title: "Significati",
+    question: "Com’è il vostro tedesco?",
+    help: "Da questo dipende come Heidi vi mostra i significati: in tedesco, in tedesco e nella vostra lingua, o solo nella vostra lingua.",
+    levels: { good: "Buono", some: "Un po’", none: "Nessuno" },
+    change: "Potete cambiarlo nelle impostazioni.",
+  },
   voice: {
     speak: "Leggi ad alta voce",
     stop: "Ferma",

@@ -110,11 +110,15 @@ export const COURSE_STORES = {
   saved: { key: "heidi.saved.v2", legacy: "heidi.saved.v1" },
   focus: { key: "heidi.focus.v2", legacy: "heidi.focus.v1" },
   others: { key: "heidi.sync.others.v2", legacy: "heidi.sync.others.v1" },
-} as const satisfies Record<string, { key: string; legacy: string }>;
+  // How well the learner knows this course's bridge language. Newer than
+  // courses, so there is no older key to read.
+  bridge: { key: "heidi.bridge.v2" },
+} as const satisfies Record<string, { key: string; legacy?: string }>;
 
 export type CourseStoreName = keyof typeof COURSE_STORES;
 
 /** The key a store had before courses, when it had one. */
 export function legacyKeyOf(key: string): string | undefined {
-  return Object.values(COURSE_STORES).find((s) => s.key === key)?.legacy;
+  const store: { key: string; legacy?: string } | undefined = Object.values(COURSE_STORES).find((s) => s.key === key);
+  return store?.legacy;
 }

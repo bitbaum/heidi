@@ -364,6 +364,15 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // How good the learner said their German is, which decides the language a
+  // meaning is shown in. Read in the browser only.
+  {
+    id: "bridgeLevel",
+    place: "device",
+    where: "localStorage · heidi.bridge.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
   /**
    * THE ONE THAT WAS MISSING, found by an audit rather than by this file.
    *

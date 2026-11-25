@@ -13,6 +13,7 @@ import { decodeFocus } from "../domain/practice/focus.ts";
 import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
 import { decodeOthers } from "../domain/progress/sync.ts";
 import { decodeStreak } from "../domain/progress/streak.ts";
+import { decodeBridgeLevel } from "../domain/meaning/meaning.ts";
 import * as schema from "../db/schema.ts";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
@@ -26,7 +27,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-const LEGACY: Record<CourseStoreName, string> = {
+type LegacyStore = Exclude<CourseStoreName, "bridge">;
+const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
     scenes: { restaurant: TRACE },
@@ -53,7 +55,7 @@ const LEGACY: Record<CourseStoreName, string> = {
   others: JSON.stringify({ model: [], history: [["article:tram"]], memory: [], streak: [] }),
 };
 
-const DECODE: { [K in CourseStoreName]: (raw: string) => unknown } = {
+const DECODE: { [K in LegacyStore]: (raw: string) => unknown } = {
   model: decodeModel,
   memory: decodeMemory,
   history: decodeHistory,
@@ -63,7 +65,7 @@ const DECODE: { [K in CourseStoreName]: (raw: string) => unknown } = {
   others: (raw) => decodeOthers(raw, { model: decodeModel, history: decodeHistory, memory: decodeMemory, streak: decodeStreak }),
 };
 
-const NAMES = Object.keys(COURSE_STORES) as CourseStoreName[];
+const NAMES = Object.keys(LEGACY) as LegacyStore[];
 const FRENCH: Course = { id: "fr-ch", pack: "fr-CH", entry: "zero" };
 
 function memoryStorage(initial: Record<string, string> = {}): KeyValue & { data: Map<string, string> } {
@@ -186,6 +188,21 @@ describe("every stored record type names its course", () => {
     "heidi.takes.v1": "names its variety per entry",
   };
 
+  /** The course stores that existed before courses did, and so have an old key. */
+  const OLDER_THAN_COURSES = new Set<string>(NAMES.map((name) => COURSE_STORES[name].key));
+
+  test("a store newer than courses has no old key, and writes the envelope from its first write", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.bridge.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("bridge", decodeBridgeLevel, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    store.write("some");
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.bridge.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: "some" } });
+    assert.equal(createCourseStore("bridge", decodeBridgeLevel, FRENCH, () => storage).getSnapshot(), null);
+    store.clear();
+    assert.equal(storage.data.size, 0);
+  });
+
   test("every device store on the privacy page is a course store or is listed as not one", () => {
     const course = new Set<string>(Object.values(COURSE_STORES).map((s) => s.key));
     const undecided = declaredKeys()
@@ -194,7 +211,7 @@ describe("every stored record type names its course", () => {
     assert.deepEqual(undecided, [], `decide whether these belong to a course: ${undecided.join(", ")}`);
     for (const key of course) {
       assert.ok(declaredKeys().some((d) => d.key === key), `${key} is stored and not on the privacy page`);
-      assert.ok(legacyKeyOf(key), `${key} has no old key to read from`);
+      if (OLDER_THAN_COURSES.has(key)) assert.ok(legacyKeyOf(key), `${key} has no old key to read from`);
     }
   });
 
@@ -204,10 +221,13 @@ describe("every stored record type names its course", () => {
       "app/[locale]/_components/use-saved.ts",
       "app/[locale]/_components/focus-store.ts",
       "app/[locale]/_components/sync-stores.ts",
+      "app/[locale]/_components/use-meaning.ts",
     ]) {
       const code = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
-      for (const { key, legacy } of Object.values(COURSE_STORES)) {
-        assert.ok(!code.includes(`"${key}"`) && !code.includes(`"${legacy}"`), `${file} names ${key} directly`);
+      const stores: readonly { key: string; legacy?: string }[] = Object.values(COURSE_STORES);
+      for (const { key, legacy } of stores) {
+        assert.ok(!code.includes(`"${key}"`), `${file} names ${key} directly`);
+        if (legacy) assert.ok(!code.includes(`"${legacy}"`), `${file} names ${legacy} directly`);
       }
     }
   });

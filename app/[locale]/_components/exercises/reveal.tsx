@@ -7,6 +7,7 @@ import type { ExerciseViewProps } from "./view";
 import { PROMPT_TEXT, Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
+import { Meaning } from "../meaning";
 
 type RevealItem = Extract<PracticeItem, { kind: "cloze" | "recall" }>;
 
@@ -82,7 +83,7 @@ export function RevealView({ item, t, grammarT, situationsT, vocabularyT, learnT
             {reveal.prompt}
           </p>
           <p lang="de" className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
-            {reveal.bridge}
+            <Meaning text={reveal.bridge} />
           </p>
           {/* The ANSWER is in the dialect exactly as the prompt above it is, and
               was the one line here that did not say so. */}

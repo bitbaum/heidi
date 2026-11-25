@@ -9,6 +9,7 @@ import { fill } from "@/lib/i18n/fill";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
 import { PROMPT_TEXT, Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
+import { Meaning } from "../meaning";
 
 const TILE =
   "min-h-11 rounded-control border-2 px-3 py-1.5 font-heading text-base font-semibold tracking-display transition-[transform,background-color,border-color] active:scale-95";
@@ -59,7 +60,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
   return (
     <>
       <p lang="de" className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
-        {build.prompt}
+        <Meaning text={build.prompt} />
       </p>
 
       {/* The line being built. Its own colour once checked: the whole line is the answer. */}
