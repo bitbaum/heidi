@@ -11,6 +11,7 @@
  */
 
 import type { VarietyPack, VarietyRule } from "../pack.ts";
+import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
 
 /**
  * Standard German words that never occur in a Zurich German sentence, with
@@ -235,6 +236,10 @@ export const ZURICH_GERMAN: VarietyPack = {
         sources: ["sds-atlas", "kleiner-sprachatlas", "dialektatlas-2025", "hotzenkoecherle-1984", "bohnenberger-walliser-mundart"],
       },
     ],
+
+    // The same everyday words across seven of these areas, each form with the
+    // source it was read in. See `gsw-zh-register.ts`.
+    register: GSW_DIALECT_REGISTER,
 
     atlas: {
       region: "switzerland",

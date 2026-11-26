@@ -1,3 +1,5 @@
+import type { SourceId } from "../research/sources.ts";
+
 /**
  * The languages of Switzerland, and what Heidi can honestly say about each.
  *
@@ -44,6 +46,74 @@ export type PlannedLanguageId = (typeof PLANNED_LANGUAGES)[number]["id"];
 export function isPlannedLanguage(value: unknown): value is PlannedLanguageId {
   return typeof value === "string" && PLANNED_LANGUAGES.some((l) => l.id === value);
 }
+
+/**
+ * The national languages Heidi does not teach yet that have a region of their
+ * own on the language map, each with a page at `/languages/<id>`.
+ */
+export const MAPPED_LANGUAGES = ["fr", "it", "rm"] as const satisfies readonly PlannedLanguageId[];
+export type MappedLanguageId = (typeof MAPPED_LANGUAGES)[number];
+
+export function isMappedLanguageId(value: unknown): value is MappedLanguageId {
+  return typeof value === "string" && (MAPPED_LANGUAGES as readonly string[]).includes(value);
+}
+
+/**
+ * The three languages in figures. A number is not translatable, so it lives
+ * here and the sentence around it in the dictionaries.
+ *
+ *   main      share of the permanent resident population naming it as a main
+ *             language, 2023 (Strukturerhebung), as the BFS publication of
+ *             2025 rounds it
+ *   regular   share of residents aged 15 and over using it regularly, 2024
+ *             (Erhebung zur Sprache, Religion und Kultur), same publication
+ *   communes  municipalities in its language region, counted from the BFS
+ *             typology «Sprachgebiete 2020» on 1 January 2025 — the same table
+ *             the map is coloured from (`scripts/build-language-map.py`), so
+ *             the page and the picture cannot disagree. Of the 121 Italian
+ *             ones, 106 are in Ticino and 15 in Graubünden.
+ *   cantons   cantons with at least one municipality in that region, same table
+ *   idioms    Romansh only: the five idioms with a written language of their
+ *             own, west to east, and the common written language since 1982
+ *
+ * Every figure was read on 2026-11-26.
+ */
+export const LANGUAGE_FACTS: Record<
+  MappedLanguageId,
+  {
+    main: number;
+    regular: number;
+    communes: number;
+    cantons: readonly string[];
+    idioms?: readonly string[];
+    standard?: { name: string; year: number };
+    sources: readonly SourceId[];
+  }
+> = {
+  fr: {
+    main: 23,
+    regular: 35,
+    communes: 607,
+    cantons: ["GE", "VD", "NE", "JU", "FR", "VS", "BE"],
+    sources: ["bfs-sprachliche-praktiken-2025", "bfs-sprachgebiete-2020"],
+  },
+  it: {
+    main: 8,
+    regular: 14,
+    communes: 121,
+    cantons: ["TI", "GR"],
+    sources: ["bfs-sprachliche-praktiken-2025", "bfs-sprachgebiete-2020"],
+  },
+  rm: {
+    main: 0.5,
+    regular: 1,
+    communes: 15,
+    cantons: ["GR"],
+    idioms: ["Sursilvan", "Sutsilvan", "Surmiran", "Puter", "Vallader"],
+    standard: { name: "Rumantsch Grischun", year: 1982 },
+    sources: ["bfs-sprachliche-praktiken-2025", "bfs-sprachgebiete-2020", "wikipedia-buendnerromanisch", "wikipedia-rumantsch-grischun"],
+  },
+};
 
 /** The longest region a person may write. A canton or a town, not a letter. */
 export const REGION_MAX = 80;
