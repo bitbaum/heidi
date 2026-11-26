@@ -750,8 +750,6 @@ export const it: Dictionary = {
       tramDay: "Un vecchio tram bianco e blu della linea 6 nella Weinbergstrasse a Zurigo.",
       townHallDay: "L’atrio dello Stadthaus di Zurigo: colonne e archi a tutto sesto, in primo piano un tavolo rotondo.",
       townHallNight: "Il cortile interno dello Stadthaus di Zurigo visto dalla galleria: arcate su più piani.",
-      hospitalDusk: "L’Ospedale universitario di Zurigo al crepuscolo: finestre illuminate dietro due alti pini.",
-      hospitalNight: "L’Ospedale universitario di Zurigo di sera, visto dalla strada: finestre illuminate e un lampione.",
     },
   },
 
@@ -2457,7 +2455,8 @@ export const it: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} frasi",
-      parts: "{hear} le senti, {say} le dici tu",
+      parts: "Tutta la situazione ha {n} frasi: {hear} le senti, {say} le dici tu.",
+      part: "Parte {n} di {of}",
       minutes: "circa {n} min",
       start: "Via",
       resume: "Riprendi dal passo {n} di {total}",
@@ -2469,6 +2468,7 @@ export const it: Dictionary = {
       progress: "Frase {n} di {total}",
       question: "Che cosa si intende?",
       verify: "È giusto?",
+      claim: "Affermazione",
       yes: "Giusto",
       no: "Non è così",
       readOnly: "Su questa frase non c’è una domanda. Leggila e basta.",
@@ -2494,6 +2494,8 @@ export const it: Dictionary = {
     ending: {
       title: "Questa era la situazione",
       followed: "Hai seguito {x} frasi su {y}",
+      partLeft: "La situazione continua: ora viene la parte {n} di {of}.",
+      nextPart: "Avanti con la parte {n}",
       built: "Ricomposte: {right} su {of}",
       spoken: "Dette ad alta voce: {n}",
       revisit: "Queste frasi meritano un secondo sguardo",

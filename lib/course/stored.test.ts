@@ -283,7 +283,7 @@ describe("every stored record type names its course", () => {
     const run = {
       scene: "handover",
       seed: "handover:0",
-      steps: ["follow:0:verify:handover:0", "build:9", "speak:9", "replay"],
+      steps: ["follow:0:verify:handover:0", "build:9", "speak:9", "replay:0"],
       at: 1,
       answers: [{ step: "follow:0:verify:handover:0", outcome: "right" as const }],
       startedAt: "2026-11-25T10:00:00.000Z",
@@ -298,7 +298,7 @@ describe("every stored record type names its course", () => {
     assert.equal(storage.data.size, 0);
     // Answers must be the first `at` steps, in order; anything else is not a place in a run.
     assert.equal(decodeRun(JSON.stringify({ ...run, at: 2 })), null);
-    assert.equal(decodeRun(JSON.stringify({ ...run, answers: [{ step: "replay", outcome: "done" }] })), null);
+    assert.equal(decodeRun(JSON.stringify({ ...run, answers: [{ step: "replay:0", outcome: "done" }] })), null);
     assert.equal(decodeRun(JSON.stringify({ ...run, answers: [{ step: run.steps[0], outcome: "perfect" }] })), null);
     assert.equal(decodeRun(JSON.stringify({ ...run, steps: [] })), null);
     assert.equal(decodeRun("{"), null);

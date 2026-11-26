@@ -23,6 +23,7 @@ const DESK: SceneOutline = {
     { line: 2, ids: ["verify:desk:2"] },
     { line: 3, ids: ["verify:desk:3"] },
   ],
+  parts: [{ from: 0, to: 4 }],
 };
 
 const model = (lines: Record<number, Trace>, scene?: Trace): LearnerModel => ({

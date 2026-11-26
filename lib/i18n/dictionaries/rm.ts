@@ -766,8 +766,6 @@ export const rm: Dictionary = {
       tramDay: "In vegl tram blau ed alv da la lingia 6 en la Weinbergstrasse a Turitg.",
       townHallDay: "La halla dal Stadthaus da Turitg: colonnas ed artgs radunds, davant ina maisa radunda.",
       townHallNight: "La curt interna dal Stadthaus da Turitg vis da la galaria: arcadas sin plirs plauns.",
-      hospitalDusk: "L’Ospital universitar da Turitg da l’enserenar: fanestras illuminadas davos dus pigns auts.",
-      hospitalNight: "L’Ospital universitar da Turitg la saira, vis da la via: fanestras illuminadas ed ina laterna.",
     },
   },
 
@@ -2473,7 +2471,8 @@ export const rm: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} frasas",
-      parts: "{hear} audas ti, {say} dis ti sez",
+      parts: "L’entira situaziun ha {n} frasas: {hear} audas ti, {say} dis ti sez.",
+      part: "Part {n} da {of}",
       minutes: "circa {n} min",
       start: "Andain",
       resume: "Cuntinuar tar il pass {n} da {total}",
@@ -2485,6 +2484,7 @@ export const rm: Dictionary = {
       progress: "Frasa {n} da {total}",
       question: "Tge è manegià?",
       verify: "È quai gist?",
+      claim: "Pretensiun",
       yes: "Gist",
       no: "Betg gist",
       readOnly: "Tar questa frasa na datti nagina dumonda. Legia ella simplamain.",
@@ -2510,6 +2510,8 @@ export const rm: Dictionary = {
     ending: {
       title: "Quai era la situaziun",
       followed: "Ti has suandà {x} da {y} frasas",
+      partLeft: "La situaziun va vinavant: sco proxim vegn la part {n} da {of}.",
+      nextPart: "Vinavant cun la part {n}",
       built: "Mess ensemen: {right} da {of}",
       spoken: "Ditg dad aut: {n}",
       revisit: "Questas frasas valan in segund sguard",

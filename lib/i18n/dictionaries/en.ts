@@ -749,8 +749,6 @@ export const en: Dictionary = {
       tramDay: "An old blue and white tram of line 6 in Weinbergstrasse, Zurich.",
       townHallDay: "The hall of Zurich's Stadthaus: columns and round arches, a round table in front.",
       townHallNight: "The inner court of Zurich's Stadthaus seen from the gallery: arcades on several floors.",
-      hospitalDusk: "The University Hospital of Zurich at dusk: lit windows behind two tall pines.",
-      hospitalNight: "The University Hospital of Zurich in the evening, from the street: lit windows and a street lamp.",
     },
   },
 
@@ -2454,7 +2452,8 @@ export const en: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} lines",
-      parts: "{hear} you hear, {say} you say yourself",
+      parts: "The whole situation has {n} lines: {hear} you hear, {say} you say yourself.",
+      part: "Part {n} of {of}",
       minutes: "about {n} min",
       start: "Start",
       resume: "Carry on at step {n} of {total}",
@@ -2466,6 +2465,7 @@ export const en: Dictionary = {
       progress: "Line {n} of {total}",
       question: "What is meant?",
       verify: "Is that right?",
+      claim: "Claim",
       yes: "Right",
       no: "Not right",
       readOnly: "There is no question about this line. Just read it.",
@@ -2491,6 +2491,8 @@ export const en: Dictionary = {
     ending: {
       title: "That was the situation",
       followed: "You followed {x} of {y} lines",
+      partLeft: "The situation goes on: part {n} of {of} comes next.",
+      nextPart: "On to part {n}",
       built: "Put together: {right} of {of}",
       spoken: "Said aloud: {n}",
       revisit: "These lines are worth a second look",

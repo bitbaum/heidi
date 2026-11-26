@@ -828,8 +828,6 @@ export const gsw: Dictionary = {
       tramDay: "Es alts blau-wiisses Tram vo de Linie 6 i de Wiibärgstrass z Züri.",
       townHallDay: "D Halle im Zürcher Stadthuus: Süüle und Rundböge, vorne en runde Tisch.",
       townHallNight: "De Innehof vom Zürcher Stadthuus vo de Galerie uus: Arkade uf mehrere Stöck.",
-      hospitalDusk: "S Unispital Züri i de Abigdämmerig: belüüchteti Fänschter hinder zwei höche Fööre.",
-      hospitalNight: "S Unispital Züri am Abig vo de Strass uus: belüüchteti Fänschter und e Strasselampe.",
     },
   },
 
@@ -2477,7 +2475,8 @@ export const gsw: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} Sätz",
-      parts: "{hear} ghörsch du, {say} seisch du sälber",
+      parts: "Di ganz Situation hät {n} Sätz: {hear} ghörsch du, {say} seisch du sälber.",
+      part: "Teil {n} vo {of}",
       minutes: "öppe {n} Min.",
       start: "Los",
       resume: "Wiitermache bi Schritt {n} vo {total}",
@@ -2489,6 +2488,7 @@ export const gsw: Dictionary = {
       progress: "Satz {n} vo {total}",
       question: "Was isch gmeint?",
       verify: "Stimmt das?",
+      claim: "Behauptig",
       yes: "Stimmt",
       no: "Stimmt nöd",
       readOnly: "Zu dem Satz gits kei Frag. Lis en eifach.",
@@ -2514,6 +2514,8 @@ export const gsw: Dictionary = {
     ending: {
       title: "Das isch d Situation gsi",
       followed: "Du bisch {x} vo {y} Sätz gfolgt",
+      partLeft: "D Situation gaat wiiter: Teil {n} vo {of} chunt als Nöchschts.",
+      nextPart: "Wiiter mit Teil {n}",
       built: "Zämegsetzt: {right} vo {of}",
       spoken: "Luut gseit: {n}",
       revisit: "Die Sätz lohned en zweite Blick",

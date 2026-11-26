@@ -6,8 +6,8 @@ import { runStore } from "@/lib/browser/practice-stores";
 import { useStorageReady } from "@/lib/browser/store";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { situationProgress } from "@/lib/domain/situations/progress";
-import { answerRun, endRun, ledgerItem, openRun, runOver, type RunOutcome, type RunPlan, type StoredRun } from "@/lib/domain/situations/run";
+import { partAfter, situationProgress } from "@/lib/domain/situations/progress";
+import { answerRun, beginRun, endRun, ledgerItem, openRun, planRun, runOver, type RunOutcome, type RunPlan, type StoredRun } from "@/lib/domain/situations/run";
 import { outlineOf, type RunScene } from "@/lib/domain/situations/scene";
 import { DISPLAY } from "@/lib/variety/display";
 import { QuestionCard } from "../../exercises/question-card";
@@ -57,12 +57,19 @@ export function SituationRun(props: Props) {
 
 function Run({ scene, kit, words, sessionT, speakingT, closeHref }: Props) {
   const { t } = kit;
-  const [{ plan, start }] = useState(() => {
+  const [{ plan, run }, setState] = useState(() => {
     const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now: new Date() });
-    return { plan: opened.plan, start: opened.run };
+    return { plan: opened.plan, run: opened.run };
   });
-  const [run, setRun] = useState(start);
   const over = runOver(run);
+
+  // «Weiter mit Teil 2»: the next part of the same situation, on the same
+  // screen. Planned now, from the ledger as this run's answers left it.
+  function nextPart(part: number) {
+    const now = new Date();
+    const next = planRun(scene, { model: readModelView(), memory: readMemoryView(), now, part });
+    setState({ plan: next, run: beginRun(next, now) });
+  }
 
   // The place is written after every step, so closing the screen keeps it. A
   // finished run is cleared: opening the situation again means "again".
@@ -79,10 +86,12 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref }: Props) {
     // The same ledger as practice: history, model, memory and the day. A line
     // only read, a line said and the replay have nothing the ledger keeps.
     if (item && outcome !== "done") commitAnswer({ item, outcome, first: true, kind: "taught" });
-    setRun((before) => answerRun(before, outcome, new Date()));
+    setState((before) => ({ plan: before.plan, run: answerRun(before.run, outcome, new Date()) }));
   }
 
-  if (over || !step) return <Ended scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} />;
+  if (over || !step) {
+    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} onNextPart={nextPart} />;
+  }
 
   const total = plan.steps.length;
   return (
@@ -121,12 +130,14 @@ function Ended({
   answers,
   sessionT,
   closeHref,
-}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref"> & { plan: RunPlan; answers: StoredRun["answers"] }) {
+  onNextPart,
+}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
   const situations = useSituations(kit);
   const [after] = useState(() => {
     const now = new Date();
     const ledger = { model: readModelView(), memory: readMemoryView() };
-    return { progress: situationProgress(outlineOf(scene), ledger, now), memory: ledger.memory, now };
+    const outline = outlineOf(scene);
+    return { progress: situationProgress(outline, ledger, now), nextPart: partAfter(outline, ledger, now, plan.part), memory: ledger.memory, now };
   });
   const ended = endRun(plan, { answers }, { ...after, next: situations.nextAfter(scene.id) });
   return (
@@ -138,6 +149,7 @@ function Ended({
         t={kit.t}
         locale={kit.locale}
         closeHref={closeHref}
+        onNextPart={onNextPart}
       />
     </SessionFrame>
   );

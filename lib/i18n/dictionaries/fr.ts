@@ -750,8 +750,6 @@ export const fr: Dictionary = {
       tramDay: "Un vieux tram bleu et blanc de la ligne 6 dans la Weinbergstrasse à Zurich.",
       townHallDay: "La halle du Stadthaus de Zurich : colonnes et arcs en plein cintre, une table ronde au premier plan.",
       townHallNight: "La cour intérieure du Stadthaus de Zurich vue de la galerie : des arcades sur plusieurs étages.",
-      hospitalDusk: "L’Hôpital universitaire de Zurich au crépuscule : fenêtres éclairées derrière deux grands pins.",
-      hospitalNight: "L’Hôpital universitaire de Zurich le soir, vu de la rue : fenêtres éclairées et un réverbère.",
     },
   },
 
@@ -2457,7 +2455,8 @@ export const fr: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} phrases",
-      parts: "{hear} que tu entends, {say} que tu dis toi-même",
+      parts: "Toute la situation compte {n} phrases : {hear} que tu entends, {say} que tu dis toi-même.",
+      part: "Partie {n} sur {of}",
       minutes: "environ {n} min",
       start: "C’est parti",
       resume: "Reprendre à l’étape {n} sur {total}",
@@ -2469,6 +2468,7 @@ export const fr: Dictionary = {
       progress: "Phrase {n} sur {total}",
       question: "Qu’est-ce que ça veut dire ?",
       verify: "C’est juste ?",
+      claim: "Affirmation",
       yes: "C’est juste",
       no: "Ce n’est pas ça",
       readOnly: "Pas de question sur cette phrase. Lis-la simplement.",
@@ -2494,6 +2494,8 @@ export const fr: Dictionary = {
     ending: {
       title: "C’était la situation",
       followed: "Tu as suivi {x} phrases sur {y}",
+      partLeft: "La situation continue : la partie {n} sur {of} vient ensuite.",
+      nextPart: "Continuer avec la partie {n}",
       built: "Remises dans l’ordre : {right} sur {of}",
       spoken: "Dites à voix haute : {n}",
       revisit: "Ces phrases méritent un second regard",

@@ -814,8 +814,6 @@ export const de = {
       tramDay: "Ein altes blau-weisses Tram der Linie 6 in der Weinbergstrasse in Zürich.",
       townHallDay: "Die Halle im Zürcher Stadthaus: Säulen und Rundbögen, vorne ein runder Tisch.",
       townHallNight: "Der Innenhof des Zürcher Stadthauses von der Galerie aus: Arkaden auf mehreren Stockwerken.",
-      hospitalDusk: "Das Universitätsspital Zürich in der Abenddämmerung: erleuchtete Fenster hinter zwei hohen Föhren.",
-      hospitalNight: "Das Universitätsspital Zürich am Abend von der Strasse aus: erleuchtete Fenster und eine Strassenlaterne.",
     },
   },
 
@@ -2676,7 +2674,8 @@ export const de = {
   situationRun: {
     brief: {
       lines: "{n} Sätze",
-      parts: "{hear} hörst du, {say} sagst du selbst",
+      parts: "Die ganze Situation hat {n} Sätze: {hear} hörst du, {say} sagst du selbst.",
+      part: "Teil {n} von {of}",
       minutes: "etwa {n} Min.",
       start: "Los",
       resume: "Weitermachen bei Schritt {n} von {total}",
@@ -2688,6 +2687,7 @@ export const de = {
       progress: "Satz {n} von {total}",
       question: "Was ist gemeint?",
       verify: "Stimmt das?",
+      claim: "Behauptung",
       yes: "Stimmt",
       no: "Stimmt nicht",
       readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
@@ -2713,6 +2713,8 @@ export const de = {
     ending: {
       title: "Das war die Situation",
       followed: "Du bist {x} von {y} Sätzen gefolgt",
+      partLeft: "Die Situation geht weiter: Teil {n} von {of} kommt als Nächstes.",
+      nextPart: "Weiter mit Teil {n}",
       built: "Zusammengesetzt: {right} von {of}",
       spoken: "Laut gesagt: {n}",
       revisit: "Diese Sätze lohnen einen zweiten Blick",

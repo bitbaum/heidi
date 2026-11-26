@@ -1,7 +1,7 @@
 import type { DisplayScene } from "../../situations/display.ts";
 import type { Beat, SceneReviewState } from "../../situations/lines.ts";
 import type { Direction, Reason, Register, Role } from "../../situations/pack.ts";
-import { weakVerify } from "../practice/kinds/build.ts";
+import { givesItselfAway, weakVerify } from "../practice/kinds/build.ts";
 import type { BuildItem, PracticeItem, QuestionItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
 
@@ -51,12 +51,111 @@ export type RunLine = {
  */
 export type ReadOnlyReason = "weak";
 
+/**
+ * One PART of a situation: a run of its lines, both ends included, and what
+ * ONE sitting goes through.
+ *
+ * A situation is twenty lines or more, and a run through all of them came out
+ * at twenty-two steps — a lesson, not the five minutes the opener promised.
+ * So a run takes a part, and the next run takes the next (`partToRun`).
+ */
+export type Part = { from: number; to: number };
+
+/** About how many heard lines one part holds. */
+export const PART_HEARD = 8;
+
+/** Up to this many heard lines, two stretches of a scene are still one sitting. */
+const PART_HEARD_MOST = PART_HEARD + 2;
+
+/**
+ * The parts of a scene, in order, together covering every line.
+ *
+ * A BEAT WHERE THE SCENE HAS ONE: the pack says where a stretch of the moment
+ * ends (`beatsOf`), and that is a better cut than any count. Two beats that
+ * are small enough together stay one part — the morning care is eight heard
+ * lines over two beats, and four lines is not a sitting.
+ *
+ * OTHERWISE BY COUNT, in pack order: about eight heard lines each, evenly, so
+ * seventeen are nine and eight, never eight, eight and one. A cut falls just
+ * before a heard line, so the learner's reply stays with what it replies to.
+ */
+export function partsOf(lines: readonly Pick<RunLine, "index" | "direction">[], beats: readonly Beat[]): Part[] {
+  if (lines.length === 0) return [];
+  const heardIn = (from: number, to: number) => lines.filter((l) => l.direction === "hear" && l.index >= from && l.index <= to);
+
+  const stretches: Part[] = [];
+  for (const beat of beats.length > 0 ? beats : [{ from: 0, to: lines.length - 1 }]) {
+    const last = stretches.at(-1);
+    const here = heardIn(beat.from, beat.to).length;
+    const before = last ? heardIn(last.from, last.to).length : 0;
+    if (last && (here === 0 || before === 0 || before + here <= PART_HEARD_MOST)) last.to = beat.to;
+    else stretches.push({ from: beat.from, to: beat.to });
+  }
+
+  return stretches.flatMap((stretch) => {
+    const heard = heardIn(stretch.from, stretch.to);
+    const count = Math.max(1, Math.round(heard.length / PART_HEARD));
+    if (count === 1) return [stretch];
+    const each = Math.ceil(heard.length / count);
+    const starts = [stretch.from, ...Array.from({ length: count - 1 }, (_, i) => heard[(i + 1) * each]!.index)];
+    return starts.map((from, i) => ({ from, to: (starts[i + 1] ?? stretch.to + 1) - 1 }));
+  });
+}
+
+/** Which part a line is in, counted from 0. */
+export function partOf(parts: readonly Part[], line: number): number {
+  const at = parts.findIndex((part) => line >= part.from && line <= part.to);
+  return at === -1 ? 0 : at;
+}
+
+/**
+ * The same question as a «Stimmt das?», asked the other way round: three
+ * German meanings, one of them the line's.
+ *
+ * WHY. Most heard lines have one question in the engine, and it is a
+ * «Stimmt das?». Seventeen of those in a row is one gesture repeated; this is
+ * a second way to ask what the line means, from what the engine already has.
+ * The wrong meanings are other heard lines of the SAME scene and of the same
+ * shape (`givesItselfAway`) — the rule the «Stimmt das?» itself is built by —
+ * and where the item already offers a wrong meaning, that one is among them.
+ * NOTHING IS WRITTEN: every option is a sentence of the pack.
+ *
+ * ONE LEDGER STILL. The answer is recorded against the same item
+ * (`verify:<scene>:<line>`): it is the same knowledge, whether this line
+ * means that.
+ *
+ * Deterministic in the item alone, so a stored run rebuilds the same options.
+ * Null when the scene has fewer than two meanings to set beside the right one.
+ */
+export type Pick3 = { options: string[]; answer: number };
+
+function hash(text: string): number {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | null {
+  const truth = item.truth;
+  const wrong: string[] = item.correct ? [] : [item.meaning];
+  const others = lines
+    .filter((l) => l.direction === "hear" && l.bridge.trim() !== truth.trim() && !givesItselfAway(truth, l.bridge))
+    .map((l) => l.bridge)
+    .sort((a, b) => hash(`${item.id}:${a}`) - hash(`${item.id}:${b}`));
+  for (const other of others) if (wrong.length < 2 && !wrong.includes(other)) wrong.push(other);
+  if (wrong.length < 2) return null;
+  const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
+  return { options, answer: options.indexOf(truth) };
+}
+
 export type RunScene = {
   id: string;
   domain: string;
   reasons: readonly Reason[];
   lines: readonly RunLine[];
   beats: readonly Beat[];
+  /** What one sitting goes through, in order (`partsOf`). */
+  parts: readonly Part[];
   review: SceneReviewState;
   /** Per heard line that can be asked about: its questions, authored ones first. */
   follow: readonly { line: number; items: readonly FollowItem[] }[];
@@ -113,6 +212,7 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     reasons: scene.reasons,
     lines,
     beats: scene.beats,
+    parts: partsOf(lines, scene.beats),
     review: scene.review,
     follow,
     readOnly,
@@ -134,6 +234,8 @@ export type SceneOutline = {
   hear: number;
   say: number;
   askable: readonly { line: number; ids: readonly string[] }[];
+  /** The parts a run goes through one at a time (`partsOf`). */
+  parts: readonly Part[];
 };
 
 export function outlineOf(scene: RunScene): SceneOutline {
@@ -146,5 +248,6 @@ export function outlineOf(scene: RunScene): SceneOutline {
     hear,
     say: scene.lines.length - hear,
     askable: scene.follow.map(({ line, items }) => ({ line, ids: items.map((item) => item.id) })),
+    parts: scene.parts,
   };
 }

@@ -20,8 +20,10 @@ import { NextSituationMark } from "../next-situation";
  * count of lines of this moment, never a mark of the person (§8). Under it,
  * what was built and said, and when these lines come back.
  *
- * ONE NEXT STEP, AND IT IS ANOTHER SITUATION, named with its reason
- * (`nextSituation`). The quiet second goes to the list. The lines that were
+ * ONE NEXT STEP. While this situation has a part still ahead, it is that
+ * part — «Weiter mit Teil 2» — before any other situation: what was begun is
+ * finished first. After the last part it is another situation, named with its
+ * reason (`nextSituation`). The quiet second goes to the list. The lines that were
  * missed are under the fold, each with its German: worth a second look, and
  * nothing more is asked of them here.
  */
@@ -32,6 +34,7 @@ export function RunEnding({
   t,
   locale,
   closeHref,
+  onNextPart,
 }: {
   ended: Ended;
   /** This situation's name. */
@@ -41,6 +44,8 @@ export function RunEnding({
   t: Dictionary["situationRun"];
   locale: Locale;
   closeHref: string;
+  /** Starts the named part of this situation, counted from 0. */
+  onNextPart: (part: number) => void;
 }) {
   const e = t.ending;
   const base = href(locale, "situations");
@@ -48,21 +53,28 @@ export function RunEnding({
     ended.built.of > 0 && fill(e.built, { right: String(ended.built.right), of: String(ended.built.of) }),
     ended.spoken > 0 && fill(e.spoken, { n: String(ended.spoken) }),
   ].filter(Boolean);
+  const several = ended.parts > 1;
+  const partWords = (part: number) => fill(t.brief.part, { n: String(part + 1), of: String(ended.parts) });
+  const onward = ended.nextPart;
 
   return (
     <Ending
-      kicker={title}
+      kicker={several ? `${title} · ${partWords(ended.part)}` : title}
       title={ended.of > 0 ? fill(e.followed, { x: String(ended.followed), y: String(ended.of) }) : e.title}
       line={
         <>
           {facts.join(" · ")}
-          {facts.length > 0 && ended.comeBack && " "}
+          {facts.length > 0 && ended.comeBack && ". "}
           {ended.comeBack && plural(e.comeBack, ended.comeBack.days, locale, { n: String(ended.comeBack.days) })}
         </>
       }
-      mark={ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
+      mark={onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
       primary={
-        ended.next && nextTitle ? (
+        onward !== null ? (
+          <button type="button" onClick={() => onNextPart(onward)} className={ENDING_PRIMARY}>
+            {fill(e.nextPart, { n: String(onward + 1) })}
+          </button>
+        ) : ended.next && nextTitle ? (
           <Link href={`${base}/${ended.next.scene}`} className={ENDING_PRIMARY}>
             {t.brief.start} →
           </Link>
@@ -73,7 +85,7 @@ export function RunEnding({
         )
       }
       secondary={
-        ended.next && nextTitle ? (
+        onward !== null || (ended.next && nextTitle) ? (
           <Link href={base} className={ENDING_QUIET}>
             {e.toList}
           </Link>

@@ -18,8 +18,14 @@ type T = Dictionary["situationRun"];
  * One heard line, alone: the line, its one question, then what it means.
  *
  * ONE THING ON THE SCREEN. The line is the large thing; under it is one
- * question about what was meant — four meanings to choose from, or a meaning
- * to confirm. Answering marks it and shows the line in German (and in the
+ * question about what was meant — meanings to choose from, or one meaning to
+ * judge.
+ *
+ * A CLAIM IS DRAWN AS A CLAIM. The German under a «Stimmt das?» is somebody's
+ * assertion about the line, and about half the time it is wrong. It used to
+ * stand under the line behind an «=», which reads as "this is the
+ * translation" — so it is in its own frame, labelled «Behauptung», and the
+ * question is put to IT. Answering marks it and shows the line in German (and in the
  * learner's own language, by the rule every meaning follows: `Meaning`), with
  * the one Zurich word that gives the line away when the question names one.
  * «Weiter» is in the bar under the thumb.
@@ -38,8 +44,14 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   /** The option chosen, or — for a «Stimmt das?» — 0 for yes and 1 for no. */
   const [chose, setChose] = useState<number | null>(null);
 
-  const verify = question?.kind === "verify" ? question : null;
-  const choice = question && question.kind !== "verify" ? question : null;
+  // A «Stimmt das?» asked the other way round is drawn as a choice (`pickOf`).
+  const pick = step.pick ?? null;
+  const verify = !pick && question?.kind === "verify" ? question : null;
+  const choice = pick
+    ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
+    : question && question.kind !== "verify"
+      ? question
+      : null;
   const answer = verify ? (verify.correct ? 0 : 1) : (choice?.answer ?? 0);
   const answered = chose !== null || question === null;
   const right = chose === answer;
@@ -77,15 +89,13 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
       {verify && (
         <>
-          <p lang={DISPLAY.bridgeTag} className="mb-0 mt-5 flex items-baseline gap-2 text-lg leading-snug text-fg-primary">
-            <span aria-hidden="true" className="font-heading text-2xl text-fg-muted">
-              =
-            </span>
-            <span className="wrap-anywhere">
-              <Meaning text={verify.meaning} />
-            </span>
-          </p>
-          <p className="kicker mb-0 mt-6">{t.follow.verify}</p>
+          <div data-run-claim className="mt-6 rounded-control border border-border-subtle bg-surface-raised px-4 py-3">
+            <p className="kicker mb-0">{t.follow.claim}</p>
+            <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-lg leading-snug text-fg-primary">
+              «<Meaning text={verify.meaning} />»
+            </p>
+          </div>
+          <p className="mb-0 mt-5 font-heading text-lg font-semibold text-fg-primary">{t.follow.verify}</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {[t.follow.yes, t.follow.no].map((label, index) => (
               <button key={label} type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer).replace("sm:w-auto sm:min-w-32", "")}>

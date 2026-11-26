@@ -101,3 +101,73 @@ export function situationProgress(scene: SceneOutline, ledger: Ledger, now: Date
 export function progressAcross(scenes: readonly SceneOutline[], ledger: Ledger, now: Date): SituationProgress[] {
   return scenes.map((scene) => situationProgress(scene, ledger, now));
 }
+
+/** How far one part of a situation is: the same reading as `situationProgress`, per part. */
+export type PartProgress = {
+  /** Counted from 0. */
+  part: number;
+  /** The heard lines of this part a question exists for. */
+  askable: number;
+  /** Of those, not yet asked. */
+  open: number;
+  /** Asked and missed, or followed and due again: worth going through once more. */
+  again: number;
+  /** How often its lines have been asked, all together. */
+  asked: number;
+};
+
+/**
+ * A part counts as gone through once two thirds of its lines have been asked.
+ * Not all of them: a question skipped is not recorded (`observe`), and a
+ * learner who skipped one line would otherwise be handed the same part for
+ * ever.
+ */
+export const PART_GONE_THROUGH = 2 / 3;
+
+export function partProgress(scene: SceneOutline, ledger: Ledger, now: Date): PartProgress[] {
+  const at = now.getTime();
+  return scene.parts.map((part, index) => {
+    const own = scene.askable.filter(({ line }) => line >= part.from && line <= part.to);
+    let open = 0;
+    let again = 0;
+    let asked = 0;
+    for (const { line, ids } of own) {
+      const trace = ledger.model.lines[lineKey(scene.id, line)];
+      asked += trace?.asked ?? 0;
+      if (!trace || trace.asked === 0) open += 1;
+      else if (!followedLine(trace) || ids.some((id) => (ledger.memory[id]?.due ?? Infinity) <= at)) again += 1;
+    }
+    return { part: index, askable: own.length, open, again, asked };
+  });
+}
+
+/** Whether a part is still ahead of the learner. */
+export function partAhead(part: PartProgress): boolean {
+  return part.askable > 0 && part.askable - part.open < part.askable * PART_GONE_THROUGH;
+}
+
+/**
+ * Which part the next run takes.
+ *
+ * READ FROM THE ONE LEDGER, like everything here: the first part still ahead.
+ * When every part has been gone through, a run REVISITS — the part with the
+ * most lines missed or due again, and among equals the one asked least, so a
+ * situation that holds is heard in turn rather than always from its start.
+ */
+export function partToRun(scene: SceneOutline, ledger: Ledger, now: Date): number {
+  const parts = partProgress(scene, ledger, now);
+  const ahead = parts.find(partAhead);
+  if (ahead) return ahead.part;
+  const byNeed = [...parts].sort((a, b) => b.again + b.open - (a.again + a.open) || a.asked - b.asked || a.part - b.part);
+  return byNeed[0]?.part ?? 0;
+}
+
+/**
+ * The part to go on with once `done` has been run, or null when no part of
+ * this situation is still ahead — then the next step is another situation.
+ * The one after `done` first: a situation is gone through in its order.
+ */
+export function partAfter(scene: SceneOutline, ledger: Ledger, now: Date, done: number): number | null {
+  const ahead = partProgress(scene, ledger, now).filter((part) => part.part !== done && partAhead(part));
+  return (ahead.find((part) => part.part > done) ?? ahead[0])?.part ?? null;
+}

@@ -6,18 +6,33 @@ import { lineKey, type LearnerModel } from "../practice/model.ts";
 import type { BuildItem, PracticeItem } from "../practice/types.ts";
 import type { SpeakingTask } from "../speaking/tasks.ts";
 import type { NextSituation } from "./next.ts";
-import type { SituationProgress } from "./progress.ts";
-import type { FollowItem, ReadOnlyReason, RunScene } from "./scene.ts";
+import { partToRun, type SituationProgress } from "./progress.ts";
+import { outlineOf, pickOf, type FollowItem, type Pick3, type ReadOnlyReason, type RunScene } from "./scene.ts";
 
 /**
- * The guided run of ONE situation: about five minutes, in the order the
- * moment unfolds, recognition first.
+ * The guided run of ONE PART of a situation: about five minutes, in the order
+ * the moment unfolds, recognition first.
  *
- *   brief     what this is, how many lines, how long
- *   follow    each heard line alone, one "what is meant?", then the German
- *   your turn up to two lines to build from their words, then to say aloud
- *   replay    the whole exchange once more, without the German
+ *   brief     what this is, how many lines this time, how long, which part
+ *   follow    each heard line of the part alone, one question, then the German
+ *   your turn up to two lines to build from their words, one to say aloud
+ *   replay    this part of the exchange once more, without the German
  *   ending    how much you followed, what to look at again, what is next
+ *
+ * A PART, NOT THE WHOLE. A run through all twenty lines was twenty-two steps,
+ * seventeen of them the same «Stimmt das?» — a lesson, where the promise is
+ * one sitting that ends earned. A run takes one part (`partsOf`: a beat of the
+ * scene, or about eight heard lines); the next run takes the next part, found
+ * from the ledger (`partToRun` — there is no second record of "parts done");
+ * and when every part has been gone through, a run revisits the part with the
+ * most lines missed or due.
+ *
+ * NOT THE SAME GESTURE NINE TIMES. Where a line can be asked in more than one
+ * way — four meanings to choose from (authored), a meaning to judge («Stimmt
+ * das?»), three meanings of the scene to choose from (`pickOf`) — the run
+ * takes care that one shape does not come three times running, and that the
+ * claims to judge are false about as often as true: a claim that is always
+ * right teaches the learner to tap «Stimmt».
  *
  * WHY NOT A SITTING. A sitting on a scene draws eight questions, balanced by
  * kind and by what is due — the right machine for keeping forty things alive,
@@ -51,6 +66,8 @@ export type LearnerState = {
   now: Date;
   /** Which of a line's questions is asked. Defaults to `runSeed`: a new draw each time the scene has been asked more. */
   seed?: string;
+  /** Which part to run, counted from 0. Defaults to `partToRun`: the first part still ahead of this learner. */
+  part?: number;
   /** How good the learner said their German is: decides what `reveal.shown` holds. */
   bridge?: BridgeLevel;
   /** The glosses of the learner's own language for this course, when it has them. */
@@ -77,8 +94,13 @@ export type FollowStep = {
   said: string;
   speaker: Role;
   register?: Register;
-  /** The one question about it; null when the line is only read. */
+  /** The one question about it — the item the ledger keeps; null when the line is only read. */
   question: FollowItem | null;
+  /**
+   * Set when a «Stimmt das?» is asked the other way round: three meanings to
+   * choose from (`pickOf`). The answer is still recorded against `question`.
+   */
+  pick?: Pick3;
   /** Why there is no question, when there is none. */
   readOnly?: ReadOnlyReason;
   reveal: Reveal;
@@ -107,8 +129,10 @@ export type SpeakStep = {
 export type ReplayStep = {
   kind: "replay";
   id: string;
+  /** Which part this is the replay of, counted from 0. */
+  part: number;
   /**
-   * Every line of the scene in order, without the German.
+   * Every line of this PART in order, without the German.
    *
    * `met` says whether this run showed the line before the replay. It is false
    * for the learner's own lines beyond the two they built: in a scene that is
@@ -129,6 +153,12 @@ export type Shortfall =
 export type RunBrief = {
   /** The scene id: its title and its one sentence are the dictionaries' (`situations.scenes`). */
   scene: string;
+  /** Which part this run is, counted from 0, and how many the situation has. */
+  part: number;
+  parts: number;
+  /** The heard lines THIS run goes through: the figure the opener prints. */
+  follow: number;
+  /** The whole situation: all its lines, and how many of them are heard and said. */
   lines: number;
   hear: number;
   say: number;
@@ -142,17 +172,29 @@ export type RunBrief = {
 export type RunPlan = {
   scene: string;
   seed: string;
+  /** Which part of the situation, counted from 0. */
+  part: number;
   brief: RunBrief;
   steps: RunStep[];
   /** Empty for a full run. */
   shortfall: Shortfall[];
 };
 
-/** How many lines the learner builds and says. Two: the run is about following. */
-export const TURN_LINES = 2;
+/** How many lines the learner builds, at most. Two: the run is about following. */
+export const TURN_BUILD = 2;
 
-/** What each kind of step is taken to cost, in seconds. An estimate, said as "about". */
-export const STEP_SECONDS = { follow: 12, read: 5, build: 25, speak: 30, replayLine: 2 } as const;
+/** How many lines the learner says aloud, at most. One: it is the last thing before the replay. */
+export const TURN_SPEAK = 1;
+
+/**
+ * What each kind of step is taken to cost, in seconds. An estimate, said as
+ * "about": a line is read, its question read and answered, its German read;
+ * a line is built from seven or eight tiles; a line is said, and listened to.
+ */
+export const STEP_SECONDS = { follow: 20, read: 6, build: 40, speak: 45, replayLine: 3 } as const;
+
+/** The same shape of question this many times running, and no more, where the line can be asked another way. */
+export const SAME_SHAPE_RUN = 2;
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -167,10 +209,24 @@ export function runSeed(scene: Pick<RunScene, "id">, model: LearnerModel): strin
 
 const READ = "-";
 
-const followId = (line: number, item: FollowItem | null) => `follow:${line}:${item ? item.id : READ}`;
+/** Marks a «Stimmt das?» asked as three meanings to choose from. No item id holds a `~`. */
+const AS_PICK = "~pick";
+
+const followId = (line: number, item: FollowItem | null, pick = false) => `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : ""}`;
 const buildId = (line: number) => `build:${line}`;
 const speakId = (line: number) => `speak:${line}`;
-const REPLAY_ID = "replay";
+const REPLAY = "replay";
+const replayId = (part: number) => `${REPLAY}:${part}`;
+const isReplay = (id: string) => id.startsWith(`${REPLAY}:`);
+
+/** How a question looks: meanings to choose from, or one meaning to judge. */
+type Shape = "choice" | "claim";
+
+/** The part a run's step ids are of: its replay says so. */
+function partOfIds(ids: readonly string[]): number {
+  const replay = ids.find(isReplay);
+  return replay ? Number(replay.slice(REPLAY.length + 1)) : 0;
+}
 
 function lineOfItem(item: PracticeItem): number {
   return item.source.kind === "situation" && item.source.line !== undefined ? item.source.line : -1;
@@ -181,38 +237,64 @@ function lineOfItem(item: PracticeItem): number {
  * steps themselves are looked up from the ids (`stepOf`), which is what makes
  * a stored run rebuildable.
  */
-function chooseSteps(scene: RunScene, learner: LearnerState, seed: string): string[] {
+function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part: number): string[] {
   const ids: string[] = [];
+  const range = scene.parts[part] ?? { from: 0, to: scene.lines.length - 1 };
+  const here = (line: number) => line >= range.from && line <= range.to;
   const asked = (line: number) => learner.model.lines[lineKey(scene.id, line)]?.asked ?? 0;
 
-  // Follow: every heard line, in the order it is said.
+  // Follow: every heard line of the part, in the order it is said.
+  const shapes: Shape[] = [];
+  const claims = { right: 0, wrong: 0 };
   for (const line of scene.lines) {
-    if (line.direction !== "hear") continue;
+    if (line.direction !== "hear" || !here(line.index)) continue;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
     if (items.length === 0) {
       ids.push(followId(line.index, null));
       continue;
     }
-    // A line met for the first time gets its authored question when it has
-    // one: four meanings to choose from says more than right-or-not.
+    const draw = hash(`${seed}:${line.index}`);
     const authored = items.filter((item) => item.kind !== "verify");
-    const from = asked(line.index) === 0 && authored.length > 0 ? authored : items;
-    ids.push(followId(line.index, from[hash(`${seed}:${line.index}`) % from.length]!));
+    const check = items.find((item) => item.kind === "verify");
+    const pick = check && pickOf(scene.lines, check) ? check : undefined;
+    const first = asked(line.index) === 0;
+
+    // The ways this line can be asked, by shape.
+    const choices: string[] = [];
+    // A line met for the first time gets its authored question when it has
+    // one: four written meanings say more than three borrowed ones.
+    if (authored.length > 0) choices.push(followId(line.index, authored[draw % authored.length]!));
+    if (pick && !(first && authored.length > 0)) choices.push(followId(line.index, pick, true));
+    const claim = check ? followId(line.index, check) : undefined;
+
+    const run = shapes.slice(-SAME_SHAPE_RUN);
+    const worn = run.length === SAME_SHAPE_RUN && run.every((shape) => shape === run[0]) ? run[0] : undefined;
+    // A claim is taken when it keeps right and wrong claims level; so the
+    // learner judges about as many wrong meanings as right ones.
+    const level = check ? (check.correct ? claims.right <= claims.wrong : claims.wrong <= claims.right) : false;
+    const want: Shape =
+      worn === "choice" ? "claim" : worn === "claim" ? "choice" : authored.length > 0 && (first || draw % 2 === 0) ? "choice" : level ? "claim" : "choice";
+    const shape: Shape = want === "claim" ? (claim ? "claim" : "choice") : choices.length > 0 ? "choice" : "claim";
+
+    if (shape === "claim") {
+      ids.push(claim!);
+      claims[check!.correct ? "right" : "wrong"] += 1;
+    } else ids.push(choices[(draw >>> 1) % choices.length]!);
+    shapes.push(shape);
   }
 
-  // Your turn: the lines least asked so far, said in the order they come.
-  const least = (lines: readonly number[]) =>
-    [...lines].sort((a, b) => asked(a) - asked(b) || a - b).slice(0, TURN_LINES).sort((a, b) => a - b);
-  const built = least(scene.build.map(lineOfItem));
-  const sayable = scene.speak.map((task) => Number(task.id.slice(task.id.lastIndexOf(":") + 1)));
-  const spoken = [...built.filter((line) => sayable.includes(line))];
-  for (const line of least(sayable.filter((l) => !spoken.includes(l)))) {
-    if (spoken.length < TURN_LINES) spoken.push(line);
-  }
+  // Your turn: the lines of this part least asked so far, in the order they come.
+  const least = (lines: readonly number[], most: number) =>
+    [...lines].sort((a, b) => asked(a) - asked(b) || a - b).slice(0, most).sort((a, b) => a - b);
+  const built = least(scene.build.map(lineOfItem).filter(here), TURN_BUILD);
+  const sayable = scene.speak.map((task) => Number(task.id.slice(task.id.lastIndexOf(":") + 1))).filter(here);
+  // Said aloud: a line just built, where one can be said — the words are fresh.
+  const builtSayable = built.filter((line) => sayable.includes(line));
+  const spoken = builtSayable.length > 0 ? builtSayable.slice(-TURN_SPEAK) : least(sayable, TURN_SPEAK);
   for (const line of built) ids.push(buildId(line));
-  for (const line of spoken.sort((a, b) => a - b)) ids.push(speakId(line));
+  for (const line of spoken) ids.push(speakId(line));
 
-  ids.push(REPLAY_ID);
+  ids.push(replayId(part));
   return ids;
 }
 
@@ -235,12 +317,16 @@ function stepOf(
   learner: Pick<LearnerState, "bridge" | "glossary">,
   all: readonly string[] = [],
 ): RunStep | undefined {
-  if (id === REPLAY_ID) {
-    const met = new Set(all.filter((other) => other !== REPLAY_ID).map((other) => Number(other.split(":")[1])));
+  if (isReplay(id)) {
+    const part = Number(id.slice(REPLAY.length + 1));
+    const range = scene.parts[part];
+    if (!range || id !== replayId(part)) return undefined;
+    const met = new Set(all.filter((other) => !isReplay(other)).map((other) => Number(other.split(":")[1])));
     return {
       kind: "replay",
       id,
-      lines: scene.lines.map((line) => ({
+      part,
+      lines: scene.lines.slice(range.from, range.to + 1).map((line) => ({
         index: line.index,
         target: line.target,
         speaker: line.speaker,
@@ -255,10 +341,14 @@ function stepOf(
 
   if (kind === "follow") {
     if (line.direction !== "hear") return undefined;
-    const itemId = rest.join(":");
+    const named = rest.join(":");
+    const asPick = named.endsWith(AS_PICK);
+    const itemId = asPick ? named.slice(0, -AS_PICK.length) : named;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
     const question = itemId === READ ? null : items.find((item) => item.id === itemId);
     if (question === undefined) return undefined;
+    const pick = asPick && question?.kind === "verify" ? pickOf(scene.lines, question) : null;
+    if (asPick && !pick) return undefined;
     const readOnly = question === null ? scene.readOnly.find((r) => r.line === line.index)?.why : undefined;
     return {
       kind: "follow",
@@ -269,6 +359,7 @@ function stepOf(
       speaker: line.speaker,
       ...(line.register ? { register: line.register } : {}),
       question,
+      ...(pick ? { pick } : {}),
       ...(readOnly ? { readOnly } : {}),
       reveal: revealOf(scene, line.index, question, learner),
     };
@@ -310,11 +401,16 @@ function planOf(scene: RunScene, seed: string, steps: RunStep[]): RunPlan {
   const builds = steps.filter((s) => s.kind === "build").length;
   const speaks = steps.filter((s) => s.kind === "speak").length;
   const hear = scene.lines.filter((line) => line.direction === "hear").length;
+  const part = partOfIds(steps.map((s) => s.id));
   return {
     scene: scene.id,
     seed,
+    part,
     brief: {
       scene: scene.id,
+      part,
+      parts: scene.parts.length,
+      follow: follow.length,
       lines: scene.lines.length,
       hear,
       say: scene.lines.length - hear,
@@ -325,21 +421,31 @@ function planOf(scene: RunScene, seed: string, steps: RunStep[]): RunPlan {
     steps,
     shortfall: [
       ...(readOnly.length > 0 ? [{ kind: "read-only" as const, lines: readOnly }] : []),
-      ...(builds < TURN_LINES ? [{ kind: "build" as const, have: builds, want: TURN_LINES }] : []),
-      ...(speaks < TURN_LINES ? [{ kind: "speak" as const, have: speaks, want: TURN_LINES }] : []),
+      ...(builds < TURN_BUILD ? [{ kind: "build" as const, have: builds, want: TURN_BUILD }] : []),
+      ...(speaks < TURN_SPEAK ? [{ kind: "speak" as const, have: speaks, want: TURN_SPEAK }] : []),
     ],
   };
 }
 
-/** The guided run of one situation for this learner. The same inputs give the same run. */
+/**
+ * The guided run of one part of a situation for this learner. The same inputs
+ * give the same run.
+ *
+ * WHICH PART is read from the ledger (`partToRun`): the first one still ahead
+ * of the learner, and once all have been gone through, the one with the most
+ * to hear again. `learner.part` names one outright — the ending's «weiter mit
+ * Teil 2» does, and so does the opener, which shows a first-time reader part 1.
+ */
 export function planRun(scene: RunScene, learner: LearnerState): RunPlan {
   const seed = learner.seed ?? runSeed(scene, learner.model);
-  const ids = chooseSteps(scene, learner, seed);
+  const last = Math.max(0, scene.parts.length - 1);
+  const part = Math.min(last, Math.max(0, learner.part ?? partToRun(outlineOf(scene), learner, learner.now)));
+  const ids = chooseSteps(scene, learner, seed, part);
   const steps = ids.map((id) => stepOf(scene, id, learner, ids)!);
   return planOf(scene, seed, steps);
 }
 
-/** Whether a run offers everything a run can: every heard line asked, two lines built, two said. */
+/** Whether a run offers everything a run can: every heard line of the part asked, two lines built, one said. */
 export function fullRun(plan: RunPlan): boolean {
   return plan.shortfall.length === 0;
 }
@@ -481,6 +587,15 @@ const DAY_MS = 86_400_000;
 /** What the last screen of a run says. */
 export type RunEnding = {
   scene: string;
+  /** Which part this run was, counted from 0, and how many the situation has. */
+  part: number;
+  parts: number;
+  /**
+   * The part of THIS situation to go on with, counted from 0; null when none
+   * is still ahead. When set it is the one next step, before any other
+   * situation: a situation begun is finished first.
+   */
+  nextPart: number | null;
   /** x of «x von y gefolgt», for THIS run: heard lines whose question was answered right. */
   followed: number;
   /** y: heard lines this run asked about. Lines only read are not counted either way. */
@@ -509,7 +624,7 @@ export type RunEnding = {
 export function endRun(
   plan: RunPlan,
   run: Pick<StoredRun, "answers">,
-  after: { progress: SituationProgress; next: NextSituation | null; memory: Memory; now: Date },
+  after: { progress: SituationProgress; next: NextSituation | null; nextPart: number | null; memory: Memory; now: Date },
 ): RunEnding {
   const outcome = new Map(run.answers.map((a) => [a.step, a.outcome]));
   const asked = plan.steps.filter((s): s is FollowStep => s.kind === "follow" && s.question !== null);
@@ -525,6 +640,9 @@ export function endRun(
 
   return {
     scene: plan.scene,
+    part: plan.part,
+    parts: plan.brief.parts,
+    nextPart: after.nextPart,
     followed: asked.filter((s) => outcome.get(s.id) === "right").length,
     of: asked.length,
     revisit: asked
