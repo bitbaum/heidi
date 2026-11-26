@@ -13,6 +13,9 @@ import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../../shared/e
 import { Meaning } from "../../shared/meaning";
 import { NextSituationMark } from "../next-situation";
 
+/** The hand-over from a finished situation to the same moment as a text to read. */
+export type ReadingHandover = { href: string; kicker: string; body: string; facts: string };
+
 /**
  * The end of a run, in the shape every sitting ends in (`shared/ending.tsx`).
  *
@@ -25,7 +28,8 @@ import { NextSituationMark } from "../next-situation";
  * finished first. After the last part it is another situation, named with its
  * reason (`nextSituation`). The quiet second goes to the list. The lines that were
  * missed are under the fold, each with its German: worth a second look, and
- * nothing more is asked of them here.
+ * nothing more is asked of them here. Under them, when the shelf has a text
+ * from this same situation, the way to read it (`reading`).
  */
 export function RunEnding({
   ended,
@@ -34,6 +38,7 @@ export function RunEnding({
   t,
   locale,
   closeHref,
+  reading,
   onNextPart,
 }: {
   ended: Ended;
@@ -44,6 +49,8 @@ export function RunEnding({
   t: Dictionary["situationRun"];
   locale: Locale;
   closeHref: string;
+  /** The text to read from this same situation, when the shelf has one (`/reading`). */
+  reading?: ReadingHandover;
   /** Starts the named part of this situation, counted from 0. */
   onNextPart: (part: number) => void;
 }) {
@@ -108,6 +115,19 @@ export function RunEnding({
           </ul>
         )}
       </EndingPart>
+      {reading && (
+        <EndingPart title={reading.kicker}>
+          <Link href={reading.href} data-reading-handover className="group flex min-h-14 items-center gap-4">
+            <span className="min-w-0 flex-1">
+              <span className="block font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">{reading.body}</span>
+              <span className="mt-1 block text-sm text-fg-secondary">{reading.facts}</span>
+            </span>
+            <span aria-hidden="true" className="shrink-0 text-xl text-fg-muted group-hover:text-fg-primary">
+              →
+            </span>
+          </Link>
+        </EndingPart>
+      )}
     </Ending>
   );
 }

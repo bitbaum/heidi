@@ -46,6 +46,7 @@ export const rm: Dictionary = {
     changelog: "Register da midadas",
     vocabulary: "Vocabulari",
     situations: "Situaziuns",
+    reading: "Leger",
     method: "Metoda",
     technology: "Tecnica",
     contribute: "Far part",
@@ -81,6 +82,7 @@ export const rm: Dictionary = {
       home: "La pagina da partenza",
       chat: "Tschentar en in messadi, laschar explitgar, respunder",
       situations: "Frasas vairas dal mintgadi, da la lavur e da la tgira",
+      reading: "Texts che na maschaidan nagut",
       grammar: "Las reglas ch’ins auda, ma na enconuscha betg",
       dialect: "Turitg, Berna, Basilea, Vallais e las autras",
       vocabulary: "Ils pleds ch’ins auda a maisa",
@@ -163,7 +165,7 @@ export const rm: Dictionary = {
           solution: "La situaziun sin la vischnanca cuntegna las dumondas ch’ins fa là mintga di, cun il tudestg sper ellas. Exercitescha ellas en paucas minutas sin il telefonin, senza conto.",
         },
         indirectNo: {
-          problem: "«Mes collega ha ditg “Das isch ächli schwierig”, ed jau hai spetgà in gea.»",
+          problem: "«Mes collega ha ditg “Das isch ächli schwirig”, ed jau hai spetgà in gea.»",
           solution: "A Turitg di ins darar na directamain. Questa situaziun rimna las expressiuns pulitas, davos las qualas sa zuppa savens in na — uschia audas ti, cura che la resposta è forsa gia vegnida dada.",
         },
         theSwitch: {
@@ -755,6 +757,7 @@ export const rm: Dictionary = {
       requestCounts: "Dumbraders cunter l’abus",
       practiceTest: "In test cumenzà, per cuntinuar suenter in rechargiar",
       situationRun: "Ina situaziun cumenzada, per cuntinuar là nua che ti has chalà",
+      readingLog: "Tge texts che ti has legì e quantas respostas a lur dumondas ch’eran gistas",
       voiceSettings: "Tias configuraziuns per preleger e curreger (activà u betg, tempo, quant exact)",
     },
     hostingTitle: "Nua ch'il server stat",
@@ -788,19 +791,22 @@ export const rm: Dictionary = {
       lauterbrunnenDay: "La val da Lauterbrunnen vesida da Wengen: in fund da la val verd tranter autas paraids da grip, davos pizs cuvrids da naiv.",
       alpsStars: "Pizs da las Alps cuvrids da naiv, la notg, sut in tschiel plain stailas.",
       limmatNight: "Turitg ina saira d’enviern: las chasas illuminadas da la citad veglia a la Limmat.",
-      lakeDay: "Il Lai da Turitg in di d’atun, da l’autra riva l’Uetliberg.",
-      lakeDawn: "Levada dal sulegl al Lai da Turitg: bartgas e boias en il port d’Enge davant in orizont oransch.",
+      lakeDay: "Il Lai da Turitg la saira, davos las Alps glarunaisas en l’ultima glisch, bartgas a vela sin l’aua.",
       silsDay: "Il Lai da Segl en l’Engiadina: duas bartgas blauas a la riva, nivels e muntognas sa reflecteschan en l’aua.",
       silsDusk: "Il Lai da Segl en la brinida: ina planta niva, suletta, sco silhuetta davant las muntognas.",
       aletschDay: "Il Glatscher da l’Aletsch da l’Eggishorn: il flum da glatsch descenda en ina curva tranter las muntognas.",
-      alpsNight: "Il tschiel da notg sur las Alps svizras: la Via da latg davos nivels fins.",
+      alpsNight: "Ina sutga da lain sper la chamona da la Blüemlisalp, davos in glatscher e pizs sut in tschiel plain stailas.",
       matterhornDusk: "Il Matterhorn a la rendida dal sulegl, reflectà en il Stellisee.",
       matterhornNight: "Il Matterhorn la notg: la Via da latg sur il piz, tuts dus reflectads en il Stellisee.",
-      stationDay: "La staziun centrala da Turitg in di cler, davant il monument dad Alfred Escher ed ils fils dals trams.",
+      stationDay: "La halla principala da la staziun centrala da Turitg: il tetg d’atschal e las autas fanestras en arc.",
       laneDay: "L’Augustinergasse en la citad veglia da Turitg: chasas en colur cun balcuns serrads e bandieras, sutvart butias e glieud.",
       tramDay: "In vegl tram blau ed alv da la lingia 6 en la Weinbergstrasse a Turitg.",
       townHallDay: "La halla dal Stadthaus da Turitg: colonnas ed artgs radunds, davant ina maisa radunda.",
       townHallNight: "La curt interna dal Stadthaus da Turitg vis da la galaria: arcadas sin plirs plauns.",
+      badiDay: "Il bogn Utoquai al Lai da Turitg en la glisch da la saira: las chasas da bogn da lain sur l’aua.",
+      bakeryDay: "Zopfs da paintg frestgs, in sper l’auter sin ina maisa.",
+      postDay: "La posta dal Fraumünster a Turitg cun sia tur da l’ura, vesida da la Limmat, davant plantas en colurs d’atun.",
+      courtyardDay: "La curt interna da la colonia d’abitaziun Erismannhof a Turitg: plantas, in plaz da giugar e las chasas enturn.",
     },
   },
 
@@ -980,7 +986,7 @@ export const rm: Dictionary = {
     title: "Nua udir quai",
     lead: "La Svizra fa fitg bler radio, televisiun e film en dialect, la gronda part gratuitamain. Mo nagin di ad in emprendider tge ch'è propi dialect — perquai è quai qua la emprima chaussa che mintga endataziun di.",
     todayTitle: "Sche ti has ventg minutas",
-    todayShort: "Ventg minutas",
+    todayShort: "Trais per oz",
     todayBody:
       "Trais per cumenzar, damaun auters. In da mintga gener, il pli lom l'emprim, e tuts van era ordaifer la Svizra — in catalog di tge ch'i dat, e quai n'è betg il medem sco dir tge far uss.",
     diglossiaTitle: "La mesadad dals medias svizzers n'è betg dialect",
@@ -1706,7 +1712,7 @@ export const rm: Dictionary = {
       "price": "L'emprim ils francs, lura ils raps, senza «und» tranteren: drüü Franke zwänzg è 3.20. Las decinas finan cun -zg: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "Ina dumonda cun «oder» vul enavos ina da las duas pussaivladads — betg gea u na.",
       "yes-no": "Sch'il verb stat davant (Händ Sie …? Sind Sie …? Bruuched Sie …?), èsi ina dumonda da gea u na. La resposta adattada cumenza cun Ja u Nei — u dat exactamain quai ch'è vegnì dumandà.",
-      "offer": "«Wänd Sie …?» è «Möchten Sie …?», «Dörf s no öppis sii?» è «Darf es noch etwas sein?» — ina purschida. Ins accepta u refusa, cun in merci.",
+      "offer": "«Wänd Sie …?» è «Möchten Sie …?», «Dörf s no öppis si?» è «Darf es noch etwas sein?» — ina purschida. Ins accepta u refusa, cun in merci.",
       "request": "«Chönd Sie …?» e «Chasch du …?» èn dumondas tenor la furma e rugaziuns tenor il senn. Ins respunda cun ina acceptaziun u in refus, betg cun ina infurmaziun.",
       "question-word": "Il pled da dumonda decida: Wie (co), Wie lang (quant ditg), Wänn (cura), Wo (nua), Was (tge), Wer (tgi), Weli (tge). Taidla l'emprim sin quel — la resposta sto emplenir exactamain quella largia.",
       "past": "Il tudestg da Turitg n'ha nagin preterit. «war» è «isch gsi», «ging» è «isch gange», «sagte» è «hät gseit». Tgi che spetga sin in «war» na s'accorscha betg ch'i è gia passà.",
@@ -2071,7 +2077,7 @@ export const rm: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — pronoms che paran artitgels",
-        rule: "Ils pronoms betg accentuads vegnan pli curts: ihn → en, ihm → em, ihr (dativ) → ere, es → s. Els sa pendan vi dal verb avant: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Ils pronoms betg accentuads vegnan pli curts: ihn → en, ihm → em, ihr (dativ) → ere, es → s. Els sa pendan vi dal verb avant: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Qua n'è «en» betg «einen» (in), mabain «ihn» (el), ed «em» n'è betg «dem», mabain «ihm» (ad el). Tgi che spetga in substantiv suenter, spetga per nagut — il pronom è gia l'entir object.",
       },
       participles: {
@@ -2519,11 +2525,79 @@ export const rm: Dictionary = {
       },
       "indirect-no": {
         title: "Cura che na na tuna betg sco na",
-        scene: "A Turitg refusan ins darar directamain. «Das isch ächli schwierig» u «Mer chönnt sich das überlegge» è savens gia la resposta, pachetada cun curtaschia — tgi che la prenda a la lettra spetga insatge ch'è gia vegnì ditg.",
+        scene: "A Turitg refusan ins darar directamain. «Das isch ächli schwirig» u «Mer chönnt sich das überlegge» è savens gia la resposta, pachetada cun curtaschia — tgi che la prenda a la lettra spetga insatge ch'è gia vegnì ditg.",
       },
       buenzli: {
         title: "Cun in Bünzli",
         scene: "«Bünzli» è il pled turitgais per il vischin che enconuscha las reglas da chasa e las fa valair — di da lavar, quietezza da notg, cartun. El al manegia darar mal. Tgi che sa giustifitgescha perda; tgi che engrazia e dumonda nua che quai è scrit ha pasch.",
+      },
+      "relative-phone": {
+        title: "Confamigliars al telefon",
+        scene: "La figlia telefonescha e dumonda co ch'i va cun la mamma. Nagina fatscha, nagin gest, nagin na discurra pli plaun — e quai ch'ella auda è tut quai ch'ella ha da quest di.",
+      },
+      "pain-detail": {
+        title: "Dolurs, pli exact",
+        scene: "Nua exact, co ch'i sa senta, dapi cura, quant ferm. Il discurs suenter l'emprim «i fa mal» — dumandar e chapir la resposta.",
+      },
+      "medication-round": {
+        title: "La runda da medicaments",
+        scene: "Sper il letg, cun las tablettas en maun: tgenina è quai, na l'hai jau betg gia prendì, stoss jau prender tuttas? E la damaun che insatgi na vul nagina.",
+      },
+      "first-day": {
+        title: "L'emprim di en la chasa da tgira",
+        scene: "Tgenina chombra, nua è il bogn, cura datti tschaina. Pitschnas dumondas l'emprim di — e davos mintgina la gronda, sch'ins sto restar qua.",
+      },
+      "washing-dressing": {
+        title: "Lavar e vestgir",
+        scene: "Las frasas avant ch'in maun tutgia insatgi: poss jau, è quai bun uschia, schai cura che jau duai chalar. E quai che di insatgi che vul serrar sez l'ultim buttun.",
+      },
+      "night-check": {
+        title: "La runda da notg",
+        scene: "In isch che s'avra a las duas è l'emprim ina tema. Perquai di l'emprima frasa tgi ch'è qua. Suenter il discurs il pli curt dal di: sveglià, memia chaud, udì insatge, in nausch siemi.",
+      },
+      "doctor-rounds": {
+        title: "Durant la visita dal medi",
+        scene: "Il medi dumonda svelt ed en dialect, da collega a collega. Las respostas èn curts fatgs da la notg: durmì mal, gì dolurs, survegnì insatge a las diesch.",
+      },
+      "at-the-door": {
+        title: "Tar la porta da chasa",
+        scene: "Il mantel tratg en, la tastga en maun, e la porta è serrada: ella sto ir a chasa, il tren parta gist, ils uffants vegnan a chasa da scola a las quatter. La saira è quai la medema inquietezza en il corridor — qua è mezdi, e las frasas van cun ella: en l’iert, tar in café, e enavos.",
+      },
+      pharmacy: {
+        title: "En l'apoteca",
+        scene: "Tge has ti, per tgi, dapi cura — sur la banca, cun glieud davos tai. E lura la part che nagin na repeta: quant savens, quant ditg, e cura tuttina tar il medi.",
+      },
+      "post-office": {
+        title: "Sin la posta",
+        scene: "Spedir in pachet e retrair in. Mintga giada dumondas fixas — nua, tge è en, nua è il document — en il tempo d'insatgi che las fa l'entir di.",
+      },
+      repair: {
+        title: "Insatge è rut",
+        scene: "La spina daguttescha, il stgaudament resta fraid, ed il pedel sto savair quai. L'emprim l'annunzia, lura il di suenter la resposta: tge ch'è reparà e tge che dura anc.",
+      },
+      bank: {
+        title: "Sin la banca",
+        scene: "Avrir in conto: tge ch'els dovran da tai, tge che vegn cun la posta, nua che ti suttascrivas, tge ch'i custa. In spurtegl nua che nagut na dastga restar chapì a mesas.",
+      },
+      coiffeur: {
+        title: "Tar il coiffeur",
+        scene: "Ventg minutas sin la sutga, e mintga dumonda va al spievel. La mesadad è il tagl, l'autra mesadad il discurs daspera — e quel è en dialect.",
+      },
+      bakery: {
+        title: "En la furnaria",
+        scene: "Las frasas las pli curtas da la citad, e la colonna auda mintgina. Gipfeli, Weggli, Zopf — e dumondas da dus pleds: entir u taglià, qua u per prender cun sai.",
+      },
+      "asking-the-way": {
+        title: "Dumandar la via",
+        scene: "La dumonda è simpla e funcziuna en mintga tudestg. La resposta vegn en dialect, chaminond, cun in maun che mussa insanua: guliv ora, tar l'ampla a sanestra, sur la punt.",
+      },
+      badi: {
+        title: "En la Badi",
+        scene: "A la cassa pretschs e chaschettas. Sin il prà esters che dumondan sch'igl è anc liber qua — ed in bognader che di tge ch'ins na dastga betg.",
+      },
+      verein: {
+        title: "Ina saira en l'uniun",
+        scene: "L'emprima saira, e l'emprima regla vegn en l'emprima minuta: qua sa din tuts ti. Suenter: cura, quant, e tge che ti portas a la festa da stad.",
       },
     },
   },
@@ -2688,6 +2762,7 @@ export const rm: Dictionary = {
     },
     start: "Cumenzar ussa",
     notify: "Fa a savair a mai",
+    more: "Dapli infurmaziuns",
     honest: "Questa glista ans mussa tge lingua che nus duain construir sco proxima. Ella n’è betg ina empermischun e betg ina glista da spetga cun ina data.",
     form: {
       title: "Fa a savair a mai",
@@ -2773,6 +2848,340 @@ export const rm: Dictionary = {
       expires: "La colliaziun vala set dis.",
       ignore: "Sche quai n’eras betg ti, na fa nagut: senza conferma na dumbra l’inscripziun betg, e nus na scrivain betg pli.",
       reason: "Questa adressa è vegnida endatada tar {site} sut «Ma fa a savair».",
+    },
+  },
+  // The dialects and languages area: the map, the comparison, the helper and
+  // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
+  dialects: {
+    title: "Las linguas ed ils dialects da la Svizra",
+    lead: "Tutga ina regiun: mintga dialect e mintga lingua naziunala ha sia pagina. Oz instruescha Heidi il tudestg da Turitg; qua emprendas ti d'enconuscher e da chapir ils auters.",
+    map: {
+      label: "Charta da la Svizra tenor regiuns linguisticas e dialects. Mintga regiun maina a sia pagina.",
+      hint: "Tutga ina regiun per avrir sia pagina.",
+      taught: "Quai emprendas ti qua",
+      kindDialect: "Dialect tudestg svizzer",
+      kindLanguage: "Lingua naziunala",
+      note: "Regiuns linguisticas tenor vischnancas: tipologia da l'UST «Sprachgebiete 2020», stadi da las vischnancas il 1. da schaner 2025. Las regiuns dals dialects suondan qua ils cunfins chantunals, per che ti ta chattias; ils dialects sezs na fan betg quai. Berna, Friburg, il Vallais ed il Grischun han dapli ch'ina regiun linguistica.",
+      credit: "Cunfins: ©swisstopo.",
+    },
+    language: {
+      back: "Tut las linguas e tut ils dialects",
+      todayTitle: "Tge che Heidi porscha oz",
+      todayBody: "Per emprender questa lingua na datti anc nagut: nagin curs, nagins exercizis, naginas registraziuns.",
+      interface: {
+        fr: "Quai ch'i dat: Heidi sezza per franzos. La pagina sa lascha midar sin franzos, uschia pon ins emprender il tudestg da Turitg cun explicaziuns per franzos.",
+        it: "Quai ch'i dat: Heidi sezza per talian. La pagina sa lascha midar sin talian, uschia pon ins emprender il tudestg da Turitg cun explicaziuns per talian.",
+        rm: "Quai ch'i dat: Heidi sezza per rumantsch. La pagina sa lascha midar sin rumantsch, uschia pos ti emprender il tudestg da Turitg cun explicaziuns per rumantsch.",
+      },
+      interfaceAction: {
+        fr: "Heidi per franzos",
+        it: "Heidi per talian",
+        rm: "Heidi per rumantsch",
+      },
+      plannedTitle: "Tge ch'è planisà",
+      plannedBody: "Questa lingua è planisada — sco tut qua, per persunas che vivan en Svizra. Cura, na savain nus anc betg; perquai na stat qua nagina data. La glista sutvart gida a decider tge lingua che vegn sco proxima.",
+      factsTitle: "En cifras",
+      factMain: "{share} % da la populaziun residenta permanenta la inditgeschan sco lingua principala (2023).",
+      factRegular: "{share} % da la populaziun a partir da 15 onns la dovran regularmain (2024).",
+      factRegion: "L'UST quinta {communes} vischnancas tar la regiun linguistica. Chantuns: {cantons}.",
+      extra: {
+        fr: "Il cunfin linguistic passa tras trais chantuns: Berna, Friburg ed il Vallais han vischnancas da tuttas duas varts.",
+        it: "Il talian è la regiun linguistica dal Tessin e da quindesch vischnancas dal Grischun: en la regiun Moesa, en la Bregaglia, a Puschlav ed a Brusio.",
+        rm: "Il rumantsch ha tschintg idioms cun atgna lingua da scrittira: {idioms}. Dapi il {year} datti ultra da quai ina lingua da scrittira cuminaivla, il {standard}. La charta mussa las vischnancas che l'UST quinta tar la regiun linguistica rumantscha.",
+      },
+      whereTitle: "Nua ch'ins discurra",
+      startTitle: "Cumenzar oz",
+      startBody: "Vivas ti en la Svizra tudestga u ta domiciliesch ti là? Lura cumenza cun quai ch'i dat.",
+      startAction: "Guardar il tudestg da Turitg",
+    },
+    areasKicker: "Enconuscher",
+    areasTitle: "Ils dialects che ti vegns ad entupar",
+    areasLead: "Ti abitas a Turitg, en il biro discurra insatgi bernais, en il radio resuna Basilea ed en vacanzas audas ti il tudestg dal Vallais. Per mintga dialect: nua ch'ins al discurra, vi da tge che tia ureglia al enconuscha e tge che quai munta per chapir.",
+    recognise: "Vi da quai al enconuschas ti",
+    zurichSays: "Turitg: {form}",
+    referenceMark: "Quai emprendas ti qua",
+    understand: "Chapir",
+    more: "Dapli davart {area}",
+    listen: "Funtaunas d'audiziun controlladas",
+    areas: {
+      zueriduetsch: {
+        where: "En il chantun Turitg, senza il Weinland ed il Rafzerfeld en il nord. Mesirà vi da la populaziun dal chantun il dialect il pli discurrì da la Svizra.",
+        follow: "Quai è tia mesira: quai che ti emprendas cun Heidi audas ti qua. Era en il chantun datti differenzas — a Winterthur tuna il pled per «betg» auter ch'a la riva dal lai.",
+      },
+      baerndueuetsch: {
+        where: "En la Planira Centrala bernaisa. L'Oberland bernais discurra auter ed appartegna a l'alemannic il pli aut.",
+        follow: "Duas disas declaran bler: in l avant ina consonanta u a la fin da la silba daventa u, e nd daventa ng. Il verb ha en il plural duas furmas empè d'ina.",
+      },
+      baseldytsch: {
+        where: "En la citad da Basilea. Basilea-Champagna, il Fricktal ed il Laufental discurran aut alemannic sco il rest da la Planira Centrala.",
+        follow: "Al cumenzament dal pled stat k, nua che Turitg di ch, ed il a lung è daventà o. Il basilais dad oz è s'avischinà a l'aut alemannic dals conturns; il k è restà.",
+      },
+      innerschwyzertuetsch: {
+        where: "Il lucernais tipic audas ti enturn Lucerna, Sempach, Sursee ed en il Seetal. L'Entlebuch tenda vers il bernais; Uri, Obwalden, Nidwalden e la gronda part da Sviz èn alemannic il pli aut.",
+        follow: "Taidla il o avert, nua che Turitg ha in a lung, ed il i en las finiziuns dal plural dal verb.",
+      },
+      ostschwiizertuetsch: {
+        where: "A Schaffusa, en Turgovia, en domadus Appenzells ed en grondas parts dal chantun Son Gagl.",
+        follow: "Il vocabulari è per gronda part quel dal tudestg svizzer communabel. Differents èn ils vocals: in o avert per il a lung, savens in e per il i. Singuls pleds surprendan, per exempel quel per il paintg.",
+      },
+      buendnerdueuetsch: {
+        where: "En la Val dal Rain da Cuira, da Maiavilla fin a Tusaun. Ils Gualsers a Tavau, en il Partenz ed en il Valragn discurran alemannic il pli aut: in auter dialect en il medem chantun.",
+        follow: "Cuira tuna lom: k al cumenzament dal pled empè da ch, e las finiziuns portan in a. Sin pliras chartas da l'atlas sa chatta Cuira exact sin in cunfin — là laschain nus vids ils champs, empè da smirar.",
+      },
+      wallisertitsch: {
+        where: "En il Vallais Sura, a l'ost da Sierre. Ils vitgs gualsers en il Grischun, en il Tessin ed en l'Italia dal Nord derivan da quest dialect.",
+        follow: "Betg adina facil da chapir, er betg per blers ch'èn creschids si cun in auter dialect tudestg svizzer. Veglias finiziuns plainas èn restadas, ed il verb ha en il plural trais furmas.",
+      },
+    },
+    compareKicker: "Cumparegliar",
+    compareTitle: "Il medem pled, dus dialects",
+    compareLead: "Tscherna dus dialects. Cotschen è la part dal pled che sa mida — quai è il tun che ti stos tadlar.",
+    pickLeft: "Emprim dialect",
+    pickRight: "Segund dialect",
+    colItem: "Tudestg standard",
+    same: "tuttina",
+    notAttested: "betg attestà",
+    also: "era",
+    tally: "Differents: {different} · tuttina: {same} · betg attestads: {unknown}",
+    lesson: "Emprender la furma turitgaisa",
+    sourceLabel: "Funtauna",
+    details: "Funtauna e variantas",
+    compareNote: "Mintga furma stat uschia sco che sia funtauna la scriva; ina scripziun obligatorica na datti betg. Las chartas da l'atlas mussan l'enquista dal 1939 fin il 1958 — dapi lura è bler s'egualisà, surtut en las citads. Inditgada è la furma al lieu da referenza dal dialect.",
+    items: {
+      nicht: "betg",
+      etwas: "insatge",
+      kind: "uffant",
+      hund: "chaun",
+      milch: "latg",
+      geht: "el va",
+      wir: "nus",
+      haben: "nus avain",
+      plural: "plural dal verb (1. · 2. · 3. persuna)",
+      abend: "saira",
+      butter: "paintg",
+      kartoffel: "tartuffel",
+    },
+    notes: {
+      boundary: "Sin la charta da l'atlas sa chatta il lieu da referenza exact sin in cunfin. Il champ resta vid, empè che nus tschernian ina vart.",
+      noSource: "Nagina da las funtaunas che nus avain avert na numna questa furma.",
+      churPlural: "Las funtaunas n'èn betg d'accord: Wikipedia descriva per la Val dal Rain da Cuira ina suletta furma dal plural; sin la charta da l'atlas sa chatta Cuira sin la lingia tranter ina furma e duas.",
+      olderForm: "Enturn Son Gagl mussa l'atlas «hend». La furma senza umlaut, «hand», è la pli veglia da la Svizra orientala ed oz la pli derasada en la Val dal Rain.",
+      byVillage: "Different da vitg a vitg: ils dus texts dal Vallais han mintgamai in'autra furma.",
+    },
+    hearKicker: "Localisar",
+    hearTitle: "Tge dialect aud jau?",
+    hearLead: "Tutga las furmas che ti has remartgà. Heidi restrenscha la regiun e ta mussa pertge.",
+    hearEmpty: "Anc nagut tschernì. Ina furma tanscha per cumenzar.",
+    hearOne: "Quai mussa vers {areas}.",
+    hearSeveral: "Quai va a prà cun {areas}. In'ulteriura furma restrenscha la tscherna.",
+    hearConflict: "Nagin dals dialects qua na va a prà cun tut. Forsa maschaida la persuna, u ella vegn d'ina regiun che manca qua. Il pli fitg discurra per {areas}.",
+    hearZurich: "Turitg resta pussaivel: questas furmas emprendas ti en il curs.",
+    hearWhy: "Pertge",
+    hearReason: "«{form}» din ins a: {areas}",
+    hearUnknown: "Betg attestà per {areas} — quai n'als excluda betg.",
+    hearReset: "Reinizialisar",
+    hearNoAudio: "Heidi na fa naginas registraziuns d'auters dialects. Per tadlar datti emissiuns e films controllads.",
+    hearListen: "Tar las funtaunas d'audiziun",
+    courseKicker: "Tes curs",
+    courseTitle: "Heidi instruescha in dialect, betg tuts",
+    courseBody: "Ti emprendas il tudestg da Turitg, perquai che ti dovras in dialect, en il qual ti es segir. Ils auters duais ti enconuscher e chapir, betg discurrer.",
+    courseMixed: "Perquai na maschaida Heidi betg: il curs mussa furmas turitgaisas, e sia controlla marca ina furma da Berna, da Basilea u dal Vallais sco ina che n'è betg turitgaisa.",
+    courseAction: "Exercitar il tudestg da Turitg",
+    factsTitle: "Trais chaussas ordavant",
+    allTitle: "Tut las regiuns dals dialects",
+    inCompare: "En cumparegliaziun cun Turitg",
+    inCompareLead: "Ils medems pleds qua ed a Turitg. Cotschen è quai che sa mida.",
+    inCompareAll: "Cumparegliar cun in auter dialect",
+    sourcesNote: "Tut las funtaunas èn vegnidas avertas e legidas ils {date}.",
+    nav: {
+      map: "Charta",
+      areas: "Dialects",
+      compare: "Cumparegliar",
+      hear: "Tge dialect?",
+      reader: "In messadi",
+      all: "Tut las regiuns",
+    },
+  },
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Leger tudestg da Turitg",
+    lead: "Texts curts che na maschaidan nagut. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
+    note: "Il tudestg da Turitg n’ha nagina ortografia uffiziala, ed en la rait è bler ina maschaida. Perquai controllescha Heidi mintga text frasa per frasa cun ina regla fixa: naginas furmas dal tudestg da standard, naginas furmas da Berna, Basilea u dal Vallais, ed ina suletta ortografia. La regla tschiffa mo quai ch’ella enconuscha. Nagin che discurra tudestg da Turitg n’ha anc legì quests texts per Heidi.",
+    listTitle: "Ils texts, ils pli simpels l’emprim",
+    facts: "{words} pleds · {minutes} min",
+    state: {
+      new: "Nov",
+      read: "Legì",
+      due: "Leger anc ina giada",
+    },
+    origin: {
+      situation: "Da las situaziuns da Heidi",
+      source: "{work}",
+      machine: "Scrit d’ina maschina",
+    },
+    hint: "Tutga in pled.",
+    noMeaning: "Anc nagina explicaziun",
+    vocabulary: "En il vocabulari",
+    wholeLine: "L’entira frasa",
+    you: "Ti",
+    toQuestions: "A las dumondas",
+    progress: "Dumonda {n} da {total}",
+    textStep: "Text",
+    ask: {
+      where: "Nua es ti en quest text?",
+      line: "Tge vul dir questa frasa?",
+      word: "Tge vul dir il pled qua?",
+    },
+    machineQuestions: "Las dumondas ha scrit ina maschina.",
+    next: "Vinavant",
+    provenance: {
+      situation: "Lingias da la situaziun «{title}» da Heidi.",
+      source: "Or da «{page}», {work}, versiun {revision}.",
+      authors: "Auturas ed auturs",
+      licence: "Licenza {licence}",
+      excerpt: "Extract: frasas tranteren èn laschadas davent, naginas n’èn midadas.",
+      verbatim: "Surpiglià senza midadas.",
+      unreviewed: "Nagin che discurra tudestg da Turitg n’ha anc legì quest text per Heidi.",
+    },
+    ending: {
+      kicker: "Legì",
+      score: "{right} da {of} dumondas gistas",
+      words: {
+        one: "{n} pled tudestg da Turitg legì.",
+        few: "{n} pleds tudestg da Turitg legids.",
+        many: "{n} pleds tudestg da Turitg legids.",
+        other: "{n} pleds tudestg da Turitg legids.",
+      },
+      comeBack: {
+        one: "Il text turna en {n} di.",
+        few: "Il text turna en {n} dis.",
+        many: "Il text turna en {n} dis.",
+        other: "Il text turna en {n} dis.",
+      },
+      next: "Sco proxim",
+      nextText: "Proxim text",
+      toSituation: "A la situaziun",
+      toList: "Tut ils texts",
+      allRead: "Ti has legì tut ils texts. Els turnan cur ch’igl è temp.",
+    },
+    home: "Leger texts",
+    map: {
+      one: "{n} text legì",
+      few: "{n} texts legids",
+      many: "{n} texts legids",
+      other: "{n} texts legids",
+    },
+    mapOf: "da {total}",
+    mapStart: "{total} texts curts, ils pli simpels l’emprim",
+    handover: {
+      title: "Per leger",
+      body: "La medema situaziun sco text, cun dumondas.",
+    },
+    gate: {
+      title: "Danunder ch’ils texts vegnan",
+      harvest: "Ils {date} ha Heidi legì {read} da las {pages} paginas da la Wikipedia alemannica che lur auturas ed auturs marcan sco tudestg da Turitg: {sentences} frasas. {clean} da quellas han passà la controlla senza remartga. En {spelling} frasas è almain in pled scrit auter che tar Heidi, per exempel «gsii» empè da «gsi» – quai n’è nagin sbagl, mo in’autra moda da scriver. En {standard} frasas stat ina furma dal tudestg standard, en {dialect} la furma d’in auter dialect.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in lai en l’Oberland turitgais: nua ch’el è, quant grond ch’el è e co ch’el è sa schelà", "Dal Lai da Turitg e da ses bastiments", "D’in nov vitg al lai"],
+          },
+          {
+            q: "Tge è capità l’enviern 2006?",
+            options: ["Il lai era schelà, e millis da persunas èn idas sin il glatsch", "Il lai ha surinundà las rivas", "Ins ha scumandà da far bogn en il lai"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in pitschen lai net cun in lieu per far bogn", "D’in grond lai cun blers bastiments", "D’in flum che cula tras Turitg"],
+          },
+          {
+            q: "Quant profund è il lai?",
+            options: ["Maximalmain var 6,7 meters", "Var 12 meters", "Var 67 meters"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina plazza a Turitg-Altstetten, da ses martgà e da las butias enturn", "D’ina baselgia sin ina collina", "D’ina staziun e da ses trens"],
+          },
+          {
+            q: "Cura è il martgà sin la Lindenplatz?",
+            options: ["La mesemna e la sonda", "Mintga di a partir da las sis", "Mo la dumengia"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina scola per mats ch’era a partir dal 1845 en ina villa", "D’ina villa ch’è arsa il 1845", "D’ina famiglia ch’è ida en Engalterra"],
+          },
+          {
+            q: "Danunder vegnivan ils uffants?",
+            options: ["Da blers pajais, per exempel da l’Italia, da l’Engalterra e da la Russia", "Mo dal vitg", "Mo da la citad da Turitg"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina villa al Lai da Turitg che para in chastè", "D’in hotel cun in grond parc", "D’ina fabrica al Lai da Turitg"],
+          },
+          {
+            q: "Co è quai oz?",
+            options: ["Il parc è avert per tuts, e la villa è dada a fit", "La villa è in museum", "La villa ed il parc èn serrads"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in pitschen kino a Männedorf al Lai da Turitg", "D’in teater a Turitg", "D’in restaurant al lai"],
+          },
+          {
+            q: "Tge datti la fin da la stad?",
+            options: ["In festival da films", "In club da films per uffants", "In nov kino"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in scolast dal Lai da Turitg ch’ha scrit davart il lai", "D’in pictur da Stäfa", "D’in plevon a Küsnacht"],
+          },
+          {
+            q: "Davart tge scriva el cun abilitad?",
+            options: ["Davart l’atmosfera a l’aua, la cuntrada dal lai", "Davart la vita en la citad", "Davart scolas e scolasts"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina claustra, nua che blers pelegrins van", "D’ina senda da viandar senza destinaziun", "D’ina biblioteca a Turitg"],
+          },
+          {
+            q: "Tge è capità il 1798?",
+            options: ["Ils Franzos èn vegnids, e tut ils abitants da la claustra èn fugids", "La claustra è vegnida fundada", "La biblioteca è vegnida renovada"],
+          },
+        ],
+      },
     },
   },
 };

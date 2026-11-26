@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
-import type { ListedSituation } from "@/lib/domain/situations/next";
+import { PREVIEW_SIZE, previewOf, type ListedSituation } from "@/lib/domain/situations/next";
 import { RowLink, RowList } from "../shared/rows";
 import { SectionHeading } from "../shared/section-heading";
 import type { SituationKit } from "./situation-kit";
@@ -26,6 +26,12 @@ import { useSituations } from "./use-situations";
  * ONE LINE PER ROW. The state is the small line under the title; only the
  * situation recommended next carries a second line, its reason.
  *
+ * THIRTY-SEVEN SITUATIONS AND COUNTING. The short list (`yours`) shows five
+ * of the learner's own, from where they are (`previewOf`), not all fourteen
+ * a reason can give; the full list opens with one line of links to its
+ * domains, so somebody in care is not scrolled past twenty-three everyday
+ * rows to find the ward.
+ *
  * BEFORE THE BROWSER IS READ the rows are there without a state — the server
  * cannot see this learner — so the links are in the HTML and nothing claims
  * "new" to somebody half way through.
@@ -38,6 +44,7 @@ export function SituationList({
   allLabel,
   changeHref,
   changeLabel,
+  contentsLabel,
 }: {
   kit: SituationKit;
   /** `all`: every domain. `yours`: the learner's own and the next one, with a link to the rest. */
@@ -51,6 +58,8 @@ export function SituationList({
   /** Where the learner's own situations are chosen. */
   changeHref?: string;
   changeLabel?: string;
+  /** The name of the line of links to the domains, for a screen reader («Inhalt»). */
+  contentsLabel?: string;
 }) {
   const { t, locale } = kit;
   const { ready, listed, open } = useSituations(kit);
@@ -79,11 +88,16 @@ export function SituationList({
     );
   };
 
-  const yours = ready ? listed.filter((s) => s.group === "yours").map((s) => s.scene) : [];
+  const yoursListed = ready ? listed.filter((s) => s.group === "yours") : [];
+  const yours = yoursListed.map((s) => s.scene);
   const own = new Set(yours);
   const next = ready ? listed.find((s) => s.next) : undefined;
   // With nothing chosen the short list is the recommendation and what stands beside it.
-  const short = yours.length > 0 ? yours : [...new Set([...(next ? [next.scene] : []), ...listed.map((s) => s.scene)])].slice(0, 4);
+  const short =
+    yours.length > 0
+      ? previewOf(yoursListed, PREVIEW_SIZE).map((s) => s.scene)
+      : [...new Set([...(next ? [next.scene] : []), ...listed.map((s) => s.scene)])].slice(0, 4);
+  const sections = kit.domains.map((domain) => ({ domain, rest: domain.scenes.filter((id) => !own.has(id)) })).filter((d) => d.rest.length > 0);
 
   return (
     <div className="flex flex-col gap-14 sm:gap-20">
@@ -118,10 +132,21 @@ export function SituationList({
         </section>
       )}
 
+      {variant === "all" && sections.length > 1 && (
+        <nav aria-label={contentsLabel} className="-mb-6 sm:-mb-10">
+          <p className="mb-0 flex flex-wrap gap-x-6 gap-y-1">
+            {sections.map(({ domain, rest }) => (
+              <a key={domain.id} href={`#${domain.id}`} className="group inline-flex min-h-11 items-center gap-2 text-base text-link hover:text-accent">
+                <span className="underline underline-offset-4">{domain.title}</span>
+                <span className="text-fg-muted group-hover:text-accent">{rest.length}</span>
+              </a>
+            ))}
+          </p>
+        </nav>
+      )}
+
       {variant === "all" &&
-        kit.domains.map((domain) => {
-          const rest = domain.scenes.filter((id) => !own.has(id));
-          if (rest.length === 0) return null;
+        sections.map(({ domain, rest }) => {
           return (
             <section key={domain.id} id={domain.id} aria-labelledby={`${domain.id}-heading`} className="scroll-mt-anchor">
               <SectionHeading id={`${domain.id}-heading`} title={domain.title} />

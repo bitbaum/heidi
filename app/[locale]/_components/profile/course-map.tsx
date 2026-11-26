@@ -15,6 +15,8 @@ import { SessionLink } from "../session/links";
 import { useModelView } from "../sync/sync-stores";
 import { useTakes } from "../speaking/use-takes";
 import { videoStore } from "@/lib/browser/video-store";
+import { readingStore } from "@/lib/browser/reading-store";
+import { readCount } from "@/lib/domain/reading/progress";
 
 const ROW = "group flex min-h-16 min-w-0 items-center gap-3 py-3";
 
@@ -35,6 +37,7 @@ export function CourseMap({
   askable,
   t,
   resume,
+  reading,
   locale,
 }: {
   scenes: readonly { id: string; title: string }[];
@@ -42,11 +45,14 @@ export function CourseMap({
   t: Dictionary["profile"]["map"];
   /** «Weiter üben», from the shell's words. */
   resume: string;
+  /** The texts on the shelf and the words for «3 Texte gelesen · von 26». */
+  reading: { texts: readonly { id: string }[]; t: Pick<Dictionary["reading"], "map" | "mapOf" | "mapStart" | "home"> };
   locale: Locale;
 }) {
   const model = useModelView();
   const videos = useBrowserStore(videoStore);
   const { takes } = useTakes();
+  const readLog = useBrowserStore(readingStore);
   const ready = useStorageReady();
 
   const strengths = useMemo(
@@ -65,7 +71,13 @@ export function CourseMap({
 
   if (!ready) return <div className="min-h-40" aria-hidden="true" />;
 
-  const rows = courseMap({ strengths, model, lessons, takes: takes.length });
+  const rows = courseMap({
+    strengths,
+    model,
+    lessons,
+    takes: takes.length,
+    reading: { read: readLog ? readCount(readLog, reading.texts) : 0, total: reading.texts.length },
+  });
   const next = weakestStarted(strengths.filter((s) => s.standing !== "new"));
   const title = (id: string) => scenes.find((scene) => scene.id === id)?.title ?? id;
   const holding = (n: number) => (n > 0 ? plural(t.holding, n, locale) : null);
@@ -84,6 +96,10 @@ export function CourseMap({
           : { main: plural(t.listeningBegun, row.begun, locale), sub: null, to: href(locale, "listen") };
       case "speaking":
         return { main: plural(t.speaking, row.takes, locale), sub: null, to: href(locale, "speaking") };
+      case "reading":
+        return row.read > 0
+          ? { main: plural(reading.t.map, row.read, locale), sub: fill(reading.t.mapOf, { total: String(row.total) }), to: href(locale, "reading") }
+          : { main: reading.t.home, sub: fill(reading.t.mapStart, { total: String(row.total) }), to: href(locale, "reading") };
     }
   };
 
@@ -92,9 +108,12 @@ export function CourseMap({
       <h2 id="map-heading" className="kicker mb-3 font-normal">
         {t.title}
       </h2>
-      {rows.length === 0 ? (
-        <p className="mb-0 max-w-measure border-t border-border-subtle pt-4 text-base leading-relaxed text-fg-secondary">{t.empty}</p>
-      ) : (
+      {/* Nothing started: say so, and still offer the shelf, which is the
+          one row shown before anything was done. */}
+      {rows.every((row) => row.id === "reading" && row.read === 0) && (
+        <p className="mb-0 max-w-measure border-t border-border-subtle py-4 text-base leading-relaxed text-fg-secondary">{t.empty}</p>
+      )}
+      {rows.length > 0 && (
         <ul className="divide-y divide-border-subtle border-y border-border-subtle">
           {rows.map((row) => {
             const { main, sub, to } = text(row);

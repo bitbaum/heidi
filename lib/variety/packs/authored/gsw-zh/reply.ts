@@ -60,7 +60,7 @@ export const REPLY: readonly ReplyTemplate[] = [
   {
     id: "another-coffee",
     heard: L("restaurant", 4),
-    right: W("Ja gern, merci.", "Ja gerne, danke."),
+    right: W("Ja gärn, merci.", "Ja gerne, danke."),
     wrong: [L("restaurant", 9), L("appointment", 17), L("neighbours", 19)],
     lesson: "offer",
     listen: { word: "Wänd Sie", means: "Möchten Sie" },
@@ -156,10 +156,10 @@ export const REPLY: readonly ReplyTemplate[] = [
   {
     id: "duzen",
     heard: L("apero", 8),
-    right: W("Gern, ich bi d Anna.", "Gerne, ich bin Anna."),
+    right: W("Gärn, ich bi d Anna.", "Gerne, ich bin Anna."),
     wrong: [L("restaurant", 8), L("morning-care", 18), L("laundry-room", 2)],
     lesson: "offer",
-    listen: { word: "Duzed mer üs", means: "Duzen wir uns" },
+    listen: { word: "Duzed mer eus", means: "Duzen wir uns" },
   },
   {
     id: "what-job",
@@ -212,7 +212,7 @@ export const REPLY: readonly ReplyTemplate[] = [
   {
     id: "swap-day",
     heard: L("laundry-room", 17),
-    right: W("Ja gern, wänn?", "Ja gerne, wann?"),
+    right: W("Ja gärn, wänn?", "Ja gerne, wann?"),
     wrong: [L("apero", 9), L("morning-care", 15), L("apero", 4)],
     lesson: "request",
     listen: { word: "tuusche", means: "tauschen" },
@@ -343,6 +343,6 @@ export const REPLY: readonly ReplyTemplate[] = [
     right: W("Ja, das chan ich mache.", "Ja, das kann ich machen."),
     wrong: [L("morning-care", 5), L("meals", 6), L("pain", 0)],
     lesson: "request",
-    listen: { word: "übernäh", means: "übernehmen" },
+    listen: { word: "überneh", means: "übernehmen" },
   },
 ];

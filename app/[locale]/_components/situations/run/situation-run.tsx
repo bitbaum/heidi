@@ -18,7 +18,7 @@ import type { SituationKit } from "../situation-kit";
 import { useSituations } from "../use-situations";
 import { FollowStep } from "./follow-step";
 import { ReplayStep } from "./replay-step";
-import { RunEnding } from "./run-ending";
+import { RunEnding, type ReadingHandover } from "./run-ending";
 import { SpeakStep } from "./speak-step";
 
 type Props = {
@@ -30,6 +30,8 @@ type Props = {
   speakingT: Dictionary["speaking"];
   /** Where closing goes: the situation's opener. */
   closeHref: string;
+  /** The text of this situation on the reading shelf, when there is one. */
+  reading?: ReadingHandover;
 };
 
 /**
@@ -55,7 +57,7 @@ export function SituationRun(props: Props) {
   );
 }
 
-function Run({ scene, kit, words, sessionT, speakingT, closeHref }: Props) {
+function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Props) {
   const { t } = kit;
   const [{ plan, run }, setState] = useState(() => {
     const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now: new Date() });
@@ -90,7 +92,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref }: Props) {
   }
 
   if (over || !step) {
-    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} onNextPart={nextPart} />;
+    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} reading={reading} onNextPart={nextPart} />;
   }
 
   const total = plan.steps.length;
@@ -130,8 +132,9 @@ function Ended({
   answers,
   sessionT,
   closeHref,
+  reading,
   onNextPart,
-}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
+}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref" | "reading"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
   const situations = useSituations(kit);
   const [after] = useState(() => {
     const now = new Date();
@@ -149,6 +152,7 @@ function Ended({
         t={kit.t}
         locale={kit.locale}
         closeHref={closeHref}
+        reading={reading}
         onNextPart={onNextPart}
       />
     </SessionFrame>

@@ -90,7 +90,7 @@ export function SpeakStep({
             {t.follow.next}
           </button>
         ) : (
-          <button type="button" onClick={() => onDone("skipped")} disabled={recorder.state === "recording"} className={`${QUIET} disabled:opacity-40`}>
+          <button type="button" onClick={() => onDone("skipped")} disabled={recorder.state === "recording"} className={`${QUIET} disabled:cursor-not-allowed disabled:hover:text-fg-muted`}>
             {t.turn.skip}
           </button>
         )}

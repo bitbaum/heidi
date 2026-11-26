@@ -7,7 +7,7 @@ import type { Plan } from "./use-plan";
 
 type T = Dictionary["speaking"];
 
-const CHOICE = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary disabled:opacity-50";
+const CHOICE = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted";
 
 /**
  * What to say. A task is a MEANING, shown in the language the learner reads

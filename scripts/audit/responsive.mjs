@@ -84,6 +84,13 @@ const PATHS = [
   // halves — the three-deep stack that has nothing to shrink if the grid track
   // is left at `auto`.
   "/situations", "/situations/handover", "/situations/evening-unrest", "/languages",
+  // Two of the scenes added on 2026-11-26, one per domain: the longest
+  // German line of the new care scenes (`at-the-door`) and the longest
+  // everyday title in Russian (`asking-the-way`).
+  "/situations/at-the-door", "/situations/asking-the-way",
+  // The language pages the map opens: Romansh carries the idioms, French the
+  // longest region sentence, and all three the interest form beside the map.
+  "/languages/fr", "/languages/it", "/languages/rm", "/dialect/wallisertitsch",
   // A grammar topic page, and the two worst cases among them: `no-preterite`
   // has the longest example pair in the pack and now also lists the scene
   // lines that use it, and `unified-plural` renders «Mir händ, ihr händ, si
@@ -104,6 +111,10 @@ const PATHS = [
   // reference list behind it, and the guided run itself — measured at every
   // kind of step and at its ending, not only as it loads (`RUN` below).
   "/situations/handover/lines", "/situations/handover/run",
+  // Reading: the shelf, and two OPEN texts — the longest sourced passage
+  // (place names nobody here chose the length of, each word a button) and an
+  // exchange from a care scene, whose lines are the longest the course has.
+  "/reading", "/reading/pfaeffikersee", "/reading/handover",
 ];
 
 /**

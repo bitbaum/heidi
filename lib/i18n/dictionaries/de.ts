@@ -55,6 +55,7 @@ export const de = {
     changelog: "Änderungen",
     vocabulary: "Wortschatz",
     situations: "Situationen",
+    reading: "Lesen",
     method: "Methode",
     technology: "Technik",
     contribute: "Mitmachen",
@@ -90,6 +91,7 @@ export const de = {
       home: "Die Startseite",
       chat: "Nachricht einfügen, erklären lassen, antworten",
       situations: "Echte Sätze aus Alltag, Arbeit und Pflege",
+      reading: "Texte, die nichts mischen",
       grammar: "Die Regeln, die man hört, aber nicht kennt",
       dialect: "Zürich, Bern, Basel, Wallis und die anderen",
       vocabulary: "Die Wörter, die am Mittagstisch fallen",
@@ -178,7 +180,7 @@ export const de = {
           solution: "Die Situation auf der Gemeinde enthält die Fragen, die dort jeden Tag gestellt werden, mit dem Deutsch daneben. Üb sie in ein paar Minuten auf dem Handy, ohne Konto.",
         },
         indirectNo: {
-          problem: "«Mein Kollege sagte ‹Das isch ächli schwierig›, und ich habe auf ein Ja gewartet.»",
+          problem: "«Mein Kollege sagte ‹Das isch ächli schwirig›, und ich habe auf ein Ja gewartet.»",
           solution: "Zürich sagt selten geradeheraus Nein. Diese Situation sammelt die höflichen Wendungen, hinter denen oft eines steckt — damit du hörst, wann die Antwort vielleicht schon gegeben ist.",
         },
         theSwitch: {
@@ -802,6 +804,7 @@ export const de = {
       requestCounts: "Zähler gegen Missbrauch",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
+      readingLog: "Welche Texte du gelesen hast und wie viele Fragen dazu richtig waren",
       voiceSettings: "Deine Einstellungen zum Vorlesen und Korrigieren (an oder aus, Tempo, wie genau)",
     },
     hostingTitle: "Wo der Server steht",
@@ -836,19 +839,22 @@ export const de = {
       lauterbrunnenDay: "Das Lauterbrunnental von Wengen aus: grüner Talboden zwischen hohen Felswänden, dahinter verschneite Gipfel.",
       alpsStars: "Verschneite Alpengipfel in der Nacht unter einem Himmel voller Sterne.",
       limmatNight: "Zürich an einem Winterabend: die beleuchteten Häuser der Altstadt an der Limmat.",
-      lakeDay: "Der Zürichsee an einem Herbsttag, am anderen Ufer der Uetliberg.",
-      lakeDawn: "Sonnenaufgang am Zürichsee: Boote und Bojen im Hafen Enge vor einem orangen Horizont.",
+      lakeDay: "Der Zürichsee am Abend, dahinter die Glarner Alpen im letzten Licht, auf dem Wasser Segelboote.",
       silsDay: "Der Silsersee im Engadin: zwei blaue Boote am Ufer, Wolken und Berge spiegeln sich im Wasser.",
       silsDusk: "Der Silsersee in der Abenddämmerung: ein einzelner kahler Baum als Silhouette vor den Bergen.",
       aletschDay: "Der Aletschgletscher vom Eggishorn aus: der Eisstrom zieht in einem Bogen zwischen den Bergen talwärts.",
-      alpsNight: "Nachthimmel über den Schweizer Alpen: die Milchstrasse hinter dünnen Wolken.",
+      alpsNight: "Eine Liege aus Holz bei der Blüemlisalphütte, dahinter Gletscher und Gipfel unter einem Himmel voller Sterne.",
       matterhornDusk: "Das Matterhorn bei Sonnenuntergang, gespiegelt im Stellisee.",
       matterhornNight: "Das Matterhorn in der Nacht: die Milchstrasse über dem Gipfel, beides gespiegelt im Stellisee.",
-      stationDay: "Der Zürcher Hauptbahnhof an einem hellen Tag, davor das Alfred-Escher-Denkmal und die Leitungen der Trams.",
+      stationDay: "Die Haupthalle des Zürcher Hauptbahnhofs: das Stahldach und die hohen Bogenfenster.",
       laneDay: "Die Augustinergasse in der Zürcher Altstadt: farbige Häuser mit Erkern und Fahnen, unten Läden und Passanten.",
       tramDay: "Ein altes blau-weisses Tram der Linie 6 in der Weinbergstrasse in Zürich.",
       townHallDay: "Die Halle im Zürcher Stadthaus: Säulen und Rundbögen, vorne ein runder Tisch.",
       townHallNight: "Der Innenhof des Zürcher Stadthauses von der Galerie aus: Arkaden auf mehreren Stockwerken.",
+      badiDay: "Das Seebad Utoquai am Zürichsee im Abendlicht: die hölzernen Badehäuser über dem Wasser.",
+      bakeryDay: "Frisch gebackene Butterzöpfe nebeneinander auf einem Tisch.",
+      postDay: "Die Fraumünsterpost in Zürich mit ihrem Uhrturm, von der Limmat aus, davor Bäume in Herbstfarben.",
+      courtyardDay: "Der Innenhof der Wohnsiedlung Erismannhof in Zürich: Bäume, ein Spielplatz und die Häuser rundherum.",
     },
   },
 
@@ -1049,7 +1055,7 @@ export const de = {
     title: "Wo du es hörst",
     lead: "Die Schweiz macht sehr viel Radio, Fernsehen und Film auf Mundart, das meiste davon gratis. Nur sagt niemand einem Lernenden, was davon überhaupt Mundart ist — deshalb steht das hier bei jedem Eintrag zuerst.",
     todayTitle: "Wenn du zwanzig Minuten hast",
-    todayShort: "Zwanzig Minuten",
+    todayShort: "Drei für heute",
     todayBody:
       "Drei zum Anfangen, morgen andere. Von jeder Sorte eine, die sanfteste zuerst, und alle laufen auch ausserhalb der Schweiz — ein Verzeichnis sagt dir, was es gibt, und das ist nicht dasselbe wie zu sagen, was du jetzt tun sollst.",
     diglossiaTitle: "Die Hälfte der Schweizer Medien ist nicht Mundart",
@@ -1818,7 +1824,7 @@ export const de = {
       "price": "Erst die Franken, dann die Rappen, ohne «und» dazwischen: drüü Franke zwänzg ist 3.20. Die Zehner enden auf -zg: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "Eine Frage mit «oder» will eine der beiden Möglichkeiten zurück — nicht Ja oder Nein.",
       "yes-no": "Steht das Verb vorn (Händ Sie …? Sind Sie …? Bruuched Sie …?), ist es eine Ja-Nein-Frage. Die passende Antwort beginnt mit Ja oder Nei — oder gibt genau das, wonach gefragt ist.",
-      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis sii?» heisst «Darf es noch etwas sein?» — ein Angebot. Man nimmt es an oder lehnt ab, mit einem merci.",
+      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis si?» heisst «Darf es noch etwas sein?» — ein Angebot. Man nimmt es an oder lehnt ab, mit einem merci.",
       "request": "«Chönd Sie …?» und «Chasch du …?» sind der Form nach Fragen und gemeint als Bitten. Die Antwort ist eine Zusage oder eine Absage, keine Auskunft.",
       "question-word": "Das Fragewort entscheidet: Wie (wie), Wie lang (wie lange), Wänn (wann), Wo (wo), Was (was), Wer (wer), Weli (welche). Hör zuerst darauf — die Antwort muss genau diese Lücke füllen.",
       "past": "Züridütsch hat kein Präteritum. «war» heisst «isch gsi», «ging» heisst «isch gange», «sagte» heisst «hät gseit». Wer auf ein «war» wartet, verpasst, dass es schon vorbei ist.",
@@ -2243,7 +2249,7 @@ export const de = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — Pronomen, die wie Artikel aussehen",
-        rule: "Unbetonte Pronomen schrumpfen: ihn → en, ihm → em, ihr (Dativ) → ere, es → s. Sie lehnen sich ans Verb davor: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Unbetonte Pronomen schrumpfen: ihn → en, ihm → em, ihr (Dativ) → ere, es → s. Sie lehnen sich ans Verb davor: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "«en» ist hier nicht «einen», sondern «ihn», und «em» nicht «dem», sondern «ihm». Wer danach ein Nomen erwartet, wartet vergeblich — das Pronomen ist schon das ganze Objekt.",
       },
       participles: {
@@ -2716,11 +2722,79 @@ export const de = {
       },
       "indirect-no": {
         title: "Wenn Nein nicht Nein heisst",
-        scene: "In Zürich wird selten direkt abgelehnt. «Das isch ächli schwierig» oder «Mer chönnt sich das überlegge» ist oft schon die Antwort, höflich verpackt — wer es wörtlich nimmt, wartet auf etwas, das längst gesagt wurde.",
+        scene: "In Zürich wird selten direkt abgelehnt. «Das isch ächli schwirig» oder «Mer chönnt sich das überlegge» ist oft schon die Antwort, höflich verpackt — wer es wörtlich nimmt, wartet auf etwas, das längst gesagt wurde.",
       },
       buenzli: {
         title: "Mit einem Bünzli",
         scene: "«Bünzli» ist das Zürcher Wort für den Nachbarn, der die Hausordnung kennt und sie durchsetzt — Waschtag, Nachtruhe, Karton. Er meint es selten böse. Wer sich rechtfertigt, verliert; wer sich bedankt und fragt, wo es steht, hat Ruhe.",
+      },
+      "relative-phone": {
+        title: "Angehörige am Telefon",
+        scene: "Die Tochter ruft an und fragt, wie es der Mutter geht. Kein Gesicht, keine Geste, niemand spricht langsamer — und was sie hört, ist alles, was sie von diesem Tag weiss.",
+      },
+      "pain-detail": {
+        title: "Schmerzen genauer",
+        scene: "Wo genau, wie es sich anfühlt, seit wann, wie stark. Das Gespräch nach dem ersten «Es tut weh» — fragen, und die Antwort verstehen.",
+      },
+      "medication-round": {
+        title: "Medikamentenrunde",
+        scene: "Am Bett, mit den Tabletten in der Hand: Welche ist das, hatte ich die nicht schon, muss ich alle nehmen? Und der Morgen, an dem jemand keine will.",
+      },
+      "first-day": {
+        title: "Der erste Tag im Heim",
+        scene: "Welches Zimmer, wo ist das Bad, wann gibt es Znacht. Kleine Fragen am ersten Tag — und hinter jeder steht die grosse, ob man hier bleiben muss.",
+      },
+      "washing-dressing": {
+        title: "Waschen und Anziehen",
+        scene: "Die Sätze, bevor eine Hand jemanden berührt: Darf ich, ist es recht so, wann soll ich aufhören. Und was jemand sagt, der den letzten Knopf selbst zumachen will.",
+      },
+      "night-check": {
+        title: "Der Rundgang in der Nacht",
+        scene: "Eine Tür, die um zwei aufgeht, ist zuerst ein Schreck. Darum sagt der erste Satz, wer da ist. Danach das kürzeste Gespräch des Tages: wach, zu warm, etwas gehört, schlecht geträumt.",
+      },
+      "doctor-rounds": {
+        title: "Auf der Visite",
+        scene: "Der Arzt fragt schnell und auf Mundart, von Kollege zu Kollegin. Die Antworten sind kurze Tatsachen aus der Nacht: schlecht geschlafen, Schmerzen gehabt, um zehn etwas bekommen.",
+      },
+      "at-the-door": {
+        title: "An der Haustür",
+        scene: "Mantel an, Handtasche in der Hand, die Tür ist zu — und sie muss heim, der Zug fährt gleich, die Kinder kommen um vier von der Schule. Am Abend ist es dieselbe Unruhe im Gang — hier ist es Mittag, und die Sätze gehen mit ihr: in den Garten, zu einem Kaffee, und zurück.",
+      },
+      pharmacy: {
+        title: "In der Apotheke",
+        scene: "Was hast du, für wen, seit wann — über die Theke, mit Leuten hinter dir. Und dann der Teil, den niemand wiederholt: wie oft, wie lange, und wann doch zum Arzt.",
+      },
+      "post-office": {
+        title: "Auf der Post",
+        scene: "Ein Paket aufgeben und eines abholen. Beide Male feste Fragen — wohin, was ist drin, wo ist der Ausweis — im Tempo von jemandem, der sie den ganzen Tag stellt.",
+      },
+      repair: {
+        title: "Etwas ist kaputt",
+        scene: "Der Wasserhahn tropft, die Heizung bleibt kalt, und der Abwart muss es erfahren. Erst die Meldung, dann am nächsten Tag die Antwort: was geflickt ist und was noch dauert.",
+      },
+      bank: {
+        title: "Auf der Bank",
+        scene: "Ein Konto eröffnen: was sie von dir brauchen, was mit der Post kommt, wo du unterschreibst, was es kostet. Ein Schalter, an dem nichts halb verstanden bleiben darf.",
+      },
+      coiffeur: {
+        title: "Beim Coiffeur",
+        scene: "Zwanzig Minuten auf dem Stuhl, und jede Frage geht an den Spiegel. Die Hälfte ist der Schnitt, die andere Hälfte das Gespräch nebenbei — und das ist auf Mundart.",
+      },
+      bakery: {
+        title: "In der Bäckerei",
+        scene: "Die kürzesten Sätze der Stadt, und die Schlange hört jeden. Gipfeli, Weggli, Zopf — und Fragen aus zwei Wörtern: am Stück oder geschnitten, hier oder zum Mitnehmen.",
+      },
+      "asking-the-way": {
+        title: "Nach dem Weg fragen",
+        scene: "Die Frage ist leicht und geht in jedem Deutsch. Die Antwort kommt auf Mundart, im Gehen, mit einer Hand, die irgendwohin zeigt: geradeaus, bei der Ampel links, über die Brücke.",
+      },
+      badi: {
+        title: "In der Badi",
+        scene: "An der Kasse Preise und Kästchen. Auf der Wiese Fremde, die fragen, ob hier noch frei ist — und ein Bademeister, der sagt, was man nicht darf.",
+      },
+      verein: {
+        title: "Ein Abend im Verein",
+        scene: "Der erste Abend, und die erste Regel fällt in der ersten Minute: Hier sagen sich alle du. Danach: wann, wie viel, und was du ans Sommerfest mitbringst.",
       },
     },
   },
@@ -2891,6 +2965,7 @@ export const de = {
     },
     start: "Jetzt anfangen",
     notify: "Sag mir Bescheid",
+    more: "Mehr erfahren",
     honest: "Diese Liste zeigt uns, welche Sprache wir als Nächstes bauen sollen. Das ist kein Versprechen und keine Warteliste mit Termin.",
     form: {
       title: "Sag mir Bescheid",
@@ -2983,6 +3058,340 @@ export const de = {
       expires: "Der Link gilt sieben Tage.",
       ignore: "Wenn du das nicht warst, tu nichts: Ohne Bestätigung zählt der Eintrag nicht, und wir schreiben dir nicht wieder.",
       reason: "Diese Adresse wurde bei {site} unter «Sag mir Bescheid» eingetragen.",
+    },
+  },
+  // The dialects and languages area: the map, the comparison, the helper and
+  // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
+  dialects: {
+    title: "Sprachen und Mundarten der Schweiz",
+    lead: "Tipp auf ein Gebiet: Jede Mundart und jede Landessprache hat ihre Seite. Heidi lehrt heute Zürichdeutsch; die anderen lernst du hier erkennen und verstehen.",
+    map: {
+      label: "Karte der Schweiz nach Sprachgebieten und Mundarten. Jedes Gebiet führt zu seiner Seite.",
+      hint: "Tipp auf ein Gebiet, um seine Seite zu öffnen.",
+      taught: "Das lernst du hier",
+      kindDialect: "Schweizerdeutsche Mundart",
+      kindLanguage: "Landessprache",
+      note: "Sprachgebiete nach Gemeinden: BFS-Typologie «Sprachgebiete 2020», Gemeindestand 1. Januar 2025. Die Mundartgebiete folgen hier den Kantonsgrenzen, damit du dich zurechtfindest; die Mundarten selbst tun das nicht. Bern, Freiburg, Wallis und Graubünden haben mehr als ein Sprachgebiet.",
+      credit: "Grenzen: ©swisstopo.",
+    },
+    language: {
+      back: "Alle Sprachen und Mundarten",
+      todayTitle: "Was Heidi heute bietet",
+      todayBody: "Um diese Sprache zu lernen, gibt es noch nichts: keinen Kurs, keine Übungen, keine Aufnahmen.",
+      interface: {
+        fr: "Was es gibt: Heidi selbst auf Französisch. Die Seite lässt sich auf Französisch umstellen, du kannst Zürichdeutsch also mit französischen Erklärungen lernen.",
+        it: "Was es gibt: Heidi selbst auf Italienisch. Die Seite lässt sich auf Italienisch umstellen, du kannst Zürichdeutsch also mit italienischen Erklärungen lernen.",
+        rm: "Was es gibt: Heidi selbst auf Rätoromanisch. Die Seite lässt sich auf Rätoromanisch umstellen, du kannst Zürichdeutsch also mit rätoromanischen Erklärungen lernen.",
+      },
+      interfaceAction: {
+        fr: "Heidi auf Französisch",
+        it: "Heidi auf Italienisch",
+        rm: "Heidi auf Rätoromanisch",
+      },
+      plannedTitle: "Was geplant ist",
+      plannedBody: "Diese Sprache ist geplant — wie alles hier für Menschen, die in der Schweiz leben. Wann, wissen wir noch nicht; darum steht hier kein Datum. Die Liste unten hilft entscheiden, welche Sprache als Nächstes kommt.",
+      factsTitle: "In Zahlen",
+      factMain: "{share} % der ständigen Wohnbevölkerung nennen sie als Hauptsprache (2023).",
+      factRegular: "{share} % der Bevölkerung ab 15 Jahren verwenden sie regelmässig (2024).",
+      factRegion: "Zum Sprachgebiet zählt das BFS {communes} Gemeinden. Kantone: {cantons}.",
+      extra: {
+        fr: "Die Sprachgrenze geht durch drei Kantone: Bern, Freiburg und das Wallis haben Gemeinden auf beiden Seiten.",
+        it: "Italienisch ist das Sprachgebiet des Tessins und von fünfzehn Gemeinden in Graubünden: in der Region Moesa, im Bergell, in Poschiavo und Brusio.",
+        rm: "Rätoromanisch hat fünf Idiome mit eigener Schriftsprache: {idioms}. Seit {year} gibt es dazu eine gemeinsame Schriftsprache, {standard}. Die Karte zeigt die Gemeinden, die das BFS zum rätoromanischen Sprachgebiet zählt.",
+      },
+      whereTitle: "Wo man es spricht",
+      startTitle: "Heute anfangen",
+      startBody: "Du lebst in der Deutschschweiz oder ziehst hin? Dann fang mit dem an, was es gibt.",
+      startAction: "Zürichdeutsch ansehen",
+    },
+    areasKicker: "Erkennen",
+    areasTitle: "Die Mundarten, die dir begegnen",
+    areasLead: "Du wohnst in Zürich, im Büro spricht jemand Berndeutsch, im Radio läuft Basel, in den Ferien hörst du Walliserdeutsch. Für jede Mundart: wo man sie spricht, woran dein Ohr sie erkennt und was das fürs Verstehen heisst.",
+    recognise: "Daran erkennst du sie",
+    zurichSays: "Zürich: {form}",
+    referenceMark: "Das lernst du hier",
+    understand: "Verstehen",
+    more: "Mehr zu {area}",
+    listen: "Geprüfte Hörquellen",
+    areas: {
+      zueriduetsch: {
+        where: "Im Kanton Zürich, ohne das Weinland und das Rafzerfeld im Norden. Gemessen an der Bevölkerung des Kantons die meistgesprochene Mundart der Schweiz.",
+        follow: "Das ist dein Massstab: Was du bei Heidi lernst, hörst du hier. Auch im Kanton gibt es Unterschiede — in Winterthur klingt «nicht» anders als am See.",
+      },
+      baerndueuetsch: {
+        where: "Im Berner Mittelland. Das Berner Oberland spricht anders und gehört zum Höchstalemannischen.",
+        follow: "Zwei Gewohnheiten erklären vieles: Ein l vor einem Konsonanten oder am Silbenende wird u, und aus nd wird ng. Das Verb hat im Plural zwei Formen statt einer.",
+      },
+      baseldytsch: {
+        where: "In der Stadt Basel. Baselbiet, Fricktal und Laufental sprechen hochalemannisch wie das übrige Mittelland.",
+        follow: "Am Wortanfang steht k, wo Zürich ch sagt, und aus dem langen a ist ein o geworden. Das heutige Baseldeutsch hat sich dem Hochalemannischen der Umgebung angenähert; das k ist geblieben.",
+      },
+      innerschwyzertuetsch: {
+        where: "Typisches Luzerndeutsch hörst du um Luzern, Sempach, Sursee und im Seetal. Das Entlebuch neigt zum Berndeutschen; Uri, Unterwalden und der grösste Teil von Schwyz sind höchstalemannisch.",
+        follow: "Achte auf das offene o, wo Zürich ein langes a hat, und auf das i in den Pluralendungen des Verbs.",
+      },
+      ostschwiizertuetsch: {
+        where: "In Schaffhausen, im Thurgau, in beiden Appenzell und in grossen Teilen des Kantons St. Gallen.",
+        follow: "Der Wortschatz ist grösstenteils der gemeinschweizerdeutsche. Anders sind die Vokale: ein offenes o für das lange a, oft ein e für das i. Einzelne Wörter überraschen, etwa das für Butter.",
+      },
+      buendnerdueuetsch: {
+        where: "Im Churer Rheintal, von Maienfeld bis Thusis. Die Walser in Davos, im Prättigau und im Rheinwald sprechen höchstalemannisch: eine andere Mundart im selben Kanton.",
+        follow: "Chur klingt weich: k am Wortanfang statt ch, und die Endungen tragen ein a. Auf mehreren Atlaskarten liegt Chur genau auf einer Grenze — dort lassen wir Felder leer, statt zu raten.",
+      },
+      wallisertitsch: {
+        where: "Im Oberwallis, östlich von Siders. Die Walserdörfer in Graubünden, im Tessin und in Norditalien gehen auf diese Mundart zurück.",
+        follow: "Nicht immer leicht zu verstehen, auch für viele, die mit einer anderen schweizerdeutschen Mundart aufgewachsen sind. Alte volle Endungen sind geblieben, und das Verb hat im Plural drei Formen.",
+      },
+    },
+    compareKicker: "Vergleichen",
+    compareTitle: "Dasselbe Wort, zwei Mundarten",
+    compareLead: "Wähl zwei Mundarten. Rot ist der Teil des Wortes, der sich ändert — das ist der Laut, auf den du hören musst.",
+    pickLeft: "Erste Mundart",
+    pickRight: "Zweite Mundart",
+    colItem: "Hochdeutsch",
+    same: "gleich",
+    notAttested: "nicht belegt",
+    also: "auch",
+    tally: "Verschieden: {different} · gleich: {same} · nicht belegt: {unknown}",
+    lesson: "Zürcher Form lernen",
+    sourceLabel: "Quelle",
+    details: "Quelle und Varianten",
+    compareNote: "Jede Form steht so, wie ihre Quelle sie schreibt; eine verbindliche Schreibung gibt es nicht. Die Atlaskarten zeigen die Erhebung von 1939 bis 1958 — seither hat sich vor allem in den Städten manches angeglichen. Angegeben ist die Form am Bezugsort der Mundart.",
+    items: {
+      nicht: "nicht",
+      etwas: "etwas",
+      kind: "Kind",
+      hund: "Hund",
+      milch: "Milch",
+      geht: "er geht",
+      wir: "wir",
+      haben: "wir haben",
+      plural: "wir · ihr · sie (Verbendung)",
+      abend: "Abend",
+      butter: "Butter",
+      kartoffel: "Kartoffel",
+    },
+    notes: {
+      boundary: "Auf der Atlaskarte liegt der Bezugsort genau auf einer Grenze. Das Feld bleibt leer, statt dass wir eine Seite wählen.",
+      noSource: "Keine der Quellen, die wir geöffnet haben, nennt diese Form.",
+      churPlural: "Die Quellen sind sich nicht einig: Wikipedia beschreibt fürs Churer Rheintal eine einzige Pluralform; auf der Atlaskarte liegt Chur auf der Linie zwischen einer Form und zweien.",
+      olderForm: "Um St. Gallen zeigt der Atlas «hend». Die Form ohne Umlaut, «hand», ist die ältere ostschweizerische und heute am verbreitetsten im Rheintal.",
+      byVillage: "Von Dorf zu Dorf verschieden: Die zwei Textproben aus dem Wallis haben je eine andere Form.",
+    },
+    hearKicker: "Einordnen",
+    hearTitle: "Welche Mundart höre ich?",
+    hearLead: "Tipp die Formen an, die dir aufgefallen sind. Heidi grenzt das Gebiet ein und zeigt dir, warum.",
+    hearEmpty: "Noch nichts gewählt. Eine Form genügt für den Anfang.",
+    hearOne: "Das weist nach {areas}.",
+    hearSeveral: "Das passt zu {areas}. Eine weitere Form grenzt es ein.",
+    hearConflict: "Keine der Mundarten hier passt zu allem. Vielleicht mischt die Person, oder sie kommt aus einem Gebiet, das hier fehlt. Am meisten spricht für {areas}.",
+    hearZurich: "Zürich bleibt möglich: Diese Formen lernst du im Kurs.",
+    hearWhy: "Warum",
+    hearReason: "«{form}» sagt man in: {areas}",
+    hearUnknown: "Nicht belegt für {areas} — das schliesst sie nicht aus.",
+    hearReset: "Zurücksetzen",
+    hearNoAudio: "Aufnahmen anderer Mundarten macht Heidi keine. Zum Anhören gibt es geprüfte Sendungen und Filme.",
+    hearListen: "Zu den Hörquellen",
+    courseKicker: "Dein Kurs",
+    courseTitle: "Heidi lehrt eine Mundart, nicht alle",
+    courseBody: "Du lernst Zürichdeutsch, weil du eine Mundart brauchst, in der du sicher bist. Die anderen sollst du erkennen und verstehen, nicht sprechen.",
+    courseMixed: "Darum mischt Heidi nicht: Der Kurs lehrt Zürcher Formen, und seine Prüfung kennzeichnet eine Form aus Bern, Basel oder dem Wallis als eine, die nicht zürcherisch ist.",
+    courseAction: "Zürichdeutsch üben",
+    factsTitle: "Drei Dinge vorweg",
+    allTitle: "Alle Mundartgebiete",
+    inCompare: "Im Vergleich mit Zürich",
+    inCompareLead: "Dieselben Wörter hier und in Zürich. Rot ist, was sich ändert.",
+    inCompareAll: "Mit einer anderen Mundart vergleichen",
+    sourcesNote: "Alle Quellen wurden am {date} geöffnet und gelesen.",
+    nav: {
+      map: "Karte",
+      areas: "Mundarten",
+      compare: "Vergleich",
+      hear: "Welche Mundart?",
+      reader: "Nachricht",
+      all: "Alle Gebiete",
+    },
+  },
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Züridütsch lesen",
+    lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
+    note: "Züridütsch hat keine amtliche Rechtschreibung, und im Netz steht vieles durcheinander. Darum prüft Heidi jeden Text Satz für Satz mit einer festen Regel: keine hochdeutschen Wortformen, keine Formen aus Bern, Basel oder dem Wallis, und eine einzige Schreibweise. Die Regel fängt nur, was sie kennt. Noch hat niemand, der Züridütsch spricht, die Texte für Heidi gelesen.",
+    listTitle: "Die Texte, die leichtesten zuerst",
+    facts: "{words} Wörter · {minutes} Min.",
+    state: {
+      new: "Neu",
+      read: "Gelesen",
+      due: "Wieder lesen",
+    },
+    origin: {
+      situation: "Aus Heidis Situationen",
+      source: "{work}",
+      machine: "Maschinell geschrieben",
+    },
+    hint: "Tippe auf ein Wort.",
+    noMeaning: "Noch keine Erklärung",
+    vocabulary: "Im Wortschatz",
+    wholeLine: "Der ganze Satz",
+    you: "Du",
+    toQuestions: "Zu den Fragen",
+    progress: "Frage {n} von {total}",
+    textStep: "Text",
+    ask: {
+      where: "Wo bist du in diesem Text?",
+      line: "Was heisst dieser Satz?",
+      word: "Was heisst das Wort hier?",
+    },
+    machineQuestions: "Die Fragen hat eine Maschine geschrieben.",
+    next: "Weiter",
+    provenance: {
+      situation: "Zeilen aus Heidis Situation «{title}».",
+      source: "Aus «{page}», {work}, Fassung {revision}.",
+      authors: "Autorinnen und Autoren",
+      licence: "Lizenz {licence}",
+      excerpt: "Auszug: Sätze dazwischen sind weggelassen, keiner ist verändert.",
+      verbatim: "Unverändert übernommen.",
+      unreviewed: "Noch hat niemand, der Züridütsch spricht, diesen Text für Heidi gelesen.",
+    },
+    ending: {
+      kicker: "Gelesen",
+      score: "{right} von {of} Fragen richtig",
+      words: {
+        one: "{n} Wort Züridütsch gelesen.",
+        few: "{n} Wörter Züridütsch gelesen.",
+        many: "{n} Wörter Züridütsch gelesen.",
+        other: "{n} Wörter Züridütsch gelesen.",
+      },
+      comeBack: {
+        one: "Der Text kommt in {n} Tag wieder.",
+        few: "Der Text kommt in {n} Tagen wieder.",
+        many: "Der Text kommt in {n} Tagen wieder.",
+        other: "Der Text kommt in {n} Tagen wieder.",
+      },
+      next: "Als Nächstes",
+      nextText: "Nächster Text",
+      toSituation: "Zur Situation",
+      toList: "Alle Texte",
+      allRead: "Du hast alle Texte gelesen. Wenn es Zeit ist, kommen sie wieder.",
+    },
+    home: "Texte lesen",
+    map: {
+      one: "{n} Text gelesen",
+      few: "{n} Texte gelesen",
+      many: "{n} Texte gelesen",
+      other: "{n} Texte gelesen",
+    },
+    mapOf: "von {total}",
+    mapStart: "{total} kurze Texte, die leichtesten zuerst",
+    handover: {
+      title: "Zum Lesen",
+      body: "Dieselbe Situation als Text, mit Fragen.",
+    },
+    gate: {
+      title: "Woher die Texte kommen",
+      harvest: "Am {date} hat Heidi {read} der {pages} Seiten der Alemannischen Wikipedia gelesen, die ihre Schreiberinnen und Schreiber als Züridütsch kennzeichnen: {sentences} Sätze. {clean} davon kamen ohne Befund durch die Prüfung. In {spelling} Sätzen ist mindestens ein Wort anders geschrieben als bei Heidi, etwa «gsii» statt «gsi» – das ist kein Fehler, nur eine andere Schreibweise. In {standard} Sätzen steht eine hochdeutsche Form, in {dialect} die Form eines anderen Dialekts.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen See im Zürcher Oberland: wo er liegt, wie gross er ist und wie er zugefroren war", "Um den Zürichsee und seine Schiffe", "Um ein neues Dorf am See"],
+          },
+          {
+            q: "Was war im Winter 2006?",
+            options: ["Der See war zugefroren, und Tausende gingen aufs Eis", "Der See ist über die Ufer getreten", "Man hat das Baden im See verboten"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen kleinen, sauberen See mit einem Badeplatz", "Um einen grossen See mit vielen Schiffen", "Um einen Fluss, der durch Zürich fliesst"],
+          },
+          {
+            q: "Wie tief ist der See?",
+            options: ["Höchstens etwa 6,7 Meter", "Etwa 12 Meter", "Etwa 67 Meter"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen Platz in Zürich-Altstetten, seinen Markt und die Geschäfte rundherum", "Um eine Kirche auf einem Hügel", "Um einen Bahnhof und seine Züge"],
+          },
+          {
+            q: "Wann ist auf dem Lindenplatz Markt?",
+            options: ["Am Mittwoch und am Samstag", "Jeden Tag ab sechs Uhr", "Nur am Sonntag"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um eine Schule für Knaben, die es ab 1845 in einer Villa gab", "Um eine Villa, die 1845 abgebrannt ist", "Um eine Familie, die nach England gezogen ist"],
+          },
+          {
+            q: "Woher kamen die Kinder?",
+            options: ["Aus vielen Ländern, zum Beispiel aus Italien, England und Russland", "Nur aus dem Dorf", "Nur aus der Stadt Zürich"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um eine Villa am Zürichsee, die wie ein Schloss aussieht", "Um ein Hotel mit einem grossen Park", "Um eine Fabrik am Zürichsee"],
+          },
+          {
+            q: "Wie ist es heute?",
+            options: ["Der Park ist öffentlich, die Villa ist vermietet", "Die Villa ist ein Museum", "Villa und Park sind geschlossen"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um ein kleines Kino in Männedorf am Zürichsee", "Um ein Theater in Zürich", "Um ein Restaurant am See"],
+          },
+          {
+            q: "Was gibt es im Spätsommer?",
+            options: ["Ein Filmfest", "Einen Filmclub für Kinder", "Ein neues Kino"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen Lehrer vom Zürichsee, der über den See geschrieben hat", "Um einen Maler aus Stäfa", "Um einen Pfarrer in Küsnacht"],
+          },
+          {
+            q: "Worüber schreibt er geschickt?",
+            options: ["Über die Stimmung am Wasser, die Seelandschaft", "Über das Leben in der Stadt", "Über Schulen und Lehrer"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um ein Kloster, zu dem viele Pilger gehen", "Um einen Wanderweg ohne Ziel", "Um eine Bibliothek in Zürich"],
+          },
+          {
+            q: "Was ist 1798 passiert?",
+            options: ["Die Franzosen kamen, und alle Bewohner flohen aus dem Kloster", "Das Kloster wurde gegründet", "Die Bibliothek wurde renoviert"],
+          },
+        ],
+      },
     },
   },
 };

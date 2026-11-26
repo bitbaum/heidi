@@ -103,7 +103,9 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
       >
         {today.length > 0 && (
           <a href="#today" className={SCENE_ACTION}>
-            {/* The short name of the section it goes to: one line at 390px. */}
+            {/* What it leads to — today's three picks — in one line at 390px.
+                It said «Zwanzig Minuten», which names a duration, not a
+                place to go or a thing to do there. */}
             {t.todayShort}
             <span aria-hidden="true">↓</span>
           </a>

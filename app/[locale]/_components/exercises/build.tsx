@@ -84,7 +84,7 @@ export function BuildView({ item, reveal, onAnswer }: ExerciseViewProps) {
             {answer.map((word, at) => (
               <span key={at}>
                 {at > 0 && " "}
-                <span className={sameWords([word], [build.words[at] ?? ""], DISPLAY.spelling.locale) ? "" : "text-incorrect underline decoration-2 underline-offset-4"}>
+                <span className={sameWords([word], [build.words[at] ?? ""], DISPLAY.spelling.locale) ? "" : "text-incorrect-ink underline decoration-2 underline-offset-4"}>
                   {word}
                 </span>
               </span>
@@ -189,7 +189,7 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
   const tone = (yes: boolean) => {
     if (said === null) return "border-border-strong text-fg-primary hover:bg-surface-page";
     if (yes === verify.correct) return yes === said ? "oc-pop border-correct bg-correct-tint text-fg-primary" : "border-correct bg-surface-page text-fg-primary";
-    if (yes === said) return "oc-shake border-incorrect bg-incorrect-tint text-incorrect";
+    if (yes === said) return "oc-shake border-incorrect bg-incorrect-tint text-incorrect-ink";
     return "border-border-subtle text-fg-muted opacity-60";
   };
 

@@ -86,7 +86,7 @@ export const GIST: readonly GistTemplate[] = [
     right: "Sie möchte heute nichts essen",
     wrong: ["Sie hat heute schon alles gegessen", "Sie möchte heute alles probieren", "Sie möchte nur Tee"],
     lesson: "mag",
-    listen: { word: "nüüt", means: "nichts" },
+    listen: { word: "nüt", means: "nichts" },
   },
   {
     id: "wott-hei",
@@ -126,7 +126,7 @@ export const GIST: readonly GistTemplate[] = [
     right: "Ob Sie noch etwas dazu möchten",
     wrong: ["Ob Sie etwas zurückgeben möchten", "Ob Sie eine Tüte brauchen", "Ob Sie schon bezahlt haben"],
     lesson: "offer",
-    listen: { word: "Dörf s no öppis sii", means: "Darf es noch etwas sein" },
+    listen: { word: "Dörf s no öppis si", means: "Darf es noch etwas sein" },
   },
   {
     id: "scho-dra",
@@ -166,7 +166,7 @@ export const GIST: readonly GistTemplate[] = [
     right: "Klingeln Sie einfach, wenn Sie etwas brauchen",
     wrong: ["Bitte nicht klingeln", "Gehen Sie zur Verwaltung", "Rufen Sie morgen wieder an"],
     lesson: "small-word",
-    listen: { word: "lüüted", means: "läuten" },
+    listen: { word: "lüted", means: "läuten" },
   },
   {
     id: "blibed-dra",
@@ -190,7 +190,7 @@ export const GIST: readonly GistTemplate[] = [
     right: "Im Kindergarten wird Mundart gesprochen",
     wrong: ["Im Kindergarten wird Hochdeutsch gesprochen", "Die Eltern sollen Mundart lernen", "Im Kindergarten ist es laut"],
     lesson: "person",
-    listen: { word: "redet mer", means: "spricht man" },
+    listen: { word: "redt mer", means: "spricht man" },
   },
   {
     id: "luus",
@@ -222,7 +222,7 @@ export const GIST: readonly GistTemplate[] = [
     right: "Ab zehn Uhr abends muss es ruhig sein",
     wrong: ["Bis zehn Uhr muss es ruhig sein", "Ab zehn ist die Waschküche frei", "Nur zehn Minuten Ruhe"],
     lesson: "small-word",
-    listen: { word: "Ab zäh", means: "Ab zehn" },
+    listen: { word: "Ab zähni", means: "Ab zehn" },
   },
   {
     id: "ame",
@@ -286,6 +286,6 @@ export const GIST: readonly GistTemplate[] = [
     right: "Eine Bitte: heute Nachmittag bei ihr vorbeischauen",
     wrong: ["Sie war heute Nachmittag schon da", "Eine Frage, ob sie heute Nachmittag Besuch hat", "Eine Bitte, sie heute nicht zu stören"],
     lesson: "request",
-    listen: { word: "verbiiluege", means: "vorbeischauen" },
+    listen: { word: "verbiluege", means: "vorbeischauen" },
   },
 ];

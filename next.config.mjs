@@ -9,6 +9,27 @@ function commitSha() {
   }
 }
 
+/**
+ * The host photographs are served from once they move to object storage:
+ * the same `NEXT_PUBLIC_MEDIA_BASE` that `lib/config/media.ts` resolves every
+ * photo `src` against, read the same way (`remotePatternFor` there; a test
+ * holds the two to one answer). Unset, there is no remote host and the
+ * photographs are the files under `public/photos`.
+ */
+export function mediaRemotePatterns(base = process.env.NEXT_PUBLIC_MEDIA_BASE) {
+  const trimmed = base?.trim();
+  if (!trimmed) return [];
+  let url;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return [];
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return [];
+  const path = url.pathname.replace(/\/+$/u, "");
+  return [{ protocol: url.protocol === "http:" ? "http" : "https", hostname: url.hostname, port: url.port, pathname: `${path}/photos/**` }];
+}
+
 /** @type {import('next').NextConfig} */
 /** @type {import('next').NextConfig['redirects']} */
 async function redirects() {
@@ -48,6 +69,12 @@ const nextConfig = {
   // header and no way home, because the root layout lives under `[locale]`.
   // See `app/global-not-found.tsx`.
   experimental: { globalNotFound: true },
+  // 75 is the default; 85 is what a scene photograph is served at
+  // (`SCENE_QUALITY` in shared/scene.tsx). Next 16 refuses any quality that
+  // is not listed here.
+  // AVIF first: a scene photograph at 85 is about half the bytes of the same
+  // picture in WebP, which is what kept a phone's opener under 200 KB.
+  images: { qualities: [75, 85], formats: ["image/avif", "image/webp"], remotePatterns: mediaRemotePatterns() },
   env: { COMMIT_SHA: commitSha() },
 };
 export default nextConfig;

@@ -53,6 +53,7 @@ export const gsw: Dictionary = {
     changelog: "Änderige",
     vocabulary: "Wortschatz",
     situations: "Situatione",
+    reading: "Läse",
     method: "Methode",
     technology: "Technik",
     contribute: "Mitmache",
@@ -88,6 +89,7 @@ export const gsw: Dictionary = {
       home: "D Startsiite",
       chat: "Nachricht iifüege, erchläre lah, antworte",
       situations: "Echti Sätz us em Alltag, vo de Arbet und us de Pflege",
+      reading: "Text, wo nüt mischled",
       grammar: "D Regle, wo mer ghört, aber nöd kännt",
       dialect: "Züri, Bärn, Basel, Wallis und die andere",
       vocabulary: "D Wörter, wo am Zmittagstisch fallet",
@@ -170,7 +172,7 @@ export const gsw: Dictionary = {
           solution: "D Situation uf de Gmeind hät d Frage, wo det jede Tag gstellt wärded, mit em Dütsch denäbe. Üeb s i es paar Minute am Handy, ohni Konto.",
         },
         indirectNo: {
-          problem: "«Min Kolleg hät gseit ‹Das isch ächli schwierig›, und ich ha uf es Ja gwartet.»",
+          problem: "«Min Kolleg hät gseit ‹Das isch ächli schwirig›, und ich ha uf es Ja gwartet.»",
           solution: "Züri seit sälte grad usä Nei. Die Situation sammlet di höfliche Wändige, wo oft eis dehinder steckt — dass du ghörsch, wänn d Antwort vilicht scho gää isch.",
         },
         theSwitch: {
@@ -817,6 +819,7 @@ export const gsw: Dictionary = {
       requestCounts: "Zähler gäge Missbruuch",
       practiceTest: "En aagfangene Test, dass du nach em Neulade chasch wiitermache",
       situationRun: "E aagfangeni Situation, dass du nach em Zuemache chasch wiitermache",
+      readingLog: "Weli Text du gläse häsch und wie vill Frage dezue richtig gsi sind",
       voiceSettings: "Dini Iistellige zum Vorläse und Korrigiere (aa oder us, Tempo, wie gnau)",
     },
     hostingTitle: "Wo de Server staht",
@@ -850,19 +853,22 @@ export const gsw: Dictionary = {
       lauterbrunnenDay: "S Luuterbrunnetal vo Wänge uus: en grüene Talbode zwüsched höche Felswänd, dehinder verschneiti Gipfel.",
       alpsStars: "Verschneiti Alpegipfel i de Nacht under emene Himmel voll Stärne.",
       limmatNight: "Züri amene Winteraabig: di belüüchtete Hüüser vo de Altstadt a de Limmat.",
-      lakeDay: "De Zürisee amene Herbschttag, am andere Ufer de Üetliberg.",
-      lakeDawn: "Sunenufgang am Zürisee: Boot und Boje im Hafe Ängi vor emene orange Horizont.",
+      lakeDay: "De Zürisee am Aabig, dehinder d Glarner Alpe im letschte Liecht, uf em Wasser Segelboot.",
       silsDay: "De Silsersee im Engadin: zwei blaui Boot am Ufer, Wulche und Bärge spiegled sich im Wasser.",
       silsDusk: "De Silsersee i de Aabigdämmerig: en einzelne chahle Baum als Silhouette vor de Bärge.",
       aletschDay: "De Aletschgletscher vom Eggishorn uus: de Iisstrom zieht im ene Boge zwüsched de Bärge durab.",
-      alpsNight: "De Nachthimmel über de Schwiizer Alpe: d Milchstraass hinder dünne Wulche.",
+      alpsNight: "E Liegi us Holz bi de Blüemlisalphütte, dehinder Gletscher und Gipfel under emene Himmel volle Stärne.",
       matterhornDusk: "S Matterhorn bim Sunenundergang, gspieglet im Stellisee.",
       matterhornNight: "S Matterhorn i de Nacht: d Milchstraass über em Gipfel, beides gspieglet im Stellisee.",
-      stationDay: "De Zürcher Hauptbahnhof amene helle Tag, devor s Alfred-Escher-Dänkmal und d Leitige vo de Trams.",
+      stationDay: "D Haupthalle vom Zürcher Hauptbahnhof: s Dach us Stahl und di hoche Fänschter mit Böge.",
       laneDay: "D Augustinergass i de Zürcher Altstadt: farbigi Hüüser mit Erker und Fahne, une Läde und Lüüt.",
       tramDay: "Es alts blau-wiisses Tram vo de Linie 6 i de Wiibärgstrass z Züri.",
       townHallDay: "D Halle im Zürcher Stadthuus: Süüle und Rundböge, vorne en runde Tisch.",
       townHallNight: "De Innehof vom Zürcher Stadthuus vo de Galerie uus: Arkade uf mehrere Stöck.",
+      badiDay: "D Badi Utoquai am Zürisee im Aabigliecht: di hölzige Badhüüser über em Wasser.",
+      bakeryDay: "Früsch bachni Butterzöpf näbenand uf emene Tisch.",
+      postDay: "D Fraumünsterposcht z Züri mit em Uhreturm, vo de Limmat us, devor Bäum i de Herbschtfarbe.",
+      courtyardDay: "De Innehof vo de Siedlig Erismannhof z Züri: Bäum, en Spielplatz und d Hüüser rundume.",
     },
   },
 
@@ -988,7 +994,7 @@ export const gsw: Dictionary = {
     title: "Wo du s ghörsch",
     lead: "D Schwiiz macht sehr vill Radio, Färnseh und Film uf Mundart, s meischte gratis. Nur seit niemert eim, was devo überhaupt Mundart isch — drum staht das da bi jedem Iitrag zerscht.",
     todayTitle: "Wänn du zwänzg Minute häsch",
-    todayShort: "Zwänzg Minute",
+    todayShort: "Drüü für hüt",
     todayBody:
       "Drü zum Aafange, morn anderi. Vo jedere Sorte eis, s sanfteschte zerscht, und alli laufed au usserhalb vo de Schwiiz — es Verzeichnis seit dir, was es git, und das isch nöd s gliiche wie z säge, was du jetzt söllsch mache.",
     diglossiaTitle: "D Helfti vo de Schwiizer Medie isch nöd Mundart",
@@ -1710,7 +1716,7 @@ export const gsw: Dictionary = {
       "price": "Zerscht d Franke, dänn d Rappe, ohni «und» dezwüsche: drüü Franke zwänzg isch 3.20. D Zähner höred uf -zg uf: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "E Frag mit «oder» wott eini vo de zwei Möglichkeite zrugg — nöd Ja oder Nei.",
       "yes-no": "Staht s Verb vorne (Händ Sie …? Sind Sie …? Bruuched Sie …?), isch es e Ja-Nei-Frag. Di passend Antwort faht mit Ja oder Nei aa — oder git genau das, wo gfragt isch.",
-      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis sii?» heisst «Darf es noch etwas sein?» — es Aagebot. Mer nimmt s aa oder seit Nei, mit emene merci.",
+      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis si?» heisst «Darf es noch etwas sein?» — es Aagebot. Mer nimmt s aa oder seit Nei, mit emene merci.",
       "request": "«Chönd Sie …?» und «Chasch du …?» sind vo de Form här Frage und gmeint als Bitte. D Antwort isch e Zuesag oder e Absag, kei Uskunft.",
       "question-word": "S Fragwort entscheidet: Wie, Wie lang, Wänn, Wo, Was, Wer, Weli. Los zerscht druf — d Antwort mues genau die Lugge fülle.",
       "past": "Züridütsch hät kei Präteritum. «war» heisst «isch gsi», «ging» heisst «isch gange», «sagte» heisst «hät gseit». Wer uf es «war» wartet, verpasst, dass es scho verbii isch.",
@@ -2075,7 +2081,7 @@ export const gsw: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — Pronomen, nöd Artikel",
-        rule: "Unbetonti Pronomen wärded chürzer: ihn → en, ihm → em, ihr → ere, es → s. Si hänked sich as Verb devor: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Unbetonti Pronomen wärded chürzer: ihn → en, ihm → em, ihr → ere, es → s. Si hänked sich as Verb devor: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "«en» isch da nöd «einen», sondern «ihn», und «em» nöd «dem», sondern «ihm». Wer drufabe es Nomen erwartet, wartet vergäbe — s Pronomen isch scho s ganze Objekt.",
       },
       participles: {
@@ -2523,11 +2529,79 @@ export const gsw: Dictionary = {
       },
       "indirect-no": {
         title: "Wänn Nei nöd Nei heisst",
-        scene: "Z Züri seit mer sälte diräkt Nei. «Das isch ächli schwierig» oder «Mer chönnt sich das überlegge» isch mängisch scho d Antwort, höflich verpackt — wer s wörtlich nimmt, wartet uf öppis, wo längscht gseit worde isch.",
+        scene: "Z Züri seit mer sälte diräkt Nei. «Das isch ächli schwirig» oder «Mer chönnt sich das überlegge» isch mängisch scho d Antwort, höflich verpackt — wer s wörtlich nimmt, wartet uf öppis, wo längscht gseit worde isch.",
       },
       buenzli: {
         title: "Mit eme Bünzli",
         scene: "«Bünzli» isch s Zürcher Wort für de Nachbar, wo d Husordnig kännt und sie durchsetzt — Wöschtag, Nachtrueh, Karton. Er meint s sälte bös. Wer sich rechtfertigt, verlüürt; wer merci seit und fragt, wo s staht, hät Rueh.",
+      },
+      "relative-phone": {
+        title: "D Familie am Telefon",
+        scene: "D Tochter lüt aa und fragt, wie s de Mueter gaht. Kei Gsicht, kei Geste, niemer redt langsamer — und was si ghört, isch alles, wo si vo dem Tag hät.",
+      },
+      "pain-detail": {
+        title: "Schmerze gnauer",
+        scene: "Wo gnau, wie s weh tuet, sit wänn, wie fescht. S Gspräch nach em erschte «Es tuet weh» — frage, und d Antwort verstah.",
+      },
+      "medication-round": {
+        title: "D Tablette-Rundi",
+        scene: "Am Bett, mit de Tablette i de Hand: Was isch das für eini, han ich die nöd scho gno, mues ich alli neh? Und de Morge, wo öpper kei wott.",
+      },
+      "first-day": {
+        title: "De erscht Tag im Heim",
+        scene: "Weles Zimmer, wo isch s Bad, wänn git s Znacht. Chlini Frage am erschte Tag — und hinder jedere staht di gross, öb mer da mues blibe.",
+      },
+      "washing-dressing": {
+        title: "Wäsche und Aalege",
+        scene: "D Sätz, bevor mer öpperem hilft: Dörf ich, isch es rächt eso, säged Sie, wänn ich söll ufhöre. Und was öpper seit, wo de letscht Chnopf sälber wott zuemache.",
+      },
+      "night-check": {
+        title: "D Rundi i de Nacht",
+        scene: "E Tür, wo am zwei ufgaht, isch zerscht en Schreck. Drum seit de erscht Satz, wer da isch. Dänn s chürzischt Gspräch vom Tag: wach, z warm, öppis ghört, schlächt träumt.",
+      },
+      "doctor-rounds": {
+        title: "Uf de Visite",
+        scene: "De Dokter fragt schnäll und uf Mundart, vo Kolleg zu Kollegin. D Antworte sind churzi Tatsache us de Nacht: schlächt gschlafe, Schmerze gha, am zähni öppis übercho.",
+      },
+      "at-the-door": {
+        title: "A de Huustüre",
+        scene: "De Mantel aa, d Handtäsche i de Hand, und d Tür isch zue: Si mues hei, de Zug fahrt grad, d Chind chömed am vieri vo de Schuel. Am Aabig isch es di gliich Unrueh im Gang — da isch es Mittag, und d Sätz gönd mit ere: in Garte, zu eme Kafi, und zrugg.",
+      },
+      pharmacy: {
+        title: "I de Apothek",
+        scene: "Was häsch, für wer, sit wänn — über d Theke, mit Lüüt hinder dir. Und dänn de Teil, wo niemer widerholt: wie oft, wie lang, und wänn doch zum Dokter.",
+      },
+      "post-office": {
+        title: "Uf de Poscht",
+        scene: "Es Päckli ufgä und eis abhole. Beidi Mal feschti Frage — wo ane, was isch dinne, händ Sie en Uuswiis — im Tempo vo öpperem, wo s de ganz Tag fragt.",
+      },
+      repair: {
+        title: "Öppis isch kaputt",
+        scene: "De Wasserhahne tropfet, d Heizig blibt chalt, und de Abwart mues es wüsse. Zerscht d Mäldig, dänn am nöchschte Tag d Antwort: was gflickt isch und was no gaht.",
+      },
+      bank: {
+        title: "Uf de Bank",
+        scene: "Es Konto ufmache: was si vo dir bruuched, was mit de Poscht chunt, wo du underschriibsch, was es choschtet. En Schalter, wo nüt dörf halb verstande blibe.",
+      },
+      coiffeur: {
+        title: "Bim Coiffeur",
+        scene: "Zwänzg Minute uf em Stuel, und jedi Frag gaht a de Spiegel. D Hälfti isch de Schnitt, di ander Hälfti s Gspräch näbezue — und das isch uf Mundart.",
+      },
+      bakery: {
+        title: "Bim Beck",
+        scene: "Di chürzischte Sätz vo de Stadt, und d Schlange ghört jede. Gipfeli, Weggli, Zopf — und Frage us zwei Wörter: am Stuck oder gschnitte, da oder zum Mitneh.",
+      },
+      "asking-the-way": {
+        title: "Nach em Wäg frage",
+        scene: "D Frag isch eifach und gaht i jedem Dütsch. D Antwort chunt uf Mundart, im Lauffe, mit ere Hand, wo irgendwo ane zeigt: graduus, bi de Ample links, über d Brugg.",
+      },
+      badi: {
+        title: "I de Badi",
+        scene: "A de Kasse Priis und Chäschtli. Dusse Lüüt, wo fraged, öb da no frei isch — und öpper, wo seit, was mer nöd dörf.",
+      },
+      verein: {
+        title: "En Aabig im Verein",
+        scene: "De erscht Aabig, und di erscht Regle chunt i de erschte Minute: Da seit mer sich du. Dänn: wänn, wie vill, und was du as Summerfescht mitbringsch.",
       },
     },
   },
@@ -2692,6 +2766,7 @@ export const gsw: Dictionary = {
     },
     start: "Jetzt aafange",
     notify: "Säg mer Bscheid",
+    more: "Meh erfahre",
     honest: "Die Lischte zeigt ois, weli Sprach mir als Nächschts boue sölled. Sie isch kes Verspräche und kei Wartelischte mit Termin.",
     form: {
       title: "Säg mer Bscheid",
@@ -2717,4 +2792,338 @@ export const gsw: Dictionary = {
   // account screens: the written standard is what a form is read in. One
   // text, so it is the German dictionary's and not a second copy of it.
   mail: de.mail,
+  // The dialects and languages area: the map, the comparison, the helper and
+  // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
+  dialects: {
+    title: "D Sprache und d Mundarte vo de Schwiiz",
+    lead: "Tipp uf es Gebiet: Jedi Mundart und jedi Landessprach hät ihri Site. D Heidi bringt dir hüt Züridütsch bii; di andere lernsch du da erkenne und verstah.",
+    map: {
+      label: "Charte vo de Schwiiz nach Sprachgebiet und Mundarte. Jedes Gebiet füert zu sinere Site.",
+      hint: "Tipp uf es Gebiet, zum sini Site uufmache.",
+      taught: "Das lernsch du da",
+      kindDialect: "Schwiizerdütschi Mundart",
+      kindLanguage: "Landessprach",
+      note: "Sprachgebiet nach Gmeinde: BFS-Typologie «Sprachgebiete 2020», Gmeindestand 1. Januar 2025. D Mundartgebiet folged da de Kantonsgränze, damit du dich zrächtfindsch; d Mundarte sälber mached das nöd. Bärn, Friburg, s Wallis und Graubünde händ meh als es Sprachgebiet.",
+      credit: "Gränze: ©swisstopo.",
+    },
+    language: {
+      back: "Alli Sprache und Mundarte",
+      todayTitle: "Was d Heidi hüt büütet",
+      todayBody: "Zum die Sprach lerne, gits na nüüt: kein Kurs, kei Üebige, kei Ufnahme.",
+      interface: {
+        fr: "Was es git: d Heidi sälber uf Französisch. D Siite lönd sich uf Französisch umstelle, du chasch Züridütsch also mit französische Erchlärige lerne.",
+        it: "Was es git: d Heidi sälber uf Italienisch. D Siite lönd sich uf Italienisch umstelle, du chasch Züridütsch also mit italienische Erchlärige lerne.",
+        rm: "Was es git: d Heidi sälber uf Rätoromanisch. D Siite lönd sich uf Rätoromanisch umstelle, du chasch Züridütsch also mit rätoromanische Erchlärige lerne.",
+      },
+      interfaceAction: {
+        fr: "D Heidi uf Französisch",
+        it: "D Heidi uf Italienisch",
+        rm: "D Heidi uf Rätoromanisch",
+      },
+      plannedTitle: "Was plant isch",
+      plannedBody: "Die Sprach isch planet — wie alles da für Lüt, wo i de Schwiiz läbed. Wänn, wüssed mer na nöd; drum staht da kes Datum. D Lischte une hilft entscheide, weli Sprach als Nächschts chunt.",
+      factsTitle: "I Zahle",
+      factMain: "{share} % vo de ständige Wohnbevölkerig nänned si als Hauptsprach (2023).",
+      factRegular: "{share} % vo de Bevölkerig ab 15 bruuched si regelmässig (2024).",
+      factRegion: "Zum Sprachgebiet zelt s BFS {communes} Gmeinde. Kantön: {cantons}.",
+      extra: {
+        fr: "D Sprachgränze gaht dur drüü Kantön: Bärn, Friburg und s Wallis händ Gmeinde uf beidne Siite.",
+        it: "Italienisch isch s Sprachgebiet vom Tessin und vo füfzäh Gmeinde z Graubünde: i de Region Moesa, im Bergell, z Poschiavo und z Brusio.",
+        rm: "Rätoromanisch hät föif Idiom mit eigener Schriftsprach: {idioms}. Sit {year} gits dezue e gmeinsami Schriftsprach, {standard}. D Charte zeigt d Gmeinde, wo s BFS zum rätoromanische Sprachgebiet zelt.",
+      },
+      whereTitle: "Wo mer s redt",
+      startTitle: "Hüt aafange",
+      startBody: "Du läbsch i de Dütschschwiiz oder ziesch ane? Dänn fang mit dem aa, wo s git.",
+      startAction: "Züridütsch aaluege",
+    },
+    areasKicker: "Erkenne",
+    areasTitle: "D Mundarte, wo dir begägned",
+    areasLead: "Du wohnsch z Züri, im Büro redt öpper Bärndütsch, im Radio lauft Basel, i de Ferie ghörsch du Walliserdütsch. Für jedi Mundart: wo mer si redt, a was dis Ohr si erkännt und was das fürs Verstah heisst.",
+    recognise: "A dem erkännsch du si",
+    zurichSays: "Züri: {form}",
+    referenceMark: "Das lernsch du da",
+    understand: "Verstah",
+    more: "Meh zu {area}",
+    listen: "Prüefti Hörquelle",
+    areas: {
+      zueriduetsch: {
+        where: "Im Kanton Züri, ohni s Wyland und s Rafzerfäld im Norde. Gmässe a de Bevölkerig vom Kanton di meischtgredti Mundart vo de Schwiiz.",
+        follow: "Das isch din Massstab: Was du bi de Heidi lernsch, ghörsch du da. Au im Kanton gits Underschied — z Winterthur tönt «nicht» andersch als am See.",
+      },
+      baerndueuetsch: {
+        where: "Im Bärner Mittelland. S Bärner Oberland redt andersch und ghört zum Höchstalemannische.",
+        follow: "Zwei Gwohnete erchläred vill: Es l vor eme Konsonant oder am Silbeänd wird u, und us nd wird ng. S Verb hät im Plural zwei Forme statt eini.",
+      },
+      baseldytsch: {
+        where: "I de Stadt Basel. S Baselbiet, s Fricktal und s Laufetal reded hochalemannisch wie s übrige Mittelland.",
+        follow: "Am Wortaafang staht k, wo Züri ch seit, und us em lange a isch es o worde. S hütige Baseldütsch hät sich em Hochalemannische vo de Umgäbig aagnäheret; s k isch blibe.",
+      },
+      innerschwyzertuetsch: {
+        where: "Typischs Luzärndütsch ghörsch du um Luzärn, Sämpach, Sursee und im Seetal. S Äntlibuech neigt zum Bärndütsche; Uri, Unterwalde und de gröscht Teil vo Schwyz sind höchstalemannisch.",
+        follow: "Los uf s offene o, wo Züri es langs a hät, und uf s i i de Pluraländige vom Verb.",
+      },
+      ostschwiizertuetsch: {
+        where: "Z Schaffhuuse, im Thurgau, i beide Appezäll und i grosse Teil vom Kanton St. Galle.",
+        follow: "De Wortschatz isch grösstenteils de gmeinschwiizerdütschi. Andersch sind d Vokal: es offes o fürs lange a, mängisch es e fürs i. Einzelni Wörter überrasched, zum Biispiil das für Butter.",
+      },
+      buendnerdueuetsch: {
+        where: "Im Churer Rhiital, vo Maiefäld bis Thusis. D Walser z Davos, im Prättigau und im Rhiiwald reded höchstalemannisch: en anderi Mundart im gliche Kanton.",
+        follow: "Chur tönt weich: k am Wortaafang statt ch, und d Ändige träged es a. Uf mehrere Atlascharte liit Chur genau uf enere Gränze — det lönd mer Fälder läär, statt z rate.",
+      },
+      wallisertitsch: {
+        where: "Im Oberwallis, öschtlich vo Siders. D Walserdörfer z Graubünde, im Tessin und z Norditalie gönd uf die Mundart zrugg.",
+        follow: "Nöd immer liecht z verstah, au für vili, wo mit ere andere schwiizerdütsche Mundart uufgwachse sind. Alti volli Ändige sind blibe, und s Verb hät im Plural drüü Forme.",
+      },
+    },
+    compareKicker: "Vergliiche",
+    compareTitle: "S gliche Wort, zwei Mundarte",
+    compareLead: "Wähl zwei Mundarte. Rot isch de Teil vom Wort, wo sich änderet — das isch de Luut, wo du druf lose muesch.",
+    pickLeft: "Erschti Mundart",
+    pickRight: "Zweiti Mundart",
+    colItem: "Hochdütsch",
+    same: "gliich",
+    notAttested: "nöd beleit",
+    also: "au",
+    tally: "Verschide: {different} · gliich: {same} · nöd beleit: {unknown}",
+    lesson: "Zürcher Form lerne",
+    sourceLabel: "Quelle",
+    details: "Quelle und Variante",
+    compareNote: "Jedi Form staht eso, wie ihri Quelle si schriibt; e verbindlichi Schriibig gits nöd. D Atlascharte zeiged d Erhebig vo 1939 bis 1958 — sither hät sich vor allem i de Städt mängs aagliche. Aaggä isch d Form am Bezugsort vo de Mundart.",
+    items: {
+      nicht: "«nicht»",
+      etwas: "«etwas»",
+      kind: "«Kind»",
+      hund: "«Hund»",
+      milch: "«Milch»",
+      geht: "«er geht»",
+      wir: "«wir»",
+      haben: "«wir haben»",
+      plural: "«wir · ihr · sie» (Verbändig)",
+      abend: "«Abend»",
+      butter: "«Butter»",
+      kartoffel: "«Kartoffel»",
+    },
+    notes: {
+      boundary: "Uf de Atlascharte liit de Bezugsort genau uf enere Gränze. S Fäld bliibt läär, statt dass mer e Site wähled.",
+      noSource: "Kei vo de Quelle, wo mer uufgmacht händ, nännt die Form.",
+      churPlural: "D Quelle sind sich nöd einig: Wikipedia beschriibt fürs Churer Rhiital ei einzigi Pluralform; uf de Atlascharte liit Chur uf de Linie zwüsched einere Form und zwoone.",
+      olderForm: "Um St. Galle ume zeigt de Atlas «hend». D Form ohni Umluut, «hand», isch di elter ostschwiizerischi und hüt am verbreitetschte im Rhiital.",
+      byVillage: "Vo Dorf zu Dorf verschide: Di zwei Täxtprobe us em Wallis händ je en anderi Form.",
+    },
+    hearKicker: "Iiordne",
+    hearTitle: "Weli Mundart ghör ich?",
+    hearLead: "Tipp d Forme aa, wo dir uufgfalle sind. D Heidi gränzt s Gebiet ii und zeigt dir, werum.",
+    hearEmpty: "Na nüüt gwählt. Ei Form langet für de Aafang.",
+    hearOne: "Das wiist uf {areas}.",
+    hearSeveral: "Das passt zu {areas}. E wiiteri Form gränzts ii.",
+    hearConflict: "Kei vo de Mundarte da passt zu allem. Villicht mischt d Person, oder si chunt us eme Gebiet, wo da fählt. Am meischte spricht für {areas}.",
+    hearZurich: "Züri bliibt möglich: Die Forme lernsch du im Kurs.",
+    hearWhy: "Werum",
+    hearReason: "«{form}» seit mer z: {areas}",
+    hearUnknown: "Nöd beleit für {areas} — das schlüsst si nöd uus.",
+    hearReset: "Zruggsetze",
+    hearNoAudio: "Ufnahme vo andere Mundarte macht d Heidi kei. Zum Aalose gits prüefti Sändige und Film.",
+    hearListen: "Zu de Hörquelle",
+    courseKicker: "Din Kurs",
+    courseTitle: "D Heidi lehrt ei Mundart, nöd alli",
+    courseBody: "Du lernsch Züridütsch, wil du e Mundart bruuchsch, wo du sicher bisch. Di andere söllsch du erkenne und verstah, nöd rede.",
+    courseMixed: "Drum mischt d Heidi nöd: De Kurs lehrt Zürcher Forme, und sini Prüefig zeichnet e Form us Bärn, Basel oder em Wallis als eini, wo nöd zürcherisch isch.",
+    courseAction: "Züridütsch üebe",
+    factsTitle: "Drüü Sache vorewäg",
+    allTitle: "Alli Mundartgebiet",
+    inCompare: "Im Vergliich mit Züri",
+    inCompareLead: "Di gliche Wörter da und z Züri. Rot isch, was sich änderet.",
+    inCompareAll: "Mit enere andere Mundart vergliiche",
+    sourcesNote: "Alli Quelle sind am {date} uufgmacht und gläse worde.",
+    nav: {
+      map: "Charte",
+      areas: "Mundarte",
+      compare: "Vergliich",
+      hear: "Weli Mundart?",
+      reader: "Nachricht",
+      all: "Alli Gebiet",
+    },
+  },
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Züridütsch läse",
+    lead: "Churzi Text, wo nüt mischled. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
+    note: "Züridütsch hät kei amtlichi Rächtschriibig, und im Netz staht vill durenand. Drum prüeft d Heidi jede Text Satz für Satz mit ere feschte Regle: kei hochdütschi Wortforme, kei Forme vo andere Dialäkt, und ei einzigi Schriibwiis. D Regle fangt nur, was si kännt. Bis jetzt hät niemer, wo Züridütsch redt, die Text für d Heidi gläse.",
+    listTitle: "D Text, di liechtischte zerscht",
+    facts: "{words} Wörter · {minutes} Min.",
+    state: {
+      new: "Nöi",
+      read: "Gläse",
+      due: "Nomal läse",
+    },
+    origin: {
+      situation: "Us de Heidi ire Situatione",
+      source: "{work}",
+      machine: "Vo de Maschine gschribe",
+    },
+    hint: "Tipp uf es Wort.",
+    noMeaning: "No kei Erklärig",
+    vocabulary: "Im Wortschatz",
+    wholeLine: "De ganz Satz",
+    you: "Du",
+    toQuestions: "Zu de Frage",
+    progress: "Frag {n} vo {total}",
+    textStep: "Text",
+    ask: {
+      where: "Wo bisch du i dem Text?",
+      line: "Was heisst de Satz?",
+      word: "Was heisst das Wort da?",
+    },
+    machineQuestions: "D Frage hät e Maschine gschribe.",
+    next: "Wiiter",
+    provenance: {
+      situation: "Ziile us de Situation «{title}».",
+      source: "Us «{page}», {work}, Fassig {revision}.",
+      authors: "Autorinne und Autore",
+      licence: "Lizänz {licence}",
+      excerpt: "Uuszug: Sätz dezwüsched sind wegglah, keine isch gänderet.",
+      verbatim: "Unveränderet übernah.",
+      unreviewed: "Bis jetzt hät niemer, wo Züridütsch redt, de Text für d Heidi gläse.",
+    },
+    ending: {
+      kicker: "Gläse",
+      score: "{right} vo {of} Frage richtig",
+      words: {
+        one: "{n} Wort Züridütsch gläse.",
+        few: "{n} Wörter Züridütsch gläse.",
+        many: "{n} Wörter Züridütsch gläse.",
+        other: "{n} Wörter Züridütsch gläse.",
+      },
+      comeBack: {
+        one: "De Text chunt i {n} Tag wider.",
+        few: "De Text chunt i {n} Täg wider.",
+        many: "De Text chunt i {n} Täg wider.",
+        other: "De Text chunt i {n} Täg wider.",
+      },
+      next: "Als Nöchschts",
+      nextText: "Nöchschte Text",
+      toSituation: "Zur Situation",
+      toList: "Alli Text",
+      allRead: "Du häsch alli Text gläse. Si chömed wider, wänn s Ziit isch.",
+    },
+    home: "Text läse",
+    map: {
+      one: "{n} Text gläse",
+      few: "{n} Text gläse",
+      many: "{n} Text gläse",
+      other: "{n} Text gläse",
+    },
+    mapOf: "vo {total}",
+    mapStart: "{total} churzi Text, di eifachschte zerscht",
+    handover: {
+      title: "Zum Läse",
+      body: "Di gliich Situation als Text, mit Frage.",
+    },
+    gate: {
+      title: "Woher d Text chömed",
+      harvest: "Am {date} hät d Heidi {read} vo de {pages} Siite vo de alemannische Wikipedia gläse, wo ihri Schriiber als Züridütsch kännzeichned: {sentences} Sätz. {clean} devo sind ohni Befund dur d Prüefig cho. I {spelling} Sätz isch mindeschtens es Wort andersch gschribe als bi de Heidi, öppe «gsii» statt «gsi» – das isch kein Fähler, nur e anderi Schriibwiis. I {standard} Sätz staht e hochdütschi Form, i {dialect} d Form vomene andere Dialäkt.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en See im Zürcher Oberland: wo er liit, wie gross er isch und wie er zuegfrore isch", "Um de Zürisee und sini Schiff", "Um es nöis Dorf am See"],
+          },
+          {
+            q: "Was isch im Winter 2006 gsi?",
+            options: ["De See isch zuegfrore gsi, und Tuusigi sind uf s Iis", "De See isch übers Ufer cho", "Mer hät s Bade im See verbote"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en chliine, subere See mit ere Badi", "Um en grosse See mit vill Schiff", "Um en Fluss, wo dur Züri flüüsst"],
+          },
+          {
+            q: "Wie tüüf isch de See?",
+            options: ["Höchschtens öppe 6,7 Meter", "Öppe 12 Meter", "Öppe 67 Meter"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en Platz z Züri-Altstette, de Märt und d Läde rundume", "Um e Chile uf eme Hügel", "Um en Bahnhof und sini Züg"],
+          },
+          {
+            q: "Wänn isch uf em Lindeplatz Märt?",
+            options: ["Am Mittwuch und am Samschtig", "Jede Tag ab de sächse", "Nur am Sunntig"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um e Schuel für Buebe, wo s ab 1845 inere Villa gä hät", "Um e Villa, wo 1845 abbrännt isch", "Um e Familie, wo uf Ängland zoge isch"],
+          },
+          {
+            q: "Woher sind d Chind cho?",
+            options: ["Us vilne Länder, zum Biispil us Italie, Ängland und Russland", "Nur us em Dorf", "Nur us de Stadt Züri"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um e Villa am Zürisee, wo usgseht wie es Schloss", "Um es Hotel mit eme grosse Park", "Um e Fabrik am Zürisee"],
+          },
+          {
+            q: "Wie isch es hüt?",
+            options: ["De Park isch öffentlich, d Villa isch vermietet", "D Villa isch es Museum", "Villa und Park sind zue"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um es chliises Kino z Mänidorf am Zürisee", "Um es Theater z Züri", "Um es Restaurant am See"],
+          },
+          {
+            q: "Was git s im Spaatsummer?",
+            options: ["Es Filmfäscht", "En Filmclub für Chind", "Es nöis Kino"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en Lehrer vom Zürisee, wo über de See gschribe hät", "Um en Maler us Stäfe", "Um en Pfarrer z Chüsnacht"],
+          },
+          {
+            q: "Über was schriibt er gschickt?",
+            options: ["Über d Stimig am Wasser, d Seelandschaft", "Über s Läbe i de Stadt", "Über Schuele und Lehrer"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um es Chloschter, wo vill Pilger anegönd", "Um en Wanderwäg ohni Ziil", "Um e Bibliothek z Züri"],
+          },
+          {
+            q: "Was isch 1798 passiert?",
+            options: ["D Franzose sind cho, und alli Bewohner vom Chloschter sind gflüchtet", "S Chloschter isch gründet worde", "D Bibliothek isch renoviert worde"],
+          },
+        ],
+      },
+    },
+  },
 };

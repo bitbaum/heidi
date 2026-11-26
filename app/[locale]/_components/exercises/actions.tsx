@@ -47,7 +47,7 @@ export function Actions({
  * Full width on a phone, where the bar is the thumb's; their own width above.
  */
 export const PRIMARY =
-  "min-h-12 flex-1 rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none";
+  "min-h-12 flex-1 rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90 disabled:cursor-not-allowed disabled:bg-surface-sunk disabled:text-fg-muted disabled:hover:opacity-100 sm:flex-none";
 export const SECONDARY =
   "min-h-12 flex-1 rounded-control border border-border-strong px-5 font-medium text-fg-primary hover:bg-surface-raised sm:flex-none";
 export const QUIET = "min-h-12 rounded-control px-4 text-sm text-fg-muted hover:text-fg-primary";

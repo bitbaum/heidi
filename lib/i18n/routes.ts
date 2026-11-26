@@ -28,6 +28,7 @@ export type RouteKey =
   | "vocabulary"
   | "languages"
   | "situations"
+  | "reading"
   | "grammar"
   | "method"
   | "technology"
@@ -159,6 +160,11 @@ export const ROUTES: readonly Route[] = [
   // a real search by a real person with a shift tomorrow, and it currently has
   // no good answer anywhere.
   { key: "situations", segment: "situations", group: "learn", indexed: true, priority: 0.75 },
+  // Beside the situations, because it is the same lines read rather than
+  // heard, and then prose by people who write the dialect. Indexed: «Zürich-
+  // deutsch lesen» has no good answer, since most of what is online mixes
+  // spellings and nobody says so.
+  { key: "reading", segment: "reading", group: "learn", indexed: true, priority: 0.7 },
   // `learn` is the material itself. You reach for these mid-conversation when
   // an answer turned on something you did not know, AND you read them straight
   // through — which is why "look up" was the wrong word for the whole group.

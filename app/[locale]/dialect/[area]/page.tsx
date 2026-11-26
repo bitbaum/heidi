@@ -6,13 +6,20 @@ import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/local
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { LISTENING_SOURCES } from "@/lib/listening/sources";
-import { branchSiblings, nearestRecognised, neighboursOf } from "@/lib/variety/neighbours";
+import { nearestRecognised } from "@/lib/variety/neighbours";
 import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS } from "@/lib/i18n/locales";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { ListeningRow } from "../../_components/listening/listening-row";
 import { Shell } from "../../_components/shell/page-shell";
 import { SourceList } from "../../_components/shared/source-list";
+import { AreaHeader } from "../../_components/dialect/area-header";
+import { AreaCompared } from "../../_components/dialect/area-compared";
+import { AreaAround } from "../../_components/dialect/area-around";
+import { CELLS, PROFILE_SOURCES } from "@/lib/dialects/register";
+import { isCompared } from "@/lib/dialects/compare";
+import { MAP_AREAS } from "@/lib/geo/language-areas";
+import type { MapShapeId } from "@/lib/geo/language-map";
 import { pageMetadata } from "@/lib/config/seo";
 
 /**
@@ -84,14 +91,24 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
   // From the projection, not the pack. A page reaching for `VARIETY` is what
   // `display.test.ts` refuses, and rightly: the projection exists so a
   // component cannot accidentally render a field of English prose.
-  const sources = area.sources.filter((s): s is SourceId => s in SOURCES);
+  const T = dict.dialects;
+  const compared = isCompared(area.id);
+  const onMap = (MAP_AREAS.some((a) => a.id === area.id) ? area.id : undefined) as MapShapeId;
+  // Its literature, and — where the register compares it — what its profile
+  // and its cells were read in.
+  const sources = [
+    ...new Set(
+      [
+        ...area.sources,
+        ...(compared ? [...(PROFILE_SOURCES[area.id] ?? []), ...CELLS.filter((c) => c.dialect === area.id).flatMap((c) => c.sources.map((s) => s.id))] : []),
+      ].filter((s): s is SourceId => s in SOURCES),
+    ),
+  ];
 
   /**
    * Derived, not asserted. See `lib/variety/neighbours.ts` — nothing here is a
    * new claim about any dialect, only arithmetic over the pack's own data.
    */
-  const neighbours = neighboursOf(area, DISPLAY.areas);
-  const siblings = branchSiblings(area, DISPLAY.areas);
   const nearest = area.marks.length === 0 ? nearestRecognised(area, DISPLAY.areas) : undefined;
 
   /**
@@ -120,34 +137,25 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
 
   return (
     <Shell>
-      <header className="-mx-5 bg-hide px-5 py-10 sm:-mx-8 sm:px-8 sm:py-12">
-        <Link
-          href={href(locale, "dialect")}
-          className="font-mono text-caption uppercase tracking-caps text-link hover:text-accent"
-        >
-          ← {t.backToAll}
-        </Link>
-        <h1
-          lang={DISPLAY.tag}
-          className="mt-3 font-heading text-title font-semibold leading-[1.1] tracking-display text-fg-primary"
-        >
-          {area.endonym}
-        </h1>
-        <p className="mt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">
-          {t.cantons}: {area.cantons.join(" · ")} · {area.town}
-        </p>
+      <AreaHeader
+        locale={locale}
+        back={{ href: href(locale, "dialect"), label: t.backToAll }}
+        kicker={T.map.kindDialect}
+        title={area.endonym}
+        titleLang={DISPLAY.tag}
+        lead={compared ? T.areas[area.id as keyof typeof T.areas].where : undefined}
+        facts={[`${t.cantons}: ${area.cantons.join(" · ")} · ${area.town}`]}
+        selected={onMap}
+        map={T.map}
+      >
         {area.taught && (
-          <p className="mt-3 inline-block rounded-control bg-action px-3 py-1 text-sm font-medium text-on-action">
-            {t.taught}
-          </p>
+          <p className="mb-0 inline-block rounded-control bg-action px-3 py-1 text-sm font-medium text-on-action">{t.taught}</p>
         )}
-      </header>
+      </AreaHeader>
 
-      {/* WHAT KIND OF DIALECT THIS IS, before what marks it out. A reader who
-          does not yet know that Alemannic has three branches cannot do
-          anything with a list of forms; knowing that Basel is the one place
-          that kept its `k` makes the whole map legible at once. */}
-      <section aria-labelledby="branch" className="border-t border-border-subtle pt-10">
+      {compared && <AreaCompared id={area.id} name={area.endonym} locale={locale} T={T} />}
+
+      <section aria-labelledby="branch" className={compared ? "mt-12 border-t border-border-subtle pt-10" : "pt-10"}>
         <h2
           id="branch"
           className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
@@ -194,9 +202,9 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
         )}
       </section>
 
-      <section aria-labelledby="hear" className="mt-12 border-t border-border-subtle pt-10">
+      <section id="hear" aria-labelledby="hear-heading" className="mt-12 scroll-mt-anchor border-t border-border-subtle pt-10">
         <h2
-          id="hear"
+          id="hear-heading"
           className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
         >
           {t.hearTitle}
@@ -272,72 +280,8 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
         )}
       </section>
 
-      {/*
-        WHERE THIS SITS AMONG THE OTHERS — computed, not claimed.
-
-        The pages were reported as too thin, and the honest reason for the
-        thinnest of them is that we have no verified Walliser forms. The
-        temptation that creates is to write plausible dialect facts and cite
-        the atlas generally, which is the one thing this product must not do.
-
-        So every number and every name below is derived from data the pack
-        already vouches for: the branch, the cantons, the reference town. More
-        page, no new assertions. `neighbours.ts` makes the case at length.
-      */}
-      <section aria-labelledby="around" className="mt-12 border-t border-border-subtle pt-10">
-        <h2
-          id="around"
-          className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
-        >
-          {t.aroundTitle}
-        </h2>
-        <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.aroundLead}</p>
-
-        <div className="grid grid-cols-safe gap-x-10 gap-y-8 sm:grid-cols-2">
-          <div className="min-w-0">
-            <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.nearestTitle}</h3>
-            <ul className="mt-3 flex flex-col gap-1">
-              {neighbours.map((neighbour) => (
-                <li key={neighbour.area.id}>
-                  <Link
-                    href={`${href(locale, "dialect")}/${neighbour.area.id}`}
-                    className="inline-flex min-h-11 items-center gap-2 wrap-anywhere text-sm text-link underline underline-offset-4 hover:text-accent"
-                  >
-                    {neighbour.area.endonym}
-                    <span className="font-mono text-caption text-fg-muted no-underline">
-                      {fill(t.kmAway, { km: num(neighbour.km) })}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* NEAR AND RELATED ARE DIFFERENT ANSWERS, and the page keeps them
-              apart on purpose: Wallisertitsch is a long way from Glarus and
-              shares its branch, Aargau is close to Zurich and shares its
-              branch. Collapsing the two columns would be telling a learner
-              that geography is dialectology. */}
-          {siblings.length > 0 && (
-            <div className="min-w-0">
-              <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.siblingsTitle}</h3>
-              <ul className="mt-3 flex flex-col gap-1">
-                {siblings.map((sibling) => (
-                  <li key={sibling.id}>
-                    <Link
-                      href={`${href(locale, "dialect")}/${sibling.id}`}
-                      className="inline-flex min-h-11 items-center wrap-anywhere text-sm text-link underline underline-offset-4 hover:text-accent"
-                    >
-                      {sibling.endonym}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </section>
+      <AreaAround area={area} locale={locale} t={t} />
       <SourceList locale={locale} title={t.sourcesTitle} ids={sources} className="mt-12 border-t border-border-subtle pt-8" />
-</Shell>
+    </Shell>
   );
 }

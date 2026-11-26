@@ -39,6 +39,8 @@ export function PageHeader({
   lang,
   measure = "20ch",
   children,
+  aside,
+  asideId,
 }: {
   eyebrow?: string;
   title: string;
@@ -50,9 +52,17 @@ export function PageHeader({
   /** How wide the title may run before it wraps. */
   measure?: "20ch" | "24ch";
   children?: React.ReactNode;
+  /**
+   * What the page is FOR, set beside the title from `lg` (under it on a
+   * phone): the dialect area's map, which sat below the fold of a 900px
+   * laptop screen when it came after the header.
+   */
+  aside?: React.ReactNode;
+  /** An anchor for the aside, so a section rail can point at it. */
+  asideId?: string;
 }) {
-  return (
-    <header className="border-b border-border-subtle py-14 sm:py-20">
+  const text = (
+    <>
       {/* The eyebrow is never `lang`-tagged: it comes from the navigation
           dictionary and is therefore always in the reader's own language,
           even on a page whose body is not. */}
@@ -74,6 +84,21 @@ export function PageHeader({
         </p>
       )}
       {children && <div className="mt-6">{children}</div>}
+    </>
+  );
+  if (aside) {
+    return (
+      <header className="grid grid-cols-safe gap-10 border-b border-border-subtle py-14 sm:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 lg:py-12">
+        <div className="min-w-0">{text}</div>
+        <div id={asideId} className="min-w-0 scroll-mt-anchor">
+          {aside}
+        </div>
+      </header>
+    );
+  }
+  return (
+    <header className="border-b border-border-subtle py-14 sm:py-20">
+      {text}
     </header>
   );
 }

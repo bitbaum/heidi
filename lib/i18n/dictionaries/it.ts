@@ -30,6 +30,7 @@ export const it: Dictionary = {
     changelog: "Registro delle modifiche",
     vocabulary: "Lessico",
     situations: "Situazioni",
+    reading: "Leggere",
     method: "Metodo",
     technology: "Tecnologia",
     contribute: "Partecipare",
@@ -65,6 +66,7 @@ export const it: Dictionary = {
       home: "La pagina iniziale",
       chat: "Incollare un messaggio, farselo spiegare, rispondere",
       situations: "Frasi vere dalla vita quotidiana, dal lavoro e dalla cura",
+      reading: "Testi che non mescolano niente",
       grammar: "Le regole che si sentono ma non si conoscono",
       dialect: "Zurigo, Berna, Basilea, Vallese e gli altri",
       vocabulary: "Le parole che si sentono a pranzo",
@@ -147,7 +149,7 @@ export const it: Dictionary = {
           solution: "La scena in Comune raccoglie le domande che vi si fanno ogni giorno, con il tedesco accanto. Esercitale in pochi minuti sul telefono, senza account.",
         },
         indirectNo: {
-          problem: "«Il mio collega ha detto “Das isch ächli schwierig”, e io ho aspettato un sì.»",
+          problem: "«Il mio collega ha detto “Das isch ächli schwirig”, e io ho aspettato un sì.»",
           solution: "A Zurigo raramente si dice no apertamente. Questa scena raccoglie le formule cortesi dietro cui spesso se ne nasconde uno, perché tu senta quando la risposta forse è già stata data.",
         },
         theSwitch: {
@@ -739,6 +741,7 @@ export const it: Dictionary = {
       requestCounts: "Contatori contro gli abusi",
       practiceTest: "Un test in corso, per riprenderlo dopo un ricaricamento",
       situationRun: "Una situazione iniziata, per riprenderla dal punto in cui l’hai lasciata",
+      readingLog: "Quali testi hai letto e quante risposte giuste alle loro domande",
       voiceSettings: "Le tue impostazioni di lettura ad alta voce e di correzione (attivo o no, velocità, quanto severa)",
     },
     hostingTitle: "Dove si trova il server",
@@ -772,19 +775,22 @@ export const it: Dictionary = {
       lauterbrunnenDay: "La valle di Lauterbrunnen vista da Wengen: un fondovalle verde tra alte pareti di roccia e, dietro, cime innevate.",
       alpsStars: "Cime alpine innevate di notte sotto un cielo pieno di stelle.",
       limmatNight: "Zurigo in una sera d’inverno: le case illuminate della città vecchia lungo la Limmat.",
-      lakeDay: "Il lago di Zurigo in un giorno d’autunno, con l’Uetliberg sull’altra riva.",
-      lakeDawn: "L’alba sul lago di Zurigo: barche e boe nel porto di Enge davanti a un orizzonte arancione.",
+      lakeDay: "Il lago di Zurigo la sera, dietro le Alpi glaronesi nell’ultima luce, barche a vela sull’acqua.",
       silsDay: "Il lago di Sils in Engadina: due barche blu sulla riva, nuvole e montagne si riflettono nell’acqua.",
       silsDusk: "Il lago di Sils al crepuscolo: un albero spoglio, solo, in controluce davanti alle montagne.",
       aletschDay: "Il ghiacciaio dell’Aletsch dall’Eggishorn: il fiume di ghiaccio scende in curva tra le montagne.",
-      alpsNight: "Il cielo notturno sopra le Alpi svizzere: la Via Lattea dietro nuvole sottili.",
+      alpsNight: "Una sdraio di legno presso la capanna Blüemlisalp, dietro un ghiacciaio e le cime sotto un cielo pieno di stelle.",
       matterhornDusk: "Il Cervino al tramonto, riflesso nello Stellisee.",
       matterhornNight: "Il Cervino di notte: la Via Lattea sopra la cima, entrambi riflessi nello Stellisee.",
-      stationDay: "La stazione centrale di Zurigo in una giornata limpida, davanti il monumento ad Alfred Escher e i fili dei tram.",
+      stationDay: "L’atrio della stazione centrale di Zurigo: il tetto in acciaio e le alte finestre ad arco.",
       laneDay: "L’Augustinergasse nel centro storico di Zurigo: case colorate con bovindi e bandiere, sotto negozi e passanti.",
       tramDay: "Un vecchio tram bianco e blu della linea 6 nella Weinbergstrasse a Zurigo.",
       townHallDay: "L’atrio dello Stadthaus di Zurigo: colonne e archi a tutto sesto, in primo piano un tavolo rotondo.",
       townHallNight: "Il cortile interno dello Stadthaus di Zurigo visto dalla galleria: arcate su più piani.",
+      badiDay: "Il bagno Utoquai sul lago di Zurigo nella luce della sera: le cabine di legno sopra l’acqua.",
+      bakeryDay: "Trecce al burro appena sfornate, una accanto all’altra su un tavolo.",
+      postDay: "La posta del Fraumünster a Zurigo con la torre dell’orologio, vista dalla Limmat, davanti alberi dai colori d’autunno.",
+      courtyardDay: "Il cortile del complesso residenziale Erismannhof a Zurigo: alberi, un parco giochi e le case tutt’intorno.",
     },
   },
 
@@ -964,7 +970,7 @@ export const it: Dictionary = {
     title: "Dove sentirlo",
     lead: "La Svizzera produce moltissima radio, televisione e cinema in dialetto, in gran parte gratis. Solo che a chi impara nessuno dice che cosa sia davvero dialetto — perciò qui è la prima cosa indicata per ogni voce.",
     todayTitle: "Se hai venti minuti",
-    todayShort: "Venti minuti",
+    todayShort: "Tre per oggi",
     todayBody:
       "Tre per cominciare, domani altri. Uno per genere, il più dolce per primo, e tutti si vedono anche fuori dalla Svizzera — un catalogo ti dice che cosa esiste, che non è lo stesso che dirti che cosa fare adesso.",
     diglossiaTitle: "Metà dei media svizzeri non è in dialetto",
@@ -1690,7 +1696,7 @@ export const it: Dictionary = {
       "price": "Prima i franchi, poi i centesimi, senza «und» in mezzo: drüü Franke zwänzg fa 3.20. Le decine finiscono in -zg: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "Una domanda con «oder» vuole indietro una delle due possibilità — non un sì o un no.",
       "yes-no": "Se il verbo viene per primo (Händ Sie …? Sind Sie …? Bruuched Sie …?), è una domanda sì/no. La risposta giusta comincia con Ja o Nei — oppure dà esattamente ciò che è chiesto.",
-      "offer": "«Wänd Sie …?» è «Möchten Sie …?», «Dörf s no öppis sii?» è «Darf es noch etwas sein?» — un'offerta. Si accetta o si rifiuta, con un merci.",
+      "offer": "«Wänd Sie …?» è «Möchten Sie …?», «Dörf s no öppis si?» è «Darf es noch etwas sein?» — un'offerta. Si accetta o si rifiuta, con un merci.",
       "request": "«Chönd Sie …?» e «Chasch du …?» sono domande nella forma e richieste nel senso. Si risponde accettando o rifiutando, non con un'informazione.",
       "question-word": "Decide la parola interrogativa: Wie (come), Wie lang (quanto tempo), Wänn (quando), Wo (dove), Was (che cosa), Wer (chi), Weli (quale). Ascoltala per prima — la risposta deve riempire esattamente quel vuoto.",
       "past": "Lo zurighese non ha il preterito. «war» si dice «isch gsi», «ging» «isch gange», «sagte» «hät gseit». Chi aspetta un «war» non si accorge che è già passato.",
@@ -2055,7 +2061,7 @@ export const it: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — pronomi che sembrano articoli",
-        rule: "I pronomi atoni si accorciano: ihn → en, ihm → em, ihr (dativo) → ere, es → s. Si appoggiano al verbo che li precede: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "I pronomi atoni si accorciano: ihn → en, ihm → em, ihr (dativo) → ere, es → s. Si appoggiano al verbo che li precede: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Qui «en» non è «einen» (un), ma «ihn» (lo), ed «em» non è «dem», ma «ihm» (gli). Chi aspetta un nome dopo, aspetta invano — il pronome è già tutto l'oggetto.",
       },
       participles: {
@@ -2503,11 +2509,79 @@ export const it: Dictionary = {
       },
       "indirect-no": {
         title: "Quando no non suona come no",
-        scene: "A Zurigo si rifiuta di rado in modo diretto. «Das isch ächli schwierig» o «Mer chönnt sich das überlegge» spesso è già la risposta, confezionata con cortesia — chi la prende alla lettera aspetta qualcosa che è già stato detto.",
+        scene: "A Zurigo si rifiuta di rado in modo diretto. «Das isch ächli schwirig» o «Mer chönnt sich das überlegge» spesso è già la risposta, confezionata con cortesia — chi la prende alla lettera aspetta qualcosa che è già stato detto.",
       },
       buenzli: {
         title: "Con un Bünzli",
         scene: "«Bünzli» è la parola zurighese per il vicino che conosce il regolamento della casa e lo fa rispettare — giorno del bucato, silenzio notturno, cartone. Raramente è cattiveria. Chi si giustifica perde; chi ringrazia e chiede dove sta scritto ha pace.",
+      },
+      "relative-phone": {
+        title: "Un familiare al telefono",
+        scene: "La figlia chiama e chiede come sta la madre. Nessun volto, nessun gesto, nessuno rallenta — e quello che sente è tutto ciò che ha di questa giornata.",
+      },
+      "pain-detail": {
+        title: "Il dolore, più in dettaglio",
+        scene: "Dove esattamente, che sensazione, da quando, quanto forte. La conversazione dopo il primo «fa male»: chiedere, e capire la risposta.",
+      },
+      "medication-round": {
+        title: "Il giro dei medicamenti",
+        scene: "Al letto, con le pastiglie in mano: qual è questa, non l'ho già presa, devo prenderle tutte? E la mattina in cui qualcuno non ne vuole.",
+      },
+      "first-day": {
+        title: "Il primo giorno in casa di cura",
+        scene: "Quale camera, dov'è il bagno, a che ora c'è la cena. Piccole domande il primo giorno — e dietro ognuna quella grande: se bisogna restare qui.",
+      },
+      "washing-dressing": {
+        title: "Lavarsi e vestirsi",
+        scene: "Le frasi dette prima che una mano tocchi qualcuno: posso, va bene così, mi dica quando smettere. E quello che dice chi vuole chiudere l'ultimo bottone da sé.",
+      },
+      "night-check": {
+        title: "Il giro di notte",
+        scene: "Una porta che si apre alle due è prima di tutto uno spavento. Perciò la prima frase dice chi c'è. Poi la conversazione più breve della giornata: sveglio, troppo caldo, un rumore, un brutto sogno.",
+      },
+      "doctor-rounds": {
+        title: "Durante la visita medica",
+        scene: "Il medico chiede in fretta e in dialetto, da collega a collega. Le risposte sono brevi fatti della notte: dormito male, avuto dolori, ricevuto qualcosa alle dieci.",
+      },
+      "at-the-door": {
+        title: "Alla porta d’ingresso",
+        scene: "Cappotto addosso, borsetta in mano, e la porta è chiusa: deve tornare a casa, il treno parte subito, i bambini tornano da scuola alle quattro. La sera è la stessa inquietudine in un corridoio — qui è mezzogiorno, e le frasi vanno con lei: in giardino, a un caffè, e indietro.",
+      },
+      pharmacy: {
+        title: "In farmacia",
+        scene: "Che cos'hai, per chi, da quando — al banco, con gente dietro di te. Poi la parte che nessuno ripete: quante volte, per quanto tempo, e quando andare comunque dal medico.",
+      },
+      "post-office": {
+        title: "Alla posta",
+        scene: "Spedire un pacco e ritirarne uno. Ogni volta domande fisse — per dove, che cosa c'è dentro, ha un documento — al ritmo di chi le fa tutto il giorno.",
+      },
+      repair: {
+        title: "Qualcosa è rotto",
+        scene: "Il rubinetto gocciola, il riscaldamento resta freddo, e bisogna dirlo al custode. Prima la segnalazione, poi il giorno dopo la risposta: che cosa è riparato e che cosa richiede ancora tempo.",
+      },
+      bank: {
+        title: "In banca",
+        scene: "Aprire un conto: che cosa serve da te, che cosa arriva per posta, dove firmi, quanto costa. Uno sportello dove niente deve restare capito a metà.",
+      },
+      coiffeur: {
+        title: "Dal parrucchiere",
+        scene: "Venti minuti sulla sedia, e ogni domanda va allo specchio. Metà è il taglio, l'altra metà la chiacchiera — e quella è in dialetto.",
+      },
+      bakery: {
+        title: "In panetteria",
+        scene: "Le frasi più corte della città, e la fila le sente tutte. Gipfeli, Weggli, Zopf — e domande di due parole: intero o a fette, qui o da portare via.",
+      },
+      "asking-the-way": {
+        title: "Chiedere la strada",
+        scene: "La domanda è facile e va bene in qualsiasi tedesco. La risposta arriva in dialetto, camminando, con una mano che indica da qualche parte: dritto, a sinistra al semaforo, oltre il ponte.",
+      },
+      badi: {
+        title: "Alla Badi",
+        scene: "Alla cassa prezzi e armadietti. Sul prato sconosciuti che chiedono se qui è libero — e un bagnino che dice che cosa non si può fare.",
+      },
+      verein: {
+        title: "Una sera in società",
+        scene: "La prima sera, e la prima regola arriva nel primo minuto: qui ci si dà tutti del tu. Poi: quando, quanto costa, e che cosa porti alla festa d'estate.",
       },
     },
   },
@@ -2672,6 +2746,7 @@ export const it: Dictionary = {
     },
     start: "Iniziare ora",
     notify: "Avvisami",
+    more: "Scopri di più",
     honest: "Questa lista ci mostra quale lingua costruire dopo. Non è una promessa e non è una lista d’attesa con una data.",
     form: {
       title: "Avvisami",
@@ -2757,6 +2832,340 @@ export const it: Dictionary = {
       expires: "Il link vale sette giorni.",
       ignore: "Se non eri tu, non fare nulla: senza conferma la richiesta non conta e non ti scriviamo più.",
       reason: "Questo indirizzo è stato inserito su {site} sotto «Avvisami».",
+    },
+  },
+  // The dialects and languages area: the map, the comparison, the helper and
+  // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
+  dialects: {
+    title: "Le lingue e i dialetti della Svizzera",
+    lead: "Tocca una zona: ogni dialetto e ogni lingua nazionale ha la sua pagina. Oggi Heidi insegna lo zurighese; qui impari a riconoscere e a capire gli altri.",
+    map: {
+      label: "Carta della Svizzera per regione linguistica e per dialetto. Ogni zona porta alla sua pagina.",
+      hint: "Tocca una zona per aprire la sua pagina.",
+      taught: "Quello che impari qui",
+      kindDialect: "Dialetto svizzero tedesco",
+      kindLanguage: "Lingua nazionale",
+      note: "Regioni linguistiche per comune: tipologia UST «Sprachgebiete 2020», stato dei comuni al 1° gennaio 2025. Qui le aree dialettali seguono i confini cantonali perché tu possa orientarti; i dialetti no. Berna, Friburgo, il Vallese e i Grigioni hanno più di una regione linguistica.",
+      credit: "Confini: ©swisstopo.",
+    },
+    language: {
+      back: "Tutte le lingue e tutti i dialetti",
+      todayTitle: "Che cosa offre Heidi oggi",
+      todayBody: "Per imparare questa lingua non c'è ancora niente: nessun corso, nessun esercizio, nessuna registrazione.",
+      interface: {
+        fr: "Che cosa c'è: Heidi stessa in francese. Il sito si può mettere in francese, quindi si può imparare lo zurighese con spiegazioni in francese.",
+        it: "Che cosa c'è: Heidi stessa in italiano. Il sito si può mettere in italiano, quindi puoi imparare lo zurighese con spiegazioni in italiano.",
+        rm: "Che cosa c'è: Heidi stessa in romancio. Il sito si può mettere in romancio, quindi si può imparare lo zurighese con spiegazioni in romancio.",
+      },
+      interfaceAction: {
+        fr: "Heidi in francese",
+        it: "Heidi in italiano",
+        rm: "Heidi in romancio",
+      },
+      plannedTitle: "Che cosa è previsto",
+      plannedBody: "Questa lingua è prevista — come tutto qui, per chi vive in Svizzera. Non sappiamo ancora quando; per questo qui non c'è una data. La lista qui sotto aiuta a decidere quale lingua viene dopo.",
+      factsTitle: "In cifre",
+      factMain: "Il {share} % della popolazione residente permanente la indica come lingua principale (2023).",
+      factRegular: "Il {share} % della popolazione dai 15 anni la usa regolarmente (2024).",
+      factRegion: "L'UST conta {communes} comuni nella regione linguistica. Cantoni: {cantons}.",
+      extra: {
+        fr: "Il confine linguistico attraversa tre cantoni: Berna, Friburgo e il Vallese hanno comuni da entrambe le parti.",
+        it: "L'italiano è la regione linguistica del Ticino e di quindici comuni dei Grigioni: nella regione Moesa, in Bregaglia, a Poschiavo e a Brusio.",
+        rm: "Il romancio ha cinque idiomi con una propria lingua scritta: {idioms}. Dal {year} esiste anche una lingua scritta comune, il {standard}. La carta mostra i comuni che l'UST conta nella regione linguistica romancia.",
+      },
+      whereTitle: "Dove si parla",
+      startTitle: "Cominciare oggi",
+      startBody: "Vivi nella Svizzera tedesca o ti ci trasferisci? Allora comincia da quello che c'è.",
+      startAction: "Vedere lo zurighese",
+    },
+    areasKicker: "Riconoscere",
+    areasTitle: "I dialetti che incontrerai",
+    areasLead: "Abiti a Zurigo, in ufficio qualcuno parla bernese, alla radio c'è Basilea e in vacanza senti il vallesano. Per ogni dialetto: dove si parla, da che cosa il tuo orecchio lo riconosce e che cosa significa per capirlo.",
+    recognise: "Da che cosa lo riconosci",
+    zurichSays: "Zurigo: {form}",
+    referenceMark: "Quello che impari qui",
+    understand: "Capire",
+    more: "Di più su {area}",
+    listen: "Fonti d'ascolto verificate",
+    areas: {
+      zueriduetsch: {
+        where: "Nel Canton Zurigo, senza il Weinland e il Rafzerfeld a nord. In rapporto alla popolazione del cantone, il dialetto più parlato della Svizzera.",
+        follow: "È il tuo metro: quello che impari con Heidi lo senti qui. Ci sono differenze anche dentro il cantone — a Winterthur la parola per «non» suona diversa che sul lago.",
+      },
+      baerndueuetsch: {
+        where: "Nell'Altopiano bernese. L'Oberland bernese parla diversamente e appartiene all'alemanno superiore.",
+        follow: "Due abitudini spiegano molto: una l davanti a consonante o in fine di sillaba diventa u, e nd diventa ng. Il verbo ha due forme al plurale invece di una.",
+      },
+      baseldytsch: {
+        where: "Nella città di Basilea. Basilea Campagna, il Fricktal e il Laufental parlano l'alto alemanno come il resto dell'Altopiano.",
+        follow: "Le parole cominciano con k dove Zurigo dice ch, e la a lunga è diventata o. Il basilese di oggi si è avvicinato all'alto alemanno dei dintorni; la k è rimasta.",
+      },
+      innerschwyzertuetsch: {
+        where: "Il lucernese tipico si sente attorno a Lucerna, Sempach, Sursee e nel Seetal. L'Entlebuch tende al bernese; Uri, Untervaldo e la maggior parte di Svitto sono alemanno superiore.",
+        follow: "Fai attenzione alla o aperta dove Zurigo ha una a lunga, e alla i nelle desinenze plurali del verbo.",
+      },
+      ostschwiizertuetsch: {
+        where: "A Sciaffusa, in Turgovia, nei due Appenzello e in gran parte del Canton San Gallo.",
+        follow: "Il lessico è in gran parte quello comune dello svizzero tedesco. Cambiano le vocali: una o aperta per la a lunga, spesso una e per la i. Qualche parola sorprende, per esempio quella per il burro.",
+      },
+      buendnerdueuetsch: {
+        where: "Nella valle del Reno di Coira, da Maienfeld a Thusis. I Walser di Davos, del Prättigau e del Rheinwald parlano l'alemanno superiore: un altro dialetto nello stesso cantone.",
+        follow: "Coira suona morbida: k a inizio parola al posto di ch, e desinenze in a. Su diverse carte dell'atlante Coira si trova esattamente su un confine — lì lasciamo le caselle vuote invece di indovinare.",
+      },
+      wallisertitsch: {
+        where: "Nell'Alto Vallese, a est di Sierre. I villaggi walser dei Grigioni, del Ticino e dell'Italia del nord risalgono a questo dialetto.",
+        follow: "Non sempre facile da seguire, anche per molti che sono cresciuti con un altro dialetto svizzero tedesco. Sono rimaste antiche desinenze piene, e il verbo ha tre forme al plurale.",
+      },
+    },
+    compareKicker: "Confrontare",
+    compareTitle: "La stessa parola, due dialetti",
+    compareLead: "Scegli due dialetti. In rosso c'è la parte della parola che cambia — è il suono da ascoltare.",
+    pickLeft: "Primo dialetto",
+    pickRight: "Secondo dialetto",
+    colItem: "Tedesco standard",
+    same: "uguale",
+    notAttested: "non attestato",
+    also: "anche",
+    tally: "Diversi: {different} · uguali: {same} · non attestati: {unknown}",
+    lesson: "Imparare la forma zurighese",
+    sourceLabel: "Fonte",
+    details: "Fonte e varianti",
+    compareNote: "Ogni forma è scritta come la scrive la sua fonte; non esiste una grafia obbligatoria. Le carte dell'atlante mostrano l'inchiesta dal 1939 al 1958 — da allora molte cose si sono livellate, soprattutto nelle città. La forma indicata è quella del luogo di riferimento del dialetto.",
+    items: {
+      nicht: "non",
+      etwas: "qualcosa",
+      kind: "bambino",
+      hund: "cane",
+      milch: "latte",
+      geht: "lui va",
+      wir: "noi",
+      haben: "noi abbiamo",
+      plural: "plurale del verbo (1ª · 2ª · 3ª persona)",
+      abend: "sera",
+      butter: "burro",
+      kartoffel: "patata",
+    },
+    notes: {
+      boundary: "Sulla carta dell'atlante il luogo di riferimento si trova esattamente su un confine. La casella resta vuota invece di scegliere un lato.",
+      noSource: "Nessuna delle fonti che abbiamo aperto dà questa forma.",
+      churPlural: "Le fonti non sono d'accordo: Wikipedia descrive una sola forma di plurale per la valle del Reno di Coira; sulla carta dell'atlante Coira sta sulla linea fra una forma e due.",
+      olderForm: "Intorno a San Gallo l'atlante mostra «hend». La forma senza umlaut, «hand», è quella più antica della Svizzera orientale, oggi diffusa soprattutto nella valle del Reno.",
+      byVillage: "Cambia da un villaggio all'altro: i due testi del Vallese hanno ciascuno una forma diversa.",
+    },
+    hearKicker: "Collocare",
+    hearTitle: "Che dialetto sto sentendo?",
+    hearLead: "Tocca le forme che hai notato. Heidi restringe la zona e ti mostra perché.",
+    hearEmpty: "Ancora niente di scelto. Per cominciare basta una forma.",
+    hearOne: "Questo indica {areas}.",
+    hearSeveral: "Questo corrisponde a {areas}. Un'altra forma restringe la scelta.",
+    hearConflict: "Nessuno dei dialetti qui corrisponde a tutto. Forse la persona mescola, o viene da una zona che qui manca. Il più probabile: {areas}.",
+    hearZurich: "Zurigo resta possibile: queste forme le impari nel corso.",
+    hearWhy: "Perché",
+    hearReason: "«{form}» si dice a: {areas}",
+    hearUnknown: "Non attestato per {areas} — questo non li esclude.",
+    hearReset: "Azzera",
+    hearNoAudio: "Heidi non fa registrazioni di altri dialetti. Per ascoltare ci sono trasmissioni e film verificati.",
+    hearListen: "Alle fonti d'ascolto",
+    courseKicker: "Il tuo corso",
+    courseTitle: "Heidi insegna un dialetto, non tutti",
+    courseBody: "Impari lo zurighese perché ti serve un dialetto di cui sei sicuro. Gli altri devi riconoscerli e capirli, non parlarli.",
+    courseMixed: "Per questo Heidi non mescola: il corso insegna le forme zurighesi, e il suo controllo segnala una forma di Berna, di Basilea o del Vallese come una forma che non è zurighese.",
+    courseAction: "Esercitarsi in zurighese",
+    factsTitle: "Tre cose prima di tutto",
+    allTitle: "Tutte le aree dialettali",
+    inCompare: "A confronto con Zurigo",
+    inCompareLead: "Le stesse parole qui e a Zurigo. In rosso quello che cambia.",
+    inCompareAll: "Confrontare con un altro dialetto",
+    sourcesNote: "Tutte le fonti sono state aperte e lette il {date}.",
+    nav: {
+      map: "Carta",
+      areas: "Dialetti",
+      compare: "Confronto",
+      hear: "Quale?",
+      reader: "Un messaggio",
+      all: "Tutte le aree",
+    },
+  },
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Leggere lo zurighese",
+    lead: "Testi brevi che non mescolano niente. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
+    note: "Lo zurighese non ha un’ortografia ufficiale, e molto di ciò che si trova in rete è un miscuglio. Per questo Heidi controlla ogni testo frase per frase con una regola fissa: nessuna forma del tedesco standard, nessuna forma di Berna, Basilea o del Vallese, e una sola grafia. La regola coglie solo ciò che conosce. Nessuno che parla lo zurighese ha ancora letto questi testi per Heidi.",
+    listTitle: "I testi, dal più facile",
+    facts: "{words} parole · {minutes} min",
+    state: {
+      new: "Nuovo",
+      read: "Letto",
+      due: "Da rileggere",
+    },
+    origin: {
+      situation: "Dalle situazioni di Heidi",
+      source: "{work}",
+      machine: "Scritto da una macchina",
+    },
+    hint: "Tocca una parola.",
+    noMeaning: "Ancora nessuna spiegazione",
+    vocabulary: "Nel vocabolario",
+    wholeLine: "La frase intera",
+    you: "Tu",
+    toQuestions: "Alle domande",
+    progress: "Domanda {n} di {total}",
+    textStep: "Testo",
+    ask: {
+      where: "Dove sei in questo testo?",
+      line: "Che cosa significa questa frase?",
+      word: "Che cosa significa la parola qui?",
+    },
+    machineQuestions: "Le domande sono state scritte da una macchina.",
+    next: "Avanti",
+    provenance: {
+      situation: "Righe dalla situazione «{title}» di Heidi.",
+      source: "Da «{page}», {work}, versione {revision}.",
+      authors: "Autrici e autori",
+      licence: "Licenza {licence}",
+      excerpt: "Estratto: alcune frasi intermedie sono omesse, nessuna è modificata.",
+      verbatim: "Ripreso senza modifiche.",
+      unreviewed: "Nessuno che parla lo zurighese ha ancora letto questo testo per Heidi.",
+    },
+    ending: {
+      kicker: "Letto",
+      score: "{right} risposte giuste su {of}",
+      words: {
+        one: "{n} parola di zurighese letta.",
+        few: "{n} parole di zurighese lette.",
+        many: "{n} parole di zurighese lette.",
+        other: "{n} parole di zurighese lette.",
+      },
+      comeBack: {
+        one: "Il testo torna tra {n} giorno.",
+        few: "Il testo torna tra {n} giorni.",
+        many: "Il testo torna tra {n} giorni.",
+        other: "Il testo torna tra {n} giorni.",
+      },
+      next: "Poi",
+      nextText: "Testo successivo",
+      toSituation: "Alla situazione",
+      toList: "Tutti i testi",
+      allRead: "Hai letto tutti i testi. Tornano quando è il momento.",
+    },
+    home: "Leggere testi",
+    map: {
+      one: "{n} testo letto",
+      few: "{n} testi letti",
+      many: "{n} testi letti",
+      other: "{n} testi letti",
+    },
+    mapOf: "su {total}",
+    mapStart: "{total} testi brevi, i più facili per primi",
+    handover: {
+      title: "Da leggere",
+      body: "La stessa situazione come testo, con domande.",
+    },
+    gate: {
+      title: "Da dove vengono i testi",
+      harvest: "Il {date} Heidi ha letto {read} delle {pages} pagine della Wikipedia alemannica che i loro autori segnano come zurighesi: {sentences} frasi. {clean} hanno superato il controllo senza rilievi. In {spelling} frasi almeno una parola è scritta diversamente che da Heidi, per esempio «gsii» invece di «gsi»: non è un errore, solo un’altra grafia. In {standard} frasi c’è una forma del tedesco standard, in {dialect} la forma di un altro dialetto.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di un lago dell’Oberland zurighese: dove si trova, quanto è grande e come è gelato", "Del lago di Zurigo e dei suoi battelli", "Di un nuovo villaggio sul lago"],
+          },
+          {
+            q: "Che cosa è successo nell’inverno del 2006?",
+            options: ["Il lago era gelato, e migliaia di persone sono andate sul ghiaccio", "Il lago è straripato", "È stato vietato fare il bagno nel lago"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di un lago piccolo e pulito con un posto per fare il bagno", "Di un grande lago con molti battelli", "Di un fiume che attraversa Zurigo"],
+          },
+          {
+            q: "Quanto è profondo il lago?",
+            options: ["Al massimo circa 6,7 metri", "Circa 12 metri", "Circa 67 metri"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di una piazza di Zurigo-Altstetten, del suo mercato e dei negozi intorno", "Di una chiesa su una collina", "Di una stazione e dei suoi treni"],
+          },
+          {
+            q: "Quando c’è il mercato sulla Lindenplatz?",
+            options: ["Il mercoledì e il sabato", "Ogni giorno dalle sei", "Solo la domenica"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di una scuola per ragazzi che dal 1845 si trovava in una villa", "Di una villa bruciata nel 1845", "Di una famiglia trasferita in Inghilterra"],
+          },
+          {
+            q: "Da dove venivano i bambini?",
+            options: ["Da molti paesi, per esempio dall’Italia, dall’Inghilterra e dalla Russia", "Solo dal villaggio", "Solo dalla città di Zurigo"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di una villa sul lago di Zurigo che sembra un castello", "Di un albergo con un grande parco", "Di una fabbrica sul lago di Zurigo"],
+          },
+          {
+            q: "Com’è oggi?",
+            options: ["Il parco è aperto a tutti, e la villa è affittata", "La villa è un museo", "La villa e il parco sono chiusi"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di un piccolo cinema a Männedorf, sul lago di Zurigo", "Di un teatro a Zurigo", "Di un ristorante sul lago"],
+          },
+          {
+            q: "Che cosa c’è a fine estate?",
+            options: ["Un festival del cinema", "Un cineclub per bambini", "Un nuovo cinema"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di un maestro del lago di Zurigo che ha scritto del lago", "Di un pittore di Stäfa", "Di un parroco di Küsnacht"],
+          },
+          {
+            q: "Di che cosa scrive con abilità?",
+            options: ["Dell’atmosfera sull’acqua, del paesaggio del lago", "Della vita in città", "Delle scuole e dei maestri"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "Di che cosa si tratta?",
+            options: ["Di un monastero dove vanno molti pellegrini", "Di un sentiero senza meta", "Di una biblioteca a Zurigo"],
+          },
+          {
+            q: "Che cosa è successo nel 1798?",
+            options: ["Sono arrivati i francesi, e tutti gli abitanti del monastero sono fuggiti", "È stato fondato il monastero", "È stata rinnovata la biblioteca"],
+          },
+        ],
+      },
     },
   },
 };

@@ -216,6 +216,16 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // Which texts were read, how many of each one's questions were right and
+    // when a text is worth reading again. No answers and no text. Stays on
+    // this device: it is not part of what an account syncs.
+    id: "readingLog",
+    place: "device",
+    where: "localStorage · heidi.reading.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     id: "practiceModel",
     place: "device",
     where: "localStorage · heidi.practice.model.v2",

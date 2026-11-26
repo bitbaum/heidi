@@ -5,6 +5,7 @@ import { INDEXED_ROUTES } from "@/lib/i18n/routes";
 import { essaysFor } from "@/lib/essays/registry";
 import { SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
+import { MAPPED_LANGUAGES } from "@/lib/config/languages";
 
 /**
  * Every page in every language, with each entry naming its translations.
@@ -94,8 +95,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
+  /**
+   * Every dialect area and every language page the map opens, in every
+   * language: "Walliserdeutsch verstehen" and "Rätoromanisch Gemeinden" are
+   * searches the area and language pages answer, and only the index pointed
+   * a crawler at them.
+   */
+  const areas = LOCALES.flatMap((locale) =>
+    [...DISPLAY.areas.map((a) => `dialect/${a.id}`), ...MAPPED_LANGUAGES.map((id) => `languages/${id}`)].map((path) => ({
+      url: `${SITE_URL}/${locale}/${path}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.55,
+      alternates: {
+        languages: Object.fromEntries([
+          ...LOCALES.map((l) => [LOCALE_TAGS[l], `${SITE_URL}/${l}/${path}`]),
+          ["x-default", `${SITE_URL}/${DEFAULT_LOCALE}/${path}`],
+        ]),
+      },
+    })),
+  );
+
   return [
     ...essays,
+    ...areas,
     ...scenes,
     ...topics,
     ...LOCALES.flatMap((locale) =>

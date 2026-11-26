@@ -236,10 +236,25 @@
   --color-incorrect: var(--color-danger);
   --color-incorrect-tint: var(--color-accent-tint);
   --color-on-incorrect: var(--color-on-accent);
+  /* WORDS that say "wrong", on the incorrect tint. Flag red on its own tint
+     is 4.4:1 — under the 4.5 that body text needs — so the words take the
+     deep red ink and the outline and the cross keep the flag red. Dark keeps
+     its lifted red, 5.8:1 on the dark tint (set in both dark blocks). */
+  --color-incorrect-ink: var(--primitive-red-ink);
   /* A Swiss flag is white on red in every theme — deliberately not flipped
      in dark mode, unlike every other token here. */
   --color-flag: var(--primitive-red);
   --color-flag-cross: var(--primitive-white);
+
+  /* The language map (`language-map.tsx`): land, the lines between areas,
+     the hatch that tells the other national languages apart, the lakes and
+     the area under the pointer. Its own roles because the surfaces it would
+     borrow are all near-black in dark, where twenty areas then read as one. */
+  --color-map-land: var(--primitive-grey-100);
+  --color-map-edge: var(--primitive-grey-600);
+  --color-map-hatch: var(--primitive-grey-600);
+  --color-map-water: var(--primitive-white);
+  --color-map-hover: var(--primitive-red-tint);
 
   /* Hard edges. A cow's patches have no corner radius. */
   --radius-control: 2px;
@@ -337,6 +352,14 @@
     --color-float: #202020;
     --color-on-float: var(--primitive-white);
     --color-danger: #ff5a5f;
+    --color-incorrect-ink: #ff5a5f;
+    /* Land lifted well off the page, edges and hatch light enough to count
+       the areas, lakes as dark as the page, a hover that is visibly red. */
+    --color-map-land: #2e2e2e;
+    --color-map-edge: #8c8c8c;
+    --color-map-hatch: #b0b0b0;
+    --color-map-water: #0d0d0d;
+    --color-map-hover: #5c2326;
   }
 }
 :root[data-theme="dark"] {
@@ -367,6 +390,12 @@
   --color-float: #202020;
   --color-on-float: var(--primitive-white);
   --color-danger: #ff5a5f;
+  --color-incorrect-ink: #ff5a5f;
+  --color-map-land: #2e2e2e;
+  --color-map-edge: #8c8c8c;
+  --color-map-hatch: #b0b0b0;
+  --color-map-water: #0d0d0d;
+  --color-map-hover: #5c2326;
 }
 
 /**
@@ -1097,4 +1126,27 @@ body:has([data-focus="open"]) #loki-feedback-host {
   animation-name: oc-countdown;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+/*
+ * The language map (`_components/dialect/language-map.tsx`): the area under
+ * the pointer or the focus. On the path, because the link around it has no
+ * box of its own in an SVG; the page's own area keeps its red.
+ */
+.map-area:hover > path,
+.map-area:focus-visible > path {
+  fill: var(--color-map-hover);
+  stroke: var(--color-accent);
+}
+/* The keyboard's place is louder than the pointer's: a thick red edge, so a
+   reader tabbing through the map sees where they are at a glance. */
+.map-area:hover > path {
+  stroke-width: 2.5px;
+}
+.map-area:focus-visible > path {
+  stroke-width: 5px;
+}
+.map-area[aria-current="page"]:hover > path,
+.map-area[aria-current="page"]:focus-visible > path {
+  fill: var(--color-accent);
 }

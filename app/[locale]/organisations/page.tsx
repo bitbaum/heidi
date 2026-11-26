@@ -8,6 +8,7 @@ import { CONTACT_EMAIL } from "@/lib/config/site";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { ProblemsSection } from "../_components/home/problems-section";
+import { SectorChooser } from "../_components/organisations/sector-chooser";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -142,46 +143,7 @@ export default async function OrganisationsPage({
           </a>
         </div>
 
-        {/*
-          THE WAY IN. Six names, and the one you are reading is marked.
-
-          Links rather than a control, so a sector is shareable and the back
-          button works — and so this page still navigates with no JavaScript,
-          which matters more here than anywhere else on the site: the reader is
-          often on a locked-down machine in an institution.
-        */}
-        <nav aria-label={t.chooseSector} className="mt-8">
-          <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.chooseSector}</h2>
-          {/* Sector names are German and English, like the rest of this
-              argument — declared, so a screen reader switches voice and
-              `audit:language` reads a decision rather than a leak. */}
-          <ul lang={lang} className="grid-cols-safe mt-3 flex flex-wrap gap-2">
-            {SECTORS.map((sector) => {
-              const current = sector.id === chosen?.id;
-              return (
-                <li key={sector.id} className="min-w-0">
-                  <Link
-                    href={`${base}?sector=${sector.id}`}
-                    aria-current={current ? "page" : undefined}
-                    className="choice inline-flex min-h-11 items-center px-4 text-sm font-medium"
-                  >
-                    {sector.name[lang]}
-                  </Link>
-                </li>
-              );
-            })}
-            {chosen && (
-              <li className="min-w-0">
-                <Link
-                  href={base}
-                  className="inline-flex min-h-11 items-center px-3 text-sm text-link underline underline-offset-4 hover:text-accent"
-                >
-                  {t.allSectors}
-                </Link>
-              </li>
-            )}
-          </ul>
-        </nav>
+        <SectorChooser base={base} chosen={chosen?.id ?? null} lang={lang} label={t.chooseSector} allLabel={t.allSectors} />
 
         {chosen ? (
           <div className="mt-10">

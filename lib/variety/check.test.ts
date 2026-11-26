@@ -182,7 +182,9 @@ const ZH_FORBIDDEN: Array<[string, string]> = [
   ["wier", "Wallis"],
   ["wilt", "Wallis"],
   ["Häärpfel", "Wallis"],
-  ["Aache", "Wallis"],
+  ["Aichu", "Wallis"],
+  ["Öihu", "Wallis"],
+  ["Ouche", "Sense"],
   ["güet", "Wallis"],
   ["Strasse mit ß", "ß"],
 ];

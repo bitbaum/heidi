@@ -167,3 +167,27 @@ export function orderSituations(
     ...others.filter((p) => !domains.has(p.domain)).map((p) => listed(p, "rest")),
   ];
 }
+
+/**
+ * The few of a learner's own situations a SHORT list shows (the practice page,
+ * Mein Bereich): where they are in them, not all of them.
+ *
+ * With a reason given, "yours" is every situation that serves it — fourteen
+ * for somebody in care — and the short list printed all fourteen above the
+ * rest of the page. It shows `size` of them in the learner's order, starting
+ * at the first one not yet followed, so finished ones drop off the front as
+ * the learner moves on and the list is never reshuffled; the one recommended
+ * next is always among them. The full list is one link away.
+ */
+export function previewOf(yours: readonly ListedSituation[], size: number): ListedSituation[] {
+  if (yours.length <= size) return [...yours];
+  const first = Math.max(0, yours.findIndex((s) => s.state !== "followed"));
+  const start = Math.min(first, yours.length - size);
+  const window = yours.slice(start, start + size);
+  const next = yours.find((s) => s.next);
+  if (!next || window.includes(next)) return window;
+  return [...window.slice(0, size - 1), next].sort((a, b) => yours.indexOf(a) - yours.indexOf(b));
+}
+
+/** How many of a learner's own situations a short list shows. */
+export const PREVIEW_SIZE = 5;

@@ -11,6 +11,7 @@ import { EVERYDAY } from "./packs/gsw-zh-everyday.ts";
 import { SITUATIONS } from "./active.ts";
 import { DOMAINS, SCENES } from "./display.ts";
 import { phrasesOf, resolvesTo, type SituationPack } from "./pack.ts";
+import { purityProblems, spellingClashes } from "../variety/purity.ts";
 
 /**
  * The contract every situation pack keeps, run over every pack there is.
@@ -70,6 +71,26 @@ describe("every situation pack", () => {
           assert.ok(
             result.ok,
             `"${phrase.target}" — ${result.findings.map((f) => `${f.form} (${f.origin ?? f.reason})`).join(", ")}`,
+          );
+        }
+      });
+
+      test("every line is pure: no bridge word, no other dialect, one spelling", () => {
+        /**
+         * The gate above is the one a chat reply passes. A line somebody will
+         * say to another person is held to more (`lib/variety/purity.ts`): no
+         * Standard German word where the pack gives the form, no marked form
+         * of a neighbouring dialect, and the pack's spelling of every word the
+         * pack writes. Over the 412 lines of 2026-11-25 it finds 37 — 29
+         * spellings, 5 Standard German words, 4 Weinland «üs» — and the next
+         * person to add a scene meets the same gate.
+         */
+        for (const phrase of phrasesOf(pack)) {
+          const problems = purityProblems(phrase.target, VARIETY);
+          assert.deepEqual(
+            problems.map((p) => `${p.kind}: ${p.form} → ${p.suggest ?? "?"}`),
+            [],
+            `"${phrase.target}"`,
           );
         }
       });
@@ -153,6 +174,13 @@ describe("every situation pack", () => {
       });
     });
   }
+
+  test("no word is spelled two ways across the scenes", () => {
+    // Where the pack is silent a word may be written either way — but not
+    // both ways in one product. «schwirig» and «schwierig» were both here.
+    const lines = PACKS.flatMap((pack) => phrasesOf(pack).map((phrase) => phrase.target));
+    assert.deepEqual(spellingClashes(lines, VARIETY), []);
+  });
 
   test("no two scenes share an id", () => {
     // Scene ids are the URL, flat across domains. A clash would serve one

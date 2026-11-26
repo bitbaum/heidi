@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { Chat } from "./_components/home/chat";
-import { DialectFigure } from "./_components/dialect/dialect-figure";
+import { LanguageMap } from "./_components/dialect/language-map";
 import { CorrespondenceFigure } from "./_components/dialect/correspondence-figure";
 import { Shell } from "./_components/shell/page-shell";
 import { Dashboard } from "./_components/dashboard/dashboard";
@@ -162,8 +162,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <RowList className="mt-8 max-w-measure">
               {/* The other ways in, quietly: the scene above has the one button. */}
               <RowLink href={href(locale, "situations")} title={t.ctaSituations} />
+              <RowLink href={href(locale, "reading")} title={dict.reading.home} />
               <RowLink href={href(locale, "listen")} title={dict.nav.listen} />
               <RowLink href={href(locale, "speaking")} title={dict.nav.speaking} />
+              {/* The map of the country's languages and dialects: every area opens its page. */}
+              <RowLink href={href(locale, "dialect")} title={dict.dialects.title} />
             </RowList>
           </div>
         </section>
@@ -204,7 +207,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 {dict.nav.dialect} →
               </Link>
             </div>
-            {DISPLAY.family && <DialectFigure plannedLabel={t.dialectPlanned} othersLabel={t.dialectOthers} />}
+            {/* The same map the dialects page opens with: every area is a link. */}
+            <div className="min-w-0">
+              <LanguageMap locale={locale} t={dict.dialects.map} list={false} labels={false} />
+            </div>
           </div>
         </section>
 

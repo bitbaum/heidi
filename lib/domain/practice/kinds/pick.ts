@@ -13,7 +13,7 @@ import type { ExerciseKind, Material } from "./kind.ts";
  * twenty-six function words produced six questions between them: they carry no
  * article and no paradigm, so the only generator that could see them was the
  * matching grid, and a grid asks four words at a time. `nöd`, `grad`, `äbe`,
- * `gäng` — the words the vocabulary page argues buy the most comprehension —
+ * `sölli` — the words the vocabulary page argues buy the most comprehension —
  * were the least practised material in the product.
  *
  * WHAT MAKES IT MARKABLE. Several options will produce a grammatical sentence;

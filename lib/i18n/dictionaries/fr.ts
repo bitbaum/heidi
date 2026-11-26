@@ -30,6 +30,7 @@ export const fr: Dictionary = {
     changelog: "Journal des changements",
     vocabulary: "Vocabulaire",
     situations: "Situations",
+    reading: "Lire",
     method: "Méthode",
     technology: "Technique",
     contribute: "Participer",
@@ -65,6 +66,7 @@ export const fr: Dictionary = {
       home: "La page d’accueil",
       chat: "Coller un message, le faire expliquer, répondre",
       situations: "De vraies phrases du quotidien, du travail et des soins",
+      reading: "Des textes qui ne mélangent rien",
       grammar: "Les règles qu’on entend sans les connaître",
       dialect: "Zurich, Berne, Bâle, Valais et les autres",
       vocabulary: "Les mots qu’on entend à table",
@@ -147,7 +149,7 @@ export const fr: Dictionary = {
           solution: "La scène à la commune réunit les questions qu’on y pose chaque jour, avec l’allemand à côté. Exerce-les en quelques minutes sur ton téléphone, sans compte.",
         },
         indirectNo: {
-          problem: "« Mon collègue a dit “Das isch ächli schwierig”, et j’ai attendu un oui. »",
+          problem: "« Mon collègue a dit “Das isch ächli schwirig”, et j’ai attendu un oui. »",
           solution: "À Zurich, on dit rarement non franchement. Cette scène rassemble les tournures polies qui en cachent souvent un, pour que tu entendes quand la réponse a peut-être déjà été donnée.",
         },
         theSwitch: {
@@ -739,6 +741,7 @@ export const fr: Dictionary = {
       requestCounts: "Compteurs contre les abus",
       practiceTest: "Un test en cours, pour le reprendre après un rechargement",
       situationRun: "Une situation commencée, pour la reprendre là où tu l’as laissée",
+      readingLog: "Les textes que tu as lus et le nombre de bonnes réponses à leurs questions",
       voiceSettings: "Tes réglages de lecture à voix haute et de correction (activé ou non, vitesse, niveau d’exigence)",
     },
     hostingTitle: "Où se trouve le serveur",
@@ -772,19 +775,22 @@ export const fr: Dictionary = {
       lauterbrunnenDay: "La vallée de Lauterbrunnen vue de Wengen : un fond de vallée vert entre de hautes parois rocheuses et, derrière, des sommets enneigés.",
       alpsStars: "Des sommets alpins enneigés, la nuit, sous un ciel rempli d’étoiles.",
       limmatNight: "Zurich un soir d’hiver : les maisons éclairées de la vieille ville au bord de la Limmat.",
-      lakeDay: "Le lac de Zurich un jour d’automne, avec l’Uetliberg sur l’autre rive.",
-      lakeDawn: "Lever du soleil sur le lac de Zurich : des bateaux et des bouées au port d’Enge devant un horizon orange.",
+      lakeDay: "Le lac de Zurich le soir, derrière lui les Alpes glaronaises dans la dernière lumière, des voiliers sur l’eau.",
       silsDay: "Le lac de Sils en Engadine : deux barques bleues sur la rive, les nuages et les montagnes se reflètent dans l’eau.",
       silsDusk: "Le lac de Sils au crépuscule : un arbre nu, seul, en silhouette devant les montagnes.",
       aletschDay: "Le glacier d’Aletsch depuis l’Eggishorn : le fleuve de glace descend en courbe entre les montagnes.",
-      alpsNight: "Le ciel nocturne au-dessus des Alpes suisses : la Voie lactée derrière de fins nuages.",
+      alpsNight: "Une chaise longue en bois près de la cabane de la Blüemlisalp, derrière elle un glacier et des sommets sous un ciel plein d’étoiles.",
       matterhornDusk: "Le Cervin au coucher du soleil, reflété dans le Stellisee.",
       matterhornNight: "Le Cervin la nuit : la Voie lactée au-dessus du sommet, tous deux reflétés dans le Stellisee.",
-      stationDay: "La gare centrale de Zurich par temps clair, devant elle le monument à Alfred Escher et les lignes des trams.",
+      stationDay: "Le grand hall de la gare centrale de Zurich : la charpente d’acier et les hautes fenêtres en arc.",
       laneDay: "L’Augustinergasse dans la vieille ville de Zurich : maisons colorées à oriels et drapeaux, boutiques et passants en bas.",
       tramDay: "Un vieux tram bleu et blanc de la ligne 6 dans la Weinbergstrasse à Zurich.",
       townHallDay: "La halle du Stadthaus de Zurich : colonnes et arcs en plein cintre, une table ronde au premier plan.",
       townHallNight: "La cour intérieure du Stadthaus de Zurich vue de la galerie : des arcades sur plusieurs étages.",
+      badiDay: "Les bains Utoquai sur le lac de Zurich dans la lumière du soir : les cabines de bois au-dessus de l’eau.",
+      bakeryDay: "Des tresses au beurre fraîchement cuites, côte à côte sur une table.",
+      postDay: "La poste du Fraumünster à Zurich et sa tour de l’horloge, vue depuis la Limmat, devant elle des arbres aux couleurs d’automne.",
+      courtyardDay: "La cour intérieure de la cité Erismannhof à Zurich : des arbres, une place de jeux et les maisons tout autour.",
     },
   },
 
@@ -964,7 +970,7 @@ export const fr: Dictionary = {
     title: "Où l'entendre",
     lead: "La Suisse produit énormément de radio, de télévision et de cinéma en dialecte, en grande partie gratuits. Mais personne ne dit à un apprenant ce qui est vraiment du dialecte — c'est donc la première chose indiquée ici pour chaque entrée.",
     todayTitle: "Si tu as vingt minutes",
-    todayShort: "Vingt minutes",
+    todayShort: "Trois pour aujourd’hui",
     todayBody:
       "Trois pour commencer, d'autres demain. Un de chaque genre, le plus doux d'abord, et tous se lisent hors de Suisse — un catalogue te dit ce qui existe, ce qui n'est pas la même chose que te dire quoi faire maintenant.",
     diglossiaTitle: "La moitié des médias suisses n'est pas en dialecte",
@@ -1690,7 +1696,7 @@ export const fr: Dictionary = {
       "price": "D'abord les francs, puis les centimes, sans « und » entre les deux : drüü Franke zwänzg, c'est 3.20. Les dizaines finissent en -zg : zwänzg, drissg, vierzg, füfzg.",
       "either-or": "Une question avec « oder » attend l'une des deux possibilités — pas un oui ou un non.",
       "yes-no": "Quand le verbe vient en premier (Händ Sie …? Sind Sie …? Bruuched Sie …?), c'est une question fermée. La bonne réponse commence par Ja ou Nei — ou donne exactement ce qui est demandé.",
-      "offer": "« Wänd Sie …? », c'est « Möchten Sie …? », et « Dörf s no öppis sii? », « Darf es noch etwas sein? » — une offre. On accepte ou on décline, avec un merci.",
+      "offer": "« Wänd Sie …? », c'est « Möchten Sie …? », et « Dörf s no öppis si? », « Darf es noch etwas sein? » — une offre. On accepte ou on décline, avec un merci.",
       "request": "« Chönd Sie …? » et « Chasch du …? » sont des questions par la forme et des demandes par le sens. On y répond en acceptant ou en refusant, pas par une information.",
       "question-word": "Le mot interrogatif décide : Wie (comment), Wie lang (combien de temps), Wänn (quand), Wo (où), Was (quoi), Wer (qui), Weli (lequel). Écoute-le d'abord — la réponse doit combler exactement ce vide.",
       "past": "Le zurichois n'a pas de prétérit. « war » se dit « isch gsi », « ging » « isch gange », « sagte » « hät gseit ». Qui attend un « war » ne remarque pas que c'est déjà passé.",
@@ -2055,7 +2061,7 @@ export const fr: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — des pronoms qui ressemblent à des articles",
-        rule: "Les pronoms non accentués rétrécissent : ihn → en, ihm → em, ihr (datif) → ere, es → s. Ils s'appuient sur le verbe qui précède : «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Les pronoms non accentués rétrécissent : ihn → en, ihm → em, ihr (datif) → ere, es → s. Ils s'appuient sur le verbe qui précède : «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Ici «en» n'est pas «einen» (un), mais «ihn» (le), et «em» n'est pas «dem», mais «ihm» (lui). Qui attend un nom derrière attend en vain — le pronom est déjà tout l'objet.",
       },
       participles: {
@@ -2503,11 +2509,79 @@ export const fr: Dictionary = {
       },
       "indirect-no": {
         title: "Quand non ne sonne pas comme non",
-        scene: "À Zurich, on refuse rarement de front. «Das isch ächli schwierig» ou «Mer chönnt sich das überlegge» est souvent déjà la réponse, emballée poliment — qui le prend au pied de la lettre attend quelque chose qui a déjà été dit.",
+        scene: "À Zurich, on refuse rarement de front. «Das isch ächli schwirig» ou «Mer chönnt sich das überlegge» est souvent déjà la réponse, emballée poliment — qui le prend au pied de la lettre attend quelque chose qui a déjà été dit.",
       },
       buenzli: {
         title: "Face à un Bünzli",
         scene: "« Bünzli », c'est le mot zurichois pour le voisin qui connaît le règlement de l'immeuble et le fait respecter — jour de lessive, repos nocturne, carton. Rarement méchant. Qui se justifie perd ; qui remercie et demande où c'est écrit a la paix.",
+      },
+      "relative-phone": {
+        title: "Un proche au téléphone",
+        scene: "La fille appelle et demande comment va sa mère. Pas de visage, pas de geste, personne ne ralentit — et ce qu'elle entend est tout ce qu'elle a de cette journée.",
+      },
+      "pain-detail": {
+        title: "La douleur, plus précisément",
+        scene: "Où exactement, quelle sensation, depuis quand, quelle intensité. La conversation après le premier « ça fait mal » : demander, et comprendre la réponse.",
+      },
+      "medication-round": {
+        title: "La tournée des médicaments",
+        scene: "Au chevet, les comprimés à la main : lequel est-ce, ne l'ai-je pas déjà pris, dois-je tous les prendre ? Et le matin où quelqu'un n'en veut pas.",
+      },
+      "first-day": {
+        title: "Le premier jour au home",
+        scene: "Quelle chambre, où est la salle de bain, à quelle heure le souper. De petites questions le premier jour — et derrière chacune, la grande : faut-il rester ici.",
+      },
+      "washing-dressing": {
+        title: "La toilette et l'habillage",
+        scene: "Les phrases dites avant qu'une main ne touche quelqu'un : puis-je, est-ce bien ainsi, dites-moi quand arrêter. Et ce que dit quelqu'un qui veut fermer le dernier bouton lui-même.",
+      },
+      "night-check": {
+        title: "La ronde de nuit",
+        scene: "Une porte qui s'ouvre à deux heures, c'est d'abord une frayeur. La première phrase dit donc qui est là. Puis la conversation la plus courte de la journée : réveillé, trop chaud, un bruit, un mauvais rêve.",
+      },
+      "doctor-rounds": {
+        title: "Pendant la visite médicale",
+        scene: "Le médecin questionne vite et en dialecte, entre collègues. Les réponses sont de courts faits de la nuit : mal dormi, des douleurs, quelque chose reçu à dix heures.",
+      },
+      "at-the-door": {
+        title: "À la porte d’entrée",
+        scene: "Manteau sur le dos, sac à main à la main, et la porte est fermée : elle doit rentrer, le train part tout de suite, les enfants reviennent de l’école à quatre heures. Le soir, c’est la même agitation dans un couloir — ici il est midi, et les phrases l’accompagnent : au jardin, vers un café, et retour.",
+      },
+      pharmacy: {
+        title: "À la pharmacie",
+        scene: "Qu'as-tu, pour qui, depuis quand — par-dessus le comptoir, avec des gens derrière toi. Puis la partie que personne ne répète : combien de fois, combien de temps, et quand aller quand même chez le médecin.",
+      },
+      "post-office": {
+        title: "À la poste",
+        scene: "Envoyer un colis et en retirer un. Chaque fois des questions fixes — pour où, que contient-il, où est la pièce d'identité — au rythme de quelqu'un qui les pose toute la journée.",
+      },
+      repair: {
+        title: "Quelque chose est cassé",
+        scene: "Le robinet goutte, le chauffage reste froid, et il faut le dire au concierge. D'abord l'annonce, puis la réponse le lendemain : ce qui est réparé et ce qui prendra du temps.",
+      },
+      bank: {
+        title: "À la banque",
+        scene: "Ouvrir un compte : ce qu'il leur faut de toi, ce qui arrive par la poste, où tu signes, ce que cela coûte. Un guichet où rien ne doit rester à moitié compris.",
+      },
+      coiffeur: {
+        title: "Chez le coiffeur",
+        scene: "Vingt minutes sur le fauteuil, et chaque question s'adresse au miroir. La moitié, c'est la coupe ; l'autre moitié, la conversation à côté — et elle est en dialecte.",
+      },
+      bakery: {
+        title: "À la boulangerie",
+        scene: "Les phrases les plus courtes de la ville, et la file les entend toutes. Gipfeli, Weggli, Zopf — et des questions de deux mots : entier ou tranché, sur place ou à l'emporter.",
+      },
+      "asking-the-way": {
+        title: "Demander son chemin",
+        scene: "La question est facile et passe dans n'importe quel allemand. La réponse arrive en dialecte, en marchant, avec une main qui montre quelque part : tout droit, à gauche au feu, par le pont.",
+      },
+      badi: {
+        title: "À la Badi",
+        scene: "À la caisse, des prix et des casiers. Sur la pelouse, des inconnus qui demandent si la place est libre — et un maître-nageur qui dit ce qui est interdit.",
+      },
+      verein: {
+        title: "Une soirée au club",
+        scene: "Le premier soir, et la première règle tombe dès la première minute : ici, tout le monde se tutoie. Ensuite : quand, combien, et ce que tu apportes à la fête d'été.",
       },
     },
   },
@@ -2672,6 +2746,7 @@ export const fr: Dictionary = {
     },
     start: "Commencer",
     notify: "Préviens-moi",
+    more: "En savoir plus",
     honest: "Cette liste nous montre quelle langue construire ensuite. Ce n’est ni une promesse ni une liste d’attente avec une date.",
     form: {
       title: "Préviens-moi",
@@ -2757,6 +2832,340 @@ export const fr: Dictionary = {
       expires: "Le lien est valable sept jours.",
       ignore: "Si ce n’était pas toi, ne fais rien : sans confirmation, l’inscription ne compte pas et nous ne t’écrirons plus.",
       reason: "Cette adresse a été saisie sur {site} sous « Préviens-moi ».",
+    },
+  },
+  // The dialects and languages area: the map, the comparison, the helper and
+  // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
+  dialects: {
+    title: "Les langues et les dialectes de la Suisse",
+    lead: "Touche une région : chaque dialecte et chaque langue nationale a sa page. Aujourd'hui, Heidi enseigne le zurichois ; ici, tu apprends à reconnaître et à comprendre les autres.",
+    map: {
+      label: "Carte de la Suisse par région linguistique et par dialecte. Chaque région mène à sa page.",
+      hint: "Touche une région pour ouvrir sa page.",
+      taught: "Ce que tu apprends ici",
+      kindDialect: "Dialecte suisse alémanique",
+      kindLanguage: "Langue nationale",
+      note: "Régions linguistiques par commune : typologie de l'OFS « Sprachgebiete 2020 », état des communes au 1er janvier 2025. Les aires dialectales suivent ici les frontières cantonales pour que tu t'y retrouves ; les dialectes, eux, ne le font pas. Berne, Fribourg, le Valais et les Grisons ont plus d'une région linguistique.",
+      credit: "Frontières : ©swisstopo.",
+    },
+    language: {
+      back: "Toutes les langues et tous les dialectes",
+      todayTitle: "Ce que Heidi propose aujourd'hui",
+      todayBody: "Pour apprendre cette langue, il n'y a encore rien : ni cours, ni exercices, ni enregistrements.",
+      interface: {
+        fr: "Ce qui existe : Heidi elle-même en français. Le site peut être affiché en français, tu peux donc apprendre le zurichois avec des explications en français.",
+        it: "Ce qui existe : Heidi elle-même en italien. Le site peut être affiché en italien, on peut donc apprendre le zurichois avec des explications en italien.",
+        rm: "Ce qui existe : Heidi elle-même en romanche. Le site peut être affiché en romanche, on peut donc apprendre le zurichois avec des explications en romanche.",
+      },
+      interfaceAction: {
+        fr: "Heidi en français",
+        it: "Heidi en italien",
+        rm: "Heidi en romanche",
+      },
+      plannedTitle: "Ce qui est prévu",
+      plannedBody: "Cette langue est prévue — comme tout ici, pour les gens qui vivent en Suisse. Nous ne savons pas encore quand ; il n'y a donc pas de date ici. La liste ci-dessous aide à décider quelle langue vient ensuite.",
+      factsTitle: "En chiffres",
+      factMain: "{share} % de la population résidante permanente l'indiquent comme langue principale (2023).",
+      factRegular: "{share} % de la population dès 15 ans l'utilisent régulièrement (2024).",
+      factRegion: "L'OFS compte {communes} communes dans la région linguistique. Cantons : {cantons}.",
+      extra: {
+        fr: "La frontière des langues traverse trois cantons : Berne, Fribourg et le Valais ont des communes des deux côtés.",
+        it: "L'italien est la région linguistique du Tessin et de quinze communes des Grisons : dans la région Moesa, au Val Bregaglia, à Poschiavo et à Brusio.",
+        rm: "Le romanche a cinq idiomes dotés de leur propre langue écrite : {idioms}. Depuis {year}, il existe aussi une langue écrite commune, le {standard}. La carte montre les communes que l'OFS compte dans la région linguistique romanche.",
+      },
+      whereTitle: "Où on le parle",
+      startTitle: "Commencer aujourd'hui",
+      startBody: "Tu vis en Suisse alémanique ou tu t'y installes ? Alors commence par ce qui existe.",
+      startAction: "Voir le zurichois",
+    },
+    areasKicker: "Reconnaître",
+    areasTitle: "Les dialectes que tu vas croiser",
+    areasLead: "Tu habites à Zurich, au bureau quelqu'un parle bernois, Bâle passe à la radio et, en vacances, tu entends le haut-valaisan. Pour chaque dialecte : où on le parle, à quoi ton oreille le reconnaît et ce que cela change pour le comprendre.",
+    recognise: "À quoi tu le reconnais",
+    zurichSays: "Zurich : {form}",
+    referenceMark: "Ce que tu apprends ici",
+    understand: "Comprendre",
+    more: "En savoir plus sur {area}",
+    listen: "Sources d'écoute vérifiées",
+    areas: {
+      zueriduetsch: {
+        where: "Dans le canton de Zurich, sans le Weinland ni le Rafzerfeld au nord. Rapporté à la population du canton, le dialecte le plus parlé de Suisse.",
+        follow: "C'est ton étalon : ce que tu apprends avec Heidi, tu l'entends ici. Il y a aussi des différences dans le canton — à Winterthour, le mot pour « ne pas » sonne autrement qu'au bord du lac.",
+      },
+      baerndueuetsch: {
+        where: "Sur le Plateau bernois. L'Oberland bernois parle autrement et appartient à l'alémanique supérieur.",
+        follow: "Deux habitudes expliquent beaucoup : un l devant une consonne ou en fin de syllabe devient u, et nd devient ng. Le verbe a deux formes au pluriel au lieu d'une.",
+      },
+      baseldytsch: {
+        where: "Dans la ville de Bâle. Bâle-Campagne, le Fricktal et le Laufonnais parlent le haut alémanique comme le reste du Plateau.",
+        follow: "Les mots commencent par k là où Zurich dit ch, et le a long est devenu o. Le bâlois d'aujourd'hui s'est rapproché du haut alémanique des environs ; le k est resté.",
+      },
+      innerschwyzertuetsch: {
+        where: "Le lucernois typique s'entend autour de Lucerne, de Sempach, de Sursee et dans le Seetal. L'Entlebuch penche vers le bernois ; Uri, Unterwald et la plus grande partie de Schwytz relèvent de l'alémanique supérieur.",
+        follow: "Écoute le o ouvert là où Zurich a un a long, et le i dans les terminaisons du verbe au pluriel.",
+      },
+      ostschwiizertuetsch: {
+        where: "À Schaffhouse, en Thurgovie, dans les deux Appenzell et dans de grandes parties du canton de Saint-Gall.",
+        follow: "Le vocabulaire est pour l'essentiel celui de tout le suisse allemand. Ce sont les voyelles qui diffèrent : un o ouvert pour le a long, souvent un e pour le i. Quelques mots surprennent, par exemple celui pour le beurre.",
+      },
+      buendnerdueuetsch: {
+        where: "Dans la vallée du Rhin de Coire, de Maienfeld à Thusis. Les Walser de Davos, du Prättigau et du Rheinwald parlent l'alémanique supérieur : un autre dialecte dans le même canton.",
+        follow: "Coire sonne doux : k en début de mot au lieu de ch, et des terminaisons en a. Sur plusieurs cartes de l'atlas, Coire se trouve exactement sur une limite — là, nous laissons les cases vides plutôt que de deviner.",
+      },
+      wallisertitsch: {
+        where: "Dans le Haut-Valais, à l'est de Sierre. Les villages walser des Grisons, du Tessin et du nord de l'Italie remontent à ce dialecte.",
+        follow: "Pas toujours facile à suivre, même pour beaucoup de gens qui ont grandi avec un autre dialecte suisse allemand. D'anciennes terminaisons pleines ont subsisté, et le verbe a trois formes au pluriel.",
+      },
+    },
+    compareKicker: "Comparer",
+    compareTitle: "Le même mot, deux dialectes",
+    compareLead: "Choisis deux dialectes. En rouge, la partie du mot qui change — c'est le son à écouter.",
+    pickLeft: "Premier dialecte",
+    pickRight: "Deuxième dialecte",
+    colItem: "Allemand standard",
+    same: "identique",
+    notAttested: "non attesté",
+    also: "aussi",
+    tally: "Différents : {different} · identiques : {same} · non attestés : {unknown}",
+    lesson: "Apprendre la forme zurichoise",
+    sourceLabel: "Source",
+    details: "Source et variantes",
+    compareNote: "Chaque forme est écrite comme sa source l'écrit ; il n'existe pas d'orthographe obligatoire. Les cartes de l'atlas montrent l'enquête de 1939 à 1958 — depuis, bien des choses se sont nivelées, surtout dans les villes. La forme indiquée est celle du lieu de référence du dialecte.",
+    items: {
+      nicht: "ne … pas",
+      etwas: "quelque chose",
+      kind: "enfant",
+      hund: "chien",
+      milch: "lait",
+      geht: "il va",
+      wir: "nous",
+      haben: "nous avons",
+      plural: "pluriel du verbe (1re · 2e · 3e personne)",
+      abend: "soir",
+      butter: "beurre",
+      kartoffel: "pomme de terre",
+    },
+    notes: {
+      boundary: "Sur la carte de l'atlas, le lieu de référence se trouve exactement sur une limite. La case reste vide plutôt que de choisir un côté.",
+      noSource: "Aucune des sources que nous avons ouvertes ne donne cette forme.",
+      churPlural: "Les sources ne sont pas d'accord : Wikipédia décrit une seule forme de pluriel pour la vallée du Rhin de Coire ; sur la carte de l'atlas, Coire est sur la limite entre une forme et deux.",
+      olderForm: "Autour de Saint-Gall, l'atlas montre « hend ». La forme sans umlaut, « hand », est l'ancienne forme de Suisse orientale, aujourd'hui surtout répandue dans la vallée du Rhin.",
+      byVillage: "Cela change d'un village à l'autre : les deux textes du Valais ont chacun une forme différente.",
+    },
+    hearKicker: "Situer",
+    hearTitle: "Quel dialecte est-ce que j'entends ?",
+    hearLead: "Touche les formes que tu as remarquées. Heidi resserre la région et te montre pourquoi.",
+    hearEmpty: "Rien de choisi pour l'instant. Une forme suffit pour commencer.",
+    hearOne: "Cela indique {areas}.",
+    hearSeveral: "Cela correspond à {areas}. Une forme de plus resserre le choix.",
+    hearConflict: "Aucun des dialectes d'ici ne correspond à tout. La personne mélange peut-être, ou vient d'une région qui manque ici. Le plus probable : {areas}.",
+    hearZurich: "Zurich reste possible : ces formes, tu les apprends dans le cours.",
+    hearWhy: "Pourquoi",
+    hearReason: "« {form} » se dit à : {areas}",
+    hearUnknown: "Non attesté pour {areas} — cela ne les exclut pas.",
+    hearReset: "Réinitialiser",
+    hearNoAudio: "Heidi ne fait pas d'enregistrements d'autres dialectes. Pour écouter, il y a des émissions et des films vérifiés.",
+    hearListen: "Vers les sources d'écoute",
+    courseKicker: "Ton cours",
+    courseTitle: "Heidi enseigne un dialecte, pas tous",
+    courseBody: "Tu apprends le zurichois parce qu'il te faut un dialecte dont tu es sûr. Les autres, tu dois les reconnaître et les comprendre, pas les parler.",
+    courseMixed: "C'est pourquoi Heidi ne mélange pas : le cours enseigne les formes zurichoises, et son contrôle signale une forme de Berne, de Bâle ou du Valais comme une forme qui n'est pas zurichoise.",
+    courseAction: "S'exercer en zurichois",
+    factsTitle: "Trois choses d'abord",
+    allTitle: "Toutes les aires dialectales",
+    inCompare: "Comparé à Zurich",
+    inCompareLead: "Les mêmes mots ici et à Zurich. En rouge, ce qui change.",
+    inCompareAll: "Comparer avec un autre dialecte",
+    sourcesNote: "Toutes les sources ont été ouvertes et lues le {date}.",
+    nav: {
+      map: "Carte",
+      areas: "Dialectes",
+      compare: "Comparer",
+      hear: "Lequel ?",
+      reader: "Un message",
+      all: "Toutes les aires",
+    },
+  },
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Lire le zurichois",
+    lead: "De courts textes qui ne mélangent rien. Pas d’allemand standard, pas d’autre dialecte, une seule orthographe.",
+    note: "Le zurichois n’a pas d’orthographe officielle, et beaucoup de ce qu’on trouve en ligne est un mélange. Heidi vérifie donc chaque texte phrase par phrase selon une règle fixe : aucune forme de l’allemand standard, aucune forme de Berne, de Bâle ou du Valais, et une seule orthographe. La règle n’attrape que ce qu’elle connaît. Personne qui parle le zurichois n’a encore lu ces textes pour Heidi.",
+    listTitle: "Les textes, du plus facile au plus difficile",
+    facts: "{words} mots · {minutes} min",
+    state: {
+      new: "Nouveau",
+      read: "Lu",
+      due: "À relire",
+    },
+    origin: {
+      situation: "Tiré des situations de Heidi",
+      source: "{work}",
+      machine: "Écrit par une machine",
+    },
+    hint: "Touche un mot.",
+    noMeaning: "Pas encore d’explication",
+    vocabulary: "Dans le vocabulaire",
+    wholeLine: "La phrase entière",
+    you: "Toi",
+    toQuestions: "Aux questions",
+    progress: "Question {n} sur {total}",
+    textStep: "Texte",
+    ask: {
+      where: "Où es-tu dans ce texte ?",
+      line: "Que veut dire cette phrase ?",
+      word: "Que veut dire le mot ici ?",
+    },
+    machineQuestions: "Les questions ont été écrites par une machine.",
+    next: "Suivant",
+    provenance: {
+      situation: "Lignes de la situation « {title} » de Heidi.",
+      source: "Tiré de « {page} », {work}, version {revision}.",
+      authors: "Autrices et auteurs",
+      licence: "Licence {licence}",
+      excerpt: "Extrait : des phrases intermédiaires sont omises, aucune n’est modifiée.",
+      verbatim: "Repris tel quel.",
+      unreviewed: "Personne qui parle le zurichois n’a encore lu ce texte pour Heidi.",
+    },
+    ending: {
+      kicker: "Lu",
+      score: "{right} bonnes réponses sur {of}",
+      words: {
+        one: "{n} mot de zurichois lu.",
+        few: "{n} mots de zurichois lus.",
+        many: "{n} mots de zurichois lus.",
+        other: "{n} mots de zurichois lus.",
+      },
+      comeBack: {
+        one: "Le texte revient dans {n} jour.",
+        few: "Le texte revient dans {n} jours.",
+        many: "Le texte revient dans {n} jours.",
+        other: "Le texte revient dans {n} jours.",
+      },
+      next: "Ensuite",
+      nextText: "Texte suivant",
+      toSituation: "Vers la situation",
+      toList: "Tous les textes",
+      allRead: "Tu as lu tous les textes. Ils reviennent quand c’est le moment.",
+    },
+    home: "Lire des textes",
+    map: {
+      one: "{n} texte lu",
+      few: "{n} textes lus",
+      many: "{n} textes lus",
+      other: "{n} textes lus",
+    },
+    mapOf: "sur {total}",
+    mapStart: "{total} textes courts, les plus faciles d’abord",
+    handover: {
+      title: "À lire",
+      body: "La même situation sous forme de texte, avec des questions.",
+    },
+    gate: {
+      title: "D’où viennent les textes",
+      harvest: "Le {date}, Heidi a lu {read} des {pages} pages de la Wikipédia alémanique que leurs auteurs signalent comme zurichoises : {sentences} phrases. {clean} ont passé le contrôle sans aucune remarque. Dans {spelling} phrases, au moins un mot est écrit autrement que chez Heidi, par exemple «gsii» au lieu de «gsi» – ce n’est pas une faute, juste une autre graphie. Dans {standard} phrases, il y a une forme de l’allemand standard, dans {dialect} la forme d’un autre dialecte.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un lac de l’Oberland zurichois : où il se trouve, sa taille et le jour où il a gelé", "Du lac de Zurich et de ses bateaux", "D’un nouveau village au bord du lac"],
+          },
+          {
+            q: "Que s’est-il passé pendant l’hiver 2006 ?",
+            options: ["Le lac était gelé, et des milliers de personnes sont allées sur la glace", "Le lac a débordé", "On a interdit de se baigner dans le lac"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un petit lac propre avec un endroit pour se baigner", "D’un grand lac avec beaucoup de bateaux", "D’une rivière qui traverse Zurich"],
+          },
+          {
+            q: "Quelle est la profondeur du lac ?",
+            options: ["Environ 6,7 mètres au plus", "Environ 12 mètres", "Environ 67 mètres"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’une place de Zurich-Altstetten, de son marché et des magasins autour", "D’une église sur une colline", "D’une gare et de ses trains"],
+          },
+          {
+            q: "Quand y a-t-il le marché sur la Lindenplatz ?",
+            options: ["Le mercredi et le samedi", "Tous les jours dès six heures", "Seulement le dimanche"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’une école pour garçons installée dans une villa dès 1845", "D’une villa qui a brûlé en 1845", "D’une famille partie en Angleterre"],
+          },
+          {
+            q: "D’où venaient les enfants ?",
+            options: ["De nombreux pays, par exemple d’Italie, d’Angleterre et de Russie", "Seulement du village", "Seulement de la ville de Zurich"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’une villa au bord du lac de Zurich qui ressemble à un château", "D’un hôtel avec un grand parc", "D’une usine au bord du lac de Zurich"],
+          },
+          {
+            q: "Qu’en est-il aujourd’hui ?",
+            options: ["Le parc est ouvert à tous, et la villa est louée", "La villa est un musée", "La villa et le parc sont fermés"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un petit cinéma à Männedorf, au bord du lac de Zurich", "D’un théâtre à Zurich", "D’un restaurant au bord du lac"],
+          },
+          {
+            q: "Qu’y a-t-il à la fin de l’été ?",
+            options: ["Un festival de films", "Un ciné-club pour enfants", "Un nouveau cinéma"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un enseignant du lac de Zurich qui a écrit sur le lac", "D’un peintre de Stäfa", "D’un pasteur à Küsnacht"],
+          },
+          {
+            q: "Sur quoi écrit-il avec talent ?",
+            options: ["Sur l’ambiance au bord de l’eau, le paysage du lac", "Sur la vie en ville", "Sur les écoles et les enseignants"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un monastère où vont beaucoup de pèlerins", "D’un sentier de randonnée sans but", "D’une bibliothèque à Zurich"],
+          },
+          {
+            q: "Que s’est-il passé en 1798 ?",
+            options: ["Les Français sont arrivés, et tous les habitants du monastère ont fui", "Le monastère a été fondé", "La bibliothèque a été rénovée"],
+          },
+        ],
+      },
     },
   },
 };

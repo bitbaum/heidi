@@ -1,4 +1,5 @@
 import { check } from "../../../variety/check.ts";
+import { purityProblems } from "../../../variety/purity.ts";
 import { SOURCES } from "../../../research/sources.ts";
 import { saysWord } from "../../../text/words.ts";
 import { LESSON_IDS, QUESTION_OPTIONS } from "../types.ts";
@@ -29,6 +30,10 @@ import {
  *     meant to be there;
  *   - a Zurich string the gate rejects, at the house threshold — the product
  *     would be teaching the forms it tells the model not to produce;
+ *   - a written sentence the purity gate refuses (`variety/purity.ts`): a
+ *     bridge word where the pack gives the form, another dialect's word, or
+ *     a word spelled otherwise than the pack spells it — the bar a situation
+ *     line meets, which `Written` promises;
  *   - a written sentence citing a source that is not in the register;
  *   - two options that are the same string — two right answers, one marked
  *     wrong;
@@ -74,6 +79,8 @@ export function templateProblems(
     // The house threshold — the one the site's own Zurich German copy meets.
     const verdict = check(text, library.pack, "dispreferred");
     if (!verdict.ok) problems.push(`${at}: «${text}» fails the gate (${verdict.findings.map((f) => f.form).join(", ")})`);
+    const impure = purityProblems(text, library.pack);
+    if (impure.length > 0) problems.push(`${at}: «${text}» is not pure (${impure.map((p) => `${p.form} → ${p.suggest ?? p.kind}`).join(", ")})`);
   }
 
   function distinct(at: string, options: readonly string[]) {

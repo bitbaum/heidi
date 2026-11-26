@@ -478,6 +478,10 @@ the honest pack is a rule nobody keeps.
 **Where it surfaces.** `/situations` is the list: the learner's own situations
 first, then each domain, one row per situation with where the learner stands
 in it (new, begun, followed, due again) and a run left half way pinned on top.
+With thirty-seven situations it opens with one line of links to its domains,
+and the short list on the practice page and in Mein Bereich shows five of the
+learner's own, from where they are (`previewOf`), never all fourteen a reason
+can give.
 `/situations/<scene>` is the opener of that situation's guided run — a
 photograph of the place, one sentence, how many lines and about how long, one
 button — and `/situations/<scene>/run` is the run itself, about five minutes,
@@ -841,6 +845,25 @@ generated. Two policies keep it honest:
 - **Quoted German is allowed in our own copy.** A grammar note has to say «gehen»
   to explain «gah». The site-copy test ignores Standard German findings inside
   «…»; dialect findings inside quotes still fail.
+
+**What we publish is held to more: the purity gate** (`lib/variety/purity.ts`,
+2026-11-26). A chat reply is written once and read once; a scene line is said
+by somebody to another person. So every scene line and every hand-written
+question sentence must also pass `purityProblems`, which reads three things
+out of the pack and nothing beside it: no Standard German word where the pack
+gives the Zurich form (its leaks, its correspondences and every one-word pair
+of its word list — «Hauswart» where the list says «Abwart»); no marked form of
+another dialect (the regional rules, each with its source — «gäng» and «äuä»
+are Bernese, «üs» is the Weinland's); and one spelling per word, the pack's
+(«gschlaafe» where the pack writes «gschlafe», two ways of marking one long
+vowel). The pack is held to the same promise: a word it writes two ways is a
+failing test. Run over the 412 scene lines of 2026-11-25 it finds 37 with a
+problem — 29 spellings, 5 Standard German words, 4 Weinland forms («üs») —
+four words spelled two ways across scenes, and the pack itself writing seven
+words two ways (`nüt`/`nüüt`, `gä`/`gää`, `gärn`/`gern` …). What it cannot see: a word the pack has never written, a
+wrong ending, word order, a German that does not say what the line says, and
+a sentence that is pure and still not what anybody says. That is a reader's
+work, and `nativeReviewed` still says nobody has done it.
 
 Known limit: the regional judgements in `gsw-zh.ts` are inherited and have not
 been reviewed by a native Zurich speaker. An LLM must not be the sole grader of

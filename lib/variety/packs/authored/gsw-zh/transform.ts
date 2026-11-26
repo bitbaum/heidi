@@ -6,8 +6,8 @@ import type { ExampleRef, LineRef, TransformTemplate, Written } from "../../../.
  *
  * THE GRAMMAR QUESTION A GERMAN READER ACTUALLY NEEDS. Not "conjugate this",
  * which a reader of German never has to do in order to understand, but "hear
- * the difference": `Mir warted` against `Si warted`, `wo mich gsee hät`
- * against `wo ich gsee ha`, `go` against `cho`. Each wrong option is correct
+ * the difference": `Mir warted` against `Si warted`, `wo mich gseh hät`
+ * against `wo ich gseh ha`, `go` against `cho`. Each wrong option is correct
  * Zurich German that says something else — so nothing here asks anybody to
  * spot an invented error, and nothing wrong is ever printed as Zurich German.
  *
@@ -38,8 +38,8 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "no-preterite" },
     right: X("no-preterite", 1),
     wrong: [
-      W("Si seit nüüt.", "Sie sagt nichts."),
-      W("Er hät nüüt gseit.", "Er sagte nichts."),
+      W("Si seit nüt.", "Sie sagt nichts."),
+      W("Er hät nüt gseit.", "Er sagte nichts."),
       W("Si hät öppis gseit.", "Sie sagte etwas."),
     ],
     lesson: "past",
@@ -110,12 +110,12 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "wo-relative" },
     right: X("wo-relative", 1),
     wrong: [
-      W("D Frau, wo mich gsee hät.", "Die Frau, die mich gesehen hat."),
-      W("Wo han ich d Frau gsee?", "Wo habe ich die Frau gesehen?"),
-      W("D Frau hät mich gsee.", "Die Frau hat mich gesehen."),
+      W("D Frau, wo mich gseh hät.", "Die Frau, die mich gesehen hat."),
+      W("Wo han ich d Frau gseh?", "Wo habe ich die Frau gesehen?"),
+      W("D Frau hät mich gseh.", "Die Frau hat mich gesehen."),
     ],
     lesson: "relative",
-    listen: { word: "wo ich gsee ha", means: "die ich gesehen habe" },
+    listen: { word: "wo ich gseh ha", means: "die ich gesehen habe" },
   },
   {
     id: "doctor-on-phone",
@@ -232,7 +232,7 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     wrong: [
       W("Blib churz dra.", "Bleib kurz dran."),
       W("Ich blibe churz dra.", "Ich bleibe kurz dran."),
-      W("Lüüted Sie spööter aa.", "Rufen Sie später an."),
+      W("Lüted Sie spööter aa.", "Rufen Sie später an."),
     ],
     lesson: "person",
     listen: { word: "Blibed Sie", means: "Bleiben Sie" },
@@ -243,7 +243,7 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     right: L("doctor", 11),
     wrong: [
       W("Atme tüüf ii.", "Atme tief ein."),
-      W("Atmed Sie tüüf uus.", "Atmen Sie tief aus."),
+      W("Atmed Sie tüüf us.", "Atmen Sie tief aus."),
       W("Ich atme tüüf ii.", "Ich atme tief ein."),
     ],
     lesson: "person",
@@ -266,9 +266,9 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "question-words" },
     right: L("tram", 19),
     wrong: [
-      W("Wänn mues ich umstiege?", "Wann muss ich umsteigen?"),
-      W("Mues ich umstiege?", "Muss ich umsteigen?"),
-      W("Wo mues ich usstiege?", "Wo muss ich aussteigen?"),
+      W("Wänn mues ich umstiige?", "Wann muss ich umsteigen?"),
+      W("Mues ich umstiige?", "Muss ich umsteigen?"),
+      W("Wo mues ich usstiige?", "Wo muss ich aussteigen?"),
     ],
     lesson: "question-word",
     listen: { word: "Wo", means: "Wo" },
@@ -315,7 +315,7 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     right: L("shopping", 4),
     wrong: [
       W("Mir händ das grad no.", "Wir haben das gerade noch."),
-      W("Mir händ das nie ghaa.", "Wir hatten das nie."),
+      W("Mir händ das nie gha.", "Wir hatten das nie."),
       W("Ich ha das grad nüme.", "Ich habe das gerade nicht mehr."),
     ],
     lesson: "small-word",
@@ -326,9 +326,9 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "subjunctive" },
     right: X("subjunctive", 0),
     wrong: [
-      W("Ich ha gern Kafi.", "Ich mag Kaffee."),
+      W("Ich ha gärn Kafi.", "Ich mag Kaffee."),
       W("Ich ha es Kafi gha.", "Ich hatte einen Kaffee."),
-      W("Er hett gern es Kafi.", "Er hätte gern einen Kaffee."),
+      W("Er hett gärn es Kafi.", "Er hätte gern einen Kaffee."),
     ],
     lesson: "wish",
     listen: { word: "hett", means: "hätte" },
@@ -351,8 +351,8 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     right: X("subjunctive", 2),
     wrong: [
       W("Ich chume, wänn ich Ziit ha.", "Ich komme, wenn ich Zeit habe."),
-      W("Ich bi cho, will ich Ziit gha ha.", "Ich bin gekommen, weil ich Zeit hatte."),
-      W("Ich chume nöd, will ich kei Ziit ha.", "Ich komme nicht, weil ich keine Zeit habe."),
+      W("Ich bi cho, wil ich Ziit gha ha.", "Ich bin gekommen, weil ich Zeit hatte."),
+      W("Ich chume nöd, wil ich kei Ziit ha.", "Ich komme nicht, weil ich keine Zeit habe."),
     ],
     lesson: "wish",
     listen: { word: "würd … hett", means: "würde … hätte" },
@@ -384,11 +384,11 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "would-like-to-come",
     about: { topic: "subjunctive" },
-    right: W("Si wett gern cho.", "Sie möchte gern kommen."),
+    right: W("Si wett gärn cho.", "Sie möchte gern kommen."),
     wrong: [
-      W("Si chunt gern.", "Sie kommt gern."),
-      W("Si isch gern cho.", "Sie ist gern gekommen."),
-      W("Er wett gern cho.", "Er möchte gern kommen."),
+      W("Si chunt gärn.", "Sie kommt gern."),
+      W("Si isch gärn cho.", "Sie ist gern gekommen."),
+      W("Er wett gärn cho.", "Er möchte gern kommen."),
     ],
     lesson: "wish",
     listen: { word: "wett", means: "möchte" },
@@ -408,11 +408,11 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "would-have-been-there",
     about: { topic: "subjunctive" },
-    right: W("Mir wäred gern debii gsi.", "Wir wären gern dabei gewesen."),
+    right: W("Mir wäred gärn debii gsi.", "Wir wären gern dabei gewesen."),
     wrong: [
-      W("Mir sind gern debii gsi.", "Wir waren gern dabei."),
+      W("Mir sind gärn debii gsi.", "Wir waren gern dabei."),
       W("Mir sind debii.", "Wir sind dabei."),
-      W("Si wäred gern debii gsi.", "Sie wären gern dabei gewesen."),
+      W("Si wäred gärn debii gsi.", "Sie wären gern dabei gewesen."),
     ],
     lesson: "wish",
     listen: { word: "wäred", means: "wären" },
@@ -446,9 +446,9 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "pronoun-clitics" },
     right: X("pronoun-clitics", 0),
     wrong: [
-      W("Ich han si geschter gsee.", "Ich habe sie gestern gesehen."),
-      W("Er hät mich geschter gsee.", "Er hat mich gestern gesehen."),
-      W("Ich han en geschter nöd gsee.", "Ich habe ihn gestern nicht gesehen."),
+      W("Ich han si geschter gseh.", "Ich habe sie gestern gesehen."),
+      W("Er hät mich geschter gseh.", "Er hat mich gestern gesehen."),
+      W("Ich han en geschter nöd gseh.", "Ich habe ihn gestern nicht gesehen."),
     ],
     lesson: "clitic",
     listen: { word: "en", means: "ihn" },
@@ -660,14 +660,14 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "did-she-see",
     about: { topic: "participles" },
-    right: W("Hät si dich gsee?", "Hat sie dich gesehen?"),
+    right: W("Hät si dich gseh?", "Hat sie dich gesehen?"),
     wrong: [
-      W("Häsch si gsee?", "Hast du sie gesehen?"),
+      W("Häsch si gseh?", "Hast du sie gesehen?"),
       W("Hät si dich ghört?", "Hat sie dich gehört?"),
-      W("Hät si dich nöd gsee?", "Hat sie dich nicht gesehen?"),
+      W("Hät si dich nöd gseh?", "Hat sie dich nicht gesehen?"),
     ],
     lesson: "past",
-    listen: { word: "gsee", means: "gesehen" },
+    listen: { word: "gseh", means: "gesehen" },
   },
   {
     id: "stayed-home",
@@ -768,14 +768,14 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "had-to-pay",
     about: { topic: "verb-order" },
-    right: W("Häsch müesse zahle?", "Hast du zahlen müssen?"),
+    right: W("Häsch müesse zale?", "Hast du zahlen müssen?"),
     wrong: [
-      W("Muesch zahle?", "Musst du zahlen?"),
-      W("Häsch zahlt?", "Hast du gezahlt?"),
-      W("Han ich müesse zahle?", "Habe ich zahlen müssen?"),
+      W("Muesch zale?", "Musst du zahlen?"),
+      W("Häsch zalt?", "Hast du gezahlt?"),
+      W("Han ich müesse zale?", "Habe ich zahlen müssen?"),
     ],
     lesson: "modal-past",
-    listen: { word: "müesse zahle", means: "zahlen müssen" },
+    listen: { word: "müesse zale", means: "zahlen müssen" },
   },
   {
     id: "did-not-want-to-disturb",
@@ -938,9 +938,9 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "names-article" },
     right: X("names-article", 1),
     wrong: [
-      W("Hät de Peter dich gsee?", "Hat Peter dich gesehen?"),
+      W("Hät de Peter dich gseh?", "Hat Peter dich gesehen?"),
       W("Häsch em Peter gschribe?", "Hast du Peter geschrieben?"),
-      W("Häsch de Peter nöd gsee?", "Hast du Peter nicht gesehen?"),
+      W("Häsch de Peter nöd gseh?", "Hast du Peter nicht gesehen?"),
     ],
     lesson: "name-role",
     listen: { word: "de Peter", means: "Peter (wen?)" },
@@ -976,7 +976,7 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     wrong: [
       W("Hät de Peter de Anna aaglüütet?", "Hat Peter Anna angerufen?"),
       W("Hät d Anna em Peter gschribe?", "Hat Anna Peter geschrieben?"),
-      W("Hät d Anna de Peter gsee?", "Hat Anna Peter gesehen?"),
+      W("Hät d Anna de Peter gseh?", "Hat Anna Peter gesehen?"),
     ],
     lesson: "name-role",
     listen: { word: "d Anna … em Peter", means: "Anna (wer?) … Peter (wem?)" },
@@ -1048,7 +1048,7 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     wrong: [
       W("Wänn fangt das aa?", "Wann fängt das an?"),
       W("Wo isch das?", "Wo ist das?"),
-      W("Was chostet das?", "Was kostet das?"),
+      W("Was choschtet das?", "Was kostet das?"),
     ],
     lesson: "question-word",
     listen: { word: "Wie lang", means: "Wie lange" },
@@ -1248,14 +1248,14 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "man-who-saw-me",
     about: { topic: "wo-relative" },
-    right: W("Das isch de Maa, wo mich gsee hät.", "Das ist der Mann, der mich gesehen hat."),
+    right: W("Das isch de Maa, wo mich gseh hät.", "Das ist der Mann, der mich gesehen hat."),
     wrong: [
-      W("Das isch de Maa, wo ich gsee ha.", "Das ist der Mann, den ich gesehen habe."),
-      W("Das isch de Maa, wo si gsee hät.", "Das ist der Mann, den sie gesehen hat."),
-      W("Das isch de Maa, wo dich gsee hät.", "Das ist der Mann, der dich gesehen hat."),
+      W("Das isch de Maa, wo ich gseh ha.", "Das ist der Mann, den ich gesehen habe."),
+      W("Das isch de Maa, wo si gseh hät.", "Das ist der Mann, den sie gesehen hat."),
+      W("Das isch de Maa, wo dich gseh hät.", "Das ist der Mann, der dich gesehen hat."),
     ],
     lesson: "relative",
-    listen: { word: "wo mich gsee hät", means: "der mich gesehen hat" },
+    listen: { word: "wo mich gseh hät", means: "der mich gesehen hat" },
   },
   {
     id: "woman-who-visited",
@@ -1272,14 +1272,14 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "book-you-gave",
     about: { topic: "wo-relative" },
-    right: W("S Buech, wo du mer ggä häsch, isch guet.", "Das Buch, das du mir gegeben hast, ist gut."),
+    right: W("S Buech, wo du mer gä häsch, isch guet.", "Das Buch, das du mir gegeben hast, ist gut."),
     wrong: [
-      W("S Buech, wo ich der ggä ha, isch guet.", "Das Buch, das ich dir gegeben habe, ist gut."),
+      W("S Buech, wo ich der gä ha, isch guet.", "Das Buch, das ich dir gegeben habe, ist gut."),
       W("S Buech, wo du vo mir übercho häsch, isch guet.", "Das Buch, das du von mir bekommen hast, ist gut."),
-      W("S Buech, wo er der ggä hät, isch guet.", "Das Buch, das er dir gegeben hat, ist gut."),
+      W("S Buech, wo er der gä hät, isch guet.", "Das Buch, das er dir gegeben hat, ist gut."),
     ],
     lesson: "relative",
-    listen: { word: "wo du mer ggä häsch", means: "das du mir gegeben hast" },
+    listen: { word: "wo du mer gä häsch", means: "das du mir gegeben hast" },
   },
   {
     id: "boy-playing",

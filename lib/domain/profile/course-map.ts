@@ -11,7 +11,8 @@ import type { SituationStrength } from "../practice/situation-strength.ts";
  * that exist: situations, words, grammar topics, lessons, takes.
  *
  * NO LIST OF WHAT HAS NOT BEEN STARTED. A row appears once it has something
- * true to say. Twenty situations of which seventeen say "not started" was the
+ * true to say — except reading, which is offered as a way in from the start
+ * because nothing else on the page leads to the shelf. Twenty situations of which seventeen say "not started" was the
  * page reported as overwhelming; a row that reads «0» is the same message in
  * fewer words.
  *
@@ -22,7 +23,8 @@ export type MapRow =
   | { id: "words"; met: number; holding: number }
   | { id: "grammar"; met: number; holding: number }
   | { id: "listening"; done: number; begun: number }
-  | { id: "speaking"; takes: number };
+  | { id: "speaking"; takes: number }
+  | { id: "reading"; read: number; total: number };
 
 export type MapSources = {
   strengths: readonly SituationStrength[];
@@ -31,6 +33,8 @@ export type MapSources = {
   lessons: readonly { done: boolean }[];
   /** Speaking takes of this course on this device. */
   takes: number;
+  /** Texts read at least once, of the texts on the shelf. Absent where a course has none. */
+  reading?: { read: number; total: number };
 };
 
 export function courseMap(s: MapSources): MapRow[] {
@@ -51,6 +55,11 @@ export function courseMap(s: MapSources): MapRow[] {
   if (s.lessons.length > 0) rows.push({ id: "listening", done, begun: s.lessons.length - done });
 
   if (s.takes > 0) rows.push({ id: "speaking", takes: s.takes });
+
+  // The one row shown before anything was done: reading has no other door
+  // on this page, and "0 read" is not what it says — the view offers the
+  // shelf instead («Texte lesen · 44 Texte, die leichtesten zuerst»).
+  if (s.reading && s.reading.total > 0) rows.push({ id: "reading", ...s.reading });
 
   return rows;
 }
