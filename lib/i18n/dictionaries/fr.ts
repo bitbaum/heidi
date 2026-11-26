@@ -146,7 +146,7 @@ export const fr: Dictionary = {
           solution: "La scène à la commune réunit les questions qu’on y pose chaque jour, avec l’allemand à côté. Exerce-les en quelques minutes sur ton téléphone, sans compte.",
         },
         indirectNo: {
-          problem: "« Mon collègue a dit “Das isch ächli schwierig”, et j’ai attendu un oui. »",
+          problem: "« Mon collègue a dit “Das isch ächli schwirig”, et j’ai attendu un oui. »",
           solution: "À Zurich, on dit rarement non franchement. Cette scène rassemble les tournures polies qui en cachent souvent un, pour que tu entendes quand la réponse a peut-être déjà été donnée.",
         },
         theSwitch: {
@@ -1646,7 +1646,7 @@ export const fr: Dictionary = {
       "price": "D'abord les francs, puis les centimes, sans « und » entre les deux : drüü Franke zwänzg, c'est 3.20. Les dizaines finissent en -zg : zwänzg, drissg, vierzg, füfzg.",
       "either-or": "Une question avec « oder » attend l'une des deux possibilités — pas un oui ou un non.",
       "yes-no": "Quand le verbe vient en premier (Händ Sie …? Sind Sie …? Bruuched Sie …?), c'est une question fermée. La bonne réponse commence par Ja ou Nei — ou donne exactement ce qui est demandé.",
-      "offer": "« Wänd Sie …? », c'est « Möchten Sie …? », et « Dörf s no öppis sii? », « Darf es noch etwas sein? » — une offre. On accepte ou on décline, avec un merci.",
+      "offer": "« Wänd Sie …? », c'est « Möchten Sie …? », et « Dörf s no öppis si? », « Darf es noch etwas sein? » — une offre. On accepte ou on décline, avec un merci.",
       "request": "« Chönd Sie …? » et « Chasch du …? » sont des questions par la forme et des demandes par le sens. On y répond en acceptant ou en refusant, pas par une information.",
       "question-word": "Le mot interrogatif décide : Wie (comment), Wie lang (combien de temps), Wänn (quand), Wo (où), Was (quoi), Wer (qui), Weli (lequel). Écoute-le d'abord — la réponse doit combler exactement ce vide.",
       "past": "Le zurichois n'a pas de prétérit. « war » se dit « isch gsi », « ging » « isch gange », « sagte » « hät gseit ». Qui attend un « war » ne remarque pas que c'est déjà passé.",
@@ -2459,11 +2459,79 @@ export const fr: Dictionary = {
       },
       "indirect-no": {
         title: "Quand non ne sonne pas comme non",
-        scene: "À Zurich, on refuse rarement de front. «Das isch ächli schwierig» ou «Mer chönnt sich das überlegge» est souvent déjà la réponse, emballée poliment — qui le prend au pied de la lettre attend quelque chose qui a déjà été dit.",
+        scene: "À Zurich, on refuse rarement de front. «Das isch ächli schwirig» ou «Mer chönnt sich das überlegge» est souvent déjà la réponse, emballée poliment — qui le prend au pied de la lettre attend quelque chose qui a déjà été dit.",
       },
       buenzli: {
         title: "Face à un Bünzli",
         scene: "« Bünzli », c'est le mot zurichois pour le voisin qui connaît le règlement de l'immeuble et le fait respecter — jour de lessive, repos nocturne, carton. Rarement méchant. Qui se justifie perd ; qui remercie et demande où c'est écrit a la paix.",
+      },
+      "relative-phone": {
+        title: "Un proche au téléphone",
+        scene: "La fille appelle et demande comment va sa mère. Pas de visage, pas de geste, personne ne ralentit — et ce qu'elle entend est tout ce qu'elle a de cette journée.",
+      },
+      "pain-detail": {
+        title: "La douleur, plus précisément",
+        scene: "Où exactement, quelle sensation, depuis quand, quelle intensité. La conversation après le premier « ça fait mal » : demander, et comprendre la réponse.",
+      },
+      "medication-round": {
+        title: "La tournée des médicaments",
+        scene: "Au chevet, les comprimés à la main : lequel est-ce, ne l'ai-je pas déjà pris, dois-je tous les prendre ? Et le matin où quelqu'un n'en veut pas.",
+      },
+      "first-day": {
+        title: "Le premier jour au home",
+        scene: "Quelle chambre, où est la salle de bain, à quelle heure le souper. De petites questions le premier jour — et derrière chacune, la grande : faut-il rester ici.",
+      },
+      "washing-dressing": {
+        title: "La toilette et l'habillage",
+        scene: "Les phrases dites avant qu'une main ne touche quelqu'un : puis-je, est-ce bien ainsi, dites-moi quand arrêter. Et ce que dit quelqu'un qui veut fermer le dernier bouton lui-même.",
+      },
+      "night-check": {
+        title: "La ronde de nuit",
+        scene: "Une porte qui s'ouvre à deux heures, c'est d'abord une frayeur. La première phrase dit donc qui est là. Puis la conversation la plus courte de la journée : réveillé, trop chaud, un bruit, un mauvais rêve.",
+      },
+      "doctor-rounds": {
+        title: "Pendant la visite médicale",
+        scene: "Le médecin questionne vite et en dialecte, entre collègues. Les réponses sont de courts faits de la nuit : mal dormi, des douleurs, quelque chose reçu à dix heures.",
+      },
+      "at-the-door": {
+        title: "À la porte d’entrée",
+        scene: "Manteau sur le dos, sac à main à la main, et la porte est fermée : elle doit rentrer, le train part tout de suite, les enfants reviennent de l’école à quatre heures. Le soir, c’est la même agitation dans un couloir — ici il est midi, et les phrases l’accompagnent : au jardin, vers un café, et retour.",
+      },
+      pharmacy: {
+        title: "À la pharmacie",
+        scene: "Qu'as-tu, pour qui, depuis quand — par-dessus le comptoir, avec des gens derrière toi. Puis la partie que personne ne répète : combien de fois, combien de temps, et quand aller quand même chez le médecin.",
+      },
+      "post-office": {
+        title: "À la poste",
+        scene: "Envoyer un colis et en retirer un. Chaque fois des questions fixes — pour où, que contient-il, où est la pièce d'identité — au rythme de quelqu'un qui les pose toute la journée.",
+      },
+      repair: {
+        title: "Quelque chose est cassé",
+        scene: "Le robinet goutte, le chauffage reste froid, et il faut le dire au concierge. D'abord l'annonce, puis la réponse le lendemain : ce qui est réparé et ce qui prendra du temps.",
+      },
+      bank: {
+        title: "À la banque",
+        scene: "Ouvrir un compte : ce qu'il leur faut de toi, ce qui arrive par la poste, où tu signes, ce que cela coûte. Un guichet où rien ne doit rester à moitié compris.",
+      },
+      coiffeur: {
+        title: "Chez le coiffeur",
+        scene: "Vingt minutes sur le fauteuil, et chaque question s'adresse au miroir. La moitié, c'est la coupe ; l'autre moitié, la conversation à côté — et elle est en dialecte.",
+      },
+      bakery: {
+        title: "À la boulangerie",
+        scene: "Les phrases les plus courtes de la ville, et la file les entend toutes. Gipfeli, Weggli, Zopf — et des questions de deux mots : entier ou tranché, sur place ou à l'emporter.",
+      },
+      "asking-the-way": {
+        title: "Demander son chemin",
+        scene: "La question est facile et passe dans n'importe quel allemand. La réponse arrive en dialecte, en marchant, avec une main qui montre quelque part : tout droit, à gauche au feu, par le pont.",
+      },
+      badi: {
+        title: "À la Badi",
+        scene: "À la caisse, des prix et des casiers. Sur la pelouse, des inconnus qui demandent si la place est libre — et un maître-nageur qui dit ce qui est interdit.",
+      },
+      verein: {
+        title: "Une soirée au club",
+        scene: "Le premier soir, et la première règle tombe dès la première minute : ici, tout le monde se tutoie. Ensuite : quand, combien, et ce que tu apportes à la fête d'été.",
       },
     },
   },

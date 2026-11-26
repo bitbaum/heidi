@@ -185,9 +185,11 @@ describe("the guided run of one situation", () => {
     assert.deepEqual(
       Object.fromEntries(RUN_SCENES.map((scene) => [scene.id, scene.parts.length])),
       {
-        shopping: 2, tram: 2, neighbours: 2, appointment: 2, restaurant: 2, "at-work": 2, "school-parents": 2, "small-talk": 2,
-        doctor: 2, municipality: 2, "laundry-room": 2, apero: 2, "indirect-no": 2, buenzli: 2,
-        handover: 2, "morning-care": 1, pain: 2, meals: 1, "evening-unrest": 1, visitors: 1,
+        shopping: 2, bakery: 2, tram: 2, "asking-the-way": 2, municipality: 3, bank: 2, neighbours: 2, "laundry-room": 2,
+        repair: 2, buenzli: 2, "post-office": 2, pharmacy: 2, appointment: 2, doctor: 2, restaurant: 2, coiffeur: 2,
+        "at-work": 2, "small-talk": 2, apero: 2, "indirect-no": 2, "school-parents": 2, badi: 2, verein: 2,
+        handover: 2, "morning-care": 1, "washing-dressing": 2, meals: 1, "medication-round": 2, pain: 2, "pain-detail": 2,
+        "doctor-rounds": 2, visitors: 1, "relative-phone": 2, "first-day": 2, "evening-unrest": 1, "at-the-door": 2, "night-check": 2,
       },
     );
     // The handover's beats are its parts; the morning care's two beats hold eight heard lines together and stay one sitting.
@@ -320,8 +322,8 @@ describe("the guided run of one situation", () => {
         // One of the learner's lines in its first half is short enough to build.
         ["laundry-room", 0, [{ kind: "build", have: 1, want: 2 }]],
         // Cut by count, and the learner does not speak until the second half.
-        ["indirect-no", 0, [{ kind: "build", have: 0, want: 2 }, { kind: "speak", have: 0, want: 1 }]],
         ["buenzli", 0, [{ kind: "build", have: 0, want: 2 }, { kind: "speak", have: 0, want: 1 }]],
+        ["indirect-no", 0, [{ kind: "build", have: 0, want: 2 }, { kind: "speak", have: 0, want: 1 }]],
         // The first half of the handover is listening: one line is the learner's.
         ["handover", 0, [{ kind: "build", have: 1, want: 2 }]],
         // «Gänd Sie mer no ächli Brot?» is the only question a resident asks at
@@ -495,7 +497,7 @@ describe("one ledger: a run's answers are practice answers", () => {
     assert.equal(ending.followed, 7);
     assert.equal(ending.of, 9);
     assert.deepEqual(ending.revisit.map((r) => r.line), [3, 6]);
-    assert.deepEqual(ending.revisit[0], { line: 3, said: "D Frau Keller hät geschter fascht nüüt gesse.", german: "Frau Keller hat gestern fast nichts gegessen." });
+    assert.deepEqual(ending.revisit[0], { line: 3, said: "D Frau Keller hät geschter fascht nüt gesse.", german: "Frau Keller hat gestern fast nichts gegessen." });
     assert.deepEqual(ending.built, { right: 1, of: 1 });
     assert.equal(ending.spoken, 1);
     assert.equal(ending.progress.state, "started");

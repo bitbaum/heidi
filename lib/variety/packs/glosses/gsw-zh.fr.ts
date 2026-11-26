@@ -25,7 +25,6 @@ export const GLOSSES: GlossSet = {
     "wir": "nous",
     "ein bisschen": "un peu",
     "gerade, sofort": "justement, tout de suite",
-    "immer": "toujours",
     "eben, genau": "justement, exactement",
     "ohnehin": "de toute façon",
     "zusammen": "ensemble",

@@ -523,6 +523,13 @@ export type Orthography = {
    * would hide exactly the error such a learner needs to see.
    */
   respellings?: readonly (readonly [from: string, to: string])[];
+  /**
+   * Words that differ only in a length mark or a respelling and are NOT one
+   * word: «das» and «dass», «si» and «Sie». The purity gate treats two
+   * spellings that fold alike as one word written two ways; each group here
+   * is the exception, stated once.
+   */
+  distinct?: readonly (readonly string[])[];
   /** Name of the standard or house convention, for citing to the user. */
   convention: string;
   /**
@@ -947,7 +954,7 @@ export type VarietyPack = {
    * cannot parse — the hero shows it, then answers it. Optional: a pack
    * without one simply gets a hero with no demonstration.
    *
-   * Pick a sentence that FAILS honestly. "Chunnsch" and "hüt Abig" are opaque
+   * Pick a sentence that FAILS honestly. "Chunnsch" and "hüt Aabig" are opaque
    * to a Standard German reader; a sentence they can half-guess proves nothing
    * and quietly tells them they do not need this.
    */
@@ -977,6 +984,15 @@ export type VarietyPack = {
    * here, however German it looks.
    */
   leaks?: readonly VarietyRule[];
+  /**
+   * Bridge words the target uses too, in the same sense: «immer», «sehr».
+   *
+   * The purity gate (`purity.ts`) reads the vocabulary as "the target form of
+   * this bridge word is that one". For a word both varieties say, the pair is
+   * an alternative and not a replacement, and this is where the pack says so.
+   * Only words a source shows in the target.
+   */
+  sharedWithBridge?: readonly string[];
   orthography: Orthography;
   capabilities: Capabilities;
   /**

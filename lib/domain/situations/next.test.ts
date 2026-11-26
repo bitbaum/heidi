@@ -28,7 +28,7 @@ describe("the one situation to do next", () => {
 
   test("a reason for learning chooses among the new ones", () => {
     assert.deepEqual(nextSituation(CARER, FRESH, null), { scene: "handover", why: "reason", state: "new" });
-    assert.deepEqual(nextSituation({ reason: "moving", situations: [] }, FRESH, null), { scene: "neighbours", why: "reason", state: "new" });
+    assert.deepEqual(nextSituation({ reason: "moving", situations: [] }, FRESH, null), { scene: "asking-the-way", why: "reason", state: "new" });
   });
 
   test("situations the learner picked come before their reason, in the order they picked them", () => {
@@ -44,14 +44,14 @@ describe("the one situation to do next", () => {
     assert.deepEqual(nextSituation({ reason: null, situations: ["tram"] }, FRESH, warmup), { scene: "tram", why: "chosen", state: "new" });
     assert.deepEqual(nextSituation({ reason: null, situations: ["tram", "pain"] }, FRESH, warmup), { scene: "pain", why: "warmup", state: "new" });
     // Once that situation is begun, the pointer has done its work.
-    assert.deepEqual(nextSituation(NOBODY, withStates({ pain: "followed" }), warmup), { scene: "tram", why: "any", state: "new" });
+    assert.deepEqual(nextSituation(NOBODY, withStates({ pain: "followed" }), warmup), { scene: "bakery", why: "any", state: "new" });
     // The warm-up's own answer is in the ledger: the scene it points at reads "started".
     assert.deepEqual(nextSituation(NOBODY, withStates({ pain: "started", tram: "started" }), warmup), { scene: "pain", why: "warmup", state: "started" });
   });
 
   test("among new situations, one the warm-up showed to be easy waits behind one it did not", () => {
     const warmup = { followed: ["handover", "morning-care"] };
-    assert.deepEqual(nextSituation(CARER, FRESH, warmup), { scene: "pain", why: "reason", state: "new" });
+    assert.deepEqual(nextSituation(CARER, FRESH, warmup), { scene: "washing-dressing", why: "reason", state: "new" });
     // When every one of them was easy, the first is still offered rather than nothing.
     const all = { followed: FRESH.map((p) => p.scene) };
     assert.deepEqual(nextSituation(CARER, FRESH, all), { scene: "handover", why: "reason", state: "new" });
@@ -93,15 +93,19 @@ describe("the list of situations", () => {
     assert.deepEqual([...groups].sort((a, b) => SITUATION_GROUPS.indexOf(a) - SITUATION_GROUPS.indexOf(b)), groups, "the groups are interleaved");
     assert.deepEqual(list.filter((l) => l.group === "yours").map((l) => l.scene), ["at-work", "small-talk", "apero", "indirect-no"]);
     assert.ok(list.filter((l) => l.group === "near").every((l) => l.domain === "everyday"));
-    assert.deepEqual(list.filter((l) => l.group === "rest").map((l) => l.domain), Array(6).fill("care"));
+    assert.deepEqual(list.filter((l) => l.group === "rest").map((l) => l.domain), Array(14).fill("care"));
     assert.equal(list[0]!.state, "started");
     assert.deepEqual(list.filter((l) => l.next).map((l) => [l.scene, l.next]), [["at-work", "started"]]);
   });
 
-  test("a carer's list opens with the care home; picked situations keep the learner's own order", () => {
+  test("a carer's list opens with the care home, in the order a day there runs; picked situations keep the learner's own order", () => {
     const carer = orderSituations(CARER, FRESH, null);
-    assert.deepEqual(carer.slice(0, 6).map((l) => l.scene), ["handover", "morning-care", "pain", "meals", "evening-unrest", "visitors"]);
-    assert.ok(carer.slice(6).every((l) => l.group === "rest"), "no everyday scene is 'in the same place' as a ward");
+    assert.deepEqual(carer.slice(0, 14).map((l) => l.scene), [
+      "handover", "morning-care", "washing-dressing", "meals", "medication-round", "pain", "pain-detail",
+      "doctor-rounds", "visitors", "relative-phone", "first-day", "evening-unrest", "at-the-door", "night-check",
+    ]);
+    assert.ok(carer.slice(0, 14).every((l) => l.group === "yours"));
+    assert.ok(carer.slice(14).every((l) => l.group === "rest"), "no everyday scene is 'in the same place' as a ward");
     const picked = orderSituations({ reason: "care", situations: ["tram", "handover"] }, FRESH, null);
     assert.deepEqual(picked.slice(0, 2).map((l) => [l.scene, l.group]), [["tram", "yours"], ["handover", "yours"]]);
     assert.equal(picked[0]!.next, "chosen");

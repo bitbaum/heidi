@@ -169,7 +169,7 @@ export const gsw: Dictionary = {
           solution: "D Situation uf de Gmeind hät d Frage, wo det jede Tag gstellt wärded, mit em Dütsch denäbe. Üeb s i es paar Minute am Handy, ohni Konto.",
         },
         indirectNo: {
-          problem: "«Min Kolleg hät gseit ‹Das isch ächli schwierig›, und ich ha uf es Ja gwartet.»",
+          problem: "«Min Kolleg hät gseit ‹Das isch ächli schwirig›, und ich ha uf es Ja gwartet.»",
           solution: "Züri seit sälte grad usä Nei. Die Situation sammlet di höfliche Wändige, wo oft eis dehinder steckt — dass du ghörsch, wänn d Antwort vilicht scho gää isch.",
         },
         theSwitch: {
@@ -1666,7 +1666,7 @@ export const gsw: Dictionary = {
       "price": "Zerscht d Franke, dänn d Rappe, ohni «und» dezwüsche: drüü Franke zwänzg isch 3.20. D Zähner höred uf -zg uf: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "E Frag mit «oder» wott eini vo de zwei Möglichkeite zrugg — nöd Ja oder Nei.",
       "yes-no": "Staht s Verb vorne (Händ Sie …? Sind Sie …? Bruuched Sie …?), isch es e Ja-Nei-Frag. Di passend Antwort faht mit Ja oder Nei aa — oder git genau das, wo gfragt isch.",
-      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis sii?» heisst «Darf es noch etwas sein?» — es Aagebot. Mer nimmt s aa oder seit Nei, mit emene merci.",
+      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis si?» heisst «Darf es noch etwas sein?» — es Aagebot. Mer nimmt s aa oder seit Nei, mit emene merci.",
       "request": "«Chönd Sie …?» und «Chasch du …?» sind vo de Form här Frage und gmeint als Bitte. D Antwort isch e Zuesag oder e Absag, kei Uskunft.",
       "question-word": "S Fragwort entscheidet: Wie, Wie lang, Wänn, Wo, Was, Wer, Weli. Los zerscht druf — d Antwort mues genau die Lugge fülle.",
       "past": "Züridütsch hät kei Präteritum. «war» heisst «isch gsi», «ging» heisst «isch gange», «sagte» heisst «hät gseit». Wer uf es «war» wartet, verpasst, dass es scho verbii isch.",
@@ -2479,11 +2479,79 @@ export const gsw: Dictionary = {
       },
       "indirect-no": {
         title: "Wänn Nei nöd Nei heisst",
-        scene: "Z Züri seit mer sälte diräkt Nei. «Das isch ächli schwierig» oder «Mer chönnt sich das überlegge» isch mängisch scho d Antwort, höflich verpackt — wer s wörtlich nimmt, wartet uf öppis, wo längscht gseit worde isch.",
+        scene: "Z Züri seit mer sälte diräkt Nei. «Das isch ächli schwirig» oder «Mer chönnt sich das überlegge» isch mängisch scho d Antwort, höflich verpackt — wer s wörtlich nimmt, wartet uf öppis, wo längscht gseit worde isch.",
       },
       buenzli: {
         title: "Mit eme Bünzli",
         scene: "«Bünzli» isch s Zürcher Wort für de Nachbar, wo d Husordnig kännt und sie durchsetzt — Wöschtag, Nachtrueh, Karton. Er meint s sälte bös. Wer sich rechtfertigt, verlüürt; wer merci seit und fragt, wo s staht, hät Rueh.",
+      },
+      "relative-phone": {
+        title: "D Familie am Telefon",
+        scene: "D Tochter lüt aa und fragt, wie s de Mueter gaht. Kei Gsicht, kei Geste, niemer redt langsamer — und was si ghört, isch alles, wo si vo dem Tag hät.",
+      },
+      "pain-detail": {
+        title: "Schmerze gnauer",
+        scene: "Wo gnau, wie s weh tuet, sit wänn, wie fescht. S Gspräch nach em erschte «Es tuet weh» — frage, und d Antwort verstah.",
+      },
+      "medication-round": {
+        title: "D Tablette-Rundi",
+        scene: "Am Bett, mit de Tablette i de Hand: Was isch das für eini, han ich die nöd scho gno, mues ich alli neh? Und de Morge, wo öpper kei wott.",
+      },
+      "first-day": {
+        title: "De erscht Tag im Heim",
+        scene: "Weles Zimmer, wo isch s Bad, wänn git s Znacht. Chlini Frage am erschte Tag — und hinder jedere staht di gross, öb mer da mues blibe.",
+      },
+      "washing-dressing": {
+        title: "Wäsche und Aalege",
+        scene: "D Sätz, bevor mer öpperem hilft: Dörf ich, isch es rächt eso, säged Sie, wänn ich söll ufhöre. Und was öpper seit, wo de letscht Chnopf sälber wott zuemache.",
+      },
+      "night-check": {
+        title: "D Rundi i de Nacht",
+        scene: "E Tür, wo am zwei ufgaht, isch zerscht en Schreck. Drum seit de erscht Satz, wer da isch. Dänn s chürzischt Gspräch vom Tag: wach, z warm, öppis ghört, schlächt träumt.",
+      },
+      "doctor-rounds": {
+        title: "Uf de Visite",
+        scene: "De Dokter fragt schnäll und uf Mundart, vo Kolleg zu Kollegin. D Antworte sind churzi Tatsache us de Nacht: schlächt gschlafe, Schmerze gha, am zähni öppis übercho.",
+      },
+      "at-the-door": {
+        title: "A de Huustüre",
+        scene: "De Mantel aa, d Handtäsche i de Hand, und d Tür isch zue: Si mues hei, de Zug fahrt grad, d Chind chömed am vieri vo de Schuel. Am Aabig isch es di gliich Unrueh im Gang — da isch es Mittag, und d Sätz gönd mit ere: in Garte, zu eme Kafi, und zrugg.",
+      },
+      pharmacy: {
+        title: "I de Apothek",
+        scene: "Was häsch, für wer, sit wänn — über d Theke, mit Lüüt hinder dir. Und dänn de Teil, wo niemer widerholt: wie oft, wie lang, und wänn doch zum Dokter.",
+      },
+      "post-office": {
+        title: "Uf de Poscht",
+        scene: "Es Päckli ufgä und eis abhole. Beidi Mal feschti Frage — wo ane, was isch dinne, händ Sie en Uuswiis — im Tempo vo öpperem, wo s de ganz Tag fragt.",
+      },
+      repair: {
+        title: "Öppis isch kaputt",
+        scene: "De Wasserhahne tropfet, d Heizig blibt chalt, und de Abwart mues es wüsse. Zerscht d Mäldig, dänn am nöchschte Tag d Antwort: was gflickt isch und was no gaht.",
+      },
+      bank: {
+        title: "Uf de Bank",
+        scene: "Es Konto ufmache: was si vo dir bruuched, was mit de Poscht chunt, wo du underschriibsch, was es choschtet. En Schalter, wo nüt dörf halb verstande blibe.",
+      },
+      coiffeur: {
+        title: "Bim Coiffeur",
+        scene: "Zwänzg Minute uf em Stuel, und jedi Frag gaht a de Spiegel. D Hälfti isch de Schnitt, di ander Hälfti s Gspräch näbezue — und das isch uf Mundart.",
+      },
+      bakery: {
+        title: "Bim Beck",
+        scene: "Di chürzischte Sätz vo de Stadt, und d Schlange ghört jede. Gipfeli, Weggli, Zopf — und Frage us zwei Wörter: am Stuck oder gschnitte, da oder zum Mitneh.",
+      },
+      "asking-the-way": {
+        title: "Nach em Wäg frage",
+        scene: "D Frag isch eifach und gaht i jedem Dütsch. D Antwort chunt uf Mundart, im Lauffe, mit ere Hand, wo irgendwo ane zeigt: graduus, bi de Ample links, über d Brugg.",
+      },
+      badi: {
+        title: "I de Badi",
+        scene: "A de Kasse Priis und Chäschtli. Dusse Lüüt, wo fraged, öb da no frei isch — und öpper, wo seit, was mer nöd dörf.",
+      },
+      verein: {
+        title: "En Aabig im Verein",
+        scene: "De erscht Aabig, und di erscht Regle chunt i de erschte Minute: Da seit mer sich du. Dänn: wänn, wie vill, und was du as Summerfescht mitbringsch.",
       },
     },
   },

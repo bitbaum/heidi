@@ -177,7 +177,7 @@ export const de = {
           solution: "Die Situation auf der Gemeinde enthält die Fragen, die dort jeden Tag gestellt werden, mit dem Deutsch daneben. Üb sie in ein paar Minuten auf dem Handy, ohne Konto.",
         },
         indirectNo: {
-          problem: "«Mein Kollege sagte ‹Das isch ächli schwierig›, und ich habe auf ein Ja gewartet.»",
+          problem: "«Mein Kollege sagte ‹Das isch ächli schwirig›, und ich habe auf ein Ja gewartet.»",
           solution: "Zürich sagt selten geradeheraus Nein. Diese Situation sammelt die höflichen Wendungen, hinter denen oft eines steckt — damit du hörst, wann die Antwort vielleicht schon gegeben ist.",
         },
         theSwitch: {
@@ -1774,7 +1774,7 @@ export const de = {
       "price": "Erst die Franken, dann die Rappen, ohne «und» dazwischen: drüü Franke zwänzg ist 3.20. Die Zehner enden auf -zg: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "Eine Frage mit «oder» will eine der beiden Möglichkeiten zurück — nicht Ja oder Nein.",
       "yes-no": "Steht das Verb vorn (Händ Sie …? Sind Sie …? Bruuched Sie …?), ist es eine Ja-Nein-Frage. Die passende Antwort beginnt mit Ja oder Nei — oder gibt genau das, wonach gefragt ist.",
-      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis sii?» heisst «Darf es noch etwas sein?» — ein Angebot. Man nimmt es an oder lehnt ab, mit einem merci.",
+      "offer": "«Wänd Sie …?» heisst «Möchten Sie …?», «Dörf s no öppis si?» heisst «Darf es noch etwas sein?» — ein Angebot. Man nimmt es an oder lehnt ab, mit einem merci.",
       "request": "«Chönd Sie …?» und «Chasch du …?» sind der Form nach Fragen und gemeint als Bitten. Die Antwort ist eine Zusage oder eine Absage, keine Auskunft.",
       "question-word": "Das Fragewort entscheidet: Wie (wie), Wie lang (wie lange), Wänn (wann), Wo (wo), Was (was), Wer (wer), Weli (welche). Hör zuerst darauf — die Antwort muss genau diese Lücke füllen.",
       "past": "Züridütsch hat kein Präteritum. «war» heisst «isch gsi», «ging» heisst «isch gange», «sagte» heisst «hät gseit». Wer auf ein «war» wartet, verpasst, dass es schon vorbei ist.",
@@ -2672,11 +2672,79 @@ export const de = {
       },
       "indirect-no": {
         title: "Wenn Nein nicht Nein heisst",
-        scene: "In Zürich wird selten direkt abgelehnt. «Das isch ächli schwierig» oder «Mer chönnt sich das überlegge» ist oft schon die Antwort, höflich verpackt — wer es wörtlich nimmt, wartet auf etwas, das längst gesagt wurde.",
+        scene: "In Zürich wird selten direkt abgelehnt. «Das isch ächli schwirig» oder «Mer chönnt sich das überlegge» ist oft schon die Antwort, höflich verpackt — wer es wörtlich nimmt, wartet auf etwas, das längst gesagt wurde.",
       },
       buenzli: {
         title: "Mit einem Bünzli",
         scene: "«Bünzli» ist das Zürcher Wort für den Nachbarn, der die Hausordnung kennt und sie durchsetzt — Waschtag, Nachtruhe, Karton. Er meint es selten böse. Wer sich rechtfertigt, verliert; wer sich bedankt und fragt, wo es steht, hat Ruhe.",
+      },
+      "relative-phone": {
+        title: "Angehörige am Telefon",
+        scene: "Die Tochter ruft an und fragt, wie es der Mutter geht. Kein Gesicht, keine Geste, niemand spricht langsamer — und was sie hört, ist alles, was sie von diesem Tag weiss.",
+      },
+      "pain-detail": {
+        title: "Schmerzen genauer",
+        scene: "Wo genau, wie es sich anfühlt, seit wann, wie stark. Das Gespräch nach dem ersten «Es tut weh» — fragen, und die Antwort verstehen.",
+      },
+      "medication-round": {
+        title: "Medikamentenrunde",
+        scene: "Am Bett, mit den Tabletten in der Hand: Welche ist das, hatte ich die nicht schon, muss ich alle nehmen? Und der Morgen, an dem jemand keine will.",
+      },
+      "first-day": {
+        title: "Der erste Tag im Heim",
+        scene: "Welches Zimmer, wo ist das Bad, wann gibt es Znacht. Kleine Fragen am ersten Tag — und hinter jeder steht die grosse, ob man hier bleiben muss.",
+      },
+      "washing-dressing": {
+        title: "Waschen und Anziehen",
+        scene: "Die Sätze, bevor eine Hand jemanden berührt: Darf ich, ist es recht so, wann soll ich aufhören. Und was jemand sagt, der den letzten Knopf selbst zumachen will.",
+      },
+      "night-check": {
+        title: "Der Rundgang in der Nacht",
+        scene: "Eine Tür, die um zwei aufgeht, ist zuerst ein Schreck. Darum sagt der erste Satz, wer da ist. Danach das kürzeste Gespräch des Tages: wach, zu warm, etwas gehört, schlecht geträumt.",
+      },
+      "doctor-rounds": {
+        title: "Auf der Visite",
+        scene: "Der Arzt fragt schnell und auf Mundart, von Kollege zu Kollegin. Die Antworten sind kurze Tatsachen aus der Nacht: schlecht geschlafen, Schmerzen gehabt, um zehn etwas bekommen.",
+      },
+      "at-the-door": {
+        title: "An der Haustür",
+        scene: "Mantel an, Handtasche in der Hand, die Tür ist zu — und sie muss heim, der Zug fährt gleich, die Kinder kommen um vier von der Schule. Am Abend ist es dieselbe Unruhe im Gang — hier ist es Mittag, und die Sätze gehen mit ihr: in den Garten, zu einem Kaffee, und zurück.",
+      },
+      pharmacy: {
+        title: "In der Apotheke",
+        scene: "Was hast du, für wen, seit wann — über die Theke, mit Leuten hinter dir. Und dann der Teil, den niemand wiederholt: wie oft, wie lange, und wann doch zum Arzt.",
+      },
+      "post-office": {
+        title: "Auf der Post",
+        scene: "Ein Paket aufgeben und eines abholen. Beide Male feste Fragen — wohin, was ist drin, wo ist der Ausweis — im Tempo von jemandem, der sie den ganzen Tag stellt.",
+      },
+      repair: {
+        title: "Etwas ist kaputt",
+        scene: "Der Wasserhahn tropft, die Heizung bleibt kalt, und der Abwart muss es erfahren. Erst die Meldung, dann am nächsten Tag die Antwort: was geflickt ist und was noch dauert.",
+      },
+      bank: {
+        title: "Auf der Bank",
+        scene: "Ein Konto eröffnen: was sie von dir brauchen, was mit der Post kommt, wo du unterschreibst, was es kostet. Ein Schalter, an dem nichts halb verstanden bleiben darf.",
+      },
+      coiffeur: {
+        title: "Beim Coiffeur",
+        scene: "Zwanzig Minuten auf dem Stuhl, und jede Frage geht an den Spiegel. Die Hälfte ist der Schnitt, die andere Hälfte das Gespräch nebenbei — und das ist auf Mundart.",
+      },
+      bakery: {
+        title: "In der Bäckerei",
+        scene: "Die kürzesten Sätze der Stadt, und die Schlange hört jeden. Gipfeli, Weggli, Zopf — und Fragen aus zwei Wörtern: am Stück oder geschnitten, hier oder zum Mitnehmen.",
+      },
+      "asking-the-way": {
+        title: "Nach dem Weg fragen",
+        scene: "Die Frage ist leicht und geht in jedem Deutsch. Die Antwort kommt auf Mundart, im Gehen, mit einer Hand, die irgendwohin zeigt: geradeaus, bei der Ampel links, über die Brücke.",
+      },
+      badi: {
+        title: "In der Badi",
+        scene: "An der Kasse Preise und Kästchen. Auf der Wiese Fremde, die fragen, ob hier noch frei ist — und ein Bademeister, der sagt, was man nicht darf.",
+      },
+      verein: {
+        title: "Ein Abend im Verein",
+        scene: "Der erste Abend, und die erste Regel fällt in der ersten Minute: Hier sagen sich alle du. Danach: wann, wie viel, und was du ans Sommerfest mitbringst.",
       },
     },
   },

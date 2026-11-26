@@ -25,7 +25,6 @@ export const GLOSSES: GlossSet = {
     "wir": "noi",
     "ein bisschen": "un po’",
     "gerade, sofort": "proprio adesso, subito",
-    "immer": "sempre",
     "eben, genau": "appunto, esatto",
     "ohnehin": "comunque, in ogni caso",
     "zusammen": "insieme",

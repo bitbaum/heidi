@@ -25,7 +25,6 @@ export const GLOSSES: GlossSet = {
     "wir": "мы",
     "ein bisschen": "немного",
     "gerade, sofort": "как раз, сразу",
-    "immer": "всегда",
     "eben, genau": "вот именно, точно",
     "ohnehin": "всё равно, в любом случае",
     "zusammen": "вместе",

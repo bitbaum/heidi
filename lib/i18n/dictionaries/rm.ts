@@ -162,7 +162,7 @@ export const rm: Dictionary = {
           solution: "La situaziun sin la vischnanca cuntegna las dumondas ch’ins fa là mintga di, cun il tudestg sper ellas. Exercitescha ellas en paucas minutas sin il telefonin, senza conto.",
         },
         indirectNo: {
-          problem: "«Mes collega ha ditg “Das isch ächli schwierig”, ed jau hai spetgà in gea.»",
+          problem: "«Mes collega ha ditg “Das isch ächli schwirig”, ed jau hai spetgà in gea.»",
           solution: "A Turitg di ins darar na directamain. Questa situaziun rimna las expressiuns pulitas, davos las qualas sa zuppa savens in na — uschia audas ti, cura che la resposta è forsa gia vegnida dada.",
         },
         theSwitch: {
@@ -1662,7 +1662,7 @@ export const rm: Dictionary = {
       "price": "L'emprim ils francs, lura ils raps, senza «und» tranteren: drüü Franke zwänzg è 3.20. Las decinas finan cun -zg: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "Ina dumonda cun «oder» vul enavos ina da las duas pussaivladads — betg gea u na.",
       "yes-no": "Sch'il verb stat davant (Händ Sie …? Sind Sie …? Bruuched Sie …?), èsi ina dumonda da gea u na. La resposta adattada cumenza cun Ja u Nei — u dat exactamain quai ch'è vegnì dumandà.",
-      "offer": "«Wänd Sie …?» è «Möchten Sie …?», «Dörf s no öppis sii?» è «Darf es noch etwas sein?» — ina purschida. Ins accepta u refusa, cun in merci.",
+      "offer": "«Wänd Sie …?» è «Möchten Sie …?», «Dörf s no öppis si?» è «Darf es noch etwas sein?» — ina purschida. Ins accepta u refusa, cun in merci.",
       "request": "«Chönd Sie …?» e «Chasch du …?» èn dumondas tenor la furma e rugaziuns tenor il senn. Ins respunda cun ina acceptaziun u in refus, betg cun ina infurmaziun.",
       "question-word": "Il pled da dumonda decida: Wie (co), Wie lang (quant ditg), Wänn (cura), Wo (nua), Was (tge), Wer (tgi), Weli (tge). Taidla l'emprim sin quel — la resposta sto emplenir exactamain quella largia.",
       "past": "Il tudestg da Turitg n'ha nagin preterit. «war» è «isch gsi», «ging» è «isch gange», «sagte» è «hät gseit». Tgi che spetga sin in «war» na s'accorscha betg ch'i è gia passà.",
@@ -2475,11 +2475,79 @@ export const rm: Dictionary = {
       },
       "indirect-no": {
         title: "Cura che na na tuna betg sco na",
-        scene: "A Turitg refusan ins darar directamain. «Das isch ächli schwierig» u «Mer chönnt sich das überlegge» è savens gia la resposta, pachetada cun curtaschia — tgi che la prenda a la lettra spetga insatge ch'è gia vegnì ditg.",
+        scene: "A Turitg refusan ins darar directamain. «Das isch ächli schwirig» u «Mer chönnt sich das überlegge» è savens gia la resposta, pachetada cun curtaschia — tgi che la prenda a la lettra spetga insatge ch'è gia vegnì ditg.",
       },
       buenzli: {
         title: "Cun in Bünzli",
         scene: "«Bünzli» è il pled turitgais per il vischin che enconuscha las reglas da chasa e las fa valair — di da lavar, quietezza da notg, cartun. El al manegia darar mal. Tgi che sa giustifitgescha perda; tgi che engrazia e dumonda nua che quai è scrit ha pasch.",
+      },
+      "relative-phone": {
+        title: "Confamigliars al telefon",
+        scene: "La figlia telefonescha e dumonda co ch'i va cun la mamma. Nagina fatscha, nagin gest, nagin na discurra pli plaun — e quai ch'ella auda è tut quai ch'ella ha da quest di.",
+      },
+      "pain-detail": {
+        title: "Dolurs, pli exact",
+        scene: "Nua exact, co ch'i sa senta, dapi cura, quant ferm. Il discurs suenter l'emprim «i fa mal» — dumandar e chapir la resposta.",
+      },
+      "medication-round": {
+        title: "La runda da medicaments",
+        scene: "Sper il letg, cun las tablettas en maun: tgenina è quai, na l'hai jau betg gia prendì, stoss jau prender tuttas? E la damaun che insatgi na vul nagina.",
+      },
+      "first-day": {
+        title: "L'emprim di en la chasa da tgira",
+        scene: "Tgenina chombra, nua è il bogn, cura datti tschaina. Pitschnas dumondas l'emprim di — e davos mintgina la gronda, sch'ins sto restar qua.",
+      },
+      "washing-dressing": {
+        title: "Lavar e vestgir",
+        scene: "Las frasas avant ch'in maun tutgia insatgi: poss jau, è quai bun uschia, schai cura che jau duai chalar. E quai che di insatgi che vul serrar sez l'ultim buttun.",
+      },
+      "night-check": {
+        title: "La runda da notg",
+        scene: "In isch che s'avra a las duas è l'emprim ina tema. Perquai di l'emprima frasa tgi ch'è qua. Suenter il discurs il pli curt dal di: sveglià, memia chaud, udì insatge, in nausch siemi.",
+      },
+      "doctor-rounds": {
+        title: "Durant la visita dal medi",
+        scene: "Il medi dumonda svelt ed en dialect, da collega a collega. Las respostas èn curts fatgs da la notg: durmì mal, gì dolurs, survegnì insatge a las diesch.",
+      },
+      "at-the-door": {
+        title: "Tar la porta da chasa",
+        scene: "Il mantel tratg en, la tastga en maun, e la porta è serrada: ella sto ir a chasa, il tren parta gist, ils uffants vegnan a chasa da scola a las quatter. La saira è quai la medema inquietezza en il corridor — qua è mezdi, e las frasas van cun ella: en l’iert, tar in café, e enavos.",
+      },
+      pharmacy: {
+        title: "En l'apoteca",
+        scene: "Tge has ti, per tgi, dapi cura — sur la banca, cun glieud davos tai. E lura la part che nagin na repeta: quant savens, quant ditg, e cura tuttina tar il medi.",
+      },
+      "post-office": {
+        title: "Sin la posta",
+        scene: "Spedir in pachet e retrair in. Mintga giada dumondas fixas — nua, tge è en, nua è il document — en il tempo d'insatgi che las fa l'entir di.",
+      },
+      repair: {
+        title: "Insatge è rut",
+        scene: "La spina daguttescha, il stgaudament resta fraid, ed il pedel sto savair quai. L'emprim l'annunzia, lura il di suenter la resposta: tge ch'è reparà e tge che dura anc.",
+      },
+      bank: {
+        title: "Sin la banca",
+        scene: "Avrir in conto: tge ch'els dovran da tai, tge che vegn cun la posta, nua che ti suttascrivas, tge ch'i custa. In spurtegl nua che nagut na dastga restar chapì a mesas.",
+      },
+      coiffeur: {
+        title: "Tar il coiffeur",
+        scene: "Ventg minutas sin la sutga, e mintga dumonda va al spievel. La mesadad è il tagl, l'autra mesadad il discurs daspera — e quel è en dialect.",
+      },
+      bakery: {
+        title: "En la furnaria",
+        scene: "Las frasas las pli curtas da la citad, e la colonna auda mintgina. Gipfeli, Weggli, Zopf — e dumondas da dus pleds: entir u taglià, qua u per prender cun sai.",
+      },
+      "asking-the-way": {
+        title: "Dumandar la via",
+        scene: "La dumonda è simpla e funcziuna en mintga tudestg. La resposta vegn en dialect, chaminond, cun in maun che mussa insanua: guliv ora, tar l'ampla a sanestra, sur la punt.",
+      },
+      badi: {
+        title: "En la Badi",
+        scene: "A la cassa pretschs e chaschettas. Sin il prà esters che dumondan sch'igl è anc liber qua — ed in bognader che di tge ch'ins na dastga betg.",
+      },
+      verein: {
+        title: "Ina saira en l'uniun",
+        scene: "L'emprima saira, e l'emprima regla vegn en l'emprima minuta: qua sa din tuts ti. Suenter: cura, quant, e tge che ti portas a la festa da stad.",
       },
     },
   },

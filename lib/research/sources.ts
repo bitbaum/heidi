@@ -331,6 +331,22 @@ export const SOURCES = {
     venue: "German Wikipedia (secondary; used for the unshifted k of Basel city)",
     url: "https://de.wikipedia.org/wiki/Baseldeutsch",
   },
+  "wikipedia-berndeutsch": {
+    kind: "reference",
+    authors: "Wikipedia contributors",
+    year: 2026,
+    title: "Berndeutsch",
+    venue: "German Wikipedia (secondary; «gäng/geng/ging» for immer and the shibboleth «äuä» named as Bernese)",
+    url: "https://de.wikipedia.org/wiki/Berndeutsch",
+  },
+  "wikipedia-zuerichdeutsch": {
+    kind: "reference",
+    authors: "Wikipedia contributors",
+    year: 2026,
+    title: "Zürichdeutsch",
+    venue: "German Wikipedia (secondary; Weinland «üüs» against Zurich «öis», and a sample text in the dialect)",
+    url: "https://de.wikipedia.org/wiki/Z%C3%BCrichdeutsch",
+  },
   "wikipedia-strassenbahn-basel": {
     kind: "reference",
     authors: "Wikipedia contributors",

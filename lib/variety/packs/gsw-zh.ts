@@ -30,7 +30,7 @@ const STANDARD_ONLY: readonly (readonly [string, string])[] = [
   ["sagen", "säge"], ["sagt", "seit"], ["gesagt", "gseit"],
   ["hören", "ghöre"], ["gehört", "ghört"],
   ["sehen", "gseh"], ["sieht", "gseht"], ["gesehen", "gseh"],
-  ["kaufen", "chaufe"], ["einkaufen", "iichaufe"], ["schreiben", "schriibe"], ["bleiben", "bliibe"],
+  ["kaufen", "chaufe"], ["einkaufen", "iichaufe"], ["schreiben", "schriibe"], ["bleiben", "blibe"],
   ["lesen", "läse"], ["essen", "ässe"], ["arbeiten", "schaffe"], ["wissen", "wüsse"],
   ["geben", "gä"], ["gegeben", "gä"],
   // Pronouns and articles.
@@ -39,7 +39,7 @@ const STANDARD_ONLY: readonly (readonly [string, string])[] = [
   // The small words.
   ["nicht", "nöd"], ["nichts", "nüt"], ["auch", "au"], ["schon", "scho"], ["noch", "no"],
   ["etwas", "öppis"], ["jemand", "öpper"], ["niemand", "niemer"], ["nirgends", "niene"],
-  ["hier", "do"], ["zusammen", "zäme"], ["ohne", "ohni"], ["bei", "bi"], ["auf", "uf"], ["aus", "us"],
+  ["hier", "da"], ["zusammen", "zäme"], ["ohne", "ohni"], ["bei", "bi"], ["auf", "uf"], ["aus", "us"],
   ["warum", "worum"], ["wann", "wänn"], ["wenn", "wänn"], ["dann", "dänn"], ["denn", "dänn"],
   ["heute", "hüt"], ["morgen", "morn"], ["gestern", "geschter"],
   ["gut", "guet"], ["klein", "chli"], ["kalt", "chalt"], ["krank", "chrank"], ["kurz", "churz"],
@@ -353,9 +353,11 @@ export const ZURICH_GERMAN: VarietyPack = {
    * consonant correspondences before adding more vowels.
    */
   // Chosen because a German speaker gets nothing from it: "Chunnsch" (kommst)
-  // and "hüt Abig" (heute Abend) are both opaque, and it is the sort of line
-  // that actually arrives on a phone on a Tuesday.
-  showcase: { line: "Chunnsch au no verbi hüt Abig?" },
+  // and "hüt Aabig" (heute Abend) are both opaque, and it is the sort of line
+  // that actually arrives on a phone on a Tuesday. «Aabig», as the word list
+  // writes it: it read «Abig» here until the purity gate held the pack to its
+  // own spelling (2026-11-26).
+  showcase: { line: "Chunnsch au no verbi hüt Aabig?" },
 
   toneExample: {
     wrong: "Ich bi z'spöt, aber freundlich.",
@@ -512,18 +514,14 @@ export const ZURICH_GERMAN: VarietyPack = {
      * material rather than a cleverer shuffle.
      *
      * The rule for what belongs here has not changed and these were chosen by
-     * it: a German reader gets NOTHING from them. `gäng`, `äbe`, `sölli` and
+     * it: a German reader gets NOTHING from them. `äbe`, `sölli` and
      * `grad` are not recoverable by any correspondence, and every one of them
      * turns up in an ordinary sentence several times a day.
      */
     { target: "grad", bridge: "gerade, sofort", group: "function" },
-    {
-      target: "gäng",
-      bridge: "immer",
-      group: "function",
-      example: { target: "Er chunt gäng z spaat.", bridge: "Er kommt immer zu spät." },
-      source: "idiotikon",
-    },
+    // «gäng» for immer stood here until 2026-11-26. German Wikipedia's
+    // article on Bernese names it as a Bernese speciality, and its Zurich
+    // sample text says «immer»; it is now a regional rule below.
     {
       target: "äbe",
       bridge: "eben, genau",
@@ -572,7 +570,8 @@ export const ZURICH_GERMAN: VarietyPack = {
      * infinitive («ha nöd chönne cho», `verb-order`), not a participle.
      *
      * Spellings follow the ones this pack and its scenes already publish
-     * (`cha`, `gaasch`, `gää`, `gno`). As everywhere here, none of it has yet
+     * (`cha`, `gaasch`, `gä`, `gno`); `gää` and `ggä` for the participle went
+     * when the purity gate found three spellings of one word (2026-11-26). As everywhere here, none of it has yet
      * been reviewed by a native Zurich speaker; every form faces the gate.
      */
     {
@@ -1033,7 +1032,7 @@ export const ZURICH_GERMAN: VarietyPack = {
         { label: "du", target: "gisch", bridge: "gibst" },
         { label: "er", target: "git", bridge: "gibt" },
         { label: "mir", target: "gänd", bridge: "geben" },
-        { label: "past", target: "hät gää", bridge: "hat gegeben" },
+        { label: "past", target: "hät gä", bridge: "hat gegeben" },
       ],
       example: { target: "Chasch mer s Salz gä?", bridge: "Kannst du mir das Salz geben?" },
       source: "idiotikon",
@@ -1797,7 +1796,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       target: "wäge",
       bridge: "wegen",
       group: "function",
-      example: { target: "Wäge em Räge bliibed mer deheim.", bridge: "Wegen des Regens bleiben wir zu Hause." },
+      example: { target: "Wäge em Räge blibed mer deheim.", bridge: "Wegen des Regens bleiben wir zu Hause." },
       source: "idiotikon",
     },
     {
@@ -1832,7 +1831,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       target: "dinne",
       bridge: "drinnen",
       group: "function",
-      example: { target: "Es isch chalt, mir bliibed dinne.", bridge: "Es ist kalt, wir bleiben drinnen." },
+      example: { target: "Es isch chalt, mir blibed dinne.", bridge: "Es ist kalt, wir bleiben drinnen." },
       source: "idiotikon",
     },
     {
@@ -2528,7 +2527,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       article: "de",
       bridgeArticle: "der",
       source: "idiotikon",
-      example: { target: "Lüüted Sie bim Abwart.", bridge: "Klingeln Sie beim Hauswart." },
+      example: { target: "Lüted Sie bim Abwart.", bridge: "Klingeln Sie beim Hauswart." },
     },
     {
       // Neuter, like every noun ending in -li would be — but this one has no
@@ -2701,7 +2700,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       note: "the answer used a perfect where German would use a simple past, or somebody asked why nobody ever says ging, war or sagte",
       examples: [
         { target: "Ich bi geschter hei gange.", bridge: "Ich ging gestern nach Hause." },
-        { target: "Si hät nüüt gseit.", bridge: "Sie sagte nichts." },
+        { target: "Si hät nüt gseit.", bridge: "Sie sagte nichts." },
         { target: "Mir händ das scho gmacht.", bridge: "Wir machten das schon." },
       ],
     },
@@ -2968,7 +2967,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       band: "blocks",
       note: "a wish, a polite request or something hypothetical — hett, wär, chönnt, sött, wett, würd — and especially hett (hätte) heard or written as hät (hat), or wett read as a bet",
       examples: [
-        { target: "Ich hett gern es Kafi.", bridge: "Ich hätte gern einen Kaffee." },
+        { target: "Ich hett gärn es Kafi.", bridge: "Ich hätte gern einen Kaffee." },
         { target: "Chönnted Sie mir hälfe?", bridge: "Könnten Sie mir helfen?" },
         { target: "Ich würd cho, wänn ich Ziit hett.", bridge: "Ich würde kommen, wenn ich Zeit hätte." },
       ],
@@ -3155,7 +3154,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     { match: "iig", severity: "foreign", origin: "Bern", reason: "Bern (also Solothurn): «iig» for ich, SDS 3/195", suggest: "ich", sources: ["sds-atlas"] },
     { match: "wosch", severity: "foreign", origin: "Bern", reason: "Bern, Fribourg, Luzern: «wosch» for willst, SDS 3/112", suggest: "wotsch", sources: ["sds-atlas"] },
     { match: "geisch", severity: "foreign", origin: "Bern", reason: "Bern, Wallis, Solothurn: «geisch» for gehst, SDS 3/57", suggest: "gaasch", sources: ["sds-atlas"] },
-    { match: "geit", severity: "foreign", origin: "Bern", reason: "Bern, Wallis, Solothurn: «geit» for geht, SDS 3/57", suggest: "gaat", sources: ["sds-atlas"] },
+    { match: "geit", severity: "foreign", origin: "Bern", reason: "Bern, Wallis, Solothurn: «geit» for geht, SDS 3/57", suggest: "gaht", sources: ["sds-atlas"] },
     { match: "Grüessech", severity: "foreign", origin: "Bern", reason: "Bern greeting «Grüess ech», SDS 5/112 — Zurich says Grüezi", suggest: "Grüezi", sources: ["sds-atlas"] },
     { match: "Miuch", severity: "foreign", origin: "Bern", reason: "l-vocalisation (Bern, Luzern, Solothurn, Aargau), SDS 1/165", suggest: "Milch", sources: ["sds-atlas"] },
     { match: "Meitschi", severity: "foreign", origin: "Bern", reason: "Bern, Luzern, Solothurn: «Meitschi» for Mädchen, SDS 4/146", suggest: "Meitli", sources: ["sds-atlas"] },
@@ -3185,6 +3184,13 @@ export const ZURICH_GERMAN: VarietyPack = {
       reason: "l-vocalisation after ö (Bern and neighbours), SDS 1/165 — Zurich keeps the l",
       sources: ["sds-atlas"],
     },
+    // Marked forms a source names outright, added with the purity gate.
+    { match: "gäng", severity: "foreign", origin: "Bern", reason: "Bern: «gäng/geng» for immer, named as a Bernese speciality — Zurich says immer", suggest: "immer", sources: ["wikipedia-berndeutsch"] },
+    { match: "geng", severity: "foreign", origin: "Bern", reason: "Bern: «gäng/geng» for immer, named as a Bernese speciality — Zurich says immer", suggest: "immer", sources: ["wikipedia-berndeutsch"] },
+    { match: "äuä", severity: "foreign", origin: "Bern", reason: "Bern shibboleth «äuä/äuwä» for wohl", suggest: "dänk", sources: ["wikipedia-berndeutsch"] },
+    { match: "äuwä", severity: "foreign", origin: "Bern", reason: "Bern shibboleth «äuä/äuwä» for wohl", suggest: "dänk", sources: ["wikipedia-berndeutsch"] },
+    { match: "üüs", severity: "foreign", origin: "Ostschweiz", reason: "«üüs» for uns: Weinland and the Schaffhausen–Thurgau area — Zurich says «öis», written eus here", suggest: "eus", sources: ["wikipedia-zuerichdeutsch"] },
+    { match: "üs", severity: "foreign", origin: "Ostschweiz", reason: "«üüs» for uns: Weinland and the Schaffhausen–Thurgau area — Zurich says «öis», written eus here", suggest: "eus", sources: ["wikipedia-zuerichdeutsch"] },
     { match: "Drämmli", severity: "foreign", origin: "Basel", reason: "Basel's name for the tram", suggest: "Tram", sources: ["wikipedia-strassenbahn-basel"] },
     { match: "Kuchi", severity: "foreign", origin: "Basel", reason: "Basel city keeps the k (Khind, Kueche)", suggest: "Chuchi", sources: ["wikipedia-baseldeutsch"] },
     { match: "Gumel", severity: "foreign", origin: "Innerschweiz", reason: "Schwyz, Uri, Zug: «Gumel» for Kartoffel, SDS 6/202", suggest: "Härdöpfel", sources: ["sds-atlas"] },
@@ -3236,9 +3242,30 @@ export const ZURICH_GERMAN: VarietyPack = {
     },
   ],
 
+  /**
+   * «immer» is Zurich German as well: the Zurich sample text in German
+   * Wikipedia's article on the dialect has «nöd immer». «Entschuldigung» the
+   * dialect uses whole — the `-ung` leak above exempts it for that reason, so
+   * the word list's «Exgüsi» is an alternative here and not a replacement.
+   */
+  sharedWithBridge: ["immer", "Entschuldigung"],
+
   orthography: {
     standardised: false,
     convention: "Heidi house spelling",
+    // Pairs a length mark or an ä/e tells apart: she and the polite pronoun,
+    // the article and the conjunction, has and would have, who and would be.
+    distinct: [
+      ["si", "sie"],
+      ["das", "dass"],
+      ["de", "dä"],
+      ["di", "die"],
+      ["hät", "hett"],
+      ["wer", "wär"],
+      ["här", "Herr"],
+      ["lüt", "Lüüt"],
+      ["Ofe", "offe"],
+    ],
     locale: "de",
     /**
      * The same word written another way: «Äbe»/«Ebe», «sch»/«sh», «ie», «y»

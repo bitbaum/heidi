@@ -306,6 +306,8 @@ const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
   // 30%: on a phone the tram's front fills the picture and the car beside it is out of it.
   tram: { light: "tramDay", dark: "zurichNight", position: "30% 50%" },
   municipality: TOWN_HALL,
+  // The station is what the first question of the scene asks for.
+  "asking-the-way": { light: "stationDay", dark: "zurichNight", position: "55% 50%" },
 };
 
 /** The opener of the practice page: the station everybody in these scenes passes through. */

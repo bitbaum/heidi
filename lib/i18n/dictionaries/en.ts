@@ -146,7 +146,7 @@ export const en: Dictionary = {
           solution: "The Gemeinde scene holds the questions asked there every day, with the German beside them. Practise them in a few minutes on your phone, no account needed.",
         },
         indirectNo: {
-          problem: "“My colleague said «Das isch ächli schwierig», and I kept waiting for a yes.”",
+          problem: "“My colleague said «Das isch ächli schwirig», and I kept waiting for a yes.”",
           solution: "Zurich rarely says no outright. This scene gathers the polite turns that often carry one, so you can hear when the answer may already have been given.",
         },
         theSwitch: {
@@ -1643,7 +1643,7 @@ export const en: Dictionary = {
       "price": "Francs first, then rappen, with no «und» in between: drüü Franke zwänzg is 3.20. The tens end in -zg: zwänzg, drissg, vierzg, füfzg.",
       "either-or": "A question with «oder» wants one of its two options back — not a yes or a no.",
       "yes-no": "When the verb comes first (Händ Sie …? Sind Sie …? Bruuched Sie …?), it is a yes-no question. The fitting reply starts with Ja or Nei — or gives exactly what was asked for.",
-      "offer": "«Wänd Sie …?» is «Möchten Sie …?» and «Dörf s no öppis sii?» is «Darf es noch etwas sein?» — an offer. You accept or decline it, with a merci.",
+      "offer": "«Wänd Sie …?» is «Möchten Sie …?» and «Dörf s no öppis si?» is «Darf es noch etwas sein?» — an offer. You accept or decline it, with a merci.",
       "request": "«Chönd Sie …?» and «Chasch du …?» are questions in form and requests in meaning. The reply agrees or declines; it does not give information.",
       "question-word": "The question word decides: Wie (how), Wie lang (how long), Wänn (when), Wo (where), Was (what), Wer (who), Weli (which). Listen for it first — the reply has to fill exactly that gap.",
       "past": "Zurich German has no simple past. «war» is «isch gsi», «ging» is «isch gange», «sagte» is «hät gseit». Wait for a «war» and you miss that it is already over.",
@@ -2456,11 +2456,79 @@ export const en: Dictionary = {
       },
       "indirect-no": {
         title: "When no does not sound like no",
-        scene: "Zurich rarely refuses outright. «Das isch ächli schwierig» or «Mer chönnt sich das überlegge» is often already the answer, politely wrapped — and whoever takes it literally waits for something that has already been said.",
+        scene: "Zurich rarely refuses outright. «Das isch ächli schwirig» or «Mer chönnt sich das überlegge» is often already the answer, politely wrapped — and whoever takes it literally waits for something that has already been said.",
       },
       buenzli: {
         title: "Dealing with a Bünzli",
         scene: "«Bünzli» is Zurich's word for the neighbour who knows the house rules and enforces them — laundry day, quiet hours, the cardboard. It is rarely meant badly. Argue and you lose; thank them and ask where it is written, and you have peace.",
+      },
+      "relative-phone": {
+        title: "A relative on the phone",
+        scene: "The daughter rings and asks how her mother is. No face, no gesture, nobody slows down — and what she is told is all she has of this day.",
+      },
+      "pain-detail": {
+        title: "Pain, in more detail",
+        scene: "Where exactly, what it feels like, since when, how strong. The conversation after the first «it hurts» — asking, and following the answer.",
+      },
+      "medication-round": {
+        title: "The medication round",
+        scene: "At the bedside, tablets in hand: which one is this, have I not had it already, must I take them all? And the morning somebody wants none.",
+      },
+      "first-day": {
+        title: "The first day in the home",
+        scene: "Which room, where the bathroom is, when supper is served. Small questions on a first day — and behind each one the large one, whether she has to stay.",
+      },
+      "washing-dressing": {
+        title: "Washing and dressing",
+        scene: "The sentences said before a hand touches anybody: may I, is this right, tell me when to stop. And what somebody says who wants to do the last button herself.",
+      },
+      "night-check": {
+        title: "The round at night",
+        scene: "A door that opens at two is a fright first. So the first line says who is there. Then the shortest talk of the day: awake, too warm, heard something, a bad dream.",
+      },
+      "doctor-rounds": {
+        title: "On the doctor's round",
+        scene: "The doctor asks fast and in dialect, colleague to colleague. The answers are short facts from the night: slept badly, had pain, was given something at ten.",
+      },
+      "at-the-door": {
+        title: "At the front door",
+        scene: "Coat on, handbag in hand, and the door is locked: she has to get home, the train leaves now, the children are back from school at four. In the evening it is the same unrest in a corridor — here it is noon, and the sentences go with her: into the garden, to a coffee, and back.",
+      },
+      pharmacy: {
+        title: "At the pharmacy",
+        scene: "What do you have, who is it for, since when — across a counter, with people behind you. Then the part nobody repeats: how often, how long, and when to see a doctor after all.",
+      },
+      "post-office": {
+        title: "At the post office",
+        scene: "Sending a parcel and collecting one. Fixed questions both times — where to, what is in it, have you an ID — at the speed of somebody who asks them all day.",
+      },
+      repair: {
+        title: "Something is broken",
+        scene: "The tap drips, the heating stays cold, and the caretaker has to be told. First the report, then the answer a day later: what is mended and what will take longer.",
+      },
+      bank: {
+        title: "At the bank",
+        scene: "Opening an account: what they need from you, what arrives by post, where you sign, what it costs. A counter where nothing may stay half understood.",
+      },
+      coiffeur: {
+        title: "At the hairdresser's",
+        scene: "Twenty minutes in the chair, and every question goes to the mirror. Half of it is the cut, the other half the talk alongside — and that half is in dialect.",
+      },
+      bakery: {
+        title: "At the bakery",
+        scene: "The shortest sentences in town, and the queue hears each one. Gipfeli, Weggli, Zopf — and questions of two words: whole or sliced, here or to take away.",
+      },
+      "asking-the-way": {
+        title: "Asking the way",
+        scene: "The question is easy and works in any German. The answer comes in dialect, at walking pace, with a hand pointing somewhere: straight on, left at the lights, over the bridge.",
+      },
+      badi: {
+        title: "At the Badi",
+        scene: "At the till, prices and lockers. On the lawn, strangers asking whether this spot is free — and a lifeguard saying what is not allowed.",
+      },
+      verein: {
+        title: "An evening at the club",
+        scene: "The first evening, and the first rule comes in the first minute: here everybody says «du». After that: when, how much, and what you bring to the summer party.",
       },
     },
   },
