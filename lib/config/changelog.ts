@@ -49,6 +49,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Beim Übersetzen bleibt die Bedeutung genau: kein Dialektwort, das nur ähnlich klingt.",
         "Ein Vorschlag, der die Übersetzung bloss wiederholt, erscheint nicht mehr.",
+        "Bleibt nach dem zweiten Versuch ein einzelnes hochdeutsches Wort stehen und kennt Heidi das Zürcher Wort dafür, setzt sie es selbst ein, und prüft die Zeile noch einmal.",
       ],
     },
     {
@@ -857,6 +858,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Translations keep the meaning exact: no dialect word that only sounds similar.",
         "A suggestion that merely repeats the translation is no longer shown.",
+        "If a single Standard German word survives the second try and Heidi knows its Zurich word, she puts it in herself and checks the line again.",
       ],
     },
     {

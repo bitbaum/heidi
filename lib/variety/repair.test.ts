@@ -1,0 +1,25 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
+import { check } from "./check.ts";
+import { repairLine } from "./repair.ts";
+
+test("a one-word leak is replaced by the pack's form, keeping its capital", () => {
+  // The live line of 2026-11-26, after its second request.
+  const line = "Welches Bündnis respektiert d'Schwiizer Souveränität meh, d'USA oder d'EU?";
+  const { line: fixed, repaired } = repairLine(line, ZURICH_GERMAN);
+  assert.equal(repaired, true);
+  assert.match(fixed, /^Weles Bündnis/);
+  assert.equal(check(fixed, ZURICH_GERMAN).ok, true);
+});
+
+test("a clean line is left alone", () => {
+  assert.deepEqual(repairLine("Mir händ hüt e Sitzig.", ZURICH_GERMAN), { line: "Mir händ hüt e Sitzig.", repaired: false });
+});
+
+test("a line the swap cannot make clean comes back unchanged", () => {
+  // «hatte» needs two words («ha gha»): judgement, not a swap.
+  const line = "Ich hatte kei Ziit.";
+  assert.deepEqual(repairLine(line, ZURICH_GERMAN), { line, repaired: false });
+});

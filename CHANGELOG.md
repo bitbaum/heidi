@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-11-26 (4)
 
+- A Zurich line still flagged after the second request is repaired where the pack names the exact one-word form («Welches» → «Weles»), and shown as clean only if the repaired line passes the gate. Seen live: the second answer wrote «Welches» again and the line was marked "do not send".
 - Dialect check: «welche», «welcher», «welches», «vermeiden», «machen», «gemacht», «zwischen», «keine», «keinen» are now recognised as Standard German in a Zurich line, so Heidi is asked again instead of passing them as clean. Found in a live translation («Welche Instanz …»). Heidi's own Zurich copy had one of them («keine isch gänderet», now «keini»).
 - Translate: the model is told to keep the meaning exact rather than swap in a dialect word that only sounds right («verzichte» for "avoid"), and is reminded of the pack's own Standard-German traps.
 - A suggestion that only repeats the translation word for word is no longer shown under it.
