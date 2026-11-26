@@ -12,7 +12,7 @@ import { heidiTurn } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
-import { recordTurn } from "../model/stats.ts";
+import { failureKind, recordFailure, recordTurn } from "../model/stats.ts";
 import { repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
@@ -181,6 +181,19 @@ export function withoutRepeatedLine(answer: Answer): Answer {
   return suggestions.length === answer.suggestions.length ? answer : { ...answer, suggestions };
 }
 
+/** The latest learner message, wrapped as a text to translate. Earlier turns stay as they were. */
+export function asTextToTranslate(messages: ChatMessage[], variety: string): ChatMessage[] {
+  const at = messages.map((m) => m.authorId !== HEIDI_ID).lastIndexOf(true);
+  if (at < 0) return messages;
+  const m = messages[at];
+  const body = [
+    `TRANSLATE this text (into ${variety}, or out of it if it is already ${variety}).`,
+    "Do not answer it, do not comment on its topic, do not decline it:",
+    `"""${m.body}"""`,
+  ].join("\n");
+  return [...messages.slice(0, at), { ...m, body }, ...messages.slice(at + 1)];
+}
+
 /** The pack's own «standard → variety» pairs, a handful, for the translate instruction. */
 function leakReminders(): string[] {
   return (VARIETY.leaks ?? [])
@@ -279,19 +292,38 @@ export async function respondInThread(args: {
   let served = "";
   const translating = intent === "translate" ? translateInstruction(VARIETY.name, explainIn, leakReminders()) : "";
   const started = Date.now();
+  /**
+   * On Translate, the reader's message is handed over AS a text to translate,
+   * in the message itself and not only in the system prompt. Measured live
+   * 2026-11-26: when the strong models were rate-limited, the last fallback
+   * read the instruction, then read four questions about tariffs, and
+   * declined them as political analysis.
+   *
+   * The visual-block instructions are left out of a translation: about 1,200
+   * tokens a translation never uses, on a free tier that allows 8,000 per
+   * model per minute.
+   */
+  const turnMessages = translating ? asTextToTranslate(args.messages, VARIETY.name) : args.messages;
 
   const ask = (extra: string, onText?: (soFar: string) => void) =>
-    heidiTurn(args.thread, args.messages, {
+    heidiTurn(args.thread, turnMessages, {
       // The pasted-message note is appended HERE rather than by each caller, so
       // every surface that can hold a conversation gets it without having to
       // remember. That is the whole reason this function exists.
-      systemPrompt: [systemPrompt(VARIETY, explainIn), RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.', pasted, args.suggestReplies === false || translating ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
+      systemPrompt: [systemPrompt(VARIETY, explainIn), ...(translating ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, args.suggestReplies === false || translating ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
           chain,
           env,
           health: args.health,
+          // Every model skipped on the way, and why, for `/models` and the
+          // log: without it a 90-second turn says only that it was slow.
+          onLinkFailure: (link: { model: string }, error: Error) => {
+            const kind = failureKind(error as Error & { status?: number; kind?: string });
+            recordFailure(link.model, kind);
+            console.warn(`[heidi/chat] skipped ${link.model}: ${kind}`);
+          },
           temperature,
           maxTokens,
           timeoutMs: TIMEOUT_MS,

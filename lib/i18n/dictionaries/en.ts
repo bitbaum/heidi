@@ -388,6 +388,14 @@ export const en: Dictionary = {
     answeredBy: "Last answer from:",
     page: {
       title: "Models",
+      reliable: "Answers",
+      lastFailure: "Last failure",
+      kinds: {
+        timeout: "too slow",
+        busy: "rate-limited",
+        empty: "empty answer",
+        error: "error",
+      },
       lead: "Which models answer for Heidi, and how well they actually do here. Measured on every answer, not estimated.",
       live: "Since the last restart",
       stored: "Stored answers, last 30 days",

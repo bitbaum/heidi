@@ -388,6 +388,14 @@ export const fr: Dictionary = {
     answeredBy: "Dernière réponse de :",
     page: {
       title: "Modèles",
+      reliable: "Répond",
+      lastFailure: "Dernière panne",
+      kinds: {
+        timeout: "trop lent",
+        busy: "saturé",
+        empty: "réponse vide",
+        error: "erreur",
+      },
       lead: "Quels modèles répondent pour Heidi, et ce qu'ils valent vraiment ici. Mesuré à chaque réponse, pas estimé.",
       live: "Depuis le dernier redémarrage",
       stored: "Réponses enregistrées, 30 derniers jours",

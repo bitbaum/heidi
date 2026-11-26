@@ -404,6 +404,14 @@ export const rm: Dictionary = {
     answeredBy: "Ultima resposta da:",
     page: {
       title: "Models",
+      reliable: "Respunda",
+      lastFailure: "Ultima panna",
+      kinds: {
+        timeout: "memia plaun",
+        busy: "surchargià",
+        empty: "resposta vida",
+        error: "errur",
+      },
       lead: "Tge models che respundan per Heidi e quant bain ch'els funcziunan propi qua. Mesirà a mintga resposta, betg stimà.",
       live: "Dapi l'ultim reniv",
       stored: "Respostas memorisadas, ultims 30 dis",

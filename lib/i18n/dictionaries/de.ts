@@ -433,6 +433,14 @@ export const de = {
     answeredBy: "Zuletzt geantwortet:",
     page: {
       title: "Modelle",
+      reliable: "Antwortet",
+      lastFailure: "Zuletzt ausgefallen",
+      kinds: {
+        timeout: "zu langsam",
+        busy: "ausgelastet",
+        empty: "leere Antwort",
+        error: "Fehler",
+      },
       lead: "Welche Modelle Heidi antworten, und wie gut sie hier tatsächlich sind. Gemessen an jeder Antwort, nicht geschätzt.",
       live: "Seit dem letzten Neustart",
       stored: "Gespeicherte Antworten, letzte 30 Tage",

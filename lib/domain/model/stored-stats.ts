@@ -17,7 +17,7 @@ export async function storedModelStats(days = 30): Promise<StoredStat[]> {
   if (!dbConfigured()) return [];
   try {
     const result = await db.execute(sql`
-      select answer->>'model' as model,
+      select regexp_replace(answer->>'model', '^[^/]+/(?=[^/]+/)', '') as model,
              count(*)::int as answers,
              count(*) filter (where coalesce(answer->>'dialectClean', 'true') <> 'false')::int as clean
         from conversation_messages
