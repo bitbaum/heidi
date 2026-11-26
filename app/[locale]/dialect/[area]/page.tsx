@@ -143,6 +143,7 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
         kicker={T.map.kindDialect}
         title={area.endonym}
         titleLang={DISPLAY.tag}
+        lead={compared ? T.areas[area.id as keyof typeof T.areas].where : undefined}
         facts={[`${t.cantons}: ${area.cantons.join(" · ")} · ${area.town}`]}
         selected={onMap}
         map={T.map}

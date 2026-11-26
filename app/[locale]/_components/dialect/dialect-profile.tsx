@@ -23,6 +23,7 @@ export function DialectProfile({
   taught,
   t,
   links,
+  intro = true,
 }: {
   name: string;
   /** Where the name leads, on the overview. Absent on the area's own page. */
@@ -35,11 +36,15 @@ export function DialectProfile({
   taught: boolean;
   t: Dictionary["dialects"];
   links?: React.ReactNode;
+  /** The name and the «where» sentence. Off on the area's own page, whose header already says both. */
+  intro?: boolean;
 }) {
   const labels = { notAttested: t.notAttested, also: t.also };
   return (
     <article className="grid grid-cols-safe gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="min-w-0">
+        {intro && (
+          <>
         <h3 lang={tag} className="font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">
           {nameHref ? (
             <Link href={nameHref} className="underline-offset-4 hover:text-accent hover:underline">
@@ -51,7 +56,9 @@ export function DialectProfile({
         </h3>
         {taught && <p className="mb-0 mt-2 inline-block rounded-control bg-action px-2.5 py-0.5 text-sm font-medium text-on-action">{t.referenceMark}</p>}
         <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{words.where}</p>
-        <p className="kicker mb-0 mt-5">{t.understand}</p>
+          </>
+        )}
+        <p className={`kicker mb-0 ${intro ? "mt-5" : ""}`}>{t.understand}</p>
         <p className="mb-0 mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{words.follow}</p>
         {links && <div className="mt-4 flex flex-wrap gap-x-6">{links}</div>}
       </div>

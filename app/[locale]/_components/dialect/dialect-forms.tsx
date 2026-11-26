@@ -28,7 +28,7 @@ export function Form({
 }) {
   const scale = size === "lg" ? "text-xl sm:text-2xl" : "text-lg";
   if (cell.form === null) {
-    return <span className={`block font-heading ${scale} leading-snug tracking-display text-fg-muted`}>{labels.notAttested}</span>;
+    return <span className="block pt-1 text-base italic leading-snug text-fg-muted">{labels.notAttested}</span>;
   }
   return (
     <span className="block min-w-0">

@@ -1111,6 +1111,9 @@ body:has([data-focus="open"]) #loki-feedback-host {
 }
 /* The keyboard's place is louder than the pointer's: a thick red edge, so a
    reader tabbing through the map sees where they are at a glance. */
+.map-area:hover > path {
+  stroke-width: 2.5px;
+}
 .map-area:focus-visible > path {
   stroke-width: 5px;
 }

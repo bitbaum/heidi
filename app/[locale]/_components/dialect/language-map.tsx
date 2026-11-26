@@ -99,8 +99,8 @@ export function LanguageMap({
                 key={id}
                 d={LANGUAGE_MAP.shapes[id].d}
                 fillRule="evenodd"
-                className={id === "water" ? "fill-surface-page stroke-border-strong" : "fill-surface-sunk stroke-surface-page"}
-                strokeWidth={id === "water" ? 0.75 : 1.5}
+                className={id === "water" ? "fill-surface-page stroke-fg-muted" : "fill-surface-sunk stroke-fg-muted"}
+                strokeWidth={1}
               />
             ))}
             {MAP_AREAS.map((area) => {
@@ -121,8 +121,8 @@ export function LanguageMap({
                     fillRule="evenodd"
                     strokeLinejoin="round"
                     fill={area.kind === "language" && !current ? `url(#lm-${area.id})` : undefined}
-                    className={current ? "fill-accent stroke-surface-page" : area.kind === "dialect" ? "fill-surface-sunk stroke-surface-page" : "stroke-surface-page"}
-                    strokeWidth={2.5}
+                    className={current ? "fill-accent stroke-fg-primary" : area.kind === "dialect" ? "fill-surface-sunk stroke-fg-muted" : "stroke-fg-muted"}
+                    strokeWidth={1.25}
                   />
                 </Link>
               );

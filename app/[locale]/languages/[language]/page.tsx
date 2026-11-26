@@ -121,7 +121,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{L.todayBody}</p>
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{L.interface[id]}</p>
             {isLocale(id) && (
-              <Link href={href(id, `languages/${id}`)} lang={language.tag} className="mt-3 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+              <Link href={href(id, `languages/${id}`)} className="mt-3 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
                 {L.interfaceAction[id]} →
               </Link>
             )}

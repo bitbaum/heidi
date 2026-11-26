@@ -71,7 +71,9 @@ export default async function DialectPage({ params }: { params: Promise<{ locale
       <PageHeader title={T.title} lead={T.lead} />
 
       <section id="map" aria-label={T.map.label} className="scroll-mt-anchor pb-14 pt-8 sm:pt-10">
-        <LanguageMap locale={locale} t={T.map} />
+        <div className="mx-auto max-w-4xl">
+          <LanguageMap locale={locale} t={T.map} />
+        </div>
       </section>
 
       <SectionNavLayout

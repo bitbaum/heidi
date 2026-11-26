@@ -22,7 +22,7 @@ export function AreaCompared({ id, name, locale, T }: { id: string; name: string
   return (
     <>
       <section aria-label={name} className="pt-10">
-        <DialectProfile name={name} words={T.areas[id as keyof typeof T.areas]} forms={recogniseRows(id)} tag={DISPLAY.tag} taught={id === REFERENCE} t={T} />
+        <DialectProfile name={name} words={T.areas[id as keyof typeof T.areas]} forms={recogniseRows(id)} tag={DISPLAY.tag} taught={id === REFERENCE} t={T} intro={false} />
       </section>
       {id !== REFERENCE && (
         <section aria-labelledby="compare" className="mt-12 border-t border-border-subtle pt-10">
