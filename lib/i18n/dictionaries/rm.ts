@@ -2030,7 +2030,7 @@ export const rm: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — pronoms che paran artitgels",
-        rule: "Ils pronoms betg accentuads vegnan pli curts: ihn → en, ihm → em, ihr (dativ) → ere, es → s. Els sa pendan vi dal verb avant: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Ils pronoms betg accentuads vegnan pli curts: ihn → en, ihm → em, ihr (dativ) → ere, es → s. Els sa pendan vi dal verb avant: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Qua n'è «en» betg «einen» (in), mabain «ihn» (el), ed «em» n'è betg «dem», mabain «ihm» (ad el). Tgi che spetga in substantiv suenter, spetga per nagut — il pronom è gia l'entir object.",
       },
       participles: {

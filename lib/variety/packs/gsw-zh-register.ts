@@ -109,7 +109,7 @@ export const GSW_DIALECT_REGISTER: DialectRegister = {
       clue: true,
       lesson: { route: "vocabulary" },
       cells: {
-        baerndueuetsch: form("Ching", [BERN, KIND]),
+        baerndueuetsch: rule("Ching", [BERN, KIND]),
         baseldytsch: form("Khind", [KIND, W("wikipedia-baseldeutsch", "Abschnitt «Typische Merkmale»: unverschobenes k")]),
         innerschwyzertuetsch: same([KIND]),
         ostschwiizertuetsch: form("Chend", [OST_TABELLE("Fürstenland (St. Galler Deutsch)", "«s Chend»"), KIND], {
@@ -237,7 +237,7 @@ export const GSW_DIALECT_REGISTER: DialectRegister = {
         innerschwyzertuetsch: same([BUTTER]),
         ostschwiizertuetsch: form("Schmaalz", [BUTTER, W("wikipedia-ostschweizer-dialekt", "Abschnitt «Wortschatz»: «Schmaalz (Butter)»")]),
         buendnerdueuetsch: form("Butter", [BUTTER], { also: [{ form: "Schmaalz" }] }),
-        wallisertitsch: form("Aichu", [BUTTER], { also: [{ form: "Aihu" }] }),
+        wallisertitsch: rule("Aichu", [BUTTER], { also: [{ rule: "Aihu" }] }),
       },
     },
     {

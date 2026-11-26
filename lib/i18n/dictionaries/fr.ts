@@ -2014,7 +2014,7 @@ export const fr: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — des pronoms qui ressemblent à des articles",
-        rule: "Les pronoms non accentués rétrécissent : ihn → en, ihm → em, ihr (datif) → ere, es → s. Ils s'appuient sur le verbe qui précède : «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Les pronoms non accentués rétrécissent : ihn → en, ihm → em, ihr (datif) → ere, es → s. Ils s'appuient sur le verbe qui précède : «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Ici «en» n'est pas «einen» (un), mais «ihn» (le), et «em» n'est pas «dem», mais «ihm» (lui). Qui attend un nom derrière attend en vain — le pronom est déjà tout l'objet.",
       },
       participles: {

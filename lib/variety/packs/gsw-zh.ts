@@ -12,6 +12,7 @@
 
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
+import { HOUSE_MARKS } from "./gsw-zh-house.ts";
 
 /**
  * Standard German words that never occur in a Zurich German sentence, with
@@ -1300,7 +1301,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     /**
      * Three nouns, one per gender, and every string here already appears in
      * this file's own grammar examples — `De Maa, wo dört staht`,
-     * `D Frau, wo ich gsee ha`, `S Dach vom Huus`. Promoting them into the
+     * `D Frau, wo ich gseh ha`, `S Dach vom Huus`. Promoting them into the
      * vocabulary adds no claim; it makes a claim the pack already makes
      * findable, and gives the article a place to live.
      *
@@ -1328,7 +1329,7 @@ export const ZURICH_GERMAN: VarietyPack = {
        * taught.
        *
        * `Schwöschter` carries both: it differs from the German word AND it is
-       * feminine. The pack's own `D Frau, wo ich gsee ha.` is what attests the
+       * feminine. The pack's own `D Frau, wo ich gseh ha.` is what attests the
        * feminine article; this entry is what makes it learnable.
        */
       target: "Schwöschter",
@@ -2742,7 +2743,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       note: "a relative clause built with wo, or somebody read wo as a question about a place and lost the sentence",
       examples: [
         { target: "De Maa, wo dört staht.", bridge: "Der Mann, der dort steht." },
-        { target: "D Frau, wo ich gsee ha.", bridge: "Die Frau, die ich gesehen habe." },
+        { target: "D Frau, wo ich gseh ha.", bridge: "Die Frau, die ich gesehen habe." },
         { target: "S Huus, wo mir gwohnt händ.", bridge: "Das Haus, in dem wir gewohnt haben." },
       ],
     },
@@ -2982,7 +2983,7 @@ export const ZURICH_GERMAN: VarietyPack = {
        * The unstressed pronouns, which shrink to something that looks like an
        * article: `en` is "ihn", not "einen"; `em` is "ihm", not "dem". A
        * reader who has just learned the indefinite article `en` parses
-       * "Ich han en gsee" as a noun phrase missing its noun.
+       * "Ich han en gseh" as a noun phrase missing its noun.
        *
        * `han` before the vowel is the pack's existing spelling (`han ich
        * gmeint` in modal-particles); `Wie gaht s ere?` is already published by
@@ -2990,9 +2991,9 @@ export const ZURICH_GERMAN: VarietyPack = {
        */
       id: "pronoun-clitics",
       band: "blocks",
-      note: "a short unstressed pronoun — en (ihn), em (ihm), ere (ihr), s (es) — especially one read as an article, as in «Ich han en gsee» or «Säg em»",
+      note: "a short unstressed pronoun — en (ihn), em (ihm), ere (ihr), s (es) — especially one read as an article, as in «Ich han en gseh» or «Säg em»",
       examples: [
-        { target: "Ich han en geschter gsee.", bridge: "Ich habe ihn gestern gesehen." },
+        { target: "Ich han en geschter gseh.", bridge: "Ich habe ihn gestern gesehen." },
         { target: "Säg em, er söll cho.", bridge: "Sag ihm, er soll kommen." },
         { target: "Wie gaht s ere?", bridge: "Wie geht es ihr?" },
       ],
@@ -3096,7 +3097,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       note: "a first name with an article — de Peter, d Anna, em Luca — or somebody who thinks the article before a name is rude or careless",
       examples: [
         { target: "Das isch d Anna.", bridge: "Das ist Anna." },
-        { target: "Häsch de Peter gsee?", bridge: "Hast du Peter gesehen?" },
+        { target: "Häsch de Peter gseh?", bridge: "Hast du Peter gesehen?" },
         { target: "Ich säg s em Luca.", bridge: "Ich sage es Luca." },
       ],
     },
@@ -3194,6 +3195,22 @@ export const ZURICH_GERMAN: VarietyPack = {
     { match: "geng", severity: "foreign", origin: "Bern", reason: "Bern: «gäng/geng» for immer, named as a Bernese speciality — Zurich says immer", suggest: "immer", sources: ["wikipedia-berndeutsch"] },
     { match: "äuä", severity: "foreign", origin: "Bern", reason: "Bern shibboleth «äuä/äuwä» for wohl", suggest: "dänk", sources: ["wikipedia-berndeutsch"] },
     { match: "äuwä", severity: "foreign", origin: "Bern", reason: "Bern shibboleth «äuä/äuwä» for wohl", suggest: "dänk", sources: ["wikipedia-berndeutsch"] },
+    // The rest of what the two Wikipedia articles name, opened on 2026-11-26
+    // («Berndeutsch»: nd as ng, l-vocalisation, «ds», «Frou», «zwöi», «Gieu»;
+    // «Baseldeutsch»: the unrounded «scheen», «grien», «dytsch», «meeglig»).
+    // Its third spelling of «gäng», «ging», is left out: it is also the
+    // Standard German past tense, which the copy quotes to say Zurich has none.
+    { match: "Ching", severity: "foreign", origin: "Bern", reason: "nd as ng (Bern): «Ching» for Kind", suggest: "Chind", sources: ["wikipedia-berndeutsch"] },
+    { match: "angers", severity: "foreign", origin: "Bern", reason: "nd as ng (Bern): «angers» for anders", suggest: "anders", sources: ["wikipedia-berndeutsch"] },
+    { match: "Esu", severity: "foreign", origin: "Bern", reason: "l-vocalisation (Bern): «Esu» for Esel", suggest: "Esel", sources: ["wikipedia-berndeutsch"] },
+    { match: "ds", severity: "foreign", origin: "Bern", reason: "Bern's neuter article («ds groosse Ching») — Zurich writes «s»", suggest: "s", sources: ["wikipedia-berndeutsch"] },
+    { match: "Frou", severity: "foreign", origin: "Bern", reason: "Bern's diphthong in «Frou» — Zurich says «Frau»", suggest: "Frau", sources: ["wikipedia-berndeutsch"] },
+    { match: "zwöi", severity: "foreign", origin: "Bern", reason: "Bern's «zwöi Ching» — Zurich says «zwei»", suggest: "zwei", sources: ["wikipedia-berndeutsch"] },
+    { match: "Gieu", severity: "foreign", origin: "Bern", reason: "Bern shibboleth «Gieu» for a boy", suggest: "Bueb", sources: ["wikipedia-berndeutsch"] },
+    { match: "scheen", severity: "foreign", origin: "Basel", reason: "Basel's unrounded «scheen» — Zurich says «schön»", suggest: "schön", sources: ["wikipedia-baseldeutsch"] },
+    { match: "grien", severity: "foreign", origin: "Basel", reason: "Basel's unrounded «grien» — Zurich says «grüen»", suggest: "grüen", sources: ["wikipedia-baseldeutsch"] },
+    { match: "dytsch", severity: "foreign", origin: "Basel", reason: "Basel's «dytsch» — Zurich says «dütsch»", suggest: "dütsch", sources: ["wikipedia-baseldeutsch"] },
+    { match: "meeglig", severity: "foreign", origin: "Basel", reason: "Basel's «-lig» in «meeglig» — Zurich says «mögli»", suggest: "mögli", sources: ["wikipedia-baseldeutsch"] },
     { match: "üüs", severity: "foreign", origin: "Ostschweiz", reason: "«üüs» for uns: Weinland and the Schaffhausen–Thurgau area — Zurich says «öis», written eus here", suggest: "eus", sources: ["wikipedia-zuerichdeutsch"] },
     { match: "üs", severity: "foreign", origin: "Ostschweiz", reason: "«üüs» for uns: Weinland and the Schaffhausen–Thurgau area — Zurich says «öis», written eus here", suggest: "eus", sources: ["wikipedia-zuerichdeutsch"] },
     { match: "Drämmli", severity: "foreign", origin: "Basel", reason: "Basel's name for the tram", suggest: "Tram", sources: ["wikipedia-strassenbahn-basel"] },
@@ -3210,7 +3227,20 @@ export const ZURICH_GERMAN: VarietyPack = {
     { match: "wier", severity: "foreign", origin: "Wallis", reason: "Wallis, Walser, Bernese Oberland: «wier» for wir, SDS 3/203", suggest: "mir", sources: ["sds-atlas"] },
     { match: "wilt", severity: "foreign", origin: "Wallis", reason: "Wallis, Bernese Oberland: «wilt» for willst, SDS 3/112", suggest: "wotsch", sources: ["sds-atlas"] },
     { match: "Häärpfel", severity: "foreign", origin: "Wallis", reason: "Wallis: «Häärpfel» for Kartoffel, SDS 6/202", suggest: "Härdöpfel", sources: ["sds-atlas"] },
-    { match: "Aache", severity: "foreign", origin: "Wallis", reason: "Wallis, Fribourg: «Aache» for Butter, SDS 5/179", suggest: "Anke", sources: ["sds-atlas"] },
+    /*
+     * Butter, read off Kleiner Sprachatlas map 28 (SDS 5/179) on 2026-11-26.
+     * This rule once gave «Aache» for Wallis and Fribourg; the map prints no
+     * such form. Wallis says «Aichu», «Aihu» and further south «Öi(c)hu»; the
+     * Sense district says «Ou(c)he»; «Aahe» is a hatched patch beside «Anke»
+     * in the south-west of the Bernese Oberland.
+     */
+    ...(["Aichu", "Aihu", "Öichu", "Öihu"] as const).map(
+      (match): VarietyRule => ({ match, severity: "foreign", origin: "Wallis", reason: `Wallis: «${match}» for Butter, SDS 5/179 (Kleiner Sprachatlas map 28)`, suggest: "Anke", sources: ["sds-atlas", "ksds-online"] }),
+    ),
+    ...(["Ouche", "Ouhe"] as const).map(
+      (match): VarietyRule => ({ match, severity: "foreign", origin: "Sense", reason: `Sense district (Fribourg): «${match}» for Butter, SDS 5/179 (Kleiner Sprachatlas map 28)`, suggest: "Anke", sources: ["sds-atlas", "ksds-online"] }),
+    ),
+    { match: "Aahe", severity: "foreign", origin: "Bern", reason: "South-western Bernese Oberland, beside «Anke»: «Aahe» for Butter, SDS 5/179 (Kleiner Sprachatlas map 28)", suggest: "Anke", sources: ["sds-atlas", "ksds-online"] },
     { match: "güet", severity: "foreign", origin: "Wallis", reason: "ü-diphthong in «guet» (Wallis, Uri), SDS 1/142", suggest: "guet", sources: ["sds-atlas"] },
     {
       match: /ß/gu,
@@ -3255,6 +3285,8 @@ export const ZURICH_GERMAN: VarietyPack = {
    */
   sharedWithBridge: ["immer", "Entschuldigung"],
 
+  houseMarks: HOUSE_MARKS,
+
   orthography: {
     standardised: false,
     convention: "Heidi house spelling",
@@ -3270,6 +3302,13 @@ export const ZURICH_GERMAN: VarietyPack = {
       ["här", "Herr"],
       ["lüt", "Lüüt"],
       ["Ofe", "offe"],
+      // The prefix and the interjection; a plural noun and a verb; a
+      // preposition and a verb — each read in the lines it occurs in.
+      ["aa", "ah"],
+      ["Sätz", "setz"],
+      ["statt", "staht"],
+      // «ich chum» and the imperative «chumm!»: two forms of one verb.
+      ["chum", "chumm"],
     ],
     locale: "de",
     /**

@@ -2023,7 +2023,7 @@ export const ru: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — местоимения, похожие на артикли",
-        rule: "Безударные местоимения сокращаются: ihn → en, ihm → em, ihr (датив) → ere, es → s. Они примыкают к глаголу перед ними: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Безударные местоимения сокращаются: ihn → en, ihm → em, ihr (датив) → ere, es → s. Они примыкают к глаголу перед ними: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Здесь «en» — не «einen» (неопределённый артикль), а «ihn» (его), и «em» — не «dem», а «ihm» (ему). Кто ждёт после него существительное, ждёт напрасно — местоимение и есть всё дополнение.",
       },
       participles: {

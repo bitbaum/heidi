@@ -8,13 +8,13 @@ import { readingFor } from "../../variety/reading.ts";
 import { RUN_SCENES } from "../situations/scenes.ts";
 import { meaningsIn, pieces, wordMeanings } from "./gloss.ts";
 import { decodeReadingLog, logRead, nextText, readCount, stateOf, NO_READING_LOG } from "./progress.ts";
-import { foldSpelling, isPure, packLines, purityProblems, spellingClashes, standardForms } from "./purity.ts";
+import { foldSpelling, isPure, ownTexts, purityProblems, spellingClashes, standardForms } from "../../variety/purity.ts";
 import { questionsFor } from "./questions.ts";
 import { MEANING_ITEMS, PUBLISHED, REFUSED, SHELF, WORD_MEANINGS, problemsOf } from "./shelf.ts";
 import { lengthOf, minutesFor, wordCount } from "./text.ts";
 
 const READING = readingFor(VARIETY);
-const HOUSE_LINES = [...packLines(VARIETY), ...PUBLISHED];
+const HOUSE_LINES = [...ownTexts(VARIETY), ...PUBLISHED];
 const found = (text: string) => purityProblems(text, VARIETY, PUBLISHED).map((p) => `${p.kind}:${p.form}`);
 
 /**
@@ -76,9 +76,10 @@ describe("the gate catches what the requirement names", () => {
     assert.deepEqual(found("Das ist nicht gut."), ["standard:ist", "standard:nicht", "standard:gut"]);
     // From a paradigm row and from a cognate headword, which no hand list names.
     assert.deepEqual(found("Er schaut vielleicht."), ["standard:schaut", "standard:vielleicht"]);
-    // The article mapping, and a small leak with a dialect ending on it.
-    assert.deepEqual(found("Der Maa isch do."), ["standard:Der"]);
+    // A small leak with a dialect ending on it.
     assert.deepEqual(found("Es sind neui Wohnige."), ["standard:neui"]);
+    // Not an article: «der» is also the dialect's unstressed «dir» («Ich gib der das Buech»).
+    assert.deepEqual(found("Ich gib der das Buech."), []);
     // «st» where the course writes «scht», read off the course's own spelling.
     assert.deepEqual(found("Es git es Fäst."), ["standard:Fäst"]);
     assert.deepEqual(found("Du bist do."), ["standard:bist"]);
@@ -131,39 +132,39 @@ describe("the gate is built on the pack, and agrees with it", () => {
     /**
      * This is what makes the shape and spelling checks claims about THIS
      * course rather than about the language: the pack's own vocabulary,
-     * paradigms, examples and every situation line pass.
-     *
-     * ONE EXCEPTION, on purpose and by name: the vocabulary teaches «gäng»,
-     * which the source the reading marks cite calls Bernese. The reading
-     * gate takes the source's side; the entry waits for a native review.
+     * paradigms, examples and every situation line pass. No exception: the
+     * one this test once named («gäng», which the vocabulary taught and the
+     * source calls Bernese) is now a Bernese rule of the pack.
      */
     const failing = HOUSE_LINES.filter((line) => !isPure(line, VARIETY, PUBLISHED));
-    assert.deepEqual(failing, ["gäng", "Er chunt gäng z spaat."]);
+    assert.deepEqual(failing, []);
   });
 
   test("standard forms are derived from the pack, never from a list here", () => {
     const attested = new Set(HOUSE_LINES.flatMap((line) => (line.match(/\p{L}+/gu) ?? []).map((w) => w.toLocaleLowerCase("de"))));
     const derived = standardForms(VARIETY, attested);
     assert.ok(derived.size > 100, `only ${derived.size} derived forms`);
-    for (const form of ["schaut", "siehst", "vielleicht", "der", "neui"]) assert.ok(derived.has(form), `«${form}» is a standard form the pack pairs with the dialect's`);
+    for (const form of ["schaut", "siehst", "vielleicht", "neui"]) assert.ok(derived.has(form), `«${form}» is a standard form the pack pairs with the dialect's`);
     // A word the dialect says too is not a leak, however German it looks.
-    for (const word of ["immer", "sind", "und", "bin", "die", "das"]) assert.equal(derived.has(word), false, `«${word}» is said in the dialect`);
+    for (const word of ["immer", "sind", "und", "bin", "der", "die", "das"]) assert.equal(derived.has(word), false, `«${word}» is said in the dialect`);
     // And nothing the course writes itself.
     assert.deepEqual([...derived.keys()].filter((form) => attested.has(form)), []);
   });
 
-  test("a mark that says where a form is from names an opened source; the list stays small", () => {
-    const regional = READING.marks.filter((m) => m.kind === "dialect");
-    assert.ok(regional.length > 0 && regional.length <= 30, `${regional.length} regional marks`);
-    for (const mark of regional) {
-      assert.ok(mark.origin, `${String(mark.match)} names no origin`);
-      assert.ok(mark.sources?.length, `${String(mark.match)} has no source`);
-      for (const id of mark.sources ?? []) assert.ok(id in SOURCES, `${id} is not a source`);
+  test("one list of other dialects: every regional rule names an origin and an opened source", () => {
+    const regional = VARIETY.rules.filter((rule) => rule.origin);
+    assert.ok(regional.length > 0);
+    for (const rule of regional) {
+      assert.ok(rule.sources?.length, `${String(rule.match)} has no source`);
+      for (const id of rule.sources ?? []) assert.ok(id in SOURCES, `${id} is not a source`);
     }
+    // The same form named twice is two places to keep in step.
+    const named = regional.filter((rule) => typeof rule.match === "string").map((rule) => String(rule.match).toLocaleLowerCase("de"));
+    assert.deepEqual(named.filter((form, i) => named.indexOf(form) !== i), []);
   });
 
-  test("every rule and leak of the pack, and every mark, is applied", () => {
-    for (const rule of [...VARIETY.rules, ...(VARIETY.leaks ?? []), ...READING.marks]) {
+  test("every rule, leak and house mark of the pack is applied", () => {
+    for (const rule of [...VARIETY.rules, ...(VARIETY.leaks ?? []), ...(VARIETY.houseMarks ?? [])]) {
       if (typeof rule.match !== "string") continue;
       assert.ok(purityProblems(`Do ${rule.match} do.`, VARIETY, PUBLISHED).some((p) => p.form === rule.match), `«${rule.match}» passes the gate`);
     }
@@ -171,9 +172,9 @@ describe("the gate is built on the pack, and agrees with it", () => {
 
   test("a pair named as two words really folds alike, and the course writes one of them", () => {
     const attested = new Set(HOUSE_LINES.flatMap((line) => (line.match(/\p{L}+/gu) ?? []).map((w) => w.toLocaleLowerCase("de"))));
-    for (const group of READING.distinct) {
+    for (const group of VARIETY.orthography.distinct ?? []) {
       assert.equal(new Set(group.map((w) => foldSpelling(w, VARIETY))).size, 1, `${group.join("/")} do not fold alike`);
-      assert.ok(group.some((word) => attested.has(word)), `the course writes none of ${group.join("/")}`);
+      assert.ok(group.some((word) => attested.has(word.toLocaleLowerCase("de"))), `the course writes none of ${group.join("/")}`);
     }
     // So «Sätz» (sentences) is not the course's «setz» (sit down) written another way.
     assert.deepEqual(found("Drüü Sätz statt eim."), []);

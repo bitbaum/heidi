@@ -2202,7 +2202,7 @@ export const de = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — Pronomen, die wie Artikel aussehen",
-        rule: "Unbetonte Pronomen schrumpfen: ihn → en, ihm → em, ihr (Dativ) → ere, es → s. Sie lehnen sich ans Verb davor: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Unbetonte Pronomen schrumpfen: ihn → en, ihm → em, ihr (Dativ) → ere, es → s. Sie lehnen sich ans Verb davor: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "«en» ist hier nicht «einen», sondern «ihn», und «em» nicht «dem», sondern «ihm». Wer danach ein Nomen erwartet, wartet vergeblich — das Pronomen ist schon das ganze Objekt.",
       },
       participles: {

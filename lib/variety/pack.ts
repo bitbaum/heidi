@@ -497,6 +497,15 @@ export type VarietyRule = {
 };
 
 /**
+ * A shape the course never prints, beyond the chat gate's rules and leaks: a
+ * standard-language shape no word list reaches (a final «-en», a kept «ge-»)
+ * or another spelling convention's (Dieth's «äi», «y»). Read by the purity
+ * gate only; a chat reply is not held to a house spelling. A test checks that
+ * not one of the course's own lines has one.
+ */
+export type HouseMark = VarietyRule & { kind: "standard" | "spelling" };
+
+/**
  * Orthography policy. The single biggest structural difference between the
  * cases we know about: Zurich German has NO standard spelling, so the same
  * word spelled two ways is variation, not error. Ukrainian has a state
@@ -1075,6 +1084,8 @@ export type VarietyPack = {
    * Only words a source shows in the target.
    */
   sharedWithBridge?: readonly string[];
+  /** What the course's own printed lines must not contain beyond `rules` and `leaks`. See `HouseMark`. */
+  houseMarks?: readonly HouseMark[];
   orthography: Orthography;
   capabilities: Capabilities;
   /**

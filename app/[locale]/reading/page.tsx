@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * the standard language into the dialect, or one dialect into another, and a
  * word is spelled one way. Zurich German is rarely written and never
  * officially, so that promise cannot rest on a reviewer who is not there. It
- * rests on a gate (`lib/domain/reading/purity.ts`) that every text has passed
+ * rests on the purity gate (`lib/variety/purity.ts`) that every text has passed
  * and on saying, once and plainly, what the gate cannot do: nobody who
  * speaks the dialect has read these texts for Heidi.
  *

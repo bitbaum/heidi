@@ -6,8 +6,8 @@ import type { ExampleRef, LineRef, TransformTemplate, Written } from "../../../.
  *
  * THE GRAMMAR QUESTION A GERMAN READER ACTUALLY NEEDS. Not "conjugate this",
  * which a reader of German never has to do in order to understand, but "hear
- * the difference": `Mir warted` against `Si warted`, `wo mich gsee hät`
- * against `wo ich gsee ha`, `go` against `cho`. Each wrong option is correct
+ * the difference": `Mir warted` against `Si warted`, `wo mich gseh hät`
+ * against `wo ich gseh ha`, `go` against `cho`. Each wrong option is correct
  * Zurich German that says something else — so nothing here asks anybody to
  * spot an invented error, and nothing wrong is ever printed as Zurich German.
  *
@@ -110,12 +110,12 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "wo-relative" },
     right: X("wo-relative", 1),
     wrong: [
-      W("D Frau, wo mich gsee hät.", "Die Frau, die mich gesehen hat."),
-      W("Wo han ich d Frau gsee?", "Wo habe ich die Frau gesehen?"),
-      W("D Frau hät mich gsee.", "Die Frau hat mich gesehen."),
+      W("D Frau, wo mich gseh hät.", "Die Frau, die mich gesehen hat."),
+      W("Wo han ich d Frau gseh?", "Wo habe ich die Frau gesehen?"),
+      W("D Frau hät mich gseh.", "Die Frau hat mich gesehen."),
     ],
     lesson: "relative",
-    listen: { word: "wo ich gsee ha", means: "die ich gesehen habe" },
+    listen: { word: "wo ich gseh ha", means: "die ich gesehen habe" },
   },
   {
     id: "doctor-on-phone",
@@ -446,9 +446,9 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "pronoun-clitics" },
     right: X("pronoun-clitics", 0),
     wrong: [
-      W("Ich han si geschter gsee.", "Ich habe sie gestern gesehen."),
-      W("Er hät mich geschter gsee.", "Er hat mich gestern gesehen."),
-      W("Ich han en geschter nöd gsee.", "Ich habe ihn gestern nicht gesehen."),
+      W("Ich han si geschter gseh.", "Ich habe sie gestern gesehen."),
+      W("Er hät mich geschter gseh.", "Er hat mich gestern gesehen."),
+      W("Ich han en geschter nöd gseh.", "Ich habe ihn gestern nicht gesehen."),
     ],
     lesson: "clitic",
     listen: { word: "en", means: "ihn" },
@@ -660,14 +660,14 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "did-she-see",
     about: { topic: "participles" },
-    right: W("Hät si dich gsee?", "Hat sie dich gesehen?"),
+    right: W("Hät si dich gseh?", "Hat sie dich gesehen?"),
     wrong: [
-      W("Häsch si gsee?", "Hast du sie gesehen?"),
+      W("Häsch si gseh?", "Hast du sie gesehen?"),
       W("Hät si dich ghört?", "Hat sie dich gehört?"),
-      W("Hät si dich nöd gsee?", "Hat sie dich nicht gesehen?"),
+      W("Hät si dich nöd gseh?", "Hat sie dich nicht gesehen?"),
     ],
     lesson: "past",
-    listen: { word: "gsee", means: "gesehen" },
+    listen: { word: "gseh", means: "gesehen" },
   },
   {
     id: "stayed-home",
@@ -938,9 +938,9 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     about: { topic: "names-article" },
     right: X("names-article", 1),
     wrong: [
-      W("Hät de Peter dich gsee?", "Hat Peter dich gesehen?"),
+      W("Hät de Peter dich gseh?", "Hat Peter dich gesehen?"),
       W("Häsch em Peter gschribe?", "Hast du Peter geschrieben?"),
-      W("Häsch de Peter nöd gsee?", "Hast du Peter nicht gesehen?"),
+      W("Häsch de Peter nöd gseh?", "Hast du Peter nicht gesehen?"),
     ],
     lesson: "name-role",
     listen: { word: "de Peter", means: "Peter (wen?)" },
@@ -976,7 +976,7 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     wrong: [
       W("Hät de Peter de Anna aaglüütet?", "Hat Peter Anna angerufen?"),
       W("Hät d Anna em Peter gschribe?", "Hat Anna Peter geschrieben?"),
-      W("Hät d Anna de Peter gsee?", "Hat Anna Peter gesehen?"),
+      W("Hät d Anna de Peter gseh?", "Hat Anna Peter gesehen?"),
     ],
     lesson: "name-role",
     listen: { word: "d Anna … em Peter", means: "Anna (wer?) … Peter (wem?)" },
@@ -1048,7 +1048,7 @@ export const TRANSFORM: readonly TransformTemplate[] = [
     wrong: [
       W("Wänn fangt das aa?", "Wann fängt das an?"),
       W("Wo isch das?", "Wo ist das?"),
-      W("Was chostet das?", "Was kostet das?"),
+      W("Was choschtet das?", "Was kostet das?"),
     ],
     lesson: "question-word",
     listen: { word: "Wie lang", means: "Wie lange" },
@@ -1248,14 +1248,14 @@ export const TRANSFORM: readonly TransformTemplate[] = [
   {
     id: "man-who-saw-me",
     about: { topic: "wo-relative" },
-    right: W("Das isch de Maa, wo mich gsee hät.", "Das ist der Mann, der mich gesehen hat."),
+    right: W("Das isch de Maa, wo mich gseh hät.", "Das ist der Mann, der mich gesehen hat."),
     wrong: [
-      W("Das isch de Maa, wo ich gsee ha.", "Das ist der Mann, den ich gesehen habe."),
-      W("Das isch de Maa, wo si gsee hät.", "Das ist der Mann, den sie gesehen hat."),
-      W("Das isch de Maa, wo dich gsee hät.", "Das ist der Mann, der dich gesehen hat."),
+      W("Das isch de Maa, wo ich gseh ha.", "Das ist der Mann, den ich gesehen habe."),
+      W("Das isch de Maa, wo si gseh hät.", "Das ist der Mann, den sie gesehen hat."),
+      W("Das isch de Maa, wo dich gseh hät.", "Das ist der Mann, der dich gesehen hat."),
     ],
     lesson: "relative",
-    listen: { word: "wo mich gsee hät", means: "der mich gesehen hat" },
+    listen: { word: "wo mich gseh hät", means: "der mich gesehen hat" },
   },
   {
     id: "woman-who-visited",

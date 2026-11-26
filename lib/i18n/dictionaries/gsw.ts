@@ -2034,7 +2034,7 @@ export const gsw: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — Pronomen, nöd Artikel",
-        rule: "Unbetonti Pronomen wärded chürzer: ihn → en, ihm → em, ihr → ere, es → s. Si hänked sich as Verb devor: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Unbetonti Pronomen wärded chürzer: ihn → en, ihm → em, ihr → ere, es → s. Si hänked sich as Verb devor: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "«en» isch da nöd «einen», sondern «ihn», und «em» nöd «dem», sondern «ihm». Wer drufabe es Nomen erwartet, wartet vergäbe — s Pronomen isch scho s ganze Objekt.",
       },
       participles: {

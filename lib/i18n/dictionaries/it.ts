@@ -2014,7 +2014,7 @@ export const it: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — pronomi che sembrano articoli",
-        rule: "I pronomi atoni si accorciano: ihn → en, ihm → em, ihr (dativo) → ere, es → s. Si appoggiano al verbo che li precede: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "I pronomi atoni si accorciano: ihn → en, ihm → em, ihr (dativo) → ere, es → s. Si appoggiano al verbo che li precede: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Qui «en» non è «einen» (un), ma «ihn» (lo), ed «em» non è «dem», ma «ihm» (gli). Chi aspetta un nome dopo, aspetta invano — il pronome è già tutto l'oggetto.",
       },
       participles: {

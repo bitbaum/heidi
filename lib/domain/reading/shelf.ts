@@ -6,7 +6,8 @@ import type { QuestionItem } from "../practice/types.ts";
 import { RUN_SCENES } from "../situations/scenes.ts";
 import { yardstickOf } from "../vocabulary/distance.ts";
 import { wordMeanings } from "./gloss.ts";
-import { purityProblems, type Problem } from "./purity.ts";
+import { questionsFor } from "./questions.ts";
+import { purityProblems, type Problem } from "../../variety/purity.ts";
 import { ordered, situationTexts, sourcedTexts, type ReadingText } from "./text.ts";
 
 /**
@@ -36,15 +37,25 @@ export const REFUSED: readonly { text: ReadingText; problems: Problem[] }[] = CA
 
 const refused = new Set(REFUSED.map((r) => r.text.id));
 
-export const SHELF: readonly ReadingText[] = CANDIDATES.filter((text) => !refused.has(text.id));
+/** The vocabulary's meaning questions, for the word question after a text. */
+export const MEANING_ITEMS: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning");
+
+/**
+ * A situation text whose lines hold no vocabulary word in the sense its own
+ * translation gives it cannot end on the word question every text ends on,
+ * so it waits off the shelf (`post-office`, 2026-11-26) rather than asking
+ * about a word in a sense the sentence may not have.
+ */
+export const UNASKABLE: readonly string[] = CANDIDATES.filter(
+  (text) => text.origin.kind === "situation" && questionsFor(text, { scenes: RUN_SCENES, meanings: MEANING_ITEMS, authored: () => 0 }).at(-1)?.kind !== "word",
+).map((text) => text.id);
+
+export const SHELF: readonly ReadingText[] = CANDIDATES.filter((text) => !refused.has(text.id) && !UNASKABLE.includes(text.id));
 
 export function readingText(id: string): ReadingText | undefined {
   return SHELF.find((text) => text.id === id);
 }
 
 export const HARVEST = READING.harvest;
-
-/** The vocabulary's meaning questions, for the word question after a text. */
-export const MEANING_ITEMS: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning");
 
 export const WORD_MEANINGS = wordMeanings(VARIETY);

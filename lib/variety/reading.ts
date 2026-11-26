@@ -1,7 +1,6 @@
-import type { SourceId } from "../research/sources.ts";
-import type { VarietyPack, VarietyRule } from "./pack.ts";
+import type { VarietyPack } from "./pack.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
-import { ZURICH_READING } from "./packs/reading/gsw-zh.ts";
+import { SOURCED } from "./packs/reading/gsw-zh-sourced.ts";
 
 /**
  * What a course has to READ, by pack — a seam, like `authored.ts`.
@@ -9,26 +8,14 @@ import { ZURICH_READING } from "./packs/reading/gsw-zh.ts";
  * A reading text is one course's content, and for a variety with no official
  * spelling it is the content with the highest cost of being wrong: a learner
  * who reads a page of mixed forms learns the mixture. So the pack's side of
- * reading is three things and nothing else:
+ * reading is the passages written by native writers, taken verbatim from a
+ * work whose licence allows it, each with the revision it was read at, and
+ * the record of how many were looked at.
  *
- *   marks     the forms a text must not contain beyond what the chat gate
- *             already refuses — other dialects' marked forms, and the shapes
- *             of another spelling convention. Each regional mark names where
- *             it is described; a test refuses one without a source.
- *   distinct  the spellings that look like one word written two ways and
- *             are two words, so the shelf's one-spelling check passes them.
- *   sourced   passages written by native writers, taken verbatim from a work
- *             whose licence allows it, each with the revision it was read at.
- *
- * The gate itself is `lib/domain/reading/purity.ts` and knows no form.
+ * What a text must not contain is not here: every line the course prints is
+ * held to the one purity gate (`lib/variety/purity.ts`), which reads the
+ * pack's rules, leaks, house marks and distinct spellings.
  */
-
-/** A regional mark names its source; a house-spelling mark is checked against the pack's own lines. */
-export type ReadingMark = VarietyRule & {
-  /** Which part of the requirement the mark holds: no standard forms, no other dialect, one spelling. */
-  kind: "standard" | "dialect" | "spelling";
-  sources?: readonly SourceId[];
-};
 
 /** Where a sourced passage comes from: enough to find the exact text again and to credit it. */
 export type TextSource = {
@@ -96,20 +83,13 @@ export type Harvest = {
 };
 
 export type ReadingPack = {
-  marks: readonly ReadingMark[];
-  /**
-   * Spellings that fold to one string and are different words («de» the
-   * article, «dä» the demonstrative). Everything else that folds alike is
-   * one word, and a shelf may write it only one way.
-   */
-  distinct: readonly (readonly string[])[];
   sourced: readonly SourcedText[];
   harvest?: Harvest;
 };
 
-export const NO_READING: ReadingPack = { marks: [], distinct: [], sourced: [] };
+export const NO_READING: ReadingPack = { sourced: [] };
 
-const BY_PACK: ReadonlyMap<string, ReadingPack> = new Map([[ZURICH_GERMAN.tag, ZURICH_READING]]);
+const BY_PACK: ReadonlyMap<string, ReadingPack> = new Map([[ZURICH_GERMAN.tag, { sourced: SOURCED.texts, harvest: SOURCED.harvest }]]);
 
 export function readingFor(pack: Pick<VarietyPack, "tag">): ReadingPack {
   return BY_PACK.get(pack.tag) ?? NO_READING;

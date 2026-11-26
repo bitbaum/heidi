@@ -8,7 +8,7 @@
  * HARVEST (no flag). Lists the pages the Alemannic Wikipedia's writers mark as
  * Zurich German (the category the template `{{Dialekt|Zürichdeutsch|…}}` puts
  * a page in), fetches each page's current text with its revision id, cuts the
- * prose into sentences and runs the reading gate (`lib/domain/reading/purity.ts`)
+ * prose into sentences and runs the purity gate (`lib/variety/purity.ts`)
  * over every sentence. It prints the counts `Harvest` records and writes every
  * paragraph with its verdicts to `candidates.json` in the cache, which is what
  * an editor reads to choose passages. A sentence that lost anything to the
@@ -31,7 +31,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PUBLISHED } from "../lib/domain/reading/shelf.ts";
-import { purityProblems, type ProblemKind } from "../lib/domain/reading/purity.ts";
+import { purityProblems, type ProblemKind } from "../lib/variety/purity.ts";
 import { VARIETY } from "../lib/variety/active.ts";
 import { readingFor } from "../lib/variety/reading.ts";
 

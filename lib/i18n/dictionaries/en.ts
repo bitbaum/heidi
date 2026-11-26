@@ -2011,7 +2011,7 @@ export const en: Dictionary = {
       },
       "pronoun-clitics": {
         title: "en, em, ere — pronouns that look like articles",
-        rule: "Unstressed pronouns shrink: ihn → en, ihm → em, dative ihr → ere, es → s. They lean on the verb before them: «Ich han en gsee», «Säg em», «Wie gaht s ere?».",
+        rule: "Unstressed pronouns shrink: ihn → en, ihm → em, dative ihr → ere, es → s. They lean on the verb before them: «Ich han en gseh», «Säg em», «Wie gaht s ere?».",
         watch: "Here «en» is not «einen» (a) but «ihn» (him), and «em» is not «dem» (the) but «ihm» (to him). If you wait for a noun after it, none comes — the pronoun is the whole object.",
       },
       participles: {

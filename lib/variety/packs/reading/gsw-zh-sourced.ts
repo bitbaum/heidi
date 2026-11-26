@@ -9,7 +9,7 @@ import type { Harvest, SourcedText, TextSource } from "../../reading.ts";
  * `{{Dialekt|Zürichdeutsch|…}}`) listed 375 pages, and all 375 were fetched
  * with their revision ids. Markup was removed (a sentence that lost words to
  * a template was not judged), the prose was cut into sentences and the
- * reading gate (`lib/domain/reading/purity.ts`) was run over every one.
+ * reading gate (then `lib/domain/reading/purity.ts`, since 2026-11-26 the one gate in `lib/variety/purity.ts`) was run over every one.
  * `HARVEST` holds the counts; the script prints them again.
  *
  * MOST OF IT WAS REFUSED, and that is the finding. The Zurich pages are
@@ -33,6 +33,13 @@ import type { Harvest, SourcedText, TextSource } from "../../reading.ts";
  * reading page prints all three with the licence. These sentences stay under
  * CC BY-SA 4.0 whatever the licence of the code around them.
  *
+ * RUN AGAIN, the same day, when the reading gate and the situations' gate
+ * became one (`lib/variety/purity.ts`): the whole harvest again (the counts
+ * below are that run's) and every shipped sentence against the one gate.
+ * Seven passages pass whole. «Villa Liebegg» lost its second sentence, whose
+ * «nachhär» the course writes «nachher»; nothing in a sentence was changed.
+ * `--verify` then found all eight verbatim in their revisions.
+ *
  * NOBODY WHO SPEAKS THE VARIETY HAS READ THEM FOR THIS COURSE. They were
  * written by speakers, and chosen by a machine and an editor who is not one.
  */
@@ -48,10 +55,10 @@ const HARVEST: Harvest = {
   pagesMarked: 375,
   pagesRead: 375,
   sentences: 10416,
-  sentencesClean: 1842,
+  sentencesClean: 1833,
   passages: 2564,
-  passagesClean: 52,
-  refused: { spelling: 8230, standard: 3301, dialect: 28 },
+  passagesClean: 61,
+  refused: { spelling: 8316, standard: 2693, dialect: 21 },
 };
 
 const TEXTS: readonly SourcedText[] = [
@@ -111,7 +118,6 @@ const TEXTS: readonly SourcedText[] = [
     title: "Villa Liebegg",
     sentences: [
       "Scho 1845 hät de Billeter i de Villa «Zum Liebegg» es Chnaabeinstitut gründet.",
-      "Settig won da id Schuel sind, sind nachhär Oberkorpskommandant, Regierigsrat oder Politiker z Ängland worde.",
       "D Chind sind us Italie, Frankriich, Ängland, Brasilie, Russland und no vo andere Orte cho.",
     ],
     paragraphs: [],
