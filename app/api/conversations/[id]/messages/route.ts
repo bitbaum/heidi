@@ -15,9 +15,10 @@ import { MAX_IMAGES, readImage } from "../../../../../lib/domain/chat/image.ts";
 import { HEIDI_ID } from "../../../../../lib/domain/chat/types.ts";
 import { redact } from "../../../../../lib/domain/model/byok.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../../lib/i18n/locales.ts";
-import { allow, conversationMessage, tooMany } from "../../../../../lib/domain/limits.ts";
+import { allow, conversationMessage, conversationMessageWithPass, tooMany } from "../../../../../lib/domain/limits.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
+import { hasPass } from "../../../../../lib/pay/service.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -41,7 +42,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   // By actor, not by IP: a signed-in person should not be rationed by whoever
   // else is behind their office's address.
-  const allowed = await allow(conversationMessage, request, "conversation-message", who.actorId);
+  // A pass triples the allowance here as it does in `/api/chat`.
+  const pass = await hasPass(who.actorId);
+  const allowed = await allow(pass ? conversationMessageWithPass : conversationMessage, request, "conversation-message", who.actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
   const { id } = await params;
@@ -119,6 +122,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       messages: asSoloMessages(stored, who.actorId),
       locale,
       byok,
+      // A pass holder's turn tries the pass model first; see `/api/chat`.
+      pass,
       pictures,
       signal: request.signal,
     });

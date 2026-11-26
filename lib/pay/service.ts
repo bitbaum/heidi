@@ -123,21 +123,36 @@ export function settle(
   return applySettlement({ event, plans: config.plans, store: entitlementStore, paidAt });
 }
 
-/** Does this person hold a pass that has not run out. False whenever payments are off. */
+/**
+ * Can anybody hold a pass on this deployment at all.
+ *
+ * A database and nothing else. Whether passes are SOLD here is a different
+ * question (`paymentsState`): a pass also comes from a code the owner issued
+ * (`codes.ts`), and that needs no price and no OrangeCat.
+ */
+export function passesEnabled(): boolean {
+  return dbConfigured();
+}
+
+/** Does this person hold a pass that has not run out. */
 export async function hasPass(actorId: string | null | undefined): Promise<boolean> {
-  if (!actorId || !paymentsConfig() || !dbConfigured()) return false;
+  if (!actorId || !passesEnabled()) return false;
   return isActive(await entitlementOf(actorId).catch(() => null));
 }
+
+const SESSION_COOKIE = /session_token=/;
 
 /**
  * Does whoever is making this request hold a pass.
  *
- * The session is only read when payments are switched on, and the account
- * module is imported at that moment rather than at the top: while payments
- * are off a request pays nothing for this question, not even the import.
+ * Nobody without a session cookie holds one, so for them this reads nothing:
+ * not the session, not the database, not even the account module, which is
+ * imported at that moment rather than at the top. That used to be guarded by
+ * "payments are switched on"; a pass from a code exists while they are off,
+ * so the guard is now the cookie.
  */
-export async function callerHasPass(): Promise<boolean> {
-  if (!paymentsConfig() || !dbConfigured()) return false;
+export async function callerHasPass(request: Request): Promise<boolean> {
+  if (!passesEnabled() || !SESSION_COOKIE.test(request.headers.get("cookie") ?? "")) return false;
   const { auth, authEnabled } = await import("../auth/index.ts");
   if (!authEnabled) return false;
   return hasPass((await auth())?.actorId);

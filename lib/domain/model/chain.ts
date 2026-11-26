@@ -1,5 +1,6 @@
-import { createHealthTracker, freeChain, usableChain } from "@bitbaum/ai-kit";
+import { createHealthTracker, type usableChain } from "@bitbaum/ai-kit";
 import { byokChain, readByok } from "./byok.ts";
+import { chainFor } from "./pass-model.ts";
 
 /**
  * Which models answer a request, decided once.
@@ -32,12 +33,15 @@ export type ModelChain = {
  *
  * An empty chain is a deployment without a model, which every caller treats
  * as "this one extra is not available", never as an error.
+ *
+ * `pass` puts the model a pass buys in front of the free chain
+ * (`pass-model.ts`); it changes nothing for somebody with their own key.
  */
-export function modelChain(byok: unknown, env: Env = process.env): ModelChain {
+export function modelChain(byok: unknown, env: Env = process.env, pass = false): ModelChain {
   const own = readByok(byok);
   const links = own.ok ? byokChain(own.config) : null;
   if (links) return { chain: links.chain, env: { ...env, ...links.env }, own: true };
-  return { chain: usableChain(freeChain("HEIDI"), env), env, own: false };
+  return { chain: chainFor(pass, env), env, own: false };
 }
 
 /**

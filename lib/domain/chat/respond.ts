@@ -171,6 +171,12 @@ export async function respondInThread(args: {
   locale: Locale;
   /** The caller's own key, unvalidated — `readByok` decides. */
   byok?: unknown;
+  /**
+   * The person asking holds a pass. Their turn tries the pass model first
+   * (`model/pass-model.ts`) and falls back to the free chain; their own key,
+   * when they brought one, still replaces both.
+   */
+  pass?: boolean;
   /** Inline data URLs. Only a brought key can see them. */
   pictures?: string[];
   health?: HealthTracker;
@@ -196,7 +202,7 @@ export async function respondInThread(args: {
   // A brought key replaces the free chain rather than extending it; why is
   // in `modelChain`. (`complete()` routes on vision since ai-kit 1.11 and will
   // not hand a picture to a blind link, ours or theirs.)
-  const { chain, env } = modelChain(args.byok);
+  const { chain, env } = modelChain(args.byok, process.env, args.pass === true);
   if (chain.length === 0) return { status: "unconfigured" };
 
   const pictures = args.pictures ?? [];

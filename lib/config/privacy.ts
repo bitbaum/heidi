@@ -359,14 +359,15 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
-    // Only when the automatic pass is switched on and the person buys one:
-    // the invoice Heidi asked OrangeCat for, its amount and whether it was
-    // paid, and when the pass ends. No wallet, no payment detail: the money
-    // goes from the buyer's wallet to Heidi's through OrangeCat, which is
-    // told nothing about the Heidi account.
+    // Only when the person buys a pass or redeems a code: the invoice Heidi
+    // asked OrangeCat for, its amount and whether it was paid, and when the
+    // pass ends. No wallet, no payment detail: the money goes from the
+    // buyer's wallet to Heidi's through OrangeCat, which is told nothing
+    // about the Heidi account. A redeemed code records who redeemed it and
+    // when (`pass_codes`); OrangeCat hears nothing of a code.
     id: "passPayments",
     place: "server",
-    where: "pay_checkouts · entitlements",
+    where: "pay_checkouts · entitlements · pass_codes",
     leavesDevice: true,
     recipients: ["OrangeCat"],
   },

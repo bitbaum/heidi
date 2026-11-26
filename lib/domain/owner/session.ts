@@ -9,13 +9,18 @@ import { isOwner, ownerConfigured } from "./gate.ts";
  * everything a page does not need.
  */
 export async function callerIsOwner(): Promise<boolean> {
-  if (!ownerConfigured() || !dbConfigured()) return false;
+  return (await ownerActor()) !== null;
+}
+
+/** The owner's account id when the caller is the owner, else null: for a route that records who did something. */
+export async function ownerActor(): Promise<string | null> {
+  if (!ownerConfigured() || !dbConfigured()) return null;
   const { authEnabled, getSession } = await import("../../auth/index.ts");
-  if (!authEnabled) return false;
+  if (!authEnabled) return null;
   const session = await getSession();
-  if (!session) return false;
+  if (!session) return null;
   const { actorId, email, emailVerified } = session.user as { actorId: string; email?: string | null; emailVerified?: boolean | null };
-  return isOwner({ actorId, email, emailVerified });
+  return isOwner({ actorId, email, emailVerified }) ? actorId : null;
 }
 
 /** What everybody else gets: the same answer as for a path that was never there. */

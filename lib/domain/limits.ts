@@ -67,6 +67,14 @@ export const dictation = limit({ limit: 20, windowMs: 5 * 60_000 });
 export const payCheckout = limit({ limit: 6, windowMs: 10 * 60_000 });
 
 /**
+ * Redeeming a pass code. A code is 80 random bits and cannot be guessed, so
+ * this is not what protects it: it is what keeps a script from making the
+ * database look up hashes without end. A person types one code, perhaps
+ * twice.
+ */
+export const passRedeem = limit({ limit: 10, windowMs: 10 * 60_000 });
+
+/**
  * The chat allowance of somebody holding a pass (`PASS_CHAT_MULTIPLIER` times
  * the open one). The one thing a pass changes.
  */
@@ -122,6 +130,13 @@ export const conversationWrite = limit({ limit: 40, windowMs: 10 * 60_000 });
  * difference is that the server now remembers it.
  */
 export const conversationMessage = limit({ limit: 30, windowMs: 5 * 60_000 });
+
+/**
+ * The same, for somebody holding a pass. A pass holder is signed in, so this
+ * is the route most of their turns take; it used to count them at the open
+ * rate, and only `/api/chat` gave them what the pass page promises.
+ */
+export const conversationMessageWithPass = limit({ limit: 30 * PASS_CHAT_MULTIPLIER, windowMs: 5 * 60_000 });
 
 /**
  * Proposing topics, opening rounds, saying you will come.

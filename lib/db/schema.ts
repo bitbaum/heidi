@@ -646,6 +646,38 @@ export const entitlements = pgTable("entitlements", {
 });
 
 /**
+ * Pass codes: a pass that was paid for somewhere Heidi cannot see.
+ *
+ * An organisation pays for its people in francs, by bank transfer, and there
+ * is no invoice of OrangeCat's to settle. So the owner issues one code per
+ * person and the person redeems it: the same `entitlements` row a Bitcoin
+ * payment writes, through the same arithmetic (`lib/pay/codes.ts`).
+ *
+ * `id` is the SHA-256 of the code. The code itself is shown once, to the
+ * owner who issued it, and is stored nowhere: a copy of this table is not a
+ * list of passes anybody can take. `hint` is its last four characters, so the
+ * owner can tell which of a batch has been used. `label` is who the batch was
+ * issued for, in the owner's words. `redeemed_at` is the idempotency mark, as
+ * `settled_at` is on a checkout: a code grants its days once.
+ */
+export const passCodes = pgTable(
+  "pass_codes",
+  {
+    id: text("id").primaryKey(),
+    hint: text("hint").notNull(),
+    days: integer("days").notNull(),
+    label: text("label").notNull(),
+    /** The course the pass is for. Recorded by the column's default. */
+    course: course(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    redeemedBy: text("redeemed_by"),
+    redeemedAt: timestamp("redeemed_at", { withTimezone: true }),
+  },
+  (t) => [index("pass_codes_label_idx").on(t.label, t.createdAt)],
+);
+
+/**
  * Who asked to be told when a language Heidi does not teach yet is ready.
  *
  * WHAT IT IS FOR, AND NOTHING ELSE: to learn which language to build next,
