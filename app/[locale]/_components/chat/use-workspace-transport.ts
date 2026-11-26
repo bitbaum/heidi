@@ -4,6 +4,7 @@ import { HEIDI_ID } from "@/lib/domain/chat/types";
 import type { ByokConfig } from "@/lib/domain/model/byok";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
 import { failureSentence, fromWire, toAnswer, toThread } from "./chat-app";
 import { savedConversationTransport, streamingDraftTransport } from "./transports";
 
@@ -56,7 +57,13 @@ export function useWorkspaceTransport({
       }
       // A private conversation has no "silence": the reader asked her.
       const kind = result.status === "error" ? result.kind : "failed";
-      throw new ChatTurnError(failureSentence(kind, t), { kind });
+      // The day's free questions are used up: the way on is a pass, on the
+      // same screen (fleet AGENTS.md, "No dead ends"), and Retry cannot help
+      // before tomorrow. chatkit draws the link beside the failure.
+      throw new ChatTurnError(
+        failureSentence(kind, t),
+        kind === "limit" ? { kind, action: { label: t.getPass, href: href(locale, "pass") }, retry: false } : { kind },
+      );
     },
     [byok, locale, signedIn, onAnswer, t],
   );

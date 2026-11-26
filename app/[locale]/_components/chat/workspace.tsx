@@ -216,10 +216,11 @@ export function ChatWorkspace({
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
-            const m = message as HeidiMessage & { failure?: { kind?: string } };
-            // The day's free questions are used up: the way on is a pass,
-            // on the same screen (fleet AGENTS.md, "No dead ends").
-            if (m.failure?.kind === "limit") {
+            const m = message as HeidiMessage & { failure?: { kind?: string; action?: unknown } };
+            // A spent allowance carries its "Get a pass" link in the failure
+            // itself (chatkit draws it, use-workspace-transport). Only a
+            // failure stored before that has none: give it the link here.
+            if (m.failure?.kind === "limit" && !m.failure.action) {
               return (
                 <Link
                   href={href(locale, "pass")}

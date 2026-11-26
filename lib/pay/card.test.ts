@@ -6,7 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../db/schema.ts";
 import { cardConfig } from "../config/payments.ts";
-import { signStripePayload } from "./stripe-provider.ts";
+import { signStripePayload } from "@bitbaum/paykit/stripe";
 
 /**
  * Paying in francs, the whole path: against Heidi's own migrations on a real
