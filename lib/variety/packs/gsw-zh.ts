@@ -47,6 +47,13 @@ const STANDARD_ONLY: readonly (readonly [string, string])[] = [
   ["gut", "guet"], ["klein", "chli"], ["kalt", "chalt"], ["krank", "chrank"], ["kurz", "churz"],
   ["viel", "vill"], ["viele", "vill"], ["mehr", "meh"], ["gerne", "gärn"],
   ["drei", "drüü"], ["neu", "nöi"],
+  // Seen in a live translation on 2026-11-26 («Welche Instanz …») and passed
+  // as clean, because nothing here named them. The Zurich forms are the
+  // ones this pack's own lines already write (Weli, gmacht, zwüsche).
+  // «möglich» is not here: Heidi's own Zurich copy says it, and so do people.
+  ["welche", "weli"], ["welcher", "wele"], ["welches", "weles"], ["vermeiden", "vermiide"],
+  ["machen", "mache"], ["gemacht", "gmacht"], ["zwischen", "zwüsche"],
+  ["keine", "kei / keini"], ["keinen", "kei"],
   // Nouns whose Zurich shape is fixed.
   ["Zeit", "Ziit"], ["Haus", "Huus"], ["Hause", "deheim"], ["Leute", "Lüüt"], ["Kind", "Chind"],
   ["Kinder", "Chind"], ["Kopf", "Chopf"], ["Küche", "Chuchi"], ["Käse", "Chäs"], ["Geld", "Gäld"],

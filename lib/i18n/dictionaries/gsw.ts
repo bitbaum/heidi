@@ -2987,7 +2987,7 @@ export const gsw: Dictionary = {
       source: "Us «{page}», {work}, Fassig {revision}.",
       authors: "Autorinne und Autore",
       licence: "Lizänz {licence}",
-      excerpt: "Uuszug: Sätz dezwüsched sind wegglah, keine isch gänderet.",
+      excerpt: "Uuszug: Sätz dezwüsched sind wegglah, keini isch gänderet.",
       verbatim: "Unveränderet übernah.",
       unreviewed: "Bis jetzt hät niemer, wo Züridütsch redt, de Text für d Heidi gläse.",
     },

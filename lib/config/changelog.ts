@@ -42,6 +42,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-11-26",
+      tag: "fix",
+      title: "Sauberer Dialekt beim Übersetzen",
+      summary:
+        "Die Dialektprüfung erkennt jetzt weitere hochdeutsche Wörter in einer Zürcher Zeile, etwa «welche» statt «weli». Heidi fragt dann ein zweites Mal, statt die Zeile als sauber zu zeigen.",
+      items: [
+        "Beim Übersetzen bleibt die Bedeutung genau: kein Dialektwort, das nur ähnlich klingt.",
+        "Ein Vorschlag, der die Übersetzung bloss wiederholt, erscheint nicht mehr.",
+      ],
+    },
+    {
+      date: "2026-11-26",
       tag: "feature",
       title: "Übersetzen oder Gespräch, mit einem Tipp – und das Modell selbst wählen",
       summary:
@@ -837,6 +848,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-26",
+      tag: "fix",
+      title: "Cleaner dialect in translations",
+      summary:
+        "The dialect check now recognises more Standard German words in a Zurich line, such as «welche» for «weli». Heidi then asks a second time instead of showing the line as clean.",
+      items: [
+        "Translations keep the meaning exact: no dialect word that only sounds similar.",
+        "A suggestion that merely repeats the translation is no longer shown.",
+      ],
+    },
     {
       date: "2026-11-26",
       tag: "feature",
