@@ -79,6 +79,9 @@ const PATHS = [
   // halves — the three-deep stack that has nothing to shrink if the grid track
   // is left at `auto`.
   "/situations", "/situations/handover", "/situations/evening-unrest", "/languages",
+  // The language pages the map opens: Romansh carries the idioms, French the
+  // longest region sentence, and all three the interest form beside the map.
+  "/languages/fr", "/languages/it", "/languages/rm", "/dialect/wallisertitsch",
   // A grammar topic page, and the two worst cases among them: `no-preterite`
   // has the longest example pair in the pack and now also lists the scene
   // lines that use it, and `unified-plural` renders «Mir händ, ihr händ, si

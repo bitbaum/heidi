@@ -1098,3 +1098,23 @@ body:has([data-focus="open"]) #loki-feedback-host {
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+/*
+ * The language map (`_components/dialect/language-map.tsx`): the area under
+ * the pointer or the focus. On the path, because the link around it has no
+ * box of its own in an SVG; the page's own area keeps its red.
+ */
+.map-area:hover > path,
+.map-area:focus-visible > path {
+  fill: var(--color-accent-tint);
+  stroke: var(--color-accent);
+}
+/* The keyboard's place is louder than the pointer's: a thick red edge, so a
+   reader tabbing through the map sees where they are at a glance. */
+.map-area:focus-visible > path {
+  stroke-width: 5px;
+}
+.map-area[aria-current="page"]:hover > path,
+.map-area[aria-current="page"]:focus-visible > path {
+  fill: var(--color-accent);
+}
