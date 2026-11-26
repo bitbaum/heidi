@@ -929,7 +929,7 @@ export const fr: Dictionary = {
     title: "Où l'entendre",
     lead: "La Suisse produit énormément de radio, de télévision et de cinéma en dialecte, en grande partie gratuits. Mais personne ne dit à un apprenant ce qui est vraiment du dialecte — c'est donc la première chose indiquée ici pour chaque entrée.",
     todayTitle: "Si tu as vingt minutes",
-    todayShort: "Vingt minutes",
+    todayShort: "Trois pour aujourd’hui",
     todayBody:
       "Trois pour commencer, d'autres demain. Un de chaque genre, le plus doux d'abord, et tous se lisent hors de Suisse — un catalogue te dit ce qui existe, ce qui n'est pas la même chose que te dire quoi faire maintenant.",
     diglossiaTitle: "La moitié des médias suisses n'est pas en dialecte",

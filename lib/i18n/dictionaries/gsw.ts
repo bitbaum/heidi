@@ -953,7 +953,7 @@ export const gsw: Dictionary = {
     title: "Wo du s ghörsch",
     lead: "D Schwiiz macht sehr vill Radio, Färnseh und Film uf Mundart, s meischte gratis. Nur seit niemert eim, was devo überhaupt Mundart isch — drum staht das da bi jedem Iitrag zerscht.",
     todayTitle: "Wänn du zwänzg Minute häsch",
-    todayShort: "Zwänzg Minute",
+    todayShort: "Drüü für hüt",
     todayBody:
       "Drü zum Aafange, morn anderi. Vo jedere Sorte eis, s sanfteschte zerscht, und alli laufed au usserhalb vo de Schwiiz — es Verzeichnis seit dir, was es git, und das isch nöd s gliiche wie z säge, was du jetzt söllsch mache.",
     diglossiaTitle: "D Helfti vo de Schwiizer Medie isch nöd Mundart",

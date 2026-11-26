@@ -4,7 +4,7 @@ import { getDictionary } from "../../i18n/index.ts";
 import { LOCALES } from "../../i18n/locales.ts";
 import { NO_MEMORY } from "../practice/memory.ts";
 import { EMPTY_MODEL } from "../practice/model.ts";
-import { NEXT_REASONS, SITUATION_GROUPS, nextSituation, orderSituations, yoursOf } from "./next.ts";
+import { NEXT_REASONS, PREVIEW_SIZE, SITUATION_GROUPS, nextSituation, orderSituations, previewOf, yoursOf } from "./next.ts";
 import { progressAcross, SITUATION_STATES, type SituationProgress, type SituationState } from "./progress.ts";
 import { OUTLINES } from "./scenes.ts";
 
@@ -118,6 +118,26 @@ describe("the list of situations", () => {
     assert.ok(list.every((l) => l.group === "rest"));
     assert.deepEqual(list.filter((l) => l.next).map((l) => l.scene), ["shopping"]);
     assert.equal(orderSituations(null, everything("followed"), null).filter((l) => l.next).length, 0);
+  });
+
+  test("a short list shows where the learner is among their own, never all fourteen", () => {
+    const yours = (progress: SituationProgress[]) => orderSituations(CARER, progress, null).filter((l) => l.group === "yours");
+    const ids = (list: { scene: string }[]) => list.map((l) => l.scene);
+    // Nothing done: the first five, in the learner's order, the next one first.
+    const fresh = previewOf(yours(FRESH), PREVIEW_SIZE);
+    assert.deepEqual(ids(fresh), ["handover", "morning-care", "washing-dressing", "meals", "medication-round"]);
+    assert.equal(fresh[0]!.next, "reason");
+    // Two followed: they drop off the front, and the window moves on without reshuffling.
+    const moved = previewOf(yours(withStates({ handover: "followed", "morning-care": "followed" })), PREVIEW_SIZE);
+    assert.deepEqual(ids(moved), ["washing-dressing", "meals", "medication-round", "pain", "pain-detail"]);
+    // A situation begun far down the list is the next one, and it is shown in its place.
+    const begun = previewOf(yours(withStates({ "night-check": "started" })), PREVIEW_SIZE);
+    assert.deepEqual(ids(begun), ["handover", "morning-care", "washing-dressing", "meals", "night-check"]);
+    assert.equal(begun.at(-1)!.next, "started");
+    // Everything followed: the first five again. And a short list is all of it.
+    assert.deepEqual(ids(previewOf(yours(everything("followed")), PREVIEW_SIZE)), ids(yours(FRESH)).slice(0, PREVIEW_SIZE));
+    const work = orderSituations({ reason: "work", situations: [] }, FRESH, null).filter((l) => l.group === "yours");
+    assert.deepEqual(ids(previewOf(work, PREVIEW_SIZE)), ["at-work", "small-talk", "apero", "indirect-no"]);
   });
 
   test("the list does not reshuffle as lines are answered", () => {

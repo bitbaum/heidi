@@ -308,6 +308,9 @@ const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
   municipality: TOWN_HALL,
   // The station is what the first question of the scene asks for.
   "asking-the-way": { light: "stationDay", dark: "zurichNight", position: "55% 50%" },
+  // The lake picture's file is the Strandbad Tiefenbrunnen: a Badi, in the
+  // place a Zurich summer is spent. At dawn on the same shore for the night.
+  badi: { light: "lakeDay", dark: "lakeDawn", position: "50% 50%" },
 };
 
 /** The opener of the practice page: the station everybody in these scenes passes through. */

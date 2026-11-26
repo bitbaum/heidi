@@ -79,6 +79,10 @@ const PATHS = [
   // halves — the three-deep stack that has nothing to shrink if the grid track
   // is left at `auto`.
   "/situations", "/situations/handover", "/situations/evening-unrest", "/languages",
+  // Two of the scenes added on 2026-11-26, one per domain: the longest
+  // German line of the new care scenes (`at-the-door`) and the longest
+  // everyday title in Russian (`asking-the-way`).
+  "/situations/at-the-door", "/situations/asking-the-way",
   // A grammar topic page, and the two worst cases among them: `no-preterite`
   // has the longest example pair in the pack and now also lists the scene
   // lines that use it, and `unified-plural` renders «Mir händ, ihr händ, si

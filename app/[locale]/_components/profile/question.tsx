@@ -244,10 +244,10 @@ function RemindersQuestion({
       {/* The server reads what is due from the synced record; without it a reminder could never be right. */}
       {!syncOn && <p className="mb-0 mt-3 max-w-measure text-sm leading-relaxed text-fg-muted">{t.needsSync}</p>}
       <div role="group" aria-label={t.question} className="mt-5 grid grid-cols-safe gap-2">
-        <button type="button" disabled={on === null || !syncOn} aria-pressed={on !== null && isOn} onClick={() => void choose(true)} className={`${TILE} disabled:opacity-40`}>
+        <button type="button" disabled={on === null || !syncOn} aria-pressed={on !== null && isOn} onClick={() => void choose(true)} className={`${TILE} disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted`}>
           <span className={TITLE}>{t.yes}</span>
         </button>
-        <button type="button" disabled={on === null} aria-pressed={on !== null && !isOn} onClick={() => void choose(false)} className={`${TILE} disabled:opacity-40`}>
+        <button type="button" disabled={on === null} aria-pressed={on !== null && !isOn} onClick={() => void choose(false)} className={`${TILE} disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted`}>
           <span className={TITLE}>{t.no}</span>
         </button>
       </div>

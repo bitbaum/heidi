@@ -1014,7 +1014,7 @@ export const de = {
     title: "Wo du es hörst",
     lead: "Die Schweiz macht sehr viel Radio, Fernsehen und Film auf Mundart, das meiste davon gratis. Nur sagt niemand einem Lernenden, was davon überhaupt Mundart ist — deshalb steht das hier bei jedem Eintrag zuerst.",
     todayTitle: "Wenn du zwanzig Minuten hast",
-    todayShort: "Zwanzig Minuten",
+    todayShort: "Drei für heute",
     todayBody:
       "Drei zum Anfangen, morgen andere. Von jeder Sorte eine, die sanfteste zuerst, und alle laufen auch ausserhalb der Schweiz — ein Verzeichnis sagt dir, was es gibt, und das ist nicht dasselbe wie zu sagen, was du jetzt tun sollst.",
     diglossiaTitle: "Die Hälfte der Schweizer Medien ist nicht Mundart",

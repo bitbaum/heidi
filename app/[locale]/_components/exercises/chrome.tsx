@@ -145,7 +145,7 @@ export function VerdictLine({ right, t, item }: { right: boolean; t: Dictionary[
           {right ? <path d="M5 12.5l4.5 4.5L19 7" /> : <path d="M6 6l12 12M18 6L6 18" />}
         </svg>
       </span>
-      <p className={`mb-0 text-lg font-semibold ${right ? "text-fg-primary" : "text-incorrect"}`}>
+      <p className={`mb-0 text-lg font-semibold ${right ? "text-fg-primary" : "text-incorrect-ink"}`}>
         {cheerFor(t, item?.id ?? "", right)}
       </p>
       {right && run + 1 >= 3 && (
@@ -292,8 +292,10 @@ export function optionClass(index: number, chose: number | null, answer: number,
   */
   if (index === answer && chose === answer) return `${base} oc-pop border-correct bg-correct-tint text-fg-primary`;
   if (index === answer) return `${base} border-correct bg-surface-page text-fg-primary`;
-  if (index === chose) return `${base} oc-shake border-incorrect bg-incorrect-tint text-incorrect`;
-  return `${base} border-border-subtle text-fg-muted opacity-60`;
+  if (index === chose) return `${base} oc-shake border-incorrect bg-incorrect-tint text-incorrect-ink`;
+  // Out of the running, and still readable: muted ink (4.5:1 or more on
+  // every surface), not muted ink at 60% — which was 2.4:1 and grey on grey.
+  return `${base} border-border-subtle text-fg-muted`;
 }
 
 /** The tick or cross inside an answered option, so the verdict does not rely on colour alone. */

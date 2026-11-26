@@ -77,7 +77,7 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
           type="button"
           onClick={() => void ask()}
           disabled={!said.trim() || asking}
-          className="mt-4 min-h-12 rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:opacity-50"
+          className="mt-4 min-h-12 rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted"
         >
           {asking ? t.checking : t.saidCheck}
         </button>
@@ -91,7 +91,7 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
           type="button"
           onClick={() => void ask()}
           disabled={!said.trim() || asking}
-          className="mt-4 min-h-12 rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:opacity-50"
+          className="mt-4 min-h-12 rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted"
         >
           {asking ? t.checking : t.meaningCheck}
         </button>

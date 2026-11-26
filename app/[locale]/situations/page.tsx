@@ -71,6 +71,7 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
             linesLabel={t.linesLabel}
             changeHref={`${href(locale, "profile")}`}
             changeLabel={dict.mySituations.change}
+            contentsLabel={dict.nav.contents}
           />
         </div>
       </Shell>

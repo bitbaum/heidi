@@ -65,7 +65,7 @@ export function DifficultyControl({
               difficultyStore.write(value);
               onChange?.(value);
             }}
-            className="choice min-h-11 min-w-0 px-1 py-2 text-center font-heading text-sm font-semibold tracking-display disabled:opacity-40 xs:px-3 xs:text-base"
+            className="choice min-h-11 min-w-0 px-1 py-2 text-center font-heading text-sm font-semibold tracking-display disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted xs:px-3 xs:text-base"
           >
             {label[value]}
           </button>

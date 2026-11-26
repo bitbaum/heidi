@@ -236,6 +236,11 @@
   --color-incorrect: var(--color-danger);
   --color-incorrect-tint: var(--color-accent-tint);
   --color-on-incorrect: var(--color-on-accent);
+  /* WORDS that say "wrong", on the incorrect tint. Flag red on its own tint
+     is 4.4:1 — under the 4.5 that body text needs — so the words take the
+     deep red ink and the outline and the cross keep the flag red. Dark keeps
+     its lifted red, 5.8:1 on the dark tint (set in both dark blocks). */
+  --color-incorrect-ink: var(--primitive-red-ink);
   /* A Swiss flag is white on red in every theme — deliberately not flipped
      in dark mode, unlike every other token here. */
   --color-flag: var(--primitive-red);
@@ -337,6 +342,7 @@
     --color-float: #202020;
     --color-on-float: var(--primitive-white);
     --color-danger: #ff5a5f;
+    --color-incorrect-ink: #ff5a5f;
   }
 }
 :root[data-theme="dark"] {
@@ -367,6 +373,7 @@
   --color-float: #202020;
   --color-on-float: var(--primitive-white);
   --color-danger: #ff5a5f;
+  --color-incorrect-ink: #ff5a5f;
 }
 
 /**

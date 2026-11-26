@@ -17,15 +17,23 @@ import { fill } from "@/lib/i18n/fill";
  * page is hurried with `fetchPriority="high"` instead (`priority`).
  *
  * `sizes` says the truth about a picture that COVERS a tall box: on a phone
- * it is drawn wider than the screen, because its height is the screen's.
+ * it is drawn wider than the screen, because its height is the screen's —
+ * at 390 by 844 a 16:9 picture is drawn about 1500 pixels wide. It said
+ * 150vw, so a phone at DPR 2 was served 1200 pixels for that and they looked
+ * soft; at 200vw it is served the whole file. `quality` is one step up from
+ * the default 75 for the same reason, and is in `images.qualities`
+ * (next.config.mjs), which Next 16 requires of any quality but 75.
  */
+/** One step above `next/image`'s default 75, for pictures drawn larger than any screen. */
+export const SCENE_QUALITY = 85;
+
 export function ScenePhoto({
   light,
   dark,
   alt,
   priority = false,
   position = "50% 50%",
-  sizes = "(min-width: 1024px) 100vw, (min-width: 640px) 130vw, 150vw",
+  sizes = "(min-width: 1024px) 100vw, (min-width: 640px) 130vw, 200vw",
 }: {
   light: PhotoId;
   dark: PhotoId;
@@ -51,6 +59,7 @@ export function ScenePhoto({
           height={PHOTOS[id].height}
           alt={alt ? alt[id] : ""}
           sizes={sizes}
+          quality={SCENE_QUALITY}
           fetchPriority={priority ? "high" : undefined}
           style={{ objectPosition: position }}
           className={`${only} scene-settle h-full w-full object-cover`}

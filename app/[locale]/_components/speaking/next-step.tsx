@@ -77,12 +77,12 @@ export function NextStep({ t, take, plan }: { t: T; take: TakeState; plan: Plan 
       <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.adviceTitle}</p>
       <p className="mt-1 mb-0 max-w-measure text-base leading-relaxed text-fg-primary wrap-anywhere">{sentence(t, advice, num, varietyId === "bridge")}</p>
       {advice.id === "again-shorter" && (
-        <button type="button" onClick={take.beginShorter} disabled={busy} className="mt-3 inline-flex min-h-12 items-center rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:opacity-50">
+        <button type="button" onClick={take.beginShorter} disabled={busy} className="mt-3 inline-flex min-h-12 items-center rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted">
           {fill(t.ladderAgain, { n: num(advice.seconds) })}
         </button>
       )}
       {advice.id === "next-task" && (
-        <button type="button" onClick={plan.next} disabled={busy} className="mt-3 inline-flex min-h-12 items-center rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:opacity-50">
+        <button type="button" onClick={plan.next} disabled={busy} className="mt-3 inline-flex min-h-12 items-center rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted">
           {t.taskNext}
         </button>
       )}

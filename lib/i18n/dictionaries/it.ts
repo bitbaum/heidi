@@ -929,7 +929,7 @@ export const it: Dictionary = {
     title: "Dove sentirlo",
     lead: "La Svizzera produce moltissima radio, televisione e cinema in dialetto, in gran parte gratis. Solo che a chi impara nessuno dice che cosa sia davvero dialetto — perciò qui è la prima cosa indicata per ogni voce.",
     todayTitle: "Se hai venti minuti",
-    todayShort: "Venti minuti",
+    todayShort: "Tre per oggi",
     todayBody:
       "Tre per cominciare, domani altri. Uno per genere, il più dolce per primo, e tutti si vedono anche fuori dalla Svizzera — un catalogo ti dice che cosa esiste, che non è lo stesso che dirti che cosa fare adesso.",
     diglossiaTitle: "Metà dei media svizzeri non è in dialetto",

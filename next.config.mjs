@@ -48,6 +48,10 @@ const nextConfig = {
   // header and no way home, because the root layout lives under `[locale]`.
   // See `app/global-not-found.tsx`.
   experimental: { globalNotFound: true },
+  // 75 is the default; 85 is what a scene photograph is served at
+  // (`SCENE_QUALITY` in shared/scene.tsx). Next 16 refuses any quality that
+  // is not listed here.
+  images: { qualities: [75, 85] },
   env: { COMMIT_SHA: commitSha() },
 };
 export default nextConfig;
