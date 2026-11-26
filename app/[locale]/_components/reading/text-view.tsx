@@ -77,7 +77,8 @@ export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["
                       {piece.text}
                     </button>
                   ) : (
-                    piece.text
+                    // A number keeps its unit on its line («8 km»); the words are untouched.
+                    piece.text.replace(/(\d) /g, "$1\u00a0")
                   ),
                 )}
               </span>

@@ -53,7 +53,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
         position="50% 50%"
       >
         <a href="#list" className={SCENE_ACTION}>
-          {dict.shell.courseOpen}
+          {t.ending.toList}
           <span aria-hidden="true">↓</span>
         </a>
       </Scene>
