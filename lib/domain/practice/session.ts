@@ -406,9 +406,17 @@ export function planSession({
    * beginner its hardest question, while a learner past level 1 kept being
    * dealt «like German» ones. A review is asked when it is due, whatever its
    * level.
+   *
+   * And the stretch stays a stretch: while a kind still has a question on the
+   * nearest level, at most half of what one deal seats is above it. Which
+   * kinds come first is luck (`turnsOf`), and with more kinds that have
+   * nothing on level 1 than kinds that do, luck alone could hand a beginner a
+   * sitting that is mostly one band too high.
    */
   const deal = (buckets: Buckets, reason: keyof typeof why, upTo: number, onLevel = false) => {
     const kinds = turnsOf(buckets);
+    const stretchAtMost = Math.floor(Math.max(0, upTo - picked.length) / 2);
+    let stretched = 0;
     for (const distinct of [true, false]) {
       let moved = true;
       while (picked.length < upTo && moved) {
@@ -424,9 +432,12 @@ export function planSession({
         for (const [turn, kind] of kinds.entries()) {
           if (picked.length >= upTo) break;
           if (onLevel && costs[turn]! > nearest + STRETCH) continue;
+          const stretch = onLevel && costs[turn]! > nearest;
+          if (stretch && stretched >= stretchAtMost) continue;
           const at = next(kind);
           if (at === -1) continue;
           seat(buckets.get(kind)!.splice(at, 1)[0]!, reason);
+          if (stretch) stretched += 1;
           moved = true;
         }
       }
