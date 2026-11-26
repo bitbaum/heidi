@@ -99,6 +99,7 @@ describe("the claims that must stay true", () => {
     const NOT_STORAGE: Record<string, string> = {
       "heidi.orangecat.ch": "the site's host name",
       "heidi.db": "a process-wide symbol for the database pool",
+      "heidi.model-stats": "a process-wide symbol for the per-model counters on /models",
       "heidi.mail.sender": "a process-wide symbol for the mail sender",
       "heidi.investors": "a cookie, declared with the investor page's gate",
     };

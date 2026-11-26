@@ -52,8 +52,17 @@ export function recordFailure(model: string, kind: FailureKind): void {
 /** Enough samples for a stable median without the array growing forever. */
 const MAX_TIMES = 200;
 
-const rows = new Map<string, Row>();
-let since = Date.now();
+/**
+ * ONE map per process, on `globalThis`. Next bundles the chat route and the
+ * `/models` page separately, so a module-level map existed twice: the route
+ * counted every turn into one copy and the page read the other, empty one.
+ * Seen live 2026-11-26: «Noch nichts gemessen» right after eight turns.
+ * The same reason `lib/db` keeps its pool under a process-wide symbol.
+ */
+type Store = { rows: Map<string, Row>; since: number };
+const KEY = Symbol.for("heidi.model-stats");
+const store: Store = ((globalThis as Record<symbol, Store | undefined>)[KEY] ??= { rows: new Map(), since: Date.now() });
+const rows = store.rows;
 
 /**
  * The model a served id names. ai-kit reports the link that answered as
@@ -100,7 +109,7 @@ function median(values: number[]): number | null {
 
 export function modelStats(): { since: number; models: ModelStat[] } {
   return {
-    since,
+    since: store.since,
     models: [...rows.entries()].map(([model, r]) => ({
       model,
       answers: r.answers,
@@ -117,5 +126,5 @@ export function modelStats(): { since: number; models: ModelStat[] } {
 /** Test seam. */
 export function resetModelStats(): void {
   rows.clear();
-  since = Date.now();
+  store.since = Date.now();
 }
