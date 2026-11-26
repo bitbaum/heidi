@@ -44,7 +44,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
     <>
       <Scene
         light="lakeDay"
-        dark="lakeDawn"
+        dark="limmatNight"
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         kicker={dict.nav.reading}

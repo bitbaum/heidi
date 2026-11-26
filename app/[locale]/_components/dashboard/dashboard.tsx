@@ -82,7 +82,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           (`TodayPanel`, just under) is on the first screen of a phone. */}
       <Scene
         light="lakeDay"
-        dark="lakeDawn"
+        dark="limmatNight"
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         size="calm"

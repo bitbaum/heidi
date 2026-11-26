@@ -1,3 +1,5 @@
+import { MEDIA_BASE, mediaUrl } from "./media.ts";
+
 /**
  * Every photograph on the site, with who made it and under what licence.
  *
@@ -15,12 +17,13 @@
  * deployment — Zürich, its lake — and is replaced wholesale with it
  * (`variety/leak.test.ts`).
  *
- * `src` IS AN ADDRESS, NOT AN IMPORT. Today it is a path under `public/`,
- * because this is where a handful of small files can live; media belongs in object
- * storage, and the day it moves there only this string changes — no component
- * reads a file or imports an image. (A remote `src` also needs its host in
- * `images.remotePatterns` in `next.config.mjs`.) `width` and `height` are the
- * file's own, which `next/image` needs for an address it cannot measure.
+ * `src` IS A PATH UNDER `public/`, NOT AN IMPORT, and a page asks for
+ * `photoSrc(id)`, never for `src`: media belongs in object storage, and when
+ * `NEXT_PUBLIC_MEDIA_BASE` is set every photograph resolves to
+ * `<base>/photos/<file>` (`lib/config/media.ts`, which also gives
+ * `next.config.mjs` the host). Unset, it is the file in `public/photos`.
+ * `width` and `height` are the file's own, which `next/image` needs for an
+ * address it cannot measure.
  */
 export type PhotoLicence = "Public domain" | "CC0 1.0" | "CC BY 2.0" | "CC BY 4.0" | "CC BY-SA 2.0" | "CC BY-SA 3.0" | "CC BY-SA 4.0";
 
@@ -74,14 +77,15 @@ export const PHOTOS = {
    * and for no particular valley.
    */
   stationDay: {
-    src: "/photos/zurich-hauptbahnhof.webp",
+    // Replaced on 2026-11-26: the station's front was crossed by tram wires and parked cars.
+    src: "/photos/zurich-hauptbahnhof-halle.webp",
     width: 1600,
-    height: 900,
-    file: "Zürich (Schweiz), Bahnhof -- 2011 -- 1386.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_(Schweiz),_Bahnhof_--_2011_--_1386.jpg",
-    author: "Dietmar Rabich",
-    licence: "CC BY-SA 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    height: 1200,
+    file: "Haupthalle, Zürich Hauptbahnhof 20200808 192733 (50262535462).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Haupthalle,_Z%C3%BCrich_Hauptbahnhof_20200808_192733_(50262535462).jpg",
+    author: "Dining Car from Wien, Austria",
+    licence: "CC BY-SA 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
     changed: true,
   },
   luzernDay: {
@@ -151,25 +155,15 @@ export const PHOTOS = {
     changed: true,
   },
   lakeDay: {
-    src: "/photos/zurichsee-day.webp",
+    // Replaced on 2026-11-26: the flat autumn shore before it showed a strip of hills and grey water on a phone.
+    src: "/photos/zurichsee-glarner-alpen.webp",
     width: 1600,
     height: 900,
-    file: "Albis-Uetliberg - Zürichsee - Strandbad Tiefenbrunnen 2011-10-26 14-26-46.JPG",
-    page: "https://commons.wikimedia.org/wiki/File:Albis-Uetliberg_-_Z%C3%BCrichsee_-_Strandbad_Tiefenbrunnen_2011-10-26_14-26-46.JPG",
+    file: "Glarner Alpen - Etzel - Pfannenstiel - Zürichsee - Saffa-Insel (Theaterspektakel) 2010-08-26 19-47-42.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Glarner_Alpen_-_Etzel_-_Pfannenstiel_-_Z%C3%BCrichsee_-_Saffa-Insel_(Theaterspektakel)_2010-08-26_19-47-42.jpg",
     author: "Roland zh",
     licence: "CC BY-SA 3.0",
     licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
-    changed: true,
-  },
-  lakeDawn: {
-    src: "/photos/zurichsee-dawn.webp",
-    width: 1600,
-    height: 900,
-    file: "CHE — ZH — Zürich — Enge — Mythenquai — Sonnenaufgang am Zürichsee 2019-03-22 (flickr 32569691157).jpg",
-    page: "https://commons.wikimedia.org/wiki/File:CHE_%E2%80%94_ZH_%E2%80%94_Z%C3%BCrich_%E2%80%94_Enge_%E2%80%94_Mythenquai_%E2%80%94_Sonnenaufgang_am_Z%C3%BCrichsee_2019-03-22_(flickr_32569691157).jpg",
-    author: "Thomas Woodtli",
-    licence: "CC BY-SA 2.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
     changed: true,
   },
   silsDay: {
@@ -206,14 +200,15 @@ export const PHOTOS = {
     changed: true,
   },
   alpsNight: {
-    src: "/photos/alps-night.webp",
+    // Replaced on 2026-11-26: a hazy sky over a dark strip of land, empty on a phone.
+    src: "/photos/bluemlisalp-night.webp",
     width: 1600,
     height: 900,
-    file: "Blood Moon, Planets and Milky Way (41890911590).jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Blood_Moon,_Planets_and_Milky_Way_(41890911590).jpg",
-    author: "Kaustav Ghose",
-    licence: "CC BY 2.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/2.0/",
+    file: "Sleep under a sky of a thousand stars at Blümlisalphütte.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Sleep_under_a_sky_of_a_thousand_stars_at_Bl%C3%BCmlisalph%C3%BCtte.jpg",
+    author: "Deralpinbergsteiger",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     changed: true,
   },
   matterhornDusk: {
@@ -277,10 +272,65 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     changed: true,
   },
+  /*
+   * Places for the everyday scenes that opened on the old-town lane, and a
+   * real Badi for the Badi (it opened on the lake). Chosen and read on
+   * 2026-11-26: file, author and licence from each file's own record at
+   * Wikimedia Commons. Each is a place, not a person.
+   */
+  badiDay: {
+    src: "/photos/zurich-seebad-utoquai.webp",
+    width: 1600,
+    height: 1067,
+    file: "Zürich - Utoquai Seebad - Zürichsee IMG 0848.JPG",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_-_Utoquai_Seebad_-_Z%C3%BCrichsee_IMG_0848.JPG",
+    author: "Roland zh",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
+  bakeryDay: {
+    src: "/photos/butterzopf.webp",
+    width: 1600,
+    height: 900,
+    file: "Butterzöpfe.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Butterz%C3%B6pfe.jpg",
+    author: "yisris",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0/",
+    changed: true,
+  },
+  postDay: {
+    src: "/photos/zurich-fraumuensterpost.webp",
+    width: 1600,
+    height: 1067,
+    file: "Fraumünsterpost Zürich - Limmatquai 2012-10-06 12-33-30.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Fraum%C3%BCnsterpost_Z%C3%BCrich_-_Limmatquai_2012-10-06_12-33-30.jpg",
+    author: "Roland zh",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
+  courtyardDay: {
+    src: "/photos/zurich-erismannhof.webp",
+    width: 1600,
+    height: 900,
+    file: "Wohnsiedlung Erismannhof Innenhof.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Wohnsiedlung_Erismannhof_Innenhof.jpg",
+    author: "Paebi",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoId = keyof typeof PHOTOS;
 export const PHOTO_IDS = Object.keys(PHOTOS) as PhotoId[];
+
+/** Where a photograph is served from: its file in `public/`, or the media base (`lib/config/media.ts`). */
+export function photoSrc(id: PhotoId, base: string | undefined = MEDIA_BASE): string {
+  return mediaUrl(PHOTOS[id].src, base);
+}
 
 /**
  * The place a situation opens with (`situations/[id]/page.tsx`): by scene
@@ -292,14 +342,17 @@ type ScenePhotos = { light: PhotoId; dark: PhotoId; position?: string };
 /** A lane of the old town: where most of everyday life in these scenes is said. */
 const CITY: ScenePhotos = { light: "laneDay", dark: "limmatNight", position: "50% 30%" };
 /**
- * By domain. The care scenes open on the lake at the hour a shift begins: the
- * two pictures of the hospital itself were a dark office front behind a parked
- * car, and a calm place in good light is the better opener than a poor literal
- * one (removed 2026-11-26).
+ * By domain. The care scenes open on the lake under the Glarus Alps, and on
+ * the city at the blue hour for a night shift: the two pictures of the
+ * hospital itself were a dark office front behind a parked car, and a calm
+ * place in good light is the better opener than a poor literal one (removed
+ * 2026-11-26). A place photographed by day is shown in both themes: a night
+ * picture of a bakery is not a better one.
  */
 const DOMAIN_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
-  care: { light: "lakeDay", dark: "lakeDawn", position: "50% 50%" },
+  care: { light: "lakeDay", dark: "zurichNight", position: "50% 50%" },
 };
+const COURTYARD: ScenePhotos = { light: "courtyardDay", dark: "courtyardDay", position: "40% 50%" };
 const TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallNight", position: "50% 50%" };
 /** By scene, where a picture shows that very place. */
 const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
@@ -307,14 +360,19 @@ const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
   tram: { light: "tramDay", dark: "zurichNight", position: "30% 50%" },
   municipality: TOWN_HALL,
   // The station is what the first question of the scene asks for.
-  "asking-the-way": { light: "stationDay", dark: "zurichNight", position: "55% 50%" },
-  // The lake picture's file is the Strandbad Tiefenbrunnen: a Badi, in the
-  // place a Zurich summer is spent. At dawn on the same shore for the night.
-  badi: { light: "lakeDay", dark: "lakeDawn", position: "50% 50%" },
+  "asking-the-way": { light: "stationDay", dark: "zurichNight", position: "50% 70%" },
+  // The Seebad Utoquai in evening light: a Badi, in the place a Zurich summer is spent.
+  badi: { light: "badiDay", dark: "badiDay", position: "50% 60%" },
+  bakery: { light: "bakeryDay", dark: "bakeryDay", position: "40% 50%" },
+  "post-office": { light: "postDay", dark: "postDay", position: "88% 50%" },
+  // A housing co-operative's courtyard: where neighbours, the laundry rota and the Bünzli meet.
+  neighbours: COURTYARD,
+  "laundry-room": COURTYARD,
+  buenzli: COURTYARD,
 };
 
 /** The opener of the practice page: the station everybody in these scenes passes through. */
-export const PRACTICE_PHOTOS: ScenePhotos = { light: "stationDay", dark: "zurichNight", position: "55% 50%" };
+export const PRACTICE_PHOTOS: ScenePhotos = { light: "stationDay", dark: "zurichNight", position: "50% 70%" };
 
 export function scenePhotos(scene: string, domain: string): ScenePhotos {
   return SCENE_PHOTOS[scene] ?? DOMAIN_PHOTOS[domain] ?? CITY;

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PHOTOS, type PhotoId } from "@/lib/config/photos";
+import { PHOTOS, photoSrc, type PhotoId } from "@/lib/config/photos";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 
@@ -54,7 +54,7 @@ export function ScenePhoto({
       ).map(([id, only]) => (
         <Image
           key={id}
-          src={PHOTOS[id].src}
+          src={photoSrc(id)}
           width={PHOTOS[id].width}
           height={PHOTOS[id].height}
           alt={alt ? alt[id] : ""}

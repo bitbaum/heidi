@@ -84,7 +84,7 @@ function Run({ text, shelf, t, sessionT, locale, listHref, situationsHref }: Pro
       <SessionFrame t={sessionT} closeHref={listHref} scrollKey="ending" bleed>
         <Ending
           light="lakeDay"
-          dark="lakeDawn"
+          dark="limmatNight"
           kicker={`${t.ending.kicker} · ${text.title}`}
           title={of > 0 ? fill(t.ending.score, { right: String(ended.right), of: String(of) }) : t.ending.kicker}
           line={`${plural(t.ending.words, text.words, locale)} ${plural(t.ending.comeBack, ended.days, locale)}`}
