@@ -729,6 +729,87 @@ export type Family = {
    * as a flat list rather than inventing headings for them.
    */
   dialectGroups?: readonly DialectGroup[];
+  /**
+   * The same everyday words across the family's areas: what the dialects
+   * page compares, recognises and narrows down. See `DialectRegister`.
+   * Absent for a family nobody has compared yet, and the page then shows no
+   * comparison rather than an empty one.
+   */
+  register?: DialectRegister;
+};
+
+/**
+ * Where a form in the register was read: a source id from
+ * `lib/research/sources.ts` and the place in it (the map and its survey
+ * number, or the section), written in the source's own language.
+ */
+export type RegisterCite = { source: string; locator: string };
+
+/**
+ * Another form the same source shows inside the area. `rule` names a form the
+ * gate already holds (`VarietyRule.match`), so it is not typed twice.
+ */
+export type RegisterVariant = ({ form: string } | { rule: string }) & { place?: string };
+
+/**
+ * One area's form of one item.
+ *
+ *   form   typed here, because nothing else in the pack holds it
+ *   rule   a form the gate already rejects, named by its `match`
+ *   same   the source shows the taught variety's type here
+ *   none   no source that was opened gives it: rendered «not attested»,
+ *          never filled in. `note` keys the reason in the dictionaries.
+ */
+export type RegisterCell =
+  | { kind: "form"; form: string; cite: readonly RegisterCite[]; also?: readonly RegisterVariant[]; note?: string }
+  | { kind: "rule"; rule: string; cite: readonly RegisterCite[]; also?: readonly RegisterVariant[]; note?: string }
+  | { kind: "same"; cite: readonly RegisterCite[]; also?: readonly RegisterVariant[]; note?: string }
+  | { kind: "none"; note: string };
+
+/**
+ * Where the taught variety's own form of an item is read from in this pack —
+ * never typed in the register, so the comparison cannot show a form the
+ * course does not teach.
+ */
+export type RegisterReference =
+  | { vocab: string }
+  | { verb: readonly [bridge: string, label: string] }
+  | { suggestOf: string }
+  /** A pattern rather than a word; `holds` is the pack form it must agree with. */
+  | { pattern: string; holds: readonly [bridge: string, label: string]; ending: string };
+
+export type RegisterItem = {
+  /** Stable id; keys the item's name in the dictionaries. */
+  id: string;
+  reference: RegisterReference;
+  /** Where the taught area's form was read, and what else that source shows there. */
+  referenceCite: readonly RegisterCite[];
+  referenceAlso?: readonly RegisterVariant[];
+  /** Offered as something a listener can tick in the "which dialect" helper. */
+  clue: boolean;
+  /** Where the course teaches the taught form, when it does. */
+  lesson?: { route: "vocabulary" } | { route: "grammar"; topic: string };
+  /** Every other compared area, by `DialectArea.id`. */
+  cells: Readonly<Record<string, RegisterCell>>;
+};
+
+/**
+ * The family compared: the same everyday words in several areas, ONE register.
+ *
+ * Every form carries the source it was read in, and a cell nobody could read
+ * safely stays empty. `lib/dialects/register.ts` resolves it against this
+ * pack and `register.test.ts` holds it to both rules.
+ */
+export type DialectRegister = {
+  /** The day every source cited here was opened and read (ISO date). */
+  accessed: string;
+  /** The areas compared, by `DialectArea.id`; the taught one among them. */
+  areas: readonly string[];
+  items: readonly RegisterItem[];
+  /** Per area, the items by which an ear recognises it. */
+  recognise: Readonly<Record<string, readonly string[]>>;
+  /** Per area, what its description in the dictionaries rests on. */
+  profileSources: Readonly<Record<string, readonly string[]>>;
 };
 
 /**
@@ -752,7 +833,8 @@ export type Family = {
  *
  * WHY AREAS AND NOT CANTONS. A canton is an administrative boundary and a
  * dialect is not: isoglosses cross cantonal borders and always have, which is
- * why `DialectFigure` draws points and refuses to draw territories. Central
+ * why the language map (`language-map.tsx`) says under itself that its
+ * canton-shaped dialect areas are a handle, not a border. Central
  * Switzerland is one dialect area across six cantons; Basel-Stadt and
  * Basel-Landschaft are one across two. Listing `cantons` gives a reader the
  * handle they actually have — they know which canton they are in — without

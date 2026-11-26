@@ -6,6 +6,8 @@ import { paperSources } from "../config/paper.ts";
 import { ESSAYS } from "../essays/registry.ts";
 import { areasOf, sourcesFor } from "../variety/family.ts";
 import { VARIETY } from "../variety/active.ts";
+import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
+import { mapSources } from "../geo/language-areas.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
@@ -136,6 +138,12 @@ test("no source is defined but never cited", () => {
   // So does a branch of the dialect family: "these areas form a group, and
   // this pair of forms is the line" is a claim about language like any other.
   for (const group of VARIETY.family?.dialectGroups ?? []) for (const id of group.sources) used.add(id);
+
+  // The dialect comparison cites per cell, and the language map and the three
+  // language pages cite what they are drawn and counted from.
+  for (const id of registerSources()) used.add(id);
+  for (const ids of Object.values(PROFILE_SOURCES)) for (const id of ids) used.add(id);
+  for (const id of mapSources()) used.add(id);
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));
   assert.deepEqual(orphans, [], `defined but never cited: ${orphans.join(", ")}`);

@@ -4,12 +4,19 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
-import { PLANNED_LANGUAGES, SWISS_LANGUAGES, isPlannedLanguage, type PlannedLanguageId } from "@/lib/config/languages";
+import { PLANNED_LANGUAGES, SWISS_LANGUAGES, isMappedLanguageId, isPlannedLanguage, type PlannedLanguageId } from "@/lib/config/languages";
 import { Shell } from "../_components/shell/page-shell";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { RowLink, RowList } from "../_components/shared/rows";
 import { LanguageStatusMark } from "../_components/languages/language-status";
 import { NotifyForm } from "../_components/languages/notify-form";
+
+/**
+ * The row for the other dialects of the taught language: planned, and of the
+ * same language tag as the one available. Derived, so no id is spelled here.
+ */
+const TAUGHT = SWISS_LANGUAGES.find((l) => l.status === "available");
+const OTHER_DIALECTS = SWISS_LANGUAGES.find((l) => l.status === "planned" && l.tag === TAUGHT?.tag)?.id;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -44,6 +51,20 @@ export default async function LanguagesPage({
   const first = SWISS_LANGUAGES.find((language) => language.status === "available");
   const want = (await searchParams).want;
   const initial: PlannedLanguageId = isPlannedLanguage(want) ? want : PLANNED_LANGUAGES[0].id;
+  /**
+   * Where a row leads. A language with a region on the map opens its own
+   * page (which carries the same sign-up); the other Swiss German dialects
+   * open the dialects area, where each has one; the rest take a wish here.
+   */
+  const opens = (id: string) => isMappedLanguageId(id) || id === OTHER_DIALECTS;
+  const rowHref = (language: (typeof SWISS_LANGUAGES)[number]) =>
+    language.status === "available" && "start" in language
+      ? href(locale, language.start)
+      : isMappedLanguageId(language.id)
+        ? `${href(locale, "languages")}/${language.id}`
+        : language.id === OTHER_DIALECTS
+          ? href(locale, "dialect")
+          : `${href(locale, "languages")}?want=${language.id}#notify`;
   const names = Object.fromEntries(PLANNED_LANGUAGES.map((l) => [l.id, t.items[l.id].name])) as Record<PlannedLanguageId, string>;
 
   return (
@@ -80,7 +101,7 @@ export default async function LanguagesPage({
           return (
             <RowLink
               key={language.id}
-              href={available ? href(locale, language.start) : `${href(locale, "languages")}?want=${language.id}#notify`}
+              href={rowHref(language)}
               lang={language.tag}
               title={language.endonym}
               body={
@@ -92,7 +113,7 @@ export default async function LanguagesPage({
               meta={
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <LanguageStatusMark status={language.status} t={t.status} />
-                  <span>{available ? t.start : t.notify}</span>
+                  <span>{available ? t.start : opens(language.id) ? t.more : t.notify}</span>
                 </span>
               }
             />
