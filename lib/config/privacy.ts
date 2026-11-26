@@ -518,6 +518,18 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  /**
+   * Translate or talk, and the free model picked in the chat. Both ride with
+   * each message to /api/chat — as words, not as anything about the reader —
+   * so the store itself never leaves the device.
+   */
+  {
+    id: "chatPrefs",
+    place: "device",
+    where: "localStorage · heidi.chat.prefs.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
   {
     id: "dictation",
     place: "vendor",

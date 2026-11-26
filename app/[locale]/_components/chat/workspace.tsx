@@ -10,6 +10,8 @@ import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../byok/use-byok";
+import { useChatPrefs } from "./chat-prefs";
+import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { composerOptions } from "./composer";
@@ -88,6 +90,8 @@ export function ChatWorkspace({
   // (a thread carried over from the home card), so it lists it and opens it.
   const [generation, setGeneration] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Translate or talk, and the picked model (`chat-prefs.ts`).
+  const prefs = useChatPrefs();
   // The box's text, only so the paste button knows whether it is empty.
   const [draft, setDraft] = useState("");
   const chatRef = useRef<ChatAppHandle>(null);
@@ -200,7 +204,7 @@ export function ChatWorkspace({
         }
         stopKeepsPartial={false}
         composer={{
-          ...composerOptions({ t, modelT: dict.model, locale, images: true }),
+          ...composerOptions({ t, modelT: dict.model, locale, images: true, intent: prefs.intent }),
           value: draft,
           onValueChange: setDraft,
           // The commonest first move there is: paste the line you were sent.
@@ -247,19 +251,8 @@ export function ChatWorkspace({
         headerEnd={
           // For everybody, not only once a key is connected: with no key this
           // was nowhere in the chat, and the only way to the sheet was
-          // through Settings. It says which model answers when it is the
-          // reader's own, and "Model" when it is Heidi's.
-          byok.ready ? (
-            <button
-              type="button"
-              data-model-chip={byok.config ? "own" : "free"}
-              onClick={() => setSheetOpen(true)}
-              className={`ck-glass min-w-0 max-w-32 gap-1.5 font-mono text-caption uppercase tracking-caps ${byok.config ? "text-ok" : "text-fg-secondary"}`}
-            >
-              {byok.config && <span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-ok" />}
-              <span className="min-w-0 truncate">{byok.config ? byok.config.model : dict.model.chip}</span>
-            </button>
-          ) : null
+          // through Settings. It names the model that answers (`ModelChip`).
+          byok.ready ? <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" /> : null
         }
         footnote={t.explanationsIn}
       />
@@ -271,6 +264,7 @@ export function ChatWorkspace({
       {sheetOpen && (
         <ModelSheet
           t={dict.model}
+          modelsHref={href(locale, "models")}
           current={byok.config}
           onSave={byok.save}
           onClear={byok.clear}

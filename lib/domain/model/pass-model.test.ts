@@ -80,5 +80,5 @@ test("both chat routes tell the turn whether its asker holds a pass", () => {
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
   assert.match(read("../../../app/api/chat/route.ts"), /callerHasPass\(request\)[\s\S]*\n\s+pass,\n/);
   assert.match(read("../../../app/api/conversations/[id]/messages/route.ts"), /const pass = await hasPass\(who\.actorId\)[\s\S]*\n\s+pass,\n/);
-  assert.match(read("../chat/respond.ts"), /modelChain\(args\.byok, process\.env, args\.pass === true\)/);
+  assert.match(read("../chat/respond.ts"), /modelChain\(args\.byok, process\.env, args\.pass === true[,)]/);
 });

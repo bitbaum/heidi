@@ -5,6 +5,7 @@ import { HEIDI_ID } from "@/lib/domain/chat/types";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Locale } from "@/lib/i18n/locales";
 import { wasUnanswered } from "./turn";
+import { noteServed, prefsPayload } from "./chat-prefs";
 
 /**
  * Where a message goes, and what comes back.
@@ -62,6 +63,8 @@ export function fromApi(rows: unknown): ChatMessage[] {
     const r = row as Record<string, unknown>;
     if (typeof r.id !== "string" || typeof r.authorId !== "string") return [];
     const answer = decodeAnswer(r.answer);
+    // Which model wrote it, for the chat's model chip.
+    if (answer?.model) noteServed(answer.model);
     return [
       {
         id: r.id,
@@ -155,6 +158,9 @@ export function streamingDraftTransport(): Transport {
           byok,
           images,
           stream: true,
+          // Translate or talk, and the picked model — read at the moment of
+          // sending, so a tap on the switch counts for the very next message.
+          ...prefsPayload(),
         }),
         signal,
       });
@@ -182,6 +188,7 @@ export function streamingDraftTransport(): Transport {
         // older prompt is exactly what makes `a.glosses.map(...)` throw in
         // somebody's browser.
         const answer = decodeAnswer(event.answer);
+        if (answer?.model) noteServed(answer.model);
         outcome = answer
           ? {
               status: "ok",
@@ -226,7 +233,7 @@ export function savedConversationTransport(conversationId: string): Transport {
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, byok, images, locale }),
+        body: JSON.stringify({ text, byok, images, locale, ...prefsPayload() }),
         signal,
       });
 

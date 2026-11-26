@@ -43,6 +43,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-26",
       tag: "feature",
+      title: "Übersetzen oder Gespräch, mit einem Tipp – und das Modell selbst wählen",
+      summary:
+        "Im Chat gibt es jetzt zwei Knöpfe direkt im Eingabefeld: «Übersetzen» und «Gespräch». Beim Übersetzen gibt Heidi genau deinen Text auf Züridütsch wieder und beantwortet ihn nicht. Das Modell ist jetzt auch im kleinen Chatfenster zu sehen und zu wählen.",
+      items: [
+        "Übersetzen: Heidi übersetzt den ganzen Text, egal worum es geht, und lehnt ihn nicht wegen des Themas ab.",
+        "Unter einer Antwort, wo du eigentlich nur eine Übersetzung wolltest: «Nur übersetzen» schickt dieselbe Zeile noch einmal als Übersetzung.",
+        "Der Modell-Knopf zeigt den Namen des Modells, das antwortet. Im Modell-Fenster wählst du eines der kostenlosen Modelle; es wird zuerst gefragt.",
+        "Neue Seite «Modelle»: was jedes Modell hier tatsächlich geleistet hat – Antworten, sauberer Dialekt beim ersten Versuch, Tempo.",
+      ],
+    },
+    {
+      date: "2026-11-26",
+      tag: "feature",
       title: "In Franken bezahlen, Modelle sichtbar, eine Tagesgrenze mit Ausweg",
       summary:
         "Ein Pass kann jetzt auch in Schweizer Franken bezahlt werden, per Karte oder TWINT auf einer Zahlungsseite von Stripe. Eingeschaltet wird das, sobald Heidi ein Stripe-Konto hat. Im Chat ist das Modell jetzt für alle zu sehen und zu wechseln.",
@@ -824,6 +837,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-26",
+      tag: "feature",
+      title: "Translate or talk, one tap apart — and pick the model yourself",
+      summary:
+        "The chat now has two pills inside the message box: Translate and Talk. On Translate, Heidi carries exactly your text into Zurich German and does not answer it. The model can now be seen and picked from the small chat window too.",
+      items: [
+        "Translate: Heidi translates the whole text, whatever it is about, and never declines it for its topic.",
+        "Under an answer when you only wanted a translation: «Just translate» sends the same line again as a translation.",
+        "The model button names the model that answers. In the model sheet you pick one of the free models; it is asked first.",
+        "New page «Models»: what each model actually did here — answers, clean dialect on the first try, speed.",
+      ],
+    },
     {
       date: "2026-11-26",
       tag: "feature",

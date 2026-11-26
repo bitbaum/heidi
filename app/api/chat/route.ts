@@ -70,7 +70,9 @@ export async function POST(request: Request) {
     return bad("Could not read that request.", 400);
   }
 
-  const { input, history, locale, byok, images, stream } = (body ?? {}) as {
+  const { input, history, locale, byok, images, stream, intent, prefer } = (body ?? {}) as {
+    intent?: unknown;
+    prefer?: unknown;
     input?: unknown;
     history?: unknown;
     locale?: unknown;
@@ -128,6 +130,10 @@ export async function POST(request: Request) {
     byok,
     pass,
     pictures,
+    // Translate or talk, and the free model the reader picked: both checked
+    // downstream (`intent.ts`, `preferred`), so nothing here trusts them.
+    intent,
+    prefer,
     health: llmHealth,
     signal: request.signal,
   };

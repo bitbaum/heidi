@@ -21,6 +21,14 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-26 (3)
+
+- Chat: two pills in the message box, «Übersetzen» and «Gespräch», one tap apart. On Translate, Heidi carries exactly what was written into Züridütsch (or out of it) and never answers it or declines it for its topic. Reported from a phone: four sentences about tariffs, pasted to be translated, were declined as "political analysis".
+- Under an answer Heidi gave instead of a translation: «Nur übersetzen» sends the same line again as a translation.
+- The dock has the model button now (it had the sheet but no way to open it). The button names the model: the one picked, or the one that wrote the last answer.
+- The model sheet's list of free models is a choice: the one picked is asked first, the rest stay behind it.
+- New page `/models`: each free model with what it actually did here — answers, how often its dialect passed the check first time, how often it needed a second try, median time.
+
 ## 2026-11-26 (2)
 
 - Pay in francs: a pass can be paid in Swiss francs, by card or TWINT on Stripe's payment page, through `@bitbaum/paykit`'s new Stripe provider. Off until a Stripe key and a franc price are set; `/owner/payments` lists what is missing.
