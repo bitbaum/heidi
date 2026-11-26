@@ -10,6 +10,16 @@
         "replacementCondition": "Shared renderer/theme adopted and browser/domain fixtures pass in its own UI wave."
       }
     },
+    "media": {
+      "package": "@bitbaum/sitekit",
+      "status": "pending",
+      "bindings": [],
+      "gap": {
+        "owner": "fleet-remediation",
+        "reason": "Photographs served from object storage in sizes rendered at build time (lib/media/variants.mjs, lib/media/loader.mjs, scripts/media/build-photos.mjs, scripts/media/upload-photos.mjs) were built in this app. lib/media imports nothing from the app so it can move into @bitbaum/sitekit unchanged; the session that built it could not push to bitbaum/sitekit.",
+        "replacementCondition": "@bitbaum/sitekit exports the variant naming, the next/image loader factory and the build and upload scripts; Heidi imports them and lib/media is deleted."
+      }
+    },
     "identity": {
       "package": "@bitbaum/accountkit",
       "bindings": [

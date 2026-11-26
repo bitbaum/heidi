@@ -15,3 +15,7 @@ scripts/audit/_*
 
 # Synthetic account browser evidence is uploaded by CI.
 auth-journey-artifacts/
+
+# Photograph variants rendered by scripts/media/build-photos.mjs: build output,
+# uploaded to the bucket, never committed (the manifest in lib/media/ is).
+.media/

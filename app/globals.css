@@ -519,66 +519,56 @@
  * The picture is the page — edge to edge, as tall as the screen under the
  * header — and the words stand ON it, at its foot.
  *
- * WHITE ON A SHADE, IN BOTH THEMES. The first version veiled the picture with
- * the page's own colour, so by day the words were black on white: legible,
- * and the photograph under a white veil looked like a picture left in the
- * sun. A photograph is dark where it needs to be read, so the scene carries
- * its own ink: `scene-ink` re-points the handful of tokens its contents use
- * (text, the action, a border) at white, and `scene-scrim` is black, clear
- * over the upper part of the picture and deep where the words are. The day
- * picture and the night picture differ; the hierarchy on them does not.
+ * THE THEME'S INK ON A VEIL OF THE THEME'S PAGE, as on Solon. By day the
+ * words are black on a white veil, by night white on a black one: a scene
+ * reads as part of the page it opens, in either theme, and the picture is
+ * clear everywhere the words are not. (The white-on-black-in-both-themes
+ * version before it put a black band under every day photograph.) The veil
+ * is `--scene-veil`, the page colour as channels, so one gradient serves
+ * both themes; `scene-ink` lifts the one ink that is too light to read on a
+ * veil over an unknown picture — the muted grey — to the secondary.
  *
- * The numbers are for the worst case, a WHITE picture: under 72% black the
- * muted grey still reads at 5.9:1 and the white at 9:1. The shade (`scene-foot`) reaches that
- * above the first line of text and only deepens below it, so the contrast is
- * the scrim's, whatever a photographer found on the day.
+ * THE NUMBERS ARE FOR THE WORST PICTURE: black under the white veil, white
+ * under the black one. The weakest ink on a scene is the secondary (#2b2b2b
+ * by day, #d4d4d4 by night). By day it needs a veil of 58% over black for
+ * 4.5:1; by night 67% over white. Under the first line of words the veil is
+ * never thinner than 72% (it reaches that 7rem into the block, whose words
+ * start 8rem in), so by day the secondary reads at ≥ 7:1 and by night at
+ * ≥ 5.3:1, and the primary ink at more, whatever a photographer found.
  */
 @utility scene-ink {
-  --color-fg-primary: var(--primitive-white);
-  --color-fg-secondary: #ededed;
-  --color-fg-muted: #cfcfcf;
-  --color-action: var(--primitive-white);
-  --color-on-action: var(--primitive-black);
-  --color-border-subtle: rgb(255 255 255 / 0.28);
-  --color-border-strong: var(--primitive-white);
-  --color-link: var(--primitive-white);
-  color: var(--primitive-white);
+  --color-fg-muted: var(--color-fg-secondary);
 }
-@utility scene-scrim {
-  background-image: linear-gradient(to bottom, rgb(13 13 13 / 0.16) 0%, rgb(13 13 13 / 0) 20%, rgb(13 13 13 / 0) 100%);
-}
-/* The shade belongs to the WORDS, not to the picture: it is the ground of
-   the block they stand in, and that block opens with 7rem of nothing over
-   which the shade arrives. However many lines a language needs, the first of
-   them starts where the shade is already at full depth. */
+/* The veil belongs to the WORDS, not to the picture: it is the ground of the
+   block they stand in, and that block opens with 7rem of nothing over which
+   the veil arrives. However many lines a language needs, the first of them
+   starts where it is already at full depth. */
 @utility scene-foot {
   background-image: linear-gradient(
     to bottom,
-    rgb(13 13 13 / 0) 0,
-    rgb(13 13 13 / 0.4) 3.5rem,
-    rgb(13 13 13 / 0.72) 7rem,
-    rgb(13 13 13 / 0.84) 100%
+    rgb(var(--scene-veil) / 0) 0,
+    rgb(var(--scene-veil) / 0.38) 3.5rem,
+    rgb(var(--scene-veil) / 0.72) 7rem,
+    rgb(var(--scene-veil) / 0.86) 100%
   );
 }
 /*
- * ON A WIDE SCREEN THE SHADE IS ONLY WHERE THE WORDS ARE. A scene's words are
- * a column at the left of a 72rem shell; shading the full width behind them
- * put three quarters of a 1280px photograph under black. From 80rem the
- * shade is `scene-shade`, a layer behind the words (so its mask does not
- * touch them): full depth from the left edge to 64% of the width — the
- * headline is 16ch of at most 5rem and ends before that at every width from
- * 80rem up (`scene-words` holds their column to it) — then clear by 92%,
- * and arriving from above over 5rem.
- * Under the words it is never lighter than 74% black: on a WHITE picture the
- * muted grey still reads at 6.3:1 and the white at 9.7:1.
+ * ON A WIDE SCREEN THE VEIL IS ONLY WHERE THE WORDS ARE. A scene's words are
+ * a column at the left of a 72rem shell; veiling the full width behind them
+ * put three quarters of a 1280px photograph under it. From 80rem the veil is
+ * `scene-shade`, a layer behind the words (so its mask does not touch them):
+ * full depth from the left edge to 60% of the width — the headline is 16ch
+ * of at most 5rem and ends before that at every width from 80rem up
+ * (`scene-words` holds their column to it) — then clear by 90%, and arriving
+ * from above over 5rem. Under the words it is never thinner than 74%.
  */
 @utility scene-foot-side {
   background-image: linear-gradient(
     to bottom,
-    rgb(13 13 13 / 0) 0,
-    rgb(13 13 13 / 0.4) 3.5rem,
-    rgb(13 13 13 / 0.72) 7rem,
-    rgb(13 13 13 / 0.84) 100%
+    rgb(var(--scene-veil) / 0) 0,
+    rgb(var(--scene-veil) / 0.38) 3.5rem,
+    rgb(var(--scene-veil) / 0.72) 7rem,
+    rgb(var(--scene-veil) / 0.86) 100%
   );
   @media (width >= 80rem) {
     background-image: none;
@@ -588,16 +578,40 @@
   display: none;
   @media (width >= 80rem) {
     display: block;
-    background-image: linear-gradient(to right, rgb(13 13 13 / 0.84) 0, rgb(13 13 13 / 0.74) 64%, rgb(13 13 13 / 0) 92%);
+    background-image: linear-gradient(to right, rgb(var(--scene-veil) / 0.86) 0, rgb(var(--scene-veil) / 0.74) 60%, rgb(var(--scene-veil) / 0) 90%);
     mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.55) 2.5rem, black 5rem);
   }
 }
+/* A night photograph shown in both themes, where no day one of the place is
+   worth showing: the scene wears the dark theme in either — white ink on a
+   black veil — as Solon's `alwaysDark` section does. A white veil over a
+   night picture only made it look foggy. The same values as the dark theme;
+   the muted ink is lifted as `scene-ink` does. */
+@utility scene-night {
+  --scene-veil: 13 13 13;
+  --color-fg-primary: var(--primitive-white);
+  --color-fg-secondary: #d4d4d4;
+  --color-fg-muted: #d4d4d4;
+  --color-action: var(--primitive-white);
+  --color-on-action: var(--primitive-black);
+  --color-border-subtle: #2e2e2e;
+  --color-border-strong: var(--primitive-grey-400);
+  --color-link: var(--primitive-white);
+  color: var(--primitive-white);
+}
+/* A day photograph shown in the dark theme too, where no evening one of the
+   place is worth showing: a little quieter, so a bright noon does not glare
+   out of a black page. On the picture's box, not the picture, whose own
+   `filter` is the settle animation's. */
+@utility scene-dim {
+  filter: none;
+}
 /* The words keep to the part the shade covers at full depth: their column
-   ends at 64% of the window, wherever the 72rem shell puts its left edge, so
+   ends at 60% of the window, wherever the 72rem shell puts its left edge, so
    a long headline wraps there instead of running out over the bare picture. */
 @utility scene-words {
   @media (width >= 80rem) {
-    max-width: calc(64vw - max(2rem, (100vw - 72rem) / 2 + 2rem));
+    max-width: calc(60vw - max(2rem, (100vw - 72rem) / 2 + 2rem));
   }
 }
 /* On a phone the bar of the dock lies on the last 3rem of the screen: the
@@ -650,6 +664,10 @@
  * setting and the reader's own choice in the settings both decide. The hidden
  * one is `display: none`, which is what keeps a lazy image from loading.
  */
+:root {
+  /* The scene's veil: the light page colour, as channels (see "A SCENE"). */
+  --scene-veil: 255 255 255;
+}
 .only-dark {
   display: none;
 }
@@ -660,12 +678,24 @@
   :root:not([data-theme="light"]) .only-dark {
     display: block;
   }
+  :root:not([data-theme="light"]) {
+    --scene-veil: 13 13 13;
+  }
+  :root:not([data-theme="light"]) .scene-dim {
+    filter: brightness(0.8) saturate(0.92);
+  }
 }
 :root[data-theme="dark"] .only-light {
   display: none;
 }
 :root[data-theme="dark"] .only-dark {
   display: block;
+}
+:root[data-theme="dark"] {
+  --scene-veil: 13 13 13;
+}
+:root[data-theme="dark"] .scene-dim {
+  filter: brightness(0.8) saturate(0.92);
 }
 
 /*

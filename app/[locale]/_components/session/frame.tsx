@@ -95,7 +95,7 @@ export function SessionFrame({
         <CloseLink
           href={closeHref}
           aria-label={t.close}
-          className={`grid size-11 shrink-0 place-items-center rounded-control transition-colors hover:text-fg-primary ${bleed ? "bg-scrim/70 text-fg-primary backdrop-blur-sm" : "text-fg-secondary hover:bg-surface-raised"}`}
+          className={`grid size-11 shrink-0 place-items-center rounded-control transition-colors hover:text-fg-primary ${bleed ? "bg-surface-page/70 text-fg-primary backdrop-blur-sm" : "text-fg-secondary hover:bg-surface-raised"}`}
         >
           <CloseIcon />
         </CloseLink>

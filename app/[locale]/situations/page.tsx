@@ -49,14 +49,14 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
       {/* The city it is spoken in, the page's name, one line, and the way
           into the list. See `shared/scene.tsx`. */}
       <Scene
-        light="laneDay"
-        dark="limmatNight"
+        light="guildHousesDay"
+        dark="guildHousesNight"
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         kicker={dict.nav.situations}
         title={t.title}
         lead={t.lead}
-        position="50% 30%"
+        position="72% 50%"
       >
         <a href="#list" className={SCENE_ACTION}>
           {dict.shell.courseOpen}

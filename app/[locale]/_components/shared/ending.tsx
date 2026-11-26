@@ -13,7 +13,8 @@ import { ScenePhoto } from "./scene";
  * hands it in; what the screen looks like is decided here.
  *
  * The first screen is the moment and nothing else: the photograph fills it,
- * the sentence stands at its foot, white on a shade (`scene-ink`, `scene-scrim`),
+ * the sentence stands at its foot, in the theme's ink on a veil of the
+ * theme's page colour (`scene-ink`, `scene-foot`),
  * and the two actions are in the bar under the thumb (`Actions`). What a
  * learner may want to read afterwards — the new words, the ones to see again,
  * the answers of a test — is `children`, on the plain page under the fold.
@@ -53,7 +54,6 @@ export function Ending({
     <div data-ending>
       <section className="scene-ink relative isolate flex min-h-[calc(var(--app-height,100dvh)-5.5rem)] items-end overflow-hidden">
         <ScenePhoto light={light} dark={dark} alt={null} position="50% 30%" />
-        <div aria-hidden="true" className="scene-scrim pointer-events-none absolute inset-0" />
         <div className="scene-foot relative w-full pb-8 pt-32 sm:pb-10">
         <div className="scene-rise mx-auto w-full max-w-2xl px-5 sm:px-6">
           {kicker && <p className="kicker mb-3">{kicker}</p>}

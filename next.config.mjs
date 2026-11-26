@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process";
+import { WIDTHS, mediaBase } from "./lib/media/variants.mjs";
 
 /** Short commit SHA baked in at build time so /api/health can say which build is live. */
 function commitSha() {
@@ -10,24 +11,26 @@ function commitSha() {
 }
 
 /**
- * The host photographs are served from once they move to object storage:
- * the same `NEXT_PUBLIC_MEDIA_BASE` that `lib/config/media.ts` resolves every
- * photo `src` against, read the same way (`remotePatternFor` there; a test
- * holds the two to one answer). Unset, there is no remote host and the
- * photographs are the files under `public/photos`.
+ * How photographs are served (`lib/media/variants.mjs`). With
+ * `NEXT_PUBLIC_MEDIA_BASE` set, `next/image` uses the custom loader, which
+ * spells the bucket's address of a variant rendered at build time
+ * (`lib/media/manifest.json`): the box does no image work, and its
+ * `/_next/image` answers 404 — which is why the loader is on ONLY with a
+ * base, never as a fallback. Unset, it is `next/image`'s own optimiser over
+ * the files in `public/photos`, as before. A `NEXT_PUBLIC_` variable is read
+ * when the site is built; on the box `scripts/media/ensure.mjs` sets it
+ * (in `.env.production.local`) once the bucket is known to serve every variant.
  */
-export function mediaRemotePatterns(base = process.env.NEXT_PUBLIC_MEDIA_BASE) {
-  const trimmed = base?.trim();
-  if (!trimmed) return [];
-  let url;
-  try {
-    url = new URL(trimmed);
-  } catch {
-    return [];
-  }
-  if (url.protocol !== "https:" && url.protocol !== "http:") return [];
-  const path = url.pathname.replace(/\/+$/u, "");
-  return [{ protocol: url.protocol === "http:" ? "http" : "https", hostname: url.hostname, port: url.port, pathname: `${path}/photos/**` }];
+export function imagesConfig(base = process.env.NEXT_PUBLIC_MEDIA_BASE) {
+  const shared = {
+    // 75 is the default; 85 is what a scene photograph is asked for at
+    // (`SCENE_QUALITY` in shared/scene.tsx). Next 16 refuses any quality
+    // not listed here. AVIF first: about half the bytes of WebP.
+    qualities: [75, 85],
+    formats: ["image/avif", "image/webp"],
+  };
+  // The widths the variants are rendered at, so each srcset entry names the width its file has.
+  return mediaBase(base) ? { ...shared, loader: "custom", loaderFile: "./lib/media/loader.mjs", deviceSizes: [...WIDTHS] } : shared;
 }
 
 /** @type {import('next').NextConfig} */
@@ -69,12 +72,7 @@ const nextConfig = {
   // header and no way home, because the root layout lives under `[locale]`.
   // See `app/global-not-found.tsx`.
   experimental: { globalNotFound: true },
-  // 75 is the default; 85 is what a scene photograph is served at
-  // (`SCENE_QUALITY` in shared/scene.tsx). Next 16 refuses any quality that
-  // is not listed here.
-  // AVIF first: a scene photograph at 85 is about half the bytes of the same
-  // picture in WebP, which is what kept a phone's opener under 200 KB.
-  images: { qualities: [75, 85], formats: ["image/avif", "image/webp"], remotePatterns: mediaRemotePatterns() },
+  images: imagesConfig(),
   env: { COMMIT_SHA: commitSha() },
 };
 export default nextConfig;

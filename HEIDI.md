@@ -509,6 +509,25 @@ every other page, the deterministic gate shown as evidence on `/method`, and
 the variety layer underneath. Signed in, the home page IS the dashboard: same
 address, different page, because "Start" has to mean start.
 
+**Photographs** open the main pages and every situation (`shared/scene.tsx`).
+Each place is one photograph by day for the light theme and, where a good one
+exists, an evening or night photograph of the same kind of place for the dark
+theme, shown by CSS so neither flashes and only one is fetched; where none
+exists the day photograph is shown in both, quieter in the dark. The words
+stand on a veil of the theme's own page colour, as on Solon. Every picture,
+its author and licence are one list (`lib/config/photos.ts`), rendered on the
+Impressum. They are served from object storage, never resized by the app box:
+`lib/media/manifest.json` names each photograph's variants (fixed widths, AVIF
+and WebP, `photos/<name>.<hash>/<width>.<format>`, the same scheme as Solon's),
+written by `scripts/media/build-photos.mjs`. The deploy's build uploads what
+the bucket lacks by itself (`scripts/media/ensure.mjs`, first in `pnpm run
+build` when `SELF_HOST=1`) and only after one variant answers through the
+public address turns the custom loader on (`NEXT_PUBLIC_MEDIA_BASE`); without
+the bucket's settings the box serves the photographs as before. `lib/media/`
+imports nothing from the app because it belongs in `@bitbaum/sitekit`; the
+move is pending (this session could not push to `bitbaum/sitekit`, see
+`package-plan.json`, block `media`).
+
 The dashboard («Mein Bereich», `dashboard.tsx`) is one column in the order the
 questions come: the warm-up invitation until it is done; **«Heute»**
 (`today-panel.tsx`): the streak, the questions and kept words due, «Jetzt
