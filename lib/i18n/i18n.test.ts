@@ -193,7 +193,8 @@ test("nothing private is in the sitemap", () => {
   // page's own robots meta, and search engines distrust both signals when they
   // disagree. The portal and settings are personal; the investor room is
   // password-gated, and listing it would be a sign on the door.
-  const PRIVATE = ["portal", "settings", "investors", "channels"] as const;
+  // `models` is this deployment's own numbers, which move every hour.
+  const PRIVATE = ["portal", "settings", "investors", "channels", "models"] as const;
   for (const key of PRIVATE) {
     assert.ok(!INDEXED_ROUTES.some((r) => r.key === key), `${key} must not be indexed`);
   }
@@ -307,7 +308,9 @@ test("route segments are the same in every language", () => {
       "organisations",
       "investors",
       // `pass` is how Heidi is paid: one button to its OrangeCat page.
-      "pass"
+      "pass",
+      // `models`: the chat's model sheet links here to compare before picking.
+      "models"
     ],
   );
 });

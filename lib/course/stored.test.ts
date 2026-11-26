@@ -188,6 +188,7 @@ describe("every stored record type names its course", () => {
     "heidi.dictation.recogniser-dead.v1": "a fact about this browser",
     "heidi.chats": "conversations, kept by the chat package",
     "heidi.chat.open.v1": "which conversation is open",
+    "heidi.chat.prefs.v1": "translate or talk, and the picked model: about the chat, not a course",
     // Owned by the speaking and listening code: one list for every course,
     // each entry naming its course id itself (`course` on a take, `variety`
     // on a listening record) rather than by envelope. An entry without one,

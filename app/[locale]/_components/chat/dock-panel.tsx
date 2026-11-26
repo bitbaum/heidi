@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { LEARNER_ID } from "@/lib/domain/chat/types";
 import { DISPLAY } from "@/lib/variety/display";
+import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
 import { CowMark } from "../shell/cow-mark";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
@@ -118,7 +119,10 @@ export function DockPanel({
           <p className="truncate font-heading text-base font-bold tracking-display text-fg-primary">{t.dock.title}</p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
+          {/* Which model answers, and the way to pick another — in the dock
+              too, where most chats happen. It was mounted with no button. */}
+          <ModelChip t={dict.model} byok={byok.config} onOpen={modelSheet.show} />
           {started && <NewChatButton variant="icon" label={t.newChat} onClick={reset} />}
           {/* The way out of a small box and into the room. Offered only once
               there is something to expand — on an empty panel it is a second
@@ -196,6 +200,7 @@ export function DockPanel({
 
       <div className="border-t border-border-subtle px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <Composer
+          intents
           inputRef={inputRef}
           value={chat.input}
           onChange={chat.setInput}
@@ -215,6 +220,7 @@ export function DockPanel({
       {modelSheet.open && (
         <ModelSheet
           t={dict.model}
+          modelsHref={href(locale, "models")}
           current={byok.config}
           onSave={byok.save}
           onClear={byok.clear}

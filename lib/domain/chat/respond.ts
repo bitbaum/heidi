@@ -12,6 +12,8 @@ import { heidiTurn } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
+import { recordTurn } from "../model/stats.ts";
+import { readIntent, translateInstruction } from "./intent.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
 import { partialField } from "./partial.ts";
@@ -198,11 +200,19 @@ export async function respondInThread(args: {
    * it off, since a reply in "the person's voice" has no one person there.
    */
   suggestReplies?: boolean;
+  /**
+   * Translate or talk (`intent.ts`). Untrusted; anything but "translate" is
+   * the old behaviour, where the prompt decides.
+   */
+  intent?: unknown;
+  /** The free model the reader picked; tried first, the rest behind it (`preferred`). */
+  prefer?: unknown;
 }): Promise<RespondResult> {
   // A brought key replaces the free chain rather than extending it; why is
   // in `modelChain`. (`complete()` routes on vision since ai-kit 1.11 and will
   // not hand a picture to a blind link, ours or theirs.)
-  const { chain, env } = modelChain(args.byok, process.env, args.pass === true);
+  const { chain, env } = modelChain(args.byok, process.env, args.pass === true, args.prefer);
+  const intent = readIntent(args.intent);
   if (chain.length === 0) return { status: "unconfigured" };
 
   const pictures = args.pictures ?? [];
@@ -229,13 +239,15 @@ export async function respondInThread(args: {
    * was signed by a text model that cannot see.
    */
   let served = "";
+  const translating = intent === "translate" ? translateInstruction(VARIETY.name, explainIn) : "";
+  const started = Date.now();
 
   const ask = (extra: string, onText?: (soFar: string) => void) =>
     heidiTurn(args.thread, args.messages, {
       // The pasted-message note is appended HERE rather than by each caller, so
       // every surface that can hold a conversation gets it without having to
       // remember. That is the whole reason this function exists.
-      systemPrompt: [systemPrompt(VARIETY, explainIn), RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.', pasted, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+      systemPrompt: [systemPrompt(VARIETY, explainIn), RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.', pasted, args.suggestReplies === false ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
@@ -326,7 +338,9 @@ export async function respondInThread(args: {
    * rationed, and whatever still fails stays visibly marked.
    */
   const problems = gateProblems(answer);
+  let retried = false;
   if (problems.length > 0) {
+    retried = true;
     try {
       const again = await ask(correction(problems, explainIn, VARIETY.name));
       if (again.status === "responded") {
@@ -337,6 +351,10 @@ export async function respondInThread(args: {
       // The first answer stands, marked. A failed retry is not a failed turn.
     }
   }
+
+  // What `/models` shows: which model served, whether its dialect passed the
+  // gate first time, how long it took. A model id and numbers, no content.
+  recordTurn({ model: answer.model, cleanFirstTry: problems.length === 0, retried, ms: Date.now() - started });
 
   // Held to its scope by code, after the gate and before anything is offered
   // from it: an answer that did programming work is replaced by the decline

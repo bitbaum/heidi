@@ -74,6 +74,8 @@ const PATHS = [
   // The pass page: one card per pass, a price and a button per way of paying
   // (francs and Bitcoin both, where both are on), the code field below.
   "/pass",
+  // Which models answer: a table of names and numbers, the widest thing on it a model id.
+  "/models",
   "/practice", "/privacy", "/settings", "/speaking", "/technology", "/vocabulary",
   // The situations index, plus the two scenes most likely to break a phone:
   // `handover` holds the longest line in the pack («S Zimmer, wo mir gschtern

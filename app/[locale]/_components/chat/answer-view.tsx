@@ -1,5 +1,6 @@
 "use client";
 
+import { setChatPrefs } from "./chat-prefs";
 import type { Answer } from "@/lib/domain/chat/types";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { DISPLAY } from "@/lib/variety/display";
@@ -165,6 +166,23 @@ export function AnswerView({
       <AnswerSuggestions answer={a} t={t} voiceT={voiceT} readerLang={readerLang} readsVariety={readsVariety} />
 
       {a.note && <p className="mt-3 text-sm text-fg-muted">{a.note}</p>}
+
+      {/* Heidi ANSWERED (or declined) — and the reader may only have wanted
+          their words carried across. One tap sends the same line again as a
+          translation and leaves the composer on Translate. */}
+      {onMove && context && a.mode === "answer" && (
+        <button
+          type="button"
+          data-translate-instead
+          onClick={() => {
+            setChatPrefs({ intent: "translate" });
+            onMove(context);
+          }}
+          className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+        >
+          {t.translateInstead}
+        </button>
+      )}
 
       {/* ONE row of one-tap buttons: the model's suggested replies first
           (latest answer only), then what to DO with the answer, then what to

@@ -57,3 +57,12 @@ test("no file builds the chain by hand again, and no route lends another its hea
     assert.ok(!/from "[^"]*\/chat\/route(\.ts)?"/.test(code), `${file} imports from the chat route`);
   }
 });
+
+test("a preferred model is tried first, and an unknown one changes nothing", async () => {
+  const { preferred } = await import("./chain.ts");
+  const chain = [{ model: "a" }, { model: "b" }, { model: "c" }];
+  assert.deepEqual(preferred(chain, "c").map((l) => l.model), ["c", "a", "b"]);
+  assert.deepEqual(preferred(chain, "nope"), chain);
+  assert.deepEqual(preferred(chain, 42), chain);
+  assert.deepEqual(preferred(chain, ""), chain);
+});

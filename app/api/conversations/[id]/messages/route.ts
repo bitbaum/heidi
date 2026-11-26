@@ -62,7 +62,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Could not read that request." }, { status: 400 });
   }
 
-  const { text, byok, images, locale: asked } = (body ?? {}) as {
+  const { text, byok, images, locale: asked, intent, prefer } = (body ?? {}) as {
+    intent?: unknown;
+    prefer?: unknown;
     text?: unknown;
     byok?: unknown;
     images?: unknown;
@@ -129,6 +131,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       // A pass holder's turn tries the pass model first; see `/api/chat`.
       pass,
       pictures,
+      // Translate or talk, and the reader's model pick; checked in respond.
+      intent,
+      prefer,
       signal: request.signal,
     });
 
