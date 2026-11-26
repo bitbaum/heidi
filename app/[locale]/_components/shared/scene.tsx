@@ -97,6 +97,7 @@ export function ScenePhoto({
   alt,
   priority = false,
   position = "50% 50%",
+  night = false,
   sizes = "(min-width: 1024px) 100vw, (min-width: 640px) 130vw, 200vw",
 }: {
   light: PhotoId;
@@ -106,11 +107,13 @@ export function ScenePhoto({
   priority?: boolean;
   /** CSS object-position: which part of the picture a narrow screen keeps. */
   position?: string;
+  /** A night photograph shown in both themes: never dimmed, it is dark already. */
+  night?: boolean;
   sizes?: string;
 }) {
   const one = light === dark;
   return (
-    <div className={`absolute inset-0 overflow-hidden bg-surface-sky ${one ? "scene-dim" : ""}`}>
+    <div className={`absolute inset-0 overflow-hidden bg-surface-sky ${one && !night ? "scene-dim" : ""}`}>
       {one ? (
         <Photo id={light} alt={alt ? alt[light] : ""} sizes={sizes} position={position} className="" eager={priority} priority={priority} />
       ) : (
@@ -158,6 +161,7 @@ export function Scene({
   lead,
   size = "full",
   position,
+  night = false,
   children,
 }: {
   light: PhotoId;
@@ -171,12 +175,14 @@ export function Scene({
   lead?: string;
   size?: "full" | "calm";
   position?: string;
+  /** One night photograph for both themes: the scene wears the dark theme in either (`scene-night`). */
+  night?: boolean;
   children?: React.ReactNode;
 }) {
   const full = size === "full";
   return (
-    <section data-scene={size} className={`scene-ink relative isolate flex items-end overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
-      <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} />
+    <section data-scene={size} className={`scene-ink ${night ? "scene-night" : ""} relative isolate flex items-end overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
+      <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} night={night} />
       <div className={`scene-foot-side relative isolate w-full pt-32 xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
       <div aria-hidden="true" className="scene-shade pointer-events-none absolute inset-0 -z-10" />
       <div className="scene-rise mx-auto w-full max-w-shell px-5 sm:px-8">

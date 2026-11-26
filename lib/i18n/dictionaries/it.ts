@@ -783,8 +783,6 @@ export const it: Dictionary = {
       matterhornDusk: "Il Cervino al tramonto, riflesso nello Stellisee.",
       matterhornNight: "Il Cervino di notte: la Via Lattea sopra la cima, entrambi riflessi nello Stellisee.",
       stationDay: "L’atrio principale della stazione centrale di Zurigo all’altezza degli occhi: il pavimento chiaro di pietra, viaggiatori, in fondo le alte finestre ad arco.",
-      laneDay: "L’Augustinergasse nel centro storico di Zurigo: case colorate con bovindi e bandiere, sotto negozi e passanti.",
-      tramDay: "Un vecchio tram bianco e blu della linea 6 nella Weinbergstrasse a Zurigo.",
       townHallDay: "L’atrio dello Stadthaus di Zurigo: colonne e archi a tutto sesto, in primo piano un tavolo rotondo.",
       badiDay: "Il bagno Utoquai sul lago di Zurigo nella luce della sera: le cabine di legno sopra l’acqua.",
       bakeryDay: "Trecce di pane appena sfornate, lucide e dorate, in file su un’asse di legno.",
@@ -793,6 +791,8 @@ export const it: Dictionary = {
       stationDim: "L’atrio principale della stazione centrale di Zurigo in controluce: pareti scure, finestre ad arco luminose, la luce si riflette sul pavimento.",
       tramEvening: "Un tram blu e bianco della linea 13 sulla Bahnhofstrasse di Zurigo all’ora blu: bandiere sulle facciate, la strada bagnata di pioggia.",
       clubDay: "La rimessa per le barche di un club di canottaggio sul Mythenquai a Zurigo, al sole d’inverno: muri gialli, porte ad arco rosse, davanti una panchina.",
+      guildHousesDay: "Il Limmatquai a Zurigo visto dalla Limmat: il municipio, la casa della corporazione zur Haue e la Haus zum Rüden con le bandiere, gente sulla riva.",
+      guildHousesNight: "Il Limmatquai a Zurigo di notte: il municipio e le case delle corporazioni illuminati, le loro luci si riflettono nella Limmat.",
     },
   },
 

@@ -132,17 +132,6 @@
         1920
       ]
     },
-    "zurich-augustinergasse": {
-      "hash": "8115376e23b7",
-      "width": 1600,
-      "height": 900,
-      "widths": [
-        640,
-        960,
-        1280,
-        1600
-      ]
-    },
     "zurich-blue-hour": {
       "hash": "eea4dab9088d",
       "width": 1600,
@@ -191,6 +180,28 @@
       "hash": "78c65d1b3436",
       "width": 1920,
       "height": 1280,
+      "widths": [
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "zurich-limmatquai-zunfthaeuser-nacht": {
+      "hash": "b5d26581e080",
+      "width": 1920,
+      "height": 1080,
+      "widths": [
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "zurich-limmatquai-zunfthaeuser": {
+      "hash": "30f1c5231681",
+      "width": 1920,
+      "height": 1152,
       "widths": [
         640,
         960,
@@ -251,17 +262,6 @@
         960,
         1280,
         1920
-      ]
-    },
-    "zurich-tram": {
-      "hash": "a035b1f3487b",
-      "width": 1600,
-      "height": 900,
-      "widths": [
-        640,
-        960,
-        1280,
-        1600
       ]
     },
     "zurichsee-glarner-alpen": {

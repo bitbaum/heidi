@@ -582,6 +582,23 @@
     mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.55) 2.5rem, black 5rem);
   }
 }
+/* A night photograph shown in both themes, where no day one of the place is
+   worth showing: the scene wears the dark theme in either — white ink on a
+   black veil — as Solon's `alwaysDark` section does. A white veil over a
+   night picture only made it look foggy. The same values as the dark theme;
+   the muted ink is lifted as `scene-ink` does. */
+@utility scene-night {
+  --scene-veil: 13 13 13;
+  --color-fg-primary: var(--primitive-white);
+  --color-fg-secondary: #d4d4d4;
+  --color-fg-muted: #d4d4d4;
+  --color-action: var(--primitive-white);
+  --color-on-action: var(--primitive-black);
+  --color-border-subtle: #2e2e2e;
+  --color-border-strong: var(--primitive-grey-400);
+  --color-link: var(--primitive-white);
+  color: var(--primitive-white);
+}
 /* A day photograph shown in the dark theme too, where no evening one of the
    place is worth showing: a little quieter, so a bright noon does not glare
    out of a black page. On the picture's box, not the picture, whose own

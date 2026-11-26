@@ -783,8 +783,6 @@ export const fr: Dictionary = {
       matterhornDusk: "Le Cervin au coucher du soleil, reflété dans le Stellisee.",
       matterhornNight: "Le Cervin la nuit : la Voie lactée au-dessus du sommet, tous deux reflétés dans le Stellisee.",
       stationDay: "Le grand hall de la gare centrale de Zurich à hauteur d’yeux : le sol de pierre clair, des voyageurs, au fond les hautes fenêtres en arc.",
-      laneDay: "L’Augustinergasse dans la vieille ville de Zurich : maisons colorées à oriels et drapeaux, boutiques et passants en bas.",
-      tramDay: "Un vieux tram bleu et blanc de la ligne 6 dans la Weinbergstrasse à Zurich.",
       townHallDay: "La halle du Stadthaus de Zurich : colonnes et arcs en plein cintre, une table ronde au premier plan.",
       badiDay: "Les bains Utoquai sur le lac de Zurich dans la lumière du soir : les cabines de bois au-dessus de l’eau.",
       bakeryDay: "Des tresses fraîchement cuites, brillantes et dorées, alignées sur une planche en bois.",
@@ -793,6 +791,8 @@ export const fr: Dictionary = {
       stationDim: "Le grand hall de la gare centrale de Zurich à contre-jour : murs sombres, fenêtres en arc lumineuses, la lumière se reflète sur le sol.",
       tramEvening: "Un tram bleu et blanc de la ligne 13 sur la Bahnhofstrasse de Zurich à l’heure bleue : des drapeaux aux façades, la rue mouillée par la pluie.",
       clubDay: "Le hangar à bateaux d’un club d’aviron sur le Mythenquai à Zurich, au soleil d’hiver : murs jaunes, portes en arc rouges, un banc devant.",
+      guildHousesDay: "Le Limmatquai à Zurich vu depuis la Limmat : l’hôtel de ville, la maison de corporation zur Haue et la Haus zum Rüden pavoisées, des gens sur le quai.",
+      guildHousesNight: "Le Limmatquai à Zurich la nuit : l’hôtel de ville et les maisons de corporation illuminés, leurs lumières se reflètent dans la Limmat.",
     },
   },
 

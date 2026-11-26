@@ -78,6 +78,7 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
         title={words.title}
         lead={first}
         position={photo.position}
+        night={photo.night}
       >
         <RunStart scene={scene.id} runHref={`${base}/run`} t={r.brief} />
       </Scene>

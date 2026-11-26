@@ -143,17 +143,6 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     changed: true,
   },
-  laneDay: {
-    src: "/photos/zurich-augustinergasse.webp",
-    width: 1600,
-    height: 900,
-    file: "Zürich Augustinergasse 02.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Augustinergasse_02.jpg",
-    author: "Balise42",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
-    changed: true,
-  },
   limmatNight: {
     src: "/photos/limmat-night.webp",
     width: 1600,
@@ -250,17 +239,6 @@ export const PHOTOS = {
    * the first thing in them. Author and licence of each were read from the
    * file's own record at Wikimedia Commons that day.
    */
-  tramDay: {
-    src: "/photos/zurich-tram.webp",
-    width: 1600,
-    height: 900,
-    file: "Zürich Switzerland Tram-Line-6-01.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Switzerland_Tram-Line-6-01.jpg",
-    author: "CEphoto, Uwe Aranas",
-    licence: "CC BY-SA 3.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
-    changed: true,
-  },
   tramEvening: {
     // The dark theme's tram: Bahnhofstrasse at the blue hour, flags out, the
     // street wet. Seen from behind, so no driver. Read 2026-11-26.
@@ -316,6 +294,32 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     changed: true,
   },
+  guildHousesDay: {
+    // The restaurant: the guild houses on the Limmatquai — the Rathaus, the
+    // Haue and the Haus zum Rüden, decked out for Sechseläuten 2010 — where
+    // Zurich eats out. Read 2026-11-26; the description on its page names the houses.
+    src: "/photos/zurich-limmatquai-zunfthaeuser.webp",
+    width: 1920,
+    height: 1152,
+    file: "Zürich - Münsterbrücke - Rathaus-Haue-Rüden IMG 0281.JPG",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_-_M%C3%BCnsterbr%C3%BCcke_-_Rathaus-Haue-R%C3%BCden_IMG_0281.JPG",
+    author: "Roland zh",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
+  guildHousesNight: {
+    // The same row of houses from nearly the same place, lit at night. Read 2026-11-26.
+    src: "/photos/zurich-limmatquai-zunfthaeuser-nacht.webp",
+    width: 1920,
+    height: 1080,
+    file: "Limmatquai at nighttime.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Limmatquai_at_nighttime.jpg",
+    author: "Tiago Fioreze",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
   clubDay: {
     // The Verein: a rowing club's boathouse on the lake at Mythenquai, in low
     // winter sun. Read 2026-11-26.
@@ -366,10 +370,20 @@ export function photoSrc(id: PhotoId): string {
  * where a picture shows that very place, else by the scene's domain, else the
  * city. Ids only — the pictures, their authors and licences are the list above.
  */
-type ScenePhotos = { light: PhotoId; dark: PhotoId; position?: string };
+type ScenePhotos = {
+  light: PhotoId;
+  dark: PhotoId;
+  position?: string;
+  /** One night photograph for both themes: the scene wears the dark theme in either (`scene-night`), as Solon's `alwaysDark`. */
+  night?: boolean;
+};
 
-/** A lane of the old town: where most of everyday life in these scenes is said. */
-const CITY: ScenePhotos = { light: "laneDay", dark: "limmatNight", position: "50% 30%" };
+/**
+ * The old town on the Limmat, by day and on a winter evening: where most of
+ * everyday life in these scenes is said. (The lane of the old town before it,
+ * removed 2026-11-26, showed a restaurant's name on a wide screen.)
+ */
+const CITY: ScenePhotos = { light: "zurichDay", dark: "limmatNight", position: "35% 50%" };
 /**
  * By domain. The care scenes open on the lake under the Glarus Alps, and on
  * the city at the blue hour for a night shift: the two pictures of the
@@ -390,8 +404,13 @@ const COURTYARD: ScenePhotos = { light: "courtyardDay", dark: "courtyardDay", po
 const TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallDay", position: "50% 50%" };
 /** By scene, where a picture shows that very place. */
 const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
-  // 30%: on a phone the tram's front fills the picture and the car beside it is out of it.
-  tram: { light: "tramDay", dark: "zurichNight", position: "30% 50%" },
+  /*
+   * Bahnhofstrasse at the blue hour, in both themes. The tram by day before
+   * it (removed 2026-11-26) showed its driver and a parked car; no daylight
+   * tram on Commons was free of a face at the windscreen, a car or a shop's
+   * name, and this one is seen from behind.
+   */
+  tram: { light: "tramEvening", dark: "tramEvening", position: "38% 50%", night: true },
   municipality: TOWN_HALL,
   // The station is what the first question of the scene asks for: its hall
   // at eye level by day, and against the light in the dark theme.
@@ -399,6 +418,11 @@ const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
   // The Seebad Utoquai in evening light: a Badi, in the place a Zurich summer is spent.
   badi: { light: "badiDay", dark: "badiDay", position: "50% 60%" },
   bakery: { light: "bakeryDay", dark: "bakeryDay", position: "30% 50%" },
+  // The guild houses on the Limmat, by day and lit at night: where the city eats out.
+  restaurant: { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" },
+  // The lake in the evening, sailing boats out: where an Apéro and a chat about the weather happen.
+  apero: { light: "lakeDay", dark: "zurichNight", position: "50% 50%" },
+  "small-talk": { light: "lakeDay", dark: "zurichNight", position: "50% 50%" },
   // A rowing club's boathouse: the Verein the scene joins.
   verein: { light: "clubDay", dark: "clubDay", position: "30% 50%" },
   "post-office": { light: "postDay", dark: "postDay", position: "88% 50%" },

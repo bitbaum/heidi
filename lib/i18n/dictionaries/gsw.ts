@@ -861,8 +861,6 @@ export const gsw: Dictionary = {
       matterhornDusk: "S Matterhorn bim Sunenundergang, gspieglet im Stellisee.",
       matterhornNight: "S Matterhorn i de Nacht: d Milchstraass über em Gipfel, beides gspieglet im Stellisee.",
       stationDay: "D Haupthalle vom Zürcher Hauptbahnhof uf Augehöchi: de hell Steibode, Reisendi, am Änd di hööche Bogefänschter.",
-      laneDay: "D Augustinergass i de Zürcher Altstadt: farbigi Hüüser mit Erker und Fahne, une Läde und Lüüt.",
-      tramDay: "Es alts blau-wiisses Tram vo de Linie 6 i de Wiibärgstrass z Züri.",
       townHallDay: "D Halle im Zürcher Stadthuus: Süüle und Rundböge, vorne en runde Tisch.",
       badiDay: "D Badi Utoquai am Zürisee im Aabigliecht: di hölzige Badhüüser über em Wasser.",
       bakeryDay: "Früsch bachni gflochteni Züpf, glänzig und goldbruun, i Reihe uf eme Holzbrätt.",
@@ -871,6 +869,8 @@ export const gsw: Dictionary = {
       stationDim: "D Haupthalle vom Zürcher Hauptbahnhof im Gägeliecht: dunkli Wänd, helli Bogefänschter, s Liecht spieglet sich im Bode.",
       tramEvening: "Es blau-wiisses Tram vo de Linie 13 uf de Zürcher Bahnhofstrass i de blaue Stund: Fahne a de Hüüser, d Strass nass vom Rääge.",
       clubDay: "S Bootshuus vomene Ruederclub am Zürcher Mythequai i de Wintersunne: gääli Muure, roti Bogetüüre, devor es Bänkli.",
+      guildHousesDay: "De Limmatquai z Züri vo de Limmat uus: s Rathuus, s Zunfthuus zur Haue und s Huus zum Rüde mit Fahne, devor Lüüt am Ufer.",
+      guildHousesNight: "De Limmatquai z Züri znacht: s Rathuus und d Zunfthüüser hell beleuchtet, iri Liechter spiegled sich i de Limmat.",
     },
   },
 

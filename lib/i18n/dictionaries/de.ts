@@ -847,8 +847,6 @@ export const de = {
       matterhornDusk: "Das Matterhorn bei Sonnenuntergang, gespiegelt im Stellisee.",
       matterhornNight: "Das Matterhorn in der Nacht: die Milchstrasse über dem Gipfel, beides gespiegelt im Stellisee.",
       stationDay: "Die Haupthalle des Zürcher Hauptbahnhofs auf Augenhöhe: der helle Steinboden, Reisende, am Ende die hohen Bogenfenster.",
-      laneDay: "Die Augustinergasse in der Zürcher Altstadt: farbige Häuser mit Erkern und Fahnen, unten Läden und Passanten.",
-      tramDay: "Ein altes blau-weisses Tram der Linie 6 in der Weinbergstrasse in Zürich.",
       townHallDay: "Die Halle im Zürcher Stadthaus: Säulen und Rundbögen, vorne ein runder Tisch.",
       badiDay: "Das Seebad Utoquai am Zürichsee im Abendlicht: die hölzernen Badehäuser über dem Wasser.",
       bakeryDay: "Frisch gebackene geflochtene Zöpfe, glänzend und goldbraun, in Reihen auf einem Holzbrett.",
@@ -857,6 +855,8 @@ export const de = {
       stationDim: "Die Haupthalle des Zürcher Hauptbahnhofs im Gegenlicht: dunkle Wände, helle Bogenfenster, das Licht spiegelt sich im Boden.",
       tramEvening: "Ein blau-weisses Tram der Linie 13 auf der Zürcher Bahnhofstrasse zur blauen Stunde: Fahnen an den Häusern, die Strasse nass vom Regen.",
       clubDay: "Das Bootshaus eines Ruderclubs am Zürcher Mythenquai in der Wintersonne: gelbe Mauern, rote Bogentüren, davor eine Bank.",
+      guildHousesDay: "Der Limmatquai in Zürich von der Limmat aus: das Rathaus, das Zunfthaus zur Haue und das Haus zum Rüden mit Fahnen, davor Leute am Ufer.",
+      guildHousesNight: "Der Limmatquai in Zürich bei Nacht: das Rathaus und die Zunfthäuser hell erleuchtet, ihre Lichter spiegeln sich in der Limmat.",
     },
   },
 

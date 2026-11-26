@@ -799,8 +799,6 @@ export const rm: Dictionary = {
       matterhornDusk: "Il Matterhorn a la rendida dal sulegl, reflectà en il Stellisee.",
       matterhornNight: "Il Matterhorn la notg: la Via da latg sur il piz, tuts dus reflectads en il Stellisee.",
       stationDay: "La halla principala da la staziun centrala da Turitg a l’autezza dals egls: il fund da crap cler, viagiaturs, a la fin las autas fanestras en arc.",
-      laneDay: "L’Augustinergasse en la citad veglia da Turitg: chasas en colur cun balcuns serrads e bandieras, sutvart butias e glieud.",
-      tramDay: "In vegl tram blau ed alv da la lingia 6 en la Weinbergstrasse a Turitg.",
       townHallDay: "La halla dal Stadthaus da Turitg: colonnas ed artgs radunds, davant ina maisa radunda.",
       badiDay: "Il bogn Utoquai al Lai da Turitg en la glisch da la saira: las chasas da bogn da lain sur l’aua.",
       bakeryDay: "Tschopas da paun fritg ed endoradas, glischantas, en lingias sin in aissa da lain.",
@@ -809,6 +807,8 @@ export const rm: Dictionary = {
       stationDim: "La halla principala da la staziun centrala da Turitg encunter la glisch: paraids stgiras, fanestras en arc cleras, la glisch sa reflectescha en il fund.",
       tramEvening: "In tram blau-alv da la lingia 13 sin la Bahnhofstrasse da Turitg a l’ura blaua: bandieras a las chasas, la via bletscha da la plievgia.",
       clubDay: "La chasa da bartgas d’in club da remblar al Mythenquai a Turitg en il sulegl d’enviern: paraids melnas, portas en arc cotschnas, davant in banc.",
+      guildHousesDay: "Il Limmatquai a Turitg vesì da la Limmat: la chasa cumünala, la chasa da corporaziun zur Haue e la Haus zum Rüden cun bandieras, umans a la riva.",
+      guildHousesNight: "Il Limmatquai a Turitg la notg: la chasa cumünala e las chasas da corporaziun illuminadas, lur glischs sa reflecteschan en la Limmat.",
     },
   },
 

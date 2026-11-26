@@ -782,8 +782,6 @@ export const en: Dictionary = {
       matterhornDusk: "The Matterhorn at sunset, reflected in the Stellisee.",
       matterhornNight: "The Matterhorn at night: the Milky Way above the summit, both reflected in the Stellisee.",
       stationDay: "The main hall of Zurich’s central station at eye level: the pale stone floor, travellers, and the tall arched windows at the far end.",
-      laneDay: "Augustinergasse in Zurich's old town: painted houses with oriel windows and flags, shops and passers-by below.",
-      tramDay: "An old blue and white tram of line 6 in Weinbergstrasse, Zurich.",
       townHallDay: "The hall of Zurich's Stadthaus: columns and round arches, a round table in front.",
       badiDay: "The Utoquai lake bath on Lake Zurich in evening light: its wooden bathing houses above the water.",
       bakeryDay: "Freshly baked braided loaves, glossy and golden, in rows on a wooden board.",
@@ -792,6 +790,8 @@ export const en: Dictionary = {
       stationDim: "The main hall of Zurich’s central station against the light: dark walls, bright arched windows, the light reflected in the floor.",
       tramEvening: "A blue-and-white number 13 tram on Zurich’s Bahnhofstrasse at the blue hour: flags on the buildings, the street wet with rain.",
       clubDay: "A rowing club’s boathouse on Zurich’s Mythenquai in the winter sun: yellow walls, red arched doors, a bench in front.",
+      guildHousesDay: "The Limmatquai in Zurich seen from the river: the town hall, the Zunfthaus zur Haue and the Haus zum Rüden hung with flags, people along the quay.",
+      guildHousesNight: "The Limmatquai in Zurich at night: the town hall and the guild houses brightly lit, their lights reflected in the Limmat.",
     },
   },
 
