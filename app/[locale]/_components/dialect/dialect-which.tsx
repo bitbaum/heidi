@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import type { DialectId, ItemId } from "@/lib/dialects/register";
@@ -14,6 +14,12 @@ import { narrowWith, type Clue } from "@/lib/dialects/pure";
  * in while nothing ticked speaks against it, an empty cell speaks against
  * nothing, and when no area fits every clue the helper says so instead of
  * forcing one. Every line of the reasoning names the areas a form points to.
+ *
+ * ON A PHONE THE ANSWER IS UNDER THE BUTTONS, a screen away from the thumb
+ * that changed it. So below `lg`, once anything is ticked, the verdict also
+ * rides along the bottom of the list (above the dock), with a way down to
+ * the reasoning. It is the same sentence, hidden from screen readers, which
+ * hear the full answer through its live region.
  */
 export function DialectWhich({
   clues,
@@ -31,6 +37,11 @@ export function DialectWhich({
   t: Dictionary["dialects"];
 }) {
   const [picked, setPicked] = useState<readonly string[]>([]);
+  const answer = useRef<HTMLDivElement>(null);
+  const toAnswer = () => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    answer.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  };
   const result = narrowWith(clues, dialects.map((d) => d.id), reference, picked);
   const name = (id: DialectId) => dialects.find((d) => d.id === id)?.name ?? id;
   const names = (ids: readonly DialectId[]) => ids.map(name).join(", ");
@@ -71,9 +82,17 @@ export function DialectWhich({
             );
           })}
         </ul>
+        {picked.length > 0 && (
+          <div aria-hidden="true" className="sticky bottom-[var(--dock-room)] z-10 mt-3 flex items-center gap-3 rounded-control border border-border-strong bg-surface-page px-4 py-2 lg:hidden">
+            <p className="mb-0 line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-snug text-fg-primary">{verdict}</p>
+            <button type="button" tabIndex={-1} onClick={toAnswer} className="inline-flex min-h-11 shrink-0 items-center text-sm text-link underline underline-offset-4">
+              {t.hearWhy} ↓
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="min-w-0 lg:sticky lg:top-24" aria-live="polite">
+      <div ref={answer} className="min-w-0 scroll-mt-anchor lg:sticky lg:top-24" aria-live="polite">
         <p className={`mb-0 max-w-measure font-heading text-xl font-semibold leading-snug tracking-display ${result.status === "none" ? "text-fg-muted" : "text-fg-primary"}`}>
           {verdict}
         </p>

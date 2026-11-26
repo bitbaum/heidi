@@ -2971,6 +2971,7 @@ export const gsw: Dictionary = {
       other: "{n} Text gläse",
     },
     mapOf: "vo {total}",
+    mapStart: "{total} churzi Text, di eifachschte zerscht",
     handover: {
       title: "Zum Läse",
       body: "Di gliich Situation als Text, mit Frage.",

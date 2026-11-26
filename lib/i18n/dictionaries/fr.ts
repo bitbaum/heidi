@@ -3013,6 +3013,7 @@ export const fr: Dictionary = {
       other: "{n} textes lus",
     },
     mapOf: "sur {total}",
+    mapStart: "{total} textes courts, les plus faciles d’abord",
     handover: {
       title: "À lire",
       body: "La même situation sous forme de texte, avec des questions.",

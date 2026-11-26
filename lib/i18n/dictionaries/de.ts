@@ -3239,6 +3239,7 @@ export const de = {
       other: "{n} Texte gelesen",
     },
     mapOf: "von {total}",
+    mapStart: "{total} kurze Texte, die leichtesten zuerst",
     handover: {
       title: "Zum Lesen",
       body: "Dieselbe Situation als Text, mit Fragen.",

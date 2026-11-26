@@ -3010,6 +3010,7 @@ export const en: Dictionary = {
       other: "{n} texts read",
     },
     mapOf: "of {total}",
+    mapStart: "{total} short texts, the easiest first",
     handover: {
       title: "To read",
       body: "The same situation as a text, with questions.",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * A way around a long page. THE ONE OF THESE THERE IS.
@@ -62,6 +62,21 @@ export type NavSection = {
 
 export function SectionNav({ sections, label }: { sections: readonly NavSection[]; label: string }) {
   const current = useCurrentSection(sections.map((s) => s.id));
+  const row = useRef<HTMLUListElement>(null);
+  const more = useScrollEdges(row);
+
+  // Keep the marked chip in the row's view as the reader moves down the page,
+  // without moving the page: only the row scrolls.
+  useEffect(() => {
+    const list = row.current;
+    const chip = current ? list?.querySelector<HTMLElement>(`a[href="#${CSS.escape(current)}"]`) : null;
+    if (!list || !chip || list.scrollWidth <= list.clientWidth) return;
+    const left = chip.offsetLeft - list.offsetLeft;
+    if (left < list.scrollLeft || left + chip.offsetWidth > list.scrollLeft + list.clientWidth) {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      list.scrollTo({ left: Math.max(0, left - 24), behavior: still ? "auto" : "smooth" });
+    }
+  }, [current]);
 
   return (
     <nav
@@ -95,7 +110,17 @@ export function SectionNav({ sections, label }: { sections: readonly NavSection[
         extends past the viewport either way; `min-w-0` is what lets the row
         shrink and scroll rather than push the grid wider.
       */}
-      <ul className="flex min-w-0 gap-1 overflow-x-auto lg:flex-col lg:gap-0.5 lg:overflow-visible">
+      {/*
+        THE AFFORDANCE. On a 390px phone the dialect area's row ended in the
+        middle of «Welche Mundart?» with nothing to say the row went on. The
+        edge that has more behind it now fades out, and the fade goes when
+        that end is reached — a cut-off chip and a last chip look different.
+      */}
+      <ul
+        ref={row}
+        style={more.start || more.end ? { maskImage: fade(more), WebkitMaskImage: fade(more) } : undefined}
+        className="flex min-w-0 gap-1 overflow-x-auto lg:flex-col lg:gap-0.5 lg:overflow-visible"
+      >
         {sections.map((section) => {
           const active = current === section.id;
           return (
@@ -129,6 +154,34 @@ export function SectionNav({ sections, label }: { sections: readonly NavSection[
       </ul>
     </nav>
   );
+}
+
+/** A mask that fades whichever end of the row has more behind it. */
+function fade({ start, end }: { start: boolean; end: boolean }): string {
+  return `linear-gradient(to right, ${start ? "transparent, black 2.5rem" : "black"}, ${end ? "black calc(100% - 2.5rem), transparent" : "black"})`;
+}
+
+/** Whether a sideways scroller has more to show before and after what is in view. */
+function useScrollEdges(ref: React.RefObject<HTMLElement | null>): { start: boolean; end: boolean } {
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setEdges((now) => (now.start === start && now.end === end ? now : { start, end }));
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const resize = new ResizeObserver(measure);
+    resize.observe(el);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      resize.disconnect();
+    };
+  }, [ref]);
+  return edges;
 }
 
 /**

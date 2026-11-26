@@ -55,4 +55,9 @@ describe("«Wo stehe ich?»: the course as a map", () => {
     assert.deepEqual(answersIn(model), { situations: 10, words: 12, grammar: 5 });
     assert.deepEqual(answersIn(EMPTY_MODEL), { situations: 0, words: 0, grammar: 0 });
   });
+
+  test("reading is offered from the start, as a way in", () => {
+    assert.deepEqual(courseMap({ strengths: [], model: EMPTY_MODEL, lessons: [], takes: 0, reading: { read: 0, total: 44 } }), [{ id: "reading", read: 0, total: 44 }]);
+    assert.deepEqual(courseMap({ strengths: [], model: EMPTY_MODEL, lessons: [], takes: 0, reading: { read: 0, total: 0 } }), []);
+  });
 });

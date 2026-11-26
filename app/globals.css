@@ -246,6 +246,16 @@
   --color-flag: var(--primitive-red);
   --color-flag-cross: var(--primitive-white);
 
+  /* The language map (`language-map.tsx`): land, the lines between areas,
+     the hatch that tells the other national languages apart, the lakes and
+     the area under the pointer. Its own roles because the surfaces it would
+     borrow are all near-black in dark, where twenty areas then read as one. */
+  --color-map-land: var(--primitive-grey-100);
+  --color-map-edge: var(--primitive-grey-600);
+  --color-map-hatch: var(--primitive-grey-600);
+  --color-map-water: var(--primitive-white);
+  --color-map-hover: var(--primitive-red-tint);
+
   /* Hard edges. A cow's patches have no corner radius. */
   --radius-control: 2px;
 }
@@ -343,6 +353,13 @@
     --color-on-float: var(--primitive-white);
     --color-danger: #ff5a5f;
     --color-incorrect-ink: #ff5a5f;
+    /* Land lifted well off the page, edges and hatch light enough to count
+       the areas, lakes as dark as the page, a hover that is visibly red. */
+    --color-map-land: #2e2e2e;
+    --color-map-edge: #8c8c8c;
+    --color-map-hatch: #b0b0b0;
+    --color-map-water: #0d0d0d;
+    --color-map-hover: #5c2326;
   }
 }
 :root[data-theme="dark"] {
@@ -374,6 +391,11 @@
   --color-on-float: var(--primitive-white);
   --color-danger: #ff5a5f;
   --color-incorrect-ink: #ff5a5f;
+  --color-map-land: #2e2e2e;
+  --color-map-edge: #8c8c8c;
+  --color-map-hatch: #b0b0b0;
+  --color-map-water: #0d0d0d;
+  --color-map-hover: #5c2326;
 }
 
 /**
@@ -1113,7 +1135,7 @@ body:has([data-focus="open"]) #loki-feedback-host {
  */
 .map-area:hover > path,
 .map-area:focus-visible > path {
-  fill: var(--color-accent-tint);
+  fill: var(--color-map-hover);
   stroke: var(--color-accent);
 }
 /* The keyboard's place is louder than the pointer's: a thick red edge, so a

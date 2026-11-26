@@ -28,9 +28,9 @@ import { MapCaption } from "./map-caption";
  * are told apart by a hatch, not by a colour the tokens do not have.
  */
 const HATCH: Record<string, React.ReactNode> = {
-  fr: <path d="M0 8L8 0" className="stroke-fg-muted" strokeWidth={1.4} />,
-  it: <circle cx={4} cy={4} r={1.4} className="fill-fg-muted" />,
-  rm: <path d="M0 4H8" className="stroke-fg-muted" strokeWidth={1.4} />,
+  fr: <path d="M0 8L8 0" className="stroke-map-hatch" strokeWidth={1.4} />,
+  it: <circle cx={4} cy={4} r={1.4} className="fill-map-hatch" />,
+  rm: <path d="M0 4H8" className="stroke-map-hatch" strokeWidth={1.4} />,
 };
 
 const PAD = 4;
@@ -53,7 +53,7 @@ function Swatch({ area, taught }: { area: MapArea; taught: boolean }) {
         height={16}
         rx={2}
         fill={area.kind === "language" ? `url(#lm-${area.id})` : undefined}
-        className={area.kind === "dialect" ? "fill-surface-sunk stroke-border-strong" : "stroke-border-strong"}
+        className={area.kind === "dialect" ? "fill-map-land stroke-map-edge" : "stroke-map-edge"}
       />
       {taught && <circle cx={8} cy={8} r={4} className="fill-accent" />}
     </svg>
@@ -89,7 +89,7 @@ export function LanguageMap({
             <defs>
               {Object.entries(HATCH).map(([id, mark]) => (
                 <pattern key={id} id={`lm-${id}`} width={8} height={8} patternUnits="userSpaceOnUse">
-                  <rect width={8} height={8} className="fill-surface-sunk" />
+                  <rect width={8} height={8} className="fill-map-land" />
                   {mark}
                 </pattern>
               ))}
@@ -99,7 +99,7 @@ export function LanguageMap({
                 key={id}
                 d={LANGUAGE_MAP.shapes[id].d}
                 fillRule="evenodd"
-                className={id === "water" ? "fill-surface-page stroke-fg-muted" : "fill-surface-sunk stroke-fg-muted"}
+                className={id === "water" ? "fill-map-water stroke-map-edge" : "fill-map-land stroke-map-edge"}
                 strokeWidth={1}
               />
             ))}
@@ -121,7 +121,7 @@ export function LanguageMap({
                     fillRule="evenodd"
                     strokeLinejoin="round"
                     fill={area.kind === "language" && !current ? `url(#lm-${area.id})` : undefined}
-                    className={current ? "fill-accent stroke-fg-primary" : area.kind === "dialect" ? "fill-surface-sunk stroke-fg-muted" : "stroke-fg-muted"}
+                    className={current ? "fill-accent stroke-fg-primary" : area.kind === "dialect" ? "fill-map-land stroke-map-edge" : "stroke-map-edge"}
                     strokeWidth={1.25}
                   />
                 </Link>
@@ -159,33 +159,44 @@ export function LanguageMap({
         </div>
       </MapCaption>
 
-      {list && (
-        <ul className="mt-6 grid grid-cols-safe gap-x-8 border-t border-border-subtle min-[440px]:grid-cols-2 lg:grid-cols-3">
-          {MAP_AREAS.map((area) => {
-            const { name, lang } = areaName(area);
-            return (
-              <li key={area.id} className="min-w-0 border-b border-border-subtle">
-                <Link href={link(area)} aria-current={area.id === selected ? "page" : undefined} className="group flex min-h-12 items-center gap-3 py-2">
-                  <Swatch area={area} taught={area.id === taught} />
-                  <span className="min-w-0 flex-1">
-                    <span lang={lang} className={`block text-base font-semibold leading-snug ${area.id === selected ? "text-accent" : "text-fg-primary"}`}>
-                      {name}
-                    </span>
-                    <span className="block text-caption text-fg-muted">{area.id === taught ? t.taught : area.kind === "dialect" ? t.kindDialect : t.kindLanguage}</span>
-                  </span>
-                  <span aria-hidden="true" className="shrink-0 text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-fg-primary motion-reduce:transition-none">
-                    →
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {list && <MapAreaList locale={locale} t={t} selected={selected} className="mt-6 border-t border-border-subtle" />}
 
       <figcaption className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">
         {t.note} <span className="whitespace-nowrap">{t.credit}</span>
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * Every area of the map as a row a thumb can hit — Glarus is twelve pixels
+ * wide at 390. Under the map, or on its own where the page sets the map
+ * beside its title. Its swatches use the map's hatches, so it is only ever
+ * rendered on a page that draws the map.
+ */
+export function MapAreaList({ locale, t, selected, className = "" }: { locale: Locale; t: Dictionary["dialects"]["map"]; selected?: MapShapeId; className?: string }) {
+  const taught = DISPLAY.areas.find((a) => a.taught)?.id as MapShapeId | undefined;
+  return (
+    <ul className={`${className} grid grid-cols-safe gap-x-8 min-[440px]:grid-cols-2 lg:grid-cols-3`}>
+      {MAP_AREAS.map((area) => {
+        const { name, lang } = areaName(area);
+        return (
+          <li key={area.id} className="min-w-0 border-b border-border-subtle">
+            <Link href={href(locale, area.path)} aria-current={area.id === selected ? "page" : undefined} className="group flex min-h-12 items-center gap-3 py-2">
+              <Swatch area={area} taught={area.id === taught} />
+              <span className="min-w-0 flex-1">
+                <span lang={lang} className={`block text-base font-semibold leading-snug ${area.id === selected ? "text-accent" : "text-fg-primary"}`}>
+                  {name}
+                </span>
+                <span className="block text-caption text-fg-muted">{area.id === taught ? t.taught : area.kind === "dialect" ? t.kindDialect : t.kindLanguage}</span>
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-fg-primary motion-reduce:transition-none">
+                →
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

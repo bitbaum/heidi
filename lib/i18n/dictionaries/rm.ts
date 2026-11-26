@@ -3029,6 +3029,7 @@ export const rm: Dictionary = {
       other: "{n} texts legids",
     },
     mapOf: "da {total}",
+    mapStart: "{total} texts curts, ils pli simpels l’emprim",
     handover: {
       title: "Per leger",
       body: "La medema situaziun sco text, cun dumondas.",

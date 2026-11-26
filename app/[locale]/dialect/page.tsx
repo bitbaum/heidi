@@ -16,7 +16,7 @@ import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { SourceList } from "../_components/shared/source-list";
 import { DialectReader } from "../_components/dialect/dialect-reader";
-import { LanguageMap } from "../_components/dialect/language-map";
+import { LanguageMap, MapAreaList } from "../_components/dialect/language-map";
 import { DialectProfile } from "../_components/dialect/dialect-profile";
 import { DialectCompare } from "../_components/dialect/dialect-compare";
 import { DialectWhich } from "../_components/dialect/dialect-which";
@@ -68,12 +68,12 @@ export default async function DialectPage({ params }: { params: Promise<{ locale
 
   return (
     <Shell>
-      <PageHeader title={T.title} lead={T.lead} />
+      {/* The map beside the title from lg, so a 1280×900 screen opens on it;
+          its rows a thumb can hit come right after. */}
+      <PageHeader title={T.title} lead={T.lead} asideId="map" aside={<LanguageMap locale={locale} t={T.map} list={false} />} />
 
-      <section id="map" aria-label={T.map.label} className="scroll-mt-anchor pb-14 pt-8 sm:pt-10">
-        <div className="mx-auto max-w-4xl">
-          <LanguageMap locale={locale} t={T.map} />
-        </div>
+      <section aria-label={T.map.label} className="pb-14">
+        <MapAreaList locale={locale} t={T.map} />
       </section>
 
       <SectionNavLayout

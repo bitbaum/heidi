@@ -3022,6 +3022,7 @@ export const ru: Dictionary = {
       other: "Прочитано текстов: {n}",
     },
     mapOf: "из {total}",
+    mapStart: "Короткие тексты: {total}, сначала самые лёгкие",
     handover: {
       title: "Почитать",
       body: "Та же ситуация как текст, с вопросами.",

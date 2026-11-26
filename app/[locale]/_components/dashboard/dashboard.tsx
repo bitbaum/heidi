@@ -119,7 +119,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           askable={askableByScene}
           t={dict.profile.map}
           resume={dict.shell.resumeOpen}
-          reading={{ texts: SHELF.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf } }}
+          reading={{ texts: SHELF.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf, mapStart: dict.reading.mapStart, home: dict.reading.home } }}
           locale={locale}
         />
         <UsagePanel
