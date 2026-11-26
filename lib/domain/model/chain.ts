@@ -43,11 +43,27 @@ export function chainFor(pass: boolean, env: Env = process.env): Link[] {
   return pass ? [...passLinks(env), ...free] : free;
 }
 
-export function modelChain(byok: unknown, env: Env = process.env, pass = false): ModelChain {
+export function modelChain(byok: unknown, env: Env = process.env, pass = false, prefer?: unknown): ModelChain {
   const own = readByok(byok);
   const links = own.ok ? byokChain(own.config) : null;
   if (links) return { chain: links.chain, env: { ...env, ...links.env }, own: true };
-  return { chain: chainFor(pass, env), env, own: false };
+  return { chain: preferred(chainFor(pass, env), prefer), env, own: false };
+}
+
+/**
+ * The chain with the reader's chosen model tried first.
+ *
+ * The chat names its models and lets the reader pick one (the model sheet,
+ * `/models`). A pick only REORDERS: the rest of the chain still stands behind
+ * it, so a chosen model that is down or rate-limited costs a fallback, not an
+ * unanswered turn. Matched against the links this deployment actually has,
+ * so a client cannot name a model we do not run — an unknown pick is ignored.
+ */
+export function preferred<L extends { model: string }>(chain: L[], prefer: unknown): L[] {
+  if (typeof prefer !== "string" || !prefer) return chain;
+  const first = chain.filter((link) => link.model === prefer);
+  if (first.length === 0) return chain;
+  return [...first, ...chain.filter((link) => link.model !== prefer)];
 }
 
 /**

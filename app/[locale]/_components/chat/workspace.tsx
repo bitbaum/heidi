@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ChatApp, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Dictionary } from "@/lib/i18n";
@@ -9,6 +10,8 @@ import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../byok/use-byok";
+import { useChatPrefs } from "./chat-prefs";
+import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { composerOptions } from "./composer";
@@ -87,6 +90,8 @@ export function ChatWorkspace({
   // (a thread carried over from the home card), so it lists it and opens it.
   const [generation, setGeneration] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Translate or talk, and the picked model (`chat-prefs.ts`).
+  const prefs = useChatPrefs();
   // The box's text, only so the paste button knows whether it is empty.
   const [draft, setDraft] = useState("");
   const chatRef = useRef<ChatAppHandle>(null);
@@ -199,7 +204,7 @@ export function ChatWorkspace({
         }
         stopKeepsPartial={false}
         composer={{
-          ...composerOptions({ t, modelT: dict.model, locale, images: true }),
+          ...composerOptions({ t, modelT: dict.model, locale, images: true, intent: prefs.intent }),
           value: draft,
           onValueChange: setDraft,
           // The commonest first move there is: paste the line you were sent.
@@ -211,7 +216,20 @@ export function ChatWorkspace({
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
-            const m = message as HeidiMessage;
+            const m = message as HeidiMessage & { failure?: { kind?: string } };
+            // The day's free questions are used up: the way on is a pass,
+            // on the same screen (fleet AGENTS.md, "No dead ends").
+            if (m.failure?.kind === "limit") {
+              return (
+                <Link
+                  href={href(locale, "pass")}
+                  data-chat-upgrade
+                  className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page"
+                >
+                  {t.getPass}
+                </Link>
+              );
+            }
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (
@@ -231,16 +249,10 @@ export function ChatWorkspace({
           labels: threadLabels(t, dict.voice),
         }}
         headerEnd={
-          byok.ready && byok.config ? (
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              className="ck-glass min-w-0 max-w-32 gap-1.5 font-mono text-caption uppercase tracking-caps text-ok"
-            >
-              <span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-ok" />
-              <span className="min-w-0 truncate">{byok.config.model}</span>
-            </button>
-          ) : null
+          // For everybody, not only once a key is connected: with no key this
+          // was nowhere in the chat, and the only way to the sheet was
+          // through Settings. It names the model that answers (`ModelChip`).
+          byok.ready ? <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" /> : null
         }
         footnote={t.explanationsIn}
       />
@@ -252,6 +264,7 @@ export function ChatWorkspace({
       {sheetOpen && (
         <ModelSheet
           t={dict.model}
+          modelsHref={href(locale, "models")}
           current={byok.config}
           onSave={byok.save}
           onClear={byok.clear}

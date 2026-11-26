@@ -28,7 +28,43 @@ test("while passes are off, the page returns before anything that takes money", 
 });
 
 test("the search-result description does not promise a payment that is not offered", () => {
-  assert.match(page, /paymentsState\(\)\.state === "on" \? dict\.pass\.lead : dict\.pass\.auto\.lead/);
+  // `dict.pass.lead` says "you pay Heidi in Bitcoin": only while the Bitcoin rail is on.
+  assert.match(page, /payments\.state === "on" && payments\.config \? dict\.pass\.lead : dict\.pass\.auto\.lead/);
+});
+
+/**
+ * Two rails, each on or off by itself (`lib/pay/service.ts`). The page may
+ * say about a rail only what is true while that rail is on.
+ */
+test("each rail's price, button and sentence appear only for a rail that is switched on", () => {
+  const on = component.slice(component.indexOf("const planIds"));
+  // Prices and buttons are drawn from the rails the server reports, never from a list in the page.
+  assert.match(on, /payments\.rails\.flatMap/);
+  assert.match(on, /rail=\{rail\}/);
+  assert.match(on, /\{payments\.card && <p>\{a\.cardHow\}<\/p>\}/);
+  assert.match(on, /\{payments\.config && <p>\{a\.how\}<\/p>\}/);
+  // The link to OrangeCat, and everything said about Bitcoin beside it, only with the Bitcoin rail.
+  const support = on.slice(on.indexOf("{payments.config && (\n        <Section"));
+  assert.ok(support.includes('data-pay="orangecat"'));
+  assert.equal(on.split('data-pay="orangecat"').length, 2, "the OrangeCat link is drawn more than once");
+  assert.ok(on.indexOf('data-pay="orangecat"') > on.indexOf("{payments.config && (\n        <Section"), "the OrangeCat link is shown without the Bitcoin rail");
+});
+
+test("buying a pass is the one filled action; the code and the OrangeCat link are outlined", () => {
+  const on = component.slice(component.indexOf("const planIds"));
+  const link = on.slice(on.indexOf('data-pay="orangecat"'), on.indexOf("{t.button}"));
+  assert.ok(!link.includes("bg-action"), "the OrangeCat link is a filled button again");
+  const field = readFileSync(new URL("../../app/[locale]/pass/redeem-code.tsx", import.meta.url), "utf8");
+  assert.ok(!field.includes("bg-action"), "the redeem button is a filled button again");
+  const buy = readFileSync(new URL("../../app/[locale]/pass/buy-pass.tsx", import.meta.url), "utf8");
+  assert.ok(buy.includes("bg-action"));
+});
+
+test("the pay button goes where the server says: Stripe's page for francs, the invoice page for Bitcoin", () => {
+  const buy = readFileSync(new URL("../../app/[locale]/pass/buy-pass.tsx", import.meta.url), "utf8");
+  assert.match(buy, /JSON\.stringify\(\{ plan, rail, locale \}\)/);
+  assert.match(buy, /window\.location\.assign\(body\.redirect\)/);
+  assert.ok(buy.indexOf("body?.redirect") < buy.indexOf("router.push"), "a hosted page is not preferred over the invoice page");
 });
 
 /**

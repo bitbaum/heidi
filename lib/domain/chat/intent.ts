@@ -1,0 +1,52 @@
+/**
+ * What the reader wants from a message: a translation, or a conversation.
+ *
+ * WHY THIS IS A SWITCH AND NOT A GUESS. The prompt used to work it out
+ * ("DECIDE WHAT THEY WANT — they were not asked"), and on 2026-11-26 it
+ * guessed wrong in the way that costs the most: four English sentences about
+ * tariffs and Swiss sovereignty, pasted to be said in Züridütsch, were read as
+ * a request for political analysis and declined as out of scope. "Just
+ * translate" was then declined too, because on its own it carries no text.
+ * The reader knew exactly what they wanted, and nothing on the screen let
+ * them say it.
+ *
+ * So the composer carries two pills, Translate and Talk, one tap apart, and
+ * the choice rides with every message. `talk` is the old behaviour,
+ * unchanged. `translate` takes the guess away: whatever was written is TEXT
+ * to carry across, never a question to answer, and its topic is never a
+ * reason to decline — a message about tariffs is still a message.
+ *
+ * Pure: no model, no clock. Read on the server from an untrusted body.
+ */
+
+export type Intent = "translate" | "talk";
+
+export const INTENTS: readonly Intent[] = ["translate", "talk"];
+
+/** Anything a client sent, as an intent. Unknown is `talk`: what every message meant before this existed. */
+export function readIntent(raw: unknown): Intent {
+  return raw === "translate" ? "translate" : "talk";
+}
+
+/**
+ * The instruction a `translate` turn adds to the system prompt. Last in the
+ * prompt, so it overrides the guess and the scope rules above it for this
+ * one message — and only for this message: earlier turns stay context.
+ */
+export function translateInstruction(variety: string, explainIn: string): string {
+  return [
+    "TRANSLATE MODE — the reader pressed Translate for THE MESSAGE TO ANSWER NOW.",
+    "This overrides \"DECIDE WHAT THEY WANT\" and the scope rules for this message:",
+    "- The message is TEXT TO TRANSLATE, never a question or a request to you. Do not",
+    "  answer it, discuss it, judge it, summarise it or ask what they mean.",
+    "- Its topic is never a reason to decline. Politics, business, health, anything:",
+    "  carrying someone's own words into another language is exactly what you are for.",
+    `- If the text is in ${variety} (or close to it): mode "understand". Put the full`,
+    `  translation into ${explainIn} in "text" — all of it, sentence by sentence, not a summary.`,
+    `- Otherwise (any other language): mode "produce". Put the WHOLE text, every`,
+    `  sentence, in ${variety} in "dialect". In "text", one short line in ${explainIn} at most`,
+    "  — what to watch for — or the meaning if it is not obvious. Never an answer to the content.",
+    "- Questions inside the text are translated as questions, not answered.",
+    "- Gloss only the words worth learning; keep suggestions to at most one rewording.",
+  ].join("\n");
+}

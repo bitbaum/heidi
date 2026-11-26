@@ -6,6 +6,7 @@ import { ModalSheet } from "../shared/modal-sheet";
 import type { ByokConfig } from "@/lib/domain/model/byok";
 import { BYOK_PROVIDERS, findProvider, type ProviderId } from "@/lib/domain/model/providers";
 import type { Dictionary } from "@/lib/i18n";
+import { setChatPrefs, shortModel, useChatPrefs } from "../chat/chat-prefs";
 
 
 /**
@@ -41,8 +42,11 @@ export function ModelSheet({
   onSave,
   onClear,
   onClose,
+  modelsHref,
 }: {
   t: Dictionary["model"];
+  /** `/models`, where the free models are compared on what they actually did. */
+  modelsHref?: string;
   current: ByokConfig | null;
   onSave: (config: ByokConfig) => void;
   onClear: () => void;
@@ -56,8 +60,24 @@ export function ModelSheet({
   const [saved, setSaved] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const seq = useRef(0);
+  // What answers without a key, so the choice has two sides
+  // (`/api/model/free`). Asked once per opening; absent, the sheet is as it was.
+  const [free, setFree] = useState<string[]>([]);
+  useEffect(() => {
+    let gone = false;
+    fetch("/api/model/free")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { models?: unknown } | null) => {
+        if (!gone && Array.isArray(body?.models)) setFree(body.models.filter((m): m is string => typeof m === "string").slice(0, 12));
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, []);
 
   const provider = findProvider(providerId);
+  const prefs = useChatPrefs();
 
   /**
    * Ask the server to check a key — debounced, from the event that changed
@@ -143,6 +163,42 @@ export function ModelSheet({
               {t.connectedWith} {current.model}
             </span>
           </p>
+        )}
+
+        {/* The free models, as a CHOICE: tap one and it is asked first.
+            It used to be a list to read, with nothing to do with it. */}
+        {!current && free.length > 0 && (
+          <fieldset data-model-free className="mt-4 rounded-control border border-border-subtle bg-surface-page px-3 py-2 text-sm">
+            <legend className="px-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.pickTitle}</legend>
+            <p className="mb-1 leading-relaxed text-fg-secondary">{t.pickHint}</p>
+            <div role="radiogroup" aria-label={t.pickTitle} className="flex flex-col">
+              {["", ...free].map((name) => {
+                const on = prefs.model === name || (name === "" && !free.includes(prefs.model));
+                return (
+                  <button
+                    key={name || "auto"}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    data-model-pick={name || "auto"}
+                    onClick={() => setChatPrefs({ model: name })}
+                    className={`flex min-h-11 items-center gap-2 rounded-control px-2 text-left transition-colors hover:bg-surface-raised ${on ? "font-semibold text-fg-primary" : "text-fg-secondary"}`}
+                  >
+                    <span aria-hidden="true" className={`inline-block h-3 w-3 shrink-0 rounded-full border ${on ? "border-fg-primary bg-fg-primary" : "border-border-strong"}`} />
+                    <span className="min-w-0">
+                      <span className="block wrap-anywhere">{name ? shortModel(name) : t.auto}</span>
+                      {!name && <span className="block text-caption font-normal text-fg-muted">{t.autoHint}</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {modelsHref && (
+              <a href={modelsHref} className="mt-1 inline-flex min-h-11 items-center px-2 text-sm font-medium text-fg-primary underline underline-offset-4">
+                {t.compare}
+              </a>
+            )}
+          </fieldset>
         )}
 
         <div className="mt-5 flex flex-col gap-4">

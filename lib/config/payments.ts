@@ -12,6 +12,11 @@ import type { Plan } from "@bitbaum/paykit/checkout";
  * A pass also starts from a code the owner issued (`lib/pay/codes.ts`). That
  * needs nothing from this file: no price, no payee, no OrangeCat.
  *
+ * And a pass can be paid in francs, through a Stripe account, by card, TWINT
+ * or whatever else that account has switched on (`cardConfig` below). That is
+ * a second RAIL beside Bitcoin, off until its own key and its own price are
+ * set, and each rail is on or off by itself.
+ *
  * TWO THINGS HANG ON THIS FILE.
  *
  * 1. THE LINK: the button on /pass that opens the payee's public page on
@@ -98,6 +103,66 @@ export function paymentsConfig(env: Env = process.env): PaymentsConfig | null {
     ...to,
     apiKey: env.ORANGECAT_API_KEY?.trim() || null,
     webhookSecret: env.ORANGECAT_WEBHOOK_SECRET?.trim() || null,
+    plans,
+  };
+}
+
+/**
+ * PAYING IN FRANCS, off until configured.
+ *
+ *   STRIPE_SECRET_KEY        a secret or restricted key (`sk_…`, `rk_…`) that
+ *                            may write and read Checkout Sessions
+ *   HEIDI_PASS_30_CHF        price of 30 days, in francs (`12` or `12.50`)
+ *   HEIDI_PASS_365_CHF       price of 365 days, in francs (optional)
+ *   STRIPE_WEBHOOK_SECRET    the `whsec_…` secret of the endpoint that
+ *                            delivers `checkout.session.completed` to
+ *                            /api/pay/webhook/stripe (optional: without it
+ *                            the checkout page's own poll settles)
+ *   STRIPE_API_BASE          default https://api.stripe.com
+ *
+ * ON when the key and at least one price are set. Which methods a buyer is
+ * offered is not decided here or anywhere in Heidi: it is what the Stripe
+ * account has switched on in its Dashboard. TWINT appears for a price in CHF
+ * once the account has it. No card number reaches Heidi; the page is
+ * Stripe's.
+ */
+const CARD_PASSES = [
+  { id: "month", days: 30, env: "HEIDI_PASS_30_CHF" },
+  { id: "year", days: 365, env: "HEIDI_PASS_365_CHF" },
+] as const;
+
+export type CardConfig = {
+  secretKey: string;
+  webhookSecret: string | null;
+  baseUrl: string;
+  plans: Plan[];
+};
+
+/** `12`, `12.5` or `12.50` as rappen. Null for anything else, and for nothing. */
+function rappen(value: string | undefined): number | null {
+  const match = value?.trim().match(/^(\d{1,5})(?:\.(\d{1,2}))?$/);
+  if (!match) return null;
+  const amount = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+  return amount > 0 ? amount : null;
+}
+
+/** null: paying in francs is not switched on. */
+export function cardConfig(env: Env = process.env): CardConfig | null {
+  const secretKey = env.STRIPE_SECRET_KEY?.trim();
+  if (!secretKey) return null;
+  const plans: Plan[] = [];
+  for (const pass of CARD_PASSES) {
+    const amount = rappen(env[pass.env]);
+    // `providerRef` is what the line on Stripe's page is told apart by, not a
+    // Stripe object: the price is stated on every session, so there is
+    // nothing to create in the Dashboard before the first sale.
+    if (amount) plans.push({ id: pass.id, days: pass.days, price: { amount, currency: "CHF" }, providerRef: `heidi-pass-${pass.days}` });
+  }
+  if (!plans.length) return null;
+  return {
+    secretKey,
+    webhookSecret: env.STRIPE_WEBHOOK_SECRET?.trim() || null,
+    baseUrl: (env.STRIPE_API_BASE?.trim() || "https://api.stripe.com").replace(/\/+$/, ""),
     plans,
   };
 }

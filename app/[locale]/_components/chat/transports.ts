@@ -5,6 +5,7 @@ import { HEIDI_ID } from "@/lib/domain/chat/types";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Locale } from "@/lib/i18n/locales";
 import { wasUnanswered } from "./turn";
+import { noteServed, prefsPayload } from "./chat-prefs";
 
 /**
  * Where a message goes, and what comes back.
@@ -42,7 +43,7 @@ export type SendResult =
   | { status: "ok"; messages: ChatMessage[] }
   /** Heidi declined to speak. Normal in a group; not an error anywhere. */
   | { status: "silent" }
-  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" };
+  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" };
 
 export type Transport = (args: SendArgs) => Promise<SendResult>;
 
@@ -62,6 +63,8 @@ export function fromApi(rows: unknown): ChatMessage[] {
     const r = row as Record<string, unknown>;
     if (typeof r.id !== "string" || typeof r.authorId !== "string") return [];
     const answer = decodeAnswer(r.answer);
+    // Which model wrote it, for the chat's model chip.
+    if (answer?.model) noteServed(answer.model);
     return [
       {
         id: r.id,
@@ -96,11 +99,15 @@ async function readJson(res: Response): Promise<unknown> {
  * failed" (502), so reading the flag once told a visitor the product was
  * unconfigured when a vendor had merely blipped. Very different sentences.
  */
-function errorFor(status: number): SendResult {
+function errorFor(res: Response): SendResult {
+  const status = res.status;
   // 415 is the picture case — nothing within reach can read one. Its own
   // sentence, because "try again in a moment" is advice that cannot work: no
   // model in reach has eyes and none will grow them in a minute.
   if (status === 415) return { status: "error", kind: "blind" };
+  // The day's free questions are used up: "try again in a moment" would be
+  // false too. Told apart from the five-minute window by the route's header.
+  if (status === 429 && res.headers.get("x-heidi-limit") === "daily") return { status: "error", kind: "limit" };
   return { status: "error", kind: status === 503 ? "unconfigured" : "failed" };
 }
 
@@ -151,11 +158,14 @@ export function streamingDraftTransport(): Transport {
           byok,
           images,
           stream: true,
+          // Translate or talk, and the picked model — read at the moment of
+          // sending, so a tap on the switch counts for the very next message.
+          ...prefsPayload(),
         }),
         signal,
       });
 
-      if (!res.ok) return errorFor(res.status);
+      if (!res.ok) return errorFor(res);
       if (!res.body) return { status: "error", kind: "failed" };
 
       let outcome: SendResult | null = null;
@@ -178,6 +188,7 @@ export function streamingDraftTransport(): Transport {
         // older prompt is exactly what makes `a.glosses.map(...)` throw in
         // somebody's browser.
         const answer = decodeAnswer(event.answer);
+        if (answer?.model) noteServed(answer.model);
         outcome = answer
           ? {
               status: "ok",
@@ -222,11 +233,11 @@ export function savedConversationTransport(conversationId: string): Transport {
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, byok, images, locale }),
+        body: JSON.stringify({ text, byok, images, locale, ...prefsPayload() }),
         signal,
       });
 
-      if (!res.ok) return errorFor(res.status);
+      if (!res.ok) return errorFor(res);
 
       const data = (await readJson(res)) as { messages?: unknown; blind?: boolean; answered?: boolean } | null;
       // The reader's own message WAS stored (201), so this is not an error
@@ -260,7 +271,7 @@ export function groupTransport(groupId: string): Transport {
         signal,
       });
 
-      if (!res.ok) return errorFor(res.status);
+      if (!res.ok) return errorFor(res);
 
       const data = (await readJson(res)) as { messages?: unknown } | null;
       return { status: "ok", messages: fromApi(data?.messages) };

@@ -13,9 +13,9 @@ import { soloThread } from "../../../../../lib/domain/chat/thread.ts";
 import { respondInThread } from "../../../../../lib/domain/chat/respond.ts";
 import { MAX_IMAGES, readImage } from "../../../../../lib/domain/chat/image.ts";
 import { HEIDI_ID } from "../../../../../lib/domain/chat/types.ts";
-import { redact } from "../../../../../lib/domain/model/byok.ts";
+import { readByok, redact } from "../../../../../lib/domain/model/byok.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../../lib/i18n/locales.ts";
-import { allow, conversationMessage, conversationMessageWithPass, tooMany } from "../../../../../lib/domain/limits.ts";
+import { allow, allowToday, conversationMessage, conversationMessageWithPass, dailyLimitReached, tooMany } from "../../../../../lib/domain/limits.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
 import { hasPass } from "../../../../../lib/pay/service.ts";
@@ -62,7 +62,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Could not read that request." }, { status: 400 });
   }
 
-  const { text, byok, images, locale: asked } = (body ?? {}) as {
+  const { text, byok, images, locale: asked, intent, prefer } = (body ?? {}) as {
+    intent?: unknown;
+    prefer?: unknown;
     text?: unknown;
     byok?: unknown;
     images?: unknown;
@@ -72,6 +74,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!checked.ok) {
     return Response.json({ error: `That message is ${checked.problem.replace("-", " ")}.` }, { status: 400 });
   }
+
+  // The day's allowance of free turns, counted with `/api/chat`'s (`allowToday`).
+  const spent = await allowToday(request, { pass, ownKey: readByok(byok).ok, actorId: who.actorId });
+  if (spent) return dailyLimitReached(spent);
 
   const room = mayAppend(await countMessages(conversation.id));
   if (!room.ok) return Response.json({ error: room.problem }, { status: 409 });
@@ -125,6 +131,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       // A pass holder's turn tries the pass model first; see `/api/chat`.
       pass,
       pictures,
+      // Translate or talk, and the reader's model pick; checked in respond.
+      intent,
+      prefer,
       signal: request.signal,
     });
 

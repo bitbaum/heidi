@@ -369,17 +369,23 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
-    // Only when the person buys a pass or redeems a code: the invoice Heidi
-    // asked OrangeCat for, its amount and whether it was paid, and when the
-    // pass ends. No wallet, no payment detail: the money goes from the
-    // buyer's wallet to Heidi's through OrangeCat, which is told nothing
-    // about the Heidi account. A redeemed code records who redeemed it and
-    // when (`pass_codes`); OrangeCat hears nothing of a code.
+    // Only when the person buys a pass or redeems a code: the checkout Heidi
+    // asked the payment provider for, its amount and whether it was paid,
+    // and when the pass ends. No wallet, no card, no payment detail.
+    //
+    // In Bitcoin the money goes from the buyer's wallet to Heidi's through
+    // OrangeCat. In francs the buyer pays on Stripe's own page, and what they
+    // type there (card, TWINT, address) is Stripe's, never Heidi's. Neither
+    // provider is told anything about the Heidi account: Stripe gets no
+    // `client_reference_id` (`sendReference: false` in `lib/pay/service.ts`).
+    // Both are named as possible recipients whether or not their rail is
+    // switched on, as the model vendors are. A redeemed code records who
+    // redeemed it and when (`pass_codes`); no provider hears of a code.
     id: "passPayments",
     place: "server",
     where: "pay_checkouts · entitlements · pass_codes",
     leavesDevice: true,
-    recipients: ["OrangeCat"],
+    recipients: ["OrangeCat", "Stripe"],
   },
   /**
    * «Sag mir Bescheid» on `/languages`: an address, the language wished for,
@@ -519,6 +525,18 @@ export const FLOWS: readonly Flow[] = [
     id: "openChat",
     place: "device",
     where: "localStorage · heidi.chat.open.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  /**
+   * Translate or talk, and the free model picked in the chat. Both ride with
+   * each message to /api/chat — as words, not as anything about the reader —
+   * so the store itself never leaves the device.
+   */
+  {
+    id: "chatPrefs",
+    place: "device",
+    where: "localStorage · heidi.chat.prefs.v1",
     leavesDevice: false,
     recipients: [],
   },

@@ -13,6 +13,8 @@ import { LOCALE_TAGS } from "@/lib/i18n/locales";
 import type { Dictionary } from "@/lib/i18n";
 import { MAX_BYTES, MAX_EDGE, MAX_IMAGES } from "@/lib/domain/chat/image";
 import { PasteButton } from "./paste-button";
+import { setChatPrefs, useChatPrefs } from "./chat-prefs";
+import { readIntent, type Intent } from "@/lib/domain/chat/intent";
 
 /** Heidi's server leg for the microphone: one model, behind the dictation limit. */
 const TRANSCRIBE_URL = "/api/transcribe";
@@ -59,6 +61,7 @@ export function Composer({
   sticky,
   inputRef,
   autoFocus,
+  intents = false,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -80,7 +83,13 @@ export function Composer({
   sticky?: boolean;
   inputRef?: RefObject<HTMLTextAreaElement | null>;
   autoFocus?: boolean;
+  /**
+   * Show the Translate / Talk pills (`intentModes`). Only where the message
+   * goes to Heidi alone: in a group the switch would mean nothing.
+   */
+  intents?: boolean;
 }) {
+  const prefs = useChatPrefs();
   return (
     <div
       // Sticky only where there IS something to scroll past. In an empty
@@ -94,7 +103,7 @@ export function Composer({
         placeholder={placeholder}
         sending={busy}
         onStop={onStop}
-        {...composerOptions({ t, modelT, locale, images, dictation })}
+        {...composerOptions({ t, modelT, locale, images, dictation, intent: intents ? prefs.intent : undefined })}
         // The commonest first move there is: paste the line you were sent.
         tools={<PasteButton label={t.paste} value={value} onPaste={onChange} />}
         footer={footer}
@@ -117,13 +126,16 @@ export function composerOptions({
   locale,
   images,
   dictation = true,
+  intent,
 }: {
   t: Dictionary["chat"];
   modelT: Dictionary["model"];
   locale: Locale;
   images: boolean;
   dictation?: boolean;
-}): Pick<ComposerProps, "ariaLabel" | "attach" | "attachmentOnlyText" | "voice" | "labels"> {
+  /** The current Translate / Talk choice; given, the pills are shown. */
+  intent?: Intent;
+}): Pick<ComposerProps, "ariaLabel" | "attach" | "attachmentOnlyText" | "voice" | "labels" | "modes" | "mode" | "onModeChange"> {
   const labels: ComposerLabelOverrides = {
     send: t.send,
     stop: t.stop,
@@ -147,6 +159,23 @@ export function composerOptions({
     attachmentOnlyText: images ? t.exampleUnderstand : undefined,
     voice: dictation ? micVoice(locale) : false,
     labels,
+    ...(intent ? intentModes(t, intent) : {}),
+  };
+}
+
+/**
+ * Translate or talk: two pills in the box, one tap apart (chatkit's
+ * `modes`). The reason it exists is in `lib/domain/chat/intent.ts`. The
+ * choice is remembered (`chat-prefs.ts`) and rides with every message.
+ */
+export function intentModes(t: Dictionary["chat"], intent: Intent) {
+  return {
+    modes: [
+      { id: "translate", label: t.intentTranslate, hint: t.intentTranslateHint },
+      { id: "talk", label: t.intentTalk, hint: t.intentTalkHint },
+    ],
+    mode: intent,
+    onModeChange: (id: string) => setChatPrefs({ intent: readIntent(id) }),
   };
 }
 

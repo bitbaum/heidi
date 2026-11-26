@@ -141,7 +141,9 @@ export function useConversation({
       if (result.status === "silent") return;
 
       const message =
-        result.kind === "unconfigured"
+        result.kind === "limit"
+          ? t.dailyLimit
+          : result.kind === "unconfigured"
           ? t.notConfigured
           : result.kind === "unreachable"
             ? t.unreachable
@@ -157,7 +159,7 @@ export function useConversation({
         { id: localId("err"), authorId: HEIDI_ID, body: "", createdAt: new Date().toISOString(), error: message },
       ]);
     },
-    [byok, locale, me, messages, t.cannotSeePicture, t.failed, t.notConfigured, t.stopped, t.unreachable, transport],
+    [byok, locale, me, messages, t.cannotSeePicture, t.dailyLimit, t.failed, t.notConfigured, t.stopped, t.unreachable, transport],
   );
 
   const send = useCallback((text: string, images: string[] = []) => void run(text, images), [run]);

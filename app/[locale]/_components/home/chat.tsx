@@ -139,6 +139,7 @@ export function Chat({
           )}
 
           <Composer
+            intents
             value={chat.input}
             onChange={chat.setInput}
             onSend={chat.send}

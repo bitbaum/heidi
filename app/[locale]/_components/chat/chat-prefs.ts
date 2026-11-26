@@ -1,0 +1,86 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { createBrowserStore, useBrowserStore } from "@/lib/browser/store";
+import { readIntent, type Intent } from "@/lib/domain/chat/intent";
+
+/**
+ * Translate or talk, and which free model answers — the two choices the chat
+ * now puts one tap away (`lib/domain/chat/intent.ts` for why).
+ *
+ * One small store rather than props threaded through every surface: the dock,
+ * the full chat and the home card all send through `transports.ts`, which
+ * reads it at the moment of sending, and every switch that shows it
+ * subscribes here. Pick Translate in the dock and the full chat opens on
+ * Translate too.
+ *
+ * Declared on the privacy page (`chatPrefs`).
+ */
+export type ChatPrefs = {
+  intent: Intent;
+  /** A free model id from `/api/model/free`, or "" for the deployment's own order. */
+  model: string;
+};
+
+const DEFAULT: ChatPrefs = { intent: "talk", model: "" };
+
+const store = createBrowserStore<ChatPrefs>("heidi.chat.prefs.v1", (raw) => {
+  try {
+    const parsed = JSON.parse(raw) as Partial<ChatPrefs> | null;
+    return {
+      intent: readIntent(parsed?.intent),
+      model: typeof parsed?.model === "string" ? parsed.model.slice(0, 200) : "",
+    };
+  } catch {
+    return null;
+  }
+});
+
+/** What the next message is sent with. */
+export function readChatPrefs(): ChatPrefs {
+  return store.read() ?? DEFAULT;
+}
+
+export function setChatPrefs(next: Partial<ChatPrefs>): void {
+  store.write({ ...readChatPrefs(), ...next });
+}
+
+export function useChatPrefs(): ChatPrefs {
+  return useBrowserStore(store) ?? DEFAULT;
+}
+
+/** The fields every chat request carries. */
+export function prefsPayload(): { intent: Intent; prefer?: string } {
+  const prefs = readChatPrefs();
+  return prefs.model ? { intent: prefs.intent, prefer: prefs.model } : { intent: prefs.intent };
+}
+
+/**
+ * The model that wrote the last answer on this page, so the chip can name
+ * who actually answered even on Automatic. Memory only: it is a fact about
+ * this page's last turn, not a preference, and is not stored.
+ */
+let lastServed = "";
+const servedListeners = new Set<() => void>();
+
+export function noteServed(model: string): void {
+  if (!model || model === "unknown" || model === lastServed) return;
+  lastServed = model;
+  for (const l of servedListeners) l();
+}
+
+export function useLastServed(): string {
+  return useSyncExternalStore(
+    (l) => {
+      servedListeners.add(l);
+      return () => servedListeners.delete(l);
+    },
+    () => lastServed,
+    () => "",
+  );
+}
+
+/** A model id as a person reads it: «meta-llama/llama-3.3-70b-instruct:free» → «llama-3.3-70b-instruct». */
+export function shortModel(id: string): string {
+  return id.split("/").pop()?.replace(/:free$/, "") ?? id;
+}
