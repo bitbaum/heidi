@@ -28,13 +28,13 @@ import type { ExerciseKind, Material } from "./kind.ts";
  */
 
 /** Every sentence pair the material holds, wherever it lives. */
-function corpus(pack: VarietyPack, situations: readonly SituationPack[]): { target: string; bridge: string }[] {
-  const out: { target: string; bridge: string }[] = [];
+function corpus(pack: VarietyPack, situations: readonly SituationPack[]): { target: string; bridge: string; scene?: string }[] {
+  const out: { target: string; bridge: string; scene?: string }[] = [];
 
   // Scene lines first: they are the most numerous and the most real.
   for (const domain of situations) {
     for (const scene of domain.situations) {
-      for (const phrase of scene.phrases) out.push({ target: phrase.target, bridge: phrase.bridge });
+      for (const phrase of scene.phrases) out.push({ target: phrase.target, bridge: phrase.bridge, scene: scene.id });
     }
   }
   for (const topic of pack.grammar ?? []) {
@@ -123,6 +123,7 @@ export function pickItems(pack: VarietyPack, situations: readonly SituationPack[
         bridge: sentence.bridge,
         options,
         answer,
+        ...(sentence.scene ? { scene: sentence.scene } : {}),
         source: { kind: "word", word, group: entry.group },
       });
       made += 1;

@@ -5,6 +5,7 @@ import { decodeMemory } from "../domain/practice/memory.ts";
 import { decodeModel } from "../domain/practice/model.ts";
 import { decodeSaved } from "../domain/practice/resume.ts";
 import { decodeSavedTest } from "../domain/practice/test-run.ts";
+import { decodeRun } from "../domain/situations/run.ts";
 
 /**
  * The practice stores, created ONCE.
@@ -41,3 +42,10 @@ export const testStore = createCourseStore("test", decodeSavedTest);
 
 /** The learner's own setting for how hard new questions are. This device only. */
 export const difficultyStore = createCourseStore("difficulty", decodeDifficulty);
+
+/**
+ * The guided run of a situation in progress (`lib/domain/situations/run.ts`).
+ * One at a time, like the sitting: opening a run of another situation replaces
+ * it. Only the place in the run; the answers are in `modelStore`.
+ */
+export const runStore = createCourseStore("run", decodeRun);

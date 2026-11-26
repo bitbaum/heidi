@@ -112,7 +112,56 @@ export type Phrase = {
    * ours, and `Provenance` is where we say who has checked the arrangement.
    */
   source: string;
+  /**
+   * WHO SAYS THE LINE, AND TO WHOM — only when the default is wrong.
+   *
+   * The default is `direction` read as people (`lines.ts`): a `say` line is
+   * the learner speaking to the other person, a `hear` line the other person
+   * speaking to the learner. That is the definition of the two directions, so
+   * it holds for every line without anybody writing it down. A scene where a
+   * third person speaks would set these; none does today, and no field is
+   * filled in to look complete.
+   */
+  speaker?: Role;
+  addressee?: Role;
+  /**
+   * Whether the line addresses its listener as «Sie» or as «du».
+   *
+   * Read from the line itself where the line says it (`registerOf`): a polite
+   * «Sie», «Ihne» in the target, a «du», «dir» in the bridge. Most lines say
+   * neither («S Wasser isch z chalt.») and have no register. Set here only to
+   * correct the reading for a line where the words mislead.
+   */
+  register?: Register;
+  /**
+   * The line of this scene that this one is a reply to, as its index.
+   *
+   * Normally not written here: the pairs come from the reply questions, each
+   * of which already states "to this line, that one is the fitting reply"
+   * (`turnPairs`). A second copy on the line would be the copy that drifts.
+   */
+  answers?: number;
+  /**
+   * Whether a speaker of the variety has read THIS line.
+   *
+   * Absent means "as the pack": `Provenance.nativeReviewed`, which is false
+   * for every pack today. It exists per line so that a review can arrive scene
+   * by scene and the page can say exactly how far it has got.
+   */
+  reviewed?: boolean;
 };
+
+/**
+ * Who speaks in a scene. Two people, because that is all `direction` knows:
+ * the learner, and whoever the learner is talking with. Who that is — a
+ * colleague, a resident, the person at the till — is said in the scene's prose
+ * in the dictionaries and is not data per line.
+ */
+export const ROLES = ["learner", "other"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const REGISTERS = ["formal", "informal"] as const;
+export type Register = (typeof REGISTERS)[number];
 
 /**
  * Whether a human who speaks this variety has read the pack.
@@ -182,6 +231,17 @@ export type Situation = {
    * rather than lines threaded between the old ones.
    */
   phrases: readonly Phrase[];
+  /**
+   * Where each beat after the first begins, as line indexes, ascending.
+   *
+   * A beat is a group of lines that belong to one stretch of the moment. The
+   * only boundary this data can state honestly is the one in its own history:
+   * the scenes written as ten lines and later deepened carry `[10]`, because
+   * the second ten were appended as "a second beat after the first" (see
+   * `phrases`). A scene written in one piece has no boundary anybody recorded,
+   * so it has no entry here and is one beat.
+   */
+  beats?: readonly number[];
 };
 
 export type SituationPack = {

@@ -183,16 +183,19 @@ describe("consecutive questions and consecutive sittings differ", () => {
   });
 });
 
-describe("the situations next to the chosen one", () => {
-  const next = adjacentPool({ kind: "scene", id: "apero" });
+describe("questions from outside the scope", () => {
+  // What a caller MAY pass as `beyond`: here, the questions of two other scenes.
+  const own = new Set(APERO.map((item) => item.id));
+  const next = sittingPool({ kind: "scenes", id: "small-talk,at-work" }).filter((item) => !own.has(item.id));
 
-  test("are other scenes, never the scope's own questions, and only for scenes", () => {
-    assert.ok(next.length > 0);
-    const own = new Set(APERO.map((item) => item.id));
-    assert.ok(next.every((item) => !own.has(item.id)));
-    assert.ok(next.some((item) => item.source.kind === "situation" && item.source.scene !== "apero"));
+  test("a sitting on a scene is given none: it asks about the scene it was opened on", () => {
+    // The regression: a quarter of "practise the handover" came from the other
+    // care scenes, so a learner met a line from a situation they had not opened.
+    for (const id of ["apero", "handover", "shopping"]) assert.deepEqual(adjacentPool({ kind: "scene", id }), [], id);
+    assert.deepEqual(adjacentPool({ kind: "scenes", id: "apero,handover" }), []);
     assert.deepEqual(adjacentPool({ kind: "topic", id: "articles" }), []);
     assert.deepEqual(adjacentPool({ kind: "all" }), []);
+    assert.ok(next.length > 0);
   });
 
   test("take a quarter of the sitting while the scope has new questions, and more when it has none", () => {

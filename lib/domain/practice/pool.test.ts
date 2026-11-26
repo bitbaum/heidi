@@ -24,6 +24,32 @@ test("a scene's sitting asks its sentences AND the words said in it", () => {
   }
 });
 
+test("a scene's sitting never asks about a line of another scene", () => {
+  // THE REGRESSION. «nöd» is said in the handover, its gap question is cut
+  // into «Händ Sie s ____ chliiner?», and so "practise the handover" asked
+  // about a line from the till. The word is still asked — by a question that
+  // quotes no other scene.
+  const every = sittingPool({ kind: "all" });
+  assert.ok(every.some((i) => i.kind === "pick" && i.scene === "shopping"), "the pack no longer cuts a gap into a shopping line: this test proves nothing");
+  for (const scene of SCENES) {
+    const pool = sittingPool({ kind: "scene", id: scene.id });
+    for (const item of pool) {
+      if (item.source.kind === "situation") assert.equal(item.source.scene, scene.id, item.id);
+      if (item.kind === "pick") assert.ok(item.scene === undefined || item.scene === scene.id, `${scene.id} asks ${item.id}, cut into a line of ${item.scene}`);
+    }
+    // A gap question that quotes a scene says which, and the line is really that scene's.
+    for (const item of pool) {
+      if (item.kind !== "pick" || !item.scene) continue;
+      const word = item.options[item.answer]!;
+      assert.ok(scene.phrases.some((p) => p.bridge === item.bridge && saysWord(p.target, word)), item.id);
+    }
+  }
+  const handoverPool = sittingPool({ kind: "scene", id: "handover" });
+  assert.ok(handoverPool.some((i) => i.source.kind === "word" && i.source.word === "nöd"), "«nöd» is still asked in the handover");
+  const both = sittingPool({ kind: "scenes", id: "handover,shopping" });
+  assert.ok(both.some((i) => i.kind === "pick" && i.scene === "shopping"), "two chosen scenes may quote either");
+});
+
 test("other scopes are exactly their scope", () => {
   const topic = { kind: "topic", id: "am-progressive" } as const;
   assert.equal(sittingPool(topic).length, itemsInScope(sittingPool({ kind: "all" }), topic).length);
