@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-26 (6)
+
+- Measured live after #369, 8 messages: 4 answered. Three Talk messages failed in under a second (every free model rate-limited), one Translate was declined by the last fallback. A Heidi request is ~6,300 tokens of system prompt plus history and a 2,400-token reply budget, against 8,000 tokens per model per minute on the free tier.
+- Translate leaves out the visual-block instructions (~1,200 tokens it never uses), and hands the reader's message over as a quoted text to translate, so a weak fallback cannot take it for a question.
+- Every model skipped on the way to an answer is recorded with why (too slow, rate-limited, empty, error), logged, and shown on `/models` with how often each model answers.
+- Fixed: `/models` counted answers under the served id (`groq/openai/gpt-oss-120b`) while listing the chain's (`openai/gpt-oss-120b`), so no answer reached its model's row.
+
 ## 2026-11-26 (5)
 
 - Translate: shorter replies (the translation, at most two glosses, no rewordings or reply chips). Measured live after #368: a translation took 2 s, 40 s or failed after 94 s, while the same message on Talk answered in about 2 s every time.

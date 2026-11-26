@@ -411,6 +411,14 @@ export const gsw: Dictionary = {
     answeredBy: "Zletscht gantwortet:",
     page: {
       title: "Modell",
+      reliable: "Antwortet",
+      lastFailure: "Zletscht usgfalle",
+      kinds: {
+        timeout: "z langsam",
+        busy: "usglaschtet",
+        empty: "läär Antwort",
+        error: "Fähler",
+      },
       lead: "Weli Modell für d Heidi antworted, und wie guet si da würkli sind. Gmässe a jedere Antwort, nöd gschätzt.",
       live: "Sit em letschte Neustart",
       stored: "Gspeichereti Antworte, letschti 30 Täg",

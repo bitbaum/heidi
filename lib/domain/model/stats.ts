@@ -21,7 +21,33 @@
 
 export type ModelTurn = { model: string; cleanFirstTry: boolean; retried: boolean; ms: number };
 
-type Row = { answers: number; clean: number; retried: number; times: number[] };
+type Row = { answers: number; clean: number; retried: number; times: number[]; failures: number; lastFailure: FailureKind | null };
+
+/**
+ * Why a model was skipped on the way to an answer (ai-kit `onLinkFailure`).
+ * A reader picking a model needs "it times out" or "it is rate-limited", not
+ * the vendor's prose: the kind only, never the message, which can echo a key.
+ */
+export type FailureKind = "timeout" | "busy" | "empty" | "error";
+
+export function failureKind(error: { message?: string; status?: number; kind?: string }): FailureKind {
+  if (error.status === 429 || error.kind) return "busy";
+  const message = (error.message ?? "").toLowerCase();
+  if (/timeout|timed out|abort/.test(message)) return "timeout";
+  if (/empty/.test(message)) return "empty";
+  return "error";
+}
+
+const fresh = (): Row => ({ answers: 0, clean: 0, retried: 0, times: [], failures: 0, lastFailure: null });
+
+/** A model that was tried and skipped this turn. */
+export function recordFailure(model: string, kind: FailureKind): void {
+  if (!model) return;
+  const row = rows.get(model) ?? fresh();
+  row.failures += 1;
+  row.lastFailure = kind;
+  rows.set(model, row);
+}
 
 /** Enough samples for a stable median without the array growing forever. */
 const MAX_TIMES = 200;
@@ -29,9 +55,21 @@ const MAX_TIMES = 200;
 const rows = new Map<string, Row>();
 let since = Date.now();
 
+/**
+ * The model a served id names. ai-kit reports the link that answered as
+ * `provider/model` («groq/openai/gpt-oss-120b») while the chain lists
+ * models alone; counted under the first, no answer ever reached its row on
+ * `/models`.
+ */
+export function modelOf(served: string): string {
+  const slash = served.indexOf("/");
+  return slash > 0 && served.indexOf("/", slash + 1) > 0 ? served.slice(slash + 1) : served;
+}
+
 export function recordTurn(turn: ModelTurn): void {
   if (!turn.model || turn.model === "unknown") return;
-  const row = rows.get(turn.model) ?? { answers: 0, clean: 0, retried: 0, times: [] };
+  turn = { ...turn, model: modelOf(turn.model) };
+  const row = rows.get(turn.model) ?? fresh();
   row.answers += 1;
   if (turn.cleanFirstTry) row.clean += 1;
   if (turn.retried) row.retried += 1;
@@ -40,7 +78,18 @@ export function recordTurn(turn: ModelTurn): void {
   rows.set(turn.model, row);
 }
 
-export type ModelStat = { model: string; answers: number; cleanRate: number; retried: number; medianMs: number | null };
+export type ModelStat = {
+  model: string;
+  answers: number;
+  cleanRate: number;
+  retried: number;
+  medianMs: number | null;
+  /** Times it was tried and skipped (timed out, rate-limited, empty, error). */
+  failures: number;
+  /** Of every time it was tried, how often it answered. Null before it was tried. */
+  reliability: number | null;
+  lastFailure: FailureKind | null;
+};
 
 function median(values: number[]): number | null {
   if (values.length === 0) return null;
@@ -58,6 +107,9 @@ export function modelStats(): { since: number; models: ModelStat[] } {
       cleanRate: r.answers ? r.clean / r.answers : 0,
       retried: r.retried,
       medianMs: median(r.times),
+      failures: r.failures,
+      reliability: r.answers + r.failures ? r.answers / (r.answers + r.failures) : null,
+      lastFailure: r.lastFailure,
     })),
   };
 }

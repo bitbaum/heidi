@@ -388,6 +388,14 @@ export const it: Dictionary = {
     answeredBy: "Ultima risposta da:",
     page: {
       title: "Modelli",
+      reliable: "Risponde",
+      lastFailure: "Ultimo guasto",
+      kinds: {
+        timeout: "troppo lento",
+        busy: "sovraccarico",
+        empty: "risposta vuota",
+        error: "errore",
+      },
       lead: "Quali modelli rispondono per Heidi, e come se la cavano davvero qui. Misurato su ogni risposta, non stimato.",
       live: "Dall'ultimo riavvio",
       stored: "Risposte salvate, ultimi 30 giorni",

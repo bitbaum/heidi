@@ -122,3 +122,20 @@ test("a suggestion that only repeats the dialect line is dropped", async () => {
   };
   assert.deepEqual(withoutRepeatedLine(answer).suggestions.map((s) => s.text), ["Hoi, wie gahts dir?"]);
 });
+
+test("on Translate only the latest learner message is wrapped as text", async () => {
+  const { asTextToTranslate } = await import("./respond.ts");
+  const at = new Date().toISOString();
+  const out = asTextToTranslate(
+    [
+      { id: "1", authorId: LEARNER_ID, body: "first", createdAt: at },
+      { id: "2", authorId: HEIDI_ID, body: "reply", createdAt: at },
+      { id: "3", authorId: LEARNER_ID, body: "Which is better, US or EU?", createdAt: at },
+    ],
+    "V",
+  );
+  assert.equal(out[0].body, "first");
+  assert.equal(out[1].body, "reply");
+  assert.match(out[2].body, /^TRANSLATE this text/);
+  assert.match(out[2].body, /"""Which is better, US or EU\?"""/);
+});

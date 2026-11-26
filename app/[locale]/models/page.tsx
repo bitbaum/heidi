@@ -127,6 +127,8 @@ function Numbers({
           <dd className="m-0 text-fg-primary">
             {t.answers} {live.answers} · {t.clean} {percent.format(live.cleanRate)} · {t.retried} {live.retried}
             {live.medianMs !== null && ` · ${t.speed} ${seconds.format(live.medianMs / 1000)}`}
+            {live.reliability !== null && ` · ${t.reliable} ${percent.format(live.reliability)}`}
+            {live.lastFailure && ` · ${t.lastFailure}: ${t.kinds[live.lastFailure]}`}
           </dd>
         </dl>
       )}
