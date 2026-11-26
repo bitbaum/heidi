@@ -100,12 +100,14 @@ export function fromRows(rows: unknown): HeidiMessage[] {
 }
 
 /** Why a turn brought no answer, as the four sentences the reader can act on. */
-export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind";
+export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit";
 
 export function failureSentence(
   kind: FailureKind,
-  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string },
+  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string },
 ): string {
+  // The day's free questions are used up. The thread's footer links the pass.
+  if (kind === "limit") return t.dailyLimit;
   // `blind` has its own sentence: `failed` says "try again in a moment",
   // which cannot work when nothing in reach has eyes.
   if (kind === "unconfigured") return t.notConfigured;

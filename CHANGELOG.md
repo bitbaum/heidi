@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-26 (2)
+
+- Pay in francs: a pass can be paid in Swiss francs, by card or TWINT on Stripe's payment page, through `@bitbaum/paykit`'s new Stripe provider. Off until a Stripe key and a franc price are set; `/owner/payments` lists what is missing.
+- Pass page: one card per pass with a price and a button per way of paying; buying is the one filled button. A failed invoice no longer prints a technical message.
+- Chat: a «Model» button at the top for everyone; the model sheet names the free models that answer without a key.
+- A daily allowance of 100 free questions (configurable), three times as many with a pass, none with an own key; when used up, the chat links the pass.
+
 ## 2026-11-26
 
 - Pass codes: a pass can start from a code. Whoever runs Heidi issues one code per person, each person redeems theirs on the pass page, and a code adds its days to the end of a running pass. The page takes a code whether or not passes are sold for Bitcoin.

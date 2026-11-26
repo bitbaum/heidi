@@ -60,7 +60,7 @@
           "symbols": ["extendEntitlement"]
         }
       ],
-      "note": "Passes paid in Bitcoin to Heidi's OrangeCat project. The provider, the webhook signature, the entitlement arithmetic and once-only settlement are the package's; Heidi owns config (lib/config/payments.ts), storage and words. Pass codes (lib/pay/codes.ts) grant through the package's extendEntitlement; issuing and redeeming a code moves no money and asks no provider, so it is Heidi's until a second product needs it."
+      "note": "Passes paid in Bitcoin to Heidi's OrangeCat project. The provider, the webhook signature, the entitlement arithmetic and once-only settlement are the package's; Heidi owns config (lib/config/payments.ts), storage and words. Pass codes (lib/pay/codes.ts) grant through the package's extendEntitlement; issuing and redeeming a code moves no money and asks no provider, so it is Heidi's until a second product needs it. Paying in francs is paykit's stripeProvider, added to the package in bitbaum/paykit#19 (0.4.0); lib/pay/stripe-provider.ts is a byte-for-byte copy of it until 0.4.0 is on the registry, and lib/pay/stripe-provider.test.ts fails the day the package has it, to say the copy must go."
     },
     "design": {
       "package": "@bitbaum/design-tokens",

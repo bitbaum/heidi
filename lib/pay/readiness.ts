@@ -1,0 +1,124 @@
+import { cardConfig, paymentsConfig } from "../config/payments.ts";
+import { SITE_URL } from "../config/site.ts";
+import { dbConfigured } from "../db/index.ts";
+import { passModelConfigured } from "../domain/model/pass-model.ts";
+import { ownerConfigured } from "../domain/owner/gate.ts";
+
+/**
+ * What it takes to switch each way of paying on, read from the running
+ * server: the owner's checklist on `/owner/payments`.
+ *
+ * NAMES, NEVER VALUES. Each line says whether a variable is set and nothing
+ * about what it is set to: the page is the owner's, and it is still a page.
+ *
+ * Every step that is not a variable (a Stripe account, TWINT switched on in
+ * it, a webhook endpoint registered there) is written as the thing to do,
+ * with the address to paste, because those are done on the provider's site
+ * and this server cannot see them.
+ */
+
+type Env = Record<string, string | undefined>;
+
+export type Check = { name: string; set: boolean; optional?: boolean; note: string };
+
+export type Rail = {
+  id: "card" | "bitcoin" | "codes" | "model";
+  title: string;
+  on: boolean;
+  /** One sentence: what is sold, or what is missing. */
+  summary: string;
+  checks: Check[];
+  /** Done on the provider's site; this server cannot see them. */
+  steps: string[];
+};
+
+const has = (env: Env, name: string) => Boolean(env[name]?.trim());
+
+export function readiness(env: Env = process.env): { database: boolean; rails: Rail[] } {
+  const database = dbConfigured();
+  const card = cardConfig(env);
+  const bitcoin = paymentsConfig(env);
+  const stripeHook = `${SITE_URL}/api/pay/webhook/stripe`;
+  const orangecatHook = `${SITE_URL}/api/pay/webhook`;
+
+  return {
+    database,
+    rails: [
+      {
+        id: "card",
+        title: "Francs: card, TWINT, wallets (Stripe)",
+        on: database && card !== null,
+        summary: card
+          ? `On. ${card.plans.map((p) => `${p.days} days for CHF ${(p.price.amount / 100).toFixed(2)}`).join(", ")}.`
+          : "Off until a Stripe key and at least one franc price are set.",
+        checks: [
+          { name: "STRIPE_SECRET_KEY", set: has(env, "STRIPE_SECRET_KEY"), note: "Secret or restricted key; it may write and read Checkout Sessions." },
+          { name: "HEIDI_PASS_30_CHF", set: has(env, "HEIDI_PASS_30_CHF"), note: "Price of 30 days in francs, e.g. 12 or 12.50." },
+          { name: "HEIDI_PASS_365_CHF", set: has(env, "HEIDI_PASS_365_CHF"), optional: true, note: "Price of 365 days in francs." },
+          {
+            name: "STRIPE_WEBHOOK_SECRET",
+            set: has(env, "STRIPE_WEBHOOK_SECRET"),
+            optional: true,
+            note: "The endpoint's whsec_… secret. Without it a pass starts when the buyer is back on Heidi's page, not before.",
+          },
+        ],
+        steps: [
+          "Open a Stripe account for the business that receives the money, and finish its verification.",
+          "In Stripe: Settings → Payments → Payment methods, switch on TWINT (and any other method). Heidi offers whatever is on there for a price in CHF.",
+          `In Stripe: Developers → Webhooks, add the endpoint ${stripeHook} for the events checkout.session.completed and checkout.session.async_payment_succeeded.`,
+        ],
+      },
+      {
+        id: "bitcoin",
+        title: "Bitcoin (OrangeCat)",
+        on: database && bitcoin !== null,
+        summary: bitcoin
+          ? `On. ${bitcoin.plans.map((p) => `${p.days} days for ${p.price.amount.toLocaleString("en")} sats`).join(", ")}.`
+          : "Off until at least one price in sats is set.",
+        checks: [
+          { name: "HEIDI_PASS_30_SATS", set: has(env, "HEIDI_PASS_30_SATS"), note: "Price of 30 days in whole sats." },
+          { name: "HEIDI_PASS_365_SATS", set: has(env, "HEIDI_PASS_365_SATS"), optional: true, note: "Price of 365 days in whole sats." },
+          { name: "ORANGECAT_API_KEY", set: has(env, "ORANGECAT_API_KEY"), optional: true, note: "An ock_… key with payments.write and payments.read." },
+          {
+            name: "ORANGECAT_WEBHOOK_SECRET",
+            set: has(env, "ORANGECAT_WEBHOOK_SECRET"),
+            optional: true,
+            note: "The endpoint's ock_whk_… secret. Without it the invoice page's own poll starts the pass.",
+          },
+        ],
+        steps: [
+          "Connect a Bitcoin wallet to Heidi's project on OrangeCat.",
+          `On OrangeCat, register the webhook ${orangecatHook} for payment.settled.`,
+        ],
+      },
+      {
+        id: "codes",
+        title: "Pass codes (for organisations, any payment)",
+        on: database && ownerConfigured(),
+        summary: ownerConfigured() ? "On. Issue codes at /owner/pass-codes." : "Off until the owner is named.",
+        checks: [
+          {
+            name: "OWNER_EMAILS or OWNER_ACTOR_IDS",
+            set: has(env, "OWNER_EMAILS") || has(env, "OWNER_ACTOR_IDS"),
+            note: "Who may issue codes. The address must be confirmed on the account.",
+          },
+        ],
+        steps: [],
+      },
+      {
+        id: "model",
+        title: "The stronger model a pass buys",
+        on: passModelConfigured(env),
+        summary: passModelConfigured(env) ? "On. Pass holders are answered by it first." : "Off: pass holders get the free models, three times as often.",
+        checks: [
+          { name: "HEIDI_PASS_MODELS", set: has(env, "HEIDI_PASS_MODELS"), note: "Model ids at OpenRouter, in order." },
+          { name: "OPENROUTER_API_KEY", set: has(env, "OPENROUTER_API_KEY"), note: "Pays for those calls." },
+          { name: "AI_PAID_DISABLED=0", set: env.AI_PAID_DISABLED?.trim() === "0", note: "The fleet's kill switch for paid calls, off." },
+          { name: "HEIDI_AI_PAID_OK=1", set: ["1", "true", "on", "yes"].includes(env.HEIDI_AI_PAID_OK?.trim().toLowerCase() ?? ""), note: "Heidi opts in." },
+          { name: "HEIDI_DAILY_PAID_CALLS", set: has(env, "HEIDI_DAILY_PAID_CALLS"), optional: true, note: "Most paid calls in a day." },
+        ],
+        steps: [],
+      },
+    ],
+  };
+}

@@ -65,8 +65,9 @@ describe("Heidi on chatkit's ChatApp", () => {
   });
 
   test("every failure has its own sentence", () => {
-    const t = { notConfigured: "nc", unreachable: "un", cannotSeePicture: "blind", failed: "f" };
+    const t = { notConfigured: "nc", unreachable: "un", cannotSeePicture: "blind", failed: "f", dailyLimit: "day" };
     assert.equal(failureSentence("blind", t), "blind");
+    assert.equal(failureSentence("limit", t), "day");
     assert.equal(failureSentence("unconfigured", t), "nc");
     assert.equal(failureSentence("unreachable", t), "un");
     assert.equal(failureSentence("failed", t), "f");

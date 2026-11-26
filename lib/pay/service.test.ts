@@ -120,7 +120,7 @@ test("the webhook's settlement for a checkout that the poll already settled is a
   const rows = await pg.query<{ id: string }>("select id from pay_checkouts where actor_id = 'actor-2'");
   const outcome = await service.settle(
     { provider: "orangecat", externalId: rows.rows[0].id, amount: { amount: 21000, currency: "SAT" }, providerRef: config.entityId, eventId: "evt" },
-    config,
+    config.plans,
   );
   assert.equal(outcome.outcome, "duplicate");
 });

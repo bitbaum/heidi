@@ -42,7 +42,7 @@ export type SendResult =
   | { status: "ok"; messages: ChatMessage[] }
   /** Heidi declined to speak. Normal in a group; not an error anywhere. */
   | { status: "silent" }
-  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" };
+  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" };
 
 export type Transport = (args: SendArgs) => Promise<SendResult>;
 
@@ -96,11 +96,15 @@ async function readJson(res: Response): Promise<unknown> {
  * failed" (502), so reading the flag once told a visitor the product was
  * unconfigured when a vendor had merely blipped. Very different sentences.
  */
-function errorFor(status: number): SendResult {
+function errorFor(res: Response): SendResult {
+  const status = res.status;
   // 415 is the picture case — nothing within reach can read one. Its own
   // sentence, because "try again in a moment" is advice that cannot work: no
   // model in reach has eyes and none will grow them in a minute.
   if (status === 415) return { status: "error", kind: "blind" };
+  // The day's free questions are used up: "try again in a moment" would be
+  // false too. Told apart from the five-minute window by the route's header.
+  if (status === 429 && res.headers.get("x-heidi-limit") === "daily") return { status: "error", kind: "limit" };
   return { status: "error", kind: status === 503 ? "unconfigured" : "failed" };
 }
 
@@ -155,7 +159,7 @@ export function streamingDraftTransport(): Transport {
         signal,
       });
 
-      if (!res.ok) return errorFor(res.status);
+      if (!res.ok) return errorFor(res);
       if (!res.body) return { status: "error", kind: "failed" };
 
       let outcome: SendResult | null = null;
@@ -226,7 +230,7 @@ export function savedConversationTransport(conversationId: string): Transport {
         signal,
       });
 
-      if (!res.ok) return errorFor(res.status);
+      if (!res.ok) return errorFor(res);
 
       const data = (await readJson(res)) as { messages?: unknown; blind?: boolean; answered?: boolean } | null;
       // The reader's own message WAS stored (201), so this is not an error
@@ -260,7 +264,7 @@ export function groupTransport(groupId: string): Transport {
         signal,
       });
 
-      if (!res.ok) return errorFor(res.status);
+      if (!res.ok) return errorFor(res);
 
       const data = (await readJson(res)) as { messages?: unknown } | null;
       return { status: "ok", messages: fromApi(data?.messages) };

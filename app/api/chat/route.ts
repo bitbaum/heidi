@@ -5,10 +5,10 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../lib/i18n/locales
 import { soloThread } from "../../../lib/domain/chat/thread.ts";
 import { respondInThread } from "../../../lib/domain/chat/respond.ts";
 import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "../../../lib/domain/chat/types.ts";
-import { redact } from "../../../lib/domain/model/byok.ts";
+import { readByok, redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
-import { allow, chat as chatLimit, chatWithPass, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../lib/domain/limits.ts";
 import { callerHasPass } from "../../../lib/pay/service.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 
@@ -84,6 +84,11 @@ export async function POST(request: Request) {
   if (text.length > MAX_INPUT) return bad(`That is longer than ${MAX_INPUT} characters.`, 400);
 
   const reader: Locale = typeof locale === "string" && isLocale(locale) ? locale : DEFAULT_LOCALE;
+
+  // The day's allowance of free turns (`allowToday`). Here, after the body,
+  // because whether a turn draws on it depends on the key it brings.
+  const spent = await allowToday(request, { pass, ownKey: readByok(byok).ok });
+  if (spent) return dailyLimitReached(spent);
 
   /**
    * Pictures are VALIDATED here and routed downstream. They are no longer

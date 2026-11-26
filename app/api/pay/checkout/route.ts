@@ -1,5 +1,8 @@
 import { requireActor } from "../../../../lib/domain/actor.ts";
 import { allow, payCheckout, tooMany } from "../../../../lib/domain/limits.ts";
+import { getDictionary } from "../../../../lib/i18n/index.ts";
+import { fill } from "../../../../lib/i18n/fill.ts";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
 import { startCheckout } from "../../../../lib/pay/service.ts";
 
 export const dynamic = "force-dynamic";
@@ -7,10 +10,14 @@ export const dynamic = "force-dynamic";
 const FEATURE = { name: "Passes", toDo: "to buy a pass" };
 
 /**
- * POST `{ plan }` — an invoice for a pass, for the signed-in person.
+ * POST `{ plan, rail?, locale? }`: something to pay for a pass, for the
+ * signed-in person.
  *
- * Answers the checkout's id and nothing secret; the page at
- * `/pass/checkout/<id>` shows it. 503 `off` while payments are not switched on.
+ * `rail` is `bitcoin` (the default, an invoice from OrangeCat) or `card` (a
+ * payment page at Stripe, in francs). Answers the checkout's id, and for a
+ * hosted page also where it is (`redirect`): that address is the buyer's own
+ * payment page and nothing else. The page at `/pass/checkout/<id>` shows the
+ * checkout either way. 503 `off` while that rail is not switched on.
  */
 export async function POST(request: Request) {
   const who = await requireActor(FEATURE);
@@ -19,10 +26,21 @@ export async function POST(request: Request) {
   const allowed = await allow(payCheckout, request, "pay");
   if (!allowed.allowed) return tooMany(allowed);
 
-  const body = (await request.json().catch(() => null)) as { plan?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { plan?: unknown; rail?: unknown; locale?: unknown } | null;
   if (typeof body?.plan !== "string") return Response.json({ error: "unknown-plan" }, { status: 400 });
+  if (body.rail !== undefined && body.rail !== "bitcoin" && body.rail !== "card") {
+    return Response.json({ error: "unknown-rail" }, { status: 400 });
+  }
+  const locale: Locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : DEFAULT_LOCALE;
+  const words = getDictionary(locale).pass.auto;
 
-  const started = await startCheckout(who.actorId, body.plan);
+  const started = await startCheckout(who.actorId, body.plan, {
+    rail: body.rail ?? "bitcoin",
+    locale,
+    // The line on Stripe's page, in the buyer's language: "Heidi · 30 days".
+    productName: (plan) => `Heidi · ${fill(words.days, { days: String(plan.days) })}`,
+  });
   if (!started.ok) return Response.json({ error: started.error, message: started.message }, { status: started.status });
-  return Response.json({ id: started.checkout.id }, { status: 201 });
+  const { id, invoice, payUrl } = started.checkout;
+  return Response.json({ id, ...(!invoice && payUrl ? { redirect: payUrl } : {}) }, { status: 201 });
 }

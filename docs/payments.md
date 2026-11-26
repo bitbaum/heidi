@@ -35,6 +35,9 @@ This app owns configuration, storage and words:
 | `app/api/owner/pass-codes` | owner only: `GET` what was issued and how much is used, `POST {count, days, label}` issues codes |
 | `app/[locale]/owner/pass-codes` | the owner's form for the same, since a phone cannot send a POST from its address bar |
 | `lib/domain/model/pass-model.ts` | the model a pass buys, as one paid row in front of the free chain |
+| `lib/pay/stripe-provider.ts` | paying in francs, a copy of `@bitbaum/paykit/stripe` until 0.4.0 is released |
+| `app/api/pay/webhook/stripe` | Stripe's `checkout.session.completed`, on its own path and secret |
+| `lib/pay/readiness.ts`, `app/[locale]/owner/payments` | the owner's checklist: each rail, what is set, what is missing |
 
 ## How a payment runs
 
@@ -97,6 +100,46 @@ wallet-connect (NWC), a Lightning address whose provider supports LUD-21
 verification, or an on-chain address. With a bare Lightning address OrangeCat
 cannot see the payment arrive, and neither the webhook nor the poll will ever
 report it paid.
+
+## Paying in francs: card, TWINT, wallets
+
+Off until configured. A second rail beside Bitcoin, through a Stripe account:
+the buyer pays on Stripe's own page, so no card number reaches Heidi, and
+Stripe is told nothing about the Heidi account (`sendReference: false`).
+
+To switch it on:
+
+1. Open a Stripe account for whoever receives the money, and finish its
+   verification.
+2. In Stripe, Settings → Payments → Payment methods: switch on TWINT and any
+   other method. Heidi does not choose: Stripe offers what is on there for a
+   price in CHF. [TWINT through Stripe](https://docs.stripe.com/payments/twint)
+   is CHF only and at most 5000.00 CHF a payment.
+3. On the server: `STRIPE_SECRET_KEY` and `HEIDI_PASS_30_CHF` (and
+   `HEIDI_PASS_365_CHF` if a year is sold). Prices in francs: `12` or `12.50`.
+4. In Stripe, Developers → Webhooks: add `https://<host>/api/pay/webhook/stripe`
+   for `checkout.session.completed` and `checkout.session.async_payment_succeeded`,
+   and put its `whsec_…` secret in `STRIPE_WEBHOOK_SECRET`. Without it a pass
+   still starts, when the buyer is back on Heidi's checkout page.
+
+`/owner/payments` shows, for the owner only, which of these are set (names,
+never values) and the addresses to paste.
+
+The provider is `stripeProvider` from `@bitbaum/paykit` 0.4.0
+(bitbaum/paykit#19). Until that version is on the registry it is copied into
+`lib/pay/stripe-provider.ts`, and a test fails the day the package has it, to
+say the copy can go.
+
+Each rail is on or off by itself. `/pass` shows one card per pass, with a
+price and a button for each rail that sells it, francs first.
+
+## The daily allowance
+
+Without a pass and without an own key, a person may ask 100 questions a day
+(`HEIDI_FREE_TURNS_PER_DAY`; `0` switches it off). A pass gives three times as
+many; an own key does not count at all, because those calls are paid on the
+learner's account. When it is used up the chat says so in the reader's
+language and links `/pass`.
 
 ## Pass codes
 

@@ -11,7 +11,7 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { passModelConfigured } from "@/lib/domain/model/pass-model";
-import { passesEnabled, paymentsState } from "@/lib/pay/service";
+import { passesEnabled, paymentsState, type RailId } from "@/lib/pay/service";
 import { entitlementOf } from "@/lib/pay/store";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { BuyPass } from "./buy-pass";
@@ -26,7 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   // The description is a promise too: no "you pay Heidi in Bitcoin" in a
   // search result while there is nothing to pay for.
-  const description = paymentsState().state === "on" ? dict.pass.lead : dict.pass.auto.lead;
+  // Nor while only francs are taken: `dict.pass.lead` is about Bitcoin.
+  const payments = paymentsState();
+  const description = payments.state === "on" && payments.config ? dict.pass.lead : dict.pass.auto.lead;
   return pageMetadata(raw, "pass", { title: dict.pass.title, description });
 }
 
@@ -46,10 +48,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * the payment could not be matched to an account: a pay button on a page that
  * grants nothing for the payment.
  *
- * WHEN A PRICE IS SET: Heidi asks OrangeCat for an invoice itself, so it
- * knows whose it is, and the pass starts when the payment settles. The button
- * to Heidi's public page on OrangeCat stands beside the passes, with the
- * sentence that a payment there supports Heidi and starts no pass.
+ * WHEN SOMETHING IS SOLD: one card per pass, and on it one price and one
+ * button for each RAIL that is switched on: francs through Stripe (card,
+ * TWINT), Bitcoin through OrangeCat. Either rail may be on without the
+ * other, and the page says about each only what is true of it. Heidi asks
+ * the provider for the checkout itself, so it knows whose it is, and the pass
+ * starts when the payment settles.
+ *
+ * The button to Heidi's public page on OrangeCat is last and is not a pay
+ * button for a pass: a payment there supports Heidi and starts none, and it
+ * says so. It is there only while the Bitcoin rail is.
+ *
+ * ONE KIND OF PRIMARY ACTION: buying a pass. Redeeming a code and the link
+ * to OrangeCat are outlined. The page used to have four filled buttons.
  *
  * WHAT A PASS IS SAID TO BUY is read from the deployment, not written here:
  * the stronger model is promised only where one is configured and paid calls
@@ -139,45 +150,52 @@ export default async function PassPage({ params }: { params: Promise<{ locale: s
     );
   }
 
+  // One card per pass, with every rail that sells it. The order of the
+  // rails is `paymentsState`'s, the order of the passes the first rail's.
+  const planIds = [...new Set(payments.rails.flatMap((rail) => rail.plans.map((plan) => plan.id)))];
+  const offers = planIds.map((id) => {
+    const on = payments.rails.flatMap((rail) => {
+      const plan = rail.plans.find((p) => p.id === id);
+      return plan ? [{ rail: rail.id, plan }] : [];
+    });
+    return { id, days: on[0].plan.days, on };
+  });
+  const price = (rail: RailId, amount: number) =>
+    rail === "card"
+      ? new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "CHF" }).format(amount / 100)
+      : fill(a.sats, { sats: number.format(amount) });
+
   return (
     <Shell>
-      <PageHeader title={t.title} lead={t.lead}>
-        <a
-          href={url}
-          rel="noopener"
-          data-pay="orangecat"
-          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-control bg-action px-6 text-center font-medium text-on-action hover:opacity-90"
-        >
-          {t.button}
-        </a>
-      </PageHeader>
+      <PageHeader title={a.title} lead={lead} />
 
-      <Section title={t.howTitle}>
-        <p className="max-w-measure leading-relaxed text-fg-secondary">{t.how}</p>
-      </Section>
-
-      <Section title={a.title} lead={lead}>
-        <p className="max-w-measure leading-relaxed text-fg-secondary">{a.how}</p>
-
+      <Section>
         {isActive(pass) && pass && (
-          <p className="mt-6 max-w-measure border-l-2 border-border-strong pl-4 leading-relaxed text-fg-primary">
+          <p className="mb-8 max-w-measure border-l-2 border-border-strong pl-4 leading-relaxed text-fg-primary">
             {fill(a.active, { date: formatDate(pass.expiresAt, locale) })}{" "}
             <span className="text-fg-secondary">{a.extend}</span>
           </p>
         )}
 
-        <ul className="mt-8 grid grid-cols-safe gap-4 sm:grid-cols-2">
-          {payments.config.plans.map((plan) => (
-            <li key={plan.id} className="flex min-w-0 flex-col gap-4 rounded-control border border-border-subtle p-5">
-              <div>
-                <p className="font-heading text-2xl font-semibold text-fg-primary">
-                  {fill(a.days, { days: String(plan.days) })}
-                </p>
-                <p className="mt-1 font-mono text-fg-secondary">{fill(a.sats, { sats: number.format(plan.price.amount) })}</p>
-              </div>
-              {actorId ? (
-                <BuyPass plan={plan.id} locale={locale} label={a.buy} failed={a.failed} />
-              ) : (
+        <ul className="grid grid-cols-safe gap-4 sm:grid-cols-2" data-pass="plans">
+          {offers.map((offer) => (
+            <li key={offer.id} className="flex min-w-0 flex-col gap-5 rounded-control border border-border-subtle p-5">
+              <p className="font-heading text-2xl font-semibold text-fg-primary">{fill(a.days, { days: String(offer.days) })}</p>
+              {offer.on.map(({ rail, plan }) => (
+                <div key={rail} data-rail={rail} className="flex min-w-0 flex-col gap-2">
+                  <p className="font-mono text-fg-secondary">{price(rail, plan.price.amount)}</p>
+                  {actorId && (
+                    <BuyPass
+                      plan={plan.id}
+                      rail={rail}
+                      locale={locale}
+                      label={rail === "card" ? a.cardBuy : a.buy}
+                      failed={rail === "card" ? a.cardFailed : a.failed}
+                    />
+                  )}
+                </div>
+              ))}
+              {!actorId && (
                 <Link
                   href={signInPath(href(locale, "pass"))}
                   className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 text-center font-medium text-on-action hover:opacity-90"
@@ -189,10 +207,28 @@ export default async function PassPage({ params }: { params: Promise<{ locale: s
           ))}
         </ul>
 
-        <p className="mt-8 max-w-measure text-sm leading-relaxed text-fg-secondary">{a.payeeNote}</p>
+        <div className="mt-8 flex max-w-measure flex-col gap-4 text-sm leading-relaxed text-fg-secondary">
+          {payments.card && <p>{a.cardHow}</p>}
+          {payments.config && <p>{a.how}</p>}
+        </div>
       </Section>
 
       {redeem && <Section>{redeem}</Section>}
+
+      {payments.config && (
+        <Section title={a.supportTitle} lead={t.lead}>
+          <a
+            href={url}
+            rel="noopener"
+            data-pay="orangecat"
+            className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong px-5 text-center font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page"
+          >
+            {t.button}
+          </a>
+          <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.how}</p>
+          <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-secondary">{a.payeeNote}</p>
+        </Section>
+      )}
     </Shell>
   );
 }

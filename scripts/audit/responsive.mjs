@@ -71,6 +71,9 @@ const PATHS = [
   "/dialect/baseldytsch", "/dialect/buendnerdueuetsch",
   "/essays", "/essays/warum-die-schweiz-ihre-mundarten-behalten-hat",
   "/grammar", "/impressum", "/investors", "/listen", "/method", "/organisations",
+  // The pass page: one card per pass, a price and a button per way of paying
+  // (francs and Bitcoin both, where both are on), the code field below.
+  "/pass",
   "/practice", "/privacy", "/settings", "/speaking", "/technology", "/vocabulary",
   // The situations index, plus the two scenes most likely to break a phone:
   // `handover` holds the longest line in the pack («S Zimmer, wo mir gschtern
