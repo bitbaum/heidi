@@ -21,7 +21,7 @@
 
 export type ModelTurn = { model: string; cleanFirstTry: boolean; retried: boolean; ms: number };
 
-type Row = { answers: number; clean: number; retried: number; times: number[]; failures: number; lastFailure: FailureKind | null };
+type Row = { answers: number; clean: number; retried: number; times: number[]; failures: number; lastFailure: FailureKind | null; lastMessage: string };
 
 /**
  * Why a model was skipped on the way to an answer (ai-kit `onLinkFailure`).
@@ -38,14 +38,18 @@ export function failureKind(error: { message?: string; status?: number; kind?: s
   return "error";
 }
 
-const fresh = (): Row => ({ answers: 0, clean: 0, retried: 0, times: [], failures: 0, lastFailure: null });
+const fresh = (): Row => ({ answers: 0, clean: 0, retried: 0, times: [], failures: 0, lastFailure: null, lastMessage: "" });
 
 /** A model that was tried and skipped this turn. */
-export function recordFailure(model: string, kind: FailureKind): void {
+export function recordFailure(model: string, kind: FailureKind, message = ""): void {
   if (!model) return;
   const row = rows.get(model) ?? fresh();
   row.failures += 1;
   row.lastFailure = kind;
+  // For the OWNER's page only (`/owner/models`), already redacted by the
+  // caller, and short: the vendor's own words are what says "daily limit"
+  // from "rate-limited upstream".
+  row.lastMessage = message.slice(0, 300);
   rows.set(model, row);
 }
 
@@ -98,6 +102,8 @@ export type ModelStat = {
   /** Of every time it was tried, how often it answered. Null before it was tried. */
   reliability: number | null;
   lastFailure: FailureKind | null;
+  /** The vendor's last refusal, redacted. Owner page only; `/models` never shows it. */
+  lastMessage: string;
 };
 
 function median(values: number[]): number | null {
@@ -119,6 +125,7 @@ export function modelStats(): { since: number; models: ModelStat[] } {
       failures: r.failures,
       reliability: r.answers + r.failures ? r.answers / (r.answers + r.failures) : null,
       lastFailure: r.lastFailure,
+      lastMessage: r.lastMessage,
     })),
   };
 }
