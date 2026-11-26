@@ -82,19 +82,32 @@ describe("respondInThread: second chance, the real model, no echoed glosses", ()
     return respond.respondInThread({ thread: soloThread(), messages: say(body), locale });
   };
 
-  test("a refused line is retried once, by name, and the cleaner answer is kept", async () => {
+  test("a refused line the pack can repair word for word is repaired, not asked twice", async () => {
     calls.length = 0;
     replies = [
       { text: JSON.stringify({ mode: "produce", text: "So sait mer das.", dialect: "Mir göh hüt is Kino." }), id: "openrouter/nvidia/nemotron-3-super-120b-a12b:free" },
-      { text: JSON.stringify({ mode: "produce", text: "So sait mer das.", dialect: "Mir gönd hüt is Kino." }), id: "openrouter/nvidia/nemotron-3-super-120b-a12b:free" },
     ];
     const r = await turn("Sag, dass wir heute ins Kino gehen.");
     assert.equal(r.status, "answered");
     if (r.status !== "answered") return;
     assert.equal(r.answer.dialect, "Mir gönd hüt is Kino.");
     assert.equal(r.answer.dialectClean, true);
+    assert.equal(calls.length, 1);
+  });
+
+  test("a refused line the pack cannot repair is retried once, by name, and the cleaner answer is kept", async () => {
+    calls.length = 0;
+    replies = [
+      { text: JSON.stringify({ mode: "produce", text: "So sait mer das.", dialect: "Ich hatte kei Ziit." }), id: "openrouter/nvidia/nemotron-3-super-120b-a12b:free" },
+      { text: JSON.stringify({ mode: "produce", text: "So sait mer das.", dialect: "Ich ha kei Ziit gha." }), id: "openrouter/nvidia/nemotron-3-super-120b-a12b:free" },
+    ];
+    const r = await turn("Sag, dass ich keine Zeit hatte.");
+    assert.equal(r.status, "answered");
+    if (r.status !== "answered") return;
+    assert.equal(r.answer.dialect, "Ich ha kei Ziit gha.");
+    assert.equal(r.answer.dialectClean, true);
     assert.equal(calls.length, 2);
-    assert.match(calls[1].system, /göh → gönd/, "the correction must name the refused form");
+    assert.match(calls[1].system, /hatte → ha gha/, "the correction must name the refused form");
   });
 
   test("a clean answer is not asked twice", async () => {

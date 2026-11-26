@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-26 (5)
+
+- Translate: shorter replies (the translation, at most two glosses, no rewordings or reply chips). Measured live after #368: a translation took 2 s, 40 s or failed after 94 s, while the same message on Talk answered in about 2 s every time.
+- The gate's one-word repair now runs before the second request: when it makes the line clean, the model is not asked again.
+
 ## 2026-11-26 (4)
 
 - A Zurich line still flagged after the second request is repaired where the pack names the exact one-word form («Welches» → «Weles»), and shown as clean only if the repaired line passes the gate. Seen live: the second answer wrote «Welches» again and the line was marked "do not send".
