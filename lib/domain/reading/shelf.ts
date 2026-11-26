@@ -1,0 +1,50 @@
+import { SITUATIONS } from "../../situations/active.ts";
+import { VARIETY } from "../../variety/active.ts";
+import { readingFor } from "../../variety/reading.ts";
+import { PACK_ITEMS } from "../practice/published.ts";
+import type { QuestionItem } from "../practice/types.ts";
+import { RUN_SCENES } from "../situations/scenes.ts";
+import { yardstickOf } from "../vocabulary/distance.ts";
+import { wordMeanings } from "./gloss.ts";
+import { purityProblems, type Problem } from "./purity.ts";
+import { ordered, situationTexts, sourcedTexts, type ReadingText } from "./text.ts";
+
+/**
+ * The texts this build offers — the reading seam.
+ *
+ * EVERY CANDIDATE GOES THROUGH THE GATE HERE, at module load: a text with a
+ * single finding is not on the shelf. So a line added to a situation that
+ * the gate refuses takes its text off the page rather than onto it, and
+ * `REFUSED` says which and why (a test prints it and fails on a sourced
+ * passage that was let in by hand).
+ */
+const READING = readingFor(VARIETY);
+
+/**
+ * The course's own lines in the variety beyond the pack's: every situation
+ * line. With the pack's, what the house spelling demonstrably is.
+ */
+export const PUBLISHED: readonly string[] = SITUATIONS.flatMap((pack) => pack.situations.flatMap((s) => s.phrases.map((p) => p.target)));
+
+export function problemsOf(text: Pick<ReadingText, "sentences" | "title">): Problem[] {
+  return [...(text.title ? [text.title] : []), ...text.sentences.map((s) => s.target)].flatMap((line) => purityProblems(line, VARIETY, PUBLISHED));
+}
+
+const CANDIDATES: readonly ReadingText[] = ordered([...situationTexts(RUN_SCENES, yardstickOf(VARIETY)), ...sourcedTexts(READING)]);
+
+export const REFUSED: readonly { text: ReadingText; problems: Problem[] }[] = CANDIDATES.map((text) => ({ text, problems: problemsOf(text) })).filter((r) => r.problems.length > 0);
+
+const refused = new Set(REFUSED.map((r) => r.text.id));
+
+export const SHELF: readonly ReadingText[] = CANDIDATES.filter((text) => !refused.has(text.id));
+
+export function readingText(id: string): ReadingText | undefined {
+  return SHELF.find((text) => text.id === id);
+}
+
+export const HARVEST = READING.harvest;
+
+/** The vocabulary's meaning questions, for the word question after a text. */
+export const MEANING_ITEMS: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning");
+
+export const WORD_MEANINGS = wordMeanings(VARIETY);

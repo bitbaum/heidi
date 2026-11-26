@@ -336,7 +336,7 @@ export const SOURCES = {
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Berndeutsch",
-    venue: "German Wikipedia (secondary; «gäng/geng/ging» for immer and the shibboleth «äuä» named as Bernese)",
+    venue: "German Wikipedia (secondary; «gäng/geng/ging» for immer and the shibboleth «äuä» named as Bernese; also the Bernese forms a reading text must not contain)",
     url: "https://de.wikipedia.org/wiki/Berndeutsch",
   },
   "wikipedia-zuerichdeutsch": {

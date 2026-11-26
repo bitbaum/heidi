@@ -263,6 +263,10 @@ test("route segments are the same in every language", () => {
       // actually be said to me", which is the question somebody arrives with,
       // where grammar and the word list answer "what is this language like".
       "situations",
+      // `reading` sits beside the situations: the same moments read rather
+      // than heard, then prose by people who write the dialect. English like
+      // every other segment — not `/lesen`.
+      "reading",
       "grammar",
       "dialect",
       "vocabulary",

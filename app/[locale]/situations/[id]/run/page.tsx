@@ -5,6 +5,9 @@ import { RUN_SCENES, runScene } from "@/lib/domain/situations/scenes";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { SHELF } from "@/lib/domain/reading/shelf";
+import { textForScene } from "@/lib/domain/reading/text";
+import { fill } from "@/lib/i18n/fill";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { SituationRun } from "../../../_components/situations/run/situation-run";
 import { situationKit } from "../../../_components/situations/situation-kit";
@@ -35,6 +38,8 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
   const dict = getDictionary(locale);
   const scene = runScene(id);
   if (!scene || !(scene.id in dict.situations.scenes)) notFound();
+  // The same moment as a text to read, when the shelf has it (`/reading`).
+  const text = textForScene(SHELF, scene.id);
 
   return (
     <SituationRun
@@ -45,6 +50,14 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
       sessionT={dict.session}
       speakingT={dict.speaking}
       closeHref={`${href(locale, "situations")}/${scene.id}`}
+      reading={
+        text && {
+          href: `${href(locale, "reading")}/${text.id}`,
+          kicker: dict.reading.handover.title,
+          body: dict.reading.handover.body,
+          facts: fill(dict.reading.facts, { words: String(text.words), minutes: String(text.minutes) }),
+        }
+      }
     />
   );
 }

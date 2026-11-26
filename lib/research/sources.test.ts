@@ -8,6 +8,7 @@ import { areasOf, sourcesFor } from "../variety/family.ts";
 import { VARIETY } from "../variety/active.ts";
 import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
 import { mapSources } from "../geo/language-areas.ts";
+import { readingFor } from "../variety/reading.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
@@ -138,6 +139,9 @@ test("no source is defined but never cited", () => {
   // So does a branch of the dialect family: "these areas form a group, and
   // this pair of forms is the line" is a claim about language like any other.
   for (const group of VARIETY.family?.dialectGroups ?? []) for (const id of group.sources) used.add(id);
+  // And a reading mark that places a form in another dialect: "a text to read
+  // must not contain «gäng», it is Bernese" names where that is described.
+  for (const mark of readingFor(VARIETY).marks) for (const id of mark.sources ?? []) used.add(id);
 
   // The dialect comparison cites per cell, and the language map and the three
   // language pages cite what they are drawn and counted from.

@@ -106,6 +106,10 @@ const PATHS = [
   // reference list behind it, and the guided run itself — measured at every
   // kind of step and at its ending, not only as it loads (`RUN` below).
   "/situations/handover/lines", "/situations/handover/run",
+  // Reading: the shelf, and two OPEN texts — the longest sourced passage
+  // (place names nobody here chose the length of, each word a button) and an
+  // exchange from a care scene, whose lines are the longest the course has.
+  "/reading", "/reading/pfaeffikersee", "/reading/handover",
 ];
 
 /**

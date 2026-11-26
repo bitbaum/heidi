@@ -30,6 +30,7 @@ export const en: Dictionary = {
     changelog: "Changelog",
     vocabulary: "Vocabulary",
     situations: "Situations",
+    reading: "Reading",
     method: "Method",
     technology: "Technology",
     contribute: "Contribute",
@@ -64,6 +65,7 @@ export const en: Dictionary = {
       home: "The start page",
       chat: "Paste a message, get it explained, reply",
       situations: "Real sentences from daily life, work and care",
+      reading: "Texts that mix nothing",
       grammar: "The rules you hear but don’t know",
       dialect: "Zurich, Bern, Basel, Valais and the others",
       vocabulary: "The words you hear at the lunch table",
@@ -703,6 +705,7 @@ export const en: Dictionary = {
       requestCounts: "Counters against abuse",
       practiceTest: "A test in progress, so you can pick it up again after a reload",
       situationRun: "A situation you are part-way through, so you can carry on where you left it",
+      readingLog: "Which texts you have read and how many of their questions were right",
       voiceSettings: "Your settings for reading aloud and correcting (on or off, speed, how strict)",
     },
     hostingTitle: "Where the server is",
@@ -2931,6 +2934,185 @@ export const en: Dictionary = {
       hear: "Which one?",
       reader: "A message",
       all: "All areas",
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Read Zurich German",
+    lead: "Short texts that mix nothing. No Standard German, no other dialect, one spelling.",
+    note: "Zurich German has no official spelling, and much of what is online is a mixture. So Heidi checks every text sentence by sentence against a fixed rule: no Standard German word forms, no forms from Bern, Basel or Valais, and a single spelling. The rule only catches what it knows. Nobody who speaks Zurich German has read these texts for Heidi yet.",
+    listTitle: "The texts, easiest first",
+    facts: "{words} words · {minutes} min",
+    state: {
+      new: "New",
+      read: "Read",
+      due: "Read again",
+    },
+    origin: {
+      situation: "From Heidi's situations",
+      source: "{work}",
+      machine: "Written by a machine",
+    },
+    hint: "Tap a word.",
+    noMeaning: "No explanation yet",
+    vocabulary: "In the vocabulary",
+    wholeLine: "The whole sentence",
+    you: "You",
+    toQuestions: "To the questions",
+    progress: "Question {n} of {total}",
+    textStep: "Text",
+    ask: {
+      where: "Where are you in this text?",
+      line: "What does this sentence mean?",
+      word: "What does the word mean here?",
+    },
+    machineQuestions: "The questions were written by a machine.",
+    next: "Next",
+    provenance: {
+      situation: "Lines from Heidi's situation “{title}”.",
+      source: "From “{page}”, {work}, revision {revision}.",
+      authors: "Authors",
+      licence: "Licence {licence}",
+      excerpt: "An excerpt: sentences in between are left out, none is changed.",
+      verbatim: "Taken over unchanged.",
+      unreviewed: "Nobody who speaks Zurich German has read this text for Heidi yet.",
+    },
+    ending: {
+      kicker: "Read",
+      score: "{right} of {of} questions right",
+      words: {
+        one: "{n} word of Zurich German read.",
+        few: "{n} words of Zurich German read.",
+        many: "{n} words of Zurich German read.",
+        other: "{n} words of Zurich German read.",
+      },
+      comeBack: {
+        one: "The text comes back in {n} day.",
+        few: "The text comes back in {n} days.",
+        many: "The text comes back in {n} days.",
+        other: "The text comes back in {n} days.",
+      },
+      next: "Next",
+      nextText: "Next text",
+      toSituation: "To the situation",
+      toList: "All texts",
+      allRead: "You have read every text. They come back when it is time.",
+    },
+    home: "Read texts",
+    map: {
+      one: "{n} text read",
+      few: "{n} texts read",
+      many: "{n} texts read",
+      other: "{n} texts read",
+    },
+    mapOf: "of {total}",
+    handover: {
+      title: "To read",
+      body: "The same situation as a text, with questions.",
+    },
+    gate: {
+      title: "Where the texts come from",
+      harvest: "On {date} Heidi read {read} of the {pages} pages of the Alemannic Wikipedia that their writers mark as Zurich German: {sentences} sentences. {clean} of them passed the check without a finding. In {spelling} sentences at least one word is spelled differently from Heidi, such as «gsii» for «gsi» – not a mistake, just another way of writing it. In {standard} sentences there is a Standard German form, in {dialect} the form of another dialect.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A lake in the Zurich Oberland: where it lies, how big it is and how it froze over", "Lake Zurich and its boats", "A new village by the lake"],
+          },
+          {
+            q: "What happened in the winter of 2006?",
+            options: ["The lake was frozen and thousands went out on the ice", "The lake flooded its shores", "Swimming in the lake was banned"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A small, clean lake with a place to swim", "A big lake with many boats", "A river that flows through Zurich"],
+          },
+          {
+            q: "How deep is the lake?",
+            options: ["About 6.7 metres at most", "About 12 metres", "About 67 metres"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A square in Zurich-Altstetten, its market and the shops around it", "A church on a hill", "A railway station and its trains"],
+          },
+          {
+            q: "When is there a market on the Lindenplatz?",
+            options: ["On Wednesday and Saturday", "Every day from six o’clock", "Only on Sunday"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A school for boys that was in a villa from 1845", "A villa that burned down in 1845", "A family that moved to England"],
+          },
+          {
+            q: "Where did the children come from?",
+            options: ["From many countries, for example Italy, England and Russia", "Only from the village", "Only from the city of Zurich"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A villa on Lake Zurich that looks like a castle", "A hotel with a large park", "A factory on Lake Zurich"],
+          },
+          {
+            q: "What is it like today?",
+            options: ["The park is open to everyone and the villa is rented out", "The villa is a museum", "The villa and the park are closed"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A small cinema in Männedorf on Lake Zurich", "A theatre in Zurich", "A restaurant by the lake"],
+          },
+          {
+            q: "What is there in late summer?",
+            options: ["A film festival", "A film club for children", "A new cinema"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A teacher from Lake Zurich who wrote about the lake", "A painter from Stäfa", "A priest in Küsnacht"],
+          },
+          {
+            q: "What does he write about with skill?",
+            options: ["The mood by the water, the lake landscape", "Life in the city", "Schools and teachers"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "What is it about?",
+            options: ["A monastery that many pilgrims go to", "A hiking trail with no destination", "A library in Zurich"],
+          },
+          {
+            q: "What happened in 1798?",
+            options: ["The French came and everyone living in the monastery fled", "The monastery was founded", "The library was renovated"],
+          },
+        ],
+      },
     },
   },
 };

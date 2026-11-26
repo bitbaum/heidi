@@ -55,6 +55,7 @@ export const de = {
     changelog: "Änderungen",
     vocabulary: "Wortschatz",
     situations: "Situationen",
+    reading: "Lesen",
     method: "Methode",
     technology: "Technik",
     contribute: "Mitmachen",
@@ -89,6 +90,7 @@ export const de = {
       home: "Die Startseite",
       chat: "Nachricht einfügen, erklären lassen, antworten",
       situations: "Echte Sätze aus Alltag, Arbeit und Pflege",
+      reading: "Texte, die nichts mischen",
       grammar: "Die Regeln, die man hört, aber nicht kennt",
       dialect: "Zürich, Bern, Basel, Wallis und die anderen",
       vocabulary: "Die Wörter, die am Mittagstisch fallen",
@@ -767,6 +769,7 @@ export const de = {
       requestCounts: "Zähler gegen Missbrauch",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
+      readingLog: "Welche Texte du gelesen hast und wie viele Fragen dazu richtig waren",
       voiceSettings: "Deine Einstellungen zum Vorlesen und Korrigieren (an oder aus, Tempo, wie genau)",
     },
     hostingTitle: "Wo der Server steht",
@@ -3160,6 +3163,185 @@ export const de = {
       hear: "Welche Mundart?",
       reader: "Nachricht",
       all: "Alle Gebiete",
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Züridütsch lesen",
+    lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
+    note: "Züridütsch hat keine amtliche Rechtschreibung, und im Netz steht vieles durcheinander. Darum prüft Heidi jeden Text Satz für Satz mit einer festen Regel: keine hochdeutschen Wortformen, keine Formen aus Bern, Basel oder dem Wallis, und eine einzige Schreibweise. Die Regel fängt nur, was sie kennt. Noch hat niemand, der Züridütsch spricht, die Texte für Heidi gelesen.",
+    listTitle: "Die Texte, die leichtesten zuerst",
+    facts: "{words} Wörter · {minutes} Min.",
+    state: {
+      new: "Neu",
+      read: "Gelesen",
+      due: "Wieder lesen",
+    },
+    origin: {
+      situation: "Aus Heidis Situationen",
+      source: "{work}",
+      machine: "Maschinell geschrieben",
+    },
+    hint: "Tippe auf ein Wort.",
+    noMeaning: "Noch keine Erklärung",
+    vocabulary: "Im Wortschatz",
+    wholeLine: "Der ganze Satz",
+    you: "Du",
+    toQuestions: "Zu den Fragen",
+    progress: "Frage {n} von {total}",
+    textStep: "Text",
+    ask: {
+      where: "Wo bist du in diesem Text?",
+      line: "Was heisst dieser Satz?",
+      word: "Was heisst das Wort hier?",
+    },
+    machineQuestions: "Die Fragen hat eine Maschine geschrieben.",
+    next: "Weiter",
+    provenance: {
+      situation: "Zeilen aus Heidis Situation «{title}».",
+      source: "Aus «{page}», {work}, Fassung {revision}.",
+      authors: "Autorinnen und Autoren",
+      licence: "Lizenz {licence}",
+      excerpt: "Auszug: Sätze dazwischen sind weggelassen, keiner ist verändert.",
+      verbatim: "Unverändert übernommen.",
+      unreviewed: "Noch hat niemand, der Züridütsch spricht, diesen Text für Heidi gelesen.",
+    },
+    ending: {
+      kicker: "Gelesen",
+      score: "{right} von {of} Fragen richtig",
+      words: {
+        one: "{n} Wort Züridütsch gelesen.",
+        few: "{n} Wörter Züridütsch gelesen.",
+        many: "{n} Wörter Züridütsch gelesen.",
+        other: "{n} Wörter Züridütsch gelesen.",
+      },
+      comeBack: {
+        one: "Der Text kommt in {n} Tag wieder.",
+        few: "Der Text kommt in {n} Tagen wieder.",
+        many: "Der Text kommt in {n} Tagen wieder.",
+        other: "Der Text kommt in {n} Tagen wieder.",
+      },
+      next: "Als Nächstes",
+      nextText: "Nächster Text",
+      toSituation: "Zur Situation",
+      toList: "Alle Texte",
+      allRead: "Du hast alle Texte gelesen. Wenn es Zeit ist, kommen sie wieder.",
+    },
+    home: "Texte lesen",
+    map: {
+      one: "{n} Text gelesen",
+      few: "{n} Texte gelesen",
+      many: "{n} Texte gelesen",
+      other: "{n} Texte gelesen",
+    },
+    mapOf: "von {total}",
+    handover: {
+      title: "Zum Lesen",
+      body: "Dieselbe Situation als Text, mit Fragen.",
+    },
+    gate: {
+      title: "Woher die Texte kommen",
+      harvest: "Am {date} hat Heidi {read} der {pages} Seiten der Alemannischen Wikipedia gelesen, die ihre Schreiberinnen und Schreiber als Züridütsch kennzeichnen: {sentences} Sätze. {clean} davon kamen ohne Befund durch die Prüfung. In {spelling} Sätzen ist mindestens ein Wort anders geschrieben als bei Heidi, etwa «gsii» statt «gsi» – das ist kein Fehler, nur eine andere Schreibweise. In {standard} Sätzen steht eine hochdeutsche Form, in {dialect} die Form eines anderen Dialekts.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen See im Zürcher Oberland: wo er liegt, wie gross er ist und wie er zugefroren war", "Um den Zürichsee und seine Schiffe", "Um ein neues Dorf am See"],
+          },
+          {
+            q: "Was war im Winter 2006?",
+            options: ["Der See war zugefroren, und Tausende gingen aufs Eis", "Der See ist über die Ufer getreten", "Man hat das Baden im See verboten"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen kleinen, sauberen See mit einem Badeplatz", "Um einen grossen See mit vielen Schiffen", "Um einen Fluss, der durch Zürich fliesst"],
+          },
+          {
+            q: "Wie tief ist der See?",
+            options: ["Höchstens etwa 6,7 Meter", "Etwa 12 Meter", "Etwa 67 Meter"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen Platz in Zürich-Altstetten, seinen Markt und die Geschäfte rundherum", "Um eine Kirche auf einem Hügel", "Um einen Bahnhof und seine Züge"],
+          },
+          {
+            q: "Wann ist auf dem Lindenplatz Markt?",
+            options: ["Am Mittwoch und am Samstag", "Jeden Tag ab sechs Uhr", "Nur am Sonntag"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um eine Schule für Knaben, die es ab 1845 in einer Villa gab", "Um eine Villa, die 1845 abgebrannt ist", "Um eine Familie, die nach England gezogen ist"],
+          },
+          {
+            q: "Woher kamen die Kinder?",
+            options: ["Aus vielen Ländern, zum Beispiel aus Italien, England und Russland", "Nur aus dem Dorf", "Nur aus der Stadt Zürich"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um eine Villa am Zürichsee, die wie ein Schloss aussieht", "Um ein Hotel mit einem grossen Park", "Um eine Fabrik am Zürichsee"],
+          },
+          {
+            q: "Wie ist es heute?",
+            options: ["Der Park ist öffentlich, die Villa ist vermietet", "Die Villa ist ein Museum", "Villa und Park sind geschlossen"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um ein kleines Kino in Männedorf am Zürichsee", "Um ein Theater in Zürich", "Um ein Restaurant am See"],
+          },
+          {
+            q: "Was gibt es im Spätsommer?",
+            options: ["Ein Filmfest", "Einen Filmclub für Kinder", "Ein neues Kino"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um einen Lehrer vom Zürichsee, der über den See geschrieben hat", "Um einen Maler aus Stäfa", "Um einen Pfarrer in Küsnacht"],
+          },
+          {
+            q: "Worüber schreibt er geschickt?",
+            options: ["Über die Stimmung am Wasser, die Seelandschaft", "Über das Leben in der Stadt", "Über Schulen und Lehrer"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "Worum geht es?",
+            options: ["Um ein Kloster, zu dem viele Pilger gehen", "Um einen Wanderweg ohne Ziel", "Um eine Bibliothek in Zürich"],
+          },
+          {
+            q: "Was ist 1798 passiert?",
+            options: ["Die Franzosen kamen, und alle Bewohner flohen aus dem Kloster", "Das Kloster wurde gegründet", "Die Bibliothek wurde renoviert"],
+          },
+        ],
+      },
     },
   },
 };

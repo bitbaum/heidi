@@ -162,6 +162,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <RowList className="mt-8 max-w-measure">
               {/* The other ways in, quietly: the scene above has the one button. */}
               <RowLink href={href(locale, "situations")} title={t.ctaSituations} />
+              <RowLink href={href(locale, "reading")} title={dict.reading.home} />
               <RowLink href={href(locale, "listen")} title={dict.nav.listen} />
               <RowLink href={href(locale, "speaking")} title={dict.nav.speaking} />
               {/* The map of the country's languages and dialects: every area opens its page. */}

@@ -1,3 +1,4 @@
+import { SHELF } from "@/lib/domain/reading/shelf";
 import { auth, authEnabled, signIn } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
 import { DOMAINS } from "@/lib/situations/display";
@@ -113,7 +114,14 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         <div>
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
         </div>
-        <CourseMap scenes={scenes} askable={askableByScene} t={dict.profile.map} resume={dict.shell.resumeOpen} locale={locale} />
+        <CourseMap
+          scenes={scenes}
+          askable={askableByScene}
+          t={dict.profile.map}
+          resume={dict.shell.resumeOpen}
+          reading={{ texts: SHELF.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf } }}
+          locale={locale}
+        />
         <UsagePanel
           t={dict.profile.usage}
           locale={locale}

@@ -30,6 +30,7 @@ export const fr: Dictionary = {
     changelog: "Journal des changements",
     vocabulary: "Vocabulaire",
     situations: "Situations",
+    reading: "Lire",
     method: "Méthode",
     technology: "Technique",
     contribute: "Participer",
@@ -64,6 +65,7 @@ export const fr: Dictionary = {
       home: "La page d’accueil",
       chat: "Coller un message, le faire expliquer, répondre",
       situations: "De vraies phrases du quotidien, du travail et des soins",
+      reading: "Des textes qui ne mélangent rien",
       grammar: "Les règles qu’on entend sans les connaître",
       dialect: "Zurich, Berne, Bâle, Valais et les autres",
       vocabulary: "Les mots qu’on entend à table",
@@ -704,6 +706,7 @@ export const fr: Dictionary = {
       requestCounts: "Compteurs contre les abus",
       practiceTest: "Un test en cours, pour le reprendre après un rechargement",
       situationRun: "Une situation commencée, pour la reprendre là où tu l’as laissée",
+      readingLog: "Les textes que tu as lus et le nombre de bonnes réponses à leurs questions",
       voiceSettings: "Tes réglages de lecture à voix haute et de correction (activé ou non, vitesse, niveau d’exigence)",
     },
     hostingTitle: "Où se trouve le serveur",
@@ -2934,6 +2937,185 @@ export const fr: Dictionary = {
       hear: "Lequel ?",
       reader: "Un message",
       all: "Toutes les aires",
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Lire le zurichois",
+    lead: "De courts textes qui ne mélangent rien. Pas d’allemand standard, pas d’autre dialecte, une seule orthographe.",
+    note: "Le zurichois n’a pas d’orthographe officielle, et beaucoup de ce qu’on trouve en ligne est un mélange. Heidi vérifie donc chaque texte phrase par phrase selon une règle fixe : aucune forme de l’allemand standard, aucune forme de Berne, de Bâle ou du Valais, et une seule orthographe. La règle n’attrape que ce qu’elle connaît. Personne qui parle le zurichois n’a encore lu ces textes pour Heidi.",
+    listTitle: "Les textes, du plus facile au plus difficile",
+    facts: "{words} mots · {minutes} min",
+    state: {
+      new: "Nouveau",
+      read: "Lu",
+      due: "À relire",
+    },
+    origin: {
+      situation: "Tiré des situations de Heidi",
+      source: "{work}",
+      machine: "Écrit par une machine",
+    },
+    hint: "Touche un mot.",
+    noMeaning: "Pas encore d’explication",
+    vocabulary: "Dans le vocabulaire",
+    wholeLine: "La phrase entière",
+    you: "Toi",
+    toQuestions: "Aux questions",
+    progress: "Question {n} sur {total}",
+    textStep: "Texte",
+    ask: {
+      where: "Où es-tu dans ce texte ?",
+      line: "Que veut dire cette phrase ?",
+      word: "Que veut dire le mot ici ?",
+    },
+    machineQuestions: "Les questions ont été écrites par une machine.",
+    next: "Suivant",
+    provenance: {
+      situation: "Lignes de la situation « {title} » de Heidi.",
+      source: "Tiré de « {page} », {work}, version {revision}.",
+      authors: "Autrices et auteurs",
+      licence: "Licence {licence}",
+      excerpt: "Extrait : des phrases intermédiaires sont omises, aucune n’est modifiée.",
+      verbatim: "Repris tel quel.",
+      unreviewed: "Personne qui parle le zurichois n’a encore lu ce texte pour Heidi.",
+    },
+    ending: {
+      kicker: "Lu",
+      score: "{right} bonnes réponses sur {of}",
+      words: {
+        one: "{n} mot de zurichois lu.",
+        few: "{n} mots de zurichois lus.",
+        many: "{n} mots de zurichois lus.",
+        other: "{n} mots de zurichois lus.",
+      },
+      comeBack: {
+        one: "Le texte revient dans {n} jour.",
+        few: "Le texte revient dans {n} jours.",
+        many: "Le texte revient dans {n} jours.",
+        other: "Le texte revient dans {n} jours.",
+      },
+      next: "Ensuite",
+      nextText: "Texte suivant",
+      toSituation: "Vers la situation",
+      toList: "Tous les textes",
+      allRead: "Tu as lu tous les textes. Ils reviennent quand c’est le moment.",
+    },
+    home: "Lire des textes",
+    map: {
+      one: "{n} texte lu",
+      few: "{n} textes lus",
+      many: "{n} textes lus",
+      other: "{n} textes lus",
+    },
+    mapOf: "sur {total}",
+    handover: {
+      title: "À lire",
+      body: "La même situation sous forme de texte, avec des questions.",
+    },
+    gate: {
+      title: "D’où viennent les textes",
+      harvest: "Le {date}, Heidi a lu {read} des {pages} pages de la Wikipédia alémanique que leurs auteurs signalent comme zurichoises : {sentences} phrases. {clean} ont passé le contrôle sans aucune remarque. Dans {spelling} phrases, au moins un mot est écrit autrement que chez Heidi, par exemple «gsii» au lieu de «gsi» – ce n’est pas une faute, juste une autre graphie. Dans {standard} phrases, il y a une forme de l’allemand standard, dans {dialect} la forme d’un autre dialecte.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un lac de l’Oberland zurichois : où il se trouve, sa taille et le jour où il a gelé", "Du lac de Zurich et de ses bateaux", "D’un nouveau village au bord du lac"],
+          },
+          {
+            q: "Que s’est-il passé pendant l’hiver 2006 ?",
+            options: ["Le lac était gelé, et des milliers de personnes sont allées sur la glace", "Le lac a débordé", "On a interdit de se baigner dans le lac"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un petit lac propre avec un endroit pour se baigner", "D’un grand lac avec beaucoup de bateaux", "D’une rivière qui traverse Zurich"],
+          },
+          {
+            q: "Quelle est la profondeur du lac ?",
+            options: ["Environ 6,7 mètres au plus", "Environ 12 mètres", "Environ 67 mètres"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’une place de Zurich-Altstetten, de son marché et des magasins autour", "D’une église sur une colline", "D’une gare et de ses trains"],
+          },
+          {
+            q: "Quand y a-t-il le marché sur la Lindenplatz ?",
+            options: ["Le mercredi et le samedi", "Tous les jours dès six heures", "Seulement le dimanche"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’une école pour garçons installée dans une villa dès 1845", "D’une villa qui a brûlé en 1845", "D’une famille partie en Angleterre"],
+          },
+          {
+            q: "D’où venaient les enfants ?",
+            options: ["De nombreux pays, par exemple d’Italie, d’Angleterre et de Russie", "Seulement du village", "Seulement de la ville de Zurich"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’une villa au bord du lac de Zurich qui ressemble à un château", "D’un hôtel avec un grand parc", "D’une usine au bord du lac de Zurich"],
+          },
+          {
+            q: "Qu’en est-il aujourd’hui ?",
+            options: ["Le parc est ouvert à tous, et la villa est louée", "La villa est un musée", "La villa et le parc sont fermés"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un petit cinéma à Männedorf, au bord du lac de Zurich", "D’un théâtre à Zurich", "D’un restaurant au bord du lac"],
+          },
+          {
+            q: "Qu’y a-t-il à la fin de l’été ?",
+            options: ["Un festival de films", "Un ciné-club pour enfants", "Un nouveau cinéma"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un enseignant du lac de Zurich qui a écrit sur le lac", "D’un peintre de Stäfa", "D’un pasteur à Küsnacht"],
+          },
+          {
+            q: "Sur quoi écrit-il avec talent ?",
+            options: ["Sur l’ambiance au bord de l’eau, le paysage du lac", "Sur la vie en ville", "Sur les écoles et les enseignants"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "De quoi s’agit-il ?",
+            options: ["D’un monastère où vont beaucoup de pèlerins", "D’un sentier de randonnée sans but", "D’une bibliothèque à Zurich"],
+          },
+          {
+            q: "Que s’est-il passé en 1798 ?",
+            options: ["Les Français sont arrivés, et tous les habitants du monastère ont fui", "Le monastère a été fondé", "La bibliothèque a été rénovée"],
+          },
+        ],
+      },
     },
   },
 };
