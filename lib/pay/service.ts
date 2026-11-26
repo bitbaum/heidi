@@ -5,7 +5,7 @@ import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
 import { entitlementOf, entitlementStore, openCheckout, ownCheckout, saveCheckout, type CheckoutRow } from "./store.ts";
 // A copy until `@bitbaum/paykit` 0.4.0 is on the registry; see the file's first lines.
-import { STRIPE_PROVIDER_ID, StripeError, stripeProvider } from "./stripe-provider.ts";
+import { STRIPE_PROVIDER_ID, StripeError, stripeProvider } from "@bitbaum/paykit/stripe";
 
 /**
  * Selling a pass. Everything that moves or checks money is
