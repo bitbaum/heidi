@@ -43,6 +43,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-26",
       tag: "feature",
+      title: "In Franken bezahlen, Modelle sichtbar, eine Tagesgrenze mit Ausweg",
+      summary:
+        "Ein Pass kann jetzt auch in Schweizer Franken bezahlt werden, per Karte oder TWINT auf einer Zahlungsseite von Stripe. Eingeschaltet wird das, sobald Heidi ein Stripe-Konto hat. Im Chat ist das Modell jetzt für alle zu sehen und zu wechseln.",
+      items: [
+        "Pass-Seite: eine Karte pro Pass, mit Preis und Knopf für jede eingeschaltete Zahlungsart, Franken zuerst. Nur noch Kaufen ist ein gefüllter Knopf.",
+        "Behoben: Konnte eine Rechnung nicht erstellt werden, stand unter dem Knopf eine technische Meldung («fetch failed»). Jetzt steht dort nur, dass es nicht geklappt hat.",
+        "Chat: oben ein Knopf «Modell» für alle, nicht erst mit eigenem Schlüssel. Das Fenster zeigt, welche kostenlosen Modelle ohne Schlüssel antworten.",
+        "Ohne Pass und ohne eigenen Schlüssel gibt es 100 Fragen am Tag. Sind sie aufgebraucht, sagt der Chat das und verlinkt den Pass; mit eigenem Schlüssel gibt es keine Tagesgrenze.",
+      ],
+    },
+    {
+      date: "2026-11-26",
+      tag: "feature",
       title: "Pass-Codes: ein Pass ohne Bitcoin, auch für Teams und Organisationen",
       summary:
         "Ein Pass kann jetzt mit einem Code beginnen. Wer Heidi betreibt, stellt pro Person einen Code aus, etwa für eine Organisation, die für ihre Leute bezahlt hat, und jede Person löst ihren Code auf der Pass-Seite ein. Die Seite nimmt einen Code an, ob Pässe für Bitcoin verkauft werden oder nicht.",
@@ -811,6 +824,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-26",
+      tag: "feature",
+      title: "Pay in francs, see the models, a daily limit with a way on",
+      summary:
+        "A pass can now also be paid in Swiss francs, by card or TWINT on a payment page run by Stripe. It is switched on once Heidi has a Stripe account. In the chat the model is now visible and changeable for everyone.",
+      items: [
+        "Pass page: one card per pass, with a price and a button for each way of paying that is on, francs first. Only buying is a filled button now.",
+        "Fixed: when an invoice could not be made, a technical message («fetch failed») appeared under the button. Now it only says that it did not work.",
+        "Chat: a «Model» button at the top for everyone, not only once a key is connected. The sheet shows which free models answer without a key.",
+        "Without a pass and without an own key there are 100 questions a day. When they are used up the chat says so and links the pass; with an own key there is no daily limit.",
+      ],
+    },
     {
       date: "2026-11-26",
       tag: "feature",

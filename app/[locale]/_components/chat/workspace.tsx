@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ChatApp, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Dictionary } from "@/lib/i18n";
@@ -211,7 +212,20 @@ export function ChatWorkspace({
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
-            const m = message as HeidiMessage;
+            const m = message as HeidiMessage & { failure?: { kind?: string } };
+            // The day's free questions are used up: the way on is a pass,
+            // on the same screen (fleet AGENTS.md, "No dead ends").
+            if (m.failure?.kind === "limit") {
+              return (
+                <Link
+                  href={href(locale, "pass")}
+                  data-chat-upgrade
+                  className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page"
+                >
+                  {t.getPass}
+                </Link>
+              );
+            }
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (
@@ -231,14 +245,19 @@ export function ChatWorkspace({
           labels: threadLabels(t, dict.voice),
         }}
         headerEnd={
-          byok.ready && byok.config ? (
+          // For everybody, not only once a key is connected: with no key this
+          // was nowhere in the chat, and the only way to the sheet was
+          // through Settings. It says which model answers when it is the
+          // reader's own, and "Model" when it is Heidi's.
+          byok.ready ? (
             <button
               type="button"
+              data-model-chip={byok.config ? "own" : "free"}
               onClick={() => setSheetOpen(true)}
-              className="ck-glass min-w-0 max-w-32 gap-1.5 font-mono text-caption uppercase tracking-caps text-ok"
+              className={`ck-glass min-w-0 max-w-32 gap-1.5 font-mono text-caption uppercase tracking-caps ${byok.config ? "text-ok" : "text-fg-secondary"}`}
             >
-              <span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-ok" />
-              <span className="min-w-0 truncate">{byok.config.model}</span>
+              {byok.config && <span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-ok" />}
+              <span className="min-w-0 truncate">{byok.config ? byok.config.model : dict.model.chip}</span>
             </button>
           ) : null
         }

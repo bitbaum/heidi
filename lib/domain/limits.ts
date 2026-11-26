@@ -38,6 +38,61 @@ function limit(rule: LimitRule): Limit {
 export const chat = limit({ limit: 30, windowMs: 5 * 60_000 });
 
 /**
+ * THE DAILY ALLOWANCE: how many questions a day one person may ask on Heidi's
+ * free models. The five-minute window above stops a flood; this is the
+ * budget. Every visitor draws on the same free tier, and a pass is worth
+ * buying only if there is a line it lifts.
+ *
+ * 100 turns is a long evening of practice and then some, so a learner who is
+ * learning should not meet it; somebody who does is told so in their own
+ * language, with the way on (`kind: "limit"` in the chat, which links /pass).
+ * A pass lifts it by `PASS_CHAT_MULTIPLIER`. A brought key does not draw on
+ * it at all: those calls are paid on the learner's own account.
+ *
+ *   HEIDI_FREE_TURNS_PER_DAY   default 100; 0 switches the daily allowance off
+ */
+export const FREE_TURNS_PER_DAY_DEFAULT = 100;
+const DAY_MS = 24 * 60 * 60_000;
+
+export function freeTurnsPerDay(env: Record<string, string | undefined> = process.env): number {
+  const raw = env.HEIDI_FREE_TURNS_PER_DAY?.trim();
+  if (!raw) return FREE_TURNS_PER_DAY_DEFAULT;
+  return /^\d{1,6}$/.test(raw) ? Number(raw) : FREE_TURNS_PER_DAY_DEFAULT;
+}
+
+const perDay = freeTurnsPerDay();
+/** Null when the deployment switched the daily allowance off. */
+export const chatDaily: Limit | null = perDay > 0 ? limit({ limit: perDay, windowMs: DAY_MS }) : null;
+export const chatDailyWithPass: Limit | null = perDay > 0 ? limit({ limit: perDay * PASS_CHAT_MULTIPLIER, windowMs: DAY_MS }) : null;
+
+/**
+ * Is this turn within the day's allowance. Counted per person across both
+ * chat routes (one purpose), and not at all for a turn on the learner's own
+ * key, which spends nothing of ours.
+ */
+export async function allowToday(
+  request: Request,
+  opts: { pass: boolean; ownKey: boolean; actorId?: string | null },
+): Promise<LimitResult | null> {
+  const of = opts.pass ? chatDailyWithPass : chatDaily;
+  if (!of || opts.ownKey) return null;
+  const result = await allow(of, request, "chat-day", opts.actorId);
+  return result.allowed ? null : result;
+}
+
+/**
+ * The refusal when the day's allowance is spent. Its own header, so a client
+ * can tell "come back tomorrow, or get a pass" from "give it a moment".
+ */
+export function dailyLimitReached(result: LimitResult): Response {
+  const headers = new Headers(toHeaders(result));
+  headers.set(DAILY_LIMIT_HEADER, "daily");
+  return Response.json({ error: "Today's free questions are used up.", limit: "daily", operator: false }, { status: 429, headers });
+}
+
+export const DAILY_LIMIT_HEADER = "x-heidi-limit";
+
+/**
  * The connection probe. Tighter, because it makes a real outbound call per
  * request and takes an arbitrary key — which makes it the one endpoint here
  * that could be pointed at a vendor to test stolen credentials in bulk.

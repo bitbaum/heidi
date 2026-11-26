@@ -1,13 +1,29 @@
-import { applySettlement, isActive, type Entitlement, type PaymentProvider, type SettlementOutcome } from "@bitbaum/paykit/checkout";
-import { orangeCatProvider } from "@bitbaum/paykit/orangecat";
-import { paymentsConfig, type PaymentsConfig } from "../config/payments.ts";
+import { applySettlement, isActive, type Entitlement, type PaymentProvider, type Plan, type SettlementOutcome } from "@bitbaum/paykit/checkout";
+import { OrangeCatError, orangeCatProvider } from "@bitbaum/paykit/orangecat";
+import { cardConfig, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
+import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
 import { entitlementOf, entitlementStore, openCheckout, ownCheckout, saveCheckout, type CheckoutRow } from "./store.ts";
+// A copy until `@bitbaum/paykit` 0.4.0 is on the registry; see the file's first lines.
+import { STRIPE_PROVIDER_ID, StripeError, stripeProvider } from "./stripe-provider.ts";
 
 /**
  * Selling a pass. Everything that moves or checks money is
  * `@bitbaum/paykit`; this file only joins it to Heidi's config and database.
+ *
+ * RAILS. A pass is sold on one or more rails, each a paykit provider with its
+ * own prices: `bitcoin` (OrangeCat, in sats) and `card` (Stripe, in francs:
+ * cards, TWINT, wallets). Each is on or off by its own configuration, and
+ * nothing here assumes which. A stored checkout says which provider made it,
+ * so reading and settling it never has to guess.
  */
+
+export type RailId = "bitcoin" | "card";
+
+/** A rail as a page may show it: what it is and what it sells. No key, no secret. */
+export type RailOffer = { id: RailId; plans: Plan[] };
+
+const ORANGECAT_PROVIDER = "orangecat";
 
 export function providerFor(config: PaymentsConfig): PaymentProvider {
   return orangeCatProvider({
@@ -18,50 +34,118 @@ export function providerFor(config: PaymentsConfig): PaymentProvider {
   });
 }
 
+/** The languages Stripe's page speaks among Heidi's. For the others Stripe goes by the browser. */
+const STRIPE_LOCALES: Record<string, string> = { de: "de", gsw: "de", fr: "fr", it: "it", en: "en", ru: "ru" };
+
 /**
- * Is the automatic pass switched on.
+ * Stripe's provider for one buyer's language.
  *
- * Only configuration and a database decide it. Whether the payee can actually
- * receive is not asked here: the wallet its owner connected is not on
- * OrangeCat's public record, so the only honest test is asking for an
- * invoice, and OrangeCat's own sentence is shown when it declines.
+ * The way back is the same checkout page a Bitcoin invoice has: Stripe puts
+ * the session's id where `{CHECKOUT_SESSION_ID}` stands, and that id is the
+ * checkout's.
  */
-export type PaymentsState = { state: "off" } | { state: "on"; config: PaymentsConfig };
+export function cardProviderFor(config: CardConfig, opts: { locale?: string; productName?: (plan: Plan) => string } = {}): PaymentProvider {
+  const prefix = opts.locale ? `/${opts.locale}` : "";
+  const stripeLocale = opts.locale ? STRIPE_LOCALES[opts.locale] : undefined;
+  return stripeProvider({
+    secretKey: config.secretKey,
+    baseUrl: config.baseUrl,
+    // Stripe is told nothing about the Heidi account; the stored checkout is the link back.
+    sendReference: false,
+    successUrl: `${SITE_URL}${prefix}/pass/checkout/{CHECKOUT_SESSION_ID}`,
+    cancelUrl: `${SITE_URL}${prefix}/pass`,
+    ...(config.webhookSecret ? { webhookSecret: config.webhookSecret } : {}),
+    ...(stripeLocale ? { locale: stripeLocale } : {}),
+    ...(opts.productName ? { productName: opts.productName } : {}),
+  });
+}
+
+/**
+ * Is anything sold here, and on which rails.
+ *
+ * Only configuration and a database decide it. Whether a payee can actually
+ * receive is not asked here: the wallet behind the OrangeCat project is not
+ * on its public record, and a Stripe key is only proven by a call. So the
+ * honest test is asking for a checkout, and a refusal is shown then.
+ *
+ * `config` is the Bitcoin rail's, kept by name because the webhook and the
+ * link to OrangeCat read it; null when only francs are taken.
+ */
+export type PaymentsState = { state: "off" } | { state: "on"; rails: RailOffer[]; config: PaymentsConfig | null; card: CardConfig | null };
 
 export function paymentsState(): PaymentsState {
+  if (!dbConfigured()) return { state: "off" };
   const config = paymentsConfig();
-  return config && dbConfigured() ? { state: "on", config } : { state: "off" };
+  const card = cardConfig();
+  const rails: RailOffer[] = [];
+  // Francs first: it is what most people here have in their pocket.
+  if (card) rails.push({ id: "card", plans: card.plans });
+  if (config) rails.push({ id: "bitcoin", plans: config.plans });
+  return rails.length ? { state: "on", rails, config, card } : { state: "off" };
+}
+
+/** The plans a stored checkout's provider sells, for settling it. Empty when that rail has been switched off since. */
+function plansOf(provider: string): Plan[] {
+  if (provider === STRIPE_PROVIDER_ID) return cardConfig()?.plans ?? [];
+  return paymentsConfig()?.plans ?? [];
 }
 
 export type StartResult =
   | { ok: true; checkout: CheckoutRow }
   | { ok: false; status: 400 | 502 | 503; error: "off" | "unknown-plan" | "provider"; message?: string };
 
-/** An invoice for this person and plan: the one still open, or a new one. */
-export async function startCheckout(actorId: string, planId: string): Promise<StartResult> {
-  const config = paymentsConfig();
-  if (!config || !dbConfigured()) return { ok: false, status: 503, error: "off" };
-  const plan = config.plans.find((p) => p.id === planId);
+/**
+ * Something this person can pay for this plan on this rail: the one still
+ * open, or a new one.
+ *
+ * WHAT IS SHOWN WHEN THE PROVIDER REFUSES. OrangeCat's own sentence is
+ * written for the payer ("The owner has not connected a Bitcoin wallet
+ * yet."), so it is passed on. Nothing else is: Stripe's sentences are written
+ * for whoever holds the key, and a network failure's is `fetch failed`, which
+ * used to be printed under the pay button. Those are logged, and the page
+ * says only that it did not work.
+ */
+export async function startCheckout(
+  actorId: string,
+  planId: string,
+  opts: { rail?: RailId; locale?: string; productName?: (plan: Plan) => string } = {},
+): Promise<StartResult> {
+  if (!dbConfigured()) return { ok: false, status: 503, error: "off" };
+  const rail = opts.rail ?? "bitcoin";
+  const config = rail === "bitcoin" ? paymentsConfig() : null;
+  const card = rail === "card" ? cardConfig() : null;
+  const plans = config?.plans ?? card?.plans;
+  if (!plans) return { ok: false, status: 503, error: "off" };
+  const plan = plans.find((p) => p.id === planId);
   if (!plan) return { ok: false, status: 400, error: "unknown-plan" };
 
-  const open = await openCheckout(actorId, plan.id);
-  if (open && open.amount === plan.price.amount) return { ok: true, checkout: open };
+  const providerId = card ? STRIPE_PROVIDER_ID : ORANGECAT_PROVIDER;
+  const open = await openCheckout(actorId, plan.id, providerId);
+  if (open && open.amount === plan.price.amount && open.currency === plan.price.currency) return { ok: true, checkout: open };
 
   try {
-    const checkout = await providerFor(config).createCheckout({ plan, reference: actorId });
+    const provider = card ? cardProviderFor(card, opts) : providerFor(config as PaymentsConfig);
+    const checkout = await provider.createCheckout({ plan, reference: actorId });
     await saveCheckout(checkout);
     const row = await ownCheckout(checkout.id, actorId);
     if (!row) return { ok: false, status: 502, error: "provider" };
     return { ok: true, checkout: row };
   } catch (error) {
-    // OrangeCat's own message is written for the payer ("The owner has not
-    // connected a Bitcoin wallet yet."), so it is the honest thing to show.
-    return { ok: false, status: 502, error: "provider", message: error instanceof Error ? error.message : undefined };
+    // An OrangeCat refusal (4xx) is a sentence for the payer; a 5xx, a
+    // timeout or a network error is not.
+    const answered = error instanceof OrangeCatError && error.status >= 400 && error.status < 500;
+    if (!answered) {
+      const status = error instanceof StripeError ? ` ${error.status}` : "";
+      console.error(`[pay] no checkout on ${rail}: ${error instanceof Error ? error.name : "unknown"}${status}`);
+    }
+    return { ok: false, status: 502, error: "provider", ...(answered ? { message: (error as Error).message } : {}) };
   }
 }
 
 export type CheckoutView = {
   id: string;
+  /** Which rail it was made on: the page draws an invoice for one and a way to Stripe's page for the other. */
+  rail: RailId;
   planId: string;
   amount: number;
   currency: string;
@@ -73,18 +157,21 @@ export type CheckoutView = {
 };
 
 /**
- * Where a checkout stands, asking OrangeCat when Heidi does not know yet.
+ * Where a checkout stands, asking its provider when Heidi does not know yet.
  *
  * This is the fallback for a webhook that is late, not registered or lost:
  * the page the buyer is looking at asks, and a `paid` answer settles through
  * the same `applySettlement` the webhook uses, so whichever arrives first
- * grants the pass and the other is a duplicate.
+ * grants the pass and the other is a duplicate. For a payment in francs it
+ * is also the normal path back: Stripe returns the buyer to this page.
  */
 export async function checkoutView(id: string, actorId: string): Promise<CheckoutView | null> {
   const row = await ownCheckout(id, actorId);
   if (!row) return null;
+  const isCard = row.provider === STRIPE_PROVIDER_ID;
   const base = {
     id: row.id,
+    rail: (isCard ? "card" : "bitcoin") as RailId,
     planId: row.planId,
     amount: row.amount,
     currency: row.currency,
@@ -94,33 +181,37 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
   };
   if (row.settledAt) return { ...base, state: "paid", entitlement: await entitlementOf(actorId) };
 
-  const config = paymentsConfig();
-  if (!config) return { ...base, state: "pending", entitlement: null };
+  const card = isCard ? cardConfig() : null;
+  const config = isCard ? null : paymentsConfig();
+  const provider = card ? cardProviderFor(card) : config ? providerFor(config) : null;
+  // The rail was switched off after this checkout was made: nothing can be asked.
+  if (!provider) return { ...base, state: "pending", entitlement: null };
 
   let state: CheckoutView["state"] = "pending";
   try {
-    const status = await providerFor(config).status({ id: row.id, ...(row.handle ? { handle: row.handle } : {}) });
+    const status = await provider.status({ id: row.id, ...(row.handle ? { handle: row.handle } : {}) });
     state = status.state;
     if (status.state === "paid") {
       await settle(
         { provider: row.provider, externalId: row.id, amount: null, providerRef: null, eventId: null },
-        config,
+        plansOf(row.provider),
         status.paidAt ? new Date(status.paidAt) : new Date(),
       );
     }
   } catch {
-    // OrangeCat could not be asked. Past its expiry the invoice is dead either way.
+    // The provider could not be asked. Past its expiry the checkout is dead either way.
     if (row.expiresAt && row.expiresAt.getTime() < Date.now()) state = "expired";
   }
   return { ...base, state, entitlement: state === "paid" ? await entitlementOf(actorId) : null };
 }
 
+/** Grant what a settled payment bought, once. `plans` are those of the rail the payment came in on. */
 export function settle(
   event: Parameters<typeof applySettlement>[0]["event"],
-  config: PaymentsConfig,
+  plans: readonly Plan[],
   paidAt: Date = new Date(),
 ): Promise<SettlementOutcome> {
-  return applySettlement({ event, plans: config.plans, store: entitlementStore, paidAt });
+  return applySettlement({ event, plans, store: entitlementStore, paidAt });
 }
 
 /**

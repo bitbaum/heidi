@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!verdict.ok) return Response.json({ error: "Bad signature." }, { status: 400 });
   if (!verdict.event) return Response.json({ received: true, outcome: "ignored" });
 
-  const result = await settle(verdict.event, config);
+  const result = await settle(verdict.event, config.plans);
   if (result.outcome === "underpaid" || result.outcome === "wrong-product" || result.outcome === "unknown-plan") {
     console.warn(`[pay] settlement not granted: ${result.outcome} (${verdict.event.externalId})`);
   }

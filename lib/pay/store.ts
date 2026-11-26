@@ -34,12 +34,24 @@ export async function ownCheckout(id: string, actorId: string): Promise<Checkout
   return row ?? null;
 }
 
-/** The newest unpaid checkout for this plan that can still be paid, so a second tap does not mint a second invoice. */
-export async function openCheckout(actorId: string, planId: string, now: Date = new Date()): Promise<CheckoutRow | null> {
+/**
+ * The newest unpaid checkout for this plan on this provider that can still
+ * be paid, so a second tap does not mint a second one. By provider, because
+ * the same plan is sold on more than one rail: somebody who asked for a
+ * Bitcoin invoice and then chose francs must not be handed the invoice.
+ */
+export async function openCheckout(actorId: string, planId: string, provider: string, now: Date = new Date()): Promise<CheckoutRow | null> {
   const rows = await db
     .select()
     .from(payCheckouts)
-    .where(and(eq(payCheckouts.actorId, actorId), eq(payCheckouts.planId, planId), isNull(payCheckouts.settledAt)))
+    .where(
+      and(
+        eq(payCheckouts.actorId, actorId),
+        eq(payCheckouts.planId, planId),
+        eq(payCheckouts.provider, provider),
+        isNull(payCheckouts.settledAt),
+      ),
+    )
     .orderBy(desc(payCheckouts.createdAt))
     .limit(1);
   const row = rows[0];

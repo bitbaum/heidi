@@ -56,6 +56,21 @@ export function ModelSheet({
   const [saved, setSaved] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const seq = useRef(0);
+  // What answers without a key, so the choice has two sides
+  // (`/api/model/free`). Asked once per opening; absent, the sheet is as it was.
+  const [free, setFree] = useState<string[]>([]);
+  useEffect(() => {
+    let gone = false;
+    fetch("/api/model/free")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { models?: unknown } | null) => {
+        if (!gone && Array.isArray(body?.models)) setFree(body.models.filter((m): m is string => typeof m === "string").slice(0, 12));
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, []);
 
   const provider = findProvider(providerId);
 
@@ -143,6 +158,19 @@ export function ModelSheet({
               {t.connectedWith} {current.model}
             </span>
           </p>
+        )}
+
+        {!current && free.length > 0 && (
+          <div data-model-free className="mt-4 rounded-control border border-border-subtle bg-surface-page px-3 py-2 text-sm">
+            <p className="mb-0 leading-relaxed text-fg-secondary">{t.freeNow}</p>
+            <ol className="mt-1 list-decimal pl-5 font-mono text-caption leading-relaxed text-fg-primary">
+              {free.map((name) => (
+                <li key={name} className="break-all">
+                  {name}
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
 
         <div className="mt-5 flex flex-col gap-4">

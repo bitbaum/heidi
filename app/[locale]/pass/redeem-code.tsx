@@ -84,7 +84,7 @@ export function RedeemCode({ locale, words }: { locale: Locale; words: Words }) 
         type="submit"
         disabled={busy || !code.trim()}
         aria-busy={busy}
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90 disabled:opacity-60"
+        className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-control border border-border-strong px-5 font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-fg-primary"
       >
         {words.redeem}
       </button>

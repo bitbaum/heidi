@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  FREE_TURNS_PER_DAY_DEFAULT,
+  allowToday,
+  chat,
+  chatDaily,
+  chatDailyWithPass,
+  dailyLimitReached,
+  freeTurnsPerDay,
+  tooMany,
+} from "./limits.ts";
+import { PASS_CHAT_MULTIPLIER } from "../config/payments.ts";
+
+/**
+ * The day's allowance of free turns: the line a pass lifts, and the one a
+ * learner on their own key never meets.
+ */
+
+const req = (ip: string) =>
+  new Request("https://heidi.orangecat.ch/api/chat", { method: "POST", headers: { "x-forwarded-for": ip } });
+
+test("the allowance is read from the deployment, and nonsense falls back to the default", () => {
+  assert.equal(freeTurnsPerDay({}), FREE_TURNS_PER_DAY_DEFAULT);
+  assert.equal(freeTurnsPerDay({ HEIDI_FREE_TURNS_PER_DAY: "40" }), 40);
+  assert.equal(freeTurnsPerDay({ HEIDI_FREE_TURNS_PER_DAY: "0" }), 0);
+  for (const bad of ["-1", "lots", "1e3", "12.5"]) assert.equal(freeTurnsPerDay({ HEIDI_FREE_TURNS_PER_DAY: bad }), FREE_TURNS_PER_DAY_DEFAULT);
+});
+
+test("a day holds far more than a burst, and a pass lifts it by the pass's factor", () => {
+  assert.ok(chatDaily && chatDailyWithPass);
+  if (!chatDaily || !chatDailyWithPass) return;
+  assert.ok(chatDaily.rule.limit > chat.rule.limit * 2, "the day is barely more than five minutes");
+  assert.equal(chatDailyWithPass.rule.limit, chatDaily.rule.limit * PASS_CHAT_MULTIPLIER);
+  assert.equal(chatDaily.rule.windowMs, 24 * 60 * 60_000);
+});
+
+test("the free allowance runs out, the pass allowance does not run out with it, and an own key never counts", async () => {
+  const limit = chatDaily?.rule.limit ?? 0;
+  const free = req("198.51.100.1");
+  for (let i = 0; i < limit; i++) assert.equal(await allowToday(free, { pass: false, ownKey: false }), null, `turn ${i + 1} was refused`);
+  const refused = await allowToday(free, { pass: false, ownKey: false });
+  assert.ok(refused && !refused.allowed);
+
+  // Nothing counted against somebody on their own key, however many.
+  for (let i = 0; i < limit + 5; i++) assert.equal(await allowToday(req("198.51.100.2"), { pass: false, ownKey: true }), null);
+  // The same caller on their own key is not stopped by the spent free allowance.
+  assert.equal(await allowToday(free, { pass: false, ownKey: true }), null);
+});
+
+test("the refusal says which limit it is, so the chat can offer a pass instead of «try again»", async () => {
+  const limit = chatDaily?.rule.limit ?? 0;
+  const caller = req("198.51.100.3");
+  for (let i = 0; i < limit; i++) await allowToday(caller, { pass: false, ownKey: false });
+  const spent = await allowToday(caller, { pass: false, ownKey: false });
+  assert.ok(spent);
+  if (!spent) return;
+  const daily = dailyLimitReached(spent);
+  assert.equal(daily.status, 429);
+  assert.equal(daily.headers.get("x-heidi-limit"), "daily");
+  assert.equal((await daily.json()).limit, "daily");
+  // The five-minute refusal does not carry it.
+  assert.equal(tooMany(spent).headers.get("x-heidi-limit"), null);
+});
+
+test("both chat routes apply it after reading which key the turn brings, and the chat links the pass", () => {
+  const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+  for (const route of ["../../app/api/chat/route.ts", "../../app/api/conversations/[id]/messages/route.ts"]) {
+    const src = read(route);
+    assert.match(src, /allowToday\(request, \{ pass, ownKey: readByok\(byok\)\.ok/, `${route} does not apply the day's allowance`);
+    assert.match(src, /if \(spent\) return dailyLimitReached\(spent\);/);
+  }
+  const transport = read("../../app/[locale]/_components/chat/transports.ts");
+  assert.match(transport, /status === 429 && res\.headers\.get\("x-heidi-limit"\) === "daily"\) return \{ status: "error", kind: "limit" \}/);
+  const workspace = read("../../app/[locale]/_components/chat/workspace.tsx");
+  assert.match(workspace, /m\.failure\?\.kind === "limit"[\s\S]{0,200}href=\{href\(locale, "pass"\)\}/);
+});
