@@ -1,4 +1,4 @@
-import { freeChain, usableChain, type Link, type Provider } from "@bitbaum/ai-kit";
+import { usableChain, type Link, type Provider } from "@bitbaum/ai-kit";
 
 /**
  * The model a pass buys.
@@ -72,10 +72,4 @@ export function passLinks(env: Env = process.env): Link[] {
  */
 export function passModelConfigured(env: Env = process.env): boolean {
   return passLinks(env).length > 0;
-}
-
-/** The chain for one turn: the pass model first for a pass holder, the free chain for everybody. */
-export function chainFor(pass: boolean, env: Env = process.env): Link[] {
-  const free = usableChain(freeChain("HEIDI"), env);
-  return pass ? [...passLinks(env), ...free] : free;
 }

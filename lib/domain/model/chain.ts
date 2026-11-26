@@ -1,6 +1,6 @@
-import { createHealthTracker, type usableChain } from "@bitbaum/ai-kit";
+import { createHealthTracker, freeChain, usableChain, type Link } from "@bitbaum/ai-kit";
 import { byokChain, readByok } from "./byok.ts";
-import { chainFor } from "./pass-model.ts";
+import { passLinks } from "./pass-model.ts";
 
 /**
  * Which models answer a request, decided once.
@@ -37,6 +37,12 @@ export type ModelChain = {
  * `pass` puts the model a pass buys in front of the free chain
  * (`pass-model.ts`); it changes nothing for somebody with their own key.
  */
+/** The chain for one turn without a brought key: the pass model first for a pass holder, the free chain for everybody. */
+export function chainFor(pass: boolean, env: Env = process.env): Link[] {
+  const free = usableChain(freeChain("HEIDI"), env);
+  return pass ? [...passLinks(env), ...free] : free;
+}
+
 export function modelChain(byok: unknown, env: Env = process.env, pass = false): ModelChain {
   const own = readByok(byok);
   const links = own.ok ? byokChain(own.config) : null;

@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkSpend, isPaidProvider } from "@bitbaum/ai-kit";
-import { chainFor, passLinks, passModelConfigured } from "./pass-model.ts";
+import { chainFor } from "./chain.ts";
+import { passLinks, passModelConfigured } from "./pass-model.ts";
 
 // Stand-ins: which model a pass buys is the deployment's decision, and no
 // real id is written in this repository.
@@ -79,5 +80,5 @@ test("both chat routes tell the turn whether its asker holds a pass", () => {
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
   assert.match(read("../../../app/api/chat/route.ts"), /callerHasPass\(request\)[\s\S]*\n\s+pass,\n/);
   assert.match(read("../../../app/api/conversations/[id]/messages/route.ts"), /const pass = await hasPass\(who\.actorId\)[\s\S]*\n\s+pass,\n/);
-  assert.match(read("../chat/respond.ts"), /chainFor\(args\.pass === true\)/);
+  assert.match(read("../chat/respond.ts"), /modelChain\(args\.byok, process\.env, args\.pass === true\)/);
 });

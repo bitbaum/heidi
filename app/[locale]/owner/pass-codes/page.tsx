@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { ownerActor } from "@/lib/domain/owner/session";
 import { codes, MAX_CODES, MAX_DAYS, MAX_LABEL } from "@/lib/pay/codes";
-import { PageHeader, Section, Shell } from "../../_components/page-shell";
+import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { IssueCodes } from "./issue-codes";
 
 export const dynamic = "force-dynamic";
