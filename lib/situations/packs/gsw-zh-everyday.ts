@@ -74,6 +74,9 @@ export const EVERYDAY: SituationPack = {
        * Gipfeli, Weggli — and the questions come in pairs of two words: whole or
        * sliced, here or to take away.
        *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): Rūchbrōt 5,981; Stuck 10,1786.
+       *
        * (Added 2026-11-26.)
        */
       id: "bakery",
@@ -143,6 +146,9 @@ export const EVERYDAY: SituationPack = {
        * answer comes back in dialect, at walking pace, with a hand pointing
        * somewhere — straight on, left at the lights, over the bridge. This scene
        * is nearly all answer.
+       *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): g(e)radūs 1,557; Ampeleⁿ 1,239; Egg 1,155; Brugg 5,537; Mānet 4,236.
        *
        * (Added 2026-11-26.)
        */
@@ -232,6 +238,9 @@ export const EVERYDAY: SituationPack = {
        * Opening an account, which is one of the first counters a newcomer stands
        * at and one where nothing may be half understood: what they need from
        * you, what arrives by post, where to sign, what it costs.
+       *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): Mānet 4,236.
        *
        * (Added 2026-11-26.)
        */
@@ -343,6 +352,9 @@ export const EVERYDAY: SituationPack = {
        * decides what he mends himself and what goes to the Verwaltung. The scene
        * is the report, and then the answer a day later.
        *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): tropfeⁿ 14,1273; Briefchasteⁿ 3,539.
+       *
        * (Added 2026-11-26.)
        */
       id: "repair",
@@ -434,6 +446,9 @@ export const EVERYDAY: SituationPack = {
        * not delivered. Both are short exchanges of fixed questions — where to,
        * what is in it, have you an ID — asked at the speed of somebody who asks
        * them two hundred times a day.
+       *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): Wāg 15,662; Briefchasteⁿ 3,539.
        *
        * (Added 2026-11-26.)
        */
@@ -853,6 +868,9 @@ export const EVERYDAY: SituationPack = {
        * strangers asking whether the place is free and a lifeguard saying what
        * is not allowed.
        *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): Becki 4,1113.
+       *
        * (Added 2026-11-26.)
        */
       id: "badi",
@@ -889,6 +907,9 @@ export const EVERYDAY: SituationPack = {
        * to know each other, and its first rule is said in the first minute: here
        * everybody is «du». After that it is when, how much, and what you bring
        * to the summer party.
+       *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): Bītrag 14,429.
        *
        * (Added 2026-11-26.)
        */

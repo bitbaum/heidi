@@ -139,6 +139,9 @@ export const CARE: SituationPack = {
        * stop. And it has what a person says who wants to do the last button
        * herself.
        *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): Strǟl 11,2215; Wäschlumpeⁿ 3,1281; Hemd 2,1297; pīnlich 4,1308.
+       *
        * (Added 2026-11-26.)
        */
       id: "washing-dressing",
@@ -437,6 +440,9 @@ export const CARE: SituationPack = {
        * where the bathroom is, when supper is — and all of it is the larger
        * question of whether she has to stay. The replies are the ones that
        * answer the small question properly.
+       *
+       * Words outside the pack checked in the Idiotikon register
+       * (2026-11-26): Chasteⁿ 3,535.
        *
        * (Added 2026-11-26.)
        */

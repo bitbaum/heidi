@@ -478,6 +478,10 @@ the honest pack is a rule nobody keeps.
 **Where it surfaces.** `/situations` is the list: the learner's own situations
 first, then each domain, one row per situation with where the learner stands
 in it (new, begun, followed, due again) and a run left half way pinned on top.
+With thirty-seven situations it opens with one line of links to its domains,
+and the short list on the practice page and in Mein Bereich shows five of the
+learner's own, from where they are (`previewOf`), never all fourteen a reason
+can give.
 `/situations/<scene>` is the opener of that situation's guided run — a
 photograph of the place, one sentence, how many lines and about how long, one
 button — and `/situations/<scene>/run` is the run itself, about five minutes,
