@@ -74,6 +74,16 @@ for (const [locale, set] of SETS) {
       assert.deepEqual(shownMeaning(meaningOf("ein Satz ohne Glosse", glossary), "none"), { bridge: "ein Satz ohne Glosse" });
     });
 
+    test("every word, scene line and hand-written question text has one", () => {
+      // HEIDI.md §4 says these exist for all of the course. Seventeen new
+      // scenes arrived without theirs (381 lines), and the claim was false
+      // until this was a test rather than a sentence.
+      for (const { section, glossed, total } of coverageOf(set, EXPECTED)) {
+        const missing = [...EXPECTED[section]].filter((bridge) => !Object.hasOwn(set[section], bridge));
+        assert.equal(glossed, total, `${section}: no ${locale} gloss for\n  ${missing.slice(0, 10).join("\n  ")}`);
+      }
+    });
+
     test("coverage is counted against the course, not against the file", () => {
       for (const { glossed, total } of coverageOf(set, EXPECTED)) {
         assert.ok(glossed <= total);

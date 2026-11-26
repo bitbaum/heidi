@@ -164,7 +164,7 @@ export const EVERYDAY: SituationPack = {
         { target: "D Poscht isch grad um de Egge.", bridge: "Die Post ist gleich um die Ecke.", direction: "hear", grammar: "directions", source: "idiotikon" },
         { target: "Näbe de Apothek, Sie gsehnd s dänn.", bridge: "Neben der Apotheke, Sie sehen es dann.", direction: "hear", source: "idiotikon" },
         { target: "Und wie chume ich dänn an See?", bridge: "Und wie komme ich dann an den See?", direction: "say", source: "idiotikon" },
-        { target: "Nei, nur über d Brugg.", bridge: "Nein, nur über die Brücke.", direction: "hear", grammar: "directions", source: "idiotikon" },
+        { target: "Eifach über d Brugg.", bridge: "Einfach über die Brücke.", direction: "hear", grammar: "directions", source: "idiotikon" },
         { target: "Sind Sie nöd vo da?", bridge: "Sind Sie nicht von hier?", direction: "hear", source: "idiotikon" },
         { target: "Nei, ich bi erscht sit eme Monet da.", bridge: "Nein, ich bin erst seit einem Monat hier.", direction: "say", source: "idiotikon" },
         { target: "Dänn zeig ich s Ihne schnäll.", bridge: "Dann zeige ich es Ihnen schnell.", direction: "hear", source: "idiotikon" },
