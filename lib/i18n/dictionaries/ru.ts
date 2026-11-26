@@ -2946,6 +2946,8 @@ export const ru: Dictionary = {
       hear: "Какой это?",
       reader: "Сообщение",
       all: "Все области",
+    },
+  },
   /**
    * Reading and comprehension (`/reading`): the page, a text, its questions
    * and its ending. `texts` holds the two questions written for each sourced

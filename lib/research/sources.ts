@@ -336,7 +336,7 @@ export const SOURCES = {
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Berndeutsch",
-    venue: "German Wikipedia (secondary; «gäng/geng/ging» for immer and the shibboleth «äuä» named as Bernese; also the Bernese forms a reading text must not contain)",
+    venue: "German Wikipedia (secondary; «gäng/geng/ging» for immer and the shibboleth «äuä» named as Bernese; also the Bernese forms a reading text must not contain; also used for l-vocalisation, nd as ng and the two plural forms of the verb)",
     url: "https://de.wikipedia.org/wiki/Berndeutsch",
   },
   "wikipedia-zuerichdeutsch": {
@@ -344,7 +344,7 @@ export const SOURCES = {
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Zürichdeutsch",
-    venue: "German Wikipedia (secondary; Weinland «üüs» against Zurich «öis», and a sample text in the dialect)",
+    venue: "German Wikipedia (secondary; Weinland «üüs» against Zurich «öis», and a sample text in the dialect; also used for where Zurich German is spoken and how it varies inside the canton)",
     url: "https://de.wikipedia.org/wiki/Z%C3%BCrichdeutsch",
   },
   "wikipedia-strassenbahn-basel": {
@@ -442,22 +442,6 @@ export const SOURCES = {
     title: "Schweizerdeutsch",
     venue: "German Wikipedia (secondary; used for the division into dialect areas and the plural of the verb)",
     url: "https://de.wikipedia.org/wiki/Schweizerdeutsch",
-  },
-  "wikipedia-zuerichdeutsch": {
-    kind: "reference",
-    authors: "Wikipedia contributors",
-    year: 2026,
-    title: "Zürichdeutsch",
-    venue: "German Wikipedia (secondary; used for where Zurich German is spoken and how it varies inside the canton)",
-    url: "https://de.wikipedia.org/wiki/Z%C3%BCrichdeutsch",
-  },
-  "wikipedia-berndeutsch": {
-    kind: "reference",
-    authors: "Wikipedia contributors",
-    year: 2026,
-    title: "Berndeutsch",
-    venue: "German Wikipedia (secondary; used for l-vocalisation, nd as ng and the two plural forms of the verb)",
-    url: "https://de.wikipedia.org/wiki/Berndeutsch",
   },
   "wikipedia-kanton-luzern": {
     kind: "reference",

@@ -2895,6 +2895,8 @@ export const gsw: Dictionary = {
       hear: "Weli Mundart?",
       reader: "Nachricht",
       all: "Alli Gebiet",
+    },
+  },
   /**
    * Reading and comprehension (`/reading`): the page, a text, its questions
    * and its ending. `texts` holds the two questions written for each sourced

@@ -2934,6 +2934,8 @@ export const en: Dictionary = {
       hear: "Which one?",
       reader: "A message",
       all: "All areas",
+    },
+  },
   /**
    * Reading and comprehension (`/reading`): the page, a text, its questions
    * and its ending. `texts` holds the two questions written for each sourced

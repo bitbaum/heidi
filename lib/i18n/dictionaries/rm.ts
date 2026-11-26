@@ -2953,6 +2953,8 @@ export const rm: Dictionary = {
       hear: "Tge dialect?",
       reader: "In messadi",
       all: "Tut las regiuns",
+    },
+  },
   /**
    * Reading and comprehension (`/reading`): the page, a text, its questions
    * and its ending. `texts` holds the two questions written for each sourced

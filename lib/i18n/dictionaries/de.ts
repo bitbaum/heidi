@@ -3163,6 +3163,8 @@ export const de = {
       hear: "Welche Mundart?",
       reader: "Nachricht",
       all: "Alle Gebiete",
+    },
+  },
   /**
    * Reading and comprehension (`/reading`): the page, a text, its questions
    * and its ending. `texts` holds the two questions written for each sourced
