@@ -1,0 +1,279 @@
+{
+  "photos": {
+    "aletsch-day": {
+      "hash": "4b1c9c0e32c6",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "alps-stars": {
+      "hash": "2b5b2f130597",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "bluemlisalp-night": {
+      "hash": "67f5d75fa72a",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lauterbrunnen-day": {
+      "hash": "ae380aea1d16",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "limmat-night": {
+      "hash": "23d01071de8b",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "luzern-kapellbruecke": {
+      "hash": "9b3fd12470d4",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "luzern-night": {
+      "hash": "ddce588acd6e",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "matterhorn-dusk": {
+      "hash": "da8424d995b9",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "matterhorn-night": {
+      "hash": "a11051de00b4",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "sils-day": {
+      "hash": "4b8450adca2f",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "sils-dusk": {
+      "hash": "d9764cf089e6",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zopf-brett": {
+      "hash": "fe953b6dba27",
+      "width": 1920,
+      "height": 1275,
+      "widths": [
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "zurich-augustinergasse": {
+      "hash": "8115376e23b7",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-blue-hour": {
+      "hash": "eea4dab9088d",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-erismannhof": {
+      "hash": "b8d80ec0f194",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-fraumuensterpost": {
+      "hash": "e70ab814bd74",
+      "width": 1600,
+      "height": 1067,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-hauptbahnhof-halle-gegenlicht": {
+      "hash": "66f6cde90b00",
+      "width": 1920,
+      "height": 1218,
+      "widths": [
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "zurich-hauptbahnhof-halle-tag": {
+      "hash": "78c65d1b3436",
+      "width": 1920,
+      "height": 1280,
+      "widths": [
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "zurich-ruderclub-belvoir": {
+      "hash": "b2fbee418be5",
+      "width": 1600,
+      "height": 1200,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-schipfe": {
+      "hash": "a8905c0ccff6",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-seebad-utoquai": {
+      "hash": "8755ddb8a2b5",
+      "width": 1600,
+      "height": 1067,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-stadthaus-hall": {
+      "hash": "53f6049f966f",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurich-tram-bahnhofstrasse-abend": {
+      "hash": "ed1b5795ded6",
+      "width": 1920,
+      "height": 1440,
+      "widths": [
+        640,
+        960,
+        1280,
+        1920
+      ]
+    },
+    "zurich-tram": {
+      "hash": "a035b1f3487b",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "zurichsee-glarner-alpen": {
+      "hash": "768629efc250",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    }
+  }
+}

@@ -1,31 +1,95 @@
-import Image from "next/image";
+import { getImageProps, type ImageProps } from "next/image";
 import Link from "next/link";
 import { PHOTOS, photoSrc, type PhotoId } from "@/lib/config/photos";
+import blurs from "@/lib/media/blurs.json";
+import webpLoader, { avifLoader } from "@/lib/media/loader.mjs";
+import { mediaBase, stemOf } from "@/lib/media/variants.mjs";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 
 /**
- * The pair of photographs a scene shows: one by day, one by night.
+ * The photograph a scene shows, following the theme, the way Solon's
+ * `ThemedPhoto` does it.
  *
- * TWO IMAGES AND A STYLESHEET, which is how the `next/image` documentation
+ * A PAIR — a place by day and the same kind of place at dusk or by night — is
+ * two pictures and a stylesheet, which is how the `next/image` documentation
  * says to do a light and a dark picture: both are in the markup, the theme
  * decides which is displayed (`only-light` / `only-dark` in globals.css, on
  * the same selectors as the colour tokens, so a reader who chose a theme in
  * the settings gets its picture too), and because an image is lazy by default
  * the hidden one is never downloaded. For the same reason neither may be
  * `preload` or `loading="eager"` — that would fetch both — so the opener of a
- * page is hurried with `fetchPriority="high"` instead (`priority`).
+ * page is hurried with `fetchPriority="high"` instead.
+ *
+ * ONE PICTURE, where no evening photograph of that place is worth showing
+ * (`light === dark`): drawn once, eager, and a little quieter in the dark
+ * theme (`scene-dim`), so a bright noon does not glare out of a black page.
+ *
+ * WHERE THE BYTES COME FROM. With `NEXT_PUBLIC_MEDIA_BASE` set, a `<picture>`
+ * offers the AVIF variant and falls back to the WebP one, both rendered at
+ * build time and served by the bucket (`lib/media/`); the box does no image
+ * work. Unset, `next/image`'s own optimiser over the file in `public/`. While
+ * either loads, a 24-pixel blur of the photograph stands in its place, inline.
  *
  * `sizes` says the truth about a picture that COVERS a tall box: on a phone
  * it is drawn wider than the screen, because its height is the screen's —
- * at 390 by 844 a 16:9 picture is drawn about 1500 pixels wide. It said
- * 150vw, so a phone at DPR 2 was served 1200 pixels for that and they looked
- * soft; at 200vw it is served the whole file. `quality` is one step up from
- * the default 75 for the same reason, and is in `images.qualities`
- * (next.config.mjs), which Next 16 requires of any quality but 75.
+ * at 390 by 844 a 16:9 picture is drawn about 1500 pixels wide.
  */
 /** One step above `next/image`'s default 75, for pictures drawn larger than any screen. */
 export const SCENE_QUALITY = 85;
+
+const BASE = mediaBase(process.env.NEXT_PUBLIC_MEDIA_BASE);
+
+function Photo({
+  id,
+  alt,
+  sizes,
+  position,
+  className,
+  eager,
+  priority,
+}: {
+  id: PhotoId;
+  alt: string;
+  sizes: string;
+  position: string;
+  className: string;
+  eager: boolean;
+  priority: boolean;
+}) {
+  const src = photoSrc(id);
+  const stem = stemOf(src);
+  const blur = stem ? (blurs as Record<string, string>)[stem] : undefined;
+  const common: ImageProps = {
+    src,
+    alt,
+    width: PHOTOS[id].width,
+    height: PHOTOS[id].height,
+    sizes,
+    quality: SCENE_QUALITY,
+    loading: eager ? "eager" : "lazy",
+    fetchPriority: priority ? "high" : undefined,
+    style: {
+      objectPosition: position,
+      ...(blur ? { backgroundImage: `url("${blur}")`, backgroundSize: "cover", backgroundPosition: position } : {}),
+    },
+    className: `${className} scene-settle h-full w-full object-cover`,
+  };
+  if (!BASE) {
+    const { props } = getImageProps(common);
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- the props of next/image, alt included
+    return <img {...props} />;
+  }
+  const avif = getImageProps({ ...common, loader: avifLoader }).props;
+  const webp = getImageProps({ ...common, loader: webpLoader }).props;
+  return (
+    <picture className="contents">
+      <source type="image/avif" srcSet={avif.srcSet} sizes={avif.sizes} />
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- the props of next/image, alt included */}
+      <img {...webp} />
+    </picture>
+  );
+}
 
 export function ScenePhoto({
   light,
@@ -44,27 +108,21 @@ export function ScenePhoto({
   position?: string;
   sizes?: string;
 }) {
+  const one = light === dark;
   return (
-    <div className="absolute inset-0 overflow-hidden bg-scrim">
-      {(
-        [
-          [light, "only-light"],
-          [dark, "only-dark"],
-        ] as const
-      ).map(([id, only]) => (
-        <Image
-          key={id}
-          src={photoSrc(id)}
-          width={PHOTOS[id].width}
-          height={PHOTOS[id].height}
-          alt={alt ? alt[id] : ""}
-          sizes={sizes}
-          quality={SCENE_QUALITY}
-          fetchPriority={priority ? "high" : undefined}
-          style={{ objectPosition: position }}
-          className={`${only} scene-settle h-full w-full object-cover`}
-        />
-      ))}
+    <div className={`absolute inset-0 overflow-hidden bg-surface-sky ${one ? "scene-dim" : ""}`}>
+      {one ? (
+        <Photo id={light} alt={alt ? alt[light] : ""} sizes={sizes} position={position} className="" eager={priority} priority={priority} />
+      ) : (
+        (
+          [
+            [light, "only-light"],
+            [dark, "only-dark"],
+          ] as const
+        ).map(([id, only]) => (
+          <Photo key={id} id={id} alt={alt ? alt[id] : ""} sizes={sizes} position={position} className={only} eager={false} priority={priority} />
+        ))
+      )}
     </div>
   );
 }
@@ -73,8 +131,9 @@ export function ScenePhoto({
  * What a main page opens with: one place, one line, one thing to do.
  *
  * The photograph is the page, edge to edge and as tall as the screen; the
- * words stand on it at its foot, white on a shade in both themes (`scene-ink`
- * and `scene-scrim` in globals.css; on a wide screen the shade is only where
+ * words stand on it at its foot, in the theme's own ink on a veil of the
+ * theme's own page colour — white by day, black by night, as on Solon
+ * (`scene-foot-side` in globals.css; on a wide screen the veil is only where
  * the words are — `scene-shade`). `calm` is the shorter opener of a tool page — Mein Bereich — where the
  * day's action has to be on the first screen.
  *
@@ -118,7 +177,6 @@ export function Scene({
   return (
     <section data-scene={size} className={`scene-ink relative isolate flex items-end overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
       <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} />
-      <div aria-hidden="true" className="scene-scrim pointer-events-none absolute inset-0" />
       <div className={`scene-foot-side relative isolate w-full pt-32 xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
       <div aria-hidden="true" className="scene-shade pointer-events-none absolute inset-0 -z-10" />
       <div className="scene-rise mx-auto w-full max-w-shell px-5 sm:px-8">
@@ -129,11 +187,15 @@ export function Scene({
         {children && <div className="mt-7">{children}</div>}
         <p className="mb-0 mt-3 text-caption text-fg-muted">
           <Link href={creditHref} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-fg-primary hover:underline">
-            {([light, dark] as const).map((id, i) => (
-              <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
-                {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
-              </span>
-            ))}
+            {light === dark ? (
+              fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
+            ) : (
+              ([light, dark] as const).map((id, i) => (
+                <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
+                  {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
+                </span>
+              ))
+            )}
           </Link>
         </p>
       </div>

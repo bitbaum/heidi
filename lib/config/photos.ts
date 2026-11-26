@@ -1,5 +1,3 @@
-import { MEDIA_BASE, mediaUrl } from "./media.ts";
-
 /**
  * Every photograph on the site, with who made it and under what licence.
  *
@@ -17,13 +15,12 @@ import { MEDIA_BASE, mediaUrl } from "./media.ts";
  * deployment — Zürich, its lake — and is replaced wholesale with it
  * (`variety/leak.test.ts`).
  *
- * `src` IS A PATH UNDER `public/`, NOT AN IMPORT, and a page asks for
- * `photoSrc(id)`, never for `src`: media belongs in object storage, and when
- * `NEXT_PUBLIC_MEDIA_BASE` is set every photograph resolves to
- * `<base>/photos/<file>` (`lib/config/media.ts`, which also gives
- * `next.config.mjs` the host). Unset, it is the file in `public/photos`.
- * `width` and `height` are the file's own, which `next/image` needs for an
- * address it cannot measure.
+ * `src` IS A PATH UNDER `public/`, NOT AN IMPORT: it is the source the
+ * variants are rendered from (`scripts/media/build-photos.mjs`) and the name
+ * the loader looks them up by. With `NEXT_PUBLIC_MEDIA_BASE` set, a page's
+ * `<img>` points at the bucket and never at this file (`lib/media/`); unset,
+ * `next/image` optimises this file on the box, as before. `width` and
+ * `height` are the file's own, which `next/image` lays out by.
  */
 export type PhotoLicence = "Public domain" | "CC0 1.0" | "CC BY 2.0" | "CC BY 4.0" | "CC BY-SA 2.0" | "CC BY-SA 3.0" | "CC BY-SA 4.0";
 
@@ -77,13 +74,27 @@ export const PHOTOS = {
    * and for no particular valley.
    */
   stationDay: {
-    // Replaced on 2026-11-26: the station's front was crossed by tram wires and parked cars.
-    src: "/photos/zurich-hauptbahnhof-halle.webp",
-    width: 1600,
-    height: 1200,
-    file: "Haupthalle, Zürich Hauptbahnhof 20200808 192733 (50262535462).jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Haupthalle,_Z%C3%BCrich_Hauptbahnhof_20200808_192733_(50262535462).jpg",
-    author: "Dining Car from Wien, Austria",
+    // Replaced on 2026-11-26 (the second time): the hall before this was
+    // mostly its roof on a phone. This one is the hall at eye level, its
+    // arched windows at the far end. Author and licence read on its page that day.
+    src: "/photos/zurich-hauptbahnhof-halle-tag.webp",
+    width: 1920,
+    height: 1280,
+    file: "Zürich - Hauptbahnhof Zürich (48681924853).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_-_Hauptbahnhof_Z%C3%BCrich_(48681924853).jpg",
+    author: "Fred Romero from Paris, France",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0/",
+    changed: true,
+  },
+  stationDim: {
+    // The same hall against the light: the dark theme's station. Read 2026-11-26.
+    src: "/photos/zurich-hauptbahnhof-halle-gegenlicht.webp",
+    width: 1920,
+    height: 1218,
+    file: "Zürich - Hauptbahnhof (16233218675).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_-_Hauptbahnhof_(16233218675).jpg",
+    author: "Ingolf from Berlin, Deutschland",
     licence: "CC BY-SA 2.0",
     licenceUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
     changed: true,
@@ -250,23 +261,25 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     changed: true,
   },
+  tramEvening: {
+    // The dark theme's tram: Bahnhofstrasse at the blue hour, flags out, the
+    // street wet. Seen from behind, so no driver. Read 2026-11-26.
+    src: "/photos/zurich-tram-bahnhofstrasse-abend.webp",
+    width: 1920,
+    height: 1440,
+    file: "Zürich vbz Tram ( Ank kumar) 07.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_vbz_Tram_(_Ank_kumar)_07.jpg",
+    author: "Ank Kumar",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
   townHallDay: {
     src: "/photos/zurich-stadthaus-hall.webp",
     width: 1600,
     height: 900,
     file: "Zürich Stadthaus(Ank Kumar ) 08.jpg",
     page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Stadthaus(Ank_Kumar_)_08.jpg",
-    author: "Ank Kumar",
-    licence: "CC BY-SA 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    changed: true,
-  },
-  townHallNight: {
-    src: "/photos/zurich-stadthaus-court.webp",
-    width: 1600,
-    height: 900,
-    file: "Zürich Stadthaus(Ank Kumar ) 02.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Stadthaus(Ank_Kumar_)_02.jpg",
     author: "Ank Kumar",
     licence: "CC BY-SA 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -290,14 +303,30 @@ export const PHOTOS = {
     changed: true,
   },
   bakeryDay: {
-    src: "/photos/butterzopf.webp",
+    // Replaced on 2026-11-26: the Butterzöpfe before it stood behind a paper
+    // label that a wide screen showed. These are braided loaves on a baker's
+    // board, nothing written anywhere. Author and licence read on its page that day.
+    src: "/photos/zopf-brett.webp",
+    width: 1920,
+    height: 1275,
+    file: "Oster-Zopf Allerheiligenstriezel.JPG",
+    page: "https://commons.wikimedia.org/wiki/File:Oster-Zopf_Allerheiligenstriezel.JPG",
+    author: "Manfred Scheibelauer",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    changed: true,
+  },
+  clubDay: {
+    // The Verein: a rowing club's boathouse on the lake at Mythenquai, in low
+    // winter sun. Read 2026-11-26.
+    src: "/photos/zurich-ruderclub-belvoir.webp",
     width: 1600,
-    height: 900,
-    file: "Butterzöpfe.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Butterz%C3%B6pfe.jpg",
-    author: "yisris",
-    licence: "CC BY 2.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/2.0/",
+    height: 1200,
+    file: "Mythenquai - Belvoir Ruderclub 2015-01-05 15-53-21 (P7800).JPG",
+    page: "https://commons.wikimedia.org/wiki/File:Mythenquai_-_Belvoir_Ruderclub_2015-01-05_15-53-21_(P7800).JPG",
+    author: "Roland zh",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     changed: true,
   },
   postDay: {
@@ -327,9 +356,9 @@ export const PHOTOS = {
 export type PhotoId = keyof typeof PHOTOS;
 export const PHOTO_IDS = Object.keys(PHOTOS) as PhotoId[];
 
-/** Where a photograph is served from: its file in `public/`, or the media base (`lib/config/media.ts`). */
-export function photoSrc(id: PhotoId, base: string | undefined = MEDIA_BASE): string {
-  return mediaUrl(PHOTOS[id].src, base);
+/** A photograph's source path, which every loader takes (`lib/media/`). */
+export function photoSrc(id: PhotoId): string {
+  return PHOTOS[id].src;
 }
 
 /**
@@ -353,17 +382,25 @@ const DOMAIN_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
   care: { light: "lakeDay", dark: "zurichNight", position: "50% 50%" },
 };
 const COURTYARD: ScenePhotos = { light: "courtyardDay", dark: "courtyardDay", position: "40% 50%" };
-const TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallNight", position: "50% 50%" };
+/*
+ * The Stadthaus hall, lit from within, in both themes. Its courtyard by
+ * night (removed 2026-11-26) was mostly an orange art installation; no
+ * outside view of the Stadthaus on Commons was better than this hall.
+ */
+const TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallDay", position: "50% 50%" };
 /** By scene, where a picture shows that very place. */
 const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
   // 30%: on a phone the tram's front fills the picture and the car beside it is out of it.
   tram: { light: "tramDay", dark: "zurichNight", position: "30% 50%" },
   municipality: TOWN_HALL,
-  // The station is what the first question of the scene asks for.
-  "asking-the-way": { light: "stationDay", dark: "zurichNight", position: "50% 70%" },
+  // The station is what the first question of the scene asks for: its hall
+  // at eye level by day, and against the light in the dark theme.
+  "asking-the-way": { light: "stationDay", dark: "stationDim", position: "70% 50%" },
   // The Seebad Utoquai in evening light: a Badi, in the place a Zurich summer is spent.
   badi: { light: "badiDay", dark: "badiDay", position: "50% 60%" },
-  bakery: { light: "bakeryDay", dark: "bakeryDay", position: "40% 50%" },
+  bakery: { light: "bakeryDay", dark: "bakeryDay", position: "30% 50%" },
+  // A rowing club's boathouse: the Verein the scene joins.
+  verein: { light: "clubDay", dark: "clubDay", position: "30% 50%" },
   "post-office": { light: "postDay", dark: "postDay", position: "88% 50%" },
   // A housing co-operative's courtyard: where neighbours, the laundry rota and the Bünzli meet.
   neighbours: COURTYARD,
@@ -372,7 +409,7 @@ const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
 };
 
 /** The opener of the practice page: the station everybody in these scenes passes through. */
-export const PRACTICE_PHOTOS: ScenePhotos = { light: "stationDay", dark: "zurichNight", position: "50% 70%" };
+export const PRACTICE_PHOTOS: ScenePhotos = { light: "stationDay", dark: "stationDim", position: "70% 50%" };
 
 export function scenePhotos(scene: string, domain: string): ScenePhotos {
   return SCENE_PHOTOS[scene] ?? DOMAIN_PHOTOS[domain] ?? CITY;

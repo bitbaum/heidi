@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PHOTOS, PHOTO_IDS } from "./photos.ts";
-import { contentTypeOf, photoFiles, settings, sign, signedRequest } from "../../scripts/media/upload-photos.mjs";
+import { photoFiles } from "../../scripts/media/upload-photos.mjs";
+import { contentTypeOf, settings, sign, signedRequest } from "../../scripts/media/s3.mjs";
 
 test("the signer reproduces AWS's published SigV4 example for S3", () => {
   // «GET Object» from the AWS Signature Version 4 documentation for S3.
@@ -24,13 +25,14 @@ test("no bucket without all four settings; R2's region by default", () => {
   assert.match(put.headers.authorization, /SignedHeaders=cache-control;content-type;host;x-amz-content-sha256;x-amz-date,/);
 });
 
-test("every registered photograph is a file the script uploads, with an image type", () => {
+test("every registered photograph is a source the variants are rendered from", () => {
   const files = new Set(photoFiles());
   for (const id of PHOTO_IDS) {
     const file = PHOTOS[id].src.replace(/^\/photos\//, "");
-    assert.ok(files.has(file), `${id}: ${file} would not be uploaded`);
+    assert.ok(files.has(file), `${id}: ${file} is not in public/photos`);
     assert.equal(contentTypeOf(file), "image/webp");
   }
+  assert.equal(contentTypeOf("photos/x.0123456789ab/640.avif"), "image/avif");
   // And nothing lies in the folder that no page uses.
   assert.deepEqual([...files].filter((f) => !PHOTO_IDS.some((id) => PHOTOS[id].src === `/photos/${f}`)), []);
 });

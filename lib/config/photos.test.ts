@@ -22,7 +22,10 @@ test("every photo names its author, its licence and the page both can be checked
   }
 });
 
-test("every photo's file is there, is the size it says, and is small enough for a phone", () => {
+// A SOURCE, not what a reader downloads: the reader gets a variant rendered
+// from it at the width the screen needs (lib/media/). Sharp enough to render
+// a 1920-pixel variant from, small enough for the repository.
+test("every photo's file is there, is WebP, and is a sensible source", () => {
   for (const id of PHOTO_IDS) {
     const photo: Photo = PHOTOS[id];
     // A remote address is not a file in this repository; nothing to stat.
@@ -30,7 +33,8 @@ test("every photo's file is there, is the size it says, and is small enough for 
     const path = `${PUBLIC}${photo.src}`;
     assert.ok(existsSync(path), `${id}: ${photo.src} is registered and not in public/`);
     assert.match(photo.src, /\.webp$/, `${id}: not WebP`);
-    assert.ok(statSync(path).size < 250 * 1024, `${id}: ${Math.round(statSync(path).size / 1024)} KB — over 250 KB`);
+    assert.ok(statSync(path).size < 400 * 1024, `${id}: ${Math.round(statSync(path).size / 1024)} KB — over 400 KB`);
+    assert.ok(photo.width <= 1920, `${id}: ${photo.width} pixels wide — a source needs no more than 1920`);
     assert.ok(photo.width > 0 && photo.height > 0, `${id}: no dimensions`);
   }
 });
@@ -42,35 +46,11 @@ test("every photo is described in every language", () => {
   }
 });
 
-test("every photo resolves to its file today, and under the media base once one is set", async () => {
+test("every photo's source is its file in public/, which every loader takes", async () => {
   const { photoSrc } = await import("./photos.ts");
-  const { remotePatternFor } = await import("./media.ts");
-  const { mediaRemotePatterns } = await import("../../next.config.mjs");
   for (const id of PHOTO_IDS) {
-    // Unset (or empty): the file under public/, which must be there.
-    for (const base of [undefined, "", "  "]) {
-      const local = photoSrc(id, base);
-      assert.equal(local, PHOTOS[id].src, `${id}: unset base`);
-      assert.ok(existsSync(`${PUBLIC}${local}`), `${id}: ${local} is not in public/`);
-    }
-    // Set: <base>/photos/<file>, with or without a trailing slash or a path.
-    const file = PHOTOS[id].src.replace(/^\/photos\//, "");
-    assert.equal(photoSrc(id, "https://media.example.test"), `https://media.example.test/photos/${file}`);
-    assert.equal(photoSrc(id, "https://media.example.test/"), `https://media.example.test/photos/${file}`);
-    assert.equal(photoSrc(id, "https://cdn.example.test/heidi/"), `https://cdn.example.test/heidi/photos/${file}`);
-  }
-  // A value that is not an http(s) address is no base at all.
-  assert.equal(photoSrc(PHOTO_IDS[0]!, "not a url"), PHOTOS[PHOTO_IDS[0]!].src);
-  // next.config.mjs gives next/image the same host the photos resolve to.
-  for (const base of [undefined, "", "https://media.example.test", "https://cdn.example.test/heidi/", "http://localhost:9000/b"]) {
-    const pattern = remotePatternFor(base);
-    assert.deepEqual(mediaRemotePatterns(base), pattern ? [pattern] : [], String(base));
-  }
-  for (const id of PHOTO_IDS) {
-    const src = new URL(photoSrc(id, "https://cdn.example.test/heidi"));
-    const [pattern] = mediaRemotePatterns("https://cdn.example.test/heidi");
-    assert.equal(src.hostname, pattern.hostname);
-    assert.ok(src.pathname.startsWith(pattern.pathname.replace("**", "")), `${id}: ${src.pathname} is outside ${pattern.pathname}`);
+    assert.equal(photoSrc(id), PHOTOS[id].src);
+    assert.ok(existsSync(`${PUBLIC}${photoSrc(id)}`), `${id}: ${photoSrc(id)} is not in public/`);
   }
 });
 
