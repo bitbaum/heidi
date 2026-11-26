@@ -53,6 +53,7 @@ export const gsw: Dictionary = {
     changelog: "Änderige",
     vocabulary: "Wortschatz",
     situations: "Situatione",
+    reading: "Läse",
     method: "Methode",
     technology: "Technik",
     contribute: "Mitmache",
@@ -87,6 +88,7 @@ export const gsw: Dictionary = {
       home: "D Startsiite",
       chat: "Nachricht iifüege, erchläre lah, antworte",
       situations: "Echti Sätz us em Alltag, vo de Arbet und us de Pflege",
+      reading: "Text, wo nüt mischled",
       grammar: "D Regle, wo mer ghört, aber nöd kännt",
       dialect: "Züri, Bärn, Basel, Wallis und die andere",
       vocabulary: "D Wörter, wo am Zmittagstisch fallet",
@@ -782,6 +784,7 @@ export const gsw: Dictionary = {
       requestCounts: "Zähler gäge Missbruuch",
       practiceTest: "En aagfangene Test, dass du nach em Neulade chasch wiitermache",
       situationRun: "E aagfangeni Situation, dass du nach em Zuemache chasch wiitermache",
+      readingLog: "Weli Text du gläse häsch und wie vill Frage dezue richtig gsi sind",
       voiceSettings: "Dini Iistellige zum Vorläse und Korrigiere (aa oder us, Tempo, wie gnau)",
     },
     hostingTitle: "Wo de Server staht",
@@ -2673,4 +2676,185 @@ export const gsw: Dictionary = {
   // account screens: the written standard is what a form is read in. One
   // text, so it is the German dictionary's and not a second copy of it.
   mail: de.mail,
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Züridütsch läse",
+    lead: "Churzi Text, wo nüt mischled. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
+    note: "Züridütsch hät kei amtlichi Rächtschriibig, und im Netz staht vill durenand. Drum prüeft d Heidi jede Text Satz für Satz mit ere feschte Regle: kei hochdütschi Wortforme, kei Forme vo andere Dialäkt, und ei einzigi Schriibwiis. D Regle fangt nur, was si kännt. Bis jetzt hät niemer, wo Züridütsch redt, die Text für d Heidi gläse.",
+    listTitle: "D Text, di liechtischte zerscht",
+    facts: "{words} Wörter · {minutes} Min.",
+    state: {
+      new: "Nöi",
+      read: "Gläse",
+      due: "Nomal läse",
+    },
+    origin: {
+      situation: "Us de Heidi ire Situatione",
+      source: "{work}",
+      machine: "Vo de Maschine gschribe",
+    },
+    hint: "Tipp uf es Wort.",
+    noMeaning: "No kei Erklärig",
+    vocabulary: "Im Wortschatz",
+    wholeLine: "De ganz Satz",
+    you: "Du",
+    toQuestions: "Zu de Frage",
+    progress: "Frag {n} vo {total}",
+    textStep: "Text",
+    ask: {
+      where: "Wo bisch du i dem Text?",
+      line: "Was heisst de Satz?",
+      word: "Was heisst das Wort da?",
+    },
+    machineQuestions: "D Frage hät e Maschine gschribe.",
+    next: "Wiiter",
+    provenance: {
+      situation: "Ziile us de Situation «{title}».",
+      source: "Us «{page}», {work}, Fassig {revision}.",
+      authors: "Autorinne und Autore",
+      licence: "Lizänz {licence}",
+      excerpt: "Uuszug: Sätz dezwüsched sind wegglah, keine isch gänderet.",
+      verbatim: "Unveränderet übernah.",
+      unreviewed: "Bis jetzt hät niemer, wo Züridütsch redt, de Text für d Heidi gläse.",
+    },
+    ending: {
+      kicker: "Gläse",
+      score: "{right} vo {of} Frage richtig",
+      words: {
+        one: "{n} Wort Züridütsch gläse.",
+        few: "{n} Wörter Züridütsch gläse.",
+        many: "{n} Wörter Züridütsch gläse.",
+        other: "{n} Wörter Züridütsch gläse.",
+      },
+      comeBack: {
+        one: "De Text chunt i {n} Tag wider.",
+        few: "De Text chunt i {n} Täg wider.",
+        many: "De Text chunt i {n} Täg wider.",
+        other: "De Text chunt i {n} Täg wider.",
+      },
+      next: "Als Nöchschts",
+      nextText: "Nöchschte Text",
+      toSituation: "Zur Situation",
+      toList: "Alli Text",
+      allRead: "Du häsch alli Text gläse. Si chömed wider, wänn s Ziit isch.",
+    },
+    home: "Text läse",
+    map: {
+      one: "{n} Text gläse",
+      few: "{n} Text gläse",
+      many: "{n} Text gläse",
+      other: "{n} Text gläse",
+    },
+    mapOf: "vo {total}",
+    handover: {
+      title: "Zum Läse",
+      body: "Di gliich Situation als Text, mit Frage.",
+    },
+    gate: {
+      title: "Woher d Text chömed",
+      harvest: "Am {date} hät d Heidi {read} vo de {pages} Siite vo de alemannische Wikipedia gläse, wo ihri Schriiber als Züridütsch kännzeichned: {sentences} Sätz. {clean} devo sind ohni Befund dur d Prüefig cho. I {spelling} Sätz isch mindeschtens es Wort andersch gschribe als bi de Heidi, öppe «gsii» statt «gsi» – das isch kein Fähler, nur e anderi Schriibwiis. I {standard} Sätz staht e hochdütschi Form, i {dialect} d Form vomene andere Dialäkt.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en See im Zürcher Oberland: wo er liit, wie gross er isch und wie er zuegfrore isch", "Um de Zürisee und sini Schiff", "Um es nöis Dorf am See"],
+          },
+          {
+            q: "Was isch im Winter 2006 gsi?",
+            options: ["De See isch zuegfrore gsi, und Tuusigi sind uf s Iis", "De See isch übers Ufer cho", "Mer hät s Bade im See verbote"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en chliine, subere See mit ere Badi", "Um en grosse See mit vill Schiff", "Um en Fluss, wo dur Züri flüüsst"],
+          },
+          {
+            q: "Wie tüüf isch de See?",
+            options: ["Höchschtens öppe 6,7 Meter", "Öppe 12 Meter", "Öppe 67 Meter"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en Platz z Züri-Altstette, de Märt und d Läde rundume", "Um e Chile uf eme Hügel", "Um en Bahnhof und sini Züg"],
+          },
+          {
+            q: "Wänn isch uf em Lindeplatz Märt?",
+            options: ["Am Mittwuch und am Samschtig", "Jede Tag ab de sächse", "Nur am Sunntig"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um e Schuel für Buebe, wo s ab 1845 inere Villa gä hät", "Um e Villa, wo 1845 abbrännt isch", "Um e Familie, wo uf Ängland zoge isch"],
+          },
+          {
+            q: "Woher sind d Chind cho?",
+            options: ["Us vilne Länder, zum Biispil us Italie, Ängland und Russland", "Nur us em Dorf", "Nur us de Stadt Züri"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um e Villa am Zürisee, wo usgseht wie es Schloss", "Um es Hotel mit eme grosse Park", "Um e Fabrik am Zürisee"],
+          },
+          {
+            q: "Wie isch es hüt?",
+            options: ["De Park isch öffentlich, d Villa isch vermietet", "D Villa isch es Museum", "Villa und Park sind zue"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um es chliises Kino z Mänidorf am Zürisee", "Um es Theater z Züri", "Um es Restaurant am See"],
+          },
+          {
+            q: "Was git s im Spaatsummer?",
+            options: ["Es Filmfäscht", "En Filmclub für Chind", "Es nöis Kino"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um en Lehrer vom Zürisee, wo über de See gschribe hät", "Um en Maler us Stäfe", "Um en Pfarrer z Chüsnacht"],
+          },
+          {
+            q: "Über was schriibt er gschickt?",
+            options: ["Über d Stimig am Wasser, d Seelandschaft", "Über s Läbe i de Stadt", "Über Schuele und Lehrer"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "Um was gaht s?",
+            options: ["Um es Chloschter, wo vill Pilger anegönd", "Um en Wanderwäg ohni Ziil", "Um e Bibliothek z Züri"],
+          },
+          {
+            q: "Was isch 1798 passiert?",
+            options: ["D Franzose sind cho, und alli Bewohner vom Chloschter sind gflüchtet", "S Chloschter isch gründet worde", "D Bibliothek isch renoviert worde"],
+          },
+        ],
+      },
+    },
+  },
 };

@@ -49,6 +49,8 @@ const EXEMPT = [
   "situations/active.ts",
   // The same seam for the hand-written questions: which pack's set is whose.
   "variety/authored.ts",
+  // And for the texts to read: which pack's marks and sourced passages are whose.
+  "variety/reading.ts",
   // The list of courses: an id and a pack tag each.
   "course/registry.ts",
 ];
@@ -56,7 +58,8 @@ const EXEMPT = [
 /**
  * WHAT THE EXEMPTIONS ARE, so the list is not mistaken for a to-do list: the
  * packs (the language; the hand-written questions moved in beside them on
- * 2026-11-25, `variety/authored.ts`), the dictionaries (interface copy,
+ * 2026-11-25, `variety/authored.ts`, and the texts to read on 2026-11-26,
+ * `variety/reading.ts`), the dictionaries (interface copy,
  * which now includes the account and reminder mail), and the deployment's
  * own facts (`config/`, `research/`, `essays/`, `geo/`, the listening
  * register). None of them is engine code. The two seams and the registry are

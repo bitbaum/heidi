@@ -22,7 +22,8 @@ export type MapRow =
   | { id: "words"; met: number; holding: number }
   | { id: "grammar"; met: number; holding: number }
   | { id: "listening"; done: number; begun: number }
-  | { id: "speaking"; takes: number };
+  | { id: "speaking"; takes: number }
+  | { id: "reading"; read: number; total: number };
 
 export type MapSources = {
   strengths: readonly SituationStrength[];
@@ -31,6 +32,8 @@ export type MapSources = {
   lessons: readonly { done: boolean }[];
   /** Speaking takes of this course on this device. */
   takes: number;
+  /** Texts read at least once, of the texts on the shelf. Absent where a course has none. */
+  reading?: { read: number; total: number };
 };
 
 export function courseMap(s: MapSources): MapRow[] {
@@ -51,6 +54,8 @@ export function courseMap(s: MapSources): MapRow[] {
   if (s.lessons.length > 0) rows.push({ id: "listening", done, begun: s.lessons.length - done });
 
   if (s.takes > 0) rows.push({ id: "speaking", takes: s.takes });
+
+  if (s.reading && s.reading.read > 0) rows.push({ id: "reading", ...s.reading });
 
   return rows;
 }

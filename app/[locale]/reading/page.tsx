@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/config/seo";
+import { getDictionary } from "@/lib/i18n";
+import { fill } from "@/lib/i18n/fill";
+import { formatDate } from "@/lib/i18n/dates";
+import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { HARVEST } from "@/lib/domain/reading/shelf";
+import { ReadingList } from "../_components/reading/reading-list";
+import { shelfRows } from "../_components/reading/reading-kit";
+import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
+import { Shell } from "../_components/shell/page-shell";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  return pageMetadata(raw, "reading", { title: dict.reading.title, description: dict.reading.lead });
+}
+
+/**
+ * Reading and comprehension — the shelf.
+ *
+ * THE PROMISE THIS PAGE MAKES is in its second sentence: nothing here mixes
+ * the standard language into the dialect, or one dialect into another, and a
+ * word is spelled one way. Zurich German is rarely written and never
+ * officially, so that promise cannot rest on a reviewer who is not there. It
+ * rests on a gate (`lib/domain/reading/purity.ts`) that every text has passed
+ * and on saying, once and plainly, what the gate cannot do: nobody who
+ * speaks the dialect has read these texts for Heidi.
+ *
+ * Under the opener: that paragraph, the texts easiest first — each with where
+ * it comes from, its length and where this reader stands with it — and what
+ * became of the sourced pages that were read.
+ */
+export default async function ReadingPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const t = dict.reading;
+  const [first, rest] = leadParts(t.lead);
+  const count = (n: number) => new Intl.NumberFormat(LOCALE_TAGS[locale]).format(n);
+
+  return (
+    <>
+      <Scene
+        light="lakeDay"
+        dark="lakeDawn"
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={dict.nav.reading}
+        title={t.title}
+        lead={first}
+        position="50% 50%"
+      >
+        <a href="#list" className={SCENE_ACTION}>
+          {dict.shell.courseOpen}
+          <span aria-hidden="true">↓</span>
+        </a>
+      </Scene>
+      <Shell>
+        <div className="max-w-measure pt-12 sm:pt-16">
+          {rest && <p className="mb-0 font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{rest}</p>}
+          <p className="mb-0 mt-5 text-lead leading-relaxed text-fg-secondary">{t.note}</p>
+        </div>
+        <section id="list" aria-labelledby="reading-list" className="scroll-mt-anchor pt-12 sm:pt-16">
+          <h2 id="reading-list" className="kicker mb-3 font-normal">
+            {t.listTitle}
+          </h2>
+          <ReadingList rows={shelfRows(locale)} base={href(locale, "reading")} t={t} />
+        </section>
+        {HARVEST && (
+          <section aria-labelledby="reading-gate" className="max-w-measure pb-8 pt-12 sm:pt-16">
+            <h2 id="reading-gate" className="kicker mb-3 font-normal">
+              {t.gate.title}
+            </h2>
+            <p className="mb-0 text-base leading-relaxed text-fg-secondary">
+              {fill(t.gate.harvest, {
+                date: formatDate(HARVEST.date, locale, "long"),
+                pages: count(HARVEST.pagesMarked),
+                read: count(HARVEST.pagesRead),
+                sentences: count(HARVEST.sentences),
+                clean: count(HARVEST.sentencesClean),
+                spelling: count(HARVEST.refused.spelling ?? 0),
+                standard: count(HARVEST.refused.standard ?? 0),
+                dialect: count(HARVEST.refused.dialect ?? 0),
+              })}
+            </p>
+          </section>
+        )}
+      </Shell>
+    </>
+  );
+}

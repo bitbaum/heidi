@@ -46,6 +46,7 @@ export const rm: Dictionary = {
     changelog: "Register da midadas",
     vocabulary: "Vocabulari",
     situations: "Situaziuns",
+    reading: "Leger",
     method: "Metoda",
     technology: "Tecnica",
     contribute: "Far part",
@@ -80,6 +81,7 @@ export const rm: Dictionary = {
       home: "La pagina da partenza",
       chat: "Tschentar en in messadi, laschar explitgar, respunder",
       situations: "Frasas vairas dal mintgadi, da la lavur e da la tgira",
+      reading: "Texts che na maschaidan nagut",
       grammar: "Las reglas ch’ins auda, ma na enconuscha betg",
       dialect: "Turitg, Berna, Basilea, Vallais e las autras",
       vocabulary: "Ils pleds ch’ins auda a maisa",
@@ -720,6 +722,7 @@ export const rm: Dictionary = {
       requestCounts: "Dumbraders cunter l’abus",
       practiceTest: "In test cumenzà, per cuntinuar suenter in rechargiar",
       situationRun: "Ina situaziun cumenzada, per cuntinuar là nua che ti has chalà",
+      readingLog: "Tge texts che ti has legì e quantas respostas a lur dumondas ch’eran gistas",
       voiceSettings: "Tias configuraziuns per preleger e curreger (activà u betg, tempo, quant exact)",
     },
     hostingTitle: "Nua ch'il server stat",
@@ -2729,6 +2732,187 @@ export const rm: Dictionary = {
       expires: "La colliaziun vala set dis.",
       ignore: "Sche quai n’eras betg ti, na fa nagut: senza conferma na dumbra l’inscripziun betg, e nus na scrivain betg pli.",
       reason: "Questa adressa è vegnida endatada tar {site} sut «Ma fa a savair».",
+    },
+  },
+  /**
+   * Reading and comprehension (`/reading`): the page, a text, its questions
+   * and its ending. `texts` holds the two questions written for each sourced
+   * passage, the right answer first; the page moves the options.
+   */
+  reading: {
+    title: "Leger tudestg da Turitg",
+    lead: "Texts curts che na maschaidan nagut. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
+    note: "Il tudestg da Turitg n’ha nagina ortografia uffiziala, ed en la rait è bler ina maschaida. Perquai controllescha Heidi mintga text frasa per frasa cun ina regla fixa: naginas furmas dal tudestg da standard, naginas furmas da Berna, Basilea u dal Vallais, ed ina suletta ortografia. La regla tschiffa mo quai ch’ella enconuscha. Nagin che discurra tudestg da Turitg n’ha anc legì quests texts per Heidi.",
+    listTitle: "Ils texts, ils pli simpels l’emprim",
+    facts: "{words} pleds · {minutes} min",
+    state: {
+      new: "Nov",
+      read: "Legì",
+      due: "Leger anc ina giada",
+    },
+    origin: {
+      situation: "Da las situaziuns da Heidi",
+      source: "{work}",
+      machine: "Scrit d’ina maschina",
+    },
+    hint: "Tutga in pled.",
+    noMeaning: "Anc nagina explicaziun",
+    vocabulary: "En il vocabulari",
+    wholeLine: "L’entira frasa",
+    you: "Ti",
+    toQuestions: "A las dumondas",
+    progress: "Dumonda {n} da {total}",
+    textStep: "Text",
+    ask: {
+      where: "Nua es ti en quest text?",
+      line: "Tge vul dir questa frasa?",
+      word: "Tge vul dir il pled qua?",
+    },
+    machineQuestions: "Las dumondas ha scrit ina maschina.",
+    next: "Vinavant",
+    provenance: {
+      situation: "Lingias da la situaziun «{title}» da Heidi.",
+      source: "Or da «{page}», {work}, versiun {revision}.",
+      authors: "Auturas ed auturs",
+      licence: "Licenza {licence}",
+      excerpt: "Extract: frasas tranteren èn laschadas davent, naginas n’èn midadas.",
+      verbatim: "Surpiglià senza midadas.",
+      unreviewed: "Nagin che discurra tudestg da Turitg n’ha anc legì quest text per Heidi.",
+    },
+    ending: {
+      kicker: "Legì",
+      score: "{right} da {of} dumondas gistas",
+      words: {
+        one: "{n} pled tudestg da Turitg legì.",
+        few: "{n} pleds tudestg da Turitg legids.",
+        many: "{n} pleds tudestg da Turitg legids.",
+        other: "{n} pleds tudestg da Turitg legids.",
+      },
+      comeBack: {
+        one: "Il text turna en {n} di.",
+        few: "Il text turna en {n} dis.",
+        many: "Il text turna en {n} dis.",
+        other: "Il text turna en {n} dis.",
+      },
+      next: "Sco proxim",
+      nextText: "Proxim text",
+      toSituation: "A la situaziun",
+      toList: "Tut ils texts",
+      allRead: "Ti has legì tut ils texts. Els turnan cur ch’igl è temp.",
+    },
+    home: "Leger texts",
+    map: {
+      one: "{n} text legì",
+      few: "{n} texts legids",
+      many: "{n} texts legids",
+      other: "{n} texts legids",
+    },
+    mapOf: "da {total}",
+    handover: {
+      title: "Per leger",
+      body: "La medema situaziun sco text, cun dumondas.",
+    },
+    gate: {
+      title: "Danunder ch’ils texts vegnan",
+      harvest: "Ils {date} ha Heidi legì {read} da las {pages} paginas da la Wikipedia alemannica che lur auturas ed auturs marcan sco tudestg da Turitg: {sentences} frasas. {clean} da quellas han passà la controlla senza remartga. En {spelling} frasas è almain in pled scrit auter che tar Heidi, per exempel «gsii» empè da «gsi» – quai n’è nagin sbagl, mo in’autra moda da scriver. En {standard} frasas stat ina furma dal tudestg standard, en {dialect} la furma d’in auter dialect.",
+    },
+    texts: {
+      pfaeffikersee: {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in lai en l’Oberland turitgais: nua ch’el è, quant grond ch’el è e co ch’el è sa schelà", "Dal Lai da Turitg e da ses bastiments", "D’in nov vitg al lai"],
+          },
+          {
+            q: "Tge è capità l’enviern 2006?",
+            options: ["Il lai era schelà, e millis da persunas èn idas sin il glatsch", "Il lai ha surinundà las rivas", "Ins ha scumandà da far bogn en il lai"],
+          },
+        ],
+      },
+      luetzelsee: {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in pitschen lai net cun in lieu per far bogn", "D’in grond lai cun blers bastiments", "D’in flum che cula tras Turitg"],
+          },
+          {
+            q: "Quant profund è il lai?",
+            options: ["Maximalmain var 6,7 meters", "Var 12 meters", "Var 67 meters"],
+          },
+        ],
+      },
+      lindeplatz: {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina plazza a Turitg-Altstetten, da ses martgà e da las butias enturn", "D’ina baselgia sin ina collina", "D’ina staziun e da ses trens"],
+          },
+          {
+            q: "Cura è il martgà sin la Lindenplatz?",
+            options: ["La mesemna e la sonda", "Mintga di a partir da las sis", "Mo la dumengia"],
+          },
+        ],
+      },
+      "villa-liebegg": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina scola per mats ch’era a partir dal 1845 en ina villa", "D’ina villa ch’è arsa il 1845", "D’ina famiglia ch’è ida en Engalterra"],
+          },
+          {
+            q: "Danunder vegnivan ils uffants?",
+            options: ["Da blers pajais, per exempel da l’Italia, da l’Engalterra e da la Russia", "Mo dal vitg", "Mo da la citad da Turitg"],
+          },
+        ],
+      },
+      "villa-alma": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina villa al Lai da Turitg che para in chastè", "D’in hotel cun in grond parc", "D’ina fabrica al Lai da Turitg"],
+          },
+          {
+            q: "Co è quai oz?",
+            options: ["Il parc è avert per tuts, e la villa è dada a fit", "La villa è in museum", "La villa ed il parc èn serrads"],
+          },
+        ],
+      },
+      "kino-wilde-maa": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in pitschen kino a Männedorf al Lai da Turitg", "D’in teater a Turitg", "D’in restaurant al lai"],
+          },
+          {
+            q: "Tge datti la fin da la stad?",
+            options: ["In festival da films", "In club da films per uffants", "In nov kino"],
+          },
+        ],
+      },
+      "ruedi-haegni": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’in scolast dal Lai da Turitg ch’ha scrit davart il lai", "D’in pictur da Stäfa", "D’in plevon a Küsnacht"],
+          },
+          {
+            q: "Davart tge scriva el cun abilitad?",
+            options: ["Davart l’atmosfera a l’aua, la cuntrada dal lai", "Davart la vita en la citad", "Davart scolas e scolasts"],
+          },
+        ],
+      },
+      "chloschter-eisidle": {
+        questions: [
+          {
+            q: "Da tge sa tracti?",
+            options: ["D’ina claustra, nua che blers pelegrins van", "D’ina senda da viandar senza destinaziun", "D’ina biblioteca a Turitg"],
+          },
+          {
+            q: "Tge è capità il 1798?",
+            options: ["Ils Franzos èn vegnids, e tut ils abitants da la claustra èn fugids", "La claustra è vegnida fundada", "La biblioteca è vegnida renovada"],
+          },
+        ],
+      },
     },
   },
 };
