@@ -53,12 +53,14 @@ export const PHOTOS = {
     changed: true,
   },
   zurichNight: {
-    src: "/photos/zurich-night.webp",
+    // Replaced on 2026-11-26: the blue-hour picture here before had building
+    // cranes on its skyline. Author and licence read on this file's page that day.
+    src: "/photos/zurich-blue-hour.webp",
     width: 1600,
     height: 900,
-    file: "Zurich during Blue Hour (44006539702).jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Zurich_during_Blue_Hour_(44006539702).jpg",
-    author: "kuhnmi (Michael Kuhn)",
+    file: "Dark Blue Zurich.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Dark_Blue_Zurich.jpg",
+    author: "kuhnmi",
     licence: "CC BY 2.0",
     licenceUrl: "https://creativecommons.org/licenses/by/2.0/",
     changed: true,
@@ -275,28 +277,6 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     changed: true,
   },
-  hospitalDusk: {
-    src: "/photos/zurich-spital-dusk.webp",
-    width: 1600,
-    height: 900,
-    file: "University Hospital of Zürich (Universitätsspital Zürich, USZ) (Ank Kumar, Infosys Limited) 09.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:University_Hospital_of_Z%C3%BCrich_(Universit%C3%A4tsspital_Z%C3%BCrich,_USZ)_(Ank_Kumar,_Infosys_Limited)_09.jpg",
-    author: "Ank Kumar",
-    licence: "CC BY-SA 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    changed: true,
-  },
-  hospitalNight: {
-    src: "/photos/zurich-spital-evening.webp",
-    width: 1600,
-    height: 900,
-    file: "University Hospital of Zürich (Universitätsspital Zürich, USZ) (Ank Kumar, Infosys Limited) 03.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:University_Hospital_of_Z%C3%BCrich_(Universit%C3%A4tsspital_Z%C3%BCrich,_USZ)_(Ank_Kumar,_Infosys_Limited)_03.jpg",
-    author: "Ank Kumar",
-    licence: "CC BY-SA 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    changed: true,
-  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoId = keyof typeof PHOTOS;
@@ -311,14 +291,20 @@ type ScenePhotos = { light: PhotoId; dark: PhotoId; position?: string };
 
 /** A lane of the old town: where most of everyday life in these scenes is said. */
 const CITY: ScenePhotos = { light: "laneDay", dark: "limmatNight", position: "50% 30%" };
-/** By domain: the care scenes are a shift in a house where the lights stay on. */
+/**
+ * By domain. The care scenes open on the lake at the hour a shift begins: the
+ * two pictures of the hospital itself were a dark office front behind a parked
+ * car, and a calm place in good light is the better opener than a poor literal
+ * one (removed 2026-11-26).
+ */
 const DOMAIN_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
-  care: { light: "hospitalDusk", dark: "hospitalNight", position: "60% 50%" },
+  care: { light: "lakeDay", dark: "lakeDawn", position: "50% 50%" },
 };
 const TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallNight", position: "50% 50%" };
 /** By scene, where a picture shows that very place. */
 const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
-  tram: { light: "tramDay", dark: "zurichNight", position: "40% 50%" },
+  // 30%: on a phone the tram's front fills the picture and the car beside it is out of it.
+  tram: { light: "tramDay", dark: "zurichNight", position: "30% 50%" },
   municipality: TOWN_HALL,
 };
 
