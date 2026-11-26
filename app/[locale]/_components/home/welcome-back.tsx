@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SCENE_ACTION } from "../shared/scene";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { focusScope } from "@/lib/domain/practice/focus";
 import type { Dictionary } from "@/lib/i18n";
@@ -44,38 +45,31 @@ export function WelcomeBack({
   const week = plural(streakT.week, v.weekGoal, locale, { n: String(v.weekDays), goal: String(v.weekGoal) });
 
   return (
-    <section
-      aria-labelledby="welcome-back"
-      data-welcome-back
-      className="card-lift relative z-10 mt-6 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"
-    >
-      <div className="min-w-0">
-        {v.current > 0 && (
-          <p className="mb-2 font-mono text-caption uppercase tracking-caps text-fg-muted">
-            {plural(streakT.days, v.current, locale)}
-          </p>
-        )}
-        <h2 id="welcome-back" className="font-heading text-title font-extrabold leading-[1.05] tracking-display text-fg-primary">
+    <section aria-labelledby="welcome-back" data-welcome-back className="max-w-measure">
+      {/* On the scene, in the place of its button: the greeting is a small
+          line — the scene has the page's one headline — and the week is the
+          same cells the signed-in panel draws. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 id="welcome-back" className="font-heading text-xl font-semibold tracking-display text-fg-primary">
           {t.welcome}
         </h2>
-        {/* The week, as cells — the same picture the signed-in panel draws, so
-            a learner sees how far along they are before deciding to go on. */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <ul aria-hidden="true" className="flex gap-1">
-            {Array.from({ length: v.weekGoal }, (_, i) => (
-              <li key={i} className={`h-2 w-7 rounded-sm ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
-            ))}
-          </ul>
-          <p className="mb-0 text-sm text-fg-secondary">{v.weekReached ? streakT.weekReached : week}</p>
-        </div>
+        {v.current > 0 && <p className="kicker mb-0">{plural(streakT.days, v.current, locale)}</p>}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <ul aria-hidden="true" className="flex gap-1">
+          {Array.from({ length: v.weekGoal }, (_, i) => (
+            <li key={i} className={`h-2 w-7 rounded-sm ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
+          ))}
+        </ul>
+        <p className="mb-0 text-sm text-fg-secondary">{v.weekReached ? streakT.weekReached : week}</p>
       </div>
       {/* One filled button. The account is the quieter second: it is worth
           having, and it is not what somebody came back to do. */}
-      <div className="mt-5 flex shrink-0 flex-col gap-2 sm:mt-0 sm:min-w-64">
+      <div className="mt-5 flex flex-col gap-2">
         <SessionLink
           locale={locale}
           scope={focusScope(focus)}
-          className="flex min-h-14 items-center justify-between rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90"
+          className={SCENE_ACTION}
         >
           {t.cont}
           <span aria-hidden="true">→</span>

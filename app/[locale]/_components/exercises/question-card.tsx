@@ -63,8 +63,10 @@ export function QuestionCard({
           : t.ask[item.kind];
 
   return (
-    <div className="mt-3 rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
-      <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{ask}</p>
+    <div data-question>
+      {/* No box: during an exercise the question is the screen. What is asked
+          is a small label; the words asked about are the one large thing. */}
+      <p className="kicker mb-0">{ask}</p>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
           it, React reuses the instance when two consecutive items share a

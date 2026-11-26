@@ -277,11 +277,11 @@ export function optionClass(index: number, chose: number | null, answer: number,
    * by emission order — the trap `PROMPT_TEXT` documents for colour.
    */
   const base = sentence
-    ? "min-h-12 w-full rounded-control border-2 px-4 py-2.5 text-left font-heading text-base font-semibold leading-snug tracking-display transition-colors"
-    : "min-h-12 w-full rounded-control border-2 px-4 font-heading text-base font-semibold tracking-display transition-colors sm:w-auto";
+    ? "min-h-14 w-full rounded-control border px-4 py-3 text-left font-heading text-lg font-semibold leading-snug tracking-display transition-colors"
+    : "min-h-14 w-full rounded-control border px-5 font-heading text-lg font-semibold tracking-display transition-colors sm:w-auto sm:min-w-32";
 
   if (chose === null) {
-    return `${base} border-border-strong text-fg-primary hover:bg-surface-page active:scale-[0.98]`;
+    return `${base} border-border-strong bg-surface-card text-fg-primary hover:bg-surface-raised active:scale-[0.98]`;
   }
   /*
     The answer the learner TOUCHED carries the verdict, and none of them is a
@@ -317,7 +317,7 @@ export function OptionMark({ index, chose, answer }: { index: number; chose: num
  * order Tailwind emits them, not the order they are written. So each caller
  * states its colour, next to the `lang` that says what the text is.
  */
-export const PROMPT_TEXT = "mt-2 font-heading text-2xl font-semibold leading-snug tracking-display sm:text-3xl";
+export const PROMPT_TEXT = "mt-4 font-heading text-3xl font-bold leading-[1.15] tracking-display sm:text-4xl";
 
 /**
  * A keydown this page should ignore.

@@ -14,9 +14,10 @@ import { SessionLink } from "../session/links";
 import { openMore } from "./more-section";
 import { useMemoryView, useStreakView } from "../sync/sync-stores";
 import { useReview } from "../vocabulary/use-review";
+import { SCENE_ACTION } from "../shared/scene";
 
 const BUTTON =
-  "mt-5 flex min-h-14 w-full items-center justify-between gap-3 rounded-control bg-action px-6 text-left text-lg font-semibold text-on-action hover:opacity-90 sm:inline-flex sm:w-auto sm:min-w-80";
+  `${SCENE_ACTION} mt-5 text-left`;
 
 /**
  * The top of the personal page: what today asks of you, and ONE thing to press.
@@ -77,9 +78,11 @@ export function TodayPanel({
           : t.nothingDue;
 
   return (
-    <section aria-labelledby="today-heading" className="card-lift p-5 sm:p-7">
-      <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.today}</p>
-      <h2 id="today-heading" className="mt-2 font-heading text-title font-extrabold leading-[1.05] tracking-display text-fg-primary">
+    <section aria-labelledby="today-heading">
+      {/* No card: it is the first thing under the page's name, and the one
+          filled button on the screen says which thing here is to be done. */}
+      <p className="kicker mb-0">{t.today}</p>
+      <h2 id="today-heading" className="headline mt-2 text-title">
         {v.current > 0 ? plural(t.days, v.current, locale) : t.start}
       </h2>
       <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">

@@ -27,7 +27,7 @@ export function StreakLine({ t, locale }: { t: Dictionary["streak"]; locale: Loc
   const run = v.current > 0 ? plural(t.days, v.current, locale) : t.start;
   const week = plural(t.week, v.weekGoal, locale, { n: String(v.weekDays), goal: String(v.weekGoal) });
   return (
-    <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">
+    <p className="kicker mb-0">
       {run} · {v.weekReached ? t.weekReached : week}
     </p>
   );

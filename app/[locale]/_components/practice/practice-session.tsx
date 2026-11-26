@@ -153,6 +153,7 @@ function Sitting({
       about={about}
       progress={item ? { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats } : undefined}
       scrollKey={item ? `${at}:${item.id}` : "done"}
+      bleed={!item}
     >
       {!item && session.length === 0 ? (
         <UsedUp t={t} sessionT={sessionT} scopeLabel={scopeLabel} widenHref={widenHref} closeHref={closeHref} onAgain={() => sitting.build("fill")} />
@@ -179,7 +180,7 @@ function Sitting({
           {/* What this sitting is, in one line, before its first answer:
               how much is new, how much is coming back, and from where. */}
           {outcomes.length === 0 && plan.fresh.length + plan.beyond.length + dueSeats > 0 && (
-            <p className="mb-0 text-sm text-fg-secondary">
+            <p className="mb-5 text-sm text-fg-muted">
               {[
                 plan.fresh.length > 0 && fill(t.fresh.aboutNew, { n: String(plan.fresh.length) }),
                 dueSeats > 0 && fill(t.fresh.aboutDue, { n: String(dueSeats) }),

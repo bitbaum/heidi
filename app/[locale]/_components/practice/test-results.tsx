@@ -9,7 +9,7 @@ import { answerOf, explainingTopic, Trace } from "../exercises/chrome";
 import { Explanation } from "../exercises/explanation";
 import { useExerciseWords } from "../exercises/words";
 import { CloseLink } from "../session/links";
-import { Actions, PRIMARY, SECONDARY } from "../exercises/actions";
+import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
 import type { Given } from "./use-test-run";
 
 /**
@@ -88,19 +88,22 @@ export function Results({
   );
 
   return (
-    <section>
-      <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-        {t.testResultsTitle}
-      </h2>
-
-      {outOfTime && <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.testTimeUp}</p>}
-
-      <p className="mt-3 text-lead text-fg-primary">
-        {fill(t.testResultsCount, { right: String(right), asked: String(given.length) })}
-      </p>
-      <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.testResultsLead}</p>
-
-      <ul className="mt-8 flex flex-col gap-6">
+    <Ending
+      title={fill(t.testResultsCount, { right: String(right), asked: String(given.length) })}
+      line={outOfTime ? `${t.testTimeUp} ${t.testResultsLead}` : t.testResultsLead}
+      primary={
+        <button type="button" onClick={onAgain} className={ENDING_PRIMARY}>
+          {t.testAgain}
+        </button>
+      }
+      secondary={
+        <CloseLink href={closeHref} className={ENDING_QUIET}>
+          {sessionT.finish}
+        </CloseLink>
+      }
+    >
+      <EndingPart title={t.testResultsTitle}>
+      <ul className="mt-3 flex flex-col gap-6">
         {ordered.map(({ item, outcome, chose }) => {
           const topicId = explainingTopic(item);
           const topic = topicId ? grammarT.topics[topicId as keyof typeof grammarT.topics] : undefined;
@@ -150,19 +153,11 @@ export function Results({
         })}
       </ul>
 
-      <Actions>
-        <button type="button" onClick={onAgain} className={PRIMARY}>
-          {t.testAgain}
-        </button>
-        <CloseLink href={closeHref} className={`${SECONDARY} inline-flex items-center justify-center`}>
-          {sessionT.finish}
-        </CloseLink>
-      </Actions>
-    </section>
+      </EndingPart>
+    </Ending>
   );
 }
 
-/** Wrong first, then unanswered, then right. See `Results`. */
 function rank(outcome: Given["outcome"]): number {
   return outcome === "wrong" ? 0 : outcome === "skipped" ? 1 : 2;
 }

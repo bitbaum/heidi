@@ -103,6 +103,7 @@ function TestRun({ items, words, sessionT, closeHref, about, sessionKey }: TestP
       progress={item ? { n: at + 1, done: at, total: run.length, label: progress ?? "" } : undefined}
       aside={timer}
       scrollKey={item ? item.id : "done"}
+      bleed={done || !item}
     >
       {done || !item ? (
         <Results given={test.given} sessionT={sessionT} outOfTime={test.outOfTime} closeHref={closeHref} onAgain={test.reset} />

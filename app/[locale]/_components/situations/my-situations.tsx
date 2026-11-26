@@ -48,13 +48,13 @@ export function MySituations({
 
   if (chosen.length > 0 && !editing) {
     return (
-      <section aria-labelledby="my-situations" className="card p-5 sm:p-6">
-        <h2 id="my-situations" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+      <section aria-labelledby="my-situations" className="border-t border-border-subtle pt-10">
+        <h2 id="my-situations" className="subhead">
           {t.chosenTitle}
         </h2>
         <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{t.chosenLead}</p>
         {/* Many of one kind: one line that scrolls sideways, never a wrapping heap. */}
-        <ul className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6">
+        <ul className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8">
           {chosen.map((id) => (
             <li key={id} className="shrink-0 rounded-control border border-border-subtle bg-surface-page px-3 py-2 text-sm text-fg-primary">
               {titles.get(id) ?? id}
@@ -75,8 +75,8 @@ export function MySituations({
   };
 
   return (
-    <section aria-labelledby="my-situations" className="card p-5 sm:p-6">
-      <h2 id="my-situations" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+    <section aria-labelledby="my-situations" className="border-t border-border-subtle pt-10">
+      <h2 id="my-situations" className="subhead">
         {t.title}
       </h2>
       <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.lead}</p>

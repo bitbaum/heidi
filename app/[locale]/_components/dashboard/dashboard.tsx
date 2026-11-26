@@ -8,6 +8,7 @@ import { type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { Shell } from "../shell/page-shell";
+import { Scene } from "../shared/scene";
 import { SavedWords } from "../vocabulary/saved-words";
 import { GroupList } from "../groups/group-list";
 import { ReviewPanel } from "../vocabulary/review-panel";
@@ -72,14 +73,20 @@ export async function Dashboard({ locale }: { locale: Locale }) {
   const resumable = signedIn && conversations.length > 0;
 
   return (
+    <>
+      {/* A CALMER OPENER: this is a tool page, opened every day. The lake is
+          there, the page's name stands on it, and the day's one button
+          (`TodayPanel`, just under) is on the first screen of a phone. */}
+      <Scene
+        light="lakeDay"
+        dark="lakeDawn"
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        size="calm"
+        title={t.portalTitle}
+        position="50% 40%"
+      />
     <Shell>
-      {/* The page's name, small, on the sky ground: the card under it is the
-          headline. It was a 44px mark, a title and a paragraph — a screen of
-          introduction to a page the learner opens every day. */}
-      <header className="-mx-5 bg-sky px-5 pb-14 pt-7 sm:-mx-8 sm:px-8 sm:pb-16 sm:pt-10">
-        <h1 className="font-mono text-caption font-normal uppercase tracking-caps text-fg-muted">{t.portalTitle}</h1>
-      </header>
-
       {/*
         THREE QUESTIONS, IN THIS ORDER, and everything else behind one «Mehr»:
 
@@ -100,8 +107,8 @@ export async function Dashboard({ locale }: { locale: Locale }) {
 
         The gap between blocks is set HERE, once. Panels carry no outer margin.
       */}
-      <div className="flex flex-col gap-6 pb-10">
-        <div className="relative z-10 -mt-10 sm:-mt-12">
+      <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
+        <div>
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} />
         </div>
         <CourseMap scenes={scenes} askable={askableByScene} t={dict.profile.map} resume={dict.shell.resumeOpen} locale={locale} />
@@ -139,7 +146,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           {/* THEIR WORDS, one section: the ones due are asked first, then the
               whole list. It works signed out — it all lives in this browser. */}
           <section aria-labelledby="words-heading" id="words" className="scroll-mt-anchor">
-            <h2 id="words-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+            <h2 id="words-heading" className="subhead">
               {dict.saved.title}
             </h2>
             <p className="mb-5 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{dict.saved.lead}</p>
@@ -155,7 +162,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
                 conversations yet» is an empty box. */}
             {resumable && (
               <section aria-labelledby="recent-heading" className="min-w-0">
-                <h2 id="recent-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+                <h2 id="recent-heading" className="subhead">
                   {dict.review.recentTitle}
                 </h2>
                 <div className="mt-3">
@@ -164,7 +171,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
               </section>
             )}
             <section aria-labelledby="groups-heading" className="min-w-0">
-              <h2 id="groups-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+              <h2 id="groups-heading" className="subhead">
                 {dict.groups.title}
               </h2>
               <div className="mt-3">
@@ -177,7 +184,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         {/* Signed OUT, the account is the one thing this page cannot give, so
             the door to it closes the page. */}
         {authEnabled && !signedIn && (
-          <section aria-labelledby="signin-heading" className="rounded-control border border-border-subtle p-5 sm:p-6">
+          <section aria-labelledby="signin-heading" className="border-t border-border-subtle pt-10">
             <h2 id="signin-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
               {t.signInWith}
             </h2>
@@ -201,5 +208,6 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         )}
       </div>
     </Shell>
+    </>
   );
 }

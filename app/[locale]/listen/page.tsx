@@ -8,7 +8,9 @@ import { DISPLAY } from "@/lib/variety/display";
 import { ForYou } from "../_components/listening/for-you";
 import { ListeningRow, ListeningRowBody } from "../_components/listening/listening-row";
 import { ChannelsInvite } from "../_components/listening/channels-invite";
-import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { Shell } from "../_components/shell/page-shell";
+import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
+import { href } from "@/lib/i18n/routes";
 import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { pageMetadata } from "@/lib/config/seo";
 
@@ -46,6 +48,7 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
   const dictionary = getDictionary(locale);
   const t = dictionary.listening;
   const groups = byMedium();
+  const [leadFirst, leadRest] = leadParts(t.lead);
 
   /**
    * Three to start with, rotating daily.
@@ -85,14 +88,34 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
   );
 
   return (
+    <>
+      {/* One place, the page's name, one line — and the one thing to do with
+          twenty minutes. The catalogue is under it. See `shared/scene.tsx`. */}
+      <Scene
+        light="luzernDay"
+        dark="luzernNight"
+        photos={dictionary.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={dictionary.nav.listen}
+        title={t.title}
+        lead={leadFirst}
+        position="8% 50%"
+      >
+        {today.length > 0 && (
+          <a href="#today" className={SCENE_ACTION}>
+            {t.todayTitle}
+            <span aria-hidden="true">↓</span>
+          </a>
+        )}
+      </Scene>
     <Shell>
-      <BandHeader tone="sky" title={t.title} lead={t.lead} />
+      {leadRest && <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{leadRest}</p>}
 
       {/* What fits THIS learner comes first, straight under the title and its
           one line: with interests chosen it is their rows, without it is the
           one card that asks. The warning, the day's picks and the whole
           register stay below, for everyone. */}
-      <div className="pb-10">
+      <div className="reveal pb-12 pt-10 sm:pb-16">
         <ForYou t={t.forYou} options={dictionary.profile.interests.options} candidates={candidates} rows={suggestionRows} allHref={`#${groups[0]?.medium ?? "today"}`} />
       </div>
 
@@ -122,9 +145,7 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
             scrolls straight to the links and picks the name they recognise
             picks the Tagesschau. */}
         <section id="diglossia" className="max-w-measure scroll-mt-anchor">
-          <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-            {t.diglossiaTitle}
-          </h2>
+          <h2 className="subhead">{t.diglossiaTitle}</h2>
           <p className="mt-3 text-base leading-relaxed text-fg-secondary">{t.diglossiaBody}</p>
           <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t.basisNote}</p>
         </section>
@@ -137,11 +158,8 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
         {/* After the warning and before the catalogue: the trap first, then
             what to do about it today, then everything there is. */}
         {today.length > 0 && (
-          <section aria-labelledby="today" id="today" className="mt-10 scroll-mt-anchor border-t border-border-subtle pt-8">
-            <h2
-              id="today"
-              className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
-            >
+          <section aria-labelledby="today-heading" id="today" className="reveal mt-14 scroll-mt-anchor sm:mt-20">
+            <h2 id="today-heading" className="subhead">
               {t.todayTitle}
             </h2>
             <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.todayBody}</p>
@@ -153,12 +171,10 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
           </section>
         )}
 
-        <div className="mt-12 flex flex-col gap-12">
+        <div className="mt-14 flex flex-col gap-14 sm:mt-20 sm:gap-20">
           {groups.map((group) => (
-            <section key={group.medium} id={group.medium} className="scroll-mt-anchor">
-              <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-                {t.medium[group.medium]}
-              </h2>
+            <section key={group.medium} id={group.medium} className="reveal scroll-mt-anchor">
+              <h2 className="subhead">{t.medium[group.medium]}</h2>
               <ul className="mt-4 flex flex-col">
                 {group.sources.map((source) => (
                   <ListeningRow key={source.id} source={source} t={t} areaNames={areaNames} follow={{ t: dictionary.channels, locale }} />
@@ -178,5 +194,6 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
       </div>
       </SectionNavLayout>
     </Shell>
+    </>
   );
 }

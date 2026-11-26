@@ -15,8 +15,7 @@ import { warmupStore } from "@/lib/browser/warmup-store";
 import { useSetupDoor } from "../profile/use-setup-door";
 import { Result } from "./warmup-result";
 import { SessionFrame } from "../session/frame";
-import { CloseLink } from "../session/links";
-import { Actions, PRIMARY } from "../exercises/actions";
+import { SCENE_ACTION } from "../shared/scene";
 
 /**
  * The warm-up, start to portrait. The rules live in `lib/domain/warmup/run.ts`;
@@ -117,6 +116,7 @@ export function WarmupSession({
       situationsT={situationsT}
       locale={locale}
       again={surface === "session" ? { onClick: start } : { href: sessionHref }}
+      finish={surface === "session" ? { href: door, label: sessionT.finish } : undefined}
       onDecline={() => writeRecord.write({ ...record, dialect: "declined" })}
       onAccept={() => writeRecord.write({ ...record, dialect: "accepted" })}
     />
@@ -128,13 +128,11 @@ export function WarmupSession({
     if (!ready) return <div className="min-h-64" aria-hidden="true" />;
     return (
       result ?? (
-        <div className="max-w-measure rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
-          <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.facts}</p>
-          <Link
-            href={sessionHref}
-            className="mt-4 inline-flex min-h-12 items-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90"
-          >
-            {t.start} →
+        <div className="max-w-measure">
+          <p className="kicker mb-0">{t.facts}</p>
+          <Link href={sessionHref} className={`${SCENE_ACTION} mt-5`}>
+            {t.start}
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
       )
@@ -172,15 +170,8 @@ export function WarmupSession({
   }
 
   return (
-    <SessionFrame t={sessionT} closeHref={closeHref} scrollKey="result">
+    <SessionFrame t={sessionT} closeHref={closeHref} scrollKey="result" bleed={finishedHere && Boolean(result)}>
       {finishedHere && result}
-      {finishedHere && result && (
-        <Actions>
-          <CloseLink href={door} className={`${PRIMARY} inline-flex items-center justify-center`}>
-            {sessionT.finish}
-          </CloseLink>
-        </Actions>
-      )}
     </SessionFrame>
   );
 }

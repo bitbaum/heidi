@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DOMAINS } from "@/lib/situations/display";
-import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { Shell } from "../_components/shell/page-shell";
+import { Scene, SCENE_ACTION } from "../_components/shared/scene";
+import { RowLink, RowList } from "../_components/shared/rows";
+import { SectionHeading } from "../_components/shared/section-heading";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationBoard } from "../_components/situations/situation-board";
@@ -67,64 +69,71 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
   );
 
   return (
+    <>
+      {/* The city it is spoken in, the page's name, one line, and the way
+          into the list. See `shared/scene.tsx`. */}
+      <Scene
+        light="limmatDay"
+        dark="limmatNight"
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={dict.nav.situations}
+        title={t.title}
+        lead={t.lead}
+        position="95% 50%"
+      >
+        <a href={`#${DOMAINS[0].id}`} className={SCENE_ACTION}>
+          {dict.shell.courseOpen}
+          <span aria-hidden="true">↓</span>
+        </a>
+      </Scene>
     <Shell>
-      <BandHeader tone="sky" title={t.title} lead={t.lead} note={t.note} />
+      <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{t.note}</p>
 
-      <div className="mt-4 empty:hidden">
+      <div className="mt-8 empty:hidden">
         <SituationBoard s={dict.shell} scenes={scenes} askable={askableByScene} t={t} locale={locale} />
       </div>
 
-      <div className="mt-12 flex flex-col gap-16">
+      <div className="mt-14 flex flex-col gap-16 pb-8 sm:mt-20 sm:gap-24">
         {DOMAINS.map((domain) => {
           const words = t.domains[domain.id as keyof typeof t.domains];
           if (!words) return null;
 
           return (
-            <section key={domain.id} id={domain.id} className="scroll-mt-anchor">
-              <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-                {words.title}
-              </h2>
-              <p className="mt-4 max-w-measure text-base leading-relaxed text-fg-secondary">{words.lead}</p>
+            <section key={domain.id} id={domain.id} aria-labelledby={`${domain.id}-heading`} className="reveal scroll-mt-anchor">
+              <SectionHeading id={`${domain.id}-heading`} title={words.title} lead={words.lead} />
 
-              {!domain.nativeReviewed && (
-                <p className="mt-5 max-w-measure text-sm leading-relaxed text-fg-muted">
-                  {t.verified}
-                </p>
-              )}
+              {!domain.nativeReviewed && <p className="mb-0 mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">{t.verified}</p>}
 
-              {/* `grid-cols-safe` on the single-column base, per AGENTS.md: an
-                  auto track's automatic minimum is min-content, and one long
-                  unbroken dialect word in a card title is enough to make the
-                  whole page scroll sideways on a phone. */}
-              <ul className="mt-8 grid grid-cols-safe gap-4 sm:grid-cols-2">
+              {/* Rows, not a grid of cards: each situation is a line that
+                  opens, and the list reads top to bottom like the day does. */}
+              <RowList className="mt-8">
                 {domain.scenes.map((scene) => {
                   const sceneWords = t.scenes[scene.id as keyof typeof t.scenes];
                   if (!sceneWords) return null;
 
                   return (
-                    <li key={scene.id} className="min-w-0">
-                      <Link
-                        href={`${href(locale, "situations")}/${scene.id}`}
-                        className="card group flex h-full flex-col p-5 transition-colors hover:border-border-strong focus-visible:border-border-strong"
-                      >
-                        <h3 className="font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary group-hover:text-accent">
-                          {sceneWords.title}
-                        </h3>
-                        <p className="mt-2 flex-1 text-sm leading-relaxed text-fg-secondary">{sceneWords.scene}</p>
-                        <p className="mt-4 font-mono text-caption uppercase tracking-caps text-fg-muted">
+                    <RowLink
+                      key={scene.id}
+                      href={`${href(locale, "situations")}/${scene.id}`}
+                      title={sceneWords.title}
+                      body={sceneWords.scene}
+                      meta={
+                        <>
                           {scene.phrases.length} {t.linesLabel}
                           <span aria-hidden="true"> · </span>
                           {scene.heard} {t.heardLabel}
-                        </p>
-                      </Link>
-                    </li>
+                        </>
+                      }
+                    />
                   );
                 })}
-              </ul>
+              </RowList>
             </section>
           );
         })}
       </div>
     </Shell>
+    </>
   );
 }

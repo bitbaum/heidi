@@ -66,7 +66,7 @@ export function FocusPanel({
   return (
     <section
       aria-labelledby="focus-heading"
-      className="rounded-control border border-border-subtle bg-surface-raised p-5"
+      className="border-t border-border-subtle pt-8"
     >
       <h2 id="focus-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
         {t.focusTitle}

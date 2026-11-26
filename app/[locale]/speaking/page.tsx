@@ -5,7 +5,9 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { dbConfigured } from "@/lib/db";
 import { listTopics, listUpcomingRounds } from "@/lib/domain/speaking/store";
 import type { Round, Topic } from "@/lib/domain/speaking/types";
-import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
+import { Section, Shell } from "../_components/shell/page-shell";
+import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
+import { href } from "@/lib/i18n/routes";
 import { SpeakingPractice } from "../_components/speaking/speaking-practice";
 import { RoundList } from "../_components/rounds/round-list";
 import { TopicBoard } from "../_components/rounds/topic-board";
@@ -59,6 +61,7 @@ export default async function SpeakingPage({ params }: { params: Promise<{ local
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.speaking;
+  const [leadFirst, leadRest] = leadParts(t.lead);
 
   const configured = dbConfigured();
   const session = authEnabled && configured ? await auth() : null;
@@ -77,15 +80,35 @@ export default async function SpeakingPage({ params }: { params: Promise<{ local
   }
 
   return (
+    <>
+      {/* A valley, the page's name, one line and one thing to do: speak, now.
+          The recorder is the next screen. See `shared/scene.tsx`. */}
+      <Scene
+        light="lauterbrunnenDay"
+        dark="alpsStars"
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={dict.nav.speaking}
+        title={t.title}
+        lead={leadFirst}
+        position="35% 50%"
+      >
+        <a href="#speak" className={SCENE_ACTION}>
+          {t.practiceTitle}
+          <span aria-hidden="true">↓</span>
+        </a>
+      </Scene>
     <Shell>
-      <BandHeader tone="sky" title={t.title} lead={t.lead} />
-      <Section>
-        <SpeakingPractice t={t} locale={locale} />
+      <Section border="top">
+        <div id="speak" className="scroll-mt-anchor">
+          <SpeakingPractice t={t} locale={locale} />
+        </div>
+        {leadRest && <p className="mb-0 mt-12 max-w-measure text-base leading-relaxed text-fg-secondary">{leadRest}</p>}
 
         {/* Where the other people are. Below the practice, and separated by a
             rule rather than by a scroll, so the shift from "alone, now" to
             "together, later" is visible rather than merely sequential. */}
-        <div className="mt-12 border-t border-border-subtle pt-10">
+        <div className="reveal mt-6 border-t border-border-subtle pt-12">
           {configured ? (
             <>
               <RoundList
@@ -107,5 +130,6 @@ export default async function SpeakingPage({ params }: { params: Promise<{ local
         </div>
       </Section>
     </Shell>
+    </>
   );
 }

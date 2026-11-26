@@ -102,10 +102,10 @@ export function UsagePanel({
 
   return (
     <section aria-labelledby="usage-heading">
-      <h2 id="usage-heading" className="mb-3 font-mono text-caption font-normal uppercase tracking-caps text-fg-muted">
+      <h2 id="usage-heading" className="kicker mb-3 font-normal">
         {t.title}
       </h2>
-      <div className="card p-4 sm:p-5">
+      <div className="border-t border-border-subtle pt-5">
         <ul aria-label={t.weeks} className="grid grid-cols-5 gap-2">
           {weeks.map((week) => (
             <li

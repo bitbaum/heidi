@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { RowLink, RowList } from "../shared/rows";
+import { SectionHeading } from "../shared/section-heading";
 import { PROBLEM_SCALES, problemHref, problemLinkLabel, type ProblemScaleId } from "@/lib/config/problems";
 
 /**
@@ -41,52 +43,39 @@ export function ProblemsSection({
   const t = dict.home.problems;
 
   return (
-    <section className="border-t border-border-subtle py-10 sm:py-14" aria-labelledby="problems">
-      <h2 id="problems" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-        {t.title}
-      </h2>
-      {!compact && <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary sm:text-lg">{t.sub}</p>}
+    <section className="reveal py-14 sm:py-24" aria-labelledby="problems">
+      <SectionHeading id="problems" title={t.title} lead={compact ? undefined : t.sub} />
 
       {PROBLEM_SCALES.filter((scale) => scales.includes(scale.id)).map((scale) => {
         const words = t.scales[scale.id];
         const headingId = `problems-${scale.id}`;
         return (
-          <div key={scale.id} className="mt-8 sm:mt-10">
-            <h3 id={headingId} className="font-heading text-xl font-semibold tracking-display text-fg-primary">
+          <div key={scale.id} className="mt-10 sm:mt-12">
+            <h3 id={headingId} className="kicker">
               {words.title}
             </h3>
-            <p className="mt-1 text-base text-fg-secondary">{words.sub}</p>
-            <ul aria-labelledby={headingId} className="mt-5 grid grid-cols-safe gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <p className="mb-0 mt-2 max-w-measure text-base text-fg-secondary">{words.sub}</p>
+            {/* Rows, not cards: a moment somebody recognises, and the whole
+                row goes to the page that answers it. */}
+            <RowList className="mt-5">
               {scale.items.map((item) => {
                 const card = t.items[item.id];
                 return (
-                  <li
+                  <RowLink
                     key={item.id}
-                    className="card flex h-full min-w-0 flex-col p-5"
-                  >
-                    <p className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
-                      {card.problem}
-                    </p>
-                    {compact ? (
-                      <span className="flex-1" />
-                    ) : (
-                      <p className="mt-3 flex-1 text-base leading-relaxed text-fg-secondary">{card.solution}</p>
-                    )}
-                    <Link
-                      href={problemHref(locale, item.link)}
-                      className="mt-4 inline-flex min-h-11 items-center self-start text-sm font-medium text-fg-primary underline underline-offset-4 wrap-anywhere hover:text-accent"
-                    >
-                      {problemLinkLabel(dict, item.link)} →
-                    </Link>
-                  </li>
+                    href={problemHref(locale, item.link)}
+                    title={card.problem}
+                    body={compact ? undefined : card.solution}
+                    meta={problemLinkLabel(dict, item.link)}
+                  />
                 );
               })}
-            </ul>
+            </RowList>
           </div>
         );
       })}
 
-      <div className="mt-10 flex flex-col gap-4 rounded-control bg-surface-raised p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-measure text-base leading-relaxed text-fg-primary sm:text-lg">{t.closing}</p>
         <Link
           href={href(locale, "chat")}

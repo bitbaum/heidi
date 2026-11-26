@@ -52,16 +52,14 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="border-b border-border-subtle py-12 sm:py-16">
+    <header className="border-b border-border-subtle py-14 sm:py-20">
       {/* The eyebrow is never `lang`-tagged: it comes from the navigation
           dictionary and is therefore always in the reader's own language,
           even on a page whose body is not. */}
-      {eyebrow && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{eyebrow}</p>}
+      {eyebrow && <p className="kicker mb-0">{eyebrow}</p>}
       <h1
         lang={lang}
-        className={`mt-3 ${
-          measure === "24ch" ? "max-w-[24ch]" : "max-w-[20ch]"
-        } font-heading text-title font-semibold leading-[1.1] tracking-display text-fg-primary`}
+        className={`headline mt-3 text-title ${measure === "24ch" ? "max-w-[24ch]" : "max-w-[20ch]"}`}
       >
         {title}
       </h1>
@@ -141,10 +139,8 @@ export function BandHeader({
 }) {
   const sky = tone === "sky";
   return (
-    <header className={`-mx-5 px-5 sm:-mx-8 sm:px-8 ${sky ? "bg-sky pb-8 pt-9 sm:pb-10 sm:pt-12" : "bg-hide py-10 sm:py-12"}`}>
-      <h1
-        className={`font-heading text-title leading-[1.1] tracking-display text-fg-primary ${sky ? "font-extrabold" : "font-semibold"}`}
-      >
+    <header className={`-mx-5 px-5 sm:-mx-8 sm:px-8 ${sky ? "bg-sky pb-10 pt-12 sm:pb-12 sm:pt-16" : "bg-hide py-12 sm:py-16"}`}>
+      <h1 className="headline text-title">
         {title}
       </h1>
       {lead && (
@@ -205,19 +201,19 @@ export function Section({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`scroll-mt-anchor py-10 sm:py-14 ${
+      className={`scroll-mt-anchor py-12 sm:py-20 ${
         border === "top" ? "border-t border-border-subtle" : "border-b border-border-subtle"
       }`}
     >
       {title && (
         <h2
           id={headingId}
-          className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
+          className="subhead"
         >
           {title}
         </h2>
       )}
-      {lead && <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{lead}</p>}
+      {lead && <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary sm:text-lg">{lead}</p>}
       <div className={title || lead ? "mt-5" : undefined}>{children}</div>
     </section>
   );

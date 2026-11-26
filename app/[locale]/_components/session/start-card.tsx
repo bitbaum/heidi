@@ -17,6 +17,7 @@ import { startScope } from "@/lib/domain/practice/start";
 import { focusStore } from "@/lib/browser/focus-store";
 import { sessionStore } from "@/lib/browser/practice-stores";
 import { useMemoryView } from "../sync/sync-stores";
+import { SCENE_ACTION } from "../shared/scene";
 
 /** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
 function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {
@@ -87,7 +88,7 @@ export function StartCard({
     <div className="max-w-measure">
       <Link
         href={sessionPath(locale, { scope: start.scope, mode, flow })}
-        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90 sm:w-auto sm:min-w-64"
+        className={SCENE_ACTION}
       >
         {label}
         <span aria-hidden="true">→</span>

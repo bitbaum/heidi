@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionHeading } from "../shared/section-heading";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
@@ -16,23 +17,19 @@ import { LanguageStatusMark } from "./language-status";
 export function LanguagesSection({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const t = dict.languages;
   return (
-    <section id="languages" aria-labelledby="languages-heading" className="scroll-mt-anchor border-t border-border-subtle py-10 sm:py-14">
+    <section id="languages" aria-labelledby="languages-heading" className="reveal scroll-mt-anchor py-14 sm:py-24">
       <div className="grid grid-cols-safe gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.1fr] lg:items-start">
         <div className="min-w-0">
-          <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.title}</p>
-          <h2 id="languages-heading" className="mt-3 font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-            {t.tagline}
-          </h2>
-          <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary sm:text-lg">{t.homeLead}</p>
+          <SectionHeading id="languages-heading" kicker={t.title} title={t.tagline} lead={t.homeLead} />
           <Link href={href(locale, "languages")} className="mt-3 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
             {t.homeCta} →
           </Link>
         </div>
-        <ul className="card divide-y divide-border-subtle">
+        <ul className="divide-y divide-border-subtle border-y border-border-subtle">
           {SWISS_LANGUAGES.map((language) => (
             /* The row wraps before it cuts: at 320px a long endonym and its
                status do not share a line, and a name is never clipped. */
-            <li key={language.id} className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-4 py-2.5">
+            <li key={language.id} className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-3">
               <span>
                 {/* The endonym is in its own language; the gloss is in the reader's. */}
                 <span lang={language.tag} className="block font-heading text-lg font-semibold tracking-display text-fg-primary">

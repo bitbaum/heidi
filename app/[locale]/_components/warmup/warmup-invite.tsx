@@ -43,13 +43,14 @@ export function WarmupInvite({
 
   if (variant === "hero") {
     return (
-      <Link href={to} className="group flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-surface-raised">
-        <span className="min-w-0">
-          <span className="block font-medium text-fg-primary">{t.inviteTitle}</span>
-          <span className="block text-sm text-fg-secondary">{t.inviteBody}</span>
+      <Link href={to} className="group flex min-h-16 items-center gap-4 py-4 sm:gap-6 sm:py-5">
+        <span className="min-w-0 flex-1">
+          <span className="block font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{t.inviteTitle}</span>
+          <span className="mt-1 block text-base leading-relaxed text-fg-secondary">{t.inviteBody}</span>
+          <span className="kicker mt-2 block">{ready && done ? t.inviteResult : t.inviteCta}</span>
         </span>
-        <span className="shrink-0 text-sm font-medium text-fg-primary underline underline-offset-4 group-hover:text-accent">
-          {ready && done ? t.inviteResult : t.inviteCta} →
+        <span aria-hidden="true" className="shrink-0 text-xl text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-fg-primary motion-reduce:transition-none">
+          →
         </span>
       </Link>
     );
@@ -63,7 +64,7 @@ export function WarmupInvite({
 
   if (variant === "line" || practised) {
     return (
-      <p className={`${variant === "line" ? "mb-6 " : ""}flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control border border-border-subtle bg-surface-raised px-4 py-3 text-sm text-fg-secondary`}>
+      <p className={`${variant === "line" ? "mb-6 " : ""}flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border-subtle pt-5 text-base text-fg-secondary`}>
         <span>
           <span className="font-medium text-fg-primary">{t.inviteTitle}</span> {t.inviteBody}
         </span>

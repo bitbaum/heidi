@@ -414,9 +414,10 @@ test("the home page shows one sentence as the title and a button under it", () =
   // a button sits there because the title used to be the only thing in that
   // column you could not press.
   const page = readFileSync(new URL("../../app/[locale]/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /t\.headline\.split\(\/\(\?<=\\\.\)\\s\+\/\)/);
-  assert.match(page, /\{headline\}/);
-  assert.match(page, /\{subheadline\}/);
+  // The split is `leadParts` (`shared/scene.tsx`), the one every scene uses.
+  assert.match(page, /\[headline, subheadline\] = leadParts\(t\.headline\)/);
+  assert.match(page, /title=\{headline\}/);
+  assert.match(page, /lead=\{subheadline/);
   assert.match(page, /href="#try"/);
   assert.match(page, /\{t\.ctaTry\}/);
   // The button scrolls to the chat. It must not say "testen": «Test» is a

@@ -16,7 +16,7 @@ import { useModelView } from "../sync/sync-stores";
 import { useTakes } from "../speaking/use-takes";
 import { videoStore } from "@/lib/browser/video-store";
 
-const ROW = "group flex min-h-14 min-w-0 items-center gap-3 px-4 py-3 hover:bg-surface-raised sm:px-5";
+const ROW = "group flex min-h-16 min-w-0 items-center gap-3 py-3";
 
 /**
  * «Wo stehe ich?» — the course as a few rows, each leading to where it goes on.
@@ -89,13 +89,13 @@ export function CourseMap({
 
   return (
     <section aria-labelledby="map-heading">
-      <h2 id="map-heading" className="mb-3 font-mono text-caption font-normal uppercase tracking-caps text-fg-muted">
+      <h2 id="map-heading" className="kicker mb-3 font-normal">
         {t.title}
       </h2>
       {rows.length === 0 ? (
-        <p className="card mb-0 p-4 text-base leading-relaxed text-fg-secondary sm:p-5">{t.empty}</p>
+        <p className="mb-0 max-w-measure border-t border-border-subtle pt-4 text-base leading-relaxed text-fg-secondary">{t.empty}</p>
       ) : (
-        <ul className="card divide-y divide-border-subtle overflow-hidden">
+        <ul className="divide-y divide-border-subtle border-y border-border-subtle">
           {rows.map((row) => {
             const { main, sub, to } = text(row);
             const body = (

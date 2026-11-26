@@ -8,7 +8,8 @@ import { ALL } from "@/lib/domain/practice/scope";
 import { portrait, type sceneLookup, type WarmupRecord } from "@/lib/domain/warmup/run";
 import { DISPLAY } from "@/lib/variety/display";
 import { LanguageLink } from "../shell/language-link";
-import { SessionLink } from "../session/links";
+import { CloseLink, SessionLink } from "../session/links";
+import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
 
 /**
  * What the warm-up found: the situations that were followed, where starting
@@ -22,6 +23,7 @@ export function Result({
   situationsT,
   locale,
   again,
+  finish,
   onDecline,
   onAccept,
 }: {
@@ -32,6 +34,12 @@ export function Result({
   locale: Locale;
   /** Another round: in place on the session screen, or a link to it from the page. */
   again: { onClick: () => void } | { href: string };
+  /**
+   * On the session screen, where the round was just played: the way out, and
+   * the result is the full-screen ending (`shared/ending.tsx`). On the page,
+   * where an earlier result is being read again, it is plain rows.
+   */
+  finish?: { href: string; label: string };
   onDecline: () => void;
   onAccept: () => void;
 }) {
@@ -42,105 +50,110 @@ export function Result({
   const own = localeForTag(DISPLAY.tag);
   const offerDialect = p.readsDialect && own !== null && locale !== own && !record.dialect;
 
-  return (
-    <div className="max-w-measure">
-      <div className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
-        <h2 className="font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{t.resultTitle}</h2>
+  const next = (
+    <SessionLink locale={locale} scope={p.startAt ? { kind: "scene", id: p.startAt } : ALL} className={ENDING_PRIMARY}>
+      {p.startAt ? t.startPractice : t.practiceAll} →
+    </SessionLink>
+  );
+  // Where starting pays off, named under the sentence: the button says
+  // «practise», this says what.
+  const where = p.startAt ? (
+    <div>
+      <p className="kicker mb-1">{t.startTitle}</p>
+      <p className="mb-0 font-heading text-xl font-semibold tracking-display text-fg-primary">{title(p.startAt)}</p>
+    </div>
+  ) : null;
 
-        {p.followed.length > 0 ? (
-          <>
-            <p className="mt-4 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.followedTitle}</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {p.followed.map((scene) => (
-                <li key={scene}>
-                  <Link
-                    href={`${href(locale, "situations")}/${scene}`}
-                    className="inline-flex min-h-11 items-center rounded-control border border-border-subtle px-3 text-sm text-fg-primary hover:border-border-strong"
-                  >
-                    ✓ {title(scene)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="mt-3 text-base leading-relaxed text-fg-secondary">{t.followedNone}</p>
-        )}
-        {p.betweenTheLines && <p className="mt-4 text-base leading-relaxed text-fg-secondary">{t.betweenTheLines}</p>}
-      </div>
+  const parts = (
+    <>
+      {p.followed.length > 0 && (
+        <EndingPart title={t.followedTitle}>
+          <ul className="flex flex-wrap gap-2">
+            {p.followed.map((scene) => (
+              <li key={scene}>
+                <Link
+                  href={`${href(locale, "situations")}/${scene}`}
+                  className="inline-flex min-h-11 items-center rounded-control border border-border-subtle px-3 text-sm text-fg-primary hover:border-border-strong"
+                >
+                  ✓ {title(scene)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {p.betweenTheLines && <p className="mb-0 mt-4 max-w-measure text-base leading-relaxed text-fg-secondary">{t.betweenTheLines}</p>}
+        </EndingPart>
+      )}
 
       {offerDialect && own && (
-        <div className="mt-4 rounded-control border border-accent bg-surface-raised p-5 sm:p-6">
-          <p className="font-heading text-xl font-semibold tracking-display text-fg-primary">{t.dialectTitle}</p>
-          <p className="mt-2 text-base leading-relaxed text-fg-secondary">{t.dialectBody}</p>
+        <EndingPart title={t.dialectTitle}>
+          <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.dialectBody}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <LanguageLink
               language={own}
               href={href(own, "warmup")}
               hrefLang={own}
               onClick={onAccept}
-              className="inline-flex min-h-11 items-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90"
+              className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 font-medium text-fg-primary hover:bg-surface-raised"
             >
               {t.dialectYes}
             </LanguageLink>
-            <button
-              type="button"
-              onClick={onDecline}
-              className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 text-fg-primary hover:bg-surface-page"
-            >
+            <button type="button" onClick={onDecline} className="inline-flex min-h-11 items-center px-3 text-fg-secondary underline-offset-4 hover:text-fg-primary hover:underline">
               {t.dialectNo}
             </button>
           </div>
-        </div>
+        </EndingPart>
       )}
 
-      <div className="mt-4 rounded-control border border-border-subtle p-5 sm:p-6">
-        {p.startAt ? (
-          <>
-            <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.startTitle}</p>
-            <p className="mt-1 font-heading text-xl font-semibold tracking-display text-fg-primary">{title(p.startAt)}</p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <SessionLink
-                locale={locale}
-                scope={{ kind: "scene", id: p.startAt }}
-                className="inline-flex min-h-11 items-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90"
-              >
-                {t.startPractice} →
-              </SessionLink>
-              <Link
-                href={`${href(locale, "situations")}/${p.startAt}`}
-                className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 text-fg-primary hover:bg-surface-raised"
-              >
-                {t.startScene}
-              </Link>
-            </div>
-          </>
+      <div className="flex flex-wrap gap-x-6 gap-y-1">
+        {p.startAt && (
+          <Link href={`${href(locale, "situations")}/${p.startAt}`} className={AGAIN}>
+            {t.startScene}
+          </Link>
+        )}
+        {"href" in again ? (
+          <Link href={again.href} className={AGAIN}>
+            {t.again}
+          </Link>
         ) : (
-          <>
-            <p className="font-heading text-xl font-semibold tracking-display text-fg-primary">{t.noMissTitle}</p>
-            <p className="mt-2 text-base leading-relaxed text-fg-secondary">{t.noMissBody}</p>
-            <SessionLink
-              locale={locale}
-              scope={ALL}
-              className="mt-4 inline-flex min-h-11 items-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90"
-            >
-              {t.practiceAll} →
-            </SessionLink>
-          </>
+          <button type="button" onClick={again.onClick} className={AGAIN}>
+            {t.again}
+          </button>
         )}
       </div>
+    </>
+  );
 
-      {"href" in again ? (
-        <Link href={again.href} className={AGAIN}>
-          {t.again}
-        </Link>
-      ) : (
-        <button type="button" onClick={again.onClick} className={AGAIN}>
-          {t.again}
-        </button>
-      )}
+  const line = p.followed.length === 0 ? t.followedNone : p.startAt ? undefined : `${t.noMissTitle} ${t.noMissBody}`;
+
+  if (finish) {
+    return (
+      <Ending
+        title={t.resultTitle}
+        line={line}
+        mark={where}
+        primary={next}
+        secondary={
+          <CloseLink href={finish.href} className={ENDING_QUIET}>
+            {finish.label}
+          </CloseLink>
+        }
+      >
+        {parts}
+      </Ending>
+    );
+  }
+
+  return (
+    <div className="flex max-w-measure flex-col gap-10">
+      <div>
+        <h2 className="subhead">{t.resultTitle}</h2>
+        {line && <p className="mb-0 mt-3 text-base leading-relaxed text-fg-secondary">{line}</p>}
+        {where && <div className="mt-6">{where}</div>}
+        <div className="mt-6 flex">{next}</div>
+      </div>
+      {parts}
     </div>
   );
 }
 
-const AGAIN = "mt-4 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent";
+const AGAIN = "inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent";

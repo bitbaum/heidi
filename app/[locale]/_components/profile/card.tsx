@@ -30,15 +30,15 @@ export function ProfileCard({ kit }: { kit: ProfileKit }) {
 
   // Nothing is drawn until the stores are read: «Noch offen» must not flash
   // over answers that are there.
-  if (!ready) return <div aria-hidden="true" className="card min-h-64" />;
+  if (!ready) return <div aria-hidden="true" className="min-h-64" />;
 
   const rows = profileRows(profile, kit, bridgeOffered);
   const started = profile.setup !== "open" || rows.some((row) => row.step === "reason" && !row.open);
 
   return (
-    <section aria-labelledby="profile-heading" id="profile" className="card scroll-mt-anchor p-5 sm:p-6">
+    <section aria-labelledby="profile-heading" id="profile" className="scroll-mt-anchor">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id="profile-heading" className="font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
+        <h2 id="profile-heading" className="subhead">
           {t.title}
         </h2>
         {profile.setup !== "done" && (

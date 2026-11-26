@@ -11,7 +11,8 @@ import { sittingQuery } from "@/lib/domain/practice/sitting";
 import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
 import { scopeName } from "./scope-name";
-import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { Shell } from "../_components/shell/page-shell";
+import { Scene, leadParts } from "../_components/shared/scene";
 import { MeaningQuestion } from "../_components/shared/meaning";
 import { FocusPanel } from "../_components/dashboard/focus-panel";
 import { PracticeChooser } from "../_components/practice/practice-chooser";
@@ -104,48 +105,68 @@ export default async function PracticePage({
    * would drop somebody into a blank session with no explanation.
    */
   const empty = items.length === 0;
+  const [leadFirst, leadRest] = leadParts(t.lead);
 
   return (
+    <>
+      {/*
+        THE START IS THE FIRST SCREEN: one place, the page's name, one line
+        and the button that starts a sitting.
+
+        It was under the header, a streak line, a seventeen-tile form and two
+        rows of options; then it was the last thing in a card that held all of
+        them. Now the button stands alone on the picture (`shared/scene.tsx`),
+        and what tailors a sitting — practise or test, how, how hard — is the
+        first thing under it, for the learner who wants to change it.
+      */}
+      <Scene
+        light="bernDay"
+        dark="bernNight"
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={<StreakLine t={dict.streak} locale={locale} />}
+        title={t.title}
+        // The subject of a scoped sitting, named: a drill that has silently
+        // been narrowed is worse than one that has not.
+        lead={scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}
+        position="40% 35%"
+      >
+        {/* The questions are on the session screen, not on this page — see
+            `session/frame.tsx`. This is the button the chooser configures. */}
+        {empty ? (
+          <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
+        ) : (
+          <StartCard
+            scope={scope}
+            mode={mode}
+            flow={flow}
+            t={t}
+            sessionT={dict.session}
+            locale={locale}
+            ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
+          />
+        )}
+      </Scene>
+
     <Shell>
-      <BandHeader title={t.title} lead={t.lead} tone="sky" />
-
       <div className="pb-2">
-        {/*
-          THE START, FIRST, IN ONE CARD.
-
-          It was under the header, a streak line, a seventeen-tile form and two
-          rows of options: on a phone the button this page exists for was on
-          the second screen, below three other buttons that also start a
-          sitting. Now the card holds what a sitting is (practise or test, and
-          how) and the button that starts it, and it is the first thing under
-          the title. Everything that tailors or explains comes after.
-        */}
-        <section aria-label={t.title} className="card-lift relative z-10 -mt-2 mb-8 p-5 sm:p-6">
-          <div className="mb-5">
-            <StreakLine t={dict.streak} locale={locale} />
-          </div>
-          {/* The subject of a scoped sitting, named, with the door back to
-              everything. A drill that has silently been narrowed is worse than
-              one that has not: the learner cannot tell whether the pool is small
-              or the product is broken. */}
-          {scope.kind !== "all" && (
-            <p className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control bg-surface-raised px-4 py-3 text-sm text-fg-secondary">
-              <span>{fill(t.scopedTo, { what: named })}</span>
-              <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
-                {t.scopeAll}
-              </Link>
-            </p>
+        <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
+          {scope.kind !== "all" ? (
+            <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
+              {t.scopeAll}
+            </Link>
+          ) : (
+            leadRest && <p className="mb-0 max-w-measure text-lead leading-relaxed text-fg-secondary">{leadRest}</p>
           )}
 
-          {/* What kind of sitting this is. Above the button rather than behind
-              a settings link, because it changes every question that follows. */}
+          {/* What kind of sitting this is: it changes every question that
+              follows, so it is the first thing under the start. */}
           <PracticeChooser
             mode={mode}
             flow={flow}
             scope={scope}
             t={t}
             locale={locale}
-            className="mb-6"
             available={{
               modes: MODES.filter((m) => itemsFor(pool, m, "practice").length > 0),
               test: testable(pool),
@@ -155,23 +176,7 @@ export default async function PracticePage({
           {/* How hard, in one row of three — the learner's own lever, kept
               per course in this browser. A test is not levelled: it asks what
               it asks. */}
-          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} className="mb-6" />}
-
-          {/* The questions are on the session screen, not on this page — see
-              `session/frame.tsx`. This is the button the chooser configures. */}
-          {empty ? (
-            <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
-          ) : (
-            <StartCard
-              scope={scope}
-              mode={mode}
-              flow={flow}
-              t={t}
-              sessionT={dict.session}
-              locale={locale}
-              ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
-            />
-          )}
+          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} />}
         </section>
 
         {/* How far through the course, from the learner's own answers. */}
@@ -305,5 +310,6 @@ export default async function PracticePage({
         </Link>
       </nav>
     </Shell>
+    </>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { Actions, PRIMARY, SECONDARY } from "../exercises/actions";
+import { Ending, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
 import { CloseLink } from "./links";
 
 /**
@@ -28,24 +28,24 @@ export function UsedUp({
 }) {
   const f = t.fresh;
   return (
-    <div className="mt-3 rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
-      <p className="mb-0 max-w-measure font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
-        {scopeLabel ? fill(f.allSeen, { what: scopeLabel }) : f.allSeenPlain}
-      </p>
-      <Actions>
-        {widenHref ? (
-          <Link href={widenHref} replace className={`${PRIMARY} inline-flex items-center justify-center`}>
+    <Ending
+      title={scopeLabel ? fill(f.allSeen, { what: scopeLabel }) : f.allSeenPlain}
+      primary={
+        widenHref ? (
+          <Link href={widenHref} replace className={ENDING_PRIMARY}>
             {f.widen}
           </Link>
         ) : (
-          <CloseLink href={closeHref} className={`${PRIMARY} inline-flex items-center justify-center`}>
+          <CloseLink href={closeHref} className={ENDING_PRIMARY}>
             {sessionT.finish}
           </CloseLink>
-        )}
-        <button type="button" onClick={onAgain} className={SECONDARY}>
+        )
+      }
+      secondary={
+        <button type="button" onClick={onAgain} className={ENDING_QUIET}>
           {f.againAnyway}
         </button>
-      </Actions>
-    </div>
+      }
+    />
   );
 }
