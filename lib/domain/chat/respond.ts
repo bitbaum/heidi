@@ -12,6 +12,7 @@ import { heidiTurn } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
+import { redact } from "../model/byok.ts";
 import { failureKind, recordFailure, recordTurn } from "../model/stats.ts";
 import { repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
@@ -321,7 +322,7 @@ export async function respondInThread(args: {
           // log: without it a 90-second turn says only that it was slow.
           onLinkFailure: (link: { model: string }, error: Error) => {
             const kind = failureKind(error as Error & { status?: number; kind?: string });
-            recordFailure(link.model, kind);
+            recordFailure(link.model, kind, redact(error.message ?? ""));
             console.warn(`[heidi/chat] skipped ${link.model}: ${kind}`);
           },
           temperature,
