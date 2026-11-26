@@ -10,9 +10,9 @@ import { branchSiblings, nearestRecognised, neighboursOf } from "@/lib/variety/n
 import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS } from "@/lib/i18n/locales";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
-import { ListeningRow } from "../../_components/listening-row";
-import { Shell } from "../../_components/page-shell";
-import { SourceList } from "../../_components/source-list";
+import { ListeningRow } from "../../_components/listening/listening-row";
+import { Shell } from "../../_components/shell/page-shell";
+import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 
 /**

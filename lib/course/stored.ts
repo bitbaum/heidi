@@ -116,6 +116,18 @@ export const COURSE_STORES = {
   // How hard the learner asked practice to be (`difficulty.ts`). Per course:
   // "harder" in one language says nothing about another. Newer than courses.
   difficulty: { key: "heidi.practice.difficulty.v2" },
+  // Why the learner is learning this course, and whether the profile setup is
+  // done (`lib/domain/profile/profile.ts`). Per course: a reason for one
+  // language is not a reason for another. Newer than courses.
+  profile: { key: "heidi.profile.v2" },
+  // A test left half way (`lib/domain/practice/test-run.ts`): which questions,
+  // what was answered, when its clock runs out. Per course, like the sitting
+  // in progress. Newer than courses.
+  test: { key: "heidi.practice.test.v2" },
+  // A guided run of one situation left half way (`lib/domain/situations/run.ts`):
+  // which steps, how far, what each came to. Per course: a situation belongs to
+  // the language it is said in. Newer than courses.
+  run: { key: "heidi.situation.run.v2" },
 } as const satisfies Record<string, { key: string; legacy?: string }>;
 
 export type CourseStoreName = keyof typeof COURSE_STORES;

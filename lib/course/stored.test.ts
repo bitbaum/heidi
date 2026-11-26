@@ -11,10 +11,13 @@ import { decodeMemory } from "../domain/practice/memory.ts";
 import { decodeHistory } from "../domain/practice/history.ts";
 import { decodeSaved as decodeSession } from "../domain/practice/resume.ts";
 import { decodeFocus } from "../domain/practice/focus.ts";
+import { decodeSavedTest } from "../domain/practice/test-run.ts";
+import { decodeRun } from "../domain/situations/run.ts";
 import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
 import { decodeOthers } from "../domain/progress/sync.ts";
 import { decodeStreak } from "../domain/progress/streak.ts";
 import { decodeBridgeLevel } from "../domain/meaning/meaning.ts";
+import { decodeProfile, withInterests, withReason } from "../domain/profile/profile.ts";
 import * as schema from "../db/schema.ts";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
@@ -28,8 +31,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-/** The stores that existed before courses. `bridge` and `difficulty` are newer and have no old key. */
-type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty">;
+/** The stores that existed before courses. `bridge`, `difficulty`, `profile`, `test` and `run` are newer and have no old key. */
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -181,6 +184,7 @@ describe("every stored record type names its course", () => {
     "heidi.sync.v1": "this device's sync switch and id",
     "heidi.byok.v1": "the learner's own model key",
     "heidi.theme.v1": "light or dark",
+    "heidi.voice.v1": "how Heidi reads aloud and corrects, whichever course",
     "heidi.dictation.recogniser-dead.v1": "a fact about this browser",
     "heidi.chats": "conversations, kept by the chat package",
     "heidi.chat.open.v1": "which conversation is open",
@@ -221,6 +225,85 @@ describe("every stored record type names its course", () => {
     assert.equal(decodeDifficulty("{"), null);
   });
 
+  test("the profile is stored per course, from its first write: a reason for one language is not one for another", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.profile.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("profile", decodeProfile, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    const record = withReason(null, "care", new Date("2026-11-25T10:00:00.000Z"));
+    store.write(record);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.profile.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: record } });
+    assert.deepEqual(store.getSnapshot(), record);
+    assert.equal(createCourseStore("profile", decodeProfile, FRENCH, () => storage).getSnapshot(), null);
+    store.clear();
+    assert.equal(storage.data.size, 0);
+  });
+
+  test("interests are part of the profile record: per course, in the same key, and read back checked", () => {
+    // What somebody would listen to is asked about ONE language's media. It is
+    // a field of the profile's record, so it is stored, synced and deleted
+    // with it and needs no key, no table and no line of its own on the
+    // privacy page beyond the profile's.
+    const storage = memoryStorage();
+    const store = createCourseStore("profile", decodeProfile, DEFAULT_COURSE, () => storage);
+    const record = withInterests(withReason(null, "work", new Date("2026-11-25T10:00:00.000Z")), ["sport", "politics"], new Date("2026-11-25T10:01:00.000Z"));
+    store.write(record);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.profile.key)!), {
+      v: 2,
+      courses: { [DEFAULT_COURSE.id]: { reason: "work", interests: ["politics", "sport"], at: "2026-11-25T10:01:00.000Z" } },
+    });
+    assert.deepEqual(store.getSnapshot(), record);
+    assert.equal(createCourseStore("profile", decodeProfile, FRENCH, () => storage).getSnapshot(), null);
+    assert.equal(storage.data.size, 1, "interests made a second key");
+    // A record written before the question existed reads as "not answered", and an unknown value is dropped.
+    assert.equal(decodeProfile(JSON.stringify({ reason: "work", at: "2026-11-25T10:00:00.000Z" }))?.interests, undefined);
+    assert.deepEqual(decodeProfile(JSON.stringify({ interests: ["sport", "chess"], at: "2026-11-25T10:00:00.000Z" }))?.interests, ["sport"]);
+  });
+
+  test("a test in progress is stored per course, from its first write", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.test.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("test", decodeSavedTest, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    const run = { key: "all|mixed", ids: ["a", "b"], given: [{ id: "a", outcome: "right" as const }], deadline: null, savedAt: "2026-11-25T10:00:00.000Z" };
+    store.write(run);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.test.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: run } });
+    assert.deepEqual(store.getSnapshot(), run);
+    // A test of one course is not a test of another.
+    assert.equal(createCourseStore("test", decodeSavedTest, FRENCH, () => storage).getSnapshot(), null);
+    store.clear();
+    assert.equal(storage.data.size, 0);
+  });
+
+  test("a guided run in progress is stored per course, from its first write, and refuses a record that does not add up", () => {
+    assert.equal(legacyKeyOf(COURSE_STORES.run.key), undefined);
+    const storage = memoryStorage();
+    const store = createCourseStore("run", decodeRun, DEFAULT_COURSE, () => storage);
+    assert.equal(store.getSnapshot(), null);
+    const run = {
+      scene: "handover",
+      seed: "handover:0",
+      steps: ["follow:0:verify:handover:0", "build:9", "speak:9", "replay:0"],
+      at: 1,
+      answers: [{ step: "follow:0:verify:handover:0", outcome: "right" as const }],
+      startedAt: "2026-11-25T10:00:00.000Z",
+      savedAt: "2026-11-25T10:00:20.000Z",
+    };
+    store.write(run);
+    assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.run.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: run } });
+    assert.deepEqual(store.getSnapshot(), run);
+    // A situation of one course is not a situation of another.
+    assert.equal(createCourseStore("run", decodeRun, FRENCH, () => storage).getSnapshot(), null);
+    store.clear();
+    assert.equal(storage.data.size, 0);
+    // Answers must be the first `at` steps, in order; anything else is not a place in a run.
+    assert.equal(decodeRun(JSON.stringify({ ...run, at: 2 })), null);
+    assert.equal(decodeRun(JSON.stringify({ ...run, answers: [{ step: "replay:0", outcome: "done" }] })), null);
+    assert.equal(decodeRun(JSON.stringify({ ...run, answers: [{ step: run.steps[0], outcome: "perfect" }] })), null);
+    assert.equal(decodeRun(JSON.stringify({ ...run, steps: [] })), null);
+    assert.equal(decodeRun("{"), null);
+  });
+
   test("every device store on the privacy page is a course store or is listed as not one", () => {
     const course = new Set<string>(Object.values(COURSE_STORES).map((s) => s.key));
     const undecided = declaredKeys()
@@ -235,11 +318,12 @@ describe("every stored record type names its course", () => {
 
   test("no store is created under a course key except through the course store", () => {
     for (const file of [
-      "app/[locale]/_components/practice-stores.ts",
-      "app/[locale]/_components/use-saved.ts",
-      "app/[locale]/_components/focus-store.ts",
-      "app/[locale]/_components/sync-stores.ts",
-      "app/[locale]/_components/use-meaning.ts",
+      "lib/browser/practice-stores.ts",
+      "app/[locale]/_components/vocabulary/use-saved.ts",
+      "lib/browser/focus-store.ts",
+      "app/[locale]/_components/sync/sync-stores.ts",
+      "app/[locale]/_components/shared/use-meaning.ts",
+      "app/[locale]/_components/profile/profile-store.ts",
     ]) {
       const code = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
       const stores: readonly { key: string; legacy?: string }[] = Object.values(COURSE_STORES);

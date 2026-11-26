@@ -1,7 +1,7 @@
 import { VARIETY } from "./active.ts";
 import { check } from "./check.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
-import { bridgeLanguageTag, ruleLabel, spellingOf, type Severity, type Spelling } from "./pack.ts";
+import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, type Severity, type Skill, type Spelling } from "./pack.ts";
 import { yardstickOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
@@ -108,6 +108,13 @@ export type DisplayArea = {
 
 export type DisplayVariety = {
   tag: string;
+  /**
+   * The skill this pack's learners start with (`learner.priority[0]`): one
+   * word of a closed list, not prose, so it survives the projection. The
+   * personal page reads it to decide whether "you have not listened yet" is
+   * advice for THIS course's learner.
+   */
+  frontDoor: Skill;
   /**
    * The variety's own name for itself. The ONE name that survives.
    *
@@ -277,6 +284,7 @@ export type DisplayVariety = {
  */
 export const DISPLAY: DisplayVariety = {
   tag: VARIETY.tag,
+  frontDoor: frontDoor(VARIETY),
   endonym: VARIETY.endonym,
   bridgeTag: bridgeLanguageTag(VARIETY),
   family: VARIETY.family

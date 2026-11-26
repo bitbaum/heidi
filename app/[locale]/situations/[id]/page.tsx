@@ -1,226 +1,108 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/config/seo";
+import { scenePhotos } from "@/lib/config/photos";
+import { NO_MEMORY } from "@/lib/domain/practice/memory";
+import { EMPTY_MODEL } from "@/lib/domain/practice/model";
+import { planRun } from "@/lib/domain/situations/run";
+import { outlineOf } from "@/lib/domain/situations/scene";
+import { runScene } from "@/lib/domain/situations/scenes";
 import { getDictionary } from "@/lib/i18n";
+import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
-import { SCENES, domainOf, sceneById } from "@/lib/situations/display";
-import { SOURCES, type SourceId } from "@/lib/research/sources";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
-import { askableLines as askableLinesOf } from "@/lib/domain/practice/situation-strength";
-import { SituationStrength } from "../../_components/situation-strength";
-import { SessionLink } from "../../_components/session/links";
-import { PageHeader, Shell } from "../../_components/page-shell";
-import { SourceList } from "../../_components/source-list";
-import { pageMetadata } from "@/lib/config/seo";
-import { Meaning } from "../../_components/meaning";
+import { SCENES } from "@/lib/situations/display";
+import { Scene, leadParts } from "../../_components/shared/scene";
+import { Shell } from "../../_components/shell/page-shell";
+import { BriefFigures } from "../../_components/situations/run/brief-figures";
+import { RunStart } from "../../_components/situations/run/run-start";
 
-/**
- * Every scene, in every language, at build time. There are six of them and
- * they change when a pack changes, which is to say rarely.
- */
+/** Every scene, in every language, at build time. They change when a pack changes. */
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => SCENES.map((scene) => ({ locale, id: scene.id })));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string; id: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale: raw, id } = await params;
   const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   const words = dict.situations.scenes[id as keyof typeof dict.situations.scenes];
   if (!words) return pageMetadata(raw, `situations/${id}`, { title: dict.situations.title, noindex: true });
-
   return pageMetadata(raw, `situations/${id}`, { title: `${words.title} — ${dict.situations.title}`, description: words.scene });
 }
 
 /**
- * One scene, and the lines that occur in it.
+ * One situation: its opener.
  *
- * THE ORDER ON THE PAGE IS THE ORDER IN THE PACK, which is the order the
- * moment unfolds — a handover starts with who slept and ends with what you are
- * being asked to do. Sorting these alphabetically, or grouping the `hear` lines
- * away from the `say` ones, would throw away the only structure a scene has and
- * turn it back into the vocabulary list this page exists to not be.
+ * THE PAGE IS THE BRIEF OF THE GUIDED RUN (`lib/domain/situations/run.ts`):
+ * the place, the situation's name, one sentence, how many lines THIS run is,
+ * how long, which part of the situation — and ONE button. It was a reference list — twenty sentences with their German
+ * and a «Üben» at the bottom — which told a reader everything and nothing to
+ * do. The list is still there, one quiet link below (`./lines`).
  *
- * WHICH WAY EACH LINE TRAVELS IS MARKED, AND THAT IS THE WHOLE DESIGN.
- * A learner skimming this before a shift needs to know instantly whether a
- * sentence is one they must recognise or one they might have to produce, and
- * those are different kinds of work. The marker is a word rather than a colour,
- * because a colour is unreadable to some readers and meaningless to the rest
- * without a legend nobody reads.
+ * WHAT THE FIGURES ARE. A run takes one part of the situation, so the line
+ * over the name counts the heard lines of the part that is next for this
+ * learner (`BriefFigures`), and the minutes are that run's estimate, said as
+ * "about". The whole situation's count is the sentence below.
  *
- * THE GRAMMAR LINKS ARE THE POINT OF THE WHOLE MODULE. A reference section
- * cannot manufacture a reason to read it; a learner who has just failed to
- * follow «Si isch am warte» has one. So every line that turns on a topic says
- * so and links there, and the scene collects them at the end as "what keeps
- * coming up here" — which is a syllabus derived from the material rather than
- * imposed on it.
+ * THE REVIEW STATE IS SAID HERE, ONCE (`sceneReviewState`): nobody who speaks
+ * the variety has read these lines yet, and a learner cannot find that out
+ * themselves.
  */
-export default async function ScenePage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function SituationPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.situations;
+  const r = dict.situationRun;
 
-  const scene = sceneById(id);
+  const scene = runScene(id);
   const words = scene ? t.scenes[scene.id as keyof typeof t.scenes] : undefined;
-  // Both halves of the join, because either one missing is a page with a
-  // heading and nothing under it — the failure the contract test also catches,
-  // but a build-time test cannot help a request for a scene that never existed.
   if (!scene || !words) notFound();
 
-  const domain = domainOf(scene);
-  const domainWords = domain ? t.domains[domain.id as keyof typeof t.domains] : undefined;
-
-  // Cited per scene rather than per line: every line in a pack currently names
-  // the same dictionary, and six identical citations under six sentences is
-  // noise rather than rigour. The id lives on each phrase so this stays true
-  // by construction when a second source appears.
-  const sources = [...new Set(scene.phrases.map((p) => p.source))].filter((s): s is SourceId => s in SOURCES);
-
-  /**
-   * Whether a scoped sitting on this scene would have anything in it.
-   *
-   * Its `hear` lines become practice items (`situationItems`) and so do the
-   * words said in it (`pool.ts`); a scene with neither would produce none,
-   * and a button leading to an empty session is worse than no button.
-   */
-  const askable = PRACTISABLE.scene.includes(scene.id);
-
-  /**
-   * WHICH lines can be asked, for the strength panel's denominator.
-   *
-   * Read off the generated items rather than off `phrases.length`, so the
-   * figure a learner is measured against is exactly the set of questions this
-   * build can put to them. Counting lines that never become a question would
-   * put a ceiling under 100% on every scene and silently call it their fault.
-   */
-  const askableLines = [...(askableLinesOf(PACK_ITEMS).get(scene.id) ?? [])].sort((a, b) => a - b);
+  const briefs = scene.parts.map((_, part) => planRun(scene, { model: EMPTY_MODEL, memory: NO_MEMORY, now: new Date(0), seed: scene.id, part }).brief);
+  const brief = briefs[0]!;
+  const [first, rest] = leadParts(words.scene);
+  const photo = scenePhotos(scene.id, scene.domain);
+  const base = `${href(locale, "situations")}/${scene.id}`;
+  const domain = t.domains[scene.domain as keyof typeof t.domains]?.title;
 
   return (
-    <Shell>
-      <PageHeader eyebrow={domainWords?.title} title={words.title} lead={words.scene} />
+    <>
+      <Scene
+        light={photo.light}
+        dark={photo.dark}
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={<BriefFigures outline={outlineOf(scene)} figures={briefs.map(({ follow, minutes }) => ({ follow, minutes }))} t={r.brief} />}
+        title={words.title}
+        lead={first}
+        position={photo.position}
+      >
+        <RunStart scene={scene.id} runHref={`${base}/run`} t={r.brief} />
+      </Scene>
 
-      {domain && !domain.nativeReviewed && (
-        <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">
-          {t.verified}
-        </p>
-      )}
-
-      <ul className="mt-10 flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
-        {scene.phrases.map((phrase) => {
-          const topic = phrase.grammar
-            ? dict.grammar.topics[phrase.grammar as keyof typeof dict.grammar.topics]
-            : undefined;
-
-          return (
-            <li key={phrase.target} className="min-w-0 py-5">
-              {/* One column on a phone, two from `sm`. The label column is
-                  fixed and the text column is `minmax(0,1fr)` via
-                  `grid-cols-safe` at the base — a flex item refuses to shrink
-                  below its content unless told to, and these are long
-                  sentences nobody on this side wrote the line breaks for. */}
-              <div className="grid grid-cols-safe gap-x-6 gap-y-2 sm:grid-cols-[8rem_minmax(0,1fr)]">
-                <p className="font-mono text-caption uppercase tracking-caps text-fg-muted sm:pt-1">
-                  {phrase.direction === "hear" ? t.hear : t.say}
-                </p>
-
-                <div className="min-w-0">
-                  <p
-                    lang={DISPLAY.tag}
-                    className="wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect"
-                  >
-                    {phrase.target}
-                  </p>
-                  <p lang={DISPLAY.bridgeTag} className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
-                    <Meaning text={phrase.bridge} />
-                  </p>
-
-                  {phrase.grammar && topic && (
-                    <p className="mt-2 text-sm leading-relaxed">
-                      <Link
-                        href={`${href(locale, "grammar")}/${phrase.grammar}`}
-                        className="text-link underline underline-offset-4 hover:text-accent"
-                      >
-                        {topic.title}
-                      </Link>
-                    </p>
-                  )}
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-
-      <SituationStrength
-        scene={scene.id}
-        askable={askableLines}
-        lines={scene.phrases.map((p) => p.target)}
-        certificate={dict.certificate}
-        t={t}
-        locale={locale}
-      />
-
-      {scene.topics.length > 0 && (
-        <section aria-labelledby="topics" className="mt-12">
-          <h2
-            id="topics"
-            className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
-          >
-            {t.grammarLabel}
-          </h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {scene.topics.map((topicId) => {
-              const topic = dict.grammar.topics[topicId as keyof typeof dict.grammar.topics];
-              if (!topic) return null;
-              return (
-                <li key={topicId}>
-                  <Link
-                    href={`${href(locale, "grammar")}/${topicId}`}
-                    className="inline-flex rounded-control border border-border-subtle px-3 py-1.5 text-sm text-fg-secondary transition-colors hover:border-border-strong hover:text-fg-primary"
-                  >
-                    {topic.title}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      {/* The way out of a reference page and into being asked, which is the
-          half of the product that decides whether anybody comes back. The
-          practice session already draws on the pack's rules, grammar examples
-          and vocabulary — and now on these lines too. */}
-      <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border-subtle pt-8">
-        {/* Scoped to THIS scene, which is what the button always implied and
-            did not do: it used to open the general drill, where eight
-            questions from the whole pack might include one of these ten lines.
-            A reader who has just worked through a handover and presses
-            "practise" means the handover. */}
-        {askable && (
-          <SessionLink
-            locale={locale}
-            scope={{ kind: "scene", id: scene.id }}
-            className="inline-flex items-center rounded-control bg-action px-5 py-2.5 text-sm font-semibold text-on-action transition-opacity hover:opacity-90"
-          >
-            {t.practiseLabel}
-          </SessionLink>
-        )}
-        <Link
-          href={href(locale, "situations")}
-          className="text-sm text-link underline underline-offset-4 hover:text-accent"
-        >
-          {t.backLabel}
-        </Link>
-      </div>
-      <SourceList locale={locale} title={dict.dialect.sourcesTitle} ids={sources} className="mt-14 border-t border-border-subtle pt-8" />
-</Shell>
+      <Shell>
+        <div className="flex max-w-measure flex-col gap-5 py-12 sm:py-16">
+          {domain && <p className="kicker mb-0">{domain}</p>}
+          {rest && <p className="mb-0 text-lead leading-relaxed text-fg-secondary">{rest}</p>}
+          <p className="mb-0 text-base leading-relaxed text-fg-secondary">{fill(r.brief.parts, { n: String(brief.lines), hear: String(brief.hear), say: String(brief.say) })}</p>
+          {/* Once, and calm: whether a speaker of the variety has read this. */}
+          <p className="mb-0 text-sm leading-relaxed text-fg-muted">
+            {fill(r.review[brief.review.state], { reviewed: String(brief.review.reviewed), total: String(brief.review.total) })}
+          </p>
+          <p className="mb-0 flex flex-wrap gap-x-6 gap-y-1">
+            <Link href={`${base}/lines`} className={QUIET}>
+              {r.brief.allLines}
+            </Link>
+            <Link href={href(locale, "situations")} className={QUIET}>
+              {t.backLabel}
+            </Link>
+          </p>
+        </div>
+      </Shell>
+    </>
   );
 }
+
+const QUIET = "inline-flex min-h-11 items-center text-base text-link underline underline-offset-4 hover:text-accent";

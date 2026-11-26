@@ -5,16 +5,15 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALE_NAMES, MENU_ORDER, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
-import { PageHeader, Section, Shell } from "../_components/page-shell";
-import { SignOutButton } from "../_components/account-control";
+import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { SignOutButton } from "../_components/shell/account-control";
 import { DataSection } from "./data-section";
 import { SyncSection } from "./sync-section";
 import { ModelSection } from "./model-section";
 import { VoiceSection } from "./voice-section";
-import { MeaningSetting } from "../_components/meaning";
-import { ThemeControl } from "../_components/theme-control";
-import { LanguageLink } from "../_components/language-link";
-import { PushCard } from "../_components/push-card";
+import { ThemeControl } from "../_components/shell/theme-control";
+import { LanguageLink } from "../_components/shell/language-link";
+import { PushCard } from "../_components/channels/push-card";
 import { pageMetadata } from "@/lib/config/seo";
 import { paymentsState } from "@/lib/pay/service";
 
@@ -109,7 +108,15 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             </li>
           ))}
         </ul>
-        <MeaningSetting t={dict.meaning} />
+        {/* How somebody LEARNS is not a setting of the site: their German, the
+            weekly goal, the situations, the difficulty and the reminder are
+            the profile on the personal page — one place, not this page too. */}
+        <p className="mb-0 mt-6 max-w-measure text-base leading-relaxed text-fg-secondary">
+          {t.learningMoved}{" "}
+          <Link href={`${href(locale, "")}#profile`} className="text-link underline underline-offset-4 hover:text-accent">
+            {dict.profile.title} →
+          </Link>
+        </p>
       </Section>
 
       {/* `id` on every section, so an answer or a link can point at the one
@@ -174,7 +181,17 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             </form>
           )}
         </div>
-        {authEnabled && <SyncSection t={dict.sync} signedIn={Boolean(session?.actorId)} canMail={Boolean(session?.user?.email)} />}
+        {authEnabled && <SyncSection t={dict.sync} signedIn={Boolean(session?.actorId)} />}
+        {/* The reminder is switched in the profile. The anchor stays: every
+            reminder mail already sent links to it. */}
+        {authEnabled && session?.user?.email && (
+          <p id="reminders" className="mb-0 mt-6 max-w-measure scroll-mt-anchor text-base leading-relaxed text-fg-secondary">
+            {t.remindersMoved}{" "}
+            <Link href={`${href(locale, "")}#profile`} className="text-link underline underline-offset-4 hover:text-accent">
+              {dict.profile.title} →
+            </Link>
+          </p>
+        )}
         {/* Only while a pass is sold; the page itself stays reachable by address. */}
         {paymentsState().state === "on" && (
           <Link

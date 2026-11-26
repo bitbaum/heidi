@@ -29,6 +29,17 @@ export type Locale = (typeof LOCALES)[number];
  */
 export const DEFAULT_LOCALE: Locale = "de";
 
+/**
+ * The interface language written in the variety a language tag names, if this
+ * site has one: `gsw-u-sd-chzh` is read in `gsw`. Null for a variety nobody
+ * has translated the interface into. For callers that hold a pack's tag and
+ * must not write the locale's name themselves.
+ */
+export function localeForTag(tag: string): Locale | null {
+  const primary = tag.split("-")[0]?.toLowerCase() ?? "";
+  return isLocale(primary) ? primary : null;
+}
+
 export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
 }
@@ -137,9 +148,6 @@ export function localesInGroup(group: LocaleGroup): Locale[] {
 
 /** Every locale in the order the switcher shows them, for any other list of languages. */
 export const MENU_ORDER: readonly Locale[] = GROUP_ORDER.flatMap(localesInGroup);
-
-/** Locales whose assistant output is deliberately not in the site's own language. */
-export const EXPLANATION_FALLBACK: Partial<Record<Locale, Locale>> = { rm: "de" };
 
 /** Best match for an Accept-Language header, else the default. */
 export function negotiate(header: string | null): Locale {

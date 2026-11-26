@@ -50,11 +50,6 @@ export const KINDS: readonly ExerciseKind[] = [
 /** By id, for the places that hold an item and need its rules. */
 export const KIND_BY_ID = new Map(KINDS.map((kind) => [kind.id, kind]));
 
-/** Whether this product may tell a learner they are wrong about this item. */
-export function isObjective(item: PracticeItem): boolean {
-  return KIND_BY_ID.get(item.kind)?.marking === "objective";
-}
-
 /**
  * Everything that could be asked, from the material given.
  *

@@ -8,15 +8,17 @@ import { deliveryNotes, recordingNotes, spokenNotes, type Note } from "@/lib/dom
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import type { SpokenVarietyId } from "@/lib/domain/speaking/varieties";
 import { useClientValue } from "@/lib/browser/store";
-import { useTakes } from "../use-takes";
-import { useRecorder, recordingSupported } from "../use-recorder";
-import { useByok } from "../use-byok";
-import { useVoiceSettings } from "../use-voice-settings";
+import { useTakes } from "./use-takes";
+import { useRecorder, recordingSupported } from "./use-recorder";
+import { useByok } from "../byok/use-byok";
+import { useVoiceSettings } from "../voice/use-voice-settings";
 import { decodeMeaning, type Meaning } from "@/lib/domain/speaking/meaning";
+import { askOutcome, type AskOutcome } from "@/lib/domain/speaking/opinion";
 import { useHeard } from "./use-heard";
 import type { Plan } from "./use-plan";
 
 export type Suggestion = { better: string; why?: string; flagged?: unknown[] };
+
 
 /**
  * Everything a take IS, with nothing about how it looks: the variety chosen,
@@ -60,6 +62,8 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
   /** What the deterministic gate found, computed server-side. See `ask`. */
   const [language, setLanguage] = useState<Note[]>([]);
   const [askedOnce, setAskedOnce] = useState(false);
+  /** How the last request for an opinion ended; `said-panel.tsx` has a sentence for each. */
+  const [asked, setAsked] = useState<AskOutcome | null>(null);
 
   const takeId = recorder.takeId;
   const previous = takeId ? before(takeId) : undefined;
@@ -156,6 +160,7 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
     if (!text || asking) return;
     setAsking(true);
     setAskedOnce(true);
+    setAsked(null);
     try {
       const res = await fetch("/api/speaking/take", {
         method: "POST",
@@ -170,7 +175,15 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
           ...(task.kind === "say" ? { task: task.id } : {}),
         }),
       });
+      // A refusal is not an empty answer. The limit and a server error each
+      // get their own sentence; before, both read as "nothing to add".
+      if (!res.ok) {
+        setSuggestion(null);
+        setAsked(askOutcome(res.status, null));
+        return;
+      }
       const data = (await res.json()) as { language?: Note[]; suggestion?: Suggestion | null; meaning?: unknown };
+      setAsked(askOutcome(res.status, data));
       setLanguage(Array.isArray(data.language) ? data.language : []);
       setSuggestion(data.suggestion ?? null);
       // Whether the meaning got across, kept with the take. Checked again
@@ -182,8 +195,10 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
       if (verdict) saveSaid(text, verdict);
     } catch {
       // The measurements are already on screen and were computed on this
-      // device. One missing opinion is not a failure of the exercise.
+      // device. One missing opinion is not a failure of the exercise, but
+      // the learner pressed a button and is told it did not get through.
       setSuggestion(null);
+      setAsked(askOutcome(null, null));
     } finally {
       setAsking(false);
     }
@@ -195,6 +210,7 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
     setSuggestion(null);
     setLanguage([]);
     setAskedOnce(false);
+    setAsked(null);
     setMeaning(null);
     clearHeard();
   }, [clearHeard, setMeaning]);
@@ -267,7 +283,7 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
 
   return {
     varieties, varietyId, setVarietyId, transcribes, recorder, takes, ready, forget,
-    said, saveSaid, asking, suggestion, language, askedOnce, ask, clearTake, beginTake, beginShorter,
+    said, saveSaid, asking, suggestion, language, askedOnce, asked, ask, clearTake, beginTake, beginShorter,
     feedback, spokenMeasures, spokenFeedback, supported, num, busy,
     hearing: heard.hearing, heardFailed: heard.heardFailed, unreadable: heard.unreadable, grammar: heard.grammar, hesitated: heard.hesitated,
   };

@@ -13,7 +13,7 @@ import { href } from "@/lib/i18n/routes";
 import { passModelConfigured } from "@/lib/domain/model/pass-model";
 import { passesEnabled, paymentsState } from "@/lib/pay/service";
 import { entitlementOf } from "@/lib/pay/store";
-import { PageHeader, Section, Shell } from "../_components/page-shell";
+import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { BuyPass } from "./buy-pass";
 import { RedeemCode } from "./redeem-code";
 

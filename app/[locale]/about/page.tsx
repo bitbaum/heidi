@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
-import { navGroups, NAV_SECTIONS } from "@/lib/i18n/routes";
-import { NavCard } from "../_components/nav-card";
-import { NumberedList, PageHeader, Section, Shell } from "../_components/page-shell";
+import { href, navGroups, NAV_SECTIONS } from "@/lib/i18n/routes";
+import { NavCard } from "../_components/shell/nav-card";
+import Link from "next/link";
+import { NumberedList, Section, Shell } from "../_components/shell/page-shell";
+import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -17,12 +19,31 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.about;
+  const [leadFirst, leadRest] = leadParts(t.lead);
   // Every page about the project except this one.
   const projectPages = (navGroups().find((g) => g.group === "about")?.routes ?? []).filter((r) => r.key !== "about");
 
   return (
+    <>
+      {/* The glacier: something large, made slowly, in the open. The page's
+          name, one line, and the way to the thing itself. */}
+      <Scene
+        light="aletschDay"
+        dark="alpsNight"
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={dict.nav.about}
+        title={t.title}
+        lead={leadFirst}
+        position="45% 50%"
+      >
+        <Link href={href(locale, "chat")} className={SCENE_ACTION}>
+          {dict.home.ctaTry}
+          <span aria-hidden="true">→</span>
+        </Link>
+      </Scene>
     <Shell>
-      <PageHeader eyebrow={dict.nav.about} title={t.title} lead={t.lead} />
+      {leadRest && <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{leadRest}</p>}
 
       {/*
         THE HUB. The menu's one entry «Über Heidi» lands here, so this is where
@@ -76,5 +97,6 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </p>
       </Section>
     </Shell>
+    </>
   );
 }

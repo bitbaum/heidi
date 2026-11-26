@@ -9,8 +9,8 @@ import { formatDate } from "@/lib/i18n/dates";
 import { dbConfigured } from "@/lib/db";
 import { certificateById } from "@/lib/domain/progress/store";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
-import { Shell } from "../../../../_components/page-shell";
-import { CertificatePrint } from "../../../../_components/certificate-print";
+import { Shell } from "../../../../_components/shell/page-shell";
+import { CertificatePrint } from "../../../../_components/situations/certificate-print";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";

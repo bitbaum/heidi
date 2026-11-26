@@ -1,0 +1,520 @@
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { SCENES } from "../../situations/display.ts";
+import { glossaryOf } from "../../variety/gloss.ts";
+import { loadGlosses } from "../../variety/packs/glosses/index.ts";
+import { NO_HISTORY } from "../practice/history.ts";
+import { NO_MEMORY } from "../practice/memory.ts";
+import { EMPTY_MODEL } from "../practice/model.ts";
+import { recordAnswer, type Ledger } from "../practice/record.ts";
+import { askableLines, strengthOf } from "../practice/situation-strength.ts";
+import { PACK_ITEMS } from "../practice/published.ts";
+import { tasksFrom } from "../speaking/tasks.ts";
+import { nextSituation } from "./next.ts";
+import { partAfter, partToRun, progressAcross, situationProgress } from "./progress.ts";
+import {
+  STEP_SECONDS,
+  SAME_SHAPE_RUN,
+  TURN_BUILD,
+  TURN_SPEAK,
+  answerRun,
+  beginRun,
+  decodeRun,
+  endRun,
+  fullRun,
+  ledgerItem,
+  openRun,
+  outcomesFor,
+  planOfRun,
+  planRun,
+  resumeRun,
+  runOver,
+  runSeed,
+  type LearnerState,
+  type RunOutcome,
+  type RunPlan,
+  type RunStep,
+  type StoredRun,
+} from "./run.ts";
+import { PART_HEARD, outlineOf, partsOf } from "./scene.ts";
+import { OUTLINES, RUN_SCENES, runScene } from "./scenes.ts";
+
+const NOW = new Date("2026-11-25T10:00:00.000Z");
+const FRESH: LearnerState = { model: EMPTY_MODEL, memory: NO_MEMORY, now: NOW };
+const EMPTY: Ledger = { history: NO_HISTORY, model: EMPTY_MODEL, memory: NO_MEMORY };
+const handover = runScene("handover")!;
+
+/** Every string a step puts in front of the learner. */
+function shown(step: RunStep): string[] {
+  if (step.kind === "replay") return step.lines.map((l) => l.target);
+  if (step.kind === "speak") return [step.task.meaning, step.task.model];
+  if (step.kind === "build") return [step.item.prompt, step.item.answer, ...step.item.words, ...step.item.extra, ...(step.after ? [step.after.said] : [])];
+  const q = step.question;
+  const asked = !q ? [] : q.kind === "verify" ? [q.said, q.meaning, q.truth] : [q.said ?? "", ...q.options];
+  return [step.said, step.reveal.german, ...asked, ...(step.pick?.options ?? [])];
+}
+
+/** Every part of a scene as a first-time learner would run it. */
+const partPlans = (scene: (typeof RUN_SCENES)[number], state: Partial<LearnerState> = {}) =>
+  scene.parts.map((_, part) => planRun(scene, { ...FRESH, ...state, part }));
+
+/** How a follow step looks: meanings to choose from, one meaning to judge, or a line only read. */
+const shapeOf = (step: RunStep) => (step.kind !== "follow" || !step.question ? null : step.pick || step.question.kind !== "verify" ? "list" : "claim");
+
+/** Walk a whole run the way the screen would: answer, record in the ledger, move on. */
+function walk(plan: RunPlan, outcomeOf: (step: RunStep, i: number) => RunOutcome, from: Ledger = EMPTY, start = NOW) {
+  let run = beginRun(plan, start);
+  let ledger = from;
+  for (const [i, step] of plan.steps.entries()) {
+    const at = new Date(start.getTime() + (i + 1) * 10_000);
+    const outcome = outcomeOf(step, i);
+    const item = ledgerItem(step);
+    if (item && outcome !== "done") {
+      const recorded = recordAnswer(ledger, { item, outcome, first: true, kind: "taught" }, at);
+      ledger = { history: recorded.history ?? ledger.history, model: recorded.model ?? ledger.model, memory: recorded.memory ?? ledger.memory };
+    }
+    run = answerRun(run, outcome, at);
+  }
+  return { run, ledger, at: new Date(start.getTime() + (plan.steps.length + 1) * 10_000) };
+}
+
+const allRight = (step: RunStep): RunOutcome => (ledgerItem(step) ? "right" : "done");
+
+describe("the guided run of one situation", () => {
+  for (const scene of RUN_SCENES) {
+    test(`${scene.id}: each part follows in the order it is said, then your turn, then the replay of that part`, () => {
+      const plans = partPlans(scene);
+      const order = ["follow", "build", "speak", "replay"];
+      for (const [part, plan] of plans.entries()) {
+        const range = scene.parts[part]!;
+        const kinds = plan.steps.map((s) => s.kind);
+        assert.equal(plan.part, part);
+        assert.deepEqual([...kinds].sort((a, b) => order.indexOf(a) - order.indexOf(b)), kinds, "the steps are out of order");
+        assert.equal(kinds.at(-1), "replay");
+        assert.equal(kinds.filter((k) => k === "replay").length, 1);
+
+        // Every heard line of the part once, alone, in pack order — asked or read.
+        const follow = plan.steps.filter((s) => s.kind === "follow");
+        const heard = scene.lines.filter((l) => l.direction === "hear" && l.index >= range.from && l.index <= range.to).map((l) => l.index);
+        assert.deepEqual(follow.map((s) => s.line), heard);
+        assert.equal(plan.brief.follow, heard.length);
+        for (const step of follow) {
+          assert.equal(step.said, scene.lines[step.line]!.target);
+          assert.equal(step.reveal.german, scene.lines[step.line]!.bridge);
+          assert.equal(step.question === null, step.readOnly !== undefined, "a line without a question says why");
+        }
+
+        // Your turn: at most two lines built, at most one said, all the learner's own and all of this part.
+        const turn = plan.steps.filter((s) => s.kind === "build" || s.kind === "speak");
+        assert.ok(turn.filter((s) => s.kind === "build").length <= TURN_BUILD);
+        assert.ok(turn.filter((s) => s.kind === "speak").length <= TURN_SPEAK);
+        for (const step of turn) {
+          assert.equal(scene.lines[step.line]!.direction, "say");
+          assert.ok(step.line >= range.from && step.line <= range.to, `${step.id} is not of part ${part + 1}`);
+        }
+
+        // The replay is this part, in order.
+        const replay = plan.steps.at(-1)!;
+        assert.ok(replay.kind === "replay");
+        assert.equal(replay.part, part);
+        assert.deepEqual(replay.lines.map((l) => l.target), scene.lines.slice(range.from, range.to + 1).map((l) => l.target));
+        const before = new Set(plan.steps.slice(0, -1).map((s) => (s.kind === "replay" ? -1 : s.line)));
+        for (const l of replay.lines) assert.equal(l.met, before.has(l.index), `line ${l.index}`);
+
+        assert.equal(new Set(plan.steps.map((s) => s.id)).size, plan.steps.length, "two steps share an id");
+      }
+      // Together the parts are the whole situation, each line once.
+      assert.deepEqual(plans.flatMap((plan) => plan.steps.at(-1)!.kind === "replay" ? (plan.steps.at(-1) as { lines: { index: number }[] }).lines.map((l) => l.index) : []), scene.lines.map((l) => l.index));
+    });
+
+    test(`${scene.id}: one shape of question never comes three times running where the line can be asked another way`, () => {
+      for (const seed of ["a", "b", "c"]) {
+        for (const plan of partPlans(scene, { seed })) {
+          const follow = plan.steps.filter((s) => s.kind === "follow").filter((s) => s.question);
+          for (let i = SAME_SHAPE_RUN; i < follow.length; i++) {
+            const run = follow.slice(i - SAME_SHAPE_RUN, i + 1).map(shapeOf);
+            if (new Set(run).size > 1) continue;
+            const step = follow[i]!;
+            const items = scene.follow.find((f) => f.line === step.line)!.items;
+            assert.ok(items.length === 1 && items[0]!.kind === "verify" && run[0] === "claim", `${plan.scene} part ${plan.part + 1}: ${run[0]} three times running at line ${step.line}`);
+          }
+        }
+      }
+    });
+
+    test(`${scene.id}: nothing in it comes from another scene`, () => {
+      // THE REGRESSION. "Practise the handover" asked about a line from the
+      // till. Everything a run shows is this scene's own line or its German,
+      // or the meanings written for a question about one of its lines.
+      const own = new Set(scene.lines.flatMap((l) => [l.target, l.bridge]));
+      const foreign = new Set(
+        RUN_SCENES.filter((s) => s.id !== scene.id).flatMap((s) => s.lines.flatMap((l) => [l.target, l.bridge])).filter((text) => !own.has(text)),
+      );
+      for (const seed of ["a", "b", "c"]) {
+        for (const step of partPlans(scene, { seed }).flatMap((plan) => plan.steps)) {
+          const item = ledgerItem(step);
+          if (item) assert.ok(item.source.kind === "situation" && item.source.scene === scene.id, `${step.id} is asked about ${JSON.stringify(item.source)}`);
+          if (step.kind === "speak") assert.equal(step.task.scene, scene.id);
+          for (const text of shown(step)) assert.ok(!foreign.has(text), `${step.id} shows «${text}», a line of another scene`);
+        }
+      }
+    });
+
+    test(`${scene.id}: recognition only while following, and nothing is typed anywhere`, () => {
+      for (const step of partPlans(scene).flatMap((plan) => plan.steps)) {
+        const item = ledgerItem(step);
+        if (!item) continue;
+        assert.equal(item.marking, "objective", `${step.id} is self-marked`);
+        if (step.kind === "follow") assert.ok(["gist", "clock", "verify"].includes(item.kind), `${step.id} asks a ${item.kind}`);
+        else assert.equal(item.kind, "build");
+        assert.ok(!["translate", "cloze", "recall", "card", "transform", "reply"].includes(item.kind));
+      }
+    });
+
+    test(`${scene.id}: one sitting — about eight heard lines and about five minutes a part`, () => {
+      for (const plan of partPlans(scene)) {
+        const { minutes, follow } = plan.brief;
+        assert.ok(minutes >= 3 && minutes <= 6, `${minutes} minutes`);
+        assert.ok(follow >= 5 && follow <= PART_HEARD + 2, `${follow} heard lines in part ${plan.part + 1}`);
+        assert.ok(plan.steps.length <= PART_HEARD + 2 + TURN_BUILD + TURN_SPEAK + 1, `${plan.steps.length} steps`);
+      }
+    });
+  }
+
+  test("how each situation is cut: a beat where it has one, about eight heard lines otherwise", () => {
+    assert.deepEqual(
+      Object.fromEntries(RUN_SCENES.map((scene) => [scene.id, scene.parts.length])),
+      {
+        shopping: 2, tram: 2, neighbours: 2, appointment: 2, restaurant: 2, "at-work": 2, "school-parents": 2, "small-talk": 2,
+        doctor: 2, municipality: 2, "laundry-room": 2, apero: 2, "indirect-no": 2, buenzli: 2,
+        handover: 2, "morning-care": 1, pain: 2, meals: 1, "evening-unrest": 1, visitors: 1,
+      },
+    );
+    // The handover's beats are its parts; the morning care's two beats hold eight heard lines together and stay one sitting.
+    assert.deepEqual(handover.parts, [{ from: 0, to: 9 }, { from: 10, to: 19 }]);
+    assert.deepEqual(runScene("morning-care")!.parts, [{ from: 0, to: 19 }]);
+    // No beat recorded: seventeen heard lines are nine and eight, and the cut falls just before a heard line.
+    const doctor = runScene("doctor")!;
+    assert.equal(doctor.beats.length, 1);
+    assert.deepEqual(doctor.parts.map((p) => doctor.lines.filter((l) => l.direction === "hear" && l.index >= p.from && l.index <= p.to).length), [9, 8]);
+    assert.equal(doctor.lines[doctor.parts[1]!.from]!.direction, "hear");
+    assert.deepEqual(partsOf([], []), []);
+  });
+
+  test("a «Stimmt das?» is wrong about as often as it is right", () => {
+    const claims = RUN_SCENES.flatMap((scene) => partPlans(scene)).flatMap((plan) => plan.steps).flatMap((s) => (s.kind === "follow" && s.question?.kind === "verify" && !s.pick ? [s.question.correct] : []));
+    const wrong = claims.filter((correct) => !correct).length;
+    assert.ok(claims.length > 100);
+    assert.ok(wrong / claims.length >= 0.4 && wrong / claims.length <= 0.6, `${wrong} of ${claims.length} claims are wrong`);
+    // And in every part that puts three claims or more, at least one of each.
+    for (const plan of RUN_SCENES.flatMap((scene) => partPlans(scene))) {
+      const own = plan.steps.flatMap((s) => (s.kind === "follow" && s.question?.kind === "verify" && !s.pick ? [s.question.correct] : []));
+      if (own.length >= 3) assert.equal(new Set(own).size, 2, `${plan.scene} part ${plan.part + 1}: every claim is ${own[0] ? "right" : "wrong"}`);
+    }
+  });
+
+  test("the same question the other way round: three meanings of the scene, recorded against the same item", () => {
+    const picks = RUN_SCENES.flatMap((scene) => partPlans(scene).flatMap((plan) => plan.steps.map((step) => ({ scene, step })))).filter(({ step }) => step.kind === "follow" && step.pick);
+    assert.ok(picks.length > 30);
+    for (const { scene, step } of picks) {
+      assert.ok(step.kind === "follow" && step.pick && step.question?.kind === "verify");
+      const meanings = new Set(scene.lines.filter((l) => l.direction === "hear").map((l) => l.bridge));
+      assert.equal(step.pick.options.length, 3);
+      assert.equal(new Set(step.pick.options).size, 3);
+      assert.equal(step.pick.options[step.pick.answer], step.reveal.german);
+      for (const option of step.pick.options) assert.ok(meanings.has(option), `«${option}» is not a heard line of ${scene.id}`);
+      assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
+    }
+  });
+
+  test("the brief says what the run holds, and whether anybody who speaks the variety has read it", () => {
+    const plan = planRun(handover, FRESH);
+    assert.deepEqual(
+      { ...plan.brief, minutes: 0 },
+      { scene: "handover", part: 0, parts: 2, follow: 9, lines: 20, hear: 17, say: 3, askable: 9, minutes: 0, review: { state: "none", reviewed: 0, total: 20 } },
+    );
+    // Part 1 of the handover has one line of the learner's own: one built, the same one said.
+    const seconds = 9 * STEP_SECONDS.follow + 1 * STEP_SECONDS.build + 1 * STEP_SECONDS.speak + 10 * STEP_SECONDS.replayLine;
+    assert.equal(plan.brief.minutes, Math.round(seconds / 60));
+    assert.equal(plan.brief.minutes, 5);
+  });
+
+  test("the same learner, scene and seed give the same run; the seed chooses among a line's questions", () => {
+    assert.deepEqual(planRun(handover, FRESH), planRun(handover, FRESH));
+    assert.equal(planRun(handover, FRESH).seed, "handover:0");
+    assert.equal(runSeed(handover, { ...EMPTY_MODEL, scenes: { handover: { asked: 19, missed: 2 } } }), "handover:19");
+
+    // A learner who has met every line: a line with two questions is asked either, by the seed.
+    const { ledger } = walk(planRun(handover, FRESH), allRight);
+    const met: LearnerState = { model: ledger.model, memory: ledger.memory, now: NOW, part: 0 };
+    const ids = (seed: string) => planRun(handover, { ...met, seed }).steps.map((s) => s.id).join(" ");
+    assert.equal(ids("x"), ids("x"));
+    assert.ok(new Set(["a", "b", "c", "d", "e", "f"].map(ids)).size > 1, "the seed changes nothing");
+  });
+
+  test("a line met for the first time gets its written question, where it has one", () => {
+    for (const scene of RUN_SCENES) {
+      const steps = partPlans(scene).flatMap((plan) => plan.steps);
+      const follow = steps.filter((s) => s.kind === "follow").filter((s) => s.question);
+      for (const { line, items } of scene.follow) {
+        if (!items.some((i) => i.kind !== "verify")) continue;
+        const at = follow.findIndex((s) => s.line === line);
+        const step = follow[at]!;
+        if (step.question && step.question.kind !== "verify") continue;
+        // The one exception: two lists came just before it, and the line can be put as a claim.
+        assert.deepEqual(follow.slice(at - SAME_SHAPE_RUN, at).map(shapeOf), ["list", "list"], `${scene.id}:${line} opened with «Stimmt das?»`);
+      }
+    }
+  });
+
+  test("your turn is the lines least asked so far, so a second run moves on to other lines", () => {
+    const care = runScene("morning-care")!;
+    const first = planRun(care, FRESH);
+    const built = (plan: RunPlan) => plan.steps.filter((s) => s.kind === "build").map((s) => s.line);
+    const { ledger } = walk(first, allRight);
+    const second = planRun(care, { model: ledger.model, memory: ledger.memory, now: NOW });
+    assert.equal(built(first).length, TURN_BUILD);
+    assert.ok(built(second).every((line) => !built(first).includes(line)), `${built(first)} then ${built(second)}`);
+    // What is said aloud is a line just built, and the speaking list for the scene holds it.
+    const spoken = first.steps.filter((s) => s.kind === "speak");
+    assert.deepEqual(spoken.map((s) => s.line), built(first).slice(-TURN_SPEAK));
+    const tasks = tasksFrom(SCENES, care.id);
+    for (const step of spoken) assert.ok(step.kind === "speak" && tasks.some((t) => t.id === step.task.id));
+  });
+
+  test("a built line that replies to a heard one carries the line it replies to", () => {
+    const pairs = RUN_SCENES.flatMap((scene) =>
+      ["a", "b", "c", "d"].flatMap((seed) => planRun(scene, { ...FRESH, seed }).steps.filter((s) => s.kind === "build" && s.after)),
+    );
+    for (const step of pairs) assert.ok(step.kind === "build" && step.after && step.after.line !== step.line);
+    const morning = planOfRun(runScene("morning-care")!, { scene: "morning-care", seed: "s", steps: ["build:19"], at: 0, answers: [], startedAt: NOW.toISOString(), savedAt: NOW.toISOString() })!;
+    const step = morning.steps[0]!;
+    assert.ok(step.kind === "build");
+    assert.deepEqual(step.after, { line: 18, said: "Wo isch mini Brülle?" });
+  });
+
+  test("after the answer: the German, and the learner's own language when it has the line", async () => {
+    const glossary = glossaryOf((await loadGlosses("gsw-zh", "en"))!);
+    const reveal = (state: Partial<LearnerState>) => {
+      const step = planRun(handover, { ...FRESH, ...state }).steps[0]!;
+      assert.ok(step.kind === "follow");
+      return step.reveal;
+    };
+    const german = "Sie hat die Nacht gut geschlafen.";
+    assert.deepEqual(reveal({}), { german, shown: { bridge: german } });
+    const gloss = glossary[german];
+    assert.ok(gloss, "the English gloss set does not have the handover's first line");
+    assert.deepEqual(reveal({ glossary }), { german, gloss, shown: { bridge: german } });
+    assert.deepEqual(reveal({ glossary, bridge: "some" }).shown, { bridge: german, gloss });
+    assert.deepEqual(reveal({ glossary, bridge: "none" }).shown, { gloss }, "a learner with no German is shown their own language");
+    // A written question's listening cue rides along; «Stimmt das?» has none.
+    const cued = RUN_SCENES.flatMap((s) => partPlans(s).flatMap((plan) => plan.steps)).filter((s) => s.kind === "follow" && s.reveal.listen);
+    assert.ok(cued.length > 10);
+  });
+
+  test("which scenes give a full run, and what the rest fall short by", () => {
+    const short = RUN_SCENES.flatMap((scene) => partPlans(scene)).filter((plan) => !fullRun(plan));
+    assert.deepEqual(
+      short.map((plan) => [plan.scene, plan.part, plan.shortfall]),
+      [
+        // One of the learner's lines in its first half is short enough to build.
+        ["laundry-room", 0, [{ kind: "build", have: 1, want: 2 }]],
+        // Cut by count, and the learner does not speak until the second half.
+        ["indirect-no", 0, [{ kind: "build", have: 0, want: 2 }, { kind: "speak", have: 0, want: 1 }]],
+        ["buenzli", 0, [{ kind: "build", have: 0, want: 2 }, { kind: "speak", have: 0, want: 1 }]],
+        // The first half of the handover is listening: one line is the learner's.
+        ["handover", 0, [{ kind: "build", have: 1, want: 2 }]],
+        // «Gänd Sie mer no ächli Brot?» is the only question a resident asks at
+        // the table: every wrong meaning the scene could offer is a statement.
+        ["meals", 0, [{ kind: "read-only", lines: [15] }]],
+      ],
+    );
+    const meals = runScene("meals")!;
+    assert.deepEqual(meals.readOnly, [{ line: 15, why: "weak" }]);
+    assert.equal(outlineOf(meals).askable.length, 8);
+    for (const scene of RUN_SCENES) assert.ok(scene.follow.length >= 8 && scene.build.length >= TURN_BUILD, scene.id);
+  });
+
+  test("a scene with one line to say, or none to ask, says so instead of padding", () => {
+    const thin = { ...handover, build: handover.build.slice(0, 1), speak: [], follow: handover.follow.slice(1), readOnly: [{ line: 0, why: "weak" as const }] };
+    const plan = planRun(thin, FRESH);
+    assert.deepEqual(plan.shortfall, [
+      { kind: "read-only", lines: [0] },
+      { kind: "build", have: 1, want: 2 },
+      { kind: "speak", have: 0, want: 1 },
+    ]);
+    const first = plan.steps[0]!;
+    assert.ok(first.kind === "follow" && first.question === null && first.readOnly === "weak");
+    assert.equal(ledgerItem(first), null);
+    assert.deepEqual(outcomesFor(first), ["done", "skipped"]);
+    assert.deepEqual(outcomesFor(plan.steps[1]!), ["right", "wrong", "skipped"]);
+    assert.equal(plan.brief.askable, 8);
+  });
+});
+
+describe("a run left half way", () => {
+  const plan = planRun(handover, FRESH);
+
+  test("is picked up at the same step of the same run, though the learner's state has moved on", () => {
+    let run = beginRun(plan, NOW);
+    let ledger = EMPTY;
+    for (let i = 0; i < 5; i++) {
+      const step = plan.steps[i]!;
+      const recorded = recordAnswer(ledger, { item: ledgerItem(step)!, outcome: i === 2 ? "wrong" : "right", first: true, kind: "taught" }, NOW);
+      ledger = { history: recorded.history!, model: recorded.model!, memory: recorded.memory! };
+      run = answerRun(run, i === 2 ? "wrong" : "right", NOW);
+    }
+    const stored = decodeRun(JSON.stringify(run));
+    assert.deepEqual(stored, run);
+
+    const later = new Date(NOW.getTime() + 60 * 60 * 1000);
+    const back = resumeRun(handover, stored, { now: later });
+    assert.ok(back);
+    assert.equal(back.run.at, 5);
+    assert.deepEqual(back.plan, plan, "the run that comes back is not the run that was left");
+    // Planning afresh from the moved-on state would NOT be the same run: that is why the ids are stored.
+    assert.notEqual(planRun(handover, { model: ledger.model, memory: ledger.memory, now: later, part: 0 }).seed, plan.seed);
+
+    const opened = openRun(handover, stored, { model: ledger.model, memory: ledger.memory, now: later });
+    assert.equal(opened.resumed, true);
+    assert.deepEqual(opened.plan.steps.map((s) => s.id), run.steps);
+  });
+
+  test("is not offered again once finished, after twelve hours, for another scene, or when a step is gone", () => {
+    const run = answerRun(beginRun(plan, NOW), "right", NOW);
+    assert.ok(resumeRun(handover, run, { now: NOW }));
+    assert.equal(resumeRun(handover, null, { now: NOW }), null);
+    assert.equal(resumeRun(handover, run, { now: new Date(NOW.getTime() + 13 * 60 * 60 * 1000) }), null);
+    assert.equal(resumeRun(runScene("meals")!, run, { now: NOW }), null);
+    assert.equal(resumeRun(handover, { ...run, steps: [...run.steps.slice(0, -1), "follow:0:gist:removed"] }, { now: NOW }), null);
+    assert.equal(resumeRun(handover, { ...run, steps: [...run.steps.slice(0, -1), "follow:9:-"] }, { now: NOW }), null, "line 9 is said, not heard");
+
+    const done = walk(plan, allRight).run;
+    assert.equal(runOver(done), true);
+    assert.equal(resumeRun(handover, done, { now: NOW }), null);
+    assert.deepEqual(answerRun(done, "right", NOW), done, "a finished run takes no more answers");
+    const fresh = openRun(handover, done, FRESH);
+    assert.equal(fresh.resumed, false);
+    assert.equal(fresh.run.at, 0);
+  });
+
+  test("a record that is not a place in a run is refused", () => {
+    const run = answerRun(beginRun(plan, NOW), "right", NOW);
+    const bad = (change: Partial<Record<keyof StoredRun, unknown>>) => decodeRun(JSON.stringify({ ...run, ...change }));
+    assert.deepEqual(bad({}), run);
+    assert.equal(bad({ at: 3 }), null);
+    assert.equal(bad({ at: -1 }), null);
+    assert.equal(bad({ steps: [run.steps[0], run.steps[0]] }), null);
+    assert.equal(bad({ savedAt: "yesterday" }), null);
+    assert.equal(bad({ scene: "" }), null);
+    assert.equal(bad({ answers: [{ step: run.steps[1], outcome: "right" }] }), null);
+    assert.equal(decodeRun("[]"), null);
+    assert.equal(decodeRun("not json"), null);
+  });
+});
+
+describe("one ledger: a run's answers are practice answers", () => {
+  const plan = planRun(handover, FRESH);
+  const outline = outlineOf(handover);
+
+  test("the scene stops reading «not yet started» with the first answer", () => {
+    assert.equal(situationProgress(outline, EMPTY, NOW).state, "new");
+    const step = plan.steps[0]!;
+    const recorded = recordAnswer(EMPTY, { item: ledgerItem(step)!, outcome: "right", first: true, kind: "taught" }, NOW);
+    const after = situationProgress(outline, { model: recorded.model!, memory: recorded.memory! }, NOW);
+    assert.equal(after.state, "started");
+    assert.equal(after.followed, 1);
+    assert.equal(after.total, 17);
+  });
+
+  test("the next run goes on with the next part, read from the ledger; a situation gone through is revisited where most is due", () => {
+    const state = (ledger: Ledger, now: Date): LearnerState => ({ model: ledger.model, memory: ledger.memory, now });
+    assert.equal(partToRun(outline, EMPTY, NOW), 0);
+    assert.equal(plan.part, 0);
+
+    // Part 1 gone through — one line skipped, which records nothing: part 2 is next, and is what the ending names.
+    const one = walk(plan, (step) => (step.kind === "follow" && step.line === 6 ? "skipped" : allRight(step)));
+    assert.equal(partToRun(outline, one.ledger, one.at), 1);
+    assert.equal(partAfter(outline, one.ledger, one.at, 0), 1);
+    const second = planRun(handover, state(one.ledger, one.at));
+    assert.equal(second.part, 1);
+    assert.equal(second.brief.follow, 8);
+    assert.deepEqual(second.steps.filter((s) => s.kind === "follow").map((s) => s.line), [10, 11, 12, 13, 14, 15, 16, 17]);
+
+    // Both gone through: nothing is ahead, and the list reads across the parts.
+    const two = walk(second, (step) => (step.kind === "follow" && step.line === 14 ? "wrong" : allRight(step)), one.ledger, one.at);
+    assert.equal(partAfter(outline, two.ledger, two.at, 1), null);
+    const progress = situationProgress(outline, two.ledger, two.at);
+    assert.deepEqual({ followed: progress.followed, total: progress.total, open: progress.open, revisit: progress.revisit }, { followed: 15, total: 17, open: [6], revisit: [14] });
+    // The next run revisits. One line to hear again in each part, each asked as often: the first.
+    assert.equal(partToRun(outline, two.ledger, two.at), 0);
+    // Part 1 heard once more, its open line followed: now part 2 has more to hear again, and it is the one.
+    const third = walk(planRun(handover, state(two.ledger, two.at)), allRight, two.ledger, two.at);
+    assert.equal(partToRun(outline, third.ledger, third.at), 1);
+
+    // A learner who skipped most of part 1 is still in part 1 — and is still told that part 2 exists.
+    const skipped = walk(plan, (step) => (step.kind === "follow" && step.line > 2 ? "skipped" : allRight(step)));
+    assert.equal(partToRun(outline, skipped.ledger, skipped.at), 0);
+    assert.equal(partAfter(outline, skipped.ledger, skipped.at, 0), 1);
+    // A scene of one part has no next part.
+    const care = runScene("morning-care")!;
+    assert.equal(partAfter(outlineOf(care), walk(planRun(care, FRESH), allRight).ledger, NOW, 0), null);
+  });
+
+  test("both parts run, all followed, read «followed 17 of 17» — where the slower claim still says nothing", () => {
+    const one = walk(plan, allRight);
+    const second = planRun(handover, { model: one.ledger.model, memory: one.ledger.memory, now: one.at });
+    const { ledger, at } = walk(second, allRight, one.ledger, one.at);
+    const builds = [plan, second].flatMap((p) => p.steps).filter((s) => s.kind === "build").length;
+    assert.equal(builds, 3);
+    const progress = situationProgress(outline, ledger, at);
+    assert.deepEqual(
+      { state: progress.state, followed: progress.followed, total: progress.total, revisit: progress.revisit, open: progress.open },
+      { state: "followed", followed: 17, total: 17, revisit: [], open: [] },
+    );
+    // `strengthOf` waits for a second asking before a line counts, by design.
+    // That is the "does it hold" claim; this is "where am I". Same traces.
+    const strength = strengthOf("handover", ledger.model, askableLines(PACK_ITEMS).get("handover")!);
+    assert.equal(strength.standing, "new");
+    assert.equal(strength.held, 0);
+    // Nothing was recorded anywhere but the practice model and memory.
+    assert.equal(ledger.model.scenes.handover!.asked, 17 + builds);
+    assert.equal(Object.keys(ledger.memory).length, 17 + builds);
+  });
+
+  test("the ending counts this part; while a part is ahead it is the next step, then one next situation", () => {
+    const { run, ledger, at } = walk(plan, (step) =>
+      step.kind === "follow" ? (step.line === 3 ? "wrong" : step.line === 6 ? "skipped" : "right") : step.kind === "build" ? "right" : "done",
+    );
+    const all = progressAcross(OUTLINES, ledger, at);
+    const progress = all.find((p) => p.scene === "handover")!;
+    const next = nextSituation({ reason: "care", situations: [] }, all, null, { after: "handover" });
+    const ending = endRun(plan, run, { progress, next, nextPart: partAfter(outline, ledger, at, plan.part), memory: ledger.memory, now: at });
+
+    assert.deepEqual({ part: ending.part, parts: ending.parts, nextPart: ending.nextPart }, { part: 0, parts: 2, nextPart: 1 });
+    assert.equal(ending.followed, 7);
+    assert.equal(ending.of, 9);
+    assert.deepEqual(ending.revisit.map((r) => r.line), [3, 6]);
+    assert.deepEqual(ending.revisit[0], { line: 3, said: "D Frau Keller hät geschter fascht nüüt gesse.", german: "Frau Keller hat gestern fast nichts gegessen." });
+    assert.deepEqual(ending.built, { right: 1, of: 1 });
+    assert.equal(ending.spoken, 1);
+    assert.equal(ending.progress.state, "started");
+    assert.deepEqual(ending.progress.revisit, [3], "a skipped line was not asked, so it is open, not missed");
+    assert.deepEqual(ending.progress.open, [6, 10, 11, 12, 13, 14, 15, 16, 17]);
+    assert.deepEqual(ending.next, { scene: "morning-care", why: "reason", state: "new" });
+    assert.equal(ending.comeBack?.days, 1);
+    assert.ok(ending.comeBack!.at > at.getTime());
+
+    // After the last part nothing of this situation is ahead: the next step is another situation.
+    const second = planRun(handover, { model: ledger.model, memory: ledger.memory, now: at });
+    const two = walk(second, allRight, ledger, at);
+    const last = endRun(second, two.run, { progress, next, nextPart: partAfter(outline, two.ledger, two.at, second.part), memory: two.ledger.memory, now: two.at });
+    assert.deepEqual({ part: last.part, nextPart: last.nextPart, followed: last.followed, of: last.of }, { part: 1, nextPart: null, followed: 8, of: 8 });
+  });
+
+  test("an unfinished run reports only what was answered, and promises no date before anything is recorded", () => {
+    const run = beginRun(plan, NOW);
+    const ending = endRun(plan, run, { progress: situationProgress(outline, EMPTY, NOW), next: null, nextPart: null, memory: NO_MEMORY, now: NOW });
+    assert.deepEqual({ followed: ending.followed, of: ending.of, revisit: ending.revisit, comeBack: ending.comeBack }, { followed: 0, of: 9, revisit: [], comeBack: null });
+  });
+});

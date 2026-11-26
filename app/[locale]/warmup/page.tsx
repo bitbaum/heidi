@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { PageHeader, Shell } from "../_components/page-shell";
-import { WarmupSession } from "../_components/warmup-session";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { WarmupSession } from "../_components/warmup/warmup-session";
+import { exerciseWords } from "../_components/exercises/words-of";
 import { WARMUP_ITEMS } from "./items";
+import { situationKit } from "../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -33,16 +35,12 @@ export default async function WarmupPage({ params }: { params: Promise<{ locale:
         <WarmupSession
           items={WARMUP_ITEMS}
           t={t}
-          practiceT={dict.practice}
-          grammarT={dict.grammar}
-          situationsT={dict.situations}
-          vocabularyT={dict.vocabulary}
-          learnT={dict.chat.learn}
+          words={exerciseWords(dict, locale)}
           sessionT={dict.session}
-          locale={locale}
           surface="page"
           sessionHref={`${page}/session`}
           closeHref={page}
+          kit={situationKit(locale)}
         />
       </div>
     </Shell>

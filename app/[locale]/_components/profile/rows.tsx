@@ -1,0 +1,106 @@
+"use client";
+
+import { useRef } from "react";
+import { useDismiss } from "../shared/use-dismiss";
+import { fill } from "@/lib/i18n/fill";
+import { LOCALE_NAMES } from "@/lib/i18n/locales";
+import { plural } from "@/lib/i18n/plural";
+import type { Profile, StepId } from "@/lib/domain/profile/profile";
+import type { ProfileKit } from "./use-profile";
+
+export type ProfileRow = { step: StepId; label: string; value: string; open: boolean };
+
+/**
+ * The profile in plain words: one row per answer, in the order the setup asks
+ * them. ONE list, read by the setup's summary and by the card on «Mein
+ * Bereich», so the two cannot describe the same learner differently.
+ *
+ * A row that could change nothing for this learner is left out (the German
+ * question without meanings to show, the reminder without an address); a row
+ * not yet answered says so and is `open`.
+ */
+export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: boolean): ProfileRow[] {
+  const { t } = kit;
+  const scene = profile.startAt ? (kit.sceneTitles[profile.startAt] ?? profile.startAt) : null;
+  const row = (step: StepId, value: string | null): ProfileRow => ({ step, label: t.rows[step], value: value ?? t.notSet, open: value === null });
+  return [
+    row("reason", profile.reason ? t.reason.options[profile.reason].title : null),
+    ...(bridgeOffered ? [row("bridge", profile.bridge ? kit.meaningT.levels[profile.bridge] : null)] : []),
+    row("rhythm", plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)),
+    ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
+    row("situations", profile.situations.length > 0 ? plural(t.situations.picked, profile.situations.length, kit.locale) : t.situations.all),
+    row("interests", interestsValue(profile, kit)),
+    row("difficulty", kit.freshT[profile.difficulty]),
+    row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null),
+    row("language", LOCALE_NAMES[kit.locale]),
+  ];
+}
+
+/** Up to two interests by name, more as a count: a row is one line on a phone. Nothing chosen is still open. */
+function interestsValue(profile: Profile, kit: ProfileKit): string | null {
+  const { interests } = profile;
+  if (interests.length === 0) return null;
+  if (interests.length > 2) return plural(kit.t.situations.picked, interests.length, kit.locale);
+  return interests.map((interest) => kit.t.interests.options[interest]).join(", ");
+}
+
+/** The rows as a list. With `onOpen` each is a button that opens its question; without, it is read only. */
+export function ProfileRows({
+  rows,
+  openStep,
+  onOpen,
+  onClose,
+  renderOpen,
+}: {
+  rows: readonly ProfileRow[];
+  openStep?: StepId | null;
+  onOpen?: (step: StepId) => void;
+  /** Escape closes the open row and returns focus to it. */
+  onClose?: () => void;
+  /** What a row shows under itself while it is open: its question. */
+  renderOpen?: (step: StepId) => React.ReactNode;
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // A question opened in place is being answered, not browsed: a tap elsewhere
+  // on the page must not throw the half-made choice away, so only Escape (and
+  // leaving the page) closes it.
+  useDismiss({ open: Boolean(openStep) && Boolean(onClose), onDismiss: onClose ?? NOTHING, containerRef: list, focusRef: trigger, onPointerOutside: false });
+
+  return (
+    <ul ref={list} className="divide-y divide-border-subtle">
+      {rows.map((row) => {
+        const line = (
+          <>
+            <span className="shrink-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{row.label}</span>
+            <span className={`min-w-0 flex-1 text-right text-base leading-snug ${row.open ? "text-fg-muted" : "text-fg-primary"}`}>{row.value}</span>
+          </>
+        );
+        const isOpen = openStep === row.step;
+        return (
+          <li key={row.step} className="min-w-0">
+            {onOpen ? (
+              <button
+                type="button"
+                ref={isOpen ? trigger : undefined}
+                aria-expanded={isOpen}
+                onClick={() => onOpen(row.step)}
+                className="flex min-h-12 w-full min-w-0 items-center gap-3 py-2 text-left hover:bg-surface-raised"
+              >
+                {line}
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className={`shrink-0 text-fg-muted transition-transform ${isOpen ? "rotate-180" : ""}`}>
+                  <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            ) : (
+              <div className="flex min-h-11 min-w-0 items-center gap-3 py-2">{line}</div>
+            )}
+            {isOpen && renderOpen && <div className="pb-5 pt-2">{renderOpen(row.step)}</div>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const NOTHING = () => {};

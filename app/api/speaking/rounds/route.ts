@@ -3,10 +3,9 @@ import { checkRound, mayHost } from "../../../../lib/domain/speaking/rules.ts";
 import { SITE_TIME_ZONE } from "../../../../lib/config/site.ts";
 import { createRound, listUpcomingRounds, topicExists } from "../../../../lib/domain/speaking/store.ts";
 import { allow, speakingWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { UUID } from "../../../../lib/http/ids.ts";
 
 export const dynamic = "force-dynamic";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** What is coming up, soonest first, with the recurrence already resolved. */
 export async function GET() {

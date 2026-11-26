@@ -11,7 +11,7 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { checkoutView } from "@/lib/pay/service";
-import { Shell } from "../../../_components/page-shell";
+import { Shell } from "../../../_components/shell/page-shell";
 import { CheckoutStatus } from "./checkout-status";
 
 export const dynamic = "force-dynamic";

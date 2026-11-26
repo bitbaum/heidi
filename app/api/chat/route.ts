@@ -1,4 +1,4 @@
-import { createHealthTracker } from "@bitbaum/ai-kit";
+import { llmHealth } from "../../../lib/domain/model/chain.ts";
 import { sseResponse } from "@bitbaum/ai-kit/sse";
 import type { StreamEvent } from "../../../lib/domain/chat/events.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../lib/i18n/locales.ts";
@@ -18,9 +18,6 @@ import { reportServerError } from "../../../lib/domain/errors/report.ts";
 // asserted at all.
 
 export const dynamic = "force-dynamic";
-
-/** One per process, so a future /api/health/ai reports the tracker this route feeds. */
-export const llmHealth = createHealthTracker();
 
 /** Long enough for a pasted conversation, short enough that nobody pastes a novel. */
 const MAX_INPUT = 2000;

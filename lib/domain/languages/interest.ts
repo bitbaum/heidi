@@ -1,8 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
-import { db } from "../../db/index.ts";
 import type { Run } from "../../db/run.ts";
-import { languageInterest } from "../../db/schema.ts";
 import { EMAIL_MAX, REGION_MAX, isPlannedLanguage, type PlannedLanguageId } from "../../config/languages.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../i18n/locales.ts";
 
@@ -130,9 +127,3 @@ export async function confirmInterest(run: Run, token: string, now: Date = new D
   return { language: String(row.language), locale };
 }
 
-/** Every wish under one address. Called when the account with it is deleted. */
-export async function forgetInterest(email: string): Promise<void> {
-  const address = email.trim().toLowerCase();
-  if (!address) return;
-  await db.delete(languageInterest).where(eq(languageInterest.email, address));
-}

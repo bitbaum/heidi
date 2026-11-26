@@ -36,14 +36,6 @@ const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const HANDLE = /^@?([A-Za-z0-9._-]{3,30})$/;
 
-export function isChannelId(value: string): boolean {
-  return CHANNEL_ID.test(value);
-}
-
-export function isVideoId(value: string): boolean {
-  return VIDEO_ID.test(value);
-}
-
 /**
  * What the learner typed or pasted, read generously.
  *

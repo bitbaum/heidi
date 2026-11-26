@@ -2,6 +2,7 @@ import { FEEDBACK_REASONS } from "@bitbaum/chatkit";
 import { z } from "zod";
 import { chatFeedback } from "../../db/schema.ts";
 import type { ReviewDb } from "./db.ts";
+import { UUID } from "../../http/ids.ts";
 
 /**
  * A thumb under an answer, as the client posts it: chatkit's `AnswerFeedback`
@@ -14,8 +15,6 @@ import type { ReviewDb } from "./db.ts";
  * well-formed thumb is.
  */
 export const DRAFT_CONVERSATION = "draft";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const feedbackSchema = z.object({
   conversationId: z

@@ -4,7 +4,7 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { actorOfToken } from "@/lib/mail/unsubscribe";
-import { PageHeader, Shell } from "../_components/page-shell";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
 // The address carries the unsubscribe token: it is written nowhere in the head.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  return pageMetadata(raw, null);
+  return pageMetadata(raw, null, { title: getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE).mailPrefs.title });
 }
 
 /**

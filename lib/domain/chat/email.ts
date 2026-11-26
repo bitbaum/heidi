@@ -249,7 +249,6 @@ export function looksLikeMessage(text: string): boolean {
  * of prompt: the first part of a message is where the ask lives, and a model
  * that truncates the ask cannot answer it.
  */
-export const MAX_BODY_CHARS = 4000;
 export const MAX_FIELD_CHARS = 200;
 
 export function describeMessage(parsed: ParsedMessage): string {

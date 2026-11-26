@@ -5,10 +5,11 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
 import { PLANNED_LANGUAGES, SWISS_LANGUAGES, isPlannedLanguage, type PlannedLanguageId } from "@/lib/config/languages";
-import { Shell } from "../_components/page-shell";
-import { HeroPhoto } from "../_components/hero-photo";
-import { LanguageStatusMark } from "../_components/language-status";
-import { NotifyForm } from "../_components/notify-form";
+import { Shell } from "../_components/shell/page-shell";
+import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
+import { RowLink, RowList } from "../_components/shared/rows";
+import { LanguageStatusMark } from "../_components/languages/language-status";
+import { NotifyForm } from "../_components/languages/notify-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -39,54 +40,70 @@ export default async function LanguagesPage({
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.languages;
+  const [leadFirst, leadRest] = leadParts(t.lead);
+  const first = SWISS_LANGUAGES.find((language) => language.status === "available");
   const want = (await searchParams).want;
   const initial: PlannedLanguageId = isPlannedLanguage(want) ? want : PLANNED_LANGUAGES[0].id;
   const names = Object.fromEntries(PLANNED_LANGUAGES.map((l) => [l.id, t.items[l.id].name])) as Record<PlannedLanguageId, string>;
 
   return (
+    <>
+      {/* Its own place: the lake at Sils, in the one canton with three of the
+          country's languages. The tagline is the headline; the one thing to
+          do today is to start with the language that exists. */}
+      <Scene
+        light="silsDay"
+        dark="silsDusk"
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={t.title}
+        title={t.tagline}
+        lead={leadFirst}
+        position="35% 50%"
+      >
+        {first && (
+          <Link href={href(locale, first.start)} className={SCENE_ACTION}>
+            {t.start}
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
+      </Scene>
     <Shell>
-      {/* The same opening as the home page, smaller: the lake, then the sky
-          ground the title stands on. No new picture — see `hero-photo.tsx`. */}
-      <div className="-mx-5 bg-sky px-5 pb-10 sm:-mx-8 sm:px-8 sm:pb-12">
-        <HeroPhoto light="zurichDay" dark="zurichNight" alt={dict.photos.alt} className="-mx-5 h-28 xs:h-32 sm:-mx-8 sm:h-44" />
-        <header className="pt-6 sm:pt-8">
-          <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.title}</p>
-          <h1 className="mt-3 max-w-[22ch] font-heading text-title font-extrabold leading-[1.05] tracking-display text-fg-primary">{t.tagline}</h1>
-          <p className="mb-0 mt-4 max-w-measure text-lead leading-relaxed text-fg-secondary">{t.lead}</p>
-        </header>
-      </div>
+      {leadRest && <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{leadRest}</p>}
 
-      <ul className="grid grid-cols-safe gap-3 pb-10 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Rows: the name in its own language, what it is called here, where it
+          stands. The one that exists opens; the others take a wish. */}
+      <RowList className="reveal mb-14 mt-10 sm:mb-20">
         {SWISS_LANGUAGES.map((language) => {
           const item = t.items[language.id];
           const available = language.status === "available";
           return (
-            <li key={language.id} className={`${available ? "card-lift" : "card"} flex min-w-0 flex-col p-5`}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <h2 lang={language.tag} className="font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
-                  {language.endonym}
-                </h2>
-                <LanguageStatusMark status={language.status} t={t.status} />
-              </div>
-              {item.name !== language.endonym && <p className="mb-0 mt-0.5 text-sm text-fg-muted">{item.name}</p>}
-              <p className="mb-0 mt-3 flex-1 text-base leading-relaxed text-fg-secondary">{item.body}</p>
-              {/* One shape for the action too: a text link at the foot of the
-                  card. The page's one filled button is the form's. */}
-              <Link
-                href={available ? href(locale, language.start) : `${href(locale, "languages")}?want=${language.id}#notify`}
-                className="mt-3 inline-flex min-h-11 items-center self-start font-medium text-fg-primary underline underline-offset-4 hover:text-accent"
-              >
-                {available ? t.start : t.notify} →
-              </Link>
-            </li>
+            <RowLink
+              key={language.id}
+              href={available ? href(locale, language.start) : `${href(locale, "languages")}?want=${language.id}#notify`}
+              lang={language.tag}
+              title={language.endonym}
+              body={
+                <>
+                  {item.name !== language.endonym && <span className="block text-sm text-fg-muted">{item.name}</span>}
+                  <span className="mt-1 block">{item.body}</span>
+                </>
+              }
+              meta={
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <LanguageStatusMark status={language.status} t={t.status} />
+                  <span>{available ? t.start : t.notify}</span>
+                </span>
+              }
+            />
           );
         })}
-      </ul>
+      </RowList>
 
-      <section id="notify" aria-labelledby="notify-heading" className="scroll-mt-anchor border-t border-border-subtle py-10 sm:py-14">
+      <section id="notify" aria-labelledby="notify-heading" className="reveal scroll-mt-anchor border-t border-border-subtle py-14 sm:py-20">
         <div className="grid grid-cols-safe gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.1fr] lg:items-start">
           <div className="min-w-0">
-            <h2 id="notify-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+            <h2 id="notify-heading" className="subhead">
               {t.form.title}
             </h2>
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary sm:text-lg">{t.form.lead}</p>
@@ -98,5 +115,6 @@ export default async function LanguagesPage({
         </div>
       </section>
     </Shell>
+    </>
   );
 }

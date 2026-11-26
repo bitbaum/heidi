@@ -5,7 +5,7 @@ import type { ConversationStore } from "@bitbaum/chatkit";
 import { firstLine, isStillGoing } from "@/lib/domain/chat/draft";
 import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "@/lib/domain/chat/types";
 import type { Locale } from "@/lib/i18n/locales";
-import { forgetDraft, readDraft, useDraft } from "../use-draft";
+import { forgetDraft, readDraft, useDraft } from "./use-draft";
 import { adoptDraft, deviceStore } from "./stores";
 import type { HeidiMessage } from "./chat-app";
 

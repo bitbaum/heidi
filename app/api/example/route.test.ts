@@ -18,18 +18,19 @@ import { readFileSync } from "node:fs";
  */
 
 const route = readFileSync(new URL("./route.ts", import.meta.url), "utf8");
-const hook = readFileSync(new URL("../../[locale]/_components/use-saved.ts", import.meta.url), "utf8");
+const hook = readFileSync(new URL("../../[locale]/_components/vocabulary/use-saved.ts", import.meta.url), "utf8");
 
 test("the example route cannot build the free chain", () => {
-  assert.doesNotMatch(route, /\b(freeChain|usableChain|freeLinks)\b/);
+  // `modelChain` is the one that falls back to the free tier; `ownChain` cannot.
+  assert.doesNotMatch(route, /\b(freeChain|usableChain|freeLinks|modelChain)\b/);
 });
 
 test("with no key brought, the route returns before any model call", () => {
-  const guard = route.search(/if \(!byokLinks[^)]*\) return Response\.json\(\{ examples: \[\] \}\)/);
+  const guard = route.search(/const mine = ownChain\(byok\);\s+if \(!mine\) return Response\.json\(\{ examples: \[\] \}\)/);
   const call = route.search(/\bcomplete\(\{/);
   assert.ok(guard > 0, "the no-key guard is gone");
   assert.ok(call > guard, "complete() is reachable before the no-key guard");
-  assert.match(route, /const \{ chain \} = byokLinks;/);
+  assert.match(route, /const \{ chain, env \} = mine;/);
 });
 
 test("the keep button does not ask for examples without a key", () => {

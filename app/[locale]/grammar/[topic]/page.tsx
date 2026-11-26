@@ -8,10 +8,10 @@ import { DISPLAY } from "@/lib/variety/display";
 import { scenesUsingTopic } from "@/lib/situations/display";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { fill } from "@/lib/i18n/fill";
-import { PageHeader, Shell } from "../../_components/page-shell";
-import { Meaning } from "../../_components/meaning";
+import { PageHeader, Shell } from "../../_components/shell/page-shell";
+import { Meaning } from "../../_components/shared/meaning";
 import { SessionLink } from "../../_components/session/links";
-import { AskButton } from "../../_components/ask-button";
+import { AskButton } from "../../_components/chat/ask-button";
 import { pageMetadata } from "@/lib/config/seo";
 
 /** Every topic, in every language, at build time. Eight of them, rarely changed. */
@@ -107,11 +107,11 @@ export default async function GrammarTopicPage({
 
       {/* The forms, target beside bridge — the part a learner actually looks
           at, and the only part that is the same in all seven languages. */}
-      <ul className="mt-8 flex flex-col gap-3">
+      <ul className="mt-8 flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
         {topic.examples.map((example) => (
           <li
             key={example.target}
-            className="grid grid-cols-safe gap-1 rounded-control border border-border-subtle p-4 sm:grid-cols-2 sm:gap-4"
+            className="grid grid-cols-safe gap-1 py-4 sm:grid-cols-2 sm:gap-4"
           >
             <p lang={DISPLAY.tag} className="wrap-anywhere text-base font-medium leading-relaxed text-dialect">
               {example.target}
@@ -150,7 +150,7 @@ export default async function GrammarTopicPage({
         <section aria-labelledby="where" className="mt-14 border-t border-border-subtle pt-8">
           <h2
             id="where"
-            className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
+            className="subhead"
           >
             {t.whereTitle}
           </h2>
@@ -165,7 +165,7 @@ export default async function GrammarTopicPage({
               const lines = scene.phrases.filter((phrase) => phrase.grammar === topic.id);
 
               return (
-                <li key={scene.id} className="min-w-0 rounded-control border border-border-subtle p-4">
+                <li key={scene.id} className="min-w-0 border-t border-border-subtle pt-4">
                   <Link
                     href={`${href(locale, "situations")}/${scene.id}`}
                     className="font-mono text-caption uppercase tracking-caps text-link underline underline-offset-4 hover:text-accent"

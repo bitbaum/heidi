@@ -6,10 +6,10 @@ import { href } from "@/lib/i18n/routes";
 import { PAPER } from "@/lib/config/paper";
 import { sectorLocale } from "@/lib/config/sectors";
 import { SOURCES } from "@/lib/research/sources";
-import { SourceList } from "../_components/source-list";
-import { PageHeader, Shell } from "../_components/page-shell";
-import { OtherLanguage } from "../_components/other-language";
-import { SectionNav, SectionNavLayout } from "../_components/section-nav";
+import { SourceList } from "../_components/shared/source-list";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { OtherLanguage } from "../_components/shared/other-language";
+import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

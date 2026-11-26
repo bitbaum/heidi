@@ -57,7 +57,7 @@ describe("the exercise view registry", () => {
      * a shared handler again and the same failure is available.
      */
     const session = readFileSync(
-      fileURLToPath(new URL("../practice-session.tsx", import.meta.url)),
+      fileURLToPath(new URL("../practice/practice-session.tsx", import.meta.url)),
       "utf8",
     );
     assert.ok(

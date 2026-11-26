@@ -7,7 +7,7 @@ import { redact } from "@/lib/domain/model/byok";
 import { allow, speakingTake, tooMany } from "@/lib/domain/limits";
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import { spokenVarieties, type SpokenVarietyId } from "@/lib/domain/speaking/varieties";
-import { declaresTooLarge } from "../../../../lib/http/body-size.ts";
+import { readAudioUpload } from "../../../../lib/http/audio-upload.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -68,18 +68,10 @@ export async function POST(request: Request) {
 
   if (!speechConfigured()) return bad("transcription is not configured", 503, true);
 
-  if (declaresTooLarge(request, MAX_BYTES)) return bad("that recording is too long", 413);
-
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    return bad("expected an audio upload", 400);
-  }
-
-  const audio = form.get("audio");
-  if (!(audio instanceof Blob) || audio.size === 0) return bad("expected an audio upload", 400);
-  if (audio.size > MAX_BYTES) return bad("that recording is too long", 413);
+  // Bounded before and after it is read (`readAudioUpload`).
+  const upload = await readAudioUpload(request, MAX_BYTES);
+  if (!upload.ok) return bad(upload.error, upload.status);
+  const { audio, form } = upload;
 
   /**
    * WHICH VARIETY, AND THE REFUSAL IF IT IS THE WRONG ONE.

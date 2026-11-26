@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LEARNER_ID } from "@/lib/domain/chat/types";
-import { useByok } from "../use-byok";
-import { useDraft, useRestoreDraft } from "../use-draft";
+import { useByok } from "../byok/use-byok";
+import { useDraft, useRestoreDraft } from "./use-draft";
 import { useConversation } from "./use-conversation";
 import { streamingDraftTransport } from "./transports";
 

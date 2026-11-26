@@ -11,8 +11,7 @@ import { EXPLANATION_LANGUAGE, type Locale } from "../../i18n/locales.ts";
 import { heidiTurn } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
-import { byokChain, readByok } from "../model/byok.ts";
-import { chainFor } from "../model/pass-model.ts";
+import { modelChain } from "../model/chain.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
 import { partialField } from "./partial.ts";
@@ -200,21 +199,10 @@ export async function respondInThread(args: {
    */
   suggestReplies?: boolean;
 }): Promise<RespondResult> {
-  const own = readByok(args.byok);
-  const byokLinks = own.ok ? byokChain(own.config) : null;
-
-  // A brought key REPLACES the free chain rather than extending it: falling
-  // through to ours after their paid model failed would spend our budget
-  // answering a turn they are paying for, and would silently downgrade the
-  // answer they chose.
-  //
-  // It used to say the fallback would "answer a picture with something that
-  // cannot see". That reason is gone as of ai-kit 1.11 — `complete()` routes
-  // on vision now and will not hand a picture to a blind link, ours or
-  // theirs. The rule survives on the budget argument alone, which was always
-  // the stronger half.
-  const chain = byokLinks ? byokLinks.chain : chainFor(args.pass === true);
-  const env = byokLinks ? { ...process.env, ...byokLinks.env } : process.env;
+  // A brought key replaces the free chain rather than extending it; why is
+  // in `modelChain`. (`complete()` routes on vision since ai-kit 1.11 and will
+  // not hand a picture to a blind link, ours or theirs.)
+  const { chain, env } = modelChain(args.byok, process.env, args.pass === true);
   if (chain.length === 0) return { status: "unconfigured" };
 
   const pictures = args.pictures ?? [];

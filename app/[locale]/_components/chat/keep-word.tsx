@@ -2,9 +2,9 @@
 
 import type { Gloss } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
-import { useSaved } from "../use-saved";
-import { useByok } from "../use-byok";
-import { PICKED } from "../picked";
+import { useSaved } from "../vocabulary/use-saved";
+import { useByok } from "../byok/use-byok";
+import { PICKED } from "../shared/picked";
 
 /**
  * Keep a word, or let go of one.

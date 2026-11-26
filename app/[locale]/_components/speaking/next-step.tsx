@@ -8,7 +8,7 @@ import { DISPLAY } from "@/lib/variety/display";
 import { nextAction, type Advice } from "@/lib/domain/speaking/advice";
 import { ladderView, type LadderTake } from "@/lib/domain/speaking/ladder";
 import { judgeable } from "@/lib/domain/speaking/meaning";
-import { useMeaning } from "../use-meaning";
+import { useMeaning } from "../shared/use-meaning";
 import type { Plan } from "./use-plan";
 import type { TakeState } from "./use-take";
 

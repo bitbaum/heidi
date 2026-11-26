@@ -1,6 +1,5 @@
 import { caller } from "../../../../../lib/domain/groups/session.ts";
-import { mayInvite } from "../../../../../lib/domain/groups/rules.ts";
-import { groupById } from "../../../../../lib/domain/groups/store.ts";
+import { organiserGroup } from "../../../../../lib/domain/groups/store.ts";
 import { setFocus, teamInputs } from "../../../../../lib/domain/teams/store.ts";
 import { teamOverview } from "../../../../../lib/domain/teams/overview.ts";
 import { askableLines } from "../../../../../lib/domain/practice/situation-strength.ts";
@@ -12,15 +11,6 @@ import { allow, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts"
 // these handlers directly, and the alias only resolves inside Next's build.
 
 export const dynamic = "force-dynamic";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-async function organiserGroup(id: string, actorId: string) {
-  if (!UUID.test(id)) return null;
-  const group = await groupById(id);
-  if (!group || !mayInvite(group.createdBy, actorId)) return null;
-  return group;
-}
 
 /**
  * The team overview — for the ORGANISER only, and only of members who chose

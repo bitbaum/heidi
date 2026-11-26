@@ -1,6 +1,21 @@
 import { SITUATIONS } from "./active.ts";
-import { topicsOf, type Direction, type DomainId } from "./pack.ts";
+import { topicsOf, type Direction, type DomainId, type Reason, type Register, type Role } from "./pack.ts";
+import {
+  addresseeOf,
+  beatOf,
+  beatsOf,
+  lineReviewed,
+  registerOf,
+  sceneReviewState,
+  speakerOf,
+  turnPairs,
+  type Beat,
+  type SceneReviewState,
+  type TurnPair,
+} from "./lines.ts";
 import { saysWord } from "../text/words.ts";
+import { VARIETY } from "../variety/active.ts";
+import { authoredFor } from "../variety/authored.ts";
 
 /**
  * Everything a page may see of the situation packs.
@@ -39,17 +54,36 @@ export type DisplayPhrase = {
   grammar?: string;
   /** An id into `lib/research/sources.ts` — a key, not prose. */
   source: string;
+  /** Who says it and to whom: the learner or the other person (`lines.ts`). Ids, not prose. */
+  speaker: Role;
+  addressee: Role;
+  /** «Sie» or «du», when the line itself says which. */
+  register?: Register;
+  /** The line of this scene it is a fitting reply to, when a reply question says so. */
+  answers?: number;
+  /** Which beat of the scene it is in, counted from 0. */
+  beat: number;
+  /** Whether a speaker of the variety has read this line. False everywhere today. */
+  reviewed: boolean;
 };
 
 export type DisplayScene = {
   id: string;
   /** Which domain it belongs to, so the index can group without a second list. */
   domain: DomainId;
+  /** The reasons for learning it serves: ids from a closed list, not prose. */
+  reasons: readonly Reason[];
   phrases: readonly DisplayPhrase[];
   /** The grammar topics it touches, in first-appearance order. */
   topics: readonly string[];
   /** How many lines are said TO the learner rather than BY them. */
   heard: number;
+  /** The scene's beats, in order; one when no boundary was recorded. */
+  beats: readonly Beat[];
+  /** Heard line and fitting reply, as the reply questions state them. */
+  pairs: readonly TurnPair[];
+  /** How much of the scene a speaker of the variety has read. A screen showing the scene prints this. */
+  review: SceneReviewState;
 };
 
 export type DisplayDomain = {
@@ -67,23 +101,44 @@ export type DisplayDomain = {
   reviewedBy?: string;
 };
 
+const REPLIES = authoredFor(VARIETY).reply;
+
 export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
   id: pack.id,
   nativeReviewed: pack.provenance.nativeReviewed,
   ...(pack.provenance.by ? { reviewedBy: pack.provenance.by } : {}),
-  scenes: pack.situations.map((situation) => ({
-    id: situation.id,
-    domain: pack.id,
-    topics: topicsOf(situation),
-    heard: situation.phrases.filter((p) => p.direction === "hear").length,
-    phrases: situation.phrases.map((phrase) => ({
-      target: phrase.target,
-      bridge: phrase.bridge,
-      direction: phrase.direction,
-      ...(phrase.grammar ? { grammar: phrase.grammar } : {}),
-      source: phrase.source,
-    })),
-  })),
+  scenes: pack.situations.map((situation) => {
+    const beats = beatsOf(situation);
+    const pairs = turnPairs(situation, REPLIES);
+    const phrases = situation.phrases.map((phrase, index): DisplayPhrase => {
+      const register = registerOf(phrase);
+      const answers = pairs.find((pair) => pair.reply === index)?.heard;
+      return {
+        target: phrase.target,
+        bridge: phrase.bridge,
+        direction: phrase.direction,
+        ...(phrase.grammar ? { grammar: phrase.grammar } : {}),
+        source: phrase.source,
+        speaker: speakerOf(phrase),
+        addressee: addresseeOf(phrase),
+        ...(register ? { register } : {}),
+        ...(answers !== undefined ? { answers } : {}),
+        beat: beatOf(beats, index),
+        reviewed: lineReviewed(phrase, pack.provenance),
+      };
+    });
+    return {
+      id: situation.id,
+      domain: pack.id,
+      reasons: situation.reasons,
+      topics: topicsOf(situation),
+      heard: situation.phrases.filter((p) => p.direction === "hear").length,
+      phrases,
+      beats,
+      pairs,
+      review: sceneReviewState({ phrases }),
+    };
+  }),
 }));
 
 /** Every scene, flattened — what the index page iterates. */

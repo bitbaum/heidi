@@ -1,0 +1,209 @@
+"use client";
+
+import type { Dictionary } from "@/lib/i18n";
+import { fill } from "@/lib/i18n/fill";
+import { plural } from "@/lib/i18n/plural";
+import { sessionSize, type Mode } from "@/lib/domain/practice/mode";
+import type { Catalog } from "@/lib/domain/practice/round";
+import type { Scope } from "@/lib/domain/practice/scope";
+import { sittingProgress } from "@/lib/domain/practice/session";
+import { rightRun } from "@/lib/domain/practice/sitting-run";
+import type { PracticeItem } from "@/lib/domain/practice/types";
+import { Momentum } from "../exercises/chrome";
+import { QuestionCard } from "../exercises/question-card";
+import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
+import { SessionFrame } from "../session/frame";
+import { LevelRow } from "../session/level-row";
+import { Summary } from "../session/summary";
+import { UsedUp } from "../session/used-up";
+import { useSaved } from "../vocabulary/use-saved";
+import type { SituationKit } from "../situations/situation-kit";
+import { useSitting } from "./use-sitting";
+
+/**
+ * A practice sitting, on the session screen (`session/frame.tsx`) — the first
+ * place in this product where the learner is asked eight things in a row.
+ *
+ * WHY THE PACK'S ITEMS ARRIVE AS A PROP.
+ *
+ * They are generated on the server, from the pack, and handed down. The
+ * alternative — importing `VARIETY` here — would ship every rule's prose and
+ * every grammar topic's explanation to the browser to build eight questions
+ * out of them. The learner's own words go the other way and never leave the
+ * browser at all: `recallItems` runs on this side, on what is in storage, and
+ * `orderSession` puts the two halves in one order.
+ *
+ * WHERE THE REST IS. The sitting's state and what an answer does to it are
+ * `use-sitting.ts`; the rules it calls are in `lib/domain/practice/`. This
+ * file draws.
+ */
+
+// One empty list for every sitting without one: a fresh `[]` default would be
+// a new dependency each render and rebuild the session under the learner.
+const NOTHING: readonly string[] = [];
+const NO_ITEMS: readonly PracticeItem[] = [];
+
+type SittingProps = {
+
+  /** The learner's kept words, already read from storage. */
+  saved: ReturnType<typeof useSaved>;
+  /**
+   * What the pack can ask, generated on the server — already NARROWED to the
+   * scope, if there is one. The filtering happens up there because that is
+   * where the items and the URL both are, and because a component that took a
+   * scope would have to be told what the scope means.
+   */
+  packItems: readonly PracticeItem[];
+  /** The words every exercise under this sitting reads (`exercises/words.tsx`). */
+  words: ExerciseWords;
+  sessionT: Dictionary["session"];
+  /** For the end of the sitting: the day just earned, and the week. */
+  streakT: Dictionary["streak"];
+  /** Where closing the screen goes. */
+  closeHref: string;
+  /** What this sitting is, and its choices (`session/settings.tsx`). */
+  about?: React.ReactNode;
+  /** Which sitting this is, for picking it up again — see `resume.ts`. */
+  sessionKey: string;
+  /**
+   * Which answering style this sitting is for.
+   *
+   * IT REACHES HERE BECAUSE OF THE ONE POOL THE SERVER CANNOT FILTER. The
+   * page narrows `packItems` by mode before sending them, but a learner's own
+   * kept words never go through the server at all — they are turned into
+   * items on this side, from storage. Without this, choosing "tapping" would
+   * still deal out reveal-and-self-mark cards from the learner's own words,
+   * which is precisely the "I asked for no typing and got a text box"
+   * complaint in its other form.
+   */
+  mode: Mode;
+  /**
+   * Whether the learner's own kept words join this sitting.
+   *
+   * False for a scoped session. See `scope.ts`: a session opened from one
+   * grammar topic that quietly mixed in four unrelated words somebody kept
+   * last week is not a session about that topic, it is the general drill
+   * wearing the topic's name.
+   */
+  includeSaved?: boolean;
+  /** Words this sitting promised to ask, each at least once. See `planSession`. */
+  cover?: readonly string[];
+  /** What the sitting is about — compared with the learner's own situations, below. */
+  scope: Scope;
+  /**
+   * The questions NEXT to the scope (`adjacentPool`), already narrowed to the
+   * mode. Used only when this sitting IS the learner's chosen situations: a
+   * sitting opened from one scene's page promised that scene.
+   */
+  beyondItems?: readonly PracticeItem[];
+  /** What the course holds, for "how far through" at the end. */
+  catalog: Catalog;
+  /** The three level names. */
+  levels: Dictionary["progressBy"]["levels"];
+  /** The scope's name and the way to everything — absent when the sitting is everything. */
+  scopeLabel?: string;
+  widenHref?: string;
+  /** For the ending's hand-over to a situation (`session/summary.tsx`). */
+  kit: SituationKit;
+};
+
+export function PracticeSession(props: Omit<SittingProps, "saved">) {
+  const saved = useSaved();
+  // Once storage has been read, and not before: a sitting planned on an empty
+  // word list would leave out every word that was actually due. Until then,
+  // nothing rather than a flash of the signed-out shape at somebody who has
+  // forty words waiting. `Sitting` mounts on the read and plans as it mounts.
+  if (!saved.ready) return <SessionFrame t={props.sessionT} closeHref={props.closeHref} about={props.about} />;
+  return (
+    <ExerciseWordsProvider {...props.words}>
+      <Sitting {...props} saved={saved} />
+    </ExerciseWordsProvider>
+  );
+}
+
+function Sitting({
+  saved,
+  packItems,
+  words,
+  sessionT,
+  streakT,
+  closeHref,
+  about,
+  sessionKey,
+  mode,
+  includeSaved = true,
+  cover = NOTHING,
+  scope,
+  beyondItems = NO_ITEMS,
+  catalog,
+  levels,
+  scopeLabel,
+  widenHref,
+  kit,
+}: SittingProps) {
+  const { t, locale } = words;
+  const sitting = useSitting({ saved, packItems, beyondItems, sessionKey, mode, includeSaved, cover, scope, t: t.fresh, levels });
+  const { session, at, outcomes, plan, item } = sitting;
+
+  // The planned total stays put; a requeued miss is counted beside it.
+  const stand = sittingProgress(session.map((i) => i.id), at);
+  const progress = item ? fill(t.progress, { n: String(stand.n), total: String(stand.total) }) : undefined;
+  const repeats = stand.repeats > 0 ? plural(t.repeats, stand.repeats, locale) : undefined;
+
+  return (
+    <SessionFrame
+      t={sessionT}
+      closeHref={closeHref}
+      about={about}
+      progress={item ? { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats } : undefined}
+      scrollKey={item ? `${at}:${item.id}` : "done"}
+      bleed={!item}
+    >
+      {!item && session.length === 0 ? (
+        <UsedUp t={t} sessionT={sessionT} scopeLabel={scopeLabel} widenHref={widenHref} closeHref={closeHref} onAgain={() => sitting.build("fill")} />
+      ) : !item ? (
+        <Summary
+          t={t}
+          sessionT={sessionT}
+          streakT={streakT}
+          levels={levels}
+          outcomes={outcomes}
+          session={session}
+          plan={plan}
+          size={sessionSize(mode)}
+          catalog={catalog}
+          scopeLabel={scopeLabel}
+          widenHref={widenHref}
+          locale={locale}
+          closeHref={closeHref}
+          onRestart={() => sitting.build()}
+          onDifficulty={sitting.setDifficulty}
+          kit={kit}
+        />
+      ) : (
+        <>
+          {/* Said, not hidden. A question the learner already answered arriving
+              again with no explanation reads as a bug; saying it is the second
+              attempt is also the honest reason the total just went up by one. */}
+          {sitting.isRepeat && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.secondTry}</p>}
+
+          {/* Keyed on the item so every answer starts a genuinely new card:
+              without it, React keeps the previous question's revealed state and
+              the next one arrives already answered. */}
+          <Momentum.Provider value={rightRun(outcomes)}>
+            <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
+          </Momentum.Provider>
+
+          <LevelRow
+            t={t.fresh}
+            notice={sitting.notice}
+            canEasier={sitting.canStep(-1)}
+            canHarder={sitting.canStep(1)}
+            onStep={sitting.stepLevel}
+            onUndo={sitting.undoLevel}
+          />
+        </>
+      )}
+    </SessionFrame>
+  );
+}

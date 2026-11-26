@@ -54,9 +54,9 @@ export function RecordControl({ t, take }: { t: T; take: TakeState }) {
       )}
 
       {!supported && <p className="text-center text-sm text-fg-muted">{t.micUnsupported}</p>}
-      {recorder.error === "denied" && <p className="text-center text-sm text-danger">{t.micDenied}</p>}
-      {recorder.error === "unsupported" && <p className="text-center text-sm text-danger">{t.micUnsupported}</p>}
-      {recorder.error === "failed" && <p className="text-center text-sm text-danger">{t.failed}</p>}
+      {recorder.error === "denied" && <p role="alert" className="text-center text-sm text-danger">{t.micDenied}</p>}
+      {recorder.error === "unsupported" && <p role="alert" className="text-center text-sm text-danger">{t.micUnsupported}</p>}
+      {recorder.error === "failed" && <p role="alert" className="text-center text-sm text-danger">{t.failed}</p>}
       {recorder.processed && recorder.error === null && <p className="mb-0 text-center text-sm text-fg-secondary">{t.processingNote}</p>}
     </div>
   );

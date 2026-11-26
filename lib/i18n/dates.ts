@@ -2,7 +2,7 @@
  * A date in the reader's own language, formatted once.
  *
  * THREE IMPLEMENTATIONS, AND ALL THREE COMMENTS SAID THE SAME THING.
- * `essays/page.tsx` and `_components/saved-words.tsx` both opened with "the
+ * `essays/page.tsx` and `_components/vocabulary/saved-words.tsx` both opened with "the
  * reader's own date format, never a hardcoded one" — the same sentence, near
  * enough, above two functions that then disagreed about the month (`long` vs
  * `short`) and about what to print when the date will not parse

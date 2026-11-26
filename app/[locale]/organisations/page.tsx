@@ -5,9 +5,9 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, sectorLocale, type Sector, type SectorLocale } from "@/lib/config/sectors";
 import { CONTACT_EMAIL } from "@/lib/config/site";
-import { PageHeader, Section, Shell } from "../_components/page-shell";
-import { OtherLanguage } from "../_components/other-language";
-import { ProblemsSection } from "../_components/problems-section";
+import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { OtherLanguage } from "../_components/shared/other-language";
+import { ProblemsSection } from "../_components/home/problems-section";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

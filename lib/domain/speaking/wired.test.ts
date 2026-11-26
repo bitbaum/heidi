@@ -37,10 +37,16 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
  * they are read as one text. Moving a line between pieces must not be able
  * to hide a broken join.
  */
+/** In the same folder, and asserted on by name below rather than as part of the surface. */
+const APART = new Set(["use-recorder.ts", "use-takes.ts", "take-playback.tsx"]);
 const PIECES = new URL("../../../app/[locale]/_components/speaking/", import.meta.url);
 const practiceSurface = () =>
-  [read("../../../app/[locale]/_components/speaking-practice.tsx"), ...readdirSync(PIECES).filter((f) => /\.tsx?$/.test(f)).sort().map((f) => readFileSync(new URL(f, PIECES), "utf8"))].join("\n");
-const RECORDER = "../../../app/[locale]/_components/use-recorder.ts";
+  readdirSync(PIECES)
+    .filter((f) => /\.tsx?$/.test(f) && !APART.has(f))
+    .sort((x, y) => Number(y === "speaking-practice.tsx") - Number(x === "speaking-practice.tsx") || x.localeCompare(y))
+    .map((f) => readFileSync(new URL(f, PIECES), "utf8"))
+    .join("\n");
+const RECORDER = "../../../app/[locale]/_components/speaking/use-recorder.ts";
 
 test("the pack's own capability declarations reach the practice screen", () => {
   // The projection is what a component may read, so the wiring has to run
@@ -128,7 +134,7 @@ test("the recorder asks for the capture the measurement needs and stops by itsel
 
 test("the take can be heard again in both varieties, from memory, with its pauses drawn", () => {
   const practice = practiceSurface();
-  const playback = read("../../../app/[locale]/_components/take-playback.tsx");
+  const playback = read("../../../app/[locale]/_components/speaking/take-playback.tsx");
   assert.match(practice, /<TakePlayback[^>]*url=\{recorder\.playbackUrl\}/, "the practice screen does not mount the playback");
   assert.doesNotMatch(practice, /transcribes &&[^\n]*<TakePlayback/, "playback must not depend on the variety");
   assert.match(playback, /segments\(totalMs, delivery\.pauseSpans\)/, "the bar is not drawn from the measured pauses");
@@ -166,19 +172,21 @@ test("the privacy line describes the mode the learner is actually in", () => {
  * the pure half was written around.
  */
 const piece = (name: string) => readFileSync(new URL(name, PIECES), "utf8");
-const TAKE_ROUTE = "../../../app/api/speaking/take/route.ts";
+// The judgement the take route returns: `judge.ts`, which the route calls.
+const TAKE_ROUTE = "./judge.ts";
 
 test("a task reaches the model by its id, and its text never arrives from the browser", () => {
   const route = read(TAKE_ROUTE);
   assert.match(piece("use-take.ts"), /task: task\.id/, "the take request does not say which task it answered");
-  assert.match(route, /sayTasks\(SCENES\)\.find\(\(t\) => t\.id === task\)/, "the route does not look the task up in the packs");
+  assert.match(route, /sayTasks\(scenes\)\.find\(\(t\) => t\.id === task\)/, "the route does not look the task up in the packs");
+  assert.match(read("../../../app/api/speaking/take/route.ts"), /readTakeRequest\(body, SCENES\)/, "the route does not hand the packs' scenes to the reader");
   assert.doesNotMatch(route, /body[^\n]*points|points\?: unknown|meaning\?: unknown/, "content points must not be read from the request");
 });
 
 test("the verdict rides in the take's own call on the dialect, and is one call on request on the bridge", () => {
   const route = read(TAKE_ROUTE);
   assert.match(route, /takePrompt\([^\n]*\) \+ \(asked \? /, "the verdict must ride in the existing prompt, not in a second call");
-  assert.match(route, /takeVariety\(variety\) !== "target"\) return asked \? meaningOnly\(/, "a bridge take without a task must still stop before any model call");
+  assert.match(route, /if \(request\.variety !== "target"\) \{\s+if \(!asked\) return NO_JUDGEMENT;/, "a bridge take without a task must still stop before any model call");
   assert.equal(route.match(/await complete\(/g)?.length, 2, "one call per path: the dialect's own, and the bridge's meaning question");
   const panel = piece("said-panel.tsx");
   assert.match(panel, /varietyId === "bridge" && task\.kind === "say" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the bridge question is not behind a button");

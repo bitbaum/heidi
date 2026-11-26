@@ -1,3 +1,5 @@
+import { view, type Streak } from "../domain/progress/streak.ts";
+
 /**
  * WHEN HEIDI MAY WRITE TO SOMEBODY — and, mostly, when it may not.
  *
@@ -16,6 +18,12 @@
  *   ENOUGH TO DO        Five or more due. «1 Frage wartet» is not worth a mail.
  *   NOT IF THEY CAME    Practised today: the reminder would be about something
  *                       they have just done.
+ *   BEHIND THEIR OWN GOAL  The learner set how many days a week they mean to
+ *                       practise (the profile's rhythm). Once this week has
+ *                       reached that number, Heidi has nothing to remind them
+ *                       of: they are doing what they said they would. The
+ *                       week is counted on their own calendar, from the same
+ *                       record the personal page draws its week from.
  *   THREE, THEN STOP    A reminder followed by no practice counts as unheard;
  *                       after three in a row there are no more until they come
  *                       back on their own. Silence is the answer, taken as one.
@@ -45,12 +53,14 @@ export type ReminderFacts = {
   lastReminderAt: Date | null;
   /** Reminders in a row that were not followed by practice. */
   unheard: number;
+  /** The synced streak, which holds this week's days and the weekly goal; null when none is synced. */
+  streak: Streak | null;
   now: Date;
 };
 
 export type ReminderVerdict =
   | { send: true; unheard: number }
-  | { send: false; why: "off" | "unverified" | "undeliverable" | "new" | "hour" | "recent" | "quiet" | "practised" | "few" };
+  | { send: false; why: "off" | "unverified" | "undeliverable" | "new" | "hour" | "recent" | "quiet" | "practised" | "reached" | "few" };
 
 export function validTimeZone(tz: string | null | undefined): string {
   if (!tz) return FALLBACK_TZ;
@@ -92,6 +102,7 @@ export function decideReminder(f: ReminderFacts): ReminderVerdict {
   if (unheard >= MAX_UNHEARD) return { send: false, why: "quiet" };
 
   if (f.lastActiveAt && localParts(f.lastActiveAt, tz).day === here.day) return { send: false, why: "practised" };
+  if (f.streak && view(f.streak, here.day).weekReached) return { send: false, why: "reached" };
   if (f.due < MIN_DUE) return { send: false, why: "few" };
   return { send: true, unheard };
 }

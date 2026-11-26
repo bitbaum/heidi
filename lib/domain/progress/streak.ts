@@ -5,12 +5,18 @@
  * never loss" stands, and a streak is allowed on exactly those terms. So this
  * module decides two things and keeps them apart:
  *
- *   WHAT IS STORED — only the current run. The last day practised, the run's
- *   length, the best run, freezes left, and this week's count. Never a list of
- *   dates: `history.ts` refuses to keep anything a study history could be
- *   reconstructed from, and a streak does not need one. From what is here you
- *   can learn that somebody practised yesterday and has done so for six days;
- *   you cannot learn which days in March.
+ *   WHAT IS STORED — the current run and four numbers about the weeks before
+ *   it. The last day practised, the run's length, the best run, freezes left,
+ *   this week's count, and for each of the last four weeks how many days were
+ *   practised against which goal (`past`). Never a list of dates: `history.ts`
+ *   refuses to keep anything a study history could be reconstructed from. From
+ *   what is here you can learn that somebody practised yesterday, has done so
+ *   for six days and managed two days in the week before last; you cannot
+ *   learn which days, and nothing older than four weeks is kept at all.
+ *
+ *   The four weeks exist for one reason: «Nutze ich Heidi gut?» compares a
+ *   learner's rhythm with THEIR OWN goal, and "your goal has been higher than
+ *   your weeks for three weeks" cannot be said from one week's count.
  *
  *   WHAT IS SHOWN — `view()`. A run that has ended is shown as a fresh start
  *   beside the best run, never as something lost. There is no "streak lost",
@@ -27,6 +33,12 @@
  * or 02:00 in summer.
  */
 
+/** A week that is over: how many days were practised, and the goal it was measured against. */
+export type PastWeek = { week: string; days: number; goal: number };
+
+/** How many finished weeks are remembered. Enough for "three weeks running", no more. */
+export const PAST_WEEKS = 4;
+
 export type Streak = {
   current: number;
   best: number;
@@ -38,6 +50,8 @@ export type Streak = {
   weekDays: number;
   /** Days per week the learner aims for, 1–7. */
   weekGoal: number;
+  /** The weeks before `week` in which there was practice, newest first, at most `PAST_WEEKS`. */
+  past: PastWeek[];
 };
 
 export const DEFAULT_WEEK_GOAL = 3;
@@ -52,6 +66,7 @@ export const EMPTY_STREAK: Streak = {
   week: null,
   weekDays: 0,
   weekGoal: DEFAULT_WEEK_GOAL,
+  past: [],
 };
 
 /** A local calendar day as `YYYY-MM-DD`. */
@@ -114,11 +129,63 @@ export function touch(s: Streak, today: string): Streak {
     next.best = Math.max(s.best, next.current);
 
     const week = isoWeek(today);
+    // The week that just ended moves into `past`, with the goal it had.
+    if (s.week !== null && week !== s.week && s.weekDays > 0) {
+      next.past = keepRecent([{ week: s.week, days: s.weekDays, goal: s.weekGoal }, ...s.past], today);
+    }
     next.weekDays = week === s.week ? s.weekDays + 1 : 1;
     next.week = week;
   }
 
   return next;
+}
+
+/** The ISO week `n` weeks before the one `day` is in. */
+export function weekBefore(day: string, n: number): string {
+  const t = new Date(toUtcNoon(day) - n * 7 * 86_400_000);
+  return isoWeek(`${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`);
+}
+
+/** One entry per week, only the `PAST_WEEKS` weeks before `today`'s, newest first. */
+export function keepRecent(past: readonly PastWeek[], today: string): PastWeek[] {
+  const wanted = Array.from({ length: PAST_WEEKS }, (_, i) => weekBefore(today, i + 1));
+  return wanted.flatMap((week) => {
+    const found = past.filter((p) => p.week === week);
+    if (found.length === 0) return [];
+    // Two devices may each know part of a week: the fuller count is the honest lower bound.
+    return [found.reduce((a, b) => (b.days > a.days ? b : a))];
+  });
+}
+
+export type WeekMark = {
+  week: string;
+  days: number;
+  goal: number;
+  reached: boolean;
+  /** The week `today` is in: still open, so it is never read as missed. */
+  current: boolean;
+};
+
+/**
+ * The learner's rhythm against their own goal: the last `PAST_WEEKS` weeks and
+ * this one, oldest first. A week without practice is a week with 0 days,
+ * measured against the goal in force now (nothing else is known about it).
+ */
+export function rhythm(s: Streak, today: string): WeekMark[] {
+  const now = isoWeek(today);
+  const thisWeek = s.week === now ? s.weekDays : 0;
+  // A record last touched weeks ago still holds its last week as `week`.
+  const known = s.week !== null && s.week !== now ? [{ week: s.week, days: s.weekDays, goal: s.weekGoal }, ...s.past] : s.past;
+  const marks: WeekMark[] = [];
+  for (let i = PAST_WEEKS; i >= 1; i--) {
+    const week = weekBefore(today, i);
+    const found = known.find((p) => p.week === week);
+    const days = found?.days ?? 0;
+    const goal = found?.goal ?? s.weekGoal;
+    marks.push({ week, days, goal, reached: days >= goal, current: false });
+  }
+  marks.push({ week: now, days: thisWeek, goal: s.weekGoal, reached: thisWeek >= s.weekGoal, current: true });
+  return marks;
 }
 
 /** Set the weekly goal, kept within 1–7. */
@@ -182,5 +249,18 @@ export function decodeStreak(raw: string): Streak | null {
     week: typeof o.week === "string" && /^\d{4}-W\d{2}$/.test(o.week) ? o.week : null,
     weekDays: n(o.weekDays, 0, 7, 0),
     weekGoal: n(o.weekGoal, 1, 7, DEFAULT_WEEK_GOAL),
+    past: pastWeeks(o.past, n),
   };
+}
+
+function pastWeeks(value: unknown, n: (v: unknown, lo: number, hi: number, fallback: number) => number): PastWeek[] {
+  if (!Array.isArray(value)) return [];
+  const out: PastWeek[] = [];
+  for (const row of value) {
+    if (!row || typeof row !== "object") continue;
+    const { week, days, goal } = row as Record<string, unknown>;
+    if (typeof week !== "string" || !/^\d{4}-W\d{2}$/.test(week) || out.some((p) => p.week === week)) continue;
+    out.push({ week, days: n(days, 0, 7, 0), goal: n(goal, 1, 7, DEFAULT_WEEK_GOAL) });
+  }
+  return out.sort((a, b) => b.week.localeCompare(a.week)).slice(0, PAST_WEEKS);
 }

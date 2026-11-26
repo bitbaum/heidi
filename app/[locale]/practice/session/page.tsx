@@ -7,10 +7,12 @@ import { CATALOG, PRACTISABLE, adjacentPool, sittingPool } from "@/lib/domain/pr
 import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/domain/practice/scope";
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
-import { PracticeSession } from "../../_components/practice-session";
-import { TestSession } from "../../_components/test-session";
-import { PracticeChooser } from "../../_components/practice-chooser";
+import { PracticeSession } from "../../_components/practice/practice-session";
+import { TestSession } from "../../_components/practice/test-session";
+import { exerciseWords } from "../../_components/exercises/words-of";
+import { PracticeChooser } from "../../_components/practice/practice-chooser";
 import { SessionSettings } from "../../_components/session/settings";
+import { situationKit } from "../../_components/situations/situation-kit";
 import { scopeName } from "../scope-name";
 import { modeLabels } from "../mode-label";
 import { pageMetadata } from "@/lib/config/seo";
@@ -111,30 +113,29 @@ export default async function PracticeSessionPage({
   // Keyed on the sitting: a choice in the sheet is a new sitting on the same
   // route, and without a key React would keep the old one's questions.
   const key = `${sittingKey({ scope, mode })}|${flow}`;
+  const kit = situationKit(locale);
 
   return flow === "test" ? (
     <TestSession
       key={key}
       items={items}
-      t={t}
-      grammarT={dict.grammar} situationsT={dict.situations} vocabularyT={dict.vocabulary} learnT={dict.chat.learn}
+      words={exerciseWords(dict, locale)}
       sessionT={dict.session}
       closeHref={closeHref}
       about={about}
-      locale={locale}
+      sessionKey={sittingKey({ scope, mode })}
+      kit={kit}
     />
   ) : (
     <PracticeSession
       key={key}
       packItems={items}
-      t={t}
-      grammarT={dict.grammar} situationsT={dict.situations} vocabularyT={dict.vocabulary} learnT={dict.chat.learn}
+      words={exerciseWords(dict, locale)}
       sessionT={dict.session}
       streakT={dict.streak}
       closeHref={closeHref}
       about={about}
       sessionKey={sittingKey({ scope, mode })}
-      locale={locale}
       mode={mode}
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}
@@ -144,6 +145,7 @@ export default async function PracticeSessionPage({
       levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
+      kit={kit}
     />
   );
 }

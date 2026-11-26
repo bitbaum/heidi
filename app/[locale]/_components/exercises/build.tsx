@@ -9,10 +9,11 @@ import { fill } from "@/lib/i18n/fill";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
 import { PROMPT_TEXT, Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords } from "./words";
 import { shownText } from "@/lib/domain/meaning/meaning";
-import { Meaning } from "../meaning";
-import { useMeaning } from "../use-meaning";
-import { PICKED } from "../picked";
+import { Meaning } from "../shared/meaning";
+import { useMeaning } from "../shared/use-meaning";
+import { PICKED } from "../shared/picked";
 
 const TILE =
   "min-h-11 rounded-control border-2 px-3 py-1.5 font-heading text-base font-semibold tracking-display transition-[transform,background-color,border-color] active:scale-95";
@@ -22,7 +23,8 @@ const TILE =
  * a shuffled heap with one that does not belong. Tap a word to put it next;
  * tap a placed word to send it back. "Prüfen" marks the order.
  */
-export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, reveal, onAnswer }: ExerciseViewProps) {
+export function BuildView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const build = item as BuildItem;
   const [tiles] = useState(() => {
     const all = [...build.words, ...build.extra];
@@ -136,10 +138,7 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
       {checked ? (
         <Verdict
           right={right}
-          t={t}
-          grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT}
           item={item}
-          locale={locale}
           mine={right ? undefined : answer.join(" ")}
           onNext={() => onAnswer(right ? "right" : "wrong", answer.join(" "))}
         />
@@ -161,7 +160,8 @@ export function BuildView({ item, t, grammarT, situationsT, vocabularyT, learnT,
  * "Stimmt das?" — a line that is heard, a meaning beside it, two buttons.
  * One glance, one tap, the verdict at once. Keys: 1 for right, 2 for not.
  */
-export function VerifyView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, reveal, onAnswer }: ExerciseViewProps) {
+export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const verify = item as VerifyItem;
   const { show } = useMeaning();
   const [said, setSaid] = useState<boolean | null>(null);
@@ -231,10 +231,7 @@ export function VerifyView({ item, t, grammarT, situationsT, vocabularyT, learnT
       {said !== null && (
         <Verdict
           right={right}
-          t={t}
-          grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT}
           item={item}
-          locale={locale}
           onNext={() => onAnswer(right ? "right" : "wrong", said ? t.verifyYes : t.verifyNo)}
         />
       )}

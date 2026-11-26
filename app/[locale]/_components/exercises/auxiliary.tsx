@@ -4,10 +4,11 @@ import { useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords } from "./words";
 import { Verdict } from "./chrome";
 import { Actions, PRIMARY } from "./actions";
-import { Meaning } from "../meaning";
-import { PICKED } from "../picked";
+import { Meaning } from "../shared/meaning";
+import { PICKED } from "../shared/picked";
 
 /**
  * Four verbs, each given its auxiliary: «er [isch | hät] gange».
@@ -20,7 +21,8 @@ import { PICKED } from "../picked";
  * Nothing is marked until every row has a choice, as in the passage: the rows
  * are meant to be compared, and the comparison is the rule.
  */
-export function AuxiliaryView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, onAnswer }: ExerciseViewProps) {
+export function AuxiliaryView({ item, onAnswer }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const aux = item as Extract<PracticeItem, { kind: "auxiliary" }>;
 
   const [chosen, setChosen] = useState<(number | null)[]>(() => aux.verbs.map(() => null));
@@ -78,7 +80,7 @@ export function AuxiliaryView({ item, t, grammarT, situationsT, vocabularyT, lea
         </Actions>
       )}
 
-      {checked && <Verdict right={right} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} item={item} locale={locale} onNext={() => onAnswer(right ? "right" : "wrong")} />}
+      {checked && <Verdict right={right} item={item} onNext={() => onAnswer(right ? "right" : "wrong")} />}
     </div>
   );
 }

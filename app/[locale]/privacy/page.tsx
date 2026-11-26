@@ -10,7 +10,7 @@ import {
   NOT_DONE,
   type Flow,
 } from "@/lib/config/privacy";
-import { BandHeader, Section, Shell } from "../_components/page-shell";
+import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

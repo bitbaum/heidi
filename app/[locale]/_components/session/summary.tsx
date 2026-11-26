@@ -1,5 +1,6 @@
 "use client";
 
+import { useSetupDoor } from "../profile/use-setup-door";
 import { useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
@@ -15,15 +16,18 @@ import { NEW_SHOWN, newlyMet, takeaway, type Catalog } from "@/lib/domain/practi
 import { summarise } from "@/lib/domain/practice/session";
 import { shownText } from "@/lib/domain/meaning/meaning";
 import type { PracticeItem } from "@/lib/domain/practice/types";
-import { Actions, PRIMARY, SECONDARY } from "../exercises/actions";
 import { Trace } from "../exercises/chrome";
-import { Meaning } from "../meaning";
-import { useMeaning } from "../use-meaning";
-import { SittingCelebration } from "../sitting-celebration";
-import { useMemoryView } from "../sync-stores";
+import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
+import { Meaning } from "../shared/meaning";
+import { useMeaning } from "../shared/use-meaning";
+import { SittingCelebration } from "../practice/sitting-celebration";
+import { useMemoryView } from "../sync/sync-stores";
 import { CourseProgress } from "./course-progress";
 import { DifficultyControl } from "./difficulty";
 import { CloseLink } from "./links";
+import { NextSituationMark } from "../situations/next-situation";
+import type { SituationKit } from "../situations/situation-kit";
+import { useNextSituation } from "../situations/use-situations";
 
 /**
  * The end of a sitting: what happened, what was new, what comes back, one
@@ -34,9 +38,13 @@ import { CloseLink } from "./links";
  * learner, named; one of them as a sentence; tomorrow's reviews as the
  * schedule already has them. Nothing here is a score or a reward.
  *
- * ONE PRIMARY BUTTON. The next round — or, when the scope has almost nothing
- * new left, the wider sitting, said in a line above it instead of looping the
- * learner through the same questions.
+ * ONE PRIMARY BUTTON. When there is a situation that is this learner's next
+ * step — one they began, one that is due, one they chose or the warm-up
+ * pointed at (`useNextSituation`) — the sitting hands over to it, named with
+ * its reason, and another round is the quiet line under the fold. Otherwise
+ * the next round — or, when the scope has almost nothing new left, the wider
+ * sitting, said in a line above it instead of looping the learner through
+ * the same questions.
  */
 export function Summary({
   t,
@@ -54,6 +62,7 @@ export function Summary({
   closeHref,
   onRestart,
   onDifficulty,
+  kit,
 }: {
   t: Dictionary["practice"];
   sessionT: Dictionary["session"];
@@ -73,8 +82,13 @@ export function Summary({
   closeHref: string;
   onRestart: () => void;
   onDifficulty: (next: Difficulty) => void;
+  /** What the hand-over to a situation is read from. */
+  kit: SituationKit;
 }) {
   const f = t.fresh;
+  const onward = useNextSituation(kit, { own: true });
+  // A newcomer's first «Fertig» opens the profile setup, once (`useSetupDoor`).
+  const door = useSetupDoor(locale, closeHref);
   const summary = summarise(outcomes);
   const memory = useMemoryView();
   const [now] = useState(() => new Date());
@@ -97,41 +111,63 @@ export function Summary({
     .map((id) => session.find((item) => item.id === id))
     .filter((item): item is PracticeItem => Boolean(item));
 
-  return (
-    <div className="mt-3 rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
-      <p className="font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{t.doneTitle}</p>
-      <div className="mt-4">
-        <SittingCelebration t={streakT} locale={locale} />
-      </div>
+  const count = [
+    `${summary.asked} ${plural(t.doneAsked, summary.asked, locale)}`,
+    `${summary.right} ${t.doneRight}`,
+    summary.again > 0 && `${summary.again} ${plural(t.doneAgain, summary.again, locale)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-      <ul className="mt-4 flex flex-col gap-1 text-base text-fg-secondary">
-        <li>
-          <span className="font-heading text-lg font-semibold text-fg-primary">{summary.asked}</span> {plural(t.doneAsked, summary.asked, locale)}
-        </li>
-        <li>
-          <span className="font-heading text-lg font-semibold text-fg-primary">{summary.right}</span> {t.doneRight}
-        </li>
-        {summary.again > 0 && (
-          <li>
-            <span className="font-heading text-lg font-semibold text-fg-primary">{summary.again}</span> {plural(t.doneAgain, summary.again, locale)}
-          </li>
-        )}
-      </ul>
+  return (
+    <Ending
+      title={t.doneTitle}
+      line={count}
+      mark={
+        <div className="flex flex-col gap-6">
+          <SittingCelebration t={streakT} locale={locale} />
+          {onward && <NextSituationMark title={onward.title} why={onward.next.why} t={kit.t} />}
+        </div>
+      }
+      primary={
+        onward ? (
+          <Link href={onward.href} className={ENDING_PRIMARY}>
+            {kit.t.brief.start} →
+          </Link>
+        ) : nearlyDone ? (
+          <Link href={widenHref!} replace className={ENDING_PRIMARY}>
+            {f.widen}
+          </Link>
+        ) : (
+          <button type="button" onClick={onRestart} className={ENDING_PRIMARY}>
+            {f.nextRound}
+          </button>
+        )
+      }
+      secondary={
+        <CloseLink href={door} className={ENDING_QUIET}>
+          {sessionT.finish}
+        </CloseLink>
+      }
+    >
+      {nearlyDone && (
+        <p className="mb-0 max-w-measure text-lead leading-relaxed text-fg-primary">{fill(f.nearlyDone, { what: scopeLabel! })}</p>
+      )}
 
       {learned && (
-        <Section title={f.learnedTitle}>
-          <p className="mb-0 max-w-measure wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+        <EndingPart title={f.learnedTitle}>
+          <p className="mb-0 max-w-measure wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
             {fill(f.learned, { ...learned, german: learnedGerman })}
           </p>
-        </Section>
+        </EndingPart>
       )}
 
       {met.length > 0 && (
-        <Section title={`${f.newTitle} · ${met.length}`}>
-          <ul className="flex flex-col gap-1.5">
+        <EndingPart title={`${f.newTitle} · ${met.length}`}>
+          <ul className="flex flex-col gap-2">
             {met.slice(0, NEW_SHOWN).map((entry) => (
               <li key={entry.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere font-heading text-base font-semibold text-dialect">
+                <span lang={DISPLAY.tag} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {entry.dialect}
                 </span>
                 {entry.german && (
@@ -142,15 +178,15 @@ export function Summary({
               </li>
             ))}
           </ul>
-        </Section>
+        </EndingPart>
       )}
 
       {missed.length > 0 && (
-        <Section title={t.againTitle}>
-          <ul className="flex flex-col gap-2">
+        <EndingPart title={t.againTitle}>
+          <ul className="flex flex-col gap-3">
             {missed.map((item) => (
               <li key={item.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere font-heading text-base font-semibold text-dialect">
+                <span lang={DISPLAY.tag} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {recapOf(item).dialect}
                 </span>
                 {recapOf(item).german && (
@@ -158,50 +194,27 @@ export function Summary({
                     <Meaning text={recapOf(item).german!} />
                   </span>
                 )}
-                <Trace item={item} t={t} locale={locale} compact />
+                <Trace item={item} compact />
               </li>
             ))}
           </ul>
-        </Section>
+        </EndingPart>
       )}
 
-      {tomorrow > 0 && (
-        <p className="mb-0 mt-5 max-w-measure text-sm leading-relaxed text-fg-secondary">{plural(t.dueTomorrow, tomorrow, locale)}</p>
+      {onward && (
+        <button type="button" onClick={onRestart} className="inline-flex min-h-11 items-center self-start text-base text-link underline underline-offset-4 hover:text-accent">
+          {f.nextRound}
+        </button>
       )}
 
-      <CourseProgress t={f} catalog={catalog} className="mt-5 border-t border-border-subtle pt-4" />
-      <DifficultyControl t={f} levels={levels} onChange={onDifficulty} className="mt-5 border-t border-border-subtle pt-4" />
-
-      {nearlyDone && (
-        <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-primary">
-          {fill(f.nearlyDone, { what: scopeLabel! })}
+      <div className="flex flex-col gap-6">
+        <CourseProgress t={f} catalog={catalog} />
+        <DifficultyControl t={f} levels={levels} onChange={onDifficulty} />
+        <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">
+          {tomorrow > 0 && <>{plural(t.dueTomorrow, tomorrow, locale)} </>}
+          {t.savedHint}
         </p>
-      )}
-      <p className="mb-0 mt-5 max-w-measure text-sm leading-relaxed text-fg-muted">{t.savedHint}</p>
-
-      <Actions>
-        {nearlyDone ? (
-          <Link href={widenHref!} replace className={`${PRIMARY} inline-flex items-center justify-center`}>
-            {f.widen}
-          </Link>
-        ) : (
-          <button type="button" onClick={onRestart} className={PRIMARY}>
-            {f.nextRound}
-          </button>
-        )}
-        <CloseLink href={closeHref} className={`${SECONDARY} inline-flex items-center justify-center`}>
-          {sessionT.finish}
-        </CloseLink>
-      </Actions>
-    </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="mt-5 border-t border-border-subtle pt-4">
-      <p className="mb-2 font-mono text-caption uppercase tracking-caps text-fg-muted">{title}</p>
-      {children}
-    </div>
+      </div>
+    </Ending>
   );
 }

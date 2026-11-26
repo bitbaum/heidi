@@ -3,12 +3,12 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { wordSlug } from "@/lib/domain/practice/slug";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Explanation } from "./explanation";
+import { useExerciseWords } from "./words";
 import { Actions, PRIMARY } from "./actions";
 
 /**
@@ -40,28 +40,17 @@ export const AUTO_ADVANCE_MS = 1300;
 
 export function Verdict({
   right,
-  t,
-  grammarT,
-  situationsT,
-  vocabularyT,
-  learnT,
   item,
-  locale,
   mine,
   onNext,
 }: {
   right: boolean;
-  t: Dictionary["practice"];
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  learnT: Dictionary["chat"]["learn"];
   item: PracticeItem;
-  locale: Locale;
   /** The option they chose, when it was not the right one. */
   mine?: string;
   onNext: () => void;
 }) {
+  const { t } = useExerciseWords();
   /*
     FAST WHEN RIGHT, PATIENT WHEN WRONG.
 
@@ -97,8 +86,8 @@ export function Verdict({
           {item.kind === "pair" && item.origin && (
             <p className="mt-5 text-sm leading-relaxed text-fg-secondary">{fill(t.origin, { origin: item.origin })}</p>
           )}
-          <Explanation item={item} locale={locale} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} mine={mine} />
-          <Trace item={item} t={t} locale={locale} />
+          <Explanation item={item} mine={mine} />
+          <Trace item={item} />
         </div>
       )}
 
@@ -202,16 +191,13 @@ const TRACE_LINK_COMPACT = "text-sm text-link underline underline-offset-4 hover
  */
 export function Trace({
   item,
-  t,
-  locale,
   compact = false,
 }: {
   item: PracticeItem;
-  t: Dictionary["practice"];
-  locale: Locale;
   /** In the end-of-session list these sit on one line each, not stacked. */
   compact?: boolean;
 }) {
+  const { t, locale } = useExerciseWords();
   const className = compact ? TRACE_LINK_COMPACT : TRACE_LINK;
 
   if (item.source.kind === "grammar") {
@@ -291,11 +277,11 @@ export function optionClass(index: number, chose: number | null, answer: number,
    * by emission order — the trap `PROMPT_TEXT` documents for colour.
    */
   const base = sentence
-    ? "min-h-12 w-full rounded-control border-2 px-4 py-2.5 text-left font-heading text-base font-semibold leading-snug tracking-display transition-colors"
-    : "min-h-12 w-full rounded-control border-2 px-4 font-heading text-base font-semibold tracking-display transition-colors sm:w-auto";
+    ? "min-h-14 w-full rounded-control border px-4 py-3 text-left font-heading text-lg font-semibold leading-snug tracking-display transition-colors"
+    : "min-h-14 w-full rounded-control border px-5 font-heading text-lg font-semibold tracking-display transition-colors sm:w-auto sm:min-w-32";
 
   if (chose === null) {
-    return `${base} border-border-strong text-fg-primary hover:bg-surface-page active:scale-[0.98]`;
+    return `${base} border-border-strong bg-surface-card text-fg-primary hover:bg-surface-raised active:scale-[0.98]`;
   }
   /*
     The answer the learner TOUCHED carries the verdict, and none of them is a
@@ -331,7 +317,7 @@ export function OptionMark({ index, chose, answer }: { index: number; chose: num
  * order Tailwind emits them, not the order they are written. So each caller
  * states its colour, next to the `lang` that says what the text is.
  */
-export const PROMPT_TEXT = "mt-2 font-heading text-2xl font-semibold leading-snug tracking-display sm:text-3xl";
+export const PROMPT_TEXT = "mt-4 font-heading text-3xl font-bold leading-[1.15] tracking-display sm:text-4xl";
 
 /**
  * A keydown this page should ignore.

@@ -90,12 +90,25 @@ const PATHS = [
   // The session screens: no header and no footer, a body exactly the screen
   // high, and the answer bar pinned under a scrolling question. The test
   // carries its clock in the top bar, the one place a long label can collide.
-  "/practice/session", "/practice/session?flow=test", "/warmup", "/warmup/session",
+  "/practice/session", "/practice/session?flow=test", "/warmup", "/warmup/session", "/profile",
   // The same screen AFTER an answer the learner typed or revealed: `ANSWERED`
   // below. Reported cut off on a phone on 2026-11-25, in a state no sweep had
   // ever rendered — every page above is measured as it loads.
   "/practice/session?scene=apero",
+  // A situation: its opener is `/situations/handover` above; this is the
+  // reference list behind it, and the guided run itself — measured at every
+  // kind of step and at its ending, not only as it loads (`RUN` below).
+  "/situations/handover/lines", "/situations/handover/run",
 ];
+
+/**
+ * The guided run that is walked: a care scene, whose lines are the longest.
+ * Each kind of step is measured the first time it comes up — a line to
+ * follow, the same line answered, a sentence to build and built, a line to
+ * say, the replay with every line shown — and then the ending. If the ending
+ * is not reached the run FAILS as unreachable.
+ */
+const RUN = { path: "/situations/handover/run", kinds: ["follow", "build", "speak", "replay"] };
 
 /**
  * A sitting left half way on `ANSWERED.path`, so the audit opens on a typed
@@ -313,6 +326,14 @@ for (const theme of THEMES) {
             "heidi.practice.session.v2",
             JSON.stringify({ v: 2, courses: { "gsw-zh": { key: answered.key, ids: answered.ids, at: 0, outcomes: [], savedAt: new Date().toISOString() } } }),
           );
+          // A learner who said what interests them: `/listen` then opens with
+          // «Für dich» (a caption, a row and a note per suggestion, the widest
+          // thing on that page), and `/profile` resumes on the interests
+          // question, the one with nine tiles.
+          localStorage.setItem(
+            "heidi.profile.v2",
+            JSON.stringify({ v: 2, courses: { "gsw-zh": { interests: ["politics", "sport", "science"], step: "interests", at: new Date().toISOString() } } }),
+          );
         } catch {
           // A browser with storage denied still has to render; so does this.
         }
@@ -379,6 +400,54 @@ for (const theme of THEMES) {
             states.push({ name: ` [open: ${name}]`, ...(await measure()) });
             await toggle.click({ timeout: 5_000 }).catch(() => {});
             await page.waitForTimeout(100);
+          }
+        }
+
+        // And a guided run, step by step to its ending (`RUN`).
+        if (path === RUN.path) {
+          const bar = page.locator("[data-chrome=session] > div:last-child");
+          const seen = new Set();
+          let ended = false;
+          for (let i = 0; i < 60 && !ended; i++) {
+            await page.waitForTimeout(120);
+            if ((await page.locator("[data-ending]").count()) > 0) {
+              ended = true;
+              break;
+            }
+            const kind = await page.locator("[data-run-step]").first().getAttribute("data-run-step").catch(() => null);
+            const first = kind !== null && !seen.has(kind);
+            if (first) {
+              seen.add(kind);
+              states.push({ name: ` [run: ${kind}]`, ...(await measure()) });
+            }
+            if (kind === "follow") {
+              await page.locator("[data-run-step] button:not([disabled])").first().click({ timeout: 5_000 }).catch(() => {});
+              if (first) states.push({ name: " [run: follow, answered]", ...(await measure()) });
+              await bar.locator("button").first().click({ timeout: 5_000 }).catch(() => {});
+            } else if (kind === "build") {
+              const tiles = page.locator("[data-run-step] ul button:not([disabled])");
+              const count = await tiles.count();
+              for (let k = 0; k < count - 1; k++) await tiles.first().click({ timeout: 5_000 }).catch(() => {});
+              await bar.locator("button").last().click({ timeout: 5_000 }).catch(() => {});
+              await page.waitForTimeout(250);
+              if (first) states.push({ name: " [run: build, checked]", ...(await measure()) });
+              await bar.locator("button").last().click({ timeout: 5_000 }).catch(() => {});
+            } else if (kind === "replay") {
+              await bar.locator("button").last().click({ timeout: 5_000 }).catch(() => {});
+              await page.waitForTimeout(250);
+              states.push({ name: " [run: replay, every line]", ...(await measure()) });
+              await bar.locator("button").first().click({ timeout: 5_000 }).catch(() => {});
+            } else {
+              // A line to say: not spoken here (`audit:speaking` has the microphone).
+              await bar.locator("button").first().click({ timeout: 5_000 }).catch(() => {});
+            }
+          }
+          if (!ended || RUN.kinds.some((kind) => !seen.has(kind))) {
+            console.log(`ERR  ${locale}${path} @${width} ${theme}: the run did not reach its ending through every kind of step`);
+            unreachable += 1;
+          } else {
+            await page.waitForTimeout(300);
+            states.push({ name: " [run: ending]", ...(await measure()) });
           }
         }
 

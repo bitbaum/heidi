@@ -12,13 +12,13 @@ import { visibleMessages } from "@bitbaum/threadkit";
 import { groupThread, mayInvite, mayPost } from "@/lib/domain/groups/rules";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { ChatMessage } from "@/lib/domain/chat/types";
-import { PageHeader, Section, Shell } from "../../_components/page-shell";
-import { GroupChat } from "../../_components/group-chat";
-import { InvitePanel } from "../../_components/invite-panel";
+import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
+import { GroupChat } from "../../_components/groups/group-chat";
+import { InvitePanel } from "../../_components/groups/invite-panel";
 import { DOMAINS, SCENES } from "@/lib/situations/display";
 import { isSharing } from "@/lib/domain/teams/store";
-import { ShareToggle } from "../../_components/share-toggle";
-import { TeamPanel } from "../../_components/team-panel";
+import { ShareToggle } from "../../_components/groups/share-toggle";
+import { TeamPanel } from "../../_components/groups/team-panel";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";

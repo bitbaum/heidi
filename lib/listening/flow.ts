@@ -1,3 +1,7 @@
+import { expectedScope } from "../channels/policy.ts";
+import type { VarietyPack } from "../variety/pack.ts";
+import { hasFeed } from "./feed.ts";
+import { interestsOf, type Suggestable } from "./interests.ts";
 import { LISTENING_SOURCES, type ListeningSource, type Topic } from "./sources.ts";
 
 /**
@@ -222,4 +226,27 @@ export function byMedium(
       sources: ordered(sources.filter((s) => s.medium === medium)),
     }))
     .filter((group) => group.sources.length > 0);
+}
+
+/**
+ * The rows a learner can be pointed at because of what interests them, best
+ * first. `forYou` (`interests.ts`) chooses among them in the browser, where
+ * the learner's interests are.
+ *
+ * ONLY ROWS WITH A FEED, THAT PLAY ANYWHERE. A suggestion ends in «Folgen»,
+ * and following is what turns a recording into a lesson with questions; a
+ * film has no episodes to follow and a link that answers "not available in
+ * your country" is not a suggestion. Everything else stays in the catalogue
+ * below, one tap away.
+ *
+ * TRUSTED TEXT FIRST. A row whose lessons can ask about details (the
+ * publisher's captions, or Standard German a recogniser reads faithfully)
+ * comes before one that supports only the question about the whole; the
+ * second kind is still offered, and labelled. Within each: dialect before
+ * Standard German, then the easier listening first, as everywhere else here.
+ */
+export function suggestable(pack: VarietyPack, sources: readonly ListeningSource[] = LISTENING_SOURCES): Suggestable[] {
+  return ordered(sources.filter((s) => hasFeed(s) && s.reach === "open"))
+    .map((s) => ({ id: s.id, interests: interestsOf(s), scope: expectedScope(s, pack), standard: s.spoken === "standard" }))
+    .sort((a, b) => Number(a.scope === "gist") - Number(b.scope === "gist"));
 }

@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES, isLocale, type Locale } from "@/
 import { href } from "@/lib/i18n/routes";
 import { formatDate } from "@/lib/i18n/dates";
 import { essaysFor } from "@/lib/essays/registry";
-import { PageHeader, Shell } from "../_components/page-shell";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 
 /** Seven locales, a handful of essays, and both change rarely. */

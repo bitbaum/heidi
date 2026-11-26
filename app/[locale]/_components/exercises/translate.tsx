@@ -5,12 +5,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { DISPLAY, preferredForms } from "@/lib/variety/display";
 import type { TranslateItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords } from "./words";
 import { PROMPT_TEXT, Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
 import { fill } from "@/lib/i18n/fill";
 import { compareWords, markDiffering, selfVerdict } from "@/lib/domain/practice/compare";
-import { Meaning } from "../meaning";
+import { Meaning } from "../shared/meaning";
 
 /**
  * Write it in Zurich German.
@@ -34,7 +35,8 @@ import { Meaning } from "../meaning";
  * never. The comparison is easy and
  * it is theirs; a machine placed between them would add only false authority.
  */
-export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, onAnswer }: ExerciseViewProps) {
+export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const translate = item as TranslateItem;
   const [shown, setShown] = useState(false);
   const [wrote, setWrote] = useState("");
@@ -181,8 +183,8 @@ export function TranslateView({ item, t, grammarT, situationsT, vocabularyT, lea
             </p>
           ))}
 
-          <Trace item={item} t={t} locale={locale} />
-          <Explanation item={item} locale={locale} t={t} grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT} mine={wrote.trim() || undefined} />
+          <Trace item={item} />
+          <Explanation item={item} mine={wrote.trim() || undefined} />
           <Actions>
             <button type="button" onClick={() => onAnswer("right")} className={PRIMARY}>
               {t.knew}

@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { PracticeItem, QuestionItem, QuestionKind } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { useExerciseWords, type ExerciseWords } from "./words";
 import { OptionMark, PROMPT_TEXT, Verdict, ignoreKey, optionClass, person } from "./chrome";
-import { Meaning } from "../meaning";
+import { Meaning } from "../shared/meaning";
 
 type ChoiceItem = Extract<PracticeItem, { kind: "pair" | "article" | "form" | "pick" | QuestionKind }>;
 
@@ -25,7 +26,8 @@ type ChoiceItem = Extract<PracticeItem, { kind: "pair" | "article" | "form" | "p
  * gets through eight questions without anybody learning from the six they
  * missed.
  */
-export function ChoiceView({ item, t, grammarT, situationsT, vocabularyT, learnT, locale, reveal, onAnswer }: ExerciseViewProps) {
+export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const { t } = useExerciseWords();
   const choice = item as ChoiceItem;
   const [chose, setChose] = useState<number | null>(null);
 
@@ -116,10 +118,7 @@ export function ChoiceView({ item, t, grammarT, situationsT, vocabularyT, learnT
       {chose !== null && reveal === "now" && (
         <Verdict
           right={chose === choice.answer}
-          t={t}
-          grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT}
           item={item}
-          locale={locale}
           mine={chose === choice.answer ? undefined : choice.options[chose]}
           onNext={() => onAnswer(chose === choice.answer ? "right" : "wrong")}
         />
@@ -152,7 +151,7 @@ function optionLang(item: ChoiceItem): { lang?: string } {
 }
 
 /** What is being asked, which is the only part the three kinds disagree on. */
-function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseViewProps["t"] }) {
+function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) {
   // The options ARE the question for a pair — nothing to print above them.
   if (item.kind === "pair") return null;
 

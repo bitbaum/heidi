@@ -7,7 +7,7 @@ import { LOCALES } from "../i18n/locales.ts";
 import { PHOTOS, PHOTO_IDS, type Photo } from "./photos.ts";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
-const ALLOWED = new Set(["Public domain", "CC0 1.0", "CC BY 2.0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 4.0"]);
+const ALLOWED = new Set(["Public domain", "CC0 1.0", "CC BY 2.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0"]);
 
 test("every photo names its author, its licence and the page both can be checked on", () => {
   assert.ok(PHOTO_IDS.length > 0);

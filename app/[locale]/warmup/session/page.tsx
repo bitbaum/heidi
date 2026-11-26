@@ -3,8 +3,10 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { BACK_PARAM, closeTarget } from "@/lib/domain/practice/sitting";
-import { WarmupSession } from "../../_components/warmup-session";
+import { WarmupSession } from "../../_components/warmup/warmup-session";
+import { exerciseWords } from "../../_components/exercises/words-of";
 import { WARMUP_ITEMS } from "../items";
+import { situationKit } from "../../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -30,16 +32,12 @@ export default async function WarmupSessionPage({
     <WarmupSession
       items={WARMUP_ITEMS}
       t={dict.warmup}
-      practiceT={dict.practice}
-      grammarT={dict.grammar}
-      situationsT={dict.situations}
-      vocabularyT={dict.vocabulary}
-      learnT={dict.chat.learn}
+      words={exerciseWords(dict, locale)}
       sessionT={dict.session}
-      locale={locale}
       surface="session"
       sessionHref={`${page}/session`}
       closeHref={closeTarget((await searchParams)[BACK_PARAM], page)}
+      kit={situationKit(locale)}
     />
   );
 }

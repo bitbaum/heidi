@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { ActionSlot } from "../exercises/actions";
-import { useKeyboardViewport } from "../use-keyboard-viewport";
+import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { CloseLink, SessionBack } from "./links";
 
 /**
@@ -19,6 +19,11 @@ import { CloseLink, SessionBack } from "./links";
  * exercise is not on a page at all. Neither is this one: the route marks
  * itself `data-chrome="session"`, `globals.css` drops the site header and
  * footer, and the body is exactly the visible screen.
+ *
+ * DURING AN EXERCISE: CLOSE, PROGRESS AND THE QUESTION. A pill naming the
+ * sitting, a line counting what was new and the instruction used to stand
+ * above every question; the sitting's name and its choices are now behind the
+ * one small button at the end of the bar (`session/settings.tsx`).
  *
  * THREE ROWS, AND ONLY THE MIDDLE ONE SCROLLS. The top bar and the action bar
  * are fixed parts of the layout rather than floating over it, so nothing ever
@@ -39,6 +44,7 @@ export function SessionFrame({
   aside,
   about,
   scrollKey,
+  bleed = false,
   children,
 }: {
   t: Dictionary["session"];
@@ -58,9 +64,14 @@ export function SessionFrame({
   };
   /** Beside the progress: a clock, when the learner asked for one. */
   aside?: React.ReactNode;
-  /** Under the bar: what this sitting is about, which opens its choices. */
+  /** At the end of the bar: the button that opens what this sitting is and its choices. */
   about?: React.ReactNode;
   scrollKey?: string;
+  /**
+   * The children are a full-screen picture (`shared/ending.tsx`): no column, no
+   * padding, and the close button lies ON the picture instead of above it.
+   */
+  bleed?: boolean;
   children?: React.ReactNode;
 }) {
   useKeyboardViewport({ pin: true });
@@ -79,12 +90,12 @@ export function SessionFrame({
         ZOOM the page. A zoomed session screen is cut off on both sides and,
         being a fixed full-height layout, cannot be panned back — the report
         of 2026-11-25 (Android, after «Prüefe»). Pinch-zoom still works. */}
-    <div data-chrome="session" className="flex min-h-0 w-full flex-1 touch-manipulation flex-col">
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6">
+    <div data-chrome="session" className="relative flex min-h-0 w-full flex-1 touch-manipulation flex-col bg-sky">
+      <div className={`mx-auto flex w-full max-w-2xl items-center gap-3 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6 ${bleed ? "scene-ink absolute inset-x-0 top-0 z-10" : ""}`}>
         <CloseLink
           href={closeHref}
           aria-label={t.close}
-          className="grid size-11 shrink-0 place-items-center rounded-control text-fg-secondary transition-colors hover:bg-surface-raised hover:text-fg-primary"
+          className={`grid size-11 shrink-0 place-items-center rounded-control transition-colors hover:text-fg-primary ${bleed ? "bg-scrim/70 text-fg-primary backdrop-blur-sm" : "text-fg-secondary hover:bg-surface-raised"}`}
         >
           <CloseIcon />
         </CloseLink>
@@ -96,7 +107,7 @@ export function SessionFrame({
               aria-valuemin={0}
               aria-valuemax={progress.total}
               aria-valuenow={progress.done}
-              className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-border-subtle"
+              className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-border-subtle"
             >
               <div
                 className="h-full rounded-full bg-fg-primary transition-[width] duration-300 motion-reduce:transition-none"
@@ -113,8 +124,10 @@ export function SessionFrame({
         )}
         {!progress && <div className="flex-1" />}
         {aside}
+        {/* What this sitting is and its choices: one small button at the end
+            of the bar, not a row of its own above the question. */}
+        {about && !bleed && <div className="shrink-0">{about}</div>}
       </div>
-      {about && <div className="mx-auto w-full max-w-2xl px-4 pb-1 sm:px-6">{about}</div>}
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {/* On a tall phone a short question sat at the very top with half a
@@ -123,7 +136,7 @@ export function SessionFrame({
             to spare — a third of what is over 40rem — so the card sits lower
             and its answers nearer the hand. It depends on the screen alone,
             never on the question, so nothing moves when an answer is given. */}
-        <div className="mx-auto w-full max-w-2xl px-4 pb-8 pt-[max(0.5rem,calc((100dvh-40rem)/3))] sm:px-6 sm:pt-2">
+        <div className={bleed ? "bg-surface-page" : "mx-auto w-full max-w-2xl px-5 pb-8 pt-[max(1rem,calc((100dvh-40rem)/3))] sm:px-6 sm:pt-[max(1.5rem,calc((100dvh-44rem)/4))]"}>
           <ActionSlot.Provider value={slot}>{children}</ActionSlot.Provider>
         </div>
       </div>

@@ -34,7 +34,6 @@ import { bridgeAxes } from "../../variety/pack.ts";
 
 /** The kinds of move. Anything not in here is not offered. */
 export const MOVE_IDS = ["reply", "rephrase", "grammar"] as const;
-export type MoveId = (typeof MOVE_IDS)[number];
 
 /**
  * How a sendable line can be changed.
@@ -196,11 +195,6 @@ export function withReply(moves: NextMove[]): NextMove[] {
 export function moveKey(move: NextMove): string {
   if (move.id === "rephrase") return move.axis;
   return move.id;
-}
-
-/** A stable React key, since two grammar chips differ only by topic. */
-export function moveId(move: NextMove): string {
-  return move.id === "grammar" ? `grammar:${move.topic}` : moveKey(move);
 }
 
 /** The tone dials a suggestion can be labelled with — the first six axes. */

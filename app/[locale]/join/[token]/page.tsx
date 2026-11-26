@@ -6,8 +6,8 @@ import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { dbConfigured } from "@/lib/db";
 import { looksLikeToken } from "@/lib/domain/groups/invite";
-import { PageHeader, Section, Shell } from "../../_components/page-shell";
-import { JoinButton } from "../../_components/join-button";
+import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
+import { JoinButton } from "../../_components/groups/join-button";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";

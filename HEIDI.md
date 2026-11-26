@@ -475,11 +475,21 @@ production — the reply to somebody frightened at six in the morning is not a
 sentence you get to compose in Standard German first — and a rule that failed
 the honest pack is a rule nobody keeps.
 
-**Where it surfaces.** `/situations` and `/situations/<scene>`, under
-`reference` in the nav rather than `use`: the header test caps `use` at five
-because a sixth link there is the sideways-scrolling bar this repo already
-shipped once, and the DOING half of a situation is `/practice`, which every
-scene links into. Scene lines become practice items — `hear` lines only, same
+**Where it surfaces.** `/situations` is the list: the learner's own situations
+first, then each domain, one row per situation with where the learner stands
+in it (new, begun, followed, due again) and a run left half way pinned on top.
+`/situations/<scene>` is the opener of that situation's guided run — a
+photograph of the place, one sentence, how many lines and about how long, one
+button — and `/situations/<scene>/run` is the run itself, about five minutes,
+one thing per screen: each heard line alone with one question and then its
+German; two lines to build from their words and to say aloud (recorded, played
+back, never marked); the whole exchange once more without German; and an
+ending that says how many lines were followed and names ONE next situation
+with its reason (`lib/domain/situations/`). Every answer of a run goes into
+the same ledger as a practice answer. The reference list of a scene's lines is
+`/situations/<scene>/lines`, one quiet link from the opener. The endings of
+practice, the test and the warm-up hand on to a situation when one is the
+learner's next step. Scene lines also become practice items — `hear` lines only, same
 blanking rule as the grammar cloze, and a missed one traces back to the SCENE
 rather than to the topic, because the other nine lines are the context that
 makes it stick.
@@ -2029,8 +2039,17 @@ cannot be marked honestly here — this variety tolerates more than one order,
 and an item that calls a valid alternative wrong would be §6's failure in a new
 place, aimed at the one person who cannot detect it.
 
-**Built: progress on more than one device, certificates, and teams — all opt-in.**
-Off by default and offered only signed in. When a learner switches sync on,
+**Built: progress on more than one device, certificates, and teams.**
+Revised 2026-11-26: WITH AN ACCOUNT, PROGRESS FOLLOWS THE ACCOUNT. It was off
+until switched on in the settings, so a person who made an account to have
+their progress on two devices had an account that did not do that. Now the
+sign-in and sign-up screens say in one line what is stored with an account,
+and a browser that signs in after seeing it syncs; the personal page repeats
+the line with one tap to keep everything on this device only (which deletes
+that device's copy). A learner who was already signed in when the default
+changed never saw the line and is asked once, not switched. Signed out,
+nothing is ever sent (`SyncSetting` in `lib/domain/progress/sync.ts`).
+With sync on,
 each device keeps only what it observed and the server keeps each device's
 record apart; pages show the sum (for the question schedule, the newest
 answer per question), so nothing is counted twice
@@ -2039,9 +2058,39 @@ button deletes all of it. A certificate is issued by the SERVER from the synced
 record, by the same rule the situation page shows (`strengthOf`, only at
 "sure"), and its public page carries no name. In a team, each member decides
 whether the organiser sees their standing per situation — never which lines or
-answers (`lib/domain/teams/overview.ts`). The default of §2 stands: without
-those switches, nothing about what a person cannot understand leaves their
-browser.
+answers (`lib/domain/teams/overview.ts`). Without an account, nothing about
+what a person cannot understand leaves their browser; with one, it is kept
+under that account and nowhere else, and one tap takes it back.
+
+**Built: a learner profile, and a personal page that answers three questions.**
+The profile is ONE model and almost none of it is stored: it is a view over
+the stores that already held each answer (German level, weekly rhythm,
+situations, difficulty, the warm-up's starting point, the reminder switch),
+plus the one thing that had no home, the reason for learning
+(`lib/domain/profile/profile.ts`; which scenes serve which reason is declared
+in the situation packs). «Dein Profil einrichten» asks one question per
+screen, every one skippable, and opens by itself once, after a newcomer's
+first finished sitting, never before it. The personal page answers «Was mache
+ich heute?», «Wo stehe ich?» (counts of the material: situations, words,
+grammar topics, lessons, takes; never a figure about the person, §8) and
+«Nutze ich Heidi gut?»: the last four weeks against the learner's OWN goal and
+exactly one observation with one action, chosen by the ordered rule set in
+`lib/domain/profile/usage.ts`. For that the streak keeps, per finished week of
+the last four, a day count and the goal it had; still never a date.
+
+**Built: interests lead the listening.** The profile asks one more question,
+«Was interessiert dich?» (several answers, none required), and its nine
+choices are names for the topics every row of the listening register already
+carried (`lib/listening/interests.ts`; a test holds that every row answers to
+an interest and every interest has rows that can be followed). The listening
+page then opens with the rows that fit, each saying which choice it is there
+for, and «Nutze ich Heidi gut?» names one of them when the thing to do is
+listen. Rows whose lessons can ask about details come first (publisher
+captions, or Standard German a recogniser reads faithfully; `expectedScope`
+in `lib/channels/policy.ts`), at most one of them Standard German; a row that
+supports only the question about the whole says so. The choice is made in the
+browser: the page stays cached and the same for everyone. There is no
+«Fussball»: the register has sport as a whole.
 
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
@@ -2057,7 +2106,8 @@ when a table with a person column is missing from it, so a new feature cannot
 forget.
 
 **Built: one reminder, opt-in, and quiet.** Off until the learner turns it on in
-the settings, and offered only with progress sync on, because the server can
+the profile, never once this week has reached their own weekly goal, and
+offered only with progress sync on, because the server can
 read what is due only from a device that syncs. It is one email in the evening
 (18:00 in the learner's own time zone, read from the browser when they switch
 it on), and `lib/mail/reminder-policy.ts` errs toward silence: a verified

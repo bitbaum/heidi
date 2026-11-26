@@ -3,6 +3,8 @@ import { db } from "../../db/index.ts";
 import { groupMembers, groupMessages, studyGroups } from "../../db/schema.ts";
 import { newInviteToken } from "./invite.ts";
 import type { GroupMember, GroupMessage, StudyGroup } from "./types.ts";
+import { mayInvite } from "./rules.ts";
+import { UUID } from "../../http/ids.ts";
 
 /**
  * Every query a group needs, and nothing else.
@@ -76,6 +78,22 @@ export async function groupsFor(actorId: string): Promise<Array<StudyGroup & { m
     createdAt: iso(r.createdAt),
     memberCount: Number(r.memberCount),
   }));
+}
+
+/**
+ * The group, for its ORGANISER only: null for an id that is not one, a group
+ * that does not exist, and a caller who did not open it. The routes answer
+ * all three with the same 404: there is nothing here for a non-organiser, and
+ * confirming that the group exists is not a courtesy they need.
+ *
+ * Written out in both organiser routes (the invite link and the team); the
+ * rule about who may see a group's key must not have two versions.
+ */
+export async function organiserGroup(id: string, actorId: string): Promise<StudyGroup | null> {
+  if (!UUID.test(id)) return null;
+  const group = await groupById(id);
+  if (!group || !mayInvite(group.createdBy, actorId)) return null;
+  return group;
 }
 
 /** The group itself, with no permission implied. */

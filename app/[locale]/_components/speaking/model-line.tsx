@@ -4,8 +4,8 @@ import type { Dictionary } from "@/lib/i18n";
 import { DISPLAY } from "@/lib/variety/display";
 import type { SpokenVarietyId } from "@/lib/domain/speaking/varieties";
 import type { SpeakingTask } from "@/lib/domain/speaking/tasks";
-import { useSpeech } from "../use-speech";
-import { useVoiceSettings } from "../use-voice-settings";
+import { useSpeech } from "../voice/use-speech";
+import { useVoiceSettings } from "../voice/use-voice-settings";
 
 type T = Dictionary["speaking"];
 

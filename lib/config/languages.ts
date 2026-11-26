@@ -36,7 +36,6 @@ export const SWISS_LANGUAGES = [
   { id: "rm", tag: "rm", endonym: "Rumantsch", status: "planned" },
 ] as const satisfies readonly SwissLanguage[];
 
-export type SwissLanguageId = (typeof SWISS_LANGUAGES)[number]["id"];
 
 /** The ones a person can ask to be told about: everything not yet taught. */
 export const PLANNED_LANGUAGES = SWISS_LANGUAGES.filter((l) => l.status === "planned");

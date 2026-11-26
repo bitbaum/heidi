@@ -11,18 +11,20 @@ import { sittingQuery } from "@/lib/domain/practice/sitting";
 import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
 import { scopeName } from "./scope-name";
-import { BandHeader, Shell } from "../_components/page-shell";
-import { MeaningQuestion } from "../_components/meaning";
-import { FocusPanel } from "../_components/focus-panel";
-import { PracticeChooser } from "../_components/practice-chooser";
+import { Shell } from "../_components/shell/page-shell";
+import { Scene, leadParts } from "../_components/shared/scene";
+import { MeaningQuestion } from "../_components/shared/meaning";
+import { FocusPanel } from "../_components/dashboard/focus-panel";
+import { PracticeChooser } from "../_components/practice/practice-chooser";
 import { StartCard } from "../_components/session/start-card";
 import { DifficultyControl } from "../_components/session/difficulty";
 import { CourseProgress } from "../_components/session/course-progress";
-import { StreakLine } from "../_components/streak-card";
-import { WarmupInvite } from "../_components/warmup-invite";
-import { MySituations } from "../_components/my-situations";
-import { situationDomains } from "../_components/situation-domains";
+import { StreakLine } from "../_components/practice/streak-card";
+import { WarmupInvite } from "../_components/warmup/warmup-invite";
+import { SituationList } from "../_components/situations/situation-list";
+import { situationKit } from "../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
+import { PRACTICE_PHOTOS } from "@/lib/config/photos";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
 
@@ -104,48 +106,68 @@ export default async function PracticePage({
    * would drop somebody into a blank session with no explanation.
    */
   const empty = items.length === 0;
+  const [leadFirst, leadRest] = leadParts(t.lead);
 
   return (
+    <>
+      {/*
+        THE START IS THE FIRST SCREEN: one place, the page's name, one line
+        and the button that starts a sitting.
+
+        It was under the header, a streak line, a seventeen-tile form and two
+        rows of options; then it was the last thing in a card that held all of
+        them. Now the button stands alone on the picture (`shared/scene.tsx`),
+        and what tailors a sitting — practise or test, how, how hard — is the
+        first thing under it, for the learner who wants to change it.
+      */}
+      <Scene
+        light={PRACTICE_PHOTOS.light}
+        dark={PRACTICE_PHOTOS.dark}
+        photos={dict.photos}
+        creditHref={`${href(locale, "impressum")}#photos`}
+        kicker={<StreakLine t={dict.streak} locale={locale} />}
+        title={t.title}
+        // The subject of a scoped sitting, named: a drill that has silently
+        // been narrowed is worse than one that has not.
+        lead={scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}
+        position={PRACTICE_PHOTOS.position}
+      >
+        {/* The questions are on the session screen, not on this page — see
+            `session/frame.tsx`. This is the button the chooser configures. */}
+        {empty ? (
+          <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
+        ) : (
+          <StartCard
+            scope={scope}
+            mode={mode}
+            flow={flow}
+            t={t}
+            sessionT={dict.session}
+            locale={locale}
+            ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
+          />
+        )}
+      </Scene>
+
     <Shell>
-      <BandHeader title={t.title} lead={t.lead} tone="sky" />
-
       <div className="pb-2">
-        {/*
-          THE START, FIRST, IN ONE CARD.
-
-          It was under the header, a streak line, a seventeen-tile form and two
-          rows of options: on a phone the button this page exists for was on
-          the second screen, below three other buttons that also start a
-          sitting. Now the card holds what a sitting is (practise or test, and
-          how) and the button that starts it, and it is the first thing under
-          the title. Everything that tailors or explains comes after.
-        */}
-        <section aria-label={t.title} className="card-lift relative z-10 -mt-2 mb-8 p-5 sm:p-6">
-          <div className="mb-5">
-            <StreakLine t={dict.streak} locale={locale} />
-          </div>
-          {/* The subject of a scoped sitting, named, with the door back to
-              everything. A drill that has silently been narrowed is worse than
-              one that has not: the learner cannot tell whether the pool is small
-              or the product is broken. */}
-          {scope.kind !== "all" && (
-            <p className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control bg-surface-raised px-4 py-3 text-sm text-fg-secondary">
-              <span>{fill(t.scopedTo, { what: named })}</span>
-              <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
-                {t.scopeAll}
-              </Link>
-            </p>
+        <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
+          {scope.kind !== "all" ? (
+            <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
+              {t.scopeAll}
+            </Link>
+          ) : (
+            leadRest && <p className="mb-0 max-w-measure text-lead leading-relaxed text-fg-secondary">{leadRest}</p>
           )}
 
-          {/* What kind of sitting this is. Above the button rather than behind
-              a settings link, because it changes every question that follows. */}
+          {/* What kind of sitting this is: it changes every question that
+              follows, so it is the first thing under the start. */}
           <PracticeChooser
             mode={mode}
             flow={flow}
             scope={scope}
             t={t}
             locale={locale}
-            className="mb-6"
             available={{
               modes: MODES.filter((m) => itemsFor(pool, m, "practice").length > 0),
               test: testable(pool),
@@ -155,23 +177,7 @@ export default async function PracticePage({
           {/* How hard, in one row of three — the learner's own lever, kept
               per course in this browser. A test is not levelled: it asks what
               it asks. */}
-          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} className="mb-6" />}
-
-          {/* The questions are on the session screen, not on this page — see
-              `session/frame.tsx`. This is the button the chooser configures. */}
-          {empty ? (
-            <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
-          ) : (
-            <StartCard
-              scope={scope}
-              mode={mode}
-              flow={flow}
-              t={t}
-              sessionT={dict.session}
-              locale={locale}
-              ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
-            />
-          )}
+          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} />}
         </section>
 
         {/* How far through the course, from the learner's own answers. */}
@@ -182,12 +188,20 @@ export default async function PracticePage({
             language without glosses, or once it has been answered. */}
         <MeaningQuestion t={dict.meaning} />
 
-        {/* The learner's own situations, chosen or to choose — the one place a
-            signed-out learner can tell Heidi what they need it for. After the
-            start: it tailors the sitting, it is not a gate in front of it. */}
+        {/* The learner's own situations, as the rows every list of them is
+            (`SituationList`): each opens its guided run. It was twenty chips
+            to tick; which situations are theirs is a row of the profile. */}
         {scope.kind === "all" && (
-          <div className="mb-6">
-            <MySituations t={dict.mySituations} domains={situationDomains(locale)} />
+          <div className="mb-10 border-t border-border-subtle pt-10">
+            <SituationList
+              kit={situationKit(locale)}
+              variant="yours"
+              fallbackTitle={dict.nav.situations}
+              linesLabel={dict.situations.linesLabel}
+              allLabel={dict.shell.courseOpen}
+              changeHref={href(locale, "profile")}
+              changeLabel={dict.mySituations.change}
+            />
           </div>
         )}
         {scope.kind === "all" && <WarmupInvite t={dict.warmup} locale={locale} variant="line" />}
@@ -205,49 +219,22 @@ export default async function PracticePage({
         )}
       </div>
 
-      {/*
-        WHY IT IS BUILT LIKE THIS, with the papers, on the page it describes.
-
-        Not on `/method`, and that is the decision worth recording. A method
-        page is read by somebody deciding whether to trust the product; this is
-        read by somebody who has just been told they got something wrong and is
-        wondering whether the thing that told them knows what it is doing. The
-        claim belongs where the doubt is.
-
-        Every row names its source and links to it, so a reader can check the
-        number rather than take it. Where the literature gives a direction and
-        not a number — how far ahead a missed item should come back — the row
-        says the number is ours. A cited estimate presented as a finding is the
-        same defect as an uncited claim, one step better disguised.
-      */}
-      <section aria-labelledby="why" className="mt-14 border-t border-border-subtle pt-10">
-        {/*
-          FOLDED SHUT, and that is a fix rather than a demotion.
-
-          This section is four research claims with citations, and it made the
-          practice page 4,800 pixels tall on a phone — so the questions, which
-          are the reason anybody opened it, sat in the first fifth of a page
-          that then scrolled for another four screens of prose. "Hard to
-          navigate long pages like this" was the report, and it was right.
-
-          `<details>` rather than a toggle with state: it opens without
-          JavaScript, it is in the tab order and announced as expandable for
-          free, and the browser's own find-in-page opens it to show a match.
-          Nothing is hidden from a reader who wants it, and nothing is in the
-          way of a reader who does not. The claims still live on the page they
-          describe — see the note below — they are simply folded.
-        */}
-        <details className="group">
-          <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4">
-            <h2
-              id="why"
-              className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
-            >
+      {/* WHY IT IS BUILT LIKE THIS, with the papers, on the page it describes:
+          the claim belongs where the doubt is. Every row names its source and
+          links to it; where the literature gives a direction and not a number,
+          the row says the number is ours. */}
+      <section aria-labelledby="why" className="mt-14">
+        {/* FOLDED SHUT (`<details>`: it opens without JavaScript and
+            find-in-page opens it), as the same closed row as «Mehr» on the
+            personal page. Open, it made this page 4,800 pixels on a phone. */}
+        <details className="group border-y border-border-subtle">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+            <h2 id="why" className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
               {t.whyTitle}
             </h2>
-            <span aria-hidden="true" className="font-mono text-caption text-fg-muted transition-transform group-open:rotate-90">
-              →
-            </span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
+              <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </summary>
 
         <p className="mb-8 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.whyLead}</p>
@@ -281,13 +268,14 @@ export default async function PracticePage({
         >
           {t.whyMore} →
         </Link>
+        <div className="pb-8" />
         </details>
       </section>
 
       {/* Where the answers are explained, for somebody who arrived here first.
           A drill links to the specific topic it came from; these two are the
           general way back into reading rather than answering. */}
-      <nav aria-label={t.title} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-border-subtle pt-6">
+      <nav aria-label={t.title} className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
         <Link
           href={href(locale, "grammar")}
           className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
@@ -302,5 +290,6 @@ export default async function PracticePage({
         </Link>
       </nav>
     </Shell>
+    </>
   );
 }

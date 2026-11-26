@@ -102,7 +102,7 @@ export function WordPick({
           document.getSelection()?.removeAllRanges();
           setPicked(null);
         }}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-border-strong bg-surface-page px-3 text-sm font-medium text-fg-primary shadow-sm hover:border-accent"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border-strong bg-surface-page px-3 text-sm font-medium text-fg-primary shadow-sm hover:border-accent"
       >
         {t.exampleUnderstand}
       </button>

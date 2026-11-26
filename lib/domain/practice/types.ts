@@ -404,6 +404,16 @@ export type PickItem = {
   bridge: string;
   options: readonly string[];
   answer: number;
+  /**
+   * The scene the sentence is a line of, when it is one.
+   *
+   * The item is about a WORD (`source`), so nothing else on it says where the
+   * sentence came from — and a sitting on one scene asks the words said in it.
+   * Without this, "practise the handover" asked «nöd» inside «Händ Sie s ____
+   * chliiner?», a line from the till. `sittingPool` reads it to keep a scene's
+   * sitting to the scene's own lines.
+   */
+  scene?: string;
   source: ItemSource;
 };
 

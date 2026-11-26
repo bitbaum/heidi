@@ -2,10 +2,9 @@ import { caller } from "../../../../../lib/domain/speaking/session.ts";
 import { mayAttend, mayEditRound } from "../../../../../lib/domain/speaking/rules.ts";
 import { attend, cancelRound, hostOf, roundById, unattend } from "../../../../../lib/domain/speaking/store.ts";
 import { allow, speakingWrite, tooMany } from "../../../../../lib/domain/limits.ts";
+import { UUID } from "../../../../../lib/http/ids.ts";
 
 export const dynamic = "force-dynamic";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * One round: coming, not coming, and calling it off.

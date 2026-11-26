@@ -6,8 +6,8 @@ import { href } from "@/lib/i18n/routes";
 import { ROADMAP } from "@/lib/config/roadmap";
 import { sectorLocale } from "@/lib/config/sectors";
 import { RoadmapDocument } from "@bitbaum/bip-kit/react";
-import { PageHeader, Shell } from "../_components/page-shell";
-import { OtherLanguage } from "../_components/other-language";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { OtherLanguage } from "../_components/shared/other-language";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({

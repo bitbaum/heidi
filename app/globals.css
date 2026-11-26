@@ -111,7 +111,7 @@
    * the product's own name fits on the narrowest phone and still opens the
    * page at a size nothing else on it reaches.
    */
-  --text-hero: clamp(1.75rem, 8.8vw, 4.25rem);
+  --text-hero: clamp(1.75rem, 8.8vw, 5rem);
   /*
    * The eyebrow / label size, which was `text-[11px]` and `text-[10px]`
    * scattered across three dozen components.
@@ -440,6 +440,179 @@
  */
 @utility photo-fade {
   background-image: linear-gradient(to bottom, transparent, var(--color-surface-sky));
+}
+
+/*
+ * THE TYPE SCALE, AS ROLES. One headline per screen, and everything else
+ * clearly smaller.
+ *
+ * Every page set its own title — `text-title font-semibold` here,
+ * `font-extrabold leading-[1.05]` there — and section headings were close
+ * enough in size to the title that a screen had no first thing. Three roles,
+ * written once:
+ *
+ *   headline   the one line a screen opens with — with `text-hero` on a
+ *              scene, `text-title` on a page of prose
+ *   subhead    the name of a section under it
+ *   kicker     the small mono label above either
+ *
+ * The family sans, heavy and set close, like the headlines of the sister
+ * sites. Body text stays at its own size; nothing between a subhead and the
+ * headline exists.
+ */
+@utility headline {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-fg-primary);
+  text-wrap: balance;
+}
+@utility subhead {
+  font-family: var(--font-heading);
+  font-size: var(--text-section);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-fg-primary);
+}
+@utility kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-fg-muted);
+}
+
+/*
+ * A SCENE: the photograph a main page opens with (`shared/scene.tsx`).
+ *
+ * The picture is the page — edge to edge, as tall as the screen under the
+ * header — and the words stand ON it, at its foot.
+ *
+ * WHITE ON A SHADE, IN BOTH THEMES. The first version veiled the picture with
+ * the page's own colour, so by day the words were black on white: legible,
+ * and the photograph under a white veil looked like a picture left in the
+ * sun. A photograph is dark where it needs to be read, so the scene carries
+ * its own ink: `scene-ink` re-points the handful of tokens its contents use
+ * (text, the action, a border) at white, and `scene-scrim` is black, clear
+ * over the upper part of the picture and deep where the words are. The day
+ * picture and the night picture differ; the hierarchy on them does not.
+ *
+ * The numbers are for the worst case, a WHITE picture: under 72% black the
+ * muted grey still reads at 5.9:1 and the white at 9:1. The shade (`scene-foot`) reaches that
+ * above the first line of text and only deepens below it, so the contrast is
+ * the scrim's, whatever a photographer found on the day.
+ */
+@utility scene-ink {
+  --color-fg-primary: var(--primitive-white);
+  --color-fg-secondary: #ededed;
+  --color-fg-muted: #cfcfcf;
+  --color-action: var(--primitive-white);
+  --color-on-action: var(--primitive-black);
+  --color-border-subtle: rgb(255 255 255 / 0.28);
+  --color-border-strong: var(--primitive-white);
+  --color-link: var(--primitive-white);
+  color: var(--primitive-white);
+}
+@utility scene-scrim {
+  background-image: linear-gradient(to bottom, rgb(13 13 13 / 0.16) 0%, rgb(13 13 13 / 0) 20%, rgb(13 13 13 / 0) 100%);
+}
+/* The shade belongs to the WORDS, not to the picture: it is the ground of
+   the block they stand in, and that block opens with 7rem of nothing over
+   which the shade arrives. However many lines a language needs, the first of
+   them starts where the shade is already at full depth. */
+@utility scene-foot {
+  background-image: linear-gradient(
+    to bottom,
+    rgb(13 13 13 / 0) 0,
+    rgb(13 13 13 / 0.4) 3.5rem,
+    rgb(13 13 13 / 0.72) 7rem,
+    rgb(13 13 13 / 0.84) 100%
+  );
+}
+/*
+ * ON A WIDE SCREEN THE SHADE IS ONLY WHERE THE WORDS ARE. A scene's words are
+ * a column at the left of a 72rem shell; shading the full width behind them
+ * put three quarters of a 1280px photograph under black. From 80rem the
+ * shade is `scene-shade`, a layer behind the words (so its mask does not
+ * touch them): full depth from the left edge to 64% of the width — the
+ * headline is 16ch of at most 5rem and ends before that at every width from
+ * 80rem up (`scene-words` holds their column to it) — then clear by 92%,
+ * and arriving from above over 5rem.
+ * Under the words it is never lighter than 74% black: on a WHITE picture the
+ * muted grey still reads at 6.3:1 and the white at 9.7:1.
+ */
+@utility scene-foot-side {
+  background-image: linear-gradient(
+    to bottom,
+    rgb(13 13 13 / 0) 0,
+    rgb(13 13 13 / 0.4) 3.5rem,
+    rgb(13 13 13 / 0.72) 7rem,
+    rgb(13 13 13 / 0.84) 100%
+  );
+  @media (width >= 80rem) {
+    background-image: none;
+  }
+}
+@utility scene-shade {
+  display: none;
+  @media (width >= 80rem) {
+    display: block;
+    background-image: linear-gradient(to right, rgb(13 13 13 / 0.84) 0, rgb(13 13 13 / 0.74) 64%, rgb(13 13 13 / 0) 92%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.55) 2.5rem, black 5rem);
+  }
+}
+/* The words keep to the part the shade covers at full depth: their column
+   ends at 64% of the window, wherever the 72rem shell puts its left edge, so
+   a long headline wraps there instead of running out over the bare picture. */
+@utility scene-words {
+  @media (width >= 80rem) {
+    max-width: calc(64vw - max(2rem, (100vw - 72rem) / 2 + 2rem));
+  }
+}
+/* On a phone the bar of the dock lies on the last 3rem of the screen: the
+   scene ends above it, so its button is never under the bar. */
+@utility scene-full {
+  min-height: max(30rem, calc(100svh - var(--header-height) - var(--dock-height, 3rem)));
+  @media (width >= 40rem) {
+    min-height: max(34rem, calc(100svh - var(--header-height)));
+  }
+}
+/* The calmer opener of a tool page: the place is there, the work is on the
+   same screen. */
+@utility scene-calm {
+  min-height: clamp(14rem, 34svh, 22rem);
+}
+
+/*
+ * QUIET MOTION, and none for a reader who asked for less.
+ *
+ * A scene's picture settles (it comes up out of the dark, and its colour
+ * with it — never larger than its box, so nothing overflows mid-way), its
+ * words rise once, and a section below lifts into place as it enters the
+ * screen. The last is a scroll-driven animation, so it needs no script and
+ * runs only where the browser has it; everywhere else the section is simply
+ * there. The resting state is the finished state in every case.
+ */
+@keyframes scene-settle {
+  from { opacity: 0.5; filter: saturate(0.6); }
+  to { opacity: 1; filter: saturate(1); }
+}
+@keyframes rise-in {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-settle { animation: scene-settle 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .scene-rise { animation: rise-in 700ms 80ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
 }
 
 /*

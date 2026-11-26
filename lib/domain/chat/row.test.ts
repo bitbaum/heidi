@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answerRow, MAX_ROW, type RowItem } from "./row.ts";
+import { answerRow, MAX_ROW, ownRowItems, type RowItem, type RowWords } from "./row.ts";
 
 const send = (label: string, say = label): RowItem => ({ kind: "send", label, say });
 const grammar: RowItem = { kind: "link", label: "Grammatik", href: "/de/grammatik/ch" };
@@ -53,4 +53,54 @@ test("no replies: the app's own items alone, still capped", () => {
 
 test("a blank label is not a button", () => {
   assert.deepEqual(answerRow(["  "], [send("")]), []);
+});
+
+// ---------------------------------------------------------------------------
+// The answer's own buttons
+// ---------------------------------------------------------------------------
+
+const WORDS: RowWords = {
+  moves: {
+    title: "What now?",
+    reply: { label: "Write a reply", say: "How do I reply to this?" },
+    grammar: { label: "The grammar behind it", say: "Explain the grammar." },
+    shorter: { label: "Shorter", say: "Say that more briefly." },
+  },
+  learn: {
+    breakdownLabel: "Word by word",
+    breakdown: "Explain «{text}» word by word.",
+    similarLabel: "Similar",
+    similar: "What is similar to «{word}»?",
+  },
+};
+const fillIn = (template: string, values: Record<string, string>) => template.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
+const noGrammar = () => null;
+
+test("a move becomes a button with our wording, never the model's", () => {
+  const own = ownRowItems([{ id: "reply" }, { id: "rephrase", axis: "shorter" }], [], WORDS, noGrammar, fillIn);
+  assert.deepEqual(own, [
+    { kind: "send", label: "Write a reply", say: "How do I reply to this?" },
+    { kind: "send", label: "Shorter", say: "Say that more briefly." },
+  ]);
+});
+
+test("grammar navigates, and only to a topic that has a page", () => {
+  const to = (topic: string) => (topic === "no-preterite" ? "/en/grammar/no-preterite" : null);
+  const own = ownRowItems([{ id: "grammar", topic: "no-preterite" }, { id: "grammar", topic: "invented" }], [], WORDS, to, fillIn);
+  assert.deepEqual(own, [{ kind: "link", label: "The grammar behind it", href: "/en/grammar/no-preterite" }]);
+  assert.deepEqual(ownRowItems([{ id: "grammar", topic: "no-preterite" }], [], WORDS, noGrammar, fillIn), []);
+});
+
+test("a move or a learn chip without wording is no button; the row's title is not a move", () => {
+  assert.deepEqual(ownRowItems([{ id: "rephrase", axis: "title" }, { id: "rephrase", axis: "unknown" }], [], WORDS, noGrammar, fillIn), []);
+  assert.deepEqual(ownRowItems([], [{ id: "story", word: "Velo" }], WORDS, noGrammar, fillIn), []);
+});
+
+test("a learn chip sends the sentence with the answer's own word in it, after the moves", () => {
+  const own = ownRowItems([{ id: "reply" }], [{ id: "breakdown", text: "Wie gaht's?" }, { id: "similar", word: "Velo" }], WORDS, noGrammar, fillIn);
+  assert.deepEqual(own.map((i) => (i.kind === "send" ? i.say : i.href)), [
+    "How do I reply to this?",
+    "Explain «Wie gaht's?» word by word.",
+    "What is similar to «Velo»?",
+  ]);
 });

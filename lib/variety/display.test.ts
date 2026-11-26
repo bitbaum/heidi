@@ -137,6 +137,10 @@ test("the projection carries no English name for anything", () => {
       "endonym",
       "family",
       "fillers",
+      // One id from the closed list of skills (`learner.priority[0]`): read by
+      // a rule, never printed. The words a reader sees for it are in the
+      // dictionaries.
+      "frontDoor",
       "grammar",
       "orthography",
       "practice",

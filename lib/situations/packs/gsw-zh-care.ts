@@ -65,6 +65,8 @@ export const CARE: SituationPack = {
        * switch to Standard German. §2's trap, in its purest form.
        */
       id: "handover",
+      reasons: ["care"],
+      beats: [10],
       phrases: [
         { target: "Si hät d Nacht guet gschlaafe.", bridge: "Sie hat die Nacht gut geschlafen.", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
         { target: "Er isch am Morge scho wach gsi.", bridge: "Er war am Morgen schon wach.", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
@@ -103,6 +105,8 @@ export const CARE: SituationPack = {
        * switch of person.
        */
       id: "morning-care",
+      reasons: ["care"],
+      beats: [10],
       phrases: [
         { target: "Guete Morge, sind Sie scho wach?", bridge: "Guten Morgen, sind Sie schon wach?", direction: "say", source: "idiotikon" },
         { target: "Chömed Sie, ich hilf Ihne uf.", bridge: "Kommen Sie, ich helfe Ihnen auf.", direction: "say", source: "idiotikon" },
@@ -139,6 +143,8 @@ export const CARE: SituationPack = {
        * are the sentences in which the subject arrives.
        */
       id: "pain",
+      reasons: ["care"],
+      beats: [10],
       phrases: [
         { target: "Wo tuet s weh?", bridge: "Wo tut es weh?", direction: "say", source: "idiotikon" },
         { target: "Mir tuet de Chopf weh.", bridge: "Mir tut der Kopf weh.", direction: "hear", grammar: "articles", source: "idiotikon" },
@@ -172,6 +178,8 @@ export const CARE: SituationPack = {
        * they arrive in.
        */
       id: "meals",
+      reasons: ["care"],
+      beats: [10],
       phrases: [
         { target: "Händ Sie Hunger?", bridge: "Haben Sie Hunger?", direction: "say", source: "idiotikon" },
         { target: "Hüt git s Poulet mit Rüebli.", bridge: "Heute gibt es Poulet mit Karotten.", direction: "say", source: "idiotikon" },
@@ -207,6 +215,8 @@ export const CARE: SituationPack = {
        * marking the replies `say`.
        */
       id: "evening-unrest",
+      reasons: ["care"],
+      beats: [10],
       phrases: [
         { target: "Ich wott hei.", bridge: "Ich will nach Hause.", direction: "hear", source: "idiotikon" },
         { target: "Wo isch mini Mueter?", bridge: "Wo ist meine Mutter?", direction: "hear", source: "idiotikon" },
@@ -239,6 +249,8 @@ export const CARE: SituationPack = {
        * Standard German for long — she is not there to accommodate staff.
        */
       id: "visitors",
+      reasons: ["care"],
+      beats: [10],
       phrases: [
         { target: "Grüezi, chömed Sie doch ine.", bridge: "Guten Tag, kommen Sie doch herein.", direction: "say", source: "idiotikon" },
         { target: "Sind Sie d Tochter vom Herr Meier?", bridge: "Sind Sie die Tochter von Herrn Meier?", direction: "say", grammar: "articles", source: "idiotikon" },

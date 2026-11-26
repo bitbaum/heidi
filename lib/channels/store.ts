@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "../db/index.ts";
 import { channelFollows, channelVideos, channels, pushSubscriptions } from "../db/schema.ts";
 import { VARIETY } from "../variety/active.ts";
@@ -259,16 +259,6 @@ export async function followersOf(channelId: string): Promise<Follower[]> {
 export async function markNotified(videoIds: readonly string[], at: Date): Promise<void> {
   if (videoIds.length === 0) return;
   await db.update(channelVideos).set({ notifiedAt: at }).where(and(inArray(channelVideos.id, [...videoIds]), isNull(channelVideos.notifiedAt)));
-}
-
-/** Items newer than `since`, for the page's "new since you were here" line. */
-export async function countNewSince(actorId: string, since: Date): Promise<number> {
-  const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(channelFollows)
-    .innerJoin(channelVideos, eq(channelVideos.channelId, channelFollows.channelId))
-    .where(and(eq(channelFollows.actorId, actorId), gt(channelVideos.publishedAt, since)));
-  return Number(row?.n ?? 0);
 }
 
 // ─── Push subscriptions ──────────────────────────────────────────────────

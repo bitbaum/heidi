@@ -1,13 +1,12 @@
 "use client";
 
-import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
 import { useState } from "react";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { presented } from "@/lib/domain/practice/present";
 import { seeded } from "@/lib/domain/practice/random";
 import { VIEWS } from "./registry";
-import { readModelView } from "../sync-stores";
+import { useExerciseWords } from "./words";
+import { readModelView } from "../sync/sync-stores";
 
 /**
  * One question, framed — whichever kind it is and whichever sitting it is in.
@@ -25,27 +24,16 @@ import { readModelView } from "../sync-stores";
  */
 export function QuestionCard({
   item,
-  t,
-  grammarT,
-  situationsT,
-  vocabularyT,
-  learnT,
-  locale,
   reveal,
   onAnswer,
   onRecall,
 }: {
   item: PracticeItem;
-  t: Dictionary["practice"];
-  grammarT: Dictionary["grammar"];
-  situationsT: Dictionary["situations"];
-  vocabularyT: Dictionary["vocabulary"];
-  learnT: Dictionary["chat"]["learn"];
-  locale: Locale;
   reveal: "now" | "later";
   onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string) => void;
   onRecall: (id: string, prompt: string, knew: boolean) => void;
 }) {
+  const { t } = useExerciseWords();
   const View = VIEWS[item.kind];
   // A fresh layout each time this question is shown (`present.ts`): options,
   // banks and matching columns move, so a returning question is answered by
@@ -75,8 +63,12 @@ export function QuestionCard({
           : t.ask[item.kind];
 
   return (
-    <div className="mt-3 rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
-      <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{ask}</p>
+    <div data-question>
+      {/* No box: during an exercise the question is the screen. What is asked
+          is one small line — a sentence in sentence case, which fits a phone
+          where the wide capitals of a label ran to two lines — and the words
+          asked about are the one large thing. */}
+      <p className="mb-0 text-sm font-medium leading-snug text-fg-secondary">{ask}</p>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
           it, React reuses the instance when two consecutive items share a
@@ -85,9 +77,6 @@ export function QuestionCard({
       <View
         key={item.id}
         item={shown}
-        t={t}
-        grammarT={grammarT} situationsT={situationsT} vocabularyT={vocabularyT} learnT={learnT}
-        locale={locale}
         reveal={reveal}
         onAnswer={(outcome, chose) => onAnswer(item.id, outcome, chose)}
         onRecall={(prompt, knew) => onRecall(item.id, prompt, knew)}
