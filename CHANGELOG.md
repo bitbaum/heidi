@@ -21,6 +21,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-26 (4)
+
+- Dialect check: «welche», «welcher», «welches», «vermeiden», «machen», «gemacht», «zwischen», «keine», «keinen» are now recognised as Standard German in a Zurich line, so Heidi is asked again instead of passing them as clean. Found in a live translation («Welche Instanz …»). Heidi's own Zurich copy had one of them («keine isch gänderet», now «keini»).
+- Translate: the model is told to keep the meaning exact rather than swap in a dialect word that only sounds right («verzichte» for "avoid"), and is reminded of the pack's own Standard-German traps.
+- A suggestion that only repeats the translation word for word is no longer shown under it.
+
 ## 2026-11-26 (3)
 
 - Chat: two pills in the message box, «Übersetzen» and «Gespräch», one tap apart. On Translate, Heidi carries exactly what was written into Züridütsch (or out of it) and never answers it or declines it for its topic. Reported from a phone: four sentences about tariffs, pasted to be translated, were declined as "political analysis".

@@ -151,6 +151,27 @@ export function withoutEchoedGlosses(answer: Answer, latest: string): Answer {
   return glosses.length === answer.glosses.length ? answer : { ...answer, glosses };
 }
 
+/**
+ * A suggestion that is the dialect line again, word for word, offers nothing:
+ * it was shown twice under one translation on 2026-11-26. Dropped, compared
+ * without case, spacing or final punctuation.
+ */
+export function withoutRepeatedLine(answer: Answer): Answer {
+  if (!answer.dialect) return answer;
+  const same = (s: string) => s.toLowerCase().replace(/[\s.!?…]+/g, " ").trim();
+  const line = same(answer.dialect);
+  const suggestions = answer.suggestions.filter((s) => same(s.text) !== line);
+  return suggestions.length === answer.suggestions.length ? answer : { ...answer, suggestions };
+}
+
+/** The pack's own «standard → variety» pairs, a handful, for the translate instruction. */
+function leakReminders(): string[] {
+  return (VARIETY.leaks ?? [])
+    .filter((rule) => typeof rule.match === "string" && rule.suggest)
+    .slice(0, 12)
+    .map((rule) => `${String(rule.match)} → ${rule.suggest}`);
+}
+
 export type RespondResult =
   | { status: "answered"; answer: Answer }
   | { status: "silent"; reason: string }
@@ -239,7 +260,7 @@ export async function respondInThread(args: {
    * was signed by a text model that cannot see.
    */
   let served = "";
-  const translating = intent === "translate" ? translateInstruction(VARIETY.name, explainIn) : "";
+  const translating = intent === "translate" ? translateInstruction(VARIETY.name, explainIn, leakReminders()) : "";
   const started = Date.now();
 
   const ask = (extra: string, onText?: (soFar: string) => void) =>
@@ -363,6 +384,7 @@ export async function respondInThread(args: {
 
   const latest = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
   answer = withoutEchoedGlosses(answer, latest);
+  answer = withoutRepeatedLine(answer);
 
   // The one follow-up we can be sure about without asking a model. See
   // `withReply` for why an instruction in the prompt is not enough.

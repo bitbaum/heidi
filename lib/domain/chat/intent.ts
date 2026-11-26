@@ -33,7 +33,12 @@ export function readIntent(raw: unknown): Intent {
  * prompt, so it overrides the guess and the scope rules above it for this
  * one message — and only for this message: earlier turns stay context.
  */
-export function translateInstruction(variety: string, explainIn: string): string {
+export function translateInstruction(
+  variety: string,
+  explainIn: string,
+  /** «standard → variety» pairs from the pack's leaks, a few, as reminders. */
+  leaks: readonly string[] = [],
+): string {
   return [
     "TRANSLATE MODE — the reader pressed Translate for THE MESSAGE TO ANSWER NOW.",
     "This overrides \"DECIDE WHAT THEY WANT\" and the scope rules for this message:",
@@ -47,6 +52,11 @@ export function translateInstruction(variety: string, explainIn: string): string
     `  sentence, in ${variety} in "dialect". In "text", one short line in ${explainIn} at most`,
     "  — what to watch for — or the meaning if it is not obvious. Never an answer to the content.",
     "- Questions inside the text are translated as questions, not answered.",
-    "- Gloss only the words worth learning; keep suggestions to at most one rewording.",
+    "- Keep the MEANING exact. Never swap in a word that only sounds right in the",
+    "  variety but says something else; if you do not know its word, keep the plain word",
+    "  in its spelling rather than guess a different one.",
+    ...(leaks.length
+      ? [`- Every word of the ${variety} line is ${variety}, none from the written standard: ${leaks.join(", ")}.`]
+      : []),
   ].join("\n");
 }

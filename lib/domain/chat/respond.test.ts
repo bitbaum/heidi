@@ -106,3 +106,19 @@ describe("suggested replies", () => {
     assert.match(REPLIES_PROMPT, /AFTER the closing brace/);
   });
 });
+
+test("a suggestion that only repeats the dialect line is dropped", async () => {
+  const { withoutRepeatedLine } = await import("./respond.ts");
+  const answer = {
+    mode: "produce" as const,
+    text: "x",
+    dialect: "Wie gahts?",
+    glosses: [],
+    model: "m",
+    suggestions: [
+      { label: "neutral", text: "wie gahts", english: "", clean: true, flags: [] },
+      { label: "warmer", text: "Hoi, wie gahts dir?", english: "", clean: true, flags: [] },
+    ],
+  };
+  assert.deepEqual(withoutRepeatedLine(answer).suggestions.map((s) => s.text), ["Hoi, wie gahts dir?"]);
+});
