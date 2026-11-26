@@ -58,5 +58,7 @@ export function translateInstruction(
     ...(leaks.length
       ? [`- Every word of the ${variety} line is ${variety}, none from the written standard: ${leaks.join(", ")}.`]
       : []),
+    "- KEEP IT SHORT: the translation is the answer. At most two glosses, \"suggestions\": [],",
+    "  no visual blocks, at most one \"next\" move. A long reply is cut off and lost.",
   ].join("\n");
 }

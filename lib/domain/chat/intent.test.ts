@@ -16,3 +16,9 @@ test("the translate instruction forbids answering and topic declines", () => {
   assert.match(text, /mode "understand"/);
   assert.match(text, /Zurich German/);
 });
+
+test("a translation is asked to stay short, so it is not cut off", () => {
+  const text = translateInstruction("V", "English");
+  assert.match(text, /KEEP IT SHORT/);
+  assert.match(text, /"suggestions": \[\]/);
+});

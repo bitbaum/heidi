@@ -285,7 +285,7 @@ export async function respondInThread(args: {
       // The pasted-message note is appended HERE rather than by each caller, so
       // every surface that can hold a conversation gets it without having to
       // remember. That is the whole reason this function exists.
-      systemPrompt: [systemPrompt(VARIETY, explainIn), RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.', pasted, args.suggestReplies === false ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
+      systemPrompt: [systemPrompt(VARIETY, explainIn), RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.', pasted, args.suggestReplies === false || translating ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
@@ -377,7 +377,12 @@ export async function respondInThread(args: {
    */
   const problems = gateProblems(answer);
   let retried = false;
-  if (problems.length > 0) {
+  // Repair first: when the pack's one-word forms make the line clean, a
+  // second model call would only cost the reader time and the free tier a
+  // request (`variety/repair.ts`).
+  const fixedFirst = problems.length > 0 ? repaired(answer) : answer;
+  if (problems.length > 0 && gateProblems(fixedFirst).length === 0) answer = fixedFirst;
+  else if (problems.length > 0) {
     retried = true;
     try {
       const again = await ask(correction(problems, explainIn, VARIETY.name));
