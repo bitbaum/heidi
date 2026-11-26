@@ -94,7 +94,10 @@ export function nextSituation(
   const startAt = warmup?.startAt;
   const pointed =
     startAt && (yours.by !== "chosen" || yours.ids.includes(startAt))
-      ? open.find((p) => p.scene === startAt && p.state === "new")
+      ? // Not yet followed — which is NOT the same as untouched: the warm-up's own
+        // answers are in the ledger, so the scene it points at has always been
+        // asked about once and reads "started", never "new".
+        open.find((p) => p.scene === startAt && (p.state === "new" || p.state === "started"))
       : undefined;
 
   const ownNew = fresh(mine);

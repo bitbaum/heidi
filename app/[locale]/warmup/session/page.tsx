@@ -6,6 +6,7 @@ import { BACK_PARAM, closeTarget } from "@/lib/domain/practice/sitting";
 import { WarmupSession } from "../../_components/warmup/warmup-session";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { WARMUP_ITEMS } from "../items";
+import { situationKit } from "../../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -36,6 +37,7 @@ export default async function WarmupSessionPage({
       surface="session"
       sessionHref={`${page}/session`}
       closeHref={closeTarget((await searchParams)[BACK_PARAM], page)}
+      kit={situationKit(locale)}
     />
   );
 }

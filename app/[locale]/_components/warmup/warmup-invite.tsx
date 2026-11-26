@@ -11,10 +11,6 @@ import { streakStore } from "@/lib/browser/streak-store";
 /**
  * The door to the warm-up, where a newcomer already is.
  *
- * `hero` (home page): always there, because a first-time visitor is who the
- * home page is for. Once done it becomes the way back to the result rather
- * than disappearing, so nothing on the fold jumps.
- *
  * `card` (dashboard) and `line` (practice): only until it has been done. A
  * standing invitation to something you finished is clutter. They wait for
  * storage before rendering anything, so somebody who already did it never
@@ -34,27 +30,12 @@ export function WarmupInvite({
 }: {
   t: Dictionary["warmup"];
   locale: Locale;
-  variant: "hero" | "card" | "line";
+  variant: "card" | "line";
 }) {
   const ready = useStorageReady();
   const done = useBrowserStore(warmupStore) !== null;
   const practised = (useBrowserStore(streakStore)?.best ?? 0) > 0;
   const to = href(locale, "warmup");
-
-  if (variant === "hero") {
-    return (
-      <Link href={to} className="group flex min-h-16 items-center gap-4 py-4 sm:gap-6 sm:py-5">
-        <span className="min-w-0 flex-1">
-          <span className="block font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{t.inviteTitle}</span>
-          <span className="mt-1 block text-base leading-relaxed text-fg-secondary">{t.inviteBody}</span>
-          <span className="kicker mt-2 block">{ready && done ? t.inviteResult : t.inviteCta}</span>
-        </span>
-        <span aria-hidden="true" className="shrink-0 text-xl text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-fg-primary motion-reduce:transition-none">
-          →
-        </span>
-      </Link>
-    );
-  }
 
   if (!ready || done) return null;
 

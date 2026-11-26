@@ -99,11 +99,12 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
         kicker={dictionary.nav.listen}
         title={t.title}
         lead={leadFirst}
-        position="8% 50%"
+        position="52% 50%"
       >
         {today.length > 0 && (
           <a href="#today" className={SCENE_ACTION}>
-            {t.todayTitle}
+            {/* The short name of the section it goes to: one line at 390px. */}
+            {t.todayShort}
             <span aria-hidden="true">↓</span>
           </a>
         )}

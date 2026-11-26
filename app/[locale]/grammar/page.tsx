@@ -63,7 +63,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
 
           return (
             <section key={band} id={band} className="scroll-mt-anchor">
-              <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+              <h2 className="subhead">
                 {words.title}
               </h2>
               <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{words.lead}</p>
@@ -72,7 +72,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                   cards hold dialect sentences nobody on this side chose the
                   line breaks for, which is exactly when an `auto` track takes
                   its minimum from the longest unbreakable run. */}
-              <ul className="mt-8 grid grid-cols-safe gap-4 sm:grid-cols-2">
+              <ul className="mt-8 grid grid-cols-safe divide-y divide-border-subtle border-y border-border-subtle">
                 {inBand.map((topic) => {
                   const topicWords = t.topics[topic.id as keyof typeof t.topics];
                   const first = topic.examples[0];
@@ -81,8 +81,9 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
 
                   return (
                     /*
-                      A CARD, NOT A LINK, and the difference is the practise
-                      button. The whole card used to be one `<Link>`, which is
+                      A ROW WITH TWO DESTINATIONS, not one link — and not a
+                      box: the topics are a list, separated by hairlines like
+                      every other list here. The whole card used to be one `<Link>`, which is
                       the simplest thing that works right up to the moment the
                       card needs a SECOND destination — and nesting an anchor
                       inside an anchor is invalid, unreachable by keyboard, and
@@ -90,7 +91,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                     */
                     <li
                       key={topic.id}
-                      className="card group flex min-w-0 flex-col p-5 transition-colors hover:border-border-strong"
+                      className="group flex min-w-0 max-w-measure flex-col py-6"
                     >
                       <h3 className="font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
                         <Link
@@ -100,10 +101,10 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                           {topicWords.title}
                         </Link>
                       </h3>
-                      <p className="mt-2 flex-1 text-sm leading-relaxed text-fg-secondary">{topicWords.rule}</p>
+                      <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{topicWords.rule}</p>
 
                       {first && (
-                        <p className="mt-4 border-t border-border-subtle pt-3 text-sm leading-snug">
+                        <p className="mb-0 mt-3 text-base leading-snug">
                           <span lang={DISPLAY.tag} className="font-medium text-dialect">
                             {first.target}
                           </span>
@@ -119,7 +120,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                           clicks and a page load, when it is the thing most
                           people came to the index to do. */}
                       {askable && (
-                        <p className="mt-4">
+                        <p className="mb-0 mt-2">
                           <SessionLink
                             locale={locale}
                             scope={{ kind: "topic", id: topic.id }}

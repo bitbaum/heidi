@@ -21,9 +21,10 @@ import { DifficultyControl } from "../_components/session/difficulty";
 import { CourseProgress } from "../_components/session/course-progress";
 import { StreakLine } from "../_components/practice/streak-card";
 import { WarmupInvite } from "../_components/warmup/warmup-invite";
-import { MySituations } from "../_components/situations/my-situations";
-import { situationDomains } from "../_components/situations/situation-domains";
+import { SituationList } from "../_components/situations/situation-list";
+import { situationKit } from "../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
+import { PRACTICE_PHOTOS } from "@/lib/config/photos";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
 
@@ -120,8 +121,8 @@ export default async function PracticePage({
         first thing under it, for the learner who wants to change it.
       */}
       <Scene
-        light="bernDay"
-        dark="bernNight"
+        light={PRACTICE_PHOTOS.light}
+        dark={PRACTICE_PHOTOS.dark}
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         kicker={<StreakLine t={dict.streak} locale={locale} />}
@@ -129,7 +130,7 @@ export default async function PracticePage({
         // The subject of a scoped sitting, named: a drill that has silently
         // been narrowed is worse than one that has not.
         lead={scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}
-        position="40% 35%"
+        position={PRACTICE_PHOTOS.position}
       >
         {/* The questions are on the session screen, not on this page — see
             `session/frame.tsx`. This is the button the chooser configures. */}
@@ -187,12 +188,20 @@ export default async function PracticePage({
             language without glosses, or once it has been answered. */}
         <MeaningQuestion t={dict.meaning} />
 
-        {/* The learner's own situations, chosen or to choose — the one place a
-            signed-out learner can tell Heidi what they need it for. After the
-            start: it tailors the sitting, it is not a gate in front of it. */}
+        {/* The learner's own situations, as the rows every list of them is
+            (`SituationList`): each opens its guided run. It was twenty chips
+            to tick; which situations are theirs is a row of the profile. */}
         {scope.kind === "all" && (
-          <div className="mb-6">
-            <MySituations t={dict.mySituations} domains={situationDomains(locale)} />
+          <div className="mb-10 border-t border-border-subtle pt-10">
+            <SituationList
+              kit={situationKit(locale)}
+              variant="yours"
+              fallbackTitle={dict.nav.situations}
+              linesLabel={dict.situations.linesLabel}
+              allLabel={dict.shell.courseOpen}
+              changeHref={href(locale, "profile")}
+              changeLabel={dict.mySituations.change}
+            />
           </div>
         )}
         {scope.kind === "all" && <WarmupInvite t={dict.warmup} locale={locale} variant="line" />}
@@ -210,43 +219,14 @@ export default async function PracticePage({
         )}
       </div>
 
-      {/*
-        WHY IT IS BUILT LIKE THIS, with the papers, on the page it describes.
-
-        Not on `/method`, and that is the decision worth recording. A method
-        page is read by somebody deciding whether to trust the product; this is
-        read by somebody who has just been told they got something wrong and is
-        wondering whether the thing that told them knows what it is doing. The
-        claim belongs where the doubt is.
-
-        Every row names its source and links to it, so a reader can check the
-        number rather than take it. Where the literature gives a direction and
-        not a number — how far ahead a missed item should come back — the row
-        says the number is ours. A cited estimate presented as a finding is the
-        same defect as an uncited claim, one step better disguised.
-      */}
+      {/* WHY IT IS BUILT LIKE THIS, with the papers, on the page it describes:
+          the claim belongs where the doubt is. Every row names its source and
+          links to it; where the literature gives a direction and not a number,
+          the row says the number is ours. */}
       <section aria-labelledby="why" className="mt-14">
-        {/*
-          FOLDED SHUT, and that is a fix rather than a demotion.
-
-          This section is four research claims with citations, and it made the
-          practice page 4,800 pixels tall on a phone — so the questions, which
-          are the reason anybody opened it, sat in the first fifth of a page
-          that then scrolled for another four screens of prose. "Hard to
-          navigate long pages like this" was the report, and it was right.
-
-          `<details>` rather than a toggle with state: it opens without
-          JavaScript, it is in the tab order and announced as expandable for
-          free, and the browser's own find-in-page opens it to show a match.
-          Nothing is hidden from a reader who wants it, and nothing is in the
-          way of a reader who does not. The claims still live on the page they
-          describe — see the note below — they are simply folded.
-        */}
-        {/* THE SAME CLOSED ROW AS «Mehr» on the personal page: a line above
-            and below, the title, a chevron that turns. It was a display-size
-            heading with a faint arrow at the far edge and a screen of white
-            around it, which read on a phone as a section whose content had
-            failed to load rather than as something to open. */}
+        {/* FOLDED SHUT (`<details>`: it opens without JavaScript and
+            find-in-page opens it), as the same closed row as «Mehr» on the
+            personal page. Open, it made this page 4,800 pixels on a phone. */}
         <details className="group border-y border-border-subtle">
           <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
             <h2 id="why" className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">

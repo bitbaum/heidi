@@ -52,23 +52,23 @@ export function PatternsPanel({ t }: { t: Dictionary["review"] }) {
     <section aria-labelledby="patterns-heading">
       <h2
         id="patterns-heading"
-        className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
+        className="subhead"
       >
         {t.patternsTitle}
       </h2>
       <p className="mb-5 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.patternsLead}</p>
 
       {patterns.length === 0 && (
-        <p className="max-w-measure rounded-control border border-border-subtle bg-surface-raised p-4 text-base leading-relaxed text-fg-secondary">
+        <p className="max-w-measure text-base leading-relaxed text-fg-secondary">
           {t.patternsEmpty}
         </p>
       )}
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
         {patterns.map(({ correspondence, words }) => (
           <li
             key={correspondence.rule}
-            className="rounded-control border border-border-subtle p-4"
+            className="py-4"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               {/* Letters, not prose — `k → ch` reads correctly in all seven

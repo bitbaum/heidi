@@ -65,7 +65,8 @@ export function ScenePhoto({
  *
  * The photograph is the page, edge to edge and as tall as the screen; the
  * words stand on it at its foot, white on a shade in both themes (`scene-ink`
- * and `scene-scrim` in globals.css). `calm` is the shorter opener of a tool page — Mein Bereich — where the
+ * and `scene-scrim` in globals.css; on a wide screen the shade is only where
+ * the words are — `scene-shade`). `calm` is the shorter opener of a tool page — Mein Bereich — where the
  * day's action has to be on the first screen.
  *
  * ONE HEADLINE. The `h1` is the only text at this size on the screen; the
@@ -109,8 +110,10 @@ export function Scene({
     <section data-scene={size} className={`scene-ink relative isolate flex items-end overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
       <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} />
       <div aria-hidden="true" className="scene-scrim pointer-events-none absolute inset-0" />
-      <div className={`scene-foot relative w-full pt-32 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
+      <div className={`scene-foot-side relative isolate w-full pt-32 xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
+      <div aria-hidden="true" className="scene-shade pointer-events-none absolute inset-0 -z-10" />
       <div className="scene-rise mx-auto w-full max-w-shell px-5 sm:px-8">
+      <div className="scene-words">
         {typeof kicker === "string" ? <p className="kicker mb-0">{kicker}</p> : kicker}
         <h1 className={`headline max-w-[16ch] text-hero ${kicker ? "mt-3" : ""}`}>{title}</h1>
         {lead && <p className="mb-0 mt-4 max-w-[46ch] text-lead leading-relaxed text-fg-secondary">{lead}</p>}
@@ -124,6 +127,7 @@ export function Scene({
             ))}
           </Link>
         </p>
+      </div>
       </div>
       </div>
     </section>

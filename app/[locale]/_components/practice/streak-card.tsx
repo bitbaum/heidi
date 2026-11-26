@@ -8,7 +8,7 @@ import { localDay, view } from "@/lib/domain/progress/streak";
 import { useStreakView } from "../sync/sync-stores";
 
 /**
- * The streak as one line above a practice session: the run and the week.
+ * The streak as one line above a practice session: the run, or the week.
  *
  * HEIDI.md §3: gain, never loss — no "streak lost", no countdown, no warning
  * colour. The full view, with the week's cells and the goal, is the top of the
@@ -24,11 +24,9 @@ export function StreakLine({ t, locale }: { t: Dictionary["streak"]; locale: Loc
   if (!ready) return null;
 
   const v = view(stored, localDay(new Date()));
-  const run = v.current > 0 ? plural(t.days, v.current, locale) : t.start;
+  // ONE FACT, on one line: the run while there is one, else the week. Both
+  // together — «Heute anfangen — ein paar Fragen genügen. · Diese Woche: 0 von
+  // 3 Tagen» — ran to two lines of capitals above the headline on a phone.
   const week = plural(t.week, v.weekGoal, locale, { n: String(v.weekDays), goal: String(v.weekGoal) });
-  return (
-    <p className="kicker mb-0">
-      {run} · {v.weekReached ? t.weekReached : week}
-    </p>
-  );
+  return <p className="kicker mb-0">{v.current > 0 ? plural(t.days, v.current, locale) : v.weekReached ? t.weekReached : week}</p>;
 }

@@ -97,7 +97,7 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
         </button>
       )}
       {suggestion && (
-        <div className="mt-4 rounded-control border border-border-subtle bg-surface-page p-3">
+        <div className="mt-4 border-l-2 border-border-strong pl-4">
           <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.suggestionTitle}</p>
           <p className="mt-2 text-base leading-relaxed text-fg-primary">{suggestion.better}</p>
           {suggestion.why && <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{suggestion.why}</p>}

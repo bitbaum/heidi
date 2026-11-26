@@ -10,7 +10,10 @@ import type { Locale } from "@/lib/i18n/locales";
 import { plural } from "@/lib/i18n/plural";
 import { EMPTY_STREAK, localDay, view } from "@/lib/domain/progress/streak";
 import { focusStore } from "@/lib/browser/focus-store";
+import { fill } from "@/lib/i18n/fill";
 import { SessionLink } from "../session/links";
+import type { SituationKit } from "../situations/situation-kit";
+import { useSituations } from "../situations/use-situations";
 import { streakStore } from "@/lib/browser/streak-store";
 
 /**
@@ -27,11 +30,14 @@ export function WelcomeBack({
   locale,
   t,
   streakT,
+  kit,
   signUpHref,
 }: {
   locale: Locale;
   t: Dictionary["mySituations"];
   streakT: Dictionary["streak"];
+  /** For a run left half way: it is what «carry on» means then. */
+  kit: SituationKit;
   /** Null when this deployment has no accounts. */
   signUpHref: string | null;
 }) {
@@ -39,6 +45,7 @@ export function WelcomeBack({
   const streak = useBrowserStore(streakStore);
   const focus = useBrowserStore(focusStore);
   const [now] = useState(Date.now);
+  const { open } = useSituations(kit);
   if (!ready || (!streak?.lastDay && !focus?.scenes.length)) return null;
 
   const v = view(streak ?? EMPTY_STREAK, localDay(new Date(now)));
@@ -66,14 +73,17 @@ export function WelcomeBack({
       {/* One filled button. The account is the quieter second: it is worth
           having, and it is not what somebody came back to do. */}
       <div className="mt-5 flex flex-col gap-2">
-        <SessionLink
-          locale={locale}
-          scope={focusScope(focus)}
-          className={SCENE_ACTION}
-        >
-          {t.cont}
-          <span aria-hidden="true">→</span>
-        </SessionLink>
+        {open ? (
+          <Link href={`/${locale}/situations/${open.scene}/run`} prefetch={false} className={SCENE_ACTION}>
+            {fill(kit.t.continue, { title: kit.titles[open.scene] ?? open.scene })}
+            <span aria-hidden="true">→</span>
+          </Link>
+        ) : (
+          <SessionLink locale={locale} scope={focusScope(focus)} className={SCENE_ACTION}>
+            {t.cont}
+            <span aria-hidden="true">→</span>
+          </SessionLink>
+        )}
         {signUpHref && (
           <Link
             href={signUpHref}

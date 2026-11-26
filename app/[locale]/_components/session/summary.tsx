@@ -25,6 +25,9 @@ import { useMemoryView } from "../sync/sync-stores";
 import { CourseProgress } from "./course-progress";
 import { DifficultyControl } from "./difficulty";
 import { CloseLink } from "./links";
+import { NextSituationMark } from "../situations/next-situation";
+import type { SituationKit } from "../situations/situation-kit";
+import { useNextSituation } from "../situations/use-situations";
 
 /**
  * The end of a sitting: what happened, what was new, what comes back, one
@@ -35,9 +38,13 @@ import { CloseLink } from "./links";
  * learner, named; one of them as a sentence; tomorrow's reviews as the
  * schedule already has them. Nothing here is a score or a reward.
  *
- * ONE PRIMARY BUTTON. The next round — or, when the scope has almost nothing
- * new left, the wider sitting, said in a line above it instead of looping the
- * learner through the same questions.
+ * ONE PRIMARY BUTTON. When there is a situation that is this learner's next
+ * step — one they began, one that is due, one they chose or the warm-up
+ * pointed at (`useNextSituation`) — the sitting hands over to it, named with
+ * its reason, and another round is the quiet line under the fold. Otherwise
+ * the next round — or, when the scope has almost nothing new left, the wider
+ * sitting, said in a line above it instead of looping the learner through
+ * the same questions.
  */
 export function Summary({
   t,
@@ -55,6 +62,7 @@ export function Summary({
   closeHref,
   onRestart,
   onDifficulty,
+  kit,
 }: {
   t: Dictionary["practice"];
   sessionT: Dictionary["session"];
@@ -74,8 +82,11 @@ export function Summary({
   closeHref: string;
   onRestart: () => void;
   onDifficulty: (next: Difficulty) => void;
+  /** What the hand-over to a situation is read from. */
+  kit: SituationKit;
 }) {
   const f = t.fresh;
+  const onward = useNextSituation(kit, { own: true });
   // A newcomer's first «Fertig» opens the profile setup, once (`useSetupDoor`).
   const door = useSetupDoor(locale, closeHref);
   const summary = summarise(outcomes);
@@ -112,9 +123,18 @@ export function Summary({
     <Ending
       title={t.doneTitle}
       line={count}
-      mark={<SittingCelebration t={streakT} locale={locale} />}
+      mark={
+        <div className="flex flex-col gap-6">
+          <SittingCelebration t={streakT} locale={locale} />
+          {onward && <NextSituationMark title={onward.title} why={onward.next.why} t={kit.t} />}
+        </div>
+      }
       primary={
-        nearlyDone ? (
+        onward ? (
+          <Link href={onward.href} className={ENDING_PRIMARY}>
+            {kit.t.brief.start} →
+          </Link>
+        ) : nearlyDone ? (
           <Link href={widenHref!} replace className={ENDING_PRIMARY}>
             {f.widen}
           </Link>
@@ -179,6 +199,12 @@ export function Summary({
             ))}
           </ul>
         </EndingPart>
+      )}
+
+      {onward && (
+        <button type="button" onClick={onRestart} className="inline-flex min-h-11 items-center self-start text-base text-link underline underline-offset-4 hover:text-accent">
+          {f.nextRound}
+        </button>
       )}
 
       <div className="flex flex-col gap-6">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { focusScope } from "@/lib/domain/practice/focus";
@@ -15,6 +16,8 @@ import { openMore } from "./more-section";
 import { useMemoryView, useStreakView } from "../sync/sync-stores";
 import { useReview } from "../vocabulary/use-review";
 import { SCENE_ACTION } from "../shared/scene";
+import type { SituationKit } from "../situations/situation-kit";
+import { useSituations } from "../situations/use-situations";
 
 const BUTTON =
   `${SCENE_ACTION} mt-5 text-left`;
@@ -43,12 +46,16 @@ export function TodayPanel({
   s,
   locale,
   dueQuestions,
+  kit,
 }: {
   t: Dictionary["streak"];
   s: Dictionary["shell"];
   locale: Locale;
   dueQuestions: Dictionary["practice"]["dueToday"];
+  /** For a run left half way: finishing it is today's one thing. */
+  kit: SituationKit;
 }) {
+  const { open } = useSituations(kit);
   const stored = useStreakView();
   const memory = useMemoryView();
   // "Practise" means this learner's own situations once they have chosen.
@@ -90,7 +97,13 @@ export function TodayPanel({
       </p>
       {v.practisedToday && <p className="mb-0 mt-1 text-sm text-fg-muted">{t.doneToday}</p>}
 
-      {questions === 0 && words > 0 ? (
+      {open ? (
+        // Finish what was begun before anything new: the run is at its step.
+        <Link href={`/${locale}/situations/${open.scene}/run`} prefetch={false} className={BUTTON}>
+          {fill(kit.t.continue, { title: kit.titles[open.scene] ?? open.scene })}
+          <span aria-hidden="true">→</span>
+        </Link>
+      ) : questions === 0 && words > 0 ? (
         // Only words are due: they are reviewed further down this page.
         <button type="button" onClick={() => openMore("words")} className={BUTTON}>
           {plural(s.reviewWords, words, locale)}

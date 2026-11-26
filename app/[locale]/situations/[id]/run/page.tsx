@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/config/seo";
+import { RUN_SCENES, runScene } from "@/lib/domain/situations/scenes";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { exerciseWords } from "../../../_components/exercises/words-of";
+import { SituationRun } from "../../../_components/situations/run/situation-run";
+import { situationKit } from "../../../_components/situations/situation-kit";
+
+export function generateStaticParams() {
+  return LOCALES.flatMap((locale) => RUN_SCENES.map((scene) => ({ locale, id: scene.id })));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
+  const { locale: raw, id } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const words = dict.situations.scenes[id as keyof typeof dict.situations.scenes];
+  // A run, not a page: the situation's opener is the one to find.
+  return pageMetadata(raw, `situations/${id}/run`, { title: words?.title ?? dict.situations.title, noindex: true });
+}
+
+/**
+ * The guided run of one situation, on the session screen — no site header or
+ * footer (`session/frame.tsx`). `/situations/<id>` is its opener and where
+ * the close button goes.
+ *
+ * Only this scene travels to the browser: its lines and the questions the
+ * practice engine already has about them (`runScene`), never the packs.
+ */
+export default async function SituationRunPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale: raw, id } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const scene = runScene(id);
+  if (!scene || !(scene.id in dict.situations.scenes)) notFound();
+
+  return (
+    <SituationRun
+      key={scene.id}
+      scene={scene}
+      kit={situationKit(locale)}
+      words={exerciseWords(dict, locale)}
+      sessionT={dict.session}
+      speakingT={dict.speaking}
+      closeHref={`${href(locale, "situations")}/${scene.id}`}
+    />
+  );
+}

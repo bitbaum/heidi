@@ -794,15 +794,12 @@ export const de = {
     credit: "Foto: {author}, {licence}",
     changed: "zugeschnitten und verkleinert",
     alt: {
-      zurichDay: "Der Zürichsee an einem Wintertag: Boote an ihren Bojen, dahinter die verschneiten Alpen.",
+      zurichDay: "Zürich an einem Sommertag: die Häuser der Schipfe an der grünen Limmat, darüber die Bäume des Lindenhofs.",
       zurichNight: "Zürich zur blauen Stunde: die Limmat zwischen Fraumünster und Grossmünster, die Lichter der Stadt spiegeln sich im Wasser.",
-      bernDay: "Bern von der Kirchenfeldbrücke: die Aare, das Mattequartier und darüber die Altstadt mit dem Münster.",
-      bernNight: "Bern zur blauen Stunde: der beleuchtete Münsterturm über der Altstadt und der Aare.",
-      luzernDay: "Luzern: der Wasserturm und die Kapellbrücke über der Reuss, dahinter die Häuser der Altstadt.",
+      luzernDay: "Luzern: die Kapellbrücke mit Blumenkästen und der Wasserturm in der Reuss, dahinter die Türme der Hofkirche.",
       luzernNight: "Luzern am Abend: der Wasserturm und die beleuchtete Kapellbrücke spiegeln sich in der Reuss.",
       lauterbrunnenDay: "Das Lauterbrunnental von Wengen aus: grüner Talboden zwischen hohen Felswänden, dahinter verschneite Gipfel.",
       alpsStars: "Verschneite Alpengipfel in der Nacht unter einem Himmel voller Sterne.",
-      limmatDay: "Zürich vom Lindenhof aus: die Limmat, das Limmatquai mit dem Rathaus und die Türme des Grossmünsters.",
       limmatNight: "Zürich an einem Winterabend: die beleuchteten Häuser der Altstadt an der Limmat.",
       lakeDay: "Der Zürichsee an einem Herbsttag, am anderen Ufer der Uetliberg.",
       lakeDawn: "Sonnenaufgang am Zürichsee: Boote und Bojen im Hafen Enge vor einem orangen Horizont.",
@@ -812,6 +809,13 @@ export const de = {
       alpsNight: "Nachthimmel über den Schweizer Alpen: die Milchstrasse hinter dünnen Wolken.",
       matterhornDusk: "Das Matterhorn bei Sonnenuntergang, gespiegelt im Stellisee.",
       matterhornNight: "Das Matterhorn in der Nacht: die Milchstrasse über dem Gipfel, beides gespiegelt im Stellisee.",
+      stationDay: "Der Zürcher Hauptbahnhof an einem hellen Tag, davor das Alfred-Escher-Denkmal und die Leitungen der Trams.",
+      laneDay: "Die Augustinergasse in der Zürcher Altstadt: farbige Häuser mit Erkern und Fahnen, unten Läden und Passanten.",
+      tramDay: "Ein altes blau-weisses Tram der Linie 6 in der Weinbergstrasse in Zürich.",
+      townHallDay: "Die Halle im Zürcher Stadthaus: Säulen und Rundbögen, vorne ein runder Tisch.",
+      townHallNight: "Der Innenhof des Zürcher Stadthauses von der Galerie aus: Arkaden auf mehreren Stockwerken.",
+      hospitalDusk: "Das Universitätsspital Zürich in der Abenddämmerung: erleuchtete Fenster hinter zwei hohen Föhren.",
+      hospitalNight: "Das Universitätsspital Zürich am Abend von der Strasse aus: erleuchtete Fenster und eine Strassenlaterne.",
     },
   },
 
@@ -1012,6 +1016,7 @@ export const de = {
     title: "Wo du es hörst",
     lead: "Die Schweiz macht sehr viel Radio, Fernsehen und Film auf Mundart, das meiste davon gratis. Nur sagt niemand einem Lernenden, was davon überhaupt Mundart ist — deshalb steht das hier bei jedem Eintrag zuerst.",
     todayTitle: "Wenn du zwanzig Minuten hast",
+    todayShort: "Zwanzig Minuten",
     todayBody:
       "Drei zum Anfangen, morgen andere. Von jeder Sorte eine, die sanfteste zuerst, und alle laufen auch ausserhalb der Schweiz — ein Verzeichnis sagt dir, was es gibt, und das ist nicht dasselbe wie zu sagen, was du jetzt tun sollst.",
     diglossiaTitle: "Die Hälfte der Schweizer Medien ist nicht Mundart",
@@ -2613,7 +2618,7 @@ export const de = {
       },
       handover: {
         title: "Die Übergabe",
-        scene: "Kollegin zu Kollegin, nichts wird verlangsamt, niemand wechselt Ihretwegen ins Hochdeutsche. Der schnellste Moment des Tages — und der, der über die ganze Schicht entscheidet.",
+        scene: "Kollegin zu Kollegin, nichts wird verlangsamt, niemand wechselt deinetwegen ins Hochdeutsche. Der schnellste Moment des Tages — und der, der über die ganze Schicht entscheidet.",
       },
       "morning-care": {
         title: "Am Morgen",
@@ -2676,6 +2681,7 @@ export const de = {
       start: "Los",
       resume: "Weitermachen bei Schritt {n} von {total}",
       again: "Von vorn beginnen",
+      allLines: "Alle Sätze ansehen",
     },
     follow: {
       title: "Zuhören",
@@ -2695,13 +2701,14 @@ export const de = {
       build: "Setz den Satz zusammen",
       after: "Du hörst",
       speak: "Sag es laut",
-      speakNote: "Heidi hört, ob der Sinn ankommt. Deine Aussprache bewertet sie nicht.",
+      speakNote: "Du hörst dich danach selbst an und siehst den Satz auf Züridütsch. Eine Note gibt es nicht.",
       skip: "Jetzt nicht sprechen",
     },
     replay: {
       title: "Noch einmal das Ganze",
       lead: "Das ganze Gespräch der Reihe nach, diesmal ohne Deutsch.",
       done: "Weiter zum Schluss",
+      all: "Alles zeigen",
     },
     ending: {
       title: "Das war die Situation",
@@ -2727,6 +2734,7 @@ export const de = {
     },
     states: { new: "Neu", started: "Angefangen", followed: "Gefolgt", due: "Wieder dran" },
     progress: "{x} von {y} gefolgt",
+    continue: "Weiter: {title}",
     why: {
       started: "Du hast sie angefangen.",
       due: "Es ist Zeit, sie wieder zu hören.",

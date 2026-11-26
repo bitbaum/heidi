@@ -20,6 +20,11 @@ import { CloseLink, SessionBack } from "./links";
  * itself `data-chrome="session"`, `globals.css` drops the site header and
  * footer, and the body is exactly the visible screen.
  *
+ * DURING AN EXERCISE: CLOSE, PROGRESS AND THE QUESTION. A pill naming the
+ * sitting, a line counting what was new and the instruction used to stand
+ * above every question; the sitting's name and its choices are now behind the
+ * one small button at the end of the bar (`session/settings.tsx`).
+ *
  * THREE ROWS, AND ONLY THE MIDDLE ONE SCROLLS. The top bar and the action bar
  * are fixed parts of the layout rather than floating over it, so nothing ever
  * covers the question, and a verdict arriving at the bottom shrinks the middle
@@ -59,7 +64,7 @@ export function SessionFrame({
   };
   /** Beside the progress: a clock, when the learner asked for one. */
   aside?: React.ReactNode;
-  /** Under the bar: what this sitting is about, which opens its choices. */
+  /** At the end of the bar: the button that opens what this sitting is and its choices. */
   about?: React.ReactNode;
   scrollKey?: string;
   /**
@@ -90,7 +95,7 @@ export function SessionFrame({
         <CloseLink
           href={closeHref}
           aria-label={t.close}
-          className={`grid size-11 shrink-0 place-items-center rounded-control transition-colors hover:text-fg-primary ${bleed ? "bg-scrim/40 text-fg-primary" : "text-fg-secondary hover:bg-surface-raised"}`}
+          className={`grid size-11 shrink-0 place-items-center rounded-control transition-colors hover:text-fg-primary ${bleed ? "bg-scrim/70 text-fg-primary backdrop-blur-sm" : "text-fg-secondary hover:bg-surface-raised"}`}
         >
           <CloseIcon />
         </CloseLink>
@@ -119,8 +124,10 @@ export function SessionFrame({
         )}
         {!progress && <div className="flex-1" />}
         {aside}
+        {/* What this sitting is and its choices: one small button at the end
+            of the bar, not a row of its own above the question. */}
+        {about && !bleed && <div className="shrink-0">{about}</div>}
       </div>
-      {about && !bleed && <div className="mx-auto w-full max-w-2xl px-4 pb-1 sm:px-6">{about}</div>}
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {/* On a tall phone a short question sat at the very top with half a

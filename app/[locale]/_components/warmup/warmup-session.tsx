@@ -13,6 +13,7 @@ import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { commitAnswer } from "@/lib/browser/record-answer";
 import { warmupStore } from "@/lib/browser/warmup-store";
 import { useSetupDoor } from "../profile/use-setup-door";
+import type { SituationKit } from "../situations/situation-kit";
 import { Result } from "./warmup-result";
 import { SessionFrame } from "../session/frame";
 import { SCENE_ACTION } from "../shared/scene";
@@ -39,6 +40,7 @@ export function WarmupSession({
   surface,
   sessionHref,
   closeHref,
+  kit,
 }: {
   items: readonly PracticeItem[];
   t: Dictionary["warmup"];
@@ -50,6 +52,8 @@ export function WarmupSession({
   sessionHref: string;
   /** Where the session screen closes to. */
   closeHref: string;
+  /** For the result's hand-over to a situation (`warmup-result.tsx`). */
+  kit: SituationKit;
 }) {
   const { situationsT, locale } = words;
   const ready = useStorageReady();
@@ -119,6 +123,7 @@ export function WarmupSession({
       finish={surface === "session" ? { href: door, label: sessionT.finish } : undefined}
       onDecline={() => writeRecord.write({ ...record, dialect: "declined" })}
       onAccept={() => writeRecord.write({ ...record, dialect: "accepted" })}
+      kit={kit}
     />
   ) : null;
 

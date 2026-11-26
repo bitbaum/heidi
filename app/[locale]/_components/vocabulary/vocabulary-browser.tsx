@@ -135,7 +135,7 @@ export function VocabularyBrowser({
       {/* `data-fc-avoid`: the feedback widget's tab lay over the words on the
           right edge of this list; it keeps off anything marked so. */}
       <section aria-labelledby={`${fieldId}-list`} data-fc-avoid className="border-t border-border-subtle pt-10">
-        <h2 id={`${fieldId}-list`} className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+        <h2 id={`${fieldId}-list`} className="subhead">
           {fill(t.allTitle, { count: String(rows.length) })}
         </h2>
         <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-muted">{t.orderNote}</p>
@@ -299,8 +299,8 @@ function NextWords({
   }
 
   return (
-    <section aria-labelledby="next-words" className="card p-5 sm:p-8">
-      <h2 id="next-words" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+    <section aria-labelledby="next-words" className="border-y border-border-subtle py-8">
+      <h2 id="next-words" className="subhead">
         {t.nextTitle}
       </h2>
       <p className="mt-2 min-h-6 max-w-measure text-sm leading-relaxed text-fg-secondary">

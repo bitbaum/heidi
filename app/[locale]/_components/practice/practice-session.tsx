@@ -17,6 +17,7 @@ import { LevelRow } from "../session/level-row";
 import { Summary } from "../session/summary";
 import { UsedUp } from "../session/used-up";
 import { useSaved } from "../vocabulary/use-saved";
+import type { SituationKit } from "../situations/situation-kit";
 import { useSitting } from "./use-sitting";
 
 /**
@@ -102,6 +103,8 @@ type SittingProps = {
   /** The scope's name and the way to everything — absent when the sitting is everything. */
   scopeLabel?: string;
   widenHref?: string;
+  /** For the ending's hand-over to a situation (`session/summary.tsx`). */
+  kit: SituationKit;
 };
 
 export function PracticeSession(props: Omit<SittingProps, "saved">) {
@@ -136,10 +139,11 @@ function Sitting({
   levels,
   scopeLabel,
   widenHref,
+  kit,
 }: SittingProps) {
   const { t, locale } = words;
   const sitting = useSitting({ saved, packItems, beyondItems, sessionKey, mode, includeSaved, cover, scope, t: t.fresh, levels });
-  const { session, at, outcomes, plan, dueSeats, item } = sitting;
+  const { session, at, outcomes, plan, item } = sitting;
 
   // The planned total stays put; a requeued miss is counted beside it.
   const stand = sittingProgress(session.map((i) => i.id), at);
@@ -174,23 +178,10 @@ function Sitting({
           closeHref={closeHref}
           onRestart={() => sitting.build()}
           onDifficulty={sitting.setDifficulty}
+          kit={kit}
         />
       ) : (
         <>
-          {/* What this sitting is, in one line, before its first answer:
-              how much is new, how much is coming back, and from where. */}
-          {outcomes.length === 0 && plan.fresh.length + plan.beyond.length + dueSeats > 0 && (
-            <p className="mb-5 text-sm text-fg-muted">
-              {[
-                plan.fresh.length > 0 && fill(t.fresh.aboutNew, { n: String(plan.fresh.length) }),
-                dueSeats > 0 && fill(t.fresh.aboutDue, { n: String(dueSeats) }),
-                plan.beyond.length > 0 && fill(t.fresh.aboutBeyond, { n: String(plan.beyond.length) }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          )}
-
           {/* Said, not hidden. A question the learner already answered arriving
               again with no explanation reads as a bug; saying it is the second
               attempt is also the honest reason the total just went up by one. */}

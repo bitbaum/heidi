@@ -42,14 +42,14 @@ export type Photo = {
 
 export const PHOTOS = {
   zurichDay: {
-    src: "/photos/zurich-day.webp",
+    src: "/photos/zurich-schipfe.webp",
     width: 1600,
     height: 900,
-    file: "Zürichsee Dezember 2020.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrichsee_Dezember_2020.jpg",
-    author: "albinfo",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    file: "Zürich - Schipfe - Lindenhof IMG 1104.JPG",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_-_Schipfe_-_Lindenhof_IMG_1104.JPG",
+    author: "Roland zh",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     changed: true,
   },
   zurichNight: {
@@ -66,41 +66,31 @@ export const PHOTOS = {
   /*
    * One place per main page, by day and by night (`shared/scene.tsx`), and one
    * for the end of a sitting (`shared/ending.tsx`). Author and licence of each
-   * were read on the file's own page at Wikimedia Commons on 2026-11-25. The
+   * were read on the file's own page at Wikimedia Commons on 2026-11-25
+   * (the ones named in the note further down, on 2026-11-26). The
    * two night skies are named for what their pages say they show — the Alps —
    * and for no particular valley.
    */
-  bernDay: {
-    src: "/photos/bern-day.webp",
+  stationDay: {
+    src: "/photos/zurich-hauptbahnhof.webp",
     width: 1600,
     height: 900,
-    file: "Blick von der Kirchfeldbrücke Bern.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Blick_von_der_Kirchfeldbr%C3%BCcke_Bern.jpg",
-    author: "JoachimKohler-HB",
+    file: "Zürich (Schweiz), Bahnhof -- 2011 -- 1386.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_(Schweiz),_Bahnhof_--_2011_--_1386.jpg",
+    author: "Dietmar Rabich",
     licence: "CC BY-SA 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    changed: true,
-  },
-  bernNight: {
-    src: "/photos/bern-night.webp",
-    width: 1600,
-    height: 900,
-    file: "Blue hour in Bern 2024.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Blue_hour_in_Bern_2024.jpg",
-    author: "karlheinz klingbeil",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     changed: true,
   },
   luzernDay: {
-    src: "/photos/luzern-day.webp",
+    src: "/photos/luzern-kapellbruecke.webp",
     width: 1600,
     height: 900,
-    file: "Luzern Wasserturm Kapellbrücke-20130829-RM-104703.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Luzern_Wasserturm_Kapellbr%C3%BCcke-20130829-RM-104703.jpg",
-    author: "Reinhold Möller (Ermell)",
-    licence: "CC BY-SA 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    file: "Luzern Kapellbruecke.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Luzern_Kapellbruecke.jpg",
+    author: "Ikiwaner",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     changed: true,
   },
   luzernNight: {
@@ -136,15 +126,15 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     changed: true,
   },
-  limmatDay: {
-    src: "/photos/limmat-day.webp",
+  laneDay: {
+    src: "/photos/zurich-augustinergasse.webp",
     width: 1600,
     height: 900,
-    file: "Zürich - Lindenhof - Limmat - rechtsseitige Altstadt.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_-_Lindenhof_-_Limmat_-_rechtsseitige_Altstadt.jpg",
-    author: "Roland zh",
-    licence: "CC BY-SA 3.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    file: "Zürich Augustinergasse 02.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Augustinergasse_02.jpg",
+    author: "Balise42",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     changed: true,
   },
   limmatNight: {
@@ -246,7 +236,95 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     changed: true,
   },
+  /*
+   * The places situations open with (`scenePhotos` below), and three openers
+   * replaced on 2026-11-26 because a crane, a scaffold or a flat grey sky was
+   * the first thing in them. Author and licence of each were read from the
+   * file's own record at Wikimedia Commons that day.
+   */
+  tramDay: {
+    src: "/photos/zurich-tram.webp",
+    width: 1600,
+    height: 900,
+    file: "Zürich Switzerland Tram-Line-6-01.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Switzerland_Tram-Line-6-01.jpg",
+    author: "CEphoto, Uwe Aranas",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
+  townHallDay: {
+    src: "/photos/zurich-stadthaus-hall.webp",
+    width: 1600,
+    height: 900,
+    file: "Zürich Stadthaus(Ank Kumar ) 08.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Stadthaus(Ank_Kumar_)_08.jpg",
+    author: "Ank Kumar",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
+  townHallNight: {
+    src: "/photos/zurich-stadthaus-court.webp",
+    width: 1600,
+    height: 900,
+    file: "Zürich Stadthaus(Ank Kumar ) 02.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Stadthaus(Ank_Kumar_)_02.jpg",
+    author: "Ank Kumar",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
+  hospitalDusk: {
+    src: "/photos/zurich-spital-dusk.webp",
+    width: 1600,
+    height: 900,
+    file: "University Hospital of Zürich (Universitätsspital Zürich, USZ) (Ank Kumar, Infosys Limited) 09.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:University_Hospital_of_Z%C3%BCrich_(Universit%C3%A4tsspital_Z%C3%BCrich,_USZ)_(Ank_Kumar,_Infosys_Limited)_09.jpg",
+    author: "Ank Kumar",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
+  hospitalNight: {
+    src: "/photos/zurich-spital-evening.webp",
+    width: 1600,
+    height: 900,
+    file: "University Hospital of Zürich (Universitätsspital Zürich, USZ) (Ank Kumar, Infosys Limited) 03.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:University_Hospital_of_Z%C3%BCrich_(Universit%C3%A4tsspital_Z%C3%BCrich,_USZ)_(Ank_Kumar,_Infosys_Limited)_03.jpg",
+    author: "Ank Kumar",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoId = keyof typeof PHOTOS;
 export const PHOTO_IDS = Object.keys(PHOTOS) as PhotoId[];
+
+/**
+ * The place a situation opens with (`situations/[id]/page.tsx`): by scene
+ * where a picture shows that very place, else by the scene's domain, else the
+ * city. Ids only — the pictures, their authors and licences are the list above.
+ */
+type ScenePhotos = { light: PhotoId; dark: PhotoId; position?: string };
+
+/** A lane of the old town: where most of everyday life in these scenes is said. */
+const CITY: ScenePhotos = { light: "laneDay", dark: "limmatNight", position: "50% 30%" };
+/** By domain: the care scenes are a shift in a house where the lights stay on. */
+const DOMAIN_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
+  care: { light: "hospitalDusk", dark: "hospitalNight", position: "60% 50%" },
+};
+const TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallNight", position: "50% 50%" };
+/** By scene, where a picture shows that very place. */
+const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
+  tram: { light: "tramDay", dark: "zurichNight", position: "40% 50%" },
+  municipality: TOWN_HALL,
+};
+
+/** The opener of the practice page: the station everybody in these scenes passes through. */
+export const PRACTICE_PHOTOS: ScenePhotos = { light: "stationDay", dark: "zurichNight", position: "55% 50%" };
+
+export function scenePhotos(scene: string, domain: string): ScenePhotos {
+  return SCENE_PHOTOS[scene] ?? DOMAIN_PHOTOS[domain] ?? CITY;
+}

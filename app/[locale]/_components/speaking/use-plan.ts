@@ -16,10 +16,15 @@ import { FREE_TASK_ID, nextTask, taskById, tasksFrom } from "@/lib/domain/speaki
  * belonged to the task that is no longer on screen.
  *
  * Ids are minted in event handlers, never during render.
+ *
+ * `scene` holds the whole rotation to one situation (`tasksFrom`): a learner
+ * who came from the handover is asked for the handover's lines, and «next
+ * task» cannot leave it. `task` is the line to open on — a guided run hands
+ * over the one it is at.
  */
-export function usePlan() {
-  const tasks = useMemo(() => tasksFrom(SCENES), []);
-  const [taskId, setTaskId] = useState<string>(FREE_TASK_ID);
+export function usePlan({ scene, task: first }: { scene?: string | null; task?: string } = {}) {
+  const tasks = useMemo(() => tasksFrom(SCENES, scene), [scene]);
+  const [taskId, setTaskId] = useState<string>(first ?? FREE_TASK_ID);
   const [ladder, setLadder] = useState<LadderTag | null>(null);
   const [meaning, setMeaning] = useState<Meaning | null>(null);
   const task = taskById(tasks, taskId);

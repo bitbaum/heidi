@@ -22,7 +22,7 @@ import { sittingQuery } from "@/lib/domain/practice/sitting";
  * the cross product presented as if it were a list, which is how a simple
  * choice starts looking like a configuration screen.
  *
- * ON A PHONE THEY WRAP AND THE NOTE DISAPPEARS. The one-line description under
+ * ON A PHONE EACH IS ONE ROW AND THE NOTE DISAPPEARS. The one-line description under
  * each label is what makes the choice legible the first time; from the second
  * time it is noise, and at 360px it is three lines of it per button. So it is
  * shown from `sm:` up, where the row has room for it.
@@ -143,13 +143,13 @@ export function PracticeChooser({
 
 function Row({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div>
-      <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{title}</h2>
-      {/* `grid-cols-safe`-adjacent problem: these are flex items holding text
-          nobody on this side wrote, so each one gets `min-w-0` and the row is
-          allowed to wrap. See AGENTS.md — a flex item refuses to shrink below
-          its content unless it is told to. */}
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">{children}</div>
+    <div className="min-w-0">
+      <h2 className="kicker">{title}</h2>
+      {/* ONE ROW, never a wrapping heap: two choices share it; six scroll
+          sideways under the thumb, inside their own column (a row bled to
+          the screen's edge made every box around it wider than itself), and a choice
+          never shrinks below its own word (`shrink-0`). */}
+      <div className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">{children}</div>
     </div>
   );
 }
@@ -168,11 +168,8 @@ function Choice({
   replace?: boolean;
 }) {
   return (
-    <Link href={to} replace={replace} aria-current={current ? "page" : undefined} /* `px-2` and the smaller label under `xs`: two tiles share a 238px
-         card at 320px, and «Вперемешку» at full size is wider than its half. */
-      className="choice flex min-h-11 min-w-0 flex-col justify-center px-2 py-2 text-left xs:px-4"
-    >
-      <span className="block font-heading text-sm font-semibold tracking-display xs:text-base">{label}</span>
+    <Link href={to} replace={replace} aria-current={current ? "page" : undefined} className="choice flex min-h-11 shrink-0 flex-col justify-center px-4 py-2 text-left">
+      <span className="block whitespace-nowrap font-heading text-base font-semibold tracking-display">{label}</span>
       <span className="mt-0.5 hidden text-sm leading-snug text-fg-muted sm:block">
         {note}
       </span>

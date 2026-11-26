@@ -3,7 +3,8 @@ import { getDictionary } from "@/lib/i18n";
 import { DOMAINS } from "@/lib/situations/display";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
-import { SituationBoard } from "../situations/situation-board";
+import { SituationList } from "../situations/situation-list";
+import { situationKit } from "../situations/situation-kit";
 import { type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
@@ -71,6 +72,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
     : [[], [], []];
 
   const resumable = signedIn && conversations.length > 0;
+  const kit = situationKit(locale);
 
   return (
     <>
@@ -109,7 +111,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       */}
       <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
         <div>
-          <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} />
+          <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
         </div>
         <CourseMap scenes={scenes} askable={askableByScene} t={dict.profile.map} resume={dict.shell.resumeOpen} locale={locale} />
         <UsagePanel
@@ -131,7 +133,8 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           {/* Progress: each renders nothing until it has something true to say. */}
           <FocusPanel t={dict.practice} grammarT={dict.grammar} situationsT={dict.situations} locale={locale} />
           <ProgressBy t={dict.progressBy} />
-          <SituationBoard scenes={scenes} askable={askableByScene} t={dict.situations} s={dict.shell} locale={locale} />
+          <SituationList kit={kit} variant="yours"
+              fallbackTitle={dict.nav.situations} linesLabel={dict.situations.linesLabel} allLabel={dict.shell.courseOpen} />
           <MasteredPanel
             t={dict.review}
             grammarT={dict.grammar}

@@ -10,6 +10,9 @@ import { DISPLAY } from "@/lib/variety/display";
 import { LanguageLink } from "../shell/language-link";
 import { CloseLink, SessionLink } from "../session/links";
 import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
+import { NextSituationMark } from "../situations/next-situation";
+import type { SituationKit } from "../situations/situation-kit";
+import { useNextSituation } from "../situations/use-situations";
 
 /**
  * What the warm-up found: the situations that were followed, where starting
@@ -26,6 +29,7 @@ export function Result({
   finish,
   onDecline,
   onAccept,
+  kit,
 }: {
   record: WarmupRecord;
   sceneOf: ReturnType<typeof sceneLookup>;
@@ -42,7 +46,12 @@ export function Result({
   finish?: { href: string; label: string };
   onDecline: () => void;
   onAccept: () => void;
+  /** What the hand-over to a situation is read from. */
+  kit: SituationKit;
 }) {
+  // The warm-up's one next step is a situation: the one it pointed at when
+  // that is the learner's to do, else whatever is next for them (`next.ts`).
+  const onward = useNextSituation(kit);
   const p = portrait(record.answers, sceneOf);
   const title = (scene: string) => situationsT.scenes[scene as keyof typeof situationsT.scenes]?.title ?? scene;
   // The interface written in the variety this course teaches, if there is one:
@@ -50,19 +59,17 @@ export function Result({
   const own = localeForTag(DISPLAY.tag);
   const offerDialect = p.readsDialect && own !== null && locale !== own && !record.dialect;
 
-  const next = (
-    <SessionLink locale={locale} scope={p.startAt ? { kind: "scene", id: p.startAt } : ALL} className={ENDING_PRIMARY}>
-      {p.startAt ? t.startPractice : t.practiceAll} →
+  const next = onward ? (
+    <Link href={onward.href} className={ENDING_PRIMARY}>
+      {kit.t.brief.start} →
+    </Link>
+  ) : (
+    <SessionLink locale={locale} scope={ALL} className={ENDING_PRIMARY}>
+      {t.practiceAll} →
     </SessionLink>
   );
-  // Where starting pays off, named under the sentence: the button says
-  // «practise», this says what.
-  const where = p.startAt ? (
-    <div>
-      <p className="kicker mb-1">{t.startTitle}</p>
-      <p className="mb-0 font-heading text-xl font-semibold tracking-display text-fg-primary">{title(p.startAt)}</p>
-    </div>
-  ) : null;
+  // Which situation, and why that one, named under the sentence.
+  const where = onward ? <NextSituationMark title={onward.title} why={onward.next.why} t={kit.t} /> : null;
 
   const parts = (
     <>
@@ -105,11 +112,6 @@ export function Result({
       )}
 
       <div className="flex flex-wrap gap-x-6 gap-y-1">
-        {p.startAt && (
-          <Link href={`${href(locale, "situations")}/${p.startAt}`} className={AGAIN}>
-            {t.startScene}
-          </Link>
-        )}
         {"href" in again ? (
           <Link href={again.href} className={AGAIN}>
             {t.again}
@@ -123,7 +125,7 @@ export function Result({
     </>
   );
 
-  const line = p.followed.length === 0 ? t.followedNone : p.startAt ? undefined : `${t.noMissTitle} ${t.noMissBody}`;
+  const line = p.followed.length === 0 ? t.followedNone : p.startAt ? undefined : t.noMissTitle;
 
   if (finish) {
     return (

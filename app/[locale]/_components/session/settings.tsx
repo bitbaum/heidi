@@ -6,7 +6,8 @@ import type { Dictionary } from "@/lib/i18n";
 import { ModalSheet } from "../shared/modal-sheet";
 
 /**
- * What this sitting is — "Im Spital · Gemischt" — and, behind it, the choices.
+ * What this sitting is — "Im Spital · Gemischt" — and its choices, behind one
+ * small button at the end of the session bar.
  *
  * AFTER STARTING, NOT BEFORE. Every way into practice opens the first question
  * directly, because a choice asked before anything happens is a decision the
@@ -25,7 +26,7 @@ export function SessionSettings({
   t,
   children,
 }: {
-  /** The sitting in a few words, on the chip. */
+  /** The sitting in a few words: the button's name, and the first line of the sheet. */
   label: string;
   /** What else this could be about, with the current one marked. Hidden when there is no choice. */
   scopes: ReadonlyArray<{ label: string; href: string; current: boolean }>;
@@ -44,15 +45,17 @@ export function SessionSettings({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`${t.adjust}: ${label}`}
-        className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-border-subtle px-3 text-sm text-fg-secondary transition-colors hover:border-border-strong hover:text-fg-primary"
+        data-session-adjust
+        className="grid size-11 place-items-center rounded-control text-fg-secondary transition-colors hover:bg-surface-raised hover:text-fg-primary"
       >
-        <span className="min-w-0 truncate">{label}</span>
         <SlidersIcon />
       </button>
 
       {open && (
         <ModalSheet title={t.adjustTitle} closeLabel={t.finish} onClose={() => setOpen(false)}>
           <div data-session-settings>
+            {/* What this sitting is, said where its choices are. */}
+            <p className="mb-6 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{label}</p>
             {scopes.length > 1 && (
               <div className="mb-6">
                 <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.what}</h3>
@@ -82,7 +85,7 @@ export function SessionSettings({
 
 function SlidersIcon() {
   return (
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0">
       <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" strokeLinecap="round" />
       <circle cx="16" cy="6" r="2" />
       <circle cx="10" cy="12" r="2" />

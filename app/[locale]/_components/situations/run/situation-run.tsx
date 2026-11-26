@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { commitAnswer } from "@/lib/browser/record-answer";
+import { runStore } from "@/lib/browser/practice-stores";
+import { useStorageReady } from "@/lib/browser/store";
+import type { Dictionary } from "@/lib/i18n";
+import { fill } from "@/lib/i18n/fill";
+import { situationProgress } from "@/lib/domain/situations/progress";
+import { answerRun, endRun, ledgerItem, openRun, runOver, type RunOutcome, type RunPlan, type StoredRun } from "@/lib/domain/situations/run";
+import { outlineOf, type RunScene } from "@/lib/domain/situations/scene";
+import { DISPLAY } from "@/lib/variety/display";
+import { QuestionCard } from "../../exercises/question-card";
+import { ExerciseWordsProvider, type ExerciseWords } from "../../exercises/words";
+import { SessionFrame } from "../../session/frame";
+import { readMemoryView, readModelView } from "../../sync/sync-stores";
+import type { SituationKit } from "../situation-kit";
+import { useSituations } from "../use-situations";
+import { FollowStep } from "./follow-step";
+import { ReplayStep } from "./replay-step";
+import { RunEnding } from "./run-ending";
+import { SpeakStep } from "./speak-step";
+
+type Props = {
+  scene: RunScene;
+  kit: SituationKit;
+  /** The words the build exercise reads (`exercises/words.tsx`). */
+  words: ExerciseWords;
+  sessionT: Dictionary["session"];
+  speakingT: Dictionary["speaking"];
+  /** Where closing goes: the situation's opener. */
+  closeHref: string;
+};
+
+/**
+ * The guided run of one situation, on the session screen.
+ *
+ * THE RULES ARE NOT HERE. Which steps a run has, how it is resumed and what
+ * its ending says are `lib/domain/situations/run.ts`; this holds the place in
+ * the run, writes each answer into the one ledger (`commitAnswer` with the
+ * step's own practice item — `ledgerItem`), and draws one step per screen.
+ *
+ * PLANNED ONCE, AFTER STORAGE IS READ. The plan depends on what this learner
+ * has already been asked, which only the browser knows — and it must not move
+ * under them as their own answers are written, so it is state, not derived.
+ * A run left half way comes back at its step (`openRun`).
+ */
+export function SituationRun(props: Props) {
+  const ready = useStorageReady();
+  if (!ready) return <SessionFrame t={props.sessionT} closeHref={props.closeHref} />;
+  return (
+    <ExerciseWordsProvider {...props.words}>
+      <Run {...props} />
+    </ExerciseWordsProvider>
+  );
+}
+
+function Run({ scene, kit, words, sessionT, speakingT, closeHref }: Props) {
+  const { t } = kit;
+  const [{ plan, start }] = useState(() => {
+    const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now: new Date() });
+    return { plan: opened.plan, start: opened.run };
+  });
+  const [run, setRun] = useState(start);
+  const over = runOver(run);
+
+  // The place is written after every step, so closing the screen keeps it. A
+  // finished run is cleared: opening the situation again means "again".
+  useEffect(() => {
+    if (over) runStore.clear();
+    else runStore.write(run);
+  }, [run, over]);
+
+  const step = plan.steps[run.at];
+
+  function done(outcome: RunOutcome) {
+    if (!step) return;
+    const item = ledgerItem(step);
+    // The same ledger as practice: history, model, memory and the day. A line
+    // only read, a line said and the replay have nothing the ledger keeps.
+    if (item && outcome !== "done") commitAnswer({ item, outcome, first: true, kind: "taught" });
+    setRun((before) => answerRun(before, outcome, new Date()));
+  }
+
+  if (over || !step) return <Ended scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} />;
+
+  const total = plan.steps.length;
+  return (
+    <SessionFrame
+      t={sessionT}
+      closeHref={closeHref}
+      progress={{ n: run.at + 1, done: run.at, total, label: fill(t.follow.progress, { n: String(run.at + 1), total: String(total) }) }}
+      scrollKey={step.id}
+    >
+      {/* Keyed by step, so no step's state outlives it. */}
+      {step.kind === "follow" && <FollowStep key={step.id} step={step} t={t} onDone={done} />}
+      {step.kind === "build" && (
+        <div key={step.id} data-run-step="build">
+          {step.after && (
+            <div className="mb-6">
+              <p className="kicker mb-1">{t.turn.after}</p>
+              <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+                «{step.after.said}»
+              </p>
+            </div>
+          )}
+          <QuestionCard item={step.item} reveal="now" onAnswer={(_, outcome) => done(outcome)} onRecall={() => {}} />
+        </div>
+      )}
+      {step.kind === "speak" && <SpeakStep key={step.id} step={step} t={t} speakingT={speakingT} locale={words.locale} onDone={done} />}
+      {step.kind === "replay" && <ReplayStep key={step.id} step={step} lines={scene.lines} t={t} onDone={done} />}
+    </SessionFrame>
+  );
+}
+
+/** The last screen. Read once, as it mounts: the ledger as the run's own answers left it. */
+function Ended({
+  scene,
+  kit,
+  plan,
+  answers,
+  sessionT,
+  closeHref,
+}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref"> & { plan: RunPlan; answers: StoredRun["answers"] }) {
+  const situations = useSituations(kit);
+  const [after] = useState(() => {
+    const now = new Date();
+    const ledger = { model: readModelView(), memory: readMemoryView() };
+    return { progress: situationProgress(outlineOf(scene), ledger, now), memory: ledger.memory, now };
+  });
+  const ended = endRun(plan, { answers }, { ...after, next: situations.nextAfter(scene.id) });
+  return (
+    <SessionFrame t={sessionT} closeHref={closeHref} scrollKey="ending" bleed>
+      <RunEnding
+        ended={ended}
+        title={kit.titles[scene.id] ?? scene.id}
+        nextTitle={ended.next ? kit.titles[ended.next.scene] : undefined}
+        t={kit.t}
+        locale={kit.locale}
+        closeHref={closeHref}
+      />
+    </SessionFrame>
+  );
+}

@@ -475,11 +475,21 @@ production — the reply to somebody frightened at six in the morning is not a
 sentence you get to compose in Standard German first — and a rule that failed
 the honest pack is a rule nobody keeps.
 
-**Where it surfaces.** `/situations` and `/situations/<scene>`, under
-`reference` in the nav rather than `use`: the header test caps `use` at five
-because a sixth link there is the sideways-scrolling bar this repo already
-shipped once, and the DOING half of a situation is `/practice`, which every
-scene links into. Scene lines become practice items — `hear` lines only, same
+**Where it surfaces.** `/situations` is the list: the learner's own situations
+first, then each domain, one row per situation with where the learner stands
+in it (new, begun, followed, due again) and a run left half way pinned on top.
+`/situations/<scene>` is the opener of that situation's guided run — a
+photograph of the place, one sentence, how many lines and about how long, one
+button — and `/situations/<scene>/run` is the run itself, about five minutes,
+one thing per screen: each heard line alone with one question and then its
+German; two lines to build from their words and to say aloud (recorded, played
+back, never marked); the whole exchange once more without German; and an
+ending that says how many lines were followed and names ONE next situation
+with its reason (`lib/domain/situations/`). Every answer of a run goes into
+the same ledger as a practice answer. The reference list of a scene's lines is
+`/situations/<scene>/lines`, one quiet link from the opener. The endings of
+practice, the test and the warm-up hand on to a situation when one is the
+learner's next step. Scene lines also become practice items — `hear` lines only, same
 blanking rule as the grammar cloze, and a missed one traces back to the SCENE
 rather than to the topic, because the other nine lines are the context that
 makes it stick.

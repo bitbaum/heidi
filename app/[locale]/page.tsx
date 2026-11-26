@@ -10,9 +10,9 @@ import { CorrespondenceFigure } from "./_components/dialect/correspondence-figur
 import { Shell } from "./_components/shell/page-shell";
 import { Dashboard } from "./_components/dashboard/dashboard";
 import { SwissScene } from "./_components/home/swiss-scene";
-import { WarmupInvite } from "./_components/warmup/warmup-invite";
 import { ProblemsSection } from "./_components/home/problems-section";
 import { WelcomeBack } from "./_components/home/welcome-back";
+import { situationKit } from "./_components/situations/situation-kit";
 import { Scene, SCENE_ACTION, leadParts } from "./_components/shared/scene";
 import { RowLink, RowList } from "./_components/shared/rows";
 import { SectionHeading } from "./_components/shared/section-heading";
@@ -114,11 +114,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <div data-home>
-      {/* THE FIRST SCREEN IS WHERE THIS IS, and one thing to do: Zürich, its
-          water and the Alps behind it — by day in the light theme, at blue
-          hour in the dark one — with the headline standing on it and one
-          button, the chat, which is the thing the page is for. See
-          `shared/scene.tsx`; credits on the Impressum.
+      {/* THE FIRST SCREEN IS WHERE THIS IS, and one thing to do: Zürich on its
+          river — by day in the light theme, at blue hour in the dark one — with the headline standing on it and one
+          button. For a new visitor that button is ONE way in: the warm-up —
+          eight lines, two minutes, no account — whose ending names the
+          situation to begin with. The chat, the situations and the rest are
+          the next screen, as quieter rows. See `shared/scene.tsx`; credits on
+          the Impressum.
 
           Somebody who has practised here before, signed out, gets their next
           step in the button's place (`WelcomeBack` hides the first-visit one,
@@ -128,18 +130,19 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         dark="zurichNight"
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
-        kicker={t.eyebrow}
+        // The variety alone: the whole eyebrow ran to two lines on a phone.
+        kicker={t.eyebrow.split(" · ")[0]}
         title={headline}
         lead={subheadline || undefined}
-        position="50% 15%"
+        position="35% 50%"
       >
-        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
+        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
         <div data-first-visit>
-          <a href="#try" className={SCENE_ACTION}>
-            {t.ctaTry}
-            <span aria-hidden="true">↓</span>
-          </a>
-          <p className="mb-0 mt-3 text-sm text-fg-muted">{t.trustLine}</p>
+          <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className={SCENE_ACTION}>
+            {dict.warmup.inviteTitle}
+            <span aria-hidden="true">→</span>
+          </Link>
+          <p className="mb-0 mt-3 text-sm text-fg-muted">{dict.warmup.facts}</p>
         </div>
       </Scene>
 
@@ -157,12 +160,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             <p className="mb-0 max-w-[28ch] font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary sm:text-3xl">{t.sub}</p>
             <RowList className="mt-8 max-w-measure">
+              {/* The other ways in, quietly: the scene above has the one button. */}
               <RowLink href={href(locale, "situations")} title={t.ctaSituations} />
-              {/* For somebody who does not have a message to paste yet: find
-                  out what already lands. See `warmup-invite.tsx`. */}
-              <li className="min-w-0">
-                <WarmupInvite t={dict.warmup} locale={locale} variant="hero" />
-              </li>
+              <RowLink href={href(locale, "listen")} title={dict.nav.listen} />
+              <RowLink href={href(locale, "speaking")} title={dict.nav.speaking} />
             </RowList>
           </div>
         </section>

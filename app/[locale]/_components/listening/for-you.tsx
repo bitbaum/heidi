@@ -80,11 +80,12 @@ export function ForYou({
   // under the finger. The list is drawn once «Fertig» says the choosing is over.
   if (picks.length === 0 || fromInvite) {
     return (
-      <section aria-labelledby="for-you" className="mt-8 max-w-measure rounded-control border border-border-subtle px-4 py-4">
-        <h2 id="for-you" className="scroll-mt-anchor font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+      // A row between two hairlines, not a box: nothing here is pressed but its one button.
+      <section aria-labelledby="for-you" className="mt-8 max-w-measure border-y border-border-subtle py-6">
+        <h2 id="for-you" className="subhead scroll-mt-anchor">
           {t.inviteTitle}
         </h2>
-        <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{t.inviteBody}</p>
+        <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{t.inviteBody}</p>
         {editing ? (
           tiles
         ) : (
@@ -105,14 +106,14 @@ export function ForYou({
 
   return (
     <section aria-labelledby="for-you" className="mt-8">
-      <h2 id="for-you" className="scroll-mt-anchor font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
+      <h2 id="for-you" className="subhead scroll-mt-anchor">
         {t.title}
       </h2>
       <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.lead}</p>
-      <ul className="mt-4 flex flex-col">
+      <ul className="mt-6 flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
         {picks.map((pick) => (
-          <li key={pick.id} className="border-t border-border-subtle py-4 first:border-t-0">
-            <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{fill(t.because, { interest: options[pick.because] })}</p>
+          <li key={pick.id} className="py-4">
+            <p className="kicker mb-1">{fill(t.because, { interest: options[pick.because] })}</p>
             {rows[pick.id]}
             <p className="mb-0 mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.scope[pick.scope]}</p>
           </li>

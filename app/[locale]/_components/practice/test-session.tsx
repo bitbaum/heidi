@@ -10,6 +10,7 @@ import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { SessionFrame } from "../session/frame";
 import { Actions, QUIET } from "../exercises/actions";
 import { Before, Results } from "./test-results";
+import type { SituationKit } from "../situations/situation-kit";
 import { useTestRun } from "./use-test-run";
 
 /**
@@ -39,6 +40,8 @@ import { useTestRun } from "./use-test-run";
  */
 
 type TestProps = {
+  /** For the ending's hand-over to a situation (`test-results.tsx`). */
+  kit: SituationKit;
   items: readonly PracticeItem[];
   /** The words every exercise under this run reads (`exercises/words.tsx`). */
   words: ExerciseWords;
@@ -65,7 +68,7 @@ export function TestSession(props: TestProps) {
   );
 }
 
-function TestRun({ items, words, sessionT, closeHref, about, sessionKey }: TestProps) {
+function TestRun({ items, words, sessionT, closeHref, about, sessionKey, kit }: TestProps) {
   const { t } = words;
   const test = useTestRun(items, sessionKey);
   const { run, at, left, done } = test;
@@ -106,7 +109,7 @@ function TestRun({ items, words, sessionT, closeHref, about, sessionKey }: TestP
       bleed={done || !item}
     >
       {done || !item ? (
-        <Results given={test.given} sessionT={sessionT} outOfTime={test.outOfTime} closeHref={closeHref} onAgain={test.reset} />
+        <Results given={test.given} sessionT={sessionT} outOfTime={test.outOfTime} closeHref={closeHref} onAgain={test.reset} kit={kit} />
       ) : (
         <section aria-live="off">
           {left !== null && (

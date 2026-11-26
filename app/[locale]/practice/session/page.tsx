@@ -12,6 +12,7 @@ import { TestSession } from "../../_components/practice/test-session";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { PracticeChooser } from "../../_components/practice/practice-chooser";
 import { SessionSettings } from "../../_components/session/settings";
+import { situationKit } from "../../_components/situations/situation-kit";
 import { scopeName } from "../scope-name";
 import { modeLabels } from "../mode-label";
 import { pageMetadata } from "@/lib/config/seo";
@@ -112,6 +113,7 @@ export default async function PracticeSessionPage({
   // Keyed on the sitting: a choice in the sheet is a new sitting on the same
   // route, and without a key React would keep the old one's questions.
   const key = `${sittingKey({ scope, mode })}|${flow}`;
+  const kit = situationKit(locale);
 
   return flow === "test" ? (
     <TestSession
@@ -122,6 +124,7 @@ export default async function PracticeSessionPage({
       closeHref={closeHref}
       about={about}
       sessionKey={sittingKey({ scope, mode })}
+      kit={kit}
     />
   ) : (
     <PracticeSession
@@ -142,6 +145,7 @@ export default async function PracticeSessionPage({
       levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
+      kit={kit}
     />
   );
 }

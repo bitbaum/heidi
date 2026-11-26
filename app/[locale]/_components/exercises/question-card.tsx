@@ -65,8 +65,10 @@ export function QuestionCard({
   return (
     <div data-question>
       {/* No box: during an exercise the question is the screen. What is asked
-          is a small label; the words asked about are the one large thing. */}
-      <p className="kicker mb-0">{ask}</p>
+          is one small line — a sentence in sentence case, which fits a phone
+          where the wide capitals of a label ran to two lines — and the words
+          asked about are the one large thing. */}
+      <p className="mb-0 text-sm font-medium leading-snug text-fg-secondary">{ask}</p>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
           it, React reuses the instance when two consecutive items share a

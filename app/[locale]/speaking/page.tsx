@@ -8,6 +8,7 @@ import type { Round, Topic } from "@/lib/domain/speaking/types";
 import { Section, Shell } from "../_components/shell/page-shell";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { href } from "@/lib/i18n/routes";
+import { sceneById } from "@/lib/situations/display";
 import { SpeakingPractice } from "../_components/speaking/speaking-practice";
 import { RoundList } from "../_components/rounds/round-list";
 import { TopicBoard } from "../_components/rounds/topic-board";
@@ -56,8 +57,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * With no database configured, the social half is simply absent and the
  * practice half still works, because it has no server side at all.
  */
-export default async function SpeakingPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function SpeakingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale: raw } = await params;
+  // `?scene=handover`: the tasks are that situation's lines and no others.
+  const wanted = (await searchParams).scene;
+  const scene = sceneById(typeof wanted === "string" ? wanted : "")?.id ?? null;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.speaking;
@@ -101,7 +111,12 @@ export default async function SpeakingPage({ params }: { params: Promise<{ local
     <Shell>
       <Section border="top">
         <div id="speak" className="scroll-mt-anchor">
-          <SpeakingPractice t={t} locale={locale} />
+          <SpeakingPractice
+            t={t}
+            locale={locale}
+            scene={scene}
+            about={scene ? dict.situations.scenes[scene as keyof typeof dict.situations.scenes]?.title : undefined}
+          />
         </div>
         {leadRest && <p className="mb-0 mt-12 max-w-measure text-base leading-relaxed text-fg-secondary">{leadRest}</p>}
 

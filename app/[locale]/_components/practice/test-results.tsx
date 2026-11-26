@@ -10,6 +10,10 @@ import { Explanation } from "../exercises/explanation";
 import { useExerciseWords } from "../exercises/words";
 import { CloseLink } from "../session/links";
 import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
+import Link from "next/link";
+import { NextSituationMark } from "../situations/next-situation";
+import type { SituationKit } from "../situations/situation-kit";
+import { useNextSituation } from "../situations/use-situations";
 import type { Given } from "./use-test-run";
 
 /**
@@ -72,14 +76,20 @@ export function Results({
   outOfTime,
   closeHref,
   onAgain,
+  kit,
 }: {
   given: readonly Given[];
   sessionT: Dictionary["session"];
   outOfTime: boolean;
   closeHref: string;
   onAgain: () => void;
+  /** What the hand-over to a situation is read from. */
+  kit: SituationKit;
 }) {
   const { t, grammarT } = useExerciseWords();
+  // A test measures; the step after it is to go and meet a situation. Only
+  // with none left to offer is the next step the test again.
+  const onward = useNextSituation(kit);
   const right = given.filter((g) => g.outcome === "right").length;
 
   const ordered = useMemo(
@@ -91,10 +101,17 @@ export function Results({
     <Ending
       title={fill(t.testResultsCount, { right: String(right), asked: String(given.length) })}
       line={outOfTime ? `${t.testTimeUp} ${t.testResultsLead}` : t.testResultsLead}
+      mark={onward ? <NextSituationMark title={onward.title} why={onward.next.why} t={kit.t} /> : undefined}
       primary={
-        <button type="button" onClick={onAgain} className={ENDING_PRIMARY}>
-          {t.testAgain}
-        </button>
+        onward ? (
+          <Link href={onward.href} className={ENDING_PRIMARY}>
+            {kit.t.brief.start} →
+          </Link>
+        ) : (
+          <button type="button" onClick={onAgain} className={ENDING_PRIMARY}>
+            {t.testAgain}
+          </button>
+        )
       }
       secondary={
         <CloseLink href={closeHref} className={ENDING_QUIET}>
@@ -102,6 +119,11 @@ export function Results({
         </CloseLink>
       }
     >
+      {onward && (
+        <button type="button" onClick={onAgain} className="inline-flex min-h-11 items-center self-start text-base text-link underline underline-offset-4 hover:text-accent">
+          {t.testAgain}
+        </button>
+      )}
       <EndingPart title={t.testResultsTitle}>
       <ul className="mt-3 flex flex-col gap-6">
         {ordered.map(({ item, outcome, chose }) => {

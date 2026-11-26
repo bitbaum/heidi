@@ -45,6 +45,8 @@ describe("the one situation to do next", () => {
     assert.deepEqual(nextSituation({ reason: null, situations: ["tram", "pain"] }, FRESH, warmup), { scene: "pain", why: "warmup", state: "new" });
     // Once that situation is begun, the pointer has done its work.
     assert.deepEqual(nextSituation(NOBODY, withStates({ pain: "followed" }), warmup), { scene: "tram", why: "any", state: "new" });
+    // The warm-up's own answer is in the ledger: the scene it points at reads "started".
+    assert.deepEqual(nextSituation(NOBODY, withStates({ pain: "started", tram: "started" }), warmup), { scene: "pain", why: "warmup", state: "started" });
   });
 
   test("among new situations, one the warm-up showed to be easy waits behind one it did not", () => {

@@ -27,7 +27,7 @@ const FILES = [
   "dashboard/mastered-panel.tsx",
   "vocabulary/patterns-panel.tsx",
   "vocabulary/saved-words.tsx",
-  "situations/situation-board.tsx",
+  "situations/situation-list.tsx",
   "dashboard/recent-conversations.tsx",
   "groups/group-list.tsx",
   "channels/channels-panel.tsx",

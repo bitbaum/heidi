@@ -531,6 +531,46 @@
     rgb(13 13 13 / 0.84) 100%
   );
 }
+/*
+ * ON A WIDE SCREEN THE SHADE IS ONLY WHERE THE WORDS ARE. A scene's words are
+ * a column at the left of a 72rem shell; shading the full width behind them
+ * put three quarters of a 1280px photograph under black. From 80rem the
+ * shade is `scene-shade`, a layer behind the words (so its mask does not
+ * touch them): full depth from the left edge to 64% of the width — the
+ * headline is 16ch of at most 5rem and ends before that at every width from
+ * 80rem up (`scene-words` holds their column to it) — then clear by 92%,
+ * and arriving from above over 5rem.
+ * Under the words it is never lighter than 74% black: on a WHITE picture the
+ * muted grey still reads at 6.3:1 and the white at 9.7:1.
+ */
+@utility scene-foot-side {
+  background-image: linear-gradient(
+    to bottom,
+    rgb(13 13 13 / 0) 0,
+    rgb(13 13 13 / 0.4) 3.5rem,
+    rgb(13 13 13 / 0.72) 7rem,
+    rgb(13 13 13 / 0.84) 100%
+  );
+  @media (width >= 80rem) {
+    background-image: none;
+  }
+}
+@utility scene-shade {
+  display: none;
+  @media (width >= 80rem) {
+    display: block;
+    background-image: linear-gradient(to right, rgb(13 13 13 / 0.84) 0, rgb(13 13 13 / 0.74) 64%, rgb(13 13 13 / 0) 92%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.55) 2.5rem, black 5rem);
+  }
+}
+/* The words keep to the part the shade covers at full depth: their column
+   ends at 64% of the window, wherever the 72rem shell puts its left edge, so
+   a long headline wraps there instead of running out over the bare picture. */
+@utility scene-words {
+  @media (width >= 80rem) {
+    max-width: calc(64vw - max(2rem, (100vw - 72rem) / 2 + 2rem));
+  }
+}
 /* On a phone the bar of the dock lies on the last 3rem of the screen: the
    scene ends above it, so its button is never under the bar. */
 @utility scene-full {

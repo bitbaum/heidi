@@ -56,6 +56,7 @@ export function SpeakingPractice({
   about,
   roundId,
   topicId,
+  scene,
 }: {
   t: T;
   locale: Locale;
@@ -63,17 +64,16 @@ export function SpeakingPractice({
   about?: string;
   roundId?: string | null;
   topicId?: string | null;
+  /** The situation the tasks are held to, when the learner came from one. */
+  scene?: string | null;
 }) {
-  const plan = usePlan();
+  const plan = usePlan({ scene });
   const take = useTake({ locale, about, roundId, topicId, plan });
   const { recorder, transcribes, takes, ready, forget, feedback, spokenMeasures, spokenFeedback, num } = take;
 
   return (
     <section aria-labelledby="practice-heading">
-      <h2
-        id="practice-heading"
-        className="font-heading text-section leading-tight tracking-display text-fg-primary"
-      >
+      <h2 id="practice-heading" className="subhead">
         {t.practiceTitle}
       </h2>
       <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.practiceLead}</p>
@@ -82,7 +82,7 @@ export function SpeakingPractice({
       <VarietySwitch t={t} take={take} />
       <TaskPanel t={t} plan={plan} disabled={recorder.state === "recording" || take.busy} />
 
-      <div className="mt-5 rounded-control border border-border-subtle bg-surface-raised p-4 sm:p-6">
+      <div className="mt-8 border-t border-border-subtle pt-8">
         <RecordControl t={t} take={take} />
 
         {/* ONE LINE FIRST, THE REST FOLDED.

@@ -418,10 +418,13 @@ test("the home page shows one sentence as the title and a button under it", () =
   assert.match(page, /\[headline, subheadline\] = leadParts\(t\.headline\)/);
   assert.match(page, /title=\{headline\}/);
   assert.match(page, /lead=\{subheadline/);
-  assert.match(page, /href="#try"/);
-  assert.match(page, /\{t\.ctaTry\}/);
-  // The button scrolls to the chat. It must not say "testen": «Test» is a
-  // mode of practice elsewhere, and a button with that word is read as it.
+  // ONE way in for a new visitor: the warm-up, whose ending names the
+  // situation to begin with. The chat it used to scroll to is the next screen.
+  assert.match(page, /href=\{`\$\{href\(locale, "warmup"\)\}\/session`\}/);
+  assert.match(page, /\{dict\.warmup\.inviteTitle\}/);
+  assert.doesNotMatch(page, /href="#try"/, "a second button on the opener: the scene has one action");
+  // The chat's own invitation must not say "testen": «Test» is a mode of
+  // practice elsewhere, and a button with that word is read as it.
   for (const locale of ["de", "gsw"] as const) {
     assert.doesNotMatch(getDictionary(locale).home.ctaTry, /test/i, `${locale}: the hero button reads as the practice test`);
   }
