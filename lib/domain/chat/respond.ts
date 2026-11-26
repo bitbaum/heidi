@@ -13,6 +13,8 @@ import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
 import { recordTurn } from "../model/stats.ts";
+import { repairLine } from "../../variety/repair.ts";
+import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
@@ -156,6 +158,21 @@ export function withoutEchoedGlosses(answer: Answer, latest: string): Answer {
  * it was shown twice under one translation on 2026-11-26. Dropped, compared
  * without case, spacing or final punctuation.
  */
+/** The answer with every flagged line the pack can repair, repaired; the rest as it was. */
+export function repaired(answer: Answer, pack: VarietyPack = VARIETY): Answer {
+  let out = answer;
+  if (out.dialect && out.dialectClean === false) {
+    const fixed = repairLine(out.dialect, pack);
+    if (fixed.repaired) out = { ...out, dialect: fixed.line, dialectClean: true, dialectFlags: [] };
+  }
+  const suggestions = out.suggestions.map((s) => {
+    if (s.clean || s.variety === "bridge") return s;
+    const fixed = repairLine(s.text, pack);
+    return fixed.repaired ? { ...s, text: fixed.line, clean: true, flags: [] } : s;
+  });
+  return { ...out, suggestions };
+}
+
 export function withoutRepeatedLine(answer: Answer): Answer {
   if (!answer.dialect) return answer;
   const same = (s: string) => s.toLowerCase().replace(/[\s.!?…]+/g, " ").trim();
@@ -372,6 +389,10 @@ export async function respondInThread(args: {
       // The first answer stands, marked. A failed retry is not a failed turn.
     }
   }
+
+  // Still flagged after the second request: where the pack names the exact
+  // one-word form, put it in and check again (`variety/repair.ts`).
+  if (gateProblems(answer).length > 0) answer = repaired(answer);
 
   // What `/models` shows: which model served, whether its dialect passed the
   // gate first time, how long it took. A model id and numbers, no content.
