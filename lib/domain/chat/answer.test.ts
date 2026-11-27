@@ -130,3 +130,9 @@ test("stored replies are re-bounded: strings only, short, distinct, at most four
   assert.deepEqual(a.replies, ["Ja", "B", "C", "D"]);
   assert.equal("replies" in decodeAnswer({ text: "Gut.", replies: "Ja" })!, false);
 });
+
+test("a fallback flag survives a round trip, and only true counts", async () => {
+  const { decodeAnswer } = await import("./answer.ts");
+  assert.equal(decodeAnswer({ text: "x", model: "m", fallback: true })?.fallback, true);
+  assert.equal(decodeAnswer({ text: "x", model: "m", fallback: "yes" })?.fallback, undefined);
+});

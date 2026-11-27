@@ -248,6 +248,7 @@ export const en: Dictionary = {
     translateInstead: "Just translate",
     flagged: "Not Zurich German:",
     checkedNote: "No foreign dialect forms found",
+    weakFallback: "Every stronger model was busy, so a weaker fallback model answered. Check it before you send it, or ask again in a moment.",
     checkedFlagged: "Not everything is Zurich German — marked",
     notSendable: "Not safely Zurich German — don't send as is",
     mic: "Dictate",

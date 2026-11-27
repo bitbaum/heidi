@@ -112,6 +112,7 @@ export function decodeAnswer(value: unknown): Answer | null {
     // Provenance. An answer with no model attached is a rumour, so an old row
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",
+    ...(a.fallback === true ? { fallback: true as const } : {}),
   };
 }
 

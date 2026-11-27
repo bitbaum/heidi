@@ -248,6 +248,7 @@ export const fr: Dictionary = {
     translateInstead: "Juste traduire",
     flagged: "Pas du zurichois :",
     checkedNote: "Aucune forme dialectale étrangère trouvée",
+    weakFallback: "Tous les meilleurs modèles étaient occupés ; un modèle de secours plus faible a répondu. Vérifie avant d'envoyer, ou redemande dans un instant.",
     checkedFlagged: "Tout n'est pas du zurichois — c'est signalé",
     notSendable: "Pas sûrement du zurichois — ne pas envoyer tel quel",
     mic: "Dicter",

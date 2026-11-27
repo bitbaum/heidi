@@ -271,6 +271,7 @@ export const gsw: Dictionary = {
     translateInstead: "Nur übersetze",
     flagged: "Nöd Züridütsch:",
     checkedNote: "Kei fremdi Dialektforme gfunde",
+    weakFallback: "Alli bessere Modell sind grad usglaschtet gsi; die Antwort chunnt vomene schwächere Ersatzmodell. Prüef si, bevor du si schicksch, oder frög grad nomal.",
     checkedFlagged: "Nöd alles isch Züridütsch — markiert",
     notSendable: "Nöd sicher Züridütsch — so nöd schicke",
     mic: "Diktiere",

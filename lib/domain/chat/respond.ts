@@ -14,7 +14,7 @@ import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown } from "../model/cooldown.ts";
-import { failureKind, recordFailure, recordTurn } from "../model/stats.ts";
+import { failureKind, isWeakFallback, recordFailure, recordTurn } from "../model/stats.ts";
 import { repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
@@ -481,6 +481,7 @@ export async function respondInThread(args: {
   const latest = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
   answer = withoutEchoedGlosses(answer, latest);
   answer = withoutRepeatedLine(answer);
+  if (isWeakFallback(answer.model)) answer = { ...answer, fallback: true };
 
   // The one follow-up we can be sure about without asking a model. See
   // `withReply` for why an instruction in the prompt is not enough.

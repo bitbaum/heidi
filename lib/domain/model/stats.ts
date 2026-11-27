@@ -79,6 +79,19 @@ export function modelOf(served: string): string {
   return slash > 0 && served.indexOf("/", slash + 1) > 0 ? served.slice(slash + 1) : served;
 }
 
+/**
+ * Models that answer only when every stronger one is busy, and whose answers
+ * the reader is told to check. `openrouter/free` routes to whichever free
+ * model OpenRouter picks: seen live 2026-11-27 translating «Chunnsch au no
+ * verbi hüt Abig?» as "Das Kind arbeitet auch noch heute Abend?". The owner
+ * chose to keep it and warn rather than drop it.
+ */
+export const WEAK_FALLBACKS: readonly string[] = ["openrouter/free"];
+
+export function isWeakFallback(served: string): boolean {
+  return WEAK_FALLBACKS.includes(modelOf(served));
+}
+
 export function recordTurn(turn: ModelTurn): void {
   if (!turn.model || turn.model === "unknown") return;
   turn = { ...turn, model: modelOf(turn.model) };

@@ -248,6 +248,7 @@ export const it: Dictionary = {
     translateInstead: "Solo tradurre",
     flagged: "Non è zurighese:",
     checkedNote: "Nessuna forma dialettale estranea trovata",
+    weakFallback: "Tutti i modelli migliori erano occupati: ha risposto un modello di riserva più debole. Controlla prima di inviare, o richiedi tra poco.",
     checkedFlagged: "Non tutto è zurighese — segnalato",
     notSendable: "Non sicuramente zurighese — non inviare così",
     mic: "Dettare",
