@@ -88,6 +88,41 @@ describe("the owner's numbers", () => {
     for (const what of ["sittings", "takes", "listening lessons"]) assert.ok(NOT_MEASURABLE.some((m) => m.what.includes(what)), what);
   });
 
+  test("retention: who wrote again one and four weeks after their first week", async () => {
+    const conv = (id: string, who: string) =>
+      db.query(`insert into conversations (id, actor_id, title, locale, created_at, updated_at) values ($1, $2, 't', 'de', '2026-10-01T00:00:00Z', '2026-10-01T00:00:00Z')`, [id, who]);
+    const said = (c: string, who: string, at: string) =>
+      db.query(`insert into conversation_messages (conversation_id, author_id, body, created_at) values ($1, $2, 'x', $3)`, [c, who, at]);
+    const A = "00000000-0000-4000-8000-00000000000a";
+    const B = "00000000-0000-4000-8000-00000000000b";
+    await conv(A, "u1");
+    await conv(B, "u2");
+    // u1: first week 19 Oct, back a week later and four weeks later. u2: first week 19 Oct, never again.
+    await said(A, "u1", "2026-10-20T08:00:00Z");
+    await said(A, "heidi", "2026-10-20T08:00:05Z");
+    await said(A, "u1", "2026-10-27T08:00:00Z");
+    await said(A, "u1", "2026-11-17T08:00:00Z");
+    await said(B, "u2", "2026-10-21T08:00:00Z");
+    // u3 starts this week: too young for either figure.
+    const C = "00000000-0000-4000-8000-00000000000c";
+    await conv(C, "u3");
+    await said(C, "u3", "2026-11-24T08:00:00Z");
+    const n = await numbers(run, NOW);
+    assert.deepEqual(n.retention.find((r) => r.week === "2026-10-19"), { week: "2026-10-19", size: 2, week1: 1, week4: 1 });
+    assert.deepEqual(n.retention.find((r) => r.week === THIS_WEEK), { week: THIS_WEEK, size: 1, week1: null, week4: null });
+    // The assistant's rows are nobody's activity.
+    assert.equal(n.chatters.find((w) => w.week === "2026-10-19")?.count, 2);
+  });
+
+  test("passes: settled checkouts by week, and accounts holding one now", async () => {
+    await db.exec(`insert into pay_checkouts (id, actor_id, provider, plan_id, amount, currency, created_at, settled_at) values
+      ('c1', 'u1', 'stripe', 'pass-30', 900, 'CHF', '2026-11-24T08:00:00Z', '2026-11-24T08:05:00Z'),
+      ('c2', 'u2', 'stripe', 'pass-30', 900, 'CHF', '2026-11-24T08:00:00Z', null)`);
+    await db.exec(`insert into entitlements (actor_id, plan_id, expires_at) values ('u1', 'pass-30', '2026-12-24T00:00:00Z'), ('u3', 'pass-30', '2026-11-01T00:00:00Z')`);
+    const n = await numbers(run, NOW);
+    assert.deepEqual(n.passes, { sold: [{ week: THIS_WEEK, count: 1 }], activeNow: 1 });
+  });
+
   test("no row, id or address leaves: counts, weeks, languages and regions only", async () => {
     const text = JSON.stringify(await numbers(run, NOW));
     for (const secret of ["example.org", "u1", "phone-", "s1"]) assert.ok(!text.includes(secret), `${secret} is in the answer`);
@@ -96,7 +131,7 @@ describe("the owner's numbers", () => {
   test("every statement only reads, and nothing new is written to count", async () => {
     statements.length = 0;
     await numbers(run, NOW);
-    assert.equal(statements.length, 9);
+    assert.equal(statements.length, 13);
     for (const sql of statements) assert.match(sql.trim(), /^select/i);
     for (const sql of statements) assert.doesNotMatch(sql, /\b(insert|update|delete)\b/i);
   });

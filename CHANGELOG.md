@@ -26,6 +26,14 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - Chat window: «Nur übersetzen» is offered under the newest answer only, not under every earlier one.
 - Translate has a prompt of its own, about a quarter of the full one (4,100 characters against 16,700), and reserves a smaller reply: a free model's per-minute window now holds two or three translations where it held one. The rules about the variety and the dialect check are unchanged.
 - Chat window: after three messages a line says the conversation lives only in this browser, with «Behalten» leading to the full chat, where it is saved to the account (or sign-in is offered first).
+## 2026-11-27 (3)
+
+- The owner's numbers add what an investor asks first: accounts that chatted per week (exact), retention (of the accounts whose first chat week was N, how many wrote again one and four weeks later), passes sold per week and passes held now. Counts only, from rows already stored; nothing new is collected.
+
+## 2026-11-27 (2)
+
+- A paid fallback model can answer when every free model is busy (`HEIDI_FALLBACK_MODELS`). Off until a model is named, under the same kill switch, opt-in and daily caps as the pass model, placed before the weak routed model, and never offered in the model picker.
+- `/api/health` reports how many chat turns were answered and how many ended in the error since the last restart: the chat's reliability as a number, with no test messages sent.
 
 ## 2026-11-27
 

@@ -1,4 +1,4 @@
-import { chainFor } from "../../../../lib/domain/model/chain.ts";
+import { pickable } from "../../../../lib/domain/model/chain.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,6 @@ export const dynamic = "force-dynamic";
  * model is not in it; it answers pass holders, and the pass page says so.
  */
 export function GET() {
-  const models = [...new Set(chainFor(false).map((link) => link.model))];
+  const models = pickable();
   return Response.json({ models }, { headers: { "cache-control": "public, max-age=300" } });
 }

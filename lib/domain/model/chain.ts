@@ -1,6 +1,7 @@
 import { createHealthTracker, freeChain, usableChain, type Link } from "@bitbaum/ai-kit";
 import { byokChain, readByok } from "./byok.ts";
-import { passLinks } from "./pass-model.ts";
+import { fallbackLinks, passLinks } from "./pass-model.ts";
+import { isWeakFallback } from "./stats.ts";
 
 /**
  * Which models answer a request, decided once.
@@ -40,7 +41,17 @@ export type ModelChain = {
 /** The chain for one turn without a brought key: the pass model first for a pass holder, the free chain for everybody. */
 export function chainFor(pass: boolean, env: Env = process.env): Link[] {
   const free = usableChain(freeChain("HEIDI"), env);
-  return pass ? [...passLinks(env), ...free] : free;
+  // The paid fallback sits after the named free models and before the weak
+  // routed one: a capped paid answer beats a wrong free one (`fallbackLinks`).
+  const strong = free.filter((link) => !isWeakFallback(link.model));
+  const weak = free.filter((link) => isWeakFallback(link.model));
+  const chain = [...strong, ...fallbackLinks(env), ...weak];
+  return pass ? [...passLinks(env), ...chain] : chain;
+}
+
+/** The models a reader may pick first: the free ones. A paid row is never a pick. */
+export function pickable(env: Env = process.env): string[] {
+  return [...new Set(chainFor(false, env).filter((link) => !link.provider.paid).map((link) => link.model))];
 }
 
 export function modelChain(byok: unknown, env: Env = process.env, pass = false, prefer?: unknown): ModelChain {
@@ -61,7 +72,8 @@ export function modelChain(byok: unknown, env: Env = process.env, pass = false, 
  */
 export function preferred<L extends { model: string }>(chain: L[], prefer: unknown): L[] {
   if (typeof prefer !== "string" || !prefer) return chain;
-  const first = chain.filter((link) => link.model === prefer);
+  // A paid link is never moved to the front, whatever the client names.
+  const first = chain.filter((link) => link.model === prefer && !(link as { provider?: { paid?: boolean } }).provider?.paid);
   if (first.length === 0) return chain;
   return [...first, ...chain.filter((link) => link.model !== prefer)];
 }

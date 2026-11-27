@@ -1,4 +1,5 @@
 import type { Run } from "../../db/run.ts";
+import { HEIDI_ID } from "../chat/types.ts";
 
 /**
  * The owner's numbers, from the tables that already exist.
@@ -36,6 +37,21 @@ export type Numbers = {
   /** Scenes a learner holds, issued in that week: the one completed unit the server stores. */
   certificatesIssued: WeekCount[];
   conversations: { started: WeekCount[]; messages: WeekCount[] };
+  /**
+   * Accounts that wrote in a saved conversation, per week. Exact for every
+   * week, unlike `learnersActive`: each message keeps its own time. Signed-in
+   * chat only; a conversation its owner deleted takes its messages with it.
+   */
+  chatters: WeekCount[];
+  /**
+   * Did they come back. An account's cohort is the first week (inside the
+   * window) it wrote in a saved conversation; `week1` and `week4` are how
+   * many of that cohort wrote again exactly one and four weeks later. A
+   * cohort younger than that has not had the chance yet: `null`, not zero.
+   */
+  retention: { week: string; size: number; week1: number | null; week4: number | null }[];
+  /** Passes: checkouts that settled, per week, and how many accounts hold a pass now (codes included). */
+  passes: { sold: WeekCount[]; activeNow: number };
   /** Confirmed wishes, by language and region. */
   languageInterest: { language: string; region: string | null; count: number }[];
   /** Wishes nobody confirmed: every row from before double opt-in, and every unopened link. Not in the rows above. */
@@ -75,6 +91,24 @@ export async function numbers(run: Run, now: Date = new Date()): Promise<Numbers
   const certificates = await run(perWeek("certificates", "issued_at", null), at);
   const started = await run(perWeek("conversations", "created_at", null), at);
   const messages = await run(perWeek("conversation_messages", "created_at", null), at);
+  // The learner's own rows only: the assistant writes under one fixed id.
+  const chatters = await run(perWeek("conversation_messages", "created_at", "author_id", `and author_id <> '${HEIDI_ID}'`), at);
+  const cohort = `date_trunc('week', m.created_at)`;
+  const back = (n: number) =>
+    `count(*) filter (where exists (select 1 from conversation_messages m where m.author_id = f.who and ${cohort} = f.cohort + interval '${n} week'))::int`;
+  const retention = await run(
+    `select to_char(f.cohort, 'YYYY-MM-DD') as week, count(*)::int as size, ${back(1)} as week1, ${back(4)} as week4,
+            (f.cohort + interval '1 week' <= date_trunc('week', $1::timestamptz)) as has1,
+            (f.cohort + interval '4 week' <= date_trunc('week', $1::timestamptz)) as has4
+       from (select author_id as who, min(date_trunc('week', created_at)) as cohort
+               from conversation_messages
+              where author_id <> '${HEIDI_ID}' and created_at >= ${SINCE} and created_at <= $1::timestamptz
+              group by 1) f
+      group by f.cohort order by f.cohort`,
+    at,
+  );
+  const sold = await run(perWeek("pay_checkouts", "settled_at", null), at);
+  const [holding] = await run(`select count(*)::int as count from entitlements where expires_at > $1::timestamptz`, [now.toISOString()]);
   const interest = await run(
     // Confirmed wishes only (double opt-in): an address somebody typed and
     // nobody confirmed says nothing about demand.
@@ -96,6 +130,14 @@ export async function numbers(run: Run, now: Date = new Date()): Promise<Numbers
     learnersActive: { signedIn: weeks(signedIn), synced: weeks(synced) },
     certificatesIssued: weeks(certificates),
     conversations: { started: weeks(started), messages: weeks(messages) },
+    chatters: weeks(chatters),
+    retention: retention.map((r) => ({
+      week: String(r.week),
+      size: Number(r.size),
+      week1: r.has1 ? Number(r.week1) : null,
+      week4: r.has4 ? Number(r.week4) : null,
+    })),
+    passes: { sold: weeks(sold), activeNow: Number(holding?.count ?? 0) },
     languageInterest: interest.map((r) => ({ language: String(r.language), region: r.region === null ? null : String(r.region), count: Number(r.count) })),
     languageInterestUnconfirmed: Number(pending?.count ?? 0),
     listening: {
