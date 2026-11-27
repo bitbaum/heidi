@@ -14,7 +14,7 @@ import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown } from "../model/cooldown.ts";
-import { failureKind, isWeakFallback, recordFailure, recordTurn } from "../model/stats.ts";
+import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
 import { repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
@@ -418,13 +418,17 @@ export async function respondInThread(args: {
      * was shown before the failure, so retrying cannot repeat any text.
      */
     const wait = briefWait(chain, linkCooldown.cooling());
-    if (wait === null || args.signal?.aborted) throw error;
+    if (wait === null || args.signal?.aborted) {
+      if (!args.signal?.aborted) recordOutcome(false);
+      throw error;
+    }
     await new Promise((resolve) => setTimeout(resolve, wait + 250));
     if (args.signal?.aborted) throw error;
     try {
       turn = await ask("", args.onText);
     } catch (again) {
       if (again instanceof NoVisionLinkError) return { status: "blind" };
+      if (!args.signal?.aborted) recordOutcome(false);
       throw again;
     }
   }
@@ -471,6 +475,7 @@ export async function respondInThread(args: {
 
   // What `/models` shows: which model served, whether its dialect passed the
   // gate first time, how long it took. A model id and numbers, no content.
+  recordOutcome(true);
   recordTurn({ model: answer.model, cleanFirstTry: problems.length === 0, retried, ms: Date.now() - started });
 
   // Held to its scope by code, after the gate and before anything is offered

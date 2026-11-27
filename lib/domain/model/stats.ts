@@ -63,7 +63,7 @@ const MAX_TIMES = 200;
  * Seen live 2026-11-26: «Noch nichts gemessen» right after eight turns.
  * The same reason `lib/db` keeps its pool under a process-wide symbol.
  */
-type Store = { rows: Map<string, Row>; since: number };
+type Store = { rows: Map<string, Row>; since: number; turns?: { answered: number; failed: number } };
 const KEY = Symbol.for("heidi.model-stats");
 const store: Store = ((globalThis as Record<symbol, Store | undefined>)[KEY] ??= { rows: new Map(), since: Date.now() });
 const rows = store.rows;
@@ -143,8 +143,24 @@ export function modelStats(): { since: number; models: ModelStat[] } {
   };
 }
 
+/**
+ * Whole turns: did the reader get an answer, from any model, or the error.
+ * The number that says whether the chat WORKS, read from `/api/health`
+ * without sending a single test message. Since this process started.
+ */
+export function recordOutcome(answered: boolean): void {
+  const turns = (store.turns ??= { answered: 0, failed: 0 });
+  if (answered) turns.answered += 1;
+  else turns.failed += 1;
+}
+
+export function turnOutcomes(): { answered: number; failed: number; since: number } {
+  return { ...(store.turns ?? { answered: 0, failed: 0 }), since: store.since };
+}
+
 /** Test seam. */
 export function resetModelStats(): void {
   rows.clear();
+  store.turns = { answered: 0, failed: 0 };
   store.since = Date.now();
 }

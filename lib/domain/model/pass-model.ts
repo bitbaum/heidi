@@ -73,3 +73,35 @@ export function passLinks(env: Env = process.env): Link[] {
 export function passModelConfigured(env: Env = process.env): boolean {
   return passLinks(env).length > 0;
 }
+
+/**
+ * The paid fallback: a model that answers when every free one is busy.
+ *
+ * WHY. Measured live 2026-11-26/27: the free models answer a few turns and
+ * are then rate-limited together; what is left is an error, or
+ * `openrouter/free`, which translated «Chunnsch au no verbi hüt Abig?» as
+ * "Das Kind arbeitet auch noch heute Abend?". A chat that fails cannot keep
+ * a learner, and a few paid calls a day are the cheapest way to never fail.
+ *
+ * WHAT IT IS. One more row, for everybody, AFTER the named free models and
+ * BEFORE the weak routed one (`chainFor`): the models in
+ * `HEIDI_FALLBACK_MODELS`, on the deployment's OpenRouter key. Off until a
+ * model is named, and then under exactly the rules a pass model is under —
+ * the fleet's kill switch, Heidi's opt-in and the daily caps
+ * (`HEIDI_DAILY_PAID_CALLS`, `_INPUT_TOKENS`, `_OUTPUT_TOKENS`), all
+ * `@bitbaum/ai-kit`'s. A call the caps refuse is not made, and the walk goes
+ * on to the link behind it.
+ *
+ * ITS OWN PROVIDER ID, on purpose. ai-kit drops every remaining link of a
+ * vendor once one of them refuses for the DAY, keyed on the provider id. The
+ * free OpenRouter row does exactly that when its day is spent, which is the
+ * moment this row exists for; under the same id it would be skipped with it.
+ *
+ * Never offered in the model picker (`pickable`): a reader's pick goes first,
+ * and a paid model picked first would spend the day's cap in an hour.
+ */
+const FALLBACK_MODELS_ENV = "HEIDI_FALLBACK_MODELS";
+
+export function fallbackLinks(env: Env = process.env): Link[] {
+  return usableChain([{ ...passProvider(), id: "openrouter-paid", modelsEnv: FALLBACK_MODELS_ENV }], env);
+}

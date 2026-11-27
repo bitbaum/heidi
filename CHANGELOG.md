@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-27 (2)
+
+- A paid fallback model can answer when every free model is busy (`HEIDI_FALLBACK_MODELS`). Off until a model is named, under the same kill switch, opt-in and daily caps as the pass model, placed before the weak routed model, and never offered in the model picker.
+- `/api/health` reports how many chat turns were answered and how many ended in the error since the last restart: the chat's reliability as a number, with no test messages sent.
+
 ## 2026-11-27
 
 - An answer from the last-resort fallback (`openrouter/free`, which routes to whichever free model OpenRouter picks) now says so under it: every stronger model was busy, check it before sending. Seen live: it translated «Chunnsch au no verbi hüt Abig?» as "Das Kind arbeitet auch noch heute Abend?". Kept rather than dropped, at the owner's choice.

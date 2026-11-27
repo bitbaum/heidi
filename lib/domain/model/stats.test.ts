@@ -46,3 +46,13 @@ test("the routed free model is the weak fallback; named models are not", async (
   assert.equal(isWeakFallback("openrouter/openrouter/free"), true);
   assert.equal(isWeakFallback("groq/openai/gpt-oss-120b"), false);
 });
+
+test("whole turns are counted as answered or failed", async () => {
+  const { recordOutcome, turnOutcomes } = await import("./stats.ts");
+  resetModelStats();
+  recordOutcome(true);
+  recordOutcome(true);
+  recordOutcome(false);
+  const t = turnOutcomes();
+  assert.deepEqual([t.answered, t.failed], [2, 1]);
+});

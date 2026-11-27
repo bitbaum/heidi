@@ -66,3 +66,25 @@ test("a preferred model is tried first, and an unknown one changes nothing", asy
   assert.deepEqual(preferred(chain, 42), chain);
   assert.deepEqual(preferred(chain, ""), chain);
 });
+
+test("the paid fallback sits before the weak routed model, is never pickable and never preferred", async () => {
+  const { chainFor, pickable, preferred } = await import("./chain.ts");
+  const env = {
+    GROQ_API_KEY: "g",
+    OPENROUTER_API_KEY: "o",
+    HEIDI_FALLBACK_MODELS: "vendor/paid-model",
+    AI_PAID_DISABLED: "0",
+    HEIDI_AI_PAID_OK: "1",
+  };
+  const chain = chainFor(false, env);
+  const models = chain.map((l) => l.model);
+  const paid = models.indexOf("vendor/paid-model");
+  assert.ok(paid > 0, "the fallback is in the chain");
+  assert.equal(chain[paid].provider.id, "openrouter-paid");
+  assert.equal(models.at(-1), "openrouter/free");
+  assert.equal(paid, models.length - 2);
+  assert.ok(!pickable(env).includes("vendor/paid-model"));
+  assert.equal(preferred(chain, "vendor/paid-model")[0].model, models[0]);
+  // Off without the opt-in: the chain is the free one.
+  assert.ok(!chainFor(false, { ...env, HEIDI_AI_PAID_OK: undefined }).some((l) => l.model === "vendor/paid-model"));
+});
