@@ -1,6 +1,8 @@
 import { sender } from "../../../lib/auth/sender.ts";
 import { dbConfigured } from "../../../lib/db/index.ts";
 import { schemaProblems, type SchemaProblem } from "../../../lib/db/usable.ts";
+import { openRouterKeyStatus } from "../../../lib/domain/model/openrouter-key.ts";
+import { ownerConfigured } from "../../../lib/domain/owner/gate.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +57,35 @@ function checkSchema(): Promise<Schema> {
   return cached;
 }
 
+/**
+ * Whether the OpenRouter key counts as free tier — a word, never a figure.
+ *
+ * Measured 2026-11-26: every OpenRouter link was refused with a DAILY limit,
+ * the shape of an account that never bought credit (50 free-model requests a
+ * day), while the owner said the account holds $10. `/owner/models` answers
+ * it in full, but only for an account the server recognises as the owner;
+ * this answers the one bit needed, for anybody, with no amount and no key.
+ *
+ * Asked at most every ten minutes, and never allowed to slow this endpoint:
+ * a watchdog reads it, so OpenRouter gets three seconds and then "unknown".
+ */
+type OpenRouterWord = "unset" | "free-tier" | "credit" | "unknown";
+let openRouter: { at: number; word: Promise<OpenRouterWord> } | null = null;
+const TEN_MINUTES = 10 * 60 * 1000;
+
+function openRouterWord(): Promise<OpenRouterWord> {
+  if (!openRouter || Date.now() - openRouter.at > TEN_MINUTES) {
+    openRouter = {
+      at: Date.now(),
+      word: openRouterKeyStatus().then((s) =>
+        s.state === "unset" ? "unset" : s.state === "ok" && s.freeTier !== null ? (s.freeTier ? "free-tier" : "credit") : "unknown",
+      ),
+    };
+  }
+  const timeout = new Promise<OpenRouterWord>((resolve) => setTimeout(() => resolve("unknown"), 3000));
+  return Promise.race([openRouter.word, timeout]);
+}
+
 export async function GET() {
   const schema = await checkSchema();
   return Response.json({
@@ -65,5 +96,10 @@ export async function GET() {
     // the mail service has verified one for this deployment's key, otherwise
     // the fleet's shared sender. See `lib/auth/sender.ts`.
     mail: await sender.report(),
+    // Why answers fail, and why /owner pages 404, in two words: whether the
+    // OpenRouter key is a free-tier one, and whether an owner is named
+    // (OWNER_EMAILS or OWNER_ACTOR_IDS; who, never).
+    ai: { openrouter: await openRouterWord() },
+    owner: { configured: ownerConfigured() },
   });
 }
