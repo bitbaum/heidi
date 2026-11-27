@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-27 (3)
+
+- The owner's numbers add what an investor asks first: accounts that chatted per week (exact), retention (of the accounts whose first chat week was N, how many wrote again one and four weeks later), passes sold per week and passes held now. Counts only, from rows already stored; nothing new is collected.
+
 ## 2026-11-27
 
 - An answer from the last-resort fallback (`openrouter/free`, which routes to whichever free model OpenRouter picks) now says so under it: every stronger model was busy, check it before sending. Seen live: it translated «Chunnsch au no verbi hüt Abig?» as "Das Kind arbeitet auch noch heute Abend?". Kept rather than dropped, at the owner's choice.
