@@ -21,6 +21,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-27
+
+- Chat capacity: chatkit's visual-block instructions (~4,100 characters, about a fifth of every Talk request) are sent only when the message asks for a table, list, comparison, conjugation or overview. Free models allow ~8,000 tokens per model per minute, so a smaller request is more answers.
+- Models that just said "busy" are skipped until their own wait is over (ai-kit's cooldown), instead of being asked again on every turn.
+- When every model is busy and the first is back within 20 seconds, Heidi waits once and tries again rather than failing in under a second with "try again in a moment".
+
 ## 2026-11-26 (6)
 
 - Measured live after #369, 8 messages: 4 answered. Three Talk messages failed in under a second (every free model rate-limited), one Translate was declined by the last fallback. A Heidi request is ~6,300 tokens of system prompt plus history and a 2,400-token reply budget, against 8,000 tokens per model per minute on the free tier.

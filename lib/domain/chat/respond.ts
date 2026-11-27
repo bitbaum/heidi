@@ -13,6 +13,7 @@ import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
 import { redact } from "../model/byok.ts";
+import { briefWait, linkCooldown } from "../model/cooldown.ts";
 import { failureKind, recordFailure, recordTurn } from "../model/stats.ts";
 import { repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
@@ -182,6 +183,23 @@ export function withoutRepeatedLine(answer: Answer): Answer {
   return suggestions.length === answer.suggestions.length ? answer : { ...answer, suggestions };
 }
 
+/**
+ * Does the latest message ask for something a table, a list or a chart serves?
+ *
+ * chatkit's visual-block instructions are ~4,100 characters (~1,200 tokens),
+ * a fifth of every Talk request, on a free tier of 8,000 tokens per model per
+ * minute. Most turns are a line to say or a message to decode and never use
+ * them. Sent when the reader asks for an overview, a comparison, a list, a
+ * table or a conjugation, in any language the site speaks.
+ */
+const VISUAL_ASK =
+  /\b(table|tabelle|tableau|tabella|tabla|chart|graph|diagram|grafik|liste?|lista|overview|übersicht|uebersicht|aperçu|panoramica|compare|comparison|vergleich\w*|compar\w*|confront\w*|conjugat\w*|konjug\w*|coniug\w*|declin\w*|deklin\w*|all forms|alle formen|toutes les formes|tutte le forme|difference|unterschied\w*|différence|differenz\w*|forms of)\b|таблиц|список|сравн|спряжен/i;
+
+export function wantsVisuals(messages: ChatMessage[]): boolean {
+  const latest = [...messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
+  return VISUAL_ASK.test(latest);
+}
+
 /** The latest learner message, wrapped as a text to translate. Earlier turns stay as they were. */
 export function asTextToTranslate(messages: ChatMessage[], variety: string): ChatMessage[] {
   const at = messages.map((m) => m.authorId !== HEIDI_ID).lastIndexOf(true);
@@ -311,16 +329,19 @@ export async function respondInThread(args: {
       // The pasted-message note is appended HERE rather than by each caller, so
       // every surface that can hold a conversation gets it without having to
       // remember. That is the whole reason this function exists.
-      systemPrompt: [systemPrompt(VARIETY, explainIn), ...(translating ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, args.suggestReplies === false || translating ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
+      systemPrompt: [systemPrompt(VARIETY, explainIn), ...(translating || !wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, args.suggestReplies === false || translating ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
-          chain,
+          // Links that just said "busy" are skipped until their own wait is
+          // over (`model/cooldown.ts`); all of them cooling, all are tried.
+          chain: linkCooldown.filter(chain),
           env,
           health: args.health,
           // Every model skipped on the way, and why, for `/models` and the
           // log: without it a 90-second turn says only that it was slow.
           onLinkFailure: (link: { model: string }, error: Error) => {
+            linkCooldown.record(link as Parameters<typeof linkCooldown.record>[0], error);
             const kind = failureKind(error as Error & { status?: number; kind?: string });
             recordFailure(link.model, kind, redact(error.message ?? ""));
             console.warn(`[heidi/chat] skipped ${link.model}: ${kind}`);
@@ -389,7 +410,23 @@ export async function respondInThread(args: {
     turn = await ask("", args.onText);
   } catch (error) {
     if (error instanceof NoVisionLinkError) return { status: "blind" };
-    throw error;
+    /**
+     * Every model said "busy", and the first comes back within seconds: sit
+     * that out once rather than fail. Measured live 2026-11-26, a turn after
+     * the per-minute window filled failed in 0.3 s with "try again in a
+     * moment" — while the refusals themselves said how many seconds. Nothing
+     * was shown before the failure, so retrying cannot repeat any text.
+     */
+    const wait = briefWait(chain, linkCooldown.cooling());
+    if (wait === null || args.signal?.aborted) throw error;
+    await new Promise((resolve) => setTimeout(resolve, wait + 250));
+    if (args.signal?.aborted) throw error;
+    try {
+      turn = await ask("", args.onText);
+    } catch (again) {
+      if (again instanceof NoVisionLinkError) return { status: "blind" };
+      throw again;
+    }
   }
 
   // Silence is a normal outcome in a group — threadkit's rule is that the

@@ -139,3 +139,15 @@ test("on Translate only the latest learner message is wrapped as text", async ()
   assert.match(out[2].body, /^TRANSLATE this text/);
   assert.match(out[2].body, /"""Which is better, US or EU\?"""/);
 });
+
+test("the visual-block instructions go only with a request for structure", async () => {
+  const { wantsVisuals } = await import("./respond.ts");
+  const at = new Date().toISOString();
+  const say = (body: string) => [{ id: "1", authorId: LEARNER_ID, body, createdAt: at }];
+  for (const yes of ["Make a table of the verb sii", "Was ist der Unterschied zwischen nöd und nid?", "Konjugation von ha", "compare Züri and Bern", "Покажи таблицу"]) {
+    assert.equal(wantsVisuals(say(yes)), true, yes);
+  }
+  for (const no of ["How do I say I'm late?", "Chunnsch au no verbi?", "Was heisst Grüezi?"]) {
+    assert.equal(wantsVisuals(say(no)), false, no);
+  }
+});
