@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-27 (4)
+
+- Chat window: after three messages a line says the conversation lives only in this browser, with «Behalten» leading to the full chat, where it is saved to the account (or sign-in is offered first).
+
 ## 2026-11-27
 
 - An answer from the last-resort fallback (`openrouter/free`, which routes to whichever free model OpenRouter picks) now says so under it: every stronger model was busy, check it before sending. Seen live: it translated «Chunnsch au no verbi hüt Abig?» as "Das Kind arbeitet auch noch heute Abend?". Kept rather than dropped, at the owner's choice.

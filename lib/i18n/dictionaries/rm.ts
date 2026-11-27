@@ -339,6 +339,7 @@ export const rm: Dictionary = {
       delete: "Stizzar",
       deleteAsk: "Stizzar questa conversaziun?",
       onThisDevice: "Questa conversaziun exista mo en quest navigatur.",
+      keepIt: "Tegnair",
       signInToKeep: "S'annunziar per la mantegnair",
       adoptTitle: "Mantegnair questa conversaziun?",
       adoptBody: "Questa conversaziun ha cumenzà avant l’annunzia. Heidi po la memorisar en tes conto u la laschar qua en il navigatur.",

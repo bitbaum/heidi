@@ -323,6 +323,7 @@ export const en: Dictionary = {
       delete: "Delete",
       deleteAsk: "Delete this conversation?",
       onThisDevice: "This conversation is only in this browser.",
+      keepIt: "Keep it",
       signInToKeep: "Sign in to keep it",
       adoptTitle: "Keep this conversation?",
       adoptBody: "You were writing before you signed in. Heidi can save that conversation to your account, or leave it here in the browser.",

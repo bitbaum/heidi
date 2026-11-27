@@ -365,6 +365,7 @@ export const de = {
       delete: "Löschen",
       deleteAsk: "Dieses Gespräch löschen?",
       onThisDevice: "Dieses Gespräch liegt nur in diesem Browser.",
+      keepIt: "Behalten",
       signInToKeep: "Anmelden, um es zu behalten",
       adoptTitle: "Dieses Gespräch behalten?",
       adoptBody: "Du hast geschrieben, bevor du dich angemeldet hast. Heidi kann das Gespräch in deinem Konto speichern — oder es hier im Browser lassen.",

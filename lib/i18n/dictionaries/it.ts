@@ -323,6 +323,7 @@ export const it: Dictionary = {
       delete: "Elimina",
       deleteAsk: "Eliminare questa conversazione?",
       onThisDevice: "Questa conversazione esiste solo in questo browser.",
+      keepIt: "Conservala",
       signInToKeep: "Accedi per conservarla",
       adoptTitle: "Conservare questa conversazione?",
       adoptBody: "Hai scritto prima di accedere. Heidi può salvare la conversazione nel tuo account, oppure lasciarla qui nel browser.",
