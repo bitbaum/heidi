@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-27 (3)
+
+- The owner's numbers add what an investor asks first: accounts that chatted per week (exact), retention (of the accounts whose first chat week was N, how many wrote again one and four weeks later), passes sold per week and passes held now. Counts only, from rows already stored; nothing new is collected.
+
 ## 2026-11-27 (2)
 
 - A paid fallback model can answer when every free model is busy (`HEIDI_FALLBACK_MODELS`). Off until a model is named, under the same kill switch, opt-in and daily caps as the pass model, placed before the weak routed model, and never offered in the model picker.
