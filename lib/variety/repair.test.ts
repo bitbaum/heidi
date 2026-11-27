@@ -23,3 +23,11 @@ test("a line the swap cannot make clean comes back unchanged", () => {
   const line = "Ich hatte kei Ziit.";
   assert.deepEqual(repairLine(line, ZURICH_GERMAN), { line, repaired: false });
 });
+
+test("the -ung ending is replaced by the pack's -ig, singular and plural", () => {
+  // The live line of 2026-11-26.
+  const { line, repaired } = repairLine("Bitte säg em Vermieter, dass d'Heizung nöd gaht.", ZURICH_GERMAN);
+  assert.equal(repaired, true);
+  assert.match(line, /d'Heizig nöd gaht/);
+  assert.deepEqual(repairLine("D Wohnungen sind tüür.", ZURICH_GERMAN), { line: "D Wohnige sind tüür.", repaired: true });
+});
