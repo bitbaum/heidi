@@ -6,7 +6,7 @@ import {
 } from "@bitbaum/ai-kit";
 import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
-import { systemPrompt } from "../../variety/prompt.ts";
+import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import { EXPLANATION_LANGUAGE, type Locale } from "../../i18n/locales.ts";
 import { heidiTurn } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
@@ -64,6 +64,12 @@ export const REPLIES_PROMPT = [
 
 /** Per link, not shared — a shared deadline is spent by the first vendor. */
 const TIMEOUT_MS = 25_000;
+/**
+ * The reply a translation reserves. The longest input is 2,000 characters;
+ * its translation, two glosses and the envelope fit well inside this, with
+ * room for a reasoning model's short hidden thinking (`reasoning: "light"`).
+ */
+export const TRANSLATE_MAX_TOKENS = 1400;
 
 /**
  * If the reader's latest turn was a pasted message, say so — in structure.
@@ -329,7 +335,13 @@ export async function respondInThread(args: {
       // The pasted-message note is appended HERE rather than by each caller, so
       // every surface that can hold a conversation gets it without having to
       // remember. That is the whole reason this function exists.
-      systemPrompt: [systemPrompt(VARIETY, explainIn), ...(translating || !wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, args.suggestReplies === false || translating ? "" : REPLIES_PROMPT, translating, extra].filter(Boolean).join("\n\n"),
+      // A translation gets the compact prompt and a smaller reply budget
+      // (`translatePrompt`): a quarter of the tokens, so the free tier's
+      // per-minute window holds two or three of them where it held one.
+      systemPrompt: translating
+        ? [translatePrompt(VARIETY, explainIn), translating, extra].filter(Boolean).join("\n\n")
+        : [systemPrompt(VARIETY, explainIn), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+      ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {

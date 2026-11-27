@@ -22,3 +22,15 @@ test("a translation is asked to stay short, so it is not cut off", () => {
   assert.match(text, /KEEP IT SHORT/);
   assert.match(text, /"suggestions": \[\]/);
 });
+
+test("the translate prompt is a fraction of the full one and keeps what the gate guards", async () => {
+  const { systemPrompt, translatePrompt } = await import("../../variety/prompt.ts");
+  const { VARIETY } = await import("../../variety/active.ts");
+  const full = systemPrompt(VARIETY, "German");
+  const compact = translatePrompt(VARIETY, "German");
+  assert.ok(compact.length < full.length / 3, `${compact.length} of ${full.length}`);
+  assert.match(compact, /Never mix in forms from/);
+  assert.match(compact, /"mode": "understand" \| "produce"/);
+  assert.match(compact, /or \\"\\""/, "the empty string in the envelope is escaped");
+  assert.doesNotMatch(compact, /"next"/);
+});
