@@ -40,7 +40,14 @@ export function AnswerView({
   onReply,
   locale,
   explanation = true,
+  latest = true,
 }: {
+  /**
+   * This is the newest answer. «Nur übersetzen» is offered there only: under
+   * every earlier answer it was the same button again and again, each one
+   * resending an old line into the present conversation.
+   */
+  latest?: boolean;
   answer: Answer;
   t: Dictionary["chat"];
   /**
@@ -170,7 +177,7 @@ export function AnswerView({
       {/* Heidi ANSWERED (or declined) — and the reader may only have wanted
           their words carried across. One tap sends the same line again as a
           translation and leaves the composer on Translate. */}
-      {onMove && context && a.mode === "answer" && (
+      {onMove && context && a.mode === "answer" && latest && (
         <button
           type="button"
           data-translate-instead

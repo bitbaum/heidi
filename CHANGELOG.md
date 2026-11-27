@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-11-27 (4)
 
+- Chat window: «Nur übersetzen» is offered under the newest answer only, not under every earlier one.
 - Translate has a prompt of its own, about a quarter of the full one (4,100 characters against 16,700), and reserves a smaller reply: a free model's per-minute window now holds two or three translations where it held one. The rules about the variety and the dialect check are unchanged.
 - Chat window: after three messages a line says the conversation lives only in this browser, with «Behalten» leading to the full chat, where it is saved to the account (or sign-in is offered first).
 
