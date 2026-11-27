@@ -288,6 +288,7 @@ export const de = {
     translateInstead: "Nur übersetzen",
     flagged: "Nicht Zürichdeutsch:",
     checkedNote: "Keine fremden Dialektformen gefunden",
+    weakFallback: "Alle besseren Modelle waren gerade ausgelastet; diese Antwort kommt von einem schwächeren Ersatzmodell. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
     checkedFlagged: "Nicht alles ist Zürichdeutsch — markiert",
     notSendable: "Nicht sicher Zürichdeutsch — so nicht schicken",
     mic: "Diktieren",

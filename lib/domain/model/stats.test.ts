@@ -40,3 +40,9 @@ test("failure kinds", async () => {
   assert.equal(failureKind({ message: "empty completion" }), "empty");
   assert.equal(failureKind({ message: "500 upstream" }), "error");
 });
+
+test("the routed free model is the weak fallback; named models are not", async () => {
+  const { isWeakFallback } = await import("./stats.ts");
+  assert.equal(isWeakFallback("openrouter/openrouter/free"), true);
+  assert.equal(isWeakFallback("groq/openai/gpt-oss-120b"), false);
+});

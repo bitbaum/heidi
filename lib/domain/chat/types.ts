@@ -108,6 +108,12 @@ export type Answer = {
   replies?: string[];
   /** Which model answered. An answer with no provenance is a rumour. */
   model: string;
+  /**
+   * Answered by the last-resort fallback (`WEAK_FALLBACKS`), because every
+   * stronger model was busy. The reader is told to check it before sending.
+   * Absent on every other answer and on old rows.
+   */
+  fallback?: true;
 };
 
 /** A message in the thread, as the UI holds it. */

@@ -195,6 +195,14 @@ export function AnswerView({
           is still stored with the answer (the review export reads it); a
           learner was shown «Gpt Oss 120B» here, a vendor's identifier that
           tells them nothing they can act on. */}
+      {/* The last-resort model answered (`fallback`, set on the server):
+          said plainly, because a learner cannot tell a wrong translation
+          from a right one. The model itself is still not named here. */}
+      {a.fallback && (
+        <p data-weak-fallback className="mt-3 rounded-control border border-border-strong px-3 py-2 text-sm text-fg-primary">
+          {t.weakFallback}
+        </p>
+      )}
       <p className="mt-3 border-t border-border-subtle pt-2 font-mono text-caption text-fg-muted">
         {allClean ? t.checkedNote : t.checkedFlagged}
       </p>

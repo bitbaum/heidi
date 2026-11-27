@@ -264,6 +264,7 @@ export const rm: Dictionary = {
     translateInstead: "Mo translatar",
     flagged: "Betg tudestg da Turitg:",
     checkedNote: "Naginas furmas dialectalas estras chattadas",
+    weakFallback: "Tut ils models megliers eran occupads; in model da reserva pli flaivel ha respundì. Controllescha avant che trametter, u dumonda danovamain en in mument.",
     checkedFlagged: "Betg tut è tudestg da Turitg — marcà",
     notSendable: "Betg segir tudestg da Turitg — betg trametter uschia",
     mic: "Dictar",
