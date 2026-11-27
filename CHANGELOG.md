@@ -23,6 +23,8 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-11-27
 
+- Measured live after #373: 7 of 8 benchmark messages answered (3 of 8 the day before), most in 1–2 s.
+- The dialect repair also fixes the «-ung» ending the pack names («Heizung» → «Heizig», «Wohnungen» → «Wohnige»), seen flagged and left marked in a live translation.
 - Chat capacity: chatkit's visual-block instructions (~4,100 characters, about a fifth of every Talk request) are sent only when the message asks for a table, list, comparison, conjugation or overview. Free models allow ~8,000 tokens per model per minute, so a smaller request is more answers.
 - Models that just said "busy" are skipped until their own wait is over (ai-kit's cooldown), instead of being asked again on every turn.
 - When every model is busy and the first is back within 20 seconds, Heidi waits once and tries again rather than failing in under a second with "try again in a moment".
