@@ -15,6 +15,7 @@ import { NO_MEMORY, scheduleAnswer, type Memory } from "./memory.ts";
 import { EMPTY_MODEL, modelFrom, observe, type LearnerModel } from "./model.ts";
 import { remember, type History } from "./history.ts";
 import { seeded } from "./random.ts";
+import { recordAnswer } from "./record.ts";
 import {
   DIFFICULTIES,
   NUDGE_UP_AFTER,
@@ -64,7 +65,8 @@ function learner(items: readonly PracticeItem[], { seed = 1, rightShare = 0.7, b
         history = remember(history, [item.id]);
         if (!asked.includes(item.id)) {
           model = observe(model, item, right ? "right" : "wrong");
-          memory = scheduleAnswer(memory, item, right ? "right" : "wrong", now);
+          // A review asked in another form moves the card that was due (`recordAnswer`).
+          memory = scheduleAnswer(memory, { id: plan.reviewOf[item.id] ?? item.id, kind: item.kind }, right ? "right" : "wrong", now);
         }
         if (!right) queue = [...queue.slice(0, at + 1), ...requeue({ remaining: queue.slice(at + 1), item, asked })];
         asked.push(item.id);
@@ -101,10 +103,12 @@ describe("a sitting shares its seats between reviews and new questions", () => {
     // All eight are due a day later; half the seats are held for new ones.
     assert.equal(second.due.length, SESSION_SIZE - Math.round(SESSION_SIZE * NEW_SHARE));
     assert.equal(second.waiting, SESSION_SIZE - second.due.length);
-    assert.ok(second.due.every((id) => ids(first).includes(id)));
+    // By the card that was due: a review may be seated in another form (`reviewOf`).
+    const cards = (plan: Plan) => plan.due.map((id) => plan.reviewOf[id] ?? id);
+    assert.ok(cards(second).every((id) => ids(first).includes(id)));
     const third = owner.sit(days(1.01));
-    const waited = ids(first).filter((id) => !second.due.includes(id));
-    assert.deepEqual([...third.due].sort(), [...waited].sort(), "the reviews that waited are asked next");
+    const waited = ids(first).filter((id) => !cards(second).includes(id));
+    assert.deepEqual(cards(third).sort(), [...waited].sort(), "the reviews that waited are asked next");
   });
 
   test("with nothing new left, the reviews take the whole sitting", () => {
@@ -277,9 +281,10 @@ describe("difficulty: the learner's own lever", () => {
     memory = scheduleAnswer(scheduleAnswer(memory, easy[1], "right", days(-5)), easy[1], "wrong", days(-3));
     const plan = planSession({ items: PACK_ITEMS, saved: [], now: START, model: holding("1"), memory });
     assert.ok(!ids(plan).includes(easy[0].id));
-    assert.ok(plan.due.includes(easy[1].id));
+    const dueCards = (p: Plan) => p.due.map((id) => p.reviewOf[id] ?? id);
+    assert.ok(dueCards(plan).includes(easy[1].id));
     const easier = planSession({ items: PACK_ITEMS, saved: [], now: START, model: holding("1"), memory, difficulty: "easier" });
-    assert.ok(easier.due.includes(easy[0].id), "on «easier» it is on the level again, and due");
+    assert.ok(dueCards(easier).includes(easy[0].id), "on «easier» it is on the level again, and due");
   });
 
   test("off the target, above costs less than below", () => {
@@ -408,5 +413,47 @@ describe("the end of a sitting", () => {
     const old = decodeSaved(JSON.stringify({ ...saved, plan: undefined }))!;
     assert.deepEqual(restore(old, saved.key, APERO, START)!.plan, { fresh: [], beyond: [], left: 0 });
     assert.equal(decodeSaved(JSON.stringify({ ...saved, plan: { fresh: "x" } }))!.plan, undefined);
+  });
+});
+
+describe("a review comes back in another form", () => {
+  test("a due question with a sibling about the same subject is asked as the sibling", () => {
+    // A subject the pack asks in more than one form.
+    const bySubject = new Map<string, PracticeItem[]>();
+    for (const item of PACK_ITEMS) {
+      const subject = subjectOf(item);
+      if (!subject.startsWith("item:")) bySubject.set(subject, [...(bySubject.get(subject) ?? []), item]);
+    }
+    const family = [...bySubject.values()].find((list) => new Set(list.map((i) => i.kind)).size >= 3)!;
+    const first = family[0]!;
+    const memory = scheduleAnswer(NO_MEMORY, first, "wrong", days(-2));
+    const plan = planSession({ items: PACK_ITEMS, saved: [], now: START, memory, random: seeded(4) });
+    const seated = plan.items.find((item) => plan.reviewOf[item.id] === first.id);
+    assert.ok(seated, "the review is seated as another question");
+    assert.equal(subjectOf(seated), subjectOf(first));
+    assert.notEqual(seated.kind, first.kind);
+    assert.ok(!ids(plan).includes(first.id), "and not also as itself");
+
+    // Answering the stand-in moves the card that was due, and makes no second card.
+    const after = recordAnswer({ history: [], model: EMPTY_MODEL, memory }, { item: seated, outcome: "right", first: true, kind: "taught" }, START, family);
+    assert.ok(after.memory![first.id]!.due > START.getTime());
+    assert.equal(after.memory![seated.id], undefined);
+  });
+
+  test("a question with no sibling is asked as itself", () => {
+    const alone = PACK_ITEMS.find((item) => PACK_ITEMS.filter((other) => subjectOf(other) === subjectOf(item)).length === 1)!;
+    const memory = scheduleAnswer(NO_MEMORY, alone, "wrong", days(-2));
+    const plan = planSession({ items: PACK_ITEMS, saved: [], now: START, memory, random: seeded(4) });
+    assert.ok(plan.due.includes(alone.id));
+    assert.deepEqual(plan.reviewOf, {});
+  });
+
+  test("twelve daily sittings, all right: most questions are ones not asked before", () => {
+    // Before this rule: 52 different questions in 96. The identical question
+    // came back on its day, in the same form.
+    const owner = learner(PACK_ITEMS, { seed: 5, rightShare: 1 });
+    const asked: string[] = [];
+    for (let day = 0; day < 12; day++) asked.push(...ids(owner.sit(days(day))));
+    assert.ok(new Set(asked).size >= 75, `${new Set(asked).size} different questions in ${asked.length}`);
   });
 });

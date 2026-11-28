@@ -7,7 +7,7 @@ import type { BuildItem, PracticeItem } from "../practice/types.ts";
 import type { SpeakingTask } from "../speaking/tasks.ts";
 import type { NextSituation } from "./next.ts";
 import { partToRun, type SituationProgress } from "./progress.ts";
-import { outlineOf, pickOf, type FollowItem, type Pick3, type ReadOnlyReason, type RunScene } from "./scene.ts";
+import { outlineOf, pickOf, type FollowItem, type Pick3, type ReadOnlyReason, type RunScene, type WordAsk } from "./scene.ts";
 
 /**
  * The guided run of ONE PART of a situation: about five minutes, in the order
@@ -101,6 +101,11 @@ export type FollowStep = {
    * choose from (`pickOf`). The answer is still recorded against `question`.
    */
   pick?: Pick3;
+  /**
+   * Set when the line is asked through its one word a German reader does not
+   * get for free (`WordAsk`). The answer is still recorded against `question`.
+   */
+  word?: WordAsk;
   /** Why there is no question, when there is none. */
   readOnly?: ReadOnlyReason;
   reveal: Reveal;
@@ -212,7 +217,9 @@ const READ = "-";
 /** Marks a «Stimmt das?» asked as three meanings to choose from. No item id holds a `~`. */
 const AS_PICK = "~pick";
 
-const followId = (line: number, item: FollowItem | null, pick = false) => `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : ""}`;
+const AS_WORD = "~word";
+const followId = (line: number, item: FollowItem | null, pick = false, word?: string) =>
+  `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : word ? `${AS_WORD}~${word}` : ""}`;
 const buildId = (line: number) => `build:${line}`;
 const speakId = (line: number) => `speak:${line}`;
 const REPLAY = "replay";
@@ -246,6 +253,7 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
   // Follow: every heard line of the part, in the order it is said.
   const shapes: Shape[] = [];
   const claims = { right: 0, wrong: 0 };
+  const wordsAsked = new Set<string>();
   for (const line of scene.lines) {
     if (line.direction !== "hear" || !here(line.index)) continue;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
@@ -259,27 +267,40 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
     const pick = check && pickOf(scene.lines, check) ? check : undefined;
     const first = asked(line.index) === 0;
 
-    // The ways this line can be asked, by shape.
+    // The ways this line can be asked, best first.
+    //
+    // 1. Its authored question, the first time the line is met: four written
+    //    meanings say the most.
+    // 2. THE WORD (`WordAsk`): what the one non-German word of the line means,
+    //    in its sentence. This is what a German reader has to learn here.
+    // 3. Three meanings, the wrong ones near misses where the sentence allows
+    //    it (`pickOf`, `near-miss.ts`).
+    // 4. «Stimmt das?», only when the line has none of the above. A true
+    //    claim is the German read back, and a false one is another line of
+    //    the scene: both were answered without reading the Zurich (reported
+    //    2026-11-28). It keeps right and wrong claims level where it is used.
+    const entry = scene.follow.find((f) => f.line === line.index);
     const choices: string[] = [];
-    // A line met for the first time gets its authored question when it has
-    // one: four written meanings say more than three borrowed ones.
-    if (authored.length > 0) choices.push(followId(line.index, authored[draw % authored.length]!));
-    if (pick && !(first && authored.length > 0)) choices.push(followId(line.index, pick, true));
+    if (authored.length > 0 && first) choices.push(followId(line.index, authored[draw % authored.length]!));
+    // A word is asked once in a run: three lines with «nöd» are not three
+    // questions about «nöd».
+    const word = (entry?.words ?? []).find((w) => !wordsAsked.has(w.word));
+    if (check && word) choices.push(followId(line.index, check, false, word.word));
+    if (pick) choices.push(followId(line.index, pick, true));
+    if (authored.length > 0 && !first) choices.push(followId(line.index, authored[draw % authored.length]!));
     const claim = check ? followId(line.index, check) : undefined;
 
-    const run = shapes.slice(-SAME_SHAPE_RUN);
-    const worn = run.length === SAME_SHAPE_RUN && run.every((shape) => shape === run[0]) ? run[0] : undefined;
-    // A claim is taken when it keeps right and wrong claims level; so the
-    // learner judges about as many wrong meanings as right ones.
-    const level = check ? (check.correct ? claims.right <= claims.wrong : claims.wrong <= claims.right) : false;
-    const want: Shape =
-      worn === "choice" ? "claim" : worn === "claim" ? "choice" : authored.length > 0 && (first || draw % 2 === 0) ? "choice" : level ? "claim" : "choice";
-    const shape: Shape = want === "claim" ? (claim ? "claim" : "choice") : choices.length > 0 ? "choice" : "claim";
-
+    // First meeting: the best way. Later: turn through the ways, so the same
+    // line is not asked the same way run after run.
+    const shape: Shape = choices.length > 0 ? "choice" : "claim";
     if (shape === "claim") {
       ids.push(claim!);
       claims[check!.correct ? "right" : "wrong"] += 1;
-    } else ids.push(choices[(draw >>> 1) % choices.length]!);
+    } else {
+      const chosen = choices[first ? 0 : (asked(line.index) + (draw >>> 1)) % choices.length]!;
+      if (word && chosen.endsWith(`${AS_WORD}~${word.word}`)) wordsAsked.add(word.word);
+      ids.push(chosen);
+    }
     shapes.push(shape);
   }
 
@@ -343,12 +364,20 @@ function stepOf(
     if (line.direction !== "hear") return undefined;
     const named = rest.join(":");
     const asPick = named.endsWith(AS_PICK);
-    const itemId = asPick ? named.slice(0, -AS_PICK.length) : named;
+    const wordAt = named.lastIndexOf(`${AS_WORD}~`);
+    const asWord = wordAt !== -1;
+    const wordNamed = asWord ? named.slice(wordAt + AS_WORD.length + 1) : "";
+    const itemId = asPick ? named.slice(0, -AS_PICK.length) : asWord ? named.slice(0, wordAt) : named;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
     const question = itemId === READ ? null : items.find((item) => item.id === itemId);
     if (question === undefined) return undefined;
     const pick = asPick && question?.kind === "verify" ? pickOf(scene.lines, question) : null;
     if (asPick && !pick) return undefined;
+    const word =
+      asWord && question?.kind === "verify"
+        ? scene.follow.find((f) => f.line === line.index)?.words?.find((w) => w.word === wordNamed)
+        : undefined;
+    if (asWord && !word) return undefined;
     const readOnly = question === null ? scene.readOnly.find((r) => r.line === line.index)?.why : undefined;
     return {
       kind: "follow",
@@ -360,8 +389,10 @@ function stepOf(
       ...(line.register ? { register: line.register } : {}),
       question,
       ...(pick ? { pick } : {}),
+      ...(word ? { word } : {}),
       ...(readOnly ? { readOnly } : {}),
-      reveal: revealOf(scene, line.index, question, learner),
+      // After a word question the reveal names the word and its meaning.
+      reveal: { ...revealOf(scene, line.index, question, learner), ...(word ? { listen: { word: word.word, means: word.means } } : {}) },
     };
   }
   if (kind === "build" && rest.length === 0) {

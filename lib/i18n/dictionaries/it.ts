@@ -2613,6 +2613,7 @@ export const it: Dictionary = {
       title: "Ascoltare",
       progress: "Frase {n} di {total}",
       question: "Che cosa si intende?",
+      word: "Che cosa significa «{word}» qui?",
       verify: "È giusto?",
       claim: "Affermazione",
       yes: "Giusto",

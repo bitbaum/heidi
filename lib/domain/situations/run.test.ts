@@ -36,7 +36,9 @@ import {
   type RunStep,
   type StoredRun,
 } from "./run.ts";
-import { PART_HEARD, outlineOf, partsOf } from "./scene.ts";
+import { PART_HEARD, outlineOf, partsOf, pickOf } from "./scene.ts";
+import { nearMisses } from "./near-miss.ts";
+import { saysWord } from "../../text/words.ts";
 import { OUTLINES, RUN_SCENES, runScene } from "./scenes.ts";
 
 const NOW = new Date("2026-11-25T10:00:00.000Z");
@@ -59,7 +61,7 @@ const partPlans = (scene: (typeof RUN_SCENES)[number], state: Partial<LearnerSta
   scene.parts.map((_, part) => planRun(scene, { ...FRESH, ...state, part }));
 
 /** How a follow step looks: meanings to choose from, one meaning to judge, or a line only read. */
-const shapeOf = (step: RunStep) => (step.kind !== "follow" || !step.question ? null : step.pick || step.question.kind !== "verify" ? "list" : "claim");
+const shapeOf = (step: RunStep) => (step.kind !== "follow" || !step.question ? null : step.pick || step.word || step.question.kind !== "verify" ? "list" : "claim");
 
 /** Walk a whole run the way the screen would: answer, record in the ledger, move on. */
 function walk(plan: RunPlan, outcomeOf: (step: RunStep, i: number) => RunOutcome, from: Ledger = EMPTY, start = NOW) {
@@ -127,17 +129,18 @@ describe("the guided run of one situation", () => {
       assert.deepEqual(plans.flatMap((plan) => plan.steps.at(-1)!.kind === "replay" ? (plan.steps.at(-1) as { lines: { index: number }[] }).lines.map((l) => l.index) : []), scene.lines.map((l) => l.index));
     });
 
-    test(`${scene.id}: one shape of question never comes three times running where the line can be asked another way`, () => {
+    test(`${scene.id}: a «Stimmt das?» only where the line can be asked no better way, and a word once per run`, () => {
       for (const seed of ["a", "b", "c"]) {
         for (const plan of partPlans(scene, { seed })) {
           const follow = plan.steps.filter((s) => s.kind === "follow").filter((s) => s.question);
-          for (let i = SAME_SHAPE_RUN; i < follow.length; i++) {
-            const run = follow.slice(i - SAME_SHAPE_RUN, i + 1).map(shapeOf);
-            if (new Set(run).size > 1) continue;
-            const step = follow[i]!;
-            const items = scene.follow.find((f) => f.line === step.line)!.items;
-            assert.ok(items.length === 1 && items[0]!.kind === "verify" && run[0] === "claim", `${plan.scene} part ${plan.part + 1}: ${run[0]} three times running at line ${step.line}`);
+          for (const step of follow) {
+            if (shapeOf(step) !== "claim") continue;
+            const entry = scene.follow.find((f) => f.line === step.line)!;
+            const check = entry.items.find((item) => item.kind === "verify");
+            assert.ok(check && !pickOf(scene.lines, check), `${plan.scene} line ${step.line}: a claim although three meanings could be offered`);
           }
+          const words = follow.flatMap((s) => (s.word ? [s.word.word] : []));
+          assert.equal(new Set(words).size, words.length, `${plan.scene} part ${plan.part + 1}: a word asked twice (${words.join(", ")})`);
         }
       }
     });
@@ -203,16 +206,29 @@ describe("the guided run of one situation", () => {
     assert.deepEqual(partsOf([], []), []);
   });
 
-  test("a «Stimmt das?» is wrong about as often as it is right", () => {
-    const claims = RUN_SCENES.flatMap((scene) => partPlans(scene)).flatMap((plan) => plan.steps).flatMap((s) => (s.kind === "follow" && s.question?.kind === "verify" && !s.pick ? [s.question.correct] : []));
-    const wrong = claims.filter((correct) => !correct).length;
-    assert.ok(claims.length > 100);
-    assert.ok(wrong / claims.length >= 0.4 && wrong / claims.length <= 0.6, `${wrong} of ${claims.length} claims are wrong`);
-    // And in every part that puts three claims or more, at least one of each.
+  test("a «Stimmt das?» is the last resort, and where a part has three of them they are not all right or all wrong", () => {
+    const steps = RUN_SCENES.flatMap((scene) => partPlans(scene)).flatMap((plan) => plan.steps).filter((s) => s.kind === "follow" && s.question);
+    const claims = steps.filter((s) => s.kind === "follow" && s.question?.kind === "verify" && !s.pick && !s.word);
+    // Reported 2026-11-28: a true claim is the German read back and a false one is another line; both are answered unread.
+    assert.ok(claims.length / steps.length < 0.05, `${claims.length} of ${steps.length} questions are claims`);
     for (const plan of RUN_SCENES.flatMap((scene) => partPlans(scene))) {
-      const own = plan.steps.flatMap((s) => (s.kind === "follow" && s.question?.kind === "verify" && !s.pick ? [s.question.correct] : []));
+      const own = plan.steps.flatMap((s) => (s.kind === "follow" && s.question?.kind === "verify" && !s.pick && !s.word ? [s.question.correct] : []));
       if (own.length >= 3) assert.equal(new Set(own).size, 2, `${plan.scene} part ${plan.part + 1}: every claim is ${own[0] ? "right" : "wrong"}`);
     }
+  });
+
+  test("the word a German reader does not get for free is asked in its sentence, once, against the line's own item", () => {
+    const asks = RUN_SCENES.flatMap((scene) => partPlans(scene).flatMap((plan) => plan.steps.map((step) => ({ scene, step })))).filter(({ step }) => step.kind === "follow" && step.word);
+    assert.ok(asks.length > 150, `${asks.length} word questions`);
+    for (const { scene, step } of asks) {
+      assert.ok(step.kind === "follow" && step.word && step.question?.kind === "verify");
+      assert.ok(saysWord(step.said, step.word.word), `«${step.word.word}» is not in «${step.said}»`);
+      assert.equal(step.word.options[step.word.answer], step.word.means);
+      assert.deepEqual(step.reveal.listen, { word: step.word.word, means: step.word.means });
+      assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
+    }
+    // «scho» is «schon»: read off, never asked.
+    assert.ok(!asks.some(({ step }) => step.kind === "follow" && step.word?.word === "scho"));
   });
 
   test("the same question the other way round: three meanings of the scene, recorded against the same item", () => {
@@ -224,7 +240,9 @@ describe("the guided run of one situation", () => {
       assert.equal(step.pick.options.length, 3);
       assert.equal(new Set(step.pick.options).size, 3);
       assert.equal(step.pick.options[step.pick.answer], step.reveal.german);
-      for (const option of step.pick.options) assert.ok(meanings.has(option), `«${option}» is not a heard line of ${scene.id}`);
+      // A wrong meaning is another heard line of the scene, or the right one with one word turned (`near-miss.ts`).
+      const near = new Set(nearMisses(step.reveal.german, step.question.id, "de"));
+      for (const option of step.pick.options) assert.ok(meanings.has(option) || near.has(option), `«${option}» is neither a heard line of ${scene.id} nor a near miss`);
       assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
     }
   });
@@ -300,7 +318,11 @@ describe("the guided run of one situation", () => {
     const reveal = (state: Partial<LearnerState>) => {
       const step = planRun(handover, { ...FRESH, ...state }).steps[0]!;
       assert.ok(step.kind === "follow");
-      return step.reveal;
+      // A word question adds its word to the reveal (`listen`); that has its own test.
+      if (!step.word) return step.reveal;
+      const rest = { ...step.reveal };
+      delete rest.listen;
+      return rest;
     };
     const german = "Sie hat die Nacht gut geschlafen.";
     assert.deepEqual(reveal({}), { german, shown: { bridge: german } });

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PACK_ITEMS } from "./published.ts";
-import { orderSession } from "./session.ts";
+import { orderSession, planSession } from "./session.ts";
 import { NO_MEMORY, scheduleAnswer } from "./memory.ts";
 import { permutation, seeded, shuffled } from "./random.ts";
 
@@ -26,7 +26,11 @@ test("chance never overrules the schedule: a question that is due comes first wh
   const item = PACK_ITEMS.find((i) => i.kind === "form")!;
   let memory = scheduleAnswer(NO_MEMORY, item, "right", new Date("2026-11-01T10:00:00Z"));
   memory = scheduleAnswer(memory, item, "wrong", new Date("2026-11-07T10:00:00Z"));
-  for (const seed of [1, 2, 3, 99]) assert.ok(sitting(seed, memory).includes(item.id), `seed ${seed}`);
+  for (const seed of [1, 2, 3, 99]) {
+    // Seated as itself or in another form of the same subject (`reviewOf`).
+    const plan = planSession({ items: PACK_ITEMS, saved: [], now, memory, random: seeded(seed) });
+    assert.ok(plan.due.some((id) => (plan.reviewOf[id] ?? id) === item.id), `seed ${seed}`);
+  }
 });
 
 test("shuffles are permutations, and do move things", () => {

@@ -38,6 +38,35 @@ export const Momentum = createContext(0);
 /** A right answer moves on by itself after this long, unless the learner stops it. */
 export const AUTO_ADVANCE_MS = 1300;
 
+/**
+ * What every answered question does, in ONE place: the pulse a thumb feels,
+ * and the move to the next question after a beat while `auto` holds.
+ *
+ * It was written inside `Verdict`, so the situation run, which draws its own
+ * steps, had neither: a right answer there waited for «Wiiter» while the same
+ * answer in a sitting moved on by itself. Reported from a phone on
+ * 2026-11-28 as the inconsistency it was.
+ */
+export function useAnswered(right: boolean, auto: boolean, onNext: () => void): void {
+  const next = useRef(onNext);
+  useEffect(() => {
+    next.current = onNext;
+  }, [onNext]);
+  useEffect(() => {
+    buzz(right);
+  }, [right]);
+  useEffect(() => {
+    if (!auto) return;
+    const timer = window.setTimeout(() => next.current(), AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [auto]);
+}
+
+/** The bar under «Weiter» that shows the beat before a right answer moves on. */
+export function Countdown() {
+  return <span aria-hidden="true" className="oc-countdown absolute inset-x-0 bottom-0 h-1 bg-on-action/40" style={{ animationDuration: `${AUTO_ADVANCE_MS}ms` }} />;
+}
+
 export function Verdict({
   right,
   item,
@@ -62,22 +91,9 @@ export function Verdict({
     being wrong.
   */
   const [why, setWhy] = useState(!right);
-  const next = useRef(onNext);
-  useEffect(() => {
-    next.current = onNext;
-  }, [onNext]);
   // Opening the why holds it; nothing else has to be listened for.
   const auto = right && !why;
-
-  useEffect(() => {
-    buzz(right);
-  }, [right]);
-
-  useEffect(() => {
-    if (!auto) return;
-    const timer = window.setTimeout(() => next.current(), AUTO_ADVANCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [auto]);
+  useAnswered(right, auto, onNext);
 
   return (
     <>
@@ -99,7 +115,7 @@ export function Verdict({
         )}
         <button type="button" onClick={onNext} className={`${PRIMARY} relative overflow-hidden`} autoFocus>
           {t.next}
-          {auto && <span aria-hidden="true" className="oc-countdown absolute inset-x-0 bottom-0 h-1 bg-on-action/40" style={{ animationDuration: `${AUTO_ADVANCE_MS}ms` }} />}
+          {auto && <Countdown />}
         </button>
       </Actions>
     </>

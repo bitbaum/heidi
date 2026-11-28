@@ -83,11 +83,15 @@ test("a sitting shares its seats between what is due and what is new, and leaves
   for (const item of translate) memory = scheduleAnswer(memory, item, "right", later(-2));
   for (const item of resting) memory = scheduleAnswer(memory, item, "right", now);
 
-  const session = orderSession({ items: PACK_ITEMS, saved: [], now, memory, size: 8 });
+  const { planSession } = await import("./session.ts");
+  const planned = planSession({ items: PACK_ITEMS, saved: [], now, memory, size: 8 });
+  const session = planned.items;
   // Ten due questions of ONE kind take every review seat, not one of them —
   // and the review seats are the sitting less its share of new questions.
+  // Counted by the card that was due: a review may sit in another form.
   const { NEW_SHARE } = await import("./session.ts");
-  assert.equal(session.filter((i) => translate.some((t) => t.id === i.id)).length, 8 - Math.round(8 * NEW_SHARE));
+  const dueCards = planned.due.map((id) => planned.reviewOf[id] ?? id);
+  assert.equal(dueCards.filter((id) => translate.some((t) => t.id === id)).length, 8 - Math.round(8 * NEW_SHARE));
   assert.equal(session.length, 8);
 
   // A day and a half earlier nothing is due yet: every answered question is
