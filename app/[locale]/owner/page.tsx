@@ -98,7 +98,7 @@ export default async function OwnerPage({
           {state.state === "not-the-owner" && (
             <div className="max-w-measure text-fg-primary" data-owner-state="not-the-owner">
               <p>
-                You are signed in as <strong>{state.email || "an account without an address"}</strong>, and that is not the owner address set on the server.
+                You are signed in as <strong className="break-all">{state.email || "an account without an address"}</strong>, and that is not the owner address set on the server.
               </p>
               <p className="mt-3">Either sign out and sign in with the owner address, or have this account&apos;s id added to <code>OWNER_ACTOR_IDS</code> on the server:</p>
               <p className="mt-2"><code className="break-all">{state.actorId}</code></p>

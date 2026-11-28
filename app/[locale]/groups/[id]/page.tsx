@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fill } from "@/lib/i18n/fill";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth, authEnabled, signIn } from "@/lib/auth";
@@ -148,9 +149,36 @@ export default async function GroupPage({
     .filter((m) => !m.leftAt)
     .map((m) => ({ actorId: m.actorId, displayName: m.displayName }));
 
+  const focusScenes = group.focus ? (DOMAINS.find((d) => d.id === group.focus)?.scenes ?? []) : [];
+  const first = focusScenes[0];
+  const firstTitle = first ? (dict.situations.scenes[first.id as keyof typeof dict.situations.scenes]?.title ?? first.id) : "";
+  const focusTitle = group.focus ? dict.situations.domains[group.focus as keyof typeof dict.situations.domains]?.title : undefined;
+
   return (
     <Shell>
       <PageHeader eyebrow={`${initialMembers.length} ${t.members}`} title={group.name} />
+
+      {/* START HERE. A team with a focus is a set of situations to work
+          through; a member who has just joined was shown an empty chat and
+          nothing else (seen 2026-11-28). The first situation of the focus is
+          the one button, and the rest are one tap away. */}
+      {first && (
+        <Section>
+          <div className="max-w-measure rounded-control border border-border-strong bg-surface-raised p-5" data-team-start>
+            <p className="kicker mb-1">{t.startKicker}</p>
+            <p className="mb-0 font-heading text-xl font-semibold leading-snug text-fg-primary">{firstTitle}</p>
+            <p className="mb-0 mt-1 text-base text-fg-secondary">{fill(t.startLead, { n: String(focusScenes.length), focus: focusTitle ?? "" })}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href={`${href(locale, "situations")}/${first.id}`} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
+                {t.startCta} →
+              </Link>
+              <Link href={href(locale, "situations")} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
+                {t.startAll}
+              </Link>
+            </div>
+          </div>
+        </Section>
+      )}
 
       <Section>
         <div>

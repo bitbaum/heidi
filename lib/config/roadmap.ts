@@ -44,7 +44,7 @@ import type { SectorLocale } from "./sectors.ts";
  */
 export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
-    eyebrow: "Stand 10. November 2026",
+    eyebrow: "Stand 28. November 2026",
     title: "Was als Nächstes kommt",
     lede:
       "Heidi macht Zürichdeutsch verständlich — Situation für Situation, für Einzelne und für Organisationen, deren Leute hier leben und arbeiten. Hier steht, in welcher Reihenfolge wir das ausbauen, und warum.",
@@ -53,6 +53,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         title: "Jetzt in Arbeit",
         summary: "Wird gerade gebaut.",
         items: [
+          {
+            id: "native-review",
+            title: "Menschen aus Zürich lesen die Sätze gegen",
+            line: "Wer Zürichdeutsch spricht, prüft die Situationen Satz für Satz, zuerst die aus der Pflege. Was nicht stimmt, korrigieren wir, und jede Situation sagt offen, wie viel gegengelesen ist.",
+          },
           {
             id: "zurich-lexicon",
             title: "Ein Zürcher Lexikon gegen erfundene Fakten",
@@ -95,11 +100,6 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             line: "Bern, Basel, die Ostschweiz und weitere — mit Kontrasten, die zeigen, was sich von Ort zu Ort ändert.",
           },
           {
-            id: "speaking",
-            title: "Selbst sagen",
-            line: "Von der Bedeutung zur Mundart: für Wörter, die du schon sicher verstehst.",
-          },
-          {
             id: "pro",
             title: "Heidi Pro",
             line: "Unbegrenzter Chat und mehr für alle, die schneller vorankommen wollen.",
@@ -114,7 +114,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
     ],
   },
   en: {
-    eyebrow: "As of 10 November 2026",
+    eyebrow: "As of 28 November 2026",
     title: "What comes next",
     lede:
       "Heidi makes Zurich German understandable — situation by situation, for individuals and for organisations whose people live and work here. This is the order we are building it in, and why.",
@@ -123,6 +123,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         title: "In progress",
         summary: "Being built now.",
         items: [
+          {
+            id: "native-review",
+            title: "People from Zurich check the lines",
+            line: "Zurich German speakers check the situations line by line, the care ones first. What is wrong we correct, and each situation says openly how much has been checked.",
+          },
           {
             id: "zurich-lexicon",
             title: "A Zurich lexicon against invented facts",
@@ -163,11 +168,6 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             id: "more-dialects",
             title: "More dialects",
             line: "Bern, Basel, eastern Switzerland and more — with contrasts that show what changes from place to place.",
-          },
-          {
-            id: "speaking",
-            title: "Saying it yourself",
-            line: "From meaning to dialect, for words you already understand with confidence.",
           },
           {
             id: "pro",

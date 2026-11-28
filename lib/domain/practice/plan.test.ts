@@ -457,3 +457,27 @@ describe("a review comes back in another form", () => {
     assert.ok(new Set(asked).size >= 75, `${new Set(asked).size} different questions in ${asked.length}`);
   });
 });
+
+test("nobody is asked to type in their first two sittings, and typing still arrives after", async () => {
+  // Measured 2026-11-28: a brand-new learner met a typed translation in 55% of
+  // first sittings. Tapping is the default; typing is a later, harder turn.
+  const { PACK_ITEMS } = await import("./published.ts");
+  const { WRITE_AFTER } = await import("./session.ts");
+  const { KIND_BY_ID } = await import("./kinds/registry.ts");
+  const typed = (kind: PracticeItem["kind"]) => KIND_BY_ID.get(kind)?.answering === "write";
+  const now = new Date("2026-11-28T10:00:00Z");
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 40; i++) {
+    const first = planSession({ items: PACK_ITEMS, saved: [], now, random });
+    assert.ok(!first.items.some((item) => typed(item.kind)), "a typed question in a first sitting");
+  }
+  // Somebody with history gets them again…
+  const seen = PACK_ITEMS.slice(0, WRITE_AFTER).map((item) => item.id);
+  let later = 0;
+  for (let i = 0; i < 40; i++) later += planSession({ items: PACK_ITEMS, saved: [], now, random, seen }).items.filter((item) => typed(item.kind)).length;
+  assert.ok(later > 0, "typed questions never come back");
+  // …and a sitting scoped to typed questions alone is honoured from the start.
+  const onlyTyped = PACK_ITEMS.filter((item) => typed(item.kind));
+  assert.ok(planSession({ items: onlyTyped, saved: [], now, random }).items.length > 0);
+});

@@ -8,6 +8,7 @@ import type { Level } from "../vocabulary/distance.ts";
 import { NO_MEMORY, dueOrder, urgency, type Memory } from "./memory.ts";
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 import type { Random } from "./random.ts";
+import { KIND_BY_ID } from "./kinds/registry.ts";
 
 /**
  * What one sitting asks, and in what order.
@@ -218,6 +219,9 @@ export function subjectOf(item: PracticeItem): string {
  * the reasons to say what the sitting is before it starts and what was new at
  * the end.
  */
+/** Questions answered before a typed one may be asked: two sittings. */
+export const WRITE_AFTER = 16;
+
 export function planSession({
   items,
   saved,
@@ -244,9 +248,21 @@ export function planSession({
 
   // A word that is NOT due is not asked at all. It is not filler: showing it
   // early is the one thing the schedule is there to prevent.
-  const candidates = [...items, ...outside].filter(
+  const eligible = [...items, ...outside].filter(
     (item) => !barred.has(item.id) && (item.kind !== "recall" || isDueRecall(item)),
   );
+  // TAPPING FIRST. A question that has to be typed is not put to somebody in
+  // their first sittings: measured on 2026-11-28, a brand-new learner met a
+  // typed translation in 55% of first sittings and as the very first question
+  // in 7%. Typing is the harder way to take a turn and a choice, never the
+  // price of entry. A sitting scoped to typed questions alone still gets them.
+  const typed = (item: PracticeItem) => KIND_BY_ID.get(item.kind)?.answering === "write";
+  // Experience is what was shown lately OR what has a card: either says "not new here".
+  const early = Math.max(seen.length, Object.keys(memory).length) < WRITE_AFTER;
+  const tappable = eligible.filter((item) => !typed(item));
+  const candidates = early && tappable.length > 0 ? tappable : eligible;
+  // Held back, not gone: still part of what the scope has left to show.
+  const heldBack = candidates === eligible ? [] : eligible.filter(typed);
 
   const seenAt = new Map(seen.map((id, i) => [id, i]));
   const freshness = (item: PracticeItem) => (seenAt.has(item.id) ? seenAt.get(item.id)! : -1);
@@ -542,7 +558,7 @@ export function planSession({
     reviewOf: Object.fromEntries(
       [...standIn.entries()].filter(([, seated]) => why.due.includes(seated.id)).map(([due, seated]) => [seated.id, due]),
     ),
-    left: freshInScope - why.fresh.length,
+    left: freshInScope - why.fresh.length + heldBack.filter((item) => !isOutside.has(item.id) && stateOf(item) === "new").length,
     waiting: count(reviews) + Math.max(0, dueRecalls.length - size),
     target,
   };

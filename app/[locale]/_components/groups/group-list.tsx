@@ -57,7 +57,11 @@ export function GroupList({
         return;
       }
       setName("");
-      router.refresh();
+      // Straight into the room that was just opened: the invite, the focus
+      // and the poster are there, and the list said nothing about them.
+      const made = (await res.json().catch(() => null)) as { group?: { id?: string } } | null;
+      if (made?.group?.id) router.push(href(locale, `groups/${made.group.id}`));
+      else router.refresh();
     } catch {
       setError(t.failed);
     } finally {

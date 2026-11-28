@@ -10,6 +10,7 @@ import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { ProblemsSection } from "../_components/home/problems-section";
 import { pageMetadata } from "@/lib/config/seo";
+import { auth, authEnabled } from "@/lib/auth";
 import { CountView } from "../_components/shared/count-view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -100,6 +101,9 @@ export default async function OrganisationsPage({
   if (chosen) redirect(`${href(locale, "organisations")}/${chosen.id}`);
 
   const base = href(locale, "organisations");
+  const groups = `${href(locale, "")}#groups`;
+  const session = authEnabled ? await auth() : null;
+  const teamsHref = session?.actorId ? groups : `${href(locale, "sign-up")}?next=${encodeURIComponent(groups)}`;
 
   return (
     <Shell>
@@ -122,8 +126,13 @@ export default async function OrganisationsPage({
             {t.teamsTitle}
           </h2>
           <p className="mt-2 text-base leading-relaxed text-fg-secondary">{t.teamsBody}</p>
+          {/* To where a team is made: the «Lerngruppen» section of one's own
+              page — through sign-up first for somebody without an account.
+              It used to open the home page and say nothing (2026-11-28). */}
           <Link
-            href={href(locale, "")}
+            href={teamsHref}
+            prefetch={false}
+            data-org="teams"
             className="mt-4 inline-flex min-h-11 items-center bg-action px-5 text-sm font-medium text-on-action hover:opacity-90"
           >
             {t.teamsCta} →
