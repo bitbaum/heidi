@@ -29,6 +29,12 @@
  * stays localised, exactly as the data room does.
  */
 
+import { SITUATIONS } from "../situations/active.ts";
+
+/** The care scenes, counted from the pack: the offer names the figure the product has. */
+const CARE = SITUATIONS.find((pack) => pack.id === "care")?.situations ?? [];
+const CARE_LINES = CARE.reduce((sum, scene) => sum + scene.phrases.length, 0);
+
 export type SectorId =
   | "care"
   | "hospitals"
@@ -101,8 +107,8 @@ export const SECTORS: readonly Sector[] = [
      * recording: "sie übt genau die Sätze, die auf Ihrer Abteilung wirklich
      * fallen" — practises the sentences actually said on your ward. That was
      * false in two ways at once. There were no ward sentences in the product
-     * at all, and even now that there are a hundred and twenty, they are lines
-     * we WROTE for six scenes of a shift, checked by the dialect gate, not lines anybody
+     * at all, and even now that there are several hundred, they are lines
+     * we WROTE for scenes of a shift, checked by the dialect gate, not lines anybody
      * recorded on your corridor.
      *
      * What replaces it says what is there, names the number, and sends the
@@ -110,12 +116,12 @@ export const SECTORS: readonly Sector[] = [
      * minutes, which is a better argument than any sentence here could be.
      */
     offer: {
-      de: "Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu sechs Szenen aus einer Schicht — Übergabe, Morgen, Schmerz, Essen, Abend, Besuch — mit 120 Sätzen, maschinell auf Zürcher Formen geprüft. Lies sie, bevor du mit uns redest.",
-      en: "Heidi translates and explains dialect — on a phone, in the corridor, in seconds. Plus six scenes from a shift — handover, the morning, pain, meals, the evening, visitors — 120 lines, machine-checked for Zurich forms. Read them before you talk to us.",
+      de: `Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu ${CARE.length} Szenen aus dem Heimalltag — von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht — mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Deine eigenen Leute können sie gegenlesen. Lies sie, bevor du mit uns redest.`,
+      en: `Heidi translates and explains dialect — on a phone, in the corridor, in seconds. Plus ${CARE.length} scenes from a care home — from the handover through the medication round to the night round — ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
     },
     proof: {
       segment: "situations",
-      label: { de: "Die sechs Szenen ansehen", en: "Read the six scenes" },
+      label: { de: "Die Pflege-Szenen ansehen", en: "Read the care scenes" },
     },
     unknown: {
       de: "Wir wissen nicht, ob dein Personal in diesem Moment ein Handy in der Hand haben darf. Das entscheidet alles am Ablauf.",

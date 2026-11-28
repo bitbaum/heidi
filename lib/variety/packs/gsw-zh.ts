@@ -371,6 +371,8 @@ export const ZURICH_GERMAN: VarietyPack = {
   // writes it: it read «Abig» here until the purity gate held the pack to its
   // own spelling (2026-11-26).
   showcase: { line: "Chunnsch au no verbi hüt Aabig?" },
+  // Seen in live answers on 2026-11-26 and repaired (`lib/variety/repair.ts`).
+  caught: ["Welches", "Heizung"],
 
   toneExample: {
     wrong: "Ich bi z'spöt, aber freundlich.",
