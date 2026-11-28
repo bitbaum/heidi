@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { count } from "@/lib/browser/count";
 import type { Dictionary } from "@/lib/i18n";
 import { dealt, rebuilt, tilesOf } from "@/lib/domain/chat/build-own";
 import { DISPLAY } from "@/lib/variety/display";
@@ -23,6 +24,9 @@ export function BuildOwn({ line, t, onClose }: { line: string; t: Dictionary["ch
   const [order, setOrder] = useState(() => dealt(words.length, Math.random));
   const [placed, setPlaced] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
+
+  // Opened, once: an anonymous total of how often a sentence is taken apart.
+  useEffect(() => count("own:open"), []);
 
   const answer = placed.map((i) => words[i]!);
   const right = rebuilt(answer, line);
@@ -81,7 +85,10 @@ export function BuildOwn({ line, t, onClose }: { line: string; t: Dictionary["ch
           <button
             type="button"
             disabled={!full}
-            onClick={() => setChecked(true)}
+            onClick={() => {
+              setChecked(true);
+              count(right ? "own:right" : "own:wrong");
+            }}
             className="inline-flex min-h-11 items-center rounded-control bg-fg-primary px-4 text-sm font-medium text-surface-page disabled:opacity-40"
           >
             {t.buildCheck}

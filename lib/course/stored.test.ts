@@ -353,6 +353,8 @@ describe("every stored record type names its course", () => {
     "rate_limits",
     // Server errors by kind: about the site, with nothing of a person in them.
     "error_events",
+    // Anonymous totals: a key names a scene or a question, which is one course's own already.
+    "usage_counts",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

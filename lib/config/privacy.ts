@@ -529,6 +529,19 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   /**
+   * Anonymous totals (`lib/domain/usage`): that a situation was started or
+   * finished, that a question was answered right or wrong. A day, a key from
+   * a closed list and a count; no account, no visitor id, no address. It
+   * leaves the device and goes to nobody else.
+   */
+  {
+    id: "usageTotals",
+    place: "server",
+    where: "usage_counts · /api/usage",
+    leavesDevice: true,
+    recipients: [],
+  },
+  /**
    * Translate or talk, and the free model picked in the chat. Both ride with
    * each message to /api/chat — as words, not as anything about the reader —
    * so the store itself never leaves the device.

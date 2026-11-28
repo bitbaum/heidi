@@ -360,6 +360,13 @@ export const pushWrite = limit({ limit: 20, windowMs: 10 * 60_000 });
 export const chatFeedback = limit({ limit: 30, windowMs: 5 * 60_000 });
 
 /**
+ * Anonymous totals (`/api/usage`): one count per question answered, per run
+ * started or finished. A fast learner answers a question every few seconds;
+ * 240 in five minutes is far above that and far below a script.
+ */
+export const usage = limit({ limit: 240, windowMs: 5 * 60_000 });
+
+/**
  * Heidi listening to a podcast's opening minutes herself. Audio seconds on
  * the shared speech tier, once per episode for everybody who follows the
  * show — six in ten minutes is a person opening episodes, not a loop.

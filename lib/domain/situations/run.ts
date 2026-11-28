@@ -7,7 +7,9 @@ import type { TranslateItem, BuildItem, PracticeItem } from "../practice/types.t
 import type { SpeakingTask } from "../speaking/tasks.ts";
 import type { NextSituation } from "./next.ts";
 import { partToRun, type SituationProgress } from "./progress.ts";
-import { outlineOf, pickOf, type FollowItem, type Pick3, type ReadOnlyReason, type RunScene, type WordAsk } from "./scene.ts";
+import { nearMisses } from "./near-miss.ts";
+import { DISPLAY } from "../../variety/display.ts";
+import { outlineOf, pickOf, type FollowItem, type Pick3, type ReadOnlyReason, type RunScene, type Which, type WordAsk } from "./scene.ts";
 
 /**
  * The guided run of ONE PART of a situation: about five minutes, in the order
@@ -106,6 +108,12 @@ export type FollowStep = {
    * get for free (`WordAsk`). The answer is still recorded against `question`.
    */
   word?: WordAsk;
+  /**
+   * Set when the line is asked as «which one is the variety?»: its German is
+   * the question, and the line stands among its look-alikes (`Which`). Then
+   * `said` is the ANSWER and is not shown until one is chosen.
+   */
+  which?: Which;
   /** Why there is no question, when there is none. */
   readOnly?: ReadOnlyReason;
   reveal: Reveal;
@@ -227,8 +235,9 @@ const READ = "-";
 const AS_PICK = "~pick";
 
 const AS_WORD = "~word";
-const followId = (line: number, item: FollowItem | null, pick = false, word?: string) =>
-  `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : word ? `${AS_WORD}~${word}` : ""}`;
+const AS_WHICH = "~which";
+const followId = (line: number, item: FollowItem | null, pick = false, word?: string, which = false) =>
+  `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : which ? AS_WHICH : word ? `${AS_WORD}~${word}` : ""}`;
 const buildId = (line: number) => `build:${line}`;
 const speakId = (line: number) => `speak:${line}`;
 const REPLAY = "replay";
@@ -295,7 +304,14 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
     // questions about «nöd».
     const word = (entry?.words ?? []).find((w) => !wordsAsked.has(w.word));
     if (check && word) choices.push(followId(line.index, check, false, word.word));
-    if (pick) choices.push(followId(line.index, pick, true));
+    // «Which one is the variety?» once the line has been met: the meaning
+    // first, then telling it from its look-alikes. On a first meeting it
+    // still stands in for three meanings with UNRELATED wrong options, which
+    // ask less than it does.
+    const near = pick ? nearMisses(pick.truth, pick.id, DISPLAY.bridgeTag).length > 0 : false;
+    if (pick && near) choices.push(followId(line.index, pick, true));
+    if (check && entry?.which) choices.push(followId(line.index, check, false, undefined, true));
+    if (pick && !near) choices.push(followId(line.index, pick, true));
     if (authored.length > 0 && !first) choices.push(followId(line.index, authored[draw % authored.length]!));
     const claim = check ? followId(line.index, check) : undefined;
 
@@ -376,7 +392,8 @@ function stepOf(
     const wordAt = named.lastIndexOf(`${AS_WORD}~`);
     const asWord = wordAt !== -1;
     const wordNamed = asWord ? named.slice(wordAt + AS_WORD.length + 1) : "";
-    const itemId = asPick ? named.slice(0, -AS_PICK.length) : asWord ? named.slice(0, wordAt) : named;
+    const asWhich = named.endsWith(AS_WHICH);
+    const itemId = asPick ? named.slice(0, -AS_PICK.length) : asWhich ? named.slice(0, -AS_WHICH.length) : asWord ? named.slice(0, wordAt) : named;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
     const question = itemId === READ ? null : items.find((item) => item.id === itemId);
     if (question === undefined) return undefined;
@@ -387,6 +404,8 @@ function stepOf(
         ? scene.follow.find((f) => f.line === line.index)?.words?.find((w) => w.word === wordNamed)
         : undefined;
     if (asWord && !word) return undefined;
+    const which = asWhich && question?.kind === "verify" ? scene.follow.find((f) => f.line === line.index)?.which : undefined;
+    if (asWhich && !which) return undefined;
     const readOnly = question === null ? scene.readOnly.find((r) => r.line === line.index)?.why : undefined;
     return {
       kind: "follow",
@@ -399,6 +418,7 @@ function stepOf(
       question,
       ...(pick ? { pick } : {}),
       ...(word ? { word } : {}),
+      ...(which ? { which } : {}),
       ...(readOnly ? { readOnly } : {}),
       // After a word question the reveal names the word and its meaning.
       reveal: { ...revealOf(scene, line.index, question, learner), ...(word ? { listen: { word: word.word, means: word.means } } : {}) },

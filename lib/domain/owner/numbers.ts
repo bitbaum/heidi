@@ -1,5 +1,6 @@
 import type { Run } from "../../db/run.ts";
 import { HEIDI_ID } from "../chat/types.ts";
+import { usageTotals, type UsageTotals } from "../usage/count.ts";
 
 /**
  * The owner's numbers, from the tables that already exist.
@@ -52,6 +53,12 @@ export type Numbers = {
   retention: { week: string; size: number; week1: number | null; week4: number | null }[];
   /** Passes: checkouts that settled, per week, and how many accounts hold a pass now (codes included). */
   passes: { sold: WeekCount[]; activeNow: number };
+  /**
+   * Anonymous totals of the last 28 days (`usage/count.ts`): runs started and
+   * finished per situation, sittings, the chat's own-sentence exercise, and
+   * the questions most often answered wrong. Everybody, signed in or not.
+   */
+  usage: UsageTotals;
   /** Confirmed wishes, by language and region. */
   languageInterest: { language: string; region: string | null; count: number }[];
   /** Wishes nobody confirmed: every row from before double opt-in, and every unopened link. Not in the rows above. */
@@ -62,7 +69,6 @@ export type Numbers = {
 
 /** What the server cannot count, and why. Kept beside the queries so the two stay one list. */
 export const NOT_MEASURABLE: Numbers["notMeasurable"] = [
-  { what: "practice sittings completed", why: "a sitting lives in the browser; an account that syncs sends its learner model, not its sittings" },
   { what: "speaking takes", why: "takes and their measurements never leave the device (heidi.takes.v1)" },
   { what: "listening lessons answered", why: "answers are kept on the device (heidi.videos.v1); the server holds only the shared transcript and questions" },
   { what: "learners without an account", why: "nothing identifies a visitor: there is no analytics and no visitor id" },
@@ -109,6 +115,11 @@ export async function numbers(run: Run, now: Date = new Date()): Promise<Numbers
   );
   const sold = await run(perWeek("pay_checkouts", "settled_at", null), at);
   const [holding] = await run(`select count(*)::int as count from entitlements where expires_at > $1::timestamptz`, [now.toISOString()]);
+  // The newest table: until its migration and its grant are in place, the
+  // other numbers must still be readable. Empty totals say "nothing counted".
+  const usage = await usageTotals(run, now).catch(
+    (): UsageTotals => ({ days: 28, runs: [], sittings: { started: 0, finished: 0 }, ownSentence: { opened: 0, right: 0, wrong: 0 }, turnsWritten: 0, hardest: [] }),
+  );
   const interest = await run(
     // Confirmed wishes only (double opt-in): an address somebody typed and
     // nobody confirmed says nothing about demand.
@@ -138,6 +149,7 @@ export async function numbers(run: Run, now: Date = new Date()): Promise<Numbers
       week4: r.has4 ? Number(r.week4) : null,
     })),
     passes: { sold: weeks(sold), activeNow: Number(holding?.count ?? 0) },
+    usage,
     languageInterest: interest.map((r) => ({ language: String(r.language), region: r.region === null ? null : String(r.region), count: Number(r.count) })),
     languageInterestUnconfirmed: Number(pending?.count ?? 0),
     listening: {

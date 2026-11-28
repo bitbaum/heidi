@@ -10,6 +10,7 @@ export const GLOSSES: GlossSet = {
   locale: "ru",
   provenance: { by: "machine draft", reviewed: false, date: "2026-11-25" },
   vocabulary: {
+    "Kamm": "расчёска",
     "nicht": "не",
     "auch": "тоже, также",
     "schon": "уже",

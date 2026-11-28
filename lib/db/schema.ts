@@ -1,6 +1,6 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
-import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
 /**
@@ -768,4 +768,29 @@ export const errorEvents = pgTable(
     lastSeen: timestamp("last_seen", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("error_events_last_seen_idx").on(t.lastSeen)],
+);
+
+/**
+ * Anonymous totals: how often something happened on a day, and nothing about
+ * who did it.
+ *
+ * WHY. Practice lives in the browser, so nobody — the owner included — could
+ * say whether people finish a situation, which question everybody gets
+ * wrong, or whether an exercise is used at all. A product that cannot see
+ * that cannot be made better on purpose. Decided by the owner on 2026-11-28.
+ *
+ * WHAT A ROW IS. A day, a key from a closed vocabulary (`usage/keys.ts`:
+ * «a run of this situation was started», «this question was answered
+ * wrong») and a count. No account, no visitor id, no address, no time of
+ * day, no text anybody typed. Two people cannot be told apart in it, and one
+ * person cannot be followed through it; that is the design, not a setting.
+ */
+export const usageCounts = pgTable(
+  "usage_counts",
+  {
+    day: date("day").notNull(),
+    key: text("key").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.key] })],
 );

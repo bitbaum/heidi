@@ -43,6 +43,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-28",
       tag: "feature",
+      title: "Welcher Satz ist Züridütsch?",
+      summary:
+        "Eine neue Aufgabe in den Situationen: Du siehst den deutschen Satz und drei fast gleiche Sätze. Einer ist Züridütsch, einer enthält ein hochdeutsches Wort, einer eine Form aus einem anderen Dialekt. Danach steht da, warum die beiden anderen nicht stimmen.",
+      items: [
+        "Die falschen Sätze kommen aus Heidis eigenen Dialektregeln, nichts ist erfunden.",
+        "In den Pflege-Situationen sind die falschen Antworten jetzt knapp daneben («schon aufgeschrieben» gegen «noch nicht»).",
+        "Heidi zählt anonym, wie oft eine Situation begonnen und beendet wird und welche Fragen oft falsch beantwortet werden: ein Tag, was gezählt wurde, eine Zahl. Kein Konto, keine Kennung. Steht so auf der Datenschutz-Seite.",
+      ],
+    },
+    {
+      date: "2026-11-28",
+      tag: "feature",
       title: "Übungen, die etwas fragen – und dein eigener Satz zum Üben",
       summary:
         "Die Übungen wiederholen nicht mehr dieselbe Frage, sondern bringen ein Wort in einer anderen Form zurück. In den Situationen fragt Heidi nach dem Wort, das du aus dem Deutschen nicht erraten kannst. Und im Chat kannst du den Satz, den Heidi dir geschrieben hat, gleich selber zusammenbauen.",
@@ -863,6 +875,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-28",
+      tag: "feature",
+      title: "Which one is Zurich German?",
+      summary:
+        "A new task in the situations: you see the German sentence and three nearly identical lines. One is Zurich German, one has a Standard German word in it, one has a form from another dialect. Afterwards the screen says why the other two are not it.",
+      items: [
+        "The wrong lines come from Heidi's own dialect rules; nothing is invented.",
+        "In the care situations the wrong answers are now near misses («already written down» against «not yet»).",
+        "Heidi counts anonymously how often a situation is started and finished and which questions are often answered wrong: a day, what was counted, a number. No account, no identifier. The privacy page says so.",
+      ],
+    },
     {
       date: "2026-11-28",
       tag: "feature",

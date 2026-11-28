@@ -21,6 +21,15 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (5)
+
+- Situations: «Welcher Satz ist Züridütsch?» The German is the question; the three options are the real line, the same line with a Standard German word left in, and the same line with a form from another dialect. After the answer the screen says why the other two are not it («Grüessech» is said in Bern, Zurich says «Grüezi»). Made only from the pack's own sourced rules read backwards, and every look-alike is one the dialect check refuses. 312 of 491 heard lines have one.
+- Measured: questions with unrelated wrong options fell from 96 to 56 in everyday scenes and from 41 to 23 in the care scenes.
+
+## 2026-11-28 (4)
+
+- Anonymous totals: Heidi now counts how often a situation is started and finished, how often a sitting is finished, how often each question is answered right, wrong or skipped, and how often «Selber bauen» is used. A day, a key from a closed list and a number (`usage_counts`): no account, no visitor id, no address. The privacy page says so in all seven languages; the owner's numbers show the totals of 28 days and the questions most often answered wrong.
+
 ## 2026-11-28 (3)
 
 - Situations, care scenes first: more lines get near-miss options (already / not yet, twice / three times, slept well / badly, the blue one / the red one, afternoon / morning). Measured: in the care scenes, questions with unrelated wrong options fell from 57 to 41 of 156. All 235 generated options were read; the kinds that broke German or gave themselves away were removed (kein → ein, heute/morgen/gestern, früher/später, einmal), leaving 128.

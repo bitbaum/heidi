@@ -17,6 +17,7 @@ import { focusStore } from "@/lib/browser/focus-store";
 import { difficultyStore, sessionStore } from "@/lib/browser/practice-stores";
 import { commitAnswer } from "@/lib/browser/record-answer";
 import { readHistoryView, readMemoryView, readModelView } from "../sync/sync-stores";
+import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
 
@@ -174,15 +175,31 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
     changeLevel(notice.undo, null);
   }
 
+  // Which kind of sitting, as one of four words: never the scene or the topic
+  // itself here, which the run and the question ids already say.
+  const scopeWord = scope.kind === "all" ? "all" : scope.kind === "scene" || scope.kind === "scenes" ? "scene" : scope.kind === "topic" ? "topic" : "other";
+  const ended = useRef(false);
+  useEffect(() => {
+    count(`sit:start:${scopeWord}`);
+    // Once per sitting screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Written after every answer, so closing the screen keeps the place. A
   // finished sitting is cleared: reopening means "again", not the summary.
   useEffect(() => {
     if (at >= session.length) {
       sessionStore.clear();
+      // An anonymous total: a sitting was finished (`usage/keys.ts`).
+      if (session.length > 0 && !ended.current) {
+        ended.current = true;
+        count(`sit:end:${scopeWord}`);
+      }
       return;
     }
+    ended.current = false;
     sessionStore.write({ key: sessionKey, ids: session.map((i) => i.id), at, outcomes, savedAt: new Date().toISOString(), plan });
-  }, [session, at, outcomes, sessionKey, plan]);
+  }, [session, at, outcomes, sessionKey, plan, scopeWord]);
 
   function record(id: string, outcome: Outcome) {
     const answered = session[at];
@@ -195,6 +212,9 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
       const subject = subjectOf(answered);
       const siblings = subject.startsWith("item:") ? [] : [...packItems, ...beyondItems].filter((item) => subjectOf(item) === subject);
       commitAnswer({ item: answered, outcome, first: firstAnswer, kind: "taught" }, new Date(), siblings);
+      // …and an anonymous total per question, first answers only. A kept word
+      // is the learner's own and is not a question of the pack: not counted.
+      if (firstAnswer && answered.kind !== "recall") count(`step:${answered.id}:${outcome}`);
     }
 
     setOutcomes((previous) => [...previous, { id, outcome }]);
