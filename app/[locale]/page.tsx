@@ -175,7 +175,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             Practice is not a row here: «Üben» is in the bar at the foot of
             every screen, and a third door to the same room on one page is how
             a page stops saying where to start. */}
-        <section className="reveal grid grid-cols-safe items-start gap-x-16 gap-y-10 py-14 sm:py-24 lg:grid-cols-[1fr_1.05fr]">
+        {/* NOT `reveal`. That animation leaves a transform on the section, and a
+            transformed ancestor becomes the containing block of every `fixed`
+            child: the chat's full-screen panel (`FocusSurface`) was then
+            positioned inside this section and the sections after it painted
+            over it. Seen in a recording on a phone, 2026-11-28. */}
+        <section className="grid grid-cols-safe items-start gap-x-16 gap-y-10 py-14 sm:py-24 lg:grid-cols-[1fr_1.05fr]" data-home-chat>
           <div id="try" className="scroll-mt-anchor lg:col-start-2 lg:row-start-1">
             <Chat locale={locale} dict={dict} dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }} />
           </div>
