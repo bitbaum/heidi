@@ -27,7 +27,7 @@
  *
  * Deterministic in the sentence and the key.
  */
-import { DAYS, PAIRS } from "../../variety/packs/near-miss-de.ts";
+import { DAYS, GUARDED, NUMBERS, PAIRS } from "../../variety/packs/near-miss-de.ts";
 
 type Swap = (text: string, pick: number) => string | null;
 
@@ -36,13 +36,16 @@ const tidy = (text: string) => text.replace(/\s{2,}/g, " ").replace(/\s+([.,!?])
 const word = (w: string) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u");
 
 const SWAPS: readonly Swap[] = [
-  // The negation taken out: «nicht» dropped, «kein-» made «ein-», «nichts» made «etwas».
-  (text) => (word("nicht").test(text) ? tidy(text.replace(word("nicht"), "")) : null),
-  (text) => {
-    const m = /(?<![\p{L}])([Kk])(ein(?:e|en|em|er|es)?)(?![\p{L}])/u.exec(text);
-    return m ? text.slice(0, m.index) + (m[1] === "K" ? "E" + m[2]!.slice(1) : m[2]) + text.slice(m.index + m[0].length) : null;
-  },
-  (text) => (word("nichts").test(text) ? text.replace(word("nichts"), "etwas") : null),
+  // The guarded swaps first: the negation and its kin are what a line most often turns on.
+  ...GUARDED.map(
+    ([pattern, to]): Swap =>
+      (text) => {
+        const m = new RegExp(`(?<![\\p{L}])${pattern}(?![\\p{L}])`, "iu").exec(text);
+        if (!m) return null;
+        const made = to.replace("$e", m[1] ?? "");
+        return tidy(text.slice(0, m.index) + (made ? keepCase(m[0], made) : "") + text.slice(m.index + m[0].length));
+      },
+  ),
   // The day moved.
   (text, pick) => {
     const at = DAYS.findIndex((day) => word(day).test(text));
@@ -54,6 +57,17 @@ const SWAPS: readonly Swap[] = [
   (text) => {
     const m = /(?<![\p{L}\d.:])(\d{1,2})(?![\d.:])/u.exec(text);
     return m ? text.slice(0, m.index) + String(Number(m[1]) + 1) + text.slice(m.index + m[0].length) : null;
+  },
+  // A number word, when the sentence has exactly one.
+  (text) => {
+    const all = NUMBERS.flat();
+    const found = all.filter((n) => new RegExp(`(?<![\\p{L}])${n}(?![\\p{L}])`, "iu").test(text));
+    if (found.length !== 1) return null;
+    const from = found[0]!;
+    const pair = NUMBERS.find((p) => p.includes(from))!;
+    const to = pair[0] === from ? pair[1] : pair[0];
+    const m = new RegExp(`(?<![\\p{L}])${from}(?![\\p{L}])`, "iu").exec(text)!;
+    return text.slice(0, m.index) + keepCase(m[0], to) + text.slice(m.index + m[0].length);
   },
   // One of the pairs, either way round.
   ...PAIRS.flatMap(([a, b]): Swap[] => [

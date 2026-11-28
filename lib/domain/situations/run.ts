@@ -3,7 +3,7 @@ import type { Register, Role } from "../../situations/pack.ts";
 import { meaningOf, shownMeaning, DEFAULT_BRIDGE_LEVEL, type BridgeLevel, type Glossary, type ShownMeaning } from "../meaning/meaning.ts";
 import type { Memory } from "../practice/memory.ts";
 import { lineKey, type LearnerModel } from "../practice/model.ts";
-import type { BuildItem, PracticeItem } from "../practice/types.ts";
+import type { TranslateItem, BuildItem, PracticeItem } from "../practice/types.ts";
 import type { SpeakingTask } from "../speaking/tasks.ts";
 import type { NextSituation } from "./next.ts";
 import { partToRun, type SituationProgress } from "./progress.ts";
@@ -117,6 +117,15 @@ export type BuildStep = {
   line: number;
   beat: number;
   item: BuildItem;
+  /**
+   * The same line as something to write, when the pack has it. HOW MUCH
+   * EFFORT IS THE LEARNER'S CHOICE: tapping the words into order is the
+   * quick way and asks only for the order; writing the line asks for every
+   * form, and is what makes it stay. Never forced: the turn opens on the
+   * tiles, and writing is one tap away for whoever wants it. Either way the
+   * answer is recorded against `item`.
+   */
+  write?: TranslateItem;
   /** The heard line this one replies to, when a reply question pairs them. */
   after?: { line: number; said: string };
 };
@@ -398,6 +407,7 @@ function stepOf(
   if (kind === "build" && rest.length === 0) {
     const item = scene.build.find((b) => lineOfItem(b) === line.index);
     if (!item) return undefined;
+    const write = scene.write.find((w) => lineOfItem(w) === line.index);
     const heard = line.answers !== undefined ? scene.lines[line.answers] : undefined;
     return {
       kind: "build",
@@ -405,6 +415,7 @@ function stepOf(
       line: line.index,
       beat: line.beat,
       item,
+      ...(write ? { write } : {}),
       ...(heard ? { after: { line: heard.index, said: heard.target } } : {}),
     };
   }

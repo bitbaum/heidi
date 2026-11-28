@@ -82,6 +82,8 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
 
   const step = plan.steps[run.at];
 
+  // Tap the words or write the line: chosen once, kept while this run is open.
+  const [writing, setWriting] = useState(false);
   function done(outcome: RunOutcome) {
     if (!step) return;
     const item = ledgerItem(step);
@@ -115,7 +117,25 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
               </p>
             </div>
           )}
-          <QuestionCard item={step.item} reveal="now" onAnswer={(_, outcome) => done(outcome)} onRecall={() => {}} />
+          {/* Tap or write: the learner's choice, kept for the rest of this run
+              (`BuildStep.write`). Keyed, so switching starts the other way clean. */}
+          <QuestionCard
+            key={writing && step.write ? "write" : "tap"}
+            item={writing && step.write ? step.write : step.item}
+            reveal="now"
+            onAnswer={(_, outcome) => done(outcome)}
+            onRecall={() => {}}
+          />
+          {step.write && (
+            <button
+              type="button"
+              data-run-effort={writing ? "write" : "tap"}
+              onClick={() => setWriting((w) => !w)}
+              className="mt-4 inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary"
+            >
+              {writing ? t.turn.tap : t.turn.write}
+            </button>
+          )}
         </div>
       )}
       {step.kind === "speak" && <SpeakStep key={step.id} step={step} t={t} speakingT={speakingT} locale={words.locale} onDone={done} />}

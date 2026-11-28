@@ -33,6 +33,7 @@ export function Transcript({
   me,
   t,
   voiceT,
+  navT,
   busy,
   streaming,
   nameFor,
@@ -48,6 +49,8 @@ export function Transcript({
   me: string;
   t: Dictionary["chat"];
   voiceT: Dictionary["voice"];
+  /** Page names, for a link to the page a question asks for. */
+  navT?: Dictionary["nav"];
   busy?: boolean;
   /**
    * The explanation arriving, before the answer has been checked.
@@ -134,6 +137,7 @@ export function Transcript({
                     answer={m.answer}
                     t={t}
                     voiceT={voiceT}
+                    navT={navT}
                     context={askedBefore(messages, i, me)}
                     onMove={onMove}
                     onReply={i === last ? replyable : undefined}
@@ -221,6 +225,7 @@ export function AnswerFooter({
   asked,
   t,
   voiceT,
+  navT,
   onMove,
   locale,
 }: {
@@ -229,6 +234,8 @@ export function AnswerFooter({
   asked?: string;
   t: Dictionary["chat"];
   voiceT: Dictionary["voice"];
+  /** Page names, for a link to the page a question asks for. */
+  navT?: Dictionary["nav"];
   /** A move or learn chip: sends its sentence (ChatApp's `renderFooter` send). */
   onMove?: (say: string) => void;
   locale: Locale;
@@ -239,6 +246,7 @@ export function AnswerFooter({
         answer={answer}
         t={t}
         voiceT={voiceT}
+        navT={navT}
         context={asked}
         onMove={onMove}
         locale={locale}

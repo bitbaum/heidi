@@ -1,5 +1,11 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
+import { pagesFor } from "@/lib/domain/chat/wayfinding";
+import { href } from "@/lib/i18n/routes";
+import { buildable } from "@/lib/domain/chat/build-own";
+import { BuildOwn } from "./build-own";
 import { setChatPrefs } from "./chat-prefs";
 import type { Answer } from "@/lib/domain/chat/types";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
@@ -41,7 +47,14 @@ export function AnswerView({
   locale,
   explanation = true,
   latest = true,
+  navT,
 }: {
+  /**
+   * The names of the site's pages. Given, a question that is really asking
+   * for a page («how can I practise this?») gets a link to it under the
+   * answer (`pagesFor`). Absent, no links: a surface that cannot leave.
+   */
+  navT?: Dictionary["nav"];
   /**
    * This is the newest answer. «Nur übersetzen» is offered there only: under
    * every earlier answer it was the same button again and again, each one
@@ -81,6 +94,7 @@ export function AnswerView({
   explanation?: boolean;
 }) {
   const a = answer;
+  const [building, setBuilding] = useState(false);
   // The explanations are written in the reader's language, whatever the
   // field is called.
   const readerLang = locale ? LOCALE_TAGS[locale] : undefined;
@@ -147,9 +161,28 @@ export function AnswerView({
               from the explanation above it ONLY by colour, so a screen
               reader had no way to know it had changed language — and read
               Zurich German with the phonology of the interface locale. */}
-          <p lang={DISPLAY.tag} className="mt-1 text-lg leading-relaxed text-dialect">
-            {a.dialect}
-          </p>
+          {/* The learner's own sentence, to put back together: the line is
+              hidden while they do, or there is nothing to recall
+              (`build-own.ts`). Only on a line the check passed. */}
+          {building ? (
+            <BuildOwn line={a.dialect} t={t} onClose={() => setBuilding(false)} />
+          ) : (
+            <>
+              <p lang={DISPLAY.tag} className="mt-1 text-lg leading-relaxed text-dialect">
+                {a.dialect}
+              </p>
+              {buildable(a.dialect, a.dialectClean !== false) && (
+                <button
+                  type="button"
+                  data-build-own-open
+                  onClick={() => setBuilding(true)}
+                  className="mt-2 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+                >
+                  {t.buildOwn}
+                </button>
+              )}
+            </>
+          )}
           {/* A flagged line is MARKED, never dropped. The learner cannot audit
               this work, so drift has to stay visible rather than be tidied. */}
           {a.dialectClean === false && (
@@ -189,6 +222,23 @@ export function AnswerView({
         >
           {t.translateInstead}
         </button>
+      )}
+
+      {/* The page the question was really asking for (`wayfinding.ts`): only
+          under an answer to a QUESTION, never under a translation, and only
+          under the newest answer. */}
+      {navT && locale && latest && a.mode === "answer" && pagesFor(context).length > 0 && (
+        <div data-chat-ways className="mt-3 flex flex-wrap gap-2">
+          {pagesFor(context).map((key) => (
+            <Link
+              key={key}
+              href={href(locale, key)}
+              className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary no-underline transition-colors hover:bg-fg-primary hover:text-surface-page"
+            >
+              {navT[key]} →
+            </Link>
+          ))}
+        </div>
       )}
 
       {/* ONE row of one-tap buttons: the model's suggested replies first

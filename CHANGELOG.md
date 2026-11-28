@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (3)
+
+- Situations, care scenes first: more lines get near-miss options (already / not yet, twice / three times, slept well / badly, the blue one / the red one, afternoon / morning). Measured: in the care scenes, questions with unrelated wrong options fell from 57 to 41 of 156. All 235 generated options were read; the kinds that broke German or gave themselves away were removed (kein → ein, heute/morgen/gestern, früher/später, einmal), leaving 128.
+- Situations, your turn: «Lieber schreiben» under the word tiles. Tapping the words into order stays the default and nothing has to be typed; whoever wants it to stay writes the same line and compares it with the pack's. The choice holds for the run.
+- Chat: «Selber bauen» under a Zurich line Heidi wrote for you. The line is hidden, its words are dealt out of order, and you put your own sentence back together by tapping. Only on lines the dialect check passed; nothing is stored.
+- Chat: a question that is really asking for a page (how to practise, something to listen to, what it costs) gets a link to that page under the answer.
+
 ## 2026-11-28 (2)
 
 - Situations: a right answer moves on by itself after a beat, as it always did in a sitting; touching the answer holds it. One implementation for both (`useAnswered`).

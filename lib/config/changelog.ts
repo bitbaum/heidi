@@ -41,6 +41,20 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-11-28",
+      tag: "feature",
+      title: "Übungen, die etwas fragen – und dein eigener Satz zum Üben",
+      summary:
+        "Die Übungen wiederholen nicht mehr dieselbe Frage, sondern bringen ein Wort in einer anderen Form zurück. In den Situationen fragt Heidi nach dem Wort, das du aus dem Deutschen nicht erraten kannst. Und im Chat kannst du den Satz, den Heidi dir geschrieben hat, gleich selber zusammenbauen.",
+      items: [
+        "Übungen: Eine Wiederholung kommt als andere Aufgabe zurück, nicht als dieselbe Frage.",
+        "Situationen: «Was heisst \"nöd\" hier?» statt ganzer Sätze, die man am Deutschen abliest. Falsche Antworten sind knapp daneben, nicht ein anderer Satz.",
+        "Situationen: Nach einer richtigen Antwort geht es von selbst weiter, wie in den Übungen.",
+        "Chat: «Selber bauen» unter deinem Satz. Der Satz wird versteckt, du tippst die Wörter in die richtige Reihenfolge.",
+        "Chat: Fragst du, wie du üben kannst oder was Heidi kostet, führt ein Knopf direkt zur Seite.",
+      ],
+    },
+    {
       date: "2026-11-26",
       tag: "fix",
       title: "Sauberer Dialekt beim Übersetzen",
@@ -849,6 +863,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-28",
+      tag: "feature",
+      title: "Exercises that ask something — and your own sentence to practise",
+      summary:
+        "Exercises no longer repeat the same question; a word comes back in a different form. In the situations Heidi asks about the word you cannot guess from German. And in the chat you can rebuild the sentence Heidi wrote for you, on the spot.",
+      items: [
+        "Exercises: a review comes back as a different task, not the same question.",
+        "Situations: «What does \"nöd\" mean here?» instead of whole sentences read off their German. Wrong answers are near misses, not another sentence.",
+        "Situations: after a right answer it moves on by itself, as the exercises do.",
+        "Chat: «Build it yourself» under your sentence. The sentence is hidden and you tap its words into order.",
+        "Chat: ask how to practise or what Heidi costs, and a button leads straight to the page.",
+      ],
+    },
     {
       date: "2026-11-26",
       tag: "fix",

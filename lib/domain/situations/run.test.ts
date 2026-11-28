@@ -163,7 +163,17 @@ describe("the guided run of one situation", () => {
       }
     });
 
-    test(`${scene.id}: recognition only while following, and nothing is typed anywhere`, () => {
+    test(`${scene.id}: writing a turn is the same line as building it, and only ever offered`, () => {
+      for (const step of partPlans(scene).flatMap((plan) => plan.steps)) {
+        if (step.kind !== "build" || !step.write) continue;
+        // The turn opens on the tiles; the written way is the same sentence, self-marked, one tap away.
+        assert.equal(step.write.answer, step.item.answer, `${step.id}: the written line is not the built one`);
+        assert.equal(step.write.marking, "self");
+        assert.equal(ledgerItem(step)!.id, step.item.id, "recorded against the built item either way");
+      }
+    });
+
+    test(`${scene.id}: recognition only while following, and nothing has to be typed`, () => {
       for (const step of partPlans(scene).flatMap((plan) => plan.steps)) {
         const item = ledgerItem(step);
         if (!item) continue;
