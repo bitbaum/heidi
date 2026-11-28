@@ -43,6 +43,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-28",
       tag: "feature",
+      title: "Auch andersherum: vom Deutschen zum Züridütsch",
+      summary:
+        "In den Situationen fragt Heidi jetzt auch in die andere Richtung: Du siehst den deutschen Satz und wählst, wie man das auf Züridütsch sagt. Und nach dem Sprechen kannst du prüfen, ob dich eine Maschine verstanden hat.",
+      items: [
+        "«Wie sagt man das auf Züridütsch?» ersetzt die meisten «Stimmt das?»-Fragen. Alle drei Antworten sind Sätze aus derselben Situation.",
+        "Beim lauten Sagen steht jetzt klar da, dass du Züridütsch sprechen sollst.",
+        "«Hat mich eine Maschine verstanden?»: Auf Tipp wird diese eine Aufnahme mitgeschrieben und nicht aufbewahrt. Die Maschine schreibt Hochdeutsch; Züridütsch schreiben kann keine. Eine Note gibt es weiterhin nicht.",
+      ],
+    },
+    {
+      date: "2026-11-28",
+      tag: "feature",
       title: "Sagt man das so? Muttersprachler lesen die Sätze gegen",
       summary:
         "Wer Zürichdeutsch spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto. Was nicht stimmt, korrigieren wir von Hand.",
@@ -887,6 +899,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-28",
+      tag: "feature",
+      title: "The other way round too: from German to Zurich German",
+      summary:
+        "In the situations Heidi now also asks in the other direction: you see the German sentence and choose how to say it in Zurich German. And after speaking you can check whether a machine understood you.",
+      items: [
+        "“How do you say this in Zurich German?” replaces most “Is that right?” questions. All three answers are lines of the same situation.",
+        "The say-aloud step now says clearly that you are to speak Zurich German.",
+        "“Did a machine understand me?”: on a tap, that one recording is written down and not kept. The machine writes Standard German; none can write Zurich German. There is still no mark.",
+      ],
+    },
     {
       date: "2026-11-28",
       tag: "feature",

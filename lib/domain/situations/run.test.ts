@@ -231,7 +231,7 @@ describe("the guided run of one situation", () => {
     // A learner who has met every line once: the second time round is where it is asked most.
     const asks = RUN_SCENES.flatMap((scene) =>
       ["a", "b", "c"].flatMap((seed) => partPlans(scene, { seed }).flatMap((plan) => plan.steps.map((step) => ({ scene, step })))),
-    ).filter(({ step }) => step.kind === "follow" && step.which);
+    ).filter(({ step }) => step.kind === "follow" && step.which && step.which.ask !== "back");
     assert.ok(asks.length > 20, `${asks.length} which-one questions`);
     for (const { scene, step } of asks) {
       assert.ok(step.kind === "follow" && step.which && step.question?.kind === "verify");
@@ -246,6 +246,29 @@ describe("the guided run of one situation", () => {
       }
       assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
     }
+  });
+
+  test("the other direction: the German is the question, and the answer is a line of the same scene among two others", () => {
+    const all = RUN_SCENES.flatMap((scene) =>
+      ["a", "b", "c"].flatMap((seed) => partPlans(scene, { seed }).flatMap((plan) => plan.steps.map((step) => ({ scene, step })))),
+    );
+    const asks = all.filter(({ step }) => step.kind === "follow" && step.which?.ask === "back");
+    assert.ok(asks.length > 40, `${asks.length} questions asked from the German`);
+    for (const { scene, step } of asks) {
+      assert.ok(step.kind === "follow" && step.which && step.question?.kind === "verify");
+      assert.equal(new Set(step.which.options).size, 3);
+      assert.equal(step.which.options[step.which.answer], step.said);
+      // Nothing made up, nothing from elsewhere: every option is a heard line of this scene.
+      const heard = scene.lines.filter((l) => l.direction === "hear");
+      for (const option of step.which.options) assert.ok(heard.some((l) => l.target === option), `«${option}» is not a line of ${scene.id}`);
+      // And only one of them means what is asked.
+      const meanings = step.which.options.map((option) => heard.find((l) => l.target === option)!.bridge);
+      assert.equal(meanings.filter((m) => m === step.reveal.german).length, 1);
+      assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
+    }
+    // It takes the place of «Stimmt das?», which is now rare.
+    const claims = all.filter(({ step }) => step.kind === "follow" && step.question?.kind === "verify" && !step.pick && !step.word && !step.which);
+    assert.ok(claims.length * 10 < asks.length, `${claims.length} claims against ${asks.length} asked from the German`);
   });
 
   test("the word a German reader does not get for free is asked in its sentence, once, against the line's own item", () => {
