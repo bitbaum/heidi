@@ -1,0 +1,1 @@
+ALTER TABLE "line_reviews" ADD COLUMN "via" text;

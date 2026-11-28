@@ -820,12 +820,18 @@ export const lineReviews = pgTable(
     reader: text("reader").notNull(),
     scene: text("scene").notNull(),
     line: integer("line").notNull(),
-    /** `ok` | `wrong` | `unsure`. */
+    /** `ok` | `other` (fine, but I say it differently) | `wrong` | `unsure`. */
     verdict: text("verdict").notNull(),
     /** How the reader would say it; only with `wrong` or `unsure`. */
     suggestion: text("suggestion"),
     /** Where the reader's own dialect is from, in their words, if they said. */
     origin: text("origin"),
+    /**
+     * Which invitation the reader came through (`?via=` on the link), so the
+     * owner can tell a care home's own staff from a link passed round among
+     * friends. A short code the sender chose, never a name.
+     */
+    via: text("via"),
     /** The line as the reader saw it. */
     shown: text("shown").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

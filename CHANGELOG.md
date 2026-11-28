@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (7)
+
+- Native-speaker review, as the person who was sent the link meets it: a welcome that says why they got it, what it is for and that there are no wrong answers; the next unanswered line scrolls into view after «so sagt man es»; where the dialect is from is asked after the lines, not before, and written onto the verdicts already given.
+- A fourth answer, «Geht, ich sag’s anders» (`other`): the line stands and the reader's wording is a variant. `wrong` is now «Das sagt niemand so». Dialects vary; a reader should not have to call a line wrong to tell us theirs.
+- Several readers of one line: `/api/owner/reviews` gives each line a standing — confirmed (two accept, nobody rejects), rejected (two reject and outnumber), disputed (both), thin (one voice) — with variants and corrections kept apart, and readers per invitation.
+- Invitations: `?via=<code>` on a review link is stored with each verdict (column `via`, migration 0023), so a care home's readers can be told from a link passed among friends. A reader can pass the link on from the page; the code rides along.
+
 ## 2026-11-28 (6)
 
 - Native-speaker review: `/situations/review` lists every scene (care first) and `/situations/<id>/review` shows it line by line with three buttons — that is how we say it, not like this, not sure — and an optional better wording, typed or spoken. No account: a verdict is filed under a random id the browser makes up (`heidi.review.reader.v1`), with where the reader's dialect is from if they say.

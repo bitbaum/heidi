@@ -1,7 +1,7 @@
 import { dbConfigured } from "../../../lib/db/index.ts";
 import { run } from "../../../lib/db/run.ts";
 import { allow, lineReview } from "../../../lib/domain/limits.ts";
-import { readReader, readReview, saveReview } from "../../../lib/domain/review/lines.ts";
+import { readReader, readReview, saveOrigin, saveReview } from "../../../lib/domain/review/lines.ts";
 import { sceneById } from "../../../lib/situations/display.ts";
 
 export const dynamic = "force-dynamic";
@@ -27,10 +27,15 @@ export async function POST(request: Request) {
     return json({ error: "invalid" }, 400);
   }
   const reader = readReader((body as { reader?: unknown } | null)?.reader);
-  const review = readReview(body, (scene, line) => sceneById(scene)?.phrases[line]?.target);
-  if (!reader || !review) return json({ error: "invalid" }, 400);
+  if (!reader) return json({ error: "invalid" }, 400);
+  // Only `origin`, no line: the reader answered "where is your dialect from"
+  // at the end, and it is written onto the verdicts they already gave.
+  const originOnly = (body as { scene?: unknown }).scene === undefined && typeof (body as { origin?: unknown }).origin === "string";
+  const review = originOnly ? null : readReview(body, (scene, line) => sceneById(scene)?.phrases[line]?.target);
+  if (!originOnly && !review) return json({ error: "invalid" }, 400);
   try {
-    await saveReview(run, reader, review, new Date());
+    if (review) await saveReview(run, reader, review, new Date());
+    else await saveOrigin(run, reader, (body as { origin: string }).origin);
   } catch (error) {
     console.error("[review] a verdict could not be written", error instanceof Error ? error.name : "unknown");
     return json({ error: "unavailable" }, 503);

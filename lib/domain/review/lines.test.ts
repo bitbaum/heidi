@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
-import { MAX_ORIGIN, MAX_SUGGESTION, allReviews, readReader, readReview, saveReview } from "./lines.ts";
+import { MAX_ORIGIN, MAX_SUGGESTION, allReviews, readReader, readReview, readVia, saveOrigin, saveReview, standingOf } from "./lines.ts";
 
 const LINES: Record<string, string[]> = { handover: ["first line", "second line"] };
 const lineOf = (scene: string, line: number) => LINES[scene]?.[line];
@@ -46,12 +46,34 @@ test("what a reader typed is tidied and cut, and dropped where it says nothing",
   assert.equal(readReview({ scene: "handover", line: 0, verdict: "unsure", suggestion: "   ", origin: 4 }, lineOf)?.suggestion, undefined);
 });
 
+test("an invitation is a short code, never free text", () => {
+  for (const ok of ["sonnweid", "team-3", "a"]) assert.equal(readVia(ok), ok);
+  for (const bad of ["", "Sonnweid", "anna meier", "a".repeat(41), "-x", "x@y", 3, null]) assert.equal(readVia(bad), null, String(bad));
+  assert.equal(readReview({ scene: "handover", line: 0, verdict: "ok", via: "team-3" }, lineOf)?.via, "team-3");
+  assert.equal(readReview({ scene: "handover", line: 0, verdict: "ok", via: "<b>" }, lineOf)?.via, undefined);
+});
+
+test("where a line stands: two voices, and `other` is agreement", () => {
+  const at = (ok: number, other: number, wrong: number) => standingOf({ ok, other, wrong });
+  assert.equal(at(1, 0, 0), "thin");
+  assert.equal(at(0, 0, 1), "thin", "one reader who rejects it is one voice");
+  assert.equal(at(2, 0, 0), "confirmed");
+  // One says it like this, one says it differently but hears nothing false: the line stands.
+  assert.equal(at(1, 1, 0), "confirmed");
+  assert.equal(at(0, 0, 2), "rejected");
+  assert.equal(at(1, 0, 1), "disputed");
+  assert.equal(at(3, 1, 1), "disputed");
+  assert.equal(at(1, 0, 2), "rejected");
+  assert.equal(at(2, 0, 2), "disputed");
+});
+
 describe("the verdicts", () => {
   let db: PGlite;
   const run: Run = async (text, params) => (await db.query<Record<string, unknown>>(text, [...params])).rows;
   const DIR = new URL("../../../drizzle/", import.meta.url);
   const NOW = new Date("2026-11-28T12:00:00.000Z");
   const review = (line: number, verdict: string, more: object = {}) => readReview({ scene: "handover", line, verdict, ...more }, lineOf)!;
+  const C = "33333333-3333-4333-8333-3333333333cc";
 
   before(async () => {
     db = new PGlite();
@@ -63,21 +85,28 @@ describe("the verdicts", () => {
   });
   after(async () => db.close());
 
-  test("one verdict per reader and line; the owner reads disputed lines first", async () => {
-    await saveReview(run, A, review(0, "ok"), NOW);
-    await saveReview(run, A, review(1, "ok"), NOW);
+  test("several readers, one line: counted apart, disagreements first, no reader named", async () => {
+    await saveReview(run, A, review(0, "ok", { via: "home-a" }), NOW);
+    await saveReview(run, A, review(1, "ok", { via: "home-a" }), NOW);
     // A changes their mind about the second line: replaced, not added.
-    await saveReview(run, A, review(1, "wrong", { suggestion: "better line", origin: "Winterthur" }), NOW);
-    await saveReview(run, B, review(1, "unsure"), NOW);
+    await saveReview(run, A, review(1, "wrong", { suggestion: "better line", via: "home-a" }), NOW);
+    await saveReview(run, B, review(1, "other", { suggestion: "my way" }), NOW);
     await saveReview(run, B, review(0, "ok"), NOW);
+    await saveReview(run, C, review(0, "unsure", { via: "home-a" }), NOW);
+    // B says where they are from at the end: written onto what they already answered.
+    await saveOrigin(run, B, "  Winterthur ");
 
     const all = await allReviews(run);
-    assert.equal(all.readers, 2);
+    assert.equal(all.readers, 3);
+    assert.deepEqual(all.invitations, { "home-a": 2, "(direct)": 1 });
     assert.deepEqual(all.lines, [
-      { scene: "handover", line: 1, shown: ["second line"], ok: 0, wrong: 1, unsure: 1, suggestions: ["better line"], origins: ["Winterthur"] },
-      { scene: "handover", line: 0, shown: ["first line"], ok: 2, wrong: 0, unsure: 0, suggestions: [], origins: [] },
+      {
+        scene: "handover", line: 1, shown: ["second line"], ok: 0, other: 1, wrong: 1, unsure: 0, standing: "disputed",
+        wordings: [{ text: "better line", verdict: "wrong" }, { text: "my way", verdict: "other", origin: "Winterthur" }],
+        origins: ["Winterthur"],
+      },
+      { scene: "handover", line: 0, shown: ["first line"], ok: 2, other: 0, wrong: 0, unsure: 1, standing: "confirmed", wordings: [], origins: ["Winterthur"] },
     ]);
-    // What the owner reads names no reader.
-    assert.ok(!JSON.stringify(all).includes(A) && !JSON.stringify(all).includes(B));
+    for (const id of [A, B, C]) assert.ok(!JSON.stringify(all).includes(id));
   });
 });
