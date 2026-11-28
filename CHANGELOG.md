@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (13)
+
+- Situations: «Was heisst "si" hier?» under «Si hät d Nacht guet gschlafe» marked «sein» as right; there «si» is «sie». The vocabulary teaches some words with one meaning that are also, spelled the same, another word. The pack now lists them with the German that shows the taught meaning (`homographs`: si, wo, mir, wele, grad, gliich, znacht), and a word question on one is asked only where the line's German shows it. A test walks every question.
+
 ## 2026-11-28 (12)
 
 - Home, on a phone: once the chat had answered and opened as a full-screen panel, the sections after it painted over the panel (the trust heading ran across the answer and the composer). The section holding the chat had the scroll-in animation, whose transform made it the containing block of the panel's `position: fixed`. The animation is off that section; a test keeps it off.

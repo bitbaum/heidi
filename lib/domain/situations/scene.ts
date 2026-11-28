@@ -204,12 +204,28 @@ export const WORDS_PER_LINE = 3;
  * The words of a line worth asking about, the least German-looking first:
  * «gäll» before «nöd» before nothing at all for «scho».
  */
+/**
+ * Whether the line's German shows the meaning a homograph is taught with: one
+ * of the pack's cues for it, as a whole word (or, for a cue with a comma, as
+ * written).
+ */
+function shows(bridge: string, cues: readonly string[]): boolean {
+  const german = ` ${bridge.toLowerCase()} `;
+  return cues.some((cue) => (cue.includes(",") ? german.includes(cue) : new RegExp(`(?<![\\p{L}])${cue}(?![\\p{L}])`, "u").test(german)));
+}
+
 function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
   const out: (WordAsk & { like: number })[] = [];
+  const homographs = VARIETY.homographs ?? {};
   for (const item of words) {
     if (item.source.kind !== "word" || !saysWord(line.target, item.source.word)) continue;
     const means = item.options[item.answer];
     if (means === undefined) continue;
+    // A word spelled like another is asked only where the line's German shows
+    // the meaning taught (`VarietyPack.homographs`): «Si hät…» is "sie hat",
+    // not "sein".
+    const cues = homographs[item.source.word.toLowerCase()];
+    if (cues && !shows(line.bridge, cues)) continue;
     const like = alike(item.source.word, means);
     if (like >= COGNATE) continue;
     out.push({ word: item.source.word, options: [...item.options], answer: item.answer, optionsIn: item.optionsIn as WordAsk["optionsIn"], means, like });

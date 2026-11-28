@@ -1,4 +1,5 @@
 import { describe, test } from "node:test";
+import { VARIETY } from "../../variety/active.ts";
 import assert from "node:assert/strict";
 import { SCENES } from "../../situations/display.ts";
 import { glossaryOf } from "../../variety/gloss.ts";
@@ -269,6 +270,33 @@ describe("the guided run of one situation", () => {
     // It takes the place of «Stimmt das?», which is now rare.
     const claims = all.filter(({ step }) => step.kind === "follow" && step.question?.kind === "verify" && !step.pick && !step.word && !step.which);
     assert.ok(claims.length * 10 < asks.length, `${claims.length} claims against ${asks.length} asked from the German`);
+  });
+
+  test("a word spelled like another is asked only where the line's German shows the meaning taught", () => {
+    // «Si hät d Nacht guet gschlafe» asked «Was heisst "si" hier?» and marked
+    // «sein» right; there «si» is «sie» (seen on a phone, 2026-11-28).
+    const homographs = VARIETY.homographs ?? {};
+    assert.ok(Object.keys(homographs).length > 0, "the pack lists no homographs; this test would pass by having nothing to look at");
+    for (const scene of RUN_SCENES) {
+      for (const entry of scene.follow) {
+        const line = scene.lines[entry.line]!;
+        for (const word of entry.words ?? []) {
+          const cues = homographs[word.word.toLowerCase()];
+          if (!cues) continue;
+          const german = ` ${line.bridge.toLowerCase()} `;
+          assert.ok(
+            cues.some((cue) => (cue.includes(",") ? german.includes(cue) : new RegExp(`(?<![\\p{L}])${cue}(?![\\p{L}])`, "u").test(german))),
+            `«${word.word}» is asked as «${word.means}» in «${line.target}» — «${line.bridge}»`,
+          );
+        }
+      }
+    }
+    const handover = RUN_SCENES.find((scene) => scene.lines.some((l) => l.target === "Si hät d Nacht guet gschlafe."));
+    const sleptLine = handover?.lines.find((l) => l.target === "Si hät d Nacht guet gschlafe.");
+    if (handover && sleptLine) {
+      const asked = handover.follow.find((f) => f.line === sleptLine.index)?.words ?? [];
+      assert.ok(!asked.some((w) => w.word.toLowerCase() === "si"), "«si» is still asked as «sein» in «Si hät d Nacht guet gschlafe»");
+    }
   });
 
   test("the word a German reader does not get for free is asked in its sentence, once, against the line's own item", () => {

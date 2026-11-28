@@ -1058,6 +1058,16 @@ export type VarietyPack = {
    */
   caught?: readonly string[];
   /**
+   * Words the vocabulary teaches with ONE meaning that are also, spelled the
+   * same, a different word: «si» is taught as the verb "sein" and is far more
+   * often the pronoun "sie"; «mir» is "wir" and also "mir". Each maps to the
+   * words that, in the line's own German, show the taught meaning; a
+   * situation asks «Was heisst X hier?» about it only when one is there
+   * (`wordAsksOf`). Found on 2026-11-28, when «Si hät d Nacht guet gschlafe»
+   * asked for «si» and marked «sein» right.
+   */
+  homographs?: Readonly<Record<string, readonly string[]>>;
+  /**
    * One message written twice in the taught variety, for the model: `wrong`
    * with a tone instruction («but friendly») leaked into the wording, `right`
    * with the tone carried by the words. An example teaches the difference
