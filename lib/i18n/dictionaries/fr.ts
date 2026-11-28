@@ -696,6 +696,7 @@ export const fr: Dictionary = {
     flowsLead: "Chaque ligne nomme l'emplacement, pour que tu puisses le vérifier toi-même.",
     detail: {
       usageTotals: "Heidi compte combien de fois une situation est commencée et terminée et combien de fois une question reçoit une bonne ou une mauvaise réponse, pour améliorer les exercices. Sont enregistrés un jour, ce qui a été compté et un nombre. Ni compte, ni identifiant, ni adresse : deux personnes ne s'y distinguent pas.",
+      lineReviews: "Toute personne qui parle le zurichois peut relire les phrases des situations. Sont enregistrés par phrase : la réponse (juste, pas juste, pas sûr), une formulation personnelle si elle a été écrite, l'origine du dialecte si elle a été indiquée, et un identifiant aléatoire du navigateur. Pas de compte, pas de nom, pas d'adresse.",
       progressSync: "Seulement avec un compte, et alors dès le début : état des exercices, questions déjà posées, calendrier des questions, série et objectif hebdomadaire, mots gardés, situations et profil (pourquoi tu apprends, ton allemand, la difficulté). La page de connexion le dit avant tout envoi. Toute personne déjà connectée avant que cela devienne le réglage par défaut reçoit la question une fois. « Garder uniquement sur cet appareil », dans ton espace, supprime la copie de cet appareil ; supprimer le compte supprime tout.",
       languageInterest: "Adresse e-mail, langue, la région si tu l’as indiquée, la langue de la page et la date. Uniquement pour voir quelle langue nous construisons ensuite, et pour t’écrire une fois quand elle existe. Supprimé avec ton compte, sinon sur simple e-mail.",
       pictures: "réduite dans le navigateur ; seul un comptage est conservé",
@@ -744,6 +745,8 @@ export const fr: Dictionary = {
       openChat: "Quelle conversation était ouverte en dernier",
       chatPrefs: "Si tu veux traduire ou discuter, et quel modèle tu as choisi",
       usageTotals: "Compteurs anonymes",
+      lineReviews: "Phrases relues",
+      reviewReader: "Ton identifiant de relecture et les phrases auxquelles tu as déjà répondu",
       dictation: "Dictée",
       pictures: "Images",
       speakingTakes: "Enregistrements de parole",
@@ -2607,6 +2610,31 @@ export const fr: Dictionary = {
     },
   },
 
+  /** A native speaker reading the situations line by line (`line_reviews`). */
+  nativeReview: {
+    title: "On le dit comme ça ?",
+    lead: "Tu parles le zurichois ? Alors lis ces phrases et dis-nous si on le dit vraiment ainsi. Une situation prend environ dix minutes. Choisis-en une que tu connais de ta vie ou de ton travail.",
+    kept: "Pas besoin de compte. Tes réponses vont aux personnes qui écrivent Heidi ; elles corrigent ensuite les phrases à la main. Ce qui est enregistré : ce que tu réponds, avec un identifiant aléatoire de ce navigateur, sans nom.",
+    origin: "D'où vient ton dialecte ? (facultatif)",
+    originExample: "p. ex. Zürcher Oberland",
+    progress: "{done} phrases sur {total}",
+    meant: "Sens :",
+    ok: "On le dit comme ça",
+    wrong: "Pas comme ça",
+    unsure: "Pas sûr",
+    better: "Comment le dirais-tu ? (facultatif)",
+    send: "Envoyer",
+    noted: "Merci, c'est noté.",
+    failed: "Ce n'est pas arrivé. Touche encore une fois.",
+    done: "Toutes les phrases sont lues. Merci !",
+    doneLead: "Chaque réponse rend Heidi meilleure pour celles et ceux qui apprennent avec.",
+    next: "Situation suivante",
+    all: "Toutes les situations à relire",
+    invite: "Tu parles le zurichois ? Relis ces phrases.",
+    orgTitle: "Tes propres collègues relisent",
+    orgBody: "Toute personne de ton équipe qui parle le zurichois peut vérifier chaque situation phrase par phrase : un geste par phrase, sans compte, environ dix minutes par situation. Ce qui est faux, nous le corrigeons, et la situation indique ensuite ouvertement combien de ses phrases ont été relues.",
+    orgLink: "Relire les phrases",
+  },
   situationRun: {
     brief: {
       lines: "{n} phrases",

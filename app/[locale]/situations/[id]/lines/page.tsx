@@ -114,7 +114,10 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
       {/* Once, calmly: what has been checked, and what has not. */}
       {domain && !domain.nativeReviewed && (
         <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">
-          {dict.situationRun.review[scene.review.state]} {t.verified}
+          {dict.situationRun.review[scene.review.state]} {t.verified}{" "}
+          <Link href={`${href(locale, "situations")}/${scene.id}/review`} className="text-link underline underline-offset-4 hover:text-accent">
+            {dict.nativeReview.invite}
+          </Link>
         </p>
       )}
 

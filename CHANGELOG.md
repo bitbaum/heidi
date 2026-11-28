@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (6)
+
+- Native-speaker review: `/situations/review` lists every scene (care first) and `/situations/<id>/review` shows it line by line with three buttons — that is how we say it, not like this, not sure — and an optional better wording, typed or spoken. No account: a verdict is filed under a random id the browser makes up (`heidi.review.reader.v1`), with where the reader's dialect is from if they say.
+- Why: on this date none of the 793 scene lines (298 of them in the 14 care scenes) had been read by a native speaker, and the pages say so. Nothing a reader says changes a page by itself; the owner reads `/api/owner/reviews` (disputed lines first, each beside the line as it reads now) and corrects the pack.
+- New table `line_reviews` (migration 0022), `POST /api/review` (rate-limited, only a line that exists, the stored wording is the server's), two rows on the privacy page.
+- Organisations page: a third card, «Deine eigenen Leute lesen gegen», linking to the review; the scene's line list links to it beside the unreviewed notice.
+
 ## 2026-11-28 (5)
 
 - Situations: «Welcher Satz ist Züridütsch?» The German is the question; the three options are the real line, the same line with a Standard German word left in, and the same line with a form from another dialect. After the answer the screen says why the other two are not it («Grüessech» is said in Bern, Zurich says «Grüezi»). Made only from the pack's own sourced rules read backwards, and every look-alike is one the dialect check refuses. 312 of 491 heard lines have one.

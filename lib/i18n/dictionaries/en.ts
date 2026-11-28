@@ -695,6 +695,7 @@ export const en: Dictionary = {
     flowsLead: "Every row names the storage location, so you can check it yourself.",
     detail: {
       usageTotals: "Heidi counts how often a situation is started and finished and how often a question is answered right or wrong, so the exercises can get better. What is stored is a day, what was counted and a number. No account, no identifier, no address: two people cannot be told apart in it.",
+      lineReviews: "Anyone who speaks Zurich German can check the lines of the situations. What is stored per line is the answer (right, not right, not sure), a wording of their own if they wrote one, where their dialect is from if they said, and a random id from the browser. No account, no name, no address.",
       progressSync: "Only with an account, and then from the start: practice record, questions already asked, question schedule, streak and weekly goal, saved words, situations and profile (what you are learning for, your German, the difficulty). The sign-in page says so before anything is sent. Anyone who was already signed in before this became the default is asked once. “Keep on this device only” on your page deletes this device's copy; deleting the account deletes all of it.",
       languageInterest: "Email address, language, the region if you gave one, the language of the page and the date. Only to see which language we build next, and to write to you once when it exists. Deleted with your account, otherwise when you email us.",
       pictures: "downscaled in the browser; only a count is stored",
@@ -743,6 +744,8 @@ export const en: Dictionary = {
       openChat: "Which conversation was open last",
       chatPrefs: "Whether you want to translate or talk, and which model you picked",
       usageTotals: "Anonymous totals",
+      lineReviews: "Checked lines",
+      reviewReader: "Your id for checking lines, and which lines you have already answered",
       dictation: "Dictation",
       pictures: "Pictures",
       speakingTakes: "Speaking recordings",
@@ -2604,6 +2607,31 @@ export const en: Dictionary = {
     },
   },
 
+  /** A native speaker reading the situations line by line (`line_reviews`). */
+  nativeReview: {
+    title: "Is this how you say it?",
+    lead: "You speak Zurich German? Then read these lines and tell us whether people really say it like this. One situation takes about ten minutes. Pick one you know from your own life or work.",
+    kept: "No account needed. Your answers go to the people who write Heidi; they correct the lines by hand afterwards. What is stored is what you answer, with a random id from this browser and no name.",
+    origin: "Where is your dialect from? (optional)",
+    originExample: "e.g. Zürcher Oberland",
+    progress: "{done} of {total} lines",
+    meant: "Meant:",
+    ok: "That is how we say it",
+    wrong: "Not like this",
+    unsure: "Not sure",
+    better: "How would you say it? (optional)",
+    send: "Send",
+    noted: "Thank you, noted.",
+    failed: "That did not get through. Tap again.",
+    done: "Every line read. Thank you!",
+    doneLead: "Every answer makes Heidi better for the people learning with it.",
+    next: "Next situation",
+    all: "All situations to check",
+    invite: "You speak Zurich German? Check these lines.",
+    orgTitle: "Your own people check the lines",
+    orgBody: "Anyone on your staff who speaks Zurich German can check each situation line by line: one tap per line, no account, about ten minutes per situation. What is wrong we correct, and the situation then says openly how many of its lines have been checked.",
+    orgLink: "Check the lines",
+  },
   situationRun: {
     brief: {
       lines: "{n} lines",

@@ -43,6 +43,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-28",
       tag: "feature",
+      title: "Sagt man das so? Muttersprachler lesen die Sätze gegen",
+      summary:
+        "Wer Zürichdeutsch spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto. Was nicht stimmt, korrigieren wir von Hand.",
+      items: [
+        "Drei Antworten pro Satz: so sagt man es, so nicht, bin nicht sicher. Wer mag, schreibt oder spricht, wie es richtig heisst.",
+        "Gespeichert wird die Antwort mit einer zufälligen Kennung aus dem Browser, ohne Namen. Steht so auf der Datenschutz-Seite.",
+        "Organisationen können ihre eigenen Leute gegenlesen lassen; der Link steht auf der Seite für Organisationen.",
+      ],
+    },
+    {
+      date: "2026-11-28",
+      tag: "feature",
       title: "Welcher Satz ist Züridütsch?",
       summary:
         "Eine neue Aufgabe in den Situationen: Du siehst den deutschen Satz und drei fast gleiche Sätze. Einer ist Züridütsch, einer enthält ein hochdeutsches Wort, einer eine Form aus einem anderen Dialekt. Danach steht da, warum die beiden anderen nicht stimmen.",
@@ -875,6 +887,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-11-28",
+      tag: "feature",
+      title: "Is this how you say it? Native speakers check the lines",
+      summary:
+        "Anyone who speaks Zurich German can check each situation line by line: one tap per line, no account. What is wrong we correct by hand.",
+      items: [
+        "Three answers per line: that is how we say it, not like this, not sure. Whoever likes can type or say the better wording.",
+        "What is stored is the answer with a random id from the browser, no name. The privacy page says so.",
+        "Organisations can have their own people check the lines; the link is on the organisations page.",
+      ],
+    },
     {
       date: "2026-11-28",
       tag: "feature",

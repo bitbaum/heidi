@@ -367,6 +367,13 @@ export const chatFeedback = limit({ limit: 30, windowMs: 5 * 60_000 });
 export const usage = limit({ limit: 240, windowMs: 5 * 60_000 });
 
 /**
+ * A native speaker's verdicts (`/api/review`): one small row per line read,
+ * no account. A scene has about twenty lines and a careful reader takes a
+ * few seconds on each; 200 in five minutes is several scenes at a run.
+ */
+export const lineReview = limit({ limit: 200, windowMs: 5 * 60_000 });
+
+/**
  * Heidi listening to a podcast's opening minutes herself. Audio seconds on
  * the shared speech tier, once per episode for everybody who follows the
  * show — six in ten minutes is a person opening episodes, not a loop.

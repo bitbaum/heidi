@@ -143,6 +143,24 @@ export default async function OrganisationsPage({
           </a>
         </div>
 
+        {/* The third, and the one no course can offer: the organisation's own
+            Zurich German speakers read the lines their colleagues will learn
+            (`line_reviews`). It also answers the first objection out loud:
+            the scenes say that no native speaker has read them yet. */}
+        <div className="mt-4 max-w-measure rounded-control border border-border-subtle bg-surface-raised p-5">
+          <h2 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+            {dict.nativeReview.orgTitle}
+          </h2>
+          <p className="mt-2 text-base leading-relaxed text-fg-secondary">{dict.nativeReview.orgBody}</p>
+          <Link
+            href={`${href(locale, "situations")}/review`}
+            data-org="review"
+            className="mt-4 inline-flex min-h-11 items-center border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+          >
+            {dict.nativeReview.orgLink} →
+          </Link>
+        </div>
+
         <SectorChooser base={base} chosen={chosen?.id ?? null} lang={lang} label={t.chooseSector} allLabel={t.allSectors} />
 
         {chosen ? (
