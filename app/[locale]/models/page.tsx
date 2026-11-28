@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/config/seo";
-import { chainFor } from "@/lib/domain/model/chain";
+import { pickable } from "@/lib/domain/model/chain";
 import { modelStats, type ModelStat } from "@/lib/domain/model/stats";
 import { storedModelStats, type StoredStat } from "@/lib/domain/model/stored-stats";
 import { getDictionary } from "@/lib/i18n";
@@ -40,7 +40,7 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
   const dict = getDictionary(locale);
   const t = dict.model.page;
 
-  const chain = [...new Set(chainFor(false).map((link) => link.model))];
+  const chain = pickable();
   const live = modelStats();
   const stored = await storedModelStats();
   const liveBy = new Map(live.models.map((m) => [m.model, m]));

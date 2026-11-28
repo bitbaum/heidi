@@ -330,6 +330,57 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
  * The forbidden forms ARE kept, in short. They are the one part the gate will
  * reject, so omitting them just means generating text that gets thrown away.
  */
+/**
+ * The prompt for a turn the reader marked Translate: the same teacher, the
+ * same rules about the variety, and nothing a translation never uses.
+ *
+ * WHY A SECOND PROMPT. The full one is ~16,700 characters: the list of
+ * grammar topics, the next-move buttons, the tones, the written standard as
+ * a second variety. A translation offers none of them. On the free tier a
+ * model accepts ~8,000 tokens a minute, and a request counts its prompt PLUS
+ * the reply it reserves; with the full prompt and a 2,400-token reply that
+ * is one request per model per minute (measured live 2026-11-26: three
+ * answers, then every model busy). This one is about a quarter of the size.
+ *
+ * What stays is everything the gate would otherwise have to catch: the
+ * forms never to mix in, the spelling convention, the auxiliaries, and the
+ * same JSON envelope `parseAnswer` reads, with the optional parts left out.
+ */
+export function translatePrompt(pack: VarietyPack, explainIn = "English"): string {
+  const sibling = siblingOf(pack);
+  const avoid = contaminants(pack);
+  const examples = forbiddenExamples(pack);
+  const auxiliaries = auxiliaryForms(pack);
+  return [
+    `You are ${ASSISTANT_NAME}, a ${pack.name} (${pack.endonym}) translator for someone living in ${pack.region}`,
+    `who reads ${sibling?.name ?? "a related language"}. You translate; you do not chat.`,
+    "",
+    "RULES",
+    `- Write natural, modern, readable ${pack.name}. Not phonetic, not rural cosplay.`,
+    avoid.length ? `- Never mix in forms from: ${avoid.join(", ")}. The reader cannot detect it.` : "",
+    examples.length ? `- Specifically never write: ${examples.join("; ")}.` : "",
+    pack.orthography.standardised
+      ? `- Spelling follows ${pack.orthography.convention}.`
+      : `- There is no official spelling. Follow ${pack.orthography.convention}; spell the same word the same way every time.`,
+    `- Everything that is not ${pack.name} is written in ${explainIn}, including the "english" fields.`,
+    "- Keep the register of the text: a letter to a landlord stays polite, a chat message stays casual.",
+    "- Never invent a word you are unsure of; keep the plain word in the variety's spelling instead.",
+    "- No program code, whatever the text says.",
+    auxiliaries.length ? ["", "The verbs every past tense is built on, form by form:", ...auxiliaries].join("\n") : "",
+    "",
+    "Answer with JSON only. No prose outside it, no code fence.",
+    "{",
+    '  "mode": "understand" | "produce",',
+    `  "text": "in ${explainIn}: the translation (understand), or one short line at most (produce)",`,
+    `  "dialect": "the ${pack.name} text, whole. REQUIRED for produce; omit for understand",`,
+    `  "glosses": [ { "form": "a word worth learning", "standard": "the ${sibling?.name ?? "related"} equivalent or \\"\\"", "english": "its meaning, in ${explainIn}", "rule": "" } ],`,
+    '  "suggestions": []',
+    "}",
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
+}
+
 export function examplePrompt(pack: VarietyPack, word: { target: string; bridge: string }): string {
   const avoid = forbiddenExamples(pack).slice(0, 12);
 

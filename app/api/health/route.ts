@@ -2,6 +2,7 @@ import { sender } from "../../../lib/auth/sender.ts";
 import { dbConfigured } from "../../../lib/db/index.ts";
 import { schemaProblems, type SchemaProblem } from "../../../lib/db/usable.ts";
 import { openRouterKeyStatus } from "../../../lib/domain/model/openrouter-key.ts";
+import { turnOutcomes } from "../../../lib/domain/model/stats.ts";
 import { ownerConfigured } from "../../../lib/domain/owner/gate.ts";
 
 export const dynamic = "force-dynamic";
@@ -99,7 +100,9 @@ export async function GET() {
     // Why answers fail, and why /owner pages 404, in two words: whether the
     // OpenRouter key is a free-tier one, and whether an owner is named
     // (OWNER_EMAILS or OWNER_ACTOR_IDS; who, never).
-    ai: { openrouter: await openRouterWord() },
+    // `turns`: readers answered and readers shown the error, since this
+    // process started. Counts only; the chat's reliability as a number.
+    ai: { openrouter: await openRouterWord(), turns: turnOutcomes() },
     owner: { configured: ownerConfigured() },
   });
 }

@@ -137,6 +137,7 @@ export function Transcript({
                     context={askedBefore(messages, i, me)}
                     onMove={onMove}
                     onReply={i === last ? replyable : undefined}
+                    latest={i === last}
                     locale={locale}
                   />
                   {/* The fleet's one row under an answer: Copy, Listen (the

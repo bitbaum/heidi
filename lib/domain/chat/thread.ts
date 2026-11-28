@@ -161,6 +161,8 @@ export async function heidiTurn(
       temperature: number;
     }) => Promise<string>;
     model: string;
+    /** The reply budget. Default 2400; a translation reserves less (`TRANSLATE_MAX_TOKENS`). */
+    maxTokens?: number;
   },
 ): Promise<TurnResult> {
   const threadMessages = toThreadMessages(messages, thread.id);
@@ -177,7 +179,7 @@ export async function heidiTurn(
     // The chain leads with reasoning models, which spend budget on hidden
     // thinking before emitting a visible token. At 1200 a four-gloss answer
     // hit the ceiling mid-array on the first live request.
-    maxTokens: 2400,
+    maxTokens: opts.maxTokens ?? 2400,
     temperature: 0.3,
   });
 

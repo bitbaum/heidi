@@ -346,6 +346,7 @@ export const gsw: Dictionary = {
       delete: "Lösche",
       deleteAsk: "Das Gspräch lösche?",
       onThisDevice: "Das Gspräch isch nur i dem Browser da.",
+      keepIt: "Bhalte",
       signInToKeep: "Aamälde, zum s bhalte",
       adoptTitle: "Das Gspräch bhalte?",
       adoptBody: "Du häsch gschribe, bevor du dich aagmäldet häsch. D Heidi cha s Gspräch i dim Konto spichere — oder s da im Browser la.",

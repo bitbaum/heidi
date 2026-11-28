@@ -21,6 +21,9 @@ import { useDraftChat } from "./use-draft-chat";
 import { useFollow } from "./use-follow";
 import { WordPick } from "./word-pick";
 
+/** Learner messages before the dock offers to keep the conversation. */
+const KEEP_AFTER = 3;
+
 /**
  * The panel — the conversation itself.
  *
@@ -197,6 +200,28 @@ export function DockPanel({
           </div>
         )}
       </div>
+
+      {/* Three messages in, the conversation is worth something, and it lives
+          only in this browser. One line says so and leads to the full chat,
+          which offers to keep it (signed in: saves it; signed out: sign in
+          first, `SignInToKeep`). Without an account a learner who comes back
+          on another device has lost it, and nobody can tell they came back. */}
+      {chat.messages.filter((m) => m.authorId === LEARNER_ID).length >= KEEP_AFTER && (
+        <p data-dock-keep className="flex flex-wrap items-center gap-x-2 border-t border-border-subtle px-4 py-1 text-sm text-fg-secondary">
+          <span>{t.full.onThisDevice}</span>
+          <Link
+            href={href(locale, "chat")}
+            prefetch={false}
+            onClick={() => {
+              touch();
+              onClose();
+            }}
+            className="inline-flex min-h-11 items-center font-medium text-fg-primary underline underline-offset-4"
+          >
+            {t.full.keepIt}
+          </Link>
+        </p>
+      )}
 
       <div className="border-t border-border-subtle px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <Composer
