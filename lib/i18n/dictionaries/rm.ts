@@ -2651,6 +2651,8 @@ export const rm: Dictionary = {
       title: "Ussa ti",
       build: "Metta ensemen la frasa",
       after: "Ti audas",
+      write: "Pli gugent scriver",
+      tap: "Pli gugent tutgar",
       speak: "Di quai dad aut",
       speakNote: "Suenter taidlas ti tatez e vesas la frasa en tudestg da Turitg. Ina nota na datti betg.",
       skip: "Betg discurrer ussa",

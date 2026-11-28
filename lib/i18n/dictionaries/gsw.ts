@@ -2655,6 +2655,8 @@ export const gsw: Dictionary = {
       title: "Jetz du",
       build: "Setz de Satz zäme",
       after: "Du ghörsch",
+      write: "Lieber schriibe",
+      tap: "Lieber aatippe",
       speak: "Säg s luut",
       speakNote: "Du losisch dich nachher sälber aa und gsehsch de Satz uf Züridütsch. E Note gits nöd.",
       skip: "Jetz nöd rede",

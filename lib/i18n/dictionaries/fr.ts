@@ -2635,6 +2635,8 @@ export const fr: Dictionary = {
       title: "À toi",
       build: "Remets la phrase dans l’ordre",
       after: "Tu entends",
+      write: "Plutôt l'écrire",
+      tap: "Plutôt toucher les mots",
       speak: "Dis-le à voix haute",
       speakNote: "Ensuite tu t’écoutes et tu vois la phrase en zurichois. Il n’y a pas de note.",
       skip: "Ne pas parler maintenant",

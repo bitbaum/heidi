@@ -2854,6 +2854,8 @@ export const de = {
       title: "Jetzt du",
       build: "Setz den Satz zusammen",
       after: "Du hörst",
+      write: "Lieber schreiben",
+      tap: "Lieber antippen",
       speak: "Sag es laut",
       speakNote: "Du hörst dich danach selbst an und siehst den Satz auf Züridütsch. Eine Note gibt es nicht.",
       skip: "Jetzt nicht sprechen",

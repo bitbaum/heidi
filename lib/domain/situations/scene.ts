@@ -5,7 +5,7 @@ import { givesItselfAway, weakVerify } from "../practice/kinds/build.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
 import { nearMisses } from "./near-miss.ts";
-import type { BuildItem, PracticeItem, QuestionItem, VerifyItem } from "../practice/types.ts";
+import type { BuildItem, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
 
 /**
@@ -236,6 +236,11 @@ export type RunScene = {
   readOnly: readonly { line: number; why: ReadOnlyReason }[];
   /** One tap-to-build per `say` line of three to nine words. */
   build: readonly BuildItem[];
+  /**
+   * The same `say` lines as something to WRITE (`translate:scene:…`): the
+   * harder way to take the same turn, for a learner who chooses it.
+   */
+  write: readonly TranslateItem[];
   /** One say-aloud task per `say` line: the speaking screen's own tasks, for this scene only. */
   speak: readonly SpeakingTask[];
 };
@@ -293,6 +298,7 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     follow,
     readOnly,
     build: own.filter((item): item is BuildItem => item.kind === "build"),
+    write: own.filter((item): item is TranslateItem => item.kind === "translate" && item.id.startsWith("translate:scene:")),
     speak: sayTasks([scene]),
   };
 }

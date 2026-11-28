@@ -2632,6 +2632,8 @@ export const en: Dictionary = {
       title: "Your turn",
       build: "Put the sentence together",
       after: "You hear",
+      write: "Write it instead",
+      tap: "Tap it instead",
       speak: "Say it aloud",
       speakNote: "Afterwards you hear yourself and see the line in Zurich German. There is no mark.",
       skip: "Not speaking right now",

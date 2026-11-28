@@ -2635,6 +2635,8 @@ export const it: Dictionary = {
       title: "Tocca a te",
       build: "Ricomponi la frase",
       after: "Senti",
+      write: "Preferisco scriverla",
+      tap: "Preferisco toccare le parole",
       speak: "Dilla ad alta voce",
       speakNote: "Poi ti riascolti e vedi la frase in zurighese. Non c’è nessun voto.",
       skip: "Adesso non parlo",
