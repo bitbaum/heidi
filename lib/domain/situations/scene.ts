@@ -4,6 +4,8 @@ import type { Direction, Reason, Register, Role } from "../../situations/pack.ts
 import { givesItselfAway, weakVerify } from "../practice/kinds/build.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
+import { VARIETY } from "../../variety/active.ts";
+import { lookalikePair } from "../../variety/lookalike.ts";
 import { nearMisses } from "./near-miss.ts";
 import type { BuildItem, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
@@ -218,6 +220,35 @@ function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
     .map((ask): WordAsk => ({ word: ask.word, options: ask.options, answer: ask.answer, optionsIn: ask.optionsIn, means: ask.means }));
 }
 
+/**
+ * «Which one is the variety?»: the line among its look-alikes
+ * (`variety/lookalike.ts`). The German is the question; the three options
+ * are the real line, the line with a word of the written standard, and the
+ * line with a form from elsewhere. The answer is recorded against the line's
+ * own question, as `pickOf` and `WordAsk` are.
+ */
+export type Which = {
+  options: string[];
+  answer: number;
+  /**
+   * Why each wrong option is wrong, shown once an answer is given: the word
+   * that is not the variety's, the word that is, and where the pack places
+   * the wrong one. This is the explanation, and it is the pack's own rule.
+   */
+  notes: { wrong: string; right: string; kind: "standard" | "dialect"; origin?: string }[];
+};
+
+function whichOf(line: RunLine, key: string): Which | undefined {
+  const pair = lookalikePair(line.target, VARIETY, key);
+  if (!pair) return undefined;
+  const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
+  return {
+    options,
+    answer: options.indexOf(line.target),
+    notes: pair.map((made) => ({ wrong: made.to, right: made.from, kind: made.kind, ...(made.origin ? { origin: made.origin } : {}) })),
+  };
+}
+
 export type RunScene = {
   id: string;
   domain: string;
@@ -231,7 +262,7 @@ export type RunScene = {
    * Per heard line that can be asked about: its questions, authored ones
    * first, and the one word of the line worth asking about (`WordAsk`).
    */
-  follow: readonly { line: number; items: readonly FollowItem[]; words?: readonly WordAsk[] }[];
+  follow: readonly { line: number; items: readonly FollowItem[]; words?: readonly WordAsk[]; which?: Which }[];
   /** The heard lines with no question worth asking. */
   readOnly: readonly { line: number; why: ReadOnlyReason }[];
   /** One tap-to-build per `say` line of three to nine words. */
@@ -271,7 +302,7 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
 
   // The pack's own meaning question for each word (`meaning:<word>`).
   const wordQuestions = items.filter((item): item is QuestionItem => item.kind === "meaning" && item.source.kind === "word");
-  const follow: { line: number; items: FollowItem[]; words?: readonly WordAsk[] }[] = [];
+  const follow: { line: number; items: FollowItem[]; words?: readonly WordAsk[]; which?: Which }[] = [];
   const readOnly: { line: number; why: ReadOnlyReason }[] = [];
   for (const line of lines) {
     if (line.direction !== "hear") continue;
@@ -283,7 +314,8 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     const checks = here.filter((item): item is VerifyItem => item.kind === "verify" && !weakVerify(item));
     const questions: FollowItem[] = [...authored, ...checks];
     const words = checks.length > 0 ? wordAsksOf(line, wordQuestions) : [];
-    if (questions.length > 0) follow.push({ line: line.index, items: questions, ...(words.length > 0 ? { words } : {}) });
+    const which = checks.length > 0 ? whichOf(line, `${scene.id}:${line.index}`) : undefined;
+    if (questions.length > 0) follow.push({ line: line.index, items: questions, ...(words.length > 0 ? { words } : {}), ...(which ? { which } : {}) });
     else readOnly.push({ line: line.index, why: "weak" });
   }
 

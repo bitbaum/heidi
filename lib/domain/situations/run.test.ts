@@ -61,7 +61,7 @@ const partPlans = (scene: (typeof RUN_SCENES)[number], state: Partial<LearnerSta
   scene.parts.map((_, part) => planRun(scene, { ...FRESH, ...state, part }));
 
 /** How a follow step looks: meanings to choose from, one meaning to judge, or a line only read. */
-const shapeOf = (step: RunStep) => (step.kind !== "follow" || !step.question ? null : step.pick || step.word || step.question.kind !== "verify" ? "list" : "claim");
+const shapeOf = (step: RunStep) => (step.kind !== "follow" || !step.question ? null : step.pick || step.word || step.which || step.question.kind !== "verify" ? "list" : "claim");
 
 /** Walk a whole run the way the screen would: answer, record in the ledger, move on. */
 function walk(plan: RunPlan, outcomeOf: (step: RunStep, i: number) => RunOutcome, from: Ledger = EMPTY, start = NOW) {
@@ -218,12 +218,33 @@ describe("the guided run of one situation", () => {
 
   test("a «Stimmt das?» is the last resort, and where a part has three of them they are not all right or all wrong", () => {
     const steps = RUN_SCENES.flatMap((scene) => partPlans(scene)).flatMap((plan) => plan.steps).filter((s) => s.kind === "follow" && s.question);
-    const claims = steps.filter((s) => s.kind === "follow" && s.question?.kind === "verify" && !s.pick && !s.word);
+    const claims = steps.filter((s) => s.kind === "follow" && s.question?.kind === "verify" && !s.pick && !s.word && !s.which);
     // Reported 2026-11-28: a true claim is the German read back and a false one is another line; both are answered unread.
     assert.ok(claims.length / steps.length < 0.05, `${claims.length} of ${steps.length} questions are claims`);
     for (const plan of RUN_SCENES.flatMap((scene) => partPlans(scene))) {
-      const own = plan.steps.flatMap((s) => (s.kind === "follow" && s.question?.kind === "verify" && !s.pick && !s.word ? [s.question.correct] : []));
+      const own = plan.steps.flatMap((s) => (s.kind === "follow" && s.question?.kind === "verify" && !s.pick && !s.word && !s.which ? [s.question.correct] : []));
       if (own.length >= 3) assert.equal(new Set(own).size, 2, `${plan.scene} part ${plan.part + 1}: every claim is ${own[0] ? "right" : "wrong"}`);
+    }
+  });
+
+  test("«which one is the variety?»: the line among its look-alikes, the German as the question, the same ledger item", () => {
+    // A learner who has met every line once: the second time round is where it is asked most.
+    const asks = RUN_SCENES.flatMap((scene) =>
+      ["a", "b", "c"].flatMap((seed) => partPlans(scene, { seed }).flatMap((plan) => plan.steps.map((step) => ({ scene, step })))),
+    ).filter(({ step }) => step.kind === "follow" && step.which);
+    assert.ok(asks.length > 20, `${asks.length} which-one questions`);
+    for (const { scene, step } of asks) {
+      assert.ok(step.kind === "follow" && step.which && step.question?.kind === "verify");
+      assert.equal(step.which.options.length, 3);
+      assert.equal(new Set(step.which.options).size, 3);
+      assert.equal(step.which.options[step.which.answer], step.said, "the right option is the line itself");
+      // Every wrong option has its reason: the word that is not the variety's, and the one that is.
+      assert.equal(step.which.notes.length, 2);
+      for (const note of step.which.notes) {
+        assert.ok(saysWord(step.said, note.right), `«${note.right}» is not in «${step.said}»`);
+        assert.ok(step.which.options.some((option) => option !== step.said && saysWord(option, note.wrong)), `no option says «${note.wrong}»`);
+      }
+      assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
     }
   });
 

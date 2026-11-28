@@ -46,10 +46,14 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
   // A «Stimmt das?» asked the other way round is drawn as a choice (`pickOf`).
   const pick = step.pick ?? null;
-  const verify = !pick && !step.word && question?.kind === "verify" ? question : null;
+  const verify = !pick && !step.word && !step.which && question?.kind === "verify" ? question : null;
   // …or through the one word of it a German reader does not get for free (`WordAsk`).
   const word = step.word ?? null;
-  const choice = word
+  // …or as «which one is the variety?», the line among its look-alikes (`Which`).
+  const which = step.which ?? null;
+  const choice = which
+    ? { options: which.options, answer: which.answer, optionsIn: "target" as const }
+    : word
     ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
     : pick
     ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
@@ -59,10 +63,12 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const answer = verify ? (verify.correct ? 0 : 1) : (choice?.answer ?? 0);
   const answered = chose !== null || question === null;
   const sameLine = (x: string, y: string) => x.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase() === y.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase();
-  const repeatsClaim = verify !== null && verify.correct === true && sameLine(verify.meaning, step.reveal.german);
+  // …and after «which one», the German was the question itself.
+  const repeatsClaim = which !== null || (verify !== null && verify.correct === true && sameLine(verify.meaning, step.reveal.german));
   const right = chose === answer;
   const [held, setHeld] = useState(false);
-  const auto = question !== null && chose !== null && right && !held;
+  // «Which one» has an explanation to read; it never moves on by itself.
+  const auto = question !== null && chose !== null && right && !held && !step.which;
   const count = verify ? 2 : (choice?.options.length ?? 0);
 
   useEffect(() => {
@@ -91,9 +97,17 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         {t.follow.title}
         {step.register && <> · {t.registers[step.register]}</>}
       </p>
-      <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
-        «{word ? <Marked text={step.said} word={word.word} /> : step.said}»
-      </p>
+      {which ? (
+        // The German is the question here; the Zurich line is the answer and
+        // stands among the options, so it is not printed above them.
+        <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
+          <Meaning text={step.reveal.german} />
+        </p>
+      ) : (
+        <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
+          «{word ? <Marked text={step.said} word={word.word} /> : step.said}»
+        </p>
+      )}
 
       {verify && (
         <>
@@ -117,7 +131,9 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
       {choice && (
         <>
-          {word ? (
+          {which ? (
+            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{t.follow.which}</p>
+          ) : word ? (
             <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{fill(t.follow.word, { word: word.word })}</p>
           ) : (
             <p className="kicker mb-0 mt-6">{t.follow.question}</p>
@@ -127,7 +143,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
               <li key={option}>
                 <button type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer, true)}>
                   <OptionMark index={index} chose={chose} answer={answer} />
-                  <span lang={choice.optionsIn === "bridge" ? DISPLAY.bridgeTag : undefined}>
+                  <span lang={choice.optionsIn === "bridge" ? DISPLAY.bridgeTag : choice.optionsIn === "target" ? DISPLAY.tag : undefined}>
                     {choice.optionsIn === "bridge" ? <Meaning text={option} /> : option}
                   </span>
                 </button>
@@ -138,6 +154,25 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       )}
 
       {question === null && <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-muted">{t.follow.readOnly}</p>}
+
+      {/* «Which one»: why the other two are not it, in the pack's own rule
+          (`Which.notes`). This is the lesson of the step, so it stays on
+          screen: no moving on by itself here, right or wrong. */}
+      {which && answered && (
+        <div data-run-why className="oc-verdict mt-7 border-t border-border-subtle pt-5">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {which.notes.map((note) => (
+              <li key={`${note.wrong}:${note.right}`} className="text-base leading-relaxed text-fg-secondary">
+                {fill(note.kind === "standard" ? t.follow.whyStandard : note.origin ? t.follow.whyElsewhere : t.follow.whyOther, {
+                  wrong: note.wrong,
+                  right: note.right,
+                  origin: note.origin ?? "",
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* After a claim that was TRUE, the German is the sentence the learner
           just judged, two fingers above: printing it again under «Uf Dütsch»
