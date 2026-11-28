@@ -27,6 +27,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - Practice: nobody is asked to type in their first two sittings. Measured: a brand-new learner met a typed translation in 55% of first sittings (first question in 7%); now 0 of 300. Typed questions return after 16 answers, and a sitting scoped to them alone is honoured.
 - The paper said "nineteen scenes" and "2,482 practice questions"; its counts now come from the pack. The roadmap is dated today, lists native-speaker review as in progress, and no longer lists «Selbst sagen», which shipped.
 - Owner page: a long account address no longer runs off the screen.
+- Teams, walked end to end with two test accounts on a real database: «Team erstellen» on the organisations page opened the home page and said nothing; it now leads through sign-up to the «Lerngruppen» section. Opening a group goes straight into it. The invite page names the team and its focus. A team with a focus opens with «Hier fängst du an» and its first situation; a member who had just joined used to see an empty chat.
 
 ## 2026-11-28 (17)
 

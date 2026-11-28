@@ -6,6 +6,8 @@ import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { dbConfigured } from "@/lib/db";
 import { looksLikeToken } from "@/lib/domain/groups/invite";
+import { groupByToken } from "@/lib/domain/groups/store";
+import { fill } from "@/lib/i18n/fill";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { JoinButton } from "../../_components/groups/join-button";
 import { pageMetadata } from "@/lib/config/seo";
@@ -58,11 +60,15 @@ export default async function JoinPage({
   }
 
   const session = await auth();
+  // WHO is inviting, before anything is asked: a nurse who scanned a code in
+  // the staff room should see her own team's name, not «Lerngruppen».
+  const group = await groupByToken(token).catch(() => null);
+  const focus = group?.focus ? dict.situations.domains[group.focus as keyof typeof dict.situations.domains]?.title : undefined;
 
   return (
     <Shell>
       <CountView step="join:view" />
-      <PageHeader eyebrow={t.title} title={t.joinTitle} lead={t.lead} />
+      <PageHeader eyebrow={focus ?? t.title} title={group ? fill(t.joinTeam, { team: group.name }) : t.joinTitle} lead={group?.focus ? t.joinTeamLead : t.lead} />
       <Section>
         {session?.actorId ? (
           <JoinButton token={token} t={t} locale={locale} />

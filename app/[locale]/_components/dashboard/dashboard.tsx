@@ -181,7 +181,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
                 </div>
               </section>
             )}
-            <section aria-labelledby="groups-heading" className="min-w-0">
+            <section id="groups" aria-labelledby="groups-heading" className="scroll-mt-anchor min-w-0">
               <h2 id="groups-heading" className="subhead">
                 {dict.groups.title}
               </h2>
