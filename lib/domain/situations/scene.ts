@@ -2,6 +2,9 @@ import type { DisplayScene } from "../../situations/display.ts";
 import type { Beat, SceneReviewState } from "../../situations/lines.ts";
 import type { Direction, Reason, Register, Role } from "../../situations/pack.ts";
 import { givesItselfAway, weakVerify } from "../practice/kinds/build.ts";
+import { DISPLAY } from "../../variety/display.ts";
+import { saysWord } from "../../text/words.ts";
+import { nearMisses } from "./near-miss.ts";
 import type { BuildItem, PracticeItem, QuestionItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
 
@@ -137,7 +140,11 @@ function hash(text: string): number {
 
 export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | null {
   const truth = item.truth;
-  const wrong: string[] = item.correct ? [] : [item.meaning];
+  // First the meanings that are ALMOST right (`near-miss.ts`): the line with
+  // its negation out or its day moved tests the word the meaning turns on.
+  // Then the item's own wrong meaning, then other lines of the scene.
+  const wrong: string[] = nearMisses(truth, item.id, DISPLAY.bridgeTag).filter((made) => !lines.some((l) => l.bridge.trim() === made.trim()));
+  if (!item.correct && wrong.length < 2 && !wrong.includes(item.meaning)) wrong.push(item.meaning);
   const others = lines
     .filter((l) => l.direction === "hear" && l.bridge.trim() !== truth.trim() && !givesItselfAway(truth, l.bridge))
     .map((l) => l.bridge)
@@ -146,6 +153,69 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
   if (wrong.length < 2) return null;
   const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
   return { options, answer: options.indexOf(truth) };
+}
+
+/**
+ * The word of a line that a German reader does not get for free, asked in
+ * its sentence: «Was heisst "nöd" da?» with four meanings.
+ *
+ * WHY. A heard line was asked as a whole («Was isch gmeint?», «Stimmt das?»),
+ * and most lines are read off their German cognates: the question was
+ * answered without the one word that is not German. The pack already has a
+ * meaning question for each of its words (`meaning:<word>`, four meanings of
+ * the same word class); this puts it where the word is met. Seen on the
+ * owner's phone on 2026-11-28 and called useless, which it was.
+ *
+ * WHICH WORD. The one least like its German (`alike`): «gäll» before «nöd»,
+ * and never one that is read off its cognate («scho» = «schon», `COGNATE`).
+ * A run asks each word once (`chooseSteps`). Deterministic.
+ *
+ * ONE LEDGER STILL: like `pickOf`, the answer is recorded against the line's
+ * own question. It is asked a different way, not a different thing.
+ */
+export type WordAsk = { word: string; options: string[]; answer: number; optionsIn: "bridge" | "target" | "plain" | "reader"; means: string };
+
+/** How alike two words are, 0 to 1: «scho» and «schon» are nearly one word, «gäll» and «nicht wahr» are not. */
+function alike(a: string, b: string): number {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  const row = Array.from({ length: y.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= x.length; i++) {
+    let before = row[0]!;
+    row[0] = i;
+    for (let j = 1; j <= y.length; j++) {
+      const keep = row[j]!;
+      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, before + (x[i - 1] === y[j - 1] ? 0 : 1));
+      before = keep;
+    }
+  }
+  return 1 - row[y.length]! / Math.max(x.length, y.length, 1);
+}
+
+/** A word this like its German is read off, not learnt: «scho» = «schon» is not worth a question. */
+export const COGNATE = 0.7;
+
+/** At most this many words to ask about per line: the run takes the first it has not asked yet. */
+export const WORDS_PER_LINE = 3;
+
+/**
+ * The words of a line worth asking about, the least German-looking first:
+ * «gäll» before «nöd» before nothing at all for «scho».
+ */
+function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
+  const out: (WordAsk & { like: number })[] = [];
+  for (const item of words) {
+    if (item.source.kind !== "word" || !saysWord(line.target, item.source.word)) continue;
+    const means = item.options[item.answer];
+    if (means === undefined) continue;
+    const like = alike(item.source.word, means);
+    if (like >= COGNATE) continue;
+    out.push({ word: item.source.word, options: [...item.options], answer: item.answer, optionsIn: item.optionsIn as WordAsk["optionsIn"], means, like });
+  }
+  return out
+    .sort((a, b) => a.like - b.like || a.word.localeCompare(b.word))
+    .slice(0, WORDS_PER_LINE)
+    .map((ask): WordAsk => ({ word: ask.word, options: ask.options, answer: ask.answer, optionsIn: ask.optionsIn, means: ask.means }));
 }
 
 export type RunScene = {
@@ -157,8 +227,11 @@ export type RunScene = {
   /** What one sitting goes through, in order (`partsOf`). */
   parts: readonly Part[];
   review: SceneReviewState;
-  /** Per heard line that can be asked about: its questions, authored ones first. */
-  follow: readonly { line: number; items: readonly FollowItem[] }[];
+  /**
+   * Per heard line that can be asked about: its questions, authored ones
+   * first, and the one word of the line worth asking about (`WordAsk`).
+   */
+  follow: readonly { line: number; items: readonly FollowItem[]; words?: readonly WordAsk[] }[];
   /** The heard lines with no question worth asking. */
   readOnly: readonly { line: number; why: ReadOnlyReason }[];
   /** One tap-to-build per `say` line of three to nine words. */
@@ -191,7 +264,9 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
   const own = items.filter((item) => lineOf(item, scene.id) !== undefined);
   const about = (line: number) => own.filter((item) => lineOf(item, scene.id) === line);
 
-  const follow: { line: number; items: FollowItem[] }[] = [];
+  // The pack's own meaning question for each word (`meaning:<word>`).
+  const wordQuestions = items.filter((item): item is QuestionItem => item.kind === "meaning" && item.source.kind === "word");
+  const follow: { line: number; items: FollowItem[]; words?: readonly WordAsk[] }[] = [];
   const readOnly: { line: number; why: ReadOnlyReason }[] = [];
   for (const line of lines) {
     if (line.direction !== "hear") continue;
@@ -202,7 +277,8 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     );
     const checks = here.filter((item): item is VerifyItem => item.kind === "verify" && !weakVerify(item));
     const questions: FollowItem[] = [...authored, ...checks];
-    if (questions.length > 0) follow.push({ line: line.index, items: questions });
+    const words = checks.length > 0 ? wordAsksOf(line, wordQuestions) : [];
+    if (questions.length > 0) follow.push({ line: line.index, items: questions, ...(words.length > 0 ? { words } : {}) });
     else readOnly.push({ line: line.index, why: "weak" });
   }
 

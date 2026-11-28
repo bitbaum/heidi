@@ -46,14 +46,20 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
   // A «Stimmt das?» asked the other way round is drawn as a choice (`pickOf`).
   const pick = step.pick ?? null;
-  const verify = !pick && question?.kind === "verify" ? question : null;
-  const choice = pick
+  const verify = !pick && !step.word && question?.kind === "verify" ? question : null;
+  // …or through the one word of it a German reader does not get for free (`WordAsk`).
+  const word = step.word ?? null;
+  const choice = word
+    ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
+    : pick
     ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
     : question && question.kind !== "verify"
       ? question
       : null;
   const answer = verify ? (verify.correct ? 0 : 1) : (choice?.answer ?? 0);
   const answered = chose !== null || question === null;
+  const sameLine = (x: string, y: string) => x.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase() === y.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase();
+  const repeatsClaim = verify !== null && verify.correct === true && sameLine(verify.meaning, step.reveal.german);
   const right = chose === answer;
   const count = verify ? 2 : (choice?.options.length ?? 0);
 
@@ -84,7 +90,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         {step.register && <> · {t.registers[step.register]}</>}
       </p>
       <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
-        «{step.said}»
+        «{word ? <Marked text={step.said} word={word.word} /> : step.said}»
       </p>
 
       {verify && (
@@ -109,7 +115,11 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
       {choice && (
         <>
-          <p className="kicker mb-0 mt-6">{t.follow.question}</p>
+          {word ? (
+            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{fill(t.follow.word, { word: word.word })}</p>
+          ) : (
+            <p className="kicker mb-0 mt-6">{t.follow.question}</p>
+          )}
           <ul className="mt-3 flex flex-col gap-2">
             {choice.options.map((option, index) => (
               <li key={option}>
@@ -127,12 +137,21 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
       {question === null && <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-muted">{t.follow.readOnly}</p>}
 
-      {answered && (
+      {/* After a claim that was TRUE, the German is the sentence the learner
+          just judged, two fingers above: printing it again under «Uf Dütsch»
+          (seen on a phone, 2026-11-28) said the same line twice and taught
+          nothing. It is shown when it adds something: after a false claim, a
+          choice, or a line that was only read. */}
+      {answered && !(repeatsClaim && !step.reveal.listen) && (
         <div className="oc-verdict mt-7 border-t border-border-subtle pt-5">
-          <p className="kicker mb-0">{t.follow.german}</p>
-          <p lang={DISPLAY.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
-            <Meaning text={step.reveal.german} />
-          </p>
+          {!repeatsClaim && (
+            <>
+              <p className="kicker mb-0">{t.follow.german}</p>
+              <p lang={DISPLAY.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
+                <Meaning text={step.reveal.german} />
+              </p>
+            </>
+          )}
           {step.reveal.listen && (
             <p className="mb-0 mt-3 text-base leading-relaxed text-fg-secondary">
               {fill(t.follow.listen, { word: step.reveal.listen.word, means: step.reveal.listen.means })}
@@ -159,5 +178,20 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         )}
       </Actions>
     </div>
+  );
+}
+
+/** The line with the word being asked about underlined, so the question points at something. */
+function Marked({ text, word }: { text: string; word: string }) {
+  const at = text.search(new RegExp(`(?<![\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu"));
+  if (at === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span data-run-word className="underline decoration-2 underline-offset-8">
+        {text.slice(at, at + word.length)}
+      </span>
+      {text.slice(at + word.length)}
+    </>
   );
 }

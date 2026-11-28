@@ -2633,6 +2633,7 @@ export const gsw: Dictionary = {
       title: "Zuelose",
       progress: "Satz {n} vo {total}",
       question: "Was isch gmeint?",
+      word: "Was heisst «{word}» da?",
       verify: "Stimmt das?",
       claim: "Behauptig",
       yes: "Stimmt",

@@ -2610,6 +2610,7 @@ export const en: Dictionary = {
       title: "Listening",
       progress: "Line {n} of {total}",
       question: "What is meant?",
+      word: "What does «{word}» mean here?",
       verify: "Is that right?",
       claim: "Claim",
       yes: "Right",

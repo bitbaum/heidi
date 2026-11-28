@@ -2629,6 +2629,7 @@ export const rm: Dictionary = {
       title: "Tadlar",
       progress: "Frasa {n} da {total}",
       question: "Tge è manegià?",
+      word: "Tge vul dir «{word}» qua?",
       verify: "È quai gist?",
       claim: "Pretensiun",
       yes: "Gist",
