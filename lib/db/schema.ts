@@ -838,3 +838,14 @@ export const lineReviews = pgTable(
   },
   (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
 );
+
+/**
+ * The daily chat benchmark (`lib/domain/bench`): a fixed set of messages sent
+ * through the real chat, and the translations also sent to the same models
+ * WITHOUT Heidi's prompt or check, so the page can show what the check is
+ * worth. One row per run; nothing in it is about a person.
+ */
+export const benchRuns = pgTable("bench_runs", {
+  ranAt: timestamp("ran_at", { withTimezone: true }).primaryKey(),
+  results: jsonb("results").notNull(),
+});
