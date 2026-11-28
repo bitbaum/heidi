@@ -360,6 +360,8 @@ describe("every stored record type names its course", () => {
     "line_reviews",
     // The daily chat benchmark: fixed messages and what the models made of them, about the site.
     "bench_runs",
+    // A pilot asked for by an organisation: about a person and a sector, not a course.
+    "org_requests",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

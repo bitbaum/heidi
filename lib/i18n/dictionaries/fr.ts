@@ -101,7 +101,8 @@ export const fr: Dictionary = {
 
   home: {
     headline: "Comprendre le suisse allemand. Puis écrire comme quelqu'un d'ici.",
-    sub: "Pour celles et ceux qui parlent déjà allemand et ne comprennent toujours rien à table.",
+    sub: "Pour celles et ceux qui parlent allemand et ne suivent pourtant pas ce qui se dit au travail, chez le médecin ou dans le chat de l'école.",
+    forTeams: "Pour les EMS, les hôpitaux et les équipes",
     dialectTitle: "Nous commençons par Zurich",
     dialectBody:
       "Le suisse allemand n'est pas une langue mais une famille. Aujourd'hui Heidi maîtrise vraiment bien le zurichois, et préfère te le dire plutôt que de faire semblant de tout couvrir. C'est aussi exactement pourquoi la vérification rejette les formes bernoises : non parce que le bernois serait faux, mais parce que c'est Zurich que nous enseignons pour l'instant. D'autres dialectes suivront — chacun avec ses propres voix et sa propre vérification.",
@@ -728,6 +729,7 @@ export const fr: Dictionary = {
     flowsLead: "Chaque ligne nomme l'emplacement, pour que tu puisses le vérifier toi-même.",
     detail: {
       usageTotals: "Heidi compte combien de fois une situation est commencée et terminée et combien de fois une question reçoit une bonne ou une mauvaise réponse, pour améliorer les exercices. Sont enregistrés un jour, ce qui a été compté et un nombre. Ni compte, ni identifiant, ni adresse : deux personnes ne s'y distinguent pas.",
+      orgRequests: "Qui demande un pilote sur une page pour les organisations envoie un nom, l'organisation, une adresse e-mail et, s'il le souhaite, son rôle, un nombre approximatif de personnes et un message. Ces données sont enregistrées sur notre serveur et nous sont envoyées par e-mail, à personne d'autre.",
       lineReviews: "Toute personne qui parle le zurichois peut relire les phrases des situations. Sont enregistrés par phrase : la réponse (juste, pas juste, pas sûr), une formulation personnelle si elle a été écrite, l'origine du dialecte si elle a été indiquée, et un identifiant aléatoire du navigateur. Pas de compte, pas de nom, pas d'adresse. Si quelqu'un est venu par un lien d'invitation, son code court est aussi enregistré, pour savoir de quelle invitation vient une réponse.",
       progressSync: "Seulement avec un compte, et alors dès le début : état des exercices, questions déjà posées, calendrier des questions, série et objectif hebdomadaire, mots gardés, situations et profil (pourquoi tu apprends, ton allemand, la difficulté). La page de connexion le dit avant tout envoi. Toute personne déjà connectée avant que cela devienne le réglage par défaut reçoit la question une fois. « Garder uniquement sur cet appareil », dans ton espace, supprime la copie de cet appareil ; supprimer le compte supprime tout.",
       languageInterest: "Adresse e-mail, langue, la région si tu l’as indiquée, la langue de la page et la date. Uniquement pour voir quelle langue nous construisons ensuite, et pour t’écrire une fois quand elle existe. Supprimé avec ton compte, sinon sur simple e-mail.",
@@ -778,6 +780,7 @@ export const fr: Dictionary = {
       openChat: "Quelle conversation était ouverte en dernier",
       chatPrefs: "Si tu veux traduire ou discuter, et quel modèle tu as choisi",
       usageTotals: "Compteurs anonymes",
+      orgRequests: "Demandes de pilote des organisations",
       lineReviews: "Phrases relues",
       reviewReader: "Ton identifiant de relecture et les phrases auxquelles tu as déjà répondu",
       dictation: "Dictée",

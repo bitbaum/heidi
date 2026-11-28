@@ -9,6 +9,7 @@ import {
   groupMembers,
   groupMessages,
   languageInterest,
+  orgRequests,
   mailPreferences,
   passCodes,
   payCheckouts,
@@ -55,6 +56,7 @@ export const ERASED = {
   study_groups: "a group they made passes to its longest-standing member, or is deleted when nobody is left",
   speaking_topics: "kept, no longer attributed to anybody",
   language_interest: "deleted where the address is the account's: the wishes to be told about a language",
+  org_requests: "deleted where the address is the account's: a pilot asked for on a sector page",
 } as const;
 
 /** What a deleted person's rows are attributed to afterwards: nobody. */
@@ -70,6 +72,8 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
   const address = email?.trim().toLowerCase();
   await db.transaction(async (tx) => {
     if (address) await tx.delete(languageInterest).where(eq(languageInterest.email, address));
+    // A pilot request is keyed by address too: its form works signed out.
+    if (address) await tx.delete(orgRequests).where(eq(orgRequests.email, address));
 
     // Their conversations take their messages with them (ON DELETE CASCADE);
     // thumbs on those messages are keyed by id with no foreign key, so by hand.

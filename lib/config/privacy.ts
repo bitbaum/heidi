@@ -645,6 +645,17 @@ export const FLOWS: readonly Flow[] = [
   },
   {
     /**
+     * A pilot asked for on a sector page: name, organisation, address, and
+     * what the person wrote. Kept on our server and mailed to us; nobody else.
+     */
+    id: "orgRequests",
+    place: "server",
+    where: "org_requests · /api/organisations/request",
+    leavesDevice: true,
+    recipients: [MAIL_VENDOR],
+  },
+  {
+    /**
      * A dialect line said aloud in a situation, sent to be written down —
      * ONLY when the learner taps «Did a machine understand me?» under their
      * take (`understood-check.tsx`). One recording, one request, not kept;

@@ -124,7 +124,8 @@ export const gsw: Dictionary = {
 
   home: {
     headline: "Schwiizerdütsch verstaa. Dänn schriibe wie öpper vo do.",
-    sub: "Für alli wo Dütsch chönd und am Mittagstisch trotzdem nüüt verstönd.",
+    sub: "Für alli, wo Dütsch chönd und trotzdem nöd verstönd, was bi de Arbet, bim Dokter oder im Schuelchat gseit wird.",
+    forTeams: "Für Pflegheim, Spitäler und Teams",
     dialectTitle: "Mir fönd aa mit Züri",
     dialectBody:
       "Schwiizerdütsch isch kei Sprach, sondern e Familie. Heidi cha hüt Züridütsch würklich guet und seit dir das lieber, als so z tue, als ob si alles chönnti. Grad drum wiist d Prüefig Berner Forme zrugg: nöd wil Bärndütsch falsch wär, sondern wil mir grad Züri unterrichted. Wiiteri Dialekt chömed dezue — jede mit eigene Stimme und eigener Prüefig.",
@@ -806,6 +807,7 @@ export const gsw: Dictionary = {
     flowsLead: "Jedi Ziile nennt de Speicherort, damit du s sälber chasch nachepüefe.",
     detail: {
       usageTotals: "D Heidi zellt, wie oft e Situation aagfange und fertig gmacht wird und wie oft e Frag richtig oder falsch beantwortet wird, damit d Üebige besser werded. Gspeicheret wird en Tag, was zellt worde isch und e Zahl. Kei Konto, kei Kännig, kei Adrässe: Zwei Persone laat sich drin nöd underscheide.",
+      orgRequests: "Wer uf ere Siite für Organisatione en Pilot aafraget, schickt Name, Organisation, E-Mail-Adrässe und, wänn gwünscht, Rolle, ungfähri Aazahl Lüüt und e Nachricht. Das wird uf eusem Server gspeicheret und eus per E-Mail gschickt, susch niemertem.",
       lineReviews: "Wer Züridütsch redt, cha d Sätz vo de Situatione gägeläse. Gspeicheret wird pro Satz d Antwort (stimmt, stimmt nöd, nöd sicher), en eigene Vorschlag, wänn eine gschribe worde isch, vo wo de Dialäkt chunnt, wänn s aaggä isch, und e zuefälligi Kännig us em Browser. Kes Konto, kei Name, kei Adrässe. Isch öpper über en Iiladigslink cho, wird au sis Chürzel gspeicheret, demit mir wüssed, us welere Iiladig en Antwort chunnt.",
       progressSync: "Nur mit Konto, dänn vo Aafang aa: Üebigsstand, scho gstellti Frage, Frageplan, Serie und Wucheziel, gmerkti Wörter, Situatione und Profil (für was du lernsch, dis Dütsch, d Schwierigkeit). D Aamäldesiite seit das, bevor öppis gschickt wird. Wer scho aagmäldet gsi isch, bevor das d Voriistellig worde isch, wird eimal gfröget. «Nur uf dem Grät bhalte» i dim Bereich löscht d Kopie vo dem Grät; mit em Konto wird alles glöscht.",
       languageInterest: "E-Mail-Adrässe, Sprach, wänn du wotsch d Region, d Sprach vo de Siite und s Datum. Nur zum gseh, weli Sprach mir als Nächschts boued, und zum dir eimal schriibe, wänn s sie git. Wird mit dim Konto glöscht, susch uf es Mail a ois.",
@@ -856,6 +858,7 @@ export const gsw: Dictionary = {
       openChat: "Weles Gspräch zletscht offe gsii isch",
       chatPrefs: "Öb du übersetze oder rede wotsch, und weles Modell du gwählt häsch",
       usageTotals: "Anonymi Zählige",
+      orgRequests: "Pilot-Aafroge vo Organisatione",
       lineReviews: "Gägegläsni Sätz",
       reviewReader: "Dini Kännig fürs Gägeläse und weli Sätz du scho beantwortet häsch",
       dictation: "Diktiere",

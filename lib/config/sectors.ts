@@ -88,6 +88,17 @@ export type Sector = {
    * description of their problem.
    */
   proof?: { segment: string; label: Copy };
+  /**
+   * The situations of the pack this sector's people meet, as scene ids. The
+   * sector page lists them, each a link; a test checks every id exists, so a
+   * renamed scene cannot leave a dead row on a page that sells.
+   */
+  scenes: readonly string[];
+  /**
+   * What a pilot looks like for THIS sector: small, free, a few weeks, and a
+   * question we answer together at the end. An offer, never a claim.
+   */
+  pilot: Copy;
 };
 
 export const SECTORS: readonly Sector[] = [
@@ -127,6 +138,11 @@ export const SECTORS: readonly Sector[] = [
       de: "Wir wissen nicht, ob dein Personal in diesem Moment ein Handy in der Hand haben darf. Das entscheidet alles am Ablauf.",
       en: "We do not know whether your staff may hold a phone at that moment. That decides everything about how this would work.",
     },
+    scenes: ["handover", "morning-care", "washing-dressing", "meals", "medication-round", "pain", "pain-detail", "doctor-rounds", "visitors", "relative-phone", "first-day", "evening-unrest", "at-the-door", "night-check"],
+    pilot: {
+      de: "Vier Wochen, eine Abteilung, bis zu zehn Mitarbeitende, kostenlos. Wer bei euch Zürichdeutsch spricht, liest die Pflege-Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende siehst du, mit dem Einverständnis jeder Person, welche Situationen sitzen, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
+      en: "Four weeks, one ward, up to ten staff, free. Whoever on your team speaks Zurich German checks the care lines, and we correct what is wrong. At the end you see, with each person's consent, which situations they are sure in, and we ask together whether it helped on the floor.",
+    },
   },
   {
     id: "hospitals",
@@ -146,6 +162,11 @@ export const SECTORS: readonly Sector[] = [
     unknown: {
       de: "Ob so etwas in deinem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist deine Frage, nicht unsere.",
       en: "Whether this is permissible in your setting at all, before it could be useful. That is your question, not ours.",
+    },
+    scenes: ["pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "first-day", "doctor", "pharmacy", "appointment"],
+    pilot: {
+      de: "Vier Wochen mit einem Team, das freiwillig mitmacht, kostenlos. Zuerst nur zum Üben, ausserhalb des Patientenkontakts, bis geklärt ist, was in deinem Setting zulässig ist. Dann fragen wir, welche Momente auf der Station fehlen.",
+      en: "Four weeks with a team that volunteers, free. Practice only at first, away from patient contact, until it is clear what is permissible in your setting. Then we ask which moments on the ward are missing.",
     },
   },
   {
@@ -174,6 +195,11 @@ export const SECTORS: readonly Sector[] = [
       },
       source: "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2011/11/311_unterrichtssprache.html",
     },
+    scenes: ["school-parents", "appointment", "small-talk", "municipality"],
+    pilot: {
+      de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und dich, was sie verstanden haben und was gefehlt hat.",
+      en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",
+    },
   },
   {
     id: "languageSchools",
@@ -193,6 +219,11 @@ export const SECTORS: readonly Sector[] = [
     unknown: {
       de: "Ob du so etwas lieber weiterverkaufst oder empfiehlst. Das ändert das ganze Modell.",
       en: "Whether you would rather resell this or recommend it. That changes the entire model.",
+    },
+    scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
+    pilot: {
+      de: "Eine Klasse probiert Heidi vier Wochen neben deinem Kurs, kostenlos. Danach entscheidest du, ob du es empfiehlst, anbietest oder lässt, und wir wissen, was deinen Leuten gefehlt hat.",
+      en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
     },
   },
   {
@@ -230,6 +261,11 @@ export const SECTORS: readonly Sector[] = [
       de: "Was du heute stattdessen mitgibst, und ob Sprache bei dir überhaupt im Mandat steht oder beim Arbeitgeber liegt. Wenn das heute funktioniert, ist diese Seite falsch.",
       en: "What you hand over instead today — and whether language is in your mandate at all or sits with the employer. If that works today, this page is wrong.",
     },
+    scenes: ["municipality", "neighbours", "laundry-room", "repair", "bank", "post-office", "tram", "doctor"],
+    pilot: {
+      de: "Die nächsten fünf Fachkräfte, die du begleitest, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
+      en: "The next five professionals you place get Heidi on day one, free. After three weeks we ask them whether they still use it, and for what.",
+    },
   },
   {
     id: "employers",
@@ -249,6 +285,11 @@ export const SECTORS: readonly Sector[] = [
     unknown: {
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",
       en: "Whether HR buys this or a team does. We have never asked either.",
+    },
+    scenes: ["at-work", "small-talk", "apero", "indirect-no", "restaurant", "buenzli"],
+    pilot: {
+      de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und dich, ob es sich im Team bemerkbar macht.",
+      en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",
     },
   },
 ];
@@ -354,3 +395,39 @@ export const FORBIDDEN_CLAIMS: readonly string[] = [
   "clients",
   "Referenzen",
 ];
+
+/**
+ * The words of a sector page (`/organisations/<sector>`), in the two
+ * languages the sector argument is written in. Here and not in the seven
+ * dictionaries for the reason at the top of this file.
+ */
+export const SECTOR_PAGE = {
+  back: { de: "Alle Bereiche", en: "All sectors" },
+  situationsTitle: { de: "Die Situationen, die deine Leute treffen", en: "The situations your people meet" },
+  situationsLead: {
+    de: "Jede ist ein Gespräch, Satz für Satz, mit dem Deutsch daneben, und jede lässt sich in ein paar Minuten auf dem Handy üben. Öffne eine und urteile selbst.",
+    en: "Each is a conversation, line by line, with the German beside it, and each can be practised in a few minutes on a phone. Open one and judge for yourself.",
+  },
+  lines: { de: "Sätze", en: "lines" },
+  tryChat: { de: "Oder füg eine echte Nachricht in den Chat ein", en: "Or paste a real message into the chat" },
+  pilotTitle: { de: "So sieht ein Pilot aus", en: "What a pilot looks like" },
+  formTitle: { de: "Pilot anfragen", en: "Ask for a pilot" },
+  formLead: {
+    de: "Wir melden uns innert zwei Arbeitstagen, mit Fragen statt mit einem Angebot.",
+    en: "We reply within two working days, with questions rather than a quote.",
+  },
+  name: { de: "Dein Name", en: "Your name" },
+  organisation: { de: "Organisation", en: "Organisation" },
+  role: { de: "Deine Rolle (freiwillig)", en: "Your role (optional)" },
+  email: { de: "E-Mail", en: "Email" },
+  people: { de: "Wie viele Leute ungefähr? (freiwillig)", en: "About how many people? (optional)" },
+  message: { de: "Was sollen wir wissen? (freiwillig)", en: "Anything we should know? (optional)" },
+  send: { de: "Pilot anfragen", en: "Ask for a pilot" },
+  sending: { de: "Wird gesendet …", en: "Sending …" },
+  sent: { de: "Danke. Wir melden uns bei dir.", en: "Thank you. We will get back to you." },
+  failed: {
+    de: "Das hat nicht geklappt. Prüf die Felder oder schreib uns direkt:",
+    en: "That did not go through. Check the fields or write to us directly:",
+  },
+  others: { de: "Andere Bereiche", en: "Other sectors" },
+} satisfies Record<string, Copy>;

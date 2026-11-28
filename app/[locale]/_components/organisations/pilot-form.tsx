@@ -1,0 +1,94 @@
+"use client";
+
+import { useState } from "react";
+import type { Dictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import { SECTOR_PAGE, type SectorLocale } from "@/lib/config/sectors";
+import { MAX_FIELD, MAX_MESSAGE } from "@/lib/domain/orgs/request";
+import { TextField } from "../shared/text-field";
+
+type State = "idle" | "sending" | "sent" | "failed";
+
+/**
+ * «Pilot anfragen» on a sector page (`lib/domain/orgs/request.ts`): a name,
+ * the organisation and an address; the rest optional. Typed or spoken, like
+ * every field on the site.
+ */
+export function PilotForm({ sector, lang, locale, micT, contact }: { sector: string; lang: SectorLocale; locale: Locale; micT: Dictionary["chat"]; contact: string }) {
+  const t = SECTOR_PAGE;
+  const [state, setState] = useState<State>("idle");
+  const [fields, setFields] = useState({ name: "", organisation: "", role: "", email: "", people: "", message: "" });
+  const set = (key: keyof typeof fields) => (value: string) => setFields((f) => ({ ...f, [key]: value }));
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setState("sending");
+    try {
+      const response = await fetch("/api/organisations/request", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sector, locale, ...fields }),
+      });
+      setState(response.ok ? "sent" : "failed");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <p role="status" className="max-w-measure rounded-control border border-border-strong bg-surface-raised p-5 text-lg text-fg-primary" data-pilot="sent">
+        {t.sent[lang]}
+      </p>
+    );
+  }
+
+  const label = "text-sm font-medium text-fg-primary";
+  return (
+    <form onSubmit={(e) => void submit(e)} className="flex max-w-measure flex-col gap-4" data-pilot="form">
+      <div>
+        <label htmlFor="pilot-name" className={label}>{t.name[lang]}</label>
+        <TextField id="pilot-name" multiline={false} required maxLength={MAX_FIELD} value={fields.name} onValueChange={set("name")} micT={micT} locale={locale} className="mt-1" />
+      </div>
+      <div>
+        <label htmlFor="pilot-organisation" className={label}>{t.organisation[lang]}</label>
+        <TextField id="pilot-organisation" multiline={false} required maxLength={MAX_FIELD} value={fields.organisation} onValueChange={set("organisation")} micT={micT} locale={locale} className="mt-1" />
+      </div>
+      <div>
+        <label htmlFor="pilot-role" className={label}>{t.role[lang]}</label>
+        <TextField id="pilot-role" multiline={false} maxLength={MAX_FIELD} value={fields.role} onValueChange={set("role")} micT={micT} locale={locale} className="mt-1" />
+      </div>
+      <div>
+        <label htmlFor="pilot-email" className={label}>{t.email[lang]}</label>
+        <input
+          id="pilot-email"
+          type="email"
+          required
+          autoComplete="email"
+          maxLength={MAX_FIELD}
+          value={fields.email}
+          onChange={(e) => set("email")(e.target.value)}
+          className="mt-1 block min-h-12 w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary focus:border-fg-primary focus:outline-none"
+        />
+      </div>
+      <div>
+        <label htmlFor="pilot-people" className={label}>{t.people[lang]}</label>
+        <TextField id="pilot-people" multiline={false} maxLength={MAX_FIELD} value={fields.people} onValueChange={set("people")} micT={micT} locale={locale} className="mt-1" />
+      </div>
+      <div>
+        <label htmlFor="pilot-message" className={label}>{t.message[lang]}</label>
+        <TextField id="pilot-message" maxLength={MAX_MESSAGE} value={fields.message} onValueChange={set("message")} micT={micT} locale={locale} className="mt-1" />
+      </div>
+      <div>
+        <button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90 disabled:opacity-60">
+          {state === "sending" ? t.sending[lang] : t.send[lang]}
+        </button>
+        {state === "failed" && (
+          <p role="status" className="mb-0 mt-3 text-sm text-fg-primary">
+            {t.failed[lang]} <a href={`mailto:${contact}`} className="text-link underline underline-offset-4">{contact}</a>
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}

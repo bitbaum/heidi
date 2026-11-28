@@ -117,7 +117,8 @@ export const rm: Dictionary = {
 
   home: {
     headline: "Chapir il tudestg svizzer. E lura scriver sco insatgi da qua.",
-    sub: "Per tut quels che san gia tudestg e na chapeschan tuttina nagut a maisa.",
+    sub: "Per tut quels che san tudestg e na chapeschan tuttina betg tge che vegn ditg a la lavur, tar il medi u en il chat da scola.",
+    forTeams: "Per chasas da tgira, ospitals e teams",
     dialectTitle: "Nus cumenzain cun Turitg",
     dialectBody:
       "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Oz sa Heidi propi bain il tudestg da Turitg, ed ella ta di quai pli gugent che far la finta da savair tut. Quai è er precis la raschun pertge che la controlla refusa furmas bernaisas: betg perquai che il bernais fiss fallà, mabain perquai che nus instruin en quest mument Turitg. Ulteriurs dialects vegnan — mintgin cun sias atgnas vuschs e sia atgna controlla.",
@@ -744,6 +745,7 @@ export const rm: Dictionary = {
     flowsLead: "Mintga lingia numna il lieu da memorisaziun, per che ti al possias controllar.",
     detail: {
       usageTotals: "Heidi dumbra quant savens ch'ina situaziun vegn cumenzada e terminada e quant savens ch'ina dumonda vegn respundida endretg u fallà, per meglierar ils exercizis. Memorisads vegnan in di, quai ch'è vegnì dumbrà ed in dumber. Nagin conto, nagina identificaziun, nagina adressa: duas persunas na sa laschan betg distinguer en quai.",
+      orgRequests: "Tgi che dumonda in pilot sin ina pagina per organisaziuns, trametta num, organisaziun, adressa d'e-mail e, sche giavischà, la rolla, il dumber approximativ da persunas ed in messadi. Quai vegn memorisà sin noss server e tramess a nus per e-mail, a nagin auter.",
       lineReviews: "Tgi che discurra tudestg da Turitg po controllar las frasas da las situaziuns. Memorisà vegn per frasa la resposta (correct, betg correct, betg segir), in'atgna formulaziun sch'ella è vegnida scritta, danunder ch'il dialect vegn sch'i è inditgà, ed in identificatur casual dal navigatur. Nagin conto, nagin num, nagina adressa. Sch'insatgi è vegnì sur ina colliaziun d'invit, vegn memorisà er ses code curt, per savair da tge invit ch'ina resposta deriva.",
       progressSync: "Mo cun in conto, e lura da l’entschatta: stadi dals exercizis, dumondas gia fatgas, plan da dumondas, seria e finamira da l’emna, pleds memorisads, situaziuns e profil (per tge che ti emprendas, tes tudestg, la difficultad). La pagina d’annunzia di quai avant ch’insatge vegn tramess. Tgi ch’era gia annunzià avant che quai è daventà il standard vegn dumandà ina giada. «Tegnair mo sin quest apparat» en tes sectur stizza la copia da quest apparat; cun il conto vegn tut stizzà.",
       languageInterest: "Adressa dad e-mail, lingua, la regiun sche ti l’has inditgada, la lingua da la pagina e la data. Mo per vesair tge lingua che nus construin sco proxima e per ta scriver ina giada cur ch’ella exista. Vegn stizzà cun tes conto, uschiglio cun in e-mail a nus.",
@@ -794,6 +796,7 @@ export const rm: Dictionary = {
       openChat: "Tgenina conversaziun era averta l'ultima giada",
       chatPrefs: "Sche ti vuls translatar u discurrer, e tge model che ti has tschernì",
       usageTotals: "Dumbraziuns anonimas",
+      orgRequests: "Dumondas da pilot dad organisaziuns",
       lineReviews: "Frasas controlladas",
       reviewReader: "Tes identificatur per controllar e las frasas che ti has gia respundì",
       dictation: "Dictar",

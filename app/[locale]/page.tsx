@@ -160,6 +160,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <span aria-hidden="true">↓</span>
           </a>
           <p className="mb-0 mt-3 text-sm text-fg-secondary">{t.trustLine}</p>
+          {/* The second door, for whoever buys for a team: one quiet link, so a
+              Heimleitung sent here does not have to scroll past the chat. */}
+          <p className="mb-0 mt-1 text-sm font-medium">
+            <Link href={href(locale, "organisations")} className="text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-orgs>
+              {t.forTeams} →
+            </Link>
+          </p>
           <p className="mb-0 mt-1 text-sm text-fg-secondary">
             <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className="underline underline-offset-4 hover:text-fg-primary">
               {dict.warmup.inviteTitle}

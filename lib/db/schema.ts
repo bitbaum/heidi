@@ -849,3 +849,21 @@ export const benchRuns = pgTable("bench_runs", {
   ranAt: timestamp("ran_at", { withTimezone: true }).primaryKey(),
   results: jsonb("results").notNull(),
 });
+
+/**
+ * A pilot asked for on a sector page (`/organisations/<sector>`): who, from
+ * where, how to reach them, and what they wrote. The owner reads them at
+ * `/api/owner/requests` and gets a mail for each when mail is set up.
+ */
+export const orgRequests = pgTable("org_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  sector: text("sector").notNull(),
+  locale: text("locale").notNull(),
+  name: text("name").notNull(),
+  organisation: text("organisation").notNull(),
+  role: text("role"),
+  email: text("email").notNull(),
+  people: text("people"),
+  message: text("message"),
+});

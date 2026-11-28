@@ -21,6 +21,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (15)
+
+- Organisations: every business type has its own page now, `/organisations/<sector>`, built from one template: the moment, what it costs, what Heidi does today, the situations from the pack that sector's people meet (care: all 14; hospitals, schools, language schools, relocation, employers: the ones that fit), a pilot shaped for that sector (small, free, a few weeks, a question answered together at the end), what we would have to learn from them, and a request form. Old `?sector=` links redirect.
+- Pilot requests (`POST /api/organisations/request`, table `org_requests`, migration 0025): name, organisation, address, and optionally role, rough size and a message; kept first, then mailed to the owner; listed at `/api/owner/requests`. Rate-limited, declared on the privacy page, erased with the account that has the same address.
+- Home: the line under the title widened to what the product covers («… bei der Arbeit, beim Arzt oder im Schulchat …»), and a second door under the button for organisations.
+
 ## 2026-11-28 (14)
 
 - Owner: the owner pages open only for a confirmed owner address, and nothing on the site could confirm one; `/api/owner/check` answered `address-not-confirmed` for the owner's own account. `/de/owner/confirm` sends the confirmation mail to the signed-in account's address, only when it is one of `OWNER_EMAILS` (404 for anybody else), and the check now names that page under `next`.
