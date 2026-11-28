@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { buildable } from "@/lib/domain/chat/build-own";
+import { BuildOwn } from "./build-own";
 import { setChatPrefs } from "./chat-prefs";
 import type { Answer } from "@/lib/domain/chat/types";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
@@ -81,6 +84,7 @@ export function AnswerView({
   explanation?: boolean;
 }) {
   const a = answer;
+  const [building, setBuilding] = useState(false);
   // The explanations are written in the reader's language, whatever the
   // field is called.
   const readerLang = locale ? LOCALE_TAGS[locale] : undefined;
@@ -147,9 +151,28 @@ export function AnswerView({
               from the explanation above it ONLY by colour, so a screen
               reader had no way to know it had changed language — and read
               Zurich German with the phonology of the interface locale. */}
-          <p lang={DISPLAY.tag} className="mt-1 text-lg leading-relaxed text-dialect">
-            {a.dialect}
-          </p>
+          {/* The learner's own sentence, to put back together: the line is
+              hidden while they do, or there is nothing to recall
+              (`build-own.ts`). Only on a line the check passed. */}
+          {building ? (
+            <BuildOwn line={a.dialect} t={t} onClose={() => setBuilding(false)} />
+          ) : (
+            <>
+              <p lang={DISPLAY.tag} className="mt-1 text-lg leading-relaxed text-dialect">
+                {a.dialect}
+              </p>
+              {buildable(a.dialect, a.dialectClean !== false) && (
+                <button
+                  type="button"
+                  data-build-own-open
+                  onClick={() => setBuilding(true)}
+                  className="mt-2 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+                >
+                  {t.buildOwn}
+                </button>
+              )}
+            </>
+          )}
           {/* A flagged line is MARKED, never dropped. The learner cannot audit
               this work, so drift has to stay visible rather than be tidied. */}
           {a.dialectClean === false && (
