@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (4)
+
+- Anonymous totals: Heidi now counts how often a situation is started and finished, how often a sitting is finished, how often each question is answered right, wrong or skipped, and how often «Selber bauen» is used. A day, a key from a closed list and a number (`usage_counts`): no account, no visitor id, no address. The privacy page says so in all seven languages; the owner's numbers show the totals of 28 days and the questions most often answered wrong.
+
 ## 2026-11-28 (3)
 
 - Situations, care scenes first: more lines get near-miss options (already / not yet, twice / three times, slept well / badly, the blue one / the red one, afternoon / morning). Measured: in the care scenes, questions with unrelated wrong options fell from 57 to 41 of 156. All 235 generated options were read; the kinds that broke German or gave themselves away were removed (kein → ein, heute/morgen/gestern, früher/später, einmal), leaving 128.

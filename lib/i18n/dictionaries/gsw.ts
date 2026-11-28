@@ -773,6 +773,7 @@ export const gsw: Dictionary = {
     flowsTitle: "Was wo liit",
     flowsLead: "Jedi Ziile nennt de Speicherort, damit du s sälber chasch nachepüefe.",
     detail: {
+      usageTotals: "D Heidi zellt, wie oft e Situation aagfange und fertig gmacht wird und wie oft e Frag richtig oder falsch beantwortet wird, damit d Üebige besser werded. Gspeicheret wird en Tag, was zellt worde isch und e Zahl. Kei Konto, kei Kännig, kei Adrässe: Zwei Persone laat sich drin nöd underscheide.",
       progressSync: "Nur mit Konto, dänn vo Aafang aa: Üebigsstand, scho gstellti Frage, Frageplan, Serie und Wucheziel, gmerkti Wörter, Situatione und Profil (für was du lernsch, dis Dütsch, d Schwierigkeit). D Aamäldesiite seit das, bevor öppis gschickt wird. Wer scho aagmäldet gsi isch, bevor das d Voriistellig worde isch, wird eimal gfröget. «Nur uf dem Grät bhalte» i dim Bereich löscht d Kopie vo dem Grät; mit em Konto wird alles glöscht.",
       languageInterest: "E-Mail-Adrässe, Sprach, wänn du wotsch d Region, d Sprach vo de Siite und s Datum. Nur zum gseh, weli Sprach mir als Nächschts boued, und zum dir eimal schriibe, wänn s sie git. Wird mit dim Konto glöscht, susch uf es Mail a ois.",
       pictures: "im Browser chlyner gmacht; gspeicheret wird nu d Aazahl",
@@ -820,6 +821,7 @@ export const gsw: Dictionary = {
       deviceConversations: "Gspräch i dem Browser",
       openChat: "Weles Gspräch zletscht offe gsii isch",
       chatPrefs: "Öb du übersetze oder rede wotsch, und weles Modell du gwählt häsch",
+      usageTotals: "Anonymi Zählige",
       dictation: "Diktiere",
       pictures: "Bilder",
       speakingTakes: "Schwätz-Ufnaame",

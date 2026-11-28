@@ -695,6 +695,7 @@ export const fr: Dictionary = {
     flowsTitle: "Ce qui est conservé, et où",
     flowsLead: "Chaque ligne nomme l'emplacement, pour que tu puisses le vérifier toi-même.",
     detail: {
+      usageTotals: "Heidi compte combien de fois une situation est commencée et terminée et combien de fois une question reçoit une bonne ou une mauvaise réponse, pour améliorer les exercices. Sont enregistrés un jour, ce qui a été compté et un nombre. Ni compte, ni identifiant, ni adresse : deux personnes ne s'y distinguent pas.",
       progressSync: "Seulement avec un compte, et alors dès le début : état des exercices, questions déjà posées, calendrier des questions, série et objectif hebdomadaire, mots gardés, situations et profil (pourquoi tu apprends, ton allemand, la difficulté). La page de connexion le dit avant tout envoi. Toute personne déjà connectée avant que cela devienne le réglage par défaut reçoit la question une fois. « Garder uniquement sur cet appareil », dans ton espace, supprime la copie de cet appareil ; supprimer le compte supprime tout.",
       languageInterest: "Adresse e-mail, langue, la région si tu l’as indiquée, la langue de la page et la date. Uniquement pour voir quelle langue nous construisons ensuite, et pour t’écrire une fois quand elle existe. Supprimé avec ton compte, sinon sur simple e-mail.",
       pictures: "réduite dans le navigateur ; seul un comptage est conservé",
@@ -742,6 +743,7 @@ export const fr: Dictionary = {
       deviceConversations: "Conversations dans ce navigateur",
       openChat: "Quelle conversation était ouverte en dernier",
       chatPrefs: "Si tu veux traduire ou discuter, et quel modèle tu as choisi",
+      usageTotals: "Compteurs anonymes",
       dictation: "Dictée",
       pictures: "Images",
       speakingTakes: "Enregistrements de parole",

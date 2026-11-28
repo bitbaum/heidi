@@ -85,7 +85,7 @@ describe("the owner's numbers", () => {
   test("what the server does not hold is said, not estimated", async () => {
     const n = await numbers(run, NOW);
     assert.deepEqual(n.notMeasurable, NOT_MEASURABLE);
-    for (const what of ["sittings", "takes", "listening lessons"]) assert.ok(NOT_MEASURABLE.some((m) => m.what.includes(what)), what);
+    for (const what of ["takes", "listening lessons"]) assert.ok(NOT_MEASURABLE.some((m) => m.what.includes(what)), what);
   });
 
   test("retention: who wrote again one and four weeks after their first week", async () => {
@@ -131,7 +131,7 @@ describe("the owner's numbers", () => {
   test("every statement only reads, and nothing new is written to count", async () => {
     statements.length = 0;
     await numbers(run, NOW);
-    assert.equal(statements.length, 13);
+    assert.equal(statements.length, 14);
     for (const sql of statements) assert.match(sql.trim(), /^select/i);
     for (const sql of statements) assert.doesNotMatch(sql, /\b(insert|update|delete)\b/i);
   });

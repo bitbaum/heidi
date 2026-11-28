@@ -758,6 +758,7 @@ export const de = {
     flowsTitle: "Was wo liegt",
     flowsLead: "Jede Zeile nennt den Speicherort, damit du es selbst nachprüfen kannst.",
     detail: {
+      usageTotals: "Heidi zählt, wie oft eine Situation begonnen und beendet wird und wie oft eine Frage richtig oder falsch beantwortet wird, damit die Übungen besser werden. Gespeichert wird ein Tag, was gezählt wurde und eine Zahl. Kein Konto, keine Kennung, keine Adresse: Zwei Personen lassen sich darin nicht unterscheiden.",
       progressSync: "Nur mit Konto, dann von Anfang an: Übungsstand, bereits gestellte Fragen, Fragenplan, Serie und Wochenziel, gemerkte Wörter, Situationen und Profil (wofür du lernst, dein Deutsch, die Schwierigkeit). Die Anmeldeseite sagt das, bevor etwas gesendet wird. Wer schon angemeldet war, bevor das die Voreinstellung wurde, wird einmal gefragt. «Nur auf diesem Gerät behalten» in deinem Bereich löscht die Kopie dieses Geräts; mit dem Konto wird alles gelöscht.",
       languageInterest: "E-Mail-Adresse, Sprache, auf Wunsch die Region, die Sprache der Seite und das Datum. Nur um zu sehen, welche Sprache wir als Nächstes bauen, und um dir einmal zu schreiben, wenn es sie gibt. Wird mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
       pictures: "im Browser verkleinert; gespeichert wird nur die Anzahl",
@@ -805,6 +806,7 @@ export const de = {
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",
       chatPrefs: "Ob du übersetzen oder reden willst, und welches Modell du gewählt hast",
+      usageTotals: "Anonyme Zählungen",
       dictation: "Diktieren",
       pictures: "Bilder",
       speakingTakes: "Sprechaufnahmen",
