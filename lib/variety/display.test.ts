@@ -132,6 +132,9 @@ test("the projection carries no English name for anything", () => {
       "areas",
       "bridgeTag",
       "capabilities",
+      // Words: a Standard German one the check caught live, and the Zurich
+      // form the repair put in. Forms, read the same in every language.
+      "caught",
       "correspondences",
       "dialectGroups",
       "endonym",

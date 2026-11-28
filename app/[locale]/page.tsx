@@ -9,16 +9,16 @@ import { LanguageMap } from "./_components/dialect/language-map";
 import { CorrespondenceFigure } from "./_components/dialect/correspondence-figure";
 import { Shell } from "./_components/shell/page-shell";
 import { Dashboard } from "./_components/dashboard/dashboard";
-import { SwissScene } from "./_components/home/swiss-scene";
 import { ProblemsSection } from "./_components/home/problems-section";
 import { WelcomeBack } from "./_components/home/welcome-back";
 import { situationKit } from "./_components/situations/situation-kit";
 import { Scene, SCENE_ACTION, leadParts } from "./_components/shared/scene";
 import { RowLink, RowList } from "./_components/shared/rows";
 import { SectionHeading } from "./_components/shared/section-heading";
-import { LanguagesSection } from "./_components/languages/languages-section";
 import { auth, authEnabled } from "@/lib/auth";
-import { ASSISTANT_NAME } from "@/lib/config/site";
+import { ASSISTANT_NAME, CONTACT_EMAIL } from "@/lib/config/site";
+import { DOMAINS } from "@/lib/situations/display";
+import { TrustSection } from "./_components/home/trust-section";
 
 /**
  * Dynamic, and EXPLICITLY so rather than by consequence.
@@ -100,11 +100,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const session = authEnabled ? await auth() : null;
   if (session?.actorId) return <Dashboard locale={locale} />;
 
-  const steps = [
-    { ...t.steps[0], href: href(locale, "situations"), n: "01" },
-    { ...t.steps[1], href: href(locale, "practice"), n: "02" },
-    { ...t.steps[2], href: href(locale, "chat"), n: "03" },
-  ];
+  // The care scenes, counted from the pack: the figure on the page is the figure in the product.
+  const care = DOMAINS.find((domain) => domain.id === "care");
+  const careLines = care?.scenes.reduce((sum, scene) => sum + scene.phrases.length, 0) ?? 0;
 
   // The headline is two sentences on purpose — understand, then write — but
   // they are not one heading. The first is the title. The second is the line
@@ -137,12 +135,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         position="35% 50%"
       >
         <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
+        {/* ONE BUTTON, AND IT IS THE CHAT. Until 2026-11-28 it was the warm-up
+            quiz; the plan for launch put the thing people come for first —
+            "paste the message you got, understand it, answer it" — and the
+            warm-up became the quiet line under it. */}
         <div data-first-visit>
-          <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className={SCENE_ACTION}>
-            {dict.warmup.inviteTitle}
-            <span aria-hidden="true">→</span>
-          </Link>
-          <p className="mb-0 mt-3 text-sm text-fg-muted">{dict.warmup.facts}</p>
+          <a href="#try" className={SCENE_ACTION}>
+            {t.ctaTry}
+            <span aria-hidden="true">↓</span>
+          </a>
+          <p className="mb-0 mt-3 text-sm text-fg-secondary">
+            <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className="underline underline-offset-4 hover:text-fg-primary">
+              {dict.warmup.inviteTitle}
+            </Link>{" "}
+            <span className="text-fg-muted">· {dict.warmup.facts}</span>
+          </p>
         </div>
       </Scene>
 
@@ -171,26 +178,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
 
-        {/* What it is FOR: concrete moments a reader recognises, each answered
-            by a page that exists today. Before the three ways in, because
-            "which way in" assumes you already know why you would come. */}
-        <ProblemsSection locale={locale} dict={dict} scales={["people"]} compact />
+        {/* WHY BELIEVE IT, straight after trying it: the checker between the
+            model and the reader, the people who read the lines, and the page
+            where the numbers are. This is the difference from asking a
+            general chatbot, and it was nowhere on this page. */}
+        <TrustSection locale={locale} t={t.trust} />
 
-        {/* The three ways in, beside the cow, so the page keeps its Swiss face. */}
-        <section className="reveal grid grid-cols-safe items-center gap-10 py-14 sm:py-24 lg:grid-cols-[1.2fr_1fr] lg:gap-16" aria-labelledby="steps">
-          <div className="min-w-0">
-            <SectionHeading id="steps" title={t.stepsTitle} />
-            <RowList ordered className="mt-8">
-              {steps.map((step) => (
-                <RowLink key={step.n} href={step.href} mark={step.n} title={step.title} body={step.body} meta={step.cta} />
-              ))}
-            </RowList>
-          </div>
-          {/* The mascot, small and lower down: the page opens with a photograph. */}
-          <div className="mx-auto w-full max-w-[15rem] lg:max-w-xs">
-            <SwissScene label={t.illustration} bubble={t.bubble} />
-          </div>
-        </section>
+        {/* What it is FOR: concrete moments a reader recognises, each answered
+            by a page that exists today. */}
+        <ProblemsSection locale={locale} dict={dict} scales={["people"]} compact />
 
         <section className="reveal py-14 sm:py-24" aria-labelledby="rules">
           <SectionHeading id="rules" title={t.correspondencesTitle} />
@@ -214,23 +210,38 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
 
-        {/* Where this is going, said as plainly as where it is: the languages
-            of the country, one available and the rest planned, no dates. */}
-        <LanguagesSection locale={locale} dict={dict} />
-
-        {/* For whoever teaches or employs the people this is for: a line and
-            a link, not a second filled button on the page. */}
-        <section className="flex flex-col gap-4 border-t border-border-subtle py-14 sm:flex-row sm:items-center sm:justify-between sm:py-20">
-          <div className="min-w-0">
-            <h2 className="font-heading text-xl font-semibold tracking-display text-fg-primary">{t.orgTitle}</h2>
-            <p className="mb-0 mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{t.orgBody}</p>
+        {/* FOR ORGANISATIONS, as a section and not a footnote: the care
+            scenes are the deepest content the product has, and the people
+            who buy for a care home will land here first. Numbers counted
+            from the pack. */}
+        <section className="reveal border-t border-border-subtle py-14 sm:py-24" aria-labelledby="orgs" data-home-orgs>
+          <div className="grid grid-cols-safe gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+            <div className="min-w-0">
+              <SectionHeading id="orgs" kicker={dict.nav.organisations} title={t.orgTitle} lead={dict.situations.domains.care.lead} />
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href={href(locale, "organisations")} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
+                  {t.orgCta} →
+                </Link>
+                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Heidi — ${t.orgTitle}`)}`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+                  {dict.organisations.talk}
+                </a>
+              </div>
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-5 p-0">
+              {[
+                { title: t.orgPoints.scenes.replace("{scenes}", String(care?.scenes.length ?? 0)).replace("{lines}", String(careLines)), body: t.orgPoints.scenesBody, href: href(locale, "situations") },
+                { title: t.orgPoints.team, body: t.orgPoints.teamBody, href: href(locale, "organisations") },
+                { title: t.orgPoints.review, body: t.orgPoints.reviewBody, href: `${href(locale, "situations")}/review` },
+              ].map((point) => (
+                <li key={point.title} className="min-w-0 border-l-2 border-border-strong pl-4">
+                  <Link href={point.href} className="font-heading text-lg font-semibold leading-snug text-fg-primary hover:text-accent">
+                    {point.title}
+                  </Link>
+                  <p className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">{point.body}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <Link
-            href={href(locale, "organisations")}
-            className="inline-flex min-h-12 shrink-0 items-center self-start rounded-control border border-border-strong px-6 font-medium text-fg-primary hover:bg-surface-raised sm:self-auto"
-          >
-            {t.orgCta} →
-          </Link>
         </section>
       </Shell>
     </div>
