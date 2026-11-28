@@ -26,7 +26,19 @@ export type Known = {
   scenes: ReadonlyMap<string, number>;
   /** Every question id of the pack. */
   items: ReadonlySet<string>;
+  /** The sector page ids (`lib/config/sectors.ts`), for `go:org:<sector>`. */
+  sectors: ReadonlySet<string>;
 };
+
+/**
+ * THE PATH A VISITOR TAKES, counted as steps with nothing about the visitor
+ * (`go:<step>`): the home page was opened, the chat was tried, it answered,
+ * the visitor asked again; an organisation page was read, a pilot asked for;
+ * a team invite was opened. Totals only, like every key here — they say how
+ * many got from one step to the next, which is the number a launch is judged
+ * by, and nothing about who.
+ */
+export const GO = ["home:view", "home:try", "home:answer", "home:more", "org:hub", "org:pilot", "join:view", "review:open"] as const;
 
 export const OUTCOMES = ["right", "wrong", "skipped"] as const;
 export const SCOPES = ["all", "scene", "topic", "other"] as const;
@@ -38,6 +50,11 @@ export const MAX_KEY = 160;
 export function usageKey(raw: unknown, known: Known): string | null {
   if (typeof raw !== "string" || raw.length === 0 || raw.length > MAX_KEY) return null;
   if (FIXED.has(raw)) return raw;
+  if (raw.startsWith("go:")) {
+    const step = raw.slice(3);
+    if ((GO as readonly string[]).includes(step)) return raw;
+    return step.startsWith("org:") && known.sectors.has(step.slice(4)) ? raw : null;
+  }
   const parts = raw.split(":");
   const [kind, verb] = parts;
   if (kind === "run" && (verb === "start" || verb === "end") && parts.length === 4) {

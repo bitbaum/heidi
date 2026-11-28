@@ -113,6 +113,7 @@ export default async function OwnerPage({
           {state.state === "unconfirmed" && sent && (
             <p className="max-w-measure text-fg-primary">Sent to {state.email}. Open the link in that mail; it brings you back here, and this page then lists everything.</p>
           )}
+          {state.state === "owner" && <Path />}
           {state.state === "owner" && (
             <ul className="m-0 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-owner-state="owner">
               {PLACES.map((place) => (
@@ -128,5 +129,41 @@ export default async function OwnerPage({
         </Section>
       </div>
     </Shell>
+  );
+}
+
+/** A visitor's path over the last 28 days (`go:<step>`), as the steps follow one another. */
+async function Path() {
+  const { run } = await import("@/lib/db/run");
+  const { usageTotals } = await import("@/lib/domain/usage/count");
+  const { SECTORS } = await import("@/lib/config/sectors");
+  const totals = await usageTotals(run, new Date()).catch(() => null);
+  if (!totals) return null;
+  const n = (step: string) => totals.path[step] ?? 0;
+  const rows: [string, number][] = [
+    ["Home page opened", n("home:view")],
+    ["Chat tried", n("home:try")],
+    ["Chat answered", n("home:answer")],
+    ["Asked again", n("home:more")],
+    ["Organisations page", n("org:hub")],
+    ...SECTORS.map((sector): [string, number] => [`  ${sector.name.en}`, n(`org:${sector.id}`)]),
+    ["Pilot requested", n("org:pilot")],
+    ["Team invite opened", n("join:view")],
+    ["Review page opened", n("review:open")],
+  ];
+  return (
+    <div className="mb-8" data-owner-path>
+      <h2 className="kicker">Last {totals.days} days</h2>
+      <table className="mt-2 w-full max-w-measure text-sm">
+        <tbody>
+          {rows.map(([label, value]) => (
+            <tr key={label} className="border-b border-border-subtle">
+              <td className="whitespace-pre py-1.5 pr-4 text-fg-secondary">{label}</td>
+              <td className="py-1.5 text-right font-mono text-fg-primary">{value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

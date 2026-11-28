@@ -6,6 +6,8 @@ import { useClientValue } from "@/lib/browser/store";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import Link from "next/link";
+import { renderSVG } from "uqr";
 
 /**
  * The invite link, for the organiser only.
@@ -99,6 +101,27 @@ export function InvitePanel({
           {copied ? t.copied : t.copyLink}
         </button>
       </div>
+
+      {/* THE QR CODE AND THE POSTER. A care home puts Heidi in the staff
+          room, not in an email: a printed code next to the rota is how a
+          shift finds it. Same link, so rotating it retires the poster too. */}
+      {link && (
+        <div className="mt-5 flex flex-wrap items-end gap-5" data-invite-qr>
+          <div
+            role="img"
+            aria-label={t.qrAlt}
+            className="h-36 w-36 shrink-0 rounded-control border border-border-subtle bg-white p-2 [&_svg]:h-full [&_svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: renderSVG(link, { border: 1, ecc: "M" }) }}
+          />
+          <Link
+            href={href(locale, `join/${token}/poster`)}
+            prefetch={false}
+            className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised"
+          >
+            {t.poster} →
+          </Link>
+        </div>
+      )}
 
       <div className="mt-4 border-t border-border-subtle pt-4">
         <button

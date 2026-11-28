@@ -2,6 +2,7 @@ import { dbConfigured } from "../../../lib/db/index.ts";
 import { run } from "../../../lib/db/run.ts";
 import { allow, usage as usageLimit } from "../../../lib/domain/limits.ts";
 import { PACK_ITEMS } from "../../../lib/domain/practice/published.ts";
+import { SECTORS } from "../../../lib/config/sectors.ts";
 import { RUN_SCENES } from "../../../lib/domain/situations/scenes.ts";
 import { countUsage } from "../../../lib/domain/usage/count.ts";
 import { usageKey, type Known } from "../../../lib/domain/usage/keys.ts";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 const KNOWN: Known = {
   scenes: new Map(RUN_SCENES.map((scene) => [scene.id, scene.parts.length])),
   items: new Set(PACK_ITEMS.map((item) => item.id)),
+  sectors: new Set(SECTORS.map((sector) => sector.id)),
 };
 
 /**

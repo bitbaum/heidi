@@ -21,6 +21,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (17)
+
+- Teams: the invite panel shows the invite as a QR code, and «Plakat zum Aushängen» opens a printable poster for the staff room — the team's name, its focus, three steps and the code; on paper only the sheet prints. Rotating the link retires the poster.
+- The visitor's path is counted, as anonymous totals like the rest (`go:<step>`): home page opened, chat tried, answered, asked again; the organisations page and each sector page; a pilot requested; a team invite opened; the review page opened. `/owner` shows the last 28 days as a list; the privacy page says so in every language.
+- Content grows without the pages going stale: the care page lists every care scene the pack has (a new one appears by itself, with a test).
+
 ## 2026-11-28 (16)
 
 - Owner: `/owner` is the owner's one door and never answers 404. It says where the caller stands (signed out, signed in with another address and that account's id, owner address not yet confirmed, owner) and the one next step — sign in, send the confirmation mail, or the list of every owner page. `/owner/confirm` sent the owner to a 404 because `/api/owner/check` reported `address-not-confirmed` before asking whether the address was the owner's at all; the check now asks that first, and both point at `/owner`.

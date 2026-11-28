@@ -118,7 +118,7 @@ export async function numbers(run: Run, now: Date = new Date()): Promise<Numbers
   // The newest table: until its migration and its grant are in place, the
   // other numbers must still be readable. Empty totals say "nothing counted".
   const usage = await usageTotals(run, now).catch(
-    (): UsageTotals => ({ days: 28, runs: [], sittings: { started: 0, finished: 0 }, ownSentence: { opened: 0, right: 0, wrong: 0 }, turnsWritten: 0, hardest: [] }),
+    (): UsageTotals => ({ days: 28, runs: [], sittings: { started: 0, finished: 0 }, ownSentence: { opened: 0, right: 0, wrong: 0 }, turnsWritten: 0, hardest: [], path: {} }),
   );
   const interest = await run(
     // Confirmed wishes only (double opt-in): an address somebody typed and

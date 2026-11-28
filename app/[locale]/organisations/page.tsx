@@ -10,6 +10,7 @@ import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { ProblemsSection } from "../_components/home/problems-section";
 import { pageMetadata } from "@/lib/config/seo";
+import { CountView } from "../_components/shared/count-view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -102,6 +103,7 @@ export default async function OrganisationsPage({
 
   return (
     <Shell>
+      <CountView step="org:hub" />
       <PageHeader eyebrow={dict.nav.organisations} title={t.title} lead={t.lead} />
 
       {/* The sector argument is German and English, for the reason

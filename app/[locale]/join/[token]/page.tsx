@@ -9,6 +9,7 @@ import { looksLikeToken } from "@/lib/domain/groups/invite";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { JoinButton } from "../../_components/groups/join-button";
 import { pageMetadata } from "@/lib/config/seo";
+import { CountView } from "../../_components/shared/count-view";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,7 @@ export default async function JoinPage({
 
   return (
     <Shell>
+      <CountView step="join:view" />
       <PageHeader eyebrow={t.title} title={t.joinTitle} lead={t.lead} />
       <Section>
         {session?.actorId ? (

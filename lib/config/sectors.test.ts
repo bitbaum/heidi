@@ -101,3 +101,9 @@ test("every sector names situations that exist, and a pilot in both languages", 
     }
   }
 });
+
+test("the care page lists every care scene the pack has, so new ones appear by themselves", async () => {
+  const { SITUATIONS } = await import("../situations/active.ts");
+  const care = SITUATIONS.find((pack) => pack.id === "care")?.situations.map((scene) => scene.id) ?? [];
+  assert.deepEqual(SECTORS.find((sector) => sector.id === "care")?.scenes, care);
+});
