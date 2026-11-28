@@ -21,6 +21,16 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (2)
+
+- Situations: a right answer moves on by itself after a beat, as it always did in a sitting; touching the answer holds it. One implementation for both (`useAnswered`).
+- Situations: a heard line is now asked through the one word a German reader does not get for free («Was heisst "nöd" hier?», four meanings, the word underlined in its sentence), each word once per run, and never a word read off its cognate («scho»). 256 of 491 first-run questions are word questions.
+- Where three meanings are offered, the wrong ones are near misses where the sentence allows it: the negation taken out, the day moved, the number changed («Am Sonntag wird gewaschen.» beside «Am Sonntag wird nicht gewaschen.»).
+- «Stimmt das?» is the last resort (7 of 491): a true claim was the German read back and a false one another line of the scene, both answered unread. After a true claim the German is no longer printed a second time.
+- Chat: a question about practising, listening, grammar or the price is matched to its page (`pagesFor`), ready for the answer row.
+- Exercises: a review comes back in another form. A learner practising daily met the identical question again and again (simulated: 52 different questions in 96); now the word or line that is due is asked as a different kind of exercise where the pack has one (83 in 96), and its answer moves the same schedule.
+- New questions prefer a word, line or rule not met yet over another form of one already met.
+
 ## 2026-11-28
 
 - `/api/owner/check` tells the person asking, about themselves, why the owner pages do or do not open: not signed in, address not confirmed, or not the address named as owner. It never says who the owner is.

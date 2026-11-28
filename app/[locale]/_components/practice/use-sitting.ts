@@ -9,7 +9,7 @@ import { inMode, sessionSize, type Mode } from "@/lib/domain/practice/mode";
 import { seeded } from "@/lib/domain/practice/random";
 import { restore, type Outcome, type SavedSession, type SittingPlan } from "@/lib/domain/practice/resume";
 import type { Scope } from "@/lib/domain/practice/scope";
-import { planSession } from "@/lib/domain/practice/session";
+import { subjectOf, planSession } from "@/lib/domain/practice/session";
 import { sittingKey } from "@/lib/domain/practice/sitting";
 import { answeredBefore, firstCount, nudgeAfter, swapLevel, swappableAhead, withMissed } from "@/lib/domain/practice/sitting-run";
 import type { PracticeItem } from "@/lib/domain/practice/types";
@@ -189,7 +189,13 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
     const firstAnswer = Boolean(answered) && !answeredBefore(outcomes, id);
     // Written as it happens rather than at the end: history, model, memory and
     // the day, by the rules in `record.ts` (the first answer only teaches).
-    if (answered) commitAnswer({ item: answered, outcome, first: firstAnswer, kind: "taught" });
+    if (answered) {
+      // The same subject's other forms, from what this sitting can draw on:
+      // a review asked in another form moves the card that was due.
+      const subject = subjectOf(answered);
+      const siblings = subject.startsWith("item:") ? [] : [...packItems, ...beyondItems].filter((item) => subjectOf(item) === subject);
+      commitAnswer({ item: answered, outcome, first: firstAnswer, kind: "taught" }, new Date(), siblings);
+    }
 
     setOutcomes((previous) => [...previous, { id, outcome }]);
 

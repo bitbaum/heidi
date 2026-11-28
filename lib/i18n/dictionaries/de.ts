@@ -2839,6 +2839,7 @@ export const de = {
       title: "Zuhören",
       progress: "Satz {n} von {total}",
       question: "Was ist gemeint?",
+      word: "Was heisst «{word}» hier?",
       verify: "Stimmt das?",
       claim: "Behauptung",
       yes: "Stimmt",

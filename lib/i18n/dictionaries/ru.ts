@@ -2629,6 +2629,7 @@ export const ru: Dictionary = {
       title: "Слушать",
       progress: "Фраза {n} из {total}",
       question: "Что имеется в виду?",
+      word: "Что здесь значит «{word}»?",
       verify: "Это верно?",
       claim: "Утверждение",
       yes: "Верно",

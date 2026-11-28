@@ -130,6 +130,11 @@ export type Plan = {
   beyond: string[];
   /** Ids asked before their day, because the caller asked for that (`rest: "fill"`). */
   early: string[];
+  /**
+   * For a review asked in another form: the seated question's id to the id of
+   * the question whose card was due. A review asked as itself is not listed.
+   */
+  reviewOf: Record<string, string>;
   /** Questions of the scope never answered and not in this sitting: what is left to meet. */
   left: number;
   /** Due questions that found no seat this time. They lead the next sitting. */
@@ -246,6 +251,11 @@ export function planSession({
   const seenAt = new Map(seen.map((id, i) => [id, i]));
   const freshness = (item: PracticeItem) => (seenAt.has(item.id) ? seenAt.get(item.id)! : -1);
   const recent = new Set(seen.slice(-RECENT_SITTINGS * size));
+  // Subjects this learner has met: anything with a card, or shown lately.
+  const touched = new Set<string>();
+  for (const item of [...items, ...outside]) {
+    if (memory[item.id] !== undefined || seenAt.has(item.id)) touched.add(subjectOf(item));
+  }
 
   /**
    * Pressure first, then recency — and the order of those two is the whole of
@@ -314,6 +324,10 @@ export function planSession({
     // On the level aimed at before off it (`levelCost`).
     const levelGap = levelCost(a, target) - levelCost(b, target);
     if (levelGap !== 0) return levelGap;
+    // A subject not met yet before one already met (`touched`): with fifteen
+    // forms per word, the next new question was often the same word again.
+    const metGap = (touched.has(subjectOf(a)) ? 1 : 0) - (touched.has(subjectOf(b)) ? 1 : 0);
+    if (metGap !== 0) return metGap;
     // Whatever has been asked least recently. Never-seen items (-1) come before
     // anything seen, oldest-seen before newest.
     const freshGap = freshness(a) - freshness(b);
@@ -351,8 +365,46 @@ export function planSession({
 
   const dueRecalls = newOnly ? [] : candidates.filter(isDueRecall).sort(rank);
   const others = candidates.filter((item) => !isDueRecall(item));
-  const reviews = bucketsOf(newOnly ? [] : others.filter((item) => stateOf(item) === "due"));
-  const fresh = bucketsOf(others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "new"));
+  /**
+   * A REVIEW COMES BACK IN ANOTHER FORM.
+   *
+   * Simulated on 2026-11-28, a learner who practised daily and got everything
+   * right met 52 different questions in 96: half of every sitting was the
+   * identical question again, same form, same four options. Reported in the
+   * owner's words as "the same shit over and over". The pack has 1,498
+   * subjects asked in up to fifteen forms, so the repeat was a choice.
+   *
+   * What is due is the SUBJECT (a word, a line, a rule). So where the scope
+   * has a question about the same subject in a different form that has never
+   * been answered, that one takes the review's seat: the word comes back on
+   * its day, as a gap instead of a choice. Its answer is written to the card
+   * that was due (`recordAnswer`, "stand-in"), so the schedule does not fork.
+   * With no such sibling the question itself is asked, as before.
+   */
+  const dueNow = newOnly ? [] : others.filter((item) => stateOf(item) === "due").sort(rank);
+  const freshNow = others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "new");
+  const standIn = new Map<string, PracticeItem>();
+  const taken = new Set<string>();
+  {
+    const bySubject = new Map<string, PracticeItem[]>();
+    for (const item of freshNow) {
+      const subject = subjectOf(item);
+      if (subject.startsWith("item:")) continue;
+      const list = bySubject.get(subject) ?? [];
+      list.push(item);
+      bySubject.set(subject, list);
+    }
+    for (const due of dueNow) {
+      const sibling = (bySubject.get(subjectOf(due)) ?? [])
+        .filter((item) => item.kind !== due.kind && !taken.has(item.id))
+        .sort(rank)[0];
+      if (!sibling) continue;
+      standIn.set(due.id, sibling);
+      taken.add(sibling.id);
+    }
+  }
+  const reviews = bucketsOf(dueNow.map((item) => standIn.get(item.id) ?? item));
+  const fresh = bucketsOf(freshNow.filter((item) => !taken.has(item.id)));
   const adjacent = bucketsOf(others.filter((item) => isOutside.has(item.id) && stateOf(item) === "new"));
   const resting = bucketsOf(
     rest === "fill" && !newOnly ? others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "resting") : [],
@@ -487,6 +539,9 @@ export function planSession({
   return {
     items: interleave(picked),
     ...why,
+    reviewOf: Object.fromEntries(
+      [...standIn.entries()].filter(([, seated]) => why.due.includes(seated.id)).map(([due, seated]) => [seated.id, due]),
+    ),
     left: freshInScope - why.fresh.length,
     waiting: count(reviews) + Math.max(0, dueRecalls.length - size),
     target,
