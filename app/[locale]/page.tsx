@@ -5,7 +5,6 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { Chat } from "./_components/home/chat";
-import { LanguageMap } from "./_components/dialect/language-map";
 import { CorrespondenceFigure } from "./_components/dialect/correspondence-figure";
 import { Shell } from "./_components/shell/page-shell";
 import { Dashboard } from "./_components/dashboard/dashboard";
@@ -108,6 +107,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   // they are not one heading. The first is the title. The second is the line
   // under it. Joined, the title wrapped into a paragraph and nothing to press
   // sat next to it.
+  // The first sentence is the title. The line under it says WHO this is for —
+  // the audience and the pain — which experts reviewing the page on
+  // 2026-11-28 judged stronger than the promise "Dann schreiben wie jemand
+  // von hier", which moved down to where writing is offered.
   const [headline, subheadline] = leadParts(t.headline);
 
   return (
@@ -131,7 +134,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         // The variety alone: the whole eyebrow ran to two lines on a phone.
         kicker={t.eyebrow.split(" · ")[0]}
         title={headline}
-        lead={subheadline || undefined}
+        lead={t.sub}
         position="35% 50%"
       >
         <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
@@ -140,15 +143,27 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             "paste the message you got, understand it, answer it" — and the
             warm-up became the quiet line under it. */}
         <div data-first-visit>
+          {/* SHOW, THEN ASK. The transformation itself, in the first screen: a
+              real message somebody gets, and what it means. The line is the
+              pack's showcase, so it is a line the product teaches. */}
+          {DISPLAY.showcase && (
+            <div className="mb-5 max-w-md rounded-control border border-border-subtle bg-surface-page/90 px-4 py-3 backdrop-blur-sm" data-hero-demo>
+              <p className="kicker mb-1">{t.demo.got}</p>
+              <p lang={DISPLAY.tag} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{DISPLAY.showcase.line}»</p>
+              <p className="mb-0 mt-1 text-base leading-snug text-fg-primary">
+                <span className="text-fg-muted">{t.demo.means}</span> {t.demo.meaning}
+              </p>
+            </div>
+          )}
           <a href="#try" className={SCENE_ACTION}>
             {t.ctaTry}
             <span aria-hidden="true">↓</span>
           </a>
-          <p className="mb-0 mt-3 text-sm text-fg-secondary">
+          <p className="mb-0 mt-3 text-sm text-fg-secondary">{t.trustLine}</p>
+          <p className="mb-0 mt-1 text-sm text-fg-secondary">
             <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className="underline underline-offset-4 hover:text-fg-primary">
               {dict.warmup.inviteTitle}
-            </Link>{" "}
-            <span className="text-fg-muted">· {dict.warmup.facts}</span>
+            </Link>
           </p>
         </div>
       </Scene>
@@ -165,7 +180,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <Chat locale={locale} dict={dict} dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }} />
           </div>
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-            <p className="mb-0 max-w-[28ch] font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary sm:text-3xl">{t.sub}</p>
+            <p className="mb-0 max-w-[28ch] font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary sm:text-3xl">{subheadline}</p>
+            <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.then}</p>
             <RowList className="mt-8 max-w-measure">
               {/* The other ways in, quietly: the scene above has the one button. */}
               <RowLink href={href(locale, "situations")} title={t.ctaSituations} />
@@ -186,27 +202,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
         {/* What it is FOR: concrete moments a reader recognises, each answered
             by a page that exists today. */}
-        <ProblemsSection locale={locale} dict={dict} scales={["people"]} compact />
+        <ProblemsSection locale={locale} dict={dict} scales={["people"]} compact limit={3} />
 
         <section className="reveal py-14 sm:py-24" aria-labelledby="rules">
           <SectionHeading id="rules" title={t.correspondencesTitle} />
           <div className="mt-8">
             <CorrespondenceFigure />
-          </div>
-        </section>
-
-        <section className="reveal py-14 sm:py-24" aria-labelledby="dialect">
-          <div className="grid grid-cols-safe gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
-            <div className="min-w-0">
-              <SectionHeading id="dialect" title={t.dialectTitle} lead={t.dialectLead} />
-              <Link href={href(locale, "dialect")} className="mt-4 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
-                {dict.nav.dialect} →
-              </Link>
-            </div>
-            {/* The same map the dialects page opens with: every area is a link. */}
-            <div className="min-w-0">
-              <LanguageMap locale={locale} t={dict.dialects.map} list={false} labels={false} />
-            </div>
           </div>
         </section>
 

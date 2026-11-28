@@ -140,6 +140,12 @@ export const de = {
     dialectLead: "Zürichdeutsch zuerst — und Heidi erkennt schon heute, woher eine Nachricht kommt.",
     orgTitle: "Für Pflegeheime, Spitäler und Arbeitgeber",
     orgCta: "Für Organisationen",
+    then: "Heidi erklärt dir jede Nachricht und schreibt deine Antwort so, wie man sie hier schreibt. Danach übst du die Sätze, bis du sie ohne Hilfe verstehst.",
+    demo: {
+      got: "Du bekommst",
+      means: "Heisst:",
+      meaning: "Kommst du heute Abend auch noch vorbei?",
+    },
     orgPoints: {
       scenes: "{scenes} Pflege-Situationen, {lines} Sätze",
       scenesBody: "Übergabe, Medikamentenrunde, Schmerzen, Visite, Angehörige am Telefon, Unruhe am Abend: was dort wirklich gesagt wird.",

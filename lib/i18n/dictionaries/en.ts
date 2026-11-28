@@ -115,6 +115,12 @@ export const en: Dictionary = {
     dialectLead: "Zurich German first — and Heidi can already tell where a message comes from.",
     orgTitle: "For care homes, hospitals and employers",
     orgCta: "For organisations",
+    then: "Heidi explains any message and writes your reply the way people here write it. Then you practise the lines until you understand them without help.",
+    demo: {
+      got: "You get",
+      means: "Means:",
+      meaning: "Are you coming over tonight too?",
+    },
     orgPoints: {
       scenes: "{scenes} care situations, {lines} lines",
       scenesBody: "Handover, the medication round, pain, the doctor's round, relatives on the phone, restlessness in the evening: what is really said there.",
