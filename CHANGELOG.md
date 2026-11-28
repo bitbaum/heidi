@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (9)
+
+- Home page, for the visitors the launch will bring: the one button on the opener is now the chat («Nachricht einfügen und verstehen»), with the two-minute warm-up as the quiet line under it. A new section says why the Zurich German can be trusted (the rule check between the model and the reader, with two words it caught live; native-speaker review; the public models page). Organisations get a real section with the care scenes counted from the pack (14 scenes, 298 lines), team groups and certificates, and the review. Removed: the three-steps list with the cow, and the list of planned languages.
+- Investor room: every figure recounted on 28 November 2026 (367 merged pull requests, 2382 tests in 256 files, 37 situations with 793 lines, 4006 questions), the live chat benchmark and zero model cost, zero lines read by a native speaker and zero paying users stated as such, a market section with Federal Statistical Office figures and links, and a "where it stands, plainly" section. Situation and line counts are now computed from the pack.
+- The source link pointed at github.com/bitbaum/heidi, which answers 404 to anybody signed out. It now points at the public mirror on git.orangecat.ch (Impressum and investor room).
+- Organisations, care homes: the offer named "six scenes, 120 lines"; it now counts the care scenes from the pack and says that the home's own people can check them.
+
 ## 2026-11-28 (8)
 
 - Situations, the other direction: «Wie sagt man das auf Züridütsch?» shows the German and three lines of the same scene; the answer is the line that says it. Every question about a heard line went dialect → German until now. It takes the place of most «Stimmt das?», whose false claim was another line's German. Nothing is made up: all options are the scene's own lines.
