@@ -1,7 +1,7 @@
 "use client";
 
 import { createBrowserStore, useBrowserStore } from "@/lib/browser/store";
-import { MAX_ORIGIN, VERDICTS, readReader, type Verdict } from "@/lib/domain/review/lines";
+import { MAX_ORIGIN, VERDICTS, readReader, readVia, type Verdict } from "@/lib/domain/review/lines";
 
 /**
  * What a native-speaker reader's browser remembers (`line_reviews` in the
@@ -14,6 +14,8 @@ import { MAX_ORIGIN, VERDICTS, readReader, type Verdict } from "@/lib/domain/rev
 export type ReviewState = {
   id: string;
   origin: string;
+  /** The invitation they first came through (`?via=`), kept across pages. */
+  via?: string;
   /** `<scene>:<line>` → what they said. */
   verdicts: Record<string, Verdict>;
 };
@@ -27,7 +29,8 @@ const store = createBrowserStore<ReviewState>("heidi.review.reader.v1", (raw) =>
     for (const [key, value] of Object.entries(parsed?.verdicts ?? {})) {
       if ((VERDICTS as readonly string[]).includes(value as string)) verdicts[key] = value as Verdict;
     }
-    return { id, origin: typeof parsed?.origin === "string" ? parsed.origin.slice(0, MAX_ORIGIN) : "", verdicts };
+    const via = readVia(parsed?.via);
+    return { id, origin: typeof parsed?.origin === "string" ? parsed.origin.slice(0, MAX_ORIGIN) : "", ...(via ? { via } : {}), verdicts };
   } catch {
     return null;
   }
@@ -45,6 +48,18 @@ export function readerState(): ReviewState {
   unsaved = fresh;
   store.write(fresh);
   return fresh;
+}
+
+/**
+ * Remember which invitation this reader came through. The FIRST one wins: a
+ * nurse invited by her home who later opens a friend's link is still the
+ * home's reader.
+ */
+export function noteVia(raw: unknown): void {
+  const via = readVia(raw);
+  if (!via) return;
+  const state = readerState();
+  if (!state.via) store.write({ ...state, via });
 }
 
 export function setOrigin(origin: string): void {

@@ -5,13 +5,14 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DOMAINS } from "@/lib/situations/display";
+import { Welcome } from "../../_components/review/welcome";
 import { ReviewedCount } from "../../_components/review/reviewed-count";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
   const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
-  return pageMetadata(raw, "situations/review", { title: dict.nativeReview.title, description: dict.nativeReview.lead, noindex: true });
+  return pageMetadata(raw, "situations/review", { title: dict.nativeReview.title, description: dict.nativeReview.shareText, noindex: true });
 }
 
 /**
@@ -31,8 +32,8 @@ export default async function ReviewIndexPage({ params }: { params: Promise<{ lo
 
   return (
     <Shell>
-      <PageHeader title={t.title} lead={t.lead} />
-      <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">{t.kept}</p>
+      <PageHeader title={t.title} />
+      <Welcome t={t} />
       {domains.map((domain) => {
         const words = dict.situations.domains[domain.id as keyof typeof dict.situations.domains];
         return (

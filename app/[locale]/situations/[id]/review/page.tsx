@@ -7,6 +7,7 @@ import { href } from "@/lib/i18n/routes";
 import { SCENES, sceneById } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { ReviewLines } from "../../../_components/review/review-lines";
+import { Welcome } from "../../../_components/review/welcome";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 
 export function generateStaticParams() {
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   const words = dict.situations.scenes[id as keyof typeof dict.situations.scenes];
   // Not for a search engine: it is a page somebody is sent a link to.
-  return pageMetadata(raw, `situations/${id}/review`, { title: `${dict.nativeReview.title} ${words?.title ?? ""}`.trim(), description: dict.nativeReview.lead, noindex: true });
+  return pageMetadata(raw, `situations/${id}/review`, { title: `${dict.nativeReview.title} ${words?.title ?? ""}`.trim(), description: dict.nativeReview.shareText, noindex: true });
 }
 
 /**
@@ -42,7 +43,7 @@ export default async function SceneReviewPage({ params }: { params: Promise<{ lo
   return (
     <Shell>
       <PageHeader eyebrow={dict.nativeReview.title} title={words.title} lead={words.scene} />
-      <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">{dict.nativeReview.kept}</p>
+      <Welcome t={dict.nativeReview} />
       <ReviewLines
         scene={scene.id}
         lines={scene.phrases.map((phrase, index) => ({
@@ -55,6 +56,7 @@ export default async function SceneReviewPage({ params }: { params: Promise<{ lo
         bridgeTag={DISPLAY.bridgeTag}
         nextHref={next ? `${base}/${next.id}/review` : undefined}
         indexHref={`${base}/review`}
+        sharePath={`${base}/review`}
         t={dict.nativeReview}
         micT={dict.chat}
         locale={locale}
