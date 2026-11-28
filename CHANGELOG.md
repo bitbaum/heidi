@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (11)
+
+- Home, second pass after an expert review of the first: the opener now shows a real message and its meaning («Chunnsch au no verbi hüt Aabig?» — the pack's showcase line), names who it is for under the title («Für alle, die Deutsch können und am Mittagstisch trotzdem nichts verstehen»), and says «Gratis, ohne Konto» under the button. «Dann schreiben wie jemand von hier» now opens the chat section with one sentence on what follows. Three moments instead of six; the dialect map left the home page (it has its own).
+
 ## 2026-11-28 (10)
 
 - Daily chat benchmark (`lib/domain/bench`): every night at 03:00 UTC, riding on the hourly reminder sweep, eight fixed messages go through the real chat turn; the five texts meant to be said in Zurich German also go to the same free models with nothing but "translate this". Both outputs face the same rule check. Kept in `bench_runs` (migration 0024).
