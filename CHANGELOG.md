@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-11-28
 
+- `/api/owner/check` tells the person asking, about themselves, why the owner pages do or do not open: not signed in, address not confirmed, or not the address named as owner. It never says who the owner is.
 - Measured live: 8 of 8 benchmark messages answered, five translations in a row in about a second each on one model (the compact Translate prompt).
 - House forms the dialect check lets through are now put right in the finished line without asking a model again: «het» → «hät», «nid» → «nöd», and two new ones seen live, «dr» → «de» and «möglech» → «mögli». Heidi's own Swiss German copy had one («weiss dr Server»), fixed.
 
