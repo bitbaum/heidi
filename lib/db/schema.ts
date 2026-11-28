@@ -794,3 +794,41 @@ export const usageCounts = pgTable(
   },
   (t) => [primaryKey({ columns: [t.day, t.key] })],
 );
+
+/**
+ * What a native speaker said about a line of a situation.
+ *
+ * WHY. On 2026-11-28 none of the 793 lines of the situations had been read
+ * by anybody who speaks the variety, and the pages say so. That is the first
+ * thing a care home's own staff would notice. A reader goes through a scene
+ * line by line and says "that is how we say it", "not like this" (with how
+ * they would say it) or "not sure"; the owner reads the verdicts and corrects
+ * the pack, and only then is a line marked reviewed (`Provenance`).
+ *
+ * NO ACCOUNT. The reader is a nurse who was sent a link; an account between
+ * her and the first line is the end of the review. `reader` is a random id
+ * her browser made up (`heidi.review.reader.v1`), which says only that two
+ * verdicts came from the same browser. One row per reader and line: a reader
+ * who changes their mind replaces their verdict.
+ *
+ * The line is stored AS IT WAS SHOWN, so a verdict on a line that has since
+ * been corrected is not mistaken for one on the new wording.
+ */
+export const lineReviews = pgTable(
+  "line_reviews",
+  {
+    reader: text("reader").notNull(),
+    scene: text("scene").notNull(),
+    line: integer("line").notNull(),
+    /** `ok` | `wrong` | `unsure`. */
+    verdict: text("verdict").notNull(),
+    /** How the reader would say it; only with `wrong` or `unsure`. */
+    suggestion: text("suggestion"),
+    /** Where the reader's own dialect is from, in their words, if they said. */
+    origin: text("origin"),
+    /** The line as the reader saw it. */
+    shown: text("shown").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
+);

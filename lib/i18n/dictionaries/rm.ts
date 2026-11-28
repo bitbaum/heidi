@@ -712,6 +712,7 @@ export const rm: Dictionary = {
     flowsLead: "Mintga lingia numna il lieu da memorisaziun, per che ti al possias controllar.",
     detail: {
       usageTotals: "Heidi dumbra quant savens ch'ina situaziun vegn cumenzada e terminada e quant savens ch'ina dumonda vegn respundida endretg u fallà, per meglierar ils exercizis. Memorisads vegnan in di, quai ch'è vegnì dumbrà ed in dumber. Nagin conto, nagina identificaziun, nagina adressa: duas persunas na sa laschan betg distinguer en quai.",
+      lineReviews: "Tgi che discurra tudestg da Turitg po controllar las frasas da las situaziuns. Memorisà vegn per frasa la resposta (correct, betg correct, betg segir), in'atgna formulaziun sch'ella è vegnida scritta, danunder ch'il dialect vegn sch'i è inditgà, ed in identificatur casual dal navigatur. Nagin conto, nagin num, nagina adressa.",
       progressSync: "Mo cun in conto, e lura da l’entschatta: stadi dals exercizis, dumondas gia fatgas, plan da dumondas, seria e finamira da l’emna, pleds memorisads, situaziuns e profil (per tge che ti emprendas, tes tudestg, la difficultad). La pagina d’annunzia di quai avant ch’insatge vegn tramess. Tgi ch’era gia annunzià avant che quai è daventà il standard vegn dumandà ina giada. «Tegnair mo sin quest apparat» en tes sectur stizza la copia da quest apparat; cun il conto vegn tut stizzà.",
       languageInterest: "Adressa dad e-mail, lingua, la regiun sche ti l’has inditgada, la lingua da la pagina e la data. Mo per vesair tge lingua che nus construin sco proxima e per ta scriver ina giada cur ch’ella exista. Vegn stizzà cun tes conto, uschiglio cun in e-mail a nus.",
       pictures: "rimpitschentada en il browser; mo in dumber vegn memorisà",
@@ -760,6 +761,8 @@ export const rm: Dictionary = {
       openChat: "Tgenina conversaziun era averta l'ultima giada",
       chatPrefs: "Sche ti vuls translatar u discurrer, e tge model che ti has tschernì",
       usageTotals: "Dumbraziuns anonimas",
+      lineReviews: "Frasas controlladas",
+      reviewReader: "Tes identificatur per controllar e las frasas che ti has gia respundì",
       dictation: "Dictar",
       pictures: "Maletgs",
       speakingTakes: "Registraziuns da discurs",
@@ -2623,6 +2626,31 @@ export const rm: Dictionary = {
     },
   },
 
+  /** A native speaker reading the situations line by line (`line_reviews`). */
+  nativeReview: {
+    title: "Din ins quai uschia?",
+    lead: "Ti discurras tudestg da Turitg? Lura legia questas frasas e di a nus, sch'ins di propi uschia. Ina situaziun dura circa diesch minutas. Tscherna ina che ti enconuschas da tia vita u da tia lavur.",
+    kept: "I na dovra nagin conto. Tias respostas van a las persunas che scrivan Heidi; ellas curregian suenter las frasas a maun. Memorisà vegn quai che ti respundas, cun in identificatur casual da quest navigatur, senza num.",
+    origin: "Danunder vegn tes dialect? (facultativ)",
+    originExample: "p. ex. Zürcher Oberland",
+    progress: "{done} da {total} frasas",
+    meant: "Senn:",
+    ok: "Uschia din ins",
+    wrong: "Betg uschia",
+    unsure: "Betg segir",
+    better: "Co schessas ti quai? (facultativ)",
+    send: "Trametter",
+    noted: "Grazia, quai è notà.",
+    failed: "Quai n'è betg arrivà. Tippa anc ina giada.",
+    done: "Legì tut las frasas. Grazia!",
+    doneLead: "Mintga resposta fa Heidi meglier per las persunas che emprendan cun ella.",
+    next: "Proxima situaziun",
+    all: "Tut las situaziuns per controllar",
+    invite: "Ti discurras tudestg da Turitg? Controllescha questas frasas.",
+    orgTitle: "Tias atgnas persunas controlleschan",
+    orgBody: "Tgi che discurra en tes team tudestg da Turitg po controllar mintga situaziun frasa per frasa: in tip per frasa, senza conto, circa diesch minutas per situaziun. Quai ch'è fallà curregin nus, e la situaziun di suenter avertamain quantas da sias frasas èn controlladas.",
+    orgLink: "Controllar las frasas",
+  },
   situationRun: {
     brief: {
       lines: "{n} frasas",

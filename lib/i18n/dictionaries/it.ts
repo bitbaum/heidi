@@ -696,6 +696,7 @@ export const it: Dictionary = {
     flowsLead: "Ogni riga indica il luogo di memorizzazione, così puoi verificarlo da te.",
     detail: {
       usageTotals: "Heidi conta quante volte una situazione viene iniziata e conclusa e quante volte una domanda riceve una risposta giusta o sbagliata, per migliorare gli esercizi. Vengono salvati un giorno, che cosa è stato contato e un numero. Nessun account, nessun identificativo, nessun indirizzo: due persone non vi si distinguono.",
+      lineReviews: "Chi parla lo zurighese può rileggere le frasi delle situazioni. Per ogni frase viene salvata la risposta (giusto, non giusto, non sicuro), una formulazione propria se è stata scritta, la provenienza del dialetto se è stata indicata, e un identificativo casuale del browser. Nessun account, nessun nome, nessun indirizzo.",
       progressSync: "Solo con un account, e allora fin dall’inizio: stato degli esercizi, domande già poste, calendario delle domande, serie e obiettivo settimanale, parole salvate, situazioni e profilo (perché stai imparando, il tuo tedesco, la difficoltà). La pagina di accesso lo dice prima che venga inviato qualcosa. A chi aveva già effettuato l’accesso prima che questa diventasse l’impostazione predefinita viene chiesto una volta. «Tieni solo su questo dispositivo», nella tua area, cancella la copia di questo dispositivo; cancellando l’account si cancella tutto.",
       languageInterest: "Indirizzo e-mail, lingua, la regione, se indicata, la lingua della pagina e la data. Solo per vedere quale lingua costruire dopo e per scriverti una volta quando esiste. Cancellato insieme al tuo account, altrimenti con una e-mail a noi.",
       pictures: "ridimensionata nel browser; viene salvato solo un conteggio",
@@ -744,6 +745,8 @@ export const it: Dictionary = {
       openChat: "Quale conversazione era aperta per ultima",
       chatPrefs: "Se vuoi tradurre o conversare, e quale modello hai scelto",
       usageTotals: "Conteggi anonimi",
+      lineReviews: "Frasi rilette",
+      reviewReader: "Il tuo identificativo per la rilettura e le frasi a cui hai già risposto",
       dictation: "Dettatura",
       pictures: "Immagini",
       speakingTakes: "Registrazioni parlate",
@@ -2607,6 +2610,31 @@ export const it: Dictionary = {
     },
   },
 
+  /** A native speaker reading the situations line by line (`line_reviews`). */
+  nativeReview: {
+    title: "Si dice così?",
+    lead: "Parli lo zurighese? Allora leggi queste frasi e dicci se si dice davvero così. Una situazione richiede circa dieci minuti. Scegline una che conosci dalla tua vita o dal tuo lavoro.",
+    kept: "Non serve un account. Le tue risposte vanno alle persone che scrivono Heidi; poi correggono le frasi a mano. Viene salvato ciò che rispondi, con un identificativo casuale di questo browser, senza nome.",
+    origin: "Di dov'è il tuo dialetto? (facoltativo)",
+    originExample: "p. es. Zürcher Oberland",
+    progress: "{done} frasi su {total}",
+    meant: "Significato:",
+    ok: "Si dice così",
+    wrong: "Non così",
+    unsure: "Non sono sicuro",
+    better: "Come lo diresti? (facoltativo)",
+    send: "Invia",
+    noted: "Grazie, annotato.",
+    failed: "Non è arrivato. Tocca di nuovo.",
+    done: "Tutte le frasi lette. Grazie!",
+    doneLead: "Ogni risposta rende Heidi migliore per chi la usa per imparare.",
+    next: "Situazione successiva",
+    all: "Tutte le situazioni da rileggere",
+    invite: "Parli lo zurighese? Rileggi queste frasi.",
+    orgTitle: "Le tue persone rileggono",
+    orgBody: "Chi nel tuo team parla lo zurighese può controllare ogni situazione frase per frase: un tocco per frase, senza account, circa dieci minuti per situazione. Ciò che è sbagliato lo correggiamo, e la situazione poi dice apertamente quante delle sue frasi sono state rilette.",
+    orgLink: "Rileggere le frasi",
+  },
   situationRun: {
     brief: {
       lines: "{n} frasi",

@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/config/seo";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { SCENES, sceneById } from "@/lib/situations/display";
+import { DISPLAY } from "@/lib/variety/display";
+import { ReviewLines } from "../../../_components/review/review-lines";
+import { PageHeader, Shell } from "../../../_components/shell/page-shell";
+
+export function generateStaticParams() {
+  return LOCALES.flatMap((locale) => SCENES.map((scene) => ({ locale, id: scene.id })));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
+  const { locale: raw, id } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const words = dict.situations.scenes[id as keyof typeof dict.situations.scenes];
+  // Not for a search engine: it is a page somebody is sent a link to.
+  return pageMetadata(raw, `situations/${id}/review`, { title: `${dict.nativeReview.title} ${words?.title ?? ""}`.trim(), description: dict.nativeReview.lead, noindex: true });
+}
+
+/**
+ * One scene, read by somebody who speaks the variety (`ReviewLines`).
+ *
+ * The lines in the order of the pack, each with what it is meant to say, so
+ * the reader judges the sentence against its meaning and not against a
+ * sentence they would rather have written.
+ */
+export default async function SceneReviewPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale: raw, id } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const scene = sceneById(id);
+  const words = scene ? dict.situations.scenes[scene.id as keyof typeof dict.situations.scenes] : undefined;
+  if (!scene || !words) notFound();
+
+  const next = SCENES[SCENES.indexOf(scene) + 1];
+  const base = href(locale, "situations");
+
+  return (
+    <Shell>
+      <PageHeader eyebrow={dict.nativeReview.title} title={words.title} lead={words.scene} />
+      <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">{dict.nativeReview.kept}</p>
+      <ReviewLines
+        scene={scene.id}
+        lines={scene.phrases.map((phrase, index) => ({
+          index,
+          target: phrase.target,
+          bridge: phrase.bridge,
+          says: phrase.direction === "hear" ? dict.situations.hear : dict.situations.say,
+        }))}
+        tag={DISPLAY.tag}
+        bridgeTag={DISPLAY.bridgeTag}
+        nextHref={next ? `${base}/${next.id}/review` : undefined}
+        indexHref={`${base}/review`}
+        t={dict.nativeReview}
+        micT={dict.chat}
+        locale={locale}
+      />
+    </Shell>
+  );
+}

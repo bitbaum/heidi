@@ -774,6 +774,7 @@ export const gsw: Dictionary = {
     flowsLead: "Jedi Ziile nennt de Speicherort, damit du s sälber chasch nachepüefe.",
     detail: {
       usageTotals: "D Heidi zellt, wie oft e Situation aagfange und fertig gmacht wird und wie oft e Frag richtig oder falsch beantwortet wird, damit d Üebige besser werded. Gspeicheret wird en Tag, was zellt worde isch und e Zahl. Kei Konto, kei Kännig, kei Adrässe: Zwei Persone laat sich drin nöd underscheide.",
+      lineReviews: "Wer Züridütsch redt, cha d Sätz vo de Situatione gägeläse. Gspeicheret wird pro Satz d Antwort (stimmt, stimmt nöd, nöd sicher), en eigene Vorschlag, wänn eine gschribe worde isch, vo wo de Dialäkt chunnt, wänn s aaggä isch, und e zuefälligi Kännig us em Browser. Kes Konto, kei Name, kei Adrässe.",
       progressSync: "Nur mit Konto, dänn vo Aafang aa: Üebigsstand, scho gstellti Frage, Frageplan, Serie und Wucheziel, gmerkti Wörter, Situatione und Profil (für was du lernsch, dis Dütsch, d Schwierigkeit). D Aamäldesiite seit das, bevor öppis gschickt wird. Wer scho aagmäldet gsi isch, bevor das d Voriistellig worde isch, wird eimal gfröget. «Nur uf dem Grät bhalte» i dim Bereich löscht d Kopie vo dem Grät; mit em Konto wird alles glöscht.",
       languageInterest: "E-Mail-Adrässe, Sprach, wänn du wotsch d Region, d Sprach vo de Siite und s Datum. Nur zum gseh, weli Sprach mir als Nächschts boued, und zum dir eimal schriibe, wänn s sie git. Wird mit dim Konto glöscht, susch uf es Mail a ois.",
       pictures: "im Browser chlyner gmacht; gspeicheret wird nu d Aazahl",
@@ -822,6 +823,8 @@ export const gsw: Dictionary = {
       openChat: "Weles Gspräch zletscht offe gsii isch",
       chatPrefs: "Öb du übersetze oder rede wotsch, und weles Modell du gwählt häsch",
       usageTotals: "Anonymi Zählige",
+      lineReviews: "Gägegläsni Sätz",
+      reviewReader: "Dini Kännig fürs Gägeläse und weli Sätz du scho beantwortet häsch",
       dictation: "Diktiere",
       pictures: "Bilder",
       speakingTakes: "Schwätz-Ufnaame",
@@ -2627,6 +2630,31 @@ export const gsw: Dictionary = {
     },
   },
 
+  /** A native speaker reading the situations line by line (`line_reviews`). */
+  nativeReview: {
+    title: "Seit me das eso?",
+    lead: "Du redsch Züridütsch? Dänn lies die Sätz und säg ois, öb me das würkli eso seit. Ei Situation gaht öppe zäh Minute. Nimm eini, wo du us dim eigene Alltag oder vo de Arbet kännsch.",
+    kept: "Es bruucht kes Konto. Dini Antworte gönd a d Lüüt, wo Heidi schriibed; si korrigiered d Sätz nachher vo Hand. Gspeicheret wird, was du antwortisch, mit ere zuefällige Kännig us dem Browser, ohni Name.",
+    origin: "Vo wo chunnt din Dialäkt? (freiwillig)",
+    originExample: "z. B. Zürcher Oberland",
+    progress: "{done} vo {total} Sätz",
+    meant: "Gmeint:",
+    ok: "So seit me s",
+    wrong: "So nöd",
+    unsure: "Bi nöd sicher",
+    better: "Wie würdsch du s säge? (freiwillig)",
+    send: "Schicke",
+    noted: "Merci, isch notiert.",
+    failed: "Das isch nöd aacho. Tipp namal.",
+    done: "Ali Sätz gläse. Merci!",
+    doneLead: "Jedi Antwort macht Heidi besser für d Lüüt, wo demit lerned.",
+    next: "Nächschti Situation",
+    all: "Ali Situatione zum Gägeläse",
+    invite: "Du redsch Züridütsch? Lies die Sätz gäge.",
+    orgTitle: "Dini eigene Lüüt läsed gäge",
+    orgBody: "Wer i dim Team Züridütsch redt, cha jedi Situation Satz für Satz prüefe: ein Tipp pro Satz, ohni Konto, öppe zäh Minute pro Situation. Was nöd stimmt, korrigiered mir, und d Situation seit nachher offe, wie vil Sätz gägegläse sind.",
+    orgLink: "Sätz gägeläse",
+  },
   situationRun: {
     brief: {
       lines: "{n} Sätz",

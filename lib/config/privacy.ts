@@ -542,6 +542,27 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   /**
+   * A native speaker's reading of the situations (`line_reviews`): a verdict
+   * per line, a wording of their own, where their dialect is from if they
+   * said, under a random id their browser made up. No account.
+   */
+  {
+    id: "lineReviews",
+    place: "server",
+    where: "line_reviews · /api/review",
+    leavesDevice: true,
+    recipients: [],
+  },
+  /** That random id, and which lines this browser has already answered. */
+  {
+    id: "reviewReader",
+    place: "device",
+    where: "localStorage · heidi.review.reader.v1",
+    // The id rides with each verdict; the list of answered lines stays.
+    leavesDevice: true,
+    recipients: [],
+  },
+  /**
    * Translate or talk, and the free model picked in the chat. Both ride with
    * each message to /api/chat — as words, not as anything about the reader —
    * so the store itself never leaves the device.

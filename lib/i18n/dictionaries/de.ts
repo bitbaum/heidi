@@ -759,6 +759,7 @@ export const de = {
     flowsLead: "Jede Zeile nennt den Speicherort, damit du es selbst nachprüfen kannst.",
     detail: {
       usageTotals: "Heidi zählt, wie oft eine Situation begonnen und beendet wird und wie oft eine Frage richtig oder falsch beantwortet wird, damit die Übungen besser werden. Gespeichert wird ein Tag, was gezählt wurde und eine Zahl. Kein Konto, keine Kennung, keine Adresse: Zwei Personen lassen sich darin nicht unterscheiden.",
+      lineReviews: "Wer Zürichdeutsch spricht, kann die Sätze der Situationen gegenlesen. Gespeichert wird pro Satz die Antwort (stimmt, stimmt nicht, nicht sicher), ein eigener Vorschlag, falls einer geschrieben wurde, die freiwillige Angabe, woher der Dialekt kommt, und eine zufällige Kennung aus dem Browser. Kein Konto, kein Name, keine Adresse.",
       progressSync: "Nur mit Konto, dann von Anfang an: Übungsstand, bereits gestellte Fragen, Fragenplan, Serie und Wochenziel, gemerkte Wörter, Situationen und Profil (wofür du lernst, dein Deutsch, die Schwierigkeit). Die Anmeldeseite sagt das, bevor etwas gesendet wird. Wer schon angemeldet war, bevor das die Voreinstellung wurde, wird einmal gefragt. «Nur auf diesem Gerät behalten» in deinem Bereich löscht die Kopie dieses Geräts; mit dem Konto wird alles gelöscht.",
       languageInterest: "E-Mail-Adresse, Sprache, auf Wunsch die Region, die Sprache der Seite und das Datum. Nur um zu sehen, welche Sprache wir als Nächstes bauen, und um dir einmal zu schreiben, wenn es sie gibt. Wird mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
       pictures: "im Browser verkleinert; gespeichert wird nur die Anzahl",
@@ -807,6 +808,8 @@ export const de = {
       openChat: "Welches Gespräch zuletzt offen war",
       chatPrefs: "Ob du übersetzen oder reden willst, und welches Modell du gewählt hast",
       usageTotals: "Anonyme Zählungen",
+      lineReviews: "Gegengelesene Sätze",
+      reviewReader: "Deine Kennung fürs Gegenlesen und welche Sätze du schon beantwortet hast",
       dictation: "Diktieren",
       pictures: "Bilder",
       speakingTakes: "Sprechaufnahmen",
@@ -2826,6 +2829,31 @@ export const de = {
    * Dazu die Zustände einer Situation in der Liste und der Grund für die
    * nächste. Kein Punktestand und keine Note zur Aussprache (HEIDI.md §8).
    */
+  /** A native speaker reading the situations line by line (`line_reviews`). */
+  nativeReview: {
+    title: "Sagt man das so?",
+    lead: "Du sprichst Zürichdeutsch? Dann lies diese Sätze und sag uns, ob man es wirklich so sagt. Eine Situation dauert etwa zehn Minuten. Nimm eine, die du aus deinem eigenen Alltag oder Beruf kennst.",
+    kept: "Kein Konto nötig. Deine Antworten gehen an die Menschen, die Heidi schreiben; sie korrigieren die Sätze danach von Hand. Gespeichert wird, was du antwortest, mit einer zufälligen Kennung aus diesem Browser, ohne Namen.",
+    origin: "Woher kommt dein Dialekt? (freiwillig)",
+    originExample: "z. B. Zürcher Oberland",
+    progress: "{done} von {total} Sätzen",
+    meant: "Gemeint:",
+    ok: "So sagt man es",
+    wrong: "So nicht",
+    unsure: "Bin nicht sicher",
+    better: "Wie würdest du es sagen? (freiwillig)",
+    send: "Senden",
+    noted: "Danke, ist notiert.",
+    failed: "Das ist nicht angekommen. Tipp noch einmal.",
+    done: "Alle Sätze gelesen. Danke!",
+    doneLead: "Jede Antwort macht Heidi für die Menschen besser, die damit lernen.",
+    next: "Nächste Situation",
+    all: "Alle Situationen zum Gegenlesen",
+    invite: "Du sprichst Zürichdeutsch? Lies diese Sätze gegen.",
+    orgTitle: "Deine eigenen Leute lesen gegen",
+    orgBody: "Wer in deinem Team Zürichdeutsch spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto, etwa zehn Minuten pro Situation. Was nicht stimmt, korrigieren wir, und die Situation sagt danach offen, wie viele Sätze gegengelesen sind.",
+    orgLink: "Sätze gegenlesen",
+  },
   situationRun: {
     brief: {
       lines: "{n} Sätze",
