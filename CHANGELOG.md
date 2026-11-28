@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (2)
+
+- Exercises: a review comes back in another form. A learner practising daily met the identical question again and again (simulated: 52 different questions in 96); now the word or line that is due is asked as a different kind of exercise where the pack has one (83 in 96), and its answer moves the same schedule.
+- New questions prefer a word, line or rule not met yet over another form of one already met.
+
 ## 2026-11-28
 
 - Measured live: 8 of 8 benchmark messages answered, five translations in a row in about a second each on one model (the compact Translate prompt).

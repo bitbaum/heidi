@@ -67,15 +67,35 @@ export type Recorded = Partial<Ledger> & {
   practised: boolean;
 };
 
-export function recordAnswer(ledger: Ledger, answer: Answer, now: Date): Recorded {
+export function recordAnswer(
+  ledger: Ledger,
+  answer: Answer,
+  now: Date,
+  /** Other questions about the same subject as this one (`siblingsOf`); none by default. */
+  siblings: readonly Pick<PracticeItem, "id" | "kind">[] = [],
+): Recorded {
   const { item, outcome, first, kind } = answer;
   if (kind === "measured") return { practised: first };
   const history = remember(ledger.history, [item.id]);
   if (!first) return { history, practised: false };
+  /**
+   * THE STAND-IN. A review is asked in another form (`planSession`): the
+   * question answered may have no card of its own while a sibling's card is
+   * due. Then the answer belongs to that card — the one that has waited
+   * longest — and this question gets none, so one subject keeps one schedule
+   * instead of growing a new card for every form it was asked in.
+   */
+  const at = now.getTime();
+  const due =
+    ledger.memory[item.id] === undefined
+      ? siblings
+          .filter((s) => s.id !== item.id && ledger.memory[s.id] !== undefined && ledger.memory[s.id]!.due <= at)
+          .sort((a, b) => ledger.memory[a.id]!.due - ledger.memory[b.id]!.due)[0]
+      : undefined;
   return {
     history,
     model: observe(ledger.model, item, outcome),
-    memory: scheduleAnswer(ledger.memory, item, outcome, now),
+    memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now),
     practised: true,
   };
 }

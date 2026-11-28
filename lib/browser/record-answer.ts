@@ -13,11 +13,17 @@ import { recordPractice } from "./streak-store.ts";
  * Read at the call, not subscribed to: a sitting that re-rendered on its own
  * writes would rebuild under the learner's hands.
  */
-export function commitAnswer(answer: Answer, now: Date = new Date()): void {
+export function commitAnswer(
+  answer: Answer,
+  now: Date = new Date(),
+  /** Other questions about the same subject, so a review asked in another form moves the card that was due. */
+  siblings: readonly { id: string; kind: Answer["item"]["kind"] }[] = [],
+): void {
   const recorded = recordAnswer(
     { history: historyStore.read() ?? NO_HISTORY, model: modelStore.read() ?? EMPTY_MODEL, memory: memoryStore.read() ?? NO_MEMORY },
     answer,
     now,
+    siblings,
   );
   if (recorded.history) historyStore.write(recorded.history);
   if (recorded.model) modelStore.write(recorded.model);
