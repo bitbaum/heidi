@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (14)
+
+- Owner: the owner pages open only for a confirmed owner address, and nothing on the site could confirm one; `/api/owner/check` answered `address-not-confirmed` for the owner's own account. `/de/owner/confirm` sends the confirmation mail to the signed-in account's address, only when it is one of `OWNER_EMAILS` (404 for anybody else), and the check now names that page under `next`.
+
 ## 2026-11-28 (13)
 
 - Situations: «Was heisst "si" hier?» under «Si hät d Nacht guet gschlafe» marked «sein» as right; there «si» is «sie». The vocabulary teaches some words with one meaning that are also, spelled the same, another word. The pack now lists them with the German that shows the taught meaning (`homographs`: si, wo, mir, wele, grad, gliich, znacht), and a word question on one is asked only where the line's German shows it. A test walks every question.

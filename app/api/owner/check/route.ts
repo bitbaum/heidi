@@ -34,5 +34,7 @@ export async function GET() {
       : emailVerified !== true
         ? "address-not-confirmed"
         : "address-is-not-the-owner's";
-  return Response.json({ configured, signedIn: true, addressConfirmed: emailVerified === true, owner, problem }, { headers });
+  // Where to go next, for the one problem the owner can fix on the site.
+  const next = problem === "address-not-confirmed" ? "/de/owner/confirm" : undefined;
+  return Response.json({ configured, signedIn: true, addressConfirmed: emailVerified === true, owner, problem, ...(next ? { next } : {}) }, { headers });
 }
