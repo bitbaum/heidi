@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isOwner, ownerConfigured } from "./gate.ts";
+import { isOwner, ownerConfigured, isOwnerAddress } from "./gate.ts";
 
 test("with no owner configured the surface is closed to everyone", () => {
   assert.equal(ownerConfigured({}), false);
@@ -39,4 +39,14 @@ test("the route answers 404 to everybody while no owner is configured", async ()
     if (saved.ids !== undefined) process.env.OWNER_ACTOR_IDS = saved.ids;
     if (saved.emails !== undefined) process.env.OWNER_EMAILS = saved.emails;
   }
+});
+
+test("the confirmation page is for an owner address only, whatever its case", () => {
+  const env = { OWNER_EMAILS: "Owner@Example.org, second@example.org" };
+  assert.equal(isOwnerAddress("owner@example.org", env), true);
+  assert.equal(isOwnerAddress(" SECOND@example.org ", env), true);
+  assert.equal(isOwnerAddress("someone@example.org", env), false);
+  assert.equal(isOwnerAddress("", env), false);
+  assert.equal(isOwnerAddress(null, env), false);
+  assert.equal(isOwnerAddress("owner@example.org", {}), false);
 });

@@ -38,3 +38,12 @@ export function isOwner(who: OwnerCandidate | null | undefined, env: Env = proce
   if (!email || who.emailVerified !== true) return false;
   return list(env.OWNER_EMAILS).some((owner) => owner.toLowerCase() === email);
 }
+
+/**
+ * Whether an address is one of the owner addresses, confirmed or not: the
+ * one question the confirmation page asks before it sends a mail.
+ */
+export function isOwnerAddress(email: string | null | undefined, env: Env = process.env): boolean {
+  const wanted = email?.trim().toLowerCase();
+  return Boolean(wanted) && list(env.OWNER_EMAILS).some((owner) => owner.toLowerCase() === wanted);
+}
