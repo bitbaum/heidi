@@ -8,7 +8,7 @@ import { seeded } from "@/lib/domain/practice/random";
 import type { FollowStep as Step, RunOutcome } from "@/lib/domain/situations/run";
 import { DISPLAY } from "@/lib/variety/display";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
-import { OptionMark, PROMPT_TEXT, ignoreKey, optionClass } from "../../exercises/chrome";
+import { Countdown, OptionMark, useAnswered, PROMPT_TEXT, ignoreKey, optionClass } from "../../exercises/chrome";
 import { useExerciseWords } from "../../exercises/words";
 import { Meaning } from "../../shared/meaning";
 
@@ -61,6 +61,8 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const sameLine = (x: string, y: string) => x.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase() === y.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase();
   const repeatsClaim = verify !== null && verify.correct === true && sameLine(verify.meaning, step.reveal.german);
   const right = chose === answer;
+  const [held, setHeld] = useState(false);
+  const auto = question !== null && chose !== null && right && !held;
   const count = verify ? 2 : (choice?.options.length ?? 0);
 
   useEffect(() => {
@@ -143,7 +145,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           nothing. It is shown when it adds something: after a false claim, a
           choice, or a line that was only read. */}
       {answered && !(repeatsClaim && !step.reveal.listen) && (
-        <div className="oc-verdict mt-7 border-t border-border-subtle pt-5">
+        <div className="oc-verdict mt-7 border-t border-border-subtle pt-5" onPointerDown={() => setHeld(true)}>
           {!repeatsClaim && (
             <>
               <p className="kicker mb-0">{t.follow.german}</p>
@@ -160,6 +162,10 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         </div>
       )}
 
+      {/* Fast when right, patient when wrong, as in a sitting (`useAnswered`):
+          touching the answer holds it, for anybody who wants to read on. */}
+      {question !== null && chose !== null && <Answered right={right} auto={auto} onNext={() => onDone(right ? "right" : "wrong")} />}
+
       {question !== null && answered && (
         <p role="status" className="sr-only">
           {right ? practiceT.right : practiceT.wrong}
@@ -168,8 +174,9 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
       <Actions>
         {answered ? (
-          <button type="button" onClick={() => onDone(question === null ? "done" : right ? "right" : "wrong")} className={PRIMARY}>
+          <button type="button" onClick={() => onDone(question === null ? "done" : right ? "right" : "wrong")} className={`${PRIMARY} relative overflow-hidden`}>
             {t.follow.next}
+            {auto && <Countdown />}
           </button>
         ) : (
           <button type="button" onClick={() => onDone("skipped")} className={QUIET}>
@@ -179,6 +186,12 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       </Actions>
     </div>
   );
+}
+
+/** Mounted with the answer, so the pulse and the beat start when it is given. */
+function Answered({ right, auto, onNext }: { right: boolean; auto: boolean; onNext: () => void }) {
+  useAnswered(right, auto, onNext);
+  return null;
 }
 
 /** The line with the word being asked about underlined, so the question points at something. */

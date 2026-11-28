@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-11-28 (2)
 
+- Situations: a right answer moves on by itself after a beat, as it always did in a sitting; touching the answer holds it. One implementation for both (`useAnswered`).
 - Situations: a heard line is now asked through the one word a German reader does not get for free («Was heisst "nöd" hier?», four meanings, the word underlined in its sentence), each word once per run, and never a word read off its cognate («scho»). 256 of 491 first-run questions are word questions.
 - Where three meanings are offered, the wrong ones are near misses where the sentence allows it: the negation taken out, the day moved, the number changed («Am Sonntag wird gewaschen.» beside «Am Sonntag wird nicht gewaschen.»).
 - «Stimmt das?» is the last resort (7 of 491): a true claim was the German read back and a false one another line of the scene, both answered unread. After a true claim the German is no longer printed a second time.
