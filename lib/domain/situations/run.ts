@@ -236,8 +236,10 @@ const AS_PICK = "~pick";
 
 const AS_WORD = "~word";
 const AS_WHICH = "~which";
-const followId = (line: number, item: FollowItem | null, pick = false, word?: string, which = false) =>
-  `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : which ? AS_WHICH : word ? `${AS_WORD}~${word}` : ""}`;
+/** The German first, the line as the answer among other lines of the scene (`backOf`). */
+const AS_BACK = "~back";
+const followId = (line: number, item: FollowItem | null, pick = false, word?: string, which = false, back = false) =>
+  `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : which ? AS_WHICH : back ? AS_BACK : word ? `${AS_WORD}~${word}` : ""}`;
 const buildId = (line: number) => `build:${line}`;
 const speakId = (line: number) => `speak:${line}`;
 const REPLAY = "replay";
@@ -311,7 +313,14 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
     const near = pick ? nearMisses(pick.truth, pick.id, DISPLAY.bridgeTag).length > 0 : false;
     if (pick && near) choices.push(followId(line.index, pick, true));
     if (check && entry?.which) choices.push(followId(line.index, check, false, undefined, true));
+    // THE OTHER DIRECTION (`backOf`): the German, and which line says it.
+    // Level with three unrelated meanings, and which of the two a first
+    // meeting gets is drawn, so a run goes both ways. Always ahead of
+    // «Stimmt das?».
+    const back = check && entry?.back ? followId(line.index, check, false, undefined, false, true) : undefined;
+    if (back && draw % 2 === 0) choices.push(back);
     if (pick && !near) choices.push(followId(line.index, pick, true));
+    if (back && draw % 2 === 1) choices.push(back);
     if (authored.length > 0 && !first) choices.push(followId(line.index, authored[draw % authored.length]!));
     const claim = check ? followId(line.index, check) : undefined;
 
@@ -393,7 +402,8 @@ function stepOf(
     const asWord = wordAt !== -1;
     const wordNamed = asWord ? named.slice(wordAt + AS_WORD.length + 1) : "";
     const asWhich = named.endsWith(AS_WHICH);
-    const itemId = asPick ? named.slice(0, -AS_PICK.length) : asWhich ? named.slice(0, -AS_WHICH.length) : asWord ? named.slice(0, wordAt) : named;
+    const asBack = named.endsWith(AS_BACK);
+    const itemId = asPick ? named.slice(0, -AS_PICK.length) : asWhich ? named.slice(0, -AS_WHICH.length) : asBack ? named.slice(0, -AS_BACK.length) : asWord ? named.slice(0, wordAt) : named;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
     const question = itemId === READ ? null : items.find((item) => item.id === itemId);
     if (question === undefined) return undefined;
@@ -404,8 +414,9 @@ function stepOf(
         ? scene.follow.find((f) => f.line === line.index)?.words?.find((w) => w.word === wordNamed)
         : undefined;
     if (asWord && !word) return undefined;
-    const which = asWhich && question?.kind === "verify" ? scene.follow.find((f) => f.line === line.index)?.which : undefined;
-    if (asWhich && !which) return undefined;
+    const which =
+      (asWhich || asBack) && question?.kind === "verify" ? scene.follow.find((f) => f.line === line.index)?.[asBack ? "back" : "which"] : undefined;
+    if ((asWhich || asBack) && !which) return undefined;
     const readOnly = question === null ? scene.readOnly.find((r) => r.line === line.index)?.why : undefined;
     return {
       kind: "follow",

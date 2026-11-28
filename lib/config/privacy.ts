@@ -645,6 +645,19 @@ export const FLOWS: readonly Flow[] = [
   },
   {
     /**
+     * A dialect line said aloud in a situation, sent to be written down —
+     * ONLY when the learner taps «Did a machine understand me?» under their
+     * take (`understood-check.tsx`). One recording, one request, not kept;
+     * what comes back is Standard German and is shown as such.
+     */
+    id: "spokenLineHeard",
+    place: "vendor",
+    where: "/api/transcribe · «Hat mich eine Maschine verstanden?»",
+    leavesDevice: true,
+    recipients: [TRANSCRIPTION_VENDOR],
+  },
+  {
+    /**
      * The one thing the speaking surface does send: the sentence the learner
      * typed out and pressed a button to have checked. Never the audio, and
      * never stored on our side — one request, answered and forgotten, exactly

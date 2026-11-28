@@ -68,7 +68,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const right = chose === answer;
   const [held, setHeld] = useState(false);
   // «Which one» has an explanation to read; it never moves on by itself.
-  const auto = question !== null && chose !== null && right && !held && !step.which;
+  const auto = question !== null && chose !== null && right && !held && !(step.which && step.which.ask !== "back");
   const count = verify ? 2 : (choice?.options.length ?? 0);
 
   useEffect(() => {
@@ -132,7 +132,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       {choice && (
         <>
           {which ? (
-            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{t.follow.which}</p>
+            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{which.ask === "back" ? t.follow.back : t.follow.which}</p>
           ) : word ? (
             <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{fill(t.follow.word, { word: word.word })}</p>
           ) : (

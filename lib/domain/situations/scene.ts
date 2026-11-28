@@ -231,6 +231,12 @@ export type Which = {
   options: string[];
   answer: number;
   /**
+   * `lookalike` (the default): the line among versions of ITSELF with one
+   * word off. `back`: the line among other lines of the scene — «how do you
+   * say this?», the German first and the variety as the answer (`backOf`).
+   */
+  ask?: "back";
+  /**
    * Why each wrong option is wrong, shown once an answer is given: the word
    * that is not the variety's, the word that is, and where the pack places
    * the wrong one. This is the explanation, and it is the pack's own rule.
@@ -249,6 +255,33 @@ function whichOf(line: RunLine, key: string): Which | undefined {
   };
 }
 
+/**
+ * THE OTHER DIRECTION: the German is the question, and the answer is the
+ * line of the scene that says it, among two other lines of the same scene.
+ *
+ * WHY. Every question about a heard line went variety → German: read the
+ * line, choose or judge its meaning. Asked for on 2026-11-28 by somebody
+ * doing the runs: "maybe sometimes the opposite path is more conducive to
+ * remembering". Going from the meaning to the form is retrieval of the form,
+ * which reading it never asks for. It also replaces most «Stimmt das?»,
+ * whose false claim is another line's German and is seen through at once.
+ *
+ * Nothing is made up: all three options are lines of this scene as the pack
+ * writes them. Two lines with the same German cannot both be offered, and a
+ * scene with fewer than three different heard lines has no such question.
+ */
+function backOf(line: RunLine, lines: readonly RunLine[], key: string): Which | undefined {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const others = lines
+    .filter((l) => l.direction === "hear" && l.index !== line.index && !same(l.bridge, line.bridge) && !same(l.target, line.target))
+    .filter((l, i, all) => all.findIndex((x) => same(x.target, l.target)) === i)
+    .sort((a, b) => hash(`${key}:${a.index}`) - hash(`${key}:${b.index}`))
+    .slice(0, 2);
+  if (others.length < 2) return undefined;
+  const options = [line.target, ...others.map((l) => l.target)].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
+  return { options, answer: options.indexOf(line.target), notes: [], ask: "back" };
+}
+
 export type RunScene = {
   id: string;
   domain: string;
@@ -262,7 +295,7 @@ export type RunScene = {
    * Per heard line that can be asked about: its questions, authored ones
    * first, and the one word of the line worth asking about (`WordAsk`).
    */
-  follow: readonly { line: number; items: readonly FollowItem[]; words?: readonly WordAsk[]; which?: Which }[];
+  follow: readonly { line: number; items: readonly FollowItem[]; words?: readonly WordAsk[]; which?: Which; back?: Which }[];
   /** The heard lines with no question worth asking. */
   readOnly: readonly { line: number; why: ReadOnlyReason }[];
   /** One tap-to-build per `say` line of three to nine words. */
@@ -302,7 +335,7 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
 
   // The pack's own meaning question for each word (`meaning:<word>`).
   const wordQuestions = items.filter((item): item is QuestionItem => item.kind === "meaning" && item.source.kind === "word");
-  const follow: { line: number; items: FollowItem[]; words?: readonly WordAsk[]; which?: Which }[] = [];
+  const follow: { line: number; items: FollowItem[]; words?: readonly WordAsk[]; which?: Which; back?: Which }[] = [];
   const readOnly: { line: number; why: ReadOnlyReason }[] = [];
   for (const line of lines) {
     if (line.direction !== "hear") continue;
@@ -315,7 +348,8 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     const questions: FollowItem[] = [...authored, ...checks];
     const words = checks.length > 0 ? wordAsksOf(line, wordQuestions) : [];
     const which = checks.length > 0 ? whichOf(line, `${scene.id}:${line.index}`) : undefined;
-    if (questions.length > 0) follow.push({ line: line.index, items: questions, ...(words.length > 0 ? { words } : {}), ...(which ? { which } : {}) });
+    const back = checks.length > 0 ? backOf(line, lines, `${scene.id}:${line.index}`) : undefined;
+    if (questions.length > 0) follow.push({ line: line.index, items: questions, ...(words.length > 0 ? { words } : {}), ...(which ? { which } : {}), ...(back ? { back } : {}) });
     else readOnly.push({ line: line.index, why: "weak" });
   }
 

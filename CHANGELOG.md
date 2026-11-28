@@ -21,6 +21,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (8)
+
+- Situations, the other direction: «Wie sagt man das auf Züridütsch?» shows the German and three lines of the same scene; the answer is the line that says it. Every question about a heard line went dialect → German until now. It takes the place of most «Stimmt das?», whose false claim was another line's German. Nothing is made up: all options are the scene's own lines.
+- Say-aloud step: the instruction now names the language («Sag das auf Züridütsch:» above the meaning in quotes). «Säg: Gut, das mache ich.» read as "say this German sentence".
+- Say-aloud step: «Hat mich eine Maschine verstanden?» under the take. On a tap, that one recording is sent once to be written down and is not kept; what comes back is Standard German and is shown as what a machine understood, with whether it is the meaning that was asked for. No mark, no correction of forms, and a link to the technology page for why it is never Zurich German. New row on the privacy page (`spokenLineHeard`).
+
 ## 2026-11-28 (7)
 
 - Native-speaker review, as the person who was sent the link meets it: a welcome that says why they got it, what it is for and that there are no wrong answers; the next unanswered line scrolls into view after «so sagt man es»; where the dialect is from is asked after the lines, not before, and written onto the verdicts already given.

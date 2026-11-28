@@ -2450,7 +2450,13 @@ it" to "uploaded anyway". A test asserts both the default and the gate, because
 the sentence above is one deleted ternary away from being false and neither the
 UI nor a unit test would show it.
 
-Practising the bridge is the one mode that sends the recording, once, to be
+(Since 2026-11-28 there is a second, narrower way a recording leaves: under a
+dialect line said aloud in a situation, «Hat mich eine Maschine verstanden?»
+sends that one take once, on the learner's tap, and shows the Standard German
+that came back AS what a machine understood — never as what was said, never
+with a correction, never with a score. `lib/domain/speaking/understood.ts`.)
+
+Practising the bridge is the one mode that sends the recording by itself, once, to be
 transcribed — and it exists because the transcript is worth something there and
 is worth nothing on the dialect (§7.4). It is a per-take choice with its
 consequence printed beside it, and the privacy line under the screen changes

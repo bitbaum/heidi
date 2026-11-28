@@ -2,7 +2,6 @@
 
 import { usable } from "@bitbaum/speechkit";
 import type { Dictionary } from "@/lib/i18n";
-import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import type { RunOutcome, SpeakStep as Step } from "@/lib/domain/situations/run";
 import { DISPLAY } from "@/lib/variety/display";
@@ -14,6 +13,7 @@ import { renderNote } from "../../speaking/take-figures";
 import { TakePlayback } from "../../speaking/take-playback";
 import { usePlan } from "../../speaking/use-plan";
 import { useTake } from "../../speaking/use-take";
+import { UnderstoodCheck } from "./understood-check";
 
 /**
  * Say one line of the situation aloud.
@@ -52,9 +52,13 @@ export function SpeakStep({
 
   return (
     <div data-run-step="speak">
+      {/* WHICH LANGUAGE TO SAY IT IN is the instruction, in words. The
+          meaning stood here as «Sag: Gut, das mache ich.», which reads as
+          "say this German sentence" (reported 2026-11-28). */}
       <p className="kicker mb-0">{t.turn.speak}</p>
+      <p className="mb-0 mt-1 font-heading text-lg font-semibold text-fg-primary">{t.turn.speakIn}</p>
       <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
-        {fill(speakingT.taskSay, { meaning: text(step.task.meaning) })}
+        «{text(step.task.meaning)}»
       </p>
 
       <div className="mt-8">
@@ -71,6 +75,9 @@ export function SpeakStep({
             {step.task.model}
           </p>
         </div>
+      )}
+      {heard && recorder.playbackUrl && (
+        <UnderstoodCheck key={`heard-${recorder.playbackUrl}`} url={recorder.playbackUrl} meant={step.task.meaning} t={t.turn} locale={locale} />
       )}
 
       {/* A take that cannot be used says why, in the speaking screen's own words. */}
