@@ -1306,6 +1306,16 @@ export const ZURICH_GERMAN: VarietyPack = {
     },
 
     /**
+     * A CARE WORD, added 2026-11-28, and four that were not. The care scenes
+     * were mined for words a German reader does not get for free. Five were
+     * tried; «Dokter», «Hämp», «Rugge» and «parat» are read off their German
+     * at a glance, and asking about them made the runs measurably worse (they
+     * displaced questions with near-miss options). This one cannot be
+     * guessed. From the pack's own line «Wo isch min Strähl?» — Wo ist mein
+     * Kamm?
+     */
+    { target: "Strähl", bridge: "Kamm", group: "everyday" },
+    /**
      * Three nouns, one per gender, and every string here already appears in
      * this file's own grammar examples — `De Maa, wo dört staht`,
      * `D Frau, wo ich gseh ha`, `S Dach vom Huus`. Promoting them into the
