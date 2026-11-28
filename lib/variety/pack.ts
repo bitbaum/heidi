@@ -1051,6 +1051,13 @@ export type VarietyPack = {
    */
   showcase?: { line: string };
   /**
+   * Words the check caught in live answers and the repair replaced, kept as
+   * the home page's evidence that the check exists (`TrustSection`). Only
+   * words actually seen, with where they were recorded beside them; the
+   * replacement is never written here — the page runs the repair on them.
+   */
+  caught?: readonly string[];
+  /**
    * One message written twice in the taught variety, for the model: `wrong`
    * with a tone instruction («but friendly») leaked into the wording, `right`
    * with the tone carried by the words. An example teaches the difference

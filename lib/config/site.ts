@@ -39,8 +39,15 @@ export const CONTACT_EMAIL = "cato@orangecat.ch";
  */
 export const OPERATOR_ORG = "bitbaum";
 
-/** The source, which is the strongest thing this notice can point at. */
-export const SOURCE_URL = "https://github.com/bitbaum/heidi";
+/**
+ * The source, which is the strongest thing this notice can point at.
+ *
+ * The forge's public mirror, not GitHub: on 2026-11-28 github.com/bitbaum/heidi
+ * answered 404 to anybody signed out (the org is restricted there), so the
+ * link on the Impressum and in the investor room led nowhere. The mirror on
+ * git.orangecat.ch is public and is the copy the forge merges and deploys from.
+ */
+export const SOURCE_URL = "https://git.orangecat.ch/bitbaum/heidi";
 
 /**
  * What the assistant is called — the brand, not the language.

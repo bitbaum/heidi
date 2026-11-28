@@ -1,5 +1,6 @@
 import { VARIETY } from "./active.ts";
 import { check } from "./check.ts";
+import { repairLine } from "./repair.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
 import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, type Severity, type Skill, type Spelling } from "./pack.ts";
 import { yardstickOf, type Yardstick } from "../domain/vocabulary/distance.ts";
@@ -273,6 +274,8 @@ export type DisplayVariety = {
    * Nothing here is English prose, which is the whole point of this file.
    */
   showcase?: { line: string };
+  /** Words the check caught live, and what the repair makes of each (`VarietyPack.caught`). */
+  caught: readonly { from: string; to: string }[];
 };
 
 /**
@@ -384,6 +387,7 @@ export const DISPLAY: DisplayVariety = {
     grammar: v.grammarCode !== null,
   })),
   showcase: VARIETY.showcase ? { line: VARIETY.showcase.line } : undefined,
+  caught: (VARIETY.caught ?? []).map((from) => ({ from, to: repairLine(from, VARIETY).line })).filter((pair) => pair.to !== pair.from),
 };
 
 /**

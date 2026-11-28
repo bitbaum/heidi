@@ -425,17 +425,19 @@ test("the home page shows one sentence as the title and a button under it", () =
   assert.match(page, /\[headline, subheadline\] = leadParts\(t\.headline\)/);
   assert.match(page, /title=\{headline\}/);
   assert.match(page, /lead=\{subheadline/);
-  // ONE way in for a new visitor: the warm-up, whose ending names the
-  // situation to begin with. The chat it used to scroll to is the next screen.
+  // ONE button for a new visitor, and since 2026-11-28 it is the chat: the
+  // thing people come for (paste the message you got, understand it, answer
+  // it). The warm-up is still offered on the opener, as a quiet link under it.
+  assert.match(page, /<a href="#try" className=\{SCENE_ACTION\}>/);
+  assert.equal((page.match(/className=\{SCENE_ACTION\}/g) ?? []).length, 1, "a second button on the opener: the scene has one action");
   assert.match(page, /href=\{`\$\{href\(locale, "warmup"\)\}\/session`\}/);
   assert.match(page, /\{dict\.warmup\.inviteTitle\}/);
-  assert.doesNotMatch(page, /href="#try"/, "a second button on the opener: the scene has one action");
   // The chat's own invitation must not say "testen": «Test» is a mode of
   // practice elsewhere, and a button with that word is read as it.
   for (const locale of ["de", "gsw"] as const) {
     assert.doesNotMatch(getDictionary(locale).home.ctaTry, /test/i, `${locale}: the hero button reads as the practice test`);
   }
-  assert.equal(getDictionary("de").home.ctaTry, "Jetzt ausprobieren");
+  assert.equal(getDictionary("de").home.ctaTry, "Nachricht einfügen und verstehen");
   assert.equal(getDictionary("de").home.headline.split(/(?<=\.)\s+/)[0], "Schweizerdeutsch verstehen.");
   assert.equal(getDictionary("de").home.headline.split(/(?<=\.)\s+/)[1], "Dann schreiben wie jemand von hier.");
 });
