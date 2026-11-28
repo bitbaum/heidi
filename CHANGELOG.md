@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28
+
+- Measured live: 8 of 8 benchmark messages answered, five translations in a row in about a second each on one model (the compact Translate prompt).
+- House forms the dialect check lets through are now put right in the finished line without asking a model again: «het» → «hät», «nid» → «nöd», and two new ones seen live, «dr» → «de» and «möglech» → «mögli». Heidi's own Swiss German copy had one («weiss dr Server»), fixed.
+
 ## 2026-11-27 (4)
 
 - Chat window: «Nur übersetzen» is offered under the newest answer only, not under every earlier one.

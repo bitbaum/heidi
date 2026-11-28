@@ -31,3 +31,14 @@ test("the -ung ending is replaced by the pack's -ig, singular and plural", () =>
   assert.match(line, /d'Heizig nöd gaht/);
   assert.deepEqual(repairLine("D Wohnungen sind tüür.", ZURICH_GERMAN), { line: "D Wohnige sind tüür.", repaired: true });
 });
+
+test("house forms the gate lets through are put right", async () => {
+  const { polishLine } = await import("./repair.ts");
+  // The live lines of 2026-11-28.
+  assert.equal(polishLine("Ich chumme hüt öppis spöter, dr Zug hät Verspötig.", ZURICH_GERMAN), "Ich chumme hüt öppis spöter, de Zug hät Verspötig.");
+  assert.equal(polishLine("Cha das möglech si?", ZURICH_GERMAN), "Cha das mögli si?");
+  assert.equal(polishLine("Er het nid Ziit.", ZURICH_GERMAN), "Er hät nöd Ziit.");
+  // A doctor is not an article, and a clean line is untouched.
+  assert.equal(polishLine("De Dr. Müller chunt morn.", ZURICH_GERMAN), "De Dr. Müller chunt morn.");
+  assert.equal(polishLine("Mir händ hüt e Sitzig.", ZURICH_GERMAN), "Mir händ hüt e Sitzig.");
+});

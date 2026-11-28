@@ -15,7 +15,7 @@ import { modelChain } from "../model/chain.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown } from "../model/cooldown.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
-import { repairLine } from "../../variety/repair.ts";
+import { polishLine, repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
 import { visionMessage } from "./image.ts";
@@ -179,6 +179,15 @@ export function repaired(answer: Answer, pack: VarietyPack = VARIETY): Answer {
     return fixed.repaired ? { ...s, text: fixed.line, clean: true, flags: [] } : s;
   });
   return { ...out, suggestions };
+}
+
+/** Every target-variety line of the answer in the house's own forms, where the pack names them. */
+export function polished(answer: Answer, pack: VarietyPack = VARIETY): Answer {
+  return {
+    ...answer,
+    ...(answer.dialect ? { dialect: polishLine(answer.dialect, pack) } : {}),
+    suggestions: answer.suggestions.map((s) => (s.variety === "bridge" ? s : { ...s, text: polishLine(s.text, pack) })),
+  };
 }
 
 export function withoutRepeatedLine(answer: Answer): Answer {
@@ -484,6 +493,9 @@ export async function respondInThread(args: {
   // Still flagged after the second request: where the pack names the exact
   // one-word form, put it in and check again (`variety/repair.ts`).
   if (gateProblems(answer).length > 0) answer = repaired(answer);
+  // The house forms the gate does not refuse («dr», «het», «nid»): put right
+  // without asking anybody (`polishLine`).
+  answer = polished(answer);
 
   // What `/models` shows: which model served, whether its dialect passed the
   // gate first time, how long it took. A model id and numbers, no content.
