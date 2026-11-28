@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (16)
+
+- Owner: `/owner` is the owner's one door and never answers 404. It says where the caller stands (signed out, signed in with another address and that account's id, owner address not yet confirmed, owner) and the one next step — sign in, send the confirmation mail, or the list of every owner page. `/owner/confirm` sent the owner to a 404 because `/api/owner/check` reported `address-not-confirmed` before asking whether the address was the owner's at all; the check now asks that first, and both point at `/owner`.
+- Numbers that describe content are counted, not typed: the investor room's practice questions and lines read by a native speaker now come from the pack, and the warm-up's promise («8 Sätze») is checked against the warm-up's length in every language.
+
 ## 2026-11-28 (15)
 
 - Organisations: every business type has its own page now, `/organisations/<sector>`, built from one template: the moment, what it costs, what Heidi does today, the situations from the pack that sector's people meet (care: all 14; hospitals, schools, language schools, relocation, employers: the ones that fit), a pilot shaped for that sector (small, free, a few weeks, a question answered together at the end), what we would have to learn from them, and a request form. Old `?sector=` links redirect.
