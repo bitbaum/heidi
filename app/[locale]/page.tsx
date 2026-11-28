@@ -18,6 +18,7 @@ import { auth, authEnabled } from "@/lib/auth";
 import { ASSISTANT_NAME, CONTACT_EMAIL } from "@/lib/config/site";
 import { DOMAINS } from "@/lib/situations/display";
 import { TrustSection } from "./_components/home/trust-section";
+import { CountView } from "./_components/shared/count-view";
 
 /**
  * Dynamic, and EXPLICITLY so rather than by consequence.
@@ -115,6 +116,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <div data-home>
+      <CountView step="home:view" />
       {/* THE FIRST SCREEN IS WHERE THIS IS, and one thing to do: Zürich on its
           river — by day in the light theme, at blue hour in the dark one — with the headline standing on it and one
           button. For a new visitor that button is ONE way in: the warm-up —

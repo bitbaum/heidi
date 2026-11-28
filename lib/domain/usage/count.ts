@@ -31,6 +31,8 @@ export type UsageTotals = {
    * `MIN_ANSWERS` times: where the material, or the question, is failing.
    */
   hardest: { id: string; right: number; wrong: number; skipped: number }[];
+  /** The visitor's path (`GO` in keys.ts): step → how many times it was reached. */
+  path: Record<string, number>;
 };
 
 export const MIN_ANSWERS = 5;
@@ -47,6 +49,7 @@ export async function usageTotals(run: Run, now: Date, days = 28): Promise<Usage
   const sittings = { started: 0, finished: 0 };
   const ownSentence = { opened: 0, right: 0, wrong: 0 };
   let turnsWritten = 0;
+  const path: Record<string, number> = {};
   for (const row of rows) {
     const key = String(row.key);
     const count = Number(row.count);
@@ -68,6 +71,7 @@ export async function usageTotals(run: Run, now: Date, days = 28): Promise<Usage
     else if (key === "own:right") ownSentence.right += count;
     else if (key === "own:wrong") ownSentence.wrong += count;
     else if (key === "effort:write") turnsWritten += count;
+    else if (parts[0] === "go") path[key.slice(3)] = (path[key.slice(3)] ?? 0) + count;
   }
   return {
     days,
@@ -80,5 +84,6 @@ export async function usageTotals(run: Run, now: Date, days = 28): Promise<Usage
       .filter((s) => s.right + s.wrong >= MIN_ANSWERS)
       .sort((a, b) => b.wrong / (b.right + b.wrong) - a.wrong / (a.right + a.wrong) || b.wrong - a.wrong || a.id.localeCompare(b.id))
       .slice(0, HARDEST),
+    path,
   };
 }

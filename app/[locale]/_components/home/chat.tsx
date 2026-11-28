@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LEARNER_ID } from "@/lib/domain/chat/types";
+import { count } from "@/lib/browser/count";
+import { HEIDI_ID, LEARNER_ID } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
 import { EmptyChat } from "../chat/empty-chat";
 import type { Locale } from "@/lib/i18n/locales";
@@ -49,6 +50,20 @@ export function Chat({
    * restore guard in particular is load-bearing and used to live here alone.
    */
   const { chat, byok, reset, started, earlier, touch, modelSheet } = useDraftChat({ locale, dict });
+  // The home page's path (`go:home:*`): tried, answered, asked again — once each per visit.
+  const asked = chat.messages.filter((m) => m.authorId === LEARNER_ID).length;
+  const answered = chat.messages.some((m) => m.authorId === HEIDI_ID);
+  const counted = useRef(new Set<string>());
+  useEffect(() => {
+    const once = (step: string) => {
+      if (counted.current.has(step)) return;
+      counted.current.add(step);
+      count(`go:home:${step}`);
+    };
+    if (asked >= 1) once("try");
+    if (answered) once("answer");
+    if (asked >= 2) once("more");
+  }, [asked, answered]);
 
   /**
    * On a phone the conversation takes the screen when the learner writes, not

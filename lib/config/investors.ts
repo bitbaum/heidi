@@ -27,6 +27,8 @@
 /** A figure a reader can verify themselves, and where. */
 import { DISPLAY } from "../variety/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
+import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
+import { PACK_ITEMS } from "../domain/practice/published.ts";
 import { SOURCE_URL } from "./site.ts";
 
 export type Metric = {
@@ -56,6 +58,8 @@ const SCENES = SITUATIONS.flatMap((pack) => pack.situations);
 const LINES = SCENES.reduce((sum, scene) => sum + scene.phrases.length, 0);
 const CARE = SITUATIONS.find((pack) => pack.id === "care")?.situations ?? [];
 const CARE_LINES = CARE.reduce((sum, scene) => sum + scene.phrases.length, 0);
+/** Lines a native speaker has read, as the pack's provenance says — the figure the scene pages print. */
+const REVIEWED = DISPLAY_SCENES.reduce((sum, scene) => sum + scene.review.reviewed, 0);
 
 /** Where the source can be read without an account: the forge's public mirror. */
 const SOURCE = SOURCE_URL.replace("https://", "");
@@ -69,8 +73,8 @@ export const METRICS: readonly Metric[] = [
   { label: "Model cost today", value: "CHF 0: free model tiers only", verify: "/models" },
   { label: "Situations, with per-situation mastery", value: String(SCENES.length), verify: "/situations" },
   { label: "Lines in the situations", value: `${LINES}, of which ${CARE_LINES} in ${CARE.length} care scenes`, verify: "/situations" },
-  { label: "Lines read by a native speaker", value: "0, review tool live since 28 Nov 2026", verify: "/situations/review" },
-  { label: "Practice questions", value: "4006", verify: "/practice" },
+  { label: "Lines read by a native speaker", value: `${REVIEWED} of ${LINES}; review tool live since 28 Nov 2026`, verify: "/situations/review" },
+  { label: "Practice questions", value: String(PACK_ITEMS.length), verify: "/practice" },
   { label: "Vocabulary entries", value: String(DISPLAY.vocabulary.length), verify: "/vocabulary" },
   { label: "Interface languages", value: "7", verify: "The language switcher." },
   { label: "Paying users", value: "None yet: passes are built, prices not yet set", verify: "/pass" },
@@ -142,7 +146,7 @@ export const SECTIONS: readonly Section[] = [
     body: [
       "Pre-launch. The product is live and complete enough to use every day; it has not yet been put in front of users at scale, so there are no usage or retention figures worth printing yet. The numbers page that will show weekly active accounts, retention and passes sold is built.",
       "The chat runs on free model tiers, at zero model cost. On the live benchmark of 28 November 2026 it answered 7 of 8 messages, translations in about a second; capacity on free tiers is the limit, and a paid fallback is built and switched off until there is revenue or funding.",
-      "None of the 793 lines has yet been read by a native speaker. The review tool to fix that went live on 28 November 2026, and the pages say so openly.",
+      `${REVIEWED === 0 ? "None" : `${REVIEWED}`} of the ${LINES} lines has yet been read by a native speaker. The review tool to fix that went live on 28 November 2026, and the pages say so openly.`,
       "The next six weeks: a soft launch to 30–50 people reached personally, prices switched on, native review of the care scenes, and one care-home pilot.",
     ],
     links: [{ label: "What changed, including what was broken", href: "/de/changelog" }],

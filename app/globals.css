@@ -1180,3 +1180,16 @@ body:has([data-focus="open"]) #loki-feedback-host {
 .map-area[aria-current="page"]:focus-visible > path {
   fill: var(--color-accent);
 }
+
+/*
+ * A team poster (`join/[token]/poster`) prints as the sheet alone: the site's
+ * header, footer and the bar at the foot of the screen are for the screen.
+ */
+@media print {
+  body:has([data-poster]) > *:not(:has([data-poster])),
+  body:has([data-poster]) header,
+  body:has([data-poster]) footer,
+  body:has([data-poster]) nav {
+    display: none !important;
+  }
+}

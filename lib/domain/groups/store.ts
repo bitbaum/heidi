@@ -126,6 +126,8 @@ export async function groupByToken(token: string): Promise<StudyGroup | null> {
     createdBy: row.createdBy,
     createdAt: iso(row.createdAt),
     inviteToken: row.inviteToken,
+    // The team's situation domain, for the poster and the join page.
+    focus: row.focus ?? null,
   };
 }
 

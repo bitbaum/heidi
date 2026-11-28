@@ -138,7 +138,8 @@ export const SECTORS: readonly Sector[] = [
       de: "Wir wissen nicht, ob dein Personal in diesem Moment ein Handy in der Hand haben darf. Das entscheidet alles am Ablauf.",
       en: "We do not know whether your staff may hold a phone at that moment. That decides everything about how this would work.",
     },
-    scenes: ["handover", "morning-care", "washing-dressing", "meals", "medication-round", "pain", "pain-detail", "doctor-rounds", "visitors", "relative-phone", "first-day", "evening-unrest", "at-the-door", "night-check"],
+    // Every care scene of the pack, as it grows: a new one appears here by itself.
+    scenes: CARE.map((scene) => scene.id),
     pilot: {
       de: "Vier Wochen, eine Abteilung, bis zu zehn Mitarbeitende, kostenlos. Wer bei euch Zürichdeutsch spricht, liest die Pflege-Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende siehst du, mit dem Einverständnis jeder Person, welche Situationen sitzen, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
       en: "Four weeks, one ward, up to ten staff, free. Whoever on your team speaks Zurich German checks the care lines, and we correct what is wrong. At the end you see, with each person's consent, which situations they are sure in, and we ask together whether it helped on the floor.",

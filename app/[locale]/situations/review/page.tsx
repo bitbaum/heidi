@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DOMAINS } from "@/lib/situations/display";
 import { Welcome } from "../../_components/review/welcome";
+import { CountView } from "../../_components/shared/count-view";
 import { ReviewedCount } from "../../_components/review/reviewed-count";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 
@@ -32,6 +33,7 @@ export default async function ReviewIndexPage({ params }: { params: Promise<{ lo
 
   return (
     <Shell>
+      <CountView step="review:open" />
       <PageHeader title={t.title} />
       <Welcome t={t} />
       {domains.map((domain) => {

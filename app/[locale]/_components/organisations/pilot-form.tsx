@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { SECTOR_PAGE, type SectorLocale } from "@/lib/config/sectors";
 import { MAX_FIELD, MAX_MESSAGE } from "@/lib/domain/orgs/request";
 import { TextField } from "../shared/text-field";
+import { count } from "@/lib/browser/count";
 
 type State = "idle" | "sending" | "sent" | "failed";
 
@@ -30,6 +31,7 @@ export function PilotForm({ sector, lang, locale, micT, contact }: { sector: str
         body: JSON.stringify({ sector, locale, ...fields }),
       });
       setState(response.ok ? "sent" : "failed");
+      if (response.ok) count("go:org:pilot");
     } catch {
       setState("failed");
     }

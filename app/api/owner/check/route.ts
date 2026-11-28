@@ -1,5 +1,5 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
-import { isOwner, ownerConfigured } from "../../../../lib/domain/owner/gate.ts";
+import { isOwner, isOwnerAddress, ownerConfigured } from "../../../../lib/domain/owner/gate.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -24,17 +24,21 @@ export async function GET() {
   if (!dbConfigured()) return Response.json({ configured, signedIn: false, problem: "no-database" }, { headers });
   const { authEnabled, getSession } = await import("../../../../lib/auth/index.ts");
   const session = authEnabled ? await getSession() : null;
-  if (!session) return Response.json({ configured, signedIn: false, problem: "not-signed-in" }, { headers });
+  if (!session) return Response.json({ configured, signedIn: false, problem: "not-signed-in", next: "/de/owner" }, { headers });
   const { actorId, email, emailVerified } = session.user as { actorId: string; email?: string | null; emailVerified?: boolean | null };
   const owner = isOwner({ actorId, email, emailVerified });
+  // The address is asked about BEFORE confirmation: on 2026-11-28 this said
+  // `address-not-confirmed` to an account whose address was not the owner's
+  // at all, and sent it to a page that could only answer 404.
   const problem = owner
     ? null
     : !configured
       ? "no-owner-named"
-      : emailVerified !== true
-        ? "address-not-confirmed"
-        : "address-is-not-the-owner's";
+      : !isOwnerAddress(email)
+        ? "address-is-not-the-owner's"
+        : emailVerified !== true
+          ? "address-not-confirmed"
+          : "address-is-not-the-owner's";
   // Where to go next, for the one problem the owner can fix on the site.
-  const next = problem === "address-not-confirmed" ? "/de/owner/confirm" : undefined;
-  return Response.json({ configured, signedIn: true, addressConfirmed: emailVerified === true, owner, problem, ...(next ? { next } : {}) }, { headers });
+  return Response.json({ configured, signedIn: true, addressConfirmed: emailVerified === true, owner, problem, next: "/de/owner" }, { headers });
 }

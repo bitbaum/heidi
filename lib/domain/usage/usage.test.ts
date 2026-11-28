@@ -6,10 +6,10 @@ import type { Run } from "../../db/run.ts";
 import { countUsage, usageTotals, MIN_ANSWERS } from "./count.ts";
 import { MAX_KEY, usageKey, type Known } from "./keys.ts";
 
-const KNOWN: Known = { scenes: new Map([["buenzli", 2]]), items: new Set(["verify:buenzli:2", "meaning:nöd"]) };
+const KNOWN: Known = { scenes: new Map([["buenzli", 2]]), items: new Set(["verify:buenzli:2", "meaning:nöd"]), sectors: new Set(["care"]) };
 
 test("only a key from the closed vocabulary is counted", () => {
-  for (const ok of ["run:start:buenzli:0", "run:end:buenzli:1", "sit:start:all", "sit:end:scene", "step:verify:buenzli:2:wrong", "step:meaning:nöd:right", "own:open", "own:right", "effort:write"]) {
+  for (const ok of ["go:home:view", "go:home:answer", "go:org:care", "go:org:pilot", "run:start:buenzli:0", "run:end:buenzli:1", "sit:start:all", "sit:end:scene", "step:verify:buenzli:2:wrong", "step:meaning:nöd:right", "own:open", "own:right", "effort:write"]) {
     assert.equal(usageKey(ok, KNOWN), ok, ok);
   }
   for (const bad of [
@@ -21,6 +21,9 @@ test("only a key from the closed vocabulary is counted", () => {
     "step:verify:buenzli:2:maybe",
     "step:someone@example.org:right",
     "anything else",
+    "go:org:bakeries", // no such sector
+    "go:home:someone@example.org",
+    "go:",
     "",
     "x".repeat(MAX_KEY + 1),
     42,
@@ -55,6 +58,9 @@ describe("the totals", () => {
     await countUsage(run, "step:meaning:nöd:right", NOW);
     await countUsage(run, "own:open", NOW);
     await countUsage(run, "own:right", NOW);
+    await countUsage(run, "go:home:view", NOW);
+    await countUsage(run, "go:home:view", NOW);
+    await countUsage(run, "go:org:care", NOW);
     // Older than the window: not in the totals.
     await countUsage(run, "run:start:buenzli:0", new Date("2026-09-01T12:00:00Z"));
 
@@ -64,6 +70,7 @@ describe("the totals", () => {
     const totals = await usageTotals(run, NOW);
     assert.deepEqual(totals.runs, [{ scene: "buenzli", started: 3, finished: 1 }]);
     assert.deepEqual(totals.ownSentence, { opened: 1, right: 1, wrong: 0 });
+    assert.deepEqual(totals.path, { "home:view": 2, "org:care": 1 });
     // Only a question answered often enough is ranked: one answer says nothing.
     assert.deepEqual(totals.hardest, [{ id: "verify:buenzli:2", right: 1, wrong: MIN_ANSWERS, skipped: 0 }]);
   });

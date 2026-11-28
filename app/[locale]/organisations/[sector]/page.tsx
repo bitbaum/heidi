@@ -12,6 +12,7 @@ import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { OtherLanguage } from "../../_components/shared/other-language";
 import { RowLink, RowList } from "../../_components/shared/rows";
 import { PilotForm } from "../../_components/organisations/pilot-form";
+import { CountView } from "../../_components/shared/count-view";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => SECTORS.map((sector) => ({ locale, sector: sector.id })));
@@ -53,6 +54,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
 
   return (
     <Shell>
+      <CountView step={`org:${sector.id}`} />
       <div className="pt-6">
         <Link href={base} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
           ← {p.back[lang]}
