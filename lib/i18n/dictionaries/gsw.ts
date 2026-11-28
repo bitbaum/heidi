@@ -138,6 +138,12 @@ export const gsw: Dictionary = {
     dialectLead: "Züridütsch zerscht — und Heidi merkt scho hüt, vo wo e Nachricht chunt.",
     orgTitle: "Für Pflegheim, Spitäler und Arbetgeber",
     orgCta: "Für Organisatione",
+    then: "Heidi erklärt dir jedi Nachricht und schriibt dini Antwort so, wie me si da schriibt. Nachher übsch d Sätz, bis du s ohni Hilf verstahsch.",
+    demo: {
+      got: "Du überchunnsch",
+      means: "Heisst:",
+      meaning: "Öb du hüt am Aabig au no verbi chunnsch.",
+    },
     orgPoints: {
       scenes: "{scenes} Pflege-Situatione, {lines} Sätz",
       scenesBody: "Übergab, Medikamäntenrundi, Schmärze, Visite, Aaghörigi am Telefon, Unrue am Aabig: was det würkli gseit wird.",
@@ -460,6 +466,15 @@ export const gsw: Dictionary = {
       cleanHow: "«Dialekt suuber» heisst: D Prüefig hät bim erschte Versuech kei frömdi Dialektforme gfunde. «Naabesseret»: D Heidi hät nomal müesse fröge.",
       own: "Mit eigetem Schlüssel wählsch jedes Modell vo dim Aabieter.",
       ownLink: "Eigete Schlüssel verbinde",
+      bench: {
+        title: "Jede Tag gmässe",
+        lead: "Jedi Nacht schickt Heidi di glyche {n} Nachrichte dur de ächt Chat. D Text, wo uf Züridütsch söled gseit wärde, gönd zuesätzlich a di glyche Modäll ohni Heidi: ohni Aaleitig, ohni Prüefig. Beidi Antworte gönd nachher dur di glych Regelprüefig.",
+        none: "De erscht nächtlich Lauf staht na uus.",
+        answered: "{x} vo {y} beantwortet",
+        speed: "Median {s}",
+        heidi: "Mit Heidi: {x} vo {y} Ziile ohni Fund",
+        raw: "Glychi Modäll ohni Heidi: {x} vo {y}",
+      },
     },
     freeNow: "Ohni eigete Schlüssel antworted die Gratis-Modell, i dere Reihefolg:",
     attach: "Bild aahänke",

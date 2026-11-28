@@ -27,6 +27,7 @@ export function ProblemsSection({
   dict,
   scales = PROBLEM_SCALES.map((s) => s.id),
   compact = false,
+  limit,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -39,6 +40,8 @@ export function ProblemsSection({
    * The page each card opens says the same thing, in place.
    */
   compact?: boolean;
+  /** At most this many moments per scale; the home page shows three and links on. */
+  limit?: number;
 }) {
   const t = dict.home.problems;
 
@@ -58,7 +61,7 @@ export function ProblemsSection({
             {/* Rows, not cards: a moment somebody recognises, and the whole
                 row goes to the page that answers it. */}
             <RowList className="mt-5">
-              {scale.items.map((item) => {
+              {scale.items.slice(0, limit ?? scale.items.length).map((item) => {
                 const card = t.items[item.id];
                 return (
                   <RowLink

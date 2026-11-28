@@ -140,6 +140,12 @@ export const de = {
     dialectLead: "Zürichdeutsch zuerst — und Heidi erkennt schon heute, woher eine Nachricht kommt.",
     orgTitle: "Für Pflegeheime, Spitäler und Arbeitgeber",
     orgCta: "Für Organisationen",
+    then: "Heidi erklärt dir jede Nachricht und schreibt deine Antwort so, wie man sie hier schreibt. Danach übst du die Sätze, bis du sie ohne Hilfe verstehst.",
+    demo: {
+      got: "Du bekommst",
+      means: "Heisst:",
+      meaning: "Kommst du heute Abend auch noch vorbei?",
+    },
     orgPoints: {
       scenes: "{scenes} Pflege-Situationen, {lines} Sätze",
       scenesBody: "Übergabe, Medikamentenrunde, Schmerzen, Visite, Angehörige am Telefon, Unruhe am Abend: was dort wirklich gesagt wird.",
@@ -482,6 +488,15 @@ export const de = {
       cleanHow: "«Dialekt sauber» heisst: Die Prüfung fand beim ersten Versuch keine fremden Dialektformen. «Nachgebessert»: Heidi musste ein zweites Mal fragen.",
       own: "Mit eigenem Schlüssel wählst du jedes Modell deines Anbieters.",
       ownLink: "Eigenen Schlüssel verbinden",
+      bench: {
+        title: "Jeden Tag gemessen",
+        lead: "Jede Nacht schickt Heidi dieselben {n} Nachrichten durch den echten Chat. Die Texte, die auf Züridütsch gesagt werden sollen, gehen zusätzlich an dieselben Modelle ohne Heidi: ohne Anleitung, ohne Prüfung. Beide Antworten laufen danach durch dieselbe Regelprüfung.",
+        none: "Der erste nächtliche Lauf steht noch aus.",
+        answered: "{x} von {y} beantwortet",
+        speed: "Median {s}",
+        heidi: "Mit Heidi: {x} von {y} Zeilen ohne Fund",
+        raw: "Gleiche Modelle ohne Heidi: {x} von {y}",
+      },
     },
     freeNow: "Ohne eigenen Schlüssel antworten diese kostenlosen Modelle, in dieser Reihenfolge:",
     attach: "Bild anhängen",

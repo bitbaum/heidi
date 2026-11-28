@@ -358,6 +358,8 @@ describe("every stored record type names its course", () => {
     "usage_counts",
     // A native speaker's verdict on a line: `scene` names the scene, which is one course's own already.
     "line_reviews",
+    // The daily chat benchmark: fixed messages and what the models made of them, about the site.
+    "bench_runs",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

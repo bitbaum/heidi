@@ -10,6 +10,11 @@ import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/l
 import { href } from "@/lib/i18n/routes";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { PickModel } from "./pick-model";
+import { recentRuns, summarise, type Summary } from "@/lib/domain/bench/bench";
+import { dbConfigured } from "@/lib/db";
+import { run } from "@/lib/db/run";
+import { VARIETY_CASES } from "./bench-cases";
+import { fill } from "@/lib/i18n/fill";
 
 // The chain is the running server's, and the numbers move with every answer.
 export const dynamic = "force-dynamic";
@@ -43,6 +48,8 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
   const chain = pickable();
   const live = modelStats();
   const stored = await storedModelStats();
+  // The nightly benchmark (`lib/domain/bench`), newest first; none on a deployment without a database.
+  const bench: Summary[] = dbConfigured() ? await recentRuns(run, 7).then((runs) => runs.map(summarise)).catch(() => []) : [];
   const liveBy = new Map(live.models.map((m) => [m.model, m]));
   const storedBy = new Map(stored.map((m) => [m.model, m]));
 
@@ -89,6 +96,30 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
         <p className="mt-4 font-mono text-caption text-fg-muted">
           {t.live}: {formatDate(new Date(live.since).toISOString(), locale)}
         </p>
+      </Section>
+      <Section>
+        <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{t.bench.title}</h2>
+        <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">{fill(t.bench.lead, { n: String(VARIETY_CASES) })}</p>
+        {bench.length === 0 ? (
+          <p className="mt-4 text-fg-muted" data-bench="none">{t.bench.none}</p>
+        ) : (
+          <ol className="mt-4 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-bench="runs">
+            {bench.map((day) => (
+              <li key={day.ranAt} className="list-none py-3 text-sm">
+                <p className="mb-0 font-mono text-caption text-fg-muted">{formatDate(day.ranAt, locale)}</p>
+                <p className="mb-0 mt-1 text-fg-primary">
+                  {fill(t.bench.answered, { x: String(day.answered), y: String(day.total) })}
+                  {day.medianSeconds !== null && ` · ${fill(t.bench.speed, { s: seconds.format(day.medianSeconds) })}`}
+                </p>
+                {day.compared > 0 && (
+                  <p className="mb-0 mt-1 text-fg-secondary">
+                    {fill(t.bench.heidi, { x: String(day.heidiClean), y: String(day.compared) })} · {fill(t.bench.raw, { x: String(day.rawClean), y: String(day.compared) })}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
       </Section>
       <Section>
         <p className="mb-2 text-fg-secondary">{t.own}</p>

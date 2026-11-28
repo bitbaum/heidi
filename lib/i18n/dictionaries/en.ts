@@ -115,6 +115,12 @@ export const en: Dictionary = {
     dialectLead: "Zurich German first — and Heidi can already tell where a message comes from.",
     orgTitle: "For care homes, hospitals and employers",
     orgCta: "For organisations",
+    then: "Heidi explains any message and writes your reply the way people here write it. Then you practise the lines until you understand them without help.",
+    demo: {
+      got: "You get",
+      means: "Means:",
+      meaning: "Are you coming over tonight too?",
+    },
     orgPoints: {
       scenes: "{scenes} care situations, {lines} lines",
       scenesBody: "Handover, the medication round, pain, the doctor's round, relatives on the phone, restlessness in the evening: what is really said there.",
@@ -437,6 +443,15 @@ export const en: Dictionary = {
       cleanHow: "“Dialect clean” means the check found no forms from another dialect on the first try. “Corrected”: Heidi had to ask a second time.",
       own: "With your own key you can pick any model your provider has.",
       ownLink: "Connect your own key",
+      bench: {
+        title: "Measured every day",
+        lead: "Every night Heidi sends the same {n} messages through the real chat. The texts meant to be said in Zurich German also go to the same models without Heidi: no instructions, no check. Both answers then go through the same rule check.",
+        none: "The first nightly run has not happened yet.",
+        answered: "{x} of {y} answered",
+        speed: "median {s}",
+        heidi: "With Heidi: {x} of {y} lines with no finding",
+        raw: "Same models without Heidi: {x} of {y}",
+      },
     },
     freeNow: "Without a key, these free models answer, in this order:",
     attach: "Attach a picture",

@@ -115,6 +115,12 @@ export const fr: Dictionary = {
     dialectLead: "Le zurichois d’abord — et Heidi reconnaît déjà d’où vient un message.",
     orgTitle: "Pour les EMS, les hôpitaux et les employeurs",
     orgCta: "Pour les organisations",
+    then: "Heidi t'explique chaque message et écrit ta réponse comme on l'écrit ici. Ensuite tu t'exerces jusqu'à comprendre sans aide.",
+    demo: {
+      got: "Tu reçois",
+      means: "Ça veut dire :",
+      meaning: "Tu passes aussi ce soir ?",
+    },
     orgPoints: {
       scenes: "{scenes} situations de soins, {lines} phrases",
       scenesBody: "La transmission, la tournée des médicaments, la douleur, la visite médicale, les proches au téléphone, l'agitation du soir : ce qui s'y dit vraiment.",
@@ -437,6 +443,15 @@ export const fr: Dictionary = {
       cleanHow: "« Dialecte propre » : la vérification n'a trouvé aucune forme d'un autre dialecte au premier essai. « Corrigées » : Heidi a dû redemander.",
       own: "Avec ta propre clé, tu choisis n'importe quel modèle de ton fournisseur.",
       ownLink: "Connecter ta clé",
+      bench: {
+        title: "Mesuré chaque jour",
+        lead: "Chaque nuit, Heidi envoie les mêmes {n} messages dans le vrai chat. Les textes à dire en zurichois vont aussi aux mêmes modèles sans Heidi : sans consignes, sans contrôle. Les deux réponses passent ensuite par le même contrôle de règles.",
+        none: "La première mesure nocturne n'a pas encore eu lieu.",
+        answered: "{x} sur {y} répondus",
+        speed: "médiane {s}",
+        heidi: "Avec Heidi : {x} lignes sur {y} sans erreur trouvée",
+        raw: "Mêmes modèles sans Heidi : {x} sur {y}",
+      },
     },
     freeNow: "Sans clé, ce sont ces modèles gratuits qui répondent, dans cet ordre :",
     attach: "Joindre une image",

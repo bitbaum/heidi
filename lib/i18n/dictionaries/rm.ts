@@ -131,6 +131,12 @@ export const rm: Dictionary = {
     dialectLead: "L’emprim il tudestg da Turitg — e Heidi enconuscha gia oz danunder ch’in messadi vegn.",
     orgTitle: "Per chasas da tgira, ospitals e patrunas",
     orgCta: "Per organisaziuns",
+    then: "Heidi ta declera mintga messadi e scriva tia resposta uschia sco ch'ins la scriva qua. Suenter t'exercitesch ti cun las frasas, fin che ti las chapeschas senza agid.",
+    demo: {
+      got: "Ti survegns",
+      means: "Quai munta:",
+      meaning: "Vegns er ti anc la saira?",
+    },
     orgPoints: {
       scenes: "{scenes} situaziuns da tgira, {lines} frasas",
       scenesBody: "La surdada, la runda da medicaments, las dolurs, la visita, ils parents al telefon, la malpasch la saira: quai che vegn propi ditg là.",
@@ -453,6 +459,15 @@ export const rm: Dictionary = {
       cleanHow: "«Dialect net»: il test n'ha chattà naginas furmas d'in auter dialect a l'emprim emprova. «Curregidas»: Heidi ha stuì dumandar ina segunda giada.",
       own: "Cun atgna clav pos ti tscherner mintga model da tes purschider.",
       ownLink: "Colliar atgna clav",
+      bench: {
+        title: "Mesirà mintga di",
+        lead: "Mintga notg trametta Heidi ils medems {n} messadis tras il chat vair. Ils texts che duain vegnir ditgs en tudestg da Turitg van ultra da quai als medems models senza Heidi: senza instrucziuns, senza controlla. Tuttas duas respostas passan lura tras la medema controlla da reglas.",
+        none: "L'emprima mesiraziun da notg n'ha anc betg gì lieu.",
+        answered: "{x} da {y} respundids",
+        speed: "median {s}",
+        heidi: "Cun Heidi: {x} da {y} lingias senza scuverta",
+        raw: "Medems models senza Heidi: {x} da {y}",
+      },
     },
     freeNow: "Senza clav respundan quests models gratuits, en questa successiun:",
     attach: "Agiuntar ina maletg",

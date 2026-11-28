@@ -21,6 +21,15 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (11)
+
+- Home, second pass after an expert review of the first: the opener now shows a real message and its meaning («Chunnsch au no verbi hüt Aabig?» — the pack's showcase line), names who it is for under the title («Für alle, die Deutsch können und am Mittagstisch trotzdem nichts verstehen»), and says «Gratis, ohne Konto» under the button. «Dann schreiben wie jemand von hier» now opens the chat section with one sentence on what follows. Three moments instead of six; the dialect map left the home page (it has its own).
+
+## 2026-11-28 (10)
+
+- Daily chat benchmark (`lib/domain/bench`): every night at 03:00 UTC, riding on the hourly reminder sweep, eight fixed messages go through the real chat turn; the five texts meant to be said in Zurich German also go to the same free models with nothing but "translate this". Both outputs face the same rule check. Kept in `bench_runs` (migration 0024).
+- `/models` shows the last seven nights: answered, median time, and "with Heidi: x of y lines with no finding · same models without Heidi: x of y". The owner can start a run at `POST /api/owner/bench` and read every case at `GET /api/owner/bench`.
+
 ## 2026-11-28 (9)
 
 - Home page, for the visitors the launch will bring: the one button on the opener is now the chat («Nachricht einfügen und verstehen»), with the two-minute warm-up as the quiet line under it. A new section says why the Zurich German can be trusted (the rule check between the model and the reader, with two words it caught live; native-speaker review; the public models page). Organisations get a real section with the care scenes counted from the pack (14 scenes, 298 lines), team groups and certificates, and the review. Removed: the three-steps list with the cow, and the list of planned languages.

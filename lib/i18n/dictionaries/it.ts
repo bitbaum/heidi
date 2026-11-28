@@ -115,6 +115,12 @@ export const it: Dictionary = {
     dialectLead: "Prima lo zurighese — e Heidi riconosce già da dove viene un messaggio.",
     orgTitle: "Per case di cura, ospedali e datori di lavoro",
     orgCta: "Per le organizzazioni",
+    then: "Heidi ti spiega ogni messaggio e scrive la tua risposta come la si scrive qui. Poi ti eserciti finché capisci senza aiuto.",
+    demo: {
+      got: "Ricevi",
+      means: "Significa:",
+      meaning: "Passi anche tu stasera?",
+    },
     orgPoints: {
       scenes: "{scenes} situazioni di cura, {lines} frasi",
       scenesBody: "Il passaggio di consegne, il giro dei farmaci, il dolore, la visita medica, i familiari al telefono, l'agitazione serale: ciò che lì si dice davvero.",
@@ -437,6 +443,15 @@ export const it: Dictionary = {
       cleanHow: "«Dialetto pulito»: il controllo non ha trovato forme di un altro dialetto al primo tentativo. «Corrette»: Heidi ha dovuto chiedere una seconda volta.",
       own: "Con la tua chiave puoi scegliere qualsiasi modello del tuo fornitore.",
       ownLink: "Collega la tua chiave",
+      bench: {
+        title: "Misurato ogni giorno",
+        lead: "Ogni notte Heidi invia gli stessi {n} messaggi attraverso la vera chat. I testi da dire in zurighese vanno anche agli stessi modelli senza Heidi: senza istruzioni, senza controllo. Entrambe le risposte passano poi lo stesso controllo delle regole.",
+        none: "La prima misurazione notturna non c'è ancora stata.",
+        answered: "{x} su {y} con risposta",
+        speed: "mediana {s}",
+        heidi: "Con Heidi: {x} righe su {y} senza errori trovati",
+        raw: "Stessi modelli senza Heidi: {x} su {y}",
+      },
     },
     freeNow: "Senza chiave rispondono questi modelli gratuiti, in quest'ordine:",
     attach: "Allegare un'immagine",
