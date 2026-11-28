@@ -54,13 +54,38 @@ function withCaseOf(original: string, replacement: string): string {
     : replacement;
 }
 
+/**
+ * The same swap for the HOUSE forms the gate lets through: «het» for «hät»,
+ * «nid» for «nöd», «dr» for «de». They are `dispreferred`, so the gate does
+ * not refuse a line for them and nothing asked the model again; the reader
+ * simply got a line the course itself would never print. Where the pack
+ * names the one-word form, it is put in. Kept only if the line has fewer
+ * such findings afterwards and is still clean at the gate's own threshold.
+ */
+export function polishLine(line: string, pack: VarietyPack): string {
+  const before = check(line, pack, "dispreferred");
+  if (before.findings.length === 0) return line;
+  const out = swap(line, before.findings);
+  if (out === line) return line;
+  const after = check(out, pack, "dispreferred");
+  return after.findings.length < before.findings.length && (check(out, pack).ok || !check(line, pack).ok) ? out : line;
+}
+
 export function repairLine(line: string, pack: VarietyPack): { line: string; repaired: boolean } {
   const verdict = check(line, pack);
   if (verdict.ok) return { line, repaired: false };
+  const out = swap(line, verdict.findings);
+  if (out === line) return { line, repaired: false };
+  return check(out, pack).ok ? { line: out, repaired: true } : { line, repaired: false };
+}
+
+/** Every finding the pack names a one-word (or suffix) form for, replaced; right to left so offsets hold. */
+function swap(line: string, findings: readonly { form: string; suggest?: string; index: number }[]): string {
+  const verdict = { findings };
   const fixable = verdict.findings
     .filter((f) => replacement(f.form, f.suggest) !== null && line.slice(f.index, f.index + f.form.length) === f.form)
     .sort((a, b) => b.index - a.index);
-  if (fixable.length === 0) return { line, repaired: false };
+  if (fixable.length === 0) return line;
   let out = line;
   let last = Infinity;
   for (const f of fixable) {
@@ -69,5 +94,5 @@ export function repairLine(line: string, pack: VarietyPack): { line: string; rep
     out = out.slice(0, f.index) + (replacement(f.form, f.suggest) as string) + out.slice(f.index + f.form.length);
     last = f.index;
   }
-  return check(out, pack).ok ? { line: out, repaired: true } : { line, repaired: false };
+  return out;
 }

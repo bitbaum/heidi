@@ -1539,7 +1539,7 @@ export const gsw: Dictionary = {
       no: "Nei, danke",
       on: "Per E-Mail",
       off: "Uus",
-      needsSync: "Erinnerige gönd nur, wänn din Fortschritt mit dim Konto gspeicheret isch: Nume dänn weiss dr Server, was fällig isch.",
+      needsSync: "Erinnerige gönd nur, wänn din Fortschritt mit dim Konto gspeicheret isch: Nume dänn weiss de Server, was fällig isch.",
       failed: "Das hät nöd klappet. Probier s nomal.",
     },
     situations: {

@@ -3154,6 +3154,13 @@ export const ZURICH_GERMAN: VarietyPack = {
     { match: "stoht", severity: "dispreferred", reason: "House form is staht", suggest: "staht" },
     { match: "nid", severity: "dispreferred", reason: "House form is nöd (Zurich city, SDS 4/167)", suggest: "nöd" },
     { match: "nit", severity: "dispreferred", reason: "House form is nöd (Zurich city, SDS 4/167)", suggest: "nöd" },
+    // Written by the chat on 2026-11-28 and passed as clean: «dr Zug hät
+    // Verspötig», «möglech si». House forms, like the six above: the claim is
+    // only what THIS pack writes (the articles topic has «De Maa», the word
+    // list «mögli»), not where the other form is from. Lower case only and
+    // never before a full stop, so «Dr. Müller» stays a doctor.
+    { match: /(?<!\p{L})dr(?![\p{L}.])/gu, display: "dr", severity: "dispreferred", reason: "House form of the masculine article is de (De Maa)", suggest: "de" },
+    { match: "möglech", severity: "dispreferred", reason: "House form is mögli", suggest: "mögli" },
 
     /**
      * REGIONAL FORMS, each one a whole word no Zurich survey point uses, each
