@@ -373,6 +373,21 @@ export const ZURICH_GERMAN: VarietyPack = {
   showcase: { line: "Chunnsch au no verbi hüt Aabig?" },
   // Seen in live answers on 2026-11-26 and repaired (`lib/variety/repair.ts`).
   caught: ["Welches", "Heizung"],
+  // Spelled like another word: si (sein / sie), wo (relative / "where"), mir
+  // (wir / mir), wele (wollen / welche), grad (gerade / Grad), gliich
+  // (trotzdem / gleich), znacht (Abendessen / nachts). Read off the situation
+  // lines on 2026-11-28, where each was asked in a sentence that used the
+  // other word. The cues are what the line's German says when it is the
+  // taught one: a relative «wo» stands after a comma as «der/die/das».
+  homographs: {
+    si: ["sein"],
+    wo: [", der", ", die", ", das", ", wo"],
+    mir: ["wir"],
+    wele: ["will", "wollen", "willst", "wollt"],
+    grad: ["gerade", "sofort"],
+    gliich: ["trotzdem"],
+    znacht: ["abendessen"],
+  },
 
   toneExample: {
     wrong: "Ich bi z'spöt, aber freundlich.",
