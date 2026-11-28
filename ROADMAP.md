@@ -6,6 +6,9 @@ This file is the copy the fleet map (`loki.orangecat.ch/api/fleet/map`) reads. T
 
 ## In progress
 
+### People from Zurich check the lines
+Zurich German speakers check the situations line by line, the care ones first. What is wrong we correct, and each situation says openly how much has been checked.
+
 ### A Zurich lexicon against invented facts
 Heidi checks forms and rules today. Next it also checks individual meanings against a word list.
 
@@ -25,9 +28,6 @@ Many different Zurich voices — people who hear several speakers understand the
 
 ### More dialects
 Bern, Basel, eastern Switzerland and more — with contrasts that show what changes from place to place.
-
-### Saying it yourself
-From meaning to dialect, for words you already understand with confidence.
 
 ### Heidi Pro
 Unlimited chat and more, for anyone who wants to move faster.

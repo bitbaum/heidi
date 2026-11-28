@@ -21,6 +21,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (18)
+
+- Ready-to-demo pass. Crawled 452 pages in German and English on a phone viewport (status, overflow, console errors, soft 404s): none found. Ran the demo paths on the live site: chat understand and translate, a care situation to its ending, the warm-up, native review, a pilot request, the account pages.
+- Practice: nobody is asked to type in their first two sittings. Measured: a brand-new learner met a typed translation in 55% of first sittings (first question in 7%); now 0 of 300. Typed questions return after 16 answers, and a sitting scoped to them alone is honoured.
+- The paper said "nineteen scenes" and "2,482 practice questions"; its counts now come from the pack. The roadmap is dated today, lists native-speaker review as in progress, and no longer lists «Selbst sagen», which shipped.
+- Owner page: a long account address no longer runs off the screen.
+
 ## 2026-11-28 (17)
 
 - Teams: the invite panel shows the invite as a QR code, and «Plakat zum Aushängen» opens a printable poster for the staff room — the team's name, its focus, three steps and the code; on paper only the sheet prints. Rotating the link retires the poster.
