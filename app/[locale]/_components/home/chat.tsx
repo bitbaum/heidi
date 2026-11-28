@@ -123,6 +123,7 @@ export function Chat({
             <div ref={transcriptRef} className="mb-2 lg:max-h-[28rem] lg:overflow-y-auto lg:pr-1">
               <Transcript
                 voiceT={dict.voice}
+                navT={dict.nav}
                 messages={chat.messages}
                 me={LEARNER_ID}
                 t={t}

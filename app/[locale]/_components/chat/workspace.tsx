@@ -239,6 +239,7 @@ export function ChatWorkspace({
                 asked={typeof m.asked === "string" ? m.asked : undefined}
                 t={t}
                 voiceT={dict.voice}
+                navT={dict.nav}
                 onMove={(say) => send(say)}
                 locale={locale}
               />

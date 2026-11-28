@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (3)
+
+- Chat: «Selber bauen» under a Zurich line Heidi wrote for you. The line is hidden, its words are dealt out of order, and you put your own sentence back together by tapping. Only on lines the dialect check passed; nothing is stored.
+- Chat: a question that is really asking for a page (how to practise, something to listen to, what it costs) gets a link to that page under the answer.
+
 ## 2026-11-28 (2)
 
 - Situations: a right answer moves on by itself after a beat, as it always did in a sitting; touching the answer holds it. One implementation for both (`useAnswered`).

@@ -170,6 +170,7 @@ export function DockPanel({
         {started || chat.busy ? (
           <Transcript
             voiceT={dict.voice}
+            navT={dict.nav}
             messages={chat.messages}
             me={LEARNER_ID}
             t={t}
