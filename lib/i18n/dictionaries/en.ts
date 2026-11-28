@@ -101,7 +101,8 @@ export const en: Dictionary = {
 
   home: {
     headline: "Understand Swiss German. Then write like someone from here.",
-    sub: "For people who already know German and still understand nothing at the lunch table.",
+    sub: "For people who know German and still cannot follow what is said at work, at the doctor's or in the school chat.",
+    forTeams: "For care homes, hospitals and teams",
     dialectTitle: "We start with Zurich",
     dialectBody:
       "Swiss German is not one language but a family. Today Heidi is genuinely good at Zurich German, and would rather tell you that than pretend to cover everything. It is also exactly why the check rejects Bernese forms: not because Bernese is wrong, but because Zurich is what we are teaching right now. More dialects follow — each with its own voices and its own check.",
@@ -727,6 +728,7 @@ export const en: Dictionary = {
     flowsLead: "Every row names the storage location, so you can check it yourself.",
     detail: {
       usageTotals: "Heidi counts how often a situation is started and finished and how often a question is answered right or wrong, so the exercises can get better. What is stored is a day, what was counted and a number. No account, no identifier, no address: two people cannot be told apart in it.",
+      orgRequests: "Anyone who asks for a pilot on a page for organisations sends a name, the organisation, an email address and, if they wish, their role, a rough number of people and a message. It is stored on our server and mailed to us, and to nobody else.",
       lineReviews: "Anyone who speaks Zurich German can check the lines of the situations. What is stored per line is the answer (right, not right, not sure), a wording of their own if they wrote one, where their dialect is from if they said, and a random id from the browser. No account, no name, no address. If somebody came through an invitation link, its short code is stored too, so we know which invitation an answer came from.",
       progressSync: "Only with an account, and then from the start: practice record, questions already asked, question schedule, streak and weekly goal, saved words, situations and profile (what you are learning for, your German, the difficulty). The sign-in page says so before anything is sent. Anyone who was already signed in before this became the default is asked once. “Keep on this device only” on your page deletes this device's copy; deleting the account deletes all of it.",
       languageInterest: "Email address, language, the region if you gave one, the language of the page and the date. Only to see which language we build next, and to write to you once when it exists. Deleted with your account, otherwise when you email us.",
@@ -777,6 +779,7 @@ export const en: Dictionary = {
       openChat: "Which conversation was open last",
       chatPrefs: "Whether you want to translate or talk, and which model you picked",
       usageTotals: "Anonymous totals",
+      orgRequests: "Pilot requests from organisations",
       lineReviews: "Checked lines",
       reviewReader: "Your id for checking lines, and which lines you have already answered",
       dictation: "Dictation",

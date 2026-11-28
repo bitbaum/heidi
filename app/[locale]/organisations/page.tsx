@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, sectorLocale, type Sector, type SectorLocale } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, sectorLocale } from "@/lib/config/sectors";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { ProblemsSection } from "../_components/home/problems-section";
-import { SectorChooser } from "../_components/organisations/sector-chooser";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -94,6 +94,9 @@ export default async function OrganisationsPage({
   const query = await searchParams;
   const asked = (Array.isArray(query.sector) ? query.sector[0] : query.sector)?.trim();
   const chosen = SECTORS.find((sector) => sector.id === asked);
+  // Each sector has its own page now (`[sector]/page.tsx`); a link shared with
+  // `?sector=care` before that still opens the right room.
+  if (chosen) redirect(`${href(locale, "organisations")}/${chosen.id}`);
 
   const base = href(locale, "organisations");
 
@@ -161,13 +164,7 @@ export default async function OrganisationsPage({
           </Link>
         </div>
 
-        <SectorChooser base={base} chosen={chosen?.id ?? null} lang={lang} label={t.chooseSector} allLabel={t.allSectors} />
-
-        {chosen ? (
-          <div className="mt-10">
-            <SectorFull sector={chosen} lang={lang} t={t} locale={locale} />
-          </div>
-        ) : (
+        {(
           /*
             THE INDEX. Name, and the sentence that makes somebody recognise
             their own room — which is `moment`, always, because that is the
@@ -185,7 +182,7 @@ export default async function OrganisationsPage({
                 </h2>
                 <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{sector.moment[lang]}</p>
                 <Link
-                  href={`${base}?sector=${sector.id}`}
+                  href={`${base}/${sector.id}`}
                   className="mt-4 inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
                 >
                   {t.readMore} →
@@ -248,94 +245,11 @@ export default async function OrganisationsPage({
           </div>
 
           <p className="mt-8">
-            <MailLink t={t} subject={chosen ? chosen.name[lang] : undefined} />
+            <MailLink t={t} />
           </p>
         </section>
       </Section>
     </Shell>
-  );
-}
-
-/**
- * One sector, in full — the same four fields the page always had.
- *
- * Its own component now because it is rendered on its own rather than six at a
- * time, and because the index above needs the sector's shape without any of
- * this. Splitting them is what lets the index be an index.
- */
-function SectorFull({
-  sector,
-  lang,
-  t,
-  locale,
-}: {
-  sector: Sector;
-  lang: SectorLocale;
-  t: ReturnType<typeof getDictionary>["organisations"];
-  locale: Locale;
-}) {
-  return (
-    <article lang={lang} className="rounded-control border border-border-subtle bg-surface-page p-5 sm:p-6">
-      <h2 className="font-heading text-title font-semibold leading-[1.1] tracking-display text-fg-primary">
-        {sector.name[lang]}
-      </h2>
-
-      {/* The scene carries the page, so it is set as the largest thing in the
-          row rather than as one field among four. */}
-      <p className="mt-4 max-w-measure text-lead leading-relaxed text-fg-primary">{sector.moment[lang]}</p>
-
-      <dl className="mt-6 grid gap-5 sm:grid-cols-2">
-        <div className="min-w-0">
-          <dt className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.stakeLabel}</dt>
-          <dd className="mt-1 text-sm leading-relaxed text-fg-secondary">{sector.stake[lang]}</dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.offerLabel}</dt>
-          <dd className="mt-1 text-sm leading-relaxed text-fg-secondary">{sector.offer[lang]}</dd>
-          {/* The proof, where there is any. A row without one shows no link,
-              and that asymmetry is deliberate: it is how a reader tells which
-              of these six we have actually built for. */}
-          {sector.proof && (
-            <dd className="mt-2 text-sm leading-relaxed">
-              <Link
-                href={href(locale, sector.proof.segment)}
-                className="text-link underline underline-offset-4 hover:text-accent"
-              >
-                {sector.proof.label[lang]} →
-              </Link>
-            </dd>
-          )}
-        </div>
-      </dl>
-
-      {/* Set apart and in the accent, because it is the only thing here
-          addressed AT the reader rather than about them. */}
-      <div className="mt-6 border-t border-border-subtle pt-4">
-        <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.unknownLabel}</p>
-        <p className="mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary">{sector.unknown[lang]}</p>
-      </div>
-
-      {sector.fact && (
-        <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">
-          {sector.fact.text[lang]}{" "}
-          <a
-            href={sector.fact.source}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 hover:text-fg-primary"
-          >
-            {new URL(sector.fact.source).hostname}
-          </a>
-        </p>
-      )}
-
-      {/* The door, HERE, on the sector the reader actually came for — and
-          carrying its name, so the mail that arrives says which room it is
-          about and the reply can be about that room. */}
-      <div className="mt-6 border-t border-border-subtle pt-5">
-        <MailLink t={t} subject={sector.name[lang]} />
-      </div>
-    </article>
   );
 }
 

@@ -101,7 +101,8 @@ export const it: Dictionary = {
 
   home: {
     headline: "Capire lo svizzero tedesco. E poi scrivere come chi è di qui.",
-    sub: "Per chi sa già il tedesco e a tavola continua a non capire nulla.",
+    sub: "Per chi sa il tedesco e comunque non capisce cosa si dice al lavoro, dal medico o nella chat della scuola.",
+    forTeams: "Per case di cura, ospedali e team",
     dialectTitle: "Cominciamo da Zurigo",
     dialectBody:
       "Lo svizzero tedesco non è una lingua ma una famiglia. Oggi Heidi conosce davvero bene lo zurighese, e preferisce dirtelo piuttosto che fingere di coprire tutto. È anche esattamente il motivo per cui la verifica rifiuta le forme bernesi: non perché il bernese sia sbagliato, ma perché in questo momento insegniamo Zurigo. Seguiranno altri dialetti — ciascuno con le proprie voci e la propria verifica.",
@@ -728,6 +729,7 @@ export const it: Dictionary = {
     flowsLead: "Ogni riga indica il luogo di memorizzazione, così puoi verificarlo da te.",
     detail: {
       usageTotals: "Heidi conta quante volte una situazione viene iniziata e conclusa e quante volte una domanda riceve una risposta giusta o sbagliata, per migliorare gli esercizi. Vengono salvati un giorno, che cosa è stato contato e un numero. Nessun account, nessun identificativo, nessun indirizzo: due persone non vi si distinguono.",
+      orgRequests: "Chi chiede un progetto pilota su una pagina per le organizzazioni invia un nome, l'organizzazione, un indirizzo e-mail e, se vuole, il ruolo, un numero indicativo di persone e un messaggio. Viene salvato sul nostro server e ci viene inviato per e-mail, a nessun altro.",
       lineReviews: "Chi parla lo zurighese può rileggere le frasi delle situazioni. Per ogni frase viene salvata la risposta (giusto, non giusto, non sicuro), una formulazione propria se è stata scritta, la provenienza del dialetto se è stata indicata, e un identificativo casuale del browser. Nessun account, nessun nome, nessun indirizzo. Se qualcuno è arrivato tramite un link d'invito, viene salvato anche il suo codice breve, per sapere da quale invito proviene una risposta.",
       progressSync: "Solo con un account, e allora fin dall’inizio: stato degli esercizi, domande già poste, calendario delle domande, serie e obiettivo settimanale, parole salvate, situazioni e profilo (perché stai imparando, il tuo tedesco, la difficoltà). La pagina di accesso lo dice prima che venga inviato qualcosa. A chi aveva già effettuato l’accesso prima che questa diventasse l’impostazione predefinita viene chiesto una volta. «Tieni solo su questo dispositivo», nella tua area, cancella la copia di questo dispositivo; cancellando l’account si cancella tutto.",
       languageInterest: "Indirizzo e-mail, lingua, la regione, se indicata, la lingua della pagina e la data. Solo per vedere quale lingua costruire dopo e per scriverti una volta quando esiste. Cancellato insieme al tuo account, altrimenti con una e-mail a noi.",
@@ -778,6 +780,7 @@ export const it: Dictionary = {
       openChat: "Quale conversazione era aperta per ultima",
       chatPrefs: "Se vuoi tradurre o conversare, e quale modello hai scelto",
       usageTotals: "Conteggi anonimi",
+      orgRequests: "Richieste di pilota delle organizzazioni",
       lineReviews: "Frasi rilette",
       reviewReader: "Il tuo identificativo per la rilettura e le frasi a cui hai già risposto",
       dictation: "Dettatura",

@@ -126,7 +126,8 @@ export const de = {
 
   home: {
     headline: "Schweizerdeutsch verstehen. Dann schreiben wie jemand von hier.",
-    sub: "Für alle, die Deutsch können und am Mittagstisch trotzdem nichts verstehen.",
+    sub: "Für alle, die Deutsch können und trotzdem nicht verstehen, was bei der Arbeit, beim Arzt oder im Schulchat gesagt wird.",
+    forTeams: "Für Pflegeheime, Spitäler und Teams",
     dialectTitle: "Wir beginnen mit Zürich",
     dialectBody:
       "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Heidi beherrscht heute Zürichdeutsch richtig gut und sagt dir das lieber, als so zu tun, als könnte es alles. Genau darum weist die Prüfung Berner Formen zurück: nicht weil Berndeutsch falsch wäre, sondern weil wir gerade Zürich unterrichten. Weitere Dialekte kommen dazu — jeder mit eigenen Stimmen und eigener Prüfung.",
@@ -791,6 +792,7 @@ export const de = {
     flowsLead: "Jede Zeile nennt den Speicherort, damit du es selbst nachprüfen kannst.",
     detail: {
       usageTotals: "Heidi zählt, wie oft eine Situation begonnen und beendet wird und wie oft eine Frage richtig oder falsch beantwortet wird, damit die Übungen besser werden. Gespeichert wird ein Tag, was gezählt wurde und eine Zahl. Kein Konto, keine Kennung, keine Adresse: Zwei Personen lassen sich darin nicht unterscheiden.",
+      orgRequests: "Wer auf einer Seite für Organisationen einen Pilot anfragt, schickt Name, Organisation, E-Mail-Adresse und, wenn gewünscht, Rolle, ungefähre Anzahl Leute und eine Nachricht. Das wird auf unserem Server gespeichert und uns per E-Mail zugestellt, sonst niemandem.",
       lineReviews: "Wer Zürichdeutsch spricht, kann die Sätze der Situationen gegenlesen. Gespeichert wird pro Satz die Antwort (stimmt, stimmt nicht, nicht sicher), ein eigener Vorschlag, falls einer geschrieben wurde, die freiwillige Angabe, woher der Dialekt kommt, und eine zufällige Kennung aus dem Browser. Kein Konto, kein Name, keine Adresse. Kam jemand über einen Einladungslink, wird dessen Kürzel mitgespeichert, damit wir wissen, aus welcher Einladung eine Antwort stammt.",
       progressSync: "Nur mit Konto, dann von Anfang an: Übungsstand, bereits gestellte Fragen, Fragenplan, Serie und Wochenziel, gemerkte Wörter, Situationen und Profil (wofür du lernst, dein Deutsch, die Schwierigkeit). Die Anmeldeseite sagt das, bevor etwas gesendet wird. Wer schon angemeldet war, bevor das die Voreinstellung wurde, wird einmal gefragt. «Nur auf diesem Gerät behalten» in deinem Bereich löscht die Kopie dieses Geräts; mit dem Konto wird alles gelöscht.",
       languageInterest: "E-Mail-Adresse, Sprache, auf Wunsch die Region, die Sprache der Seite und das Datum. Nur um zu sehen, welche Sprache wir als Nächstes bauen, und um dir einmal zu schreiben, wenn es sie gibt. Wird mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
@@ -841,6 +843,7 @@ export const de = {
       openChat: "Welches Gespräch zuletzt offen war",
       chatPrefs: "Ob du übersetzen oder reden willst, und welches Modell du gewählt hast",
       usageTotals: "Anonyme Zählungen",
+      orgRequests: "Pilot-Anfragen von Organisationen",
       lineReviews: "Gegengelesene Sätze",
       reviewReader: "Deine Kennung fürs Gegenlesen und welche Sätze du schon beantwortet hast",
       dictation: "Diktieren",

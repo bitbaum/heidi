@@ -89,3 +89,15 @@ test("the sectors are the ones with somebody else's problem to solve", () => {
   }
   assert.equal(new Set(ids).size, ids.length, "duplicate sector id");
 });
+
+test("every sector names situations that exist, and a pilot in both languages", async () => {
+  const { sceneById } = await import("../situations/display.ts");
+  for (const sector of SECTORS) {
+    assert.ok(sector.scenes.length >= 3, `${sector.id} lists fewer than three situations`);
+    for (const id of sector.scenes) assert.ok(sceneById(id), `${sector.id} names a situation that does not exist: ${id}`);
+    assert.ok(sector.pilot.de.trim() && sector.pilot.en.trim(), `${sector.id} has no pilot`);
+    for (const claim of FORBIDDEN_CLAIMS) {
+      assert.ok(!`${sector.pilot.de} ${sector.pilot.en}`.toLowerCase().includes(claim.toLowerCase()), `${sector.id}.pilot says "${claim}"`);
+    }
+  }
+});

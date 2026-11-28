@@ -374,6 +374,12 @@ export const usage = limit({ limit: 240, windowMs: 5 * 60_000 });
 export const lineReview = limit({ limit: 200, windowMs: 5 * 60_000 });
 
 /**
+ * A pilot asked for on a sector page: a person filling in a form. Five in an
+ * hour is a team asking for several sectors; more is not a person.
+ */
+export const orgRequest = limit({ limit: 5, windowMs: 60 * 60_000 });
+
+/**
  * Heidi listening to a podcast's opening minutes herself. Audio seconds on
  * the shared speech tier, once per episode for everybody who follows the
  * show — six in ten minutes is a person opening episodes, not a loop.
