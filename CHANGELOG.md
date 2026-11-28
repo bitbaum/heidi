@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-28 (12)
+
+- Home, on a phone: once the chat had answered and opened as a full-screen panel, the sections after it painted over the panel (the trust heading ran across the answer and the composer). The section holding the chat had the scroll-in animation, whose transform made it the containing block of the panel's `position: fixed`. The animation is off that section; a test keeps it off.
+
 ## 2026-11-28 (11)
 
 - Home, second pass after an expert review of the first: the opener now shows a real message and its meaning («Chunnsch au no verbi hüt Aabig?» — the pack's showcase line), names who it is for under the title («Für alle, die Deutsch können und am Mittagstisch trotzdem nichts verstehen»), and says «Gratis, ohne Konto» under the button. «Dann schreiben wie jemand von hier» now opens the chat section with one sentence on what follows. Three moments instead of six; the dialect map left the home page (it has its own).
