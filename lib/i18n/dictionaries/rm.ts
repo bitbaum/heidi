@@ -131,6 +131,12 @@ export const rm: Dictionary = {
     dialectLead: "L’emprim il tudestg da Turitg — e Heidi enconuscha gia oz danunder ch’in messadi vegn.",
     orgTitle: "Per chasas da tgira, ospitals e patrunas",
     orgCta: "Per organisaziuns",
+    then: "Heidi ta declera mintga messadi e scriva tia resposta uschia sco ch'ins la scriva qua. Suenter t'exercitesch ti cun las frasas, fin che ti las chapeschas senza agid.",
+    demo: {
+      got: "Ti survegns",
+      means: "Quai munta:",
+      meaning: "Vegns er ti anc la saira?",
+    },
     orgPoints: {
       scenes: "{scenes} situaziuns da tgira, {lines} frasas",
       scenesBody: "La surdada, la runda da medicaments, las dolurs, la visita, ils parents al telefon, la malpasch la saira: quai che vegn propi ditg là.",

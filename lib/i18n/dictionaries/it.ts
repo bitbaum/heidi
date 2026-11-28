@@ -115,6 +115,12 @@ export const it: Dictionary = {
     dialectLead: "Prima lo zurighese — e Heidi riconosce già da dove viene un messaggio.",
     orgTitle: "Per case di cura, ospedali e datori di lavoro",
     orgCta: "Per le organizzazioni",
+    then: "Heidi ti spiega ogni messaggio e scrive la tua risposta come la si scrive qui. Poi ti eserciti finché capisci senza aiuto.",
+    demo: {
+      got: "Ricevi",
+      means: "Significa:",
+      meaning: "Passi anche tu stasera?",
+    },
     orgPoints: {
       scenes: "{scenes} situazioni di cura, {lines} frasi",
       scenesBody: "Il passaggio di consegne, il giro dei farmaci, il dolore, la visita medica, i familiari al telefono, l'agitazione serale: ciò che lì si dice davvero.",

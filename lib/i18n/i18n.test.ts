@@ -424,7 +424,10 @@ test("the home page shows one sentence as the title and a button under it", () =
   // The split is `leadParts` (`shared/scene.tsx`), the one every scene uses.
   assert.match(page, /\[headline, subheadline\] = leadParts\(t\.headline\)/);
   assert.match(page, /title=\{headline\}/);
-  assert.match(page, /lead=\{subheadline/);
+  // Under the title: who it is for (`home.sub`). The headline's second
+  // sentence, the promise, opens the section with the chat (2026-11-28).
+  assert.match(page, /lead=\{t\.sub\}/);
+  assert.match(page, /\{subheadline\}/);
   // ONE button for a new visitor, and since 2026-11-28 it is the chat: the
   // thing people come for (paste the message you got, understand it, answer
   // it). The warm-up is still offered on the opener, as a quiet link under it.

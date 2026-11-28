@@ -138,6 +138,12 @@ export const gsw: Dictionary = {
     dialectLead: "Züridütsch zerscht — und Heidi merkt scho hüt, vo wo e Nachricht chunt.",
     orgTitle: "Für Pflegheim, Spitäler und Arbetgeber",
     orgCta: "Für Organisatione",
+    then: "Heidi erklärt dir jedi Nachricht und schriibt dini Antwort so, wie me si da schriibt. Nachher übsch d Sätz, bis du s ohni Hilf verstahsch.",
+    demo: {
+      got: "Du überchunnsch",
+      means: "Heisst:",
+      meaning: "Öb du hüt am Aabig au no verbi chunnsch.",
+    },
     orgPoints: {
       scenes: "{scenes} Pflege-Situatione, {lines} Sätz",
       scenesBody: "Übergab, Medikamäntenrundi, Schmärze, Visite, Aaghörigi am Telefon, Unrue am Aabig: was det würkli gseit wird.",

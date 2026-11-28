@@ -115,6 +115,12 @@ export const fr: Dictionary = {
     dialectLead: "Le zurichois d’abord — et Heidi reconnaît déjà d’où vient un message.",
     orgTitle: "Pour les EMS, les hôpitaux et les employeurs",
     orgCta: "Pour les organisations",
+    then: "Heidi t'explique chaque message et écrit ta réponse comme on l'écrit ici. Ensuite tu t'exerces jusqu'à comprendre sans aide.",
+    demo: {
+      got: "Tu reçois",
+      means: "Ça veut dire :",
+      meaning: "Tu passes aussi ce soir ?",
+    },
     orgPoints: {
       scenes: "{scenes} situations de soins, {lines} phrases",
       scenesBody: "La transmission, la tournée des médicaments, la douleur, la visite médicale, les proches au téléphone, l'agitation du soir : ce qui s'y dit vraiment.",
