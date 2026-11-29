@@ -2903,7 +2903,7 @@ export const gsw: Dictionary = {
       email: "Dini E-Mail-Adrässe",
       region: "Kanton oder Region (freiwillig)",
       regionHint: "Wo du läbsch oder ane zieh wotsch.",
-      consent: "Ich bin iiverstande, dass d Heidi mini Adrässe, d Sprach und d Region speicheret — nur zum gseh, weli Sprach als Nächschts bout wird, und zum mir eimal schriibe, wänn s sie git.",
+      consent: "Ich bi iiverstande, dass d Heidi mini Adrässe, d Sprach und d Region speicheret — nur zum gseh, weli Sprach als Nächschts bout wird, und zum mir eimal schriibe, wänn s sie git.",
       submit: "Iiträge",
       done: "Iiträit. Mir schriibed dir, wänn s {language} git. Es Bestätigungs-Mail chunnt nöd.",
       privacy: "Was mir speichered",

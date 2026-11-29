@@ -77,6 +77,21 @@ export function Chat({
     if (chat.busy) setMinimized(false);
   }
 
+  /**
+   * The hero's one button says "paste a message", so it lands in the box,
+   * cursor in it. It only scrolled here before: on a phone the box then sat
+   * under the bar at the foot of the screen, and the first thing a visitor
+   * had to do after pressing the button was look for where to paste.
+   */
+  useEffect(() => {
+    const land = () => {
+      if (window.location.hash !== "#try") return;
+      window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#try textarea")?.focus(), 400);
+    };
+    window.addEventListener("hashchange", land);
+    return () => window.removeEventListener("hashchange", land);
+  }, []);
+
   // Follow the conversation down until the reader scrolls up (`useFollow`).
   // While the page owns the scroll and the reader has written nothing, it
   // does not move the page at all: an empty thread must not yank it away.

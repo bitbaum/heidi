@@ -3292,6 +3292,8 @@ export const ZURICH_GERMAN: VarietyPack = {
     },
   ],
 
+  // «ich nehme», «du gehst»: the Standard German person after the pronoun, from the verb tables.
+  conjugationLeaks: { persons: ["ich", "du"], origin: "Standard German" },
   leaks: [
     ...STANDARD_ONLY.map(
       ([standard, zurich]): VarietyRule => ({

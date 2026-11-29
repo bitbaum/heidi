@@ -12,6 +12,7 @@
  * Pure: no I/O, no model, same input -> same output.
  */
 
+import { conjugationLeaks } from "./conjugation-leaks.ts";
 import { SEVERITY_RANK, type Severity, type VarietyPack, type VarietyRule } from "./pack.ts";
 import { wordPattern } from "../text/words.ts";
 
@@ -57,7 +58,7 @@ function patternOf(rule: VarietyRule): RegExp {
 }
 
 export function check(text: string, pack: VarietyPack, threshold: Threshold = "foreign"): CheckResult {
-  return checkAgainst(text, [...pack.rules, ...(pack.leaks ?? [])], threshold);
+  return checkAgainst(text, [...pack.rules, ...(pack.leaks ?? []), ...conjugationLeaks(pack)], threshold);
 }
 
 /**

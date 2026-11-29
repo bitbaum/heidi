@@ -1101,6 +1101,14 @@ export type VarietyPack = {
    * Only words a source shows in the target.
    */
   sharedWithBridge?: readonly string[];
+  /**
+   * Which persons of the verb tables (`VocabularyEntry.forms`, by label) are
+   * read as "this pronoun, then the bridge's form of the verb", and the name
+   * the check gives such a form. See `conjugation-leaks.ts`: the bridge's
+   * first person after the pronoun is a leak the word lists cannot hold,
+   * because the bare form may be part of some other word or sentence.
+   */
+  conjugationLeaks?: { persons: readonly string[]; origin: string };
   /** What the course's own printed lines must not contain beyond `rules` and `leaks`. See `HouseMark`. */
   houseMarks?: readonly HouseMark[];
   orthography: Orthography;
