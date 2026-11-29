@@ -1,5 +1,6 @@
 "use client";
 
+import { useMeaning } from "../../shared/use-meaning";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
@@ -60,6 +61,15 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
     : question && question.kind !== "verify"
       ? question
       : null;
+  /**
+   * ALL THE OPTIONS IN ONE LANGUAGE, or the answer gives itself away. The
+   * wrong meanings that are ALMOST right (`near-miss.ts`) are made from the
+   * right one, so the course has no gloss for them: an English reader saw the
+   * right meaning in English and the two wrong ones in German only. When any
+   * option has no gloss, every option shows in German.
+   */
+  const { show } = useMeaning();
+  const glossAll = !choice || choice.options.every((option) => show(option).gloss !== undefined);
   const answer = verify ? (verify.correct ? 0 : 1) : (choice?.answer ?? 0);
   const answered = chose !== null || question === null;
   const sameLine = (x: string, y: string) => x.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase() === y.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase();
@@ -144,7 +154,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
                 <button type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer, true)}>
                   <OptionMark index={index} chose={chose} answer={answer} />
                   <span lang={choice.optionsIn === "bridge" ? DISPLAY.bridgeTag : choice.optionsIn === "target" ? DISPLAY.tag : undefined}>
-                    {choice.optionsIn === "bridge" ? <Meaning text={option} /> : option}
+                    {choice.optionsIn === "bridge" && glossAll ? <Meaning text={option} /> : option}
                   </span>
                 </button>
               </li>
