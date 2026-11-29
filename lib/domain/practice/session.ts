@@ -553,7 +553,7 @@ export function planSession({
   deal(resting, "early", seats);
 
   return {
-    items: interleave(picked),
+    items: tapFirst(interleave(picked), seen.length === 0 && Object.keys(memory).length === 0 && dueRecalls.length === 0),
     ...why,
     reviewOf: Object.fromEntries(
       [...standIn.entries()].filter(([, seated]) => why.due.includes(seated.id)).map(([due, seated]) => [seated.id, due]),
@@ -609,6 +609,24 @@ export function swapFresh({
  * nothing to interleave, and it returns the order it was given rather than
  * pretending otherwise.
  */
+/**
+ * The very first question somebody meets is one they answer with a tap.
+ *
+ * Measured on 2026-11-29 over 300 first sittings: 16% opened on a card, a
+ * question with nothing to press («say it aloud or in your head, then
+ * reveal»). For somebody who arrived a minute ago from a link that is the
+ * least clear way in: no choices, no sign of what a right answer looks like,
+ * and a button that gives it away. Cards stay in the sitting, just not first.
+ */
+function tapFirst(items: PracticeItem[], brandNew: boolean): PracticeItem[] {
+  if (!brandNew || items.length === 0) return items;
+  const tapping = (item: PracticeItem) => KIND_BY_ID.get(item.kind)?.answering === "tap";
+  if (tapping(items[0]!)) return items;
+  const at = items.findIndex(tapping);
+  if (at === -1) return items;
+  return [items[at]!, ...items.slice(0, at), ...items.slice(at + 1)];
+}
+
 function interleave(items: PracticeItem[]): PracticeItem[] {
   const out: PracticeItem[] = [];
   const rest = [...items];

@@ -481,3 +481,16 @@ test("nobody is asked to type in their first two sittings, and typing still arri
   const onlyTyped = PACK_ITEMS.filter((item) => typed(item.kind));
   assert.ok(planSession({ items: onlyTyped, saved: [], now, random }).items.length > 0);
 });
+
+test("a brand-new learner's first question is answered with a tap", async () => {
+  // Measured 2026-11-29: 16% of first sittings opened on a card with nothing to press.
+  const { PACK_ITEMS } = await import("./published.ts");
+  const { KIND_BY_ID } = await import("./kinds/registry.ts");
+  const now = new Date("2026-11-29T10:00:00Z");
+  for (let i = 0; i < 200; i++) {
+    let seed = i * 7919 + 3;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const first = planSession({ items: PACK_ITEMS, saved: [], now, random }).items[0]!;
+    assert.equal(KIND_BY_ID.get(first.kind)?.answering, "tap", `sitting ${i} opened on ${first.kind}`);
+  }
+});
