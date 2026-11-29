@@ -264,6 +264,7 @@ export const it: Dictionary = {
     },
     copy: "Copia",
     copied: "Copiato",
+    shareAnswer: "Condividi",
     paste: "Incolla",
     intentTranslate: "Tradurre",
     intentTalk: "Conversare",
@@ -452,6 +453,16 @@ export const it: Dictionary = {
         speed: "mediana {s}",
         heidi: "Con Heidi: {x} righe su {y} senza errori trovati",
         raw: "Stessi modelli senza Heidi: {x} su {y}",
+      },
+      understand: {
+        title: "Capisce?",
+        lead: "Dieci frasi dette nelle situazioni di Heidi, per ogni situazione quella che somiglia meno al tedesco standard. Heidi spiega ognuna senza che le venga dato il significato di quella frase, e lo stesso fanno gli stessi modelli senza Heidi. Poi un modello confronta le due spiegazioni con il significato noto, senza sapere quale sia di Heidi. I significati sono quelli del corso, che i madrelingua stanno verificando. Una prova si avvia a mano.",
+        heidi: "Con Heidi: {x} su {y} giuste, {p} in parte",
+        raw: "Stessi modelli senza Heidi: {x} su {y} giuste, {p} in parte",
+        lines: "Tutte le frasi, con le due spiegazioni",
+        withHeidi: "Con Heidi",
+        without: "Senza",
+        verdict: { same: "giusta", partly: "in parte", wrong: "sbagliata", none: "nessuna risposta" },
       },
     },
     freeNow: "Senza chiave rispondono questi modelli gratuiti, in quest'ordine:",
@@ -1333,6 +1344,10 @@ export const it: Dictionary = {
    */
   vocabulary: {
     askLabel: "Mostrala in una frase",
+    wordPage: "Pagina di questa parola",
+    wordTitle: "Che cosa vuol dire «{word}»? Significato ed esempio",
+    wordDescription: "«{word}» vuol dire «{meaning}». Con una frase d’esempio, le sue forme e le situazioni in cui si dice.",
+    allWords: "Tutte le {count} parole",
     askSay: "Mostrami «{word}» in due brevi frasi di tutti i giorni.",
     title: "Le parole più utili",
     lead: "Le parole su cui una frase si inceppa — ordinate per quanto spesso si sentono e se il tedesco permette di indovinarle. Imparale dieci alla volta.",
@@ -1860,6 +1875,10 @@ export const it: Dictionary = {
     doneAgain: { one: "da rivedere", few: "da rivedere", many: "da rivedere", other: "da rivedere" },
     dueToday: { one: "1 domanda è da ripassare oggi.", few: "{n} domande sono da ripassare oggi.", many: "{n} di domande sono da ripassare oggi.", other: "{n} domande sono da ripassare oggi." },
     dueTomorrow: { one: "Da ripassare domani: 1 domanda. Heidi la ripropone poco prima che tu la dimentichi.", few: "Da ripassare domani: {n} domande. Heidi le ripropone poco prima che tu le dimentichi.", many: "Da ripassare domani: {n} di domande. Heidi le ripropone poco prima che tu le dimentichi.", other: "Da ripassare domani: {n} domande. Heidi le ripropone poco prima che tu le dimentichi." },
+    keptHere: "Quello che hai risposto oggi è salvato solo su questo dispositivo. Con un account gratuito resta tuo, e Heidi può scriverti la sera in cui ci sono domande da ripassare.",
+    keepProgress: "Tieni i miei progressi",
+    remindOffer: "Heidi può scriverti la sera in cui ci sono domande da ripassare.",
+    remindMe: "Ricordamelo",
     againTitle: "Da rivedere",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

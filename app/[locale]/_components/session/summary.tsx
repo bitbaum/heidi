@@ -23,6 +23,7 @@ import { useMeaning } from "../shared/use-meaning";
 import { SittingCelebration } from "../practice/sitting-celebration";
 import { useMemoryView } from "../sync/sync-stores";
 import { CourseProgress } from "./course-progress";
+import { ComeBack } from "./come-back";
 import { DifficultyControl } from "./difficulty";
 import { CloseLink } from "./links";
 import { NextSituationMark } from "../situations/next-situation";
@@ -210,10 +211,8 @@ export function Summary({
       <div className="flex flex-col gap-6">
         <CourseProgress t={f} catalog={catalog} />
         <DifficultyControl t={f} levels={levels} onChange={onDifficulty} />
-        <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">
-          {tomorrow > 0 && <>{plural(t.dueTomorrow, tomorrow, locale)} </>}
-          {t.savedHint}
-        </p>
+        <ComeBack tomorrow={tomorrow} t={t} locale={locale} />
+        <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">{t.savedHint}</p>
       </div>
     </Ending>
   );

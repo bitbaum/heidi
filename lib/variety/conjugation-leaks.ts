@@ -44,12 +44,16 @@ export function conjugationLeaks(pack: VarietyPack): VarietyRule[] {
       const key = `${person} ${bridge}`;
       if (rules.has(key)) continue;
       rules.set(key, {
-        match: new RegExp(`(?<!\\p{L})${person}\\s+${bridge}(?!\\p{L})`, "giu"),
+        // The verb alone is the finding, found only after the pronoun: a
+        // one-word form and a one-word suggestion are what the repair
+        // (`repair.ts`) can swap in place, keeping the case.
+        match: new RegExp(`(?<=(?<!\\p{L})${person}\\s+)${bridge}(?!\\p{L})`, "giu"),
         display: key,
         severity: "foreign",
         origin,
         reason: `${origin}. ${pack.name} says «${person} ${target}».`,
-        suggest: `${person} ${target}`,
+        // A form of more than one word («lüte aa») is reported, not swapped.
+        suggest: target,
       });
     }
   }

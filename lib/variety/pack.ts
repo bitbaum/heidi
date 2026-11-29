@@ -1109,6 +1109,13 @@ export type VarietyPack = {
    * because the bare form may be part of some other word or sentence.
    */
   conjugationLeaks?: { persons: readonly string[]; origin: string };
+  /**
+   * Messages the owner can send to find native readers for the course
+   * (`/owner`), one per place they are found. `{url}` is the review link with
+   * this message's `via` code, `{min}` the readers a line needs to count as
+   * confirmed. A claim in one has to be one the product keeps.
+   */
+  reviewInvitations?: readonly { via: string; title: string; text: string }[];
   /** What the course's own printed lines must not contain beyond `rules` and `leaks`. See `HouseMark`. */
   houseMarks?: readonly HouseMark[];
   orthography: Orthography;

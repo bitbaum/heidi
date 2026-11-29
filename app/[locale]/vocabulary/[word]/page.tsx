@@ -1,0 +1,103 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { fill } from "@/lib/i18n/fill";
+import { pageMetadata } from "@/lib/config/seo";
+import { DISPLAY } from "@/lib/variety/display";
+import { glossaryOf } from "@/lib/variety/gloss";
+import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { wordByPath, wordPath } from "@/lib/domain/practice/slug";
+import { Shell } from "../../_components/shell/page-shell";
+import { WordDetail } from "../../_components/vocabulary/word-list";
+import { CountView } from "../../_components/shared/count-view";
+import { vocabRows } from "../rows";
+
+/**
+ * One word, as a page of its own.
+ *
+ * WHY. "Was heisst verbiluege" is what somebody types the evening a message
+ * arrived with a word they do not know. The list (`/vocabulary`) answers it,
+ * but as one row among 262 behind a client-side filter, which no search
+ * engine reads as an answer to that question. Each word now has an address,
+ * a title that is the question, the meaning in the reader's language in the
+ * page itself, and the same detail the list opens — so it looks the same
+ * wherever it is met, and leads to the same two things: practise it, or ask
+ * Heidi about the message it came in.
+ *
+ * Nothing on it is new: word, meaning, forms, sentence and situations are the
+ * course's own, the way the list shows them.
+ */
+export function generateStaticParams() {
+  // German and English at build time; the other five render on first visit.
+  return (["de", "en"] as const).flatMap((locale) => DISPLAY.vocabulary.map((word) => ({ locale, word: wordPath(word.target) })));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; word: string }> }): Promise<Metadata> {
+  const { locale: raw, word: path } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const word = wordByPath(DISPLAY.vocabulary, path);
+  if (!word) return pageMetadata(raw, `vocabulary/${path}`, { title: dict.vocabulary.title, noindex: true });
+  const gloss = await glossIn(locale, word.bridge);
+  return pageMetadata(raw, `vocabulary/${wordPath(word.target)}`, {
+    title: fill(dict.vocabulary.wordTitle, { word: word.target }),
+    description: fill(dict.vocabulary.wordDescription, { word: word.target, meaning: gloss ?? word.bridge }),
+  });
+}
+
+/** The meaning in the reader's language, from the course's own glosses; none where the course has none (a German reader). */
+async function glossIn(locale: Locale, bridge: string): Promise<string | undefined> {
+  if (!hasGlosses(ACTIVE_COURSE.id, locale)) return undefined;
+  const set = await loadGlosses(ACTIVE_COURSE.id, locale).catch(() => null);
+  const gloss = set ? glossaryOf(set)[bridge]?.trim() : undefined;
+  return gloss || undefined;
+}
+
+export default async function WordPage({ params }: { params: Promise<{ locale: string; word: string }> }) {
+  const { locale: raw, word: path } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const t = dict.vocabulary;
+  const row = wordByPath(vocabRows(locale, dict), path);
+  if (!row) notFound();
+  const gloss = await glossIn(locale, row.bridge);
+
+  return (
+    <Shell>
+      <CountView step="word:view" />
+      <div className="max-w-measure py-10 sm:py-14">
+        <p className="kicker mb-2">
+          <Link href={href(locale, "vocabulary")} className="underline underline-offset-4 hover:text-fg-primary">
+            {t.title}
+          </Link>
+        </p>
+        <h1 lang={DISPLAY.tag} className="font-heading text-display font-semibold leading-tight tracking-display text-dialect">
+          {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
+          {row.target}
+        </h1>
+        <p className="mt-3 text-xl leading-snug text-fg-primary">
+          {gloss ? (
+            <>
+              <span lang={locale}>{gloss}</span>
+              <span className="text-fg-muted"> · </span>
+              <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">{row.bridge}</span>
+            </>
+          ) : (
+            <span lang={DISPLAY.bridgeTag}>{row.bridge}</span>
+          )}
+        </p>
+        {row.mistakenFor && <p className="mt-2 text-base text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</p>}
+        <WordDetail row={row} t={t} persons={dict.practice.persons} locale={locale} className="mt-6 border-t border-border-subtle pt-6" />
+        <p className="mt-10 text-sm">
+          <Link href={href(locale, "vocabulary")} className="text-link underline underline-offset-4 hover:text-accent">
+            {fill(t.allWords, { count: String(DISPLAY.vocabulary.length) })}
+          </Link>
+        </p>
+      </div>
+    </Shell>
+  );
+}

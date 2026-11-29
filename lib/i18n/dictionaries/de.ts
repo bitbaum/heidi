@@ -304,6 +304,7 @@ export const de = {
     },
     copy: "Kopieren",
     copied: "Kopiert",
+    shareAnswer: "Teilen",
     paste: "Einfügen",
     intentTranslate: "Übersetzen",
     intentTalk: "Gespräch",
@@ -497,6 +498,16 @@ export const de = {
         speed: "Median {s}",
         heidi: "Mit Heidi: {x} von {y} Zeilen ohne Fund",
         raw: "Gleiche Modelle ohne Heidi: {x} von {y}",
+      },
+      understand: {
+        title: "Versteht es?",
+        lead: "Zehn Sätze, die in Heidis Situationen gesagt werden, aus jeder Situation der, der dem Hochdeutschen am wenigsten gleicht. Heidi erklärt jeden, ohne dass ihr die Bedeutung dieses Satzes mitgegeben wird, und die gleichen Modelle ohne Heidi auch. Danach vergleicht ein Modell beide Erklärungen mit der bekannten Bedeutung, ohne zu wissen, welche von Heidi ist. Die Bedeutungen sind die des Kurses; Muttersprachler prüfen sie. Ein Lauf wird von Hand gestartet.",
+        heidi: "Mit Heidi: {x} von {y} richtig, {p} teilweise",
+        raw: "Gleiche Modelle ohne Heidi: {x} von {y} richtig, {p} teilweise",
+        lines: "Alle Sätze, mit beiden Erklärungen",
+        withHeidi: "Mit Heidi",
+        without: "Ohne",
+        verdict: { same: "richtig", partly: "teilweise", wrong: "falsch", none: "keine Antwort" },
       },
     },
     freeNow: "Ohne eigenen Schlüssel antworten diese kostenlosen Modelle, in dieser Reihenfolge:",
@@ -1426,6 +1437,10 @@ export const de = {
      * these languages, which is the whole reason a placeholder exists here.
      */
     askLabel: "Im Satz zeigen",
+    wordPage: "Eigene Seite des Worts",
+    wordTitle: "Was heisst «{word}»? Bedeutung und Beispiel",
+    wordDescription: "«{word}» heisst «{meaning}». Mit Beispielsatz, Formen und den Situationen, in denen es gesagt wird.",
+    allWords: "Alle {count} Wörter",
     askSay: "Zeig mir «{word}» in zwei kurzen Sätzen aus dem Alltag.",
     title: "Die wichtigsten Wörter",
     lead: "Die Wörter, an denen ein Satz hängen bleibt — geordnet danach, wie oft man sie hört und ob man sie vom Deutschen her erraten kann. Lern sie zehn auf einmal.",
@@ -2027,6 +2042,10 @@ export const de = {
     doneAgain: { one: "kommt nochmals", few: "kommen nochmals", many: "kommen nochmals", other: "kommen nochmals" },
     dueToday: { one: "1 Frage ist heute zum Wiederholen fällig.", few: "{n} Fragen sind heute zum Wiederholen fällig.", many: "{n} Fragen sind heute zum Wiederholen fällig.", other: "{n} Fragen sind heute zum Wiederholen fällig." },
     dueTomorrow: { one: "Morgen wieder fällig: 1 Frage. Heidi fragt, kurz bevor du es vergessen würdest.", few: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest.", many: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest.", other: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest." },
+    keptHere: "Was du heute beantwortet hast, ist nur auf diesem Gerät gespeichert. Mit einem kostenlosen Konto bleibt es dir, und Heidi kann dir am Abend schreiben, an dem Fragen fällig sind.",
+    keepProgress: "Fortschritt behalten",
+    remindOffer: "Heidi kann dir am Abend eine E-Mail schreiben, an dem Fragen fällig sind.",
+    remindMe: "Erinnere mich",
     againTitle: "Nochmals anschauen",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

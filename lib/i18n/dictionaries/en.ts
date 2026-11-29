@@ -264,6 +264,7 @@ export const en: Dictionary = {
     },
     copy: "Copy",
     copied: "Copied",
+    shareAnswer: "Share",
     paste: "Paste",
     intentTranslate: "Translate",
     intentTalk: "Talk",
@@ -452,6 +453,16 @@ export const en: Dictionary = {
         speed: "median {s}",
         heidi: "With Heidi: {x} of {y} lines with no finding",
         raw: "Same models without Heidi: {x} of {y}",
+      },
+      understand: {
+        title: "Does it understand?",
+        lead: "Ten lines people say in Heidi's situations, the least like Standard German of each situation. Heidi explains each one without being told that line's meaning, and so do the same models without Heidi. A model then compares both explanations with the line's known meaning, without knowing which one is Heidi's. The meanings are the course's own, which native speakers are checking. A run is started by hand.",
+        heidi: "With Heidi: {x} of {y} right, {p} partly",
+        raw: "Same models without Heidi: {x} of {y} right, {p} partly",
+        lines: "Every line, with both explanations",
+        withHeidi: "With Heidi",
+        without: "Without",
+        verdict: { same: "right", partly: "partly", wrong: "wrong", none: "no answer" },
       },
     },
     freeNow: "Without a key, these free models answer, in this order:",
@@ -1328,6 +1339,10 @@ export const en: Dictionary = {
    */
   vocabulary: {
     askLabel: "Show it in a sentence",
+    wordPage: "This word's own page",
+    wordTitle: "What does «{word}» mean? Meaning and example",
+    wordDescription: "«{word}» means «{meaning}». With an example sentence, its forms and the situations it is said in.",
+    allWords: "All {count} words",
     askSay: "Show me «{word}» in two short everyday sentences.",
     title: "The words worth knowing first",
     lead: "The words a sentence snags on — ordered by how often you hear them and whether German lets you guess them. Learn them ten at a time.",
@@ -1857,6 +1872,10 @@ export const en: Dictionary = {
     doneAgain: { one: "coming back", few: "coming back", many: "coming back", other: "coming back" },
     dueToday: { one: "1 question is due for review today.", few: "{n} questions are due for review today.", many: "{n} questions are due for review today.", other: "{n} questions are due for review today." },
     dueTomorrow: { one: "Due again tomorrow: 1 question. Heidi asks just before you would forget.", few: "Due again tomorrow: {n} questions. Heidi asks just before you would forget.", many: "Due again tomorrow: {n} questions. Heidi asks just before you would forget.", other: "Due again tomorrow: {n} questions. Heidi asks just before you would forget." },
+    keptHere: "What you answered today is kept on this device only. With a free account it stays yours, and Heidi can email you on the evening questions are due.",
+    keepProgress: "Keep my progress",
+    remindOffer: "Heidi can email you on the evening questions are due.",
+    remindMe: "Remind me",
     againTitle: "Worth another look",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

@@ -280,6 +280,7 @@ export const rm: Dictionary = {
     },
     copy: "Copiar",
     copied: "Copià",
+    shareAnswer: "Cundivider",
     paste: "Encollar",
     intentTranslate: "Translatar",
     intentTalk: "Discurs",
@@ -468,6 +469,16 @@ export const rm: Dictionary = {
         speed: "median {s}",
         heidi: "Cun Heidi: {x} da {y} lingias senza scuverta",
         raw: "Medems models senza Heidi: {x} da {y}",
+      },
+      understand: {
+        title: "Chapescha el?",
+        lead: "Diesch frasas che vegnan dittas en las situaziuns da Heidi, da mintga situaziun quella che sumeglia il pli pauc al tudestg standard. Heidi declera mintgina senza survegnir la muntada da questa frasa, ed ils medems models senza Heidi era. Lura cumpareglia in model omaduas decleraziuns cun la muntada enconuschenta, senza savair tgenina che deriva da Heidi. Las muntadas èn quellas dal curs, che persunas da lingua materna controlleschan. In curs vegn lantschà a maun.",
+        heidi: "Cun Heidi: {x} da {y} endretg, {p} per part",
+        raw: "Medems models senza Heidi: {x} da {y} endretg, {p} per part",
+        lines: "Tut las frasas, cun omaduas decleraziuns",
+        withHeidi: "Cun Heidi",
+        without: "Senza",
+        verdict: { same: "endretg", partly: "per part", wrong: "fallà", none: "nagina resposta" },
       },
     },
     freeNow: "Senza clav respundan quests models gratuits, en questa successiun:",
@@ -1349,6 +1360,10 @@ export const rm: Dictionary = {
    */
   vocabulary: {
     askLabel: "Mussar en ina frasa",
+    wordPage: "Atgna pagina dal pled",
+    wordTitle: "Tge vul dir «{word}»? Muntada ed exempel",
+    wordDescription: "«{word}» vul dir «{meaning}». Cun ina frasa d’exempel, sias furmas e las situaziuns nua ch’ins al di.",
+    allWords: "Tut ils {count} pleds",
     askSay: "Mussa a mai «{word}» en duas frasas curtas dal mintgadi.",
     title: "Ils pleds ils pli utils",
     lead: "Ils pleds, vi dals quals ina frasa resta pendida — ordinads tenor quant savens ch'ins als auda e sch'ins als po engiavinar dal tudestg. Emprenda els diesch a la giada.",
@@ -1876,6 +1891,10 @@ export const rm: Dictionary = {
     doneAgain: { one: "vegn puspè", few: "vegnan puspè", many: "vegnan puspè", other: "vegnan puspè" },
     dueToday: { one: "1 dumonda è da repeter oz.", few: "{n} dumondas èn da repeter oz.", many: "{n} dumondas èn da repeter oz.", other: "{n} dumondas èn da repeter oz." },
     dueTomorrow: { one: "Damaun puspè da repeter: 1 dumonda. Heidi dumonda curt avant che ti emblidassas.", few: "Damaun puspè da repeter: {n} dumondas. Heidi dumonda curt avant che ti emblidassas.", many: "Damaun puspè da repeter: {n} dumondas. Heidi dumonda curt avant che ti emblidassas.", other: "Damaun puspè da repeter: {n} dumondas. Heidi dumonda curt avant che ti emblidassas." },
+    keptHere: "Quai che ti has respundì oz è memorisà mo sin quest apparat. Cun in conto gratuit resti quai tes, e Heidi po ta scriver la saira che dumondas èn da repeter.",
+    keepProgress: "Tegnair mes progress",
+    remindOffer: "Heidi po ta scriver ina e-mail la saira che dumondas èn da repeter.",
+    remindMe: "Ma regorda",
     againTitle: "Da vesair anc ina giada",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

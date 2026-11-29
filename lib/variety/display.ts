@@ -276,6 +276,8 @@ export type DisplayVariety = {
   showcase?: { line: string };
   /** Words the check caught live, and what the repair makes of each (`VarietyPack.caught`). */
   caught: readonly { from: string; to: string }[];
+  /** Messages for finding native readers, shown on the owner page (`VarietyPack.reviewInvitations`). */
+  reviewInvitations: readonly { via: string; title: string; text: string }[];
 };
 
 /**
@@ -388,6 +390,7 @@ export const DISPLAY: DisplayVariety = {
   })),
   showcase: VARIETY.showcase ? { line: VARIETY.showcase.line } : undefined,
   caught: (VARIETY.caught ?? []).map((from) => ({ from, to: repairLine(from, VARIETY).line })).filter((pair) => pair.to !== pair.from),
+  reviewInvitations: VARIETY.reviewInvitations ?? [],
 };
 
 /**

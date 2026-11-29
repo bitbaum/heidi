@@ -6,6 +6,7 @@ import { essaysFor } from "@/lib/essays/registry";
 import { SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { MAPPED_LANGUAGES } from "@/lib/config/languages";
+import { wordPath } from "@/lib/domain/practice/slug";
 
 /**
  * Every page in every language, with each entry naming its translations.
@@ -116,8 +117,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
+  /**
+   * Each word of the course, in every language: "was heisst öppis" is asked
+   * of a search engine the evening a message arrives, and the answer is the
+   * word's own page (`/vocabulary/<word>`), not a list of 262.
+   */
+  const words = LOCALES.flatMap((locale) =>
+    DISPLAY.vocabulary.map((word) => {
+      const path = `vocabulary/${encodeURIComponent(wordPath(word.target))}`;
+      return {
+        url: `${SITE_URL}/${locale}/${path}`,
+        lastModified,
+        changeFrequency: "monthly" as const,
+        priority: 0.5,
+        alternates: {
+          languages: Object.fromEntries([
+            ...LOCALES.map((l) => [LOCALE_TAGS[l], `${SITE_URL}/${l}/${path}`]),
+            ["x-default", `${SITE_URL}/${DEFAULT_LOCALE}/${path}`],
+          ]),
+        },
+      };
+    }),
+  );
+
   return [
     ...essays,
+    ...words,
     ...areas,
     ...scenes,
     ...topics,

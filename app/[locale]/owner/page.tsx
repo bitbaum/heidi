@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { isOwner, isOwnerAddress, ownerConfigured } from "@/lib/domain/owner/gate";
 import { signInPath } from "@/lib/auth/paths";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { Reviewers } from "./reviewers";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -115,6 +116,8 @@ export default async function OwnerPage({
           )}
           {state.state === "owner" && <Path />}
           {state.state === "owner" && <RunBenchmark />}
+          {state.state === "owner" && <RunUnderstand />}
+          {state.state === "owner" && <Reviewers locale={locale} />}
           {state.state === "owner" && (
             <ul className="m-0 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-owner-state="owner">
               {PLACES.map((place) => (
@@ -143,6 +146,7 @@ async function Path() {
   const n = (step: string) => totals.path[step] ?? 0;
   const rows: [string, number][] = [
     ["Home page opened", n("home:view")],
+    ["  of them from a shared answer", n("home:shared")],
     ["Chat tried", n("home:try")],
     ["Chat answered", n("home:answer")],
     ["Asked again", n("home:more")],
@@ -151,6 +155,7 @@ async function Path() {
     ["Pilot requested", n("org:pilot")],
     ["Team invite opened", n("join:view")],
     ["Review page opened", n("review:open")],
+    ["Word page opened", n("word:view")],
   ];
   return (
     <div className="mb-8" data-owner-path>
@@ -199,6 +204,41 @@ function RunBenchmark() {
       </p>
       <button type="submit" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
         Run the benchmark now
+      </button>
+    </form>
+  );
+}
+
+/**
+ * The understanding test (`bench/understand.ts`), on request only: about
+ * thirty calls of the free model allowance, so nothing runs it on a timer.
+ */
+function RunUnderstand() {
+  async function start() {
+    "use server";
+    const { ownerActor } = await import("@/lib/domain/owner/session");
+    if (!(await ownerActor())) return;
+    const { lastUnderstandAt } = await import("@/lib/domain/bench/understand");
+    const { run } = await import("@/lib/db/run");
+    const last = await lastUnderstandAt(run);
+    if (last && Date.now() - last.getTime() < 10 * 60 * 1000) return;
+    const { after } = await import("next/server");
+    const { understandNow } = await import("@/lib/domain/bench/understand-live");
+    after(async () => {
+      try {
+        await understandNow();
+      } catch {
+        // A failed run leaves no row; /models keeps the last good one.
+      }
+    });
+  }
+  return (
+    <form action={start} className="mb-8 max-w-measure" data-owner-understand>
+      <p className="text-sm text-fg-secondary">
+        Understanding test: ten real lines from the situations, each explained by Heidi (with that line held back from what Heidi is told) and by the same models without Heidi, then judged against the line&apos;s known meaning. About thirty calls of the free model allowance; nothing runs it on a schedule. Results appear on /models after about four minutes.
+      </p>
+      <button type="submit" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
+        Run the understanding test now
       </button>
     </form>
   );

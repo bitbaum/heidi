@@ -287,6 +287,7 @@ export const gsw: Dictionary = {
     },
     copy: "Kopiere",
     copied: "Kopiert",
+    shareAnswer: "Teile",
     paste: "Ifüege",
     intentTranslate: "Übersetze",
     intentTalk: "Gspräch",
@@ -475,6 +476,16 @@ export const gsw: Dictionary = {
         speed: "Median {s}",
         heidi: "Mit Heidi: {x} vo {y} Ziile ohni Fund",
         raw: "Glychi Modäll ohni Heidi: {x} vo {y}",
+      },
+      understand: {
+        title: "Verstaht s es?",
+        lead: "Zäh Sätz, wo i de Situatione vo Heidi gseit wärded, us jedere Situation de, wo am wenigschte wie Hochdütsch tönt. Heidi erklärt jede, ohni dass si d Bedüütig vo dem Satz übercho hät, und di glyche Modäll ohni Heidi au. Dänn vergliicht es Modäll beidi Erklärige mit de bekannte Bedüütig, ohni z wüsse, weli vo Heidi isch. D Bedüütige sind die vom Kurs, und Lüüt vo da prüefed si. En Lauf wird vo Hand gstartet.",
+        heidi: "Mit Heidi: {x} vo {y} richtig, {p} zum Teil",
+        raw: "Glychi Modäll ohni Heidi: {x} vo {y} richtig, {p} zum Teil",
+        lines: "All Sätz, mit beidne Erklärige",
+        withHeidi: "Mit Heidi",
+        without: "Ohni",
+        verdict: { same: "richtig", partly: "zum Teil", wrong: "falsch", none: "kei Antwort" },
       },
     },
     freeNow: "Ohni eigete Schlüssel antworted die Gratis-Modell, i dere Reihefolg:",
@@ -1353,6 +1364,10 @@ export const gsw: Dictionary = {
    */
   vocabulary: {
     askLabel: "Im Satz zeige",
+    wordPage: "Eigni Siite vom Wort",
+    wordTitle: "Was heisst «{word}»? Bedüütig und Bispiil",
+    wordDescription: "«{word}» heisst «{meaning}». Mit eme Bispiilsatz, de Forme und de Situatione, wo mers seit.",
+    allWords: "All {count} Wörter",
     askSay: "Zeig mer «{word}» i zwei churze Sätz us em Alltag.",
     title: "D wichtigschte Wörter",
     lead: "D Wörter, wo en Satz dra hänge bliibt — gordnet dernaa, wie vill mer si ghört und öb mer si vom Düütsche här cha errate. Lern si zää mitenand.",
@@ -1880,6 +1895,10 @@ export const gsw: Dictionary = {
     doneAgain: { one: "chunnt nomal", few: "chömed nomal", many: "chömed nomal", other: "chömed nomal" },
     dueToday: { one: "1 Frag isch hüt zum Wiederhole fällig.", few: "{n} Frage sind hüt zum Wiederhole fällig.", many: "{n} Frage sind hüt zum Wiederhole fällig.", other: "{n} Frage sind hüt zum Wiederhole fällig." },
     dueTomorrow: { one: "Morn wieder fällig: 1 Frag. D Heidi fragt, churz bevor du s vergässe würdisch.", few: "Morn wieder fällig: {n} Frage. D Heidi fragt, churz bevor du s vergässe würdisch.", many: "Morn wieder fällig: {n} Frage. D Heidi fragt, churz bevor du s vergässe würdisch.", other: "Morn wieder fällig: {n} Frage. D Heidi fragt, churz bevor du s vergässe würdisch." },
+    keptHere: "Was du hüt beantwortet häsch, isch nur uf dem Gerät gspeicheret. Mit eme gratis Konto bliibt s dir, und Heidi chan dir am Abig schriibe, wo Frage fällig sind.",
+    keepProgress: "Fortschritt bhalte",
+    remindOffer: "Heidi chan dir am Abig es Mail schriibe, wo Frage fällig sind.",
+    remindMe: "Erinner mich",
     againTitle: "Nomal aaluege",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

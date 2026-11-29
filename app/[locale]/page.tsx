@@ -85,7 +85,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: { absolute: `${getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE).auth.portalTitle} · ${ASSISTANT_NAME}` } };
 }
 
-export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Home({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ via?: string | string[] }>;
+}) {
+  // Arrived from an answer somebody shared (`chat/share-target.ts`): counted, so sharing is measured.
+  const shared = (await searchParams).via === "share";
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
@@ -117,6 +125,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <div data-home>
       <CountView step="home:view" />
+      {shared && <CountView step="home:shared" />}
       {/* THE FIRST SCREEN IS WHERE THIS IS, and one thing to do: Zürich on its
           river — by day in the light theme, at blue hour in the dark one — with the headline standing on it and one
           button. For a new visitor that button is ONE way in: the warm-up —

@@ -53,6 +53,7 @@ export function threadLabels(t: T, voiceT: Dictionary["voice"]): Partial<ThreadL
   return {
     copy: t.copy,
     copied: t.copied,
+    share: t.shareAnswer,
     listen: voiceT.speak,
     stop: voiceT.stop,
     retry: t.retry,

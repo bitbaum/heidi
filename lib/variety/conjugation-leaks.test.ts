@@ -14,7 +14,7 @@ const ich = verb.forms!.find((form) => form.label === "ich")!;
 
 test("a Standard German verb form after «ich» is caught, from the pack's own table", () => {
   const found = check(`Ja, ich ${ich.bridge} das gern.`, ZURICH_GERMAN).findings;
-  assert.ok(found.some((f) => f.suggest === `ich ${ich.target}`), JSON.stringify(found));
+  assert.ok(found.some((f) => f.form === ich.bridge && f.suggest === ich.target), JSON.stringify(found));
   assert.equal(check(`Ja, ich ${ich.target} das gern.`, ZURICH_GERMAN).findings.filter((f) => f.form.includes(ich.bridge)).length, 0);
 });
 
@@ -33,4 +33,12 @@ test("no line of the course trips the derived verb rules", () => {
 
 test("a pack without verb tables gets no derived rules", () => {
   assert.deepEqual(conjugationLeaks({ ...ZURICH_GERMAN, vocabulary: [] }), []);
+});
+
+test("the repair puts the variety's form in, keeping the case", async () => {
+  const { repairLine } = await import("./repair.ts");
+  const fixed = repairLine(`Ich ${ich.bridge} das gern.`, ZURICH_GERMAN);
+  assert.equal(fixed.line, `Ich ${ich.target} das gern.`);
+  // Not after anything but the pronoun.
+  assert.ok(!check(`Das ${ich.bridge} ich gern.`, ZURICH_GERMAN).findings.some((f) => f.form === ich.bridge && f.origin === "Standard German" && f.suggest === ich.target));
 });

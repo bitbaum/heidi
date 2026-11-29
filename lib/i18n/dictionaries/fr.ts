@@ -264,6 +264,7 @@ export const fr: Dictionary = {
     },
     copy: "Copier",
     copied: "Copié",
+    shareAnswer: "Partager",
     paste: "Coller",
     intentTranslate: "Traduire",
     intentTalk: "Discuter",
@@ -452,6 +453,16 @@ export const fr: Dictionary = {
         speed: "médiane {s}",
         heidi: "Avec Heidi : {x} lignes sur {y} sans erreur trouvée",
         raw: "Mêmes modèles sans Heidi : {x} sur {y}",
+      },
+      understand: {
+        title: "Est-ce qu'il comprend ?",
+        lead: "Dix phrases dites dans les situations de Heidi, dans chaque situation celle qui ressemble le moins à l'allemand standard. Heidi explique chacune sans qu'on lui donne le sens de cette phrase, et les mêmes modèles sans Heidi aussi. Un modèle compare ensuite les deux explications au sens connu de la phrase, sans savoir laquelle vient de Heidi. Les sens sont ceux du cours, que des locuteurs natifs vérifient. Une série est lancée à la main.",
+        heidi: "Avec Heidi : {x} sur {y} justes, {p} en partie",
+        raw: "Mêmes modèles sans Heidi : {x} sur {y} justes, {p} en partie",
+        lines: "Toutes les phrases, avec les deux explications",
+        withHeidi: "Avec Heidi",
+        without: "Sans",
+        verdict: { same: "juste", partly: "en partie", wrong: "faux", none: "pas de réponse" },
       },
     },
     freeNow: "Sans clé, ce sont ces modèles gratuits qui répondent, dans cet ordre :",
@@ -1333,6 +1344,10 @@ export const fr: Dictionary = {
    */
   vocabulary: {
     askLabel: "Voir dans une phrase",
+    wordPage: "Page de ce mot",
+    wordTitle: "Que veut dire «{word}» ? Sens et exemple",
+    wordDescription: "«{word}» veut dire «{meaning}». Avec une phrase d’exemple, ses formes et les situations où on le dit.",
+    allWords: "Les {count} mots",
     askSay: "Montre-moi « {word} » dans deux courtes phrases du quotidien.",
     title: "Les mots les plus utiles",
     lead: "Les mots sur lesquels une phrase accroche — classés selon la fréquence à laquelle on les entend et selon que l'allemand permet de les deviner. Apprends-les dix par dix.",
@@ -1860,6 +1875,10 @@ export const fr: Dictionary = {
     doneAgain: { one: "à revoir", few: "à revoir", many: "à revoir", other: "à revoir" },
     dueToday: { one: "1 question est à revoir aujourd’hui.", few: "{n} questions sont à revoir aujourd’hui.", many: "{n} de questions sont à revoir aujourd’hui.", other: "{n} questions sont à revoir aujourd’hui." },
     dueTomorrow: { one: "À revoir demain : 1 question. Heidi la repose juste avant que tu l’oublies.", few: "À revoir demain : {n} questions. Heidi les repose juste avant que tu les oublies.", many: "À revoir demain : {n} de questions. Heidi les repose juste avant que tu les oublies.", other: "À revoir demain : {n} questions. Heidi les repose juste avant que tu les oublies." },
+    keptHere: "Ce que tu as répondu aujourd’hui n’est gardé que sur cet appareil. Avec un compte gratuit, tu le gardes, et Heidi peut t’écrire le soir où des questions sont à revoir.",
+    keepProgress: "Garder ma progression",
+    remindOffer: "Heidi peut t’écrire le soir où des questions sont à revoir.",
+    remindMe: "Me le rappeler",
     againTitle: "À revoir",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {
