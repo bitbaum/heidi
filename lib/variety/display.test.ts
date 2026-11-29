@@ -147,6 +147,9 @@ test("the projection carries no English name for anything", () => {
       "grammar",
       "orthography",
       "practice",
+      // Messages to find native readers, each in the language of the people
+      // it is sent to; shown on the owner page only, which is in English.
+      "reviewInvitations",
       "rules",
       "showcase",
       "speech",

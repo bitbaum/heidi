@@ -3292,6 +3292,28 @@ export const ZURICH_GERMAN: VarietyPack = {
     },
   ],
 
+  reviewInvitations: [
+    {
+      via: "freunde",
+      title: "Friends and family (WhatsApp, in German)",
+      text: "Hoi! Ich baue Heidi, eine Web-App, mit der Leute Zürichdeutsch verstehen lernen. Bevor sie die Sätze lernen, sollte jemand von hier sie gegenlesen. Hättest du zehn Minuten? Pro Satz ein Tipp: stimmt, sagt man anders oder falsch. Ohne Konto:\n{url}",
+    },
+    {
+      via: "reddit",
+      title: "Reddit, r/zurich or r/Switzerland (in English)",
+      text: "Native Zurich German speakers: would you check a few sentences for a learning app?\n\nI'm building Heidi, a web app that helps people who speak German understand Zurich German: care workers, parents, people new here. The lines come from sources, but no native speaker has checked them yet. If you grew up speaking Züridütsch, you can check them with one tap each (fine / we'd say it differently / wrong), no account needed:\n{url}\n\nDisagreements are kept, not overwritten: a line only counts as confirmed when {min} people accept it.",
+    },
+    {
+      via: "lehrer",
+      title: "A Swiss German teacher or language school (email, in German)",
+      text: "Grüezi\n\nIch entwickle Heidi, eine Web-App für Menschen, die Hochdeutsch können und Zürichdeutsch verstehen lernen wollen, etwa Pflegepersonal. Die Sätze stammen aus Quellen, wurden aber noch von keiner Muttersprachlerin und keinem Muttersprachler geprüft. Würden Sie oder Ihre Kursteilnehmenden einige gegenlesen? Ein Tipp pro Satz, ohne Konto:\n{url}\n\nHerzlichen Dank",
+    },
+    {
+      via: "pflege",
+      title: "Someone who works in a care home (WhatsApp, in German)",
+      text: "Hoi! Heidi bringt Pflegepersonal Zürichdeutsch bei, mit Sätzen aus dem Alltag auf der Station: Übergabe, Medikamente, Angehörige am Telefon. Bevor das jemand lernt, sollten Leute von hier die Sätze gegenlesen. Ein Tipp pro Satz, ohne Konto:\n{url}",
+    },
+  ],
   // «ich nehme», «du gehst»: the Standard German person after the pronoun, from the verb tables.
   conjugationLeaks: { persons: ["ich", "du"], origin: "Standard German" },
   leaks: [

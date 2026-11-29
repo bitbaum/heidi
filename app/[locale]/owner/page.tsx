@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { isOwner, isOwnerAddress, ownerConfigured } from "@/lib/domain/owner/gate";
 import { signInPath } from "@/lib/auth/paths";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { Reviewers } from "./reviewers";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -116,6 +117,7 @@ export default async function OwnerPage({
           {state.state === "owner" && <Path />}
           {state.state === "owner" && <RunBenchmark />}
           {state.state === "owner" && <RunUnderstand />}
+          {state.state === "owner" && <Reviewers locale={locale} />}
           {state.state === "owner" && (
             <ul className="m-0 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-owner-state="owner">
               {PLACES.map((place) => (
