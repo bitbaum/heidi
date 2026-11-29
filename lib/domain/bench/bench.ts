@@ -140,7 +140,10 @@ export async function lastRunAt(run: Run): Promise<Date | null> {
 }
 
 export function due(now: Date, last: Date | null): boolean {
-  return now.getUTCHours() === BENCH_HOUR_UTC && (last === null || now.getTime() - last.getTime() >= MIN_GAP_MS);
+  // The very first run does not wait for the quiet hour: a page that says
+  // "first run pending" for up to a day is a page nobody believes.
+  if (last === null) return true;
+  return now.getUTCHours() === BENCH_HOUR_UTC && now.getTime() - last.getTime() >= MIN_GAP_MS;
 }
 
 export async function saveRun(run: Run, bench: BenchRun): Promise<void> {
