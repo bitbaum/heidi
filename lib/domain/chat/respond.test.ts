@@ -151,3 +151,10 @@ test("the visual-block instructions go only with a request for structure", async
     assert.equal(wantsVisuals(say(no)), false, no);
   }
 });
+
+test("a note about the answer's own buttons is dropped; any other note stays", async () => {
+  const { withoutMachineryNote } = await import("./respond.ts");
+  const base = { mode: "explain", text: "t", glosses: [], suggestions: [] } as unknown as Parameters<typeof withoutMachineryNote>[0];
+  assert.equal(withoutMachineryNote({ ...base, note: "If you need a Swiss Standard German version, ask for the 'swiss' axis." }).note, undefined);
+  assert.equal(withoutMachineryNote({ ...base, note: "The meeting time is 3 pm, not 3 am." }).note, "The meeting time is 3 pm, not 3 am.");
+});

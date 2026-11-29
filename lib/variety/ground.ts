@@ -26,7 +26,7 @@ const OVERLAP = 0.75;
 
 const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
-export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary">, lines: readonly Line[]): { lines: Line[]; words: Line[] } {
+export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary" | "persons" | "personOf">, lines: readonly Line[]): { lines: Line[]; words: Line[] } {
   const said = wordsOf(message);
   if (said.length === 0) return { lines: [], words: [] };
   const present = new Set(said);
@@ -54,7 +54,7 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary">
     const hit = forms.find((form) => wordsOf(form).length === 1 && present.has(form.toLowerCase()));
     if (!hit || named.has(entry.target)) continue;
     named.add(entry.target);
-    words.push({ target: hit === entry.target ? entry.target : `${hit} (${entry.target})`, bridge: entry.bridge });
+    words.push({ target: hit === entry.target ? entry.target : `${hit} (${entry.target})`, bridge: entry.bridge + personNote(pack, entry.forms ?? [], hit) });
     if (words.length >= MAX_WORDS) break;
   }
 
@@ -69,4 +69,32 @@ export function groundingNote(found: { lines: Line[]; words: Line[] }, bridgeNam
     ...found.lines.map((l) => `- line «${l.target}» means «${l.bridge}»`),
     ...found.words.map((w) => `- word «${w.target}» means «${w.bridge}»`),
   ].join("\n");
+}
+
+/**
+ * Which persons a verb form is for, when the message uses a form rather than
+ * the verb's own entry.
+ *
+ * WHY. «Chönd er bitte d Unterlage dürelese?» was explained on 2026-11-29 as
+ * "can HE read the documents": «er» read as the pronoun for a man. The
+ * pack's table says «chönd» is the plural form (we, you plural, they share
+ * one ending) and the form for the third person singular is «cha», so the
+ * sentence cannot be about him. Said from the table, nothing else: the
+ * labels the form carries, every plural person when one of them is plural,
+ * and the third-person form when it differs.
+ */
+function personNote(
+  pack: Pick<VarietyPack, "persons" | "personOf">,
+  forms: readonly { label: string; target: string }[],
+  hit: string,
+): string {
+  const of = pack.personOf ?? {};
+  const same = (a: string) => a.toLowerCase() === hit.toLowerCase();
+  const labels = forms.filter((f) => same(f.target)).map((f) => f.label);
+  if (labels.length === 0) return "";
+  const plural = labels.some((l) => of[l as keyof typeof of] === "plural");
+  const persons = plural ? (pack.persons ?? []).filter((p) => of[p as keyof typeof of] === "plural") : labels;
+  const third = forms.find((f) => of[f.label as keyof typeof of] === "third");
+  const not = plural && third && !same(third.target) ? `; never ${third.label}, whose form is «${third.target}»` : "";
+  return ` — «${hit}» is the form for ${(persons.length ? persons : labels).join("/")}${not}`;
 }

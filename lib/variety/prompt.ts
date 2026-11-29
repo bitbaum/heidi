@@ -196,7 +196,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     `    { "id": "rephrase", "axis": "${[...TONE_AXES, ...bridgeAxes(pack)].join(" | ")}" },`,
     '    { "id": "grammar", "topic": "one of the topic ids listed below" }',
     "  ],",
-    '  "note": "anything important, or omit"',
+    '  "note": "anything important about the message itself, or omit; never about buttons, moves, axes or ids"',
     "}",
     "",
     "At most four glosses, fewest is best. Never gloss a word identical to the one",
