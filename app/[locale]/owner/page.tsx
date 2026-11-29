@@ -29,6 +29,10 @@ async function who(): Promise<Who> {
   const address = email ?? "";
   if (isOwner({ actorId, email, emailVerified })) return { state: "owner", email: address };
   if (!ownerConfigured()) return { state: "no-owner-named", email: address, actorId };
+  // Linked by a mail to the owner address (`lib/domain/owner/link.ts`).
+  const { run } = await import("@/lib/db/run");
+  const { isLinkedOwner } = await import("@/lib/domain/owner/link");
+  if (await isLinkedOwner(run, actorId).catch(() => false)) return { state: "owner", email: address };
   if (!isOwnerAddress(email)) return { state: "not-the-owner", email: address, actorId };
   return { state: "unconfirmed", email: address };
 }
@@ -66,8 +70,37 @@ export default async function OwnerPage({
 }) {
   const { locale } = await params;
   const state = await who();
-  const sent = (await searchParams).sent === "1";
+  const query = await searchParams;
+  const sent = query.sent === "1";
+  const linkSent = query.link === "sent";
+  const linked = query.link === "done";
   const here = `/${locale}/owner`;
+  const owners = (process.env.OWNER_EMAILS ?? "").split(",").map((a) => a.trim()).filter(Boolean);
+  const { maskAddress } = await import("@/lib/domain/owner/link");
+  const masked = owners.map(maskAddress).join(", ");
+
+  /** Mail every owner address a link that makes THIS account an owner (`link.ts`). */
+  async function sendLink() {
+    "use server";
+    const again = await who();
+    if (again.state !== "not-the-owner") return;
+    const { isMailConfigured, sendMail } = await import("@bitbaum/mail-kit");
+    if (!isMailConfigured() || owners.length === 0) redirect(`${here}?link=nomail`);
+    const { linkToken } = await import("@/lib/domain/owner/link");
+    const { SITE_URL } = await import("@/lib/config/site");
+    const { mailEnv } = await import("@/lib/auth/mail");
+    const { sender } = await import("@/lib/auth/sender");
+    const url = `${SITE_URL}${here}/link?t=${encodeURIComponent(linkToken(again.actorId, new Date(), process.env.BETTER_AUTH_SECRET ?? ""))}`;
+    // Plain, not the newsletter template: a one-off mail to the owner, with nothing to unsubscribe from.
+    const text = `Somebody signed in to Heidi asked to become its owner. If that was you, open this link. It works for one hour, on any device:\n\n${url}\n\nIf it was not you, ignore this mail: nothing changes.`;
+    const html = `<p>Somebody signed in to Heidi asked to become its owner. If that was you, tap the link. It works for one hour, on any device.</p><p><a href="${url}">Make this account the owner of Heidi</a></p><p>If it was not you, ignore this mail: nothing changes.</p>`;
+    const mail = { text, html };
+    await sender.resolve();
+    for (const to of owners) {
+      await sendMail({ to, subject: "Heidi: make this account the owner", html: mail.html, text: mail.text }, { env: mailEnv(process.env) });
+    }
+    redirect(`${here}?link=sent`);
+  }
 
   async function confirm() {
     "use server";
@@ -96,13 +129,24 @@ export default async function OwnerPage({
               No owner is named on this server. Set <code>OWNER_EMAILS</code> to your address, or <code>OWNER_ACTOR_IDS</code> to this account&apos;s id: <code className="break-all">{state.actorId}</code>
             </p>
           )}
-          {state.state === "not-the-owner" && (
-            <div className="max-w-measure text-fg-primary" data-owner-state="not-the-owner">
-              <p>
-                You are signed in as <strong className="break-all">{state.email || "an account without an address"}</strong>, and that is not the owner address set on the server.
+          {state.state === "not-the-owner" && !linkSent && (
+            <form action={sendLink} className="max-w-measure text-fg-primary" data-owner-state="not-the-owner">
+              <p className="font-heading text-xl font-semibold">This account is not the owner yet.</p>
+              <p className="mt-3">
+                {state.email.endsWith(".invalid")
+                  ? "You signed in with OrangeCat, so Heidi does not see your real email address and cannot tell that it is you."
+                  : `You are signed in as ${state.email}, which is not the owner address.`}{" "}
+                One tap sends a link to the owner email ({masked}). Open it on any device, and this account becomes the owner.
               </p>
-              <p className="mt-3">Either sign out and sign in with the owner address, or have this account&apos;s id added to <code>OWNER_ACTOR_IDS</code> on the server:</p>
-              <p className="mt-2"><code className="break-all">{state.actorId}</code></p>
+              {query.link === "nomail" && <p className="mt-3 text-danger">Mail is not set up on this server, so the link cannot be sent.</p>}
+              <button type="submit" className={`${button} mt-5`}>Send the link to {masked}</button>
+            </form>
+          )}
+          {state.state === "not-the-owner" && linkSent && (
+            <div className="max-w-measure text-fg-primary" data-owner-state="link-sent">
+              <p className="font-heading text-xl font-semibold">Sent to {masked}.</p>
+              <p className="mt-3">Open that mail and tap «Make it the owner». It works for one hour. Then come back here.</p>
+              <Link href={here} className={`${button} mt-5`}>I tapped it, open the owner page</Link>
             </div>
           )}
           {state.state === "unconfirmed" && !sent && (
@@ -114,6 +158,7 @@ export default async function OwnerPage({
           {state.state === "unconfirmed" && sent && (
             <p className="max-w-measure text-fg-primary">Sent to {state.email}. Open the link in that mail; it brings you back here, and this page then lists everything.</p>
           )}
+          {state.state === "owner" && linked && <p className="mb-6 max-w-measure font-medium text-fg-primary" data-owner-linked>Done: this account is now the owner.</p>}
           {state.state === "owner" && <Path />}
           {state.state === "owner" && <RunBenchmark />}
           {state.state === "owner" && <RunUnderstand />}

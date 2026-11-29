@@ -362,6 +362,8 @@ describe("every stored record type names its course", () => {
     "bench_runs",
     // The understanding test: course lines and what the models made of them, about the site.
     "understand_runs",
+    // An account the owner linked by mail: about who runs the site, not a course.
+    "owner_links",
     // A pilot asked for by an organisation: about a person and a sector, not a course.
     "org_requests",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",

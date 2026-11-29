@@ -20,7 +20,11 @@ export async function ownerActor(): Promise<string | null> {
   const session = await getSession();
   if (!session) return null;
   const { actorId, email, emailVerified } = session.user as { actorId: string; email?: string | null; emailVerified?: boolean | null };
-  return isOwner({ actorId, email, emailVerified }) ? actorId : null;
+  if (isOwner({ actorId, email, emailVerified })) return actorId;
+  // Linked by a mail to the owner address (`link.ts`).
+  const { run } = await import("../../db/run.ts");
+  const { isLinkedOwner } = await import("./link.ts");
+  return (await isLinkedOwner(run, actorId).catch(() => false)) ? actorId : null;
 }
 
 /** What everybody else gets: the same answer as for a path that was never there. */

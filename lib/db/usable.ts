@@ -51,6 +51,15 @@ export const APP_TABLES = [
   "channel_videos",
   "channel_follows",
   "push_subscriptions",
+  // Added 2026-11-29: tables written since the list was made, all through the
+  // same connection (`db/run.ts`). Without them "schema: ok" said nothing about
+  // whether a new table's migration ran on the box.
+  "line_reviews",
+  "org_requests",
+  "usage_counts",
+  "bench_runs",
+  "understand_runs",
+  "owner_links",
 ] as const;
 
 export type SchemaProblem = { table: string; problem: string };
