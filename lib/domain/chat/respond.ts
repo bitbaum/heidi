@@ -195,6 +195,21 @@ export function polished(answer: Answer, pack: VarietyPack = VARIETY): Answer {
   };
 }
 
+/**
+ * A note that talks about the answer's own machinery is dropped.
+ *
+ * Seen live on 2026-11-29 under a translation: "If you need a Swiss Standard
+ * German version, ask for the 'swiss' axis." The prompt names the rephrase
+ * axes so the model can offer them as buttons; the model wrote one into the
+ * note instead, and a reader was told to ask for an "axis". The buttons are
+ * already there; a note about them says nothing the reader can use.
+ */
+export function withoutMachineryNote(answer: Answer): Answer {
+  if (!answer.note || !/\b(?:axis|axes|rephrase|moves?|chips?)\b|"next"/i.test(answer.note)) return answer;
+  const { note: _dropped, ...rest } = answer;
+  return rest;
+}
+
 export function withoutRepeatedLine(answer: Answer): Answer {
   if (!answer.dialect) return answer;
   const same = (s: string) => s.toLowerCase().replace(/[\s.!?…]+/g, " ").trim();
@@ -526,6 +541,7 @@ export async function respondInThread(args: {
   const latest = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
   answer = withoutEchoedGlosses(answer, latest);
   answer = withoutRepeatedLine(answer);
+  answer = withoutMachineryNote(answer);
   if (isWeakFallback(answer.model)) answer = { ...answer, fallback: true };
 
   // The one follow-up we can be sure about without asking a model. See

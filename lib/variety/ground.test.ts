@@ -35,3 +35,18 @@ test("short lines and one word in common are not evidence", () => {
   const found = grounding("Merci vilmal, bis morn!", { vocabulary: [] }, [{ target: "Merci.", bridge: "Danke." }, { target: "Bis morn am achti im Büro.", bridge: "Bis morgen um acht im Büro." }]);
   assert.deepEqual(found.lines, []);
 });
+
+test("a plural verb form is said to be plural, never the third person singular", async () => {
+  const { ZURICH_GERMAN } = await import("./packs/gsw-zh.ts");
+  const of = ZURICH_GERMAN.personOf ?? {};
+  // A verb whose plural form differs from its third person, read from the pack.
+  const verb = ZURICH_GERMAN.vocabulary!.find((e) => {
+    const plural = e.forms?.find((f) => of[f.label as keyof typeof of] === "plural");
+    const third = e.forms?.find((f) => of[f.label as keyof typeof of] === "third");
+    return plural && third && plural.target !== third.target && /^\p{L}+$/u.test(plural.target);
+  })!;
+  const plural = verb.forms!.find((f) => of[f.label as keyof typeof of] === "plural")!;
+  const third = verb.forms!.find((f) => of[f.label as keyof typeof of] === "third")!;
+  const note = grounding(`${plural.target} er das`, ZURICH_GERMAN, []).words.find((w) => w.target.startsWith(plural.target))!;
+  assert.match(note.bridge, new RegExp(`never ${third.label}, whose form is «${third.target}»`));
+});
