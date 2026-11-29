@@ -86,3 +86,30 @@ export function MeaningQuestion({ t }: { t: Dictionary["meaning"] }) {
     </aside>
   );
 }
+
+/**
+ * The same question, in front of the first exercise, once.
+ *
+ * The question lived on `/practice` alone, and the buttons people use — the
+ * «Üben» bar, a situation's «Los» — go past it, so an English reader met
+ * German answers to choose from with no way to ask for English (seen on a
+ * phone, 2026-11-29). In an interface language with glosses, before it has
+ * been answered, the exercise waits for one tap. German and Swiss German
+ * readers never see it: there is nothing to choose.
+ */
+export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; children: React.ReactNode }) {
+  const ready = useStorageReady();
+  const { offered, answered } = useBridgeLevel();
+  if (!offered) return <>{children}</>;
+  if (!ready) return null;
+  if (answered) return <>{children}</>;
+  return (
+    <div className="mx-auto max-w-md px-5 py-16" data-meaning-gate>
+      <p className="mb-0 font-heading text-2xl font-semibold leading-snug text-fg-primary">{t.question}</p>
+      <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">
+        {t.help} {t.change}
+      </p>
+      <Levels t={t} current={false} />
+    </div>
+  );
+}

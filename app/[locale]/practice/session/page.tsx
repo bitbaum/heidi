@@ -8,6 +8,7 @@ import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
 import { PracticeSession } from "../../_components/practice/practice-session";
+import { MeaningGate } from "../../_components/shared/meaning";
 import { TestSession } from "../../_components/practice/test-session";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { PracticeChooser } from "../../_components/practice/practice-chooser";
@@ -115,7 +116,7 @@ export default async function PracticeSessionPage({
   const key = `${sittingKey({ scope, mode })}|${flow}`;
   const kit = situationKit(locale);
 
-  return flow === "test" ? (
+  return <MeaningGate t={dict.meaning}>{flow === "test" ? (
     <TestSession
       key={key}
       items={items}
@@ -147,7 +148,7 @@ export default async function PracticeSessionPage({
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
       kit={kit}
     />
-  );
+  )}</MeaningGate>;
 }
 
 /** "Im Spital", "Im Spital · Karten", "Alles gemischt · Test" — the sitting in a few words. */

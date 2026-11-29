@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MeaningGate } from "../../../_components/shared/meaning";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { RUN_SCENES, runScene } from "@/lib/domain/situations/scenes";
@@ -42,6 +43,7 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
   const text = textForScene(SHELF, scene.id);
 
   return (
+    <MeaningGate t={dict.meaning}>
     <SituationRun
       key={scene.id}
       scene={scene}
@@ -59,5 +61,6 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
         }
       }
     />
+    </MeaningGate>
   );
 }
