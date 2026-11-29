@@ -98,7 +98,7 @@ export function ScenePhoto({
   priority = false,
   position = "50% 50%",
   night = false,
-  sizes = "(min-width: 1024px) 100vw, (min-width: 640px) 130vw, 200vw",
+  sizes = "(min-width: 1024px) 100vw, (min-width: 640px) 130vw, 110vw",
 }: {
   light: PhotoId;
   dark: PhotoId;
