@@ -264,7 +264,7 @@ export const gsw: Dictionary = {
     exampleUnderstand: "Was heisst das?",
     exampleCompose: "Für mi schriibe",
     examples: [
-      { kind: "dialect", text: "Geschter im Kauz gsi — mega geil! 😍 Chunnsch s nächscht Mal au?" },
+      { kind: "dialect", text: "Chasch du hüt Namittag bi ere verbiluege?" },
       { kind: "compose", text: "Säg ihne, dass i zäh Minute spööter chum — fründlich." },
       { kind: "dialect", text: "Häsch du am Samschtig scho öppis vor?" },
     ],

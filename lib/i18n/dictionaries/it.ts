@@ -241,7 +241,7 @@ export const it: Dictionary = {
     exampleUnderstand: "Che cosa significa?",
     exampleCompose: "Scrivilo per me",
     examples: [
-      { kind: "dialect", text: "Geschter im Kauz gsi — mega geil! 😍 Chunnsch s nächscht Mal au?" },
+      { kind: "dialect", text: "Chasch du hüt Namittag bi ere verbiluege?" },
       { kind: "compose", text: "Di' loro che arrivo dieci minuti più tardi — gentilmente." },
       { kind: "dialect", text: "Häsch du am Samschtig scho öppis vor?" },
     ],

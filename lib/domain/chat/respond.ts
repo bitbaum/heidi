@@ -15,6 +15,8 @@ import { modelChain } from "../model/chain.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown } from "../model/cooldown.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
+import { grounding, groundingNote } from "../../variety/ground.ts";
+import { SCENES } from "../../situations/display.ts";
 import { polishLine, repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
@@ -82,6 +84,9 @@ export const TRANSLATE_MAX_TOKENS = 1400;
  * Returns "" for ordinary text, which is most turns. See `email.ts` for why
  * this is a deterministic parse rather than something the model is asked to do.
  */
+/** Every line of the situations, with its meaning: what the chat may lean on (`ground.ts`). */
+const GROUND_LINES = SCENES.flatMap((scene) => scene.phrases);
+
 export function pastedContext(messages: ChatMessage[]): string {
   for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i];
@@ -306,6 +311,11 @@ export async function respondInThread(args: {
   // tell the model what it is looking at, and — after the answer comes back —
   // to guarantee the reply offer the model may have forgotten.
   const pasted = pastedContext(args.messages);
+  // What the pack already says about this message (`variety/ground.ts`): the
+  // model reads it before it explains anything, in both modes.
+  // "Not Heidi", as in `pastedContext`: in a group the asker is not LEARNER_ID.
+  const asked = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
+  const known = groundingNote(grounding(asked, VARIETY, GROUND_LINES), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "");
 
   /**
    * `heidiTurn` wraps the model call, so the vision refusal surfaces from in
@@ -348,8 +358,8 @@ export async function respondInThread(args: {
       // (`translatePrompt`): a quarter of the tokens, so the free tier's
       // per-minute window holds two or three of them where it held one.
       systemPrompt: translating
-        ? [translatePrompt(VARIETY, explainIn), translating, extra].filter(Boolean).join("\n\n")
-        : [systemPrompt(VARIETY, explainIn), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+        ? [translatePrompt(VARIETY, explainIn), known, translating, extra].filter(Boolean).join("\n\n")
+        : [systemPrompt(VARIETY, explainIn), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, known, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
       ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
