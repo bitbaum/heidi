@@ -19,6 +19,9 @@ import type { VarietyPack } from "./pack.ts";
  */
 export type Line = { target: string; bridge: string };
 
+/** Appended to a word the pack knows is spelled like a second word. */
+const TWO_WORDS = " — but this spelling is also a different word; use this meaning only if the sentence fits it";
+
 const MAX_LINES = 4;
 const MAX_WORDS = 12;
 /** Share of a line's words the message must contain for the line to count. */
@@ -26,7 +29,7 @@ const OVERLAP = 0.75;
 
 const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
-export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary" | "persons" | "personOf">, lines: readonly Line[]): { lines: Line[]; words: Line[] } {
+export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary"> & Partial<Pick<VarietyPack, "persons" | "personOf" | "orthography" | "homographs">>, lines: readonly Line[]): { lines: Line[]; words: Line[] } {
   const said = wordsOf(message);
   if (said.length === 0) return { lines: [], words: [] };
   const present = new Set(said);
@@ -49,12 +52,23 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary" 
 
   const words: Line[] = [];
   const named = new Set<string>();
+  // Spelled like a second word (`VarietyPack.homographs`): «znacht» is the
+  // meal and also "at night". Said as settled, the meal turned «hät znacht nöd
+  // guet gschlafe» into a sentence about dinner (2026-11-29).
+  const twoWords = new Set(Object.keys(pack.homographs ?? {}).map((w) => w.toLowerCase()));
+  // Vowel length is spelling, not a different word, where the variety has no
+  // standard spelling: «Ziischtig» is «Zischtig», «Friitig» is «Fritig». The
+  // chat read «am Ziischtig» as Thursday (2026-11-29) because only the exact
+  // spelling counted as the word.
+  const loose = pack.orthography?.standardised === false;
+  const key = (word: string) => (loose ? word.toLowerCase().replace(/(\p{L})\1+/gu, "$1") : word.toLowerCase());
+  const spelled = new Set([...present].map(key));
   for (const entry of pack.vocabulary ?? []) {
     const forms = [entry.target, ...(entry.forms ?? []).map((f) => f.target)];
-    const hit = forms.find((form) => wordsOf(form).length === 1 && present.has(form.toLowerCase()));
+    const hit = forms.find((form) => wordsOf(form).length === 1 && (present.has(form.toLowerCase()) || spelled.has(key(form))));
     if (!hit || named.has(entry.target)) continue;
     named.add(entry.target);
-    words.push({ target: hit === entry.target ? entry.target : `${hit} (${entry.target})`, bridge: entry.bridge + personNote(pack, entry.forms ?? [], hit) });
+    words.push({ target: hit === entry.target ? entry.target : `${hit} (${entry.target})`, bridge: entry.bridge + (hit === entry.target ? "" : personNote(pack, entry.forms ?? [], hit)) + (twoWords.has(hit.toLowerCase()) ? TWO_WORDS : "") });
     if (words.length >= MAX_WORDS) break;
   }
 
@@ -62,10 +76,12 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary" 
 }
 
 /** The same, as the paragraph the model reads. Empty when the material says nothing. */
-export function groundingNote(found: { lines: Line[]; words: Line[] }, bridgeName: string): string {
+export function groundingNote(found: { lines: Line[]; words: Line[] }, bridgeName: string, answerIn?: string): string {
   if (found.lines.length === 0 && found.words.length === 0) return "";
   return [
-    `KNOWN FROM HEIDI'S CHECKED MATERIAL — these meanings are established; use them instead of guessing, and do not contradict them. Meanings are given in ${bridgeName}.`,
+    // «Meanings are given in German», alone, turned an English reader's
+    // translation into German (2026-11-29): say whose language the answer is in.
+    `KNOWN FROM HEIDI'S CHECKED MATERIAL — these meanings are established; use them instead of guessing, and do not contradict them. Meanings are given in ${bridgeName}${answerIn && answerIn !== bridgeName ? `; they are for you, and your answer is still written in ${answerIn}` : ""}.`,
     ...found.lines.map((l) => `- line «${l.target}» means «${l.bridge}»`),
     ...found.words.map((w) => `- word «${w.target}» means «${w.bridge}»`),
   ].join("\n");
@@ -84,7 +100,7 @@ export function groundingNote(found: { lines: Line[]; words: Line[] }, bridgeNam
  * and the third-person form when it differs.
  */
 function personNote(
-  pack: Pick<VarietyPack, "persons" | "personOf">,
+  pack: Partial<Pick<VarietyPack, "persons" | "personOf">>,
   forms: readonly { label: string; target: string }[],
   hit: string,
 ): string {

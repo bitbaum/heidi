@@ -1472,6 +1472,16 @@ export const ZURICH_GERMAN: VarietyPack = {
     { target: "Zmorge", bridge: "Frühstück", group: "everyday", article: "s", bridgeArticle: "das", source: "idiotikon" },
     { target: "Zmittag", bridge: "Mittagessen", group: "everyday", article: "s", bridgeArticle: "das", source: "idiotikon" },
     { target: "Znacht", bridge: "Abendessen", group: "everyday", article: "s", bridgeArticle: "das", source: "idiotikon" },
+    // The weekdays, spelled as the situations spell them. Missing until
+    // 2026-11-29, when the chat read «am Ziischtig» (a repair appointment) as
+    // Thursday: nothing in the material said which day it is.
+    { target: "Mäntig", bridge: "Montag", group: "everyday", source: "idiotikon" },
+    { target: "Zischtig", bridge: "Dienstag", group: "everyday", source: "idiotikon" },
+    { target: "Mittwuch", bridge: "Mittwoch", group: "everyday", source: "idiotikon" },
+    { target: "Donnschtig", bridge: "Donnerstag", group: "everyday", source: "idiotikon" },
+    { target: "Friitig", bridge: "Freitag", group: "everyday", source: "idiotikon" },
+    { target: "Samschtig", bridge: "Samstag", group: "everyday", source: "idiotikon" },
+    { target: "Sunntig", bridge: "Sonntag", group: "everyday", source: "idiotikon" },
     {
       target: "Lüüt",
       bridge: "Leute",

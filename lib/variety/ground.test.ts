@@ -50,3 +50,12 @@ test("a plural verb form is said to be plural, never the third person singular",
   const note = grounding(`${plural.target} er das`, ZURICH_GERMAN, []).words.find((w) => w.target.startsWith(plural.target))!;
   assert.match(note.bridge, new RegExp(`never ${third.label}, whose form is «${third.target}»`));
 });
+
+test("a spelling with a long vowel finds the word: «Ziischtig» is «Zischtig»", async () => {
+  const { ZURICH_GERMAN } = await import("./packs/gsw-zh.ts");
+  // A one-word entry of the pack with a single vowel, written with it doubled.
+  const entry = ZURICH_GERMAN.vocabulary!.find((e) => /^\p{L}+$/u.test(e.target) && /[aeiouäöü](?![aeiouäöü])/i.test(e.target) && !/(\p{L})\1/u.test(e.target))!;
+  const longer = entry.target.replace(/([aeiouäöü])/i, "$1$1");
+  const found = grounding(`Am ${longer} chunt er.`, ZURICH_GERMAN, []).words;
+  assert.ok(found.some((w) => w.bridge.startsWith(entry.bridge)), `${longer} did not find ${entry.target}`);
+});
