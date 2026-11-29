@@ -1,17 +1,15 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { sweepReminders } from "../../../../lib/mail/reminder-sweep.ts";
-import { after } from "next/server";
 import { authorised } from "../channels/route.ts";
-import { benchIfDue } from "../../../../lib/domain/bench/live.ts";
 
 export const dynamic = "force-dynamic";
 
 /**
  * POST — send the "questions are due" reminders to whoever's evening it is.
  *
- * Called hourly by the box's app-cron timer with the app's own `CRON_SECRET`
- * (loki `scripts/hetzner/install-app-crons.sh`), exactly as the channels sweep
- * is. Hourly because "their evening" is a different hour in every time zone;
+ * NOT on the box's timer list (loki `scripts/hetzner/install-app-crons.sh`
+ * has only `/api/cron/channels` for heidi): the hourly channels call runs the
+ * same sweep after its own (2026-11-29). Kept for a timer that calls it. Hourly because "their evening" is a different hour in every time zone;
  * the policy sends at most one reminder per person every other day, whatever
  * the cadence of this call. Nothing here calls a model.
  */
@@ -22,6 +20,5 @@ export async function POST(request: Request) {
   // sent: it decides for itself whether this is the hour (`bench.ts`), and
   // takes a couple of minutes it must not add to the sweep. The box's timer
   // list lives in another repository; a new cron route would never be called.
-  after(() => benchIfDue());
   return Response.json({ ok: true, ...(await sweepReminders()) });
 }

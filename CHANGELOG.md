@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-29
+
+- The nightly chat benchmark never ran, and the reminder mails never went out: the box's timer list (loki `install-app-crons.sh`) calls one heidi route, `/api/cron/channels` hourly at :19, and both rode on `/api/cron/reminders`, which it never calls. Both now run after the channels sweep, each deciding for itself whether it is due; the benchmark's very first run no longer waits for 03:00 UTC.
+
 ## 2026-11-28 (18)
 
 - Ready-to-demo pass. Crawled 452 pages in German and English on a phone viewport (status, overflow, console errors, soft 404s): none found. Ran the demo paths on the live site: chat understand and translate, a care situation to its ending, the warm-up, native review, a pilot request, the account pages.

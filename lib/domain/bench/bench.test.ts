@@ -67,7 +67,8 @@ test("both sides face the same check, and the summary counts clean lines on both
 test("it runs once a day, at the quiet hour", () => {
   const at = (iso: string) => new Date(iso);
   assert.equal(due(at("2026-11-29T03:10:00Z"), null), true);
-  assert.equal(due(at("2026-11-29T04:10:00Z"), null), false, "not at another hour");
+  assert.equal(due(at("2026-11-29T14:19:00Z"), null), true, "the very first run does not wait for the night");
+  assert.equal(due(at("2026-11-30T04:10:00Z"), at("2026-11-29T03:00:00Z")), false, "later runs keep the quiet hour");
   assert.equal(due(at("2026-11-29T03:10:00Z"), at("2026-11-29T03:00:00Z")), false, "not twice in a day");
   assert.equal(due(at("2026-11-30T03:05:00Z"), at("2026-11-29T03:00:00Z")), true);
 });

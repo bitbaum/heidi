@@ -1,5 +1,8 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
+import { after } from "next/server";
 import { sweepAll } from "../../../../lib/channels/service.ts";
+import { sweepReminders } from "../../../../lib/mail/reminder-sweep.ts";
+import { benchIfDue } from "../../../../lib/domain/bench/live.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -25,5 +28,20 @@ export async function POST(request: Request) {
   if (!authorised(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   if (!dbConfigured()) return Response.json({ error: "No database" }, { status: 503 });
   const report = await sweepAll();
+  // THE ONE HOURLY CALL THE BOX MAKES. The box's timer list (loki
+  // `scripts/hetzner/install-app-crons.sh`) has a single row for heidi, this
+  // route at :19. `/api/cron/reminders` was never in it, so the reminder mails
+  // never went out and the nightly benchmark, which rode on that route, never
+  // ran (found 2026-11-29, /models still saying "first run pending"). Both
+  // now ride on this call, after the answer, each deciding for itself whether
+  // it is due. `/api/cron/reminders` stays, for a timer that may call it.
+  after(async () => {
+    try {
+      await sweepReminders();
+    } catch (error) {
+      console.warn("[cron] reminders failed", error instanceof Error ? error.name : "unknown");
+    }
+    await benchIfDue();
+  });
   return Response.json({ ok: true, ...report });
 }
