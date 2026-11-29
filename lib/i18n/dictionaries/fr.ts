@@ -1343,6 +1343,10 @@ export const fr: Dictionary = {
    */
   vocabulary: {
     askLabel: "Voir dans une phrase",
+    wordPage: "Page de ce mot",
+    wordTitle: "Que veut dire «{word}» ? Sens et exemple",
+    wordDescription: "«{word}» veut dire «{meaning}». Avec une phrase d’exemple, ses formes et les situations où on le dit.",
+    allWords: "Les {count} mots",
     askSay: "Montre-moi « {word} » dans deux courtes phrases du quotidien.",
     title: "Les mots les plus utiles",
     lead: "Les mots sur lesquels une phrase accroche — classés selon la fréquence à laquelle on les entend et selon que l'allemand permet de les deviner. Apprends-les dix par dix.",

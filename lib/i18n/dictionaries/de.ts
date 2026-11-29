@@ -1436,6 +1436,10 @@ export const de = {
      * these languages, which is the whole reason a placeholder exists here.
      */
     askLabel: "Im Satz zeigen",
+    wordPage: "Eigene Seite des Worts",
+    wordTitle: "Was heisst «{word}»? Bedeutung und Beispiel",
+    wordDescription: "«{word}» heisst «{meaning}». Mit Beispielsatz, Formen und den Situationen, in denen es gesagt wird.",
+    allWords: "Alle {count} Wörter",
     askSay: "Zeig mir «{word}» in zwei kurzen Sätzen aus dem Alltag.",
     title: "Die wichtigsten Wörter",
     lead: "Die Wörter, an denen ein Satz hängen bleibt — geordnet danach, wie oft man sie hört und ob man sie vom Deutschen her erraten kann. Lern sie zehn auf einmal.",

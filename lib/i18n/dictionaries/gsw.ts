@@ -1363,6 +1363,10 @@ export const gsw: Dictionary = {
    */
   vocabulary: {
     askLabel: "Im Satz zeige",
+    wordPage: "Eigni Siite vom Wort",
+    wordTitle: "Was heisst «{word}»? Bedüütig und Bispiil",
+    wordDescription: "«{word}» heisst «{meaning}». Mit eme Bispiilsatz, de Forme und de Situatione, wo mers seit.",
+    allWords: "All {count} Wörter",
     askSay: "Zeig mer «{word}» i zwei churze Sätz us em Alltag.",
     title: "D wichtigschte Wörter",
     lead: "D Wörter, wo en Satz dra hänge bliibt — gordnet dernaa, wie vill mer si ghört und öb mer si vom Düütsche här cha errate. Lern si zää mitenand.",

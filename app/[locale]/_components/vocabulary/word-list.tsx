@@ -9,7 +9,8 @@ import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { askHeidi } from "@/lib/browser/ask";
 import { wordsScope } from "@/lib/domain/practice/scope";
-import { wordSlug } from "@/lib/domain/practice/slug";
+import { wordPath, wordSlug } from "@/lib/domain/practice/slug";
+import { href } from "@/lib/i18n/routes";
 import type { WordStatus } from "@/lib/domain/vocabulary/rank";
 import type { WordMatch } from "@/lib/domain/vocabulary/search";
 import { SessionLink } from "../session/links";
@@ -143,77 +144,111 @@ export function WordRow({
       </div>
 
       {open && (
-        <div id={panel} className="flex flex-col gap-3 border-b border-border-subtle py-4 pl-7">
-          {row.example && (
-            <p className="text-base leading-relaxed">
-              <span lang={DISPLAY.tag} className="text-fg-primary">
-                «{row.example.target}»
-              </span>
-              <span lang={DISPLAY.bridgeTag} className="mt-0.5 block text-sm text-fg-secondary">
-                <Meaning text={row.example.bridge} />
-                {row.example.scene && (
-                  <>
-                    {" · "}
-                    <a href={row.example.scene.href} className="text-link underline underline-offset-4 hover:text-accent">
-                      {row.example.scene.title}
-                    </a>
-                  </>
-                )}
-              </span>
-            </p>
-          )}
-
-          {row.forms && row.forms.length > 0 && (
-            <dl className="grid grid-cols-[auto_auto_1fr] gap-x-4 gap-y-1 text-sm leading-snug">
-              {row.forms.map((form) => (
-                <div key={form.label} className="contents">
-                  <dt className="text-fg-muted">{persons[form.label as keyof typeof persons] ?? form.label}</dt>
-                  <dd lang={DISPLAY.tag} className="font-medium text-dialect">
-                    {form.target}
-                  </dd>
-                  <dd lang={DISPLAY.bridgeTag} className="text-fg-secondary">
-                    <Meaning text={form.bridge} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          <p className="text-sm leading-relaxed text-fg-muted">
-            {row.heard > 0 ? plural(t.heardIn, row.heard, locale) : t.heardNowhere}
-            {row.scenes.slice(0, SCENES_SHOWN).map((scene, i) => (
-              <span key={scene.id}>
-                {i === 0 ? " " : " · "}
-                <a href={scene.href} className="text-link underline underline-offset-4 hover:text-accent">
-                  {scene.title}
-                </a>
-              </span>
-            ))}
-            {row.scenes.length > SCENES_SHOWN && ` ${fill(t.moreScenes, { count: String(row.scenes.length - SCENES_SHOWN) })}`}
-            {row.guessable && ` ${t.guessableShort}`}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {row.practisable && (
-              <SessionLink
-                locale={locale}
-                scope={wordsScope([row.target])}
-                className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-page"
-              >
-                {t.practiseWord}
-              </SessionLink>
-            )}
-            <button
-              type="button"
-              onClick={() => askHeidi(fill(t.askSay, { word: row.target }))}
-              className="min-h-11 text-sm text-link underline underline-offset-4 hover:text-accent"
-            >
-              {t.askLabel}
-            </button>
-          </div>
-        </div>
+        <WordDetail id={panel} row={row} t={t} persons={persons} locale={locale} className="border-b border-border-subtle py-4 pl-7" page />
       )}
     </li>
+  );
+}
+
+/**
+ * What there is to know about one word: a sentence, its forms, where it is
+ * said, and the two things to do with it. The same block opens under a row of
+ * the list and stands as the body of the word's own page (`/vocabulary/<word>`),
+ * so a word looks the same wherever it is met.
+ */
+export function WordDetail({
+  id,
+  row,
+  t,
+  persons,
+  locale,
+  className,
+  page = false,
+}: {
+  id?: string;
+  row: VocabRow;
+  t: Dictionary["vocabulary"];
+  persons: Dictionary["practice"]["persons"];
+  locale: Locale;
+  className?: string;
+  /** Offer the link to the word's own page (in the list, not on the page itself). */
+  page?: boolean;
+}) {
+  return (
+    <div id={id} className={`flex flex-col gap-3 ${className ?? ""}`}>
+      {row.example && (
+        <p className="text-base leading-relaxed">
+          <span lang={DISPLAY.tag} className="text-fg-primary">
+            «{row.example.target}»
+          </span>
+          <span lang={DISPLAY.bridgeTag} className="mt-0.5 block text-sm text-fg-secondary">
+            <Meaning text={row.example.bridge} />
+            {row.example.scene && (
+              <>
+                {" · "}
+                <a href={row.example.scene.href} className="text-link underline underline-offset-4 hover:text-accent">
+                  {row.example.scene.title}
+                </a>
+              </>
+            )}
+          </span>
+        </p>
+      )}
+
+      {row.forms && row.forms.length > 0 && (
+        <dl className="grid grid-cols-[auto_auto_1fr] gap-x-4 gap-y-1 text-sm leading-snug">
+          {row.forms.map((form) => (
+            <div key={form.label} className="contents">
+              <dt className="text-fg-muted">{persons[form.label as keyof typeof persons] ?? form.label}</dt>
+              <dd lang={DISPLAY.tag} className="font-medium text-dialect">
+                {form.target}
+              </dd>
+              <dd lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                <Meaning text={form.bridge} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <p className="text-sm leading-relaxed text-fg-muted">
+        {row.heard > 0 ? plural(t.heardIn, row.heard, locale) : t.heardNowhere}
+        {row.scenes.slice(0, SCENES_SHOWN).map((scene, i) => (
+          <span key={scene.id}>
+            {i === 0 ? " " : " · "}
+            <a href={scene.href} className="text-link underline underline-offset-4 hover:text-accent">
+              {scene.title}
+            </a>
+          </span>
+        ))}
+        {row.scenes.length > SCENES_SHOWN && ` ${fill(t.moreScenes, { count: String(row.scenes.length - SCENES_SHOWN) })}`}
+        {row.guessable && ` ${t.guessableShort}`}
+      </p>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {row.practisable && (
+          <SessionLink
+            locale={locale}
+            scope={wordsScope([row.target])}
+            className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-page"
+          >
+            {t.practiseWord}
+          </SessionLink>
+        )}
+        <button
+          type="button"
+          onClick={() => askHeidi(fill(t.askSay, { word: row.target }))}
+          className="min-h-11 text-sm text-link underline underline-offset-4 hover:text-accent"
+        >
+          {t.askLabel}
+        </button>
+        {page && (
+          <a href={`${href(locale, "vocabulary")}/${wordPath(row.target)}`} className="min-h-11 content-center text-sm text-link underline underline-offset-4 hover:text-accent">
+            {t.wordPage}
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 

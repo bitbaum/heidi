@@ -1338,6 +1338,10 @@ export const en: Dictionary = {
    */
   vocabulary: {
     askLabel: "Show it in a sentence",
+    wordPage: "This word's own page",
+    wordTitle: "What does «{word}» mean? Meaning and example",
+    wordDescription: "«{word}» means «{meaning}». With an example sentence, its forms and the situations it is said in.",
+    allWords: "All {count} words",
     askSay: "Show me «{word}» in two short everyday sentences.",
     title: "The words worth knowing first",
     lead: "The words a sentence snags on — ordered by how often you hear them and whether German lets you guess them. Learn them ten at a time.",

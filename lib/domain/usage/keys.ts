@@ -38,7 +38,7 @@ export type Known = {
  * many got from one step to the next, which is the number a launch is judged
  * by, and nothing about who.
  */
-export const GO = ["home:view", "home:try", "home:answer", "home:more", "org:hub", "org:pilot", "join:view", "review:open"] as const;
+export const GO = ["home:view", "home:try", "home:answer", "home:more", "org:hub", "org:pilot", "join:view", "review:open", "word:view"] as const;
 
 export const OUTCOMES = ["right", "wrong", "skipped"] as const;
 export const SCOPES = ["all", "scene", "topic", "other"] as const;

@@ -1359,6 +1359,10 @@ export const rm: Dictionary = {
    */
   vocabulary: {
     askLabel: "Mussar en ina frasa",
+    wordPage: "Atgna pagina dal pled",
+    wordTitle: "Tge vul dir «{word}»? Muntada ed exempel",
+    wordDescription: "«{word}» vul dir «{meaning}». Cun ina frasa d’exempel, sias furmas e las situaziuns nua ch’ins al di.",
+    allWords: "Tut ils {count} pleds",
     askSay: "Mussa a mai «{word}» en duas frasas curtas dal mintgadi.",
     title: "Ils pleds ils pli utils",
     lead: "Ils pleds, vi dals quals ina frasa resta pendida — ordinads tenor quant savens ch'ins als auda e sch'ins als po engiavinar dal tudestg. Emprenda els diesch a la giada.",
