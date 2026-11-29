@@ -1872,6 +1872,10 @@ export const en: Dictionary = {
     doneAgain: { one: "coming back", few: "coming back", many: "coming back", other: "coming back" },
     dueToday: { one: "1 question is due for review today.", few: "{n} questions are due for review today.", many: "{n} questions are due for review today.", other: "{n} questions are due for review today." },
     dueTomorrow: { one: "Due again tomorrow: 1 question. Heidi asks just before you would forget.", few: "Due again tomorrow: {n} questions. Heidi asks just before you would forget.", many: "Due again tomorrow: {n} questions. Heidi asks just before you would forget.", other: "Due again tomorrow: {n} questions. Heidi asks just before you would forget." },
+    keptHere: "What you answered today is kept on this device only. With a free account it stays yours, and Heidi can email you on the evening questions are due.",
+    keepProgress: "Keep my progress",
+    remindOffer: "Heidi can email you on the evening questions are due.",
+    remindMe: "Remind me",
     againTitle: "Worth another look",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

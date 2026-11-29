@@ -1891,6 +1891,10 @@ export const rm: Dictionary = {
     doneAgain: { one: "vegn puspè", few: "vegnan puspè", many: "vegnan puspè", other: "vegnan puspè" },
     dueToday: { one: "1 dumonda è da repeter oz.", few: "{n} dumondas èn da repeter oz.", many: "{n} dumondas èn da repeter oz.", other: "{n} dumondas èn da repeter oz." },
     dueTomorrow: { one: "Damaun puspè da repeter: 1 dumonda. Heidi dumonda curt avant che ti emblidassas.", few: "Damaun puspè da repeter: {n} dumondas. Heidi dumonda curt avant che ti emblidassas.", many: "Damaun puspè da repeter: {n} dumondas. Heidi dumonda curt avant che ti emblidassas.", other: "Damaun puspè da repeter: {n} dumondas. Heidi dumonda curt avant che ti emblidassas." },
+    keptHere: "Quai che ti has respundì oz è memorisà mo sin quest apparat. Cun in conto gratuit resti quai tes, e Heidi po ta scriver la saira che dumondas èn da repeter.",
+    keepProgress: "Tegnair mes progress",
+    remindOffer: "Heidi po ta scriver ina e-mail la saira che dumondas èn da repeter.",
+    remindMe: "Ma regorda",
     againTitle: "Da vesair anc ina giada",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

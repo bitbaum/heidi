@@ -1875,6 +1875,10 @@ export const it: Dictionary = {
     doneAgain: { one: "da rivedere", few: "da rivedere", many: "da rivedere", other: "da rivedere" },
     dueToday: { one: "1 domanda è da ripassare oggi.", few: "{n} domande sono da ripassare oggi.", many: "{n} di domande sono da ripassare oggi.", other: "{n} domande sono da ripassare oggi." },
     dueTomorrow: { one: "Da ripassare domani: 1 domanda. Heidi la ripropone poco prima che tu la dimentichi.", few: "Da ripassare domani: {n} domande. Heidi le ripropone poco prima che tu le dimentichi.", many: "Da ripassare domani: {n} di domande. Heidi le ripropone poco prima che tu le dimentichi.", other: "Da ripassare domani: {n} domande. Heidi le ripropone poco prima che tu le dimentichi." },
+    keptHere: "Quello che hai risposto oggi è salvato solo su questo dispositivo. Con un account gratuito resta tuo, e Heidi può scriverti la sera in cui ci sono domande da ripassare.",
+    keepProgress: "Tieni i miei progressi",
+    remindOffer: "Heidi può scriverti la sera in cui ci sono domande da ripassare.",
+    remindMe: "Ricordamelo",
     againTitle: "Da rivedere",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

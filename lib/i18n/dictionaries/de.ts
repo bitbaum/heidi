@@ -2042,6 +2042,10 @@ export const de = {
     doneAgain: { one: "kommt nochmals", few: "kommen nochmals", many: "kommen nochmals", other: "kommen nochmals" },
     dueToday: { one: "1 Frage ist heute zum Wiederholen fällig.", few: "{n} Fragen sind heute zum Wiederholen fällig.", many: "{n} Fragen sind heute zum Wiederholen fällig.", other: "{n} Fragen sind heute zum Wiederholen fällig." },
     dueTomorrow: { one: "Morgen wieder fällig: 1 Frage. Heidi fragt, kurz bevor du es vergessen würdest.", few: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest.", many: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest.", other: "Morgen wieder fällig: {n} Fragen. Heidi fragt, kurz bevor du es vergessen würdest." },
+    keptHere: "Was du heute beantwortet hast, ist nur auf diesem Gerät gespeichert. Mit einem kostenlosen Konto bleibt es dir, und Heidi kann dir am Abend schreiben, an dem Fragen fällig sind.",
+    keepProgress: "Fortschritt behalten",
+    remindOffer: "Heidi kann dir am Abend eine E-Mail schreiben, an dem Fragen fällig sind.",
+    remindMe: "Erinnere mich",
     againTitle: "Nochmals anschauen",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {

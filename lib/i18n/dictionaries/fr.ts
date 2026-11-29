@@ -1875,6 +1875,10 @@ export const fr: Dictionary = {
     doneAgain: { one: "à revoir", few: "à revoir", many: "à revoir", other: "à revoir" },
     dueToday: { one: "1 question est à revoir aujourd’hui.", few: "{n} questions sont à revoir aujourd’hui.", many: "{n} de questions sont à revoir aujourd’hui.", other: "{n} questions sont à revoir aujourd’hui." },
     dueTomorrow: { one: "À revoir demain : 1 question. Heidi la repose juste avant que tu l’oublies.", few: "À revoir demain : {n} questions. Heidi les repose juste avant que tu les oublies.", many: "À revoir demain : {n} de questions. Heidi les repose juste avant que tu les oublies.", other: "À revoir demain : {n} questions. Heidi les repose juste avant que tu les oublies." },
+    keptHere: "Ce que tu as répondu aujourd’hui n’est gardé que sur cet appareil. Avec un compte gratuit, tu le gardes, et Heidi peut t’écrire le soir où des questions sont à revoir.",
+    keepProgress: "Garder ma progression",
+    remindOffer: "Heidi peut t’écrire le soir où des questions sont à revoir.",
+    remindMe: "Me le rappeler",
     againTitle: "À revoir",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     fresh: {
