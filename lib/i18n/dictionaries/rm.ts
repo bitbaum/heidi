@@ -257,7 +257,7 @@ export const rm: Dictionary = {
     exampleUnderstand: "Tge vul quai dir?",
     exampleCompose: "Scriver quai per mai",
     examples: [
-      { kind: "dialect", text: "Geschter im Kauz gsi — mega geil! 😍 Chunnsch s nächscht Mal au?" },
+      { kind: "dialect", text: "Chasch du hüt Namittag bi ere verbiluege?" },
       { kind: "compose", text: "Di ad els che jau arriv diesch minutas pli tard — amiaivlamain." },
       { kind: "dialect", text: "Häsch du am Samschtig scho öppis vor?" },
     ],

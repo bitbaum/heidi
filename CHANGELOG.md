@@ -24,6 +24,9 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 ## 2026-11-29
 
 - The nightly chat benchmark never ran, and the reminder mails never went out: the box's timer list (loki `install-app-crons.sh`) calls one heidi route, `/api/cron/channels` hourly at :19, and both rode on `/api/cron/reminders`, which it never calls. Both now run after the channels sweep, each deciding for itself whether it is due; the benchmark's very first run no longer waits for 03:00 UTC.
+- The chat misread ordinary lines: «Ab zähni isch Nachtrueh» as "a person named Zähni is a night owl", «Chönd Sie ächli ufrucke?» as "come a little earlier", «verbiluege» as "look at a contract" (asked live, 2026-11-29). Each of them is a line of Heidi's own situations, with its meaning. Before every answer the model is now given what the material says about the message (`lib/variety/ground.ts`): situation lines it contains (three in four of their words) and vocabulary words it uses, with their meanings, to be used instead of a guess.
+- Home: the chat's second example was «Geschter im Kauz gsi — mega geil! 😍», which the chat explained as a visit to "the market" and which reads oddly to a care-home manager. It is now a line from the care material, «Chasch du hüt Namittag bi ere verbiluege?».
+- Reading in English (or French, Italian, Russian, Romansh): the question «How good is your German?», which decides whether meanings show in German, in your language or both, sat on `/practice` alone, and «Practise» and a situation's «Los» go past it, so the answers to choose from were German only. It now comes once, as one tap, in front of the first exercise and the first situation; German and Swiss German readers never see it.
 
 ## 2026-11-28 (18)
 

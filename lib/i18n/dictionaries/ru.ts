@@ -249,7 +249,7 @@ export const ru: Dictionary = {
     exampleUnderstand: "Что это значит?",
     exampleCompose: "Написать за меня",
     examples: [
-      { kind: "dialect", text: "Geschter im Kauz gsi — mega geil! 😍 Chunnsch s nächscht Mal au?" },
+      { kind: "dialect", text: "Chasch du hüt Namittag bi ere verbiluege?" },
       { kind: "compose", text: "Скажи им, что я опоздаю на десять минут — по-дружески." },
       { kind: "dialect", text: "Häsch du am Samschtig scho öppis vor?" },
     ],

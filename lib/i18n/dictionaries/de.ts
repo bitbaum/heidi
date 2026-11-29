@@ -280,7 +280,7 @@ export const de = {
     exampleUnderstand: "Was heisst das?",
     exampleCompose: "Für mich schreiben",
     examples: [
-      { kind: "dialect", text: "Geschter im Kauz gsi — mega geil! 😍 Chunnsch s nächscht Mal au?" },
+      { kind: "dialect", text: "Chasch du hüt Namittag bi ere verbiluege?" },
       { kind: "compose", text: "Sag ihnen, dass ich zehn Minuten später komme — freundlich." },
       { kind: "dialect", text: "Häsch du am Samschtig scho öppis vor?" },
     ],
