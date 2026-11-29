@@ -26,7 +26,9 @@ export async function GET() {
   const session = authEnabled ? await getSession() : null;
   if (!session) return Response.json({ configured, signedIn: false, problem: "not-signed-in", next: "/de/owner" }, { headers });
   const { actorId, email, emailVerified } = session.user as { actorId: string; email?: string | null; emailVerified?: boolean | null };
-  const owner = isOwner({ actorId, email, emailVerified });
+  const { run } = await import("../../../../lib/db/run.ts");
+  const { isLinkedOwner } = await import("../../../../lib/domain/owner/link.ts");
+  const owner = isOwner({ actorId, email, emailVerified }) || (configured && (await isLinkedOwner(run, actorId).catch(() => false)));
   // The address is asked about BEFORE confirmation: on 2026-11-28 this said
   // `address-not-confirmed` to an account whose address was not the owner's
   // at all, and sent it to a page that could only answer 404.

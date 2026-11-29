@@ -851,6 +851,19 @@ export const benchRuns = pgTable("bench_runs", {
 });
 
 /**
+ * An account the owner linked by mail (`lib/domain/owner/link.ts`): somebody
+ * who signs in through OrangeCat has no real address here, so `OWNER_EMAILS`
+ * can never match them. A link mailed to the owner address and opened makes
+ * that account an owner, with no change on the server.
+ */
+export const ownerLinks = pgTable("owner_links", {
+  actorId: text("actor_id").primaryKey(),
+  /** Which owner address the confirming mail went to. */
+  confirmedBy: text("confirmed_by").notNull(),
+  linkedAt: timestamp("linked_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * A run of the understanding test (`bench/understand.ts`): course lines the
  * chat was asked to explain with the line itself held back, each judged
  * against the line's known meaning. Started by hand; holds no person.
