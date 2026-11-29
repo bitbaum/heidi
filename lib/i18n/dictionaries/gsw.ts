@@ -287,6 +287,7 @@ export const gsw: Dictionary = {
     },
     copy: "Kopiere",
     copied: "Kopiert",
+    shareAnswer: "Teile",
     paste: "Ifüege",
     intentTranslate: "Übersetze",
     intentTalk: "Gspräch",

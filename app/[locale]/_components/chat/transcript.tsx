@@ -1,5 +1,6 @@
 "use client";
 
+import { shareTarget } from "./share-target";
 import type { RefObject } from "react";
 import type { AnswerFeedback } from "@bitbaum/chatkit";
 import { AnswerActions } from "@bitbaum/chatkit/react";
@@ -147,15 +148,17 @@ export function Transcript({
                   {/* The fleet's one row under an answer: Copy, Listen (the
                       explanation, in the reader's language — the dialect
                       lines keep Heidi's own Speak and its caveat), and the
-                      thumbs. Share is off: a private answer has no URL. */}
+                      thumbs, and Share: the explanation and a link to Heidi,
+                      from the person's own phone (`shareTarget`). */}
                   <AnswerActions
                     text={m.answer.text}
                     messageId={m.id}
                     onFeedback={onFeedback}
-                    share={false}
+                    share={shareTarget(locale ?? "de")}
                     labels={{
                       copy: t.copy,
                       copied: t.copied,
+                      share: t.shareAnswer,
                       listen: voiceT.speak,
                       stop: voiceT.stop,
                       retry: t.retry,

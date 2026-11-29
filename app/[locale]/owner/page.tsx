@@ -144,6 +144,7 @@ async function Path() {
   const n = (step: string) => totals.path[step] ?? 0;
   const rows: [string, number][] = [
     ["Home page opened", n("home:view")],
+    ["  of them from a shared answer", n("home:shared")],
     ["Chat tried", n("home:try")],
     ["Chat answered", n("home:answer")],
     ["Asked again", n("home:more")],
@@ -152,6 +153,7 @@ async function Path() {
     ["Pilot requested", n("org:pilot")],
     ["Team invite opened", n("join:view")],
     ["Review page opened", n("review:open")],
+    ["Word page opened", n("word:view")],
   ];
   return (
     <div className="mb-8" data-owner-path>

@@ -1,5 +1,6 @@
 "use client";
 
+import { shareTarget } from "./share-target";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -211,8 +212,8 @@ export function ChatWorkspace({
           tools: <PasteButton label={t.paste} value={draft} onPaste={setDraft} />,
         }}
         thread={{
-          // A private answer has no URL to share.
-          share: false,
+          // The explanation and a link to Heidi, from the person's own phone (`shareTarget`).
+          share: shareTarget(locale),
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.

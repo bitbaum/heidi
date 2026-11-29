@@ -280,6 +280,7 @@ export const rm: Dictionary = {
     },
     copy: "Copiar",
     copied: "Copià",
+    shareAnswer: "Cundivider",
     paste: "Encollar",
     intentTranslate: "Translatar",
     intentTalk: "Discurs",

@@ -304,6 +304,7 @@ export const de = {
     },
     copy: "Kopieren",
     copied: "Kopiert",
+    shareAnswer: "Teilen",
     paste: "Einfügen",
     intentTranslate: "Übersetzen",
     intentTalk: "Gespräch",

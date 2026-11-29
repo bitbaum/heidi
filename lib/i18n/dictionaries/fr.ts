@@ -264,6 +264,7 @@ export const fr: Dictionary = {
     },
     copy: "Copier",
     copied: "Copié",
+    shareAnswer: "Partager",
     paste: "Coller",
     intentTranslate: "Traduire",
     intentTalk: "Discuter",

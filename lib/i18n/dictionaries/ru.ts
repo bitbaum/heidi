@@ -272,6 +272,7 @@ export const ru: Dictionary = {
     },
     copy: "Копировать",
     copied: "Скопировано",
+    shareAnswer: "Поделиться",
     paste: "Вставить",
     intentTranslate: "Перевести",
     intentTalk: "Разговор",
