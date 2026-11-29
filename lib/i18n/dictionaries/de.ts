@@ -490,9 +490,9 @@ export const de = {
       own: "Mit eigenem Schlüssel wählst du jedes Modell deines Anbieters.",
       ownLink: "Eigenen Schlüssel verbinden",
       bench: {
-        title: "Jeden Tag gemessen",
-        lead: "Jede Nacht schickt Heidi dieselben {n} Nachrichten durch den echten Chat. Die Texte, die auf Züridütsch gesagt werden sollen, gehen zusätzlich an dieselben Modelle ohne Heidi: ohne Anleitung, ohne Prüfung. Beide Antworten laufen danach durch dieselbe Regelprüfung.",
-        none: "Der erste nächtliche Lauf steht noch aus.",
+        title: "Gemessen",
+        lead: "Bei jedem Lauf gehen dieselben {n} Nachrichten durch den echten Chat. Die Texte, die auf Züridütsch gesagt werden sollen, gehen zusätzlich an dieselben Modelle ohne Heidi: ohne Anleitung, ohne Prüfung. Beide Antworten laufen danach durch dieselbe Regelprüfung. Ein Lauf wird von Hand gestartet, nicht nach Zeitplan: jeder kostet Anfragen aus demselben kostenlosen Kontingent, von dem der Chat lebt.",
+        none: "Noch kein Lauf.",
         answered: "{x} von {y} beantwortet",
         speed: "Median {s}",
         heidi: "Mit Heidi: {x} von {y} Zeilen ohne Fund",

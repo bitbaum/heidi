@@ -3,8 +3,10 @@ import { check } from "../../variety/check.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 
 /**
- * The daily chat benchmark: is the chat answering, how fast, and what is the
- * check worth?
+ * The chat benchmark: is the chat answering, how fast, and what is the check
+ * worth? Run on the owner's request only — never on a timer, because every
+ * run spends about thirteen calls of the free model allowance the learners'
+ * chat depends on (the fleet's rule for background AI, 2026-09-25).
  *
  * WHY. "Does the chat work?" was answered for weeks by somebody pasting eight
  * messages by hand and reading the result (3 of 8 on 2026-11-26, 8 of 8 on
@@ -130,20 +132,9 @@ export function summarise(run: BenchRun): Summary {
   };
 }
 
-/** Once a day, at a quiet hour: the hourly sweep calls this and it decides. */
-export const BENCH_HOUR_UTC = 3;
-const MIN_GAP_MS = 20 * 60 * 60 * 1000;
-
 export async function lastRunAt(run: Run): Promise<Date | null> {
   const [row] = await run(`select max(ran_at) as at from bench_runs`, []);
   return row?.at ? new Date(String(row.at)) : null;
-}
-
-export function due(now: Date, last: Date | null): boolean {
-  // The very first run does not wait for the quiet hour: a page that says
-  // "first run pending" for up to a day is a page nobody believes.
-  if (last === null) return true;
-  return now.getUTCHours() === BENCH_HOUR_UTC && now.getTime() - last.getTime() >= MIN_GAP_MS;
 }
 
 export async function saveRun(run: Run, bench: BenchRun): Promise<void> {

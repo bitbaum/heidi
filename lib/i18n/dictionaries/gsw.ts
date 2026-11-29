@@ -468,9 +468,9 @@ export const gsw: Dictionary = {
       own: "Mit eigetem Schlüssel wählsch jedes Modell vo dim Aabieter.",
       ownLink: "Eigete Schlüssel verbinde",
       bench: {
-        title: "Jede Tag gmässe",
-        lead: "Jedi Nacht schickt Heidi di glyche {n} Nachrichte dur de ächt Chat. D Text, wo uf Züridütsch söled gseit wärde, gönd zuesätzlich a di glyche Modäll ohni Heidi: ohni Aaleitig, ohni Prüefig. Beidi Antworte gönd nachher dur di glych Regelprüefig.",
-        none: "De erscht nächtlich Lauf staht na uus.",
+        title: "Gmässe",
+        lead: "Bi jedem Lauf gönd di glyche {n} Nachrichte dur de ächt Chat. D Text, wo uf Züridütsch söled gseit wärde, gönd zuesätzlich a di glyche Modäll ohni Heidi: ohni Aaleitig, ohni Prüefig. Beidi Antworte gönd nachher dur di glych Regelprüefig. En Lauf wird vo Hand gstartet, nöd nach Plan: jede bruucht Aafroge us em glyche Gratis-Kontingänt, vo dem de Chat läbt.",
+        none: "Na kein Lauf.",
         answered: "{x} vo {y} beantwortet",
         speed: "Median {s}",
         heidi: "Mit Heidi: {x} vo {y} Ziile ohni Fund",

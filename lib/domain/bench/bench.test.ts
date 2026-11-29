@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
-import { benchCases, due, lastRunAt, recentRuns, runBench, saveRun, summarise, type BenchCase } from "./bench.ts";
+import { benchCases, lastRunAt, recentRuns, runBench, saveRun, summarise, type BenchCase } from "./bench.ts";
 
 const instant = { pauseMs: 0, sleep: async () => undefined };
 
@@ -64,13 +64,12 @@ test("both sides face the same check, and the summary counts clean lines on both
   assert.equal(summary.medianSeconds, 1.5);
 });
 
-test("it runs once a day, at the quiet hour", () => {
-  const at = (iso: string) => new Date(iso);
-  assert.equal(due(at("2026-11-29T03:10:00Z"), null), true);
-  assert.equal(due(at("2026-11-29T14:19:00Z"), null), true, "the very first run does not wait for the night");
-  assert.equal(due(at("2026-11-30T04:10:00Z"), at("2026-11-29T03:00:00Z")), false, "later runs keep the quiet hour");
-  assert.equal(due(at("2026-11-29T03:10:00Z"), at("2026-11-29T03:00:00Z")), false, "not twice in a day");
-  assert.equal(due(at("2026-11-30T03:05:00Z"), at("2026-11-29T03:00:00Z")), true);
+test("nothing starts a benchmark on a timer", async () => {
+  // Background AI spend is off across the fleet: the hourly call must not run it.
+  const { readFileSync } = await import("node:fs");
+  const cron = readFileSync(new URL("../../../app/api/cron/channels/route.ts", import.meta.url), "utf8");
+  const reminders = readFileSync(new URL("../../../app/api/cron/reminders/route.ts", import.meta.url), "utf8");
+  for (const route of [cron, reminders]) assert.doesNotMatch(route, /bench\/live|benchNow\(|benchIfDue\(/);
 });
 
 describe("the runs", () => {
@@ -88,7 +87,7 @@ describe("the runs", () => {
   });
   after(async () => db.close());
 
-  test("are kept, newest first, and the last one decides when the next is due", async () => {
+  test("are kept, newest first", async () => {
     assert.equal(await lastRunAt(run), null);
     await saveRun(run, { ranAt: "2026-11-28T03:00:00.000Z", results: [{ id: "a", intent: "talk", answered: true, ms: 900 }] });
     await saveRun(run, { ranAt: "2026-11-29T03:00:00.000Z", results: [{ id: "a", intent: "talk", answered: false, ms: 25000 }] });

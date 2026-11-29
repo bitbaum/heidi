@@ -445,9 +445,9 @@ export const it: Dictionary = {
       own: "Con la tua chiave puoi scegliere qualsiasi modello del tuo fornitore.",
       ownLink: "Collega la tua chiave",
       bench: {
-        title: "Misurato ogni giorno",
-        lead: "Ogni notte Heidi invia gli stessi {n} messaggi attraverso la vera chat. I testi da dire in zurighese vanno anche agli stessi modelli senza Heidi: senza istruzioni, senza controllo. Entrambe le risposte passano poi lo stesso controllo delle regole.",
-        none: "La prima misurazione notturna non c'è ancora stata.",
+        title: "Misurato",
+        lead: "Ogni misurazione invia gli stessi {n} messaggi attraverso la vera chat. I testi da dire in zurighese vanno anche agli stessi modelli senza Heidi: senza istruzioni, senza controllo. Entrambe le risposte passano poi lo stesso controllo delle regole. Una misurazione si avvia a mano, non a orario: ognuna usa richieste dello stesso contingente gratuito di cui vive la chat.",
+        none: "Nessuna misurazione ancora.",
         answered: "{x} su {y} con risposta",
         speed: "mediana {s}",
         heidi: "Con Heidi: {x} righe su {y} senza errori trovati",

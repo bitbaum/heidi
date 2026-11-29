@@ -461,9 +461,9 @@ export const rm: Dictionary = {
       own: "Cun atgna clav pos ti tscherner mintga model da tes purschider.",
       ownLink: "Colliar atgna clav",
       bench: {
-        title: "Mesirà mintga di",
-        lead: "Mintga notg trametta Heidi ils medems {n} messadis tras il chat vair. Ils texts che duain vegnir ditgs en tudestg da Turitg van ultra da quai als medems models senza Heidi: senza instrucziuns, senza controlla. Tuttas duas respostas passan lura tras la medema controlla da reglas.",
-        none: "L'emprima mesiraziun da notg n'ha anc betg gì lieu.",
+        title: "Mesirà",
+        lead: "Mintga mesiraziun trametta ils medems {n} messadis tras il chat vair. Ils texts che duain vegnir ditgs en tudestg da Turitg van ultra da quai als medems models senza Heidi: senza instrucziuns, senza controlla. Tuttas duas respostas passan lura tras la medema controlla da reglas. Ina mesiraziun vegn startada a maun, betg tenor plan: mintgina dovra dumondas dal medem contingent gratuit dal qual il chat viva.",
+        none: "Anc nagina mesiraziun.",
         answered: "{x} da {y} respundids",
         speed: "median {s}",
         heidi: "Cun Heidi: {x} da {y} lingias senza scuverta",
