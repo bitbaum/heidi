@@ -5,7 +5,7 @@ import { soloThread } from "../chat/thread.ts";
 import { LEARNER_ID } from "../chat/types.ts";
 import { modelChain } from "../model/chain.ts";
 import { VARIETY } from "../../variety/active.ts";
-import { benchCases, due, lastRunAt, recentRuns, runBench, saveRun, type BenchRun, type HeidiOutcome, type RawOutcome } from "./bench.ts";
+import { benchCases, recentRuns, runBench, saveRun, type BenchRun, type HeidiOutcome, type RawOutcome } from "./bench.ts";
 
 /**
  * The benchmark wired to the real chat and the real chain (`bench.ts` for
@@ -51,16 +51,6 @@ export async function benchNow(at = new Date()): Promise<BenchRun> {
   const bench = { ranAt: at.toISOString(), results };
   await saveRun(run, bench);
   return bench;
-}
-
-/** Called by the hourly sweep; runs at most once a day, at the quiet hour. */
-export async function benchIfDue(now = new Date()): Promise<void> {
-  try {
-    if (!due(now, await lastRunAt(run))) return;
-    await benchNow(now);
-  } catch (error) {
-    console.warn("[bench] the daily benchmark did not run", error instanceof Error ? error.name : "unknown");
-  }
 }
 
 export async function benchHistory(): Promise<BenchRun[]> {

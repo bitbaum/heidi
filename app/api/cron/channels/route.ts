@@ -2,7 +2,6 @@ import { dbConfigured } from "../../../../lib/db/index.ts";
 import { after } from "next/server";
 import { sweepAll } from "../../../../lib/channels/service.ts";
 import { sweepReminders } from "../../../../lib/mail/reminder-sweep.ts";
-import { benchIfDue } from "../../../../lib/domain/bench/live.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -32,16 +31,19 @@ export async function POST(request: Request) {
   // `scripts/hetzner/install-app-crons.sh`) has a single row for heidi, this
   // route at :19. `/api/cron/reminders` was never in it, so the reminder mails
   // never went out and the nightly benchmark, which rode on that route, never
-  // ran (found 2026-11-29, /models still saying "first run pending"). Both
-  // now ride on this call, after the answer, each deciding for itself whether
-  // it is due. `/api/cron/reminders` stays, for a timer that may call it.
+  // ran. Reminders now ride on this call, after the answer.
+  //
+  // THE BENCHMARK DOES NOT. The fleet's rule, written beside this very timer
+  // list on 2026-09-25: no background job may spend the shared free AI pool.
+  // A nightly benchmark is about thirteen model calls from the allowance the
+  // learners' chat lives on, so it runs only when the owner asks
+  // (`POST /api/owner/bench`, a button on /owner).
   after(async () => {
     try {
       await sweepReminders();
     } catch (error) {
       console.warn("[cron] reminders failed", error instanceof Error ? error.name : "unknown");
     }
-    await benchIfDue();
   });
   return Response.json({ ok: true, ...report });
 }

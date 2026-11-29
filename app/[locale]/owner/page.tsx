@@ -114,6 +114,7 @@ export default async function OwnerPage({
             <p className="max-w-measure text-fg-primary">Sent to {state.email}. Open the link in that mail; it brings you back here, and this page then lists everything.</p>
           )}
           {state.state === "owner" && <Path />}
+          {state.state === "owner" && <RunBenchmark />}
           {state.state === "owner" && (
             <ul className="m-0 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-owner-state="owner">
               {PLACES.map((place) => (
@@ -165,5 +166,40 @@ async function Path() {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * The chat benchmark, on request only: it spends about thirteen calls of the
+ * free model allowance, which is why nothing runs it on a timer.
+ */
+function RunBenchmark() {
+  async function start() {
+    "use server";
+    const { ownerActor } = await import("@/lib/domain/owner/session");
+    if (!(await ownerActor())) return;
+    const { lastRunAt } = await import("@/lib/domain/bench/bench");
+    const { run } = await import("@/lib/db/run");
+    const last = await lastRunAt(run);
+    if (last && Date.now() - last.getTime() < 10 * 60 * 1000) return;
+    const { after } = await import("next/server");
+    const { benchNow } = await import("@/lib/domain/bench/live");
+    after(async () => {
+      try {
+        await benchNow();
+      } catch {
+        // A failed run leaves no row; /models keeps the last good one.
+      }
+    });
+  }
+  return (
+    <form action={start} className="mb-8 max-w-measure" data-owner-bench>
+      <p className="text-sm text-fg-secondary">
+        Chat benchmark: eight messages through the real chat, five of them also through the same models without Heidi. About thirteen calls of the free model allowance; nothing runs it on a schedule. Results appear on /models after about two minutes.
+      </p>
+      <button type="submit" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
+        Run the benchmark now
+      </button>
+    </form>
   );
 }

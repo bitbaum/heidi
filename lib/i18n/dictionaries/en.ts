@@ -445,9 +445,9 @@ export const en: Dictionary = {
       own: "With your own key you can pick any model your provider has.",
       ownLink: "Connect your own key",
       bench: {
-        title: "Measured every day",
-        lead: "Every night Heidi sends the same {n} messages through the real chat. The texts meant to be said in Zurich German also go to the same models without Heidi: no instructions, no check. Both answers then go through the same rule check.",
-        none: "The first nightly run has not happened yet.",
+        title: "Measured",
+        lead: "Each run sends the same {n} messages through the real chat. The texts meant to be said in Zurich German also go to the same models without Heidi: no instructions, no check. Both answers then go through the same rule check. A run is started by hand, not on a schedule: each one uses requests from the same free allowance the chat lives on.",
+        none: "No run yet.",
         answered: "{x} of {y} answered",
         speed: "median {s}",
         heidi: "With Heidi: {x} of {y} lines with no finding",

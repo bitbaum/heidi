@@ -16,9 +16,5 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   if (!authorised(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   if (!dbConfigured()) return Response.json({ error: "No database" }, { status: 503 });
-  // The daily chat benchmark rides on this hourly call, after the answer is
-  // sent: it decides for itself whether this is the hour (`bench.ts`), and
-  // takes a couple of minutes it must not add to the sweep. The box's timer
-  // list lives in another repository; a new cron route would never be called.
   return Response.json({ ok: true, ...(await sweepReminders()) });
 }
