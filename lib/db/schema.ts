@@ -851,6 +851,16 @@ export const benchRuns = pgTable("bench_runs", {
 });
 
 /**
+ * A run of the understanding test (`bench/understand.ts`): course lines the
+ * chat was asked to explain with the line itself held back, each judged
+ * against the line's known meaning. Started by hand; holds no person.
+ */
+export const understandRuns = pgTable("understand_runs", {
+  ranAt: timestamp("ran_at", { withTimezone: true }).primaryKey(),
+  results: jsonb("results").notNull(),
+});
+
+/**
  * A pilot asked for on a sector page (`/organisations/<sector>`): who, from
  * where, how to reach them, and what they wrote. The owner reads them at
  * `/api/owner/requests` and gets a mail for each when mail is set up.

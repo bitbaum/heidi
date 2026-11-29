@@ -65,11 +65,15 @@ test("both sides face the same check, and the summary counts clean lines on both
 });
 
 test("nothing starts a benchmark on a timer", async () => {
-  // Background AI spend is off across the fleet: the hourly call must not run it.
-  const { readFileSync } = await import("node:fs");
-  const cron = readFileSync(new URL("../../../app/api/cron/channels/route.ts", import.meta.url), "utf8");
-  const reminders = readFileSync(new URL("../../../app/api/cron/reminders/route.ts", import.meta.url), "utf8");
-  for (const route of [cron, reminders]) assert.doesNotMatch(route, /bench\/live|benchNow\(|benchIfDue\(/);
+  // Background AI spend is off across the fleet: no timed route may run the
+  // benchmark or the understanding test. Every route under /api/cron is read.
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const dir = new URL("../../../app/api/cron/", import.meta.url);
+  const routes = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+  assert.ok(routes.length > 0);
+  for (const file of routes) {
+    assert.doesNotMatch(readFileSync(new URL(file, dir), "utf8"), /bench\/(?:live|understand-live)|benchNow\(|benchIfDue\(|understandNow\(/, file);
+  }
 });
 
 describe("the runs", () => {

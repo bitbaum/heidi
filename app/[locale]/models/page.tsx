@@ -15,6 +15,8 @@ import { dbConfigured } from "@/lib/db";
 import { run } from "@/lib/db/run";
 import { VARIETY_CASES } from "./bench-cases";
 import { fill } from "@/lib/i18n/fill";
+import { recentUnderstand, summariseUnderstand, type UnderstandRun } from "@/lib/domain/bench/understand";
+import { DISPLAY } from "@/lib/variety/display";
 
 // The chain is the running server's, and the numbers move with every answer.
 export const dynamic = "force-dynamic";
@@ -50,6 +52,9 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
   const stored = await storedModelStats();
   // The nightly benchmark (`lib/domain/bench`), newest first; none on a deployment without a database.
   const bench: Summary[] = dbConfigured() ? await recentRuns(run, 7).then((runs) => runs.map(summarise)).catch(() => []) : [];
+  // The understanding test (`lib/domain/bench/understand.ts`): the latest run, line by line.
+  const understood: UnderstandRun | undefined = dbConfigured() ? await recentUnderstand(run, 1).then((runs) => runs[0]).catch(() => undefined) : undefined;
+  const tally = understood ? summariseUnderstand(understood) : undefined;
   const liveBy = new Map(live.models.map((m) => [m.model, m]));
   const storedBy = new Map(stored.map((m) => [m.model, m]));
 
@@ -119,6 +124,39 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
               </li>
             ))}
           </ol>
+        )}
+      </Section>
+      <Section>
+        <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{t.understand.title}</h2>
+        <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.understand.lead}</p>
+        {!understood || !tally ? (
+          <p className="mt-4 text-fg-muted" data-understand="none">{t.bench.none}</p>
+        ) : (
+          <div className="mt-4" data-understand="run">
+            <p className="mb-0 font-mono text-caption text-fg-muted">{formatDate(understood.ranAt, locale)}</p>
+            <p className="mb-0 mt-1 text-fg-primary">
+              {fill(t.understand.heidi, { x: String(tally.heidi.same), p: String(tally.heidi.partly), y: String(tally.total) })}
+            </p>
+            <p className="mb-0 mt-1 text-fg-secondary">
+              {fill(t.understand.raw, { x: String(tally.raw.same), p: String(tally.raw.partly), y: String(tally.total) })}
+            </p>
+            <details className="mt-3">
+              <summary className="cursor-pointer text-sm font-medium text-fg-primary underline underline-offset-4">{t.understand.lines}</summary>
+              <ol className="mt-2 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                {understood.results.map((r) => (
+                  <li key={r.line} className="list-none py-3 text-sm">
+                    <p lang={DISPLAY.tag} className="mb-0 font-medium text-dialect">«{r.line}»</p>
+                    <p lang="de" className="mb-0 mt-0.5 text-fg-secondary">{r.meaning}</p>
+                    <p className="mb-0 mt-1 text-fg-primary">
+                      {t.understand.withHeidi}: {t.understand.verdict[r.heidi]} · {t.understand.without}: {t.understand.verdict[r.raw]}
+                    </p>
+                    {r.heidiSaid && <p className="mb-0 mt-1 wrap-anywhere text-fg-muted">{t.understand.withHeidi}: {r.heidiSaid}</p>}
+                    {r.rawSaid && <p className="mb-0 mt-0.5 wrap-anywhere text-fg-muted">{t.understand.without}: {r.rawSaid}</p>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </div>
         )}
       </Section>
       <Section>

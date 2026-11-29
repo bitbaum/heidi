@@ -297,6 +297,12 @@ export async function respondInThread(args: {
   intent?: unknown;
   /** The free model the reader picked; tried first, the rest behind it (`preferred`). */
   prefer?: unknown;
+  /**
+   * Course lines (by their variety text) the turn may NOT be told the meaning
+   * of. Only the understanding test sets it (`bench/understand.ts`): asked
+   * about a line of the course, the chat would otherwise be handed the answer.
+   */
+  withoutLines?: readonly string[];
 }): Promise<RespondResult> {
   // A brought key replaces the free chain rather than extending it; why is
   // in `modelChain`. (`complete()` routes on vision since ai-kit 1.11 and will
@@ -315,7 +321,7 @@ export async function respondInThread(args: {
   // model reads it before it explains anything, in both modes.
   // "Not Heidi", as in `pastedContext`: in a group the asker is not LEARNER_ID.
   const asked = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
-  const known = groundingNote(grounding(asked, VARIETY, GROUND_LINES), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "");
+  const known = groundingNote(grounding(asked, VARIETY, args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "");
 
   /**
    * `heidiTurn` wraps the model call, so the vision refusal surfaces from in
