@@ -60,6 +60,7 @@ export const APP_TABLES = [
   "bench_runs",
   "understand_runs",
   "owner_links",
+  "admin_invites",
 ] as const;
 
 export type SchemaProblem = { table: string; problem: string };

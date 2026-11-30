@@ -959,6 +959,8 @@ export const fr: Dictionary = {
     account: "Compte",
     portalTitle: "Mon espace",
     signedInAs: "Connecté en tant que",
+    manage: "Gérer",
+    manageHint: "Chiffres, demandes et qui aide à gérer",
     notSignedInBody:
       "Connecte-toi pour enregistrer tes conversations, retrouver tes progrès sur tous tes appareils et obtenir des attestations. La traduction, les exercices et la vérification du dialecte fonctionnent sans compte.",
     whyTitle: "Ton compte",

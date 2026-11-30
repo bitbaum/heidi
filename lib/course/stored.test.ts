@@ -364,6 +364,8 @@ describe("every stored record type names its course", () => {
     "understand_runs",
     // An account the owner linked by mail: about who runs the site, not a course.
     "owner_links",
+    // An invitation into the back office: about who runs the site.
+    "admin_invites",
     // A pilot asked for by an organisation: about a person and a sector, not a course.
     "org_requests",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",

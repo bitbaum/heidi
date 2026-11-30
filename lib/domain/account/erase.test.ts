@@ -6,7 +6,7 @@ import { ERASED } from "./erase.ts";
 
 // Columns that mean "this row is about a person".
 // `email`: `language_interest` holds a person by address, because its form works signed out.
-const PERSON = new Set(["actor_id", "author_id", "created_by", "proposed_by", "email"]);
+const PERSON = new Set(["actor_id", "author_id", "created_by", "proposed_by", "invited_by", "email"]);
 // Tables whose person column is the account service's own, or that hold a person only by design elsewhere.
 const NOT_OURS = new Set(["users", "accounts", "sessions", "verifications", "passkeys", "two_factors"]);
 

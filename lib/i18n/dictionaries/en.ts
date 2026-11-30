@@ -958,6 +958,8 @@ export const en: Dictionary = {
     account: "Account",
     portalTitle: "My space",
     signedInAs: "Signed in as",
+    manage: "Manage",
+    manageHint: "Numbers, requests and who helps run it",
     notSignedInBody:
       "Sign in to save conversations, take your progress to every device and get certificates. Translating, practising and the dialect check work without an account.",
     whyTitle: "Your account",

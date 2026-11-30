@@ -5,7 +5,6 @@ import { pageMetadata } from "@/lib/config/seo";
 import { isOwner, isOwnerAddress, ownerConfigured } from "@/lib/domain/owner/gate";
 import { signInPath } from "@/lib/auth/paths";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
-import { Reviewers } from "./reviewers";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -37,17 +36,6 @@ async function who(): Promise<Who> {
   return { state: "unconfirmed", email: address };
 }
 
-/** Where everything the owner reads is, as links. JSON where the page is JSON. */
-const PLACES: readonly { href: string; title: string; body: string; locale?: boolean }[] = [
-  { href: "/api/owner/numbers", title: "Numbers", body: "Weekly active accounts, retention, passes, anonymous exercise totals, recent server errors (JSON)." },
-  { href: "/api/owner/requests", title: "Pilot requests", body: "What organisations asked for on the sector pages, newest first (JSON)." },
-  { href: "/api/owner/reviews", title: "Native-speaker review", body: "Every line readers judged, disputed ones first, with their wordings (JSON)." },
-  { href: "/api/owner/bench", title: "Chat benchmark", body: "Every nightly run in full; the summary is public on /models (JSON)." },
-  { href: "/owner/models", title: "Models", body: "What the model provider says about Heidi's key, and each model's last refusal.", locale: true },
-  { href: "/owner/payments", title: "Payments", body: "Which ways to pay are on, and what is missing.", locale: true },
-  { href: "/owner/pass-codes", title: "Pass codes", body: "Issue codes for an organisation's people.", locale: true },
-];
-
 /**
  * The owner's one door. Every other owner route answers 404 to anybody it
  * does not recognise, which is right for a stranger and a dead end for the
@@ -70,10 +58,11 @@ export default async function OwnerPage({
 }) {
   const { locale } = await params;
   const state = await who();
+  // The owner's screens are the back office now (`/manage`); this page is only the way in for an account that is not one yet.
+  if (state.state === "owner") redirect(`/${locale}/manage${(await searchParams).link === "done" ? "?welcome=1" : ""}`);
   const query = await searchParams;
   const sent = query.sent === "1";
   const linkSent = query.link === "sent";
-  const linked = query.link === "done";
   const here = `/${locale}/owner`;
   const owners = (process.env.OWNER_EMAILS ?? "").split(",").map((a) => a.trim()).filter(Boolean);
   const { maskAddress } = await import("@/lib/domain/owner/link");
@@ -158,133 +147,8 @@ export default async function OwnerPage({
           {state.state === "unconfirmed" && sent && (
             <p className="max-w-measure text-fg-primary">Sent to {state.email}. Open the link in that mail; it brings you back here, and this page then lists everything.</p>
           )}
-          {state.state === "owner" && linked && <p className="mb-6 max-w-measure font-medium text-fg-primary" data-owner-linked>Done: this account is now the owner.</p>}
-          {state.state === "owner" && <Path />}
-          {state.state === "owner" && <RunBenchmark />}
-          {state.state === "owner" && <RunUnderstand />}
-          {state.state === "owner" && <Reviewers locale={locale} />}
-          {state.state === "owner" && (
-            <ul className="m-0 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-owner-state="owner">
-              {PLACES.map((place) => (
-                <li key={place.href} className="list-none py-4">
-                  <Link href={place.locale ? `/${locale}${place.href}` : place.href} prefetch={false} className="font-heading text-lg font-semibold text-fg-primary underline-offset-4 hover:underline">
-                    {place.title}
-                  </Link>
-                  <p className="mb-0 mt-1 text-sm text-fg-secondary">{place.body}</p>
-                </li>
-              ))}
-            </ul>
-          )}
         </Section>
       </div>
     </Shell>
-  );
-}
-
-/** A visitor's path over the last 28 days (`go:<step>`), as the steps follow one another. */
-async function Path() {
-  const { run } = await import("@/lib/db/run");
-  const { usageTotals } = await import("@/lib/domain/usage/count");
-  const { SECTORS } = await import("@/lib/config/sectors");
-  const totals = await usageTotals(run, new Date()).catch(() => null);
-  if (!totals) return null;
-  const n = (step: string) => totals.path[step] ?? 0;
-  const rows: [string, number][] = [
-    ["Home page opened", n("home:view")],
-    ["  of them from a shared answer", n("home:shared")],
-    ["Chat tried", n("home:try")],
-    ["Chat answered", n("home:answer")],
-    ["Asked again", n("home:more")],
-    ["Organisations page", n("org:hub")],
-    ...SECTORS.map((sector): [string, number] => [`  ${sector.name.en}`, n(`org:${sector.id}`)]),
-    ["Pilot requested", n("org:pilot")],
-    ["Team invite opened", n("join:view")],
-    ["Review page opened", n("review:open")],
-    ["Word page opened", n("word:view")],
-  ];
-  return (
-    <div className="mb-8" data-owner-path>
-      <h2 className="kicker">Last {totals.days} days</h2>
-      <table className="mt-2 w-full max-w-measure text-sm">
-        <tbody>
-          {rows.map(([label, value]) => (
-            <tr key={label} className="border-b border-border-subtle">
-              <td className="whitespace-pre py-1.5 pr-4 text-fg-secondary">{label}</td>
-              <td className="py-1.5 text-right font-mono text-fg-primary">{value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-/**
- * The chat benchmark, on request only: it spends about thirteen calls of the
- * free model allowance, which is why nothing runs it on a timer.
- */
-function RunBenchmark() {
-  async function start() {
-    "use server";
-    const { ownerActor } = await import("@/lib/domain/owner/session");
-    if (!(await ownerActor())) return;
-    const { lastRunAt } = await import("@/lib/domain/bench/bench");
-    const { run } = await import("@/lib/db/run");
-    const last = await lastRunAt(run);
-    if (last && Date.now() - last.getTime() < 10 * 60 * 1000) return;
-    const { after } = await import("next/server");
-    const { benchNow } = await import("@/lib/domain/bench/live");
-    after(async () => {
-      try {
-        await benchNow();
-      } catch {
-        // A failed run leaves no row; /models keeps the last good one.
-      }
-    });
-  }
-  return (
-    <form action={start} className="mb-8 max-w-measure" data-owner-bench>
-      <p className="text-sm text-fg-secondary">
-        Chat benchmark: eight messages through the real chat, five of them also through the same models without Heidi. About thirteen calls of the free model allowance; nothing runs it on a schedule. Results appear on /models after about two minutes.
-      </p>
-      <button type="submit" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
-        Run the benchmark now
-      </button>
-    </form>
-  );
-}
-
-/**
- * The understanding test (`bench/understand.ts`), on request only: about
- * thirty calls of the free model allowance, so nothing runs it on a timer.
- */
-function RunUnderstand() {
-  async function start() {
-    "use server";
-    const { ownerActor } = await import("@/lib/domain/owner/session");
-    if (!(await ownerActor())) return;
-    const { lastUnderstandAt } = await import("@/lib/domain/bench/understand");
-    const { run } = await import("@/lib/db/run");
-    const last = await lastUnderstandAt(run);
-    if (last && Date.now() - last.getTime() < 10 * 60 * 1000) return;
-    const { after } = await import("next/server");
-    const { understandNow } = await import("@/lib/domain/bench/understand-live");
-    after(async () => {
-      try {
-        await understandNow();
-      } catch {
-        // A failed run leaves no row; /models keeps the last good one.
-      }
-    });
-  }
-  return (
-    <form action={start} className="mb-8 max-w-measure" data-owner-understand>
-      <p className="text-sm text-fg-secondary">
-        Understanding test: ten real lines from the situations, each explained by Heidi (with that line held back from what Heidi is told) and by the same models without Heidi, then judged against the line&apos;s known meaning. About thirty calls of the free model allowance; nothing runs it on a schedule. Results appear on /models after about four minutes.
-      </p>
-      <button type="submit" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
-        Run the understanding test now
-      </button>
-    </form>
   );
 }

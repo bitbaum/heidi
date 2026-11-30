@@ -55,6 +55,9 @@ export async function AccountControl({
   // Signed out: sign-in is in the bar at every width — see `SignInCorner`.
   if (!session?.actorId) return <SignInCorner locale={locale} dict={dict} />;
 
+  const { caller } = await import("@/lib/domain/admin/access");
+  const manager = await caller().catch(() => null);
+
   return (
     <AccountMenu
       name={session.user?.name}
@@ -62,12 +65,17 @@ export async function AccountControl({
       image={session.user?.image}
       t={{ account: dict.auth.account, signedInAs: dict.auth.signedInAs }}
       themeT={dict.settings.theme}
-      items={accountMenu().map((entry) => ({
-        key: entry.key,
-        href: href(locale, entry.segment),
-        label: dict.nav[entry.key],
-        description: dict.auth.menu[entry.key],
-      }))}
+      items={[
+        ...accountMenu().map((entry) => ({
+          key: entry.key,
+          href: href(locale, entry.segment),
+          label: dict.nav[entry.key],
+          description: dict.auth.menu[entry.key],
+        })),
+        // The way into the back office is in the product (fleet AGENTS.md,
+        // "The back office"): whoever may manage sees it here, nobody else does.
+        ...(manager ? [{ key: "manage", href: `/${locale}/manage`, label: dict.auth.manage, description: dict.auth.manageHint }] : []),
+      ]}
       signOutSlot={<SignOutButton locale={locale} dict={dict} />}
     />
   );

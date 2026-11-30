@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { caller, type Caller } from "@/lib/domain/admin/access";
+import { PageHeader, Shell } from "../_components/shell/page-shell";
+
+/**
+ * The back office's frame (fleet AGENTS.md, "The back office"): the gate, the
+ * five screens every product has in the same order, then this product's own.
+ * Anybody who may not enter gets 404. English for now, like the owner pages
+ * before it.
+ */
+export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] = [
+  { id: "", title: "Overview" },
+  { id: "inbox", title: "Inbox" },
+  { id: "people", title: "People", admin: true },
+  { id: "health", title: "Health" },
+  { id: "money", title: "Money", admin: true },
+  // Heidi's own.
+  { id: "quality", title: "Quality" },
+];
+
+export async function Frame({
+  locale,
+  current,
+  lead,
+  children,
+}: {
+  locale: string;
+  current: string;
+  lead: string;
+  children: (who: Caller) => React.ReactNode | Promise<React.ReactNode>;
+}) {
+  const who = await caller();
+  const screen = SCREENS.find((s) => s.id === current);
+  if (!who || !screen || (screen.admin && who.role !== "admin")) notFound();
+  return (
+    <Shell>
+      <div lang="en" data-manage={current || "overview"}>
+        <PageHeader eyebrow="Manage Heidi" title={screen.title} lead={lead} />
+        <nav aria-label="Back office" className="border-b border-border-subtle py-3">
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {SCREENS.filter((s) => !s.admin || who.role === "admin").map((s) => (
+              <li key={s.id}>
+                <Link
+                  href={`/${locale}/manage${s.id ? `/${s.id}` : ""}`}
+                  prefetch={false}
+                  aria-current={s.id === current ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-control border px-4 text-sm font-medium ${
+                    s.id === current ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-primary hover:border-border-strong"
+                  }`}
+                >
+                  {s.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="py-8">{await children(who)}</div>
+      </div>
+    </Shell>
+  );
+}
+
+export const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
+export const PRIMARY = "inline-flex min-h-11 items-center rounded-control bg-action px-5 text-sm font-semibold text-on-action hover:opacity-90";
