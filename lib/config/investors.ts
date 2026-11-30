@@ -49,9 +49,9 @@ export type Metric = {
  *
  * Dated, a stale figure is merely old. Undated, it is false.
  */
-export const METRICS_READ_ON = "28 November 2026";
+export const METRICS_READ_ON = "30 November 2026";
 
-export const ADVERTISED_TEST_FILES = 256;
+export const ADVERTISED_TEST_FILES = 270;
 
 /** Counted from the packs the pages render, so these cannot drift from the product. */
 const SCENES = SITUATIONS.flatMap((pack) => pack.situations);
@@ -67,9 +67,10 @@ const SOURCE = SOURCE_URL.replace("https://", "");
 export const METRICS: readonly Metric[] = [
   { label: "Live at", value: "heidi.orangecat.ch", verify: "Open it." },
   { label: "Built since", value: "10 September 2026", verify: "git log" },
-  { label: "Merged pull requests", value: "367", verify: SOURCE },
-  { label: "Automated tests", value: `2382 across ${ADVERTISED_TEST_FILES} files`, verify: "pnpm verify" },
-  { label: "Chat benchmark, live, 28 Nov 2026", value: "7 of 8 answered; translations in about 1 s", verify: "/models" },
+  { label: "Merged pull requests", value: "387", verify: SOURCE },
+  { label: "Automated tests", value: `2462 across ${ADVERTISED_TEST_FILES} files`, verify: "pnpm verify" },
+  { label: "Chat benchmark, live, 29 Nov 2026", value: "8 of 8 answered, median 0.7 s", verify: "/models" },
+  { label: "Zurich lines passing the rule check, 29 Nov 2026", value: "5 of 5 with Heidi; 3 of 5 for the same models without it", verify: "/models" },
   { label: "Model cost today", value: "CHF 0: free model tiers only", verify: "/models" },
   { label: "Situations, with per-situation mastery", value: String(SCENES.length), verify: "/situations" },
   { label: "Lines in the situations", value: `${LINES}, of which ${CARE_LINES} in ${CARE.length} care scenes`, verify: "/situations" },
@@ -145,7 +146,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Where it stands, plainly",
     body: [
       "Pre-launch. The product is live and complete enough to use every day; it has not yet been put in front of users at scale, so there are no usage or retention figures worth printing yet. The numbers page that will show weekly active accounts, retention and passes sold is built.",
-      "The chat runs on free model tiers, at zero model cost. On the live benchmark of 28 November 2026 it answered 7 of 8 messages, translations in about a second; capacity on free tiers is the limit, and a paid fallback is built and switched off until there is revenue or funding.",
+      "The chat runs on free model tiers, at zero model cost. On the live benchmark of 29 November 2026 it answered 8 of 8 messages, median 0.7 seconds; capacity on free tiers is the limit, and a paid fallback is built and switched off until there is revenue or funding.",
       `${REVIEWED === 0 ? "None" : `${REVIEWED}`} of the ${LINES} lines has yet been read by a native speaker. The review tool to fix that went live on 28 November 2026, and the pages say so openly.`,
       "The next six weeks: a soft launch to 30–50 people reached personally, prices switched on, native review of the care scenes, and one care-home pilot.",
     ],
