@@ -72,8 +72,9 @@ export function heidiProviders(deps: {
   };
 
   const people: Provider = async () => {
-    const { managers, pendingInvites } = await import("../admin/people.ts");
-    const [all, pending] = await Promise.all([managers(run), pendingInvites(run, new Date())]);
+    const { managersOn } = await import("../admin/people.ts");
+    const { managers, pendingInvites } = managersOn(run);
+    const [all, pending] = await Promise.all([managers(), pendingInvites(new Date())]);
     return all.length <= 1 && pending.length === 0
       ? [{ id: "people:alone", area: "people" as const, urgency: "soon" as const, title: w.act.alone, detail: w.act.aloneDetail, act: { label: w.act.aloneDo, href: "people" } }]
       : [];

@@ -1,5 +1,6 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
+import { createManagerTables } from "@bitbaum/accountkit/auth/schema";
 import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
@@ -903,36 +904,13 @@ export const orgRequests = pgTable("org_requests", {
 });
 
 /**
- * An invitation into the back office (`lib/domain/admin/people.ts`): a
- * single-use link carrying a role. Only the hash of the link is kept.
+ * The back office's own two tables, defined by the package that owns the
+ * rules (`@bitbaum/accountkit/auth/managers`, used in
+ * `lib/domain/admin/people.ts`). `admin_invites`: a single-use link carrying
+ * a role; only the hash of the link is kept. `admin_events`: who was let in,
+ * by whom, and who was taken out, an append-only history written in the same
+ * statement as the change itself; an account that is deleted stays in it as
+ * nobody (`account/erase.ts`). Column for column what migrations 0028 and
+ * 0030 created.
  */
-export const adminInvites = pgTable("admin_invites", {
-  tokenHash: text("token_hash").primaryKey(),
-  role: text("role").notNull(),
-  /** Actor id of who invited; shown on the People screen. */
-  invitedBy: text("invited_by").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  usedBy: text("used_by"),
-  usedAt: timestamp("used_at", { withTimezone: true }),
-});
-
-/**
- * Who was let into the back office, by whom, and who was taken out: an
- * append-only history (security review, 2026-11-30). Written by
- * `lib/domain/admin/people.ts` in the same statement as the change itself,
- * never updated and never deleted; an account that is deleted stays in it as
- * nobody (`account/erase.ts`).
- */
-export const adminEvents = pgTable("admin_events", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-  /** `users.id` of who did it, or `system` (the owner link, a deploy). */
-  actor: text("actor").notNull(),
-  /** invited · accepted · revoked · removed · made-admin · first-admin */
-  action: text("action").notNull(),
-  /** `users.id` of whose access changed; none for an invitation, which names nobody yet. */
-  target: text("target"),
-  /** The role it was about. */
-  detail: text("detail"),
-});
+export const { adminInvites, adminEvents } = createManagerTables();

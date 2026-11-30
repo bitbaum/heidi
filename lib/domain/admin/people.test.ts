@@ -3,29 +3,20 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
-import { INVITE_TTL_MS, accept, invite, makeAdmin, managers, mayRemove, peek, pendingInvites, recentEvents, remove, revoke, type Manager } from "./people.ts";
+import { ManagerRefusal, isBootstrapAdmin, managersOn, mayRemove, type SessionUser } from "./people.ts";
 
-const admin = (id: string): Manager => ({ userId: id, name: null, email: null, role: "admin" });
-const staff = (id: string): Manager => ({ userId: id, name: null, email: null, role: "staff" });
-
-test("an admin removes anybody but themselves, and the last admin stays", () => {
-  const a = admin("a");
-  const b = admin("b");
-  const s = staff("s");
-  assert.equal(mayRemove(a, s, [a, s]), true);
-  assert.equal(mayRemove(a, a, [a, b]), false, "not yourself");
-  assert.equal(mayRemove(a, b, [a, b]), true);
-  assert.equal(mayRemove({ userId: "s", role: "staff" }, a, [a, b, s]), false, "staff remove nobody");
-  // One admin only: nobody else can be the last one removed, and they cannot remove themselves.
-  assert.equal(mayRemove(a, a, [a, s]), false);
-});
-
-describe("invitations", () => {
+// The rules themselves are the package's and are tested there
+// (`@bitbaum/accountkit`, `test/managers.test.js`). This proves the wiring:
+// the package's statements against the tables Heidi's own migrations made,
+// and Heidi's rule for who the first admin is.
+describe("the back office on Heidi's own tables", () => {
   let db: PGlite;
   const run: Run = async (text, params) => (await db.query<Record<string, unknown>>(text, [...params])).rows;
   const DIR = new URL("../../../drizzle/", import.meta.url);
   const now = new Date("2026-11-30T08:00:00Z");
   const role = async (id: string) => (await run(`select role from users where id = $1`, [id]))[0]?.role;
+  const user = (id: string, more: Partial<SessionUser> = {}): SessionUser => ({ id, actorId: `actor-${id}`, role: "customer", ...more });
+  const OWNER = { OWNER_ACTOR_IDS: "actor-first", OWNER_EMAILS: "owner@example.org" };
 
   before(async () => {
     db = new PGlite();
@@ -34,165 +25,85 @@ describe("invitations", () => {
         if (statement.trim()) await db.exec(statement);
       }
     }
-    for (const id of ["boss", "new", "second", "late"]) {
-      await run(`insert into users (id, name, email, email_verified, created_at, updated_at, role) values ($1, $1, $2, true, now(), now(), $3)`, [id, `${id}@example.org`, id === "boss" ? "admin" : "customer"]);
+    for (const [id, name] of [["first", "Erste"], ["new", ""], ["linked", ""], ["other", ""]] as const) {
+      await run(`insert into users (id, name, email, email_verified, created_at, updated_at, role) values ($1, $2, $3, true, now(), now(), 'customer')`, [id, name, `${id}@example.org`]);
     }
   });
   after(async () => db.close());
 
-  test("a link works once, for the role it carries, and only its hash is stored", async () => {
-    const token = await invite(run, "staff", "boss", now);
-    const stored = await run(`select token_hash from admin_invites`, []);
+  test("the first admin is who the env names or the owner mail linked, and only while there is none", async () => {
+    // The predicate alone: Heidi's rule, with no "is there an admin" in it.
+    assert.equal(await isBootstrapAdmin(user("first"), run, OWNER), true, "named by id");
+    assert.equal(await isBootstrapAdmin(user("x", { email: "Owner@example.org", emailVerified: true }), run, OWNER), true, "named by a confirmed address");
+    assert.equal(await isBootstrapAdmin(user("x", { email: "owner@example.org", emailVerified: false }), run, OWNER), false, "an unconfirmed address proves nothing");
+    assert.equal(await isBootstrapAdmin(user("linked"), run, {}), false);
+    await run(`insert into owner_links (actor_id, confirmed_by) values ('actor-linked', 'owner@example.org')`, []);
+    assert.equal(await isBootstrapAdmin(user("linked"), run, {}), true, "linked by the owner mail");
+    assert.equal(await isBootstrapAdmin(user("other"), run, OWNER), false);
+
+    // Through the package: reading changes nothing, claiming sets the role once.
+    const people = managersOn(run, OWNER);
+    assert.deepEqual(await people.managerOf(user("first")), { userId: "first", role: "admin" });
+    assert.deepEqual(await people.managerOf(user("linked")), { userId: "linked", role: "admin" });
+    assert.equal(await people.managerOf(user("other")), null);
+    assert.equal(await role("first"), "customer", "looking made somebody an admin");
+    assert.equal(await people.claimFirstAdmin(user("other")), false);
+    assert.equal(await people.claimFirstAdmin(user("first")), true);
+    assert.equal(await role("first"), "admin");
+    // An admin exists: the old ways in name nobody any more.
+    assert.equal(await people.managerOf(user("linked")), null);
+    assert.equal(await people.claimFirstAdmin(user("linked")), false);
+    assert.equal(await role("linked"), "customer");
+    assert.equal(await people.managerOf(null), null);
+  });
+
+  test("an admin's invitation is accepted by a second account, once; staff and strangers invite nobody", async () => {
+    const people = managersOn(run, {});
+    const boss = { userId: "first", role: "admin" };
+    const token = await people.invite(boss, "staff", now);
+    const [stored] = await run(`select token_hash, invited_by from admin_invites`, []);
     assert.ok(!JSON.stringify(stored).includes(token), "the link itself is in the table");
-    assert.equal((await pendingInvites(run, now)).length, 1);
-    assert.equal(await accept(run, token, "new", "new", now), "staff");
+    assert.equal(stored!.invited_by, "first");
+    assert.equal(await people.peek(token, now), "staff");
+    assert.equal((await people.pendingInvites(now)).length, 1);
+
+    // `usedBy` is the actor id: what account erasure looks invitations up by (`account/erase.ts`).
+    assert.equal(await people.accept(token, "new", { usedBy: "actor-new", now }), "staff");
     assert.equal(await role("new"), "staff");
-    assert.equal(await accept(run, token, "second", "second", now), null, "used twice");
-    assert.equal(await role("second"), "customer");
-    assert.equal((await pendingInvites(run, now)).length, 0);
+    assert.equal((await run(`select used_by from admin_invites`, []))[0]!.used_by, "actor-new");
+    assert.equal(await people.accept(token, "other", { usedBy: "actor-other", now }), null, "used twice");
+    assert.equal(await role("other"), "customer");
+    assert.deepEqual((await people.managers()).map((m) => [m.userId, m.role]), [["first", "admin"], ["new", "staff"]]);
+
+    // What the pages catch to stay silent.
+    await assert.rejects(people.invite({ userId: "new", role: "staff" }, "admin", now), ManagerRefusal);
+    await assert.rejects(people.invite({ userId: "other", role: "admin" }, "admin", now), ManagerRefusal, "a session that says admin when the database does not");
+    await assert.rejects(people.remove({ userId: "new", role: "staff" }, "first"), ManagerRefusal);
+    await assert.rejects(people.revoke({ userId: "new", role: "staff" }, "0123456789abcdef"), ManagerRefusal);
+    assert.equal((await people.pendingInvites(now)).length, 0);
   });
 
-  test("a link older than a week, or one nobody made, opens nothing", async () => {
-    const token = await invite(run, "admin", "boss", now);
-    assert.equal(await accept(run, token, "late", "late", new Date(now.getTime() + INVITE_TTL_MS + 1)), null);
-    assert.equal(await accept(run, "made-up", "late", "late", now), null);
-    assert.equal(await role("late"), "customer");
-  });
-
-  test("a staff link never lowers an admin", async () => {
-    const token = await invite(run, "staff", "boss", now);
-    assert.equal(await accept(run, token, "boss", "boss", now), "staff");
-    assert.equal(await role("boss"), "admin");
-  });
-
-  test("removing makes them a customer again; the rules hold on the server", async () => {
-    const all = await managers(run);
-    assert.deepEqual(all.map((m) => [m.userId, m.role]), [["boss", "admin"], ["new", "staff"]]);
-    assert.equal(await remove(run, { userId: "new", role: "staff" }, "boss"), false);
-    assert.equal(await remove(run, { userId: "boss", role: "admin" }, "boss"), false);
-    assert.equal(await remove(run, { userId: "boss", role: "admin" }, "new"), true);
+  test("the last admin cannot be removed; staff can, and the history names who did what", async () => {
+    const people = managersOn(run, {});
+    const boss = { userId: "first", role: "admin" };
+    const all = await people.managers();
+    const me = all.find((m) => m.userId === "first")!;
+    assert.equal(mayRemove(boss, me, all), false);
+    assert.equal(await people.remove(boss, "first"), false, "yourself");
+    // A second admin, then each removes the other: the second removal is refused.
+    assert.equal(await people.makeAdmin("other", "first"), true);
+    assert.equal(await people.remove({ userId: "other", role: "admin" }, "first"), true);
+    assert.equal(await people.remove(boss, "other"), false, "removed a moment ago, the session still says admin");
+    assert.equal(await role("other"), "admin");
+    assert.equal(await people.remove({ userId: "other", role: "admin" }, "other"), false);
+    assert.equal(await people.remove({ userId: "other", role: "admin" }, "new"), true);
     assert.equal(await role("new"), "customer");
-  });
+    assert.deepEqual((await people.managers()).map((m) => m.userId), ["other"]);
 
-  test("an invitation dies with its inviter, can be cancelled, and looking at it does not use it", async () => {
-    await run(`update users set role = 'admin' where id = 'second'`, []);
-    const token = await invite(run, "admin", "second", now);
-    assert.equal(await peek(run, token, now), "admin");
-    assert.equal(await peek(run, token, now), "admin", "looking used it up");
-    // The inviter is removed: their open link opens nothing, for them or anybody.
-    assert.equal(await remove(run, { userId: "boss", role: "admin" }, "second"), true);
-    assert.equal(await peek(run, token, now), null);
-    assert.equal(await accept(run, token, "second", "second", now), null);
-    assert.equal(await role("second"), "customer");
-
-    const other = await invite(run, "staff", "boss", now);
-    // Earlier tests left open links too; cancel every one.
-    for (const open of await pendingInvites(run, now)) await revoke(run, open.id);
-    assert.equal((await pendingInvites(run, now)).length, 0);
-    assert.equal(await accept(run, other, "late", "late", now), null, "a cancelled link still worked");
-  });
-
-  test("the last admin cannot be removed even past the check", async () => {
-    // Straight at the statement, as two simultaneous removals would arrive.
-    const before = await managers(run);
-    assert.equal(before.filter((m) => m.role === "admin").length, 1);
-    const changed = await run(`update users set role = 'customer' where id = 'boss' and (role <> 'admin' or (select count(*) from users where role = 'admin') > 1) returning id`, []);
-    assert.equal(changed.length, 0);
-  });
-});
-
-describe("the access history", () => {
-  let db: PGlite;
-  const run: Run = async (text, params) => (await db.query<Record<string, unknown>>(text, [...params])).rows;
-  const DIR = new URL("../../../drizzle/", import.meta.url);
-  const now = new Date("2026-11-30T08:00:00Z");
-  /** What was written since the last look: [action, actor, target, detail]. */
-  let seen = 0;
-  const written = async () => {
-    const fresh = (await run(`select action, actor, target, detail from admin_events where id not in (select unnest($1::uuid[]))`, [known])).map((r) => [r.action, r.actor, r.target, r.detail]);
-    known = (await run(`select id from admin_events`, [])).map((r) => String(r.id));
-    seen = known.length;
-    return fresh;
-  };
-  let known: string[] = [];
-
-  before(async () => {
-    db = new PGlite();
-    for (const file of readdirSync(DIR).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) {
-      for (const statement of readFileSync(new URL(file, DIR), "utf8").split("--> statement-breakpoint")) {
-        if (statement.trim()) await db.exec(statement);
-      }
-    }
-    const people: [string, string | null, string][] = [
-      ["boss", "Boss", "boss@example.org"],
-      ["new", null, "new@example.org"],
-      ["ghost", null, "ghost@orangecat.invalid"],
-    ];
-    for (const [id, name, email] of people) {
-      await run(`insert into users (id, name, email, email_verified, created_at, updated_at, role) values ($1, $2, $3, true, now(), now(), 'customer')`, [id, name ?? "", email]);
-    }
-  });
-  after(async () => db.close());
-
-  test("the first admin is recorded as that, the next as made one, and an admin made again as nothing", async () => {
-    await makeAdmin(run, "boss", "boss");
-    assert.deepEqual(await written(), [["first-admin", "boss", "boss", "admin"]]);
-    await makeAdmin(run, "boss", "boss");
-    assert.deepEqual(await written(), []);
-    await makeAdmin(run, "ghost");
-    assert.deepEqual(await written(), [["made-admin", "system", "ghost", "admin"]]);
-  });
-
-  test("inviting, accepting, cancelling and removing each write one row", async () => {
-    const token = await invite(run, "staff", "boss", now);
-    assert.deepEqual(await written(), [["invited", "boss", null, "staff"]]);
-
-    assert.equal(await accept(run, token, "new", "new", now), "staff");
-    assert.deepEqual(await written(), [["accepted", "new", "new", "staff"]]);
-
-    await invite(run, "admin", "boss", now);
-    await invite(run, "staff", "ghost", now);
-    await written();
-    const [first, second] = await pendingInvites(run, now);
-    await revoke(run, first!.id, "boss");
-    await revoke(run, second!.id);
-    const cancelled = await written();
-    assert.equal(cancelled.length, 2);
-    assert.deepEqual(cancelled.map((e) => [e[0], e[1]]).sort(), [["revoked", "boss"], ["revoked", "system"]]);
-    assert.deepEqual(cancelled.map((e) => e[2]).sort(), ["boss", "ghost"], "whose invitation it was");
-
-    assert.equal(await remove(run, { userId: "boss", role: "admin" }, "new"), true);
-    assert.deepEqual(await written(), [["removed", "boss", "new", "staff"]]);
-  });
-
-  test("what did not happen is not in it", async () => {
-    await written();
-    const token = await invite(run, "staff", "boss", now);
-    await written();
-    assert.equal(await accept(run, "made-up", "new", "new", now), null);
-    assert.equal(await accept(run, token, "new", "new", new Date(now.getTime() + INVITE_TTL_MS + 1)), null, "too late");
-    assert.equal(await remove(run, { userId: "new", role: "staff" }, "boss"), false, "staff remove nobody");
-    assert.equal(await remove(run, { userId: "boss", role: "admin" }, "boss"), false, "not yourself");
-    assert.equal(await remove(run, { userId: "boss", role: "admin" }, "nobody-there"), false);
-    await revoke(run, "0123456789abcdef", "boss");
-    await revoke(run, "not-an-id", "boss");
-    assert.deepEqual(await written(), []);
-    assert.ok(seen > 0);
-  });
-
-  test("it reads newest first, with a name where there is one to show", async () => {
-    await run(`update admin_events set at = now() - interval '1 day' where action = 'first-admin'`, []);
-    const events = await recentEvents(run);
-    assert.equal(events.length, seen);
-    assert.deepEqual([...events].sort((a, b) => b.at.localeCompare(a.at)).map((e) => e.id), events.map((e) => e.id));
-    assert.equal(events.at(-1)!.action, "first-admin");
-    assert.equal(events.at(-1)!.actorName, "Boss");
-    const accepted = events.find((e) => e.action === "accepted")!;
-    assert.equal(accepted.actorName, "new@example.org", "no name: the address");
-    const made = events.find((e) => e.action === "made-admin")!;
-    assert.equal(made.actor, "system");
-    assert.equal(made.actorName, null);
-    assert.equal(made.targetName, null, "an address no mail reaches is not a name");
-    assert.equal((await recentEvents(run, 2)).length, 2);
+    const events = await people.recentEvents();
+    assert.deepEqual(events.map((e) => e.action).sort(), ["accepted", "first-admin", "invited", "made-admin", "removed", "removed"]);
+    const first = events.find((e) => e.action === "first-admin")!;
+    assert.equal(first.actorName, "Erste", "a name where there is one");
+    assert.equal(events.find((e) => e.action === "accepted")!.actorName, "new@example.org", "no name: the address");
   });
 });
