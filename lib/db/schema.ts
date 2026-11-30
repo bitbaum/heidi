@@ -889,4 +889,21 @@ export const orgRequests = pgTable("org_requests", {
   email: text("email").notNull(),
   people: text("people"),
   message: text("message"),
+  /** When somebody in the back office marked it done (`/manage/inbox`). */
+  handledAt: timestamp("handled_at", { withTimezone: true }),
+});
+
+/**
+ * An invitation into the back office (`lib/domain/admin/people.ts`): a
+ * single-use link carrying a role. Only the hash of the link is kept.
+ */
+export const adminInvites = pgTable("admin_invites", {
+  tokenHash: text("token_hash").primaryKey(),
+  role: text("role").notNull(),
+  /** Actor id of who invited; shown on the People screen. */
+  invitedBy: text("invited_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedBy: text("used_by"),
+  usedAt: timestamp("used_at", { withTimezone: true }),
 });

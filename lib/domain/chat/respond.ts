@@ -207,7 +207,8 @@ export function polished(answer: Answer, pack: VarietyPack = VARIETY): Answer {
  */
 export function withoutMachineryNote(answer: Answer): Answer {
   if (!answer.note || !/\b(?:axis|axes|rephrase|moves?|chips?)\b|"next"/i.test(answer.note)) return answer;
-  const { note: _dropped, ...rest } = answer;
+  const rest = { ...answer };
+  delete rest.note;
   return rest;
 }
 

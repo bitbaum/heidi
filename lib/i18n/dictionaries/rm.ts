@@ -975,6 +975,8 @@ export const rm: Dictionary = {
     account: "Conto",
     portalTitle: "Mes intschess",
     signedInAs: "Annunzià sco",
+    manage: "Administrar",
+    manageHint: "Cifras, dumondas e tgi che gida ad administrar",
     notSignedInBody:
       "S'annunziar per memorisar conversaziuns, prender tes progress sin mintga apparat e retschaiver attestats. La translaziun, ils exercizis e la controlla dal dialect funcziunan er senza conto.",
     whyTitle: "Tes conto",

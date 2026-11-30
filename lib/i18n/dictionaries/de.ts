@@ -1038,6 +1038,8 @@ export const de = {
     account: "Konto",
     portalTitle: "Mein Bereich",
     signedInAs: "Angemeldet als",
+    manage: "Verwalten",
+    manageHint: "Zahlen, Anfragen und wer mitverwaltet",
     notSignedInBody:
       "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Übersetzen, Üben und die Dialektprüfung gehen auch ohne Konto.",
     whyTitle: "Dein Konto",

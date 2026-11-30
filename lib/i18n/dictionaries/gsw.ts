@@ -562,6 +562,8 @@ export const gsw: Dictionary = {
     account: "Konto",
     portalTitle: "Min Bereich",
     signedInAs: "Aagmäldet als",
+    manage: "Verwalte",
+    manageHint: "Zahle, Aafrage und wer mitverwaltet",
     notSignedInBody:
       "Mäld dich a, zum Gspräch spichere, din Fortschritt uf jedes Grät mitnää und Nachwiis hole. Übersetze, Üebe und d Dialektprüefig gönd au ohni Konto.",
     whyTitle: "Dis Konto",

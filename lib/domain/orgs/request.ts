@@ -53,11 +53,14 @@ export async function saveOrgRequest(run: Run, request: OrgRequest): Promise<voi
   );
 }
 
-export type StoredOrgRequest = OrgRequest & { createdAt: string };
+export type StoredOrgRequest = OrgRequest & { id: string; createdAt: string; handledAt: string | null };
 
 export async function recentOrgRequests(run: Run, limit = 100): Promise<StoredOrgRequest[]> {
-  const rows = await run(`select * from org_requests order by created_at desc limit $1`, [limit]);
+  // Open ones first: what still needs somebody leads the inbox.
+  const rows = await run(`select * from org_requests order by (handled_at is not null), created_at desc limit $1`, [limit]);
   return rows.map((r) => ({
+    id: String(r.id),
+    handledAt: r.handled_at ? new Date(String(r.handled_at)).toISOString() : null,
     createdAt: new Date(String(r.created_at)).toISOString(),
     sector: String(r.sector),
     locale: String(r.locale),
@@ -83,4 +86,14 @@ export function ownerMail(request: OrgRequest, sectorName: string): { subject: s
     ...(request.message ? ["", request.message] : []),
   ];
   return { subject: `Heidi pilot request — ${request.organisation} (${sectorName})`, text: lines.join("\n") };
+}
+
+/** Mark a request done, or open again. */
+export async function setHandled(run: Run, id: string, handled: boolean, now: Date): Promise<void> {
+  await run(`update org_requests set handled_at = $2 where id = $1`, [id, handled ? now.toISOString() : null]);
+}
+
+export async function openRequestCount(run: Run): Promise<number> {
+  const [row] = await run(`select count(*)::int as n from org_requests where handled_at is null`, []);
+  return Number(row?.n ?? 0);
 }
