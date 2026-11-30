@@ -891,6 +891,9 @@ export const orgRequests = pgTable("org_requests", {
   message: text("message"),
   /** When somebody in the back office marked it done (`/manage/inbox`). */
   handledAt: timestamp("handled_at", { withTimezone: true }),
+  /** What was answered from the back office, and when; the mail itself went to `email`. */
+  replyText: text("reply_text"),
+  repliedAt: timestamp("replied_at", { withTimezone: true }),
 });
 
 /**

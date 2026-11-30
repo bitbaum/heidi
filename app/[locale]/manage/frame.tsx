@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caller, claimFirstAdmin, type Caller } from "@/lib/domain/admin/access";
+import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 
 /**
@@ -27,6 +28,7 @@ export async function Frame({
 }: {
   locale: string;
   current: string;
+  /** Used where the words catalogue has no lead for this screen yet. */
   lead: string;
   children: (who: Caller) => React.ReactNode | Promise<React.ReactNode>;
 }) {
@@ -35,23 +37,29 @@ export async function Frame({
   const who = await caller();
   const screen = SCREENS.find((s) => s.id === current);
   if (!who || !screen || (screen.admin && who.role !== "admin")) notFound();
+  const w = operatorWords(locale);
+  const titleOf = (id: string) => (w.screens as Record<string, string>)[id] ?? SCREENS.find((s) => s.id === id)!.title;
   return (
     <Shell>
-      <div lang="en" data-manage={current || "overview"}>
-        <PageHeader eyebrow="Manage Heidi" title={screen.title} lead={lead} />
-        <nav aria-label="Back office" className="border-b border-border-subtle py-3">
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+      <div lang={wordsLocale(locale)} data-manage={current || "overview"}>
+        <PageHeader eyebrow={w.eyebrow} title={titleOf(current)} lead={(w.leads as Record<string, string>)[current] ?? lead} />
+        {/* ONE ROW THAT SCROLLS, never pills wrapping into a box (fleet "One
+            shape per kind"): six screens do not fit a phone, and the screen
+            somebody is on is scrolled to by the browser because it is the
+            link with `aria-current`. */}
+        <nav aria-label={w.eyebrow} className="-mx-5 overflow-x-auto border-b border-border-subtle px-5 py-3 sm:mx-0 sm:px-0">
+          <ul className="m-0 flex w-max list-none gap-2 p-0">
             {SCREENS.filter((s) => !s.admin || who.role === "admin").map((s) => (
               <li key={s.id}>
                 <Link
                   href={`/${locale}/manage${s.id ? `/${s.id}` : ""}`}
                   prefetch={false}
                   aria-current={s.id === current ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-control border px-4 text-sm font-medium ${
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-control border px-4 text-sm font-medium ${
                     s.id === current ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-primary hover:border-border-strong"
                   }`}
                 >
-                  {s.title}
+                  {titleOf(s.id)}
                 </Link>
               </li>
             ))}
