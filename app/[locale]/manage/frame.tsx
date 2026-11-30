@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { caller, type Caller } from "@/lib/domain/admin/access";
+import { caller, claimFirstAdmin, type Caller } from "@/lib/domain/admin/access";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 
 /**
@@ -30,6 +30,8 @@ export async function Frame({
   lead: string;
   children: (who: Caller) => React.ReactNode | Promise<React.ReactNode>;
 }) {
+  // The first admin's old way in (env, the earlier owner link) becomes the role here, once.
+  await claimFirstAdmin().catch(() => undefined);
   const who = await caller();
   const screen = SCREENS.find((s) => s.id === current);
   if (!who || !screen || (screen.admin && who.role !== "admin")) notFound();

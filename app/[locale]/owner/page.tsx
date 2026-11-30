@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
-import { isOwner, isOwnerAddress, ownerConfigured } from "@/lib/domain/owner/gate";
+import { isOwnerAddress, ownerConfigured } from "@/lib/domain/owner/gate";
 import { signInPath } from "@/lib/auth/paths";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 type Who =
   | { state: "signed-out" }
   | { state: "no-owner-named"; email: string; actorId: string }
-  | { state: "not-the-owner"; email: string; actorId: string }
+  | { state: "not-the-owner"; email: string; actorId: string; userId: string }
   | { state: "unconfirmed"; email: string }
   | { state: "owner"; email: string };
 
@@ -24,15 +24,13 @@ async function who(): Promise<Who> {
   const { authEnabled, getSession } = await import("@/lib/auth");
   const session = authEnabled ? await getSession() : null;
   if (!session) return { state: "signed-out" };
-  const { actorId, email, emailVerified } = session.user as { actorId: string; email?: string | null; emailVerified?: boolean | null };
+  const { id: userId, actorId, email } = session.user as { id: string; actorId: string; email?: string | null };
   const address = email ?? "";
-  if (isOwner({ actorId, email, emailVerified })) return { state: "owner", email: address };
+  // One rule for who manages (`admin/access.ts`).
+  const { caller } = await import("@/lib/domain/admin/access");
+  if (await caller()) return { state: "owner", email: address };
   if (!ownerConfigured()) return { state: "no-owner-named", email: address, actorId };
-  // Linked by a mail to the owner address (`lib/domain/owner/link.ts`).
-  const { run } = await import("@/lib/db/run");
-  const { isLinkedOwner } = await import("@/lib/domain/owner/link");
-  if (await isLinkedOwner(run, actorId).catch(() => false)) return { state: "owner", email: address };
-  if (!isOwnerAddress(email)) return { state: "not-the-owner", email: address, actorId };
+  if (!isOwnerAddress(email)) return { state: "not-the-owner", email: address, actorId, userId };
   return { state: "unconfirmed", email: address };
 }
 
@@ -59,6 +57,7 @@ export default async function OwnerPage({
   const { locale } = await params;
   const state = await who();
   // The owner's screens are the back office now (`/manage`); this page is only the way in for an account that is not one yet.
+  if (state.state === "owner") await (await import("@/lib/domain/admin/access")).claimFirstAdmin();
   if (state.state === "owner") redirect(`/${locale}/manage${(await searchParams).link === "done" ? "?welcome=1" : ""}`);
   const query = await searchParams;
   const sent = query.sent === "1";
@@ -79,10 +78,14 @@ export default async function OwnerPage({
     const { SITE_URL } = await import("@/lib/config/site");
     const { mailEnv } = await import("@/lib/auth/mail");
     const { sender } = await import("@/lib/auth/sender");
-    const url = `${SITE_URL}${here}/link?t=${encodeURIComponent(linkToken(again.actorId, new Date(), (await import("@/lib/auth/secret")).sessionSecret()))}`;
+    const { allow, accessGrant } = await import("@/lib/domain/limits");
+    if (!(await allow(accessGrant, null, "owner-link", again.actorId)).allowed) redirect(`${here}?link=sent`);
+    const label = again.email && !again.email.endsWith(".invalid") ? again.email : `an OrangeCat sign-in (account ${again.actorId.slice(0, 8)})`;
+    const { sessionSecret } = await import("@/lib/auth/secret");
+    const url = `${SITE_URL}${here}/link?t=${encodeURIComponent(linkToken({ actorId: again.actorId, userId: again.userId, label }, new Date(), sessionSecret()))}`;
     // Plain, not the newsletter template: a one-off mail to the owner, with nothing to unsubscribe from.
-    const text = `Somebody signed in to Heidi asked to become its owner. If that was you, open this link. It works for one hour, on any device:\n\n${url}\n\nIf it was not you, ignore this mail: nothing changes.`;
-    const html = `<p>Somebody signed in to Heidi asked to become its owner. If that was you, tap the link. It works for one hour, on any device.</p><p><a href="${url}">Make this account the owner of Heidi</a></p><p>If it was not you, ignore this mail: nothing changes.</p>`;
+    const text = `Somebody signed in to Heidi asked to become its admin: ${label}. If that was you, open this link and confirm on the page. It works for twenty minutes, on any device:\n\n${url}\n\nIf it was not you, ignore this mail: nothing changes.`;
+    const html = `<p>Somebody signed in to Heidi asked to become its admin: <strong>${label.replace(/[<>&]/g, "")}</strong>. If that was you, open the link and confirm on the page. It works for twenty minutes, on any device.</p><p><a href="${url}">Open the confirmation page</a></p><p>If it was not you, ignore this mail: nothing changes.</p>`;
     const mail = { text, html };
     await sender.resolve();
     for (const to of owners) {
@@ -115,7 +118,7 @@ export default async function OwnerPage({
           )}
           {state.state === "no-owner-named" && (
             <p className="max-w-measure text-fg-primary">
-              No owner is named on this server. Set <code>OWNER_EMAILS</code> to your address, or <code>OWNER_ACTOR_IDS</code> to this account&apos;s id: <code className="break-all">{state.actorId}</code>
+              This product has no manager yet, and nobody can be made one from here. Tell the person who set Heidi up; they name the first admin.
             </p>
           )}
           {state.state === "not-the-owner" && !linkSent && (
@@ -134,7 +137,7 @@ export default async function OwnerPage({
           {state.state === "not-the-owner" && linkSent && (
             <div className="max-w-measure text-fg-primary" data-owner-state="link-sent">
               <p className="font-heading text-xl font-semibold">Sent to {masked}.</p>
-              <p className="mt-3">Open that mail and tap «Make it the owner». It works for one hour. Then come back here.</p>
+              <p className="mt-3">Open that mail, tap the link and confirm on the page. It works for twenty minutes.</p>
               <Link href={here} className={`${button} mt-5`}>I tapped it, open the owner page</Link>
             </div>
           )}

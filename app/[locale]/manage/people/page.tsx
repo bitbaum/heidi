@@ -29,9 +29,22 @@ export default async function People({ params, searchParams }: { params: Promise
     const { invite, isManagerRole } = await import("@/lib/domain/admin/people");
     const role = form.get("role");
     if (!isManagerRole(role)) return;
-    const token = await invite(run, role, who.actorId, new Date());
+    const { allow, accessGrant } = await import("@/lib/domain/limits");
+    if (!(await allow(accessGrant, null, "invite", who.actorId)).allowed) return;
+    const token = await invite(run, role, who.userId, new Date());
     // Shown once, on the next screen; only its hash is stored.
     redirect(`${here}?invite=${encodeURIComponent(token)}`);
+  }
+
+  async function cancelInvite(form: FormData) {
+    "use server";
+    const { caller } = await import("@/lib/domain/admin/access");
+    const who = await caller();
+    if (who?.role !== "admin") return;
+    const { run } = await import("@/lib/db/run");
+    const { revoke } = await import("@/lib/domain/admin/people");
+    await revoke(run, String(form.get("id")));
+    revalidatePath(here);
   }
 
   async function removeOne(form: FormData) {
@@ -92,9 +105,22 @@ export default async function People({ params, searchParams }: { params: Promise
               <button type="submit" className={`${PRIMARY} mt-3`}>Make an invitation link</button>
             </form>
             {pending.length > 0 && (
-              <p className="mt-6 text-sm text-fg-secondary" data-people-pending>
-                {pending.length} {pending.length === 1 ? "invitation" : "invitations"} not used yet; the newest ends {formatDate(pending[0]!.expiresAt, "en")}.
-              </p>
+              <div className="mt-8" data-people-pending>
+                <h2 className="kicker">Invitations not used yet</h2>
+                <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                  {pending.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                      <p className="mb-0 text-sm text-fg-primary">
+                        {p.role === "admin" ? "Admin" : "Staff"} · works until {formatDate(p.expiresAt, "en")}
+                      </p>
+                      <form action={cancelInvite}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <button type="submit" className={BUTTON}>Cancel</button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         );
