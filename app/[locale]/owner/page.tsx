@@ -90,7 +90,7 @@ export default async function OwnerPage({
     const { SITE_URL } = await import("@/lib/config/site");
     const { mailEnv } = await import("@/lib/auth/mail");
     const { sender } = await import("@/lib/auth/sender");
-    const url = `${SITE_URL}${here}/link?t=${encodeURIComponent(linkToken(again.actorId, new Date(), process.env.BETTER_AUTH_SECRET ?? ""))}`;
+    const url = `${SITE_URL}${here}/link?t=${encodeURIComponent(linkToken(again.actorId, new Date(), (await import("@/lib/auth/secret")).sessionSecret()))}`;
     // Plain, not the newsletter template: a one-off mail to the owner, with nothing to unsubscribe from.
     const text = `Somebody signed in to Heidi asked to become its owner. If that was you, open this link. It works for one hour, on any device:\n\n${url}\n\nIf it was not you, ignore this mail: nothing changes.`;
     const html = `<p>Somebody signed in to Heidi asked to become its owner. If that was you, tap the link. It works for one hour, on any device.</p><p><a href="${url}">Make this account the owner of Heidi</a></p><p>If it was not you, ignore this mail: nothing changes.</p>`;

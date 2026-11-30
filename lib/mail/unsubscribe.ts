@@ -1,5 +1,6 @@
 import { signUnsubscribe, verifyUnsubscribe } from "@bitbaum/mail-kit";
 import { SITE_URL } from "../config/site.ts";
+import { sessionSecret } from "../auth/secret.ts";
 
 /**
  * The reminder list's unsubscribe token. Signed with the session secret under
@@ -10,7 +11,7 @@ import { SITE_URL } from "../config/site.ts";
 export const REMINDER_LIST = "reminders";
 
 function secret(): string {
-  const base = process.env.BETTER_AUTH_SECRET ?? "";
+  const base = sessionSecret();
   return base ? `${base}:mail-unsubscribe` : "";
 }
 

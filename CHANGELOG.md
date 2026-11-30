@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-11-30
+
+- The owner link was refused the minute it was opened (from the owner's phone), and no reminder mail has ever been sent: both read the session secret as `BETTER_AUTH_SECRET` alone, and the live server names it `AUTH_SECRET`. The link was signed with nothing and the link page refuses that; the mail kit will not make an unsubscribe link without a secret, so every reminder failed before it left. Sign-in reads both names, which is why it always worked. Both now read the secret the way sign-in does (`lib/auth/secret.ts`), and a test fails any code that reads the one name alone.
+
 ## 2026-11-29
 
 - Five real messages put through the live chat found three wrong answers. «mir chömed am Ziischtig … d Heizig flicke» (a repair appointment) came back as Thursday: the course had no weekdays, and only the exact spelling counted as a word. The seven weekdays are in the word list now, as the situations spell them, and where the variety has no standard spelling a long vowel is the same word («Ziischtig» = «Zischtig»). A care handover in Zurich German came back as "Translate the message into Zurich German.": when the detector reads the message as the taught variety, translate mode now says so to the model. The same handover, asked again, came back in German for an English reader: the material note now says the answer is in the reader's language. And «znacht» ("at night") was handed to the model as «Abendessen»: a word the pack knows is spelled like a second word is now given as one meaning that fits only if the sentence does.
