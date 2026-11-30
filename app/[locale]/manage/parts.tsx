@@ -1,35 +1,44 @@
+import { operatorWords, wordsLocale, type OperatorWords } from "@/lib/i18n/dictionaries/operator";
+import { BUTTON } from "./frame";
+
 /** Heidi's own blocks of the back office: the visitor path and the two tests. Moved from the owner page. */
 
+/** One test as its screen says it: what the owner gets, and the one button. */
+type TestWords = OperatorWords["quality"]["tests"]["understand"];
+
 /** A visitor's path over the last 28 days (`go:<step>`), as the steps follow one another. */
-export async function Path() {
+export async function Path({ locale }: { locale: string }) {
   const { run } = await import("@/lib/db/run");
   const { usageTotals } = await import("@/lib/domain/usage/count");
   const { SECTORS } = await import("@/lib/config/sectors");
+  const w = operatorWords(locale).quality.path;
+  const lang = wordsLocale(locale);
   const totals = await usageTotals(run, new Date()).catch(() => null);
   if (!totals) return null;
   const n = (step: string) => totals.path[step] ?? 0;
-  const rows: [string, number][] = [
-    ["Home page opened", n("home:view")],
-    ["  of them from a shared answer", n("home:shared")],
-    ["Chat tried", n("home:try")],
-    ["Chat answered", n("home:answer")],
-    ["Asked again", n("home:more")],
-    ["Organisations page", n("org:hub")],
-    ...SECTORS.map((sector): [string, number] => [`  ${sector.name.en}`, n(`org:${sector.id}`)]),
-    ["Pilot requested", n("org:pilot")],
-    ["Team invite opened", n("join:view")],
-    ["Review page opened", n("review:open")],
-    ["Word page opened", n("word:view")],
+  // `part` rows belong to the row above them and are set in from it.
+  const rows: { label: string; value: number; part?: boolean }[] = [
+    { label: w.home, value: n("home:view") },
+    { label: w.shared, value: n("home:shared"), part: true },
+    { label: w.tried, value: n("home:try") },
+    { label: w.answered, value: n("home:answer") },
+    { label: w.again, value: n("home:more") },
+    { label: w.orgs, value: n("org:hub") },
+    ...SECTORS.map((sector) => ({ label: sector.name[lang], value: n(`org:${sector.id}`), part: true })),
+    { label: w.pilot, value: n("org:pilot") },
+    { label: w.teamInvite, value: n("join:view") },
+    { label: w.review, value: n("review:open") },
+    { label: w.word, value: n("word:view") },
   ];
   return (
-    <div className="mb-8" data-owner-path>
-      <h2 className="kicker">Last {totals.days} days</h2>
-      <table className="mt-2 w-full max-w-measure text-sm">
+    <div className="mb-8 max-w-measure" data-owner-path>
+      <h2 className="kicker">{w.title(totals.days)}</h2>
+      <table className="mt-2 w-full text-sm">
         <tbody>
-          {rows.map(([label, value]) => (
-            <tr key={label} className="border-b border-border-subtle">
-              <td className="whitespace-pre py-1.5 pr-4 text-fg-secondary">{label}</td>
-              <td className="py-1.5 text-right font-mono text-fg-primary">{value}</td>
+          {rows.map((row) => (
+            <tr key={row.label} className="border-b border-border-subtle">
+              <th scope="row" className={`py-2 pr-4 text-left font-normal text-fg-secondary ${row.part ? "pl-4" : ""}`}>{row.label}</th>
+              <td className="py-2 text-right align-top font-mono text-fg-primary">{row.value}</td>
             </tr>
           ))}
         </tbody>
@@ -42,7 +51,7 @@ export async function Path() {
  * The chat benchmark, on request only: it spends about thirteen calls of the
  * free model allowance, which is why nothing runs it on a timer.
  */
-export function RunBenchmark() {
+export function RunBenchmark({ words }: { words: TestWords }) {
   async function start() {
     "use server";
     const { caller } = await import("@/lib/domain/admin/access");
@@ -62,13 +71,10 @@ export function RunBenchmark() {
     });
   }
   return (
-    <form action={start} className="mb-8 max-w-measure" data-owner-bench>
-      <p className="text-sm text-fg-secondary">
-        Chat benchmark: eight messages through the real chat, five of them also through the same models without Heidi. About thirteen calls of the free model allowance; nothing runs it on a schedule. Results appear on /models after about two minutes.
-      </p>
-      <button type="submit" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
-        Run the benchmark now
-      </button>
+    <form action={start} className="mt-5" data-owner-bench>
+      <h3 className="mb-0 font-medium text-fg-primary">{words.title}</h3>
+      <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{words.body}</p>
+      <button type="submit" className={`${BUTTON} mt-3`}>{words.start}</button>
     </form>
   );
 }
@@ -77,7 +83,7 @@ export function RunBenchmark() {
  * The understanding test (`bench/understand.ts`), on request only: about
  * thirty calls of the free model allowance, so nothing runs it on a timer.
  */
-export function RunUnderstand() {
+export function RunUnderstand({ words }: { words: TestWords }) {
   async function start() {
     "use server";
     const { caller } = await import("@/lib/domain/admin/access");
@@ -97,13 +103,10 @@ export function RunUnderstand() {
     });
   }
   return (
-    <form action={start} className="mb-8 max-w-measure" data-owner-understand>
-      <p className="text-sm text-fg-secondary">
-        Understanding test: ten real lines from the situations, each explained by Heidi (with that line held back from what Heidi is told) and by the same models without Heidi, then judged against the line&apos;s known meaning. About thirty calls of the free model allowance; nothing runs it on a schedule. Results appear on /models after about four minutes.
-      </p>
-      <button type="submit" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
-        Run the understanding test now
-      </button>
+    <form action={start} className="mt-5" data-owner-understand>
+      <h3 className="mb-0 font-medium text-fg-primary">{words.title}</h3>
+      <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{words.body}</p>
+      <button type="submit" className={`${BUTTON} mt-3`}>{words.start}</button>
     </form>
   );
 }

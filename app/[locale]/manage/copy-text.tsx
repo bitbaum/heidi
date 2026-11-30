@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-/** A message to send, with one button that puts it on the clipboard. Owner page only. */
-export function CopyText({ text }: { text: string }) {
+/** A message to send, with one button that puts it on the clipboard. Owner page only. The button's words are the catalogue's (`operatorWords(locale).copy`). */
+export function CopyText({ text, words }: { text: string; words: { copy: string; copied: string } }) {
   const [done, setDone] = useState(false);
   return (
     <div className="mt-2">
@@ -13,7 +13,7 @@ export function CopyText({ text }: { text: string }) {
         onClick={() => void navigator.clipboard.writeText(text).then(() => setDone(true), () => undefined)}
         className="mt-2 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised"
       >
-        {done ? "Copied" : "Copy"}
+        <span aria-live="polite">{done ? words.copied : words.copy}</span>
       </button>
     </div>
   );
