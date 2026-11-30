@@ -25,9 +25,8 @@ export default async function Join({ params, searchParams }: { params: Promise<{
   const here = `/${locale}/manage/join?t=${encodeURIComponent(token)}`;
   const w = operatorWords(locale).join;
   const lang = wordsLocale(locale);
-  const { run } = await import("@/lib/db/run");
   const { peek } = await import("@/lib/domain/admin/people");
-  const role = await peek(run, token, new Date()).catch(() => null);
+  const role = await peek(token, new Date()).catch(() => null);
   const { authEnabled, getSession } = await import("@/lib/auth");
   const session = authEnabled ? await getSession() : null;
   const user = session?.user as { id: string; actorId: string; name?: string | null; email?: string | null } | undefined;
@@ -38,9 +37,8 @@ export default async function Join({ params, searchParams }: { params: Promise<{
     const now = await read();
     if (!now) redirect(signInPath(here));
     const me = now.user as { id: string; actorId: string };
-    const { run: db } = await import("@/lib/db/run");
     const { accept } = await import("@/lib/domain/admin/people");
-    const got = await accept(db, token, me.id, me.actorId, new Date()).catch(() => null);
+    const got = await accept(token, me.id, { usedBy: me.actorId, now: new Date() }).catch(() => null);
     redirect(got ? `/${locale}/manage?welcome=1` : here);
   }
 

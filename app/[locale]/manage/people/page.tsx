@@ -26,13 +26,17 @@ export default async function People({ params, searchParams }: { params: Promise
     const { caller } = await import("@/lib/domain/admin/access");
     const who = await caller();
     if (who?.role !== "admin") return;
-    const { run } = await import("@/lib/db/run");
-    const { invite, isManagerRole } = await import("@/lib/domain/admin/people");
+    const { invite, isManagerRole, ManagerRefusal } = await import("@/lib/domain/admin/people");
     const role = form.get("role");
     if (!isManagerRole(role)) return;
     const { allow, accessGrant } = await import("@/lib/domain/limits");
     if (!(await allow(accessGrant, null, "invite", who.actorId)).allowed) return;
-    const token = await invite(run, role, who.userId, new Date());
+    // The package refuses by throwing; somebody who may not gets nothing, as before.
+    const token = await invite(who, role, new Date()).catch((error: unknown) => {
+      if (error instanceof ManagerRefusal) return null;
+      throw error;
+    });
+    if (!token) return;
     // Shown once, on the next screen; only its hash is stored.
     redirect(`${here}?invite=${encodeURIComponent(token)}`);
   }
@@ -42,9 +46,10 @@ export default async function People({ params, searchParams }: { params: Promise
     const { caller } = await import("@/lib/domain/admin/access");
     const who = await caller();
     if (who?.role !== "admin") return;
-    const { run } = await import("@/lib/db/run");
-    const { revoke } = await import("@/lib/domain/admin/people");
-    await revoke(run, String(form.get("id")), who.userId);
+    const { revoke, ManagerRefusal } = await import("@/lib/domain/admin/people");
+    await revoke(who, String(form.get("id"))).catch((error: unknown) => {
+      if (!(error instanceof ManagerRefusal)) throw error;
+    });
     revalidatePath(here);
   }
 
@@ -53,18 +58,18 @@ export default async function People({ params, searchParams }: { params: Promise
     const { caller } = await import("@/lib/domain/admin/access");
     const who = await caller();
     if (who?.role !== "admin") return;
-    const { run } = await import("@/lib/db/run");
-    const { remove } = await import("@/lib/domain/admin/people");
-    await remove(run, who, String(form.get("user")));
+    const { remove, ManagerRefusal } = await import("@/lib/domain/admin/people");
+    await remove(who, String(form.get("user"))).catch((error: unknown) => {
+      if (!(error instanceof ManagerRefusal)) throw error;
+    });
     revalidatePath(here);
   }
 
   return (
     <Frame locale={locale} current="people" lead={w.lead}>
       {async (who) => {
-        const { run } = await import("@/lib/db/run");
         const { managers, mayRemove, pendingInvites, recentEvents } = await import("@/lib/domain/admin/people");
-        const [all, pending, events] = await Promise.all([managers(run).catch(() => []), pendingInvites(run, new Date()).catch(() => []), recentEvents(run, 15).catch(() => [])]);
+        const [all, pending, events] = await Promise.all([managers().catch(() => []), pendingInvites(new Date()).catch(() => []), recentEvents(15).catch(() => [])]);
         return (
           <div className="max-w-measure">
             {fresh && (

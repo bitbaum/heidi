@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.18",
-    "@bitbaum/accountkit": "^0.32.1",
+    "@bitbaum/accountkit": "^0.34.0",
     "@bitbaum/ai-kit": "^1.31.0",
     "@bitbaum/bip-kit": "^0.10.0",
     "@bitbaum/chatkit": "^0.46.0",

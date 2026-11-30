@@ -32,6 +32,14 @@
           "symbols": ["createAuthMailer"]
         },
         {
+          "file": "lib/domain/admin/people.ts",
+          "symbols": ["createManagers"]
+        },
+        {
+          "file": "lib/db/schema.ts",
+          "symbols": ["createManagerTables"]
+        },
+        {
           "file": "app/[locale]/_components/auth/auth-screens.tsx",
           "symbols": [
             "SignInForm",
