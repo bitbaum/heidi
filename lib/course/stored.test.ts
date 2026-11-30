@@ -366,6 +366,8 @@ describe("every stored record type names its course", () => {
     "owner_links",
     // An invitation into the back office: about who runs the site.
     "admin_invites",
+    // Who was let into the back office and who was taken out: about who runs the site.
+    "admin_events",
     // A pilot asked for by an organisation: about a person and a sector, not a course.
     "org_requests",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
