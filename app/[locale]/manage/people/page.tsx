@@ -44,7 +44,7 @@ export default async function People({ params, searchParams }: { params: Promise
     if (who?.role !== "admin") return;
     const { run } = await import("@/lib/db/run");
     const { revoke } = await import("@/lib/domain/admin/people");
-    await revoke(run, String(form.get("id")));
+    await revoke(run, String(form.get("id")), who.userId);
     revalidatePath(here);
   }
 
@@ -63,8 +63,8 @@ export default async function People({ params, searchParams }: { params: Promise
     <Frame locale={locale} current="people" lead={w.lead}>
       {async (who) => {
         const { run } = await import("@/lib/db/run");
-        const { managers, mayRemove, pendingInvites } = await import("@/lib/domain/admin/people");
-        const [all, pending] = await Promise.all([managers(run).catch(() => []), pendingInvites(run, new Date()).catch(() => [])]);
+        const { managers, mayRemove, pendingInvites, recentEvents } = await import("@/lib/domain/admin/people");
+        const [all, pending, events] = await Promise.all([managers(run).catch(() => []), pendingInvites(run, new Date()).catch(() => []), recentEvents(run, 15).catch(() => [])]);
         return (
           <div className="max-w-measure">
             {fresh && (
@@ -124,6 +124,19 @@ export default async function People({ params, searchParams }: { params: Promise
                   ))}
                 </ul>
               </div>
+            )}
+            {events.length > 0 && (
+              <details className="mt-10" data-people-history>
+                <summary className="cursor-pointer text-sm font-medium text-fg-primary underline underline-offset-4">{w.history}</summary>
+                <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                  {events.map((e) => (
+                    <li key={e.id} className="py-2 text-sm">
+                      <p className="mb-0 wrap-anywhere text-fg-primary">{w.event[e.action](e.actorName ?? w.somebody, e.targetName ?? w.somebody)}</p>
+                      <p className="mb-0 text-fg-muted">{formatDate(e.at, wordsLocale(locale))}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
           </div>
         );
