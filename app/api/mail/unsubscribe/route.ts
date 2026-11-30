@@ -3,12 +3,13 @@ import { localeIn } from "../../../../lib/auth/paths.ts";
 import { href } from "../../../../lib/i18n/routes.ts";
 import { DEFAULT_LOCALE } from "../../../../lib/i18n/locales.ts";
 import { setReminders } from "../../../../lib/mail/store.ts";
-import { actorOfToken } from "../../../../lib/mail/unsubscribe.ts";
+import { DIGEST_LIST, subjectOfToken } from "../../../../lib/mail/unsubscribe.ts";
 
 export const dynamic = "force-dynamic";
 
 /**
- * POST — stop the reminders for whoever the token names. No sign-in: the link
+ * POST — stop the mail the token names (the reminders, or the weekly mail to
+ * admins) for whoever it names, and only that mail. No sign-in: the link
  * is in an email, on a phone that may not be signed in to anything.
  *
  * Two callers, one effect. The mail client's own "Unsubscribe" button POSTs
@@ -21,15 +22,20 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: Request) {
   const url = new URL(request.url);
-  const actorId = actorOfToken(url.searchParams.get("t"));
-  if (!actorId) return Response.json({ error: "invalid" }, { status: 400 });
+  const subject = subjectOfToken(url.searchParams.get("t"));
+  if (!subject) return Response.json({ error: "invalid" }, { status: 400 });
   if (!dbConfigured()) return Response.json({ error: "No database" }, { status: 503 });
-  await setReminders(actorId, false);
+  const digest = subject.list === DIGEST_LIST;
+  if (digest) {
+    const { run } = await import("../../../../lib/db/run.ts");
+    const { setDigest } = await import("../../../../lib/mail/digest-store.ts");
+    await setDigest(run, subject.user, false);
+  } else await setReminders(subject.user, false);
 
   const fromPage = (request.headers.get("content-type") ?? "").includes("application/x-www-form-urlencoded") && request.headers.has("origin");
   if (!fromPage) return Response.json({ ok: true });
   const locale = localeIn(url.searchParams.get("next") ?? "");
-  return new Response(null, { status: 303, headers: { Location: `${href(locale, "unsubscribe")}?done=1` } });
+  return new Response(null, { status: 303, headers: { Location: `${href(locale, "unsubscribe")}?done=1${digest ? `&list=${DIGEST_LIST}` : ""}` } });
 }
 
 export function GET(request: Request) {

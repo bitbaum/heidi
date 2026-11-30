@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/config/seo";
 import Link from "next/link";
+import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { Frame } from "../frame";
 import { Path, RunBenchmark, RunUnderstand } from "../parts";
 import { Reviewers } from "../reviewers";
@@ -13,17 +14,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Heidi's own screen: is the course right, and does the chat understand. */
 export default async function Quality({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const w = operatorWords(locale).quality;
   return (
-    <Frame locale={locale} current="quality" lead="Whether the course is right and the chat understands: native speakers, and two tests you start by hand.">
+    <Frame locale={locale} current="quality" lead={w.lead}>
       {() => (
         <>
           <Reviewers locale={locale} />
-          <RunUnderstand />
-          <RunBenchmark />
-          <Path />
-          <p className="max-w-measure text-sm">
-            <Link href={`/${locale}/models`} prefetch={false} className="text-link underline underline-offset-4">Results of both tests, as everybody sees them →</Link>
-          </p>
+          <div className="mb-8 max-w-measure" data-owner-tests>
+            <h2 className="kicker">{w.tests.title}</h2>
+            <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary">{w.tests.cost}</p>
+            <RunUnderstand words={w.tests.understand} />
+            <RunBenchmark words={w.tests.chat} />
+            <p className="mb-0 mt-5 text-sm leading-relaxed text-fg-secondary">{w.tests.after}</p>
+            <p className="mb-0 mt-3 text-sm">
+              <Link href={`/${locale}/models`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4">{w.tests.results}</Link>
+            </p>
+          </div>
+          <Path locale={locale} />
         </>
       )}
     </Frame>

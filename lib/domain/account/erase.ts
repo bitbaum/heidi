@@ -11,6 +11,7 @@ import {
   languageInterest,
   orgRequests,
   ownerLinks,
+  adminEvents,
   adminInvites,
   mailPreferences,
   passCodes,
@@ -61,6 +62,7 @@ export const ERASED = {
   org_requests: "deleted where the address is the account's: a pilot asked for on a sector page",
   owner_links: "deleted: the account is no longer an owner",
   admin_invites: "deleted where they sent or used it",
+  admin_events: "kept: the history of who could manage stays whole, no longer attributed to them",
 } as const;
 
 /** What a deleted person's rows are attributed to afterwards: nobody. */
@@ -80,6 +82,10 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     if (address) await tx.delete(orgRequests).where(eq(orgRequests.email, address));
     await tx.delete(ownerLinks).where(eq(ownerLinks.actorId, actorId));
     await tx.delete(adminInvites).where(or(eq(adminInvites.invitedBy, actorId), eq(adminInvites.usedBy, actorId)));
+    // The access history keeps its rows (that somebody was let in, and when,
+    // is the product's record), with nobody's id on them.
+    await tx.update(adminEvents).set({ actor: NOBODY }).where(eq(adminEvents.actor, actorId));
+    await tx.update(adminEvents).set({ target: NOBODY }).where(eq(adminEvents.target, actorId));
 
     // Their conversations take their messages with them (ON DELETE CASCADE);
     // thumbs on those messages are keyed by id with no foreign key, so by hand.

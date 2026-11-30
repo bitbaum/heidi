@@ -3,13 +3,14 @@ import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { actorOfToken } from "@/lib/mail/unsubscribe";
+import { digestWords } from "@/lib/i18n/dictionaries/digest";
+import { DIGEST_LIST, subjectOfToken } from "@/lib/mail/unsubscribe";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ t?: string; done?: string }>;
+  searchParams: Promise<{ t?: string; done?: string; list?: string }>;
 };
 
 // The address carries the unsubscribe token: it is written nowhere in the head.
@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /**
- * Where the footer link of a reminder lands. One page, three honest states:
+ * Where the footer link of a reminder, or of the weekly mail to admins, lands
+ * (the token says which, and the words follow it). One page, three honest states:
  * the question (with ONE button that does it), done, and "this link is not
  * valid". It never signs anybody in and never asks for anything but the tap.
  *
@@ -31,10 +33,13 @@ export default async function UnsubscribePage({ params, searchParams }: Props) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const query = await searchParams;
-  const t = getDictionary(locale).mailPrefs;
   const token = query.t ?? "";
-  const valid = actorOfToken(token) !== null;
+  const subject = subjectOfToken(token);
+  const valid = subject !== null;
   const done = query.done === "1";
+  const base = getDictionary(locale).mailPrefs;
+  // The weekly mail's own words; after the tap the address says which list it was.
+  const t = (subject?.list ?? query.list) === DIGEST_LIST ? { ...base, ...digestWords(locale).page } : base;
 
   return (
     <Shell>

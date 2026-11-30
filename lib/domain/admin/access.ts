@@ -50,5 +50,5 @@ export async function claimFirstAdmin(): Promise<void> {
   if (!user || isManagerRole(user.role)) return;
   if (!(await bootstrapAdmin(user).catch(() => false))) return;
   const { run } = await import("../../db/run.ts");
-  await makeAdmin(run, user.id);
+  await makeAdmin(run, user.id, user.id);
 }
