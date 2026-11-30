@@ -451,6 +451,12 @@ export const mailPreferences = pgTable("mail_preferences", {
   tz: text("tz"),
   lastReminderAt: timestamp("last_reminder_at", { withTimezone: true }),
   ignored: integer("ignored").notNull().default(0),
+  /**
+   * The weekly mail to admins (`lib/mail/digest-sweep.ts`). On unless somebody
+   * turned it off: null and true send, false does not. Only read for a user
+   * whose role is `admin`.
+   */
+  digest: boolean("digest"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -909,4 +915,24 @@ export const adminInvites = pgTable("admin_invites", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedBy: text("used_by"),
   usedAt: timestamp("used_at", { withTimezone: true }),
+});
+
+/**
+ * Who was let into the back office, by whom, and who was taken out: an
+ * append-only history (security review, 2026-11-30). Written by
+ * `lib/domain/admin/people.ts` in the same statement as the change itself,
+ * never updated and never deleted; an account that is deleted stays in it as
+ * nobody (`account/erase.ts`).
+ */
+export const adminEvents = pgTable("admin_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  /** `users.id` of who did it, or `system` (the owner link, a deploy). */
+  actor: text("actor").notNull(),
+  /** invited · accepted · revoked · removed · made-admin · first-admin */
+  action: text("action").notNull(),
+  /** `users.id` of whose access changed; none for an invitation, which names nobody yet. */
+  target: text("target"),
+  /** The role it was about. */
+  detail: text("detail"),
 });

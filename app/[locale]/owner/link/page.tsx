@@ -42,7 +42,8 @@ export default async function OwnerLinkPage({
     if (!who) redirect(`/${locale}/owner/link?t=expired`);
     const { run } = await import("@/lib/db/run");
     const { makeAdmin } = await import("@/lib/domain/admin/people");
-    await makeAdmin(run, who.userId);
+    // Whoever presses the button is the account the link names: they did it.
+    await makeAdmin(run, who.userId, who.userId);
     redirect(`/${locale}/manage?welcome=1`);
   }
 
