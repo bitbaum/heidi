@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
-import { INVITE_TTL_MS, accept, invite, managers, mayRemove, pendingInvites, remove, type Manager } from "./people.ts";
+import { INVITE_TTL_MS, accept, invite, managers, mayRemove, peek, pendingInvites, remove, revoke, type Manager } from "./people.ts";
 
 const admin = (id: string): Manager => ({ userId: id, name: null, email: null, role: "admin" });
 const staff = (id: string): Manager => ({ userId: id, name: null, email: null, role: "staff" });
@@ -72,5 +72,31 @@ describe("invitations", () => {
     assert.equal(await remove(run, { userId: "boss", role: "admin" }, "boss"), false);
     assert.equal(await remove(run, { userId: "boss", role: "admin" }, "new"), true);
     assert.equal(await role("new"), "customer");
+  });
+
+  test("an invitation dies with its inviter, can be cancelled, and looking at it does not use it", async () => {
+    await run(`update users set role = 'admin' where id = 'second'`, []);
+    const token = await invite(run, "admin", "second", now);
+    assert.equal(await peek(run, token, now), "admin");
+    assert.equal(await peek(run, token, now), "admin", "looking used it up");
+    // The inviter is removed: their open link opens nothing, for them or anybody.
+    assert.equal(await remove(run, { userId: "boss", role: "admin" }, "second"), true);
+    assert.equal(await peek(run, token, now), null);
+    assert.equal(await accept(run, token, "second", "second", now), null);
+    assert.equal(await role("second"), "customer");
+
+    const other = await invite(run, "staff", "boss", now);
+    // Earlier tests left open links too; cancel every one.
+    for (const open of await pendingInvites(run, now)) await revoke(run, open.id);
+    assert.equal((await pendingInvites(run, now)).length, 0);
+    assert.equal(await accept(run, other, "late", "late", now), null, "a cancelled link still worked");
+  });
+
+  test("the last admin cannot be removed even past the check", async () => {
+    // Straight at the statement, as two simultaneous removals would arrive.
+    const before = await managers(run);
+    assert.equal(before.filter((m) => m.role === "admin").length, 1);
+    const changed = await run(`update users set role = 'customer' where id = 'boss' and (role <> 'admin' or (select count(*) from users where role = 'admin') > 1) returning id`, []);
+    assert.equal(changed.length, 0);
   });
 });

@@ -43,27 +43,55 @@ export async function invite(run: Run, role: ManagerRole, invitedBy: string, now
   return token;
 }
 
-export type Pending = { role: ManagerRole; createdAt: string; expiresAt: string };
+export type Pending = { id: string; role: ManagerRole; createdAt: string; expiresAt: string };
 
+/** Invitations still open, made by somebody who is still an admin. `id` is a prefix of the hash: enough to cancel one, useless as a link. */
 export async function pendingInvites(run: Run, now: Date): Promise<Pending[]> {
-  const rows = await run(`select role, created_at, expires_at from admin_invites where used_at is null and expires_at > $1 order by created_at desc`, [now.toISOString()]);
+  const rows = await run(
+    `select left(token_hash, 16) as id, role, created_at, expires_at from admin_invites i
+      where used_at is null and expires_at > $1 and exists (select 1 from users u where u.id = i.invited_by and u.role = 'admin')
+      order by created_at desc`,
+    [now.toISOString()],
+  );
   return rows.map((r) => ({
+    id: String(r.id),
     role: String(r.role) as ManagerRole,
     createdAt: new Date(String(r.created_at)).toISOString(),
     expiresAt: new Date(String(r.expires_at)).toISOString(),
   }));
 }
 
+/** Cancel an open invitation. */
+export async function revoke(run: Run, id: string): Promise<void> {
+  if (!/^[0-9a-f]{16}$/.test(id)) return;
+  await run(`delete from admin_invites where left(token_hash, 16) = $1 and used_at is null`, [id]);
+}
+
+/** What an open invitation offers, without using it: for the page that asks before accepting. */
+export async function peek(run: Run, token: string, now: Date): Promise<ManagerRole | null> {
+  if (!token) return null;
+  const [row] = await run(
+    `select role from admin_invites i where token_hash = $1 and used_at is null and expires_at > $2
+       and exists (select 1 from users u where u.id = i.invited_by and u.role = 'admin')`,
+    [hashOf(token), now.toISOString()],
+  );
+  return row && isManagerRole(row.role) ? row.role : null;
+}
+
 /**
  * Use an invitation: the signed-in account takes its role. Single use, in one
  * statement, so two people opening one link cannot both get in. Returns the
  * role, or null for a link that is unknown, used or older than a week.
- * Somebody who already manages is never lowered by a link.
+ * Somebody who already manages is never lowered by a link. `invitedBy` is the
+ * inviter's user id (`users.id`), which is what the check above joins on.
  */
 export async function accept(run: Run, token: string, userId: string, actorId: string, now: Date): Promise<ManagerRole | null> {
   if (!token || !userId) return null;
   const [taken] = await run(
-    `update admin_invites set used_by = $1, used_at = $2 where token_hash = $3 and used_at is null and expires_at > $2 returning role`,
+    // The inviter must still be an admin: a link outlived the admin who made
+    // it, and a removed admin could let themselves back in with one.
+    `update admin_invites i set used_by = $1, used_at = $2 where token_hash = $3 and used_at is null and expires_at > $2
+       and exists (select 1 from users u where u.id = i.invited_by and u.role = 'admin') returning role`,
     [actorId, now.toISOString(), hashOf(token)],
   );
   if (!taken || !isManagerRole(taken.role)) return null;
@@ -85,7 +113,16 @@ export async function remove(run: Run, actor: { userId: string; role: ManagerRol
   const all = await managers(run);
   const target = all.find((m) => m.userId === targetUserId);
   if (!target || !mayRemove(actor, target, all)) return false;
-  await run(`update users set role = 'customer' where id = $1`, [targetUserId]);
+  // The last-admin rule again, in the statement itself: two admins removing
+  // each other at the same moment must not leave none.
+  const changed = await run(
+    `update users set role = 'customer' where id = $1
+       and (role <> 'admin' or (select count(*) from users where role = 'admin') > 1) returning id`,
+    [targetUserId],
+  );
+  if (changed.length === 0) return false;
+  // Their open invitations go with them.
+  await run(`delete from admin_invites where invited_by = $1 and used_at is null`, [targetUserId]);
   return true;
 }
 

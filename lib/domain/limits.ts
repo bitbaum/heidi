@@ -378,6 +378,8 @@ export const lineReview = limit({ limit: 200, windowMs: 5 * 60_000 });
  * hour is a team asking for several sectors; more is not a person.
  */
 export const orgRequest = limit({ limit: 5, windowMs: 60 * 60_000 });
+/** Owner mails and invitations: a handful an hour is plenty, and nobody floods the owner's mailbox. */
+export const accessGrant = limit({ limit: 5, windowMs: 60 * 60_000 });
 
 /**
  * Heidi listening to a podcast's opening minutes herself. Audio seconds on

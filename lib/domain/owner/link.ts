@@ -13,24 +13,36 @@ import type { Run } from "../../db/run.ts";
  * HOW. The account asks; a link goes to every address in `OWNER_EMAILS`;
  * whoever opens it in that mailbox makes THAT account an owner. Holding the
  * owner mailbox is what `OWNER_EMAILS` already trusts, so nothing is trusted
- * that was not before. The link names the account and expires in an hour; it
+ * that was not before. The link names the account and expires in twenty minutes; it
  * is signed with the session secret under its own label, so no other token of
  * this site is one.
  */
 const LABEL = "owner-link";
-export const LINK_TTL_MS = 60 * 60 * 1000;
+/** Twenty minutes: long enough to open a mailbox, short for a link that names an admin. */
+export const LINK_TTL_MS = 20 * 60 * 1000;
+
+/** Who the link is for: the account's ids, and how the mail and the page name it. */
+export type LinkSubject = { actorId: string; userId: string; label: string };
 
 function sign(payload: string, secret: string): string {
   return createHmac("sha256", `${secret}:${LABEL}`).update(payload).digest("base64url");
 }
 
-export function linkToken(actorId: string, now: Date, secret: string): string {
-  const payload = Buffer.from(JSON.stringify({ a: actorId, e: now.getTime() + LINK_TTL_MS })).toString("base64url");
+export function linkToken(subject: LinkSubject, now: Date, secret: string): string {
+  const payload = Buffer.from(JSON.stringify({ a: subject.actorId, u: subject.userId, n: subject.label, e: now.getTime() + LINK_TTL_MS })).toString("base64url");
   return `${payload}.${sign(payload, secret)}`;
 }
 
-/** The account a genuine, unexpired link names; null for anything else. */
-export function readLinkToken(token: string | null | undefined, now: Date, secret: string): string | null {
+/**
+ * The account a genuine, unexpired link names; null for anything else.
+ *
+ * READING A LINK GRANTS NOTHING. The first version made the account an owner
+ * the moment the link's page was rendered: a mail program that opens links to
+ * scan or preview them would have made whoever asked an admin, with nobody
+ * tapping anything, and anybody signed in could ask (security review,
+ * 2026-11-30). The page now only names the account; a button does the rest.
+ */
+export function readLinkToken(token: string | null | undefined, now: Date, secret: string): LinkSubject | null {
   if (!token || !secret) return null;
   const [payload, mac] = token.split(".");
   if (!payload || !mac) return null;
@@ -38,9 +50,9 @@ export function readLinkToken(token: string | null | undefined, now: Date, secre
   const got = Buffer.from(mac);
   if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
   try {
-    const { a, e } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { a?: unknown; e?: unknown };
-    if (typeof a !== "string" || !a || typeof e !== "number" || now.getTime() > e) return null;
-    return a;
+    const { a, u, n, e } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { a?: unknown; u?: unknown; n?: unknown; e?: unknown };
+    if (typeof a !== "string" || !a || typeof u !== "string" || !u || typeof e !== "number" || now.getTime() > e) return null;
+    return { actorId: a, userId: u, label: typeof n === "string" ? n : "" };
   } catch {
     return null;
   }
