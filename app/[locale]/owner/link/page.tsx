@@ -27,7 +27,7 @@ export default async function OwnerLinkPage({
   const { locale } = await params;
   const { t } = await searchParams;
   const { readLinkToken, linkOwner } = await import("@/lib/domain/owner/link");
-  const actorId = readLinkToken(typeof t === "string" ? t : null, new Date(), process.env.BETTER_AUTH_SECRET ?? "");
+  const actorId = readLinkToken(typeof t === "string" ? t : null, new Date(), (await import("@/lib/auth/secret")).sessionSecret());
   if (actorId) {
     const { run } = await import("@/lib/db/run");
     await linkOwner(run, actorId, process.env.OWNER_EMAILS ?? "");

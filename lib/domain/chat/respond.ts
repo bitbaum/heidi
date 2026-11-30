@@ -4,6 +4,7 @@ import {
   completeStream,
   type HealthTracker,
 } from "@bitbaum/ai-kit";
+import { readDialect } from "../../variety/detect.ts";
 import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
@@ -336,7 +337,6 @@ export async function respondInThread(args: {
   // model reads it before it explains anything, in both modes.
   // "Not Heidi", as in `pastedContext`: in a group the asker is not LEARNER_ID.
   const asked = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
-  const known = groundingNote(grounding(asked, VARIETY, args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "");
 
   /**
    * `heidiTurn` wraps the model call, so the vision refusal surfaces from in
@@ -348,6 +348,7 @@ export async function respondInThread(args: {
    * genuinely died must not be reported to a learner as "bring your own key".
    */
   const explainIn = EXPLANATION_LANGUAGE[args.locale];
+  const known = groundingNote(grounding(asked, VARIETY, args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", EXPLANATION_LANGUAGE[args.locale]);
   const explainInVariety = VARIETY.tag.split("-")[0] === args.locale;
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
@@ -355,7 +356,22 @@ export async function respondInThread(args: {
    * was signed by a text model that cannot see.
    */
   let served = "";
-  const translating = intent === "translate" ? translateInstruction(VARIETY.name, explainIn, leakReminders()) : "";
+  // Which way to translate is not the model's guess when the message is
+  // plainly the variety: a care handover in Zurich German came back as
+  // "Translate the message into Zurich German." (2026-11-29). The detector
+  // reads the pack's own forms (`variety/detect.ts`); "consistent" or "area"
+  // means the taught variety, so the job is to explain it.
+  const reading = intent === "translate" ? readDialect(asked, VARIETY).verdict : null;
+  const isVariety = reading === "consistent" || reading === "area";
+  const translating =
+    intent === "translate"
+      ? [
+          translateInstruction(VARIETY.name, explainIn, leakReminders()),
+          isVariety ? `THIS MESSAGE IS IN ${VARIETY.name.toUpperCase()}: mode "understand", and "text" is its full translation into ${explainIn}.` : "",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : "";
   const started = Date.now();
   /**
    * On Translate, the reader's message is handed over AS a text to translate,

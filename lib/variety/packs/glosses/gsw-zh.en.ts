@@ -10,6 +10,13 @@ export const GLOSSES: GlossSet = {
   locale: "en",
   provenance: { by: "machine draft", reviewed: false, date: "2026-11-25" },
   vocabulary: {
+    "Montag": "Monday",
+    "Dienstag": "Tuesday",
+    "Mittwoch": "Wednesday",
+    "Donnerstag": "Thursday",
+    "Freitag": "Friday",
+    "Samstag": "Saturday",
+    "Sonntag": "Sunday",
     "Kamm": "comb",
     "nicht": "not",
     "auch": "also, too",
