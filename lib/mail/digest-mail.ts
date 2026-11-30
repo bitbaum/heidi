@@ -32,17 +32,15 @@ export function renderDigest(input: DigestInput): { subject: string; html: strin
   const shown = input.actions.slice(0, SHOWN);
   const rest = input.actions.length - shown.length;
 
+  // Two numbers to a row, so four of them still fit a phone.
+  const tiles = input.trends.map((t) => ({ value: String(t.now), label: `${w.trends[t.key]} (${fill(w.before, { n: String(t.before) })})` }));
   const blocks: MailBlock[] = [
     { type: "paragraph", text: `**${w.prepared}**` },
-    ...(shown.length > 0
-      ? [{ type: "list" as const, items: shown.map((a) => a.title) }, ...(rest > 0 ? [{ type: "note" as const, text: d.more(rest) }] : [])]
-      : [{ type: "paragraph" as const, text: w.nothing }]),
-    ...(input.trends.length > 0
-      ? [
-          { type: "paragraph" as const, text: `**${w.sevenDays}**` },
-          { type: "list" as const, items: input.trends.map((t) => `**${t.now}** ${w.trends[t.key]} (${fill(w.before, { n: String(t.before) })})`) },
-        ]
-      : []),
+    // One paragraph a title: each is a whole sentence of its own.
+    ...(shown.length > 0 ? shown.map((a) => ({ type: "paragraph" as const, text: a.title })) : [{ type: "paragraph" as const, text: w.nothing }]),
+    ...(rest > 0 ? [{ type: "note" as const, text: d.more(rest) }] : []),
+    ...(tiles.length > 0 ? [{ type: "paragraph" as const, text: `**${w.sevenDays}**` }] : []),
+    ...[tiles.slice(0, 2), tiles.slice(2)].filter((row) => row.length > 0).map((items) => ({ type: "stats" as const, items })),
     { type: "button", label: d.button, url: input.manageUrl },
   ];
 

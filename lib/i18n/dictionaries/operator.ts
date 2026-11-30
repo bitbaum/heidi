@@ -76,6 +76,16 @@ const de = {
   },
   copy: { copy: "Kopieren", copied: "Kopiert" },
   people: {
+    history: "Wer wann Zugang bekommen oder verloren hat",
+    somebody: "jemand",
+    event: {
+      invited: (a: string) => `${a} hat einen Einladungslink erstellt.`,
+      accepted: (a: string) => `${a} hat eine Einladung angenommen.`,
+      revoked: (a: string) => `${a} hat eine Einladung zurückgezogen.`,
+      removed: (a: string, t: string) => `${a} hat ${t} entfernt.`,
+      "made-admin": (a: string, t: string) => `${t} wurde Admin (bestätigt per E-Mail).`,
+      "first-admin": (a: string, t: string) => `${t} wurde der erste Admin.`,
+    },
     lead: "Wer Heidi verwalten darf. Lade jemanden mit einem Link ein: er gilt eine Woche und für eine Person.",
     linkReady: "Der Einladungslink ist bereit.",
     linkOnce: "Kopiere ihn und sende ihn jetzt der Person. Zur Sicherheit steht er nur dieses eine Mal hier. Ist er weg, erstellst du unten einfach einen neuen.",
@@ -239,6 +249,16 @@ const en: Words = {
   },
   copy: { copy: "Copy", copied: "Copied" },
   people: {
+    history: "Who got or lost access, and when",
+    somebody: "somebody",
+    event: {
+      invited: (a: string) => `${a} made an invitation link.`,
+      accepted: (a: string) => `${a} accepted an invitation.`,
+      revoked: (a: string) => `${a} withdrew an invitation.`,
+      removed: (a: string, t: string) => `${a} removed ${t}.`,
+      "made-admin": (a: string, t: string) => `${t} became an admin (confirmed by email).`,
+      "first-admin": (a: string, t: string) => `${t} became the first admin.`,
+    },
     lead: "Who may manage Heidi. Invite somebody with a link: it works for one week and for one person.",
     linkReady: "The invitation link is ready.",
     linkOnce: "Copy it and send it to the person now. To keep it safe, it is shown here this one time only. If it is gone, just make a new one below.",

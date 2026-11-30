@@ -109,10 +109,9 @@ describe("the access history", () => {
   /** What was written since the last look: [action, actor, target, detail]. */
   let seen = 0;
   const written = async () => {
-    const rows = await run(`select action, actor, target, detail from admin_events order by at, id`, []);
     const fresh = (await run(`select action, actor, target, detail from admin_events where id not in (select unnest($1::uuid[]))`, [known])).map((r) => [r.action, r.actor, r.target, r.detail]);
     known = (await run(`select id from admin_events`, [])).map((r) => String(r.id));
-    seen = rows.length;
+    seen = known.length;
     return fresh;
   };
   let known: string[] = [];

@@ -1,6 +1,7 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { after } from "next/server";
 import { sweepAll } from "../../../../lib/channels/service.ts";
+import { sweepDigest } from "../../../../lib/mail/digest-sweep.ts";
 import { sweepReminders } from "../../../../lib/mail/reminder-sweep.ts";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,14 @@ export async function POST(request: Request) {
       await sweepReminders();
     } catch (error) {
       console.warn("[cron] reminders failed", error instanceof Error ? error.name : "unknown");
+    }
+    // The weekly mail to admins rides here too. In every hour but Monday's
+    // 06:00 UTC it returns before reading anything (`lib/mail/digest-policy.ts`),
+    // and it calls no model.
+    try {
+      await sweepDigest();
+    } catch (error) {
+      console.warn("[cron] digest failed", error instanceof Error ? error.name : "unknown");
     }
   });
   return Response.json({ ok: true, ...report });
