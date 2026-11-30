@@ -3,15 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
+import { ownerWords } from "../words";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return pageMetadata(locale, null, { title: "Owner", noindex: true });
+  return pageMetadata(locale, null, { title: ownerWords(locale).title, noindex: true });
 }
 
 export const dynamic = "force-dynamic";
 
-const button = "inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90";
+const button = "inline-flex min-h-12 items-center rounded-control bg-action px-6 py-2 font-semibold text-on-action hover:opacity-90";
 
 /**
  * Where the owner link lands (`lib/domain/owner/link.ts`). OPENING IT GRANTS
@@ -26,6 +27,7 @@ export default async function OwnerLinkPage({
   searchParams: Promise<{ t?: string | string[] }>;
 }) {
   const { locale } = await params;
+  const w = ownerWords(locale);
   const { t } = await searchParams;
   const token = typeof t === "string" ? t : "";
   const { readLinkToken } = await import("@/lib/domain/owner/link");
@@ -47,10 +49,10 @@ export default async function OwnerLinkPage({
   if (!subject) {
     return (
       <Shell>
-        <div lang="en">
-          <PageHeader title="This link does not work" lead="It is older than twenty minutes, or it was copied only in part." />
+        <div lang={w.lang} data-owner-link="expired">
+          <PageHeader title={w.expired.title} lead={w.expired.lead} />
           <Section>
-            <Link href={`/${locale}/owner`} className={button}>Send a new link</Link>
+            <Link href={`/${locale}/owner`} className={button}>{w.expired.button}</Link>
           </Section>
         </div>
       </Shell>
@@ -58,13 +60,15 @@ export default async function OwnerLinkPage({
   }
   return (
     <Shell>
-      <div lang="en" data-owner-link="confirm">
-        <PageHeader title="Make this account an admin of Heidi?" lead="An admin sees the numbers and requests, and decides who else can manage." />
+      <div lang={w.lang} data-owner-link="confirm">
+        <PageHeader title={w.confirm.title} lead={w.confirm.lead} measure="24ch" />
         <Section>
           <form action={grant} className="max-w-measure">
-            <p className="text-fg-primary">The account that asked: <strong className="break-all">{subject.label || "an account without a name"}</strong>.</p>
-            <p className="mt-2 text-fg-secondary">If you did not ask for this a few minutes ago, close this page. Nothing changes.</p>
-            <button type="submit" className={`${button} mt-5`}>Yes, make it an admin</button>
+            <p className="text-fg-primary">
+              {w.confirm.asked} <strong className="wrap-anywhere">{subject.label || w.account.nameless}</strong>
+            </p>
+            <button type="submit" className={`${button} mt-5 text-left`}>{w.confirm.button}</button>
+            <p className="mt-4 text-fg-secondary">{w.confirm.unchanged}</p>
           </form>
         </Section>
       </div>

@@ -53,7 +53,7 @@ export async function saveOrgRequest(run: Run, request: OrgRequest): Promise<voi
   );
 }
 
-export type StoredOrgRequest = OrgRequest & { id: string; createdAt: string; handledAt: string | null };
+export type StoredOrgRequest = OrgRequest & { id: string; createdAt: string; handledAt: string | null; replyText: string | null; repliedAt: string | null };
 
 export async function recentOrgRequests(run: Run, limit = 100): Promise<StoredOrgRequest[]> {
   // Open ones first: what still needs somebody leads the inbox.
@@ -61,6 +61,8 @@ export async function recentOrgRequests(run: Run, limit = 100): Promise<StoredOr
   return rows.map((r) => ({
     id: String(r.id),
     handledAt: r.handled_at ? new Date(String(r.handled_at)).toISOString() : null,
+    replyText: r.reply_text ? String(r.reply_text) : null,
+    repliedAt: r.replied_at ? new Date(String(r.replied_at)).toISOString() : null,
     createdAt: new Date(String(r.created_at)).toISOString(),
     sector: String(r.sector),
     locale: String(r.locale),
@@ -96,4 +98,14 @@ export async function setHandled(run: Run, id: string, handled: boolean, now: Da
 export async function openRequestCount(run: Run): Promise<number> {
   const [row] = await run(`select count(*)::int as n from org_requests where handled_at is null`, []);
   return Number(row?.n ?? 0);
+}
+
+/** The reply that was sent from the back office: kept with the request, which is then done. */
+export async function recordReply(run: Run, id: string, text: string, now: Date): Promise<void> {
+  await run(`update org_requests set reply_text = $2, replied_at = $3, handled_at = coalesce(handled_at, $3) where id = $1`, [id, text, now.toISOString()]);
+}
+
+export async function orgRequestById(run: Run, id: string): Promise<StoredOrgRequest | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return (await recentOrgRequests(run, 500)).find((r) => r.id === id) ?? null;
 }

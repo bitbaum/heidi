@@ -9,57 +9,80 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
 }
 
-/** Is it up, which version, does mail work, what the models allow, recent errors. */
+/**
+ * Whether everything works, said first in one sentence, then row by row in
+ * the words of somebody who runs the product. The version, the provider's
+ * state and the raw errors are what a person helping them will ask for: they
+ * are one tap down, under «Details for support», not on the screen.
+ */
 export default async function Health({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return (
-    <Frame locale={locale} current="health" lead="Whether the site is working, and what went wrong lately.">
+    <Frame locale={locale} current="health" lead="">
       {async (who) => {
         const { GET } = await import("@/app/api/health/route");
         const health = (await (await GET()).json().catch(() => ({}))) as {
+          ok?: boolean;
           commit?: string;
-          schema?: { state?: string; problems?: { table: string; problem: string }[] };
-          mail?: { state?: string; from?: string };
+          schema?: { state?: string };
+          mail?: { state?: string };
           ai?: { openrouter?: string; turns?: { answered: number; failed: number } };
         };
         const { run } = await import("@/lib/db/run");
         const { recentErrors } = await import("@/lib/domain/errors/sink");
+        const { operatorWords, wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
+        const w = operatorWords(locale).health;
         const errors = await recentErrors(run, 8).catch(() => []);
-        const rows: [string, string, boolean][] = [
-          ["Version live", health.commit ?? "unknown", Boolean(health.commit)],
-          ["Database", health.schema?.state === "ok" ? "Everything the site needs is there" : (health.schema?.problems ?? []).map((p) => `${p.table}: ${p.problem}`).join("; ") || "Not answering", health.schema?.state === "ok"],
-          ["Mail", health.mail?.state && health.mail.state !== "unconfigured" ? `Sending as ${health.mail.from ?? "the site"}` : "Not set up: nothing the site sends arrives", Boolean(health.mail?.state && health.mail.state !== "unconfigured")],
-          ["Chat models", health.ai?.openrouter === "free-tier" ? "Free allowance only: the chat can run out on a busy day" : (health.ai?.openrouter ?? "unknown"), health.ai?.openrouter !== undefined],
-          ["Chat since the last restart", health.ai?.turns ? `${health.ai.turns.answered} answered, ${health.ai.turns.failed} failed` : "unknown", (health.ai?.turns?.failed ?? 0) === 0],
-        ];
+        const turns = health.ai?.turns;
+        const state: Record<keyof typeof w.rows, boolean> = {
+          site: health.ok !== false,
+          database: health.schema?.state === "ok",
+          mail: Boolean(health.mail?.state && health.mail.state !== "unconfigured"),
+          // More refused than answered since the last start is "not always"; a single miss is not.
+          chat: !turns || turns.failed <= turns.answered,
+        };
+        const broken = Object.values(state).filter((ok) => !ok).length;
         return (
           <div className="max-w-measure">
-            <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-health>
-              {rows.map(([name, value, ok]) => (
-                <li key={name} className="py-3">
-                  <p className="mb-0 text-sm text-fg-secondary">{name}</p>
-                  <p className={`mb-0 wrap-anywhere ${ok ? "text-fg-primary" : "font-medium text-danger"}`}>{value}</p>
-                </li>
-              ))}
-            </ul>
-            {who.role === "admin" && (
-              <p className="mt-4 text-sm">
-                <Link href={`/${locale}/owner/models`} prefetch={false} className="text-link underline underline-offset-4">What the model provider says about Heidi&apos;s key →</Link>
-              </p>
-            )}
-            <h2 className="kicker mt-10">Recent errors</h2>
-            {errors.length === 0 ? (
-              <p className="mt-2 text-fg-secondary">None recorded.</p>
-            ) : (
-              <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-health-errors>
-                {errors.map((e) => (
-                  <li key={`${e.route}:${e.name}:${e.message}`} className="py-3 text-sm">
-                    <p className="mb-0 wrap-anywhere text-fg-primary">{e.message || e.name}</p>
-                    <p className="mb-0 wrap-anywhere text-fg-muted">{e.route} · {e.count}× · last {formatDate(e.lastSeen, "en")}</p>
+            <p className={`mb-0 font-heading text-2xl font-semibold ${broken ? "text-danger" : "text-fg-primary"}`} data-health-verdict={broken ? "bad" : "good"}>
+              {broken ? w.bad(broken) : w.good}
+            </p>
+            <ul className="m-0 mt-6 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-health>
+              {(Object.keys(w.rows) as (keyof typeof w.rows)[]).map((key) => {
+                const [name, good, bad] = w.rows[key];
+                return (
+                  <li key={key} className="flex items-baseline justify-between gap-4 py-3">
+                    <span className="text-fg-secondary">{name}</span>
+                    <span className={`text-right ${state[key] ? "text-fg-primary" : "font-medium text-danger"}`}>{state[key] ? good : bad}</span>
                   </li>
-                ))}
-              </ul>
-            )}
+                );
+              })}
+            </ul>
+            {health.ai?.openrouter === "free-tier" && <p className="mt-4 text-sm leading-relaxed text-fg-secondary">{w.freeModels}</p>}
+            <details className="mt-8" data-health-support>
+              <summary className="cursor-pointer text-sm font-medium text-fg-primary underline underline-offset-4">{w.support}</summary>
+              <p className="mb-0 mt-3 text-sm text-fg-secondary">
+                {w.version}: <span className="font-mono">{health.commit ?? "?"}</span>
+              </p>
+              {who.role === "admin" && (
+                <p className="mb-0 mt-2 text-sm">
+                  <Link href={`/${locale}/owner/models`} prefetch={false} className="text-link underline underline-offset-4">{w.models}</Link>
+                </p>
+              )}
+              <p className="kicker mb-0 mt-5">{w.errors}</p>
+              {errors.length === 0 ? (
+                <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.noErrors}</p>
+              ) : (
+                <ul className="m-0 mt-1 flex list-none flex-col divide-y divide-border-subtle p-0" data-health-errors>
+                  {errors.map((e) => (
+                    <li key={`${e.route}:${e.name}:${e.message}`} className="py-2 text-sm">
+                      <p className="mb-0 wrap-anywhere text-fg-primary">{e.message || e.name}</p>
+                      <p className="mb-0 wrap-anywhere text-fg-muted">{e.route} · {e.count}× · {formatDate(e.lastSeen, wordsLocale(locale))}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
           </div>
         );
       }}
