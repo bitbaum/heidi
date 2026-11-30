@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { signInPath } from "@/lib/auth/paths";
+import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { PRIMARY } from "../frame";
 
@@ -10,8 +11,6 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
 }
-
-const ROLE = { admin: "an admin: everything, including people and money", staff: "staff: the inbox, quality and health" } as const;
 
 /**
  * Where an invitation lands. OPENING IT CHANGES NOTHING: the page says what
@@ -24,6 +23,8 @@ export default async function Join({ params, searchParams }: { params: Promise<{
   const { t } = await searchParams;
   const token = typeof t === "string" ? t : "";
   const here = `/${locale}/manage/join?t=${encodeURIComponent(token)}`;
+  const w = operatorWords(locale).join;
+  const lang = wordsLocale(locale);
   const { run } = await import("@/lib/db/run");
   const { peek } = await import("@/lib/domain/admin/people");
   const role = await peek(run, token, new Date()).catch(() => null);
@@ -46,30 +47,39 @@ export default async function Join({ params, searchParams }: { params: Promise<{
   if (!role) {
     return (
       <Shell>
-        <div lang="en">
-          <PageHeader title="This invitation does not work" lead="It was already used, cancelled, or is older than a week. Ask whoever sent it for a new one." />
+        <div lang={lang} data-join="dead">
+          <PageHeader title={w.deadTitle} lead={w.deadLead} />
           <Section>
-            <Link href={`/${locale}`} className="text-link underline underline-offset-4">Back to Heidi</Link>
+            <Link href={`/${locale}`} className={PRIMARY}>{w.back}</Link>
           </Section>
         </div>
       </Shell>
     );
   }
-  const account = user ? user.name || (user.email && !user.email.endsWith(".invalid") ? user.email : "your OrangeCat sign-in") : null;
+  const account = user ? user.name || (user.email && !user.email.endsWith(".invalid") ? user.email : null) : null;
   return (
     <Shell>
-      <div lang="en" data-join={user ? "signed-in" : "signed-out"}>
-        <PageHeader title="You are invited to help run Heidi" lead={`As ${ROLE[role]}. The link works once.`} />
+      <div lang={lang} data-join={user ? "signed-in" : "signed-out"}>
+        <PageHeader title={w.title} lead={w.lead[role]} />
         <Section>
           {user ? (
             <form action={take} className="max-w-measure">
-              <p className="text-fg-primary">You are signed in as <strong className="break-all">{account}</strong>. This account will get the access.</p>
-              <button type="submit" className={`${PRIMARY} mt-4`}>Accept</button>
+              <p className="text-fg-primary">
+                {account ? (
+                  <>
+                    {w.signedInAs} <strong className="wrap-anywhere">{account}</strong>.
+                  </>
+                ) : (
+                  w.orangecat
+                )}{" "}
+                {w.accountGets}
+              </p>
+              <button type="submit" className={`${PRIMARY} mt-4`}>{w.accept}</button>
             </form>
           ) : (
             <div className="max-w-measure">
-              <p className="text-fg-primary">Sign in or make an account first. You come back here, and one more tap accepts.</p>
-              <Link href={signInPath(here)} className={`${PRIMARY} mt-4`}>Sign in to accept</Link>
+              <p className="text-fg-primary">{w.signInFirst}</p>
+              <Link href={signInPath(here)} className={`${PRIMARY} mt-4`}>{w.signIn}</Link>
             </div>
           )}
         </Section>

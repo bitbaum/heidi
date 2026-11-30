@@ -1,9 +1,10 @@
 import { SITE_URL } from "@/lib/config/site";
 import { run } from "@/lib/db/run";
-import { allReviews, MIN_READERS } from "@/lib/domain/review/lines";
+import { allReviews, MIN_READERS, type Standing } from "@/lib/domain/review/lines";
 import { SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { fill } from "@/lib/i18n/fill";
+import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { CopyText } from "./copy-text";
 
 /**
@@ -24,38 +25,65 @@ import { CopyText } from "./copy-text";
  */
 
 export async function Reviewers({ locale }: { locale: string }) {
+  const words = operatorWords(locale);
+  const w = words.quality.readers;
   const total = SCENES.reduce((sum, scene) => sum + scene.phrases.length, 0);
   const read = await allReviews(run).catch(() => null);
-  const by = (standing: string) => read?.lines.filter((line) => line.standing === standing).length ?? 0;
+  const by = (standing: Standing) => read?.lines.filter((line) => line.standing === standing).length ?? 0;
+  const standings: [Standing, string][] = [
+    ["confirmed", w.standing.confirmed(MIN_READERS)],
+    ["disputed", w.standing.disputed],
+    ["rejected", w.standing.rejected],
+    ["thin", w.standing.thin(MIN_READERS)],
+  ];
+  // A link's code is shown as the message it belongs to; a reader who came without one is said so.
+  const source = (via: string) => DISPLAY.reviewInvitations.find((channel) => channel.via === via)?.title ?? (via === "(direct)" ? w.direct : via);
   const link = (via: string) => `${SITE_URL}/${locale === "en" ? "de" : locale}/situations/review?via=${via}`;
 
   return (
     <div className="mb-8 max-w-measure" data-owner-reviewers>
-      <h2 className="kicker">Native speakers</h2>
+      <h2 className="kicker">{w.title}</h2>
       {read ? (
-        <p className="mt-2 text-sm text-fg-primary">
-          {read.readers} readers · {read.lines.length} of {total} lines read at least once · {by("confirmed")} confirmed, {by("rejected")} rejected, {by("disputed")} disputed, {by("thin")} with fewer than {MIN_READERS} readers
-        </p>
+        <>
+          <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-primary">{w.progress(read.readers, read.lines.length, total)}</p>
+          {read.lines.length > 0 && (
+            <table className="mt-2 w-full text-sm" data-owner-standing>
+              <tbody>
+                {standings.map(([standing, label]) => (
+                  <tr key={standing} className="border-b border-border-subtle">
+                    <th scope="row" className="py-2 pr-4 text-left font-normal text-fg-secondary">{label}</th>
+                    <td className="py-2 text-right align-top font-mono text-fg-primary">{by(standing)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
       ) : (
-        <p className="mt-2 text-sm text-fg-muted">The reviews could not be read.</p>
+        <p className="mb-0 mt-2 text-sm text-fg-muted">{w.failed}</p>
       )}
       {read && Object.keys(read.invitations).length > 0 && (
-        <table className="mt-2 w-full text-sm">
-          <tbody>
-            {Object.entries(read.invitations).map(([via, readers]) => (
-              <tr key={via} className="border-b border-border-subtle">
-                <td className="py-1.5 pr-4 text-fg-secondary">via {via}</td>
-                <td className="py-1.5 text-right font-mono text-fg-primary">{readers}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <h3 className="mb-0 mt-5 text-sm font-medium text-fg-primary">{w.sources}</h3>
+          <table className="mt-1 w-full text-sm" data-owner-sources>
+            <tbody>
+              {Object.entries(read.invitations).map(([via, readers]) => (
+                <tr key={via} className="border-b border-border-subtle">
+                  <th scope="row" className="wrap-anywhere py-2 pr-4 text-left font-normal text-fg-secondary">{source(via)}</th>
+                  <td className="py-2 text-right align-top font-mono text-fg-primary">{readers}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
-      <p className="mt-4 text-sm text-fg-secondary">Ready to send. Each link counts its readers under its own name in the table above.</p>
+      <h3 className="mb-0 mt-6 text-sm font-medium text-fg-primary">{w.send}</h3>
+      <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{w.sendNote}</p>
       {DISPLAY.reviewInvitations.map((channel) => (
         <div key={channel.via} className="mt-4">
-          <p className="mb-0 text-sm font-medium text-fg-primary">{channel.title}</p>
-          <CopyText text={fill(channel.text, { url: link(channel.via), min: String(MIN_READERS) })} />
+          {/* The pack's own title, in the language the pack wrote it in. */}
+          <p className="mb-0 text-sm font-medium text-fg-primary" lang="en">{channel.title}</p>
+          <CopyText text={fill(channel.text, { url: link(channel.via), min: String(MIN_READERS) })} words={words.copy} />
         </div>
       ))}
     </div>
