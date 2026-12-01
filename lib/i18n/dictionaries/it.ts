@@ -282,6 +282,10 @@ export const it: Dictionary = {
     buildClose: "Mostra la frase",
     flagged: "Non è zurighese:",
     checkedNote: "Nessuna forma dialettale estranea trovata",
+    /** Under a dialect line whose words the course could not vouch for, after one more try. */
+    unvouched: "Parole che il corso non conosce ancora, da verificare: {words}",
+    /** A word whose meaning differs from the source, found by asking once. */
+    slip: "«{word}» significa piuttosto «{means}»; il testo dice «{meant}».",
     weakFallback: "Tutti i modelli migliori erano occupati: ha risposto un modello di riserva più debole. Controlla prima di inviare, o richiedi tra poco.",
     checkedFlagged: "Non tutto è zurighese — segnalato",
     notSendable: "Non sicuramente zurighese — non inviare così",

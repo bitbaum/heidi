@@ -104,6 +104,18 @@ export function HeaderNav({
           );
         })}
 
+        {/* Heidi for organisations: its own door, beside the project's, so an
+            employer or a care home does not look for it under "about". */}
+        <Link
+          href={href(locale, "organisations")}
+          prefetch={false}
+          aria-current={isCurrent("organisations") ? "page" : undefined}
+          className={`mx-1.5 px-1.5 ${LINK} ${isCurrent("organisations") ? ON : OFF}`}
+          data-nav-orgs
+        >
+          {dict.nav.organisations}
+        </Link>
+
         {/* Everything about the project, behind one door: the hub on /about. */}
         <Link
           href={href(locale, ABOUT_HUB)}

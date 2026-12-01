@@ -305,6 +305,10 @@ export const gsw: Dictionary = {
     buildClose: "Satz zeige",
     flagged: "Nöd Züridütsch:",
     checkedNote: "Kei fremdi Dialektforme gfunde",
+    /** Under a dialect line whose words the course could not vouch for, after one more try. */
+    unvouched: "Die Wörter kännt de Kurs no nöd, frog lieber nache: {words}",
+    /** A word whose meaning differs from the source, found by asking once. */
+    slip: "«{word}» heisst ehner «{means}», gmeint isch «{meant}».",
     weakFallback: "Alli bessere Modell sind grad usglaschtet gsi; die Antwort chunnt vomene schwächere Ersatzmodell. Prüef si, bevor du si schicksch, oder frög grad nomal.",
     checkedFlagged: "Nöd alles isch Züridütsch — markiert",
     notSendable: "Nöd sicher Züridütsch — so nöd schicke",

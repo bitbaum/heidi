@@ -22,6 +22,7 @@ import { polishLine, repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
 import { repairBridge } from "../../variety/bridge.ts";
+import { doubtCorrection, doubtOf, meaningPrompt, purified, readSlips } from "./doubt.ts";
 import { AXIS_WORDS, followUpSource, intoName, readFollowUp, retargetInstruction } from "./follow-up.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
@@ -89,6 +90,17 @@ export const TRANSLATE_MAX_TOKENS = 1400;
  */
 /** Every line of the situations, with its meaning: what the chat may lean on (`ground.ts`). */
 const GROUND_LINES = SCENES.flatMap((scene) => scene.phrases);
+/** Every line the course prints in the variety: what a chat line's words are checked against (`doubt.ts`). */
+const COURSE_LINES: readonly string[] = GROUND_LINES.map((line) => line.target);
+
+/** Every dialect line of an answer with the course's no-judgement fixes put in. */
+function purifiedAnswer(answer: Answer): Answer {
+  return {
+    ...answer,
+    ...(answer.dialect ? { dialect: purified(answer.dialect, VARIETY, COURSE_LINES) } : {}),
+    suggestions: answer.suggestions.map((s) => (s.variety === "bridge" ? s : { ...s, text: purified(s.text, VARIETY, COURSE_LINES) })),
+  };
+}
 
 export function pastedContext(messages: ChatMessage[]): string {
   for (let i = messages.length - 1; i >= 0; i--) {
@@ -583,6 +595,66 @@ export async function respondInThread(args: {
   // The house forms the gate does not refuse («dr», «het», «nid»): put right
   // without asking anybody (`polishLine`).
   answer = polished(answer);
+
+  /**
+   * The course's own gate, on top (`doubt.ts`): fixes that need no judgement
+   * are put in; a line still doubtful (problems left, or many words the
+   * course has never written) is asked for once more, if no second request
+   * was spent above, and whatever stays doubtful is named to the reader.
+   */
+  answer = purifiedAnswer(answer);
+  let doubt = answer.dialect ? doubtOf(answer.dialect, VARIETY, COURSE_LINES) : null;
+  if (doubt?.doubtful && !retried && !elsewhere) {
+    retried = true;
+    try {
+      const again = await ask(doubtCorrection(doubt, VARIETY.name));
+      if (again.status === "responded") {
+        const second = purifiedAnswer(polished(repaired(parse(again.raw, again.model))));
+        const secondDoubt = second.dialect ? doubtOf(second.dialect, VARIETY, COURSE_LINES) : null;
+        const weight = (d: typeof doubt) => (d ? d.problems.length * 2 + d.unseen.length : 0);
+        if (secondDoubt && gateProblems(second).length <= gateProblems(answer).length && weight(secondDoubt) < weight(doubt)) {
+          answer = second;
+          doubt = secondDoubt;
+        }
+      }
+    } catch {
+      // The first answer stands, and what is doubtful in it is named below.
+    }
+  }
+  if (doubt?.doubtful) {
+    const named = [...new Set([...doubt.problems.map((p) => p.form), ...doubt.unseen])];
+    if (named.length > 0) answer = { ...answer, unvouched: named };
+  }
+
+  /**
+   * Still doubtful, and a translation of a text we have: one question about
+   * MEANING (`meaningPrompt`), because a real word with the wrong meaning
+   * («räumlich» for "vague") passes every form check. Named, never rewritten.
+   * Only here: one free request, on the turns that need it.
+   */
+  if (doubt?.doubtful && intent === "translate" && !elsewhere && answer.dialect && !args.signal?.aborted) {
+    try {
+      const { system, user } = meaningPrompt(asked, answer.dialect, VARIETY.name, explainIn);
+      const { text } = await complete({
+        chain: linkCooldown.filter(chain),
+        env,
+        health: args.health,
+        temperature: 0,
+        maxTokens: 400,
+        timeoutMs: TIMEOUT_MS,
+        reasoning: "light" as const,
+        signal: args.signal,
+        messages: [
+          { role: "system" as const, content: system },
+          { role: "user" as const, content: user },
+        ],
+      });
+      const slips = readSlips(text, answer.dialect);
+      if (slips.length > 0) answer = { ...answer, slips };
+    } catch {
+      // No verdict on meaning is no claim about it: the unvouched words stay named.
+    }
+  }
 
   // What `/models` shows: which model served, whether its dialect passed the
   // gate first time, how long it took. A model id and numbers, no content.

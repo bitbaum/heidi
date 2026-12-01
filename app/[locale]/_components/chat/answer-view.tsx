@@ -260,6 +260,21 @@ export function AnswerView({
           {t.weakFallback}
         </p>
       )}
+      {/* Words the course could not vouch for, even after asking again
+          (`domain/chat/doubt.ts`): named, so a doubtful line is never
+          presented as checked. */}
+      {a.unvouched && a.unvouched.length > 0 && (
+        <p data-unvouched className="mt-3 text-sm text-fg-secondary">
+          {t.unvouched.replace("{words}", a.unvouched.map((w) => `«${w}»`).join(", "))}
+        </p>
+      )}
+      {a.slips && a.slips.length > 0 && (
+        <ul data-slips className="m-0 mt-2 list-none p-0 text-sm text-fg-primary">
+          {a.slips.map((slip) => (
+            <li key={slip.word}>{t.slip.replace("{word}", slip.word).replace("{means}", slip.means).replace("{meant}", slip.meant)}</li>
+          ))}
+        </ul>
+      )}
       <p className="mt-3 border-t border-border-subtle pt-2 font-mono text-caption text-fg-muted">
         {allClean ? t.checkedNote : t.checkedFlagged}
       </p>

@@ -322,6 +322,10 @@ export const de = {
     buildClose: "Satz zeigen",
     flagged: "Nicht Zürichdeutsch:",
     checkedNote: "Keine fremden Dialektformen gefunden",
+    /** Under a dialect line whose words the course could not vouch for, after one more try. */
+    unvouched: "Diese Wörter kennt der Kurs noch nicht, lieber nachfragen: {words}",
+    /** A word whose meaning differs from the source, found by asking once. */
+    slip: "«{word}» heisst eher «{means}», gemeint ist «{meant}».",
     weakFallback: "Alle besseren Modelle waren gerade ausgelastet; diese Antwort kommt von einem schwächeren Ersatzmodell. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
     checkedFlagged: "Nicht alles ist Zürichdeutsch — markiert",
     notSendable: "Nicht sicher Zürichdeutsch — so nicht schicken",

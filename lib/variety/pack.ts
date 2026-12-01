@@ -488,6 +488,12 @@ export type VarietyRule = {
   /** The target-variety form to use instead. */
   suggest?: string;
   /**
+   * A mechanical fix inside the matched form, for a mark no one word can
+   * replace: «d'Idee» → «d Idee» is `{ from: "['’]\\s?", to: " " }`. Applied
+   * only to the found form, never to the text around it.
+   */
+  fix?: { from: string; to: string };
+  /**
    * Ids into `lib/research/sources.ts` for WHERE this form is said. Required
    * (by a test) for a rule that places a form in a dialect area: a regional
    * claim nobody can look up is exactly the kind that turned out wrong

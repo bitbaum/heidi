@@ -65,6 +65,8 @@ export type Problem = {
   origin?: string;
   /** What the pack writes instead. */
   suggest?: string;
+  /** The form with the rule's mechanical fix applied (`VarietyRule.fix`). */
+  fixed?: string;
 };
 
 const WORD = /\p{L}+/gu;
@@ -216,6 +218,7 @@ function fromRules(text: string, rules: readonly VarietyRule[], kind: (rule: { o
       reason: f.reason,
       ...(f.origin ? { origin: f.origin } : {}),
       ...(f.suggest ? { suggest: f.suggest } : {}),
+      ...(f.fixed ? { fixed: f.fixed } : {}),
     }));
 }
 
@@ -321,4 +324,27 @@ export function spellingClashes(texts: readonly string[], pack: VarietyPack): st
  */
 export function ownClashes(pack: VarietyPack): string[][] {
   return spellingClashes(ownTexts(pack), pack);
+}
+
+/**
+ * The words of a text the course has never written, in any spelling of
+ * them (`foldSpelling`): not a judgement that they are wrong, only that
+ * nothing here vouches for them. A chat line full of them is a line no rule
+ * could check («Wii isch d Idee …», 2026-12-01, passed every rule). Names
+ * and numbers are left out: a capital inside a sentence, digits.
+ */
+export function unattestedWords(text: string, pack: VarietyPack, published: readonly string[] = NONE): string[] {
+  const lexicon = lexiconOf(pack, published);
+  const lower = (word: string) => word.toLocaleLowerCase(pack.orthography.locale);
+  const out: string[] = [];
+  for (const m of text.matchAll(WORD)) {
+    const word = m[0];
+    const before = text.slice(0, m.index).trimEnd();
+    const startsSentence = before === "" || /[.!?:«"„“(]$/u.test(before);
+    if (!startsSentence && word.charAt(0) !== lower(word.charAt(0))) continue;
+    const w = lower(word);
+    if (lexicon.attested.has(w) || lexicon.byFold.has(foldSpelling(w, pack))) continue;
+    out.push(word);
+  }
+  return out;
 }

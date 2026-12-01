@@ -42,6 +42,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-01",
+      tag: "improvement",
+      title: "Heidi für Organisationen hat einen eigenen Weg",
+      summary:
+        "«Für Organisationen» steht jetzt oben in der Leiste und im Menü, mit jedem Bereich einzeln. Jeder Bereich zeigt sein Modul: die Situationen, die Sätze, die die Leute hören, die Wörter darin, und wie weit es ist.",
+      items: [
+        "Pflegeheime haben 14 eigene Situationen; die anderen Bereiche üben vorerst mit Alltagssituationen, und die Seite sagt das.",
+        "Aufnahmen echter Stimmen kommen, sobald die Sätze von Muttersprachlern gelesen sind.",
+      ],
+    },
+    {
+      date: "2026-12-01",
       tag: "fix",
       title: "Die Sprache deines Browsers wird richtig gelesen",
       summary:
@@ -49,6 +60,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Die Sprachen, ihre Namen und diese Wahl kommen jetzt aus dem gemeinsamen Sprachpaket der bitbaum-Produkte.",
         "Sonst ändert sich nichts: dieselben sieben Sprachen, dieselben Namen, dieselbe Reihenfolge, und eine einmal gewählte Sprache bleibt gewählt.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "fix",
+      title: "Was Heidi nicht prüfen kann, sagt sie",
+      summary:
+        "Ein Satz auf Züridütsch wird jetzt so streng geprüft wie die Sätze des Kurses. Was sich sicher korrigieren lässt, wird korrigiert; ein zweifelhafter Satz wird noch einmal verlangt; Wörter, die der Kurs nicht kennt, stehen unter dem Satz.",
+      items: [
+        "Gesehen am 1. Dezember: «vage» wurde zu «räumlich», und die Prüfung meldete nichts.",
+        "Bei einer zweifelhaften Übersetzung fragt Heidi einmal nach der Bedeutung und nennt ein Wort, das etwas anderes heisst.",
       ],
     },
     {
@@ -948,6 +970,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   en: [
     {
       date: "2026-12-01",
+      tag: "improvement",
+      title: "Heidi for organisations has its own path",
+      summary:
+        "“For organisations” is now in the top bar and in the menu, with each sector listed. Each sector shows its module: the situations, the lines people will hear, the words in them, and how far it has come.",
+      items: [
+        "Care homes have 14 situations of their own; the other sectors practise with everyday situations for now, and the page says so.",
+        "Recordings by real voices come once the lines have been read by native speakers.",
+      ],
+    },
+    {
+      date: "2026-12-01",
       tag: "fix",
       title: "Your browser's language is read correctly",
       summary:
@@ -955,6 +988,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "The languages, their names and this choice now come from the shared language package of the bitbaum products.",
         "Nothing else changes: the same seven languages, the same names and order, and a language you chose stays chosen.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "fix",
+      title: "What Heidi cannot check, it says",
+      summary:
+        "A Zurich German line is now checked as strictly as the course's own lines. What can be corrected for certain is corrected; a doubtful line is asked for once more; words the course does not know are named under the line.",
+      items: [
+        "Seen on 1 December: “vague” became «räumlich» (spatial), and the check reported nothing.",
+        "On a doubtful translation Heidi asks once about meaning and names a word that says something else.",
       ],
     },
     {

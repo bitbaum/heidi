@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, sectorLocale } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, HOW_IT_STARTS, SECTOR_PAGE, SECTORS, sectorLocale } from "@/lib/config/sectors";
+import { moduleOf } from "@/lib/domain/situations/module";
+import { sceneById } from "@/lib/situations/display";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { OtherLanguage } from "../_components/shared/other-language";
@@ -192,6 +194,16 @@ export default async function OrganisationsPage({
                   {sector.name[lang]}
                 </h2>
                 <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{sector.moment[lang]}</p>
+                {(() => {
+                  // The module at a glance (`domain/situations/module.ts`): what exists, never what is planned.
+                  const scenes = sector.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
+                  const m = moduleOf(sector.id, scenes, []).status;
+                  return (
+                    <p className="mt-3 font-mono text-caption text-fg-muted" data-module-glance>
+                      {m.situations} {SECTOR_PAGE.statusSituations[lang]} · {m.lines} {SECTOR_PAGE.statusLines[lang]} · {m.own} {SECTOR_PAGE.statusOwn[lang]}
+                    </p>
+                  );
+                })()}
                 <Link
                   href={`${base}/${sector.id}`}
                   className="mt-4 inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"

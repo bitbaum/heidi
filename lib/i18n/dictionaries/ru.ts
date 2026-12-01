@@ -290,6 +290,10 @@ export const ru: Dictionary = {
     buildClose: "Показать фразу",
     flagged: "Не цюрихский:",
     checkedNote: "Чужих диалектных форм не найдено",
+    /** Under a dialect line whose words the course could not vouch for, after one more try. */
+    unvouched: "Этих слов курс пока не знает, лучше уточнить: {words}",
+    /** A word whose meaning differs from the source, found by asking once. */
+    slip: "«{word}» скорее значит «{means}», а в тексте «{meant}».",
     weakFallback: "Все модели получше были заняты, ответила более слабая резервная модель. Проверь ответ перед отправкой или спроси ещё раз чуть позже.",
     checkedFlagged: "Не всё на цюрихском — отмечено",
     notSendable: "Не точно цюрихский — не отправляй так",
