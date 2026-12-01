@@ -46,8 +46,11 @@ export function ModelSheet({
   onClear,
   onClose,
   modelsHref,
+  passHref,
 }: {
   t: Dictionary["model"];
+  /** `/pass`: the third way, a pass, shown beside the free models and the reader's own key. */
+  passHref?: string;
   /** `/models`, where the free models are compared on what they actually did. */
   modelsHref?: string;
   current: ByokConfig | null;
@@ -71,6 +74,21 @@ export function ModelSheet({
     };
   }, []);
   const prefs = useChatPrefs();
+  // Whether this reader already holds a pass, so the sheet says so instead of offering one.
+  const [hasPass, setHasPass] = useState(false);
+  useEffect(() => {
+    if (!passHref) return;
+    let gone = false;
+    fetch("/api/pay/state")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { pass?: unknown } | null) => {
+        if (!gone && body?.pass === true) setHasPass(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, [passHref]);
 
   return (
     <Sheet
@@ -85,6 +103,7 @@ export function ModelSheet({
       freePick={prefs.model}
       onFreePick={(model) => setChatPrefs({ model })}
       compareHref={modelsHref}
+      plan={passHref ? { href: passHref, active: hasPass } : undefined}
       format={shortModel}
       labels={{
         title: t.connectTitle,
@@ -115,6 +134,10 @@ export function ModelSheet({
         safetyBody: t.safetyBody,
         whyTitle: t.whyTitle,
         whyBody: t.whyBody,
+        planTitle: t.planTitle,
+        planBody: t.planBody,
+        planAction: t.planAction,
+        planActive: t.planActive,
       }}
     />
   );

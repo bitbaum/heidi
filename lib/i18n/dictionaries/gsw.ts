@@ -445,6 +445,11 @@ export const gsw: Dictionary = {
     pickHint: "Dis gwählte Modell wird zerscht gfröget. Isch es nöd erreichbar, antwortet s nächscht.",
     compare: "Weli Modell sind guet?",
     answeredBy: "Zletscht gantwortet:",
+    /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
+    planTitle: "Pass",
+    planBody: "Mit emene Pass chasch du Heidi im Chat drüümal so vill fröge, und Heidi antwortet mit emene stärchere Sprachmodell, wänn eis verfüegbar isch. Alles anderi bliibt gliich, mit oder ohni Pass.",
+    planAction: "Pass hole",
+    planActive: "Du häsch en Pass: Es stärchers Modell antwortet dir, wänn eis verfüegbar isch.",
     page: {
       title: "Modell",
       reliable: "Antwortet",

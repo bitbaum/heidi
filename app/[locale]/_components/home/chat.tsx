@@ -192,6 +192,7 @@ export function Chat({
         {modelSheet.open && (
           <ModelSheet
             t={dict.model}
+            passHref={href(locale, "pass")}
             current={byok.config}
             onSave={byok.save}
             onClear={byok.clear}
