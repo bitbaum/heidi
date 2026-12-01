@@ -4,7 +4,7 @@ import { shareTarget } from "./share-target";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChatApp, type ChatAppHandle } from "@bitbaum/chatkit/react";
+import { ChatApp, ThreadDivider, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
@@ -12,6 +12,7 @@ import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../byok/use-byok";
 import { useChatPrefs } from "./chat-prefs";
+import type { Intent } from "@/lib/domain/chat/intent";
 import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
@@ -60,6 +61,15 @@ import { useAdoptOffer, useDraftHandoff } from "./use-earlier-writing";
  *     tap, as the model's own suggested replies do: the footer through
  *     `renderFooter`'s `send`, the word pick through the handle.
  */
+/**
+ * Which switch the reader's message at `index` went with: Heidi's answer to
+ * it says (`Answer.sentIn`). Null while unanswered, and on old rows.
+ */
+function modeAt(messages: readonly { role: string }[], index: number): Intent | null {
+  const next = messages[index + 1] as (HeidiMessage & { role: string }) | undefined;
+  return next?.role === "assistant" ? (decodeAnswer(next.answer)?.sentIn ?? null) : null;
+}
+
 export function ChatWorkspace({
   locale,
   dict,
@@ -83,6 +93,7 @@ export function ChatWorkspace({
   const router = useRouter();
   const byok = useByok();
   const speakArrival = useSpeakArrival();
+  const modeName = (mode: Intent) => (mode === "translate" ? t.intentTranslate : t.intentTalk);
   useKeyboardViewport({ pin: true });
 
   const store = useMemo(() => (signedIn ? serverStore() : deviceStore()), [signedIn]);
@@ -212,6 +223,22 @@ export function ChatWorkspace({
           tools: <PasteButton label={t.paste} value={draft} onPaste={setDraft} />,
         }}
         thread={{
+          // Where the reader switched between Translate and Talk (the dock
+          // and the home card draw the same in `Transcript`).
+          renderBefore: (m, { index, messages }) => {
+            const now = m.role === "user" ? modeAt(messages, index) : null;
+            let before = index - 1;
+            while (before >= 0 && messages[before]?.role !== "user") before--;
+            const then = before >= 0 ? modeAt(messages, before) : null;
+            return now && then && now !== then ? <ThreadDivider label={t.modeFrom.replace("{mode}", modeName(now))} /> : null;
+          },
+          // Flipped since the last message: said at once, before anything is sent.
+          after: (messages) => {
+            let last = messages.length - 1;
+            while (last >= 0 && messages[last]?.role !== "user") last--;
+            const was = last >= 0 ? modeAt(messages, last) : null;
+            return was && was !== prefs.intent ? <ThreadDivider label={t.modeFrom.replace("{mode}", modeName(prefs.intent))} /> : null;
+          },
           // The explanation and a link to Heidi, from the person's own phone (`shareTarget`).
           share: shareTarget(locale),
           renderFooter: (message, { send }) => {
