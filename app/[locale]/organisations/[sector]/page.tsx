@@ -54,13 +54,13 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
   const p = SECTOR_PAGE;
   const base = href(locale, "organisations");
   const scenes = sector.scenes.map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
-  const module = moduleOf(sector.id, scenes, DISPLAY.vocabulary);
+  const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary);
   const status = [
-    { label: p.statusSituations[lang], value: module.status.situations },
-    { label: p.statusOwn[lang], value: module.status.own },
-    { label: p.statusLines[lang], value: module.status.lines },
-    { label: p.statusReviewed[lang], value: module.status.reviewed },
-    { label: p.statusRecorded[lang], value: module.status.recorded },
+    { label: p.statusSituations[lang], value: mod.status.situations },
+    { label: p.statusOwn[lang], value: mod.status.own },
+    { label: p.statusLines[lang], value: mod.status.lines },
+    { label: p.statusReviewed[lang], value: mod.status.reviewed },
+    { label: p.statusRecorded[lang], value: mod.status.recorded },
   ];
 
   return (
@@ -117,8 +117,8 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
             ))}
           </dl>
           <div className="mt-6 flex max-w-measure flex-col gap-2 text-base leading-relaxed text-fg-secondary">
-            {module.status.own < module.status.situations && <p className="m-0">{p.ownNext[lang]}</p>}
-            {module.status.recorded === 0 && <p className="m-0">{p.recordedNext[lang]}</p>}
+            {mod.status.own < mod.status.situations && <p className="m-0">{p.ownNext[lang]}</p>}
+            {mod.status.recorded === 0 && <p className="m-0">{p.recordedNext[lang]}</p>}
           </div>
         </Section>
 
@@ -146,18 +146,18 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
         <Section>
           <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.sampleTitle[lang]}</h2>
           <ul className="m-0 mt-6 flex max-w-measure list-none flex-col gap-4 p-0" data-module-sample>
-            {module.sample.map((line) => (
+            {mod.sample.map((line) => (
               <li key={line.target} className="min-w-0 border-l-2 border-border-subtle pl-4">
                 <p lang={DISPLAY.tag} className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">«{line.target}»</p>
                 <p lang={DISPLAY.bridgeTag} className="m-0 mt-1 text-base text-fg-secondary">{line.bridge}</p>
               </li>
             ))}
           </ul>
-          {module.words.length > 0 && (
+          {mod.words.length > 0 && (
             <>
               <h3 className="kicker mt-10">{p.wordsTitle[lang]}</h3>
               <ul className="m-0 mt-3 grid grid-cols-safe list-none gap-x-6 gap-y-2 p-0 sm:grid-cols-2 lg:grid-cols-3" data-module-words>
-                {module.words.map((word) => (
+                {mod.words.map((word) => (
                   <li key={word.target} className="min-w-0">
                     <Link href={`${href(locale, "vocabulary")}/${wordPath(word.target)}`} prefetch={false} className="inline-flex min-h-11 items-baseline gap-2 text-base">
                       <span lang={DISPLAY.tag} className="font-semibold text-fg-primary underline underline-offset-4">{word.target}</span>
