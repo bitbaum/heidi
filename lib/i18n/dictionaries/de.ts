@@ -2756,8 +2756,28 @@ export const de = {
         title: "Arbeitgeber mit internationalen Teams",
         lead: "Die Sitzung läuft auf Englisch. Sobald sie informell wird, kippt sie in den Dialekt — und informell ist der Moment, in dem entschieden wird.",
       },
+      schools: {
+        title: "Schulen und Kindergärten",
+        lead: "Der Kindergarten im Kanton Zürich wird auf Mundart geführt. Eltern treffen die Schule an vier Türen: beim Abholen, am Elternabend, am Telefon und auf dem Spielplatz.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Abholen im Kindergarten",
+        scene: "Wie der Tag war, die Tränen am Morgen, der Waldtag morgen und was mitkommt. Zwei Minuten an der Tür, und der nächste Elternteil wartet.",
+      },
+      "parents-evening": {
+        title: "Am Elternabend",
+        scene: "Die Lehrerin, die Hausaufgaben, das Klassenlager und was es kostet, wie man die Schule erreicht. Zwanzig Eltern auf einmal, niemand verlangsamt für einen.",
+      },
+      "sick-call": {
+        title: "Das Kind krank melden",
+        scene: "Wie lange, die Hausaufgaben, eine Prüfung am Freitag, die Schulreise, wann es ein Arztzeugnis braucht. Ein Anruf um Viertel vor acht.",
+      },
+      "playground": {
+        title: "Auf dem Spielplatz",
+        scene: "Wessen Kind wessen ist, seit wann man hier wohnt, eine Einladung für den Mittwochnachmittag, eine vergessene Jacke. So hört eine Familie auf, neu zu sein.",
+      },
       "team-meeting": {
         title: "Die Teamsitzung",
         scene: "Wer was übernimmt, bis wann, ein höflicher Einwand und das Protokoll. Die Sitzung beginnt auf Hochdeutsch und kippt in den Dialekt, sobald es zählt.",

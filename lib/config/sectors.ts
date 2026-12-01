@@ -197,7 +197,8 @@ export const SECTORS: readonly Sector[] = [
       },
       source: "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2011/11/311_unterrichtssprache.html",
     },
-    scenes: ["school-parents", "appointment", "small-talk", "municipality"],
+    // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
+    scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
     pilot: {
       de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und dich, was sie verstanden haben und was gefehlt hat.",
       en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",

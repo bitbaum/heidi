@@ -2543,8 +2543,28 @@ export const it: Dictionary = {
         title: "Datori di lavoro con team internazionali",
         lead: "La riunione si tiene in inglese. Appena diventa informale passa al dialetto, ed è nell’informale che si decide.",
       },
+      schools: {
+        title: "Scuole e scuole dell’infanzia",
+        lead: "Nel canton Zurigo la scuola dell’infanzia si svolge in dialetto. I genitori incontrano la scuola a quattro porte: all’uscita, alla serata dei genitori, al telefono e al parco giochi.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Ritirare il bambino all’asilo",
+        scene: "Com’è andata la giornata, le lacrime del mattino, la giornata nel bosco di domani e cosa portare. Due minuti alla porta, e il genitore dopo aspetta.",
+      },
+      "parents-evening": {
+        title: "Alla serata dei genitori",
+        scene: "La maestra, i compiti, il campo scolastico e quanto costa, come raggiungere la scuola. Venti genitori insieme, nessuno rallenta per uno.",
+      },
+      "sick-call": {
+        title: "Annunciare un figlio malato",
+        scene: "Per quanto tempo, i compiti, una verifica venerdì, la gita scolastica, quando serve un certificato medico. Una chiamata alle otto meno un quarto.",
+      },
+      "playground": {
+        title: "Al parco giochi",
+        scene: "Di chi è quale bambino, da quando si abita qui, un invito per il mercoledì pomeriggio, una giacca dimenticata. Così una famiglia smette di essere nuova.",
+      },
       "team-meeting": {
         title: "La riunione di team",
         scene: "Chi si occupa di cosa, entro quando, un’obiezione cortese e il verbale. La riunione comincia in tedesco standard e passa al dialetto appena conta.",

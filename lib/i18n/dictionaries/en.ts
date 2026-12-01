@@ -2540,8 +2540,28 @@ export const en: Dictionary = {
         title: "Employers with international teams",
         lead: "The meeting runs in English. As soon as it turns informal it slides into dialect, and informal is the moment decisions are made.",
       },
+      schools: {
+        title: "Schools and kindergartens",
+        lead: "Kindergarten in the canton of Zurich is held in dialect. Parents meet the school at four doors: pickup, the parents’ evening, the phone and the playground.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Picking up from kindergarten",
+        scene: "How the day was, the tears in the morning, tomorrow’s day in the woods and what to pack. Two minutes at the door, and the next parent is waiting.",
+      },
+      "parents-evening": {
+        title: "At the parents’ evening",
+        scene: "The teacher, homework, the class camp and what it costs, how to reach the school. Twenty parents at once, and nobody slows down for one.",
+      },
+      "sick-call": {
+        title: "Calling in a sick child",
+        scene: "How long, the homework, a test on Friday, the school trip, when a doctor’s note is needed. A call at a quarter to eight.",
+      },
+      "playground": {
+        title: "At the playground",
+        scene: "Whose child is whose, how long you have lived here, an invitation for Wednesday afternoon, a forgotten jacket. How a family stops being new.",
+      },
       "team-meeting": {
         title: "The team meeting",
         scene: "Who takes what, by when, a polite objection, and the minutes. The meeting starts in Standard German and slides into dialect as soon as it matters.",

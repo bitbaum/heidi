@@ -392,7 +392,7 @@ describe("the end of a sitting", () => {
   test("counts words met and scenes started against what the course holds", () => {
     const catalog = catalogOf(PACK_ITEMS);
     assert.ok(catalog.words.length > 100);
-    assert.equal(catalog.scenes.length, 45);
+    assert.equal(catalog.scenes.length, 49);
     assert.deepEqual(courseProgress(EMPTY_MODEL, catalog).words, { n: 0, total: catalog.words.length });
     let model = EMPTY_MODEL;
     for (const item of APERO.slice(0, 30)) model = observe(model, item, "right");

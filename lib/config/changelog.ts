@@ -43,8 +43,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "feature",
-      title: "Eigene Situationen fürs Spital und fürs Büro",
-      summary: "Acht neue Situationen mit 160 Sätzen. Spital: die Notaufnahme, der Eintritt, der Austritt, das Gespräch unter Kolleginnen. Büro: die Teamsitzung, die Kaffeepause, das Telefon, das Mitarbeitergespräch. Noch nicht von Muttersprachlern gelesen, und die Seiten sagen das.",
+      title: "Eigene Situationen für Spital, Büro und Schule",
+      summary: "Zwölf neue Situationen mit 240 Sätzen. Spital: Notaufnahme, Eintritt, Austritt, unter Kolleginnen. Büro: Teamsitzung, Kaffeepause, Telefon, Mitarbeitergespräch. Schule: Abholen im Kindergarten, Elternabend, Kind krank melden, Spielplatz. Noch nicht von Muttersprachlern gelesen, und die Seiten sagen das.",
       items: [
         "Jedes Wort, das der Kurs noch nicht hatte, ist im Schweizerischen Idiotikon nachgeschlagen.",
         "«Für die Arbeit in der Pflege» heisst jetzt «in Pflege und Spital» und öffnet beide.",
@@ -981,8 +981,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "feature",
-      title: "Situations of their own for hospitals and offices",
-      summary: "Eight new situations with 160 lines. Hospital: the emergency department, admission, going home, talk between colleagues. Office: the team meeting, the coffee break, the phone, the yearly review. Not yet read by native speakers, and the pages say so.",
+      title: "Situations of their own for hospitals, offices and schools",
+      summary: "Twelve new situations with 240 lines. Hospital: emergency, admission, going home, between colleagues. Office: team meeting, coffee break, phone, yearly review. School: kindergarten pickup, parents\u2019 evening, calling in sick, the playground. Not yet read by native speakers, and the pages say so.",
       items: [
         "Every word the course did not have before was looked up in the Swiss German dictionary, the Idiotikon.",
         "“For work in care” now reads “in care or a hospital” and opens both.",

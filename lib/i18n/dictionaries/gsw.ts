@@ -2563,8 +2563,28 @@ export const gsw: Dictionary = {
         title: "Arbetgeber mit internationale Teams",
         lead: "D Sitzig lauft uf Änglisch. Sobald si locker wird, chippt si in Dialäkt, und locker isch de Momänt, wo entschiede wird.",
       },
+      schools: {
+        title: "Schuele und Chindsgi",
+        lead: "De Chindsgi im Kanton Züri isch uf Mundart. Elteren träffed d Schuel a vier Türe: bim Abhole, am Elteraabig, am Telefon und uf em Spielplatz.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Abhole im Chindsgi",
+        scene: "Wie de Tag gsi isch, s Gränne am Morge, de Waldtag morn und was mues mit. Zwei Minute a de Tür, und di nöchschte Elteren warted.",
+      },
+      "parents-evening": {
+        title: "Am Elteraabig",
+        scene: "D Lehrerin, d Ufzgi, s Klasselager und was es choschtet, wie mer d Schuel erreicht. Zwänzg Elteren uf eimal, und niemer redt für eine langsamer.",
+      },
+      "sick-call": {
+        title: "S Chind chrank mälde",
+        scene: "Wie lang, d Ufzgi, e Prüefig am Friitig, d Schuelreis, wänn s es Zügnis bruucht. En Aaruef am viertel vor achti.",
+      },
+      "playground": {
+        title: "Uf em Spielplatz",
+        scene: "Wäm sis Chind welches isch, sit wänn mer da wohnt, e Iiladig für de Mittwuchnamittag, e vergässni Jagge. So hört e Familie uf, nöi z si.",
+      },
       "team-meeting": {
         title: "D Teamsitzig",
         scene: "Wer was übernimmt, bis wänn, en höfliche Iiwand und s Protokoll. D Sitzig fangt uf Hochdütsch aa und chippt in Dialäkt, sobald s zellt.",

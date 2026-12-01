@@ -2559,8 +2559,28 @@ export const rm: Dictionary = {
         title: "Patruns cun teams internaziunals",
         lead: "La sesida decurra per englais. Uschespert ch’ella daventa informala, mida ella en dialect, e l’informal è il mument da decider.",
       },
+      schools: {
+        title: "Scolas e scolinas",
+        lead: "En il chantun Turitg vegn la scolina tegnida en dialect. Ils geniturs inscuntran la scola a quatter portas: tar il prender, a la saira da geniturs, al telefon ed a la plazza da gieu.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Prender l’uffant a la scolina",
+        scene: "Co ch’il di è stà, las larmas la damaun, il di en il guaud damaun e tge prender cun sai. Duas minutas a la porta, e l’proxim genitur spetga.",
+      },
+      "parents-evening": {
+        title: "A la saira da geniturs",
+        scene: "La scolasta, ils pensums, il champ da classa e quant ch’el custa, co cuntanscher la scola. Ventg geniturs ensemen, nagin na va pli plaun per in.",
+      },
+      "sick-call": {
+        title: "Annunziar in uffant malsaun",
+        scene: "Quant ditg, ils pensums, in test venderdi, la viadi da scola, cura ch’i dovra in attest. In clom a las otg main in quart.",
+      },
+      "playground": {
+        title: "Sin la plazza da gieu",
+        scene: "Da tgi che tge uffant è, dapi cura ch’ins abita qua, in’invitaziun per la mesemna suentermezdi, ina giacca emblidada. Uschia chala ina famiglia dad esser nova.",
+      },
       "team-meeting": {
         title: "La sesida dal team",
         scene: "Tgi che surpiglia tge, fin cura, ina protesta curtaschaivla ed il protocol. La sesida cumenza per tudestg da scrittira e mida en dialect uschespert ch’i quinta.",

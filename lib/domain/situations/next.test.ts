@@ -98,7 +98,7 @@ describe("the list of situations", () => {
       "at-work", "small-talk", "apero", "indirect-no", "team-meeting", "coffee-break", "office-phone", "review-talk",
     ]);
     assert.ok(list.filter((l) => l.group === "near").every((l) => l.domain === "everyday"));
-    assert.deepEqual(list.filter((l) => l.group === "rest").map((l) => l.domain), [...Array(14).fill("care"), ...Array(4).fill("hospitals")]);
+    assert.deepEqual(list.filter((l) => l.group === "rest").map((l) => l.domain), [...Array(14).fill("care"), ...Array(4).fill("hospitals"), ...Array(4).fill("schools")]);
     assert.equal(list[0]!.state, "started");
     assert.deepEqual(list.filter((l) => l.next).map((l) => [l.scene, l.next]), [["at-work", "started"]]);
   });

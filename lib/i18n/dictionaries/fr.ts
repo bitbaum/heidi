@@ -2543,8 +2543,28 @@ export const fr: Dictionary = {
         title: "Employeurs aux équipes internationales",
         lead: "La réunion se tient en anglais. Dès qu’elle devient informelle, elle bascule en dialecte, et c’est dans l’informel que l’on décide.",
       },
+      schools: {
+        title: "Écoles et jardins d’enfants",
+        lead: "Dans le canton de Zurich, le jardin d’enfants se fait en dialecte. Les parents rencontrent l’école à quatre portes : la sortie, la réunion de parents, le téléphone et la place de jeux.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Chercher l’enfant au jardin d’enfants",
+        scene: "Comment s’est passée la journée, les larmes du matin, la sortie en forêt de demain et quoi emporter. Deux minutes à la porte, et le parent suivant attend.",
+      },
+      "parents-evening": {
+        title: "À la réunion de parents",
+        scene: "L’enseignante, les devoirs, le camp de classe et son prix, comment joindre l’école. Vingt parents à la fois, personne ne ralentit pour un seul.",
+      },
+      "sick-call": {
+        title: "Annoncer un enfant malade",
+        scene: "Combien de temps, les devoirs, un examen vendredi, la course d’école, quand il faut un certificat. Un appel à huit heures moins le quart.",
+      },
+      "playground": {
+        title: "À la place de jeux",
+        scene: "Quel enfant est à qui, depuis quand on habite ici, une invitation pour le mercredi après-midi, une veste oubliée. C’est ainsi qu’une famille cesse d’être nouvelle.",
+      },
       "team-meeting": {
         title: "La réunion d’équipe",
         scene: "Qui prend quoi, pour quand, une objection polie et le procès-verbal. La réunion commence en allemand standard et bascule en dialecte dès que ça compte.",
