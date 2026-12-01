@@ -2,7 +2,8 @@ import { NO_HISTORY } from "../domain/practice/history.ts";
 import { NO_MEMORY } from "../domain/practice/memory.ts";
 import { EMPTY_MODEL } from "../domain/practice/model.ts";
 import { recordAnswer, type Answer } from "../domain/practice/record.ts";
-import { historyStore, memoryStore, modelStore } from "./practice-stores.ts";
+import { NO_STATS } from "../domain/practice/stats.ts";
+import { historyStore, memoryStore, modelStore, statsStore } from "./practice-stores.ts";
 import { recordPractice } from "./streak-store.ts";
 
 /**
@@ -20,7 +21,12 @@ export function commitAnswer(
   siblings: readonly { id: string; kind: Answer["item"]["kind"] }[] = [],
 ): void {
   const recorded = recordAnswer(
-    { history: historyStore.read() ?? NO_HISTORY, model: modelStore.read() ?? EMPTY_MODEL, memory: memoryStore.read() ?? NO_MEMORY },
+    {
+      history: historyStore.read() ?? NO_HISTORY,
+      model: modelStore.read() ?? EMPTY_MODEL,
+      memory: memoryStore.read() ?? NO_MEMORY,
+      stats: statsStore.read() ?? NO_STATS,
+    },
     answer,
     now,
     siblings,
@@ -28,5 +34,6 @@ export function commitAnswer(
   if (recorded.history) historyStore.write(recorded.history);
   if (recorded.model) modelStore.write(recorded.model);
   if (recorded.memory) memoryStore.write(recorded.memory);
+  if (recorded.stats) statsStore.write(recorded.stats);
   if (recorded.practised) recordPractice(now);
 }
