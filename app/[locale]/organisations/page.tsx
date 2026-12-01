@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { DecisionFaq } from "../_components/organisations/decision-faq";
 import { DATA_BOUNDARY, HOW_IT_STARTS, SECTOR_PAGE, SECTORS, sectorLocale } from "@/lib/config/sectors";
 import { moduleOf } from "@/lib/domain/situations/module";
 import { sceneById } from "@/lib/situations/display";
@@ -238,6 +239,10 @@ export default async function OrganisationsPage({
             from the home page, where it came between a learner and the
             exercises. This is the page that argues it. */}
         <ProblemsSection locale={locale} dict={dict} scales={["society"]} />
+
+        <section className="mt-14 border-t border-border-subtle pt-10">
+          <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
+        </section>
 
         <section aria-labelledby="start" className="mt-14 border-t border-border-subtle pt-10">
           <h2

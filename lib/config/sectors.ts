@@ -72,6 +72,12 @@ export type Sector = {
   /** A verifiable fact, where one exists. Not every sector has one. */
   fact?: { text: Copy; source: string };
   /**
+   * A screen recording of the real app doing this sector's work, where one
+   * exists: a file in `public/videos`, recorded from the live site with a
+   * script, never staged. `caption` says when and how it was made.
+   */
+  video?: { src: string; poster: string; caption: Copy };
+  /**
    * A page on this site where the offer above can be READ before anybody
    * talks to us. A route segment below the locale, or absent.
    *
@@ -127,7 +133,7 @@ export const SECTORS: readonly Sector[] = [
      * minutes, which is a better argument than any sentence here could be.
      */
     offer: {
-      de: `Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu ${CARE.length} Szenen aus dem Heimalltag — von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht — mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Deine eigenen Leute können sie gegenlesen. Lies sie, bevor du mit uns redest.`,
+      de: `Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu ${CARE.length} Szenen aus dem Heimalltag — von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht — mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Ihre eigenen Leute können sie gegenlesen. Lesen Sie sie, bevor Sie mit uns reden.`,
       en: `Heidi translates and explains dialect — on a phone, in the corridor, in seconds. Plus ${CARE.length} scenes from a care home — from the handover through the medication round to the night round — ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
     },
     proof: {
@@ -135,13 +141,21 @@ export const SECTORS: readonly Sector[] = [
       label: { de: "Die Pflege-Szenen ansehen", en: "Read the care scenes" },
     },
     unknown: {
-      de: "Wir wissen nicht, ob dein Personal in diesem Moment ein Handy in der Hand haben darf. Das entscheidet alles am Ablauf.",
+      de: "Wir wissen nicht, ob Ihr Personal in diesem Moment ein Handy in der Hand haben darf. Das entscheidet alles am Ablauf.",
       en: "We do not know whether your staff may hold a phone at that moment. That decides everything about how this would work.",
     },
     // Every care scene of the pack, as it grows: a new one appears here by itself.
     scenes: CARE.map((scene) => scene.id),
+    video: {
+      src: "/videos/care-shift.mp4",
+      poster: "/videos/care-shift.jpg",
+      caption: {
+        de: "Aufgenommen am 1. Dezember 2026 auf heidi.orangecat.ch, auf einem Handy-Bildschirm, 1,5-fach beschleunigt, ohne Ton: die Übergabe üben, dann eine Nachricht einer Kollegin in den Chat einfügen und verstehen.",
+        en: "Recorded on 1 December 2026 on heidi.orangecat.ch, on a phone-sized screen, sped up 1.5 times, no sound: practising the handover, then pasting a colleague's message into the chat and understanding it.",
+      },
+    },
     pilot: {
-      de: "Vier Wochen, eine Abteilung, bis zu zehn Mitarbeitende, kostenlos. Wer bei euch Zürichdeutsch spricht, liest die Pflege-Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende siehst du, mit dem Einverständnis jeder Person, welche Situationen sitzen, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
+      de: "Vier Wochen, eine Abteilung, bis zu zehn Mitarbeitende, kostenlos. Wer bei Ihnen Zürichdeutsch spricht, liest die Pflege-Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende sehen Sie, mit dem Einverständnis jeder Person, welche Situationen sitzen, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
       en: "Four weeks, one ward, up to ten staff, free. Whoever on your team speaks Zurich German checks the care lines, and we correct what is wrong. At the end you see, with each person's consent, which situations they are sure in, and we ask together whether it helped on the floor.",
     },
   },
@@ -161,13 +175,13 @@ export const SECTORS: readonly Sector[] = [
       en: "Understanding first: what was said, immediately and re-readable. Not a substitute for professional interpreting — the case before that, which today is covered by nothing.",
     },
     unknown: {
-      de: "Ob so etwas in deinem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist deine Frage, nicht unsere.",
+      de: "Ob so etwas in Ihrem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist Ihre Frage, nicht unsere.",
       en: "Whether this is permissible in your setting at all, before it could be useful. That is your question, not ours.",
     },
     // Its own four first (`gsw-zh-hospital.ts`), then what it shares with care and everyday life.
     scenes: ["emergency", "admission", "discharge", "shift-colleagues", "pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "pharmacy"],
     pilot: {
-      de: "Vier Wochen mit einem Team, das freiwillig mitmacht, kostenlos. Zuerst nur zum Üben, ausserhalb des Patientenkontakts, bis geklärt ist, was in deinem Setting zulässig ist. Dann fragen wir, welche Momente auf der Station fehlen.",
+      de: "Vier Wochen mit einem Team, das freiwillig mitmacht, kostenlos. Zuerst nur zum Üben, ausserhalb des Patientenkontakts, bis geklärt ist, was in Ihrem Setting zulässig ist. Dann fragen wir, welche Momente auf der Station fehlen.",
       en: "Four weeks with a team that volunteers, free. Practice only at first, away from patient contact, until it is clear what is permissible in your setting. Then we ask which moments on the ward are missing.",
     },
   },
@@ -200,7 +214,7 @@ export const SECTORS: readonly Sector[] = [
     // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
     scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
     pilot: {
-      de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und dich, was sie verstanden haben und was gefehlt hat.",
+      de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und Sie, was sie verstanden haben und was gefehlt hat.",
       en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",
     },
   },
@@ -208,11 +222,11 @@ export const SECTORS: readonly Sector[] = [
     id: "languageSchools",
     name: { de: "Sprachschulen", en: "Language schools" },
     moment: {
-      de: "Deine Kursteilnehmerin besteht B2 und versteht am Mittagstisch trotzdem nichts. Sie glaubt, das liege an ihr.",
+      de: "Ihre Kursteilnehmerin besteht B2 und versteht am Mittagstisch trotzdem nichts. Sie glaubt, das liege an ihr.",
       en: "Your student passes B2 and still understands nothing at the lunch table. She concludes it is her fault.",
     },
     stake: {
-      de: "Es liegt nicht an ihr und nicht an deinem Unterricht — sie hat die andere Sprache gelernt. Aber erklärt hat es ihr niemand, und der Frust landet bei dir.",
+      de: "Es liegt nicht an ihr und nicht an Ihrem Unterricht — sie hat die andere Sprache gelernt. Aber erklärt hat es ihr niemand, und der Frust landet bei Ihnen.",
       en: "It is not her fault and not your teaching — she learned the other language. But nobody told her that, and the disappointment lands with you.",
     },
     offer: {
@@ -220,12 +234,12 @@ export const SECTORS: readonly Sector[] = [
       en: "The dialect half no Standard German course covers, as a complement rather than a competitor. We do not teach Standard German and do not intend to.",
     },
     unknown: {
-      de: "Ob du so etwas lieber weiterverkaufst oder empfiehlst. Das ändert das ganze Modell.",
+      de: "Ob Sie so etwas lieber weiterverkaufen oder empfehlen. Das ändert das ganze Modell.",
       en: "Whether you would rather resell this or recommend it. That changes the entire model.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
     pilot: {
-      de: "Eine Klasse probiert Heidi vier Wochen neben deinem Kurs, kostenlos. Danach entscheidest du, ob du es empfiehlst, anbietest oder lässt, und wir wissen, was deinen Leuten gefehlt hat.",
+      de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
     },
   },
@@ -249,25 +263,25 @@ export const SECTORS: readonly Sector[] = [
       en: "Relocation services for professionals",
     },
     moment: {
-      de: "Du holst eine Oberärztin aus Heidelberg an ein Zürcher Spital: Bewilligung, Anmeldung, Schulplatz, Versicherung. Alles läuft. Was als Erstes bricht, ist die Visite auf der Abteilung — und das Gespräch mit der Hauswartin am Abend.",
+      de: "Sie holen eine Oberärztin aus Heidelberg an ein Zürcher Spital: Bewilligung, Anmeldung, Schulplatz, Versicherung. Alles läuft. Was als Erstes bricht, ist die Visite auf der Abteilung — und das Gespräch mit der Hauswartin am Abend.",
       en: "You bring a consultant from Heidelberg to a Zurich hospital: permit, registration, a school place, insurance. All of it runs. The first thing that breaks is the ward round — and the conversation with the caretaker that evening.",
     },
     stake: {
-      de: "Dein Leistungskatalog endet genau dort, wo das eigentliche Problem beginnt — und du hast den Menschen im Moment der höchsten Aufmerksamkeit. Wer nach acht Wochen wieder geht, geht selten wegen der Wohnung.",
+      de: "Ihr Leistungskatalog endet genau dort, wo das eigentliche Problem beginnt — und Sie haben den Menschen im Moment der höchsten Aufmerksamkeit. Wer nach acht Wochen wieder geht, geht selten wegen der Wohnung.",
       en: "Your service catalogue ends exactly where the real problem starts — and you have the person at the moment of highest attention. Somebody who leaves after eight weeks rarely leaves over the flat.",
     },
     offer: {
-      de: "Etwas, das du am ersten Tag mitgeben kannst und das in Woche drei noch benutzt wird. Kein Kurstermin, den eine Assistenzärztin im Schichtbetrieb ohnehin absagt — sondern eine echte Nachricht, erklärt, auf dem Handy, in Sekunden.",
+      de: "Etwas, das Sie am ersten Tag mitgeben können und das in Woche drei noch benutzt wird. Kein Kurstermin, den eine Assistenzärztin im Schichtbetrieb ohnehin absagt — sondern eine echte Nachricht, erklärt, auf dem Handy, in Sekunden.",
       en: "Something you can hand over on day one that is still in use in week three. Not a course slot a junior doctor on shifts will cancel anyway — a real message, explained, on a phone, in seconds.",
     },
     unknown: {
-      de: "Was du heute stattdessen mitgibst, und ob Sprache bei dir überhaupt im Mandat steht oder beim Arbeitgeber liegt. Wenn das heute funktioniert, ist diese Seite falsch.",
+      de: "Was Sie heute stattdessen mitgeben, und ob Sprache bei Ihnen überhaupt im Mandat steht oder beim Arbeitgeber liegt. Wenn das heute funktioniert, ist diese Seite falsch.",
       en: "What you hand over instead today — and whether language is in your mandate at all or sits with the employer. If that works today, this page is wrong.",
     },
     // Its own four first (`gsw-zh-moving.ts`), then what it shares with everyday life.
     scenes: ["apartment-viewing", "apartment-handover", "health-insurance", "new-doctor", "municipality", "neighbours", "laundry-room", "bank", "tram"],
     pilot: {
-      de: "Die nächsten fünf Fachkräfte, die du begleitest, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
+      de: "Die nächsten fünf Fachkräfte, die Sie begleiten, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
       en: "The next five professionals you place get Heidi on day one, free. After three weeks we ask them whether they still use it, and for what.",
     },
   },
@@ -283,7 +297,7 @@ export const SECTORS: readonly Sector[] = [
       en: "Somebody who cannot follow that part is present without taking part. That is a question of promotion and retention, not of wellbeing.",
     },
     offer: {
-      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt deine Leute sonst aus dem Gespräch.",
+      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch.",
       en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation.",
     },
     unknown: {
@@ -293,7 +307,7 @@ export const SECTORS: readonly Sector[] = [
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
     pilot: {
-      de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und dich, ob es sich im Team bemerkbar macht.",
+      de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und Sie, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",
     },
   },
@@ -345,23 +359,23 @@ export function sectorLocale(locale: string): SectorLocale {
  */
 export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
   {
-    step: { de: "Du schreibst, wir antworten mit Fragen", en: "You write, we answer with questions" },
+    step: { de: "Sie schreiben, wir antworten mit Fragen", en: "You write, we answer with questions" },
     detail: {
       de: "Kein Verkaufsgespräch. Wir wollen wissen, wo genau dieser Moment passiert, wer dabei ein Handy in der Hand haben darf und was heute stattdessen getan wird.",
       en: "Not a sales call. We want to know where exactly that moment happens, who is allowed to hold a phone during it, and what is done instead today.",
     },
   },
   {
-    step: { de: "Deine Leute probieren es, kostenlos", en: "Your people try it, at no cost" },
+    step: { de: "Ihre Leute probieren es, kostenlos", en: "Your people try it, at no cost" },
     detail: {
-      de: "Heidi ist offen zugänglich. Gib den Link fünf Mitarbeitenden und lass sie eine Woche damit üben, bevor irgendjemand über Geld redet.",
+      de: "Heidi ist offen zugänglich. Geben Sie den Link fünf Mitarbeitenden und lassen Sie sie eine Woche damit üben, bevor irgendjemand über Geld redet.",
       en: "Heidi is openly available. Give the link to five of your staff and let them practise with it for a week before anybody talks about money.",
     },
   },
   {
-    step: { de: "Wir bauen deine Szenen — oder sagen ab", en: "We build your scenes — or say no" },
+    step: { de: "Wir bauen Ihre Szenen — oder sagen ab", en: "We build your scenes — or say no" },
     detail: {
-      de: "Wenn es taugt, schreiben wir die Sätze für deinen Betrieb, geprüft auf Zürcher Formen wie alle anderen, und dein Team übt sie als eigene Situationen. Wenn nicht, sagen wir das. Preise stehen hier keine, weil wir noch nie einen verlangt haben — eine erfundene Zahl wäre schlechter als gar keine.",
+      de: "Wenn es taugt, schreiben wir die Sätze für Ihren Betrieb, geprüft auf Zürcher Formen wie alle anderen, und Ihr Team übt sie als eigene Situationen. Wenn nicht, sagen wir das. Preise stehen hier keine, weil wir noch nie einen verlangt haben — eine erfundene Zahl wäre schlechter als gar keine.",
       en: "If it holds up, we write the lines for your setting, checked for Zurich forms like every other, and your team practises them as its own situations. If it does not, we say so. There are no prices here because we have never charged one — an invented number would be worse than none.",
     },
   },
@@ -382,10 +396,10 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
 export const DATA_BOUNDARY: { title: Copy; body: Copy; link: Copy } = {
   title: { de: "Wofür Heidi nicht da ist", en: "What Heidi is not for" },
   body: {
-    de: "Heidi ist zum Üben da und zum Verstehen von Mundart, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Gib keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, mit denen wir keinen Vertrag über die Auftragsbearbeitung geschlossen haben.",
+    de: "Heidi ist zum Üben da und zum Verstehen von Mundart, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Geben Sie keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, mit denen wir keinen Vertrag über die Auftragsbearbeitung geschlossen haben.",
     en: "Heidi is for practising and for understanding dialect, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States with which we have concluded no data-processing agreement.",
   },
-  link: { de: "Was mit deinen Worten geschieht", en: "What happens to your words" },
+  link: { de: "Was mit Ihren Worten geschieht", en: "What happens to your words" },
 };
 
 export const FORBIDDEN_CLAIMS: readonly string[] = [
@@ -406,21 +420,81 @@ export const FORBIDDEN_CLAIMS: readonly string[] = [
  * languages the sector argument is written in. Here and not in the seven
  * dictionaries for the reason at the top of this file.
  */
+/**
+ * What a home's director asks before saying yes, answered where they read it.
+ * Every answer is a fact held elsewhere in the code, cited beside it, so the
+ * page cannot promise more than the product does:
+ *
+ * - hosting: `HOSTING` in privacy.ts (read from the machine: Hetzner fsn1);
+ * - the chat's vendors and the missing processing agreement: `VENDOR_PLACES`;
+ * - what a manager sees: the team share (`groups.shareBody`): situations,
+ *   never sentences or mistakes, and only after the person turns it on;
+ * - time: «Etwa fünf Minuten» for a team's first situation (`groups.startLead`);
+ * - who: the Impressum (bitbaum, not a registered company, source open);
+ * - price: none is set, so none is shown; the pilot is free (every `pilot`).
+ */
+export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
+  {
+    q: { de: "Was kostet es?", en: "What does it cost?" },
+    a: {
+      de: "Der Pilot kostet nichts. Danach vereinbaren wir den Preis pro Person direkt mit Ihnen, und Ihre Leute bekommen je einen Code. Einen Listenpreis nennen wir erst, wenn ihn jemand bezahlt hat.",
+      en: "The pilot costs nothing. After it we agree a price per person with you directly, and each of your people gets a code. We will publish a list price once someone has paid it.",
+    },
+  },
+  {
+    q: { de: "Wie viel Zeit braucht es?", en: "How much time does it take?" },
+    a: {
+      de: "Eine Situation dauert etwa fünf Minuten, auf dem eigenen Handy, im Browser, ohne App aus einem Store. Wann und wie oft, entscheiden Ihre Leute; es gibt keinen Kurstermin, den eine Schicht verschieben müsste.",
+      en: "One situation takes about five minutes, on their own phone, in the browser, with no app to install. When and how often is up to your people; there is no class a shift has to move for.",
+    },
+  },
+  {
+    q: { de: "Was sehe ich als Leitung?", en: "What do I see as a manager?" },
+    a: {
+      de: "Wie weit jede Person in den Situationen Ihres Teams ist — aber nur, wenn sie es selbst freigibt, und nie, welche Sätze sie geübt oder was sie falsch gemacht hat. Wer eine Situation beherrscht, bekommt einen Nachweis, den Sie über einen Link prüfen können.",
+      en: "How far each person has got in your team's situations — but only once they choose to show it, and never which lines they practised or what they got wrong. Whoever masters a situation gets a certificate you can check by its link.",
+    },
+  },
+  {
+    q: { de: "Wo liegen die Daten?", en: "Where is the data?" },
+    a: {
+      de: "Unser Server steht bei Hetzner in Falkenstein, in Deutschland — nicht in der Schweiz. Was jemand in den Chat schreibt, beantworten Anbieter in den USA, mit denen wir keinen Vertrag zur Auftragsbearbeitung haben. Deshalb gehören keine Namen und keine Gesundheitsangaben hinein; geübt wird mit unseren Sätzen, nicht mit Ihren Fällen.",
+      en: "Our server is at Hetzner in Falkenstein, Germany — not in Switzerland. What someone types into the chat is answered by vendors in the US with whom we have no data-processing agreement. So no names and no health details go in; practice uses our lines, not your cases.",
+    },
+  },
+  {
+    q: { de: "Wer steht dahinter?", en: "Who is behind it?" },
+    a: {
+      de: "Heidi ist ein Projekt von bitbaum, kein eingetragenes Unternehmen. Der Quelltext ist offen, jede Änderung ist öffentlich nachlesbar, und auf Ihre Anfrage antwortet ein Mensch, nicht ein Verkaufsteam.",
+      en: "Heidi is a project of bitbaum, not a registered company. The source is open, every change can be read in public, and a person answers your request, not a sales team.",
+    },
+  },
+  {
+    q: { de: "Und wenn es nichts bringt?", en: "And if it does not help?" },
+    a: {
+      de: "Dann sagen wir das am Ende des Piloten, und Sie haben nichts bezahlt. Wir fragen Ihre Leute, ob es im Alltag geholfen hat, und zeigen Ihnen die Antworten.",
+      en: "Then we say so at the end of the pilot, and you have paid nothing. We ask your people whether it helped at work and show you the answers.",
+    },
+  },
+];
+
 export const SECTOR_PAGE = {
+  videoTitle: { de: "So sieht es auf dem Handy aus", en: "What it looks like on a phone" },
+  decisionTitle: { de: "Was eine Leitung wissen will", en: "What a manager wants to know" },
   back: { de: "Alle Bereiche", en: "All sectors" },
   // The module (`domain/situations/module.ts`): what the people learn, and how far it has come.
   moduleTitle: { de: "Das Modul", en: "The module" },
   // The hub (`/organisations`): the choice first, then how an organisation works with Heidi.
-  chooseTitle: { de: "Welcher Bereich ist deiner?", en: "Which sector is yours?" },
+  chooseTitle: { de: "Welcher Bereich ist Ihrer?", en: "Which sector is yours?" },
   chooseLead: {
-    de: "Jeder Bereich hat sein Modul: die Situationen, die deine Leute treffen, die Sätze, die sie hören, und die Wörter darin.",
+    de: "Jeder Bereich hat sein Modul: die Situationen, die Ihre Leute treffen, die Sätze, die sie hören, und die Wörter darin.",
     en: "Each sector has its module: the situations your people meet, the lines they hear, and the words in them.",
   },
-  howTitle: { de: "So arbeitet ihr mit Heidi", en: "How you work with Heidi" },
+  howTitle: { de: "So arbeiten Sie mit Heidi", en: "How you work with Heidi" },
   glanceOwn: { de: "Eigenes Modul", en: "Own module" },
   glanceShared: { de: "Mit Alltagssituationen", en: "With everyday situations" },
   moduleLead: {
-    de: "Was deine Leute lernen: die Situationen, die Sätze, die sie hören, und die Wörter darin. Jeder Satz geht denselben Weg: geschrieben, von Menschen gelesen, die Zürichdeutsch sprechen, und dann von einer echten Stimme aufgenommen.",
+    de: "Was Ihre Leute lernen: die Situationen, die Sätze, die sie hören, und die Wörter darin. Jeder Satz geht denselben Weg: geschrieben, von Menschen gelesen, die Zürichdeutsch sprechen, und dann von einer echten Stimme aufgenommen.",
     en: "What your people learn: the situations, the lines they will hear, and the words in them. Every line goes the same way: written, read by people who speak Zurich German, then recorded by a real voice.",
   },
   statusSituations: { de: "Situationen", en: "Situations" },
@@ -428,40 +502,51 @@ export const SECTOR_PAGE = {
   statusLines: { de: "Sätze", en: "Lines" },
   statusReviewed: { de: "von Muttersprachlern gelesen", en: "read by native speakers" },
   statusRecorded: { de: "von echten Stimmen aufgenommen", en: "recorded by real voices" },
+  statusWords: { de: "Wörter darin", en: "words in them" },
+  /**
+   * In place of two zeros. «0 von Muttersprachlern gelesen» as a big number
+   * was the first hard figure a Heimleitung read, and it read as a verdict.
+   * It is a step not yet taken, and the pilot is where it is taken, so the
+   * page says that, in words, with the truth intact.
+   */
+  pilotBrings: {
+    de: "Noch nicht gegengelesen und noch nicht aufgenommen. Das ist der erste Schritt eines Piloten: Wer bei Ihnen Zürichdeutsch spricht, liest die Sätze gegen, wir korrigieren, was nicht stimmt, und erst danach nehmen echte Stimmen sie auf — keine Maschine.",
+    en: "Not yet read by native speakers and not yet recorded. That is the first step of a pilot: whoever speaks Zurich German at your place reads the lines, we correct what is wrong, and only then do real voices record them — not a machine.",
+  },
   ownNext: {
-    de: "Die eigenen Situationen für diesen Bereich schreiben wir als Nächstes. Bis dahin üben deine Leute mit den Alltagssituationen, die bei euch auch vorkommen.",
+    de: "Die eigenen Situationen für diesen Bereich schreiben wir als Nächstes. Bis dahin üben Ihre Leute mit den Alltagssituationen, die bei Ihnen auch vorkommen.",
     en: "This sector's own situations are what we write next. Until then your people practise with the everyday situations that happen at your place too.",
   },
   recordedNext: {
     de: "Aufnahmen kommen, sobald die Sätze gelesen sind: gesprochen von Menschen, die Zürichdeutsch sprechen, nicht von einer Maschine. Eine Zürichdeutsche Stimme, die wir verantworten könnten, gibt es heute nicht.",
     en: "Recordings come once the lines have been read: spoken by people who speak Zurich German, not by a machine. No Zurich German voice we could stand behind exists today.",
   },
-  sampleTitle: { de: "Sätze, die deine Leute hören", en: "Lines your people will hear" },
+  sampleTitle: { de: "Sätze, die Ihre Leute hören", en: "Lines your people will hear" },
   wordsTitle: { de: "Wörter daraus", en: "Words from them" },
-  situationsTitle: { de: "Die Situationen, die deine Leute treffen", en: "The situations your people meet" },
+  situationsTitle: { de: "Die Situationen, die Ihre Leute treffen", en: "The situations your people meet" },
   situationsLead: {
-    de: "Jede ist ein Gespräch, Satz für Satz, mit dem Deutsch daneben, und jede lässt sich in ein paar Minuten auf dem Handy üben. Öffne eine und urteile selbst.",
+    de: "Jede ist ein Gespräch, Satz für Satz, mit dem Deutsch daneben, und jede lässt sich in ein paar Minuten auf dem Handy üben. Öffnen Sie eine und urteilen Sie selbst.",
     en: "Each is a conversation, line by line, with the German beside it, and each can be practised in a few minutes on a phone. Open one and judge for yourself.",
   },
   lines: { de: "Sätze", en: "lines" },
-  tryChat: { de: "Oder füg eine echte Nachricht in den Chat ein", en: "Or paste a real message into the chat" },
+  tryChat: { de: "Oder fügen Sie eine echte Nachricht in den Chat ein", en: "Or paste a real message into the chat" },
   pilotTitle: { de: "So sieht ein Pilot aus", en: "What a pilot looks like" },
   formTitle: { de: "Pilot anfragen", en: "Ask for a pilot" },
   formLead: {
     de: "Wir melden uns innert zwei Arbeitstagen, mit Fragen statt mit einem Angebot.",
     en: "We reply within two working days, with questions rather than a quote.",
   },
-  name: { de: "Dein Name", en: "Your name" },
+  name: { de: "Ihr Name", en: "Your name" },
   organisation: { de: "Organisation", en: "Organisation" },
-  role: { de: "Deine Rolle (freiwillig)", en: "Your role (optional)" },
+  role: { de: "Ihre Rolle (freiwillig)", en: "Your role (optional)" },
   email: { de: "E-Mail", en: "Email" },
   people: { de: "Wie viele Leute ungefähr? (freiwillig)", en: "About how many people? (optional)" },
   message: { de: "Was sollen wir wissen? (freiwillig)", en: "Anything we should know? (optional)" },
   send: { de: "Pilot anfragen", en: "Ask for a pilot" },
   sending: { de: "Wird gesendet …", en: "Sending …" },
-  sent: { de: "Danke. Wir melden uns bei dir.", en: "Thank you. We will get back to you." },
+  sent: { de: "Danke. Wir melden uns bei Ihnen.", en: "Thank you. We will get back to you." },
   failed: {
-    de: "Das hat nicht geklappt. Prüf die Felder oder schreib uns direkt:",
+    de: "Das hat nicht geklappt. Prüfen Sie die Felder oder schreiben Sie uns direkt:",
     en: "That did not go through. Check the fields or write to us directly:",
   },
   others: { de: "Andere Bereiche", en: "Other sectors" },

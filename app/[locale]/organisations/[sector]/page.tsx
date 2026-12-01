@@ -11,6 +11,7 @@ import { sceneById } from "@/lib/situations/display";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { OtherLanguage } from "../../_components/shared/other-language";
 import { RowLink, RowList } from "../../_components/shared/rows";
+import { DecisionFaq } from "../../_components/organisations/decision-faq";
 import { PilotForm } from "../../_components/organisations/pilot-form";
 import { CountView } from "../../_components/shared/count-view";
 import { moduleOf } from "@/lib/domain/situations/module";
@@ -59,8 +60,10 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
     { label: p.statusSituations[lang], value: mod.status.situations },
     { label: p.statusOwn[lang], value: mod.status.own },
     { label: p.statusLines[lang], value: mod.status.lines },
-    { label: p.statusReviewed[lang], value: mod.status.reviewed },
-    { label: p.statusRecorded[lang], value: mod.status.recorded },
+    // A zero here is a step not yet taken, not a figure: it is said in
+    // words below (`pilotBrings`), and the number appears once it is not 0.
+    ...(mod.status.reviewed > 0 ? [{ label: p.statusReviewed[lang], value: mod.status.reviewed }] : []),
+    ...(mod.status.recorded > 0 ? [{ label: p.statusRecorded[lang], value: mod.status.recorded }] : []),
   ];
 
   return (
@@ -105,6 +108,28 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
           )}
         </Section>
 
+        {sector.video && (
+          <Section>
+            <div className="grid grid-cols-safe items-center gap-8 lg:grid-cols-[minmax(0,20rem)_1fr]" data-sector-video>
+              <video
+                className="mx-auto w-full max-w-[20rem] rounded-control border border-border-subtle bg-surface-raised"
+                src={sector.video.src}
+                poster={sector.video.poster}
+                controls
+                muted
+                playsInline
+                preload="none"
+                width={390}
+                height={844}
+              />
+              <div className="min-w-0">
+                <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.videoTitle[lang]}</h2>
+                <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{sector.video.caption[lang]}</p>
+              </div>
+            </div>
+          </Section>
+        )}
+
         <Section>
           <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.moduleTitle[lang]}</h2>
           <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{p.moduleLead[lang]}</p>
@@ -118,7 +143,11 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
           </dl>
           <div className="mt-6 flex max-w-measure flex-col gap-2 text-base leading-relaxed text-fg-secondary">
             {mod.status.own < mod.status.situations && <p className="m-0">{p.ownNext[lang]}</p>}
-            {mod.status.recorded === 0 && <p className="m-0">{p.recordedNext[lang]}</p>}
+            {mod.status.reviewed === 0 ? (
+              <p className="m-0" data-pilot-brings>{p.pilotBrings[lang]}</p>
+            ) : (
+              mod.status.recorded === 0 && <p className="m-0">{p.recordedNext[lang]}</p>
+            )}
           </div>
         </Section>
 
@@ -188,6 +217,10 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
             <h3 className="kicker">{t.unknownLabel}</h3>
             <p className="mt-1 text-base leading-relaxed text-fg-secondary">{sector.unknown[lang]}</p>
           </div>
+        </Section>
+
+        <Section>
+          <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
         </Section>
 
         <Section>

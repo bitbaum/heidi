@@ -36,6 +36,20 @@ export default async function SignUpPage({ params, searchParams }: Props) {
   return (
     <Shell>
       <PageHeader title={labels.createAccount} lead={methods.signin ? `${dict.auth.whyBody} ${dict.auth.whyShared}` : dict.auth.whyBody} />
+      {/* WHY, BEFORE HOW. The lead says what an account costs (an address,
+          nothing else); this says what it is for, each line a thing the
+          product does for an account and not for a guest. */}
+      <section className="max-w-measure pt-8" aria-labelledby="gains" data-sign-up-gains>
+        <h2 id="gains" className="kicker">{dict.auth.gainsTitle}</h2>
+        <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+          {dict.auth.gains.map((gain) => (
+            <li key={gain} className="flex gap-3 text-base leading-relaxed text-fg-primary">
+              <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+              <span className="min-w-0">{gain}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="max-w-md py-10 sm:py-14">
         {authStatus().ready ? (
           <HeidiSignUp
