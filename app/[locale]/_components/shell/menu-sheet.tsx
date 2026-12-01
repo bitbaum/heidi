@@ -13,6 +13,7 @@ import { LanguageLink } from "./language-link";
 import { NavIcon } from "./nav-icon";
 import { SessionLink } from "../session/links";
 import { ThemeRow } from "./theme-control";
+import { SECTOR_PAGE, SECTORS, sectorLocale } from "@/lib/config/sectors";
 
 /**
  * What the phone menu holds, top to bottom, in the order of how often it is
@@ -104,6 +105,30 @@ export function MenuSheet({
         </section>
       ))}
 
+      {/* Heidi for organisations, with each kind of organisation one tap away. */}
+      <section className="mt-6" data-menu-orgs>
+        <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.nav.organisations}</h2>
+        <ul className="mt-1">
+          <SheetRow
+            to={href(locale, "organisations")}
+            current={isCurrent("organisations") && !SECTORS.some((s) => isCurrent(`organisations/${s.id}`))}
+            onPick={onPick}
+            icon="organisations"
+            label={SECTOR_PAGE.back[sectorLocale(locale)]}
+            blurb={blurbs.organisations}
+          />
+          {SECTORS.map((sector) => (
+            <SheetRow
+              key={sector.id}
+              to={href(locale, `organisations/${sector.id}`)}
+              current={isCurrent(`organisations/${sector.id}`)}
+              onPick={onPick}
+              label={sector.name[sectorLocale(locale)]}
+            />
+          ))}
+        </ul>
+      </section>
+
       <ul className="mt-6 border-t border-border-subtle">
         {row(settings)}
         <SheetRow
@@ -174,7 +199,8 @@ function SheetRow({
   to: string;
   current: boolean;
   onPick: () => void;
-  icon: string;
+  /** Absent for a row under another row (a kind of organisation): indented to the label. */
+  icon?: string;
   label: string;
   blurb?: string;
 }) {
@@ -187,7 +213,7 @@ function SheetRow({
         aria-current={current ? "page" : undefined}
         className="flex min-h-14 items-center gap-3.5 py-2.5"
       >
-        <NavIcon route={icon} className={current ? "text-fg-primary" : "text-fg-muted"} />
+        {icon ? <NavIcon route={icon} className={current ? "text-fg-primary" : "text-fg-muted"} /> : <span aria-hidden="true" className="w-5 shrink-0" />}
         <span className="min-w-0 flex-1">
           <span className={`block text-base text-fg-primary ${current ? "font-semibold" : "font-medium"}`}>{label}</span>
           {blurb && <span className="block text-sm leading-snug text-fg-muted">{blurb}</span>}

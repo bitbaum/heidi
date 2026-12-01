@@ -404,6 +404,27 @@ export const FORBIDDEN_CLAIMS: readonly string[] = [
  */
 export const SECTOR_PAGE = {
   back: { de: "Alle Bereiche", en: "All sectors" },
+  // The module (`domain/situations/module.ts`): what the people learn, and how far it has come.
+  moduleTitle: { de: "Das Modul", en: "The module" },
+  moduleLead: {
+    de: "Was deine Leute lernen: die Situationen, die Sätze, die sie hören, und die Wörter darin. Jeder Satz geht denselben Weg: geschrieben, von Menschen gelesen, die Zürichdeutsch sprechen, und dann von einer echten Stimme aufgenommen.",
+    en: "What your people learn: the situations, the lines they will hear, and the words in them. Every line goes the same way: written, read by people who speak Zurich German, then recorded by a real voice.",
+  },
+  statusSituations: { de: "Situationen", en: "Situations" },
+  statusOwn: { de: "eigens für diesen Bereich", en: "written for this sector" },
+  statusLines: { de: "Sätze", en: "Lines" },
+  statusReviewed: { de: "von Muttersprachlern gelesen", en: "read by native speakers" },
+  statusRecorded: { de: "von echten Stimmen aufgenommen", en: "recorded by real voices" },
+  ownNext: {
+    de: "Die eigenen Situationen für diesen Bereich schreiben wir als Nächstes. Bis dahin üben deine Leute mit den Alltagssituationen, die bei euch auch vorkommen.",
+    en: "This sector's own situations are what we write next. Until then your people practise with the everyday situations that happen at your place too.",
+  },
+  recordedNext: {
+    de: "Aufnahmen kommen, sobald die Sätze gelesen sind: gesprochen von Menschen, die Zürichdeutsch sprechen, nicht von einer Maschine. Eine Zürichdeutsche Stimme, die wir verantworten könnten, gibt es heute nicht.",
+    en: "Recordings come once the lines have been read: spoken by people who speak Zurich German, not by a machine. No Zurich German voice we could stand behind exists today.",
+  },
+  sampleTitle: { de: "Sätze, die deine Leute hören", en: "Lines your people will hear" },
+  wordsTitle: { de: "Wörter daraus", en: "Words from them" },
   situationsTitle: { de: "Die Situationen, die deine Leute treffen", en: "The situations your people meet" },
   situationsLead: {
     de: "Jede ist ein Gespräch, Satz für Satz, mit dem Deutsch daneben, und jede lässt sich in ein paar Minuten auf dem Handy üben. Öffne eine und urteile selbst.",

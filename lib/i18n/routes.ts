@@ -248,7 +248,11 @@ export const ROUTES: readonly Route[] = [
    * the white paper and the home page now both link to it directly — which is
    * where an institutional reader actually arrives.
    */
-  { key: "organisations", segment: "organisations", group: "about", section: "who", indexed: true, priority: 0.6 },
+  // Its own door, not a row under `about` (owner, 2026-12-01: "there's a
+  // Heidi which is directly B2C, and there should be Heidi for
+  // organisations"). The bar links it beside the about hub, and the phone
+  // menu gives it a section listing each kind of organisation.
+  { key: "organisations", segment: "organisations", indexed: true, priority: 0.8 },
   { key: "investors", segment: "investors", indexed: false, priority: 0.1 },
   // How Heidi is paid. In the footer beside the legal pages, and crawlable:
   // it is a public page with one action.

@@ -42,6 +42,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-01",
+      tag: "improvement",
+      title: "Heidi für Organisationen hat einen eigenen Weg",
+      summary:
+        "«Für Organisationen» steht jetzt oben in der Leiste und im Menü, mit jedem Bereich einzeln. Jeder Bereich zeigt sein Modul: die Situationen, die Sätze, die die Leute hören, die Wörter darin, und wie weit es ist.",
+      items: [
+        "Pflegeheime haben 14 eigene Situationen; die anderen Bereiche üben vorerst mit Alltagssituationen, und die Seite sagt das.",
+        "Aufnahmen echter Stimmen kommen, sobald die Sätze von Muttersprachlern gelesen sind.",
+      ],
+    },
+    {
+      date: "2026-12-01",
       tag: "fix",
       title: "Die Sprache deines Browsers wird richtig gelesen",
       summary:
@@ -946,6 +957,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "Heidi for organisations has its own path",
+      summary:
+        "“For organisations” is now in the top bar and in the menu, with each sector listed. Each sector shows its module: the situations, the lines people will hear, the words in them, and how far it has come.",
+      items: [
+        "Care homes have 14 situations of their own; the other sectors practise with everyday situations for now, and the page says so.",
+        "Recordings by real voices come once the lines have been read by native speakers.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "fix",
