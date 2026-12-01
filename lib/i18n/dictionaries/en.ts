@@ -426,6 +426,11 @@ export const en: Dictionary = {
     pickHint: "Your pick is asked first. If it cannot be reached, the next one answers.",
     compare: "Which models are good?",
     answeredBy: "Last answer from:",
+    /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
+    planTitle: "Pass",
+    planBody: "With a pass you can ask Heidi three times as much in the chat, and Heidi answers with a stronger language model whenever one is available. Everything else stays the same, with or without one.",
+    planAction: "Get a pass",
+    planActive: "You hold a pass: a stronger model answers you whenever one is available.",
     page: {
       title: "Models",
       reliable: "Answers",

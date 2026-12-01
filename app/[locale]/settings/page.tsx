@@ -136,7 +136,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       </Section>
 
       <Section id="model" title={sections.model}>
-        <ModelSection t={t} model={dict.model} />
+        <ModelSection t={t} model={dict.model} passHref={href(locale, "pass")} />
       </Section>
 
       {/* Between the model and the account: the one setting that reaches a

@@ -442,6 +442,11 @@ export const rm: Dictionary = {
     pickHint: "Tia tscherna vegn dumandada l'emprim. Sch'ella n'è betg cuntanschibla, respunda la proxima.",
     compare: "Tge models èn buns?",
     answeredBy: "Ultima resposta da:",
+    /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
+    planTitle: "Pass",
+    planBody: "Cun in pass pos ti dumandar Heidi en il chat trais giadas dapli, e Heidi respunda cun in model da lingua pli ferm, mintga giada ch'in è disponibel. Tut l'auter resta tuttina, cun u senza pass.",
+    planAction: "Prender in pass",
+    planActive: "Ti has in pass: in model pli ferm ta respunda, mintga giada ch'in è disponibel.",
     page: {
       title: "Models",
       reliable: "Respunda",
