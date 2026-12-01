@@ -43,6 +43,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "fix",
+      title: "Die Sprache deines Browsers wird richtig gelesen",
+      summary:
+        "Heidi wählt beim ersten Besuch die Sprache, die dein Browser zuerst nennt. Schrieb der Browser «it; q=0.9» mit Leerzeichen, wie es erlaubt ist, fand Heidi keine Sprache und zeigte Deutsch. Eine Sprache, die der Browser ausdrücklich nicht will («q=0»), konnte gewählt werden. Beides ist behoben.",
+      items: [
+        "Die Sprachen, ihre Namen und diese Wahl kommen jetzt aus dem gemeinsamen Sprachpaket der bitbaum-Produkte.",
+        "Sonst ändert sich nichts: dieselben sieben Sprachen, dieselben Namen, dieselbe Reihenfolge, und eine einmal gewählte Sprache bleibt gewählt.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "fix",
       title: "Heidi versteht «auf Hochdeutsch, bitte»",
       summary:
         "Nach einer Übersetzung wurde «shd bitte» selbst übersetzt («Bitte schauen»). Jetzt ist eine kurze Anweisung eine Anweisung: Der vorherige Text kommt noch einmal, auf Schweizer Hochdeutsch, in einer anderen Sprache, kürzer oder förmlicher.",
@@ -107,7 +118,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Die Übungen wiederholen nicht mehr dieselbe Frage, sondern bringen ein Wort in einer anderen Form zurück. In den Situationen fragt Heidi nach dem Wort, das du aus dem Deutschen nicht erraten kannst. Und im Chat kannst du den Satz, den Heidi dir geschrieben hat, gleich selber zusammenbauen.",
       items: [
         "Übungen: Eine Wiederholung kommt als andere Aufgabe zurück, nicht als dieselbe Frage.",
-        "Situationen: «Was heisst \"nöd\" hier?» statt ganzer Sätze, die man am Deutschen abliest. Falsche Antworten sind knapp daneben, nicht ein anderer Satz.",
+        'Situationen: «Was heisst "nöd" hier?» statt ganzer Sätze, die man am Deutschen abliest. Falsche Antworten sind knapp daneben, nicht ein anderer Satz.',
         "Situationen: Nach einer richtigen Antwort geht es von selbst weiter, wie in den Übungen.",
         "Chat: «Selber bauen» unter deinem Satz. Der Satz wird versteckt, du tippst die Wörter in die richtige Reihenfolge.",
         "Chat: Fragst du, wie du üben kannst oder was Heidi kostet, führt ein Knopf direkt zur Seite.",
@@ -128,7 +139,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-26",
       tag: "feature",
-      title: "Übersetzen oder Gespräch, mit einem Tipp – und das Modell selbst wählen",
+      title:
+        "Übersetzen oder Gespräch, mit einem Tipp – und das Modell selbst wählen",
       summary:
         "Im Chat gibt es jetzt zwei Knöpfe direkt im Eingabefeld: «Übersetzen» und «Gespräch». Beim Übersetzen gibt Heidi genau deinen Text auf Züridütsch wieder und beantwortet ihn nicht. Das Modell ist jetzt auch im kleinen Chatfenster zu sehen und zu wählen.",
       items: [
@@ -141,7 +153,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-26",
       tag: "feature",
-      title: "In Franken bezahlen, Modelle sichtbar, eine Tagesgrenze mit Ausweg",
+      title:
+        "In Franken bezahlen, Modelle sichtbar, eine Tagesgrenze mit Ausweg",
       summary:
         "Ein Pass kann jetzt auch in Schweizer Franken bezahlt werden, per Karte oder TWINT auf einer Zahlungsseite von Stripe. Eingeschaltet wird das, sobald Heidi ein Stripe-Konto hat. Im Chat ist das Modell jetzt für alle zu sehen und zu wechseln.",
       items: [
@@ -154,7 +167,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-26",
       tag: "feature",
-      title: "Pass-Codes: ein Pass ohne Bitcoin, auch für Teams und Organisationen",
+      title:
+        "Pass-Codes: ein Pass ohne Bitcoin, auch für Teams und Organisationen",
       summary:
         "Ein Pass kann jetzt mit einem Code beginnen. Wer Heidi betreibt, stellt pro Person einen Code aus, etwa für eine Organisation, die für ihre Leute bezahlt hat, und jede Person löst ihren Code auf der Pass-Seite ein. Die Seite nimmt einen Code an, ob Pässe für Bitcoin verkauft werden oder nicht.",
       items: [
@@ -167,7 +181,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-25",
       tag: "feature",
-      title: "Ruhigeres Design, Übungen, die frisch bleiben, Sprechaufgaben und Bedeutungen in deiner Sprache",
+      title:
+        "Ruhigeres Design, Übungen, die frisch bleiben, Sprechaufgaben und Bedeutungen in deiner Sprache",
       summary:
         "Ein Tag, mehrere Veröffentlichungen. Kopfzeile, Menü, Fusszeile und «Mein Bereich» sind neu gezeichnet; eine Übungsrunde bringt Neues, solange es Neues gibt, und du stellst ein, wie schwer sie ist; eine Sprechaufnahme kann eine Aufgabe beantworten und lässt sich wieder anhören; und eine Bedeutung kann in der Sprache stehen, in der du die Seite liest.",
       items: [
@@ -186,14 +201,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-15",
       tag: "improvement",
-      title: "Ein Mikrofon auch beim Gruppennamen, beim Thema und bei der Runde",
+      title:
+        "Ein Mikrofon auch beim Gruppennamen, beim Thema und bei der Runde",
       summary:
         "Wer eine Gruppe benennt, ein Thema vorschlägt (Titel und eine Zeile) oder eine Sprechrunde eröffnet, kann jetzt sprechen statt tippen: Das Mikrofon steht neben dem Text, und Heidis Transkription schreibt das Gesagte ins Feld. Enter schickt das Formular weiterhin ab, aber nie mitten in einer Aufnahme.",
     },
     {
       date: "2026-11-10",
       tag: "fix",
-      title: "Geteilte Links zeigen ein Bild, und jede Seite nennt ihre eigene Adresse",
+      title:
+        "Geteilte Links zeigen ein Bild, und jede Seite nennt ihre eigene Adresse",
       summary:
         "Wer einen Heidi-Link in einen Chat einfügte, bekam eine Vorschau ohne Bild. Jede Seite trägt jetzt das Vorschaubild mit vollständiger Adresse, auch die Seite «nicht gefunden», die es bisher gegen «localhost» ausgab.",
       items: [
@@ -205,7 +222,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-10",
       tag: "improvement",
-      title: "E-Mails, neu gebaut — Konto löschen löscht wirklich — und eine Erinnerung, die du selbst einschaltest",
+      title:
+        "E-Mails, neu gebaut — Konto löschen löscht wirklich — und eine Erinnerung, die du selbst einschaltest",
       summary:
         "Die Mails von Heidi — Adresse bestätigen, Anmeldelink, Passwort — sind gestaltet, mit Dunkelmodus und in deiner Sprache. Dazu gibt es eine Erinnerung, die aus ist, bis du sie einschaltest: eine Mail am Abend, höchstens alle zwei Tage, erst ab fünf fälligen Fragen, und nach drei unbeantworteten keine mehr. Abmelden geht mit einem Tipp.",
       items: [
@@ -265,7 +283,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-09",
       tag: "feature",
-      title: "Heidi fragt, wofür du Schweizerdeutsch brauchst — und übt genau das",
+      title:
+        "Heidi fragt, wofür du Schweizerdeutsch brauchst — und übt genau das",
       summary:
         "Neue Lernende wählen die Situationen, in denen sie wirklich stehen: in der Arztpraxis, im Kindsgi, am Mittagstisch bei der Arbeit. Jeder «Üben»-Knopf übt danach zuerst aus diesen.",
       items: [
@@ -304,7 +323,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-10-23",
       tag: "improvement",
-      title: "Heidi öffnet auf einem leeren Gespräch — das letzte ist eine Zeile entfernt",
+      title:
+        "Heidi öffnet auf einem leeren Gespräch — das letzte ist eine Zeile entfernt",
       summary:
         "Wer Heidi öffnet, will fast immer etwas Neues fragen: eine Nachricht, die eben eingetroffen ist, ein Wort vom Mittagstisch. Bisher landete man im Gespräch von letzter Woche und musste erst den Weg hinaus suchen. Jetzt öffnet sich ein leeres Gespräch mit bereitem Eingabefeld; das letzte steht darüber als eine Zeile, ein Tippen entfernt.",
       items: [
@@ -401,7 +421,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-10-06",
       tag: "fix",
-      title: "Heidis Zürichdeutsch wird jetzt ganz geprüft — und nochmals geschrieben, wenn es nicht stimmt",
+      title:
+        "Heidis Zürichdeutsch wird jetzt ganz geprüft — und nochmals geschrieben, wenn es nicht stimmt",
       summary:
         "In echten Gesprächen schrieb Heidi auf der Züridütsch-Seite Erklärungen auf Hochdeutsch, bot «jetzt weiß mir» als sendbaren Satz an und liess «wo mir grad stöh» durch. Das ist behoben.",
       items: [
@@ -425,7 +446,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-10-01",
       tag: "improvement",
-      title: "Heidi gleich auf der Startseite — und ein Mikrofon, das sofort hört",
+      title:
+        "Heidi gleich auf der Startseite — und ein Mikrofon, das sofort hört",
       summary:
         "Die Startseite hat Heidi jetzt in der zweiten Spalte: ein Beispiel antippen oder etwas schreiben, und mit einem Druck geht es auf den ganzen Bildschirm — dasselbe Gespräch.",
       items: [
@@ -756,7 +778,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-09-25",
       tag: "feature",
-      title: "Dein Fortschritt auf allen Geräten, und ein Nachweis pro Situation",
+      title:
+        "Dein Fortschritt auf allen Geräten, und ein Nachweis pro Situation",
       summary:
         "Angemeldet kannst du in den Einstellungen «Fortschritt auf allen Geräten» einschalten: Übungen, Serie und gemerkte Wörter sind dann auf Handy und Laptop dieselben. Wer eine Situation sicher versteht, kann dafür einen Nachweis ausstellen lassen.",
       items: [
@@ -913,7 +936,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       date: "2026-09-10",
       tag: "platform",
       title: "Heidi fängt an",
-      summary: "Ein Feld auf einer Seite: füg eine echte Nachricht ein und bekomm sie erklärt.",
+      summary:
+        "Ein Feld auf einer Seite: füg eine echte Nachricht ein und bekomm sie erklärt.",
       items: [
         "Vier deterministische Wächter zwischen Modell und Lernender, weil genau diese Person die Arbeit nicht prüfen kann.",
         "Jede erzeugte Zeile geht durch das Varietäten-Gate, bevor sie jemand sieht.",
@@ -922,6 +946,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "fix",
+      title: "Your browser's language is read correctly",
+      summary:
+        "On a first visit Heidi picks the language your browser names first. When a browser wrote «it; q=0.9» with a space, as it may, Heidi found no language and showed German, and a language the browser explicitly did not want («q=0») could still be chosen. Both are fixed.",
+      items: [
+        "The languages, their names and this choice now come from the shared language package of the bitbaum products.",
+        "Nothing else changes: the same seven languages, the same names and order, and a language you chose stays chosen.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "fix",
@@ -989,7 +1024,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Exercises no longer repeat the same question; a word comes back in a different form. In the situations Heidi asks about the word you cannot guess from German. And in the chat you can rebuild the sentence Heidi wrote for you, on the spot.",
       items: [
         "Exercises: a review comes back as a different task, not the same question.",
-        "Situations: «What does \"nöd\" mean here?» instead of whole sentences read off their German. Wrong answers are near misses, not another sentence.",
+        'Situations: «What does "nöd" mean here?» instead of whole sentences read off their German. Wrong answers are near misses, not another sentence.',
         "Situations: after a right answer it moves on by itself, as the exercises do.",
         "Chat: «Build it yourself» under your sentence. The sentence is hidden and you tap its words into order.",
         "Chat: ask how to practise or what Heidi costs, and a button leads straight to the page.",
@@ -1036,7 +1071,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-26",
       tag: "feature",
-      title: "Pass codes: a pass without Bitcoin, for teams and organisations too",
+      title:
+        "Pass codes: a pass without Bitcoin, for teams and organisations too",
       summary:
         "A pass can now start from a code. Whoever runs Heidi issues one code per person, for example to an organisation that paid for its people, and each person redeems theirs on the pass page. The page takes a code whether or not passes are sold for Bitcoin.",
       items: [
@@ -1049,7 +1085,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-25",
       tag: "feature",
-      title: "A calmer design, exercises that stay fresh, speaking tasks, and meanings in your own language",
+      title:
+        "A calmer design, exercises that stay fresh, speaking tasks, and meanings in your own language",
       summary:
         "One day, several releases. The header, the menu, the footer and the personal page were redrawn; a practice round brings new questions for as long as there are any, and you set how hard they are; a spoken take can answer a task and be heard again; and a meaning can be shown in the language you read the site in.",
       items: [
@@ -1075,7 +1112,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-10",
       tag: "fix",
-      title: "Shared links show a picture, and every page names its own address",
+      title:
+        "Shared links show a picture, and every page names its own address",
       summary:
         "Pasting a Heidi link into a chat gave a preview with no image. Every page now carries the preview image with a full address, including the not-found page, which used to emit it against localhost.",
       items: [
@@ -1087,7 +1125,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-10",
       tag: "improvement",
-      title: "Email, rebuilt — deleting an account really deletes — and a reminder you switch on yourself",
+      title:
+        "Email, rebuilt — deleting an account really deletes — and a reminder you switch on yourself",
       summary:
         "Heidi's emails — confirming your address, the sign-in link, the password reset — are now designed, with dark mode and in your language. There is also a reminder that stays off until you switch it on: one email in the evening, at most every two days, only from five due questions, and none after three that go unanswered. Unsubscribing takes one tap.",
       items: [
@@ -1147,7 +1186,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-09",
       tag: "feature",
-      title: "Heidi asks what you need Swiss German for — and practises exactly that",
+      title:
+        "Heidi asks what you need Swiss German for — and practises exactly that",
       summary:
         "A new learner picks the situations they really face: the doctor's surgery, the Kindsgi, the lunch table at work. Every «Practise» button then draws from those first.",
       items: [
@@ -1160,7 +1200,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-09",
       tag: "fix",
-      title: "Your email address no longer appears anywhere other people can see",
+      title:
+        "Your email address no longer appears anywhere other people can see",
       summary:
         "Anyone who signed up without a display name — nearly everyone, since sign-up does not ask for one — appeared under their email address: on a speaking topic they proposed, a round, a study group. The topics board is readable signed out. Now it shows your display name or a short handle such as «#4F2A», and stored addresses were replaced.",
       items: [
@@ -1186,7 +1227,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-10-23",
       tag: "improvement",
-      title: "Heidi opens on an empty conversation — the last one is a row away",
+      title:
+        "Heidi opens on an empty conversation — the last one is a row away",
       summary:
         "Nearly everyone who opens Heidi has something new to ask: a message that just arrived, a word from the lunch table. Until now you landed in last week's conversation and had to find the way out. Now an empty conversation opens with the box ready, and the last one sits above it as a single row, one tap away.",
       items: [
@@ -1283,7 +1325,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-10-06",
       tag: "fix",
-      title: "Heidi's Zurich German is now checked end to end — and written again when it fails",
+      title:
+        "Heidi's Zurich German is now checked end to end — and written again when it fails",
       summary:
         "In real conversations Heidi wrote Standard German explanations on the Swiss German site, offered «jetzt weiß mir» as a line to send, and let «wo mir grad stöh» through. Fixed.",
       items: [
@@ -1307,7 +1350,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-10-01",
       tag: "improvement",
-      title: "Heidi right on the home page — and a microphone that listens at once",
+      title:
+        "Heidi right on the home page — and a microphone that listens at once",
       summary:
         "The home page now has Heidi in its second column: tap an example or type, and one press takes it full screen — the same conversation.",
       items: [
@@ -1561,11 +1605,11 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Practice now also asks what somebody means, which reply fits, which sentence says exactly the German, what time or price was said, and what a word means in its sentence. The pool grew from 1,451 questions to 1,793, the objectively marked ones from 246 to 588.",
       items: [
-        "\"Which reply fits?\" — 40 questions from the situations: «Zäme oder separat?» wants one of two words back, «Sit wenn …?» wants a «sit», not a «für».",
-        "\"What is meant?\" — 34 heard lines with four readings, among them the polite refusals («Mer luegt dänn») and the traps «mag» and «hei».",
-        "\"Which sentence says exactly this?\" — 25 questions where every wrong answer is correct Zurich German that says something else: we instead of they, going instead of coming, over instead of now.",
+        '"Which reply fits?" — 40 questions from the situations: «Zäme oder separat?» wants one of two words back, «Sit wenn …?» wants a «sit», not a «für».',
+        '"What is meant?" — 34 heard lines with four readings, among them the polite refusals («Mer luegt dänn») and the traps «mag» and «hei».',
+        '"Which sentence says exactly this?" — 25 questions where every wrong answer is correct Zurich German that says something else: we instead of they, going instead of coming, over instead of now.',
         "Times and prices — 30 questions: «halbi drüü», «Viertel ab achti», «drüü Franke zwänzg».",
-        "\"What does the word mean here?\" — 213 words in their own sentence; for false friends like «schmöcke» or «Eschtrich», the tempting wrong meaning is one of the options.",
+        '"What does the word mean here?" — 213 words in their own sentence; for false friends like «schmöcke» or «Eschtrich», the tempting wrong meaning is one of the options.',
         "After each of these: the word the answer turned on, and one sentence on why — in all seven languages.",
         "Fixed: a mixed session over everything drew question types in alphabetical order, and with more types than seats, writing in Zurich German was never asked at all. Now the type asked least recently goes first.",
       ],
@@ -1588,7 +1632,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "improvement",
       title: "More grammar, more words — and a real rule for the -li",
       summary:
-        "Seven new grammar topics, 62 new words, and the -li topic now says how the form is built instead of that it \"often means nothing small\".",
+        'Seven new grammar topics, 62 new words, and the -li topic now says how the form is built instead of that it "often means nothing small".',
       items: [
         "New: hett, wär, chönnt (the subjunctive) · en, em, ere (pronouns that look like articles) · gsi, gha, cho (participles without ge-) · chönne cho (the final verbs the other way round) · ine, use, ufe, abe · de Peter, d Anna (the article before a name) · am vieri, halbi drüü (telling the time).",
         "The -li topic states the rule: umlaut where possible, always neuter (d Chatz → s Chätzli), plural unchanged — and that Rüebli, Gipfeli, Weggli, Müesli and Meitli are simply the ordinary words.",
@@ -1799,13 +1843,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       title: "A reference section built on data",
       summary:
         "Every German-speaking dialect area of Switzerland, a map that says which claim it is making, and the words that actually block a sentence.",
-      items: ["A claim is data, gated and cited — not translated prose nobody here can check."],
+      items: [
+        "A claim is data, gated and cited — not translated prose nobody here can check.",
+      ],
     },
     {
       date: "2026-09-10",
       tag: "platform",
       title: "Heidi starts",
-      summary: "One field on one page: paste a real message and have it explained.",
+      summary:
+        "One field on one page: paste a real message and have it explained.",
       items: [
         "Four deterministic guards between the model and the learner, because that learner is exactly the person who cannot check the work.",
         "Every generated line goes through the variety gate before anybody sees it.",
@@ -1813,4 +1860,3 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     },
   ],
 };
-

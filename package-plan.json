@@ -41,11 +41,7 @@
         },
         {
           "file": "app/[locale]/_components/auth/auth-screens.tsx",
-          "symbols": [
-            "SignInForm",
-            "SignUpForm",
-            "AccountPanel"
-          ]
+          "symbols": ["SignInForm", "SignUpForm", "AccountPanel"]
         }
       ]
     },
@@ -132,11 +128,7 @@
       "bindings": [
         {
           "file": "app/[locale]/_components/speaking/speaking-practice.tsx",
-          "symbols": [
-            "hesitations",
-            "measureSpoken",
-            "usable"
-          ]
+          "symbols": ["hesitations", "measureSpoken", "usable"]
         },
         {
           "file": "app/api/speaking/transcribe/route.ts",
@@ -154,6 +146,19 @@
         {
           "file": "lib/speech/capability.ts",
           "symbols": ["evidenceFrom"]
+        }
+      ]
+    },
+    "languages": {
+      "package": "@bitbaum/langkit",
+      "bindings": [
+        {
+          "file": "lib/i18n/locales.ts",
+          "symbols": ["defineLanguages", "pickLocale"]
+        },
+        {
+          "file": "lib/i18n/langkit.test.ts",
+          "symbols": ["checkMessages", "toIcu"]
         }
       ]
     }
