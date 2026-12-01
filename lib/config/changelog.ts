@@ -42,6 +42,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-01",
+      tag: "feature",
+      title: "Eigene Situationen fürs Spital",
+      summary: "Vier neue Situationen mit 80 Sätzen: die Notaufnahme, der Eintritt auf der Abteilung, der Austritt und das Gespräch unter Kolleginnen. Noch nicht von Muttersprachlern gelesen, und die Seiten sagen das.",
+      items: [
+        "Jedes Wort, das der Kurs noch nicht hatte, ist im Schweizerischen Idiotikon nachgeschlagen.",
+        "«Für die Arbeit in der Pflege» heisst jetzt «in Pflege und Spital» und öffnet beide.",
+      ],
+    },
+    {
+      date: "2026-12-01",
       tag: "improvement",
       title: "Heidi für Organisationen hat einen eigenen Weg",
       summary:
@@ -968,6 +978,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "feature",
+      title: "Situations of its own for the hospital",
+      summary: "Four new situations with 80 lines: the emergency department, admission to the ward, going home, and talk between colleagues. Not yet read by native speakers, and the pages say so.",
+      items: [
+        "Every word the course did not have before was looked up in the Swiss German dictionary, the Idiotikon.",
+        "“For work in care” now reads “in care or a hospital” and opens both.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "improvement",

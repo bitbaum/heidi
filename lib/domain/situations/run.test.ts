@@ -204,6 +204,8 @@ describe("the guided run of one situation", () => {
         "at-work": 2, "small-talk": 2, apero: 2, "indirect-no": 2, "school-parents": 2, badi: 2, verein: 2,
         handover: 2, "morning-care": 1, "washing-dressing": 2, meals: 1, "medication-round": 2, pain: 2, "pain-detail": 2,
         "doctor-rounds": 2, visitors: 1, "relative-phone": 2, "first-day": 2, "evening-unrest": 1, "at-the-door": 2, "night-check": 2,
+        // The hospital: discharge's two beats hold five heard lines each, and stay one sitting.
+        emergency: 2, admission: 2, discharge: 1, "shift-colleagues": 2,
       },
     );
     // The handover's beats are its parts; the morning care's two beats hold eight heard lines together and stay one sitting.

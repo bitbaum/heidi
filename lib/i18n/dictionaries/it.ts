@@ -1574,7 +1574,7 @@ export const it: Dictionary = {
       help: "Heidi ti propone le situazioni adatte. Puoi cambiarle in qualsiasi momento.",
       options: {
         work: { title: "Per il lavoro", hint: "Ufficio, pausa, aperitivo" },
-        care: { title: "Per il lavoro nelle cure", hint: "Consegne, mattino, dolore, visite" },
+        care: { title: "Per il lavoro nelle cure o in ospedale", hint: "Consegne, dolore, pronto soccorso, dimissione" },
         family: { title: "Per la famiglia e gli amici", hint: "Scuola, vicini, inviti" },
         everyday: { title: "Per la vita di tutti i giorni", hint: "Spesa, tram, medico, ristorante" },
         moving: { title: "Vivo qui da poco", hint: "Comune, lavanderia, vicini" },
@@ -2535,8 +2535,28 @@ export const it: Dictionary = {
         title: "Case per anziani e case di cura",
         lead: "Una residente con demenza perde per prime le seconde lingue. Quello che resta è lo zurighese della sua infanzia — ed è la lingua in cui si svolge il turno.",
       },
+      hospitals: {
+        title: "Ospedali e pronto soccorso",
+        lead: "Chi arriva al pronto soccorso ha paura e parla la lingua di casa. Chi è allo sportello ha un minuto.",
+      },
     },
     scenes: {
+      emergency: {
+        title: "Al pronto soccorso",
+        scene: "Cosa è successo, dove fa male, da quando, la tessera, l’attesa. Il paziente ha paura, e tu hai un minuto.",
+      },
+      admission: {
+        title: "Ammissione in reparto",
+        scene: "La camera, l’armadio, il campanello, la pressione e la domanda che tutti fanno prima di un’operazione: posso ancora mangiare?",
+      },
+      discharge: {
+        title: "Dimissione",
+        scene: "A casa, le pastiglie, il controllo, il certificato medico e cosa fare se peggiora. Una conversazione da ricordare dopo.",
+      },
+      "shift-colleagues": {
+        title: "Tra colleghe",
+        scene: "Scambiare un giorno, il piano dei turni, un caffè veloce, il campanello che suona di nuovo. Qui nessuno rallenta per la nuova.",
+      },
       restaurant: {
         title: "Al ristorante",
         scene: "Quattro domande fisse e una che decide il conto. «Zäme oder separat» si chiede una volta sola, in fretta, e sbagliarla se ne accorge tutto il tavolo.",

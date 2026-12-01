@@ -164,7 +164,8 @@ export const SECTORS: readonly Sector[] = [
       de: "Ob so etwas in deinem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist deine Frage, nicht unsere.",
       en: "Whether this is permissible in your setting at all, before it could be useful. That is your question, not ours.",
     },
-    scenes: ["pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "first-day", "doctor", "pharmacy", "appointment"],
+    // Its own four first (`gsw-zh-hospital.ts`), then what it shares with care and everyday life.
+    scenes: ["emergency", "admission", "discharge", "shift-colleagues", "pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "pharmacy"],
     pilot: {
       de: "Vier Wochen mit einem Team, das freiwillig mitmacht, kostenlos. Zuerst nur zum Üben, ausserhalb des Patientenkontakts, bis geklärt ist, was in deinem Setting zulässig ist. Dann fragen wir, welche Momente auf der Station fehlen.",
       en: "Four weeks with a team that volunteers, free. Practice only at first, away from patient contact, until it is clear what is permissible in your setting. Then we ask which moments on the ward are missing.",

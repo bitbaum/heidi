@@ -1574,7 +1574,7 @@ export const fr: Dictionary = {
       help: "Heidi te propose des situations qui vont avec. Tu peux les changer à tout moment.",
       options: {
         work: { title: "Pour le travail", hint: "Bureau, pause, apéro" },
-        care: { title: "Pour le travail dans les soins", hint: "Transmission, matin, douleur, visites" },
+        care: { title: "Pour le travail en soins ou à l’hôpital", hint: "Transmission, douleur, urgences, sortie" },
         family: { title: "Pour la famille et les amis", hint: "École, voisins, invitations" },
         everyday: { title: "Pour le quotidien", hint: "Courses, tram, médecin, restaurant" },
         moving: { title: "Je viens d’arriver", hint: "Commune, buanderie, voisins" },
@@ -2535,8 +2535,28 @@ export const fr: Dictionary = {
         title: "EMS et soins de longue durée",
         lead: "Une résidente atteinte de démence perd d'abord ses langues secondes. Ce qui reste, c'est le zurichois de son enfance — et c'est la langue dans laquelle se déroule le service.",
       },
+      hospitals: {
+        title: "Hôpitaux et urgences",
+        lead: "Qui arrive aux urgences a peur et parle la langue de chez soi. Qui est au guichet a une minute.",
+      },
     },
     scenes: {
+      emergency: {
+        title: "Aux urgences",
+        scene: "Ce qui s’est passé, où ça fait mal, depuis quand, la carte, l’attente. Le patient a peur, et tu as une minute.",
+      },
+      admission: {
+        title: "Entrée dans le service",
+        scene: "La chambre, l’armoire, la sonnette, la tension, et la question que tout le monde pose avant une opération : est-ce que je peux encore manger ?",
+      },
+      discharge: {
+        title: "Sortie",
+        scene: "Le retour à la maison, les comprimés, le contrôle, le certificat médical, et que faire si ça empire. Une conversation dont il faut se souvenir ensuite.",
+      },
+      "shift-colleagues": {
+        title: "Entre collègues",
+        scene: "Échanger un jour, le planning, un café rapide, la sonnette qui sonne encore. Ici, personne ne ralentit pour la nouvelle.",
+      },
       restaurant: {
         title: "Au restaurant",
         scene: "Quatre questions fixes et une qui décide de l'addition. «Zäme oder separat» se demande une fois, vite, et se tromper se remarque à toute la table.",

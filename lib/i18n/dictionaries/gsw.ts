@@ -1594,7 +1594,7 @@ export const gsw: Dictionary = {
       help: "D Heidi schlaat dir passendi Situatione vor. Ändere chasch si jederziit.",
       options: {
         work: { title: "Für d Arbet", hint: "Büro, Pause, Apéro" },
-        care: { title: "Für d Arbet i de Pfleg", hint: "Übergab, Morge, Schmerz, Bsuech" },
+        care: { title: "Für d Arbet i de Pfleg oder im Spital", hint: "Übergab, Schmerz, Notfall, Austritt" },
         family: { title: "Für d Familie und Fründe", hint: "Schuel, Nachbere, Iiladige" },
         everyday: { title: "Für de Alltag", hint: "Poschte, Tram, Arzt, Restaurant" },
         moving: { title: "Ich bi nöi da", hint: "Gmeind, Waschchuchi, Nachbere" },
@@ -2555,8 +2555,28 @@ export const gsw: Dictionary = {
         title: "Alters- und Pflegeheim",
         lead: "En Bewohnere mit Demänz verliert d Zweitsprooche zerscht. Was bliibt, isch s Züridütsch vo ihrere Chindheit — und das isch d Sprooch, wo d Schicht drin lauft.",
       },
+      hospitals: {
+        title: "Spitäl und Notfall",
+        lead: "Wer in Notfall chunt, hät Angscht und redt d Sprooch vo deheim. Wer am Schalter staht, hät e Minute.",
+      },
     },
     scenes: {
+      emergency: {
+        title: "Im Notfall",
+        scene: "Was passiert isch, wo s weh tuet, sit wänn, d Charte, s Warte. De Patiänt hät Angscht, und du häsch e Minute.",
+      },
+      admission: {
+        title: "Iitritt uf de Abteilig",
+        scene: "S Zimmer, de Schrank, d Glogge, de Bluetdruck und d Frag, wo alli vor ere Operation stelled: Dörf ich no öppis ässe?",
+      },
+      discharge: {
+        title: "Austritt",
+        scene: "Hei, d Tablette, d Kontrolle, s Arztzügnis und was mache, wänn s schlächter wird. Es Gspröch, wo mer sich nachher mues dra erinnere.",
+      },
+      "shift-colleagues": {
+        title: "Under Kolleginne",
+        scene: "En Tag tuusche, de Dienstplan, en schnälle Kafi, d Glogge, wo scho wider lütet. Da wird für die Nöi nöd langsamer gredt.",
+      },
       restaurant: {
         title: "Im Restaurant",
         scene: "Vier feschti Frage und eini, wo über d Rächnig entscheidet. «Zäme oder separat» wird eimal gfrooget, schnell, und wer s falsch verstaht, merkt s am ganze Tisch.",

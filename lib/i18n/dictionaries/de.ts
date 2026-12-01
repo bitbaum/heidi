@@ -1701,7 +1701,7 @@ export const de = {
       help: "Heidi schlägt dir dazu passende Situationen vor. Ändern kannst du sie jederzeit.",
       options: {
         work: { title: "Für die Arbeit", hint: "Büro, Pause, Apéro" },
-        care: { title: "Für die Arbeit in der Pflege", hint: "Übergabe, Morgen, Schmerz, Besuch" },
+        care: { title: "Für die Arbeit in Pflege und Spital", hint: "Übergabe, Schmerz, Notaufnahme, Austritt" },
         family: { title: "Für Familie und Freunde", hint: "Schule, Nachbarn, Einladungen" },
         everyday: { title: "Für den Alltag", hint: "Einkaufen, Tram, Arzt, Restaurant" },
         moving: { title: "Ich bin neu hier", hint: "Gemeinde, Waschküche, Nachbarn" },
@@ -2748,8 +2748,28 @@ export const de = {
         title: "Alters- und Pflegeheime",
         lead: "Eine Bewohnerin mit Demenz verliert ihre Zweitsprachen zuerst. Was bleibt, ist das Züridütsch ihrer Kindheit — und das ist die Sprache, in der die Schicht läuft.",
       },
+      hospitals: {
+        title: "Spitäler und Notaufnahmen",
+        lead: "Wer in die Notaufnahme kommt, hat Angst und spricht die Sprache von zuhause. Wer am Schalter steht, hat eine Minute.",
+      },
     },
     scenes: {
+      emergency: {
+        title: "In der Notaufnahme",
+        scene: "Was passiert ist, wo es weh tut, seit wann, die Karte, das Warten. Der Patient hat Angst, und du hast eine Minute.",
+      },
+      admission: {
+        title: "Eintritt auf der Abteilung",
+        scene: "Das Zimmer, der Schrank, die Glocke, der Blutdruck und die Frage, die alle vor einer Operation stellen: Darf ich noch essen?",
+      },
+      discharge: {
+        title: "Austritt",
+        scene: "Nach Hause, die Tabletten, die Kontrolle, das Arztzeugnis und was tun, wenn es schlimmer wird. Ein Gespräch, an das man sich nachher erinnern muss.",
+      },
+      "shift-colleagues": {
+        title: "Unter Kolleginnen",
+        scene: "Einen Tag tauschen, der Dienstplan, ein schneller Kaffee, die Glocke, die wieder läutet. Hier verlangsamt niemand für die Neue.",
+      },
       restaurant: {
         title: "Im Restaurant",
         scene: "Vier feste Fragen und eine, die über die Rechnung entscheidet. «Zäme oder separat» wird einmal gefragt, schnell, und wer es falsch versteht, merkt es am ganzen Tisch.",

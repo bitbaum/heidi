@@ -1590,7 +1590,7 @@ export const rm: Dictionary = {
       help: "Heidi ta propona situaziuns adattadas. Ti las pos midar da tut temp.",
       options: {
         work: { title: "Per la lavur", hint: "Biro, pausa, aperitiv" },
-        care: { title: "Per la lavur en la tgira", hint: "Surdada, damaun, dolur, visitas" },
+        care: { title: "Per la lavur en la tgira u en l’ospital", hint: "Surdada, dolur, urgenzas, sortida" },
         family: { title: "Per la famiglia ed ils amis", hint: "Scola, vischins, invitaziuns" },
         everyday: { title: "Per il mintgadi", hint: "Cumpras, tram, medi, restaurant" },
         moving: { title: "Jau sun nov qua", hint: "Vischnanca, lavandaria, vischins" },
@@ -2551,8 +2551,28 @@ export const rm: Dictionary = {
         title: "Chasas d'attempads e da tgira",
         lead: "Ina abitanta cun demenza perda l'emprim sias segundas linguas. Quai che resta è il tudestg turitgais da sia uffanza — e quai è la lingua en la quala il servetsch decurra.",
       },
+      hospitals: {
+        title: "Ospitals e urgenzas",
+        lead: "Tgi che arriva en las urgenzas ha tema e discurra la lingua da chasa. Tgi ch’è al spurtegl ha ina minuta.",
+      },
     },
     scenes: {
+      emergency: {
+        title: "En las urgenzas",
+        scene: "Tge ch’è capità, nua ch’i fa mal, dapi cura, la carta, l’spetga. Il pazient ha tema, e ti has ina minuta.",
+      },
+      admission: {
+        title: "Entrada en la partiziun",
+        scene: "La stanza, l’armari, la zain, la pressiun dal sang e la dumonda che tuts fan avant ina operaziun: poss jau anc mangiar?",
+      },
+      discharge: {
+        title: "Sortida",
+        scene: "A chasa, las pastiglias, la controlla, il certificat medicinal e tge far sch’i va mender. In discurs che stuaja restar en memoria.",
+      },
+      "shift-colleagues": {
+        title: "Tranter collegas",
+        scene: "Barattar in di, il plan da servetsch, in caffè svelt, la zain che tuna puspè. Qua na va nagin pli plaun per la nova.",
+      },
       restaurant: {
         title: "En il restaurant",
         scene: "Quatter dumondas fixas ed ina che decida davart il quint. «Zäme oder separat» vegn dumandà ina giada, spert, e sbagliar quai remartga l'entira maisa.",

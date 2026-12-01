@@ -75,8 +75,11 @@ describe("the one situation to do next", () => {
   });
 
   test("when your own are all followed: the ones beside them, then any, then nothing", () => {
+    // The care home done, the hospital is still the learner's own: the same reason.
     const care = Object.fromEntries(FRESH.filter((p) => p.domain === "care").map((p) => [p.scene, "followed" as const]));
-    assert.deepEqual(nextSituation(CARER, withStates(care), null), { scene: "shopping", why: "any", state: "new" });
+    assert.deepEqual(nextSituation(CARER, withStates(care), null), { scene: "emergency", why: "reason", state: "new" });
+    const careAndHospital = Object.fromEntries(FRESH.filter((p) => p.domain === "care" || p.domain === "hospitals").map((p) => [p.scene, "followed" as const]));
+    assert.deepEqual(nextSituation(CARER, withStates(careAndHospital), null), { scene: "shopping", why: "any", state: "new" });
     const most = Object.fromEntries(FRESH.filter((p) => p.scene !== "visitors" && p.scene !== "tram").map((p) => [p.scene, "followed" as const]));
     assert.deepEqual(nextSituation({ reason: "work", situations: [] }, withStates(most), null), { scene: "tram", why: "domain", state: "new" });
     assert.equal(nextSituation(CARER, everything("followed"), null), null);
@@ -93,7 +96,7 @@ describe("the list of situations", () => {
     assert.deepEqual([...groups].sort((a, b) => SITUATION_GROUPS.indexOf(a) - SITUATION_GROUPS.indexOf(b)), groups, "the groups are interleaved");
     assert.deepEqual(list.filter((l) => l.group === "yours").map((l) => l.scene), ["at-work", "small-talk", "apero", "indirect-no"]);
     assert.ok(list.filter((l) => l.group === "near").every((l) => l.domain === "everyday"));
-    assert.deepEqual(list.filter((l) => l.group === "rest").map((l) => l.domain), Array(14).fill("care"));
+    assert.deepEqual(list.filter((l) => l.group === "rest").map((l) => l.domain), [...Array(14).fill("care"), ...Array(4).fill("hospitals")]);
     assert.equal(list[0]!.state, "started");
     assert.deepEqual(list.filter((l) => l.next).map((l) => [l.scene, l.next]), [["at-work", "started"]]);
   });
@@ -104,12 +107,15 @@ describe("the list of situations", () => {
       "handover", "morning-care", "washing-dressing", "meals", "medication-round", "pain", "pain-detail",
       "doctor-rounds", "visitors", "relative-phone", "first-day", "evening-unrest", "at-the-door", "night-check",
     ]);
-    assert.ok(carer.slice(0, 14).every((l) => l.group === "yours"));
-    assert.ok(carer.slice(14).every((l) => l.group === "rest"), "no everyday scene is 'in the same place' as a ward");
+    // Then the hospital: the same reason, «for work in care or a hospital», in the order a stay runs.
+    assert.deepEqual(carer.slice(14, 18).map((l) => l.scene), ["emergency", "admission", "discharge", "shift-colleagues"]);
+    assert.ok(carer.slice(0, 18).every((l) => l.group === "yours"));
+    assert.ok(carer.slice(18).every((l) => l.group === "rest"), "no everyday scene is 'in the same place' as a ward");
     const picked = orderSituations({ reason: "care", situations: ["tram", "handover"] }, FRESH, null);
     assert.deepEqual(picked.slice(0, 2).map((l) => [l.scene, l.group]), [["tram", "yours"], ["handover", "yours"]]);
     assert.equal(picked[0]!.next, "chosen");
-    assert.ok(picked.slice(2).every((l) => l.group === "near"), "both domains hold one of the learner's situations");
+    // Everyday and the care home each hold one of the picks; the hospital holds none, so it is the rest.
+    assert.ok(picked.slice(2).every((l) => l.group === (l.domain === "hospitals" ? "rest" : "near")), "both domains of the picks are near");
   });
 
   test("with no profile nothing is «yours», the order is the packs', and one is still recommended", () => {
