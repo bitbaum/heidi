@@ -48,3 +48,9 @@ test("a meaning check's reply is kept only where the word is really in the line"
   assert.deepEqual(readSlips("not json", line), []);
   assert.match(meaningPrompt("NZZ is being vague.", line, "the variety", "English").user, /vague[\s\S]*räumlich/);
 });
+
+test("the meaning check is told to answer in the reader's language", async () => {
+  // Seen live on 2026-12-01: a German page got «"who (question about a person)"».
+  const { meaningPrompt } = await import("./doubt.ts");
+  assert.match(meaningPrompt("Whose idea?", "Wär isch d Idee gsi?", "the variety", "German").system, /"means" and "meant" in German/);
+});

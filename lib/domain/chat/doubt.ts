@@ -115,6 +115,7 @@ export function meaningPrompt(source: string, line: string, variety: string, exp
       `You check a translation into ${variety}. Find words of the translation whose MEANING differs from the source:`,
       "a word that means something else, not a spelling or a style you would not choose.",
       `Reply with JSON only: {"slips":[{"word":"the word as written in the translation","means":"what it means, in ${explainIn}","meant":"what the source says there, in ${explainIn}"}]}`,
+      `Write "means" and "meant" in ${explainIn}, as short as a dictionary gloss: the reader reads ${explainIn}.`,
       'At most 5. None found: {"slips":[]}.',
     ].join("\n"),
     user: `Source:\n"""${source}"""\n\nTranslation:\n"""${line}"""`,
