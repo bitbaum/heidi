@@ -1108,7 +1108,16 @@ export type VarietyPack = {
    * first person after the pronoun is a leak the word lists cannot hold,
    * because the bare form may be part of some other word or sentence.
    */
-  conjugationLeaks?: { persons: readonly string[]; origin: string };
+  conjugationLeaks?: {
+    persons: readonly string[];
+    origin: string;
+    /**
+     * The variety's own form of another person after a pronoun, flagged under
+     * `origin`: each pair is [pronoun, the person whose forms are wrong after
+     * it]. Name only pairs whose forms cannot be another word.
+     */
+    agreement?: { origin: string; pairs: readonly (readonly [string, string])[] };
+  };
   /**
    * Messages the owner can send to find native readers for the course
    * (`/owner`), one per place they are found. `{url}` is the review link with

@@ -286,6 +286,8 @@ export const rm: Dictionary = {
     intentTalk: "Discurs",
     intentTranslateHint: "Heidi translatescha exactamain quai che ti scrivas e na respunda betg.",
     intentTalkHint: "Dumonda insatge a Heidi u discurra cun ella.",
+    /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
+    modeFrom: "Da qua davent: {mode}",
     translateInstead: "Mo translatar",
     buildOwn: "Construir sez",
     buildHint: "Tia frasa, en tocs. Tutga ils pleds en il dretg urden.",

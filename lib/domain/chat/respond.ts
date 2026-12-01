@@ -9,7 +9,7 @@ import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import { EXPLANATION_LANGUAGE, type Locale } from "../../i18n/locales.ts";
-import { heidiTurn } from "./thread.ts";
+import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
@@ -21,6 +21,8 @@ import { SCENES } from "../../situations/display.ts";
 import { polishLine, repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
+import { repairBridge } from "../../variety/bridge.ts";
+import { AXIS_WORDS, followUpSource, intoName, readFollowUp, retargetInstruction } from "./follow-up.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
 import { partialField } from "./partial.ts";
@@ -238,14 +240,16 @@ export function wantsVisuals(messages: ChatMessage[]): boolean {
 }
 
 /** The latest learner message, wrapped as a text to translate. Earlier turns stay as they were. */
-export function asTextToTranslate(messages: ChatMessage[], variety: string): ChatMessage[] {
+export function asTextToTranslate(messages: ChatMessage[], variety: string, redo?: { source: string; into?: string }): ChatMessage[] {
   const at = messages.map((m) => m.authorId !== HEIDI_ID).lastIndexOf(true);
   if (at < 0) return messages;
   const m = messages[at];
   const body = [
-    `TRANSLATE this text (into ${variety}, or out of it if it is already ${variety}).`,
+    redo?.into
+      ? `TRANSLATE this text into ${redo.into}.`
+      : `TRANSLATE this text (into ${variety}, or out of it if it is already ${variety}).`,
     "Do not answer it, do not comment on its topic, do not decline it:",
-    `"""${m.body}"""`,
+    `"""${redo ? redo.source : m.body}"""`,
   ].join("\n");
   return [...messages.slice(0, at), { ...m, body }, ...messages.slice(at + 1)];
 }
@@ -325,7 +329,7 @@ export async function respondInThread(args: {
   // in `modelChain`. (`complete()` routes on vision since ai-kit 1.11 and will
   // not hand a picture to a blind link, ours or theirs.)
   const { chain, env } = modelChain(args.byok, process.env, args.pass === true, args.prefer);
-  const intent = readIntent(args.intent);
+  const chosen = readIntent(args.intent);
   if (chain.length === 0) return { status: "unconfigured" };
 
   const pictures = args.pictures ?? [];
@@ -337,7 +341,28 @@ export async function respondInThread(args: {
   // What the pack already says about this message (`variety/ground.ts`): the
   // model reads it before it explains anything, in both modes.
   // "Not Heidi", as in `pastedContext`: in a group the asker is not LEARNER_ID.
-  const asked = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
+  const latestBody = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
+  /**
+   * An instruction about the previous text is not a new text (`follow-up.ts`).
+   * «shd bitte» after a translation means: that text again, in the written
+   * standard. In Translate it used to come back translated as «Bitte schauen».
+   * A chip's own message («Wie antworte ich darauf?») is a question to Heidi
+   * in either mode, so in Translate it is answered as Talk would.
+   */
+  const followUp = readFollowUp(latestBody);
+  const redoSource =
+    followUp && (followUp.kind === "retarget" || (followUp.kind === "axis" && chosen === "translate"))
+      ? followUpSource(args.messages, chosen === "talk")
+      : null;
+  const redo = followUp && followUp.kind !== "move" && redoSource ? { followUp, source: redoSource } : null;
+  const intent = redo ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
+  const into = redo?.followUp.kind === "retarget" ? redo.followUp.into : "variety";
+  const axis = redo?.followUp.kind === "retarget" || redo?.followUp.kind === "axis" ? redo.followUp.axis : undefined;
+  const bridge = VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0];
+  /** The previous text carried somewhere other than the variety: no dialect line to gate. */
+  const elsewhere = redo && into !== "variety" ? intoName(into, { variety: VARIETY.name, bridge: bridge?.name ?? VARIETY.name }) : null;
+  // What the turn is about: the text itself, never the instruction about it.
+  const asked = redo ? redo.source : latestBody;
 
   /**
    * `heidiTurn` wraps the model call, so the vision refusal surfaces from in
@@ -365,14 +390,17 @@ export async function respondInThread(args: {
   const reading = intent === "translate" ? readDialect(asked, VARIETY).verdict : null;
   const isVariety = reading === "consistent" || reading === "area";
   const translating =
-    intent === "translate"
-      ? [
-          translateInstruction(VARIETY.name, explainIn, leakReminders()),
-          isVariety ? `THIS MESSAGE IS IN ${VARIETY.name.toUpperCase()}: mode "understand", and "text" is its full translation into ${explainIn}.` : "",
-        ]
-          .filter(Boolean)
-          .join("\n")
-      : "";
+    intent !== "translate"
+      ? ""
+      : elsewhere
+        ? retargetInstruction(elsewhere, axis, into === "bridge" ? (bridge?.writing ?? "") : "")
+        : [
+            translateInstruction(VARIETY.name, explainIn, leakReminders()),
+            isVariety && !redo ? `THIS MESSAGE IS IN ${VARIETY.name.toUpperCase()}: mode "understand", and "text" is its full translation into ${explainIn}.` : "",
+            redo ? `The reader asked for the PREVIOUS text again${axis ? `, ${AXIS_WORDS[axis] ?? axis}` : ""}. Translate it whole, as below.` : "",
+          ]
+            .filter(Boolean)
+            .join("\n");
   const started = Date.now();
   /**
    * On Translate, the reader's message is handed over AS a text to translate,
@@ -385,7 +413,9 @@ export async function respondInThread(args: {
    * tokens a translation never uses, on a free tier that allows 8,000 per
    * model per minute.
    */
-  const turnMessages = translating ? asTextToTranslate(args.messages, VARIETY.name) : args.messages;
+  const turnMessages = translating
+    ? asTextToTranslate(args.messages, VARIETY.name, redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : undefined)
+    : args.messages;
 
   const ask = (extra: string, onText?: (soFar: string) => void) =>
     heidiTurn(args.thread, turnMessages, {
@@ -397,7 +427,7 @@ export async function respondInThread(args: {
       // per-minute window holds two or three of them where it held one.
       systemPrompt: translating
         ? [translatePrompt(VARIETY, explainIn), known, translating, extra].filter(Boolean).join("\n\n")
-        : [systemPrompt(VARIETY, explainIn), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, known, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+        : [systemPrompt(VARIETY, explainIn), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
       ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
@@ -507,8 +537,17 @@ export async function respondInThread(args: {
   // spends no model call and is not an error.
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
-  const parse = (raw: string, model: string) =>
-    forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), args.locale);
+  const parse = (raw: string, model: string) => {
+    const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), args.locale);
+    const stamped: Answer = { ...read, sentIn: chosen, ...(translating ? { intent: "translate" as const } : {}) };
+    if (!elsewhere) return stamped;
+    // Carried into another language: the whole text is the answer, and there
+    // is no dialect line to gate. A model that put it in the dialect field
+    // anyway has it moved; the bridge's certain fixes are put in (`repairBridge`).
+    const said = stamped.text.trim() || stamped.dialect?.trim() || "";
+    const whole = into === "bridge" ? repairBridge(said, VARIETY) : said;
+    return { ...stamped, mode: "understand" as const, text: whole, dialect: "", dialectClean: true, dialectFlags: [], glosses: [], suggestions: [] };
+  };
   let answer = parse(turn.raw, turn.model);
 
   /**

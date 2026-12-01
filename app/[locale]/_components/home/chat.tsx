@@ -165,6 +165,7 @@ export function Chat({
                 locale={locale}
                 endRef={endRef}
                 className="flex flex-col gap-4"
+                modes
               />
             </div>
           )}

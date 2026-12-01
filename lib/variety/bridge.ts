@@ -38,3 +38,29 @@ export function bridgeRules(pack: VarietyPack): readonly VarietyRule[] {
 export function canWriteBridge(pack: VarietyPack): boolean {
   return bridgeRules(pack).length > 0;
 }
+
+/**
+ * A text in the bridge with the bridge's own certain fixes put in: every rule
+ * that names its replacement («ß» → «ss», a Germany word → the Swiss one).
+ * For a whole text the reader asked to have in the written standard, where
+ * there is no line to refuse and ask again for: the rules are certain by
+ * construction (see `rules` above), so they are applied rather than shown.
+ */
+export function repairBridge(text: string, pack: VarietyPack): string {
+  let out = text;
+  for (const rule of bridgeRules(pack)) {
+    if (!rule.suggest) continue;
+    const suggest = rule.suggest;
+    const pattern =
+      typeof rule.match === "string"
+        ? new RegExp(`(?<!\\p{L})${rule.match.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "giu")
+        : new RegExp(rule.match.source, rule.match.flags.includes("g") ? rule.match.flags : `${rule.match.flags}g`);
+    out = out.replace(pattern, (found) => {
+      const first = found.charAt(0);
+      return first !== first.toLowerCase() && suggest.charAt(0) !== suggest.charAt(0).toUpperCase()
+        ? suggest.charAt(0).toUpperCase() + suggest.slice(1)
+        : suggest;
+    });
+  }
+  return out;
+}

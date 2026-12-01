@@ -23,6 +23,14 @@ const de = {
   sevenDays: "Letzte 7 Tage",
   before: "davor {n}",
   trends: { visitors: "Besuche auf der Startseite", chatted: "Menschen, die Heidi gefragt haben", accounts: "Neue Konten", requests: "Anfragen von Organisationen" },
+  pitch: {
+    title: "Für Investoren",
+    lead: "Alles an einem Ort. Die Seiten sind privat, bis du sie teilst; die Zahlen darin stammen von der Investorenseite.",
+    items: { deck: "Präsentation", application: "Bewerbung bei Y Combinator, Entwurf", model: "Finanzmodell", economics: "Kosten pro Nutzer" },
+    page: "Investorenseite",
+    shared: "geteilt",
+    private: "privat",
+  },
   draft: "Vorbereiteter Text",
   act: {
     request: (org: string) => `${org} hat einen Pilot angefragt.`,
@@ -196,6 +204,14 @@ const en: Words = {
   sevenDays: "Last 7 days",
   before: "before that {n}",
   trends: { visitors: "Visits to the home page", chatted: "People who asked Heidi", accounts: "New accounts", requests: "Requests from organisations" },
+  pitch: {
+    title: "For investors",
+    lead: "Everything in one place. The pages are private until you share them; the numbers in them come from the investor page.",
+    items: { deck: "Deck", application: "Y Combinator application, draft", model: "Financial model", economics: "Cost per user" },
+    page: "Investor page",
+    shared: "shared",
+    private: "private",
+  },
   draft: "Prepared text",
   act: {
     request: (org: string) => `${org} asked for a pilot.`,

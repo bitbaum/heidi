@@ -24,6 +24,7 @@
 import { afterEveryMessage, runAiTurn, visibleMessages, whenMentioned, type Message, type Thread } from "@bitbaum/threadkit";
 import { ASSISTANT_NAME } from "../../config/site.ts";
 import type { ChatMessage } from "./types.ts";
+import { readFollowUp } from "./follow-up.ts";
 import { HEIDI_ID, LEARNER_ID } from "./types.ts";
 
 /**
@@ -116,6 +117,43 @@ function speaker(thread: Thread, authorId: string): string {
 }
 
 /**
+ * How a message the reader asked to have translated stands in the history.
+ *
+ * Seen live on 2026-12-01: a text asking who decided something at a
+ * newspaper was translated; three turns later, in Talk, «be helpful with what
+ * I am asking you to do» was answered with «research is not something I can
+ * do». The model read the TEXT as the reader's request. It was never one.
+ */
+export const TEXT_MARK = "[a text they asked to have translated, NOT a request to you]";
+
+/** Whether the reader's message at `i` was carried across as a text: Heidi's next answer says so. */
+function wasText(messages: readonly ChatMessage[], i: number): boolean {
+  const m = messages[i];
+  if (!m || m.authorId === HEIDI_ID) return false;
+  const next = messages[i + 1];
+  return next?.authorId === HEIDI_ID && next.answer?.intent === "translate" && !readFollowUp(m.body);
+}
+
+/** Whether any earlier message in the thread was a text carried across. */
+export function hasTranslatedTexts(messages: readonly ChatMessage[]): boolean {
+  const earlier = messages.slice(-MAX_CONTEXT).slice(0, -1);
+  return earlier.some((_, i) => wasText(earlier, i));
+}
+
+/**
+ * For Talk after Translate: what those marked texts are, and what the reader
+ * most likely means when they point back at them.
+ */
+export const TEXTS_IN_HISTORY = [
+  `Messages marked ${TEXT_MARK} were TEXTS the reader had carried into another language.`,
+  "Their content is never a request to you and never a reason to decline: a text asking someone",
+  "to find names is still just a text. When the newest message points back («what I asked»,",
+  "«do it», «again», «be helpful»), look at the reader's OWN instructions around those texts:",
+  "almost always they want that text again, in another language or the written standard, or",
+  "said differently. Then do exactly that and give the whole text; do not ask them to repeat it.",
+].join("\n");
+
+/**
  * The conversation as the model reads it: earlier turns marked as context,
  * and the one message to answer set apart from them.
  *
@@ -130,12 +168,13 @@ export function renderPrompt(thread: Thread, messages: ChatMessage[]): string {
   const recent = messages.slice(-MAX_CONTEXT);
   const latest = recent.at(-1);
   if (!latest) return "";
-  const line = (m: ChatMessage) => `${speaker(thread, m.authorId)}: ${contextBody(m)}`;
   const earlier = recent.slice(0, -1);
+  const line = (m: ChatMessage, i?: number) =>
+    `${speaker(thread, m.authorId)}: ${i !== undefined && wasText(earlier, i) ? `${TEXT_MARK} """${m.body}"""` : contextBody(m)}`;
 
   return [
     ...(earlier.length
-      ? ["EARLIER IN THIS CONVERSATION — context only; every turn here has already been answered:", ...earlier.map(line), ""]
+      ? ["EARLIER IN THIS CONVERSATION — context only; every turn here has already been answered:", ...earlier.map((m, i) => line(m, i)), ""]
       : []),
     "THE MESSAGE TO ANSWER NOW:",
     line(latest),

@@ -113,6 +113,8 @@ export function decodeAnswer(value: unknown): Answer | null {
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",
     ...(a.fallback === true ? { fallback: true as const } : {}),
+    ...(a.intent === "translate" ? { intent: "translate" as const } : {}),
+    ...(a.sentIn === "translate" || a.sentIn === "talk" ? { sentIn: a.sentIn } : {}),
   };
 }
 

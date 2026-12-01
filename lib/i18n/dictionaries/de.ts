@@ -310,6 +310,8 @@ export const de = {
     intentTalk: "Gespräch",
     intentTranslateHint: "Heidi übersetzt genau, was du schreibst, und beantwortet es nicht.",
     intentTalkHint: "Frag Heidi etwas oder rede mit ihr.",
+    /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
+    modeFrom: "Ab hier: {mode}",
     translateInstead: "Nur übersetzen",
     buildOwn: "Selber bauen",
     buildHint: "Dein Satz, in Einzelteilen. Tippe die Wörter in der richtigen Reihenfolge an.",
