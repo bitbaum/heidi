@@ -2588,7 +2588,7 @@ export const gsw: Dictionary = {
       },
       "playground": {
         title: "Uf em Spielplatz",
-        scene: "Wäm sis Chind welches isch, sit wänn mer da wohnt, e Iiladig für de Mittwuchnamittag, e vergässni Jagge. So hört e Familie uf, nöi z si.",
+        scene: "Weles Chind zu wem ghört, sit wänn mer da wohnt, e Iiladig für de Mittwuchnamittag, e vergässni Jagge. So hört e Familie uf, nöi z si.",
       },
       "team-meeting": {
         title: "D Teamsitzig",
