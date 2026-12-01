@@ -282,6 +282,10 @@ export const fr: Dictionary = {
     buildClose: "Montrer la phrase",
     flagged: "Pas du zurichois :",
     checkedNote: "Aucune forme dialectale étrangère trouvée",
+    /** Under a dialect line whose words the course could not vouch for, after one more try. */
+    unvouched: "Mots que ce cours ne connaît pas encore, à vérifier : {words}",
+    /** A word whose meaning differs from the source, found by asking once. */
+    slip: "«{word}» signifie plutôt « {means} » ; le texte dit « {meant} ».",
     weakFallback: "Tous les meilleurs modèles étaient occupés ; un modèle de secours plus faible a répondu. Vérifie avant d'envoyer, ou redemande dans un instant.",
     checkedFlagged: "Tout n'est pas du zurichois — c'est signalé",
     notSendable: "Pas sûrement du zurichois — ne pas envoyer tel quel",

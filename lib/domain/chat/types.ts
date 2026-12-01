@@ -123,6 +123,14 @@ export type Answer = {
   intent?: "translate";
   /** The switch the reader's message was sent with, for the transcript's mode divider. Absent on old rows. */
   sentIn?: "translate" | "talk";
+  /**
+   * Words of the dialect line that nothing in the course vouches for, after
+   * one more try (`doubt.ts`). Shown to the reader as worth checking, so a
+   * line is never presented as checked when its doubtful words were not.
+   */
+  unvouched?: string[];
+  /** Words whose meaning differs from the source, by one question asked of a doubtful translation (`doubt.ts`). */
+  slips?: { word: string; means: string; meant: string }[];
 };
 
 /** A message in the thread, as the UI holds it. */
