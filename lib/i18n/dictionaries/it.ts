@@ -1579,7 +1579,7 @@ export const it: Dictionary = {
       help: "Heidi ti propone le situazioni adatte. Puoi cambiarle in qualsiasi momento.",
       options: {
         work: { title: "Per il lavoro", hint: "Ufficio, pausa, aperitivo" },
-        care: { title: "Per il lavoro nelle cure", hint: "Consegne, mattino, dolore, visite" },
+        care: { title: "Per il lavoro nelle cure o in ospedale", hint: "Consegne, dolore, pronto soccorso, dimissione" },
         family: { title: "Per la famiglia e gli amici", hint: "Scuola, vicini, inviti" },
         everyday: { title: "Per la vita di tutti i giorni", hint: "Spesa, tram, medico, ristorante" },
         moving: { title: "Vivo qui da poco", hint: "Comune, lavanderia, vicini" },
@@ -2540,8 +2540,68 @@ export const it: Dictionary = {
         title: "Case per anziani e case di cura",
         lead: "Una residente con demenza perde per prime le seconde lingue. Quello che resta è lo zurighese della sua infanzia — ed è la lingua in cui si svolge il turno.",
       },
+      hospitals: {
+        title: "Ospedali e pronto soccorso",
+        lead: "Chi arriva al pronto soccorso ha paura e parla la lingua di casa. Chi è allo sportello ha un minuto.",
+      },
+      employers: {
+        title: "Datori di lavoro con team internazionali",
+        lead: "La riunione si tiene in inglese. Appena diventa informale passa al dialetto, ed è nell’informale che si decide.",
+      },
+      schools: {
+        title: "Scuole e scuole dell’infanzia",
+        lead: "Nel canton Zurigo la scuola dell’infanzia si svolge in dialetto. I genitori incontrano la scuola a quattro porte: all’uscita, alla serata dei genitori, al telefono e al parco giochi.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Ritirare il bambino all’asilo",
+        scene: "Com’è andata la giornata, le lacrime del mattino, la giornata nel bosco di domani e cosa portare. Due minuti alla porta, e il genitore dopo aspetta.",
+      },
+      "parents-evening": {
+        title: "Alla serata dei genitori",
+        scene: "La maestra, i compiti, il campo scolastico e quanto costa, come raggiungere la scuola. Venti genitori insieme, nessuno rallenta per uno.",
+      },
+      "sick-call": {
+        title: "Annunciare un figlio malato",
+        scene: "Per quanto tempo, i compiti, una verifica venerdì, la gita scolastica, quando serve un certificato medico. Una chiamata alle otto meno un quarto.",
+      },
+      "playground": {
+        title: "Al parco giochi",
+        scene: "Di chi è quale bambino, da quando si abita qui, un invito per il mercoledì pomeriggio, una giacca dimenticata. Così una famiglia smette di essere nuova.",
+      },
+      "team-meeting": {
+        title: "La riunione di team",
+        scene: "Chi si occupa di cosa, entro quando, un’obiezione cortese e il verbale. La riunione comincia in tedesco standard e passa al dialetto appena conta.",
+      },
+      "coffee-break": {
+        title: "Nella pausa caffè",
+        scene: "Il fine settimana, un collega che se ne va, il caffè cattivo, il pranzo. Niente di questo è lavoro, ed è proprio qui che la nuova viene accolta o no.",
+      },
+      "office-phone": {
+        title: "Al telefono in ufficio",
+        scene: "Passare una chiamata, qualcuno in riunione, riferire un messaggio, compitare un nome. Al telefono nessuno vede che sei nuova.",
+      },
+      "review-talk": {
+        title: "Il colloquio annuale",
+        scene: "Come va, dove è difficile, gli obiettivi, un corso, le vacanze. Detto con gentilezza, e decisivo per l’anno.",
+      },
+      emergency: {
+        title: "Al pronto soccorso",
+        scene: "Cosa è successo, dove fa male, da quando, la tessera, l’attesa. Il paziente ha paura, e tu hai un minuto.",
+      },
+      admission: {
+        title: "Ammissione in reparto",
+        scene: "La camera, l’armadio, il campanello, la pressione e la domanda che tutti fanno prima di un’operazione: posso ancora mangiare?",
+      },
+      discharge: {
+        title: "Dimissione",
+        scene: "A casa, le pastiglie, il controllo, il certificato medico e cosa fare se peggiora. Una conversazione da ricordare dopo.",
+      },
+      "shift-colleagues": {
+        title: "Tra colleghe",
+        scene: "Scambiare un giorno, il piano dei turni, un caffè veloce, il campanello che suona di nuovo. Qui nessuno rallenta per la nuova.",
+      },
       restaurant: {
         title: "Al ristorante",
         scene: "Quattro domande fisse e una che decide il conto. «Zäme oder separat» si chiede una volta sola, in fretta, e sbagliarla se ne accorge tutto il tavolo.",

@@ -1599,7 +1599,7 @@ export const gsw: Dictionary = {
       help: "D Heidi schlaat dir passendi Situatione vor. Ändere chasch si jederziit.",
       options: {
         work: { title: "Für d Arbet", hint: "Büro, Pause, Apéro" },
-        care: { title: "Für d Arbet i de Pfleg", hint: "Übergab, Morge, Schmerz, Bsuech" },
+        care: { title: "Für d Arbet i de Pfleg oder im Spital", hint: "Übergab, Schmerz, Notfall, Austritt" },
         family: { title: "Für d Familie und Fründe", hint: "Schuel, Nachbere, Iiladige" },
         everyday: { title: "Für de Alltag", hint: "Poschte, Tram, Arzt, Restaurant" },
         moving: { title: "Ich bi nöi da", hint: "Gmeind, Waschchuchi, Nachbere" },
@@ -2560,8 +2560,68 @@ export const gsw: Dictionary = {
         title: "Alters- und Pflegeheim",
         lead: "En Bewohnere mit Demänz verliert d Zweitsprooche zerscht. Was bliibt, isch s Züridütsch vo ihrere Chindheit — und das isch d Sprooch, wo d Schicht drin lauft.",
       },
+      hospitals: {
+        title: "Spitäl und Notfall",
+        lead: "Wer in Notfall chunt, hät Angscht und redt d Sprooch vo deheim. Wer am Schalter staht, hät e Minute.",
+      },
+      employers: {
+        title: "Arbetgeber mit internationale Teams",
+        lead: "D Sitzig lauft uf Änglisch. Sobald si locker wird, chippt si in Dialäkt, und locker isch de Momänt, wo entschiede wird.",
+      },
+      schools: {
+        title: "Schuele und Chindsgi",
+        lead: "De Chindsgi im Kanton Züri isch uf Mundart. Elteren träffed d Schuel a vier Türe: bim Abhole, am Elteraabig, am Telefon und uf em Spielplatz.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Abhole im Chindsgi",
+        scene: "Wie de Tag gsi isch, s Gränne am Morge, de Waldtag morn und was mues mit. Zwei Minute a de Tür, und di nöchschte Elteren warted.",
+      },
+      "parents-evening": {
+        title: "Am Elteraabig",
+        scene: "D Lehrerin, d Ufzgi, s Klasselager und was es choschtet, wie mer d Schuel erreicht. Zwänzg Elteren uf eimal, und niemer redt für eine langsamer.",
+      },
+      "sick-call": {
+        title: "S Chind chrank mälde",
+        scene: "Wie lang, d Ufzgi, e Prüefig am Friitig, d Schuelreis, wänn s es Zügnis bruucht. En Aaruef am viertel vor achti.",
+      },
+      "playground": {
+        title: "Uf em Spielplatz",
+        scene: "Weles Chind zu wem ghört, sit wänn mer da wohnt, e Iiladig für de Mittwuchnamittag, e vergässni Jagge. So hört e Familie uf, nöi z si.",
+      },
+      "team-meeting": {
+        title: "D Teamsitzig",
+        scene: "Wer was übernimmt, bis wänn, en höfliche Iiwand und s Protokoll. D Sitzig fangt uf Hochdütsch aa und chippt in Dialäkt, sobald s zellt.",
+      },
+      "coffee-break": {
+        title: "I de Kafipause",
+        scene: "S Wuchenend, en Kolleg, wo gaht, de schlächti Kafi, de Zmittag. Nüt devo isch Arbet, und genau da wird die Nöi ufgno oder nöd.",
+      },
+      "office-phone": {
+        title: "Am Telefon im Büro",
+        scene: "Verbinde, öpper isch i de Sitzig, öppis uusrichte, en Name buechstabiere. Am Telefon gseht niemer, dass du nöi bisch.",
+      },
+      "review-talk": {
+        title: "S Mitarbeitergspröch",
+        scene: "Wie s lauft, wo s schwirig isch, Ziil, en Kurs, Ferie. Fründlich gseit und wichtig fürs Jahr.",
+      },
+      emergency: {
+        title: "Im Notfall",
+        scene: "Was passiert isch, wo s weh tuet, sit wänn, d Charte, s Warte. De Patiänt hät Angscht, und du häsch e Minute.",
+      },
+      admission: {
+        title: "Iitritt uf de Abteilig",
+        scene: "S Zimmer, de Schrank, d Glogge, de Bluetdruck und d Frag, wo alli vor ere Operation stelled: Dörf ich no öppis ässe?",
+      },
+      discharge: {
+        title: "Austritt",
+        scene: "Hei, d Tablette, d Kontrolle, s Arztzügnis und was mache, wänn s schlächter wird. Es Gspröch, wo mer sich nachher mues dra erinnere.",
+      },
+      "shift-colleagues": {
+        title: "Under Kolleginne",
+        scene: "En Tag tuusche, de Dienstplan, en schnälle Kafi, d Glogge, wo scho wider lütet. Da wird für die Nöi nöd langsamer gredt.",
+      },
       restaurant: {
         title: "Im Restaurant",
         scene: "Vier feschti Frage und eini, wo über d Rächnig entscheidet. «Zäme oder separat» wird eimal gfrooget, schnell, und wer s falsch verstaht, merkt s am ganze Tisch.",

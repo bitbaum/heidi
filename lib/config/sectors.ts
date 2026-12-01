@@ -164,7 +164,8 @@ export const SECTORS: readonly Sector[] = [
       de: "Ob so etwas in deinem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist deine Frage, nicht unsere.",
       en: "Whether this is permissible in your setting at all, before it could be useful. That is your question, not ours.",
     },
-    scenes: ["pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "first-day", "doctor", "pharmacy", "appointment"],
+    // Its own four first (`gsw-zh-hospital.ts`), then what it shares with care and everyday life.
+    scenes: ["emergency", "admission", "discharge", "shift-colleagues", "pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "pharmacy"],
     pilot: {
       de: "Vier Wochen mit einem Team, das freiwillig mitmacht, kostenlos. Zuerst nur zum Üben, ausserhalb des Patientenkontakts, bis geklärt ist, was in deinem Setting zulässig ist. Dann fragen wir, welche Momente auf der Station fehlen.",
       en: "Four weeks with a team that volunteers, free. Practice only at first, away from patient contact, until it is clear what is permissible in your setting. Then we ask which moments on the ward are missing.",
@@ -196,7 +197,8 @@ export const SECTORS: readonly Sector[] = [
       },
       source: "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2011/11/311_unterrichtssprache.html",
     },
-    scenes: ["school-parents", "appointment", "small-talk", "municipality"],
+    // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
+    scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
     pilot: {
       de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und dich, was sie verstanden haben und was gefehlt hat.",
       en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",
@@ -287,7 +289,8 @@ export const SECTORS: readonly Sector[] = [
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",
       en: "Whether HR buys this or a team does. We have never asked either.",
     },
-    scenes: ["at-work", "small-talk", "apero", "indirect-no", "restaurant", "buenzli"],
+    // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
+    scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und dich, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",

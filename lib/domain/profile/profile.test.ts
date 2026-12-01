@@ -208,9 +208,9 @@ describe("a reason starts with situations that exist", () => {
     }
   });
 
-  test("care work starts with the whole care pack, and nothing from outside it", () => {
-    const care = DOMAINS.find((d) => d.id === "care")!.scenes.filter((s) => PRACTISABLE.scene.includes(s.id)).map((s) => s.id);
-    assert.deepEqual(scenesFor("care", available), care);
+  test("care work starts with the whole care pack, then the hospital's, and nothing from outside them", () => {
+    const of = (id: string) => DOMAINS.find((d) => d.id === id)!.scenes.filter((s) => PRACTISABLE.scene.includes(s.id)).map((s) => s.id);
+    assert.deepEqual(scenesFor("care", available), [...of("care"), ...of("hospitals")]);
   });
 
   test("a scene that is not available is left out, not offered dead", () => {

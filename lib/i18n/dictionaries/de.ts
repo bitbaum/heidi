@@ -1706,7 +1706,7 @@ export const de = {
       help: "Heidi schlägt dir dazu passende Situationen vor. Ändern kannst du sie jederzeit.",
       options: {
         work: { title: "Für die Arbeit", hint: "Büro, Pause, Apéro" },
-        care: { title: "Für die Arbeit in der Pflege", hint: "Übergabe, Morgen, Schmerz, Besuch" },
+        care: { title: "Für die Arbeit in Pflege und Spital", hint: "Übergabe, Schmerz, Notaufnahme, Austritt" },
         family: { title: "Für Familie und Freunde", hint: "Schule, Nachbarn, Einladungen" },
         everyday: { title: "Für den Alltag", hint: "Einkaufen, Tram, Arzt, Restaurant" },
         moving: { title: "Ich bin neu hier", hint: "Gemeinde, Waschküche, Nachbarn" },
@@ -2753,8 +2753,68 @@ export const de = {
         title: "Alters- und Pflegeheime",
         lead: "Eine Bewohnerin mit Demenz verliert ihre Zweitsprachen zuerst. Was bleibt, ist das Züridütsch ihrer Kindheit — und das ist die Sprache, in der die Schicht läuft.",
       },
+      hospitals: {
+        title: "Spitäler und Notaufnahmen",
+        lead: "Wer in die Notaufnahme kommt, hat Angst und spricht die Sprache von zuhause. Wer am Schalter steht, hat eine Minute.",
+      },
+      employers: {
+        title: "Arbeitgeber mit internationalen Teams",
+        lead: "Die Sitzung läuft auf Englisch. Sobald sie informell wird, kippt sie in den Dialekt — und informell ist der Moment, in dem entschieden wird.",
+      },
+      schools: {
+        title: "Schulen und Kindergärten",
+        lead: "Der Kindergarten im Kanton Zürich wird auf Mundart geführt. Eltern treffen die Schule an vier Türen: beim Abholen, am Elternabend, am Telefon und auf dem Spielplatz.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Abholen im Kindergarten",
+        scene: "Wie der Tag war, die Tränen am Morgen, der Waldtag morgen und was mitkommt. Zwei Minuten an der Tür, und der nächste Elternteil wartet.",
+      },
+      "parents-evening": {
+        title: "Am Elternabend",
+        scene: "Die Lehrerin, die Hausaufgaben, das Klassenlager und was es kostet, wie man die Schule erreicht. Zwanzig Eltern auf einmal, niemand verlangsamt für einen.",
+      },
+      "sick-call": {
+        title: "Das Kind krank melden",
+        scene: "Wie lange, die Hausaufgaben, eine Prüfung am Freitag, die Schulreise, wann es ein Arztzeugnis braucht. Ein Anruf um Viertel vor acht.",
+      },
+      "playground": {
+        title: "Auf dem Spielplatz",
+        scene: "Wessen Kind wessen ist, seit wann man hier wohnt, eine Einladung für den Mittwochnachmittag, eine vergessene Jacke. So hört eine Familie auf, neu zu sein.",
+      },
+      "team-meeting": {
+        title: "Die Teamsitzung",
+        scene: "Wer was übernimmt, bis wann, ein höflicher Einwand und das Protokoll. Die Sitzung beginnt auf Hochdeutsch und kippt in den Dialekt, sobald es zählt.",
+      },
+      "coffee-break": {
+        title: "In der Kaffeepause",
+        scene: "Das Wochenende, ein Kollege, der geht, der schlechte Kaffee, das Mittagessen. Nichts davon ist Arbeit, und genau hier wird die Neue aufgenommen oder nicht.",
+      },
+      "office-phone": {
+        title: "Am Telefon im Büro",
+        scene: "Verbinden, jemand ist in der Sitzung, etwas ausrichten, einen Namen buchstabieren. Am Telefon sieht niemand, dass du neu bist.",
+      },
+      "review-talk": {
+        title: "Das Mitarbeitergespräch",
+        scene: "Wie es läuft, wo es schwierig ist, Ziele, ein Kurs, Ferien. Freundlich gesagt und entscheidend fürs Jahr.",
+      },
+      emergency: {
+        title: "In der Notaufnahme",
+        scene: "Was passiert ist, wo es weh tut, seit wann, die Karte, das Warten. Der Patient hat Angst, und du hast eine Minute.",
+      },
+      admission: {
+        title: "Eintritt auf der Abteilung",
+        scene: "Das Zimmer, der Schrank, die Glocke, der Blutdruck und die Frage, die alle vor einer Operation stellen: Darf ich noch essen?",
+      },
+      discharge: {
+        title: "Austritt",
+        scene: "Nach Hause, die Tabletten, die Kontrolle, das Arztzeugnis und was tun, wenn es schlimmer wird. Ein Gespräch, an das man sich nachher erinnern muss.",
+      },
+      "shift-colleagues": {
+        title: "Unter Kolleginnen",
+        scene: "Einen Tag tauschen, der Dienstplan, ein schneller Kaffee, die Glocke, die wieder läutet. Hier verlangsamt niemand für die Neue.",
+      },
       restaurant: {
         title: "Im Restaurant",
         scene: "Vier feste Fragen und eine, die über die Rechnung entscheidet. «Zäme oder separat» wird einmal gefragt, schnell, und wer es falsch versteht, merkt es am ganzen Tisch.",

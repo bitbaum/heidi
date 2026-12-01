@@ -1579,7 +1579,7 @@ export const fr: Dictionary = {
       help: "Heidi te propose des situations qui vont avec. Tu peux les changer à tout moment.",
       options: {
         work: { title: "Pour le travail", hint: "Bureau, pause, apéro" },
-        care: { title: "Pour le travail dans les soins", hint: "Transmission, matin, douleur, visites" },
+        care: { title: "Pour le travail en soins ou à l’hôpital", hint: "Transmission, douleur, urgences, sortie" },
         family: { title: "Pour la famille et les amis", hint: "École, voisins, invitations" },
         everyday: { title: "Pour le quotidien", hint: "Courses, tram, médecin, restaurant" },
         moving: { title: "Je viens d’arriver", hint: "Commune, buanderie, voisins" },
@@ -2540,8 +2540,68 @@ export const fr: Dictionary = {
         title: "EMS et soins de longue durée",
         lead: "Une résidente atteinte de démence perd d'abord ses langues secondes. Ce qui reste, c'est le zurichois de son enfance — et c'est la langue dans laquelle se déroule le service.",
       },
+      hospitals: {
+        title: "Hôpitaux et urgences",
+        lead: "Qui arrive aux urgences a peur et parle la langue de chez soi. Qui est au guichet a une minute.",
+      },
+      employers: {
+        title: "Employeurs aux équipes internationales",
+        lead: "La réunion se tient en anglais. Dès qu’elle devient informelle, elle bascule en dialecte, et c’est dans l’informel que l’on décide.",
+      },
+      schools: {
+        title: "Écoles et jardins d’enfants",
+        lead: "Dans le canton de Zurich, le jardin d’enfants se fait en dialecte. Les parents rencontrent l’école à quatre portes : la sortie, la réunion de parents, le téléphone et la place de jeux.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Chercher l’enfant au jardin d’enfants",
+        scene: "Comment s’est passée la journée, les larmes du matin, la sortie en forêt de demain et quoi emporter. Deux minutes à la porte, et le parent suivant attend.",
+      },
+      "parents-evening": {
+        title: "À la réunion de parents",
+        scene: "L’enseignante, les devoirs, le camp de classe et son prix, comment joindre l’école. Vingt parents à la fois, personne ne ralentit pour un seul.",
+      },
+      "sick-call": {
+        title: "Annoncer un enfant malade",
+        scene: "Combien de temps, les devoirs, un examen vendredi, la course d’école, quand il faut un certificat. Un appel à huit heures moins le quart.",
+      },
+      "playground": {
+        title: "À la place de jeux",
+        scene: "Quel enfant est à qui, depuis quand on habite ici, une invitation pour le mercredi après-midi, une veste oubliée. C’est ainsi qu’une famille cesse d’être nouvelle.",
+      },
+      "team-meeting": {
+        title: "La réunion d’équipe",
+        scene: "Qui prend quoi, pour quand, une objection polie et le procès-verbal. La réunion commence en allemand standard et bascule en dialecte dès que ça compte.",
+      },
+      "coffee-break": {
+        title: "À la pause café",
+        scene: "Le week-end, un collègue qui part, le mauvais café, le repas de midi. Rien de tout cela n’est du travail, et c’est là que la nouvelle est acceptée ou non.",
+      },
+      "office-phone": {
+        title: "Au téléphone du bureau",
+        scene: "Passer un appel, quelqu’un en réunion, transmettre un message, épeler un nom. Au téléphone, personne ne voit que tu es nouvelle.",
+      },
+      "review-talk": {
+        title: "L’entretien annuel",
+        scene: "Comment ça va, où c’est difficile, les objectifs, un cours, les vacances. Dit avec gentillesse, et décisif pour l’année.",
+      },
+      emergency: {
+        title: "Aux urgences",
+        scene: "Ce qui s’est passé, où ça fait mal, depuis quand, la carte, l’attente. Le patient a peur, et tu as une minute.",
+      },
+      admission: {
+        title: "Entrée dans le service",
+        scene: "La chambre, l’armoire, la sonnette, la tension, et la question que tout le monde pose avant une opération : est-ce que je peux encore manger ?",
+      },
+      discharge: {
+        title: "Sortie",
+        scene: "Le retour à la maison, les comprimés, le contrôle, le certificat médical, et que faire si ça empire. Une conversation dont il faut se souvenir ensuite.",
+      },
+      "shift-colleagues": {
+        title: "Entre collègues",
+        scene: "Échanger un jour, le planning, un café rapide, la sonnette qui sonne encore. Ici, personne ne ralentit pour la nouvelle.",
+      },
       restaurant: {
         title: "Au restaurant",
         scene: "Quatre questions fixes et une qui décide de l'addition. «Zäme oder separat» se demande une fois, vite, et se tromper se remarque à toute la table.",

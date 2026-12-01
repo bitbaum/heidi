@@ -1574,7 +1574,7 @@ export const en: Dictionary = {
       help: "Heidi suggests situations that fit. You can change them at any time.",
       options: {
         work: { title: "For work", hint: "Office, breaks, after-work drinks" },
-        care: { title: "For work in care", hint: "Handover, mornings, pain, visitors" },
+        care: { title: "For work in care or a hospital", hint: "Handover, pain, emergency, discharge" },
         family: { title: "For family and friends", hint: "School, neighbours, invitations" },
         everyday: { title: "For everyday life", hint: "Shopping, tram, doctor, restaurant" },
         moving: { title: "I am new here", hint: "Municipality, laundry room, neighbours" },
@@ -2537,8 +2537,68 @@ export const en: Dictionary = {
         title: "Care and nursing homes",
         lead: "A resident with dementia loses her second languages first. What is left is the Zurich German of her childhood — and that is the language the shift runs in.",
       },
+      hospitals: {
+        title: "Hospitals and emergency departments",
+        lead: "Whoever comes into the emergency department is frightened and speaks the language of home. Whoever is at the desk has a minute.",
+      },
+      employers: {
+        title: "Employers with international teams",
+        lead: "The meeting runs in English. As soon as it turns informal it slides into dialect, and informal is the moment decisions are made.",
+      },
+      schools: {
+        title: "Schools and kindergartens",
+        lead: "Kindergarten in the canton of Zurich is held in dialect. Parents meet the school at four doors: pickup, the parents’ evening, the phone and the playground.",
+      },
     },
     scenes: {
+      "kindergarten-pickup": {
+        title: "Picking up from kindergarten",
+        scene: "How the day was, the tears in the morning, tomorrow’s day in the woods and what to pack. Two minutes at the door, and the next parent is waiting.",
+      },
+      "parents-evening": {
+        title: "At the parents’ evening",
+        scene: "The teacher, homework, the class camp and what it costs, how to reach the school. Twenty parents at once, and nobody slows down for one.",
+      },
+      "sick-call": {
+        title: "Calling in a sick child",
+        scene: "How long, the homework, a test on Friday, the school trip, when a doctor’s note is needed. A call at a quarter to eight.",
+      },
+      "playground": {
+        title: "At the playground",
+        scene: "Whose child is whose, how long you have lived here, an invitation for Wednesday afternoon, a forgotten jacket. How a family stops being new.",
+      },
+      "team-meeting": {
+        title: "The team meeting",
+        scene: "Who takes what, by when, a polite objection, and the minutes. The meeting starts in Standard German and slides into dialect as soon as it matters.",
+      },
+      "coffee-break": {
+        title: "The coffee break",
+        scene: "The weekend, a colleague who is leaving, the bad coffee, lunch. None of it is work, and it is exactly where a new colleague is let in or not.",
+      },
+      "office-phone": {
+        title: "On the office phone",
+        scene: "Putting a call through, someone in a meeting, passing on a message, spelling a name. On the phone nobody can see you are new.",
+      },
+      "review-talk": {
+        title: "The yearly review",
+        scene: "How it is going, where it is hard, goals, a course, holidays. Said kindly, and decisive for the year.",
+      },
+      emergency: {
+        title: "In the emergency department",
+        scene: "What happened, where it hurts, since when, the card, the wait. The patient is frightened, and you have a minute.",
+      },
+      admission: {
+        title: "Admission to the ward",
+        scene: "The room, the cupboard, the bell, the blood pressure, and the question everybody asks before an operation: may I still eat?",
+      },
+      discharge: {
+        title: "Going home",
+        scene: "Home, the tablets, the check-up, the medical certificate, and what to do if it gets worse. One conversation that has to be remembered afterwards.",
+      },
+      "shift-colleagues": {
+        title: "Between colleagues",
+        scene: "Swapping a day, the rota, a quick coffee, the bell ringing again. Nobody slows down here for the new colleague.",
+      },
       restaurant: {
         title: "At the restaurant",
         scene: "Four fixed questions and one that decides the bill. «Zäme oder separat» is asked once, quickly, and getting it wrong is noticed by the whole table.",
