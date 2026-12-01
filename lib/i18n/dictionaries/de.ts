@@ -2681,7 +2681,7 @@ export const de = {
   },
 
   organisations: {
-    title: "Für Organisationen",
+    title: "Heidi für Organisationen",
     lead: "Wo Mundart nicht dein Problem ist, sondern das deiner Leute.",
     stakeLabel: "Was es kostet",
     offerLabel: "Was Heidi tut",
@@ -2765,8 +2765,28 @@ export const de = {
         title: "Schulen und Kindergärten",
         lead: "Der Kindergarten im Kanton Zürich wird auf Mundart geführt. Eltern treffen die Schule an vier Türen: beim Abholen, am Elternabend, am Telefon und auf dem Spielplatz.",
       },
+      relocation: {
+        title: "Relocation-Dienste für Fachkräfte",
+        lead: "In den ersten Wochen trifft man die Schweiz an Türen, die kein Kurs übt: die Wohnungsbesichtigung, die Übergabe, die Krankenkasse, die Suche nach einer Hausärztin.",
+      },
     },
     scenes: {
+      "apartment-viewing": {
+        title: "Die Wohnungsbesichtigung",
+        scene: "Die Küche, die Grösse, die Waschküche, Miete und Nebenkosten, ab wann, das Formular und der Betreibungsauszug. Zwanzig Leute im Treppenhaus, zehn Minuten pro Person.",
+      },
+      "apartment-handover": {
+        title: "Die Wohnungsübergabe",
+        scene: "Zimmer für Zimmer, ein Riss im Bad, die Schlüssel, die Unterschrift, wo man sich anmeldet. Was nicht im Protokoll steht, gehört beim Auszug dir.",
+      },
+      "health-insurance": {
+        title: "Die Krankenkasse am Telefon",
+        scene: "Drei Monate Zeit, die Franchise, die Prämie, der Zahnarzt, eine Offerte per Mail. Schnell gesagt, aus einem Callcenter, mit Wörtern, die niemand erklärt hat.",
+      },
+      "new-doctor": {
+        title: "Eine Hausärztin finden",
+        scene: "Eine Praxis, die voll ist, die Warteliste, eine andere Praxis, der erste Termin und das Formular. Zwei Anrufe, und der zweite klappt.",
+      },
       "kindergarten-pickup": {
         title: "Abholen im Kindergarten",
         scene: "Wie der Tag war, die Tränen am Morgen, der Waldtag morgen und was mitkommt. Zwei Minuten an der Tür, und der nächste Elternteil wartet.",

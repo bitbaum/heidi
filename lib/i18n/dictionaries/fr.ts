@@ -2483,7 +2483,7 @@ export const fr: Dictionary = {
   },
 
   organisations: {
-    title: "Pour les organisations",
+    title: "Heidi pour les organisations",
     lead: "Là où le dialecte n’est pas ton problème mais celui de tes équipes.",
     stakeLabel: "Ce que cela coûte",
     offerLabel: "Ce que fait Heidi",
@@ -2552,8 +2552,28 @@ export const fr: Dictionary = {
         title: "Écoles et jardins d’enfants",
         lead: "Dans le canton de Zurich, le jardin d’enfants se fait en dialecte. Les parents rencontrent l’école à quatre portes : la sortie, la réunion de parents, le téléphone et la place de jeux.",
       },
+      relocation: {
+        title: "Services de relocation pour professionnels",
+        lead: "Les premières semaines, on rencontre la Suisse à des portes qu’aucun cours ne travaille : la visite d’appartement, l’état des lieux, la caisse maladie, la recherche d’un médecin de famille.",
+      },
     },
     scenes: {
+      "apartment-viewing": {
+        title: "La visite d’appartement",
+        scene: "La cuisine, la taille, la buanderie, le loyer et les charges, dès quand, le formulaire et l’extrait des poursuites. Vingt personnes dans la cage d’escalier, dix minutes chacune.",
+      },
+      "apartment-handover": {
+        title: "L’état des lieux",
+        scene: "Pièce par pièce, une fissure dans la salle de bain, les clés, la signature, où s’annoncer. Ce qui n’est pas dans le procès-verbal sera à toi au départ.",
+      },
+      "health-insurance": {
+        title: "La caisse maladie au téléphone",
+        scene: "Trois mois pour choisir, la franchise, la prime, le dentiste, une offre par e-mail. Dit vite, depuis un centre d’appels, avec des mots que personne n’a expliqués.",
+      },
+      "new-doctor": {
+        title: "Trouver un médecin de famille",
+        scene: "Un cabinet complet, la liste d’attente, un autre cabinet, le premier rendez-vous et le formulaire. Deux appels, et le deuxième marche.",
+      },
       "kindergarten-pickup": {
         title: "Chercher l’enfant au jardin d’enfants",
         scene: "Comment s’est passée la journée, les larmes du matin, la sortie en forêt de demain et quoi emporter. Deux minutes à la porte, et le parent suivant attend.",
