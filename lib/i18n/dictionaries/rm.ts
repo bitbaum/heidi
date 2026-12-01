@@ -2499,7 +2499,7 @@ export const rm: Dictionary = {
   },
 
   organisations: {
-    title: "Per organisaziuns",
+    title: "Heidi per organisaziuns",
     lead: "Nua ch’il dialect n’è betg tes problem, mabain quel da tia glieud.",
     stakeLabel: "Tge ch’i custa",
     offerLabel: "Tge che Heidi fa",

@@ -2681,7 +2681,7 @@ export const de = {
   },
 
   organisations: {
-    title: "Für Organisationen",
+    title: "Heidi für Organisationen",
     lead: "Wo Mundart nicht dein Problem ist, sondern das deiner Leute.",
     stakeLabel: "Was es kostet",
     offerLabel: "Was Heidi tut",

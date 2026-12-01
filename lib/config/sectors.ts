@@ -409,6 +409,15 @@ export const SECTOR_PAGE = {
   back: { de: "Alle Bereiche", en: "All sectors" },
   // The module (`domain/situations/module.ts`): what the people learn, and how far it has come.
   moduleTitle: { de: "Das Modul", en: "The module" },
+  // The hub (`/organisations`): the choice first, then how an organisation works with Heidi.
+  chooseTitle: { de: "Welcher Bereich ist deiner?", en: "Which sector is yours?" },
+  chooseLead: {
+    de: "Jeder Bereich hat sein Modul: die Situationen, die deine Leute treffen, die Sätze, die sie hören, und die Wörter darin.",
+    en: "Each sector has its module: the situations your people meet, the lines they hear, and the words in them.",
+  },
+  howTitle: { de: "So arbeitet ihr mit Heidi", en: "How you work with Heidi" },
+  glanceOwn: { de: "Eigenes Modul", en: "Own module" },
+  glanceShared: { de: "Mit Alltagssituationen", en: "With everyday situations" },
   moduleLead: {
     de: "Was deine Leute lernen: die Situationen, die Sätze, die sie hören, und die Wörter darin. Jeder Satz geht denselben Weg: geschrieben, von Menschen gelesen, die Zürichdeutsch sprechen, und dann von einer echten Stimme aufgenommen.",
     en: "What your people learn: the situations, the lines they will hear, and the words in them. Every line goes the same way: written, read by people who speak Zurich German, then recorded by a real voice.",

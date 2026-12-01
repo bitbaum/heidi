@@ -2480,7 +2480,7 @@ export const en: Dictionary = {
   },
 
   organisations: {
-    title: "For organisations",
+    title: "Heidi for organisations",
     lead: "Where dialect is not your problem but your people's.",
     stakeLabel: "What it costs",
     offerLabel: "What Heidi does",
