@@ -13,7 +13,16 @@ import { ModelSheet } from "../_components/byok/model-sheet";
  * path at all, and anyone who had connected one had no way to see or change it
  * except by going back through an attachment they did not want to make.
  */
-export function ModelSection({ t, model }: { t: Dictionary["settings"]; model: Dictionary["model"] }) {
+export function ModelSection({
+  t,
+  model,
+  passHref,
+}: {
+  t: Dictionary["settings"];
+  model: Dictionary["model"];
+  /** `/pass`, the third way in the sheet. */
+  passHref?: string;
+}) {
   const byok = useByok();
   const [open, setOpen] = useState(false);
 
@@ -43,6 +52,7 @@ export function ModelSection({ t, model }: { t: Dictionary["settings"]; model: D
       {open && (
         <ModelSheet
           t={model}
+          passHref={passHref}
           current={byok.config}
           onSave={byok.save}
           onClear={byok.clear}

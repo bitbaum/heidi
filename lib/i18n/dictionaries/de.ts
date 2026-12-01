@@ -467,6 +467,11 @@ export const de = {
     pickHint: "Dein gewähltes Modell wird zuerst gefragt. Ist es nicht erreichbar, antwortet das nächste.",
     compare: "Welche Modelle sind gut?",
     answeredBy: "Zuletzt geantwortet:",
+    /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
+    planTitle: "Pass",
+    planBody: "Mit einem Pass kannst du Heidi im Chat dreimal so viel fragen, und Heidi antwortet mit einem stärkeren Sprachmodell, wann immer eines verfügbar ist. Alles andere bleibt gleich, mit oder ohne Pass.",
+    planAction: "Pass holen",
+    planActive: "Du hast einen Pass: Ein stärkeres Modell antwortet dir, wann immer eines verfügbar ist.",
     page: {
       title: "Modelle",
       reliable: "Antwortet",

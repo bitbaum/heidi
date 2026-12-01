@@ -422,6 +422,11 @@ export const it: Dictionary = {
     pickHint: "La tua scelta viene interpellata per prima. Se non è raggiungibile, risponde il successivo.",
     compare: "Quali modelli sono buoni?",
     answeredBy: "Ultima risposta da:",
+    /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
+    planTitle: "Pass",
+    planBody: "Con un pass puoi chiedere a Heidi nella chat tre volte tanto, e Heidi risponde con un modello linguistico più potente ogni volta che ce n'è uno disponibile. Tutto il resto rimane uguale, con o senza pass.",
+    planAction: "Prendi un pass",
+    planActive: "Hai un pass: ti risponde un modello più potente ogni volta che ce n'è uno disponibile.",
     page: {
       title: "Modelli",
       reliable: "Risponde",
