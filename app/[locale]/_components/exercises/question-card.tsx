@@ -30,7 +30,12 @@ export function QuestionCard({
 }: {
   item: PracticeItem;
   reveal: "now" | "later";
-  onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string) => void;
+  /**
+   * `chose` is what the learner picked or wrote, as text, when the view knows
+   * it; `ms` is how long the question was on screen before it was answered —
+   * both for the answer's record (`stats.ts`).
+   */
+  onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string, ms?: number) => void;
   onRecall: (id: string, prompt: string, knew: boolean) => void;
 }) {
   const { t } = useExerciseWords();
@@ -39,6 +44,9 @@ export function QuestionCard({
   // banks and matching columns move, so a returning question is answered by
   // what it says, not where the answer sat last time.
   const [shown] = useState(() => presented(item, seeded(Math.floor(Math.random() * 2 ** 32))));
+  // When the question appeared, for how long the answer took. Once, on mount:
+  // the card is keyed by question, so a new question is a new clock.
+  const [shownAt] = useState(() => Date.now());
 
   // Read once, when the card is first shown: marking it writes the word's
   // trace, and the line above the card must not change under the answer.
@@ -78,7 +86,7 @@ export function QuestionCard({
         key={item.id}
         item={shown}
         reveal={reveal}
-        onAnswer={(outcome, chose) => onAnswer(item.id, outcome, chose)}
+        onAnswer={(outcome, chose) => onAnswer(item.id, outcome, chose, Date.now() - shownAt)}
         onRecall={(prompt, knew) => onRecall(item.id, prompt, knew)}
       />
     </div>

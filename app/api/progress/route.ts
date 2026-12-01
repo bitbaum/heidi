@@ -4,6 +4,7 @@ import { courseOfRequest, isDeviceId, SYNC_KEYS, type SyncKey } from "../../../l
 import { decodeModel } from "../../../lib/domain/practice/model.ts";
 import { decodeHistory } from "../../../lib/domain/practice/history.ts";
 import { decodeMemory } from "../../../lib/domain/practice/memory.ts";
+import { decodeStats } from "../../../lib/domain/practice/stats.ts";
 import { decodeStreak } from "../../../lib/domain/progress/streak.ts";
 import { decode as decodeSaved } from "../../../lib/domain/saved/collection.ts";
 import { decodeFocus } from "../../../lib/domain/practice/focus.ts";
@@ -38,6 +39,7 @@ const DECODE: Record<SyncKey, (raw: string) => unknown> = {
   profile: decodeProfile,
   bridge: decodeBridgeLevel,
   difficulty: decodeDifficulty,
+  stats: decodeStats,
 };
 
 const UNKNOWN_COURSE = "x-heidi-course names a course this site does not have";
