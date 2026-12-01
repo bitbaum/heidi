@@ -27,6 +27,7 @@
     "@bitbaum/bip-kit": "^0.10.0",
     "@bitbaum/chatkit": "^0.50.0",
     "@bitbaum/design-tokens": "^1.7.1",
+    "@bitbaum/langkit": "^0.2.0",
     "@bitbaum/limitkit": "^0.2.1",
     "@bitbaum/mail-kit": "0.4.0",
     "@bitbaum/paykit": "^0.4.0",

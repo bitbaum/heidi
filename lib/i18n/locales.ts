@@ -19,6 +19,8 @@
  * large share of the people with this exact problem are expats.
  */
 
+import { defineLanguages, pickLocale } from "@bitbaum/langkit";
+
 export const LOCALES = ["de", "gsw", "fr", "it", "rm", "en", "ru"] as const;
 
 export type Locale = (typeof LOCALES)[number];
@@ -28,6 +30,25 @@ export type Locale = (typeof LOCALES)[number];
  * defaulting to English would quietly agree that you never really arrive.
  */
 export const DEFAULT_LOCALE: Locale = "de";
+
+/**
+ * The fleet's language layer (`@bitbaum/langkit`): each language's own name,
+ * the guess from a browser's Accept-Language, and the BCP-47 tag dates and
+ * plurals are formatted with — Swiss variants where they exist. What is
+ * Heidi's own stays below: the switcher's groups and order, the short labels
+ * and what the assistant explains in.
+ */
+export const LANGUAGES = defineLanguages({
+  locales: LOCALES,
+  defaultLocale: DEFAULT_LOCALE,
+  formatTags: {
+    de: "de-CH",
+    gsw: "gsw-CH",
+    fr: "fr-CH",
+    it: "it-CH",
+    rm: "rm-CH",
+  },
+});
 
 /**
  * The interface language written in the variety a language tag names, if this
@@ -41,19 +62,13 @@ export function localeForTag(tag: string): Locale | null {
 }
 
 export function isLocale(value: string): value is Locale {
-  return (LOCALES as readonly string[]).includes(value);
+  return LANGUAGES.isLocale(value);
 }
 
 /** Endonyms — a language picker that names languages in the reader's language is useless. */
-export const LOCALE_NAMES: Record<Locale, string> = {
-  de: "Deutsch",
-  gsw: "Schwiizerdütsch",
-  fr: "Français",
-  it: "Italiano",
-  rm: "Rumantsch",
-  en: "English",
-  ru: "Русский",
-};
+export const LOCALE_NAMES = Object.fromEntries(
+  LOCALES.map((locale) => [locale, LANGUAGES.name(locale)]),
+) as Record<Locale, string>;
 
 /**
  * Short label for the compact switcher.
@@ -73,15 +88,9 @@ export const LOCALE_SHORT: Record<Locale, string> = {
 };
 
 /** BCP-47 for <html lang> and hreflang. Swiss variants where they exist. */
-export const LOCALE_TAGS: Record<Locale, string> = {
-  de: "de-CH",
-  gsw: "gsw-CH",
-  fr: "fr-CH",
-  it: "it-CH",
-  rm: "rm-CH",
-  en: "en",
-  ru: "ru",
-};
+export const LOCALE_TAGS = Object.fromEntries(
+  LOCALES.map((locale) => [locale, LANGUAGES.formatTag(locale)]),
+) as Record<Locale, string>;
 
 /**
  * What the assistant should explain in, named so a model recognises it.
@@ -140,30 +149,24 @@ export const LOCALE_GROUP: Record<Locale, LocaleGroup> = {
  * reader will not find on any other site, so someone who can read it should
  * not have to scan past four national languages to reach it.
  */
-export const GROUP_ORDER: readonly LocaleGroup[] = ["dialect", "national", "other"];
+export const GROUP_ORDER: readonly LocaleGroup[] = [
+  "dialect",
+  "national",
+  "other",
+];
 
 export function localesInGroup(group: LocaleGroup): Locale[] {
   return LOCALES.filter((l) => LOCALE_GROUP[l] === group);
 }
 
 /** Every locale in the order the switcher shows them, for any other list of languages. */
-export const MENU_ORDER: readonly Locale[] = GROUP_ORDER.flatMap(localesInGroup);
+export const MENU_ORDER: readonly Locale[] =
+  GROUP_ORDER.flatMap(localesInGroup);
 
-/** Best match for an Accept-Language header, else the default. */
+/**
+ * Best match for an Accept-Language header, else the default. Most wanted
+ * first; a language the reader marked `q=0` ("not this one") is never chosen.
+ */
 export function negotiate(header: string | null): Locale {
-  if (!header) return DEFAULT_LOCALE;
-  const ranked = header
-    .split(",")
-    .map((part) => {
-      const [tag, q] = part.trim().split(";q=");
-      return { tag: tag.trim().toLowerCase(), q: q ? Number(q) : 1 };
-    })
-    .filter((entry) => entry.tag.length > 0)
-    .sort((a, b) => b.q - a.q);
-
-  for (const { tag } of ranked) {
-    const base = tag.split("-")[0];
-    if (isLocale(base)) return base;
-  }
-  return DEFAULT_LOCALE;
+  return pickLocale(LANGUAGES, { acceptLanguage: header }).locale;
 }
