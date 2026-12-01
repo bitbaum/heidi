@@ -45,9 +45,9 @@ test("the streak is mentioned only when it is worth a number", () => {
 test("it quotes one line that is really due, from the pack, and invents nothing", () => {
   const due = new Date("2026-11-09T00:00:00Z").getTime();
   const quoted = renderReminder(
-    input({ memory: { "meaning:chind": { step: 1, due, seen: due - 1000, lapses: 0 }, "no-such-item": { step: 0, due: due - 5, seen: due - 9, lapses: 0 } } }),
+    input({ memory: { "meaning:nüme": { step: 1, due, seen: due - 1000, lapses: 0 }, "no-such-item": { step: 0, due: due - 5, seen: due - 9, lapses: 0 } } }),
   );
-  assert.match(quoted.html, /Chind/, "a due pack item is quoted");
+  assert.match(quoted.html, /nüme/, "a due pack item is quoted");
   assert.doesNotMatch(quoted.html, /no-such-item/);
   assert.ok(!renderReminder(input({ memory: {} })).html.includes("<blockquote"), "nothing due in memory: no quote, no error");
 });

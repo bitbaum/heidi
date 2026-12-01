@@ -8,6 +8,7 @@ import { exerciseWords } from "../../_components/exercises/words-of";
 import { WARMUP_ITEMS } from "../items";
 import { situationKit } from "../../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
+import { authEnabled, getSession } from "@/lib/auth";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -27,6 +28,9 @@ export default async function WarmupSessionPage({
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const page = href(locale, "warmup");
+  // A guest finishing their first eight lines has something to keep, and it
+  // is in this browser only: that is when an account means something.
+  const guest = authEnabled && !(await getSession());
 
   return (
     <WarmupSession
@@ -38,6 +42,7 @@ export default async function WarmupSessionPage({
       sessionHref={`${page}/session`}
       closeHref={closeTarget((await searchParams)[BACK_PARAM], page)}
       kit={situationKit(locale)}
+      keep={guest ? { href: href(locale, "sign-up"), lead: dict.mySituations.welcomeLead, label: dict.mySituations.keep } : undefined}
     />
   );
 }

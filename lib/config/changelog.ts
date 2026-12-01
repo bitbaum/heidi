@@ -42,6 +42,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-01",
+      tag: "improvement",
+      title: "Falsche Antworten, die zum Nachdenken zwingen",
+      summary: "Bei «Was heisst dieses Wort?» war die richtige Antwort oft die, die dem Wort am ähnlichsten sieht. Wer kein Zürichdeutsch kann und einfach das Ähnlichste antippt, lag in 71 von 100 Fragen richtig. Jetzt sehen auch die falschen Antworten dem Wort ähnlich, und dieses Raten trifft nur noch so oft wie Zufall.",
+      items: [
+        "Ein Wort, das genau wie sein deutsches Wort aussieht («dört», dort), wird hier nicht mehr abgefragt, weil die Frage nichts prüft. Es bleibt in den Karten und im Raster.",
+        "Nach dem Aufwärmen sagt Heidi Gästen, dass ihr Fortschritt nur in diesem Browser liegt, und wie ein Konto ihn auf jedes Gerät mitnimmt.",
+      ],
+    },
+    {
+      date: "2026-12-01",
       tag: "feature",
       title: "Eigene Situationen für Spital, Büro, Schule und Umzug",
       summary: "Sechzehn neue Situationen mit 320 Sätzen. Spital: Notaufnahme, Eintritt, Austritt, unter Kolleginnen. Büro: Teamsitzung, Kaffeepause, Telefon, Mitarbeitergespräch. Schule: Abholen im Kindergarten, Elternabend, Kind krank melden, Spielplatz. Umzug: Wohnungsbesichtigung, Wohnungsübergabe, Krankenkasse, Hausärztin finden. Noch nicht von Muttersprachlern gelesen, und die Seiten sagen das.",
@@ -978,6 +988,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "Wrong answers that make you think",
+      summary: "In «What does this word mean?», the right answer was often the one that looked most like the word. Somebody who knows no Zurich German and simply tapped the closest-looking option was right on 71 in 100 questions. Now the wrong answers look like the word too, and that guess does no better than chance.",
+      items: [
+        "A word that looks just like its German («dört», dort) is no longer asked here, because the question tests nothing. It stays in the cards and the grid.",
+        "After the warm-up, a guest is told their progress is only in this browser, and how an account takes it to every device.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "feature",

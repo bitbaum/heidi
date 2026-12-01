@@ -2,6 +2,7 @@ import { SITUATIONS } from "../../situations/active.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { readingFor } from "../../variety/reading.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
+import { meaningItems } from "../practice/kinds/question.ts";
 import type { QuestionItem } from "../practice/types.ts";
 import { RUN_SCENES } from "../situations/scenes.ts";
 import { yardstickOf } from "../vocabulary/distance.ts";
@@ -37,8 +38,24 @@ export const REFUSED: readonly { text: ReadingText; problems: Problem[] }[] = CA
 
 const refused = new Set(REFUSED.map((r) => r.text.id));
 
-/** The vocabulary's meaning questions, for the word question after a text. */
-export const MEANING_ITEMS: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning");
+/**
+ * The vocabulary's meaning questions, for the word question after a text.
+ *
+ * Practice no longer asks a word whose meaning gives itself away by its
+ * spelling («scho», schon: `meaningItems`). A SOURCED text is different: its
+ * editor named the one word most likely to stop a reader, and it is asked in
+ * its sentence, about the sense it has there. So the words the sourced texts
+ * name keep their question here, and only here.
+ */
+const NAMED = new Set(READING.sourced.map((text) => text.word));
+const PRACTISED: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning");
+const practised = new Set(PRACTISED.map((item) => item.id));
+export const MEANING_ITEMS: readonly QuestionItem[] = [
+  ...PRACTISED,
+  ...meaningItems(VARIETY, { giveaways: true }).filter(
+    (item) => !practised.has(item.id) && item.source.kind === "word" && NAMED.has(item.source.word),
+  ),
+];
 
 /**
  * A situation text whose lines hold no vocabulary word in the sense its own
