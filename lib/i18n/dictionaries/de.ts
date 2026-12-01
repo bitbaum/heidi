@@ -1057,6 +1057,8 @@ export const de = {
     whyBody:
       "Ein Konto bei Heidi braucht nur eine E-Mail-Adresse und ein Passwort oder einen Passkey — keinen echten Namen und kein anderes Produkt.",
     whyShared: "Wer schon ein OrangeCat-Konto hat, meldet sich mit einem Klick an.",
+    gainsTitle: "Was du mit einem Konto bekommst",
+    gains: ["Deine Gespräche bleiben gespeichert und du kannst sie später wieder öffnen.", "Dein Fortschritt kommt auf jedes Gerät mit: Handy, Laptop, Tablet.", "Wenn du willst, eine Erinnerung am Abend, höchstens jeden zweiten Tag, und nur, wenn wirklich etwas wartet.", "Ein Nachweis für jede Situation, die du beherrschst, mit einem Link, den du weitergeben kannst."],
     unavailable: "Die Anmeldung ist auf dieser Installation noch nicht eingerichtet.",
     errorTitle: "Die Anmeldung hat nicht geklappt",
     errorBody: "Da ist etwas schiefgelaufen. Versuch es nochmals, oder geh zurück zum Start.",
@@ -2682,21 +2684,21 @@ export const de = {
 
   organisations: {
     title: "Heidi für Organisationen",
-    lead: "Wo Mundart nicht dein Problem ist, sondern das deiner Leute.",
+    lead: "Wo Mundart nicht Ihr Problem ist, sondern das Ihrer Leute.",
     stakeLabel: "Was es kostet",
     offerLabel: "Was Heidi tut",
-    unknownLabel: "Was wir dich fragen müssten",
-    chooseSector: "Dein Bereich",
+    unknownLabel: "Was wir Sie fragen müssten",
+    chooseSector: "Ihr Bereich",
     allSectors: "Alle Bereiche",
     readMore: "Weiterlesen",
-    startTitle: "Wie es anfängt, wenn du schreibst",
+    startTitle: "Wie es anfängt, wenn Sie schreiben",
     teamsTitle: "Heidi für Teams",
-    teamsBody: "Leg eine Gruppe für dein Team an und wähle den Schwerpunkt — etwa die Situationen im Pflegeheim. Deine Leute üben auf ihren eigenen Geräten und entscheiden selbst, ob sie dir zeigen, in welchen Situationen sie sicher sind. Wer eine Situation beherrscht, erhält dafür einen Nachweis, den du über seinen Link prüfen kannst.",
+    teamsBody: "Legen Sie eine Gruppe für Ihr Team an und wählen Sie den Schwerpunkt — etwa die Situationen im Pflegeheim. Ihre Leute üben auf ihren eigenen Geräten und entscheiden selbst, ob sie Ihnen zeigen, in welchen Situationen sie sicher sind. Wer eine Situation beherrscht, erhält dafür einen Nachweis, den Sie über seinen Link prüfen können.",
     teamsCta: "Team anlegen",
-    passesTitle: "Pässe für deine Leute",
-    passesBody: "Mit einem Pass kann jemand Heidi im Chat dreimal so viel fragen. Schreib uns, für wie viele Leute und wie lange. Den Preis und die Zahlungsart vereinbaren wir direkt mit dir, und du bekommst einen Code pro Person. Jede Person löst ihren Code im eigenen Konto ein.",
+    passesTitle: "Pässe für Ihre Leute",
+    passesBody: "Mit einem Pass kann jemand Heidi im Chat dreimal so viel fragen. Schreiben Sie uns, für wie viele Leute und wie lange. Den Preis und die Zahlungsart vereinbaren wir direkt mit Ihnen, und Sie bekommen einen Code pro Person. Jede Person löst ihren Code im eigenen Konto ein.",
     passesCta: "Pässe anfragen",
-    talk: "Schreib uns",
+    talk: "Schreiben Sie uns",
   },
 
   /**

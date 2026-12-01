@@ -42,6 +42,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-01",
+      tag: "improvement",
+      title: "Die Seiten für Organisationen beantworten, was eine Leitung fragt",
+      summary: "Die Seiten für Organisationen sprechen Leitungen jetzt mit «Sie» an. Jede beantwortet sechs Fragen: was es kostet, wie viel Zeit es braucht, was eine Leitung sieht, wo die Daten liegen, wer dahintersteht, und was passiert, wenn es nichts bringt. Die Pflegeseite zeigt eine Minute aus der echten App.",
+      items: [
+        "Statt «0 von Muttersprachlern gelesen» als grosse Zahl steht in Worten, dass das Gegenlesen der erste Schritt eines Piloten ist.",
+        "Die Anmeldung sagt, was ein Konto bringt: gespeicherte Gespräche, Fortschritt auf jedem Gerät, Erinnerungen, wenn du willst, und Nachweise.",
+      ],
+    },
+    {
+      date: "2026-12-01",
       tag: "feature",
       title: "Eigene Situationen für Spital, Büro, Schule und Umzug",
       summary: "Sechzehn neue Situationen mit 320 Sätzen. Spital: Notaufnahme, Eintritt, Austritt, unter Kolleginnen. Büro: Teamsitzung, Kaffeepause, Telefon, Mitarbeitergespräch. Schule: Abholen im Kindergarten, Elternabend, Kind krank melden, Spielplatz. Umzug: Wohnungsbesichtigung, Wohnungsübergabe, Krankenkasse, Hausärztin finden. Noch nicht von Muttersprachlern gelesen, und die Seiten sagen das.",
@@ -978,6 +988,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "The organisation pages answer what a manager asks",
+      summary: "The organisation pages now address managers formally in German. Each answers six questions: what it costs, how much time it takes, what a manager sees, where the data is, who is behind it, and what happens if it does not help. The care page shows a minute of the real app.",
+      items: [
+        "Instead of «0 read by native speakers» as a big number, the page says in words that reading the lines is the first step of a pilot.",
+        "Sign-up says what an account gives you: saved conversations, progress on every device, reminders if you want them, and certificates.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "feature",

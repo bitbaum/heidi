@@ -33,6 +33,15 @@ const NOT_THE_READER = new Set([
   "grammar.topics.pronoun-clitics.rule", // «Sie lehnen sich ans Verb»
 ]);
 
+/**
+ * THE ONE PLACE THAT SAYS «Sie» (owner, 2026-12-01): the organisation pages.
+ * Their reader is a home's director or an HR lead deciding for a team, not a
+ * learner, and «du» from a supplier reads as a pitch to the staff room. The
+ * rest of the site keeps «du»; this block is held to «Sie» instead, so the
+ * two registers never meet inside one of them.
+ */
+const ORGANISATIONS = "organisations.";
+
 const FORMAL = /\b(Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)\b/;
 
 function strings(value: unknown, path: string, out: [string, string][]) {
@@ -47,10 +56,19 @@ test("the German dictionary never says «Sie» to the reader", () => {
   const formal = strings(getDictionary("de"), "", [])
     // A quoted line is the language being taught, not the page speaking.
     .map(([path, text]) => [path, text.replace(/«[^»]*»/g, "")] as const)
-    .filter(([path, text]) => FORMAL.test(text) && !NOT_THE_READER.has(path))
+    .filter(([path, text]) => FORMAL.test(text) && !NOT_THE_READER.has(path) && !path.startsWith(ORGANISATIONS))
     .map(([path, text]) => `${path}: ${text.slice(0, 90)}`);
   assert.deepEqual(formal, []);
 });
+
+test("the organisation pages say «Sie» to a decision-maker, never «du»", () => {
+  const informal = /\b(du|dein\w*|dich|dir|euch|euer\w*)\b/i;
+  const block = strings(getDictionary("de"), "", []).filter(([path]) => path.startsWith(ORGANISATIONS));
+  assert.ok(block.some(([, text]) => /\bSie\b/.test(text)), "the organisations block no longer says «Sie»");
+  assert.deepEqual(block.filter(([, text]) => informal.test(own(text))).map(([path]) => path), []);
+});
+
+const own = (text: string) => text.replace(/«[^»]*»/g, "");
 
 test("every exception still exists, so the list cannot rot into a blanket", () => {
   const paths = new Set(strings(getDictionary("de"), "", []).map(([path]) => path));

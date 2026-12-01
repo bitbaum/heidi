@@ -978,6 +978,8 @@ export const it: Dictionary = {
     whyBody:
       "Un account Heidi richiede solo un indirizzo e-mail e una password, o una passkey — nessun vero nome e nessun altro prodotto.",
     whyShared: "Se hai già OrangeCat, ti basta un clic per accedere.",
+    gainsTitle: "Cosa ti dà un account",
+    gains: ["Le tue conversazioni restano salvate e puoi riaprirle più tardi.", "I tuoi progressi ti seguono su ogni dispositivo: telefono, portatile, tablet.", "Se vuoi, un promemoria la sera, al massimo un giorno sì e uno no, e solo quando qualcosa ti aspetta davvero.", "Un attestato per ogni situazione che padroneggi, con un link che puoi condividere."],
     unavailable: "L'accesso non è ancora configurato su questa installazione.",
     errorTitle: "L'accesso non ha funzionato",
     errorBody: "Qualcosa è andato storto. Riprova, oppure torna all'inizio.",

@@ -994,6 +994,8 @@ export const rm: Dictionary = {
     whyBody:
       "In conto tar Heidi dovra mo ina adressa d'e-mail ed in pled-clav u ina passkey — nagin num vair e nagin auter product.",
     whyShared: "Tgi che ha gia in conto OrangeCat, s'annunzia cun in clic.",
+    gainsTitle: "Tge che in conto ta dat",
+    gains: ["Tes discurs restan memorisads, e ti pos als avrir pli tard.", "Tes progress ta accumpognan sin mintga apparat: telefon, laptop, tablet.", "Sche ti vuls, ina memoria la saira, maximalmain mintga segund di, e mo sch'insatge spetga propi.", "In attestat per mintga situaziun che ti domineschas, cun ina colliaziun che ti pos dar vinavant."],
     unavailable: "L'annunzia n'è anc betg configurada sin questa installaziun.",
     errorTitle: "L'annunzia n'ha betg funcziunà",
     errorBody: "Insatge è ì mal. Emprova danovamain, u turna al cumenzament.",
