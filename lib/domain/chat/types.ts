@@ -114,6 +114,15 @@ export type Answer = {
    * Absent on every other answer and on old rows.
    */
   fallback?: true;
+  /**
+   * Set when the reader's message was carried across as a text (Translate,
+   * or an instruction about the previous text). The model's history marks
+   * that message as a text, never a request (`thread.ts`), and the
+   * transcript shows where the mode changed. Absent on talk answers and old rows.
+   */
+  intent?: "translate";
+  /** The switch the reader's message was sent with, for the transcript's mode divider. Absent on old rows. */
+  sentIn?: "translate" | "talk";
 };
 
 /** A message in the thread, as the UI holds it. */

@@ -41,6 +41,18 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-01",
+      tag: "fix",
+      title: "Heidi versteht «auf Hochdeutsch, bitte»",
+      summary:
+        "Nach einer Übersetzung wurde «shd bitte» selbst übersetzt («Bitte schauen»). Jetzt ist eine kurze Anweisung eine Anweisung: Der vorherige Text kommt noch einmal, auf Schweizer Hochdeutsch, in einer anderen Sprache, kürzer oder förmlicher.",
+      items: [
+        "Gilt für getippte Anweisungen und für die Knöpfe unter einer Antwort.",
+        "Ein übersetzter Text wird nicht mehr als Frage an Heidi gelesen, auch nicht später im Gespräch.",
+        "Wo du zwischen «Übersetzen» und «Gespräch» wechselst, steht es im Verlauf: «Ab hier: Gespräch».",
+      ],
+    },
+    {
       date: "2026-11-30",
       tag: "fix",
       title: "«Ich chunnsch» wird jetzt erkannt",
@@ -910,6 +922,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "fix",
+      title: "Heidi understands “in Standard German, please”",
+      summary:
+        "After a translation, «shd bitte» was itself translated («Bitte schauen»). Now a short instruction is an instruction: the previous text comes again, in Swiss Standard German, in another language, shorter or more formal.",
+      items: [
+        "Works for typed instructions and for the buttons under an answer.",
+        "A translated text is no longer read as a question to Heidi, also later in the conversation.",
+        "Where you switch between Translate and Talk, the conversation says so: “From here: Talk”.",
+      ],
+    },
     {
       date: "2026-11-30",
       tag: "fix",

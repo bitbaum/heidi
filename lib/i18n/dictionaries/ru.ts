@@ -278,6 +278,8 @@ export const ru: Dictionary = {
     intentTalk: "Разговор",
     intentTranslateHint: "Хайди переводит ровно то, что ты пишешь, и не отвечает на это.",
     intentTalkHint: "Спроси Хайди о чём-нибудь или поговори с ней.",
+    /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
+    modeFrom: "Дальше: {mode}",
     translateInstead: "Только перевести",
     buildOwn: "Собрать фразу",
     buildHint: "Твоя фраза по частям. Нажимай слова в правильном порядке.",

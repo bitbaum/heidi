@@ -270,6 +270,8 @@ export const en: Dictionary = {
     intentTalk: "Talk",
     intentTranslateHint: "Heidi translates exactly what you write and does not answer it.",
     intentTalkHint: "Ask Heidi something, or talk with her.",
+    /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
+    modeFrom: "From here: {mode}",
     translateInstead: "Just translate",
     buildOwn: "Build it yourself",
     buildHint: "Your sentence, in pieces. Tap the words in the right order.",

@@ -12,6 +12,8 @@ import { AnswerView } from "./answer-view";
 import { Failed, FromHeidi, Mine, Said } from "./bubble";
 import { Dot } from "./icons";
 import { useSpokenAnswers } from "./use-spoken-answers";
+import { useChatPrefs } from "./chat-prefs";
+import type { Intent } from "@/lib/domain/chat/intent";
 
 /**
  * The conversation, whoever is in it.
@@ -44,6 +46,7 @@ export function Transcript({
   locale,
   endRef,
   className,
+  modes,
 }: {
   messages: ChatMessage[];
   /** The reader's own actor id — `LEARNER_ID` solo, the OIDC sub in a group. */
@@ -80,6 +83,11 @@ export function Transcript({
   locale?: Locale;
   endRef?: RefObject<HTMLDivElement | null>;
   className?: string;
+  /**
+   * Show where the reader switched between Translate and Talk. Only on the
+   * surfaces whose composer has the switch; a group has none.
+   */
+  modes?: boolean;
 }) {
   // Here rather than in each surface: every transcript is a place an answer
   // can arrive, and a rule about what happens when one does belongs with the
@@ -90,6 +98,34 @@ export function Transcript({
   // that cannot send, never under an older answer.
   const last = messages.length - 1;
   const replyable = !busy && onMove ? onMove : undefined;
+
+  /**
+   * Which switch each of the reader's messages went with: Heidi's answer
+   * carries it (`Answer.sentIn`); the one still waiting went with the switch
+   * as it stands. Old rows carry nothing, and draw no divider rather than a
+   * wrong one.
+   */
+  const prefs = useChatPrefs();
+  const sentIn = (i: number): Intent | null => {
+    const next = messages[i + 1];
+    if (next?.authorId === HEIDI_ID) return next.answer?.sentIn ?? null;
+    return i === last && busy ? prefs.intent : null;
+  };
+  const modeName = (mode: Intent) => (mode === "translate" ? t.intentTranslate : t.intentTalk);
+  const mine = messages.flatMap((m, i) => (m.authorId === me ? [i] : []));
+  /** The divider before the reader's message at `i`, when its switch differs from their message before. */
+  const switchedAt = (i: number): Intent | null => {
+    if (!modes) return null;
+    const before = mine[mine.indexOf(i) - 1];
+    if (before === undefined) return null;
+    const now = sentIn(i);
+    const then = sentIn(before);
+    return now && then && now !== then ? now : null;
+  };
+  // Flipped since the last message: say so at once, before anything is sent.
+  const lastMine = mine.at(-1);
+  const lastMode = lastMine === undefined ? null : (sentIn(lastMine) ?? null);
+  const pending = modes && !busy && lastMode && lastMode !== prefs.intent ? prefs.intent : null;
 
   return (
     /**
@@ -120,7 +156,17 @@ export function Transcript({
      */
     <div className={`wrap-anywhere ${className ?? ""}`} aria-live="polite">
       {messages.map((m, i) => {
-        if (m.authorId === me) return <Mine key={m.id} body={m.body} label={t.you} />;
+        if (m.authorId === me) {
+          const switched = switchedAt(i);
+          return switched ? (
+            <div key={m.id} className="flex flex-col gap-4">
+              <ModeDivider label={t.modeFrom.replace("{mode}", modeName(switched))} />
+              <Mine body={m.body} label={t.you} />
+            </div>
+          ) : (
+            <Mine key={m.id} body={m.body} label={t.you} />
+          );
+        }
 
         if (m.authorId === HEIDI_ID) {
           return (
@@ -200,6 +246,8 @@ export function Transcript({
           </p>
         ))}
 
+      {pending && <ModeDivider label={t.modeFrom.replace("{mode}", modeName(pending))} />}
+
       {endRef && <div ref={endRef} />}
     </div>
   );
@@ -256,5 +304,22 @@ export function AnswerFooter({
         explanation={false}
       />
     </div>
+  );
+}
+
+/**
+ * Where the conversation changed from Translate to Talk or back. Quiet on
+ * purpose: a thin rule with the mode's name in it, so the reader sees that
+ * what follows is read differently without a banner shouting it. Asked for on
+ * 2026-12-01: switching modes changed nothing on screen, so nothing said that
+ * the next message would be answered instead of translated.
+ */
+function ModeDivider({ label }: { label: string }) {
+  return (
+    <p className="m-0 flex items-center gap-3 text-caption text-fg-muted" data-mode-divider>
+      <span className="h-px min-w-0 flex-1 bg-border-subtle" aria-hidden="true" />
+      <span className="shrink-0 font-mono uppercase tracking-caps">{label}</span>
+      <span className="h-px min-w-0 flex-1 bg-border-subtle" aria-hidden="true" />
+    </p>
   );
 }

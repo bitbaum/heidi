@@ -47,7 +47,8 @@ export function sanitise(raw: unknown): ChatMessage[] {
       // Heidi's sendable line, so the model remembers what she actually wrote.
       // Context only: nothing here is shown, stored or trusted as an answer.
       const dialect = authorId === HEIDI_ID && typeof v.dialect === "string" ? v.dialect.slice(0, MAX_INPUT) : "";
-      const answer = dialect ? decodeAnswer({ text: body, dialect }) : null;
+      const translated = authorId === HEIDI_ID && v.intent === "translate";
+      const answer = dialect || translated ? decodeAnswer({ text: body, dialect, ...(translated ? { intent: "translate" } : {}) }) : null;
       return { id: `h${i}`, authorId, body, createdAt, ...(answer ? { answer } : {}) } satisfies ChatMessage;
     })
     .filter((m): m is ChatMessage => m !== null);

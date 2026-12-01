@@ -182,6 +182,7 @@ export function DockPanel({
             locale={locale}
             endRef={endRef}
             className="flex flex-col gap-4"
+            modes
           />
         ) : (
           // Bottom-aligned, so the invitation sits just above the box it is
