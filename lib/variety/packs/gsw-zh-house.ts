@@ -91,6 +91,7 @@ export const HOUSE_MARKS: readonly HouseMark[] = [
     kind: "spelling",
     severity: "dispreferred",
     reason: "House spelling writes the short article as its own word, with no apostrophe (d Frau, s Tram, z spaat).",
+    fix: { from: "['’]\\s?", to: " " },
   },
   { match: "häd", kind: "spelling", severity: "dispreferred", reason: "House form is «hät», as for «het» in the chat gate.", suggest: "hät" },
   { match: "gid", kind: "spelling", severity: "dispreferred", reason: "House form is «git».", suggest: "git" },

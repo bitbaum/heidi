@@ -43,6 +43,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "fix",
+      title: "Was Heidi nicht prüfen kann, sagt sie",
+      summary:
+        "Ein Satz auf Züridütsch wird jetzt so streng geprüft wie die Sätze des Kurses. Was sich sicher korrigieren lässt, wird korrigiert; ein zweifelhafter Satz wird noch einmal verlangt; Wörter, die der Kurs nicht kennt, stehen unter dem Satz.",
+      items: [
+        "Gesehen am 1. Dezember: «vage» wurde zu «räumlich», und die Prüfung meldete nichts.",
+        "Bei einer zweifelhaften Übersetzung fragt Heidi einmal nach der Bedeutung und nennt ein Wort, das etwas anderes heisst.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "fix",
       title: "Heidi versteht «auf Hochdeutsch, bitte»",
       summary:
         "Nach einer Übersetzung wurde «shd bitte» selbst übersetzt («Bitte schauen»). Jetzt ist eine kurze Anweisung eine Anweisung: Der vorherige Text kommt noch einmal, auf Schweizer Hochdeutsch, in einer anderen Sprache, kürzer oder förmlicher.",
@@ -922,6 +933,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "fix",
+      title: "What Heidi cannot check, it says",
+      summary:
+        "A Zurich German line is now checked as strictly as the course's own lines. What can be corrected for certain is corrected; a doubtful line is asked for once more; words the course does not know are named under the line.",
+      items: [
+        "Seen on 1 December: “vague” became «räumlich» (spatial), and the check reported nothing.",
+        "On a doubtful translation Heidi asks once about meaning and names a word that says something else.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "fix",

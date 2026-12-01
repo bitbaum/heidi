@@ -26,6 +26,8 @@ export type Finding = {
   origin?: string;
   /** The target-variety form to use instead. */
   suggest?: string;
+  /** The rule's mechanical fix inside the form (`VarietyRule.fix`), with the form fixed. */
+  fixed?: string;
   /** Character offset of the match in the input. */
   index: number;
 };
@@ -85,6 +87,7 @@ export function checkAgainst(
         reason: rule.reason,
         ...(rule.origin ? { origin: rule.origin } : {}),
         ...(rule.suggest ? { suggest: rule.suggest } : {}),
+        ...(rule.fix ? { fixed: m[0].replace(new RegExp(rule.fix.from, "gu"), rule.fix.to) } : {}),
         index: m.index ?? 0,
       });
     }

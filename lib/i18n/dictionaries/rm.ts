@@ -298,6 +298,10 @@ export const rm: Dictionary = {
     buildClose: "Mussar la frasa",
     flagged: "Betg tudestg da Turitg:",
     checkedNote: "Naginas furmas dialectalas estras chattadas",
+    /** Under a dialect line whose words the course could not vouch for, after one more try. */
+    unvouched: "Pleds che quest curs na enconuscha anc betg, da verifitgar: {words}",
+    /** A word whose meaning differs from the source, found by asking once. */
+    slip: "«{word}» munta plitost «{means}»; il text di «{meant}».",
     weakFallback: "Tut ils models megliers eran occupads; in model da reserva pli flaivel ha respundì. Controllescha avant che trametter, u dumonda danovamain en in mument.",
     checkedFlagged: "Betg tut è tudestg da Turitg — marcà",
     notSendable: "Betg segir tudestg da Turitg — betg trametter uschia",

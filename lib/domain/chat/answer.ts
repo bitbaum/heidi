@@ -115,6 +115,19 @@ export function decodeAnswer(value: unknown): Answer | null {
     ...(a.fallback === true ? { fallback: true as const } : {}),
     ...(a.intent === "translate" ? { intent: "translate" as const } : {}),
     ...(a.sentIn === "translate" || a.sentIn === "talk" ? { sentIn: a.sentIn } : {}),
+    ...(Array.isArray(a.unvouched) && a.unvouched.some((w) => typeof w === "string")
+      ? { unvouched: a.unvouched.filter((w): w is string => typeof w === "string").slice(0, 12) }
+      : {}),
+    ...(Array.isArray(a.slips)
+      ? (() => {
+          const slips = a.slips
+            .map((x) => x as Record<string, unknown>)
+            .filter((x) => typeof x?.word === "string" && typeof x.means === "string" && typeof x.meant === "string")
+            .map((x) => ({ word: x.word as string, means: x.means as string, meant: x.meant as string }))
+            .slice(0, 5);
+          return slips.length ? { slips } : {};
+        })()
+      : {}),
   };
 }
 
