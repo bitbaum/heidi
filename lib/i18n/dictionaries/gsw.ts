@@ -2559,8 +2559,28 @@ export const gsw: Dictionary = {
         title: "Spitäl und Notfall",
         lead: "Wer in Notfall chunt, hät Angscht und redt d Sprooch vo deheim. Wer am Schalter staht, hät e Minute.",
       },
+      employers: {
+        title: "Arbetgeber mit internationale Teams",
+        lead: "D Sitzig lauft uf Änglisch. Sobald si locker wird, chippt si in Dialäkt, und locker isch de Momänt, wo entschiede wird.",
+      },
     },
     scenes: {
+      "team-meeting": {
+        title: "D Teamsitzig",
+        scene: "Wer was übernimmt, bis wänn, en höfliche Iiwand und s Protokoll. D Sitzig fangt uf Hochdütsch aa und chippt in Dialäkt, sobald s zellt.",
+      },
+      "coffee-break": {
+        title: "I de Kafipause",
+        scene: "S Wuchenend, en Kolleg, wo gaht, de schlächti Kafi, de Zmittag. Nüt devo isch Arbet, und genau da wird die Nöi ufgno oder nöd.",
+      },
+      "office-phone": {
+        title: "Am Telefon im Büro",
+        scene: "Verbinde, öpper isch i de Sitzig, öppis uusrichte, en Name buechstabiere. Am Telefon gseht niemer, dass du nöi bisch.",
+      },
+      "review-talk": {
+        title: "S Mitarbeitergspröch",
+        scene: "Wie s lauft, wo s schwirig isch, Ziil, en Kurs, Ferie. Fründlich gseit und wichtig fürs Jahr.",
+      },
       emergency: {
         title: "Im Notfall",
         scene: "Was passiert isch, wo s weh tuet, sit wänn, d Charte, s Warte. De Patiänt hät Angscht, und du häsch e Minute.",

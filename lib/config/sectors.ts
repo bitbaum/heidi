@@ -288,7 +288,8 @@ export const SECTORS: readonly Sector[] = [
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",
       en: "Whether HR buys this or a team does. We have never asked either.",
     },
-    scenes: ["at-work", "small-talk", "apero", "indirect-no", "restaurant", "buenzli"],
+    // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
+    scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und dich, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",

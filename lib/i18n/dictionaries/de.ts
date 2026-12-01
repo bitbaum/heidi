@@ -2752,8 +2752,28 @@ export const de = {
         title: "Spitäler und Notaufnahmen",
         lead: "Wer in die Notaufnahme kommt, hat Angst und spricht die Sprache von zuhause. Wer am Schalter steht, hat eine Minute.",
       },
+      employers: {
+        title: "Arbeitgeber mit internationalen Teams",
+        lead: "Die Sitzung läuft auf Englisch. Sobald sie informell wird, kippt sie in den Dialekt — und informell ist der Moment, in dem entschieden wird.",
+      },
     },
     scenes: {
+      "team-meeting": {
+        title: "Die Teamsitzung",
+        scene: "Wer was übernimmt, bis wann, ein höflicher Einwand und das Protokoll. Die Sitzung beginnt auf Hochdeutsch und kippt in den Dialekt, sobald es zählt.",
+      },
+      "coffee-break": {
+        title: "In der Kaffeepause",
+        scene: "Das Wochenende, ein Kollege, der geht, der schlechte Kaffee, das Mittagessen. Nichts davon ist Arbeit, und genau hier wird die Neue aufgenommen oder nicht.",
+      },
+      "office-phone": {
+        title: "Am Telefon im Büro",
+        scene: "Verbinden, jemand ist in der Sitzung, etwas ausrichten, einen Namen buchstabieren. Am Telefon sieht niemand, dass du neu bist.",
+      },
+      "review-talk": {
+        title: "Das Mitarbeitergespräch",
+        scene: "Wie es läuft, wo es schwierig ist, Ziele, ein Kurs, Ferien. Freundlich gesagt und entscheidend fürs Jahr.",
+      },
       emergency: {
         title: "In der Notaufnahme",
         scene: "Was passiert ist, wo es weh tut, seit wann, die Karte, das Warten. Der Patient hat Angst, und du hast eine Minute.",

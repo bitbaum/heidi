@@ -2539,8 +2539,28 @@ export const it: Dictionary = {
         title: "Ospedali e pronto soccorso",
         lead: "Chi arriva al pronto soccorso ha paura e parla la lingua di casa. Chi è allo sportello ha un minuto.",
       },
+      employers: {
+        title: "Datori di lavoro con team internazionali",
+        lead: "La riunione si tiene in inglese. Appena diventa informale passa al dialetto, ed è nell’informale che si decide.",
+      },
     },
     scenes: {
+      "team-meeting": {
+        title: "La riunione di team",
+        scene: "Chi si occupa di cosa, entro quando, un’obiezione cortese e il verbale. La riunione comincia in tedesco standard e passa al dialetto appena conta.",
+      },
+      "coffee-break": {
+        title: "Nella pausa caffè",
+        scene: "Il fine settimana, un collega che se ne va, il caffè cattivo, il pranzo. Niente di questo è lavoro, ed è proprio qui che la nuova viene accolta o no.",
+      },
+      "office-phone": {
+        title: "Al telefono in ufficio",
+        scene: "Passare una chiamata, qualcuno in riunione, riferire un messaggio, compitare un nome. Al telefono nessuno vede che sei nuova.",
+      },
+      "review-talk": {
+        title: "Il colloquio annuale",
+        scene: "Come va, dove è difficile, gli obiettivi, un corso, le vacanze. Detto con gentilezza, e decisivo per l’anno.",
+      },
       emergency: {
         title: "Al pronto soccorso",
         scene: "Cosa è successo, dove fa male, da quando, la tessera, l’attesa. Il paziente ha paura, e tu hai un minuto.",

@@ -2555,8 +2555,28 @@ export const rm: Dictionary = {
         title: "Ospitals e urgenzas",
         lead: "Tgi che arriva en las urgenzas ha tema e discurra la lingua da chasa. Tgi ch’è al spurtegl ha ina minuta.",
       },
+      employers: {
+        title: "Patruns cun teams internaziunals",
+        lead: "La sesida decurra per englais. Uschespert ch’ella daventa informala, mida ella en dialect, e l’informal è il mument da decider.",
+      },
     },
     scenes: {
+      "team-meeting": {
+        title: "La sesida dal team",
+        scene: "Tgi che surpiglia tge, fin cura, ina protesta curtaschaivla ed il protocol. La sesida cumenza per tudestg da scrittira e mida en dialect uschespert ch’i quinta.",
+      },
+      "coffee-break": {
+        title: "En la pausa da caffè",
+        scene: "La fin d’emna, in collega che va, il caffè nausch, il gentar. Nagut da quai n’è lavur, e precis qua vegn la nova acceptada u betg.",
+      },
+      "office-phone": {
+        title: "Al telefon en il biro",
+        scene: "Colliar in clom, insatgi en sesida, surdar in messadi, bustabar in num. Al telefon na vesa nagin che ti es nova.",
+      },
+      "review-talk": {
+        title: "Il discurs annual",
+        scene: "Co ch’i va, nua ch’i è grev, finamiras, in curs, vacanzas. Ditg cun gentilezza e decisiv per l’onn.",
+      },
       emergency: {
         title: "En las urgenzas",
         scene: "Tge ch’è capità, nua ch’i fa mal, dapi cura, la carta, l’spetga. Il pazient ha tema, e ti has ina minuta.",

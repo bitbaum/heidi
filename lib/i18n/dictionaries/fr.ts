@@ -2539,8 +2539,28 @@ export const fr: Dictionary = {
         title: "Hôpitaux et urgences",
         lead: "Qui arrive aux urgences a peur et parle la langue de chez soi. Qui est au guichet a une minute.",
       },
+      employers: {
+        title: "Employeurs aux équipes internationales",
+        lead: "La réunion se tient en anglais. Dès qu’elle devient informelle, elle bascule en dialecte, et c’est dans l’informel que l’on décide.",
+      },
     },
     scenes: {
+      "team-meeting": {
+        title: "La réunion d’équipe",
+        scene: "Qui prend quoi, pour quand, une objection polie et le procès-verbal. La réunion commence en allemand standard et bascule en dialecte dès que ça compte.",
+      },
+      "coffee-break": {
+        title: "À la pause café",
+        scene: "Le week-end, un collègue qui part, le mauvais café, le repas de midi. Rien de tout cela n’est du travail, et c’est là que la nouvelle est acceptée ou non.",
+      },
+      "office-phone": {
+        title: "Au téléphone du bureau",
+        scene: "Passer un appel, quelqu’un en réunion, transmettre un message, épeler un nom. Au téléphone, personne ne voit que tu es nouvelle.",
+      },
+      "review-talk": {
+        title: "L’entretien annuel",
+        scene: "Comment ça va, où c’est difficile, les objectifs, un cours, les vacances. Dit avec gentillesse, et décisif pour l’année.",
+      },
       emergency: {
         title: "Aux urgences",
         scene: "Ce qui s’est passé, où ça fait mal, depuis quand, la carte, l’attente. Le patient a peur, et tu as une minute.",

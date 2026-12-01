@@ -2536,8 +2536,28 @@ export const en: Dictionary = {
         title: "Hospitals and emergency departments",
         lead: "Whoever comes into the emergency department is frightened and speaks the language of home. Whoever is at the desk has a minute.",
       },
+      employers: {
+        title: "Employers with international teams",
+        lead: "The meeting runs in English. As soon as it turns informal it slides into dialect, and informal is the moment decisions are made.",
+      },
     },
     scenes: {
+      "team-meeting": {
+        title: "The team meeting",
+        scene: "Who takes what, by when, a polite objection, and the minutes. The meeting starts in Standard German and slides into dialect as soon as it matters.",
+      },
+      "coffee-break": {
+        title: "The coffee break",
+        scene: "The weekend, a colleague who is leaving, the bad coffee, lunch. None of it is work, and it is exactly where a new colleague is let in or not.",
+      },
+      "office-phone": {
+        title: "On the office phone",
+        scene: "Putting a call through, someone in a meeting, passing on a message, spelling a name. On the phone nobody can see you are new.",
+      },
+      "review-talk": {
+        title: "The yearly review",
+        scene: "How it is going, where it is hard, goals, a course, holidays. Said kindly, and decisive for the year.",
+      },
       emergency: {
         title: "In the emergency department",
         scene: "What happened, where it hurts, since when, the card, the wait. The patient is frightened, and you have a minute.",
