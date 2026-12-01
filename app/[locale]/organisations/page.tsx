@@ -110,7 +110,7 @@ export default async function OrganisationsPage({
   return (
     <Shell>
       <CountView step="org:hub" />
-      <PageHeader eyebrow={dict.nav.organisations} title={t.title} lead={t.lead} />
+      <PageHeader title={t.title} lead={t.lead} />
 
       {/* The sector argument is German and English, for the reason
           `sectors.ts` gives at length. A French reader gets told that
@@ -120,14 +120,62 @@ export default async function OrganisationsPage({
       </div>
 
       <Section>
+        {/*
+          THE INDEX, FIRST. An organisation arrives with one question, «is
+          this for us?», and the answer is its own sector: name, the moment
+          that makes somebody recognise their own room (`moment`), and where
+          its module stands. The ways of working with Heidi come after, for
+          a reader who has found themselves.
+        */}
+        <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.chooseTitle[lang]}</h2>
+        <p lang={lang} className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{SECTOR_PAGE.chooseLead[lang]}</p>
+        <ul
+          lang={lang}
+          className="grid-cols-safe mt-8 grid gap-px overflow-hidden rounded-control border border-border-subtle bg-border-subtle sm:grid-cols-2"
+          data-org-sectors
+        >
+          {SECTORS.map((sector) => {
+            // The module at a glance (`domain/situations/module.ts`): what exists, never what is planned.
+            const scenes = sector.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
+            const m = moduleOf(sector.id, scenes, []).status;
+            return (
+              <li key={sector.id} className="flex min-w-0 flex-col bg-surface-page p-5 sm:p-6">
+                <h3 className="m-0 font-heading text-section leading-tight tracking-display text-fg-primary">
+                  <Link href={`${base}/${sector.id}`} className="hover:underline hover:underline-offset-4">
+                    {sector.name[lang]}
+                  </Link>
+                </h3>
+                <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{sector.moment[lang]}</p>
+                <p className="mt-4 text-sm text-fg-primary" data-module-glance>
+                  <span className={`mr-2 inline-block rounded-control border px-2 py-0.5 text-caption font-medium ${m.own > 0 ? "border-border-strong" : "border-border-subtle text-fg-secondary"}`}>
+                    {m.own > 0 ? SECTOR_PAGE.glanceOwn[lang] : SECTOR_PAGE.glanceShared[lang]}
+                  </span>
+                  <span className="text-fg-secondary">
+                    {m.situations} {SECTOR_PAGE.statusSituations[lang]} · {m.lines} {SECTOR_PAGE.statusLines[lang]}
+                  </span>
+                </p>
+                <Link
+                  href={`${base}/${sector.id}`}
+                  className="mt-auto inline-flex min-h-11 items-center pt-3 text-sm text-link underline underline-offset-4 hover:text-accent"
+                >
+                  {t.readMore} →
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* How an organisation works with Heidi today: three things that exist, side by side. */}
+        <h2 className="mt-14 font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.howTitle[lang]}</h2>
+        <div className="grid-cols-safe mt-6 grid gap-4 lg:grid-cols-3" data-org-ways>
         {/* What an organisation can do today, first: a team with a focus,
             members who choose what they show, certificates anyone can check.
             Every clause is a feature that exists — see `lib/domain/teams`. */}
-        <div className="max-w-measure rounded-control border border-border-subtle bg-surface-raised p-5">
-          <h2 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+        <div className="flex min-w-0 flex-col rounded-control border border-border-subtle bg-surface-raised p-5">
+          <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
             {t.teamsTitle}
-          </h2>
-          <p className="mt-2 text-base leading-relaxed text-fg-secondary">{t.teamsBody}</p>
+          </h3>
+          <p className="mb-4 mt-2 text-base leading-relaxed text-fg-secondary">{t.teamsBody}</p>
           {/* To where a team is made: the «Lerngruppen» section of one's own
               page — through sign-up first for somebody without an account.
               It used to open the home page and say nothing (2026-11-28). */}
@@ -135,7 +183,7 @@ export default async function OrganisationsPage({
             href={teamsHref}
             prefetch={false}
             data-org="teams"
-            className="mt-4 inline-flex min-h-11 items-center bg-action px-5 text-sm font-medium text-on-action hover:opacity-90"
+            className="mt-auto inline-flex min-h-11 items-center self-start bg-action px-5 text-sm font-medium text-on-action hover:opacity-90"
           >
             {t.teamsCta} →
           </Link>
@@ -145,15 +193,15 @@ export default async function OrganisationsPage({
             passes for its people, issued as codes (`lib/pay/codes.ts`). No
             price is printed, because none is decided for organisations; the
             sentence says how one is reached, and the button asks. */}
-        <div className="mt-4 max-w-measure rounded-control border border-border-subtle bg-surface-raised p-5">
-          <h2 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+        <div className="flex min-w-0 flex-col rounded-control border border-border-subtle bg-surface-raised p-5">
+          <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
             {t.passesTitle}
-          </h2>
-          <p className="mt-2 text-base leading-relaxed text-fg-secondary">{t.passesBody}</p>
+          </h3>
+          <p className="mb-4 mt-2 text-base leading-relaxed text-fg-secondary">{t.passesBody}</p>
           <a
             href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Heidi — ${t.passesTitle}`)}`}
             data-org="passes"
-            className="mt-4 inline-flex min-h-11 items-center border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+            className="mt-auto inline-flex min-h-11 items-center self-start border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
           >
             {t.passesCta} →
           </a>
@@ -163,57 +211,21 @@ export default async function OrganisationsPage({
             Zurich German speakers read the lines their colleagues will learn
             (`line_reviews`). It also answers the first objection out loud:
             the scenes say that no native speaker has read them yet. */}
-        <div className="mt-4 max-w-measure rounded-control border border-border-subtle bg-surface-raised p-5">
-          <h2 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+        <div className="flex min-w-0 flex-col rounded-control border border-border-subtle bg-surface-raised p-5">
+          <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
             {dict.nativeReview.orgTitle}
-          </h2>
-          <p className="mt-2 text-base leading-relaxed text-fg-secondary">{dict.nativeReview.orgBody}</p>
+          </h3>
+          <p className="mb-4 mt-2 text-base leading-relaxed text-fg-secondary">{dict.nativeReview.orgBody}</p>
           <Link
             href={`${href(locale, "situations")}/review`}
             data-org="review"
-            className="mt-4 inline-flex min-h-11 items-center border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+            className="mt-auto inline-flex min-h-11 items-center self-start border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
           >
             {dict.nativeReview.orgLink} →
           </Link>
         </div>
 
-        {(
-          /*
-            THE INDEX. Name, and the sentence that makes somebody recognise
-            their own room — which is `moment`, always, because that is the
-            field this page is built on. Not `offer`: what we do is only
-            interesting to a reader who has already seen themselves.
-          */
-          <ul
-            lang={lang}
-            className="grid-cols-safe mt-10 grid gap-px overflow-hidden rounded-control border border-border-subtle bg-border-subtle sm:grid-cols-2"
-          >
-            {SECTORS.map((sector) => (
-              <li key={sector.id} className="bg-surface-page p-5 sm:p-6">
-                <h2 className="font-heading text-section leading-tight tracking-display text-fg-primary">
-                  {sector.name[lang]}
-                </h2>
-                <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{sector.moment[lang]}</p>
-                {(() => {
-                  // The module at a glance (`domain/situations/module.ts`): what exists, never what is planned.
-                  const scenes = sector.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
-                  const m = moduleOf(sector.id, scenes, []).status;
-                  return (
-                    <p className="mt-3 font-mono text-caption text-fg-muted" data-module-glance>
-                      {m.situations} {SECTOR_PAGE.statusSituations[lang]} · {m.lines} {SECTOR_PAGE.statusLines[lang]} · {m.own} {SECTOR_PAGE.statusOwn[lang]}
-                    </p>
-                  );
-                })()}
-                <Link
-                  href={`${base}/${sector.id}`}
-                  className="mt-4 inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
-                >
-                  {t.readMore} →
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        </div>
 
         {/*
           WHAT HAPPENS IF YOU WRITE, answered before it is asked.

@@ -2483,7 +2483,7 @@ export const it: Dictionary = {
   },
 
   organisations: {
-    title: "Per le organizzazioni",
+    title: "Heidi per le organizzazioni",
     lead: "Dove il dialetto non è un problema tuo ma delle tue persone.",
     stakeLabel: "Quanto costa",
     offerLabel: "Cosa fa Heidi",
@@ -2552,8 +2552,28 @@ export const it: Dictionary = {
         title: "Scuole e scuole dell’infanzia",
         lead: "Nel canton Zurigo la scuola dell’infanzia si svolge in dialetto. I genitori incontrano la scuola a quattro porte: all’uscita, alla serata dei genitori, al telefono e al parco giochi.",
       },
+      relocation: {
+        title: "Servizi di relocation per professionisti",
+        lead: "Nelle prime settimane si incontra la Svizzera a porte che nessun corso allena: la visita dell’appartamento, la consegna, la cassa malati, la ricerca di un medico di famiglia.",
+      },
     },
     scenes: {
+      "apartment-viewing": {
+        title: "La visita dell’appartamento",
+        scene: "La cucina, la grandezza, la lavanderia, affitto e spese accessorie, da quando, il modulo e l’estratto delle esecuzioni. Venti persone nella tromba delle scale, dieci minuti a testa.",
+      },
+      "apartment-handover": {
+        title: "La consegna dell’appartamento",
+        scene: "Stanza per stanza, una crepa nel bagno, le chiavi, la firma, dove annunciarsi. Quello che non è nel verbale sarà tuo al trasloco.",
+      },
+      "health-insurance": {
+        title: "La cassa malati al telefono",
+        scene: "Tre mesi per scegliere, la franchigia, il premio, il dentista, un’offerta per e-mail. Detto in fretta, da un call center, con parole che nessuno ha spiegato.",
+      },
+      "new-doctor": {
+        title: "Trovare un medico di famiglia",
+        scene: "Uno studio pieno, la lista d’attesa, un altro studio, il primo appuntamento e il modulo. Due chiamate, e la seconda funziona.",
+      },
       "kindergarten-pickup": {
         title: "Ritirare il bambino all’asilo",
         scene: "Com’è andata la giornata, le lacrime del mattino, la giornata nel bosco di domani e cosa portare. Due minuti alla porta, e il genitore dopo aspetta.",

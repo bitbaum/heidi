@@ -3,6 +3,7 @@ import type { DomainId, SituationPack } from "./pack.ts";
 import { CARE } from "./packs/gsw-zh-care.ts";
 import { EVERYDAY } from "./packs/gsw-zh-everyday.ts";
 import { HOSPITAL } from "./packs/gsw-zh-hospital.ts";
+import { MOVING } from "./packs/gsw-zh-moving.ts";
 import { SCHOOL } from "./packs/gsw-zh-school.ts";
 import { WORK } from "./packs/gsw-zh-work.ts";
 
@@ -31,7 +32,7 @@ import { WORK } from "./packs/gsw-zh-work.ts";
  * applies to everybody would make the section look like it was built for
  * somebody else.
  */
-const ALL: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL];
+const ALL: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING];
 
 export const SITUATIONS: readonly SituationPack[] = ALL.filter((pack) => pack.variety === VARIETY.tag);
 

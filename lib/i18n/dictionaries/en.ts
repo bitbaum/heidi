@@ -2480,7 +2480,7 @@ export const en: Dictionary = {
   },
 
   organisations: {
-    title: "For organisations",
+    title: "Heidi for organisations",
     lead: "Where dialect is not your problem but your people's.",
     stakeLabel: "What it costs",
     offerLabel: "What Heidi does",
@@ -2549,8 +2549,28 @@ export const en: Dictionary = {
         title: "Schools and kindergartens",
         lead: "Kindergarten in the canton of Zurich is held in dialect. Parents meet the school at four doors: pickup, the parents’ evening, the phone and the playground.",
       },
+      relocation: {
+        title: "Relocation services for professionals",
+        lead: "In the first weeks people meet Switzerland at doors no course practises: the apartment viewing, the handover, the health insurer, the search for a family doctor.",
+      },
     },
     scenes: {
+      "apartment-viewing": {
+        title: "The apartment viewing",
+        scene: "The kitchen, the size, the laundry room, rent and extra costs, from when, the form and the debt-collection extract. Twenty people in the stairwell, ten minutes each.",
+      },
+      "apartment-handover": {
+        title: "The apartment handover",
+        scene: "Room by room, a crack in the bathroom, the keys, the signature, where to register. What is not in the report is yours when you move out.",
+      },
+      "health-insurance": {
+        title: "The health insurer on the phone",
+        scene: "Three months to choose, the deductible, the premium, the dentist, an offer by email. Said fast, from a call centre, with words nobody has explained.",
+      },
+      "new-doctor": {
+        title: "Finding a family doctor",
+        scene: "A practice that is full, the waiting list, another practice, the first appointment and the form. Two calls, and the second one works.",
+      },
       "kindergarten-pickup": {
         title: "Picking up from kindergarten",
         scene: "How the day was, the tears in the morning, tomorrow’s day in the woods and what to pack. Two minutes at the door, and the next parent is waiting.",
