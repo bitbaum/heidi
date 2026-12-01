@@ -264,7 +264,8 @@ export const SECTORS: readonly Sector[] = [
       de: "Was du heute stattdessen mitgibst, und ob Sprache bei dir überhaupt im Mandat steht oder beim Arbeitgeber liegt. Wenn das heute funktioniert, ist diese Seite falsch.",
       en: "What you hand over instead today — and whether language is in your mandate at all or sits with the employer. If that works today, this page is wrong.",
     },
-    scenes: ["municipality", "neighbours", "laundry-room", "repair", "bank", "post-office", "tram", "doctor"],
+    // Its own four first (`gsw-zh-moving.ts`), then what it shares with everyday life.
+    scenes: ["apartment-viewing", "apartment-handover", "health-insurance", "new-doctor", "municipality", "neighbours", "laundry-room", "bank", "tram"],
     pilot: {
       de: "Die nächsten fünf Fachkräfte, die du begleitest, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
       en: "The next five professionals you place get Heidi on day one, free. After three weeks we ask them whether they still use it, and for what.",

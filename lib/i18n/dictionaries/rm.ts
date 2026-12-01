@@ -2568,8 +2568,28 @@ export const rm: Dictionary = {
         title: "Scolas e scolinas",
         lead: "En il chantun Turitg vegn la scolina tegnida en dialect. Ils geniturs inscuntran la scola a quatter portas: tar il prender, a la saira da geniturs, al telefon ed a la plazza da gieu.",
       },
+      relocation: {
+        title: "Servetschs da relocation per spezialists",
+        lead: "En las emprimas emnas inscuntra ins la Svizra a portas che nagin curs na exercitescha: la visita da l’abitaziun, la surdada, la cassa da malsauns, la tschertga d’ina media da chasa.",
+      },
     },
     scenes: {
+      "apartment-viewing": {
+        title: "La visita da l’abitaziun",
+        scene: "La cuschina, la grondezza, la lavandaria, il fit ed ils custs accessoris, da cura davent, il formular e l’extract da scussiun. Ventg persunas en la stgala, diesch minutas mintgina.",
+      },
+      "apartment-handover": {
+        title: "La surdada da l’abitaziun",
+        scene: "Stanza per stanza, ina sfessa en la stanza da bogn, las clavs, la suttascripziun, nua s’annunziar. Quai che n’è betg en il protocol è tes cur che ti vas.",
+      },
+      "health-insurance": {
+        title: "La cassa da malsauns al telefon",
+        scene: "Trais mais temp, la franchisa, la premia, il dentist, ina offerta per e-mail. Ditg svelt, ord in center da clom, cun pleds che nagin n’ha explitgà.",
+      },
+      "new-doctor": {
+        title: "Chattar ina media da chasa",
+        scene: "Ina pratica plain, la glista da spetga, in’autra pratica, l’emprim termin ed il formular. Dus cloms, ed il segund funcziunescha.",
+      },
       "kindergarten-pickup": {
         title: "Prender l’uffant a la scolina",
         scene: "Co ch’il di è stà, las larmas la damaun, il di en il guaud damaun e tge prender cun sai. Duas minutas a la porta, e l’proxim genitur spetga.",

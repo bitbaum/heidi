@@ -2572,8 +2572,28 @@ export const gsw: Dictionary = {
         title: "Schuele und Chindsgi",
         lead: "De Chindsgi im Kanton Züri isch uf Mundart. Elteren träffed d Schuel a vier Türe: bim Abhole, am Elteraabig, am Telefon und uf em Spielplatz.",
       },
+      relocation: {
+        title: "Relocation-Dienscht für Fachlüüt",
+        lead: "I de erschte Wuche trifft mer d Schwiiz a Türe, wo kein Kurs übt: d Wohnigsbsichtigig, d Übergab, d Krankekasse, d Suechi nach ere Huusärztin.",
+      },
     },
     scenes: {
+      "apartment-viewing": {
+        title: "D Wohnigsbsichtigig",
+        scene: "D Chuchi, d Grössi, d Waschchuchi, Miete und Nebechöschte, ab wänn, s Formular und de Betriibigsuuszug. Zwänzg Lüüt im Stägehuus, zäh Minute pro Person.",
+      },
+      "apartment-handover": {
+        title: "D Wohnigsübergab",
+        scene: "Zimmer für Zimmer, en Riss im Bad, d Schlüssel, d Underschrift, wo mer sich aamäldet. Was nöd im Protokoll staht, ghört bim Uuszug dir.",
+      },
+      "health-insurance": {
+        title: "D Krankekasse am Telefon",
+        scene: "Drüü Monet Ziit, d Franchise, d Prämie, de Zahnarzt, e Offerte per Mail. Schnäll gseit, us eme Callcenter, mit Wörter, wo niemer erchlärt hät.",
+      },
+      "new-doctor": {
+        title: "E Huusärztin finde",
+        scene: "E Praxis, wo voll isch, d Warteliste, e anderi Praxis, de erscht Termin und s Formular. Zwei Aarüef, und de zweit klappt.",
+      },
       "kindergarten-pickup": {
         title: "Abhole im Chindsgi",
         scene: "Wie de Tag gsi isch, s Gränne am Morge, de Waldtag morn und was mues mit. Zwei Minute a de Tür, und di nöchschte Elteren warted.",
