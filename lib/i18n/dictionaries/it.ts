@@ -1012,6 +1012,7 @@ export const it: Dictionary = {
     help: "Da questo dipende come Heidi ti mostra i significati: in tedesco, in tedesco e nella tua lingua, o solo nella tua lingua.",
     levels: { good: "Buono", some: "Un po’", none: "Nessuno" },
     change: "Puoi cambiarlo nel tuo profilo.",
+    offer: "Mostra le risposte anche in italiano",
   },
   voice: {
     speak: "Leggi ad alta voce",
@@ -2818,7 +2819,7 @@ export const it: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} frasi",
-      parts: "Tutta la situazione ha {n} frasi: {hear} le senti, {say} le dici tu.",
+      parts: "Tutta la situazione ha {n} frasi: {hear} da capire, {say} le dici tu.",
       part: "Parte {n} di {of}",
       minutes: "circa {n} min",
       start: "Via",
@@ -2827,7 +2828,7 @@ export const it: Dictionary = {
       allLines: "Vedi tutte le frasi",
     },
     follow: {
-      title: "Ascoltare",
+      title: "Capire",
       progress: "Frase {n} di {total}",
       question: "Che cosa si intende?",
       word: "Che cosa significa «{word}» qui?",
@@ -2849,7 +2850,7 @@ export const it: Dictionary = {
     turn: {
       title: "Tocca a te",
       build: "Ricomponi la frase",
-      after: "Senti",
+      after: "La risposta",
       write: "Preferisco scriverla",
       tap: "Preferisco toccare le parole",
       speak: "Dilla ad alta voce",
