@@ -56,6 +56,7 @@ export const APP_TABLES = [
   // whether a new table's migration ran on the box.
   "line_reviews",
   "org_requests",
+  "pass_interest",
   "usage_counts",
   "bench_runs",
   "understand_runs",

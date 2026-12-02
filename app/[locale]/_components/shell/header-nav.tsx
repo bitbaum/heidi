@@ -116,6 +116,17 @@ export function HeaderNav({
           {dict.nav.organisations}
         </Link>
 
+        {/* Plans: where a pass is bought, one word on the bar. */}
+        <Link
+          href={href(locale, "plans")}
+          prefetch={false}
+          aria-current={isCurrent("plans") ? "page" : undefined}
+          className={`mx-1.5 px-1.5 ${LINK} ${isCurrent("plans") ? ON : OFF}`}
+          data-nav-plans
+        >
+          {dict.nav.plans}
+        </Link>
+
         {/* Everything about the project, behind one door: the hub on /about. */}
         <Link
           href={href(locale, ABOUT_HUB)}

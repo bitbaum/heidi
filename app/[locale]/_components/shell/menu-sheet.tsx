@@ -130,6 +130,7 @@ export function MenuSheet({
       </section>
 
       <ul className="mt-6 border-t border-border-subtle">
+        <SheetRow to={href(locale, "plans")} current={isCurrent("plans")} onPick={onPick} icon="plans" label={dict.nav.plans} />
         {row(settings)}
         <SheetRow
           to={href(locale, ABOUT_HUB)}

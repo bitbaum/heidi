@@ -5,6 +5,11 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { ChatWorkspace } from "../_components/chat/workspace";
 import { SignInToKeep } from "./sign-in-to-keep";
+import { PassWelcome } from "./pass-welcome";
+import { isActive } from "@bitbaum/paykit/checkout";
+import { formatDate } from "@/lib/i18n/dates";
+import { fill } from "@/lib/i18n/fill";
+import { entitlementOf } from "@/lib/pay/store";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";
@@ -24,16 +29,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * query at all, because there is nothing to query — the conversation is in the
  * visitor's own browser.
  */
-export default async function ChatPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ChatPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ pass?: string }> }) {
   const { locale: raw } = await params;
+  const { pass: arrived } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId;
   const signedIn = Boolean(actorId);
+  // Back from paying: said once, and only if the pass really is active.
+  const entitlement = arrived === "active" && actorId ? await entitlementOf(actorId).catch(() => null) : null;
 
   return (
+    <>
+    {entitlement && isActive(entitlement) && (
+      <PassWelcome message={fill(dict.plans.welcome, { date: formatDate(entitlement.expiresAt, locale) })} dismiss={dict.plans.dismiss} />
+    )}
     <ChatWorkspace
       // A different conversation is a different component: `key` resets the
       // draft seed, the composer and the transport in one move, which an
@@ -50,5 +62,6 @@ export default async function ChatPage({ params }: { params: Promise<{ locale: s
       signedIn={signedIn}
       signInSlot={authEnabled ? <SignInToKeep locale={locale} label={dict.chat.full.signInToKeep} /> : null}
     />
+    </>
   );
 }

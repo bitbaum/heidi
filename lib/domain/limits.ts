@@ -407,3 +407,10 @@ export const episodeTranscribe = limit({ limit: 6, windowMs: 10 * 60_000 });
  * list with other people's addresses is the thing to stop.
  */
 export const languageInterest = limit({ limit: 6, windowMs: 10 * 60_000 });
+
+/**
+ * "Coming soon, get notified" on /plans (`/api/plans/notify`). Open to anyone
+ * and it writes a row with an address somebody typed, so it is as tight as
+ * the language list: once is what a person needs.
+ */
+export const passNotify = limit({ limit: 6, windowMs: 10 * 60_000 });

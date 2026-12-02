@@ -6,7 +6,7 @@ import { useClipboard } from "@bitbaum/chatkit/react";
 import { SITE_URL } from "@/lib/config/site";
 
 /** Where a code is redeemed. The bare path picks the reader's language. */
-const REDEEM_AT = `${SITE_URL}/pass`;
+const REDEEM_AT = `${SITE_URL}/plans?code=1`;
 
 const FIELD =
   "min-h-12 w-full min-w-0 rounded-control border border-border-subtle bg-surface-card px-3 text-base text-fg-primary focus:border-border-strong";

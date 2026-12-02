@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -23,6 +23,8 @@ export function BuyPass({
   label,
   failed,
   primary = true,
+  autoStart = false,
+  busyLabel,
 }: {
   plan: string;
   rail: "bitcoin" | "card";
@@ -31,6 +33,14 @@ export function BuyPass({
   failed: string;
   /** The one filled button of the screen; the others are outlined. */
   primary?: boolean;
+  /**
+   * Start the checkout as soon as this is shown, once: for somebody who just
+   * signed up from /plans for this pass and comes back to pay, so the way
+   * from the plan to the invoice has no second "buy" to find.
+   */
+  autoStart?: boolean;
+  /** What the button says while the invoice is being made. */
+  busyLabel?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -61,6 +71,15 @@ export function BuyPass({
     setBusy(false);
   }
 
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoStart || started.current) return;
+    started.current = true;
+    void buy();
+    // `buy` only reads props that do not change while this is mounted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart]);
+
   return (
     <div>
       <button
@@ -75,7 +94,7 @@ export function BuyPass({
             : "border border-border-strong text-fg-primary hover:bg-fg-primary hover:text-surface-page"
         }`}
       >
-        {label}
+        {busy && busyLabel ? busyLabel : label}
       </button>
       {error && (
         <p role="alert" className="mt-3 text-sm leading-relaxed text-danger">

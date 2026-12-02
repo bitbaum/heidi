@@ -10,6 +10,7 @@ import {
   groupMessages,
   languageInterest,
   orgRequests,
+  passInterest,
   ownerLinks,
   adminEvents,
   adminInvites,
@@ -61,6 +62,7 @@ export const ERASED = {
   study_groups: "a group they made passes to its longest-standing member, or is deleted when nobody is left",
   speaking_topics: "kept, no longer attributed to anybody",
   language_interest: "deleted where the address is the account's: the wishes to be told about a language",
+  pass_interest: "deleted where the address is the account's: the wish to be told when passes are on sale",
   org_requests: "deleted where the address is the account's: a pilot asked for on a sector page",
   owner_links: "deleted: the account is no longer an owner",
   admin_invites: "deleted where they sent or used it",
@@ -82,6 +84,8 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     if (address) await tx.delete(languageInterest).where(eq(languageInterest.email, address));
     // A pilot request is keyed by address too: its form works signed out.
     if (address) await tx.delete(orgRequests).where(eq(orgRequests.email, address));
+    // So is the wish to be told when passes are on sale (/plans).
+    if (address) await tx.delete(passInterest).where(eq(passInterest.email, address));
     await tx.delete(ownerLinks).where(eq(ownerLinks.actorId, actorId));
     await tx.delete(adminInvites).where(or(eq(adminInvites.invitedBy, actorId), eq(adminInvites.usedBy, actorId)));
     // The access history keeps its rows (that somebody was let in, and when,

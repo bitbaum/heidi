@@ -40,6 +40,7 @@ const OVERLAYS: Record<string, string> = {
   // dialogs in the browser's top layer (`modal-sheet.tsx`), above any z-index.
   "app/[locale]/_components/home/focus-surface.tsx": "a full-screen task on a phone",
   "app/[locale]/_components/chat/dock-panel.tsx": "the open chat panel",
+  "app/[locale]/chat/pass-welcome.tsx": "the confirmation card over the chat after paying, gone by itself",
   "app/[locale]/layout.tsx": "the skip link, while focused",
   // Inside the header's own layer (the phone menu sheet), so 50 there is
   // relative to the header and cannot rise above a real overlay.

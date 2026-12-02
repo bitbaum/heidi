@@ -68,7 +68,7 @@ describe("every page names itself", () => {
   walk(join(process.cwd(), "app", "[locale]"));
 
   /** Pages that draw nothing of their own: a redirect to the page's new address, and the catch-all that answers 404. */
-  const NO_SCREEN = ["portal/page.tsx", "[...rest]/page.tsx"];
+  const NO_SCREEN = ["portal/page.tsx", "[...rest]/page.tsx", "pass/page.tsx"];
   /** The home page: signed out its title IS the site's; signed in it names the personal page itself. */
   const HOME = join("app", "[locale]", "page.tsx");
 

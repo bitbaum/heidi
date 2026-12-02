@@ -4,6 +4,7 @@ import { cardConfig, paymentsConfig, type CardConfig, type PaymentsConfig } from
 import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
+import { countPlans } from "./plans-count.ts";
 import { entitlementOf, entitlementStore, openCheckout, ownCheckout, saveCheckout, type CheckoutRow } from "./store.ts";
 import { STRIPE_PROVIDER_ID, StripeError, stripeProvider } from "@bitbaum/paykit/stripe";
 
@@ -53,7 +54,7 @@ export function cardProviderFor(config: CardConfig, opts: { locale?: string; pro
     // Stripe is told nothing about the Heidi account; the stored checkout is the link back.
     sendReference: false,
     successUrl: `${SITE_URL}${prefix}/pass/checkout/{CHECKOUT_SESSION_ID}`,
-    cancelUrl: `${SITE_URL}${prefix}/pass`,
+    cancelUrl: `${SITE_URL}${prefix}/plans`,
     ...(config.webhookSecret ? { webhookSecret: config.webhookSecret } : {}),
     ...(stripeLocale ? { locale: stripeLocale } : {}),
     ...(opts.productName ? { productName: opts.productName } : {}),
@@ -213,7 +214,11 @@ export function settle(
   plans: readonly Plan[],
   paidAt: Date = new Date(),
 ): Promise<SettlementOutcome> {
-  return applySettlement({ event, plans, store: entitlementStore, paidAt });
+  return applySettlement({ event, plans, store: entitlementStore, paidAt }).then(async (outcome) => {
+    // One more paid pass on the owner's path (`go:plans:paid`): a total, never a person.
+    if (outcome.outcome === "granted") await countPlans("paid");
+    return outcome;
+  });
 }
 
 /**

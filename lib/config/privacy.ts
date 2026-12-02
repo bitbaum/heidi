@@ -414,6 +414,18 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: true,
     recipients: [],
   },
+  /**
+   * «Coming soon, get notified» on `/plans`: an address, the page's language
+   * and the time (`pass_interest`). Kept only to write once when passes go on
+   * sale, and deleted with the account whose address it is.
+   */
+  {
+    id: "passInterest",
+    place: "server",
+    where: "pass_interest · /api/plans/notify",
+    leavesDevice: true,
+    recipients: [],
+  },
   {
     // Signed in only: how many requests the account made per feature in the
     // last few minutes (`lib/domain/limit-counter.ts`), so an allowance is the

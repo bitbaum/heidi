@@ -151,7 +151,7 @@ test("a pass in francs asks Stripe for one hosted, one-time session in the buyer
   // Zurich German is not a language Stripe's page has; German is the nearest it does.
   assert.equal(form.locale, "de");
   assert.match(form.success_url, /\/gsw\/pass\/checkout\/\{CHECKOUT_SESSION_ID\}$/);
-  assert.match(form.cancel_url, /\/gsw\/pass$/);
+  assert.match(form.cancel_url, /\/gsw\/plans$/);
   // Which methods are offered is the Stripe account's: TWINT is switched on there, not here.
   assert.equal(Object.keys(form).some((k) => k.startsWith("payment_method_types")), false);
 

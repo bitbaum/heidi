@@ -62,7 +62,7 @@ export function useWorkspaceTransport({
       // before tomorrow. chatkit draws the link beside the failure.
       throw new ChatTurnError(
         failureSentence(kind, t),
-        kind === "limit" ? { kind, action: { label: t.getPass, href: href(locale, "pass") }, retry: false } : { kind },
+        kind === "limit" ? { kind, action: { label: t.getPass, href: href(locale, "plans") }, retry: false } : { kind },
       );
     },
     [byok, locale, signedIn, onAnswer, t],

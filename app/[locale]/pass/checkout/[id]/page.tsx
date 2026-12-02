@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { renderSVG } from "uqr";
 import { auth, authEnabled } from "@/lib/auth";
 import { signInPath } from "@/lib/auth/paths";
-import { passDays } from "@/lib/config/payments";
+import { chfPrice, passDays } from "@/lib/config/payments";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
@@ -47,6 +47,7 @@ export default async function CheckoutPage({ params }: { params: Params }) {
 
   const days = passDays(view.planId);
   const card = view.rail === "card";
+  const chf = chfPrice(view.planId);
   // Francs are stored in rappen; sats are whole.
   const title = card
     ? fill(t.cardCheckoutTitle, { price: new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: view.currency }).format(view.amount / 100) })
@@ -62,6 +63,12 @@ export default async function CheckoutPage({ params }: { params: Params }) {
           {title}
         </h1>
         {days !== null && <p className="mt-2 text-fg-secondary">{fill(t.days, { days: String(days) })}</p>}
+        {/* The price in francs, beside the invoice in sats, where the owner set one. */}
+        {!card && chf !== null && (
+          <p className="mt-1 text-fg-secondary" data-checkout="chf">
+            {fill(getDictionary(locale).plans.checkoutChf, { price: new Intl.NumberFormat(LOCALE_TAGS[locale], { minimumFractionDigits: 2 }).format(chf / 100) })}
+          </p>
+        )}
 
         <CheckoutStatus
           id={view.id}
@@ -81,7 +88,9 @@ export default async function CheckoutPage({ params }: { params: Params }) {
             again: card ? t.cardAgain : t.again,
             qrLabel: t.qrLabel,
           }}
-          backHref={href(locale, "pass")}
+          backHref={href(locale, "plans")}
+          chatHref={`${href(locale, "chat")}?pass=active`}
+          toChat={getDictionary(locale).plans.toChat}
         >
           {qr && (
             <div
@@ -94,7 +103,7 @@ export default async function CheckoutPage({ params }: { params: Params }) {
         </CheckoutStatus>
 
         {!card && <p className="mt-8 text-sm leading-relaxed text-fg-secondary">{t.payeeNote}</p>}
-        <Link href={href(locale, "pass")} className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4">
+        <Link href={href(locale, "plans")} className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4">
           {t.back}
         </Link>
       </div>

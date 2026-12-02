@@ -75,7 +75,7 @@ test("both chat routes apply it after reading which key the turn brings, and the
   const transport = read("../../app/[locale]/_components/chat/transports.ts");
   assert.match(transport, /status === 429 && res\.headers\.get\("x-heidi-limit"\) === "daily"\) return \{ status: "error", kind: "limit" \}/);
   const workspace = read("../../app/[locale]/_components/chat/workspace.tsx");
-  assert.match(workspace, /m\.failure\?\.kind === "limit"[\s\S]{0,200}href=\{href\(locale, "pass"\)\}/);
+  assert.match(workspace, /m\.failure\?\.kind === "limit"[\s\S]{0,200}href=\{href\(locale, "plans"\)\}/);
 });
 
 test("the speaking judgement draws on the same daily count as the chat", () => {

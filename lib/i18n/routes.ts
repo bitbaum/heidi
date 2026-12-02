@@ -41,6 +41,7 @@ export type RouteKey =
   | "organisations"
   | "investors"
   | "pass"
+  | "plans"
   | "models";
 
 /**
@@ -256,7 +257,12 @@ export const ROUTES: readonly Route[] = [
   { key: "investors", segment: "investors", indexed: false, priority: 0.1 },
   // How Heidi is paid. In the footer beside the legal pages, and crawlable:
   // it is a public page with one action.
-  { key: "pass", segment: "pass", indexed: true, priority: 0.4 },
+  // `/pass` only redirects to `/plans` now (the checkout lives under it), so it
+  // is out of the sitemap: a redirect advertised there is a contradiction.
+  { key: "pass", segment: "pass", indexed: false, priority: 0.4 },
+  // The plans: Free, Heidi Pass, Organisations, and where a pass is bought.
+  // On the bar, one link beside the organisations door.
+  { key: "plans", segment: "plans", indexed: true, priority: 0.8 },
   // Which models answer, and how well they do here — reached from the chat's
   // model sheet, where the choice is made. Out of the menu; not indexed, since
   // its numbers belong to this deployment and move every hour.

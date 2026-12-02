@@ -194,7 +194,8 @@ test("nothing private is in the sitemap", () => {
   // disagree. The portal and settings are personal; the investor room is
   // password-gated, and listing it would be a sign on the door.
   // `models` is this deployment's own numbers, which move every hour.
-  const PRIVATE = ["portal", "settings", "investors", "channels", "models"] as const;
+  // `pass` only redirects (to `plans`), so it is not advertised either.
+  const PRIVATE = ["portal", "settings", "investors", "channels", "models", "pass"] as const;
   for (const key of PRIVATE) {
     assert.ok(!INDEXED_ROUTES.some((r) => r.key === key), `${key} must not be indexed`);
   }
@@ -310,8 +311,10 @@ test("route segments are the same in every language", () => {
       // organisations beside Heidi for learners, not a row under `about`.
       "organisations",
       "investors",
-      // `pass` is how Heidi is paid: one button to its OrangeCat page.
+      // `pass` only redirects to `plans` now; the checkout lives below it.
       "pass",
+      // `plans`: Free, Heidi Pass, Organisations, and where a pass is bought.
+      "plans",
       // `models`: the chat's model sheet links here to compare before picking.
       "models"
     ],
@@ -427,10 +430,11 @@ test("the home page shows one sentence as the title and a button under it", () =
   // sentence, the promise, opens the section with the chat (2026-11-28).
   assert.match(page, /lead=\{t\.sub\}/);
   assert.match(page, /\{subheadline\}/);
-  // ONE button for a new visitor, and since 2026-11-28 it is the chat: the
-  // thing people come for (paste the message you got, understand it, answer
-  // it). The warm-up is still offered on the opener, as a quiet link under it.
-  assert.match(page, /<a href="#try" className=\{SCENE_ACTION\}>/);
+  // ONE button for a new visitor, and since 2026-12-02 it is the plans page
+  // (what it costs, where an account is made). Trying the chat is the quiet
+  // link under it; the warm-up one more.
+  assert.match(page, /<Link href=\{href\(locale, "plans"\)\} className=\{SCENE_ACTION\}/);
+  assert.match(page, /<a href="#try"[^>]*data-hero-try>/);
   assert.equal((page.match(/className=\{SCENE_ACTION\}/g) ?? []).length, 1, "a second button on the opener: the scene has one action");
   assert.match(page, /href=\{`\$\{href\(locale, "warmup"\)\}\/session`\}/);
   assert.match(page, /\{dict\.warmup\.inviteTitle\}/);
