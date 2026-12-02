@@ -2839,7 +2839,7 @@ export const gsw: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} Sätz",
-      parts: "Di ganz Situation hät {n} Sätz: {hear} ghörsch du, {say} seisch du sälber.",
+      parts: "Di ganz Situation hät {n} Sätz: {hear} verstaasch du, {say} seisch du sälber.",
       part: "Teil {n} vo {of}",
       minutes: "öppe {n} Min.",
       start: "Los",
@@ -2848,7 +2848,7 @@ export const gsw: Dictionary = {
       allLines: "Ali Sätz aaluege",
     },
     follow: {
-      title: "Zuelose",
+      title: "Verstaa",
       progress: "Satz {n} vo {total}",
       question: "Was isch gmeint?",
       word: "Was heisst «{word}» da?",
@@ -2870,7 +2870,7 @@ export const gsw: Dictionary = {
     turn: {
       title: "Jetz du",
       build: "Setz de Satz zäme",
-      after: "Du ghörsch",
+      after: "D Antwort",
       write: "Lieber schriibe",
       tap: "Lieber aatippe",
       speak: "Säg s luut",

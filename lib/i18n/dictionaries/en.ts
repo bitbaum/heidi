@@ -2816,7 +2816,7 @@ export const en: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} lines",
-      parts: "The whole situation has {n} lines: {hear} you hear, {say} you say yourself.",
+      parts: "The whole situation has {n} lines: {hear} to understand, {say} you say yourself.",
       part: "Part {n} of {of}",
       minutes: "about {n} min",
       start: "Start",
@@ -2825,7 +2825,7 @@ export const en: Dictionary = {
       allLines: "See all the lines",
     },
     follow: {
-      title: "Listening",
+      title: "Understand",
       progress: "Line {n} of {total}",
       question: "What is meant?",
       word: "What does «{word}» mean here?",
@@ -2847,7 +2847,7 @@ export const en: Dictionary = {
     turn: {
       title: "Your turn",
       build: "Put the sentence together",
-      after: "You hear",
+      after: "The reply",
       write: "Write it instead",
       tap: "Tap it instead",
       speak: "Say it aloud",

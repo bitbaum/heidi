@@ -2835,7 +2835,7 @@ export const rm: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} frasas",
-      parts: "L’entira situaziun ha {n} frasas: {hear} audas ti, {say} dis ti sez.",
+      parts: "L’entira situaziun ha {n} frasas: {hear} chapeschas ti, {say} dis ti sez.",
       part: "Part {n} da {of}",
       minutes: "circa {n} min",
       start: "Andain",
@@ -2844,7 +2844,7 @@ export const rm: Dictionary = {
       allLines: "Guardar tut las frasas",
     },
     follow: {
-      title: "Tadlar",
+      title: "Chapir",
       progress: "Frasa {n} da {total}",
       question: "Tge è manegià?",
       word: "Tge vul dir «{word}» qua?",
@@ -2866,7 +2866,7 @@ export const rm: Dictionary = {
     turn: {
       title: "Ussa ti",
       build: "Metta ensemen la frasa",
-      after: "Ti audas",
+      after: "La resposta",
       write: "Pli gugent scriver",
       tap: "Pli gugent tutgar",
       speak: "Di quai dad aut",

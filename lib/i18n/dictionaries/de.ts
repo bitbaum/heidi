@@ -3044,7 +3044,7 @@ export const de = {
   situationRun: {
     brief: {
       lines: "{n} Sätze",
-      parts: "Die ganze Situation hat {n} Sätze: {hear} hörst du, {say} sagst du selbst.",
+      parts: "Die ganze Situation hat {n} Sätze: {hear} verstehst du, {say} sagst du selbst.",
       part: "Teil {n} von {of}",
       minutes: "etwa {n} Min.",
       start: "Los",
@@ -3053,7 +3053,13 @@ export const de = {
       allLines: "Alle Sätze ansehen",
     },
     follow: {
-      title: "Zuhören",
+      /**
+       * NOT «Zuhören». A run's lines are printed, never played: no recording
+       * of them exists, and §6 allows dialect audio only from a recorded
+       * person, never a device voice. A step labelled «Zuhören» with nothing
+       * to hear was reported as broken (2026-12-02).
+       */
+      title: "Verstehen",
       progress: "Satz {n} von {total}",
       question: "Was ist gemeint?",
       word: "Was heisst «{word}» hier?",
@@ -3075,7 +3081,7 @@ export const de = {
     turn: {
       title: "Jetzt du",
       build: "Setz den Satz zusammen",
-      after: "Du hörst",
+      after: "Die Antwort",
       write: "Lieber schreiben",
       tap: "Lieber antippen",
       speak: "Sag es laut",

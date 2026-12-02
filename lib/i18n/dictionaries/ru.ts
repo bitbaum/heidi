@@ -2828,7 +2828,7 @@ export const ru: Dictionary = {
   situationRun: {
     brief: {
       lines: "Фраз: {n}",
-      parts: "Во всей ситуации фраз: {n}. Слышишь: {hear}, говоришь сам: {say}.",
+      parts: "Во всей ситуации фраз: {n}. Понимаешь: {hear}, говоришь сам: {say}.",
       part: "Часть {n} из {of}",
       minutes: "около {n} мин",
       start: "Начать",
@@ -2837,7 +2837,7 @@ export const ru: Dictionary = {
       allLines: "Посмотреть все фразы",
     },
     follow: {
-      title: "Слушать",
+      title: "Понять",
       progress: "Фраза {n} из {total}",
       question: "Что имеется в виду?",
       word: "Что здесь значит «{word}»?",
@@ -2859,7 +2859,7 @@ export const ru: Dictionary = {
     turn: {
       title: "Теперь ты",
       build: "Собери фразу",
-      after: "Ты слышишь",
+      after: "Ответ",
       write: "Лучше написать",
       tap: "Лучше собрать из слов",
       speak: "Скажи это вслух",
