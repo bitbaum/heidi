@@ -1663,7 +1663,7 @@ export const fr: Dictionary = {
     sync: {
       signIn: "Avec un compte, tes progrès et ton profil sont enregistrés chez nous pour être là sur chaque appareil. Dans ton espace, un seul geste suffit pour tout garder uniquement sur cet appareil.",
       withAccount: "Tes progrès et ton profil sont enregistrés avec ton compte pour être là sur chaque appareil : état des exercices, série, mots gardés, situations et profil. « Garder uniquement sur cet appareil » supprime la copie sur notre serveur ; seul cet appareil la garde alors.",
-      ask: "Tes progrès et ton profil doivent-ils être enregistrés avec ton compte pour être là sur chaque appareil ? Il s’agit de l’état des exercices, de la série, des mots gardés, des situations et du profil.",
+      ask: "Tes progrès et ton profil doivent-ils être enregistrés avec ton compte pour être là sur chaque appareil ? Il s’agit de l’état des exercices, de la série, des mots gardés, des situations et du profil. « Garder uniquement sur cet appareil » supprime la copie sur notre serveur ; seul cet appareil la garde alors.",
       keepHere: "Garder uniquement sur cet appareil",
       ok: "D’accord",
       stored: "Enregistré avec ton compte, sur chaque appareil.",

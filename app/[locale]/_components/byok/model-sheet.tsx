@@ -6,6 +6,7 @@ import { ModelSheet as Sheet, type ModelCheck, type ModelVendor } from "@bitbaum
 import type { ByokConfig } from "@/lib/domain/model/byok";
 import { BYOK_PROVIDERS, type ProviderId } from "@/lib/domain/model/providers";
 import type { Dictionary } from "@/lib/i18n";
+import { pickFreeModel } from "./free-pick";
 import { setChatPrefs, shortModel, useChatPrefs } from "../chat/chat-prefs";
 
 /**
@@ -101,7 +102,7 @@ export function ModelSheet({
       onClear={onClear}
       freeModels={free}
       freePick={prefs.model}
-      onFreePick={(model) => setChatPrefs({ model })}
+      onFreePick={(model) => pickFreeModel(model, setChatPrefs, onClose)}
       compareHref={modelsHref}
       plan={passHref ? { href: passHref, active: hasPass } : undefined}
       format={shortModel}

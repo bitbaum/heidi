@@ -1796,7 +1796,7 @@ export const de = {
     sync: {
       signIn: "Mit einem Konto werden dein Fortschritt und dein Profil bei uns gespeichert, damit sie auf jedem Gerät da sind. In deinem Bereich kannst du mit einem Tipp alles nur auf diesem Gerät behalten.",
       withAccount: "Dein Fortschritt und dein Profil werden mit deinem Konto gespeichert, damit sie auf jedem Gerät da sind: Übungsstand, Serie, gemerkte Wörter, Situationen und Profil. «Nur auf diesem Gerät behalten» löscht die Kopie auf unserem Server; dann hat nur noch dieses Gerät sie.",
-      ask: "Sollen dein Fortschritt und dein Profil mit deinem Konto gespeichert werden, damit sie auf jedem Gerät da sind? Das sind Übungsstand, Serie, gemerkte Wörter, Situationen und Profil.",
+      ask: "Sollen dein Fortschritt und dein Profil mit deinem Konto gespeichert werden, damit sie auf jedem Gerät da sind? Das sind Übungsstand, Serie, gemerkte Wörter, Situationen und Profil. «Nur auf diesem Gerät behalten» löscht die Kopie auf unserem Server; dann hat nur noch dieses Gerät sie.",
       keepHere: "Nur auf diesem Gerät behalten",
       ok: "In Ordnung",
       stored: "Gespeichert mit deinem Konto, auf jedem Gerät.",
