@@ -178,7 +178,7 @@ export default async function PassPage({ params }: { params: Promise<{ locale: s
         )}
 
         <ul className="grid grid-cols-safe gap-4 sm:grid-cols-2" data-pass="plans">
-          {offers.map((offer) => (
+          {offers.map((offer, index) => (
             <li key={offer.id} className="flex min-w-0 flex-col gap-5 rounded-control border border-border-subtle p-5">
               <p className="font-heading text-2xl font-semibold text-fg-primary">{fill(a.days, { days: String(offer.days) })}</p>
               {offer.on.map(({ rail, plan }) => (
@@ -191,6 +191,8 @@ export default async function PassPage({ params }: { params: Promise<{ locale: s
                       locale={locale}
                       label={rail === "card" ? a.cardBuy : a.buy}
                       failed={rail === "card" ? a.cardFailed : a.failed}
+                      // One filled button on the screen: the first pass's. The year is outlined.
+                      primary={index === 0 && rail === offer.on[0].rail}
                     />
                   )}
                 </div>
@@ -198,7 +200,11 @@ export default async function PassPage({ params }: { params: Promise<{ locale: s
               {!actorId && (
                 <Link
                   href={signInPath(href(locale, "pass"))}
-                  className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 text-center font-medium text-on-action hover:opacity-90"
+                  className={`inline-flex min-h-11 items-center justify-center rounded-control px-5 text-center font-medium ${
+                    index === 0
+                      ? "bg-action text-on-action hover:opacity-90"
+                      : "border border-border-strong text-fg-primary hover:bg-fg-primary hover:text-surface-page"
+                  }`}
                 >
                   {a.signIn}
                 </Link>

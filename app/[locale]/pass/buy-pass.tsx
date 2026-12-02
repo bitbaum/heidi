@@ -22,12 +22,15 @@ export function BuyPass({
   locale,
   label,
   failed,
+  primary = true,
 }: {
   plan: string;
   rail: "bitcoin" | "card";
   locale: Locale;
   label: string;
   failed: string;
+  /** The one filled button of the screen; the others are outlined. */
+  primary?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -66,7 +69,11 @@ export function BuyPass({
         onClick={buy}
         disabled={busy}
         aria-busy={busy}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90 disabled:opacity-60"
+        className={`inline-flex min-h-11 w-full items-center justify-center rounded-control px-5 font-medium disabled:opacity-60 ${
+          primary
+            ? "bg-action text-on-action hover:opacity-90"
+            : "border border-border-strong text-fg-primary hover:bg-fg-primary hover:text-surface-page"
+        }`}
       >
         {label}
       </button>

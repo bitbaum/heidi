@@ -11,7 +11,7 @@ import {
   freeTurnsPerDay,
   tooMany,
 } from "./limits.ts";
-import { PASS_CHAT_MULTIPLIER } from "../config/payments.ts";
+import { caps } from "../config/caps.ts";
 
 /**
  * The day's allowance of free turns: the line a pass lifts, and the one a
@@ -28,11 +28,12 @@ test("the allowance is read from the deployment, and nonsense falls back to the 
   for (const bad of ["-1", "lots", "1e3", "12.5"]) assert.equal(freeTurnsPerDay({ HEIDI_FREE_TURNS_PER_DAY: bad }), FREE_TURNS_PER_DAY_DEFAULT);
 });
 
-test("a day holds far more than a burst, and a pass lifts it by the pass's factor", () => {
+test("a day holds far more than a burst, and a pass has its own number", () => {
   assert.ok(chatDaily && chatDailyWithPass);
   if (!chatDaily || !chatDailyWithPass) return;
   assert.ok(chatDaily.rule.limit > chat.rule.limit * 2, "the day is barely more than five minutes");
-  assert.equal(chatDailyWithPass.rule.limit, chatDaily.rule.limit * PASS_CHAT_MULTIPLIER);
+  assert.equal(chatDaily.rule.limit, caps({}).freeDaily);
+  assert.equal(chatDailyWithPass.rule.limit, caps({}).passDaily);
   assert.equal(chatDaily.rule.windowMs, 24 * 60 * 60_000);
 });
 
@@ -75,4 +76,13 @@ test("both chat routes apply it after reading which key the turn brings, and the
   assert.match(transport, /status === 429 && res\.headers\.get\("x-heidi-limit"\) === "daily"\) return \{ status: "error", kind: "limit" \}/);
   const workspace = read("../../app/[locale]/_components/chat/workspace.tsx");
   assert.match(workspace, /m\.failure\?\.kind === "limit"[\s\S]{0,200}href=\{href\(locale, "pass"\)\}/);
+});
+
+test("the speaking judgement draws on the same daily count as the chat", () => {
+  const src = readFileSync(new URL("../../app/api/speaking/take/route.ts", import.meta.url), "utf8");
+  assert.match(src, /allowToday\(request, \{ pass, ownKey: readByok\(take\.byok\)\.ok \}\)/);
+  assert.match(src, /dailyLimitReached\(spent\)/);
+  // One key for both, so they are one count.
+  const limits = readFileSync(new URL("./limits.ts", import.meta.url), "utf8");
+  assert.equal(limits.split('"chat-day"').length, 2, "the daily count is keyed in more than one place");
 });

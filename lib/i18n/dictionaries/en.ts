@@ -1273,7 +1273,7 @@ export const en: Dictionary = {
     how: "The button opens Heidi's public page on OrangeCat. There you create a Bitcoin payment request and pay it with your own wallet. You do not need an account for it.",
     auto: {
       title: "Pass",
-      lead: "A pass triples how much you can ask Heidi in the chat. Everything else stays the same, with or without one.",
+      lead: "A pass is one payment for a fixed number of days. It gives you your own daily allowance for the chat, more room to dictate, and Heidi's read-aloud voice where it is available. Everything else stays the same, with or without one.",
       howTitle: "How you pay",
       how: "You pay in Bitcoin, straight to Heidi's account on OrangeCat. One payment, a fixed number of days. Nothing renews by itself.",
       days: "{days} days",
@@ -1297,7 +1297,7 @@ export const en: Dictionary = {
       back: "Back to the pass",
       qrLabel: "QR code of the invoice",
       off: "Automatic passes are not switched on yet.",
-      leadModel: "With a pass you can ask Heidi three times as much in the chat, and Heidi answers with a stronger language model whenever one is available. Everything else stays the same, with or without one.",
+      leadModel: "A pass is one payment for a fixed number of days. It gives you your own daily allowance for the chat, more room to dictate, and Heidi's read-aloud voice where it is available. Everything else stays the same, with or without one. Heidi also answers with a stronger language model whenever one is available.",
       codeTitle: "Redeem a code",
       codeLead: "Did your employer, your school or somebody else give you a pass code? Enter it here.",
       codeLabel: "Pass code",

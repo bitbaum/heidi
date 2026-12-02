@@ -7,6 +7,7 @@ import { redact } from "@/lib/domain/model/byok";
 import { allow, speakingTake, tooMany } from "@/lib/domain/limits";
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import { spokenVarieties, type SpokenVarietyId } from "@/lib/domain/speaking/varieties";
+import { dictationGate } from "../../../../lib/domain/dictation-cap.ts";
 import { readAudioUpload } from "../../../../lib/http/audio-upload.ts";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +68,10 @@ export async function POST(request: Request) {
   if (!limit.allowed) return tooMany(limit);
 
   if (!speechConfigured()) return bad("transcription is not configured", 503, true);
+
+  // The same clip allowance as dictation: both send audio to the same vendor.
+  const capped = await dictationGate(request);
+  if (capped) return capped;
 
   // Bounded before and after it is read (`readAudioUpload`).
   const upload = await readAudioUpload(request, MAX_BYTES);

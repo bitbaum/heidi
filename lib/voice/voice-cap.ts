@@ -1,0 +1,60 @@
+import { caps, passBlock } from "../config/caps.ts";
+import { run as appRun, type Run } from "../db/run.ts";
+import { add, used } from "../domain/usage-meter.ts";
+import { callerPassHolder, type PassHolder } from "../pay/service.ts";
+
+/**
+ * Who may be read to by the server voice, and how much.
+ *
+ * EVERY SECOND OF IT IS A BILLED GEMINI CALL, so it is not for everybody:
+ * somebody without a pass reads aloud with their browser's own voice, which
+ * is free and never leaves the device. A pass holder has
+ * `HEIDI_CAP_PASS_VOICE_SECONDS` of NEW audio per 30-day block of the pass
+ * (`lib/config/caps.ts`); a line served from the cache costs them nothing.
+ *
+ * The check comes before the synthesis and the charge after it, because the
+ * length of the audio is only known once it exists. A clip that crosses the
+ * line is delivered and the next request is refused: a person is never cut
+ * off in the middle of an answer they were already waiting for.
+ */
+
+export type VoiceAccess =
+  | { ok: true; holder: PassHolder; block: string; leftSeconds: number }
+  | { ok: false; reason: "no-pass" | "spent" | "unavailable" };
+
+type Deps = { run?: Run; env?: Record<string, string | undefined>; now?: Date };
+
+/** The pass-holder side of one request: may it have server voice at all, ignoring the cache. */
+export async function voiceAccess(request: Request, deps: Deps = {}): Promise<VoiceAccess> {
+  const holder = await callerPassHolder(request).catch(() => null);
+  if (!holder) return { ok: false, reason: "no-pass" };
+  const block = passBlock(holder.expiresAt, deps.now);
+  if (!block) return { ok: false, reason: "no-pass" };
+  try {
+    const cap = caps(deps.env).passVoiceSeconds;
+    const spent = await used(deps.run ?? appRun, holder.actorId, "voice-seconds", block);
+    const leftSeconds = Math.max(0, cap - spent);
+    return leftSeconds > 0 ? { ok: true, holder, block, leftSeconds } : { ok: false, reason: "spent" };
+  } catch (error) {
+    // A paid call is never made on a count nobody could read.
+    console.error("[voice-cap] the meter could not be read", { error: (error as Error).name });
+    return { ok: false, reason: "unavailable" };
+  }
+}
+
+/** Seconds of audio in a WAV file, rounded up: the unit the allowance is in. */
+export function wavSeconds(wav: Uint8Array): number {
+  if (wav.length <= 44) return 0;
+  const view = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
+  const byteRate = view.getUint32(28, true) || 48_000;
+  return Math.max(1, Math.ceil((wav.length - 44) / byteRate));
+}
+
+/** Charge a clip that was just synthesised for this holder. Never throws: the audio is already made. */
+export async function chargeVoice(access: Extract<VoiceAccess, { ok: true }>, wav: Uint8Array, run: Run = appRun): Promise<void> {
+  try {
+    await add(run, access.holder.actorId, "voice-seconds", access.block, wavSeconds(wav));
+  } catch (error) {
+    console.error("[voice-cap] a clip could not be charged", { error: (error as Error).name });
+  }
+}

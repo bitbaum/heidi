@@ -1369,7 +1369,7 @@ export const de = {
     how: "Der Knopf öffnet Heidis öffentliche Seite bei OrangeCat. Dort erstellst du eine Bitcoin-Zahlungsanfrage und bezahlst sie mit deinem eigenen Wallet. Ein Konto brauchst du dafür nicht.",
     auto: {
       title: "Pass",
-      lead: "Ein Pass verdreifacht, wie viel du Heidi im Chat fragen kannst. Alles andere bleibt gleich, mit oder ohne Pass.",
+      lead: "Ein Pass ist eine Zahlung für eine feste Anzahl Tage. Er gibt dir ein eigenes Tageskontingent im Chat, mehr Platz zum Diktieren und Heidis Vorlesestimme, wo es sie gibt. Alles andere bleibt gleich, mit oder ohne Pass.",
       howTitle: "So wird bezahlt",
       how: "Du zahlst in Bitcoin, direkt auf Heidis Konto bei OrangeCat. Eine Zahlung, eine feste Anzahl Tage. Nichts verlängert sich von selbst.",
       days: "{days} Tage",
@@ -1393,7 +1393,7 @@ export const de = {
       back: "Zurück zum Pass",
       qrLabel: "QR-Code der Rechnung",
       off: "Automatische Pässe sind noch nicht eingeschaltet.",
-      leadModel: "Mit einem Pass kannst du Heidi im Chat dreimal so viel fragen, und Heidi antwortet mit einem stärkeren Sprachmodell, wann immer eines verfügbar ist. Alles andere bleibt gleich, mit oder ohne Pass.",
+      leadModel: "Ein Pass ist eine Zahlung für eine feste Anzahl Tage. Er gibt dir ein eigenes Tageskontingent im Chat, mehr Platz zum Diktieren und Heidis Vorlesestimme, wo es sie gibt. Alles andere bleibt gleich, mit oder ohne Pass. Heidi antwortet ausserdem mit einem stärkeren Sprachmodell, wann immer eines verfügbar ist.",
       codeTitle: "Code einlösen",
       codeLead: "Hast du von deinem Arbeitgeber, deiner Schule oder jemand anderem einen Pass-Code bekommen? Gib ihn hier ein.",
       codeLabel: "Pass-Code",

@@ -3,6 +3,7 @@ import { ACTIVE_COURSE } from "../course/registry.ts";
 import { dbConfigured } from "../db/index.ts";
 import { run } from "../db/run.ts";
 import { hit, sweep, sweepDue } from "./limit-counter.ts";
+import { CAP_DEFAULTS, caps } from "../config/caps.ts";
 import { PASS_CHAT_MULTIPLIER } from "../config/payments.ts";
 
 /**
@@ -38,32 +39,42 @@ function limit(rule: LimitRule): Limit {
 export const chat = limit({ limit: 30, windowMs: 5 * 60_000 });
 
 /**
- * THE DAILY ALLOWANCE: how many questions a day one person may ask on Heidi's
- * free models. The five-minute window above stops a flood; this is the
- * budget. Every visitor draws on the same free tier, and a pass is worth
- * buying only if there is a line it lifts.
+ * THE DAILY ALLOWANCE: how many questions a day one person may ask. The
+ * five-minute window above stops a flood; this is the budget. Chat and the
+ * speaking judgements (`/api/speaking/take`) draw on ONE count, per person,
+ * because they are the same spend: a model call from the shared pool.
  *
  * 100 turns is a long evening of practice and then some, so a learner who is
  * learning should not meet it; somebody who does is told so in their own
- * language, with the way on (`kind: "limit"` in the chat, which links /pass).
- * A pass lifts it by `PASS_CHAT_MULTIPLIER`. A brought key does not draw on
- * it at all: those calls are paid on the learner's own account.
+ * language, with the way on (`kind: "limit"` in the chat). A pass holder has
+ * their own number (`HEIDI_CAP_PASS_DAILY`, `lib/config/caps.ts`, which has
+ * every name and default): a pass is on its own route, and its number is what
+ * that route can carry. A brought key does not draw on it at all: those calls
+ * are paid on the learner's own account.
  *
- *   HEIDI_FREE_TURNS_PER_DAY   default 100; 0 switches the daily allowance off
+ * Counted in Postgres for a signed-in person (`allow`), so a restart does not
+ * give anybody a fresh day.
  */
-export const FREE_TURNS_PER_DAY_DEFAULT = 100;
+export const FREE_TURNS_PER_DAY_DEFAULT = CAP_DEFAULTS.freeDaily;
 const DAY_MS = 24 * 60 * 60_000;
 
+/** The free daily allowance. Reads the old name too (`HEIDI_FREE_TURNS_PER_DAY`). */
 export function freeTurnsPerDay(env: Record<string, string | undefined> = process.env): number {
-  const raw = env.HEIDI_FREE_TURNS_PER_DAY?.trim();
-  if (!raw) return FREE_TURNS_PER_DAY_DEFAULT;
-  return /^\d{1,6}$/.test(raw) ? Number(raw) : FREE_TURNS_PER_DAY_DEFAULT;
+  return caps(env).freeDaily;
 }
 
-const perDay = freeTurnsPerDay();
+const configured = caps();
 /** Null when the deployment switched the daily allowance off. */
-export const chatDaily: Limit | null = perDay > 0 ? limit({ limit: perDay, windowMs: DAY_MS }) : null;
-export const chatDailyWithPass: Limit | null = perDay > 0 ? limit({ limit: perDay * PASS_CHAT_MULTIPLIER, windowMs: DAY_MS }) : null;
+export const chatDaily: Limit | null = configured.freeDaily > 0 ? limit({ limit: configured.freeDaily, windowMs: DAY_MS }) : null;
+export const chatDailyWithPass: Limit | null = configured.passDaily > 0 ? limit({ limit: configured.passDaily, windowMs: DAY_MS }) : null;
+
+/**
+ * Dictation clips a day for somebody without a pass (the server leg only; the
+ * browser's own recogniser is free and never comes here). Null when none are
+ * allowed.
+ */
+export const dictationDaily: Limit | null =
+  configured.freeDictationDaily > 0 ? limit({ limit: configured.freeDictationDaily, windowMs: DAY_MS }) : null;
 
 /**
  * Is this turn within the day's allowance. Counted per person across both

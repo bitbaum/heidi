@@ -20,6 +20,7 @@ import { signStripePayload } from "@bitbaum/paykit/stripe";
 
 const ENV = {
   DATABASE_URL: "postgres://pglite.invalid/heidi",
+  HEIDI_SALES_ENABLED: "1",
   HEIDI_PASS_30_SATS: "21000",
   STRIPE_SECRET_KEY: "sk_test_heidi",
   STRIPE_WEBHOOK_SECRET: "whsec_heidi",

@@ -1,5 +1,6 @@
 import { serverVoiceConfigured, synthesize } from "../../../lib/voice/server-tts.ts";
 import { allow, speak as speakLimit, tooMany } from "../../../lib/domain/limits.ts";
+import { chargeVoice, voiceAccess } from "../../../lib/voice/voice-cap.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: the node test runner resolves
 // neither, the same reason as `app/api/check/route.ts`.
@@ -12,12 +13,17 @@ const MAX_CHARS = 600;
 const CACHE_LIMIT = 200;
 const cache = new Map<string, Uint8Array>();
 
-/** GET — whether this deployment can speak at all, so the page can offer it. */
-export function GET() {
-  return Response.json({ available: serverVoiceConfigured() }, { headers: { "Cache-Control": "no-store" } });
+/**
+ * GET — whether the server can read to THIS person, so the page can offer it.
+ * The server voice is a pass holder's (`lib/voice/voice-cap.ts`); everybody
+ * else is read to by their own browser, so for them it is not offered.
+ */
+export async function GET(request: Request) {
+  const available = serverVoiceConfigured() && (await voiceAccess(request)).ok;
+  return Response.json({ available }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
-/** POST { text } — the line as a WAV file, or 503 when no voice answered. */
+/** POST { text } — the line as a WAV file; 403 without a pass, 429 when the period's voice is spent, 503 when no voice answered. Each says `fallback: "browser"`. */
 export async function POST(request: Request) {
   const allowed = await allow(speakLimit, request, "speak");
   if (!allowed.allowed) return tooMany(allowed);
@@ -28,10 +34,22 @@ export async function POST(request: Request) {
   if (!text) return Response.json({ error: "nothing to read" }, { status: 400 });
   if (text.length > MAX_CHARS) return Response.json({ error: "too long to read aloud" }, { status: 413 });
 
-  let wav = cache.get(text);
+  // Only a pass holder is read to by the server. A line already in the cache
+  // costs nothing, so it is served even when the allowance is spent; new
+  // audio is made only inside it, and charged by its length.
+  const access = await voiceAccess(request);
+  const cached = cache.get(text);
+  if (!access.ok && !(cached && access.reason === "spent")) {
+    return access.reason === "spent"
+      ? Response.json({ error: "this period's server voice is used up", limit: "voice", fallback: "browser" }, { status: 429 })
+      : Response.json({ error: "the server voice is part of a pass", fallback: "browser" }, { status: access.reason === "no-pass" ? 403 : 503 });
+  }
+
+  let wav = cached;
   if (!wav) {
     wav = (await synthesize(text)) ?? undefined;
     if (!wav) return Response.json({ error: "no voice answered", fallback: "browser" }, { status: 503 });
+    if (access.ok) await chargeVoice(access, wav);
     if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
     cache.set(text, wav);
   }

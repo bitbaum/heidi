@@ -13,7 +13,7 @@ import * as schema from "../db/schema.ts";
  * the pass is granted exactly once.
  */
 
-const ENV = { HEIDI_PASS_30_SATS: "21000", DATABASE_URL: "postgres://pglite.invalid/heidi" };
+const ENV = { HEIDI_SALES_ENABLED: "1", HEIDI_PASS_30_SATS: "21000", DATABASE_URL: "postgres://pglite.invalid/heidi" };
 const saved: Record<string, string | undefined> = {};
 const realFetch = globalThis.fetch;
 
