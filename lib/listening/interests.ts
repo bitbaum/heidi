@@ -20,10 +20,33 @@ import type { ListeningSource, Topic } from "./sources.ts";
  * NOTHING HERE IS INVENTED. There is no «Fussball»: the register has sport as
  * a whole and no row that is football alone, so the choice offered is sport.
  *
+ * NOT ONLY LISTENING since 2026-12-01 (practice plan §6: "interests drive
+ * practice, not only podcasts"). The same choice now also picks a word field
+ * (`lib/domain/interests/fields.ts`) and what Heidi writes on request. Five
+ * interests came with that — food, family, work, nature, games — which the
+ * register has no rows for yet: their topics are empty here, so they suggest
+ * nothing to listen to, and each has a word field of course words instead.
+ * A test holds every interest to one or the other.
+ *
  * Pure, and it imports the register's TYPES only: the list itself is server
  * data, and this file is read in the browser.
  */
-export const INTERESTS = ["politics", "sport", "everyday", "comedy", "culture", "film", "science", "language", "kids"] as const;
+export const INTERESTS = [
+  "politics",
+  "sport",
+  "everyday",
+  "food",
+  "family",
+  "work",
+  "nature",
+  "games",
+  "comedy",
+  "culture",
+  "film",
+  "science",
+  "language",
+  "kids",
+] as const;
 export type Interest = (typeof INTERESTS)[number];
 
 /** Each topic belongs to exactly one interest, so no row is counted for a choice twice by accident. */
@@ -31,6 +54,11 @@ export const INTEREST_TOPICS: Record<Interest, readonly Topic[]> = {
   politics: ["news", "politics"],
   sport: ["sport"],
   everyday: ["everyday", "consumer", "health"],
+  food: [],
+  family: [],
+  work: [],
+  nature: [],
+  games: [],
   comedy: ["comedy"],
   culture: ["culture", "music"],
   film: ["drama", "documentary"],

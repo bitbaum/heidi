@@ -1,0 +1,102 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { MAX_SENTENCES, firstItem, readWritten, writeText, writtenKey, writtenPrompt, type Ask } from "./written.ts";
+import { PUBLISHED } from "./shelf.ts";
+import { VARIETY } from "../../variety/active.ts";
+
+/** Five lines the course itself publishes: they pass the gate by construction. */
+const GOOD = PUBLISHED.filter((line) => line.split(" ").length >= 3).slice(0, 5);
+/** Five lines of words nobody has written: the gate must doubt them. */
+const BAD = Array.from({ length: 5 }, (_, i) => `Blorfi wumpli trazzli quobbi zennu ${i}.`);
+
+const answer = (lines: readonly string[]) => JSON.stringify({ title: "", sentences: lines.map((target) => ({ target, bridge: "Satz." })) });
+
+function scripted(...answers: string[]): { model: Ask; calls: Parameters<Ask>[0][] } {
+  const calls: Parameters<Ask>[0][] = [];
+  return {
+    calls,
+    model: async (messages) => {
+      calls.push([...messages]);
+      const next = answers.shift();
+      if (next === undefined) throw new Error("asked more often than scripted");
+      return next;
+    },
+  };
+}
+
+const ask = { kind: "interest", topic: "Food and cooking", words: ["Zmorge", "Chäs"], level: 1 } as const;
+
+test("a text the gate passes is shown at once, as machine-written and not reviewed", async () => {
+  const { model, calls } = scripted(answer(GOOD));
+  const out = await writeText({ ask, model, pack: VARIETY, published: PUBLISHED, id: "w1" });
+  assert.equal(out.ok, true);
+  assert.equal(calls.length, 1);
+  if (!out.ok) return;
+  assert.deepEqual(out.text.origin, { kind: "machine" });
+  assert.equal(out.text.reviewed, false);
+  assert.equal(out.text.sentences.length, 5);
+  assert.ok(out.text.words > 0);
+});
+
+test("a doubtful text gets one second try, told by name what to change", async () => {
+  const { model, calls } = scripted(answer(BAD), answer(GOOD));
+  const out = await writeText({ ask, model, pack: VARIETY, published: PUBLISHED, id: "w2" });
+  assert.equal(out.ok, true);
+  assert.equal(out.ok && out.tries, 2);
+  assert.equal(calls.length, 2);
+  const correction = calls[1]!.at(-1)!.content;
+  assert.match(correction, /COULD NOT BE CHECKED/);
+  assert.match(correction, /blorfi/i);
+});
+
+test("a text still doubtful after the second try is refused, not shown", async () => {
+  const { model, calls } = scripted(answer(BAD), answer(BAD));
+  const out = await writeText({ ask, model, pack: VARIETY, published: PUBLISHED, id: "w3" });
+  assert.equal(out.ok, false);
+  assert.equal(!out.ok && out.reason, "gate");
+  assert.equal(calls.length, 2, "never a third call");
+});
+
+test("an answer that is not a text is asked for once more, then given up", async () => {
+  const { model, calls } = scripted("no json here", JSON.stringify({ sentences: [{ target: "Hoi" }] }));
+  const out = await writeText({ ask, model, pack: VARIETY, published: PUBLISHED, id: "w4" });
+  assert.equal(out.ok, false);
+  assert.equal(!out.ok && out.reason, "unreadable");
+  assert.equal(calls.length, 2);
+});
+
+test("fewer than five sentences is not a text; more than eight are cut", () => {
+  assert.equal(readWritten(answer(GOOD.slice(0, 4))), null);
+  const many = Array.from({ length: 12 }, () => GOOD[0]!);
+  assert.equal(readWritten(answer(many))!.sentences.length, MAX_SENTENCES);
+});
+
+test("the prompt names the pack's language, the level, and for news the headline, never a made-up fact", () => {
+  const news = writtenPrompt(VARIETY, { kind: "news", item: { headline: "Der Zürichsee friert zu", link: "https://example.org/a", teaser: "Kalt." }, level: 2 });
+  assert.match(news.system, new RegExp(VARIETY.name));
+  assert.match(news.system, /Invent no facts/);
+  assert.match(news.user, /Der Zürichsee friert zu/);
+  assert.match(news.user, /add nothing/);
+  const topic = writtenPrompt(VARIETY, ask);
+  assert.match(topic.user, /Zmorge, Chäs/);
+});
+
+const FEED = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>SRF News</title>
+<item><title>Ohne Link</title></item>
+<item><title><![CDATA[Bundesrat &amp; Parlament einigen sich]]></title><link>https://www.srf.ch/news/schweiz/abc</link>
+<description>&lt;img src="https://img.srf.ch/x.jpg" /&gt;&lt;br/&gt;Die beiden Räte haben sich geeinigt.</description></item>
+</channel></rss>`;
+
+test("the feed's first item with a link: headline and link as they are, the picture dropped from the teaser", () => {
+  assert.deepEqual(firstItem(FEED), {
+    headline: "Bundesrat & Parlament einigen sich",
+    link: "https://www.srf.ch/news/schweiz/abc",
+    teaser: "Die beiden Räte haben sich geeinigt.",
+  });
+  assert.equal(firstItem("<rss></rss>"), null);
+});
+
+test("each outcome is counted under its own key", () => {
+  assert.equal(writtenKey("news", true), "go:written:news:passed");
+  assert.equal(writtenKey("interest", false), "go:written:interest:refused");
+});

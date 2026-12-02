@@ -29,14 +29,19 @@ export async function Path({ locale }: { locale: string }) {
     { label: w.teamInvite, value: n("join:view") },
     { label: w.review, value: n("review:open") },
     { label: w.word, value: n("word:view") },
+    // The gate's pass rate on texts Heidi writes on request (`/api/reading/write`).
+    { label: w.written, value: n("written:interest:passed") },
+    { label: w.refused, value: n("written:interest:refused"), part: true },
+    { label: w.writtenNews, value: n("written:news:passed") },
+    { label: w.refused, value: n("written:news:refused"), part: true },
   ];
   return (
     <div className="mb-8 max-w-measure" data-owner-path>
       <h2 className="kicker">{w.title(totals.days)}</h2>
       <table className="mt-2 w-full text-sm">
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.label} className="border-b border-border-subtle">
+          {rows.map((row, i) => (
+            <tr key={`${i}-${row.label}`} className="border-b border-border-subtle">
               <th scope="row" className={`py-2 pr-4 text-left font-normal text-fg-secondary ${row.part ? "pl-4" : ""}`}>{row.label}</th>
               <td className="py-2 text-right align-top font-mono text-fg-primary">{row.value}</td>
             </tr>

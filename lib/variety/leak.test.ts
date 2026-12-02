@@ -51,6 +51,8 @@ const EXEMPT = [
   "variety/authored.ts",
   // And for the texts to read: which pack's marks and sourced passages are whose.
   "variety/reading.ts",
+  // And for the interest fields: which pack's word lists are whose.
+  "variety/fields.ts",
   // The list of courses: an id and a pack tag each.
   "course/registry.ts",
 ];
