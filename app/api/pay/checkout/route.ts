@@ -3,7 +3,7 @@ import { allow, payCheckout, tooMany } from "../../../../lib/domain/limits.ts";
 import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { fill } from "../../../../lib/i18n/fill.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
-import { startCheckout } from "../../../../lib/pay/service.ts";
+import { paymentsState, startCheckout } from "../../../../lib/pay/service.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +17,17 @@ const FEATURE = { name: "Passes", toDo: "to buy a pass" };
  * payment page at Stripe, in francs). Answers the checkout's id, and for a
  * hosted page also where it is (`redirect`): that address is the buyer's own
  * payment page and nothing else. The page at `/pass/checkout/<id>` shows the
- * checkout either way. 503 `off` while that rail is not switched on.
+ * checkout either way. 503 `off` while sales are off or no price is set
+ * (checked first, right after sign-in, for either rail).
  */
 export async function POST(request: Request) {
   const who = await requireActor(FEATURE);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
+
+  // Sales off, or nothing priced: every request is "off", whatever it sends.
+  // Decided before the rate limit and before anything of the body is read, so
+  // a malformed body cannot be told apart from a good one while nothing is sold.
+  if (paymentsState().state === "off") return Response.json({ error: "off" }, { status: 503 });
 
   const allowed = await allow(payCheckout, request, "pay");
   if (!allowed.allowed) return tooMany(allowed);

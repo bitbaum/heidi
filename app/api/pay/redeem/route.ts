@@ -10,7 +10,9 @@ const FEATURE = { name: "Passes", toDo: "to redeem a pass code" };
  * POST `{ code }`: the signed-in person redeems a pass code.
  *
  *   200  `{ expiresAt }`: the days were added, and this is when the pass ends
- *   404  `unknown`: not a code, or not one issued here (one answer for both)
+ *   200  `{ ok: false, error: "unknown-code" }`: not a code, or not one issued here
+ *        (one answer for both). Not a 404: a wrong code is an ordinary answer,
+ *        and a 4xx is printed to the visitor's console as a failed request.
  *   409  `used`: a real code that somebody has redeemed already
  *
  * Works whether or not passes are sold for Bitcoin here: a code needs a
@@ -27,7 +29,8 @@ export async function POST(request: Request) {
   try {
     const result = await codes.redeem(who.actorId, body?.code);
     if (result.outcome === "granted") return Response.json({ expiresAt: result.entitlement.expiresAt });
-    return Response.json({ error: result.outcome }, { status: result.outcome === "used" ? 409 : 404 });
+    if (result.outcome === "unknown") return Response.json({ ok: false, error: "unknown-code" });
+    return Response.json({ error: result.outcome }, { status: 409 });
   } catch (error) {
     console.error("[pay/redeem] the code could not be redeemed", error instanceof Error ? error.name : "unknown");
     return Response.json({ error: "unavailable" }, { status: 503 });

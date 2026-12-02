@@ -47,12 +47,12 @@ export function RedeemCode({ locale, words }: { locale: Locale; words: Words }) 
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ code }),
       });
-      const body = (await response.json().catch(() => null)) as { expiresAt?: string } | null;
+      const body = (await response.json().catch(() => null)) as { expiresAt?: string; error?: string } | null;
       if (response.ok && body?.expiresAt) {
         setDone(fill(words.redeemed, { date: formatDate(body.expiresAt, locale) }));
         setCode("");
         router.refresh();
-      } else if (response.status === 404) setError(words.unknown);
+      } else if (response.ok && body?.error === "unknown-code") setError(words.unknown);
       else if (response.status === 409) setError(words.used);
       else if (response.status === 429) setError(words.tooMany);
       else setError(words.failed);

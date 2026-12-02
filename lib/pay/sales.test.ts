@@ -86,20 +86,70 @@ test("with prices set and the switch off: not on sale, no checkout, no invoice, 
   assert.equal(rows, 0);
 });
 
-test("the checkout route answers 503 while off", async () => {
-  mock.module(new URL("../domain/actor.ts", import.meta.url).href, {
-    namedExports: { requireActor: async () => ({ ok: true, actorId: "buyer-off" }) },
-  });
+let actorMocked = false;
+const checkout = async (body: string | null, ip = "198.51.100.9") => {
+  if (!actorMocked) {
+    actorMocked = true;
+    mock.module(new URL("../domain/actor.ts", import.meta.url).href, {
+      namedExports: { requireActor: async () => ({ ok: true, actorId: "buyer-off" }) },
+    });
+  }
   const { POST } = await import("../../app/api/pay/checkout/route.ts");
-  const response = await POST(
+  return POST(
     new Request("https://heidi.invalid/api/pay/checkout", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.9" },
-      body: JSON.stringify({ plan: "month" }),
+      headers: { "content-type": "application/json", "x-forwarded-for": ip },
+      ...(body === null ? {} : { body }),
     }),
   );
-  assert.equal(response.status, 503);
+};
+
+test("the checkout route answers 503 off to every request while sales are off, whatever the body", async () => {
+  for (const body of ["{}", JSON.stringify({ plan: "month" }), JSON.stringify({ plan: "nope" }), JSON.stringify({ plan: "year", rail: "card" }), JSON.stringify({ plan: "month", rail: "x" }), "not json", null]) {
+    const response = await checkout(body);
+    assert.equal(response.status, 503, String(body));
+    assert.deepEqual(await response.json(), { error: "off" }, String(body));
+  }
+  assert.deepEqual(calls, [], "something was asked of a provider while selling was off");
+  assert.equal((await pg.query<{ n: number }>("select count(*)::int as n from pay_checkouts")).rows[0].n, 0);
+});
+
+test("sales on but no price set: the route is still 503 off, before the plan is looked at", async () => {
+  process.env.HEIDI_SALES_ENABLED = "1";
+  const prices = { a: process.env.HEIDI_PASS_30_SATS, b: process.env.HEIDI_PASS_365_SATS };
+  delete process.env.HEIDI_PASS_30_SATS;
+  delete process.env.HEIDI_PASS_365_SATS;
+  try {
+    for (const body of ["{}", JSON.stringify({ plan: "nope" }), JSON.stringify({ plan: "month", rail: "card" })]) {
+      const response = await checkout(body);
+      assert.equal(response.status, 503, body);
+      assert.deepEqual(await response.json(), { error: "off" });
+    }
+  } finally {
+    process.env.HEIDI_PASS_30_SATS = prices.a;
+    process.env.HEIDI_PASS_365_SATS = prices.b;
+    delete process.env.HEIDI_SALES_ENABLED;
+  }
   assert.deepEqual(calls, []);
+});
+
+test("sales on with a fixture price: the route still validates the plan and creates the invoice for month", async () => {
+  process.env.HEIDI_SALES_ENABLED = "1";
+  try {
+    const bad = await checkout("{}");
+    assert.equal(bad.status, 400);
+    assert.deepEqual(await bad.json(), { error: "unknown-plan" });
+    assert.equal((await checkout(JSON.stringify({ plan: "nope" }))).status, 400);
+    assert.equal((await checkout(JSON.stringify({ plan: "month", rail: "x" }))).status, 400);
+    assert.deepEqual(calls, [], "an invalid request reached the provider");
+    const ok = await checkout(JSON.stringify({ plan: "month" }));
+    assert.equal(ok.status, 201);
+    assert.ok(((await ok.json()) as { id?: string }).id);
+    assert.deepEqual(calls, ["POST /api/v1/payments/public"]);
+  } finally {
+    delete process.env.HEIDI_SALES_ENABLED;
+  }
+  calls.length = 0;
 });
 
 test("switched on: a real invoice for the fixed period; an invoice made while on still settles after it is switched off", async () => {

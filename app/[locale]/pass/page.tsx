@@ -11,6 +11,8 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { passModelConfigured } from "@/lib/domain/model/pass-model";
+import { passLead } from "@/lib/pay/pass-lead";
+import { serverVoiceConfigured } from "@/lib/voice/server-tts";
 import { passesEnabled, paymentsState, type RailId } from "@/lib/pay/service";
 import { entitlementOf } from "@/lib/pay/store";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   // search result while there is nothing to pay for.
   // Nor while only francs are taken: `dict.pass.lead` is about Bitcoin.
   const payments = paymentsState();
-  const description = payments.state === "on" && payments.config ? dict.pass.lead : dict.pass.auto.lead;
+  const description = payments.state === "on" && payments.config ? dict.pass.lead : passLead(dict.pass.auto, { voice: serverVoiceConfigured(), model: false });
   return pageMetadata(raw, "pass", { title: dict.pass.title, description });
 }
 
@@ -83,7 +85,7 @@ export default async function PassPage({ params }: { params: Promise<{ locale: s
   const actorId = session?.actorId ?? null;
   const pass = actorId ? await entitlementOf(actorId).catch(() => null) : null;
   const number = new Intl.NumberFormat(LOCALE_TAGS[locale]);
-  const lead = passModelConfigured() ? a.leadModel : a.lead;
+  const lead = passLead(a, { voice: serverVoiceConfigured(), model: passModelConfigured() });
 
   const mine = isActive(pass) && pass && (
     <p className="mb-8 max-w-measure border-l-2 border-border-strong pl-4 leading-relaxed text-fg-primary">
