@@ -29,7 +29,7 @@ test("while passes are off, the page returns before anything that takes money", 
 
 test("the search-result description does not promise a payment that is not offered", () => {
   // `dict.pass.lead` says "you pay Heidi in Bitcoin": only while the Bitcoin rail is on.
-  assert.match(page, /payments\.state === "on" && payments\.config \? dict\.pass\.lead : dict\.pass\.auto\.lead/);
+  assert.match(page, /payments\.state === "on" && payments\.config \? dict\.pass\.lead : passLead\(dict\.pass\.auto, /);
 });
 
 /**
@@ -85,7 +85,7 @@ test("a code can be redeemed whether or not passes are sold, and only where a pa
 });
 
 test("the stronger model is promised only where one is configured", () => {
-  assert.match(component, /const lead = passModelConfigured\(\) \? a\.leadModel : a\.lead;/);
+  assert.match(component, /const lead = passLead\(a, \{ voice: serverVoiceConfigured\(\), model: passModelConfigured\(\) \}\);/);
   assert.ok(!component.includes("lead={a.leadModel}"), "the pass page promises the model unconditionally");
 });
 
