@@ -1,6 +1,7 @@
 import { EMPTY_MODEL, type LearnerModel, type Trace, modelFrom } from "../practice/model.ts";
 import type { History } from "../practice/history.ts";
 import type { Memory } from "../practice/memory.ts";
+import type { Stats } from "../practice/stats.ts";
 import { EMPTY_STREAK, PAST_WEEKS, type PastWeek, type Streak } from "./streak.ts";
 import { courseById, DEFAULT_COURSE, type Course } from "../../course/registry.ts";
 
@@ -19,6 +20,8 @@ import { courseById, DEFAULT_COURSE, type Course } from "../../course/registry.t
  *   model     SUM. A trace is counts of questions asked and missed; two
  *             devices answered different questions, so their counts add.
  *   history   UNION. The questions seen recently, to avoid repeats.
+ *   stats     SUM, like the model: counts of answers per word or line; the
+ *             last wrong answer is the newest of them (`combineStats`).
  *   memory    NEWEST PER QUESTION. When each question is due again; the device
  *             that answered it last knows where it stands (`combineMemories`).
  *   streak    The record with the latest practice day, and the best of all.
@@ -43,8 +46,8 @@ import { courseById, DEFAULT_COURSE, type Course } from "../../course/registry.t
  *             not offered again on the other.
  */
 
-export type SyncKey = "model" | "history" | "memory" | "streak" | "saved" | "focus" | "profile" | "bridge" | "difficulty";
-export const SYNC_KEYS: readonly SyncKey[] = ["model", "history", "memory", "streak", "saved", "focus", "profile", "bridge", "difficulty"];
+export type SyncKey = "model" | "history" | "memory" | "streak" | "saved" | "focus" | "profile" | "bridge" | "difficulty" | "stats";
+export const SYNC_KEYS: readonly SyncKey[] = ["model", "history", "memory", "streak", "saved", "focus", "profile", "bridge", "difficulty", "stats"];
 
 /**
  * The records that are about the PERSON rather than a course: practising any
@@ -220,8 +223,8 @@ export function isDeviceId(value: unknown): value is string {
  * combined view without waiting for the network, and a reload offline still
  * shows everything. Never merged into this device's own records.
  */
-export type OtherDevices = { model: LearnerModel[]; history: History[]; memory: Memory[]; streak: Streak[] };
-export const NO_OTHERS: OtherDevices = { model: [], history: [], memory: [], streak: [] };
+export type OtherDevices = { model: LearnerModel[]; history: History[]; memory: Memory[]; streak: Streak[]; stats: Stats[] };
+export const NO_OTHERS: OtherDevices = { model: [], history: [], memory: [], streak: [], stats: [] };
 
 export function decodeOthers(
   raw: string,
@@ -230,6 +233,8 @@ export function decodeOthers(
     history(raw: string): History | null;
     memory(raw: string): Memory | null;
     streak(raw: string): Streak | null;
+    /** Optional: a cache written before stats were synced has none. */
+    stats?(raw: string): Stats | null;
   },
 ): OtherDevices | null {
   try {
@@ -242,6 +247,7 @@ export function decodeOthers(
       history: each(o.history, decode.history),
       memory: each(o.memory, decode.memory),
       streak: each(o.streak, decode.streak),
+      stats: decode.stats ? each(o.stats, decode.stats) : [],
     };
   } catch {
     return null;

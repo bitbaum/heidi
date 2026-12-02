@@ -15,7 +15,7 @@ const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf
 test("every answered step of a run is recorded like a practice answer", () => {
   const run = read("./situation-run.tsx");
   assert.match(run, /ledgerItem\(step\)/, "the step's own practice item is what gets recorded");
-  assert.match(run, /commitAnswer\(\{ item, outcome, first: true, kind: "taught" \}\)/);
+  assert.match(run, /commitAnswer\(\{ item, outcome, first: true, kind: "taught", how: /);
   assert.doesNotMatch(run, /recordAnswer\(/, "the browser's one writer is `commitAnswer`; a second would write the ledger twice");
 });
 

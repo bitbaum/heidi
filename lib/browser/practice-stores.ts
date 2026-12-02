@@ -5,6 +5,7 @@ import { decodeMemory } from "../domain/practice/memory.ts";
 import { decodeModel } from "../domain/practice/model.ts";
 import { decodeSaved } from "../domain/practice/resume.ts";
 import { decodeSavedTest } from "../domain/practice/test-run.ts";
+import { decodeStats } from "../domain/practice/stats.ts";
 import { decodeRun } from "../domain/situations/run.ts";
 
 /**
@@ -33,6 +34,12 @@ export const modelStore = createCourseStore("model", decodeModel);
 
 /** When each question is due again — see `memory.ts`. Declared and deletable like the model. */
 export const memoryStore = createCourseStore("memory", decodeMemory);
+
+/**
+ * Every answer, counted per word or line — see `stats.ts`. Declared and
+ * deletable like the model; with an account it travels in the progress sync.
+ */
+export const statsStore = createCourseStore("stats", decodeStats);
 
 /** The sitting in progress, so closing the screen does not lose it — see `resume.ts`. */
 export const sessionStore = createCourseStore("session", decodeSaved);

@@ -201,7 +201,7 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
     sessionStore.write({ key: sessionKey, ids: session.map((i) => i.id), at, outcomes, savedAt: new Date().toISOString(), plan });
   }, [session, at, outcomes, sessionKey, plan, scopeWord]);
 
-  function record(id: string, outcome: Outcome) {
+  function record(id: string, outcome: Outcome, given?: string, ms?: number) {
     const answered = session[at];
     const firstAnswer = Boolean(answered) && !answeredBefore(outcomes, id);
     // Written as it happens rather than at the end: history, model, memory and
@@ -211,7 +211,7 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
       // a review asked in another form moves the card that was due.
       const subject = subjectOf(answered);
       const siblings = subject.startsWith("item:") ? [] : [...packItems, ...beyondItems].filter((item) => subjectOf(item) === subject);
-      commitAnswer({ item: answered, outcome, first: firstAnswer, kind: "taught" }, new Date(), siblings);
+      commitAnswer({ item: answered, outcome, first: firstAnswer, kind: "taught", how: { given, ms } }, new Date(), siblings);
       // …and an anonymous total per question, first answers only. A kept word
       // is the learner's own and is not a question of the pack: not counted.
       if (firstAnswer && answered.kind !== "recall") count(`step:${answered.id}:${outcome}`);

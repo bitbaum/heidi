@@ -1,4 +1,5 @@
 import { test, describe } from "node:test";
+import { decodeStats, NO_STATS, tally } from "../domain/practice/stats.ts";
 import assert from "node:assert/strict";
 import { decodeHistory, remember, NO_HISTORY } from "../domain/practice/history.ts";
 import { decodeModel, observe, EMPTY_MODEL } from "../domain/practice/model.ts";
@@ -79,6 +80,11 @@ describe("every decoder can read what its store writes", () => {
     assert.deepEqual(decodeStreak(JSON.stringify(value)), value);
   });
 
+  test("the answers per word and line", () => {
+    const value = tally(NO_STATS, "word:Regierig", { outcome: "wrong", mode: "choose", given: "Rechnung", ms: 1500 }, new Date("2026-09-25T08:00:00Z"));
+    assert.deepEqual(decodeStats(JSON.stringify(value)), value);
+  });
+
   test("the sync switch", () => {
     const value = { on: true, device: "0f5c6d2e-1a2b-4c3d-8e9f-001122334455", savedChangedAt: "2026-09-25T10:00:00.000Z" };
     assert.deepEqual(decodeSyncSetting(JSON.stringify(value)), value);
@@ -95,8 +101,9 @@ describe("every decoder can read what its store writes", () => {
       source: { kind: "situation", scene: "restaurant", line: 0 },
     } as never, "right");
     const memory = scheduleAnswer(NO_MEMORY, { id: "i", kind: "cloze" }, "right", new Date("2026-09-25T08:00:00Z"));
-    const value = { model: [model], history: [["a"]], memory: [memory], streak: [touch(EMPTY_STREAK, "2026-09-25")] };
-    const decoders = { model: decodeModel, history: decodeHistory, memory: decodeMemory, streak: decodeStreak };
+    const stats = tally(NO_STATS, "line:restaurant:0", { outcome: "wrong", mode: "type", given: "Chäs", ms: 900 }, new Date("2026-09-25T08:00:00Z"));
+    const value = { model: [model], history: [["a"]], memory: [memory], streak: [touch(EMPTY_STREAK, "2026-09-25")], stats: [stats] };
+    const decoders = { model: decodeModel, history: decodeHistory, memory: decodeMemory, streak: decodeStreak, stats: decodeStats };
     assert.deepEqual(decodeOthers(JSON.stringify(value), decoders), value);
   });
 

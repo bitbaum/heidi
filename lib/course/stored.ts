@@ -128,6 +128,10 @@ export const COURSE_STORES = {
   // which steps, how far, what each came to. Per course: a situation belongs to
   // the language it is said in. Newer than courses.
   run: { key: "heidi.situation.run.v2" },
+  // Per word or line: how often asked, right, typed, how long, and the last
+  // wrong answer (`lib/domain/practice/stats.ts`). Per course, like the model
+  // it sits beside. Newer than courses.
+  stats: { key: "heidi.practice.stats.v2" },
   // Which texts the learner has read, how many of each one's questions were
   // right and when it is worth reading again (`lib/domain/reading/progress.ts`).
   // Per course: a text is in the language it teaches. Newer than courses.

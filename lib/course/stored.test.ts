@@ -31,8 +31,8 @@ import { PgTable } from "drizzle-orm/pg-core";
  * turns into.
  */
 const TRACE = { asked: 4, missed: 1 };
-/** The stores that existed before courses. `bridge`, `difficulty`, `profile`, `test`, `run` and `reading` are newer and have no old key. */
-type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run" | "reading">;
+/** The stores that existed before courses. `bridge`, `difficulty`, `profile`, `test`, `run`, `reading` and `stats` are newer and have no old key. */
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run" | "reading" | "stats">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
