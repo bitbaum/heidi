@@ -14,8 +14,10 @@ test("every row of the register answers to at least one interest", () => {
   }
 });
 
-test("every interest offered has rows behind it, and one of them can be followed", () => {
-  for (const interest of INTERESTS) {
+test("every interest that names topics has rows behind it, and one of them can be followed", () => {
+  // The five with no topics (food, family, work, nature, games) lead to a word
+  // field instead; `lib/domain/interests/fields.test.ts` holds them to one.
+  for (const interest of INTERESTS.filter((i) => INTEREST_TOPICS[i].length > 0)) {
     const rows = LISTENING_SOURCES.filter((s) => interestsOf(s).includes(interest));
     assert.ok(rows.length > 0, `«${interest}» is offered and no row is about it`);
     assert.ok(rows.some(hasFeed), `«${interest}» has no podcast or channel to follow`);

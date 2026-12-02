@@ -681,6 +681,20 @@ export const FLOWS: readonly Flow[] = [
     recipients: [...MODEL_VENDORS],
   },
   {
+    /**
+     * A text Heidi writes on request on the reading page: the chosen
+     * interest's name and its course words go to the model, or for the news
+     * the headline and teaser our server read from SRF's public feed. Nothing
+     * of the reader's goes to SRF; the server fetches the feed. The text is
+     * not stored, only a count of whether it passed the gate.
+     */
+    id: "writtenText",
+    place: "vendor",
+    where: "/api/reading/write",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
     id: "account",
     place: "server",
     where: "OrangeCat OIDC",

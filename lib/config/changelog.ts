@@ -43,6 +43,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "feature",
+      title: "Deine Interessen führen zum Üben und zu Texten",
+      summary:
+        "Im Profil stehen jetzt auch Essen und Kochen, Familie, Arbeit, Natur und Wetter, Games und Anime. Auf der Leseseite zeigt «Zu deinen Themen» die Wörter des Kurses zu jedem Thema, übt sie, und schreibt auf Knopfdruck einen kurzen Text dazu oder erzählt die Nachricht des Tages von SRF nach.",
+      items: [
+        "Jeder Text geht durch dieselbe Prüfung wie die Sätze im Chat; besteht er sie auch im zweiten Versuch nicht, wird er nicht gezeigt.",
+        "Jeder Text trägt den Hinweis «Von Heidi geschrieben, nicht von Menschen gelesen». Bei der Nachricht stehen Schlagzeile und Link zur Meldung; der Artikel wird nicht kopiert.",
+        "Ein Text zählt wie eine Frage im Chat gegen das Tageskontingent.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "feature",
       title: "Eigene Situationen für Spital, Büro, Schule und Umzug",
       summary: "Sechzehn neue Situationen mit 320 Sätzen. Spital: Notaufnahme, Eintritt, Austritt, unter Kolleginnen. Büro: Teamsitzung, Kaffeepause, Telefon, Mitarbeitergespräch. Schule: Abholen im Kindergarten, Elternabend, Kind krank melden, Spielplatz. Umzug: Wohnungsbesichtigung, Wohnungsübergabe, Krankenkasse, Hausärztin finden. Noch nicht von Muttersprachlern gelesen, und die Seiten sagen das.",
       items: [
@@ -978,6 +990,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-01",
+      tag: "feature",
+      title: "Your interests lead to practice and to texts",
+      summary:
+        "The profile now also offers food and cooking, family, work, nature and weather, games and anime. On the reading page, «Zu deinen Themen» shows the course's words for each topic, practises them, and at a press writes a short text on it or retells the news of the day from SRF.",
+      items: [
+        "Every text goes through the same check as the chat's lines; if it fails the second try too, it is not shown.",
+        "Every text says «Written by Heidi, not read by a person». A retelling shows the report's headline and link; the article is not copied.",
+        "A text counts against the daily allowance like a question in the chat.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "feature",

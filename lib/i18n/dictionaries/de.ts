@@ -822,6 +822,7 @@ export const de = {
       speakingTranscription: "nur wenn du Hochdeutsch wählst; die Aufnahme bewahren wir nicht auf, die Grammatik wird auf unserem eigenen Server geprüft",
       spokenLineHeard: "nur wenn du nach dem Sprechen in einer Situation auf «Hat mich eine Maschine verstanden?» tippst: diese eine Aufnahme, einmal, zum Mitschreiben; wir bewahren sie nicht auf",
       speakingSuggestion: "nur der Satz, den du bestätigt hast",
+      writtenText: "das gewählte Thema und seine Kurswörter oder die Schlagzeile von SRF; der Text wird nicht gespeichert, nur gezählt, ob er die Prüfung bestand",
       account: "nur die Kennung, kein Name und keine Adresse",
       language: "nur die Sprache, sonst nichts",
       channelFollows: "die Kanal-Kennung und wann du gefolgt bist; keine Angabe, was du angeschaut hast",
@@ -874,6 +875,7 @@ export const de = {
       speakingTranscription: "Aufnahme zum Mitschreiben",
       spokenLineHeard: "Gesprochener Satz, auf Tipp zum Mitschreiben",
       speakingSuggestion: "Satz zum Prüfen",
+      writtenText: "Text, den Heidi auf Wunsch schreibt",
       account: "Konto",
       groups: "Lerngruppen",
       feedback: "Rückmelde-Fenster",
@@ -1732,7 +1734,7 @@ export const de = {
     },
     interests: {
       question: "Was interessiert dich?",
-      help: "Heidi zeigt dir dann zuerst Sendungen und Kanäle, die du ohnehin gern hören würdest. Wähl, so viele du willst.",
+      help: "Heidi zeigt dir dann zuerst Sendungen und Kanäle, die du ohnehin gern hören würdest, die Wörter des Kurses zu diesen Themen und, wenn du willst, kurze Texte dazu. Wähl, so viele du willst.",
       options: {
         politics: "Politik und Nachrichten",
         sport: "Sport",
@@ -1743,6 +1745,11 @@ export const de = {
         science: "Wissen und Technik",
         language: "Sprache und Mundart",
         kids: "Für Kinder",
+        food: "Essen und Kochen",
+        family: "Familie",
+        work: "Arbeit",
+        nature: "Natur und Wetter",
+        games: "Games und Anime",
       },
     },
     warmup: {
@@ -3458,6 +3465,23 @@ export const de = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    written: {
+      title: "Zu deinen Themen",
+      lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text auf Zürichdeutsch: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",
+      choose: "Worüber?",
+      write: "Text dazu schreiben lassen",
+      news: "Die Nachricht des Tages nacherzählen",
+      writing: "Heidi schreibt …",
+      label: "Von Heidi geschrieben, nicht von Menschen gelesen",
+      retold: "Nacherzählt nach dieser Meldung:",
+      refused: "Dieser Text hat die Prüfung nicht bestanden, deshalb zeigt Heidi ihn nicht. Versuch es noch einmal.",
+      failed: "Das hat gerade nicht geklappt. Versuch es später noch einmal.",
+      limit: "Für heute sind alle Anfragen aufgebraucht. Morgen geht es wieder.",
+      meaning: "Auf Hochdeutsch",
+      words: "Wörter aus dem Kurs: {n}",
+      thin: "Zu diesem Thema hat der Kurs noch wenige eigene Wörter.",
+      practise: "Diese Wörter üben",
+    },
     title: "Züridütsch lesen",
     lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
     note: "Züridütsch hat keine amtliche Rechtschreibung, und im Netz steht vieles durcheinander. Darum prüft Heidi jeden Text Satz für Satz mit einer festen Regel: keine hochdeutschen Wortformen, keine Formen aus Bern, Basel oder dem Wallis, und eine einzige Schreibweise. Die Regel fängt nur, was sie kennt. Noch hat niemand, der Züridütsch spricht, die Texte für Heidi gelesen.",

@@ -1,0 +1,129 @@
+import { complete } from "@bitbaum/ai-kit";
+import { VARIETY } from "../../../../lib/variety/active.ts";
+import { PUBLISHED } from "../../../../lib/domain/reading/shelf.ts";
+import { firstItem, writeText, writtenKey, type Ask, type NewsItem, type WrittenAsk } from "../../../../lib/domain/reading/written.ts";
+import { FIELDS } from "../../../../lib/domain/interests/fields.ts";
+import { INTERESTS, type Interest } from "../../../../lib/listening/interests.ts";
+import { getDictionary } from "../../../../lib/i18n/index.ts";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
+import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
+import { readByok, redact } from "../../../../lib/domain/model/byok.ts";
+import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../../lib/domain/limits.ts";
+import { callerHasPass } from "../../../../lib/pay/service.ts";
+import { countUsage } from "../../../../lib/domain/usage/count.ts";
+import { dbConfigured } from "../../../../lib/db/index.ts";
+import { reportServerError } from "../../../../lib/domain/errors/report.ts";
+import type { Level } from "../../../../lib/domain/vocabulary/distance.ts";
+
+// Relative `.ts` imports, not the `@/*` alias, so node's test runner can call
+// this handler with a model written in the test (`route.test.ts`).
+
+export const dynamic = "force-dynamic";
+
+/** Two tries of a short text. */
+const TIMEOUT_MS = 30_000;
+
+/**
+ * The news of the day: SRF's news feed (public RSS, Swiss, in German). Read
+ * at the moment somebody presses the button, never on a schedule; its
+ * headline and link are shown, the article is not copied.
+ */
+export const NEWS_FEED = "https://www.srf.ch/news/bnf/rss/1646";
+
+type Deps = {
+  /** The model for this request, or null when this deployment has none. */
+  model: (request: Request, byok: unknown, pass: boolean) => Ask | null;
+  news: (signal: AbortSignal) => Promise<NewsItem | null>;
+  count: (key: string) => Promise<void>;
+  /** The limits, as the chat applies them; null means go on. */
+  limits: (request: Request, byok: unknown) => Promise<{ refused: Response | null; pass: boolean }>;
+};
+
+const realDeps: Deps = {
+  model: (request, byok, pass) => {
+    const { chain, env } = modelChain(byok, process.env, pass);
+    if (chain.length === 0) return null;
+    return async (messages) =>
+      (
+        await complete({ chain, env, health: llmHealth, temperature: 0.6, maxTokens: 1200, timeoutMs: TIMEOUT_MS, signal: request.signal, messages })
+      ).text;
+  },
+  news: async (signal) => {
+    const response = await fetch(NEWS_FEED, { signal, cache: "no-store", headers: { accept: "application/rss+xml, text/xml" } });
+    if (!response.ok) return null;
+    return firstItem(await response.text());
+  },
+  count: async (key) => {
+    // The gate's pass rate, on the owner's numbers page. Logged as well, so a
+    // deployment without a database still shows it in its log.
+    console.info("[heidi/written]", key);
+    if (dbConfigured()) {
+      const { run } = await import("../../../../lib/db/run.ts");
+      await countUsage(run, key, new Date());
+    }
+  },
+  limits: async (request, byok) => {
+    // The same ceilings as the chat, and the same daily allowance: a text
+    // costs what a turn costs.
+    const pass = await callerHasPass(request);
+    const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
+    if (!allowed.allowed) return { refused: tooMany(allowed), pass };
+    const spent = await allowToday(request, { pass, ownKey: readByok(byok).ok });
+    return { refused: spent ? dailyLimitReached(spent) : null, pass };
+  },
+};
+
+function level(raw: unknown): Level {
+  return raw === 2 || raw === 3 ? raw : 1;
+}
+
+export async function handle(request: Request, deps: Deps): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ ok: false, reason: "bad" }, { status: 400 });
+  }
+  const v = (body ?? {}) as { kind?: unknown; interest?: unknown; locale?: unknown; byok?: unknown; level?: unknown };
+  const reader: Locale = typeof v.locale === "string" && isLocale(v.locale) ? v.locale : DEFAULT_LOCALE;
+  const label = getDictionary(reader).reading.written.label;
+
+  let ask: WrittenAsk;
+  if (v.kind === "interest" && typeof v.interest === "string" && (INTERESTS as readonly string[]).includes(v.interest)) {
+    const interest = v.interest as Interest;
+    ask = { kind: "interest", topic: getDictionary("en").profile.interests.options[interest], words: FIELDS[interest].words, level: level(v.level) };
+  } else if (v.kind === "news") {
+    ask = { kind: "news", item: { headline: "", link: "", teaser: "" }, level: level(v.level) };
+  } else {
+    return Response.json({ ok: false, reason: "bad" }, { status: 400 });
+  }
+
+  const { refused, pass } = await deps.limits(request, v.byok);
+  if (refused) return refused;
+
+  const model = deps.model(request, v.byok, pass);
+  if (!model) return Response.json({ ok: false, reason: "failed" }, { status: 503 });
+
+  try {
+    if (ask.kind === "news") {
+      const item = await deps.news(AbortSignal.any([request.signal, AbortSignal.timeout(8_000)]));
+      if (!item) return Response.json({ ok: false, reason: "failed" }, { status: 502 });
+      ask = { ...ask, item };
+    }
+    const id = `written-${ask.kind}-${Date.now().toString(36)}`;
+    const out = await writeText({ ask, model, pack: VARIETY, published: PUBLISHED, id });
+    await deps.count(writtenKey(ask.kind, out.ok)).catch(() => undefined);
+    const source = ask.kind === "news" ? { headline: ask.item.headline, link: ask.item.link } : undefined;
+    if (!out.ok) return Response.json({ ok: false, reason: out.reason === "gate" ? "refused" : "failed", ...(source ? { source } : {}) });
+    return Response.json({ ok: true, text: out.text, label, ...(source ? { source } : {}) });
+  } catch (error) {
+    console.error("[heidi/written]", redact(error instanceof Error ? error.message : String(error)));
+    void reportServerError("/api/reading/write", error);
+    return Response.json({ ok: false, reason: "failed" }, { status: 502 });
+  }
+}
+
+/** On a press only: there is no GET and nothing scheduled behind this. */
+export async function POST(request: Request) {
+  return handle(request, realDeps);
+}

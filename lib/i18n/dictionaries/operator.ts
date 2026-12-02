@@ -166,6 +166,9 @@ const de = {
       teamInvite: "Einladung in ein Team geöffnet",
       review: "Seite zum Gegenlesen geöffnet",
       word: "Seite zu einem Wort geöffnet",
+      written: "Text zu einem Thema geschrieben, Prüfung bestanden",
+      writtenNews: "Nachricht des Tages nacherzählt, Prüfung bestanden",
+      refused: "nicht gezeigt: Prüfung auch im zweiten Versuch nicht bestanden",
     },
   },
   join: {
@@ -347,6 +350,9 @@ const en: Words = {
       teamInvite: "Opened an invitation to a team",
       review: "Opened the page for checking lines",
       word: "Opened the page of a word",
+      written: "Text on a topic written, passed the check",
+      writtenNews: "News of the day retold, passed the check",
+      refused: "not shown: failed the check on the second try too",
     },
   },
   join: {
