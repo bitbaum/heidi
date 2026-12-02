@@ -60,7 +60,8 @@ const CHOOSE_ON_NEXT: Record<Locale, string> = {
   en: "Continue, then choose {providers}",
   de: "Weiter, dann {providers} wählen",
   fr: "Continuer, puis choisir {providers}",
-  gsw: "Wyter, dänn {providers} wähle",
+  // Forms are in the written standard in Swiss German too (see above).
+  gsw: "Weiter, dann {providers} wählen",
   it: "Continua, poi scegli {providers}",
   rm: "Cuntinuar, lura tscherner {providers}",
   ru: "Продолжить, затем выбрать: {providers}",
