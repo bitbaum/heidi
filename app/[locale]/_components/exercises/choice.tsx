@@ -76,7 +76,7 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
       }
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        onAnswer(chose === choice.answer ? "right" : "wrong");
+        onAnswer(chose === choice.answer ? "right" : "wrong", choice.options[chose]);
       }
     }
 
@@ -120,7 +120,7 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
           right={chose === choice.answer}
           item={item}
           mine={chose === choice.answer ? undefined : choice.options[chose]}
-          onNext={() => onAnswer(chose === choice.answer ? "right" : "wrong")}
+          onNext={() => onAnswer(chose === choice.answer ? "right" : "wrong", choice.options[chose])}
         />
       )}
     </>

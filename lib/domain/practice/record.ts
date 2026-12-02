@@ -2,6 +2,8 @@ import { remember, type History } from "./history.ts";
 import { scheduleAnswer, type Memory } from "./memory.ts";
 import { observe, type LearnerModel } from "./model.ts";
 import type { Outcome } from "./resume.ts";
+import { tally, NO_STATS, type AnswerMode, type Stats } from "./stats.ts";
+import { subjectOf } from "./subject.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -20,6 +22,8 @@ import type { PracticeItem } from "./types.ts";
  *   model     what this learner gets right and wrong, by area
  *   memory    when each question is due again
  *   streak    that practice happened today (`practised`; the caller records it)
+ *   stats     per word or line: how often asked, right, typed, how long, and
+ *             the last wrong answer (`stats.ts`)
  *
  * THE RULES, AND WHICH ONE WON WHERE THE SCREENS DISAGREED
  *
@@ -45,9 +49,16 @@ import type { PracticeItem } from "./types.ts";
  *    memory would mark as "learned" a question nobody has explained yet, and
  *    putting them in the history would take them out of the sitting's pool of
  *    new questions without their ever having been taught.
+ *
+ * 5. THE STATS hear the first answer to a taught question AND every measured
+ *    answer (2026-12-01). They are a record of answers, not a learning signal:
+ *    a test answer is the cleanest retrieval there is (no feedback, no hint)
+ *    and a re-sit is a real second answer, so «7 Mal gesehen» counts it. What
+ *    they do not hear is a requeued question, for rule 2's reason: «richtig» a
+ *    minute after being shown the answer is not a right answer.
  */
 
-export type Ledger = { history: History; model: LearnerModel; memory: Memory };
+export type Ledger = { history: History; model: LearnerModel; memory: Memory; stats?: Stats };
 
 export type Answer = {
   item: PracticeItem;
@@ -59,7 +70,22 @@ export type Answer = {
    * `measured`: answered in a test, which reports only at its end.
    */
   kind: "taught" | "measured";
+  /**
+   * HOW it was answered, when the screen knows: chosen or typed, the text
+   * picked or written, and how long it took. Left out, the mode is the
+   * question kind's own (`modeOf`) and nothing else is recorded.
+   */
+  how?: { mode?: AnswerMode; given?: string; ms?: number };
 };
+
+/**
+ * Chosen or typed, from the question alone: only `translate` asks the learner
+ * to write. A screen that offers typing on another kind (a situation run's
+ * «Schreiben» switch) says so in `how.mode`.
+ */
+export function modeOf(item: Pick<PracticeItem, "kind">): AnswerMode {
+  return item.kind === "translate" ? "type" : "choose";
+}
 
 /** What to write. A field left out is a record this answer does not change. */
 export type Recorded = Partial<Ledger> & {
@@ -75,7 +101,16 @@ export function recordAnswer(
   siblings: readonly Pick<PracticeItem, "id" | "kind">[] = [],
 ): Recorded {
   const { item, outcome, first, kind } = answer;
-  if (kind === "measured") return { practised: first };
+  const stats =
+    first || kind === "measured"
+      ? tally(
+          ledger.stats ?? NO_STATS,
+          subjectOf(item),
+          { outcome, mode: answer.how?.mode ?? modeOf(item), given: answer.how?.given, ms: answer.how?.ms },
+          now,
+        )
+      : undefined;
+  if (kind === "measured") return { stats, practised: first };
   const history = remember(ledger.history, [item.id]);
   if (!first) return { history, practised: false };
   /**
@@ -94,6 +129,7 @@ export function recordAnswer(
       : undefined;
   return {
     history,
+    stats,
     model: observe(ledger.model, item, outcome),
     memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now),
     practised: true,

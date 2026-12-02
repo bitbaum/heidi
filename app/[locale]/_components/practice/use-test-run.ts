@@ -82,11 +82,12 @@ export function useTestRun(items: readonly PracticeItem[], sessionKey: string) {
     });
   }, [run, given, deadline, done, sessionKey]);
 
-  function record(id: string, outcome: Outcome, chose?: string) {
+  function record(id: string, outcome: Outcome, chose?: string, ms?: number) {
     const item = run?.[at];
     if (!item || item.id !== id) return;
-    // A measured answer: it counts for the day and nothing else (`record.ts`).
-    commitAnswer({ item, outcome, first: true, kind: "measured" });
+    // A measured answer: it counts for the day and the answer's record, and
+    // nothing else (`record.ts`, rules 4 and 5).
+    commitAnswer({ item, outcome, first: true, kind: "measured", how: { given: chose, ms } });
     setGiven((g) => [...g, { item, outcome, chose }]);
   }
 

@@ -242,6 +242,17 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // Per word or line: how often asked, right and typed, the time spent, when
+    // it was last answered, and the text of the last wrong answer — see
+    // `lib/domain/practice/stats.ts`. With an account it travels inside
+    // `progressSync`.
+    id: "practiceStats",
+    place: "device",
+    where: "localStorage · heidi.practice.stats.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     // The current run — last day, length, best, freezes, this week's count —
     // and for each of the last four weeks how many days were practised and
     // the goal that week had. Never a list of dates; see
