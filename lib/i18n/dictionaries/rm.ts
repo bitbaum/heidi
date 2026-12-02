@@ -2942,7 +2942,7 @@ export const rm: Dictionary = {
     feedback: "Dar in resun",
     more: "Dapli",
     moreLead: "Tias situaziuns, tes progress en detagl, tes pleds, conversaziuns e gruppas",
-    dueBoth: "{n} da repeter: {questions}, {words}",
+    dueBoth: "Oz {n} da repeter: {questions}, {words}",
     questionsShort: {
       one: "1 dumonda",
       few: "{n} dumondas",

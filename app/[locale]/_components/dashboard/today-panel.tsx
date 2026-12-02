@@ -6,7 +6,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { focusScope } from "@/lib/domain/practice/focus";
 import { focusStore } from "@/lib/browser/focus-store";
-import { dueCount } from "@/lib/domain/practice/memory";
+import { todayCount } from "@/lib/domain/practice/memory";
 import { plural } from "@/lib/i18n/plural";
 import { fill } from "@/lib/i18n/fill";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
@@ -27,7 +27,9 @@ const BUTTON =
  *
  * ONE DUE LINE. It printed two — questions due, and under it words due — so
  * the first thing a learner read was a sum left for them to do. Now:
- * «35 fällig: 6 Fragen, 29 Wörter».
+ * «Heute 35 zum Wiederholen: 6 Fragen, 29 Wörter». The questions are
+ * what TODAY asks (`todayCount`, capped), not the whole pile: the pile is
+ * a debt that only grew (`schedule.test.ts`).
  *
  * THE BUTTON SAYS WHAT IT STARTS. It said «Üben», the same word as the bar at
  * the foot of the screen, eight centimetres above it: two buttons, one label,
@@ -67,7 +69,7 @@ export function TodayPanel({
   if (!ready || !review.ready) return <div className="min-h-56" aria-hidden="true" />;
 
   const v = view(stored, localDay(new Date(now)));
-  const questions = dueCount(memory, new Date(now));
+  const questions = todayCount(memory, new Date(now));
   const words = review.queue.length;
   const week = plural(t.week, v.weekGoal, locale, { n: String(v.weekDays), goal: String(v.weekGoal) });
 

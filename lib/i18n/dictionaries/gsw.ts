@@ -2946,7 +2946,7 @@ export const gsw: Dictionary = {
     feedback: "Rückmäldig gä",
     more: "Meh",
     moreLead: "Dini Situatione, din Fortschritt im Einzelne, dini Wörter, Gspröch und Gruppe",
-    dueBoth: "{n} fällig: {questions}, {words}",
+    dueBoth: "Hüt {n} zum Wiederhole: {questions}, {words}",
     questionsShort: {
       one: "1 Frag",
       few: "{n} Frage",

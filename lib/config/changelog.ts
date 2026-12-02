@@ -66,6 +66,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     },
     {
       date: "2026-12-01",
+      tag: "improvement",
+      title: "Fragen kommen zurück, kurz bevor du sie vergisst",
+      summary: "Jede Frage hat jetzt ihr eigenes Gedächtnis: was sicher sitzt, kommt seltener, was wackelt, öfter. Heidi zeigt nur noch, was heute dran ist, höchstens 24 Fragen, statt eines Bergs, der immer wächst.",
+      items: [
+        "Wenn viel offen ist, kommen weniger neue Fragen dazu, bis du aufgeholt hast.",
+        "Die Schwierigkeit stellt sich so ein, dass du etwa vier von fünf Fragen richtig hast.",
+        "Was du schon geübt hast, behält seinen Termin.",
+      ],
+    },
+    {
+      date: "2026-12-01",
       tag: "feature",
       title: "Deine Interessen führen zum Üben und zu Texten",
       summary:
@@ -1047,6 +1058,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "A word that looks just like its German («dört», dort) is no longer asked here, because the question tests nothing. It stays in the cards and the grid.",
         "After the warm-up, a guest is told their progress is only in this browser, and how an account takes it to every device.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "Questions come back just before you would forget them",
+      summary: "Each question now has a memory of its own: what you know well comes back less often, what is shaky more often. Heidi shows only what today asks, at most 24 questions, instead of a pile that keeps growing.",
+      items: [
+        "When a lot is open, fewer new questions are added until you have caught up.",
+        "The difficulty adjusts so you get about four in five right.",
+        "What you have already practised keeps its day.",
       ],
     },
     {

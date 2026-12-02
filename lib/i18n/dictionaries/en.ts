@@ -2923,7 +2923,7 @@ export const en: Dictionary = {
     feedback: "Give feedback",
     more: "More",
     moreLead: "Your situations, your progress in detail, your words, conversations and groups",
-    dueBoth: "{n} due: {questions}, {words}",
+    dueBoth: "{n} to review today: {questions}, {words}",
     questionsShort: {
       one: "1 question",
       few: "{n} questions",

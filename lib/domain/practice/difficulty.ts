@@ -103,13 +103,27 @@ export function fadedOut(item: PracticeItem, card: { lapses: number } | undefine
 }
 
 /**
- * How many first-try right answers in a row suggest a step up, and how many
- * misses among the last few suggest a step down. OURS, not findings: five in
- * a row is more than half a sitting without an error; three misses in five is
- * a sitting going badly. Stated as constants so each is one decision.
+ * HOW HARD, AIMED AT ABOUT FOUR IN FIVE RIGHT (practice plan step 4). The
+ * level moves to keep a learner's first-try success near `TARGET_RIGHT`.
+ *
+ * Where the number comes from, plainly: Wilson, Shenhav, Straccia and Cohen
+ * (2019, «The Eighty Five Percent Rule for optimal learning», Nature
+ * Communications, https://doi.org/10.1038/s41467-019-12552-4) derive an
+ * error rate of about 15% as optimal for gradient-descent learners —
+ * machines and models of learning, not a study of people learning a
+ * language. 80% is OUR starting target from that, to be checked against
+ * each learner's real success rate once the stats show it; it is a band, not
+ * a point, so the level does not swing on every answer.
+ *
+ * The band (`NUDGE_BAND`) is ours too: up when at least nine in ten of the
+ * last ten are right and the latest is; down when fewer than seven in ten
+ * are, or at once on three misses in five, a sitting going badly. Five
+ * answers before any step up (`NUDGE_UP_AFTER`): fewer says nothing.
  */
+export const TARGET_RIGHT = 0.8;
 export const NUDGE_UP_AFTER = 5;
 export const NUDGE_DOWN = { misses: 3, within: 5 } as const;
+export const NUDGE_BAND = { window: 10, up: 0.9, down: 0.7, downAfter: 8 } as const;
 
 /**
  * What the sitting's FIRST answers so far suggest: +1 harder, -1 easier, 0
@@ -121,7 +135,9 @@ export function nudgeOf(firstAnswers: readonly ("right" | "wrong" | "skipped")[]
   const answers = firstAnswers.filter((o) => o !== "skipped");
   const recent = answers.slice(-NUDGE_DOWN.within);
   if (recent.filter((o) => o === "wrong").length >= NUDGE_DOWN.misses) return -1;
-  const run = answers.slice(-NUDGE_UP_AFTER);
-  if (run.length === NUDGE_UP_AFTER && run.every((o) => o === "right")) return 1;
+  const window = answers.slice(-NUDGE_BAND.window);
+  const rate = window.filter((o) => o === "right").length / Math.max(1, window.length);
+  if (window.length >= NUDGE_BAND.downAfter && rate < NUDGE_BAND.down) return -1;
+  if (window.length >= NUDGE_UP_AFTER && rate >= NUDGE_BAND.up && window.at(-1) === "right") return 1;
   return 0;
 }

@@ -2,7 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { isDeliverable } from "@bitbaum/accountkit/auth";
 import { db } from "../db/index.ts";
 import { mailPreferences, preferences, progressDevices, user } from "../db/schema.ts";
-import { combineMemories, decodeMemory, dueCount, type Memory } from "../domain/practice/memory.ts";
+import { combineMemories, decodeMemory, todayCount, type Memory } from "../domain/practice/memory.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../i18n/locales.ts";
 import { decodeStreak, type Streak } from "../domain/progress/streak.ts";
 import { combineStreaks } from "../domain/progress/sync.ts";
@@ -111,7 +111,7 @@ export async function reminderCandidates(now: Date): Promise<Candidate[]> {
       tz: r.tz,
       lastReminderAt: r.lastReminderAt,
       ignored: r.ignored,
-      due: dueCount(memory, now),
+      due: todayCount(memory, now),
       memory,
       lastActiveAt: seen.length ? new Date(Math.max(...seen)) : null,
       streak: streaks.length ? Math.max(...streaks) : 0,

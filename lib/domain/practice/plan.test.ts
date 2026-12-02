@@ -99,14 +99,16 @@ describe("a sitting shares its seats between reviews and new questions", () => {
     // own reviews out from under this test (`fadedOut`, below).
     const owner = learner(APERO, { seed: 3, rightShare: 0.5 });
     const first = owner.sit(days(0));
-    const second = owner.sit(days(1));
-    // All eight are due a day later; half the seats are held for new ones.
+    const second = owner.sit(days(3));
+    // All eight are due three days later (a first miss comes back after one
+    // day, a first right answer after three: FSRS-5's first stabilities); half
+    // the seats are held for new ones.
     assert.equal(second.due.length, SESSION_SIZE - Math.round(SESSION_SIZE * NEW_SHARE));
     assert.equal(second.waiting, SESSION_SIZE - second.due.length);
     // By the card that was due: a review may be seated in another form (`reviewOf`).
     const cards = (plan: Plan) => plan.due.map((id) => plan.reviewOf[id] ?? id);
     assert.ok(cards(second).every((id) => ids(first).includes(id)));
-    const third = owner.sit(days(1.01));
+    const third = owner.sit(days(3.01));
     const waited = ids(first).filter((id) => !cards(second).includes(id));
     assert.deepEqual(cards(third).sort(), [...waited].sort(), "the reviews that waited are asked next");
   });
@@ -115,7 +117,7 @@ describe("a sitting shares its seats between reviews and new questions", () => {
     const few = APERO.slice(0, 6);
     const owner = learner(few, { rightShare: 1 });
     owner.sit(days(0));
-    const next = owner.sit(days(1));
+    const next = owner.sit(days(3));
     assert.equal(next.fresh.length, 0);
     assert.equal(next.due.length, 6);
   });

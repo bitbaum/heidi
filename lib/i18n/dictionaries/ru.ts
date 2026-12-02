@@ -2935,7 +2935,7 @@ export const ru: Dictionary = {
     feedback: "Оставить отзыв",
     more: "Ещё",
     moreLead: "Твои ситуации, подробный прогресс, слова, разговоры и группы",
-    dueBoth: "К повторению — {n}: {questions}, {words}",
+    dueBoth: "Сегодня к повторению — {n}: {questions}, {words}",
     questionsShort: {
       one: "{n} вопрос",
       few: "{n} вопроса",
