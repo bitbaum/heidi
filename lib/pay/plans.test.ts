@@ -121,6 +121,11 @@ test("the sign-in choice: saved with the account by default, an earlier choice k
   const settings = readFileSync(new URL("../../app/[locale]/settings/page.tsx", import.meta.url), "utf8");
   assert.match(settings, /<Section id="privacy"/);
   assert.match(settings, /<SyncLine t=\{dict\.profile\.sync\} signedIn=\{Boolean\(session\?\.actorId\)\}/);
+  // Signed in, the line is a status with one quiet link, never a two-button question.
+  const line = readFileSync(new URL("../../app/[locale]/_components/profile/sync-line.tsx", import.meta.url), "utf8");
+  assert.match(line, /const saved = stance === "on" \|\| stance === "told"/);
+  assert.ok(!/data-sync-notice|acceptSyncDefault|<button[^>]*PRIMARY/.test(line), "the default state is a question again");
+  assert.equal((line.match(/<button /g) ?? []).length, 2, "one quiet link per state");
   // The default itself is untouched: the sign-in screen still switches it on.
   const sw = readFileSync(new URL("../../app/[locale]/_components/sync/sync-switch.ts", import.meta.url), "utf8");
   assert.match(sw, /export function turnSyncOnByDefault/);
