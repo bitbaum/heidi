@@ -4,6 +4,7 @@ import { count } from "@/lib/browser/count";
 
 import { useEffect, useState } from "react";
 import { commitAnswer } from "@/lib/browser/record-answer";
+import { modeOf } from "@/lib/domain/practice/record";
 import { runStore } from "@/lib/browser/practice-stores";
 import { useStorageReady } from "@/lib/browser/store";
 import type { Dictionary } from "@/lib/i18n";
@@ -92,13 +93,14 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
 
   // Tap the words or write the line: chosen once, kept while this run is open.
   const [writing, setWriting] = useState(false);
-  function done(outcome: RunOutcome) {
+  function done(outcome: RunOutcome, how?: { given?: string; ms?: number }) {
     if (!step) return;
     const item = ledgerItem(step);
     // The same ledger as practice: history, model, memory and the day. A line
     // only read, a line said and the replay have nothing the ledger keeps.
     if (item && outcome !== "done") {
-      commitAnswer({ item, outcome, first: true, kind: "taught" });
+      const typed = step.kind === "build" && writing && Boolean(step.write);
+      commitAnswer({ item, outcome, first: true, kind: "taught", how: { ...how, mode: typed ? "type" : modeOf(item) } });
       // An anonymous total per question: which ones everybody gets wrong (`usage/keys.ts`).
       count(`step:${item.id}:${outcome}`);
       if (step.kind === "build" && writing && step.write) count("effort:write");
@@ -137,7 +139,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
             key={writing && step.write ? "write" : "tap"}
             item={writing && step.write ? step.write : step.item}
             reveal="now"
-            onAnswer={(_, outcome) => done(outcome)}
+            onAnswer={(_, outcome, given, ms) => done(outcome, { given, ms })}
             onRecall={() => {}}
           />
           {step.write && (

@@ -88,13 +88,13 @@ export function WarmupSession({
     setFinishedHere(false);
   }
 
-  function answer(id: string, outcome: "right" | "wrong" | "skipped") {
+  function answer(id: string, outcome: "right" | "wrong" | "skipped", given?: string, ms?: number) {
     const item = byId.get(id);
     if (!item || !answers) return;
     // History, model, memory and the day, by the one rule every sitting
     // follows (`record.ts`). A warm-up line is asked once, so every answer is
     // a first answer; and the day counts from the first line, not the eighth.
-    commitAnswer({ item, outcome, first: true, kind: "taught" });
+    commitAnswer({ item, outcome, first: true, kind: "taught", how: { given, ms } });
 
     const next = [...answers, { id, right: outcome === "right" }];
     const following = nextQuestion(next, sceneOf);

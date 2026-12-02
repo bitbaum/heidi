@@ -4,6 +4,7 @@ import { decodeFocus, type Focus } from "../practice/focus.ts";
 import { decodeHistory } from "../practice/history.ts";
 import { decodeMemory } from "../practice/memory.ts";
 import { decodeModel } from "../practice/model.ts";
+import { decodeStats } from "../practice/stats.ts";
 import { decodeProfile, type ProfileRecord } from "../profile/profile.ts";
 import { decode as decodeSaved } from "../saved/collection.ts";
 import type { SavedCollection } from "../saved/types.ts";
@@ -87,8 +88,8 @@ export function planMerge(devices: readonly DeviceRecord[], local: LocalChoices)
   // Through the same decoders as local storage: what comes back from the
   // server is data another browser wrote.
   const others = decodeOthers(
-    JSON.stringify({ model: all("model"), history: all("history"), memory: all("memory"), streak: all("streak") }),
-    { model: decodeModel, history: decodeHistory, memory: decodeMemory, streak: decodeStreak },
+    JSON.stringify({ model: all("model"), history: all("history"), memory: all("memory"), streak: all("streak"), stats: all("stats") }),
+    { model: decodeModel, history: decodeHistory, memory: decodeMemory, streak: decodeStreak, stats: decodeStats },
   );
 
   // SAVED: the newest list wins whole, so a word removed elsewhere stays removed.

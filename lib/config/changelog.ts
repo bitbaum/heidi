@@ -53,6 +53,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "feature",
+      title: "Jede Antwort zählt, pro Wort und Satz",
+      summary:
+        "Heidi merkt sich jetzt pro Wort und Satz, wie oft es gefragt wurde, wie oft du richtig lagst, wie oft du getippt statt gewählt hast und was du zuletzt falsch geantwortet hast. Auf der Seite eines Wortes steht das, sobald es einmal gefragt wurde.",
+      items: [
+        "Im Browser gespeichert und mit Konto auf jedes Gerät mitgenommen; die Datenschutzseite nennt es, und es lässt sich mit allem anderen löschen.",
+        "Der erste Schritt des neuen Übens: Der Fragenplan und dein Bereich bauen darauf auf.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "feature",
       title: "Eigene Situationen für Spital, Büro, Schule und Umzug",
       summary: "Sechzehn neue Situationen mit 320 Sätzen. Spital: Notaufnahme, Eintritt, Austritt, unter Kolleginnen. Büro: Teamsitzung, Kaffeepause, Telefon, Mitarbeitergespräch. Schule: Abholen im Kindergarten, Elternabend, Kind krank melden, Spielplatz. Umzug: Wohnungsbesichtigung, Wohnungsübergabe, Krankenkasse, Hausärztin finden. Noch nicht von Muttersprachlern gelesen, und die Seiten sagen das.",
       items: [
@@ -996,6 +1007,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "A word that looks just like its German («dört», dort) is no longer asked here, because the question tests nothing. It stays in the cards and the grid.",
         "After the warm-up, a guest is told their progress is only in this browser, and how an account takes it to every device.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "feature",
+      title: "Every answer counts, per word and line",
+      summary:
+        "Heidi now keeps, per word and line, how often it was asked, how often you were right, how often you typed rather than chose, and the last wrong answer you gave. A word's page shows it once the word has been asked.",
+      items: [
+        "Stored in the browser and, with an account, carried to every device; the privacy page names it, and it is deleted with everything else.",
+        "The first step of the new practice: the question schedule and your personal page build on it.",
       ],
     },
     {

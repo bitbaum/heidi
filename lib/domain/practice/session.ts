@@ -8,6 +8,7 @@ import type { Level } from "../vocabulary/distance.ts";
 import { NO_MEMORY, dueOrder, urgency, type Memory } from "./memory.ts";
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 import type { Random } from "./random.ts";
+import { subjectOf } from "./subject.ts";
 import { KIND_BY_ID } from "./kinds/registry.ts";
 
 /**
@@ -192,25 +193,8 @@ export type PlanOptions = {
   newOnly?: boolean;
 };
 
-/**
- * One thing a question is ABOUT: a word, a line of a scene, a rule. Two
- * questions about the same thing in one sitting give each other's answer away
- * («Stimmt das?» on a line, then building the same line), and are also the
- * sameness the learner reported. One per sitting, while there is a choice.
- */
-export function subjectOf(item: PracticeItem): string {
-  const source = item.source;
-  switch (source.kind) {
-    case "word":
-      return `word:${source.word}`;
-    case "situation":
-      return source.line === undefined ? `item:${item.id}` : `line:${source.scene}:${source.line}`;
-    case "rule":
-      return `rule:${source.rule}`;
-    default:
-      return `item:${item.id}`;
-  }
-}
+/** What a question is about: in `subject.ts`, so the answer recorder can use it without the generators. */
+export { subjectOf };
 
 /**
  * The sitting, and why each question is in it.

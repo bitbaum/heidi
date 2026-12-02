@@ -65,10 +65,10 @@ export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
       if (!shown) return;
       if (event.key === "Enter" || digit === 1) {
         event.preventDefault();
-        onAnswer("right");
+        onAnswer("right", wrote);
       } else if (digit === 2) {
         event.preventDefault();
-        onAnswer("wrong");
+        onAnswer("wrong", wrote);
       }
     }
 
@@ -186,10 +186,10 @@ export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
           <Trace item={item} />
           <Explanation item={item} mine={wrote.trim() || undefined} />
           <Actions>
-            <button type="button" onClick={() => onAnswer("right")} className={PRIMARY}>
+            <button type="button" onClick={() => onAnswer("right", wrote)} className={PRIMARY}>
               {t.knew}
             </button>
-            <button type="button" onClick={() => onAnswer("wrong")} className={SECONDARY}>
+            <button type="button" onClick={() => onAnswer("wrong", wrote)} className={SECONDARY}>
               {t.missed}
             </button>
           </Actions>
