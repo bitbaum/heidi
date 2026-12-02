@@ -38,6 +38,7 @@ export default async function WarmupSessionPage({
       t={dict.warmup}
       words={exerciseWords(dict, locale)}
       sessionT={dict.session}
+      meaningT={dict.meaning}
       surface="session"
       sessionHref={`${page}/session`}
       closeHref={closeTarget((await searchParams)[BACK_PARAM], page)}

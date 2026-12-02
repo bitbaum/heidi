@@ -370,7 +370,23 @@ export const ZURICH_GERMAN: VarietyPack = {
   // that actually arrives on a phone on a Tuesday. «Aabig», as the word list
   // writes it: it read «Abig» here until the purity gate held the pack to its
   // own spelling (2026-11-26).
-  showcase: { line: "Chunnsch au no verbi hüt Aabig?" },
+  // Its meaning is the home page's own (`home.demo.meaning`). Each word's
+  // bridge is the pack's: «chunnsch» in the paradigm of «cho», «au», «no»
+  // and «hüt» in the small words, «Aabig» in the everyday ones, and «verbi»
+  // as the care lines spell it («D Tochter chunt am Namittag verbi.» —
+  // «… vorbei.», Idiotikon).
+  showcase: {
+    line: "Chunnsch au no verbi hüt Aabig?",
+    bridge: "Kommst du heute Abend auch noch vorbei?",
+    words: [
+      { target: "Chunnsch", bridge: "kommst (du)" },
+      { target: "au", bridge: "auch" },
+      { target: "no", bridge: "noch" },
+      { target: "verbi", bridge: "vorbei (wie in «vorbeikommen»)" },
+      { target: "hüt", bridge: "heute" },
+      { target: "Aabig", bridge: "Abend" },
+    ],
+  },
   // Seen in live answers on 2026-11-26 and repaired (`lib/variety/repair.ts`).
   caught: ["Welches", "Heizung"],
   // Spelled like another word: si (sein / sie), wo (relative / "where"), mir

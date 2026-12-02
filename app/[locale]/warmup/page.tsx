@@ -37,6 +37,7 @@ export default async function WarmupPage({ params }: { params: Promise<{ locale:
           t={t}
           words={exerciseWords(dict, locale)}
           sessionT={dict.session}
+          meaningT={dict.meaning}
           surface="page"
           sessionHref={`${page}/session`}
           closeHref={page}

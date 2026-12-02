@@ -633,8 +633,13 @@
  *
  * A scene's picture settles (it comes up out of the dark, and its colour
  * with it — never larger than its box, so nothing overflows mid-way), its
- * words rise once, and a section below lifts into place as it enters the
- * screen. The last is a scroll-driven animation, so it needs no script and
+ * words fade in once, and a section below lifts into place as it enters the
+ * screen.
+ *
+ * The words FADE, they do not rise. A scene carries the page's one button,
+ * and it used to travel 14px up over 0.7s just as a reader aimed at it:
+ * «Start» on `/en/situations/small-talk` moved under the finger (reported
+ * 2026-12-02). Opacity moves nothing. The last is a scroll-driven animation, so it needs no script and
  * runs only where the browser has it; everywhere else the section is simply
  * there. The resting state is the finished state in every case.
  */
@@ -642,13 +647,17 @@
   from { opacity: 0.5; filter: saturate(0.6); }
   to { opacity: 1; filter: saturate(1); }
 }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes rise-in {
   from { transform: translateY(14px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene-settle { animation: scene-settle 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .scene-rise { animation: rise-in 700ms 80ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .scene-rise { animation: fade-in 500ms 80ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   @supports (animation-timeline: view()) {
     .reveal {
       animation: rise-in linear both;

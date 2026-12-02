@@ -21,6 +21,14 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-02
+
+- Not-found pages answer in the site's language: `/en/…` (and every other locale) showed «Diese Seite gibt es nicht» under its own header, with a button to `/de`. The words now come from the locale layout (`ShellWords`), the button goes to that locale's start page; a test pins all seven.
+- Warm-up: a quiet one-tap «Also show the answers in English» under each line (French, Italian, Russian likewise) answers the bridge-level question with «some», so each German reading gets the gloss it already had. The Zurich line stays unglossed. A test holds every warm-up reading to a gloss in every glossed language.
+- Chat: the showcase line, its meaning and its words count as material in the grounding (`ground.ts`), after `/en/chat` answered «Chunnsch au no verbi?» with "Do you also still verb?": the line is in no situation and «verbi» in no word list, so nothing was known about it. A test pins what the model is told for the showcase, the small words and every dialect example the chat offers.
+- Situations: «Start» no longer moves under the pointer. Scene words fade instead of rising 14px, and the «Start over» row is always reserved.
+- Situation runs stop claiming hearing where nothing plays: «Listening» → «Understand», «You hear» → «The reply», in all seven languages, with a test that fails if a step starts playing audio (then the words may say hear again).
+
 ## 2026-12-01
 
 - **Wrong answers that make you think** (practice plan step 3). The owner, the same day: "vagina or Regierung, that's a bad question". Measured first: a solver that knows no Zurich German and picks the option that looks most like the word (shared letter pairs, `lookAlike`) answered 71% of the 256 meaning questions right, with four options (chance 25%). The wrong options were other glosses of the same group chosen by position in the list. Now (`meaningItems` in `kinds/question.ts`) they are ranked by how much they look like the word (same kind of word, the same group preferred), and a question whose answer still out-resembles every wrong option by a clear margin is not asked: «dört» is «dort». That leaves 176 meaning questions, and the solver gets 21% of them, at chance; `question.test.ts` holds it under 35%. The words no longer asked here stay in the cards and the grid; a sourced reading text still asks the word its editor named, in its sentence (`MEANING_ITEMS` in `reading/shelf.ts`). What the solver cannot catch is a wrong option ruled out by sense alone; that needs meanings grouped by field, which the vocabulary does not have yet. Also: a guest who finishes the warm-up is told their progress is in this browser only, with the way to an account.
