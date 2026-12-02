@@ -1679,7 +1679,7 @@ export const rm: Dictionary = {
     sync: {
       signIn: "Cun in conto vegnan tes progress e tes profil memorisads tar nus, per ch’els sajan sin mintga apparat. En tes sectur pos ti cun in clic tegnair tut mo sin quest apparat.",
       withAccount: "Tes progress e tes profil vegnan memorisads cun tes conto, per ch’els sajan sin mintga apparat: stadi dals exercizis, seria, pleds memorisads, situaziuns e profil. «Tegnair mo sin quest apparat» stizza la copia sin noss server; lura ha mo quest apparat anc il stadi.",
-      ask: "Duain tes progress e tes profil vegnir memorisads cun tes conto, per ch’els sajan sin mintga apparat? Quai èn il stadi dals exercizis, la seria, ils pleds memorisads, las situaziuns ed il profil.",
+      ask: "Duain tes progress e tes profil vegnir memorisads cun tes conto, per ch’els sajan sin mintga apparat? Quai èn il stadi dals exercizis, la seria, ils pleds memorisads, las situaziuns ed il profil. «Tegnair mo sin quest apparat» stizza la copia sin noss server; lura ha mo quest apparat anc il stadi.",
       keepHere: "Tegnair mo sin quest apparat",
       ok: "En urden",
       stored: "Memorisà cun tes conto, sin mintga apparat.",

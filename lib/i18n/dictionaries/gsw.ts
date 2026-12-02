@@ -1683,7 +1683,7 @@ export const gsw: Dictionary = {
     sync: {
       signIn: "Mit emene Konto werded din Fortschritt und dis Profil bi eus gspeicheret, damit si uf jedem Grät da sind. I dim Bereich chasch du mit eim Tipp alles nur uf dem Grät bhalte.",
       withAccount: "Din Fortschritt und dis Profil werded mit dim Konto gspeicheret, damit si uf jedem Grät da sind: Üebigsstand, Serie, gmerkti Wörter, Situatione und Profil. «Nur uf dem Grät bhalte» lösched d Kopie uf unsrem Server; dänn hät nur na dä Grät si.",
-      ask: "Sölled din Fortschritt und dis Profil mit dim Konto gspeicheret werde, damit si uf jedem Grät da sind? Das sind Üebigsstand, Serie, gmerkti Wörter, Situatione und Profil.",
+      ask: "Sölled din Fortschritt und dis Profil mit dim Konto gspeicheret werde, damit si uf jedem Grät da sind? Das sind Üebigsstand, Serie, gmerkti Wörter, Situatione und Profil. «Nur uf dem Grät bhalte» lösched d Kopie uf unsrem Server; dänn hät nur na dä Grät si.",
       keepHere: "Nur uf dem Grät bhalte",
       ok: "Isch guet",
       stored: "Gspeicheret mit dim Konto, uf jedem Grät.",

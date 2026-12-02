@@ -1663,7 +1663,7 @@ export const it: Dictionary = {
     sync: {
       signIn: "Con un account, i tuoi progressi e il tuo profilo vengono salvati da noi, così li ritrovi su ogni dispositivo. Nella tua area basta un tocco per tenere tutto solo su questo dispositivo.",
       withAccount: "I tuoi progressi e il tuo profilo vengono salvati con il tuo account, così li ritrovi su ogni dispositivo: stato degli esercizi, serie, parole salvate, situazioni e profilo. «Tieni solo su questo dispositivo» elimina la copia sul nostro server; poi solo questo dispositivo la conserva.",
-      ask: "Vuoi che i tuoi progressi e il tuo profilo vengano salvati con il tuo account, così li ritrovi su ogni dispositivo? Si tratta di stato degli esercizi, serie, parole salvate, situazioni e profilo.",
+      ask: "Vuoi che i tuoi progressi e il tuo profilo vengano salvati con il tuo account, così li ritrovi su ogni dispositivo? Si tratta di stato degli esercizi, serie, parole salvate, situazioni e profilo. «Tieni solo su questo dispositivo» elimina la copia sul nostro server; poi solo questo dispositivo la conserva.",
       keepHere: "Tieni solo su questo dispositivo",
       ok: "Va bene",
       stored: "Salvato con il tuo account, su ogni dispositivo.",

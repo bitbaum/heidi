@@ -1658,7 +1658,7 @@ export const en: Dictionary = {
     sync: {
       signIn: "With an account, your progress and your profile are saved with us so they are there on every device. On your page, one tap keeps everything on this device only.",
       withAccount: "Your progress and your profile are saved with your account so they are there on every device: practice record, streak, saved words, situations and profile. “Keep on this device only” deletes the copy on our server; only this device then keeps it.",
-      ask: "Should your progress and your profile be saved with your account so they are there on every device? That is your practice record, streak, saved words, situations and profile.",
+      ask: "Should your progress and your profile be saved with your account so they are there on every device? That is your practice record, streak, saved words, situations and profile. “Keep on this device only” deletes the copy on our server; only this device then keeps it.",
       keepHere: "Keep on this device only",
       ok: "All right",
       stored: "Saved with your account, on every device.",

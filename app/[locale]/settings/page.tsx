@@ -113,7 +113,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             the profile on the personal page — one place, not this page too. */}
         <p className="mb-0 mt-6 max-w-measure text-base leading-relaxed text-fg-secondary">
           {t.learningMoved}{" "}
-          <Link href={`${href(locale, "")}#profile`} className="text-link underline underline-offset-4 hover:text-accent">
+          <Link href={href(locale, "profile")} className="text-link underline underline-offset-4 hover:text-accent">
             {dict.profile.title} →
           </Link>
         </p>
@@ -187,7 +187,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         {authEnabled && session?.user?.email && (
           <p id="reminders" className="mb-0 mt-6 max-w-measure scroll-mt-anchor text-base leading-relaxed text-fg-secondary">
             {t.remindersMoved}{" "}
-            <Link href={`${href(locale, "")}#profile`} className="text-link underline underline-offset-4 hover:text-accent">
+            <Link href={href(locale, "profile")} className="text-link underline underline-offset-4 hover:text-accent">
               {dict.profile.title} →
             </Link>
           </p>
