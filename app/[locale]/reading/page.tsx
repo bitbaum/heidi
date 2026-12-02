@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/l
 import { href } from "@/lib/i18n/routes";
 import { HARVEST } from "@/lib/domain/reading/shelf";
 import { ReadingList } from "../_components/reading/reading-list";
+import { Written } from "../_components/reading/written";
 import { shelfRows } from "../_components/reading/reading-kit";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { Shell } from "../_components/shell/page-shell";
@@ -67,6 +68,12 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
             {t.listTitle}
           </h2>
           <ReadingList rows={shelfRows(locale)} base={href(locale, "reading")} t={t} />
+        </section>
+        <section id="written" aria-labelledby="reading-written" className="scroll-mt-anchor pt-12 sm:pt-16">
+          <h2 id="reading-written" className="kicker mb-3 font-normal">
+            {t.written.title}
+          </h2>
+          <Written t={t.written} options={dict.profile.interests.options} locale={locale} />
         </section>
         {HARVEST && (
           <section aria-labelledby="reading-gate" className="max-w-measure pb-8 pt-12 sm:pt-16">

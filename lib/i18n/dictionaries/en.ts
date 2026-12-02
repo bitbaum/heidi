@@ -758,6 +758,7 @@ export const en: Dictionary = {
       speakingTranscription: "only when you choose Standard German; we do not keep the audio, and grammar is checked on our own server",
       spokenLineHeard: "only when you tap “Did a machine understand me?” after speaking in a situation: that one recording, once, to be written down; we do not keep it",
       speakingSuggestion: "only the sentence you confirmed",
+      writtenText: "the chosen topic and its course words, or SRF's headline; the text is not stored, only whether it passed the check is counted",
       account: "only the identifier — no name and no address",
       language: "only the language, nothing else",
       channelFollows: "the channel's id and when you followed it; nothing about what you watched",
@@ -811,6 +812,7 @@ export const en: Dictionary = {
       speakingTranscription: "Recording sent to be written down",
       spokenLineHeard: "A spoken line, sent to be written down on a tap",
       speakingSuggestion: "Sentence sent to be checked",
+      writtenText: "Text Heidi writes on request",
       account: "Account",
       groups: "Study groups",
       feedback: "Feedback widget",
@@ -1611,7 +1613,7 @@ export const en: Dictionary = {
     },
     interests: {
       question: "What are you interested in?",
-      help: "Heidi then shows you programmes and channels you would enjoy listening to anyway. Choose as many as you like.",
+      help: "Heidi then shows you programmes and channels you would enjoy listening to anyway, the course's words on these topics and, if you like, short texts about them. Choose as many as you like.",
       options: {
         politics: "Politics and news",
         sport: "Sport",
@@ -1622,6 +1624,11 @@ export const en: Dictionary = {
         science: "Science and technology",
         language: "Language and dialect",
         kids: "For children",
+        food: "Food and cooking",
+        family: "Family",
+        work: "Work",
+        nature: "Nature and weather",
+        games: "Games and anime",
       },
     },
     warmup: {
@@ -3240,6 +3247,23 @@ export const en: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    written: {
+      title: "On your topics",
+      lead: "The course's words for what interests you, and on request a short text in Zurich German: on your topic or retelling the news of the day. Heidi writes it only when you press, and every sentence goes through the same check as the course's own.",
+      choose: "About what?",
+      write: "Have a text written",
+      news: "Retell the news of the day",
+      writing: "Heidi is writing …",
+      label: "Written by Heidi, not read by a person",
+      retold: "Retold from this report:",
+      refused: "This text did not pass the check, so Heidi does not show it. Try again.",
+      failed: "That did not work just now. Try again later.",
+      limit: "Today's requests are used up. Tomorrow you can ask again.",
+      meaning: "In Standard German",
+      words: "Words from the course: {n}",
+      thin: "The course has only a few words of its own on this topic so far.",
+      practise: "Practise these words",
+    },
     title: "Read Zurich German",
     lead: "Short texts that mix nothing. No Standard German, no other dialect, one spelling.",
     note: "Zurich German has no official spelling, and much of what is online is a mixture. So Heidi checks every text sentence by sentence against a fixed rule: no Standard German word forms, no forms from Bern, Basel or Valais, and a single spelling. The rule only catches what it knows. Nobody who speaks Zurich German has read these texts for Heidi yet.",

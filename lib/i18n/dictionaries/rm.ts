@@ -775,6 +775,7 @@ export const rm: Dictionary = {
       speakingTranscription: "mo sche ti tschernas il tudestg standard; l’audio na salvain nus betg, e la grammatica vegn controllada sin noss agen server",
       spokenLineHeard: "be sche ti tippas «M'ha ina maschina chapì?» suenter avair discurrì en ina situaziun: be questa registraziun, ina giada, per la transcriver; nus na la conservain betg",
       speakingSuggestion: "mo la frasa che ti has confermà",
+      writtenText: "il tema tschernì e ses pleds dal curs, u il titel da SRF; il text na vegn betg memorisà, i vegn mo dumbrà sch’el ha passà la controlla",
       account: "mo l\u2019identificatur — nagin num e nagina adressa",
       language: "mo la lingua, nagut auter",
       channelFollows: "l’identificaziun dal chanal e cura che ti has cumenzà a suandar el; nagut davart quai che ti has guardà",
@@ -828,6 +829,7 @@ export const rm: Dictionary = {
       speakingTranscription: "Registraziun tramessa per vegnir transcritta",
       spokenLineHeard: "Frasa discurrida, transcritta sin dumonda",
       speakingSuggestion: "Frasa tramessa per controlla",
+      writtenText: "Text che Heidi scriva sin dumonda",
       account: "Conto",
       groups: "Gruppas d'emprender",
       feedback: "Fanestra da resposta",
@@ -1632,7 +1634,7 @@ export const rm: Dictionary = {
     },
     interests: {
       question: "Tge t’interessa?",
-      help: "Heidi ta mussa lura l’emprim emissiuns e chanals che ti tadlassas en mintga cas gugent. Tscherna tants sco che ti vuls.",
+      help: "Heidi ta mussa lura l’emprim emissiuns e chanals che ti tadlassas en mintga cas gugent, ils pleds dal curs davart quests temas e, sche ti vuls, curts texts. Tscherna tants sco che ti vuls.",
       options: {
         politics: "Politica e novitads",
         sport: "Sport",
@@ -1643,6 +1645,11 @@ export const rm: Dictionary = {
         science: "Scienza e tecnica",
         language: "Lingua e dialect",
         kids: "Per uffants",
+        food: "Mangiar e cuschinar",
+        family: "Famiglia",
+        work: "Lavur",
+        nature: "Natira ed aura",
+        games: "Gieus e anime",
       },
     },
     warmup: {
@@ -3259,6 +3266,23 @@ export const rm: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    written: {
+      title: "Davart tes temas",
+      lead: "Ils pleds dal curs davart quai che t’interessa e, sin dumonda, in curt text en tudestg svizzer da Turitg: davart tes tema u la novitad dal di raquintada danovamain. Heidi al scriva pir cura che ti smatgas, e mintga frasa passa la medema controlla sco quellas dal curs.",
+      choose: "Davart tge?",
+      write: "Laschar scriver in text",
+      news: "Raquintar la novitad dal di",
+      writing: "Heidi scriva …",
+      label: "Scrit da Heidi, betg legì d’ina persuna",
+      retold: "Raquintà tenor questa novitad:",
+      refused: "Quest text n’ha betg passà la controlla, perquai na mussa Heidi betg el. Emprova anc ina giada.",
+      failed: "Quai n’ha betg funcziunà. Emprova pli tard anc ina giada.",
+      limit: "Las dumondas dad oz èn consumadas. Damaun pos ti dumandar puspè.",
+      meaning: "En tudestg standard",
+      words: "Pleds dal curs: {n}",
+      thin: "Davart quest tema ha il curs anc paucs agens pleds.",
+      practise: "Exercitar quests pleds",
+    },
     title: "Leger tudestg da Turitg",
     lead: "Texts curts che na maschaidan nagut. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
     note: "Il tudestg da Turitg n’ha nagina ortografia uffiziala, ed en la rait è bler ina maschaida. Perquai controllescha Heidi mintga text frasa per frasa cun ina regla fixa: naginas furmas dal tudestg da standard, naginas furmas da Berna, Basilea u dal Vallais, ed ina suletta ortografia. La regla tschiffa mo quai ch’ella enconuscha. Nagin che discurra tudestg da Turitg n’ha anc legì quests texts per Heidi.",

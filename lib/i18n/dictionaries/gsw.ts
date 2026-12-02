@@ -841,6 +841,7 @@ export const gsw: Dictionary = {
       speakingTranscription: "nur wänn du Hochdütsch wählsch; d Ufnahm bhalted mir nöd, und d Grammatik wird uf eusem eigete Server prüeft",
       spokenLineHeard: "nur wänn du nach em Rede i de Situation uf «Hät mich e Maschine verstande?» tippsch: die eint Uufnahm, eimal, zum Mitschriibe; mir bhalted si nöd",
       speakingSuggestion: "nu de Satz, wo du bestätigt häsch",
+      writtenText: "s gwählte Thema und sini Wörter vom Kurs oder d Schlagziile vo SRF; de Täxt wird nöd gspeicheret, nur zellt, öb er d Prüefig bestande hät",
       account: "nu d Kennig, kein Name und kei Adrässe",
       language: "nu d Sprach, susch nüüt",
       channelFollows: "d Kennig vom Kanal und wänn du gfolgt bisch; nüüt drüber, was du gluegt häsch",
@@ -894,6 +895,7 @@ export const gsw: Dictionary = {
       speakingTranscription: "Ufnahm zum Mitschriibe",
       spokenLineHeard: "Gredte Satz, uf Tipp zum Mitschriibe",
       speakingSuggestion: "Satz zum Prüefe",
+      writtenText: "Täxt, wo d Heidi uf Wunsch schriibt",
       account: "Konto",
       groups: "Lerngruppe",
       feedback: "Rückmälde-Fänschter",
@@ -1636,7 +1638,7 @@ export const gsw: Dictionary = {
     },
     interests: {
       question: "Was interessiert dich?",
-      help: "D Heidi zeigt dir dänn zerscht Sändige und Kanäl, wo du sowieso gern würdsch lose. Wähl, so vil du wotsch.",
+      help: "D Heidi zeigt dir dänn zerscht Sändige und Kanäl, wo du sowieso gern würdsch lose, d Wörter vom Kurs zu dene Theme und, wänn du wotsch, churzi Täxt dezue. Wähl, so vil du wotsch.",
       options: {
         politics: "Politik und Nachrichte",
         sport: "Sport",
@@ -1647,6 +1649,11 @@ export const gsw: Dictionary = {
         science: "Wüsse und Technik",
         language: "Sprach und Mundart",
         kids: "Für Chind",
+        food: "Ässe und Choche",
+        family: "Familie",
+        work: "Arbet",
+        nature: "Natur und Wätter",
+        games: "Games und Anime",
       },
     },
     warmup: {
@@ -3201,6 +3208,23 @@ export const gsw: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    written: {
+      title: "Dini Theme",
+      lead: "D Wörter vom Kurs zu dem, wo dich interessiert, und wänn du wotsch en churze Täxt uf Züridütsch: zu dim Thema oder zu de Nachricht vom Tag. D Heidi schriibt en erscht, wänn du drucksch, und jede Satz gaht dur di gliich Prüefig wie d Sätz vom Kurs.",
+      choose: "Über was?",
+      write: "En Täxt dezue schriibe lah",
+      news: "D Nachricht vom Tag verzelle",
+      writing: "D Heidi schriibt …",
+      label: "Vo de Heidi gschribe, nöd vo Mänsche gläse",
+      retold: "Verzellt nach dere Meldig:",
+      refused: "De Täxt isch nöd dur d Prüefig cho, drum zeigt en d Heidi nöd. Probier nomal.",
+      failed: "Das hät grad nöd klappt. Probier spööter nomal.",
+      limit: "Für hüt sind alli Aafroge bruucht. Morn gaht s wider.",
+      meaning: "Uf Hochdütsch",
+      words: "Wörter us em Kurs: {n}",
+      thin: "Zu dem Thema hät de Kurs no wenig eigeni Wörter.",
+      practise: "Die Wörter üebe",
+    },
     title: "Züridütsch läse",
     lead: "Churzi Text, wo nüt mischled. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
     note: "Züridütsch hät kei amtlichi Rächtschriibig, und im Netz staht vill durenand. Drum prüeft d Heidi jede Text Satz für Satz mit ere feschte Regle: kei hochdütschi Wortforme, kei Forme vo andere Dialäkt, und ei einzigi Schriibwiis. D Regle fangt nur, was si kännt. Bis jetzt hät niemer, wo Züridütsch redt, die Text für d Heidi gläse.",
