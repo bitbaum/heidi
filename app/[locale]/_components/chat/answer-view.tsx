@@ -5,7 +5,7 @@ import Link from "next/link";
 import { pagesFor } from "@/lib/domain/chat/wayfinding";
 import { href } from "@/lib/i18n/routes";
 import { buildable } from "@/lib/domain/chat/build-own";
-import { checkClaim } from "@/lib/domain/chat/checked";
+import { checkedForms } from "@/lib/domain/chat/checked";
 import { BuildOwn } from "./build-own";
 import { setChatPrefs } from "./chat-prefs";
 import type { Answer } from "@/lib/domain/chat/types";
@@ -107,8 +107,8 @@ export function AnswerView({
    * German under others. Applied again here, by the page being read.
    */
   const readsVariety = locale !== undefined && DISPLAY.tag.split("-")[0] === locale;
-  /** The footer may say "checked" only when something was checked and all of it passed. */
-  const claim = checkClaim(a);
+  /** The footer exists only to name a form that is not Zurich German; it never says "found none". */
+  const foreign = checkedForms(a);
 
   return (
     <>
@@ -275,9 +275,9 @@ export function AnswerView({
           ))}
         </ul>
       )}
-      {claim !== "none" && (
+      {foreign.length > 0 && (
         <p className="mt-3 border-t border-border-subtle pt-2 font-mono text-caption text-fg-muted">
-          {claim === "clean" ? t.checkedNote : t.checkedFlagged}
+          {t.checkedFlagged}: {foreign.join(", ")}
         </p>
       )}
     </>

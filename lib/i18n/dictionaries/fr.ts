@@ -281,7 +281,6 @@ export const fr: Dictionary = {
     buildAgain: "Encore",
     buildClose: "Montrer la phrase",
     flagged: "Pas du zurichois :",
-    checkedNote: "Aucune forme dialectale étrangère trouvée",
     /** Under a dialect line whose words the course could not vouch for, after one more try. */
     unvouched: "Mots que ce cours ne connaît pas encore, à vérifier : {words}",
     /** A word whose meaning differs from the source, found by asking once. */
