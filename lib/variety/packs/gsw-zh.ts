@@ -380,12 +380,13 @@ export const ZURICH_GERMAN: VarietyPack = {
     bridge: "Kommst du heute Abend auch noch vorbei?",
     words: [
       { target: "Chunnsch", bridge: "kommst (du)" },
-      { target: "au", bridge: "auch" },
-      { target: "no", bridge: "noch" },
+      { target: "au", bridge: "auch (English: too / also; it must appear in the translation)" },
+      { target: "no", bridge: "noch (here: still / as well, never «wieder» / «again»)" },
       { target: "verbi", bridge: "vorbei (wie in «vorbeikommen»)" },
       { target: "hüt", bridge: "heute" },
       { target: "Aabig", bridge: "Abend" },
     ],
+    fragments: [{ target: "Chunnsch au no verbi?", bridge: "Kommst du auch noch vorbei? (English: Are you coming by too?)" }],
   },
   // Seen in live answers on 2026-11-26 and repaired (`lib/variety/repair.ts`).
   caught: ["Welches", "Heizung"],

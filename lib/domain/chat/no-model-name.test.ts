@@ -15,7 +15,7 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 
 test("the chat answer's provenance line names the check, not the model", () => {
   const view = read("../../../app/[locale]/_components/chat/answer-view.tsx");
-  assert.match(view, /\{allClean \? t\.checkedNote : t\.checkedFlagged\}\s*<\/p>/, "the provenance line carries something after the check");
+  assert.match(view, /\{claim === "clean" \? t\.checkedNote : t\.checkedFlagged\}\s*<\/p>/, "the provenance line carries something after the check");
   assert.doesNotMatch(view, /\ba(nswer)?\.model\b/, "the answer view reads the model that answered");
 });
 

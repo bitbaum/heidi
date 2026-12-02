@@ -1066,6 +1066,14 @@ export type VarietyPack = {
      */
     bridge?: string;
     words?: readonly { target: string; bridge: string }[];
+    /**
+     * Shorter stretches of the line people ask about on their own, each with
+     * its meaning: «Was heisst Chunnsch au no verbi?» is not the whole line,
+     * and Qwen3.8-27B answered it "Are you still coming?" and "coming by
+     * again" (2026-12-02), dropping «au». Known when the message contains
+     * every word of the stretch.
+     */
+    fragments?: readonly { target: string; bridge: string }[];
   };
   /**
    * Words the check caught in live answers and the repair replaced, kept as
