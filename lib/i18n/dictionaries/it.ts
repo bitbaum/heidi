@@ -2910,7 +2910,7 @@ export const it: Dictionary = {
     feedback: "Lasciare un commento",
     more: "Altro",
     moreLead: "Le tue situazioni, i tuoi progressi in dettaglio, le tue parole, conversazioni e gruppi",
-    dueBoth: "{n} da rivedere: {questions}, {words}",
+    dueBoth: "Oggi {n} da ripassare: {questions}, {words}",
     questionsShort: {
       one: "1 domanda",
       few: "{n} domande",

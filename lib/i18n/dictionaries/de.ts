@@ -3129,7 +3129,7 @@ export const de = {
     feedback: "Rückmeldung geben",
     more: "Mehr",
     moreLead: "Deine Situationen, dein Fortschritt im Einzelnen, deine Wörter, Gespräche und Gruppen",
-    dueBoth: "{n} fällig: {questions}, {words}",
+    dueBoth: "Heute {n} zum Wiederholen: {questions}, {words}",
     questionsShort: {
       one: "1 Frage",
       few: "{n} Fragen",

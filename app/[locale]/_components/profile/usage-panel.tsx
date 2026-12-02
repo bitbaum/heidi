@@ -10,7 +10,7 @@ import { href } from "@/lib/i18n/routes";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { ACTIVE_COURSE, courseOfStored } from "@/lib/course/registry";
 import { focusScope } from "@/lib/domain/practice/focus";
-import { dueCount } from "@/lib/domain/practice/memory";
+import { todayCount } from "@/lib/domain/practice/memory";
 import { answersIn } from "@/lib/domain/profile/course-map";
 import { observe, type Action, type Observation } from "@/lib/domain/profile/usage";
 import { daysBetween, localDay, rhythm, view } from "@/lib/domain/progress/streak";
@@ -72,7 +72,7 @@ export function UsagePanel({
 
   const facts = useMemo(() => {
     const today = localDay(new Date(now));
-    const questions = dueCount(memory, new Date(now));
+    const questions = todayCount(memory, new Date(now));
     const mine = focus?.scenes ?? [];
     const unstarted = scenes.filter((scene) => !model.scenes[scene.id]?.asked);
     return {

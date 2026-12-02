@@ -5,7 +5,7 @@ import { allItems } from "./generate.ts";
 import { EMPTY_MODEL, ladderOf, pressureOf, type LearnerModel } from "./model.ts";
 import { DEFAULT_DIFFICULTY, fadedOut, levelCost, targetLevel, type Difficulty } from "./difficulty.ts";
 import type { Level } from "../vocabulary/distance.ts";
-import { NO_MEMORY, dueOrder, urgency, type Memory } from "./memory.ts";
+import { NO_MEMORY, dueOrder, newShareFor, urgency, type Memory } from "./memory.ts";
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 import type { Random } from "./random.ts";
 import { KIND_BY_ID } from "./kinds/registry.ts";
@@ -537,8 +537,10 @@ export function planSession({
   const seats = Math.max(size, picked.length);
 
   // THE SHARE (`NEW_SHARE`): seats held back for new questions, as many as
-  // there are new questions to put in them.
-  const newSeats = Math.min(count(fresh) + count(adjacent), Math.max(1, Math.round(seats * NEW_SHARE)));
+  // there are new questions to put in them — fewer while many are due, none
+  // once the pile is two days' cap (`newShareFor`): every new one comes back.
+  const share = newShareFor(count(reviews), NEW_SHARE);
+  const newSeats = Math.min(count(fresh) + count(adjacent), share > 0 ? Math.max(1, Math.round(seats * share)) : 0);
   deal(reviews, "due", seats - newSeats);
 
   // New questions: the scope's own, less the share from next to it; then the

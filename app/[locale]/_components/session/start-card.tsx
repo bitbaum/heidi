@@ -6,7 +6,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import type { Locale } from "@/lib/i18n/locales";
-import { dueCount } from "@/lib/domain/practice/memory";
+import { todayCount } from "@/lib/domain/practice/memory";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import type { Flow, Mode } from "@/lib/domain/practice/mode";
 import { RESUME_WITHIN_MS } from "@/lib/domain/practice/resume";
@@ -71,7 +71,7 @@ export function StartCard({
   const sessionKey = sittingKey({ scope: start.scope, mode });
   // The due count is known for the sitting the server built; a sitting
   // narrowed here, in the browser, says nothing rather than the wrong number.
-  const due = test || start.from === "focus" ? 0 : dueCount(memory, new Date(now), ids);
+  const due = test || start.from === "focus" ? 0 : todayCount(memory, new Date(now), ids);
   const resumable =
     !test &&
     saved?.key === sessionKey &&
