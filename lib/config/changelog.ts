@@ -43,6 +43,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-02",
       tag: "fix",
+      title: "Chat, Sprechen, Aufwärmrunde und Anmeldung: neun Fehler behoben",
+      summary:
+        "Eine zweite Runde durch die englische Seite: Der Chat übersetzte «Chunnsch au no verbi?» ohne «auch», nannte einen ungeprüften Satz «geprüft», und mehrere Knöpfe und Hinweise stimmten nicht.",
+      items: [
+        "«Was heisst Chunnsch au no verbi?» bedeutet «Kommst du auch noch vorbei?» auf jedem Modell: «au» ist «auch», «no» ist «noch», nie «wieder».",
+        "Unter einer Antwort steht «Keine fremden Dialektformen gefunden» nur noch, wenn die Prüfung wirklich Dialekt gelesen hat.",
+        "Beim Sprechen steht unter der Aufgabe, in welcher Sprache du sie sagst.",
+        "Die Aufwärmrunde fragt in «du», wo die Zeile «du» sagt, und der Schalter «Antworten auch in meiner Sprache zeigen» lässt sich wieder ausschalten.",
+        "Die Anmeldung ruft ohne Konto nicht mehr /api/progress auf, «Konto erstellen» ist 44 Pixel hoch, und der Knopf der gemeinsamen Anmeldung sagt, dass danach noch die Auswahl kommt.",
+        "Auf «Hören» steht die erste Überschrift nicht mehr doppelt.",
+      ],
+    },
+    {
+      date: "2026-12-02",
+      tag: "fix",
       title: "Fünf Fehler aus einem Gang durch die englische Seite",
       summary:
         "Wer die Seite auf Englisch liest, fand eine deutsche Fehlerseite, eine Aufwärmrunde ohne ein Wort Englisch, einen falsch übersetzten Beispielsatz, einen Knopf, der beim Laden wanderte, und einen «Zuhören»-Schritt ohne Ton.",
@@ -1046,6 +1061,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-02",
+      tag: "fix",
+      title: "Chat, speaking, warm-up and sign-in: nine faults fixed",
+      summary:
+        "A second walk through the English site: the chat translated «Chunnsch au no verbi?» without «too», called a sentence it never read «checked», and several buttons and notes were not what they said.",
+      items: [
+        "«Was heisst Chunnsch au no verbi?» means «Are you coming by too?» on every model: «au» is «too», «no» is «still», never «again».",
+        "«No foreign dialect forms found» now appears under an answer only when the check actually read dialect.",
+        "In speaking, a line under the task says which language to say it in.",
+        "The warm-up asks in «du» where the line it plays says «du», and the switch «Also show the answers in English» can be switched off again.",
+        "Sign-in no longer calls /api/progress when signed out, «Create an account» is 44 pixels tall, and the shared sign-in button says a choice follows.",
+        "On «Listen», the first heading is no longer printed twice.",
+      ],
+    },
     {
       date: "2026-12-02",
       tag: "fix",
