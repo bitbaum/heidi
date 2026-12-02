@@ -17,6 +17,7 @@ import type { SituationKit } from "../situations/situation-kit";
 import { Result } from "./warmup-result";
 import { SessionFrame } from "../session/frame";
 import { SCENE_ACTION } from "../shared/scene";
+import { GlossOffer } from "../shared/meaning";
 
 /**
  * The warm-up, start to portrait. The rules live in `lib/domain/warmup/run.ts`;
@@ -37,6 +38,7 @@ export function WarmupSession({
   t,
   words,
   sessionT,
+  meaningT,
   surface,
   sessionHref,
   closeHref,
@@ -48,6 +50,8 @@ export function WarmupSession({
   /** The words the question cards read (`exercises/words.tsx`). */
   words: ExerciseWords;
   sessionT: Dictionary["session"];
+  /** For the one-tap gloss offer under each line (`GlossOffer`). */
+  meaningT: Dictionary["meaning"];
   surface: "page" | "session";
   /** The session screen, for the page's buttons. */
   sessionHref: string;
@@ -172,6 +176,7 @@ export function WarmupSession({
         {ready && (
           <ExerciseWordsProvider {...words}>
             <QuestionCard key={item.id} item={item} reveal="now" onAnswer={answer} onRecall={() => {}} />
+            <GlossOffer label={meaningT.offer} />
           </ExerciseWordsProvider>
         )}
       </SessionFrame>

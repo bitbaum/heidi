@@ -1012,6 +1012,7 @@ export const it: Dictionary = {
     help: "Da questo dipende come Heidi ti mostra i significati: in tedesco, in tedesco e nella tua lingua, o solo nella tua lingua.",
     levels: { good: "Buono", some: "Un po’", none: "Nessuno" },
     change: "Puoi cambiarlo nel tuo profilo.",
+    offer: "Mostra le risposte anche in italiano",
   },
   voice: {
     speak: "Leggi ad alta voce",

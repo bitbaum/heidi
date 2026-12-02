@@ -1036,6 +1036,7 @@ export const gsw: Dictionary = {
     help: "Devo hanget ab, wie Heidi dir Bedüütige zeigt: uf Dütsch, uf Dütsch und i dinere Sprach, oder nur i dinere Sprach.",
     levels: { good: "Guet", some: "Echli", none: "Gar nöd" },
     change: "Das chasch du i dim Profil ändere.",
+    offer: "Antworte au i minere Sprach zeige",
   },
   voice: {
     speak: "Vorläse",

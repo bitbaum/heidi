@@ -1097,6 +1097,13 @@ export const de = {
     help: "Davon hängt ab, wie Heidi dir Bedeutungen zeigt: auf Deutsch, auf Deutsch und in deiner Sprache, oder nur in deiner Sprache.",
     levels: { good: "Gut", some: "Etwas", none: "Keins" },
     change: "Das kannst du in deinem Profil ändern.",
+    /**
+     * The same question as one tap, where reading three levels would stop a
+     * sitting: the warm-up comes before the profile asks. It answers «etwas»,
+     * so the German stays and the gloss is added. Shown only where the
+     * interface language has glosses.
+     */
+    offer: "Antworten auch in meiner Sprache zeigen",
   },
   voice: {
     speak: "Vorlesen",

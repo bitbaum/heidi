@@ -113,3 +113,34 @@ export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; childre
     </div>
   );
 }
+
+/**
+ * The same question as ONE quiet tap, where a gate would stand in the way:
+ * the warm-up, a newcomer's first eight lines, which `MeaningGate` does not
+ * hold up.
+ *
+ * An English reader was handed a Zurich line and four German readings with
+ * nothing in their own language, though every one of those readings has an
+ * English gloss. The method keeps the German unless the learner says their
+ * German is less than good (`lib/domain/meaning/meaning.ts`), and this is
+ * that saying: it answers «etwas», so the German stays and the gloss is added
+ * beside it. The Zurich line is never glossed: it is the question.
+ *
+ * A text link, not a button that looks like an answer, under the options.
+ * Gone once the learner has answered the level, here or anywhere else.
+ */
+export function GlossOffer({ label }: { label: string }) {
+  const ready = useStorageReady();
+  const { offered, answered, set } = useBridgeLevel();
+  if (!ready || !offered || answered) return null;
+  return (
+    <button
+      type="button"
+      data-gloss-offer
+      onClick={() => set("some")}
+      className="mt-4 inline-flex min-h-11 items-center text-left text-sm text-fg-secondary underline decoration-border-strong underline-offset-4 hover:text-fg-primary"
+    >
+      {label}
+    </button>
+  );
+}

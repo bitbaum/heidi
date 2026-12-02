@@ -1028,6 +1028,7 @@ export const rm: Dictionary = {
     help: "Da quai dependa co che Heidi ta mussa las significaziuns: per tudestg, per tudestg ed en tia lingua, u mo en tia lingua.",
     levels: { good: "Bain", some: "In pau", none: "Nagut" },
     change: "Quai pos ti midar en tes profil.",
+    offer: "Mussar las respostas er en mia lingua",
   },
   voice: {
     speak: "Leger ad auta vusch",
