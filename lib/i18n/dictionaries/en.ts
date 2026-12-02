@@ -980,6 +980,8 @@ export const en: Dictionary = {
     whyBody:
       "A Heidi account needs only an email address and a password, or a passkey — no real name and no other product.",
     whyShared: "If you already have OrangeCat, one click signs you in.",
+    gainsTitle: "What an account gives you",
+    gains: ["Your conversations are kept, and you can open them again later.", "Your progress comes with you to every device: phone, laptop, tablet.", "If you want, a reminder in the evening, at most every other day, and only when something is really waiting.", "A certificate for every situation you master, with a link you can pass on."],
     unavailable: "Signing in is not configured on this deployment yet.",
     errorTitle: "Signing in did not work",
     errorBody: "Something went wrong. Try again, or go back to the start.",
@@ -1014,6 +1016,7 @@ export const en: Dictionary = {
     levels: { good: "Good", some: "Some", none: "None" },
     change: "You can change this in your profile.",
     offer: "Also show the answers in English",
+    offerOff: "Show German only",
   },
   voice: {
     speak: "Read aloud",
@@ -2371,6 +2374,7 @@ export const en: Dictionary = {
     playbackBar: "Position in the recording",
     playbackLegend: "The light stretches are your pauses. Tap the bar to jump there.",
     taskSay: "Say: {meaning}",
+    taskIn: "Say it in {variety}.",
     taskNext: "Another task",
     taskPick: "Take a task",
     taskFree: "Speak freely",

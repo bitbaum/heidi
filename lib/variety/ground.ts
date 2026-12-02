@@ -43,6 +43,9 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary">
    */
   const showcase = pack.showcase?.bridge ? pack.showcase : undefined;
   const material = showcase ? [{ target: showcase.line, bridge: showcase.bridge! }, ...lines] : lines;
+  // A stretch of the showcase line asked about on its own is known whole,
+  // before the single words: the sentence keeps its «au».
+  const fragments = (showcase?.fragments ?? []).filter((f) => wordsOf(f.target).every((w) => present.has(w)));
 
   const scored: { line: Line; score: number }[] = [];
   const seen = new Set<string>();
@@ -74,8 +77,10 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary">
   const key = (word: string) => (loose ? word.toLowerCase().replace(/(\p{L})\1+/gu, "$1") : word.toLowerCase());
   const spelled = new Set([...present].map(key));
   const entries: readonly { target: string; bridge: string; forms?: readonly { label: string; target: string; bridge: string }[] }[] = [
-    ...(pack.vocabulary ?? []),
+    // The showcase's own glosses first: they say how a word is carried into the
+    // reader's language («au» is «too»), which the plain entry does not.
     ...(showcase?.words ?? []),
+    ...(pack.vocabulary ?? []),
   ];
   /** A word met once is named once: «Chunnsch» is a form of «cho» and a word of the showcase. */
   const hits = new Set<string>();
@@ -89,7 +94,9 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary">
     if (words.length >= MAX_WORDS) break;
   }
 
-  return { lines: scored.slice(0, MAX_LINES).map((s) => s.line), words };
+  const topLines = scored.slice(0, MAX_LINES).map((s) => s.line);
+  const fresh = fragments.filter((f) => !topLines.some((l) => wordsOf(l.target).join(" ") === wordsOf(f.target).join(" ")));
+  return { lines: [...fresh, ...topLines].slice(0, MAX_LINES), words };
 }
 
 /** The same, as the paragraph the model reads. Empty when the material says nothing. */

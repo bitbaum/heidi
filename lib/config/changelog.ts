@@ -43,6 +43,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-02",
       tag: "fix",
+      title: "Chat, Sprechen, Aufwärmrunde und Anmeldung: neun Fehler behoben",
+      summary:
+        "Eine zweite Runde durch die englische Seite: Der Chat übersetzte «Chunnsch au no verbi?» ohne «auch», nannte einen ungeprüften Satz «geprüft», und mehrere Knöpfe und Hinweise stimmten nicht.",
+      items: [
+        "«Was heisst Chunnsch au no verbi?» bedeutet «Kommst du auch noch vorbei?» auf jedem Modell: «au» ist «auch», «no» ist «noch», nie «wieder».",
+        "Unter einer Antwort steht «Keine fremden Dialektformen gefunden» nur noch, wenn die Prüfung wirklich Dialekt gelesen hat.",
+        "Beim Sprechen steht unter der Aufgabe, in welcher Sprache du sie sagst.",
+        "Die Aufwärmrunde fragt in «du», wo die Zeile «du» sagt, und der Schalter «Antworten auch in meiner Sprache zeigen» lässt sich wieder ausschalten.",
+        "Die Anmeldung ruft ohne Konto nicht mehr /api/progress auf, «Konto erstellen» ist 44 Pixel hoch, und der Knopf der gemeinsamen Anmeldung sagt, dass danach noch die Auswahl kommt.",
+        "Auf «Hören» steht die erste Überschrift nicht mehr doppelt.",
+      ],
+    },
+    {
+      date: "2026-12-02",
+      tag: "fix",
       title: "Fünf Fehler aus einem Gang durch die englische Seite",
       summary:
         "Wer die Seite auf Englisch liest, fand eine deutsche Fehlerseite, eine Aufwärmrunde ohne ein Wort Englisch, einen falsch übersetzten Beispielsatz, einen Knopf, der beim Laden wanderte, und einen «Zuhören»-Schritt ohne Ton.",
@@ -96,6 +111,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Im Browser gespeichert und mit Konto auf jedes Gerät mitgenommen; die Datenschutzseite nennt es, und es lässt sich mit allem anderen löschen.",
         "Der erste Schritt des neuen Übens: Der Fragenplan und dein Bereich bauen darauf auf.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "Die Seiten für Organisationen beantworten, was eine Leitung fragt",
+      summary: "Die Seiten für Organisationen sprechen Leitungen jetzt mit «Sie» an. Jede beantwortet sechs Fragen: was es kostet, wie viel Zeit es braucht, was eine Leitung sieht, wo die Daten liegen, wer dahintersteht, und was passiert, wenn es nichts bringt. Die Pflegeseite zeigt eine Minute aus der echten App.",
+      items: [
+        "Statt «0 von Muttersprachlern gelesen» als grosse Zahl steht in Worten, dass das Gegenlesen der erste Schritt eines Piloten ist.",
+        "Die Anmeldung sagt, was ein Konto bringt: gespeicherte Gespräche, Fortschritt auf jedem Gerät, Erinnerungen, wenn du willst, und Nachweise.",
       ],
     },
     {
@@ -1039,6 +1064,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-02",
       tag: "fix",
+      title: "Chat, speaking, warm-up and sign-in: nine faults fixed",
+      summary:
+        "A second walk through the English site: the chat translated «Chunnsch au no verbi?» without «too», called a sentence it never read «checked», and several buttons and notes were not what they said.",
+      items: [
+        "«Was heisst Chunnsch au no verbi?» means «Are you coming by too?» on every model: «au» is «too», «no» is «still», never «again».",
+        "«No foreign dialect forms found» now appears under an answer only when the check actually read dialect.",
+        "In speaking, a line under the task says which language to say it in.",
+        "The warm-up asks in «du» where the line it plays says «du», and the switch «Also show the answers in English» can be switched off again.",
+        "Sign-in no longer calls /api/progress when signed out, «Create an account» is 44 pixels tall, and the shared sign-in button says a choice follows.",
+        "On «Listen», the first heading is no longer printed twice.",
+      ],
+    },
+    {
+      date: "2026-12-02",
+      tag: "fix",
       title: "Five faults found walking the English site",
       summary:
         "A reader of the English site found a German error page, a warm-up without a word of English, a wrong translation of the home page's own example, a button that moved while the page loaded, and a «Listening» step with nothing to hear.",
@@ -1092,6 +1132,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Stored in the browser and, with an account, carried to every device; the privacy page names it, and it is deleted with everything else.",
         "The first step of the new practice: the question schedule and your personal page build on it.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "The organisation pages answer what a manager asks",
+      summary: "The organisation pages now address managers formally in German. Each answers six questions: what it costs, how much time it takes, what a manager sees, where the data is, who is behind it, and what happens if it does not help. The care page shows a minute of the real app.",
+      items: [
+        "Instead of «0 read by native speakers» as a big number, the page says in words that reading the lines is the first step of a pilot.",
+        "Sign-up says what an account gives you: saved conversations, progress on every device, reminders if you want them, and certificates.",
       ],
     },
     {

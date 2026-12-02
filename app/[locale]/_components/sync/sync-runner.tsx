@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
+import { authClient } from "@/lib/auth/client";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { COURSE_HEADER } from "@/lib/domain/progress/sync";
 import { decodeDevices, planMerge } from "@/lib/domain/progress/merge";
@@ -50,9 +51,17 @@ export function SyncRunner() {
   useEffect(() => {
     if (!pending || !device) return;
     let live = true;
-    fetch("/api/progress", { headers: { "x-heidi-device": device, [COURSE_HEADER]: ACTIVE_COURSE.id } })
-      .then((res) => {
-        if (live && res.ok) turnSyncOnByDefault();
+    // Asked of the session first: signed out, `/api/progress` answers 401 and
+    // the browser logs it as an error on the sign-in page itself (QA,
+    // 2026-12-02). `getSession` answers 200 with no user, so a signed-out
+    // visitor makes no request that fails.
+    authClient
+      .getSession()
+      .then(({ data }) => {
+        if (!live || !data?.user) return undefined;
+        return fetch("/api/progress", { headers: { "x-heidi-device": device, [COURSE_HEADER]: ACTIVE_COURSE.id } }).then((res) => {
+          if (live && res.ok) turnSyncOnByDefault();
+        });
       })
       .catch(() => undefined);
     return () => {

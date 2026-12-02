@@ -49,8 +49,26 @@ const ROLES: Partial<Record<Locale, AuthLabels["account"]["roles"]>> = {
 };
 ROLES.gsw = ROLES.de;
 
+/**
+ * The shared sign-in button names Google and GitHub, and a tap on it opens the
+ * shared sign-in's own page, where the provider is chosen: two steps behind a
+ * label that promised one (QA, 2026-12-02). The package cannot send a person
+ * straight to one provider through that broker (`idp_hint` is OrangeCat's),
+ * so the label says what happens instead of what it leads to.
+ */
+const CHOOSE_ON_NEXT: Record<Locale, string> = {
+  en: "Continue, then choose {providers}",
+  de: "Weiter, dann {providers} wählen",
+  fr: "Continuer, puis choisir {providers}",
+  // Forms are in the written standard in Swiss German too (see above).
+  gsw: "Weiter, dann {providers} wählen",
+  it: "Continua, poi scegli {providers}",
+  rm: "Cuntinuar, lura tscherner {providers}",
+  ru: "Продолжить, затем выбрать: {providers}",
+};
+
 export function authLabels(locale: Locale): AuthLabels {
-  const labels = authLabelsFor(locale);
+  const labels = { ...authLabelsFor(locale), withSigninProviders: CHOOSE_ON_NEXT[locale] };
   const roles = ROLES[locale];
   return roles ? { ...labels, account: { ...labels.account, roles } } : labels;
 }

@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { grounding, groundingNote } from "./ground.ts";
 import { VARIETY } from "./active.ts";
@@ -33,11 +34,52 @@ test("the home page's example, whole, is known with its meaning", () => {
 
 test("«Was heisst Chunnsch au no verbi?» is never left to a guess", () => {
   const note = told("Was heisst «Chunnsch au no verbi?»");
-  for (const word of [/word «verbi» means «vorbei/, /chunnsch[^\n]*means «(kommst|kommen)/i, /word «au» means «auch»/, /word «no» means «noch»/]) {
+  for (const word of [/word «verbi» means «vorbei/, /chunnsch[^\n]*means «(kommst|kommen)/i, /word «au» means «auch/, /word «no» means «noch/]) {
     assert.match(note, word, note);
   }
-  // Named once, though «Chunnsch» is both a form of «cho» and a word of the showcase.
-  assert.equal(note.split("\n").filter((l) => /chunnsch/i.test(l)).length, 1, note);
+  // Named once as a word, though «Chunnsch» is both a form of «cho» and a word of the showcase.
+  assert.equal(note.split("\n").filter((l) => /^- word «chunnsch/i.test(l)).length, 1, note);
+});
+
+test("«au» is «too», «no» is «still», «verbi» is «by»: the whole phrase is known, in every way of asking", () => {
+  for (const asked of [
+    "Was heisst Chunnsch au no verbi?",
+    "Was heisst «Chunnsch au no verbi?»",
+    "was heisst chunnsch au no verbi",
+    "What does Chunnsch au no verbi mean?",
+    "Chunnsch au no verbi",
+  ]) {
+    const note = told(asked);
+    assert.match(note, /line «Chunnsch au no verbi\?» means «Kommst du auch noch vorbei\?[^»]*Are you coming by too\?/, `${asked}: ${note}`);
+    assert.match(note, /«auch \(English: too \/ also/, `${asked}: ${note}`);
+    assert.match(note, /«noch \(here: still[^»]*never «wieder» \/ «again»/, `${asked}: ${note}`);
+  }
+});
+
+/**
+ * Every model path gets that note. The chain (every named model, the
+ * free fallbacks, a brought key, the pass model) is walked by ai-kit with ONE
+ * `system` string, built once in `respond.ts`; no link has a prompt of its
+ * own. What can go wrong is a branch of that string without the note, so the
+ * source is pinned: both the Talk and the Translate prompt carry `known`, the
+ * stream and the plain call send the same `system`, and nothing in the model
+ * folder builds a prompt of its own. No model is called.
+ */
+test("the note reaches every model path: Talk, Translate, streamed, plain, every link", () => {
+  const respond = readFileSync(new URL("../domain/chat/respond.ts", import.meta.url), "utf8");
+  const prompts = respond.slice(respond.indexOf("systemPrompt: translating"), respond.indexOf("...(translating ? { maxTokens"));
+  assert.match(prompts, /translatePrompt\(VARIETY, explainIn\), known,/, "Translate prompt lacks the note");
+  assert.match(prompts, /pasted, hasTranslatedTexts\(args\.messages\) \? TEXTS_IN_HISTORY : "", known,/, "Talk prompt lacks the note");
+  // Two system messages in the file: the answer's, and `meaningPrompt`'s check of a finished translation (not an answer).
+  assert.equal((respond.match(/\{ role: "system" as const, content: system \}/g) ?? []).length, 2);
+  assert.match(respond, /const \{ system, user \} = meaningPrompt\(/);
+  assert.match(respond, /await complete\(call\)/);
+  assert.match(respond, /completeStream\(call\)/);
+  const models = readdirSync(new URL("../domain/model/", import.meta.url)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+  for (const file of models) {
+    const source = readFileSync(new URL(`../domain/model/${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /role: "system"|systemPrompt\(/, `${file} builds a prompt of its own`);
+  }
 });
 
 test("the common small words are known whenever a message uses them", () => {

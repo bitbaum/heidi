@@ -136,7 +136,8 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
           <SectionNav
             label={dictionary.nav.contents}
             sections={[
-              { id: "diglossia", label: t.diglossiaTitle },
+              // No chip for the section that opens the page: its heading stands right under
+              // the strip, and the same sentence twice read as a mistake (QA, 2026-12-02).
               ...(today.length > 0 ? [{ id: "today", label: t.todayTitle }] : []),
               ...groups.map((group) => ({ id: group.medium, label: t.medium[group.medium] })),
             ]}

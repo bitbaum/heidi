@@ -581,6 +581,8 @@ export const gsw: Dictionary = {
     whyBody:
       "Es Konto bi de Heidi bruucht nume e E-Mail-Adrässe und es Passwort oder en Passkey — kei richtige Name und kes anders Produkt.",
     whyShared: "Wär scho es OrangeCat-Konto hät, meldet sich mit eim Klick aa.",
+    gainsTitle: "Was dir es Konto bringt",
+    gains: ["Dini Gspräch bliibed gspicheret, und du chasch sie spöter wider uftue.", "Din Fortschritt chunnt uf jedes Grät mit: Handy, Laptop, Tablet.", "Wänn du wotsch, e Erinnerig am Abig, höchschtens jede zweite Tag, und nur, wänn würkli öppis wartet.", "En Nachwiis für jedi Situation, wo du chasch, mit emene Link, wo du chasch wiitergää."],
     unavailable: "D Aamäldig isch uf dere Installation na nöd iigrichtet.",
     errorTitle: "D Aamäldig hät nöd klappet",
     errorBody: "Do isch öppis schief gange. Probier s nomal, oder gang zrugg zum Afang.",
@@ -1039,6 +1041,7 @@ export const gsw: Dictionary = {
     levels: { good: "Guet", some: "Echli", none: "Gar nöd" },
     change: "Das chasch du i dim Profil ändere.",
     offer: "Antworte au i minere Sprach zeige",
+    offerOff: "Nume Dütsch zeige",
   },
   voice: {
     speak: "Vorläse",
@@ -2394,6 +2397,7 @@ export const gsw: Dictionary = {
     playbackBar: "Stell i de Uufnahm",
     playbackLegend: "Di helle Stelle sind dini Pause. Tipp uf de Balke, zum deet ane z gumpe.",
     taskSay: "Säg: {meaning}",
+    taskIn: "Säg’s uf {variety}.",
     taskNext: "Anderi Uufgab",
     taskPick: "E Uufgab näh",
     taskFree: "Frei rede",

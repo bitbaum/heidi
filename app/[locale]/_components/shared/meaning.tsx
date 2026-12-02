@@ -1,6 +1,6 @@
 "use client";
 
-import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
+import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
 import type { Dictionary } from "@/lib/i18n";
 import { useStorageReady } from "@/lib/browser/store";
 import { useBridgeLevel, useMeaning } from "./use-meaning";
@@ -127,20 +127,24 @@ export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; childre
  * beside it. The Zurich line is never glossed: it is the question.
  *
  * A text link, not a button that looks like an answer, under the options.
- * Gone once the learner has answered the level, here or anywhere else.
+ * It switches both ways: once on it offers to turn itself off.
  */
-export function GlossOffer({ label }: { label: string }) {
+export function GlossOffer({ label, offLabel }: { label: string; offLabel: string }) {
   const ready = useStorageReady();
-  const { offered, answered, set } = useBridgeLevel();
-  if (!ready || !offered || answered) return null;
+  const { level, offered, set } = useBridgeLevel();
+  if (!ready || !offered) return null;
+  // A switch, not a one-way door: with the gloss on, the same place turns it
+  // off again (back to the German alone), so it never vanishes under a finger.
+  const on = level !== DEFAULT_BRIDGE_LEVEL;
   return (
     <button
       type="button"
       data-gloss-offer
-      onClick={() => set("some")}
+      aria-pressed={on}
+      onClick={() => set(on ? DEFAULT_BRIDGE_LEVEL : "some")}
       className="mt-4 inline-flex min-h-11 items-center text-left text-sm text-fg-secondary underline decoration-border-strong underline-offset-4 hover:text-fg-primary"
     >
-      {label}
+      {on ? offLabel : label}
     </button>
   );
 }

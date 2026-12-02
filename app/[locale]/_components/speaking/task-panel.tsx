@@ -15,7 +15,7 @@ const CHOICE = "inline-flex min-h-11 items-center rounded-control border border-
  * tasks.ts`). Free talk is the other choice, and it is the default: nobody is
  * made to take a task.
  */
-export function TaskPanel({ t, plan, disabled }: { t: T; plan: Plan; disabled: boolean }) {
+export function TaskPanel({ t, plan, disabled, variety }: { t: T; plan: Plan; disabled: boolean; variety?: string }) {
   const { task } = plan;
   // The one meaning display: a learner who said their German is not good
   // reads the task in their own language, like every other meaning.
@@ -24,6 +24,14 @@ export function TaskPanel({ t, plan, disabled }: { t: T; plan: Plan; disabled: b
     <div className="mt-5">
       {task.kind === "say" && (
         <p className="mb-3 max-w-measure font-heading text-xl leading-snug text-fg-primary wrap-anywhere">{fill(t.taskSay, { meaning: text(task.meaning) })}</p>
+      )}
+      {/* The task is read in the reader's language, so which language to
+          SPEAK is said outright: with Zurich German chosen, «Say: Where are
+          the carrots?» was taken for Standard German (QA, 2026-12-02). */}
+      {task.kind === "say" && variety && (
+        <p data-task-in className="-mt-1 mb-3 max-w-measure text-sm text-fg-muted">
+          {fill(t.taskIn, { variety })}
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={plan.next} disabled={disabled} className={CHOICE}>

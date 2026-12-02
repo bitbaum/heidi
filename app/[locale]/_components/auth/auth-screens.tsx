@@ -38,7 +38,8 @@ const CLASSES: Partial<AuthClasses> = {
   check: "flex min-h-11 items-center gap-3 text-sm text-fg-secondary",
 };
 
-const textLink = "text-link underline underline-offset-4 hover:text-accent";
+// A 44px target, not the 17px of its words (QA, 2026-12-02, /en/sign-in at 390px).
+const textLink = "inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent";
 
 export function HeidiSignIn(props: {
   labels: AuthLabels;

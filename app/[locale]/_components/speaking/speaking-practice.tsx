@@ -80,7 +80,12 @@ export function SpeakingPractice({
       {about && <p className="mt-2 font-mono text-caption uppercase tracking-caps text-fg-muted">{about}</p>}
 
       <VarietySwitch t={t} take={take} />
-      <TaskPanel t={t} plan={plan} disabled={recorder.state === "recording" || take.busy} />
+      <TaskPanel
+        t={t}
+        plan={plan}
+        disabled={recorder.state === "recording" || take.busy}
+        variety={take.varieties.length > 1 ? (take.varietyId === "bridge" ? t.varietyBridge : take.varieties.find((v) => v.id === take.varietyId)?.name) : undefined}
+      />
 
       <div className="mt-8 border-t border-border-subtle pt-8">
         <RecordControl t={t} take={take} />

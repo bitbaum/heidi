@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORBIDDEN_CLAIMS, SECTORS, sectorLocale } from "./sectors.ts";
+import { FORBIDDEN_CLAIMS, SECTORS, SECTOR_PAGE, HOW_IT_STARTS, DATA_BOUNDARY, DECISION_FAQ, sectorLocale } from "./sectors.ts";
 
 /**
  * Sales copy is where "claim nothing untrue" is hardest to hold, so it is the
@@ -106,4 +106,42 @@ test("the care page lists every care scene the pack has, so new ones appear by t
   const { SITUATIONS } = await import("../situations/active.ts");
   const care = SITUATIONS.find((pack) => pack.id === "care")?.situations.map((scene) => scene.id) ?? [];
   assert.deepEqual(SECTORS.find((sector) => sector.id === "care")?.scenes, care);
+});
+
+test("the German sector pages say «Sie» to a decision-maker, never «du»", () => {
+  // The organisation pages are the one place on the site that says «Sie»
+  // (lib/i18n/address.test.ts names why). A «du» here is a missed string.
+  const german: string[] = [];
+  const walk = (v: unknown) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object")
+      for (const [k, x] of Object.entries(v)) {
+        if (k === "de" && typeof x === "string") german.push(x);
+        else walk(x);
+      }
+  };
+  walk([SECTORS, SECTOR_PAGE, HOW_IT_STARTS, DATA_BOUNDARY, DECISION_FAQ]);
+  const informal = /\b(du|dein\w*|dich|dir|euch|euer\w*)\b/i;
+  assert.deepEqual(german.filter((t) => informal.test(t.replace(/«[^»]*»/g, ""))), []);
+});
+
+test("a manager's answers say what the code says: the server's city and country, the vendors' country", async () => {
+  const { HOSTING, VENDOR_PLACES } = await import("./privacy.ts");
+  const data = DECISION_FAQ.map((e) => e.a.en).join(" ");
+  assert.ok(data.includes(HOSTING.provider) && data.includes(HOSTING.city), "the hosting answer names another place than HOSTING");
+  assert.equal(HOSTING.country, "DE", "the answer says Germany; HOSTING moved");
+  assert.ok(Object.values(VENDOR_PLACES).every((v) => v.country === "US"), "the answer says the US; a vendor moved");
+  // No price on the page until one is set and paid (FORBIDDEN numbers otherwise).
+  assert.doesNotMatch(data, /CHF|Fr\.|\d+\s*(francs|Franken)/);
+});
+
+test("every sector video and its poster are files in public/, small enough for a phone", async () => {
+  const { statSync } = await import("node:fs");
+  for (const s of SECTORS) {
+    if (!s.video) continue;
+    for (const path of [s.video.src, s.video.poster]) {
+      const size = statSync(new URL(`../../public${path}`, import.meta.url)).size;
+      assert.ok(size > 0 && size < 2_000_000, `${path}: ${size} bytes`);
+    }
+  }
 });

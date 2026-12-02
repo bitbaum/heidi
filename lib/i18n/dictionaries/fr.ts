@@ -981,6 +981,8 @@ export const fr: Dictionary = {
     whyBody:
       "Un compte Heidi ne demande qu'une adresse e-mail et un mot de passe, ou une clé d'accès — ni vrai nom, ni autre produit.",
     whyShared: "Si tu as déjà OrangeCat, un clic suffit pour te connecter.",
+    gainsTitle: "Ce qu'un compte t'apporte",
+    gains: ["Tes conversations sont gardées, et tu peux les rouvrir plus tard.", "Ta progression te suit sur chaque appareil : téléphone, ordinateur, tablette.", "Si tu veux, un rappel le soir, au plus un jour sur deux, et seulement quand quelque chose t'attend vraiment.", "Une attestation pour chaque situation que tu maîtrises, avec un lien que tu peux partager."],
     unavailable: "La connexion n'est pas encore configurée sur cette installation.",
     errorTitle: "La connexion n'a pas fonctionné",
     errorBody: "Quelque chose s'est mal passé. Réessaie, ou reviens à l'accueil.",
@@ -1015,6 +1017,7 @@ export const fr: Dictionary = {
     levels: { good: "Bon", some: "Un peu", none: "Aucun" },
     change: "Tu peux le modifier dans ton profil.",
     offer: "Afficher aussi les réponses en français",
+    offerOff: "Afficher seulement l’allemand",
   },
   voice: {
     speak: "Lire à voix haute",
@@ -2374,6 +2377,7 @@ export const fr: Dictionary = {
     playbackBar: "Position dans l’enregistrement",
     playbackLegend: "Les zones claires sont tes pauses. Touche la barre pour y aller.",
     taskSay: "Dis : {meaning}",
+    taskIn: "Dis-le en {variety}.",
     taskNext: "Autre tâche",
     taskPick: "Prendre une tâche",
     taskFree: "Parler librement",
