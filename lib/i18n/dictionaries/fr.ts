@@ -1014,6 +1014,7 @@ export const fr: Dictionary = {
     help: "Cela détermine comment Heidi te montre les significations : en allemand, en allemand et dans ta langue, ou seulement dans ta langue.",
     levels: { good: "Bon", some: "Un peu", none: "Aucun" },
     change: "Tu peux le modifier dans ton profil.",
+    offer: "Afficher aussi les réponses en français",
   },
   voice: {
     speak: "Lire à voix haute",
@@ -2825,7 +2826,7 @@ export const fr: Dictionary = {
   situationRun: {
     brief: {
       lines: "{n} phrases",
-      parts: "Toute la situation compte {n} phrases : {hear} que tu entends, {say} que tu dis toi-même.",
+      parts: "Toute la situation compte {n} phrases : {hear} à comprendre, {say} que tu dis toi-même.",
       part: "Partie {n} sur {of}",
       minutes: "environ {n} min",
       start: "C’est parti",
@@ -2834,7 +2835,7 @@ export const fr: Dictionary = {
       allLines: "Voir toutes les phrases",
     },
     follow: {
-      title: "Écouter",
+      title: "Comprendre",
       progress: "Phrase {n} sur {total}",
       question: "Qu’est-ce que ça veut dire ?",
       word: "Que veut dire «{word}» ici ?",
@@ -2856,7 +2857,7 @@ export const fr: Dictionary = {
     turn: {
       title: "À toi",
       build: "Remets la phrase dans l’ordre",
-      after: "Tu entends",
+      after: "La réponse",
       write: "Plutôt l'écrire",
       tap: "Plutôt toucher les mots",
       speak: "Dis-le à voix haute",

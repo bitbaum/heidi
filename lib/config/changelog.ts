@@ -41,6 +41,30 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-02",
+      tag: "fix",
+      title: "Fünf Fehler aus einem Gang durch die englische Seite",
+      summary:
+        "Wer die Seite auf Englisch liest, fand eine deutsche Fehlerseite, eine Aufwärmrunde ohne ein Wort Englisch, einen falsch übersetzten Beispielsatz, einen Knopf, der beim Laden wanderte, und einen «Zuhören»-Schritt ohne Ton.",
+      items: [
+        "Eine Seite, die es nicht gibt, sagt das jetzt in der Sprache der Seite, in allen sieben, und «Zurück zum Start» führt auf deren Startseite. Vorher stand unter /en/… immer Deutsch.",
+        "In der Aufwärmrunde zeigt ein leiser Link unter den Antworten diese auf Tipp auch auf Englisch, Französisch, Italienisch oder Russisch. Das ist dieselbe Wahl wie «Wie gut ist dein Deutsch? Etwas» im Profil. Der Zürcher Satz selbst bleibt unübersetzt: Er ist die Frage.",
+        "Der Chat kennt jetzt den Beispielsatz der Startseite samt Bedeutung und seinen Wörtern: «Chunnsch au no verbi?» hiess dort «Do you also still verb?». «verbi» ist «vorbei».",
+        "Der «Los»-Knopf einer Situation bewegt sich nicht mehr: Die Wörter der Szene blenden ein statt aufzusteigen, und die Zeile für «Von vorn beginnen» hat immer ihren Platz.",
+        "Der Schritt hiess «Zuhören», spielte aber nichts ab. Er heisst jetzt «Verstehen»: Aufnahmen dieser Sätze gibt es nicht, und eine Gerätestimme spricht kein Züridütsch.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "Falsche Antworten, die zum Nachdenken zwingen",
+      summary: "Bei «Was heisst dieses Wort?» war die richtige Antwort oft die, die dem Wort am ähnlichsten sieht. Wer kein Zürichdeutsch kann und einfach das Ähnlichste antippt, lag in 71 von 100 Fragen richtig. Jetzt sehen auch die falschen Antworten dem Wort ähnlich, und dieses Raten trifft nur noch so oft wie Zufall.",
+      items: [
+        "Ein Wort, das genau wie sein deutsches Wort aussieht («dört», dort), wird hier nicht mehr abgefragt, weil die Frage nichts prüft. Es bleibt in den Karten und im Raster.",
+        "Nach dem Aufwärmen sagt Heidi Gästen, dass ihr Fortschritt nur in diesem Browser liegt, und wie ein Konto ihn auf jedes Gerät mitnimmt.",
+      ],
+    },
+    {
       date: "2026-12-01",
       tag: "feature",
       title: "Deine Interessen führen zum Üben und zu Texten",
@@ -1001,6 +1025,30 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-02",
+      tag: "fix",
+      title: "Five faults found walking the English site",
+      summary:
+        "A reader of the English site found a German error page, a warm-up without a word of English, a wrong translation of the home page's own example, a button that moved while the page loaded, and a «Listening» step with nothing to hear.",
+      items: [
+        "A page that does not exist now says so in the site's language, in all seven, and «Back to the start» goes to that language's start page. Under /en/… it was always German.",
+        "In the warm-up, a quiet link under the answers shows them in English, French, Italian or Russian too, in one tap. It is the same choice as «How good is your German? Some» in the profile. The Zurich line itself stays untranslated: it is the question.",
+        "The chat now knows the home page's example, its meaning and its words: «Chunnsch au no verbi?» had come back as «Do you also still verb?». «verbi» is «vorbei», coming by.",
+        "A situation's «Start» button no longer moves: the scene's words fade in instead of rising, and the row for «Start over» always keeps its place.",
+        "The step was called «Listening» and played nothing. It is now «Understand»: no recordings of these lines exist, and a device voice does not speak Zurich German.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "improvement",
+      title: "Wrong answers that make you think",
+      summary: "In «What does this word mean?», the right answer was often the one that looked most like the word. Somebody who knows no Zurich German and simply tapped the closest-looking option was right on 71 in 100 questions. Now the wrong answers look like the word too, and that guess does no better than chance.",
+      items: [
+        "A word that looks just like its German («dört», dort) is no longer asked here, because the question tests nothing. It stays in the cards and the grid.",
+        "After the warm-up, a guest is told their progress is only in this browser, and how an account takes it to every device.",
+      ],
+    },
     {
       date: "2026-12-01",
       tag: "feature",

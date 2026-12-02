@@ -1055,7 +1055,18 @@ export type VarietyPack = {
    * to a Standard German reader; a sentence they can half-guess proves nothing
    * and quietly tells them they do not need this.
    */
-  showcase?: { line: string };
+  showcase?: {
+    line: string;
+    /**
+     * What the line means, in the bridge language, and its words one by one.
+     * The chat is told both when a message uses them (`ground.ts`): the site's own example came back
+     * from `/en/chat` as "Do you also still verb?", a model reading «verbi»
+     * as a verb. A line the product shows as its proof must never be
+     * mistranslated by the product.
+     */
+    bridge?: string;
+    words?: readonly { target: string; bridge: string }[];
+  };
   /**
    * Words the check caught in live answers and the repair replaced, kept as
    * the home page's evidence that the check exists (`TrustSection`). Only
