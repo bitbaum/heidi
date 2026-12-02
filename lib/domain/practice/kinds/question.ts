@@ -94,10 +94,39 @@ export function glossesOverlap(a: string, b: string): boolean {
  * underneath — the German would print the answer. A word met in a sentence is
  * a word; a word met alone is a flashcard.
  *
- * Distractors are other words' glosses from the SAME group (verbs against
- * verbs), skipping any that could share an answer (`glossesOverlap`).
+ * Distractors are other words' glosses of the same kind, the ones that look
+ * most like the word first (see LOOK-ALIKES FIRST below), skipping any that
+ * could share an answer (`glossesOverlap`).
  */
-export function meaningItems(pack: VarietyPack): QuestionItem[] {
+/** How much a same-group gloss is preferred over an equally look-alike one from elsewhere. */
+const SAME_GROUP_BONUS = 0.1;
+/** How far the answer may out-resemble every wrong option before the question gives itself away. */
+const GIVEAWAY_MARGIN = 0.1;
+
+/**
+ * How much two words look alike, 0 to 1: shared letter pairs (Dice), with
+ * case, accents and umlauts folded. What a reader who knows no Zurich German
+ * goes by, and so what a fair set of options has to even out. Exported for
+ * the test that measures it.
+ */
+export function lookAlike(a: string, b: string): number {
+  const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+  const pairs = (s: string) => Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2));
+  const left = pairs(fold(a));
+  const right = pairs(fold(b));
+  if (left.length === 0 || right.length === 0) return 0;
+  let shared = 0;
+  for (const pair of left) {
+    const at = right.indexOf(pair);
+    if (at >= 0) {
+      shared++;
+      right.splice(at, 1);
+    }
+  }
+  return (2 * shared) / (left.length + pairs(fold(b)).length);
+}
+
+export function meaningItems(pack: VarietyPack, { giveaways = false }: { giveaways?: boolean } = {}): QuestionItem[] {
   const vocabulary = pack.vocabulary ?? [];
   /**
    * NOT THE GREETINGS. «Ade», «Tschüss» and «Uf Widerluege» are glossed with
@@ -116,7 +145,6 @@ export function meaningItems(pack: VarietyPack): QuestionItem[] {
   const items: QuestionItem[] = [];
   for (const [index, entry] of eligible.entries()) {
     const trap = entry.mistakenFor?.trim();
-    const group = eligible.filter((other) => other.group === entry.group && other !== entry);
     const chosen: string[] = trap ? [trap] : [];
 
     /**
@@ -134,20 +162,51 @@ export function meaningItems(pack: VarietyPack): QuestionItem[] {
      * answer; it is never offered as a wrong one.
      */
     const noun = (gloss: string) => /^\p{Lu}/u.test(gloss);
-    for (const sameKind of [true, false]) {
-      for (let step = 0; step < group.length && chosen.length < QUESTION_OPTIONS - 1; step++) {
-        const other: VocabularyEntry = group[(index * 5 + step) % group.length]!;
-        const gloss = other.bridge.trim();
-        if (sameKind && noun(gloss) !== noun(entry.bridge.trim())) continue;
-        if (gloss.includes(",")) continue;
-        if (glossesOverlap(gloss, entry.bridge)) continue;
-        if (chosen.some((c) => glossesOverlap(c, gloss))) continue;
-        chosen.push(gloss);
-      }
+    /**
+     * LOOK-ALIKES FIRST (owner, 2026-12-01: "vagina or Regierung, that's a
+     * bad question"). Most Zurich words look like their German meaning —
+     * «Regierig», Regierung — so a reader who knows no Zurich German picks
+     * the option that looks most like the word and is right. Measured on
+     * this pack before the change: such a solver (`lookAlike`, letter pairs)
+     * answered 71% of these questions, against 25% by chance. So the wrong
+     * answers are ranked by how much they look like the WORD — Regierung,
+     * Rechnung, Regel — and the one that resembles it is no longer the
+     * giveaway. Same kind of word only (a noun among verbs answers itself),
+     * the same group preferred, ties broken by a point that moves with the
+     * entry so neighbours in the list do not all get the same three.
+     *
+     * A gloss with a comma in it — «wohl, doch», «eben, genau» — is a word
+     * with several senses, and one of them may be the answer's. It can be an
+     * answer; it is never offered as a wrong one.
+     */
+    const target = entry.target.trim();
+    const pool = eligible
+      .filter((other) => other !== entry && noun(other.bridge.trim()) === noun(entry.bridge.trim()))
+      .map((other, i) => ({
+        gloss: other.bridge.trim(),
+        score: lookAlike(target, other.bridge.trim()) + (other.group === entry.group ? SAME_GROUP_BONUS : 0),
+        turn: (i + index * 7) % eligible.length,
+      }))
+      .sort((a, b) => b.score - a.score || a.turn - b.turn);
+    for (const { gloss } of pool) {
+      if (chosen.length >= QUESTION_OPTIONS - 1) break;
+      if (gloss.includes(",")) continue;
+      if (glossesOverlap(gloss, entry.bridge)) continue;
+      if (chosen.some((c) => glossesOverlap(c, gloss))) continue;
+      chosen.push(gloss);
     }
     if (chosen.length < QUESTION_OPTIONS - 1) continue;
+    /**
+     * NOT ASKED WHEN IT ASKS NOTHING. «dört» means «dort», «säge» «sagen»:
+     * when the answer looks like the word by a clear margin over every wrong
+     * option, the question is answered by its spelling, not by knowing Zurich
+     * German. Such a word is taught by the cards and the grid, and tested by
+     * which form is Zurich German; not here. `giveaways` keeps them, for
+     * the one caller that names its word itself (the reading shelf).
+     */
+    const answerLooks = lookAlike(target, entry.bridge.trim());
+    if (!giveaways && !trap && chosen.every((gloss) => answerLooks - lookAlike(target, gloss) > GIVEAWAY_MARGIN)) continue;
 
-    const target = entry.target.trim();
     const id = `meaning:${target.toLowerCase()}`;
     const inSentence = entry.example && saysWord(entry.example.target, target) ? entry.example.target : undefined;
 

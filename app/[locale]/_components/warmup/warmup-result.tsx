@@ -30,6 +30,7 @@ export function Result({
   onDecline,
   onAccept,
   kit,
+  keep,
 }: {
   record: WarmupRecord;
   sceneOf: ReturnType<typeof sceneLookup>;
@@ -44,6 +45,12 @@ export function Result({
    * where an earlier result is being read again, it is plain rows.
    */
   finish?: { href: string; label: string };
+  /**
+   * For a guest, the reason to make an account, at the moment there is
+   * something to keep: this result lives in this browser only. Absent when
+   * signed in, or when this deployment has no accounts.
+   */
+  keep?: { href: string; lead: string; label: string };
   onDecline: () => void;
   onAccept: () => void;
   /** What the hand-over to a situation is read from. */
@@ -109,6 +116,13 @@ export function Result({
             </button>
           </div>
         </EndingPart>
+      )}
+
+      {keep && (
+        <Link href={keep.href} prefetch={false} className="flex max-w-measure flex-col gap-1 border-l-2 border-accent pl-4 text-base leading-relaxed text-fg-secondary hover:text-fg-primary" data-warmup-keep>
+          <span className="min-w-0">{keep.lead}</span>
+          <span className="font-medium text-fg-primary underline underline-offset-4">{keep.label} →</span>
+        </Link>
       )}
 
       <div className="flex flex-wrap gap-x-6 gap-y-1">

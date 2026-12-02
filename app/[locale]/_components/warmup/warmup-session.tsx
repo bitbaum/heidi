@@ -41,6 +41,7 @@ export function WarmupSession({
   sessionHref,
   closeHref,
   kit,
+  keep,
 }: {
   items: readonly PracticeItem[];
   t: Dictionary["warmup"];
@@ -54,6 +55,8 @@ export function WarmupSession({
   closeHref: string;
   /** For the result's hand-over to a situation (`warmup-result.tsx`). */
   kit: SituationKit;
+  /** For a signed-out guest: the account that would keep this result. */
+  keep?: { href: string; lead: string; label: string };
 }) {
   const { situationsT, locale } = words;
   const ready = useStorageReady();
@@ -124,6 +127,7 @@ export function WarmupSession({
       onDecline={() => writeRecord.write({ ...record, dialect: "declined" })}
       onAccept={() => writeRecord.write({ ...record, dialect: "accepted" })}
       kit={kit}
+      keep={keep}
     />
   ) : null;
 
