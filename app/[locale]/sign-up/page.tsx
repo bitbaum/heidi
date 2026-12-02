@@ -64,6 +64,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
             {dict.auth.unavailable}
           </p>
         )}
+        {authStatus().ready && <p data-email-only className="mt-4 text-sm leading-relaxed text-fg-secondary">{dict.auth.emailOnly}</p>}
         {authStatus().ready && <SyncInformed line={dict.profile.sync.signIn} />}
       </div>
     </Shell>

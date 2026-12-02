@@ -24,7 +24,7 @@ export function RecordControl({ t, take }: { t: T; take: TakeState }) {
              word length in all seven languages. */
           className="flex h-24 w-24 items-center justify-center rounded-full bg-accent px-2 text-center text-base font-semibold leading-tight text-on-accent transition-opacity disabled:bg-surface-sunk disabled:text-fg-muted"
         >
-          {busy ? "…" : recorder.state === "done" || recorder.state === "error" ? t.again : t.record}
+          {busy ? t.recordWait : recorder.state === "done" || recorder.state === "error" ? t.again : t.record}
         </button>
       )}
 

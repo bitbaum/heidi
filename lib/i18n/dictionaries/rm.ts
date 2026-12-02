@@ -989,6 +989,8 @@ export const rm: Dictionary = {
     account: "Conto",
     portalTitle: "Mes intschess",
     signedInAs: "Annunzià sco",
+    nameAsk: "Co duai Heidi t’ numnar? (facultativ)",
+    nameSave: "Memorisar",
     manage: "Administrar",
     manageHint: "Cifras, dumondas e tgi che gida ad administrar",
     notSignedInBody:
@@ -997,6 +999,7 @@ export const rm: Dictionary = {
     whyBody:
       "In conto tar Heidi dovra mo ina adressa d'e-mail ed in pled-clav u ina passkey — nagin num vair e nagin auter product.",
     whyShared: "Tgi che ha gia in conto OrangeCat, s'annunzia cun in clic.",
+    emailOnly: "L’annunzia cun e-mail funcziunescha era senza OrangeCat: ti na dovras nagin conto OrangeCat.",
     gainsTitle: "Tge che in conto ta dat",
     gains: ["Tes discurs restan memorisads, e ti pos als avrir pli tard.", "Tes progress ta accumpognan sin mintga apparat: telefon, laptop, tablet.", "Sche ti vuls, ina memoria la saira, maximalmain mintga segund di, e mo sch'insatge spetga propi.", "In attestat per mintga situaziun che ti domineschas, cun ina colliaziun che ti pos dar vinavant."],
     unavailable: "L'annunzia n'è anc betg configurada sin questa installaziun.",
@@ -1675,7 +1678,7 @@ export const rm: Dictionary = {
     },
     sync: {
       signIn: "Cun in conto vegnan tes progress e tes profil memorisads tar nus, per ch’els sajan sin mintga apparat. En tes sectur pos ti cun in clic tegnair tut mo sin quest apparat.",
-      withAccount: "Tes progress e tes profil vegnan memorisads cun tes conto, per ch’els sajan sin mintga apparat: stadi dals exercizis, seria, pleds memorisads, situaziuns e profil.",
+      withAccount: "Tes progress e tes profil vegnan memorisads cun tes conto, per ch’els sajan sin mintga apparat: stadi dals exercizis, seria, pleds memorisads, situaziuns e profil. «Tegnair mo sin quest apparat» stizza la copia sin noss server; lura ha mo quest apparat anc il stadi.",
       ask: "Duain tes progress e tes profil vegnir memorisads cun tes conto, per ch’els sajan sin mintga apparat? Quai èn il stadi dals exercizis, la seria, ils pleds memorisads, las situaziuns ed il profil.",
       keepHere: "Tegnair mo sin quest apparat",
       ok: "En urden",
@@ -2397,6 +2400,7 @@ export const rm: Dictionary = {
     taskNext: "In'autra incumbensa",
     taskPick: "Prender in'incumbensa",
     taskFree: "Discurrer libramain",
+    recordWait: "In mument",
     meaningCheck: "Èsi arrivà?",
     meaningYes: "Arrivà.",
     meaningPartly: "Arrivà per part.",

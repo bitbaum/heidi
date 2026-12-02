@@ -972,6 +972,8 @@ export const en: Dictionary = {
     account: "Account",
     portalTitle: "My space",
     signedInAs: "Signed in as",
+    nameAsk: "What should Heidi call you? (optional)",
+    nameSave: "Save",
     manage: "Manage",
     manageHint: "Numbers, requests and who helps run it",
     notSignedInBody:
@@ -980,6 +982,7 @@ export const en: Dictionary = {
     whyBody:
       "A Heidi account needs only an email address and a password, or a passkey — no real name and no other product.",
     whyShared: "If you already have OrangeCat, one click signs you in.",
+    emailOnly: "Signing up with email works on its own: you do not need an OrangeCat account.",
     gainsTitle: "What an account gives you",
     gains: ["Your conversations are kept, and you can open them again later.", "Your progress comes with you to every device: phone, laptop, tablet.", "If you want, a reminder in the evening, at most every other day, and only when something is really waiting.", "A certificate for every situation you master, with a link you can pass on."],
     unavailable: "Signing in is not configured on this deployment yet.",
@@ -1654,7 +1657,7 @@ export const en: Dictionary = {
     },
     sync: {
       signIn: "With an account, your progress and your profile are saved with us so they are there on every device. On your page, one tap keeps everything on this device only.",
-      withAccount: "Your progress and your profile are saved with your account so they are there on every device: practice record, streak, saved words, situations and profile.",
+      withAccount: "Your progress and your profile are saved with your account so they are there on every device: practice record, streak, saved words, situations and profile. “Keep on this device only” deletes the copy on our server; only this device then keeps it.",
       ask: "Should your progress and your profile be saved with your account so they are there on every device? That is your practice record, streak, saved words, situations and profile.",
       keepHere: "Keep on this device only",
       ok: "All right",
@@ -2378,6 +2381,7 @@ export const en: Dictionary = {
     taskNext: "Another task",
     taskPick: "Take a task",
     taskFree: "Speak freely",
+    recordWait: "One moment",
     meaningCheck: "Did it get across?",
     meaningYes: "It got across.",
     meaningPartly: "Partly got across.",

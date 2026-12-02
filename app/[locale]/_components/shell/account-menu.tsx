@@ -4,6 +4,7 @@ import { useCallback, useId, useRef, useState } from "react";
 import Link from "next/link";
 
 import { useDismiss } from "../shared/use-dismiss";
+import { NamePrompt } from "./name-prompt";
 import { ThemeRow } from "./theme-control";
 
 /**
@@ -55,7 +56,7 @@ export function AccountMenu({
   email?: string | null;
   image?: string | null;
   items: ReadonlyArray<{ key: string; href: string; label: string; description?: string }>;
-  t: { account: string; signedInAs: string };
+  t: { account: string; signedInAs: string; nameAsk: string; nameSave: string };
   /** Appearance wording, from `settings.theme` — the same strings the settings page uses. */
   themeT: { label: string; system: string; light: string; dark: string };
   signOutSlot: React.ReactNode;
@@ -133,6 +134,8 @@ export function AccountMenu({
                 the email, and printing it twice is noise. */}
             {email && email !== label && <p className="truncate text-xs text-fg-muted">{email}</p>}
           </div>
+
+          {!name?.trim() && <NamePrompt t={{ ask: t.nameAsk, save: t.nameSave }} />}
 
           <ul>
             {items.map((item) => (

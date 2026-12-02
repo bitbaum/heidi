@@ -99,6 +99,16 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary">
   return { lines: [...fresh, ...topLines].slice(0, MAX_LINES), words };
 }
 
+/**
+ * Whether the material holds exactly this phrase: a line (or a stretch of the
+ * showcase) whose words are the phrase's words, no more and no fewer. Then the
+ * meaning of the whole is established, not pieced together from its words.
+ */
+export function knownWhole(found: { lines: readonly Line[] }, phrase: string): boolean {
+  const asked = wordsOf(phrase).join(" ");
+  return asked !== "" && found.lines.some((line) => wordsOf(line.target).join(" ") === asked);
+}
+
 /** The same, as the paragraph the model reads. Empty when the material says nothing. */
 export function groundingNote(found: { lines: Line[]; words: Line[] }, bridgeName: string, answerIn?: string): string {
   if (found.lines.length === 0 && found.words.length === 0) return "";

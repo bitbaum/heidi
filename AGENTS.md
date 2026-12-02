@@ -1,4 +1,24 @@
 
+# Heidi — agent guide
+
+Heidi helps an adult who has German understand the Zurich German spoken around them. Product in `HEIDI.md`; this file is how to work in the repo.
+
+## Stack
+
+Next.js 16 (App Router, `app/[locale]/…`, seven locales) on React 19 and TypeScript 6; Tailwind 4; Postgres through Drizzle (`drizzle/`, `pnpm run db:generate`), PGlite in tests; accounts with better-auth through `@bitbaum/accountkit`; model calls through `@bitbaum/ai-kit`. Package manager `pnpm@11.25.0`. Tests are Node's own runner (`node --test`), no Jest or Vitest.
+
+## Commands
+
+| | |
+|---|---|
+| `pnpm run dev` | `next dev` |
+| `pnpm run verify` | type-check, lint, `check:file-inputs`, then the tests: what the forge's merge check runs |
+| `pnpm run test` | the unit tests: `app/**/*.test.ts` and `lib/**/*.test.ts`, one file at a time |
+| `pnpm run type-check` / `pnpm run lint` | `tsc --noEmit` / `eslint .` |
+| `pnpm run build` | media check, then `next build` |
+
+`verify` runs no browser. The browser checks (`audit:responsive`, `audit:overlays`, `audit:speaking`, `audit:language`) are run by hand, below.
+
 # Merge → live
 
 <!-- fleet:rules:begin — generated from bitbaum/fleet templates/agent-rules.md; edit it there, not here -->
@@ -51,8 +71,8 @@ How a change goes live (verified 2026-11-25 via the Gitea API): GitHub Actions
 is off for the bitbaum org since 2026-11-15, so `.github/workflows/*` do not run.
 The forge on git.orangecat.ch does their work, from `bitbaum/forge-ops`:
 
-1. Open a non-draft pull request on GitHub. Gitea's copy of this repo pulls it
-   within 10 minutes.
+1. Open a non-draft pull request on GitHub. Gitea's copy of this repo mirrors
+   refs only (branches and tags); it does not pull GitHub pull requests.
 2. The merge bridge (`merge-bridge.yml`, at :05/:25/:45) runs `pnpm run verify`
    on the pull request's merge ref. heidi is a `light` repo in `tiers.conf`, so
    the Nürnberg runner may check it; the result is the `forge/verify` status.
@@ -125,8 +145,9 @@ LOCALES=de,fr,ru WIDTHS=320 pnpm run audit:responsive   # narrow it down
 
 It measures elements rather than the document (the backstop hides the document
 symptom), and it OPENS the header's dropdowns, because measuring a page at
-rest is what let the fourth one through. CI runs it against the built site on
-every pull request.
+rest is what let the fourth one through. Nothing runs it for you: `verify` and the
+forge's merge check start no browser, so run it yourself before you open a pull
+request that touches layout.
 
 It also lays out every word and fails on one drawn across two lines
 (`findBrokenWords` from `@bitbaum/chatkit/audit`): nothing overflows, nothing

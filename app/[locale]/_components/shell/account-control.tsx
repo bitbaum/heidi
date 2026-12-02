@@ -63,7 +63,7 @@ export async function AccountControl({
       name={session.user?.name}
       email={session.user?.email}
       image={session.user?.image}
-      t={{ account: dict.auth.account, signedInAs: dict.auth.signedInAs }}
+      t={{ account: dict.auth.account, signedInAs: dict.auth.signedInAs, nameAsk: dict.auth.nameAsk, nameSave: dict.auth.nameSave }}
       themeT={dict.settings.theme}
       items={[
         ...accountMenu().map((entry) => ({

@@ -1052,6 +1052,8 @@ export const de = {
     account: "Konto",
     portalTitle: "Mein Bereich",
     signedInAs: "Angemeldet als",
+    nameAsk: "Wie soll Heidi dich nennen? (freiwillig)",
+    nameSave: "Speichern",
     manage: "Verwalten",
     manageHint: "Zahlen, Anfragen und wer mitverwaltet",
     notSignedInBody:
@@ -1060,6 +1062,7 @@ export const de = {
     whyBody:
       "Ein Konto bei Heidi braucht nur eine E-Mail-Adresse und ein Passwort oder einen Passkey — keinen echten Namen und kein anderes Produkt.",
     whyShared: "Wer schon ein OrangeCat-Konto hat, meldet sich mit einem Klick an.",
+    emailOnly: "Die Anmeldung per E-Mail funktioniert für sich allein: du brauchst kein OrangeCat-Konto.",
     gainsTitle: "Was du mit einem Konto bekommst",
     gains: ["Deine Gespräche bleiben gespeichert und du kannst sie später wieder öffnen.", "Dein Fortschritt kommt auf jedes Gerät mit: Handy, Laptop, Tablet.", "Wenn du willst, eine Erinnerung am Abend, höchstens jeden zweiten Tag, und nur, wenn wirklich etwas wartet.", "Ein Nachweis für jede Situation, die du beherrschst, mit einem Link, den du weitergeben kannst."],
     unavailable: "Die Anmeldung ist auf dieser Installation noch nicht eingerichtet.",
@@ -1792,7 +1795,7 @@ export const de = {
     },
     sync: {
       signIn: "Mit einem Konto werden dein Fortschritt und dein Profil bei uns gespeichert, damit sie auf jedem Gerät da sind. In deinem Bereich kannst du mit einem Tipp alles nur auf diesem Gerät behalten.",
-      withAccount: "Dein Fortschritt und dein Profil werden mit deinem Konto gespeichert, damit sie auf jedem Gerät da sind: Übungsstand, Serie, gemerkte Wörter, Situationen und Profil.",
+      withAccount: "Dein Fortschritt und dein Profil werden mit deinem Konto gespeichert, damit sie auf jedem Gerät da sind: Übungsstand, Serie, gemerkte Wörter, Situationen und Profil. «Nur auf diesem Gerät behalten» löscht die Kopie auf unserem Server; dann hat nur noch dieses Gerät sie.",
       ask: "Sollen dein Fortschritt und dein Profil mit deinem Konto gespeichert werden, damit sie auf jedem Gerät da sind? Das sind Übungsstand, Serie, gemerkte Wörter, Situationen und Profil.",
       keepHere: "Nur auf diesem Gerät behalten",
       ok: "In Ordnung",
@@ -2575,6 +2578,7 @@ export const de = {
     taskNext: "Andere Aufgabe",
     taskPick: "Eine Aufgabe nehmen",
     taskFree: "Frei sprechen",
+    recordWait: "Einen Moment",
     meaningCheck: "Ist es angekommen?",
     meaningYes: "Angekommen.",
     meaningPartly: "Teilweise angekommen.",
