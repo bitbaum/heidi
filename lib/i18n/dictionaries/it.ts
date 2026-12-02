@@ -973,6 +973,8 @@ export const it: Dictionary = {
     account: "Account",
     portalTitle: "Il mio spazio",
     signedInAs: "Connesso come",
+    nameAsk: "Come deve chiamarti Heidi? (facoltativo)",
+    nameSave: "Salva",
     manage: "Gestisci",
     manageHint: "Numeri, richieste e chi aiuta a gestire",
     notSignedInBody:
@@ -981,6 +983,7 @@ export const it: Dictionary = {
     whyBody:
       "Un account Heidi richiede solo un indirizzo e-mail e una password, o una passkey — nessun vero nome e nessun altro prodotto.",
     whyShared: "Se hai già OrangeCat, ti basta un clic per accedere.",
+    emailOnly: "La registrazione con e-mail funziona da sola: non serve un account OrangeCat.",
     gainsTitle: "Cosa ti dà un account",
     gains: ["Le tue conversazioni restano salvate e puoi riaprirle più tardi.", "I tuoi progressi ti seguono su ogni dispositivo: telefono, portatile, tablet.", "Se vuoi, un promemoria la sera, al massimo un giorno sì e uno no, e solo quando qualcosa ti aspetta davvero.", "Un attestato per ogni situazione che padroneggi, con un link che puoi condividere."],
     unavailable: "L'accesso non è ancora configurato su questa installazione.",
@@ -1659,7 +1662,7 @@ export const it: Dictionary = {
     },
     sync: {
       signIn: "Con un account, i tuoi progressi e il tuo profilo vengono salvati da noi, così li ritrovi su ogni dispositivo. Nella tua area basta un tocco per tenere tutto solo su questo dispositivo.",
-      withAccount: "I tuoi progressi e il tuo profilo vengono salvati con il tuo account, così li ritrovi su ogni dispositivo: stato degli esercizi, serie, parole salvate, situazioni e profilo.",
+      withAccount: "I tuoi progressi e il tuo profilo vengono salvati con il tuo account, così li ritrovi su ogni dispositivo: stato degli esercizi, serie, parole salvate, situazioni e profilo. «Tieni solo su questo dispositivo» elimina la copia sul nostro server; poi solo questo dispositivo la conserva.",
       ask: "Vuoi che i tuoi progressi e il tuo profilo vengano salvati con il tuo account, così li ritrovi su ogni dispositivo? Si tratta di stato degli esercizi, serie, parole salvate, situazioni e profilo.",
       keepHere: "Tieni solo su questo dispositivo",
       ok: "Va bene",
@@ -2381,6 +2384,7 @@ export const it: Dictionary = {
     taskNext: "Un altro compito",
     taskPick: "Prendere un compito",
     taskFree: "Parlare liberamente",
+    recordWait: "Un attimo",
     meaningCheck: "È arrivato?",
     meaningYes: "È arrivato.",
     meaningPartly: "È arrivato in parte.",

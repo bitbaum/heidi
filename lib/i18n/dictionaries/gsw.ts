@@ -573,6 +573,8 @@ export const gsw: Dictionary = {
     account: "Konto",
     portalTitle: "Min Bereich",
     signedInAs: "Aagmäldet als",
+    nameAsk: "Wie söll Heidi dich nänne? (fräiwillig)",
+    nameSave: "Speichere",
     manage: "Verwalte",
     manageHint: "Zahle, Aafrage und wer mitverwaltet",
     notSignedInBody:
@@ -581,6 +583,7 @@ export const gsw: Dictionary = {
     whyBody:
       "Es Konto bi de Heidi bruucht nume e E-Mail-Adrässe und es Passwort oder en Passkey — kei richtige Name und kes anders Produkt.",
     whyShared: "Wär scho es OrangeCat-Konto hät, meldet sich mit eim Klick aa.",
+    emailOnly: "D Aamäldig per E-Mail gaat au ohni OrangeCat: du bruchsch kes OrangeCat-Konto.",
     gainsTitle: "Was dir es Konto bringt",
     gains: ["Dini Gspräch bliibed gspicheret, und du chasch sie spöter wider uftue.", "Din Fortschritt chunnt uf jedes Grät mit: Handy, Laptop, Tablet.", "Wänn du wotsch, e Erinnerig am Abig, höchschtens jede zweite Tag, und nur, wänn würkli öppis wartet.", "En Nachwiis für jedi Situation, wo du chasch, mit emene Link, wo du chasch wiitergää."],
     unavailable: "D Aamäldig isch uf dere Installation na nöd iigrichtet.",
@@ -1679,7 +1682,7 @@ export const gsw: Dictionary = {
     },
     sync: {
       signIn: "Mit emene Konto werded din Fortschritt und dis Profil bi eus gspeicheret, damit si uf jedem Grät da sind. I dim Bereich chasch du mit eim Tipp alles nur uf dem Grät bhalte.",
-      withAccount: "Din Fortschritt und dis Profil werded mit dim Konto gspeicheret, damit si uf jedem Grät da sind: Üebigsstand, Serie, gmerkti Wörter, Situatione und Profil.",
+      withAccount: "Din Fortschritt und dis Profil werded mit dim Konto gspeicheret, damit si uf jedem Grät da sind: Üebigsstand, Serie, gmerkti Wörter, Situatione und Profil. «Nur uf dem Grät bhalte» lösched d Kopie uf unsrem Server; dänn hät nur na dä Grät si.",
       ask: "Sölled din Fortschritt und dis Profil mit dim Konto gspeicheret werde, damit si uf jedem Grät da sind? Das sind Üebigsstand, Serie, gmerkti Wörter, Situatione und Profil.",
       keepHere: "Nur uf dem Grät bhalte",
       ok: "Isch guet",
@@ -2401,6 +2404,7 @@ export const gsw: Dictionary = {
     taskNext: "Anderi Uufgab",
     taskPick: "E Uufgab näh",
     taskFree: "Frei rede",
+    recordWait: "Es Momänt",
     meaningCheck: "Isch es aacho?",
     meaningYes: "Aacho.",
     meaningPartly: "Teilwiis aacho.",

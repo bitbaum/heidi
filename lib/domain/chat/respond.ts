@@ -16,7 +16,8 @@ import { modelChain } from "../model/chain.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown } from "../model/cooldown.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
-import { grounding, groundingNote } from "../../variety/ground.ts";
+import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
+import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
 import { SCENES } from "../../situations/display.ts";
 import { polishLine, repairLine } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
@@ -367,14 +368,24 @@ export async function respondInThread(args: {
       ? followUpSource(args.messages, chosen === "talk")
       : null;
   const redo = followUp && followUp.kind !== "move" && redoSource ? { followUp, source: redoSource } : null;
-  const intent = redo ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
+  /**
+   * «Was heisst Chunnsch au no verbi?» when Heidi's material holds that exact
+   * phrase: a translation of the phrase, whichever pill was on (`ask-meaning.ts`).
+   * In Talk the model answered about the QUESTION instead ("It means «What
+   * does … mean?»", live 2026-12-02). Only for a phrase known whole; any other
+   * «what does X mean» stays a conversation.
+   */
+  const groundLines = args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES;
+  const phrase = !followUp && !redo ? askedPhrase(latestBody) : null;
+  const knownPhrase = phrase && knownWhole(grounding(phrase, VARIETY, groundLines), phrase) ? phrase : null;
+  const intent = redo || knownPhrase ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
   const into = redo?.followUp.kind === "retarget" ? redo.followUp.into : "variety";
   const axis = redo?.followUp.kind === "retarget" || redo?.followUp.kind === "axis" ? redo.followUp.axis : undefined;
   const bridge = VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0];
   /** The previous text carried somewhere other than the variety: no dialect line to gate. */
   const elsewhere = redo && into !== "variety" ? intoName(into, { variety: VARIETY.name, bridge: bridge?.name ?? VARIETY.name }) : null;
   // What the turn is about: the text itself, never the instruction about it.
-  const asked = redo ? redo.source : latestBody;
+  const asked = redo ? redo.source : (knownPhrase ?? latestBody);
 
   /**
    * `heidiTurn` wraps the model call, so the vision refusal surfaces from in
@@ -386,7 +397,7 @@ export async function respondInThread(args: {
    * genuinely died must not be reported to a learner as "bring your own key".
    */
   const explainIn = EXPLANATION_LANGUAGE[args.locale];
-  const known = groundingNote(grounding(asked, VARIETY, args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", EXPLANATION_LANGUAGE[args.locale]);
+  const known = groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", EXPLANATION_LANGUAGE[args.locale]);
   const explainInVariety = VARIETY.tag.split("-")[0] === args.locale;
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
@@ -400,7 +411,8 @@ export async function respondInThread(args: {
   // reads the pack's own forms (`variety/detect.ts`); "consistent" or "area"
   // means the taught variety, so the job is to explain it.
   const reading = intent === "translate" ? readDialect(asked, VARIETY).verdict : null;
-  const isVariety = reading === "consistent" || reading === "area";
+  // A phrase the material holds IS the variety, whatever the detector makes of three words.
+  const isVariety = knownPhrase !== null || reading === "consistent" || reading === "area";
   const translating =
     intent !== "translate"
       ? ""
@@ -426,7 +438,7 @@ export async function respondInThread(args: {
    * model per minute.
    */
   const turnMessages = translating
-    ? asTextToTranslate(args.messages, VARIETY.name, redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : undefined)
+    ? asTextToTranslate(args.messages, VARIETY.name, redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
     : args.messages;
 
   const ask = (extra: string, onText?: (soFar: string) => void) =>
@@ -560,7 +572,23 @@ export async function respondInThread(args: {
     const whole = into === "bridge" ? repairBridge(said, VARIETY) : said;
     return { ...stamped, mode: "understand" as const, text: whole, dialect: "", dialectClean: true, dialectFlags: [], glosses: [], suggestions: [] };
   };
-  let answer = parse(turn.raw, turn.model);
+  /**
+   * An answer that cannot be read (broken JSON, a loop, nothing to show) used
+   * to fail the whole turn: «Heidi could not answer that just now», two of nine
+   * tries on one short question (live, 2026-12-02), with the first model's
+   * reply simply dropped. Nothing has been shown yet, so ask once more before
+   * giving up; a second unreadable answer is still a failure.
+   */
+  let answer: Answer;
+  try {
+    answer = parse(turn.raw, turn.model);
+  } catch (unreadable) {
+    if (args.signal?.aborted) throw unreadable;
+    const again = await ask("");
+    if (again.status !== "responded") throw unreadable;
+    turn = again;
+    answer = parse(again.raw, again.model);
+  }
 
   /**
    * One second chance. A refused line used to reach the reader marked but
@@ -569,6 +597,8 @@ export async function respondInThread(args: {
    * cleaner of the two answers is kept. Once, not in a loop: the free tier is
    * rationed, and whatever still fails stays visibly marked.
    */
+  // A small model opens with the wrapper («It means “What does … mean?”») before the translation.
+  if (knownPhrase) answer = withoutWrapperEcho(answer);
   const problems = gateProblems(answer);
   let retried = false;
   // Repair first: when the pack's one-word forms make the line clean, a

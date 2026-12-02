@@ -10,8 +10,8 @@ import { acceptSyncDefault, keepSyncOff, turnSyncOff, turnSyncOn } from "../sync
 import { SyncStatusNote } from "./sync-status-note";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 hover:text-accent disabled:opacity-60";
-const OUTLINE =
-  "inline-flex min-h-12 items-center justify-center rounded-control border border-border-strong px-4 text-center font-medium text-fg-primary transition-colors hover:bg-surface-raised disabled:opacity-60";
+const PRIMARY =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-5 text-center text-sm font-semibold text-on-action transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto";
 
 /**
  * Where the learner's progress and profile are kept, in one line, with the
@@ -69,14 +69,16 @@ export function SyncLine({ t, signedIn, signUpHref }: { t: Dictionary["profile"]
     return (
       <div data-sync-notice className="rounded-control border border-border-strong p-4">
         <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-primary">{stance === "told" ? t.withAccount : t.ask}</p>
-        {/* One column on a phone: side by side, inside the profile card, each
-            button had some 130px and «Nur auf diesem Gerät behalten» stood four
-            lines tall beside a one-word neighbour. */}
-        <div className="mt-3 grid grid-cols-safe gap-2 sm:grid-cols-2">
-          <button type="button" disabled={state === "busy"} onClick={stance === "told" ? acceptSyncDefault : turnSyncOn} className={OUTLINE}>
+        {/* ONE primary button: the safe default, which keeps the copy and
+            changes nothing. «Keep on this device only» deletes the server's
+            copy (`turnSyncOff`), so it is the quiet choice, and the sentence
+            above says so. A column, never side by side: at 360px the long
+            label stood four lines tall beside a one-word neighbour. */}
+        <div className="mt-3 flex flex-col items-start gap-1">
+          <button type="button" disabled={state === "busy"} onClick={stance === "told" ? acceptSyncDefault : turnSyncOn} className={PRIMARY}>
             {stance === "told" ? t.ok : t.turnOn}
           </button>
-          <button type="button" disabled={state === "busy"} onClick={stance === "told" ? () => void off() : keepSyncOff} className={OUTLINE}>
+          <button type="button" disabled={state === "busy"} onClick={stance === "told" ? () => void off() : keepSyncOff} className={QUIET}>
             {t.keepHere}
           </button>
         </div>

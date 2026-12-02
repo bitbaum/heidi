@@ -973,6 +973,8 @@ export const fr: Dictionary = {
     account: "Compte",
     portalTitle: "Mon espace",
     signedInAs: "Connecté en tant que",
+    nameAsk: "Comment Heidi doit-elle t’appeler ? (facultatif)",
+    nameSave: "Enregistrer",
     manage: "Gérer",
     manageHint: "Chiffres, demandes et qui aide à gérer",
     notSignedInBody:
@@ -981,6 +983,7 @@ export const fr: Dictionary = {
     whyBody:
       "Un compte Heidi ne demande qu'une adresse e-mail et un mot de passe, ou une clé d'accès — ni vrai nom, ni autre produit.",
     whyShared: "Si tu as déjà OrangeCat, un clic suffit pour te connecter.",
+    emailOnly: "L’inscription par e-mail suffit : tu n’as pas besoin de compte OrangeCat.",
     gainsTitle: "Ce qu'un compte t'apporte",
     gains: ["Tes conversations sont gardées, et tu peux les rouvrir plus tard.", "Ta progression te suit sur chaque appareil : téléphone, ordinateur, tablette.", "Si tu veux, un rappel le soir, au plus un jour sur deux, et seulement quand quelque chose t'attend vraiment.", "Une attestation pour chaque situation que tu maîtrises, avec un lien que tu peux partager."],
     unavailable: "La connexion n'est pas encore configurée sur cette installation.",
@@ -1659,7 +1662,7 @@ export const fr: Dictionary = {
     },
     sync: {
       signIn: "Avec un compte, tes progrès et ton profil sont enregistrés chez nous pour être là sur chaque appareil. Dans ton espace, un seul geste suffit pour tout garder uniquement sur cet appareil.",
-      withAccount: "Tes progrès et ton profil sont enregistrés avec ton compte pour être là sur chaque appareil : état des exercices, série, mots gardés, situations et profil.",
+      withAccount: "Tes progrès et ton profil sont enregistrés avec ton compte pour être là sur chaque appareil : état des exercices, série, mots gardés, situations et profil. « Garder uniquement sur cet appareil » supprime la copie sur notre serveur ; seul cet appareil la garde alors.",
       ask: "Tes progrès et ton profil doivent-ils être enregistrés avec ton compte pour être là sur chaque appareil ? Il s’agit de l’état des exercices, de la série, des mots gardés, des situations et du profil.",
       keepHere: "Garder uniquement sur cet appareil",
       ok: "D’accord",
@@ -2381,6 +2384,7 @@ export const fr: Dictionary = {
     taskNext: "Autre tâche",
     taskPick: "Prendre une tâche",
     taskFree: "Parler librement",
+    recordWait: "Un instant",
     meaningCheck: "Est-ce bien passé ?",
     meaningYes: "C’est passé.",
     meaningPartly: "C’est passé en partie.",
