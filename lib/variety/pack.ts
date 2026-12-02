@@ -1069,7 +1069,7 @@ export type VarietyPack = {
     /**
      * Shorter stretches of the line people ask about on their own, each with
      * its meaning: «Was heisst Chunnsch au no verbi?» is not the whole line,
-     * and Qwen3.8-27B answered it "Are you still coming?" and "coming by
+     * and a model answered it "Are you still coming?" and "coming by
      * again" (2026-12-02), dropping «au». Known when the message contains
      * every word of the stretch.
      */

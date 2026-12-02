@@ -57,7 +57,7 @@ test("«au» is «too», «no» is «still», «verbi» is «by»: the whole phr
 });
 
 /**
- * Every model path gets that note. The chain (Qwen3.8-27B, GPT-OSS-20B, the
+ * Every model path gets that note. The chain (every named model, the
  * free fallbacks, a brought key, the pass model) is walked by ai-kit with ONE
  * `system` string, built once in `respond.ts`; no link has a prompt of its
  * own. What can go wrong is a branch of that string without the note, so the
