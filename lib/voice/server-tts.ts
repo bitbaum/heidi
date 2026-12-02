@@ -21,6 +21,18 @@
  * when a second product needs one, it moves to @bitbaum/ai-kit
  * ("extract before the second copy").
  */
+import { checkSpend, emitUsage, recordSpend, spendApp, usageEventFor, type Link, type SpendLedger } from "@bitbaum/ai-kit";
+
+/**
+ * EVERY GEMINI TTS CALL IS A PAID CALL. It bills per call on GEMINI_API_KEY,
+ * and this file once skipped the fleet's rules entirely. So the same ones
+ * that gate paid chat gate it: `AI_PAID_DISABLED=0` and `HEIDI_AI_PAID_OK=1`
+ * (kill switch on when unset), then Heidi's and the fleet's daily paid caps
+ * (`HEIDI_DAILY_PAID_CALLS`, `_INPUT_TOKENS`, `_OUTPUT_TOKENS`), all
+ * `@bitbaum/ai-kit`'s `checkSpend`. A call made is counted and logged the way
+ * a chat call is. A refused call is never fetched; the page then speaks with
+ * the browser's own voice.
+ */
 export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta";
@@ -28,8 +40,24 @@ export const VOICE = "Kore";
 const SAMPLE_RATE = 24_000;
 const TIMEOUT_MS = 20_000;
 
-export function serverVoiceConfigured(env: Record<string, string | undefined> = process.env): boolean {
-  return Boolean(env.GEMINI_API_KEY?.trim());
+type Env = Record<string, string | undefined>;
+const APP = "heidi";
+const TTS_LINK: Link = {
+  provider: {
+    id: "gemini-tts",
+    baseUrl: BASE,
+    keyEnv: "GEMINI_API_KEY",
+    models: [],
+    dailyTokens: 0,
+    paid: true,
+    envPrefix: "HEIDI",
+  },
+  model: "gemini-tts",
+};
+
+/** Whether a key is set AND the paid rules let a paid call through at all (caps aside). */
+export function serverVoiceConfigured(env: Env = process.env): boolean {
+  return Boolean(env.GEMINI_API_KEY?.trim()) && checkSpend(TTS_LINK, spendApp(TTS_LINK, APP, env), env).ok;
 }
 
 type Leg = { name: string; url: string; body: (text: string) => unknown; audio: (json: unknown) => Audio | null };
@@ -77,12 +105,39 @@ const LEGS: readonly Leg[] = [
 /** WAV bytes for the text, or null when no route answered with audio. */
 export async function synthesize(
   text: string,
-  options: { env?: Record<string, string | undefined>; fetch?: Fetch } = {},
+  options: { env?: Env; fetch?: Fetch; ledger?: SpendLedger } = {},
 ): Promise<Uint8Array | null> {
   const env = options.env ?? process.env;
   const key = env.GEMINI_API_KEY?.trim();
   if (!key) return null;
-  const doFetch = options.fetch ?? ((input, init) => fetch(input, init));
+  const app = spendApp(TTS_LINK, APP, env);
+  const verdict = checkSpend(TTS_LINK, app, env, { estimateIn: Math.ceil(text.length / 4), ledger: options.ledger });
+  if (!verdict.ok) {
+    emitUsage(usageEventFor(TTS_LINK, app, true, { outcome: "refused", reason: verdict.reason, feature: "read-aloud" }), env);
+    return null;
+  }
+  const started = Date.now();
+  const inputTokens = Math.ceil(text.length / 4);
+  // Counted when the call is made, not when audio comes back: a route that
+  // answered with nothing may still have billed.
+  recordSpend(verdict.scopes, { calls: 1, inputTokens }, { ledger: options.ledger });
+  const wav = await callRoutes(text, key, options.fetch);
+  emitUsage(
+    usageEventFor(TTS_LINK, app, true, {
+      outcome: wav ? "served" : "failed",
+      feature: "read-aloud",
+      inputTokens,
+      // About 25 audio tokens a second; 24 kHz 16-bit mono is 48,000 bytes a second.
+      outputTokens: wav ? Math.round(wav.length / 1920) : 0,
+      ms: Date.now() - started,
+    }),
+    env,
+  );
+  return wav;
+}
+
+async function callRoutes(text: string, key: string, fetchImpl?: Fetch): Promise<Uint8Array | null> {
+  const doFetch = fetchImpl ?? ((input, init) => fetch(input, init));
   for (const leg of LEGS) {
     try {
       const res = await doFetch(leg.url, {
