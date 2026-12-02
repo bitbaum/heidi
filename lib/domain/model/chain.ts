@@ -38,15 +38,47 @@ export type ModelChain = {
  * `pass` puts the model a pass buys in front of the free chain
  * (`pass-model.ts`); it changes nothing for somebody with their own key.
  */
-/** The chain for one turn without a brought key: the pass model first for a pass holder, the free chain for everybody. */
-export function chainFor(pass: boolean, env: Env = process.env): Link[] {
-  const free = usableChain(freeChain("HEIDI"), env);
-  // The paid fallback sits after the named free models and before the weak
-  // routed one: a capped paid answer beats a wrong free one (`fallbackLinks`).
+/**
+ * THE PASS ROUTE: the free chain's own providers, read through the pass's own
+ * names, so a pass holder's turns can leave the shared free pool without a
+ * release. With none of these set it IS the free chain, link for link.
+ *
+ *   HEIDI_PASS_GROQ_API_KEY     a Groq key used only for pass holders' chat, for
+ *                               the day that key is a paid one. Unset: the
+ *                               shared GROQ_API_KEY. Set, the link is `groq-pass`,
+ *                               so its rate-limit bookkeeping is not shared with
+ *                               the free key's.
+ *   HEIDI_PASS_GROQ_MODELS      the models for that route, in order (same shape
+ *                               as `HEIDI_GROQ_MODELS`). Likewise
+ *                               `HEIDI_PASS_<VENDOR>_API_KEY` and `_MODELS` for
+ *                               any other vendor of the free chain.
+ *
+ * No key is added by this change. Paid OpenRouter stays where it was
+ * (`pass-model.ts`, `AI_PAID_DISABLED`, `HEIDI_AI_PAID_OK`).
+ */
+function passFreeProviders(env: Env) {
+  return freeChain("HEIDI").map((provider) => {
+    const slug = provider.id.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+    const keyEnv = `HEIDI_PASS_${slug}_API_KEY`;
+    const modelsEnv = `HEIDI_PASS_${slug}_MODELS`;
+    let out = provider;
+    if (env[modelsEnv]?.trim()) out = { ...out, modelsEnv };
+    if (env[keyEnv]?.trim()) out = { ...out, id: `${provider.id}-pass`, keyEnv };
+    return out;
+  });
+}
+
+/** The named free models, then the paid fallback, then the weak routed one: a capped paid answer beats a wrong free one (`fallbackLinks`). */
+function arranged(free: Link[], env: Env): Link[] {
   const strong = free.filter((link) => !isWeakFallback(link.model));
   const weak = free.filter((link) => isWeakFallback(link.model));
-  const chain = [...strong, ...fallbackLinks(env), ...weak];
-  return pass ? [...passLinks(env), ...chain] : chain;
+  return [...strong, ...fallbackLinks(env), ...weak];
+}
+
+/** The chain for one turn without a brought key: the pass route for a pass holder (the pass model first), the free chain for everybody. */
+export function chainFor(pass: boolean, env: Env = process.env): Link[] {
+  if (!pass) return arranged(usableChain(freeChain("HEIDI"), env), env);
+  return [...passLinks(env), ...arranged(usableChain(passFreeProviders(env), env), env)];
 }
 
 /** The models a reader may pick first: the free ones. A paid row is never a pick. */

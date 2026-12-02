@@ -1298,7 +1298,7 @@ export const gsw: Dictionary = {
     how: "De Chnopf macht d öffentlichi Siite vo Heidi bi OrangeCat uf. Det erstellsch du e Bitcoin-Zahligsaafrag und zahlsch si mit dim eigene Wallet. Es Konto bruuchsch du defür nöd.",
     auto: {
       title: "Pass",
-      lead: "Mit emene Pass chasch du Heidi im Chat drüümal so vill fröge. Alles anderi bliibt gliich, mit oder ohni Pass.",
+      lead: "En Pass isch e Zahlig für e feschti Aazahl Täg. Er git dir en eigeni Tagesmängi im Chat, meh Platz zum Diktiere und d Vorlässtimm vo Heidi, wo s si git. Alles anderi bliibt gliich, mit oder ohni Pass.",
       howTitle: "Eso wird zahlt",
       how: "Du zahlsch in Bitcoin, diräkt uf s Konto vo Heidi bi OrangeCat. Ei Zahlig, e feschti Aazahl Täg. Nüüt verlängeret sich vo sälber.",
       days: "{days} Täg",
@@ -1322,7 +1322,7 @@ export const gsw: Dictionary = {
       back: "Zrugg zum Pass",
       qrLabel: "QR-Code vo de Rächnig",
       off: "Automatischi Päss sind nonig iigschaltet.",
-      leadModel: "Mit emene Pass chasch du Heidi im Chat drüümal so vill fröge, und Heidi antwortet mit emene stärchere Sprachmodell, wänn eis verfüegbar isch. Alles anderi bliibt gliich, mit oder ohni Pass.",
+      leadModel: "En Pass isch e Zahlig für e feschti Aazahl Täg. Er git dir en eigeni Tagesmängi im Chat, meh Platz zum Diktiere und d Vorlässtimm vo Heidi, wo s si git. Alles anderi bliibt gliich, mit oder ohni Pass. Heidi antwortet usserdem mit emene stärchere Sprachmodäll, wänn eis verfüegbar isch.",
       codeTitle: "Code iilöse",
       codeLead: "Häsch vo dim Arbetgeber, vo dinere Schuel oder vo öpper anderem en Pass-Code übercho? Gib en da ii.",
       codeLabel: "Pass-Code",

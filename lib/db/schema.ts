@@ -753,6 +753,28 @@ export const rateLimits = pgTable(
 );
 
 /**
+ * What one person has used of a pass period's allowance
+ * (`lib/domain/usage-meter.ts`): seconds of server voice, dictation clips.
+ *
+ * One row per person, kind and period, holding the running total. The period
+ * is a string the caller derives (the 30-day block of the pass the person
+ * holds), so a new period is a new row and nothing is ever reset in place.
+ * Unlike `rate_limits` these survive any restart and are not swept: a row is
+ * a few bytes and a pass holder is a person who paid.
+ */
+export const usageMeter = pgTable(
+  "usage_meter",
+  {
+    actorId: text("actor_id").notNull(),
+    kind: text("kind").notNull(),
+    period: text("period").notNull(),
+    amount: integer("amount").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.actorId, t.kind, t.period] })],
+);
+
+/**
  * Server errors, grouped (`lib/domain/errors/sink.ts`).
  *
  * One row per KIND of error, not per occurrence: the route pattern it

@@ -4,6 +4,7 @@ import { allow, dictation as dictationLimit, tooMany } from "@/lib/domain/limits
 import { looksLikeSilence } from "@/lib/domain/chat/transcription";
 import { speechChain, speechConfigured } from "@/lib/domain/model/speech";
 import { redact } from "@/lib/domain/model/byok";
+import { dictationGate } from "../../../lib/domain/dictation-cap.ts";
 import { readAudioUpload } from "../../../lib/http/audio-upload.ts";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,10 @@ export async function POST(request: Request) {
   // `operator` marks a fault the visitor cannot fix, so the UI says "not
   // available right now" rather than blaming their microphone.
   if (!speechConfigured()) return bad("transcription is not configured", 503, true);
+
+  // The clip allowance: a day's worth without a pass, a pass period's with one.
+  const capped = await dictationGate(request);
+  if (capped) return capped;
 
   // Bounded before and after it is read (`readAudioUpload`).
   const upload = await readAudioUpload(request, MAX_BYTES);

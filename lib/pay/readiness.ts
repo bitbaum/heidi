@@ -1,4 +1,6 @@
+import { caps } from "../config/caps.ts";
 import { cardConfig, paymentsConfig } from "../config/payments.ts";
+import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
 import { passModelConfigured } from "../domain/model/pass-model.ts";
@@ -23,7 +25,7 @@ type Env = Record<string, string | undefined>;
 export type Check = { name: string; set: boolean; optional?: boolean; note: string };
 
 export type Rail = {
-  id: "card" | "bitcoin" | "codes" | "model" | "voice";
+  id: "card" | "bitcoin" | "codes" | "model" | "voice" | "caps";
   title: string;
   on: boolean;
   /** One sentence: what is sold, or what is missing. */
@@ -39,6 +41,8 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
   const database = dbConfigured();
   const card = cardConfig(env);
   const bitcoin = paymentsConfig(env);
+  const selling = salesEnabled(env);
+  const limits = caps(env);
   const stripeHook = `${SITE_URL}/api/pay/webhook/stripe`;
   const orangecatHook = `${SITE_URL}/api/pay/webhook`;
 
@@ -72,11 +76,18 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
       {
         id: "bitcoin",
         title: "Bitcoin (OrangeCat)",
-        on: database && bitcoin !== null,
-        summary: bitcoin
-          ? `On. ${bitcoin.plans.map((p) => `${p.days} days for ${p.price.amount.toLocaleString("en")} sats`).join(", ")}.`
-          : "Off until at least one price in sats is set.",
+        on: database && bitcoin !== null && selling,
+        summary: !bitcoin
+          ? "Off until at least one price in sats is set."
+          : selling
+            ? `On. ${bitcoin.plans.map((p) => `${p.days} days for ${p.price.amount.toLocaleString("en")} sats`).join(", ")}.`
+            : "Off: prices are set, but HEIDI_SALES_ENABLED is not on, so /pass says passes are not on sale and no invoice is made.",
         checks: [
+          {
+            name: "HEIDI_SALES_ENABLED=1",
+            set: selling,
+            note: "The master switch. Off (the default) beats any price: no checkout, no invoice. An invoice made while on still settles.",
+          },
           { name: "HEIDI_PASS_30_SATS", set: has(env, "HEIDI_PASS_30_SATS"), note: "Price of 30 days in whole sats." },
           { name: "HEIDI_PASS_365_SATS", set: has(env, "HEIDI_PASS_365_SATS"), optional: true, note: "Price of 365 days in whole sats." },
           { name: "ORANGECAT_API_KEY", set: has(env, "ORANGECAT_API_KEY"), optional: true, note: "An ock_… key with payments.write and payments.read." },
@@ -110,9 +121,18 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
         id: "model",
         title: "The stronger model a pass buys",
         on: passModelConfigured(env),
-        summary: passModelConfigured(env) ? "On. Pass holders are answered by it first." : "Off: pass holders get the free models, three times as often.",
+        summary: passModelConfigured(env)
+          ? "On. Pass holders are answered by it first."
+          : "Off: pass holders are answered on the pass route, which is the free chain until HEIDI_PASS_GROQ_API_KEY is set.",
         checks: [
           { name: "HEIDI_PASS_MODELS", set: has(env, "HEIDI_PASS_MODELS"), note: "Model ids at OpenRouter, in order." },
+          {
+            name: "HEIDI_PASS_GROQ_API_KEY",
+            set: has(env, "HEIDI_PASS_GROQ_API_KEY"),
+            optional: true,
+            note: "A Groq key used only for pass holders' chat (the day it is a paid one). Unset: the shared key, so the pass route is the free chain.",
+          },
+          { name: "HEIDI_PASS_GROQ_MODELS", set: has(env, "HEIDI_PASS_GROQ_MODELS"), optional: true, note: "Models for that route, in order." },
           { name: "OPENROUTER_API_KEY", set: has(env, "OPENROUTER_API_KEY"), note: "Pays for those calls." },
           { name: "AI_PAID_DISABLED=0", set: env.AI_PAID_DISABLED?.trim() === "0", note: "The fleet's kill switch for paid calls, off." },
           { name: "HEIDI_AI_PAID_OK=1", set: ["1", "true", "on", "yes"].includes(env.HEIDI_AI_PAID_OK?.trim().toLowerCase() ?? ""), note: "Heidi opts in." },
@@ -132,6 +152,20 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
           { name: "AI_PAID_DISABLED=0", set: env.AI_PAID_DISABLED?.trim() === "0", note: "The fleet's kill switch for paid calls, off." },
           { name: "HEIDI_AI_PAID_OK=1", set: ["1", "true", "on", "yes"].includes(env.HEIDI_AI_PAID_OK?.trim().toLowerCase() ?? ""), note: "Heidi opts in." },
           { name: "HEIDI_DAILY_PAID_CALLS", set: has(env, "HEIDI_DAILY_PAID_CALLS"), optional: true, note: "Most paid calls in a day, voice and model together." },
+        ],
+        steps: [],
+      },
+      {
+        id: "caps",
+        title: "Usage caps per person (required before any sale)",
+        on: true,
+        summary: `Always on, with defaults: ${limits.freeDaily}/day free and ${limits.passDaily}/day pass (chat and speaking together), ${limits.passVoiceSeconds} voice seconds and ${limits.passDictation} dictation clips per 30-day pass block, ${limits.freeDictationDaily} dictation clips/day free.`,
+        checks: [
+          { name: "HEIDI_CAP_FREE_DAILY", set: has(env, "HEIDI_CAP_FREE_DAILY") || has(env, "HEIDI_FREE_TURNS_PER_DAY"), optional: true, note: "Questions a day without a pass. Default 100; 0 switches the count off. The old name HEIDI_FREE_TURNS_PER_DAY is still read." },
+          { name: "HEIDI_CAP_PASS_DAILY", set: has(env, "HEIDI_CAP_PASS_DAILY"), optional: true, note: "Questions a day with a pass. Default 60; set 300 while the pass route is still the free chain." },
+          { name: "HEIDI_CAP_PASS_VOICE_SECONDS", set: has(env, "HEIDI_CAP_PASS_VOICE_SECONDS"), optional: true, note: "Seconds of new server voice per 30-day pass block. Default 1200; cached lines are free." },
+          { name: "HEIDI_CAP_PASS_DICTATION", set: has(env, "HEIDI_CAP_PASS_DICTATION"), optional: true, note: "Dictation clips per 30-day pass block. Default 200." },
+          { name: "HEIDI_CAP_FREE_DICTATION_DAILY", set: has(env, "HEIDI_CAP_FREE_DICTATION_DAILY"), optional: true, note: "Dictation clips a day without a pass. Default 10." },
         ],
         steps: [],
       },

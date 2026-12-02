@@ -1,10 +1,10 @@
 import { applySettlement, isActive, type Entitlement, type PaymentProvider, type Plan, type SettlementOutcome } from "@bitbaum/paykit/checkout";
 import { OrangeCatError, orangeCatProvider } from "@bitbaum/paykit/orangecat";
 import { cardConfig, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
+import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
 import { entitlementOf, entitlementStore, openCheckout, ownCheckout, saveCheckout, type CheckoutRow } from "./store.ts";
-// A copy until `@bitbaum/paykit` 0.4.0 is on the registry; see the file's first lines.
 import { STRIPE_PROVIDER_ID, StripeError, stripeProvider } from "@bitbaum/paykit/stripe";
 
 /**
@@ -73,10 +73,11 @@ export function cardProviderFor(config: CardConfig, opts: { locale?: string; pro
  */
 export type PaymentsState = { state: "off" } | { state: "on"; rails: RailOffer[]; config: PaymentsConfig | null; card: CardConfig | null };
 
-export function paymentsState(): PaymentsState {
-  if (!dbConfigured()) return { state: "off" };
-  const config = paymentsConfig();
-  const card = cardConfig();
+export function paymentsState(env: Record<string, string | undefined> = process.env): PaymentsState {
+  // The master switch (`lib/config/sales.ts`) comes first: off beats a price.
+  if (!dbConfigured() || !salesEnabled(env)) return { state: "off" };
+  const config = paymentsConfig(env);
+  const card = cardConfig(env);
   const rails: RailOffer[] = [];
   // Francs first: it is what most people here have in their pocket.
   if (card) rails.push({ id: "card", plans: card.plans });
@@ -110,7 +111,8 @@ export async function startCheckout(
   planId: string,
   opts: { rail?: RailId; locale?: string; productName?: (plan: Plan) => string } = {},
 ): Promise<StartResult> {
-  if (!dbConfigured()) return { ok: false, status: 503, error: "off" };
+  // No invoice is made while sales are off, whatever is configured.
+  if (!dbConfigured() || !salesEnabled()) return { ok: false, status: 503, error: "off" };
   const rail = opts.rail ?? "bitcoin";
   const config = rail === "bitcoin" ? paymentsConfig() : null;
   const card = rail === "card" ? cardConfig() : null;
@@ -247,4 +249,22 @@ export async function callerHasPass(request: Request): Promise<boolean> {
   const { auth, authEnabled } = await import("../auth/index.ts");
   if (!authEnabled) return false;
   return hasPass((await auth())?.actorId);
+}
+
+/** Somebody whose pass has not run out, and when it does. */
+export type PassHolder = { actorId: string; expiresAt: Date };
+
+/** The pass this person holds, or null. Reads the database once. */
+export async function passHolder(actorId: string | null | undefined): Promise<PassHolder | null> {
+  if (!actorId || !passesEnabled()) return null;
+  const entitlement = await entitlementOf(actorId).catch(() => null);
+  return entitlement && isActive(entitlement) ? { actorId, expiresAt: new Date(entitlement.expiresAt) } : null;
+}
+
+/** The pass held by whoever makes this request. Nobody without a session cookie holds one, and nothing is read for them. */
+export async function callerPassHolder(request: Request): Promise<PassHolder | null> {
+  if (!passesEnabled() || !SESSION_COOKIE.test(request.headers.get("cookie") ?? "")) return null;
+  const { auth, authEnabled } = await import("../auth/index.ts");
+  if (!authEnabled) return null;
+  return passHolder((await auth())?.actorId);
 }

@@ -39,8 +39,8 @@ importers:
         specifier: 0.4.0
         version: 0.4.0
       '@bitbaum/paykit':
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.5.0
+        version: 0.5.0
       '@bitbaum/searchkit':
         specifier: ^0.2.3
         version: 0.2.3(react@19.3.1)
@@ -366,8 +366,8 @@ packages:
       nodemailer:
         optional: true
 
-  '@bitbaum/paykit@0.4.0':
-    resolution: {integrity: sha512-zYDQAyiWZOBD8I4hwMIbwGIoqwh738PahuKdOxgckN7xXWmPDAeaOlpJZt0sFg5cnj1RBBx8Zg0tPCJlWH41/Q==}
+  '@bitbaum/paykit@0.5.0':
+    resolution: {integrity: sha512-27O9TMwC0yu0exdPldwDc7UBuhLYNww6RVfSHBEm5t7URbzpYUKBMYyr5nkqE8v7Z1aluNizpZDcVVzUSzQC/w==}
     engines: {node: '>=20'}
 
   '@bitbaum/searchkit@0.2.3':
@@ -3625,7 +3625,7 @@ snapshots:
 
   '@bitbaum/mail-kit@0.4.0': {}
 
-  '@bitbaum/paykit@0.4.0': {}
+  '@bitbaum/paykit@0.5.0': {}
 
   '@bitbaum/searchkit@0.2.3(react@19.3.1)':
     optionalDependencies:

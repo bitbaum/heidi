@@ -78,6 +78,8 @@ export type JudgeDeps = {
   chain?: ModelChain;
   complete?: (args: Parameters<typeof kitComplete>[0]) => Promise<{ text: string }>;
   signal?: AbortSignal;
+  /** The learner holds a pass: their calls take the pass route (`chainFor`). */
+  pass?: boolean;
   /** Called with the error of a failed model call. The judgement still returns. */
   onError?: (error: unknown) => void;
 };
@@ -99,7 +101,7 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
    */
   if (request.variety !== "target") {
     if (!asked) return NO_JUDGEMENT;
-    const { chain, env } = deps.chain ?? modelChain(request.byok);
+    const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass === true);
     if (chain.length === 0) return { ...NO_JUDGEMENT, opinion: "unavailable" };
     try {
       const { text: raw } = await complete({
@@ -140,7 +142,7 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
    */
   const language = request.level === "off" ? [] : languageNotes(text, pack);
 
-  const { chain, env } = deps.chain ?? modelChain(request.byok);
+  const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass === true);
   // No model configured is a deployment without this one extra opinion, not
   // an error: the measurements and the gate findings above still stand.
   if (chain.length === 0) return { language, suggestion: null, meaning: null, opinion: "unavailable" };

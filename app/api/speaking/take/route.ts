@@ -1,5 +1,6 @@
-import { redact } from "@/lib/domain/model/byok";
-import { allow, speakingTake, tooMany } from "@/lib/domain/limits";
+import { readByok, redact } from "@/lib/domain/model/byok";
+import { allow, allowToday, dailyLimitReached, speakingTake, tooMany } from "@/lib/domain/limits";
+import { callerPassHolder } from "../../../../lib/pay/service.ts";
 import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/judge";
 import { SCENES } from "@/lib/situations/display";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
@@ -32,7 +33,17 @@ export async function POST(request: Request) {
   const take = readTakeRequest(body, SCENES);
   if (!take) return Response.json(NO_JUDGEMENT);
 
+  // The day's allowance, shared with the chat (`allowToday`): a judgement is
+  // a model call from the same pool. A learner on their own key spends none
+  // of ours and is not counted.
+  const pass = (await callerPassHolder(request).catch(() => null)) !== null;
+  // A bridge take with no task asks no model anything (`judgeTake`), so it costs no place.
+  const asksModel = take.variety === "target" || take.task !== null;
+  const spent = asksModel ? await allowToday(request, { pass, ownKey: readByok(take.byok).ok }) : null;
+  if (spent) return dailyLimitReached(spent);
+
   const judgement = await judgeTake(take, {
+    pass,
     signal: request.signal,
     onError(error) {
       // redact(): a vendor error can echo the request, and the request may

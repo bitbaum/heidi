@@ -30,6 +30,8 @@ import type { Plan } from "@bitbaum/paykit/checkout";
  *    It is ON when at least one price is set; until then /pass says it is not
  *    switched on, and no route creates anything.
  *
+ *   HEIDI_SALES_ENABLED         the master switch (`./sales.ts`), off by
+ *                               default: off beats any price below
  *   ORANGECAT_PAY_ENTITY_ID     the OrangeCat entity that is paid
  *                               (default: Heidi's project)
  *   ORANGECAT_PAY_ENTITY_TYPE   what kind it is; default `project`
@@ -168,10 +170,12 @@ export function cardConfig(env: Env = process.env): CardConfig | null {
 }
 
 /**
- * What a pass changes: the chat allowance, by this factor, in the open chat
- * and in saved conversations (`lib/domain/limits.ts`); and, where the
- * deployment names one, the model that answers first
- * (`lib/domain/model/pass-model.ts`). Everything else in Heidi is the same
- * with and without a pass.
+ * What a pass changes: the person's own allowances (`lib/config/caps.ts`:
+ * the daily chat count, server voice, dictation) and the route their chat
+ * takes (`lib/domain/model/chain.ts`, `pass-model.ts`). Everything else in
+ * Heidi is the same with and without a pass.
+ *
+ * Only a legacy fallback now: `HEIDI_FREE_TURNS_PER_DAY` set without
+ * `HEIDI_CAP_PASS_DAILY` gives a pass this many times the free number.
  */
 export const PASS_CHAT_MULTIPLIER = 3;

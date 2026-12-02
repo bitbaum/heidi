@@ -1,15 +1,17 @@
 # Passes: Bitcoin to Heidi's OrangeCat account
 
-A pass is one payment for a number of days. Bitcoin has no recurring charge, so
-nothing renews by itself; paying again before a pass runs out adds the days to
-the end. A pass changes two things. The chat allowance is three times the open
-one, in the open chat and in saved conversations (`PASS_CHAT_MULTIPLIER` in
-`lib/config/payments.ts`). And where the deployment names a model for pass
-holders, their turn tries it first (see "The model a pass buys" below).
+A pass is one payment for a fixed number of days: 30 or 365. Bitcoin has no
+recurring charge, so nothing renews by itself; paying again before a pass runs
+out adds the days to the end. A pass changes three things, all per person and
+all counted on the server (see "Usage caps" below): the daily chat count, the
+server voice (Gemini) and the dictation allowance (Groq). And a pass holder's
+chat takes its own route, which is the free chain until the deployment points
+it elsewhere (see "The model a pass buys").
 
 A pass starts in one of two ways: a Bitcoin invoice paid here, or a code the
-owner issued (see "Pass codes" below). The first needs a price; the second
-needs only a database and accounts.
+owner issued (see "Pass codes" below). The first needs the master switch on and a price; the
+second needs only a database and accounts. **Organisations stay on manual
+codes**: there is no checkout and no price for an organisation.
 
 The money goes from the learner's wallet to the wallet behind Heidi's OrangeCat
 entity. Heidi never holds it and stores no wallet address.
@@ -29,15 +31,17 @@ This app owns configuration, storage and words:
 | `lib/pay/service.ts` | joins the package to the config and the database |
 | `app/api/pay/checkout` | `POST {plan}` creates an invoice; `GET /<id>` reads its state and settles when paid |
 | `app/api/pay/webhook` | receives OrangeCat's `payment.settled` |
-| `app/[locale]/pass` | the field that takes a pass code; when a price is set, the passes and the link to OrangeCat; while none is, one line that says so; `/pass/checkout/<id>` shows the invoice |
+| `app/[locale]/pass` | the field that takes a pass code; when a price is set, the passes and the link to OrangeCat; while selling is off, one line that says so; `/pass/checkout/<id>` shows the invoice |
 | `lib/pay/codes.ts` | pass codes: making one, keeping its hash, granting it once (`drizzle/0020_pass_codes.sql`) |
 | `app/api/pay/redeem` | `POST {code}` redeems a code for the signed-in person |
 | `app/api/owner/pass-codes` | owner only: `GET` what was issued and how much is used, `POST {count, days, label}` issues codes |
 | `app/[locale]/owner/pass-codes` | the owner's form for the same, since a phone cannot send a POST from its address bar |
 | `lib/domain/model/pass-model.ts` | the model a pass buys, as one paid row in front of the free chain |
-| `lib/pay/stripe-provider.ts` | paying in francs, a copy of `@bitbaum/paykit/stripe` until 0.4.0 is released |
+| `lib/config/sales.ts` | the master switch `HEIDI_SALES_ENABLED`, off by default |
+| `lib/config/caps.ts`, `lib/domain/usage-meter.ts` | the usage caps and what a person has used of a pass block (`drizzle/0031_usage_meter.sql`) |
+| `lib/domain/dictation-cap.ts`, `lib/voice/voice-cap.ts` | the gates in front of Whisper and the Gemini voice |
 | `app/api/pay/webhook/stripe` | Stripe's `checkout.session.completed`, on its own path and secret |
-| `lib/pay/readiness.ts`, `app/[locale]/owner/payments` | the owner's checklist: each rail, what is set, what is missing |
+| `lib/pay/readiness.ts`, `app/[locale]/owner/payments` | the owner's checklist: each rail, the master switch, the caps, what is set, what is missing |
 
 ## How a payment runs
 
@@ -58,20 +62,30 @@ acknowledges it and does nothing.
 
 ## Switching it on
 
+**Two things switch selling on, and both are needed:** `HEIDI_SALES_ENABLED=1`
+and at least one price. The switch is off by default and beats any price.
+While either is missing, `/pass` shows one line, "Passes are not on sale here
+yet", with no payment and no error; `POST /api/pay/checkout` answers 503 and no
+invoice is created, even with prices set. A checkout created while selling was
+on still settles after it is switched off (the webhook and the page's poll never
+read the switch): the buyer paid and the days are owed.
+
+**No price is written in this repository.** Prices come from
+`HEIDI_PASS_30_SATS` and `HEIDI_PASS_365_SATS`, in whole sats, decided by the
+owner. (The CFO's suggestion of CHF 9 for 30 days and CHF 79 for a year is not
+confirmed; convert it to sats at the day's rate when it is.)
+
 The button on `/pass` that opens Heidi's public OrangeCat page needs no
 configuration, and is shown only together with the passes: a payment there
 grants nothing in Heidi.
-
-The automatic pass is off until at least one price is set. While it is off,
-`/pass` says so and offers no payment, `POST /api/pay/checkout` answers 503 and the webhook answers
-503.
 
 The values go in the app's `.env` on the box, beside the others
 (`.env.example` lists them):
 
 | Name | Value | Needed |
 | --- | --- | --- |
-| `HEIDI_PASS_30_SATS` | price of 30 days, in whole sats | yes: this switches it on |
+| `HEIDI_SALES_ENABLED` | `1` to sell; unset or anything else keeps every sale off | yes: the master switch |
+| `HEIDI_PASS_30_SATS` | price of 30 days, in whole sats | yes, with the switch |
 | `HEIDI_PASS_365_SATS` | price of 365 days, in whole sats | no |
 | `ORANGECAT_API_KEY` | an `ock_…` integration key with the scopes `payments.write` and `payments.read` | no, see below |
 | `ORANGECAT_WEBHOOK_SECRET` | the `ock_whk_…` secret of the webhook endpoint | no, but without it only the open checkout page settles a payment |
@@ -103,7 +117,7 @@ report it paid.
 
 ## Paying in francs: card, TWINT, wallets
 
-Off until configured. A second rail beside Bitcoin, through a Stripe account:
+Off, and meant to stay off until the owner decides otherwise. A second rail beside Bitcoin, through a Stripe account:
 the buyer pays on Stripe's own page, so no card number reaches Heidi, and
 Stripe is told nothing about the Heidi account (`sendReference: false`).
 
@@ -125,21 +139,59 @@ To switch it on:
 `/owner/payments` shows, for the owner only, which of these are set (names,
 never values) and the addresses to paste.
 
-The provider is `stripeProvider` from `@bitbaum/paykit` 0.4.0
-(bitbaum/paykit#19). Until that version is on the registry it is copied into
-`lib/pay/stripe-provider.ts`, and a test fails the day the package has it, to
-say the copy can go.
+**Stripe stays off for now**: no `STRIPE_SECRET_KEY` is set, so the rail does not
+exist. Individuals pay in Bitcoin. The provider is `stripeProvider` from
+`@bitbaum/paykit/stripe` (paykit 0.5); the local copy is gone.
 
 Each rail is on or off by itself. `/pass` shows one card per pass, with a
 price and a button for each rail that sells it, francs first.
 
-## The daily allowance
+## Usage caps
 
-Without a pass and without an own key, a person may ask 100 questions a day
-(`HEIDI_FREE_TURNS_PER_DAY`; `0` switches it off). A pass gives three times as
-many; an own key does not count at all, because those calls are paid on the
-learner's account. When it is used up the chat says so in the reader's
-language and links `/pass`.
+Required before any sale: a pass that bought unlimited use of something that
+bills per call would lose money on every sale. Every ceiling is per signed-in
+person, **free and pass alike**, counted on the server in Postgres
+(`rate_limits` for the daily counts, `usage_meter` for the pass-period counts),
+so a restart or a deploy gives nobody a fresh allowance. Defaults and the
+reading of every value are in `lib/config/caps.ts`.
+
+| Name | What | Default |
+| --- | --- | --- |
+| `HEIDI_CAP_FREE_DAILY` | questions a day without a pass; chat and speaking judgements share this one count. `0` switches it off. Old name still read: `HEIDI_FREE_TURNS_PER_DAY` | 100 |
+| `HEIDI_CAP_PASS_DAILY` | the same with a pass. `0` switches it off | 60 |
+| `HEIDI_CAP_PASS_VOICE_SECONDS` | seconds of new server voice (Gemini TTS) per 30-day block of a pass | 1200 |
+| `HEIDI_CAP_PASS_DICTATION` | dictation clips (Groq Whisper) per 30-day block of a pass | 200 |
+| `HEIDI_CAP_FREE_DICTATION_DAILY` | dictation clips a day without a pass | 10 |
+
+- **The pass daily default is 60, below the free 100**, on purpose: a pass
+  holder is on their own route (below), which is meant to become a paid one,
+  so the default is what that route can carry. While the pass route is still
+  the free chain, set `HEIDI_CAP_PASS_DAILY=300` (three times the free number,
+  what a pass used to mean). If it is unset but `HEIDI_FREE_TURNS_PER_DAY` is
+  set, the pass gets that value times three (`PASS_CHAT_MULTIPLIER`).
+- **Server voice is a pass holder's.** Somebody without a pass is read to by
+  their browser's own voice, which is free (`/api/speak` answers 403 with
+  `fallback: "browser"` and `GET` says it is not available). Only new audio
+  counts, by its length; a line served from the cache is free, even when the
+  period's voice is spent. The check comes before the synthesis and the charge
+  after it, so a clip that crosses the line is delivered and the next is
+  refused (429, again with `fallback: "browser"`: the reader goes on with the
+  browser voice).
+- **Periods.** A pass's blocks are 30 days counted back from its end. A
+  365-day pass therefore gets the voice and dictation numbers in each 30-day
+  block, which is the allowance pro rata. Paying again before the pass runs out
+  keeps the block; a pass that lapsed and is bought afresh starts new ones.
+- **Dictation** is counted in both routes that send audio to Whisper
+  (`/api/transcribe`, `/api/speaking/transcribe`). A refusal is 429 with
+  `limit: "dictation"`.
+- **What the person sees.** A spent daily count is the chat's existing
+  "Today's requests are used up. Tomorrow you can ask again." with one link.
+  Voice falls back to the browser's. A spent dictation allowance is a 429 the
+  microphone reports in its usual words.
+- An own key does not count at all: those calls are paid on the learner's
+  account.
+- Paid OpenRouter stays off: `AI_PAID_DISABLED` and `HEIDI_AI_PAID_OK` are
+  untouched, and no paid key was added.
 
 ## Pass codes
 
@@ -166,7 +218,17 @@ it directly; the page for organisations says so and offers a mail link.
 
 ## The model a pass buys
 
-Off until configured. `HEIDI_PASS_MODELS` names one or more model ids at
+THE PASS ROUTE. A pass holder's chat (`/api/chat`, saved conversations,
+reading, speaking judgements) takes its own chain, `chainFor(true)` in
+`lib/domain/model/chain.ts`. With nothing below set it is the free chain, link
+for link. To move pass holders off the shared free pool without a release:
+`HEIDI_PASS_GROQ_API_KEY` is a Groq key used only for them (the day it is a
+paid one; the link is then `groq-pass`, so its rate-limit bookkeeping is not
+shared with the free key's), and `HEIDI_PASS_GROQ_MODELS` names their models
+in order. The same two shapes exist for the other vendors of the free chain
+(`HEIDI_PASS_<VENDOR>_API_KEY`, `_MODELS`). No paid key is added by this repository.
+
+On top of that, off until configured: `HEIDI_PASS_MODELS` names one or more model ids at
 OpenRouter, in order; they use the deployment's `OPENROUTER_API_KEY`. A pass
 holder's turn tries them first and falls back to the free chain. Somebody who
 brought their own key still gets their own model.
@@ -201,6 +263,12 @@ per-user per-period voice cap is not built yet.
 including one code redeemed three times at once.
 `lib/domain/model/pass-model.test.ts` asks ai-kit itself whether a pass link
 would be let through.
+
+`lib/pay/sales.test.ts` covers the master switch: off by default, off with
+prices set, no invoice created, and an invoice made while on still settling
+when off. `lib/domain/usage-caps.test.ts` covers the caps against the real
+migrations: the daily count shared by chat and speaking, the pass-period meter,
+dictation and voice.
 
 `lib/pay/store.test.ts` settles against the real migrations on an in-process
 Postgres, including the same payment reported three times at once.

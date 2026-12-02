@@ -218,6 +218,13 @@
       "when": 1796064985624,
       "tag": "0030_access_history",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796235509119,
+      "tag": "0031_usage_meter",
+      "breakpoints": true
     }
   ]
 }

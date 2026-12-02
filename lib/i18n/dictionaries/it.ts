@@ -1278,7 +1278,7 @@ export const it: Dictionary = {
     how: "Il pulsante apre la pagina pubblica di Heidi su OrangeCat. Lì crei una richiesta di pagamento in Bitcoin e la paghi con il tuo portafoglio. Non ti serve un conto.",
     auto: {
       title: "Pass",
-      lead: "Un pass triplica quanto puoi chiedere a Heidi nella chat. Tutto il resto rimane uguale, con o senza pass.",
+      lead: "Un pass è un unico pagamento per un numero fisso di giorni. Ti dà una tua quota giornaliera nella chat, più spazio per dettare e la voce di lettura di Heidi dove è disponibile. Tutto il resto rimane uguale, con o senza pass.",
       howTitle: "Come si paga",
       how: "Paghi in Bitcoin, direttamente sul conto di Heidi su OrangeCat. Un pagamento, un numero fisso di giorni. Niente si rinnova da solo.",
       days: "{days} giorni",
@@ -1302,7 +1302,7 @@ export const it: Dictionary = {
       back: "Tornare al pass",
       qrLabel: "Codice QR della fattura",
       off: "I pass automatici non sono ancora attivi.",
-      leadModel: "Con un pass puoi chiedere a Heidi nella chat tre volte tanto, e Heidi risponde con un modello linguistico più potente ogni volta che ce n'è uno disponibile. Tutto il resto rimane uguale, con o senza pass.",
+      leadModel: "Un pass è un unico pagamento per un numero fisso di giorni. Ti dà una tua quota giornaliera nella chat, più spazio per dettare e la voce di lettura di Heidi dove è disponibile. Tutto il resto rimane uguale, con o senza pass. Heidi risponde inoltre con un modello linguistico più potente ogni volta che ce n'è uno disponibile.",
       codeTitle: "Riscattare un codice",
       codeLead: "Il tuo datore di lavoro, la tua scuola o qualcun altro ti ha dato un codice pass? Inseriscilo qui.",
       codeLabel: "Codice pass",

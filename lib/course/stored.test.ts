@@ -352,6 +352,8 @@ describe("every stored record type names its course", () => {
     // Counters against abuse. The course is part of each row's key
     // (`<purpose>:<course>:<account>`), not a column: nothing reads them by course.
     "rate_limits",
+    // What a person used of a pass period (voice seconds, dictation clips): the period is part of the row's key.
+    "usage_meter",
     // Server errors by kind: about the site, with nothing of a person in them.
     "error_events",
     // Anonymous totals: a key names a scene or a question, which is one course's own already.
