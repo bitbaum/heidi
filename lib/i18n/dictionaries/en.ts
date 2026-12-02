@@ -281,7 +281,6 @@ export const en: Dictionary = {
     buildAgain: "Again",
     buildClose: "Show the sentence",
     flagged: "Not Zurich German:",
-    checkedNote: "No foreign dialect forms found",
     /** Under a dialect line whose words the course could not vouch for, after one more try. */
     unvouched: "Words this course does not know yet, worth checking: {words}",
     /** A word whose meaning differs from the source, found by asking once. */

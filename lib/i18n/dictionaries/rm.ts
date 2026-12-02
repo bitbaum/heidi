@@ -297,7 +297,6 @@ export const rm: Dictionary = {
     buildAgain: "Anc ina giada",
     buildClose: "Mussar la frasa",
     flagged: "Betg tudestg da Turitg:",
-    checkedNote: "Naginas furmas dialectalas estras chattadas",
     /** Under a dialect line whose words the course could not vouch for, after one more try. */
     unvouched: "Pleds che quest curs na enconuscha anc betg, da verifitgar: {words}",
     /** A word whose meaning differs from the source, found by asking once. */

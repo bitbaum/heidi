@@ -321,7 +321,6 @@ export const de = {
     buildAgain: "Nochmals",
     buildClose: "Satz zeigen",
     flagged: "Nicht Zürichdeutsch:",
-    checkedNote: "Keine fremden Dialektformen gefunden",
     /** Under a dialect line whose words the course could not vouch for, after one more try. */
     unvouched: "Diese Wörter kennt der Kurs noch nicht, lieber nachfragen: {words}",
     /** A word whose meaning differs from the source, found by asking once. */

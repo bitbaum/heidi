@@ -289,7 +289,6 @@ export const ru: Dictionary = {
     buildAgain: "Ещё раз",
     buildClose: "Показать фразу",
     flagged: "Не цюрихский:",
-    checkedNote: "Чужих диалектных форм не найдено",
     /** Under a dialect line whose words the course could not vouch for, after one more try. */
     unvouched: "Этих слов курс пока не знает, лучше уточнить: {words}",
     /** A word whose meaning differs from the source, found by asking once. */

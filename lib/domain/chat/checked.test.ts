@@ -1,38 +1,54 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkClaim } from "./checked.ts";
+import { checkedForms } from "./checked.ts";
 
-const bare = { dialect: "", suggestions: [] };
+const ok = (text: string) => ({ label: "x", english: "", text, clean: true, flags: [] as string[] });
 
-test("a reply the detector read nothing of makes no claim", () => {
-  assert.equal(checkClaim(bare), "none");
-  // decodeAnswer reads a missing verdict as clean: with no dialect line that is still nothing read.
-  assert.equal(checkClaim({ ...bare, dialectClean: true }), "none");
-  assert.equal(checkClaim({ ...bare, suggestions: [{ label: "x", english: "", text: "Their line", variety: "bridge", clean: true, flags: [] }] }), "none");
+test("(a) Zurich lines that passed, nothing flagged: no line", () => {
+  // The 0b5a523 regression: «Was heißt "Kommst du auch vorbei?"» with the coach lines in `dialect`.
+  const a = {
+    dialect: "Ja, ich chumi au!",
+    dialectClean: true,
+    dialectFlags: [],
+    suggestions: [ok("Ja, ich chumi au!"), ok("Ja, ich bi au do.")],
+  };
+  assert.deepEqual(checkedForms(a), []);
+  assert.deepEqual(checkedForms({ ...a, textClean: true }), []);
 });
 
-test("a Standard German question with clean suggested replies makes no claim", () => {
-  // «Was heißt "Kommst du auch vorbei?"» → text in German, replies «Ja, ich chum au.» / «Ja, ich bi au do.» (QA, 2026-12-02)
-  const suggestions = [
-    { label: "a", english: "", text: "Ja, ich chum au.", clean: true, flags: [] },
-    { label: "b", english: "", text: "Ja, ich bi au do.", clean: true, flags: [] },
-  ];
-  assert.equal(checkClaim({ dialect: "", dialectClean: true, suggestions }), "none");
+test("(b) a flagged form shows a line and names the form", () => {
+  assert.deepEqual(
+    checkedForms({ dialect: "Ja, ich kume au.", dialectClean: false, dialectFlags: ["kume → chume"], suggestions: [] }),
+    ["kume → chume"],
+  );
+  assert.deepEqual(
+    checkedForms({
+      dialect: "", suggestions: [ok("Ja"), { ...ok("Ja, ich gang au."), clean: false, flags: ["gang"] }],
+    }),
+    ["gang"],
+  );
+  assert.deepEqual(checkedForms({ dialect: "", textClean: false, textFlags: ["nöd"], suggestions: [] }), ["nöd"]);
 });
 
-test("a dialect line that passed, or an explanation in the variety that passed, is a claim of clean", () => {
-  assert.equal(checkClaim({ ...bare, dialect: "Ja, chume gern.", dialectClean: true }), "clean");
-  assert.equal(checkClaim({ ...bare, textClean: true }), "clean");
+test("(c) an English-only reply: no line", () => {
+  assert.deepEqual(checkedForms({ dialect: "", suggestions: [] }), []);
+  assert.deepEqual(checkedForms({ dialect: "", dialectClean: true, suggestions: [{ ...ok("Their line"), variety: "bridge" }] }), []);
 });
 
-test("anything flagged wins over what passed", () => {
-  assert.equal(checkClaim({ dialect: "Ja.", dialectClean: false, suggestions: [] }), "flagged");
-  assert.equal(checkClaim({ dialect: "Ja.", dialectClean: true, suggestions: [{ label: "x", english: "", text: "Nei", clean: false, flags: ["x"] }] }), "flagged");
+test("a form flagged twice is named once", () => {
+  assert.deepEqual(
+    checkedForms({ dialect: "x", dialectClean: false, dialectFlags: ["kume"], suggestions: [{ ...ok("y"), clean: false, flags: ["kume"] }] }),
+    ["kume"],
+  );
 });
 
-test("the answer view prints the claim only through checkClaim", () => {
+test("the answer view never renders a «nothing found» line", () => {
   const view = readFileSync(new URL("../../../app/[locale]/_components/chat/answer-view.tsx", import.meta.url), "utf8");
-  assert.match(view, /checkClaim\(a\)/);
-  assert.doesNotMatch(view, /allClean \? t\.checkedNote/);
+  assert.match(view, /checkedForms\(a\)/);
+  assert.doesNotMatch(view, /checkedNote/);
+  for (const locale of ["de", "en", "fr", "gsw", "it", "rm", "ru"]) {
+    const dict = readFileSync(new URL(`../../i18n/dictionaries/${locale}.ts`, import.meta.url), "utf8");
+    assert.doesNotMatch(dict, /checkedNote/, `${locale} still carries the «found none» string`);
+  }
 });
