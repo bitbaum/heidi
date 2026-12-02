@@ -1031,6 +1031,7 @@ export const rm: Dictionary = {
     levels: { good: "Bain", some: "In pau", none: "Nagut" },
     change: "Quai pos ti midar en tes profil.",
     offer: "Mussar las respostas er en mia lingua",
+    offerOff: "Mussar mo tudestg",
   },
   voice: {
     speak: "Leger ad auta vusch",

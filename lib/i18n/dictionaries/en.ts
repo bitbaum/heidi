@@ -1014,6 +1014,7 @@ export const en: Dictionary = {
     levels: { good: "Good", some: "Some", none: "None" },
     change: "You can change this in your profile.",
     offer: "Also show the answers in English",
+    offerOff: "Show German only",
   },
   voice: {
     speak: "Read aloud",

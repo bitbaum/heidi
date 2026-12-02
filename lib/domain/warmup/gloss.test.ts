@@ -51,8 +51,24 @@ test("every interface language says the offer, and the warm-up shows it under th
 
   const meaning = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/shared/meaning.tsx", import.meta.url)), "utf8");
   assert.match(meaning, /export function GlossOffer/);
-  assert.match(meaning, /onClick=\{\(\) => set\("some"\)\}/, "the offer must answer «some», never replace the German");
+  assert.match(meaning, /set\(on \? DEFAULT_BRIDGE_LEVEL : "some"\)/, "the offer must answer «some», never replace the German");
 
   const session = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/warmup/warmup-session.tsx", import.meta.url)), "utf8");
-  assert.match(session, /<QuestionCard key=\{item\.id\}.*\/>\s*<GlossOffer label=\{meaningT\.offer\} \/>/);
+  assert.match(session, /<QuestionCard key=\{item\.id\}.*\/>\s*<GlossOffer label=\{meaningT\.offer\} offLabel=\{meaningT\.offerOff\} \/>/);
+});
+
+test("the offer switches both ways: with the gloss on it says so and turns it off", () => {
+  for (const locale of LOCALES) assert.ok(getDictionary(locale).meaning.offerOff.trim(), `${locale} has no switch-off label`);
+  const meaning = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/shared/meaning.tsx", import.meta.url)), "utf8");
+  const offer = meaning.slice(meaning.indexOf("export function GlossOffer"));
+  assert.doesNotMatch(offer, /answered\) return null/, "the offer must not disappear once the gloss is on");
+  assert.match(offer, /set\(on \? DEFAULT_BRIDGE_LEVEL : "some"\)/);
+  assert.match(offer, /on \? offLabel : label/);
+});
+
+test("the opener asks in «du», as the line it plays does", () => {
+  const opener = items.find((item) => item.id === OPENER)!;
+  assert.ok("options" in opener);
+  for (const option of opener.options) assert.doesNotMatch(option, /\bSie\b/, option);
+  assert.match(opener.options[opener.answer as number]!, /^Ob du schon etwas Zürichdeutsch verstehst$/);
 });

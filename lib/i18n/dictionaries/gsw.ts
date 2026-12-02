@@ -1039,6 +1039,7 @@ export const gsw: Dictionary = {
     levels: { good: "Guet", some: "Echli", none: "Gar nöd" },
     change: "Das chasch du i dim Profil ändere.",
     offer: "Antworte au i minere Sprach zeige",
+    offerOff: "Nume Dütsch zeige",
   },
   voice: {
     speak: "Vorläse",

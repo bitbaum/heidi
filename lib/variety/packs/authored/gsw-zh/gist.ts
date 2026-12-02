@@ -259,8 +259,8 @@ export const GIST: readonly GistTemplate[] = [
   {
     id: "verstahsch",
     heard: { scene: "small-talk", line: 12 },
-    right: "Ob Sie schon etwas Zürichdeutsch verstehen",
-    wrong: ["Ob Sie aus Zürich kommen", "Ob Sie Zürichdeutsch lernen wollen", "Ob Sie Hochdeutsch verstehen"],
+    right: "Ob du schon etwas Zürichdeutsch verstehst",
+    wrong: ["Ob du aus Zürich kommst", "Ob du Zürichdeutsch lernen willst", "Ob du Hochdeutsch verstehst"],
     lesson: "small-word",
     listen: { word: "ächli", means: "ein bisschen" },
   },

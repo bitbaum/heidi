@@ -1106,6 +1106,7 @@ export const de = {
      * interface language has glosses.
      */
     offer: "Antworten auch in meiner Sprache zeigen",
+    offerOff: "Nur Deutsch zeigen",
   },
   voice: {
     speak: "Vorlesen",
