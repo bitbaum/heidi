@@ -251,7 +251,7 @@ export function ChatWorkspace({
             if (m.failure?.kind === "limit" && !m.failure.action) {
               return (
                 <Link
-                  href={href(locale, "pass")}
+                  href={href(locale, "plans")}
                   data-chat-upgrade
                   className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page"
                 >
@@ -295,7 +295,7 @@ export function ChatWorkspace({
         <ModelSheet
           t={dict.model}
           modelsHref={href(locale, "models")}
-          passHref={href(locale, "pass")}
+          passHref={href(locale, "plans")}
           current={byok.config}
           onSave={byok.save}
           onClear={byok.clear}

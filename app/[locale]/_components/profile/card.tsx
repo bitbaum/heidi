@@ -76,9 +76,15 @@ export function ProfileCard({ kit }: { kit: ProfileKit }) {
       </div>
       )}
 
-      <div className="mt-4 border-t border-border-subtle pt-4">
-        <SyncLine t={t.sync} signedIn={kit.signedIn} signUpHref={kit.signUpHref} />
-      </div>
+      {/* Signed out: where the progress is kept, and where an account is made.
+          Signed in the choice is not here: it is in Settings, under privacy
+          (`settings/page.tsx`), so «Keep on this device only» is not a button
+          on the page somebody opens to practise. */}
+      {!kit.signedIn && (
+        <div className="mt-4 border-t border-border-subtle pt-4">
+          <SyncLine t={t.sync} signedIn={false} signUpHref={kit.signUpHref} />
+        </div>
+      )}
     </section>
   );
 }

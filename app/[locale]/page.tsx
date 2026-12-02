@@ -166,10 +166,17 @@ export default async function Home({
               </p>
             </div>
           )}
-          <a href="#try" className={SCENE_ACTION}>
-            {t.ctaTry}
-            <span aria-hidden="true">↓</span>
-          </a>
+          {/* ONE PRIMARY, and it is the plans page: what Heidi costs (free to
+              start) and where an account is made. Trying the chat is the quiet
+              link under it, one screen down. */}
+          <Link href={href(locale, "plans")} className={SCENE_ACTION} data-hero-plans>
+            {t.ctaPlans}
+          </Link>
+          <p className="mb-0 mt-3 text-sm font-medium">
+            <a href="#try" className="text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-try>
+              {t.ctaTry} <span aria-hidden="true">↓</span>
+            </a>
+          </p>
           <p className="mb-0 mt-3 text-sm text-fg-secondary">{t.trustLine}</p>
           {/* The second door, for whoever buys for a team: one quiet link, so a
               Heimleitung sent here does not have to scroll past the chat. */}

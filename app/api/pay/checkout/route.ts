@@ -3,6 +3,7 @@ import { allow, payCheckout, tooMany } from "../../../../lib/domain/limits.ts";
 import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { fill } from "../../../../lib/i18n/fill.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
+import { countPlans } from "../../../../lib/pay/plans-count.ts";
 import { paymentsState, startCheckout } from "../../../../lib/pay/service.ts";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     productName: (plan) => `Heidi · ${fill(words.days, { days: String(plan.days) })}`,
   });
   if (!started.ok) return Response.json({ error: started.error, message: started.message }, { status: started.status });
+  await countPlans("checkout");
   const { id, invoice, payUrl } = started.checkout;
   return Response.json({ id, ...(!invoice && payUrl ? { redirect: payUrl } : {}) }, { status: 201 });
 }

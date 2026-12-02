@@ -45,7 +45,7 @@ This app owns configuration, storage and words:
 
 ## How a payment runs
 
-1. A signed-in learner presses a pass's button on `/pass`. Heidi asks
+1. A signed-in learner presses a pass's button on `/plans`. Heidi asks
    OrangeCat for an invoice paying the configured entity (through paykit: the
    keyed `POST /api/v1/payments`, or the account-less
    `POST /api/v1/payments/public`) and stores the checkout: OrangeCat's `payment.settled` names only the payment,
@@ -64,7 +64,7 @@ acknowledges it and does nothing.
 
 **Two things switch selling on, and both are needed:** `HEIDI_SALES_ENABLED=1`
 and at least one price. The switch is off by default and beats any price.
-While either is missing, `/pass` shows one line, "Passes are not on sale here
+While either is missing, `/plans` shows one line, "Passes are not on sale here
 yet", with no payment and no error; `POST /api/pay/checkout` answers 503 and no
 invoice is created, even with prices set. A checkout created while selling was
 on still settles after it is switched off (the webhook and the page's poll never
@@ -75,7 +75,7 @@ read the switch): the buyer paid and the days are owed.
 owner. (The CFO's suggestion of CHF 9 for 30 days and CHF 79 for a year is not
 confirmed; convert it to sats at the day's rate when it is.)
 
-The button on `/pass` that opens Heidi's public OrangeCat page needs no
+The button on `/plans` that opens Heidi's public OrangeCat page needs no
 configuration, and is shown only together with the passes: a payment there
 grants nothing in Heidi.
 
@@ -143,7 +143,7 @@ never values) and the addresses to paste.
 exist. Individuals pay in Bitcoin. The provider is `stripeProvider` from
 `@bitbaum/paykit/stripe` (paykit 0.5); the local copy is gone.
 
-Each rail is on or off by itself. `/pass` shows one card per pass, with a
+Each rail is on or off by itself. `/plans` shows one card per pass, with a
 price and a button for each rail that sells it, francs first.
 
 ## Usage caps
@@ -197,7 +197,7 @@ reading of every value are in `lib/config/caps.ts`.
 
 For a pass that was paid for where Heidi cannot see it: an organisation paying
 in francs for its people, or a pass given away. The owner issues one code per
-person; each person redeems theirs on `/pass`, signed in. A code grants its
+person; each person redeems theirs on `/plans`, signed in. A code grants its
 days once, through the same `extendEntitlement` of `@bitbaum/paykit` a settled
 payment goes through, so codes and payments add up.
 
@@ -240,7 +240,7 @@ Heidi's daily paid cap (`HEIDI_DAILY_PAID_CALLS`, `_INPUT_TOKENS`,
 `_OUTPUT_TOKENS`) and the fleet's. A call the rules refuse is not made and the
 free chain answers.
 
-`/pass` promises the stronger model only while all of that is set. No model
+`/plans` promises the stronger model only while all of that is set. No model
 id is written in this repository.
 
 ## Read-aloud from the server
@@ -274,3 +274,26 @@ dictation and voice.
 Postgres, including the same payment reported three times at once.
 `app/api/pay/webhook/route.test.ts` covers the off state and forged calls. The
 package's own tests cover the signature and the OrangeCat request shapes.
+
+## The plans page (`/plans`)
+
+`/plans` is where a pass is bought and `/pass` only redirects to it (the
+checkout stays under `/pass/checkout/<id>`: Stripe and open invoices hold that
+address). Three cards: Free, Heidi Pass (highlighted), Organisations.
+
+- **Nothing is typed into the page.** The questions a day come from
+  `lib/config/caps.ts`; the prices from `HEIDI_PASS_30_CHF` / `HEIDI_PASS_365_CHF`
+  (`lib/pay/plans.ts`), paid in Bitcoin on the rail that has a sats price, else
+  by card; Heidi's own voice and the stronger model only where configured
+  (`lib/pay/plan-cards.ts`).
+- **The saving badge** on the year is `1 - year / (12 × month)` in whole
+  percent, shown only when both periods are priced in the same currency.
+- **Sales off or no price:** no price is shown anywhere; the pass button is
+  «Coming soon, get notified», which stores the address in `pass_interest`
+  (`/api/plans/notify`, rate limited, deleted with the account whose address it
+  is, no third party).
+- **Counts** (no tracker): `go:plans:view`, `go:plans:signup`,
+  `go:plans:checkout`, `go:plans:paid` in `usage_counts`.
+- **The way to a pass** is three screens: the plans, sign-up on the same page
+  (back to `/plans?buy=<period>`, which starts the checkout), the invoice. A
+  paid pass opens the chat with a confirmation.

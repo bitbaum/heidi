@@ -21,9 +21,8 @@ test("the pass lead promises the read-aloud voice only while a server voice is a
   assert.ok(!/read-aloud/i.test(passLead(en, { voice: false, model: true })));
 });
 
-test("the pass page decides the voice sentence from serverVoiceConfigured", async () => {
+test("the plans page decides the voice and model lines from what is configured", async () => {
   const { readFileSync } = await import("node:fs");
-  const page = readFileSync(new URL("../../app/[locale]/pass/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /passLead\(a, \{ voice: serverVoiceConfigured\(\), model: passModelConfigured\(\) \}\)/);
-  assert.match(page, /passLead\(dict\.pass\.auto, \{ voice: serverVoiceConfigured\(\), model: false \}\)/);
+  const page = readFileSync(new URL("../../app/[locale]/plans/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /passBenefits\(limits, \{ voice: serverVoiceConfigured\(\), model: passModelConfigured\(\) \}\)/);
 });

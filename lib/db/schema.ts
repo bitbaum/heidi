@@ -732,6 +732,18 @@ export const languageInterest = pgTable(
 );
 
 /**
+ * Addresses that asked on /plans to be told when passes go on sale
+ * (`lib/pay/pass-notify.ts`). An address, the page's language and the time:
+ * nothing about the browser, no account. Written once per address, used once,
+ * and deleted with the account whose address it is (`eraseActorData`).
+ */
+export const passInterest = pgTable("pass_interest", {
+  email: text("email").primaryKey(),
+  locale: text("locale").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * Rate-limit counters for signed-in callers (`lib/domain/limit-counter.ts`).
  *
  * One row per key and time bucket; a key is `<purpose>:<course>:<account>`

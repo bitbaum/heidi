@@ -9,13 +9,13 @@ import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { SignOutButton } from "../_components/shell/account-control";
 import { DataSection } from "./data-section";
 import { SyncSection } from "./sync-section";
+import { SyncLine } from "../_components/profile/sync-line";
 import { ModelSection } from "./model-section";
 import { VoiceSection } from "./voice-section";
 import { ThemeControl } from "../_components/shell/theme-control";
 import { LanguageLink } from "../_components/shell/language-link";
 import { PushCard } from "../_components/channels/push-card";
 import { pageMetadata } from "@/lib/config/seo";
-import { paymentsState } from "@/lib/pay/service";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -63,6 +63,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
     model: t.modelTitle,
     notifications: dict.channels.notifications.title,
     account: t.accountTitle,
+    privacy: t.privacyTitle,
     data: t.dataTitle,
   } as const;
 
@@ -136,7 +137,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       </Section>
 
       <Section id="model" title={sections.model}>
-        <ModelSection t={t} model={dict.model} passHref={href(locale, "pass")} />
+        <ModelSection t={t} model={dict.model} passHref={href(locale, "plans")} />
       </Section>
 
       {/* Between the model and the account: the one setting that reaches a
@@ -181,7 +182,6 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             </form>
           )}
         </div>
-        {authEnabled && <SyncSection t={dict.sync} signedIn={Boolean(session?.actorId)} />}
         {/* The reminder is switched in the profile. The anchor stays: every
             reminder mail already sent links to it. */}
         {authEnabled && session?.user?.email && (
@@ -192,15 +192,24 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             </Link>
           </p>
         )}
-        {/* Only while a pass is sold; the page itself stays reachable by address. */}
-        {paymentsState().state === "on" && (
-          <Link
-            href={href(locale, "pass")}
-            className="mt-6 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
-          >
-            {dict.nav.pass}
-          </Link>
-        )}
+        <Link
+          href={href(locale, "plans")}
+          className="mt-6 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
+        >
+          {dict.nav.plans}
+        </Link>
+      </Section>
+
+      {/* WHERE THE PROGRESS IS KEPT. With an account it is saved with the
+          account by default; «keep on this device only» is chosen here, and a
+          choice somebody already made is shown as it is (it is stored in the
+          browser and read as before). It used to sit on the personal page. */}
+      <Section id="privacy" title={sections.privacy}>
+        <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.privacyBody}</p>
+        <div className="mt-4" data-settings="privacy">
+          <SyncLine t={dict.profile.sync} signedIn={Boolean(session?.actorId)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
+        </div>
+        {authEnabled && <SyncSection t={dict.sync} signedIn={Boolean(session?.actorId)} />}
       </Section>
 
       <Section id="data" title={sections.data}>

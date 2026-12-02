@@ -4,7 +4,6 @@ import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
 import { href, navGroups, type NavGroup, type Route } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
-import { paymentsState } from "@/lib/pay/service";
 import { FeedbackLink } from "./feedback-link";
 import { LanguageLink } from "./language-link";
 
@@ -39,7 +38,6 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
   const year = new Date().getFullYear();
   const groups = navGroups();
   const of = (group: NavGroup) => groups.find((g) => g.group === group)?.routes ?? [];
-  const passSold = paymentsState().state === "on";
   // The chat is something you do: first under «Üben». Start is the wordmark.
   const practise = [...of("use").filter((r) => r.key !== "home"), ...of("practise")];
 
@@ -95,10 +93,10 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         <div className="mt-6 border-t border-border-subtle pt-4">
           <nav aria-label={dict.footer.projectTitle} className="flex flex-wrap items-center gap-x-6">
             <FeedbackLink label={dict.shell.feedback} className="text-sm text-fg-secondary hover:text-fg-primary" />
-            {/* `pass` only while a pass is sold: a link to a page that says
-                "not available yet" is a door painted on a wall. `investors`
-                is here because it was reachable from nowhere else. */}
-            {([...(passSold ? (["pass"] as const) : []), "settings", "privacy", "impressum", "investors"] as const).map((key) => (
+            {/* `plans` always: the page says what is true, and while nothing is
+                sold it offers to tell people when. `investors` is here because
+                it was reachable from nowhere else. */}
+            {(["plans", "settings", "privacy", "impressum", "investors"] as const).map((key) => (
               <Link key={key} href={href(locale, key)} prefetch={false} className={LINK}>
                 {dict.nav[key]}
               </Link>

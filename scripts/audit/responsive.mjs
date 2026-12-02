@@ -74,6 +74,7 @@ const PATHS = [
   // The pass page: one card per pass, a price and a button per way of paying
   // (francs and Bitcoin both, where both are on), the code field below.
   "/pass",
+  "/plans",
   // Which models answer: a table of names and numbers, the widest thing on it a model id.
   "/models",
   "/practice", "/privacy", "/settings", "/speaking", "/technology", "/vocabulary",

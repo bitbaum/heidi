@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { fill } from "@/lib/i18n/fill";
 import { formatDate } from "@/lib/i18n/dates";
 import type { Locale } from "@/lib/i18n/locales";
@@ -38,6 +39,8 @@ export function CheckoutStatus({
   payUrl,
   words,
   backHref,
+  chatHref,
+  toChat,
   children,
 }: {
   id: string;
@@ -47,10 +50,21 @@ export function CheckoutStatus({
   payUrl: string | null;
   words: Words;
   backHref: string;
+  /** Where a paid pass goes next: the chat, with a line that the pass is active. */
+  chatHref: string;
+  toChat: string;
   children?: React.ReactNode;
 }) {
   const [status, setStatus] = useState(initial);
   const [copied, setCopied] = useState(false);
+  const router = useRouter();
+
+  // Paid: a moment to read it, then into the chat, where the pass is confirmed once more.
+  useEffect(() => {
+    if (status.state !== "paid") return;
+    const timer = setTimeout(() => router.push(chatHref), 3000);
+    return () => clearTimeout(timer);
+  }, [status.state, chatHref, router]);
 
   useEffect(() => {
     if (status.state !== "pending") return;
@@ -74,9 +88,18 @@ export function CheckoutStatus({
 
   if (status.state === "paid") {
     return (
-      <p role="status" className="mt-6 rounded-control border border-border-strong p-4 font-medium text-fg-primary">
-        {fill(words.paid, { date: status.expiresAt ? formatDate(status.expiresAt, locale) : "…" })}
-      </p>
+      <div className="mt-6">
+        <p role="status" className="rounded-control border border-border-strong p-4 font-medium text-fg-primary">
+          {fill(words.paid, { date: status.expiresAt ? formatDate(status.expiresAt, locale) : "…" })}
+        </p>
+        <Link
+          href={chatHref}
+          data-checkout="to-chat"
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90"
+        >
+          {toChat}
+        </Link>
+      </div>
     );
   }
 

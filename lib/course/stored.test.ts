@@ -372,6 +372,8 @@ describe("every stored record type names its course", () => {
     "admin_events",
     // A pilot asked for by an organisation: about a person and a sector, not a course.
     "org_requests",
+    // An address that asked to be told when passes are on sale: about a person, not a course.
+    "pass_interest",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

@@ -148,6 +148,16 @@ function rappen(value: string | undefined): number | null {
   return amount > 0 ? amount : null;
 }
 
+/**
+ * The price of a pass in francs as the owner set it, whatever rail takes the
+ * payment: the pass costs this many francs even when the buyer pays it in
+ * Bitcoin. Rappen, or null when it is not set.
+ */
+export function chfPrice(planId: string, env: Env = process.env): number | null {
+  const pass = CARD_PASSES.find((p) => p.id === planId);
+  return pass ? rappen(env[pass.env]) : null;
+}
+
 /** null: paying in francs is not switched on. */
 export function cardConfig(env: Env = process.env): CardConfig | null {
   const secretKey = env.STRIPE_SECRET_KEY?.trim();

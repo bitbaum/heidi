@@ -248,7 +248,7 @@ export function DockPanel({
         <ModelSheet
           t={dict.model}
           modelsHref={href(locale, "models")}
-          passHref={href(locale, "pass")}
+          passHref={href(locale, "plans")}
           current={byok.config}
           onSave={byok.save}
           onClear={byok.clear}
