@@ -29,14 +29,24 @@ const OVERLAP = 0.75;
 
 const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
-export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary"> & Partial<Pick<VarietyPack, "persons" | "personOf" | "orthography" | "homographs">>, lines: readonly Line[]): { lines: Line[]; words: Line[] } {
+export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary"> & Partial<Pick<VarietyPack, "persons" | "personOf" | "orthography" | "homographs" | "showcase">>, lines: readonly Line[]): { lines: Line[]; words: Line[] } {
   const said = wordsOf(message);
   if (said.length === 0) return { lines: [], words: [] };
   const present = new Set(said);
 
+  /**
+   * The home page's own example is material too. «Chunnsch au no verbi?»
+   * came back from `/en/chat` as "Do you also still verb?" (2026-12-02):
+   * the showcase line is in no situation and «verbi» in no word list, so
+   * nothing was known about it. Its meaning and its words, as the pack gives
+   * them, count like a situation line and like vocabulary.
+   */
+  const showcase = pack.showcase?.bridge ? pack.showcase : undefined;
+  const material = showcase ? [{ target: showcase.line, bridge: showcase.bridge! }, ...lines] : lines;
+
   const scored: { line: Line; score: number }[] = [];
   const seen = new Set<string>();
-  for (const line of lines) {
+  for (const line of material) {
     const key = wordsOf(line.target).join(" ");
     if (!key || seen.has(key)) continue;
     const own = wordsOf(line.target);
@@ -63,11 +73,18 @@ export function grounding(message: string, pack: Pick<VarietyPack, "vocabulary">
   const loose = pack.orthography?.standardised === false;
   const key = (word: string) => (loose ? word.toLowerCase().replace(/(\p{L})\1+/gu, "$1") : word.toLowerCase());
   const spelled = new Set([...present].map(key));
-  for (const entry of pack.vocabulary ?? []) {
+  const entries: readonly { target: string; bridge: string; forms?: readonly { label: string; target: string; bridge: string }[] }[] = [
+    ...(pack.vocabulary ?? []),
+    ...(showcase?.words ?? []),
+  ];
+  /** A word met once is named once: «Chunnsch» is a form of «cho» and a word of the showcase. */
+  const hits = new Set<string>();
+  for (const entry of entries) {
     const forms = [entry.target, ...(entry.forms ?? []).map((f) => f.target)];
     const hit = forms.find((form) => wordsOf(form).length === 1 && (present.has(form.toLowerCase()) || spelled.has(key(form))));
-    if (!hit || named.has(entry.target)) continue;
+    if (!hit || named.has(entry.target) || hits.has(hit.toLowerCase())) continue;
     named.add(entry.target);
+    hits.add(hit.toLowerCase());
     words.push({ target: hit === entry.target ? entry.target : `${hit} (${entry.target})`, bridge: entry.bridge + (hit === entry.target ? "" : personNote(pack, entry.forms ?? [], hit)) + (twoWords.has(hit.toLowerCase()) ? TWO_WORDS : "") });
     if (words.length >= MAX_WORDS) break;
   }
