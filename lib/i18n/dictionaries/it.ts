@@ -759,6 +759,7 @@ export const it: Dictionary = {
       speakingTranscription: "solo se scegli il tedesco standard; l’audio non lo conserviamo, e la grammatica è controllata sul nostro server",
       spokenLineHeard: "solo se tocchi «Una macchina mi ha capito?» dopo aver parlato in una situazione: quella sola registrazione, una volta, per essere trascritta; non la conserviamo",
       speakingSuggestion: "solo la frase che hai confermato",
+      writtenText: "il tema scelto e le sue parole del corso, o il titolo di SRF; il testo non viene salvato, si conta solo se ha passato il controllo",
       account: "solo l\u2019identificativo — nessun nome e nessun indirizzo",
       language: "solo la lingua, nient\u2019altro",
       channelFollows: "l’identificativo del canale e quando l’hai seguito; nulla su ciò che hai guardato",
@@ -812,6 +813,7 @@ export const it: Dictionary = {
       speakingTranscription: "Registrazione inviata per essere trascritta",
       spokenLineHeard: "Frase pronunciata, trascritta su richiesta",
       speakingSuggestion: "Frase inviata per il controllo",
+      writtenText: "Testo che Heidi scrive su richiesta",
       account: "Account",
       groups: "Gruppi di studio",
       feedback: "Finestra di riscontro",
@@ -1614,7 +1616,7 @@ export const it: Dictionary = {
     },
     interests: {
       question: "Che cosa ti interessa?",
-      help: "Heidi ti mostra per prime le trasmissioni e i canali che ascolteresti comunque volentieri. Scegline quanti ne vuoi.",
+      help: "Heidi ti mostra per prime le trasmissioni e i canali che ascolteresti comunque volentieri, le parole del corso su questi temi e, se vuoi, brevi testi. Scegline quanti ne vuoi.",
       options: {
         politics: "Politica e notizie",
         sport: "Sport",
@@ -1625,6 +1627,11 @@ export const it: Dictionary = {
         science: "Scienza e tecnica",
         language: "Lingua e dialetto",
         kids: "Per bambini",
+        food: "Cibo e cucina",
+        family: "Famiglia",
+        work: "Lavoro",
+        nature: "Natura e meteo",
+        games: "Videogiochi e anime",
       },
     },
     warmup: {
@@ -3241,6 +3248,23 @@ export const it: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    written: {
+      title: "Sui tuoi temi",
+      lead: "Le parole del corso su ciò che ti interessa e, se lo chiedi, un breve testo in svizzero tedesco di Zurigo: sul tuo tema o raccontando la notizia del giorno. Heidi lo scrive solo quando premi, e ogni frase passa lo stesso controllo di quelle del corso.",
+      choose: "Su che cosa?",
+      write: "Fai scrivere un testo",
+      news: "Racconta la notizia del giorno",
+      writing: "Heidi sta scrivendo …",
+      label: "Scritto da Heidi, non letto da una persona",
+      retold: "Raccontato da questa notizia:",
+      refused: "Questo testo non ha passato il controllo, quindi Heidi non lo mostra. Riprova.",
+      failed: "Non ha funzionato. Riprova più tardi.",
+      limit: "Le richieste di oggi sono finite. Domani puoi chiedere di nuovo.",
+      meaning: "In tedesco standard",
+      words: "Parole del corso: {n}",
+      thin: "Su questo tema il corso ha ancora poche parole sue.",
+      practise: "Esercita queste parole",
+    },
     title: "Leggere lo zurighese",
     lead: "Testi brevi che non mescolano niente. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
     note: "Lo zurighese non ha un’ortografia ufficiale, e molto di ciò che si trova in rete è un miscuglio. Per questo Heidi controlla ogni testo frase per frase con una regola fissa: nessuna forma del tedesco standard, nessuna forma di Berna, Basilea o del Vallese, e una sola grafia. La regola coglie solo ciò che conosce. Nessuno che parla lo zurighese ha ancora letto questi testi per Heidi.",
