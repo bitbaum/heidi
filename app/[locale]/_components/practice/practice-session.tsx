@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
+import type { Habit } from "@/lib/domain/practice/habit";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { sessionSize, type Mode } from "@/lib/domain/practice/mode";
@@ -96,6 +97,8 @@ type SittingProps = {
    * sitting opened from one scene's page promised that scene.
    */
   beyondItems?: readonly PracticeItem[];
+  /** Each word's other form — chosen or typed — for the switch on the question (`habit.ts`). */
+  habitItems?: readonly PracticeItem[];
   /** What the course holds, for "how far through" at the end. */
   catalog: Catalog;
   /** The three level names. */
@@ -135,6 +138,7 @@ function Sitting({
   cover = NOTHING,
   scope,
   beyondItems = NO_ITEMS,
+  habitItems = NO_ITEMS,
   catalog,
   levels,
   scopeLabel,
@@ -142,7 +146,7 @@ function Sitting({
   kit,
 }: SittingProps) {
   const { t, locale } = words;
-  const sitting = useSitting({ saved, packItems, beyondItems, sessionKey, mode, includeSaved, cover, scope, t: t.fresh, levels });
+  const sitting = useSitting({ saved, packItems, beyondItems, habitItems, sessionKey, mode, includeSaved, cover, scope, t: t.fresh, levels });
   const { session, at, outcomes, plan, item } = sitting;
 
   // The planned total stays put; a requeued miss is counted beside it.
@@ -190,6 +194,8 @@ function Sitting({
           {/* Keyed on the item so every answer starts a genuinely new card:
               without it, React keeps the previous question's revealed state and
               the next one arrives already answered. */}
+          <HabitSwitch habit={sitting.habit} onChange={sitting.setHabit} t={t.habit} />
+
           <Momentum.Provider value={rightRun(outcomes)}>
             <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
           </Momentum.Provider>
@@ -205,5 +211,35 @@ function Sitting({
         </>
       )}
     </SessionFrame>
+  );
+}
+
+/**
+ * Choose or type, on the question (`habit.ts`): remembered, and the questions
+ * ahead follow it. Two buttons, the current one pressed; the line under it
+ * says what typing is for, once, while choosing is on.
+ */
+function HabitSwitch({ habit, onChange, t }: { habit: Habit; onChange: (next: Habit) => void; t: Dictionary["practice"]["habit"] }) {
+  const options: { value: Habit; label: string }[] = [
+    { value: "choose", label: t.choose },
+    { value: "type", label: t.type },
+  ];
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1" data-habit>
+      <div role="group" aria-label={t.label} className="inline-flex rounded-control border border-border-subtle p-0.5">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={habit === option.value}
+            onClick={() => habit !== option.value && onChange(option.value)}
+            className={`min-h-9 rounded-control px-3 text-sm font-medium ${habit === option.value ? "bg-action text-on-action" : "text-fg-secondary hover:text-fg-primary"}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {habit === "choose" && <p className="m-0 min-w-0 text-sm text-fg-muted">{t.typeHint}</p>}
+    </div>
   );
 }

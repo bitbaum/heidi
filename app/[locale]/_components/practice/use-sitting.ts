@@ -14,7 +14,8 @@ import { sittingKey } from "@/lib/domain/practice/sitting";
 import { answeredBefore, firstCount, nudgeAfter, swapLevel, swappableAhead, withMissed } from "@/lib/domain/practice/sitting-run";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { focusStore } from "@/lib/browser/focus-store";
-import { difficultyStore, sessionStore } from "@/lib/browser/practice-stores";
+import { difficultyStore, habitStore, sessionStore } from "@/lib/browser/practice-stores";
+import { DEFAULT_HABIT, withHabit, type Habit } from "@/lib/domain/practice/habit";
 import { commitAnswer } from "@/lib/browser/record-answer";
 import { readHistoryView, readMemoryView, readModelView } from "../sync/sync-stores";
 import { count } from "@/lib/browser/count";
@@ -29,6 +30,8 @@ export type SittingInput = {
   saved: ReturnType<typeof useSaved>;
   packItems: readonly PracticeItem[];
   beyondItems: readonly PracticeItem[];
+  /** Each word's other form, chosen or typed (`habit.ts`). */
+  habitItems?: readonly PracticeItem[];
   sessionKey: string;
   mode: Mode;
   includeSaved: boolean;
@@ -53,7 +56,7 @@ export type SittingInput = {
  * it does to the queue and the level is `sitting-run.ts`, and which questions
  * a sitting holds is `session.ts`. This holds the state and calls them.
  */
-export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, includeSaved, cover, scope, t, levels }: SittingInput) {
+export function useSitting({ saved, packItems, beyondItems, habitItems = [], sessionKey, mode, includeSaved, cover, scope, t, levels }: SittingInput) {
   const grade = useGrade();
 
   /**
@@ -91,9 +94,10 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
     const setting = difficultyStore.read() ?? DEFAULT_DIFFICULTY;
     // A card run is longer because a card is faster. See `sessionSize`.
     const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
-    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...beyondItems, ...planned.own], new Date());
+    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...beyondItems, ...habitItems, ...planned.own], new Date());
     return {
-      session: back?.session ?? planned.plan.items,
+      // A new sitting is seated in the learner's habit: choose or type (`habit.ts`).
+      session: back?.session ?? withHabit(planned.plan.items, 0, habitStore.read() ?? DEFAULT_HABIT, pool()),
       at: back?.at ?? 0,
       outcomes: back?.outcomes ?? [],
       // Why each question is here: which were new, and what the scope has left (`Plan`).
@@ -104,7 +108,11 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
     };
   };
 
+  /** Every question this sitting could seat, by id: what a flip of the habit swaps from. */
+  const pool = () => new Map([...packItems, ...beyondItems, ...habitItems].map((item) => [item.id, item]));
+
   const [first] = useState(() => start(false));
+  const [habit, setHabitState] = useState<Habit>(() => habitStore.read() ?? DEFAULT_HABIT);
   const [session, setSession] = useState<PracticeItem[]>(first.session);
   const [at, setAt] = useState(first.at);
   const [outcomes, setOutcomes] = useState<SavedSession["outcomes"]>(first.outcomes);
@@ -257,9 +265,23 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
   }
 
   const item: PracticeItem | undefined = session[at];
+  /**
+   * Choose or type, from the switch on the question. Remembered, and the
+   * questions still ahead are swapped one for one; the one on screen too,
+   * unless it has been answered.
+   */
+  function setHabit(next: Habit) {
+    habitStore.write(next);
+    setHabitState(next);
+    const answered = session[at] !== undefined && answeredBefore(outcomes, session[at]!.id);
+    setSession(withHabit(session, at + (answered ? 1 : 0), next, pool()));
+  }
+
   return {
     session,
     at,
+    habit,
+    setHabit,
     outcomes,
     plan,
     dueSeats,

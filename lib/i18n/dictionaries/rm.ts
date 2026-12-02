@@ -817,6 +817,7 @@ export const rm: Dictionary = {
       theme: "Apparientscha clera u stgira",
       bridgeLevel: "Quant bain che ti sas tudestg (tenor tai)",
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
+      habit: "Sche ti preferas da tscherner u da tippar (tia tscherna)",
       profile: "Tes profil: per tge che ti emprendas, tge che t’interessa e sch’el è endrizzà",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
@@ -1997,6 +1998,12 @@ export const rm: Dictionary = {
     remindMe: "Ma regorda",
     againTitle: "Da vesair anc ina giada",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
+    habit: {
+      label: "Respunder",
+      choose: "Tscherner",
+      type: "Tippar",
+      typeHint: "Quai che ti scrivas sez resta meglier. Tippar ta dumonda il pled en sia frasa.",
+    },
     fresh: {
       difficultyTitle: "Quant grev?",
       easier: "Pli lev",

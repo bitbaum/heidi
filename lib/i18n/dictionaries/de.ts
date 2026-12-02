@@ -864,6 +864,7 @@ export const de = {
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
       difficulty: "Wie schwer du üben willst (deine Wahl)",
+      habit: "Ob du lieber wählst oder tippst (deine Wahl)",
       profile: "Dein Profil: wofür du lernst, was dich interessiert und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
@@ -2154,6 +2155,12 @@ export const de = {
     remindMe: "Erinnere mich",
     againTitle: "Nochmals anschauen",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
+    habit: {
+      label: "Antworten",
+      choose: "Wählen",
+      type: "Tippen",
+      typeHint: "Selbst schreiben bleibt besser hängen. Tippen fragt dich das Wort in seinem Satz.",
+    },
     fresh: {
       difficultyTitle: "Wie schwer?",
       easier: "Leichter",

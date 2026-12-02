@@ -809,6 +809,7 @@ export const ru: Dictionary = {
       theme: "Светлое или тёмное оформление",
       bridgeLevel: "Насколько хорошо ты знаешь немецкий (с твоих слов)",
       difficulty: "Выбранная тобой трудность упражнений",
+      habit: "Выбирать или печатать ответы (твой выбор)",
       profile: "Твой профиль: для чего ты учишься, что тебе интересно и настроен ли он",
       dictationVerdict: "Работает ли диктовка в этом браузере",
       deviceConversations: "Разговоры в этом браузере",
@@ -1990,6 +1991,12 @@ export const ru: Dictionary = {
     remindMe: "Напомни мне",
     againTitle: "Стоит вернуться",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
+    habit: {
+      label: "Отвечать",
+      choose: "Выбирать",
+      type: "Печатать",
+      typeHint: "Написанное самостоятельно запоминается лучше. В режиме «Печатать» нужно написать слово в его предложении.",
+    },
     fresh: {
       difficultyTitle: "Насколько трудно?",
       easier: "Легче",

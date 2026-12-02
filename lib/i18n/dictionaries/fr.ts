@@ -801,6 +801,7 @@ export const fr: Dictionary = {
       theme: "Apparence claire ou sombre",
       bridgeLevel: "Ton niveau d’allemand (selon toi)",
       difficulty: "La difficulté que tu as choisie pour les exercices",
+      habit: "Si tu préfères choisir ou taper (ton choix)",
       profile: "Ton profil : pourquoi tu apprends, ce qui t’intéresse et s’il est configuré",
       dictationVerdict: "Si la dictée fonctionne dans ce navigateur",
       deviceConversations: "Conversations dans ce navigateur",
@@ -1981,6 +1982,12 @@ export const fr: Dictionary = {
     remindMe: "Me le rappeler",
     againTitle: "À revoir",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
+    habit: {
+      label: "Répondre en",
+      choose: "Choisir",
+      type: "Taper",
+      typeHint: "Ce qu'on écrit soi-même reste mieux en tête. Taper te demande le mot dans sa phrase.",
+    },
     fresh: {
       difficultyTitle: "Quelle difficulté ?",
       easier: "Plus facile",

@@ -105,6 +105,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "feature",
+      title: "Wählen oder tippen, auf jeder Übungsfrage",
+      summary: "Über jeder Frage steht jetzt «Wählen | Tippen». Mit «Tippen» fragt Heidi bei einem Wort nicht mehr, was es heisst, sondern lässt dich seinen Satz selbst auf Züridütsch schreiben. Den Vergleich mit dem Satz des Kurses machst du selbst, wie beim Übersetzen. Die Wahl gilt sofort für die Fragen, die noch kommen, und bleibt für die nächsten Übungen.",
+      items: [
+        "Wer tippen will, muss nicht mehr 16 Antworten warten.",
+        "Wählen bleibt der Anfang; Tippen wird als getippt gezählt.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "feature",
       title: "Jede Antwort zählt, pro Wort und Satz",
       summary:
         "Heidi merkt sich jetzt pro Wort und Satz, wie oft es gefragt wurde, wie oft du richtig lagst, wie oft du getippt statt gewählt hast und was du zuletzt falsch geantwortet hast. Auf der Seite eines Wortes steht das, sobald es einmal gefragt wurde.",
@@ -1121,6 +1131,16 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Every text goes through the same check as the chat's lines; if it fails the second try too, it is not shown.",
         "Every text says «Written by Heidi, not read by a person». A retelling shows the report's headline and link; the article is not copied.",
         "A text counts against the daily allowance like a question in the chat.",
+      ],
+    },
+    {
+      date: "2026-12-01",
+      tag: "feature",
+      title: "Choose or type, on every practice question",
+      summary: "Each question now has «Choose | Type» above it. With «Type», for a word Heidi no longer asks what it means but has you write its sentence in Zurich German yourself, and you compare it with the course's sentence, as in translating. The choice applies at once to the questions still ahead and stays for the next sittings.",
+      items: [
+        "Whoever wants to type no longer waits 16 answers for it.",
+        "Choosing stays the default; typing is recorded as typed.",
       ],
     },
     {

@@ -800,6 +800,7 @@ export const en: Dictionary = {
       theme: "Light or dark appearance",
       bridgeLevel: "How good you said your German is",
       difficulty: "How hard you want practice to be (your choice)",
+      habit: "Whether you prefer to choose or to type (your choice)",
       profile: "Your profile: what you are learning for, what interests you and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
@@ -1978,6 +1979,12 @@ export const en: Dictionary = {
     remindMe: "Remind me",
     againTitle: "Worth another look",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
+    habit: {
+      label: "Answer by",
+      choose: "Choose",
+      type: "Type",
+      typeHint: "Writing it yourself sticks better. Type asks you for the word in its sentence.",
+    },
     fresh: {
       difficultyTitle: "How hard?",
       easier: "Easier",

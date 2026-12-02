@@ -505,6 +505,13 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  {
+    id: "habit",
+    place: "device",
+    where: "localStorage · heidi.practice.habit.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
   /**
    * THE ONE THAT WAS MISSING, found by an audit rather than by this file.
    *

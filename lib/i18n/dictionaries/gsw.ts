@@ -888,6 +888,7 @@ export const gsw: Dictionary = {
       theme: "Helli oder dunkli Darstellig",
       bridgeLevel: "Wie guet du Dütsch chasch (dini Aagab)",
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
+      habit: "Öb du lieber wählsch oder tippsch (dini Wahl)",
       profile: "Dis Profil: für was du lernsch, was dich interessiert und öb s iigrichtet isch",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
@@ -2001,6 +2002,12 @@ export const gsw: Dictionary = {
     remindMe: "Erinner mich",
     againTitle: "Nomal aaluege",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
+    habit: {
+      label: "Antworte",
+      choose: "Wähle",
+      type: "Tippe",
+      typeHint: "Sälber schriibe bliibt besser hange. Tippe fröget dich s Wort i sim Satz.",
+    },
     fresh: {
       difficultyTitle: "Wie schwär?",
       easier: "Liechter",
