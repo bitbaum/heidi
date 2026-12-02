@@ -2374,6 +2374,7 @@ export const it: Dictionary = {
     playbackBar: "Posizione nella registrazione",
     playbackLegend: "I tratti chiari sono le tue pause. Tocca la barra per andarci.",
     taskSay: "Di’: {meaning}",
+    taskIn: "Dillo in {variety}.",
     taskNext: "Un altro compito",
     taskPick: "Prendere un compito",
     taskFree: "Parlare liberamente",

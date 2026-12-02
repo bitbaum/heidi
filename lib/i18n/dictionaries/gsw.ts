@@ -2394,6 +2394,7 @@ export const gsw: Dictionary = {
     playbackBar: "Stell i de Uufnahm",
     playbackLegend: "Di helle Stelle sind dini Pause. Tipp uf de Balke, zum deet ane z gumpe.",
     taskSay: "Säg: {meaning}",
+    taskIn: "Säg’s uf {variety}.",
     taskNext: "Anderi Uufgab",
     taskPick: "E Uufgab näh",
     taskFree: "Frei rede",

@@ -2390,6 +2390,7 @@ export const rm: Dictionary = {
     playbackBar: "Posiziun en la registraziun",
     playbackLegend: "Ils tocs clers èn tias pausas. Tutga la trav per siglir là.",
     taskSay: "Di: {meaning}",
+    taskIn: "Di quai en {variety}.",
     taskNext: "In'autra incumbensa",
     taskPick: "Prender in'incumbensa",
     taskFree: "Discurrer libramain",
