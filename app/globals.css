@@ -969,6 +969,16 @@ body:has([data-chrome="session"]) [data-dock="heidi"] [data-dock-launcher] {
   }
 }
 
+/* Plans and Settings, at every width. Both are read card by card or
+   paragraph by paragraph, and the launcher cut the Free card at 390 and 768,
+   the Privacy paragraph at 390 and «Contact us» at 1366 (QA, 2026-12-02): a
+   page that is read has no end to reserve room at. Heidi stays in the menu
+   sheet. Every other page keeps the launcher and ends above it
+   (`--dock-room`, below). */
+body:has([data-chrome="plans"], [data-chrome="settings"]) [data-dock="heidi"] [data-dock-launcher] {
+  display: none;
+}
+
 body:has([data-chrome="session"]) #loki-feedback-host {
   display: none;
 }
@@ -1059,10 +1069,10 @@ body:has([data-chrome="chat"]) [data-dock="heidi"] {
     --dock-room: calc(var(--dock-height, 3rem) + max(1rem, env(safe-area-inset-bottom)) + 0.75rem);
   }
 }
-html:has([data-dock="heidi"] [data-dock-launcher]) {
+html:has([data-dock="heidi"] [data-dock-launcher]):not(:has([data-chrome="plans"], [data-chrome="settings"])) {
   scroll-padding-bottom: var(--dock-room);
 }
-body:has([data-dock="heidi"] [data-dock-launcher]) > footer {
+body:has([data-dock="heidi"] [data-dock-launcher]):not(:has([data-chrome="plans"], [data-chrome="settings"])) > footer {
   padding-bottom: var(--dock-room);
 }
 

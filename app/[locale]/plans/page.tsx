@@ -17,7 +17,6 @@ import { freeBenefits, passBenefits, type Benefit } from "@/lib/pay/plan-cards";
 import { plansOffer, type Price } from "@/lib/pay/plans";
 import { passesEnabled } from "@/lib/pay/service";
 import { entitlementOf } from "@/lib/pay/store";
-import { serverVoiceConfigured } from "@/lib/voice/server-tts";
 import { HeidiSignUp } from "../_components/auth/auth-screens";
 import { CountView } from "../_components/shared/count-view";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
@@ -90,8 +89,10 @@ export default async function PlansPage({ params, searchParams }: Props) {
         return t.freeLessons;
       case "browserVoice":
         return t.freeVoice;
-      case "voice":
-        return fill(t.passVoice, { minutes: String(benefit.minutes) });
+      case "ownAllowance":
+        return t.passOwn;
+      case "dictation":
+        return t.passDictation;
       case "model":
         return t.passModel;
       case "freeToo":
@@ -125,6 +126,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
 
   return (
     <Shell>
+      {/* globals.css hides the phone's bottom bar here: this page is read card by card. */}
+      <span data-chrome="plans" hidden />
       <CountView step="plans:view" />
       <PageHeader title={t.headline} lead={t.lead} measure="24ch" />
 
@@ -144,7 +147,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
           savePercent={offer.on ? offer.savingsPercent : null}
           autoBuy={buying}
           freeBullets={freeBenefits(limits).map(words)}
-          passBullets={passBenefits(limits, { voice: serverVoiceConfigured(), model: passModelConfigured() }).map(passWords)}
+          passBullets={passBenefits(limits, { model: passModelConfigured() }).map(passWords)}
           orgBullets={[t.orgPasses, t.orgPilot]}
           paths={{ plans: planPath, chat: href(locale, "chat"), organisations: href(locale, "organisations") }}
           words={{
@@ -152,7 +155,6 @@ export default async function PlansPage({ params, searchParams }: Props) {
             save: t.save,
             freeName: t.freeName,
             freeTagline: t.freeTagline,
-            freePrice: t.freePrice,
             freeCtaOut: t.freeCtaOut,
             freeCtaIn: t.freeCtaIn,
             passName: t.passName,

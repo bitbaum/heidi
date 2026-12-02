@@ -23,7 +23,6 @@ export type PlansWords = {
   save: string;
   freeName: string;
   freeTagline: string;
-  freePrice: string;
   freeCtaOut: string;
   freeCtaIn: string;
   passName: string;
@@ -208,7 +207,6 @@ export function PlansView({
             <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">{words.freeName}</h2>
             <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{words.freeTagline}</p>
           </div>
-          <p className="m-0 font-heading text-3xl font-semibold text-fg-primary">{words.freePrice}</p>
           <Bullets items={freeBullets} />
           <div className="mt-auto">
             {signedIn ? (

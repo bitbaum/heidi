@@ -14,7 +14,8 @@ export type Benefit =
   | { id: "noLimit" }
   | { id: "lessons" }
   | { id: "browserVoice" }
-  | { id: "voice"; minutes: number }
+  | { id: "ownAllowance" }
+  | { id: "dictation" }
   | { id: "model" }
   | { id: "freeToo" };
 
@@ -24,13 +25,21 @@ export function freeBenefits(caps: Caps): Benefit[] {
 }
 
 /**
- * The pass: its own daily count on the pass route (which can be lower than
- * the free one, and is said as it is), Heidi's voice only where one is set up
- * and the pass has seconds of it, the model only where one is configured.
+ * The pass never shows a number lower than Free's, or equal to it.
+ *
+ * Both are read from `caps.ts` and compared in the same unit. A pass number
+ * is printed only where it beats the free one (a bigger daily count, or no
+ * count where Free has one); otherwise the card says what is true in words:
+ * the pass has its own daily allowance, apart from the pool every free
+ * learner shares. Server voice is not promised on the card at all.
  */
-export function passBenefits(caps: Caps, on: { voice: boolean; model: boolean }): Benefit[] {
-  const out: Benefit[] = [caps.passDaily > 0 ? { id: "questions", n: caps.passDaily } : { id: "noLimit" }];
-  if (on.voice && caps.passVoiceSeconds > 0) out.push({ id: "voice", minutes: Math.max(1, Math.round(caps.passVoiceSeconds / 60)) });
+export function passBenefits(caps: Caps, on: { model: boolean }): Benefit[] {
+  const out: Benefit[] = [];
+  if (caps.passDaily === 0 && caps.freeDaily > 0) out.push({ id: "noLimit" });
+  else if (caps.passDaily > caps.freeDaily && caps.freeDaily > 0) out.push({ id: "questions", n: caps.passDaily });
+  else out.push({ id: "ownAllowance" });
+  // Dictation: the pass's clips per 30 days against Free's per day over the same 30.
+  if (caps.passDictation > caps.freeDictationDaily * 30) out.push({ id: "dictation" });
   if (on.model) out.push({ id: "model" });
   out.push({ id: "freeToo" });
   return out;
