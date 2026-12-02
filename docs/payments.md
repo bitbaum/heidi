@@ -181,6 +181,20 @@ free chain answers.
 `/pass` promises the stronger model only while all of that is set. No model
 id is written in this repository.
 
+## Read-aloud from the server
+
+`/api/speak` (`lib/voice/server-tts.ts`) speaks with Google's Gemini TTS on
+`GEMINI_API_KEY`, which bills per call. It is a paid call like the pass model:
+refused unless `AI_PAID_DISABLED=0` and `HEIDI_AI_PAID_OK=1` (the kill switch
+is on when unset), and counted in `@bitbaum/ai-kit`'s spend ledger and usage
+log (feature `read-aloud`) against `HEIDI_DAILY_PAID_CALLS`, `_INPUT_TOKENS`,
+`_OUTPUT_TOKENS` and the fleet's caps. A refused or capped call is never
+fetched: `GET /api/speak` says `available: false`, `POST` answers 503 with
+`fallback: "browser"`, and the page reads with the browser's own voice, with no
+error shown. Lines already spoken are served from an in-memory cache and
+cost nothing. The existing 40 per 5 minutes rate limit still applies. A
+per-user per-period voice cap is not built yet.
+
 ## Trying it without money
 
 `lib/pay/codes.test.ts` issues and redeems against the real migrations,

@@ -21,7 +21,7 @@ export function GET() {
 export async function POST(request: Request) {
   const allowed = await allow(speakLimit, request, "speak");
   if (!allowed.allowed) return tooMany(allowed);
-  if (!serverVoiceConfigured()) return Response.json({ error: "no server voice here" }, { status: 503 });
+  if (!serverVoiceConfigured()) return Response.json({ error: "no server voice here", fallback: "browser" }, { status: 503 });
 
   const body = (await request.json().catch(() => null)) as { text?: unknown } | null;
   const text = typeof body?.text === "string" ? body.text.trim() : "";
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   let wav = cache.get(text);
   if (!wav) {
     wav = (await synthesize(text)) ?? undefined;
-    if (!wav) return Response.json({ error: "no voice answered" }, { status: 503 });
+    if (!wav) return Response.json({ error: "no voice answered", fallback: "browser" }, { status: 503 });
     if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
     cache.set(text, wav);
   }

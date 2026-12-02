@@ -3,6 +3,7 @@ import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
 import { passModelConfigured } from "../domain/model/pass-model.ts";
 import { ownerConfigured } from "../domain/owner/gate.ts";
+import { serverVoiceConfigured } from "../voice/server-tts.ts";
 
 /**
  * What it takes to switch each way of paying on, read from the running
@@ -22,7 +23,7 @@ type Env = Record<string, string | undefined>;
 export type Check = { name: string; set: boolean; optional?: boolean; note: string };
 
 export type Rail = {
-  id: "card" | "bitcoin" | "codes" | "model";
+  id: "card" | "bitcoin" | "codes" | "model" | "voice";
   title: string;
   on: boolean;
   /** One sentence: what is sold, or what is missing. */
@@ -116,6 +117,21 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
           { name: "AI_PAID_DISABLED=0", set: env.AI_PAID_DISABLED?.trim() === "0", note: "The fleet's kill switch for paid calls, off." },
           { name: "HEIDI_AI_PAID_OK=1", set: ["1", "true", "on", "yes"].includes(env.HEIDI_AI_PAID_OK?.trim().toLowerCase() ?? ""), note: "Heidi opts in." },
           { name: "HEIDI_DAILY_PAID_CALLS", set: has(env, "HEIDI_DAILY_PAID_CALLS"), optional: true, note: "Most paid calls in a day." },
+        ],
+        steps: [],
+      },
+      {
+        id: "voice",
+        title: "Read-aloud from the server (Gemini voice)",
+        on: serverVoiceConfigured(env),
+        summary: serverVoiceConfigured(env)
+          ? "On. Devices without a voice of their own are read to by the server, inside the paid caps."
+          : "Off: read-aloud uses the browser's own voice, and nothing is billed.",
+        checks: [
+          { name: "GEMINI_API_KEY", set: has(env, "GEMINI_API_KEY"), note: "Pays for every server-read line: it bills per call." },
+          { name: "AI_PAID_DISABLED=0", set: env.AI_PAID_DISABLED?.trim() === "0", note: "The fleet's kill switch for paid calls, off." },
+          { name: "HEIDI_AI_PAID_OK=1", set: ["1", "true", "on", "yes"].includes(env.HEIDI_AI_PAID_OK?.trim().toLowerCase() ?? ""), note: "Heidi opts in." },
+          { name: "HEIDI_DAILY_PAID_CALLS", set: has(env, "HEIDI_DAILY_PAID_CALLS"), optional: true, note: "Most paid calls in a day, voice and model together." },
         ],
         steps: [],
       },
