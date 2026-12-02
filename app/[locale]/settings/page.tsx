@@ -69,6 +69,8 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
 
   return (
     <Shell>
+      {/* globals.css hides the bottom bar here: it cut the Privacy paragraph on a phone. */}
+      <span data-chrome="settings" hidden />
       <PageHeader eyebrow={dict.nav.settings} title={t.title} lead={t.lead} />
 
       {/* Plain anchors: they work with no JavaScript, they are in the tab

@@ -11,6 +11,8 @@ import { freeBenefits, passBenefits } from "./plan-cards.ts";
 import { keepNotify, readNotify } from "./pass-notify.ts";
 import { countPlans } from "./plans-count.ts";
 import { GO, usageKey, type Known } from "../domain/usage/keys.ts";
+import { getDictionary } from "../i18n/index.ts";
+import { LOCALES } from "../i18n/locales.ts";
 import { syncStance, decodeSyncSetting } from "../domain/progress/sync.ts";
 
 const SATS = { HEIDI_SALES_ENABLED: "on", HEIDI_PASS_30_SATS: "1000", HEIDI_PASS_365_SATS: "9000" };
@@ -57,23 +59,34 @@ test("sales off, or no price, or no database: nothing is offered and there is no
 test("the questions a day are read from the caps, not written in the cards", () => {
   assert.deepEqual(freeBenefits(caps({}))[0], { id: "questions", n: CAP_DEFAULTS.freeDaily });
   assert.equal(CAP_DEFAULTS.freeDaily, 100);
-  assert.deepEqual(passBenefits(caps({}), { voice: false, model: false })[0], { id: "questions", n: CAP_DEFAULTS.passDaily });
   assert.deepEqual(freeBenefits(caps({ HEIDI_CAP_FREE_DAILY: "42" }))[0], { id: "questions", n: 42 });
-  assert.deepEqual(passBenefits(caps({ HEIDI_CAP_PASS_DAILY: "77" }), { voice: false, model: false })[0], { id: "questions", n: 77 });
   // 0 switches the count off: the card says so rather than printing «0 questions».
   assert.deepEqual(freeBenefits(caps({ HEIDI_CAP_FREE_DAILY: "0" }))[0], { id: "noLimit" });
-  assert.deepEqual(passBenefits(caps({ HEIDI_CAP_PASS_DAILY: "0" }), { voice: false, model: false })[0], { id: "noLimit" });
 });
 
-test("server voice and the stronger model are promised only where they exist", () => {
-  const ids = (on: { voice: boolean; model: boolean }, env = {}) => passBenefits(caps(env), on).map((b) => b.id);
-  assert.ok(!ids({ voice: false, model: false }).includes("voice"));
-  assert.ok(!ids({ voice: false, model: false }).includes("model"));
-  assert.ok(ids({ voice: true, model: true }).includes("voice"));
-  assert.ok(ids({ voice: true, model: true }).includes("model"));
-  assert.ok(!ids({ voice: true, model: false }, { HEIDI_CAP_PASS_VOICE_SECONDS: "0" }).includes("voice"), "voice with no seconds");
-  const voice = passBenefits(caps({}), { voice: true, model: false }).find((b) => b.id === "voice");
-  assert.deepEqual(voice, { id: "voice", minutes: CAP_DEFAULTS.passVoiceSeconds / 60 });
+test("the pass card never shows a number lower than, or equal to, Free's", () => {
+  const first = (env: Record<string, string>) => passBenefits(caps(env), { model: false })[0];
+  // The default: 60 a day is below Free's 100, so no number, only what is true.
+  assert.deepEqual(first({}), { id: "ownAllowance" });
+  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "100" }), { id: "ownAllowance" }, "equal is not better");
+  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "300" }), { id: "questions", n: 300 });
+  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "77", HEIDI_CAP_FREE_DAILY: "42" }), { id: "questions", n: 77 });
+  // No count on the pass beats a count on Free; no count on both is not a benefit.
+  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "0" }), { id: "noLimit" });
+  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "0", HEIDI_CAP_FREE_DAILY: "0" }), { id: "ownAllowance" });
+  assert.deepEqual(first({ HEIDI_CAP_FREE_DAILY: "0" }), { id: "ownAllowance" });
+});
+
+test("dictation and the model are promised only where they are really more or really there", () => {
+  const ids = (on: { model: boolean }, env = {}) => passBenefits(caps(env), on).map((b) => b.id);
+  // 200 clips per 30 days is below Free's 10 a day (about 300 in 30): not said.
+  assert.ok(!ids({ model: false }).includes("dictation"));
+  assert.ok(ids({ model: false }, { HEIDI_CAP_PASS_DICTATION: "600" }).includes("dictation"));
+  assert.ok(!ids({ model: false }, { HEIDI_CAP_PASS_DICTATION: "300" }).includes("dictation"), "equal is not more");
+  assert.ok(!ids({ model: false }).includes("model"));
+  assert.ok(ids({ model: true }).includes("model"));
+  // Server voice is not a claim on the card at all.
+  assert.ok(!ids({ model: true }, { HEIDI_CAP_PASS_VOICE_SECONDS: "9000" }).includes("voice" as never));
 });
 
 test("the plans page's counts are on the closed list, and nothing else is let in", () => {
@@ -115,6 +128,31 @@ test("the sign-in choice: saved with the account by default, an earlier choice k
 
 let pg: PGlite;
 let erase: typeof import("../domain/account/erase.ts");
+
+test("settings has one where-to-keep control and one separate delete; the stored choice still reads", () => {
+  const section = readFileSync(new URL("../../app/[locale]/settings/sync-section.tsx", import.meta.url), "utf8");
+  assert.ok(!/turnSyncOn|t\.turnOn|t\.turnOff/.test(section), "a second switch is back in Settings");
+  assert.match(section, /turnSyncOff\(true\)/);
+  // An existing «keep on this device only» (heidi.sync.v1, on:false) stays off, not ask, not on.
+  const device = "d".repeat(20);
+  assert.equal(syncStance(decodeSyncSetting(JSON.stringify({ on: false, device, savedChangedAt: null }))), "off");
+});
+
+test("the bottom bar is hidden on /plans and /settings and the menu lists Plans near the top", () => {
+  const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /body:has\(\[data-chrome="plans"\], \[data-chrome="settings"\]\) \[data-dock="heidi"\] \[data-dock-launcher\] \{\s*display: none;/);
+  for (const page of ["plans", "settings"]) {
+    assert.match(readFileSync(new URL(`../../app/[locale]/${page}/page.tsx`, import.meta.url), "utf8"), new RegExp(`data-chrome="${page}"`));
+  }
+  const menu = readFileSync(new URL("../../app/[locale]/_components/shell/menu-sheet.tsx", import.meta.url), "utf8");
+  assert.ok(menu.indexOf('href(locale, "plans")') < menu.indexOf("data-menu-orgs"), "Plans is after the organisations");
+});
+
+test("no language calls the plans «prices» while there are none to show", () => {
+  assert.equal(getDictionary("de").nav.plans, "Pläne");
+  assert.equal(getDictionary("gsw").nav.plans, "Plän");
+  for (const locale of LOCALES) assert.doesNotMatch(getDictionary(locale).nav.plans, /Preis|Priis|Prix|Prezz|Тариф/i, locale);
+});
 
 before(async () => {
   pg = new PGlite();
@@ -163,4 +201,14 @@ test("the notify route is rate limited, keeps the answer the same and uses no th
   assert.match(route, /allow\(notifyLimit, request, "pass-notify"\)/);
   assert.match(route, /keepNotify\(run, read\.value\)/);
   assert.ok(!/fetch\(|https?:\/\//.test(route.replace(/\/\*[\s\S]*?\*\//g, "")), "the route talks to somebody else");
+});
+
+test("the pass's question line is plain words in every language, with the count and no route jargon", () => {
+  const jargon = /route|voie|percorso|via dal|маршрут/i;
+  for (const locale of LOCALES) {
+    const t = getDictionary(locale).plans;
+    assert.match(t.passQuestions, /\{n\}/, `${locale}: the count comes from config`);
+    assert.doesNotMatch(t.passQuestions, jargon, `${locale}: ${t.passQuestions}`);
+    assert.doesNotMatch(t.passNoLimit, jargon, `${locale}: ${t.passNoLimit}`);
+  }
 });

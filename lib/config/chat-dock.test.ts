@@ -31,6 +31,12 @@ test("the dock is hidden only where the page IS the chat window", () => {
       the chat.
     */
     'body:has([data-chrome="account"]) [data-dock="heidi"] [data-dock-launcher]',
+    /*
+      Plans and Settings, every width, only the launcher: it cut the Free
+      card, the Privacy paragraph and «Contact us» (QA, 2026-12-02). Pages
+      read top to bottom; the menu sheet still opens the chat.
+    */
+    'body:has([data-chrome="plans"], [data-chrome="settings"]) [data-dock="heidi"] [data-dock-launcher]',
     'body:has([data-chrome="chat"]) [data-dock="heidi"]',
     /*
       The home chat full screen on a phone (`focus-surface.tsx`). Not a page

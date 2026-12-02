@@ -2,98 +2,45 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { syncSettingStore } from "../_components/sync/sync-stores";
-import { turnSyncOff, turnSyncOn } from "../_components/sync/sync-switch";
+import { useStorageReady } from "@/lib/browser/store";
+import { turnSyncOff } from "../_components/sync/sync-switch";
 
 /**
- * Progress on every device — the switch.
+ * Delete everything synced — the one separate, destructive action.
  *
- * WITH AN ACCOUNT, PROGRESS FOLLOWS THE ACCOUNT (`SyncSetting` in
- * `lib/domain/progress/sync.ts`), and the privacy page says so. The personal
- * page carries the one-tap choice; this is the technical side of the same
- * switch: turning it off removes this device's copy from the server, and
- * "delete" removes every device's.
+ * WHERE progress is kept is ONE control, `SyncLine` («Save with the account /
+ * Keep on this device only»), which reads and writes the same stored choice as
+ * before (`heidi.sync.v1`), so a person who chose «only here» keeps that
+ * choice. This is not a second switch: it removes every device's copy from the
+ * server and nothing else; the records on this device stay as they are.
  */
 export function SyncSection({ t, signedIn }: { t: Dictionary["sync"]; signedIn: boolean }) {
-  const setting = useBrowserStore(syncSettingStore);
   const ready = useStorageReady();
-  const [state, setState] = useState<"idle" | "busy" | "failed" | "deleted">(
-    "idle",
-  );
+  const [state, setState] = useState<"idle" | "busy" | "failed" | "deleted">("idle");
 
-  if (!ready) return null;
-  if (!signedIn)
-    return (
-      <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">
-        {t.signInFirst}
-      </p>
-    );
+  if (!ready || !signedIn) return null;
 
-  const on = setting?.on === true;
-
-  const turnOn = () => {
-    turnSyncOn();
-    setState("idle");
-  };
-
-  const remove = async (all: boolean) => {
+  const remove = async () => {
     setState("busy");
-    const ok = await turnSyncOff(all);
-    setState(ok ? (all ? "deleted" : "idle") : "failed");
+    setState((await turnSyncOff(true)) ? "deleted" : "failed");
   };
 
   return (
-    <>
-      <div className="mt-6 border-t border-border-subtle pt-6">
-        <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
-          {t.title}
-        </h3>
-        <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">
-          {t.body}
+    <div className="mt-6 border-t border-border-subtle pt-6">
+      <button
+        type="button"
+        disabled={state === "busy"}
+        onClick={() => void remove()}
+        className="inline-flex min-h-11 items-center rounded-control border border-danger px-5 text-sm font-medium text-danger transition-colors hover:bg-danger hover:text-surface-page disabled:opacity-60"
+      >
+        {t.deleteAll}
+      </button>
+      {state === "deleted" && <p className="mt-3 text-sm text-fg-secondary">{t.deleted}</p>}
+      {state === "failed" && (
+        <p role="alert" className="mt-3 text-sm text-fg-secondary">
+          {t.failed}
         </p>
-        {on && (
-          <p className="mt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">
-            {t.on}
-          </p>
-        )}
-        <div className="mt-4 flex flex-wrap gap-3">
-          {on ? (
-            <button
-              type="button"
-              disabled={state === "busy"}
-              onClick={() => void remove(false)}
-              className="inline-flex min-h-11 items-center border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page disabled:opacity-60"
-            >
-              {t.turnOff}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={turnOn}
-              className="inline-flex min-h-11 items-center bg-action px-5 text-sm font-medium text-on-action hover:opacity-90"
-            >
-              {t.turnOn}
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={state === "busy"}
-            onClick={() => void remove(true)}
-            className="inline-flex min-h-11 items-center px-2 text-sm text-link underline underline-offset-4 hover:text-accent disabled:opacity-60"
-          >
-            {t.deleteAll}
-          </button>
-        </div>
-        {state === "deleted" && (
-          <p className="mt-3 text-sm text-fg-secondary">{t.deleted}</p>
-        )}
-        {state === "failed" && (
-          <p role="alert" className="mt-3 text-sm text-fg-secondary">
-            {t.failed}
-          </p>
-        )}
-      </div>
-    </>
+      )}
+    </div>
   );
 }

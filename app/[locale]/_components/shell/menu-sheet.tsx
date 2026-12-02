@@ -96,6 +96,8 @@ export function MenuSheet({
           label={dict.chat.dock.open}
           blurb={blurbs.chat}
         />
+        {/* Plans next to the two things people come for, not after the organisations. */}
+        <SheetRow to={href(locale, "plans")} current={isCurrent("plans")} onPick={onPick} icon="plans" label={dict.nav.plans} />
       </ul>
 
       {MENU_GROUPS.map((group) => (
@@ -130,7 +132,6 @@ export function MenuSheet({
       </section>
 
       <ul className="mt-6 border-t border-border-subtle">
-        <SheetRow to={href(locale, "plans")} current={isCurrent("plans")} onPick={onPick} icon="plans" label={dict.nav.plans} />
         {row(settings)}
         <SheetRow
           to={href(locale, ABOUT_HUB)}
