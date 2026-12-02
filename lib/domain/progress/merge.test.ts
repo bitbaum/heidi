@@ -15,7 +15,7 @@ const device = (name: string, values: DeviceRecord["values"], at = "2026-11-10T1
 
 test("no other devices changes nothing here", () => {
   const plan = planMerge([], NOTHING);
-  assert.deepEqual(plan, { others: { model: [], history: [], memory: [], streak: [] }, saved: null, focus: null, bridge: null, difficulty: null, profile: null });
+  assert.deepEqual(plan, { others: { model: [], history: [], memory: [], streak: [], stats: [] }, saved: null, focus: null, bridge: null, difficulty: null, profile: null });
 });
 
 test("counts from other devices are kept apart, never written into this device's record", () => {

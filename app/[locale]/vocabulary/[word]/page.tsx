@@ -13,6 +13,7 @@ import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { wordByPath, wordPath } from "@/lib/domain/practice/slug";
 import { Shell } from "../../_components/shell/page-shell";
 import { WordDetail } from "../../_components/vocabulary/word-list";
+import { WordRecord } from "../../_components/vocabulary/word-record";
 import { CountView } from "../../_components/shared/count-view";
 import { vocabRows } from "../rows";
 
@@ -91,6 +92,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
           )}
         </p>
         {row.mistakenFor && <p className="mt-2 text-base text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</p>}
+        <WordRecord target={row.target} t={t.history} locale={locale} />
         <WordDetail row={row} t={t} persons={dict.practice.persons} locale={locale} className="mt-6 border-t border-border-subtle pt-6" />
         <p className="mt-10 text-sm">
           <Link href={href(locale, "vocabulary")} className="text-link underline underline-offset-4 hover:text-accent">

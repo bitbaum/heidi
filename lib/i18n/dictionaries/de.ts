@@ -816,7 +816,7 @@ export const de = {
       usageTotals: "Heidi zählt, wie oft eine Situation begonnen und beendet wird und wie oft eine Frage richtig oder falsch beantwortet wird, damit die Übungen besser werden. Gespeichert wird ein Tag, was gezählt wurde und eine Zahl. Kein Konto, keine Kennung, keine Adresse: Zwei Personen lassen sich darin nicht unterscheiden. Ebenso, wie viele Besuche von einer Seite zur nächsten kommen (Startseite geöffnet, Chat ausprobiert, Antwort erhalten, Pilot angefragt), als blosse Zahlen.",
       orgRequests: "Wer auf einer Seite für Organisationen einen Pilot anfragt, schickt Name, Organisation, E-Mail-Adresse und, wenn gewünscht, Rolle, ungefähre Anzahl Leute und eine Nachricht. Das wird auf unserem Server gespeichert und uns per E-Mail zugestellt, sonst niemandem.",
       lineReviews: "Wer Zürichdeutsch spricht, kann die Sätze der Situationen gegenlesen. Gespeichert wird pro Satz die Antwort (stimmt, stimmt nicht, nicht sicher), ein eigener Vorschlag, falls einer geschrieben wurde, die freiwillige Angabe, woher der Dialekt kommt, und eine zufällige Kennung aus dem Browser. Kein Konto, kein Name, keine Adresse. Kam jemand über einen Einladungslink, wird dessen Kürzel mitgespeichert, damit wir wissen, aus welcher Einladung eine Antwort stammt.",
-      progressSync: "Nur mit Konto, dann von Anfang an: Übungsstand, bereits gestellte Fragen, Fragenplan, Serie und Wochenziel, gemerkte Wörter, Situationen und Profil (wofür du lernst, dein Deutsch, die Schwierigkeit). Die Anmeldeseite sagt das, bevor etwas gesendet wird. Wer schon angemeldet war, bevor das die Voreinstellung wurde, wird einmal gefragt. «Nur auf diesem Gerät behalten» in deinem Bereich löscht die Kopie dieses Geräts; mit dem Konto wird alles gelöscht.",
+      progressSync: "Nur mit Konto, dann von Anfang an: Übungsstand, bereits gestellte Fragen, Fragenplan, deine Antworten pro Wort und Satz, Serie und Wochenziel, gemerkte Wörter, Situationen und Profil (wofür du lernst, dein Deutsch, die Schwierigkeit). Die Anmeldeseite sagt das, bevor etwas gesendet wird. Wer schon angemeldet war, bevor das die Voreinstellung wurde, wird einmal gefragt. «Nur auf diesem Gerät behalten» in deinem Bereich löscht die Kopie dieses Geräts; mit dem Konto wird alles gelöscht.",
       languageInterest: "E-Mail-Adresse, Sprache, auf Wunsch die Region, die Sprache der Seite und das Datum. Nur um zu sehen, welche Sprache wir als Nächstes bauen, und um dir einmal zu schreiben, wenn es sie gibt. Wird mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
       pictures: "im Browser verkleinert; gespeichert wird nur die Anzahl",
       speakingTranscription: "nur wenn du Hochdeutsch wählst; die Aufnahme bewahren wir nicht auf, die Grammatik wird auf unserem eigenen Server geprüft",
@@ -841,6 +841,7 @@ export const de = {
       practiceSeen: "Bereits gestellte Fragen",
       practiceModel: "Woran du noch arbeitest",
       practiceMemory: "Wann welche Frage wiederkommt",
+      practiceStats: "Pro Wort und Satz: wie oft gefragt, wie oft richtig, wie oft getippt, wie lange, und die letzte falsche Antwort",
       streak: "Deine Serie, dein Wochenziel und an wie vielen Tagen du in den letzten vier Wochen geübt hast (eine Zahl pro Woche)",
       roadmapFeedback: "Frühere Stimmen, Kommentare und Vorschläge zum Fahrplan",
       syncSetting: "Ob dein Fortschritt mit deinem Konto gespeichert wird",
@@ -1468,6 +1469,13 @@ export const de = {
     },
     register: { casual: "umgangssprachlich", rude: "derb" },
     mistakenForLabel: "Nicht: {assumed}",
+    /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
+    history: {
+      seen: { one: "{n} Mal gesehen", few: "{n} Mal gesehen", many: "{n} Mal gesehen", other: "{n} Mal gesehen" },
+      right: { one: "{n} richtig", few: "{n} richtig", many: "{n} richtig", other: "{n} richtig" },
+      typed: { one: "{n} Mal getippt", few: "{n} Mal getippt", many: "{n} Mal getippt", other: "{n} Mal getippt" },
+      lastWrong: "zuletzt falsch: «{gave}»",
+    },
     /**
      * Das Suchfeld, und warum eine Wortliste eines braucht.
      *

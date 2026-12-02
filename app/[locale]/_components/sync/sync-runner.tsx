@@ -5,7 +5,7 @@ import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { COURSE_HEADER } from "@/lib/domain/progress/sync";
 import { decodeDevices, planMerge } from "@/lib/domain/progress/merge";
-import { difficultyStore, historyStore, memoryStore, modelStore } from "@/lib/browser/practice-stores";
+import { difficultyStore, historyStore, memoryStore, modelStore, statsStore } from "@/lib/browser/practice-stores";
 import { streakStore } from "@/lib/browser/streak-store";
 import { savedStore } from "../vocabulary/use-saved";
 import { othersStore, syncSettingStore } from "./sync-stores";
@@ -94,6 +94,7 @@ export function SyncRunner() {
         profile: profileStore.read(),
         bridge: bridgeLevelStore.read(),
         difficulty: difficultyStore.read(),
+        stats: statsStore.read(),
       };
       await exchange({ method: "PUT", body: JSON.stringify({ device, values }) });
     };
