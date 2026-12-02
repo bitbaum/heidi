@@ -20,6 +20,7 @@ import { ReturnScroll } from "./_components/session/links";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { SyncRunner } from "./_components/sync/sync-runner";
 import { ShellWordsProvider } from "./_components/shell/shell-words";
+import { shellWords } from "@/lib/i18n/shell-words";
 
 /**
  * This is the root layout. There is deliberately no `app/layout.tsx`: `<html
@@ -137,17 +138,9 @@ export default async function LocaleLayout({
         />
 
         <main id="main" className="flex-1">
-          {/* The words of this segment's error and loading screens, which
+          {/* The words of this segment's error, loading and 404 screens, which
               cannot read the dictionary themselves (`shell-words.tsx`). */}
-          <ShellWordsProvider
-            words={{
-              failedTitle: dict.errors.failedTitle,
-              failedBody: dict.errors.failedBody,
-              retry: dict.errors.retry,
-              backHome: dict.errors.backHome,
-              loading: dict.errors.loading,
-            }}
-          >
+          <ShellWordsProvider words={shellWords(dict)}>
             {children}
           </ShellWordsProvider>
         </main>
