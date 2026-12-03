@@ -13,6 +13,7 @@
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
 import { ZURICH_KIN } from "./gsw-zh-kin.ts";
+import { FROM_LINES } from "./gsw-zh-from-lines.ts";
 import { HOUSE_MARKS } from "./gsw-zh-house.ts";
 
 /**
@@ -2755,6 +2756,9 @@ export const ZURICH_GERMAN: VarietyPack = {
       example: { target: "So en Tubel!", bridge: "So ein Idiot!" },
       source: "idiotikon",
     },
+    // The most used words of the situation lines that were not headwords,
+    // with the meaning those lines give them: `gsw-zh-from-lines.ts`.
+    ...FROM_LINES,
   ],
 
   vocabularySources: ["idiotikon"],
