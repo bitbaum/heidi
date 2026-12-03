@@ -1297,7 +1297,7 @@ export const en: Dictionary = {
     freeNoLimit: "No daily question limit",
     freeLessons: "All situations, practice and the dialect check",
     freeVoice: "Read-aloud with your browser's voice; Heidi's own voice comes with Plus and Max",
-    freeCtaOut: "Create free account",
+    freeCtaOut: "Create your free account",
     freeCtaIn: "Start",
     passName: "Heidi Pass",
     passBadge: "Recommended",
