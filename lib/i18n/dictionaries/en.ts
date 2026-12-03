@@ -2637,6 +2637,7 @@ export const en: Dictionary = {
     verified: "Every line is machine-checked against Zurich forms: forms from other dialects or from Germany do not get through.",
     hear: "You hear this",
     say: "You say this",
+    voice: "Listen",
     linesLabel: "lines",
     heardLabel: "to understand",
     grammarLabel: "What keeps coming up here",

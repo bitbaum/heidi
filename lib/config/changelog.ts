@@ -43,6 +43,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Wer Zürichdeutsch spricht, kann die Sätze jetzt auch sagen",
+      summary:
+        "Bisher konnte man einen Satz gegenlesen: stimmt, stimmt nicht. Jetzt kann man ihn auf derselben Seite auch aufnehmen, vom Handy aus, ohne Konto und ohne Termin. So bekommen die Sätze echte Stimmen.",
+      items: [
+        "Nach «So sagt man das» erscheint beim Satz «Magst du den Satz einmal sagen?»: aufnehmen, anhören, senden.",
+        "Vor dem Senden verlässt nichts das Gerät. Neben dem Knopf steht, was das Senden erlaubt: dass Heidi die Aufnahme Lernenden vorspielt.",
+        "Jede Aufnahme hört zuerst ein Mensch bei Heidi an. Erst nach der Freigabe hören Lernende sie.",
+        "Wer eine Aufnahme gesendet hat, nimmt sie auf derselben Seite wieder zurück; dann ist sie gelöscht.",
+        "Freigegebene Stimmen stehen in der Satzliste der Situation als «Anhören», ein Knopf pro Person.",
+        "Eine Computerstimme gibt es für Zürichdeutsch weiterhin nicht: Wo niemand den Satz gesagt hat, steht kein Knopf.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Was ein Satz hier bedeutet, über die Wörter hinaus",
       summary:
         "«Chasch das bis morn aaluege?» heisst wörtlich nur: Kannst du das bis morgen anschauen? Von der Person, die die Arbeit verteilt, ist es der Auftrag. Solche Gepflogenheiten stehen jetzt beim Satz, jede mit ihrer Quelle.",
@@ -1142,6 +1157,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Speakers of Zurich German can now say the lines too",
+      summary:
+        "Until now a line could be checked: right, not right. Now it can also be recorded on the same page, from a phone, with no account and no appointment. That is how the lines get real voices.",
+      items: [
+        "After «That is how we say it» the line offers «Would you say the line once?»: record, listen, send.",
+        "Nothing leaves the device before sending. Beside the button it says what sending allows: that Heidi plays the recording to learners.",
+        "A person at Heidi listens to every recording first. Learners hear it only once it is approved.",
+        "Whoever sent a recording takes it back on the same page; then it is deleted.",
+        "Approved voices appear in the situation's list of lines as «Listen», one button per person.",
+        "There is still no computer voice for Zurich German: where nobody has said the line, there is no button.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "feature",

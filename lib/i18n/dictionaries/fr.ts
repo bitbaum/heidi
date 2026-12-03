@@ -2640,6 +2640,7 @@ export const fr: Dictionary = {
     verified: "Chaque phrase est vérifiée automatiquement selon les formes zurichoises : les formes d’autres dialectes ou d’Allemagne ne passent pas.",
     hear: "Tu entends ceci",
     say: "Tu dis ceci",
+    voice: "Écouter",
     linesLabel: "phrases",
     heardLabel: "à comprendre",
     grammarLabel: "Ce qui revient sans cesse ici",

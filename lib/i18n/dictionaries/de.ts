@@ -2859,6 +2859,12 @@ export const de = {
     verified: "Jeder Satz ist maschinell auf Zürcher Formen geprüft: Formen aus anderen Mundarten oder aus Deutschland kommen nicht durch.",
     hear: "Das hörst du",
     say: "Das sagst du",
+    /**
+     * The button that plays a line said by a person who speaks the variety
+     * (`line-voices.tsx`). Only ever on a recorded, approved voice: a line
+     * nobody has said has no button.
+     */
+    voice: "Anhören",
     linesLabel: "Sätze",
     heardLabel: "zum Verstehen",
     grammarLabel: "Was hier immer wieder vorkommt",

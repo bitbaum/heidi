@@ -2656,6 +2656,7 @@ export const rm: Dictionary = {
     verified: "Mintga frasa è controllada automaticamain tenor las furmas da Turitg: furmas d’auters dialects u da la Germania na passan betg.",
     hear: "Quai audas ti",
     say: "Quai dis ti",
+    voice: "Tadlar",
     linesLabel: "frasas",
     heardLabel: "per chapir",
     grammarLabel: "Quai che turna adina danovamain qua",

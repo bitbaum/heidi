@@ -17,6 +17,7 @@ import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { SourceList } from "../../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { Meaning } from "../../../_components/shared/meaning";
+import { LineVoices, PlayLine } from "../../../_components/situations/line-voices";
 
 /**
  * Every scene, in every language, at build time. There are six of them and
@@ -126,8 +127,9 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
         </p>
       )}
 
+      <LineVoices scene={scene.id}>
       <ul className="mt-10 flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
-        {scene.phrases.map((phrase) => {
+        {scene.phrases.map((phrase, index) => {
           const topic = phrase.grammar
             ? dict.grammar.topics[phrase.grammar as keyof typeof dict.grammar.topics]
             : undefined;
@@ -168,6 +170,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
                   <p lang={DISPLAY.bridgeTag} className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
                     <Meaning text={phrase.bridge} />
                   </p>
+                  <PlayLine line={index} label={t.voice} />
 
                   {habit && (
                     <p data-convention className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">
@@ -200,6 +203,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
           );
         })}
       </ul>
+      </LineVoices>
 
       <SituationStrength
         scene={scene.id}

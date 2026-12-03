@@ -1928,11 +1928,51 @@ items with a `listen` scope, are the next two steps of the design below and
 are not built. The speaker-change measurement the lab was designed for needs
 the unheard test speaker, which a learner's own channel is not.
 
+### Built: a native speaker says a line, from a link
+
+*2026-12-03.* §6 allows dialect audio from a recorded person only, and the
+listening lab below has waited since October on "one native Zurich speaker and
+an afternoon". The afternoon was the obstacle: a room, a date, a microphone.
+The people who read the lines for us already do it from a link on their phone
+(`/situations/<scene>/review`, `lib/domain/review/lines.ts`), so the same
+screen now asks one more thing of a line they have just accepted: say it once.
+
+- **Where.** On a line the reader answered «that is how we say it» or «fine,
+  but I say it differently» — never on one they called wrong. Record, listen
+  to the take, send (`record-line.tsx`, the speaking screen's own recorder).
+- **Consent is the send button.** Nothing leaves the device before it, and the
+  sentence about what sending allows (Heidi may play it to learners; stored
+  without a name; can be taken back) stands beside that button and nowhere
+  else. The request carries `consent=true`, and the route refuses one without.
+- **Nothing is published by being sent.** A recording is `new` until a person
+  has listened in the back office (`/manage/quality`) and approved it. Only
+  `approved` ones are served to anybody else (`recordingAudio`), and one whose
+  line has been corrected since is not offered under the new wording
+  (`voicesOf`).
+- **The reader takes theirs back** on the same page, from the same browser:
+  row and bytes are deleted.
+- **Where learners hear it.** On the scene's list of lines, one «Listen»
+  button per speaker (`line-voices.tsx`, `/api/review/voices`). Several voices
+  on one line are kept apart on purpose: §3's multi-talker finding is the
+  reason to want them. A line nobody has said has no button; there is no
+  device voice behind it.
+- **What it is not yet.** The guided run is still text (its own test refuses
+  audio in a step until the words say «hear» again), and these are single
+  lines, not the scripted dialogues the listening lab needs. Both build on
+  this: the same link can ask for a dialogue, line by line.
+
+The bytes are in the row (`line_recordings.audio`): a sentence is some tens of
+kilobytes, capped at 20 seconds and 400 kB, the nightly database backup then
+covers them, and taking one back is one DELETE. `pnpm run audit:recording`
+walks the reader's path in a real browser with a fake microphone.
+
 ### Designed, not built: the listening lab
 
 *Status 2026-10-01: design agreed on paper; blocked on recordings. 2026-10-22:
 built on followed YouTube channels first — see «Built: your channels» above;
-the recordings remain the way to a Zurich transcript that is exact.*
+the recordings remain the way to a Zurich transcript that is exact.
+2026-12-03: single lines can now be recorded by link — see «Built: a native
+speaker says a line» above; dialogues are the next use of the same screen.*
 
 **The exercise.** Watch or listen to one piece, answer questions about what
 was said, then see the transcript, with every question tied to the line that

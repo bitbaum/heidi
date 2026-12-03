@@ -2660,6 +2660,7 @@ export const gsw: Dictionary = {
     verified: "Jede Satz isch maschinell uf Zürcher Forme prüeft: Forme us andere Mundarte oder us Dütschland chömed nöd dure.",
     hear: "Das ghörsch du",
     say: "Das seisch du",
+    voice: "Lose",
     linesLabel: "Sätz",
     heardLabel: "zum Verstah",
     grammarLabel: "Was da immer wider vorchunt",

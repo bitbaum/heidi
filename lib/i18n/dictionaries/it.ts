@@ -2640,6 +2640,7 @@ export const it: Dictionary = {
     verified: "Ogni frase è verificata automaticamente sulle forme zurighesi: le forme di altri dialetti o della Germania non passano.",
     hear: "Questo lo senti",
     say: "Questo lo dici tu",
+    voice: "Ascolta",
     linesLabel: "frasi",
     heardLabel: "da capire",
     grammarLabel: "Quello che qui torna di continuo",
