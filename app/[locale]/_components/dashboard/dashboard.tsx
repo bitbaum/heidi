@@ -33,6 +33,8 @@ import { suggested } from "@/lib/listening/suggested";
 import { UsagePanel } from "../profile/usage-panel";
 import { ProfileCard } from "../profile/card";
 import { profileKit } from "../profile/profile-kit";
+import { knowledgeKit } from "../knowledge/knowledge-kit";
+import { WeakSpots } from "../knowledge/weak-spots";
 
 /**
  * The learner's own page, wherever it is rendered.
@@ -122,6 +124,8 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           reading={{ texts: SHELF.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf, mapStart: dict.reading.mapStart, home: dict.reading.home } }}
           locale={locale}
         />
+        {/* «Was sitzt, was fehlt»: the few lines worth acting on, and the whole map one tap away. */}
+        <WeakSpots kit={knowledgeKit(locale, { lean: true })} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} />
         <UsagePanel
           t={dict.profile.usage}
           locale={locale}

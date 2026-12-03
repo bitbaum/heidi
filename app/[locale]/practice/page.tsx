@@ -183,6 +183,19 @@ export default async function PracticePage({
         {/* How far through the course, from the learner's own answers. */}
         {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={CATALOG} className="mb-8" />}
 
+        {/* What you know and what you do not, on one map (`/progress`). */}
+        {scope.kind === "all" && (
+          <Link href={href(locale, "progress")} className="group mb-8 flex min-h-16 min-w-0 items-center gap-3 border-y border-border-subtle py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block font-heading text-base font-semibold leading-snug tracking-display text-fg-primary">{dict.knowledge.practiceLink.title}</span>
+              <span className="block text-sm text-fg-secondary">{dict.knowledge.practiceLink.body}</span>
+            </span>
+            <span aria-hidden="true" className="shrink-0 text-fg-muted group-hover:text-fg-primary">
+              →
+            </span>
+          </Link>
+        )}
+
         {/* Asked once, after the start and never in front of it: which
             language meanings are shown in. Renders nothing in an interface
             language without glosses, or once it has been answered. */}
