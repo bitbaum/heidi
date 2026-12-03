@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 import { EMPTY_MODEL, type LearnerModel } from "../practice/model.ts";
 import {
   REVIEW_EVERY_DAYS,
+  REVIEW_EVERY_DAYS_BY_TIER,
   REVIEW_MIN_ANSWERS,
   SAY_MAX,
   SHOWN,
@@ -13,6 +14,7 @@ import {
   ordered,
   proposalsFor,
   readFacts,
+  reviewEveryDays,
   reviewPeriod,
   reviewPrompt,
   reviewable,
@@ -115,6 +117,25 @@ describe("once a week", () => {
     assert.equal(reviewPeriod(new Date("2026-11-30T00:00:00.000Z")), "2026-11-30");
     assert.equal(reviewPeriod(new Date("2026-12-06T23:59:00.000Z")), "2026-11-30");
     assert.equal(reviewPeriod(new Date("2026-12-07T00:00:00.000Z")), "2026-12-07");
+  });
+
+  test("the rhythm is the tier's, from one table: Max every week, Plus and free every thirty days", () => {
+    assert.deepEqual(REVIEW_EVERY_DAYS_BY_TIER, { free: 30, plus: 30, max: 7 });
+    assert.equal(reviewEveryDays("max"), 7);
+    assert.equal(reviewEveryDays("plus"), 30);
+    assert.equal(reviewEveryDays("free"), 30);
+    // The shortest is what a caller nobody knows is bounded by.
+    assert.equal(REVIEW_EVERY_DAYS, 7);
+    assert.equal(nextReviewAt({ at: AT }, new Date("2026-12-20T00:00:00.000Z"), 30)?.toISOString(), "2027-01-02T10:00:00.000Z");
+    assert.equal(nextReviewAt({ at: AT }, new Date("2027-01-02T10:00:00.000Z"), 30), null);
+  });
+
+  test("a thirty-day period is counted from the same Monday, so it does not move with the day it is asked", () => {
+    assert.equal(reviewPeriod(new Date("2026-12-03T10:00:00.000Z"), 30), "2026-11-07");
+    assert.equal(reviewPeriod(new Date("2026-11-21T10:00:00.000Z"), 30), "2026-11-07");
+    assert.equal(reviewPeriod(new Date("2026-12-21T10:00:00.000Z"), 30), "2026-12-07");
+    // Seven days is still the calendar week.
+    assert.equal(reviewPeriod(new Date("2026-12-03T10:00:00.000Z"), 7), "2026-11-30");
   });
 
   test("the stored review is read back as stored, and anything else is no review", () => {

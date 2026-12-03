@@ -7,7 +7,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../db/schema.ts";
 import { CAP_DEFAULTS, caps } from "../config/caps.ts";
 import { plansOffer, savingsPercent } from "./plans.ts";
-import { freeBenefits, passBenefits } from "./plan-cards.ts";
+import { freeBenefits, paidBenefits } from "./plan-cards.ts";
 import { keepNotify, readNotify } from "./pass-notify.ts";
 import { countPlans } from "./plans-count.ts";
 import { GO, usageKey, type Known } from "../domain/usage/keys.ts";
@@ -64,29 +64,64 @@ test("the questions a day are read from the caps, not written in the cards", () 
   assert.deepEqual(freeBenefits(caps({ HEIDI_CAP_FREE_DAILY: "0" }))[0], { id: "noLimit" });
 });
 
-test("the pass card never shows a number lower than, or equal to, Free's", () => {
-  const first = (env: Record<string, string>) => passBenefits(caps(env), { model: false })[0];
-  // The default: 60 a day is below Free's 100, so no number, only what is true.
-  assert.deepEqual(first({}), { id: "ownAllowance" });
-  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "100" }), { id: "ownAllowance" }, "equal is not better");
-  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "300" }), { id: "questions", n: 300 });
-  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "77", HEIDI_CAP_FREE_DAILY: "42" }), { id: "questions", n: 77 });
-  // No count on the pass beats a count on Free; no count on both is not a benefit.
-  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "0" }), { id: "noLimit" });
-  assert.deepEqual(first({ HEIDI_CAP_PASS_DAILY: "0", HEIDI_CAP_FREE_DAILY: "0" }), { id: "ownAllowance" });
-  assert.deepEqual(first({ HEIDI_CAP_FREE_DAILY: "0" }), { id: "ownAllowance" });
+test("both paid cards have one shape, with their allowances computed from the effective caps", () => {
+  const plus = paidBenefits("plus", {}, { model: false });
+  const max = paidBenefits("max", {}, { model: false, recordings: false });
+  assert.deepEqual(plus, [
+    { id: "questions", n: 300 },
+    { id: "voice", minutes: 20 },
+    { id: "dictation", n: 300 },
+    { id: "review", days: 30 },
+    { id: "below" },
+  ]);
+  assert.deepEqual(max, [
+    { id: "questions", n: 900 },
+    { id: "voice", minutes: 60 },
+    { id: "dictation", n: 600 },
+    { id: "review", days: 7 },
+    { id: "model", soon: true },
+    { id: "recordings", soon: true },
+    { id: "below" },
+  ]);
+  // The same lines in the same order, then what only Max has.
+  assert.deepEqual(
+    max.map((b) => b.id).filter((id) => plus.some((p) => p.id === id)),
+    plus.map((b) => b.id),
+  );
 });
 
-test("dictation and the model are promised only where they are really more or really there", () => {
-  const ids = (on: { model: boolean }, env = {}) => passBenefits(caps(env), on).map((b) => b.id);
-  // 200 clips per 30 days is below Free's 10 a day (about 300 in 30): not said.
-  assert.ok(!ids({ model: false }).includes("dictation"));
-  assert.ok(ids({ model: false }, { HEIDI_CAP_PASS_DICTATION: "600" }).includes("dictation"));
-  assert.ok(!ids({ model: false }, { HEIDI_CAP_PASS_DICTATION: "300" }).includes("dictation"), "equal is not more");
-  assert.ok(!ids({ model: false }).includes("model"));
-  assert.ok(ids({ model: true }).includes("model"));
-  // Server voice is not a claim on the card at all.
-  assert.ok(!ids({ model: true }, { HEIDI_CAP_PASS_VOICE_SECONDS: "9000" }).includes("voice" as never));
+test("a paid card never shows less than the tier below, whatever the environment says", () => {
+  const n = (tier: "plus" | "max", env: Record<string, string>) => paidBenefits(tier, env, { model: false }).find((b) => b.id === "questions");
+  // Plus set below Free: the card shows Free's number, and the count is the same (`caps.ts`).
+  assert.deepEqual(n("plus", { HEIDI_CAP_PASS_DAILY: "60" }), { id: "questions", n: 100 });
+  assert.deepEqual(n("max", { HEIDI_CAP_MAX_DAILY: "50" }), { id: "questions", n: 300 });
+  // No count is a line of its own, never «0 questions».
+  assert.equal(paidBenefits("plus", { HEIDI_CAP_PASS_DAILY: "0" }, { model: false })[0]?.id, "noLimit");
+  // Plus dictation per 30 days is never below Free's 10 a day over the same 30.
+  const dictation = (env: Record<string, string>) => paidBenefits("plus", env, { model: false }).find((b) => b.id === "dictation");
+  assert.deepEqual(dictation({ HEIDI_CAP_PASS_DICTATION: "50" }), { id: "dictation", n: 300 });
+  assert.deepEqual(dictation({ HEIDI_CAP_PASS_DICTATION: "500" }), { id: "dictation", n: 500 });
+  // No server voice: no voice line.
+  assert.ok(!paidBenefits("plus", { HEIDI_CAP_PASS_VOICE_SECONDS: "0" }, { model: false }).some((b) => b.id === "voice"));
+});
+
+test("the model is promised on Plus only where it is there, and on Max as «soon» until it is", () => {
+  assert.ok(!paidBenefits("plus", {}, { model: false }).some((b) => b.id === "model"));
+  assert.deepEqual(
+    paidBenefits("plus", {}, { model: true }).find((b) => b.id === "model"),
+    { id: "model", soon: false },
+  );
+  assert.deepEqual(
+    paidBenefits("max", {}, { model: true, recordings: false }).find((b) => b.id === "model"),
+    { id: "model", soon: false },
+  );
+});
+
+test("the free card says Heidi's own voice is not part of it", () => {
+  for (const locale of LOCALES) {
+    const line = getDictionary(locale).plans.freeVoice;
+    assert.ok(/Plus/.test(line) && /Max/.test(line), `${locale}: ${line}`);
+  }
 });
 
 test("the plans page's counts are on the closed list, and nothing else is let in", () => {

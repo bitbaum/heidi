@@ -9,7 +9,7 @@ import { readByok, redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
 import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../lib/domain/limits.ts";
-import { callerHasPass } from "../../../lib/pay/service.ts";
+import { callerTier } from "../../../lib/pay/service.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -60,7 +60,8 @@ export async function POST(request: Request) {
   // A pass triples the allowance, and its holder's turn tries the pass model
   // first (`lib/domain/model/pass-model.ts`). Looked up only for a request
   // that carries a session, so nothing is added to an anonymous one.
-  const pass = await callerHasPass(request);
+  const tier = await callerTier(request);
+  const pass = tier !== "free";
   const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
   if (!allowed.allowed) return tooMany(allowed);
 
@@ -90,7 +91,7 @@ export async function POST(request: Request) {
 
   // The day's allowance of free turns (`allowToday`). Here, after the body,
   // because whether a turn draws on it depends on the key it brings.
-  const spent = await allowToday(request, { pass, ownKey: readByok(byok).ok });
+  const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok });
   if (spent) return dailyLimitReached(spent);
 
   /**
@@ -129,7 +130,7 @@ export async function POST(request: Request) {
     messages,
     locale: reader,
     byok,
-    pass,
+    pass: tier,
     pictures,
     // Translate or talk, and the free model the reader picked: both checked
     // downstream (`intent.ts`, `preferred`), so nothing here trusts them.

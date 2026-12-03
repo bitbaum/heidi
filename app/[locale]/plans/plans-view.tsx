@@ -7,16 +7,18 @@ import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * What /plans shows, drawn by `@bitbaum/paykit/react`'s `PlanPicker`: a
- * switch Free | Plus | Own key | Organisations, Plus chosen first and marked
- * as recommended, the chosen tier's benefits, the period cards and one
+ * switch Free | Plus | Max | Own key | Organisations, Plus chosen first and
+ * marked as recommended, the chosen tier's benefits, the period cards and one
  * button. The layout and the behaviour are the package's; everything here is
  * words, links and where the button goes. Every number was decided on the
- * server (`plusOffer`, `plan-cards.ts`, `caps.ts`).
+ * server (`subscriptionOffer`, `plan-cards.ts`, `caps.ts`).
  */
 
-export type PlusView =
+export type SubscriptionView =
   | { on: true; periods: PickerPeriod[]; defaultPeriod: string; fine: string[] }
   | { on: false; soonPrice: string };
+
+export type TierWords = { name: string; tagline: string; badge?: string; periodsLabel: string; benefitsLabel: string; continue: string; benefits: string[] };
 
 export type SimpleTier = { name: string; tagline: string; price: string; per?: string; benefits: string[]; href: string; label: string };
 
@@ -103,6 +105,8 @@ export function PlansView({
   label,
   plus,
   plusWords,
+  max,
+  maxWords,
   notifyWords,
   free,
   ownKey,
@@ -112,14 +116,16 @@ export function PlansView({
   locale: Locale;
   /** What the switch chooses, for screen readers. */
   label: string;
-  plus: PlusView;
-  plusWords: { name: string; tagline: string; badge: string; periodsLabel: string; benefitsLabel: string; continue: string; benefits: string[] };
+  plus: SubscriptionView;
+  plusWords: TierWords;
+  max: SubscriptionView;
+  maxWords: TierWords;
   notifyWords: NotifyWords;
   free: SimpleTier;
   ownKey: SimpleTier;
   organisations: SimpleTier;
-  /** Where «continue» goes for a period: the review step, or sign-up first. */
-  paths: { next: Record<string, string> };
+  /** Where «continue» goes for a period of each tier: the review step, or sign-up first. */
+  paths: { plus: Record<string, string>; max: Record<string, string> };
 }) {
   const router = useRouter();
   const simple = (id: string, tier: SimpleTier): PickerTier => ({
@@ -133,39 +139,45 @@ export function PlansView({
     action: { kind: "link", href: tier.href, label: tier.label },
   });
 
-  const plusTier: PickerTier = {
-    id: "plus",
-    name: plusWords.name,
-    tagline: plusWords.tagline,
-    badge: plusWords.badge,
-    benefits: plusWords.benefits,
-    benefitsLabel: plusWords.benefitsLabel,
-    ...(plus.on
+  const subscription = (id: "plus" | "max", view: SubscriptionView, w: TierWords, next: Record<string, string>): PickerTier => ({
+    id,
+    name: w.name,
+    tagline: w.tagline,
+    ...(w.badge ? { badge: w.badge } : {}),
+    benefits: w.benefits,
+    benefitsLabel: w.benefitsLabel,
+    ...(view.on
       ? {
-          periods: plus.periods,
-          defaultPeriod: plus.defaultPeriod,
-          periodsLabel: plusWords.periodsLabel,
+          periods: view.periods,
+          defaultPeriod: view.defaultPeriod,
+          periodsLabel: w.periodsLabel,
           action: {
             kind: "button" as const,
-            label: plusWords.continue,
-            onSelect: (period: string | null) => router.push(paths.next[period ?? plus.defaultPeriod] ?? paths.next.month ?? ""),
+            label: w.continue,
+            onSelect: (period: string | null) => router.push(next[period ?? view.defaultPeriod] ?? next.month ?? next.year ?? ""),
           },
           fine: (
             <>
-              {plus.fine.map((line) => (
+              {view.fine.map((line) => (
                 <p key={line}>{line}</p>
               ))}
             </>
           ),
         }
-      : { price: plus.soonPrice, action: { kind: "custom" as const, node: <Notify locale={locale} words={notifyWords} /> } }),
-  };
+      : { price: view.soonPrice, action: { kind: "custom" as const, node: <Notify locale={locale} words={notifyWords} /> } }),
+  });
 
   return (
     <PlanPicker
       label={label}
       defaultTier="plus"
-      tiers={[simple("free", free), plusTier, simple("key", ownKey), simple("organisations", organisations)]}
+      tiers={[
+        simple("free", free),
+        subscription("plus", plus, plusWords, paths.plus),
+        subscription("max", max, maxWords, paths.max),
+        simple("key", ownKey),
+        simple("organisations", organisations),
+      ]}
     />
   );
 }

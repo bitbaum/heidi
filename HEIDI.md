@@ -750,7 +750,7 @@ which of the two it is in, next to the button, in the learner's language. See
   with every answer, and iOS Safari has no scroll anchoring. Here nothing
   above can move the question, and each new one starts at the top.
   - One tap in, from anywhere. The dock's launcher is split: «Üben» beside
-    «Heidi fragen», bottom right on every page but the session and the chat.
+    «Frag Heidi», bottom right on every page but the session and the chat.
     «Üben» opens the sitting the page is about (`quickScope` in
     `sitting.ts`): a situation's, a grammar topic's, otherwise everything
     mixed. Every other "practise this" link on the site is the same
@@ -2356,7 +2356,7 @@ DIFFERENT FORM («schlof» – «schlaft»: another vowel, no ending). Respellin
 first and are never named.
 
 **Every question can be asked about.** Under each answer in practice and the
-warm-up, «Heidi fragen, warum» sends the question, the right answer and — when
+warm-up, «Frag Heidi, warum» sends the question, the right answer and — when
 it differed — the learner's own, as their visible message in the dock, which
 opens over the session screen. The test has no per-question feedback, so it has
 none until its results.
