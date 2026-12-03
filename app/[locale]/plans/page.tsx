@@ -180,6 +180,17 @@ export default async function PlansPage({ params, searchParams }: Props) {
 
         {offer.on && <p className="mb-0 mt-8 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.fine}</p>}
 
+        <div className="mt-8 max-w-measure border-t border-border-subtle pt-6" data-plans="own-key">
+          <h2 className="m-0 font-heading text-lg font-semibold text-fg-primary">{t.keyTitle}</h2>
+          <p className="mb-0 mt-2 leading-relaxed text-fg-secondary">{t.keyLead}</p>
+          <Link
+            href={`${href(locale, "settings")}#model`}
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong px-5 text-center font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page"
+          >
+            {t.keyLink}
+          </Link>
+        </div>
+
         {codes && (
           <details id="code" open={query.code === "1" || undefined} className="mt-4" data-pass="code">
             <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4 hover:text-accent">
