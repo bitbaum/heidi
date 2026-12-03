@@ -137,3 +137,18 @@ export function nextWords(
     .slice(0, count)
     .map((r) => r.word.target);
 }
+
+/**
+ * The ranked words for a learner who has some of them from another language
+ * (`knowing` in `distance.ts`): such a word joins the guessable block, in the
+ * order it already had, because learning it is effort spent on a word that
+ * was already free. `free` says which; a trap is never one.
+ *
+ * The same array comes back when nothing changes, so a learner who named no
+ * language is handed exactly the list everybody else is.
+ */
+export function rankKnowing<R extends { target: string; guessable: boolean; mistakenFor?: string }>(rows: readonly R[], free: (target: string) => boolean): readonly R[] {
+  const moved = rows.map((row) => (!row.guessable && !row.mistakenFor && free(row.target) ? { ...row, guessable: true } : row));
+  if (moved.every((row, i) => row === rows[i])) return rows;
+  return [...moved.filter((row) => !row.guessable), ...moved.filter((row) => row.guessable)];
+}

@@ -802,7 +802,7 @@ export const it: Dictionary = {
       theme: "Aspetto chiaro o scuro",
       bridgeLevel: "Quanto è buono il tuo tedesco (secondo te)",
       difficulty: "La difficoltà che hai scelto per gli esercizi",
-      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa e se è impostato",
+      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci e se è impostato",
       dictationVerdict: "Se la dettatura funziona in questo browser",
       deviceConversations: "Conversazioni in questo browser",
       openChat: "Quale conversazione era aperta per ultima",
@@ -1480,6 +1480,11 @@ export const it: Dictionary = {
     guessableTitle: "Queste le capisci comunque",
     guessableNote: "Suonano quasi come in tedesco standard, oppure una regola di suono come k → ch ti porta alla parola. C'è poco da imparare.",
     guessableShort: "Indovinabile dal tedesco.",
+    known: {
+      like: "Come «{word}» ({language}).",
+      unlike: "Attenzione: «{word}» ({language}) significa un’altra cosa.",
+      names: { fr: "francese", it: "italiano", en: "inglese" },
+    },
     showMore: "Mostra altre {count}",
     heardIn: {"one": "In 1 frase delle situazioni:", "few": "In {n} frasi delle situazioni:", "many": "In {n} frasi delle situazioni:", "other": "In {n} frasi delle situazioni:"},
     heardNowhere: "Non compare ancora in nessuna situazione.",
@@ -1650,6 +1655,7 @@ export const it: Dictionary = {
     rows: {
       reason: "Per cosa",
       bridge: "Il tuo tedesco",
+      known: "Altre lingue",
       rhythm: "Ritmo",
       reminders: "Promemoria",
       situations: "Situazioni",
@@ -1657,6 +1663,11 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+    },
+    known: {
+      question: "Quali altre lingue conosci?",
+      help: "Heidi lo chiede per adattare il tuo apprendimento: una parola che conosci da una di queste lingue conta come facile per te, e Heidi ti indica la parola che hai già. Dove una lingua porta fuori strada, ti avverte. Scegline nessuna, una o più. Senza scelta tutto resta com’è.",
+      none: "Nessuna",
     },
     reason: {
       question: "Perché stai imparando?",
@@ -2083,6 +2094,12 @@ export const it: Dictionary = {
         detail:
           "I punti misurano quanta Heidi hai consumato mentre sembrano misurare l'apprendimento. La serie conta solo i giorni in cui hai fatto esercizio e non finisce mai con «persa». Qui ci sono numeri su ciò che hai fatto.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "Quello che sai già conta, anche le tue altre lingue.",
+        detail:
+          "Per questo nel profilo puoi indicare quali altre lingue conosci: una parola che conosci da una di esse («Velo», in francese «vélo») conta allora come facile, e Heidi ti indica la parola nota. In un esperimento di apprendimento, le parole che somigliano alla loro traduzione sono state imparate più facilmente e dimenticate meno delle altre. La ricerca sulle terze lingue dice che le lingue già apprese influiscono su quella nuova, e discute su quale; riguarda la grammatica. Applicarla alle singole parole è una nostra valutazione.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "Tutto il metodo",

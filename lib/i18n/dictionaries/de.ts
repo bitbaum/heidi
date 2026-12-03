@@ -865,7 +865,7 @@ export const de = {
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
       difficulty: "Wie schwer du üben willst (deine Wahl)",
-      profile: "Dein Profil: wofür du lernst, was dich interessiert und ob es eingerichtet ist",
+      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",
@@ -1588,6 +1588,11 @@ export const de = {
     guessableTitle: "Diese verstehst du auch so",
     guessableNote: "Sie klingen fast wie auf Hochdeutsch, oder eine Lautregel wie k → ch führt dich hin. Lernen musst du diese kaum.",
     guessableShort: "Vom Deutschen her zu erraten.",
+    known: {
+      like: "Wie «{word}» ({language}).",
+      unlike: "Achtung: «{word}» ({language}) bedeutet etwas anderes.",
+      names: { fr: "Französisch", it: "Italienisch", en: "Englisch" },
+    },
     showMore: "{count} weitere zeigen",
     heardIn: {"one": "In 1 Satz der Situationen:", "few": "In {n} Sätzen der Situationen:", "many": "In {n} Sätzen der Situationen:", "other": "In {n} Sätzen der Situationen:"},
     heardNowhere: "In den Situationen kommt es noch nicht vor.",
@@ -1783,6 +1788,7 @@ export const de = {
     rows: {
       reason: "Wofür",
       bridge: "Dein Deutsch",
+      known: "Weitere Sprachen",
       rhythm: "Rhythmus",
       reminders: "Erinnerungen",
       situations: "Situationen",
@@ -1790,6 +1796,11 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    known: {
+      question: "Welche Sprachen kannst du sonst noch?",
+      help: "Das fragt Heidi, um dein Lernen auf dich zuzuschneiden: Ein Wort, das du aus einer dieser Sprachen kennst, gilt für dich als leicht, und Heidi nennt dir das Wort, das du schon hast. Wo eine Sprache in die Irre führt, warnt sie dich. Wähle keine, eine oder mehrere. Ohne Auswahl bleibt alles, wie es ist.",
+      none: "Keine",
     },
     reason: {
       question: "Wofür lernst du?",
@@ -2256,6 +2267,12 @@ export const de = {
         detail:
           "Punkte messen, wie viel Heidi du konsumiert hast, und sehen dabei aus wie ein Mass fürs Lernen. Die Serie zählt nur Tage, an denen du geübt hast, und endet nie mit einem «verloren». Was hier steht, sind Zahlen über das, was du getan hast.",
         source: cite("yang-2021"),
+      },
+      {
+        claim: "Was du schon kannst, zählt – auch deine anderen Sprachen.",
+        detail:
+          "Darum kannst du im Profil angeben, welche Sprachen du sonst noch kannst: Ein Wort, das du aus einer davon kennst («Velo», französisch «vélo»), gilt dann als leicht, und Heidi nennt dir das bekannte Wort. In einem Lernexperiment wurden Wörter, die ihrer Übersetzung ähneln, leichter gelernt und weniger vergessen als andere. Die Forschung zu Drittsprachen sagt, dass bereits gelernte Sprachen in eine neue hineinwirken, und streitet darüber, welche; dort geht es um Grammatik. Dass wir es auf einzelne Wörter anwenden, ist unser Ermessen.",
+        source: cite("de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"),
       },
     ],
     whyMore: "Die ganze Methode",

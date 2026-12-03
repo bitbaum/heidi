@@ -818,7 +818,7 @@ export const rm: Dictionary = {
       theme: "Apparientscha clera u stgira",
       bridgeLevel: "Quant bain che ti sas tudestg (tenor tai)",
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
-      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa e sch’el è endrizzà",
+      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas e sch’el è endrizzà",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
       openChat: "Tgenina conversaziun era averta l'ultima giada",
@@ -1496,6 +1496,11 @@ export const rm: Dictionary = {
     guessableTitle: "Quels chapeschas ti er uschia",
     guessableNote: "Els tunan bunamain sco en tudestg standard, u ina regla da tuns sco k → ch ta maina tar il pled. I dat pauc d'emprender.",
     guessableShort: "Engiavinabel dal tudestg.",
+    known: {
+      like: "Sco «{word}» ({language}).",
+      unlike: "Attenziun: «{word}» ({language}) vul dir insatge auter.",
+      names: { fr: "franzos", it: "talian", en: "englais" },
+    },
     showMore: "Mussar {count} ulteriurs",
     heardIn: {"one": "En 1 frasa da las situaziuns:", "few": "En {n} frasas da las situaziuns:", "many": "En {n} frasas da las situaziuns:", "other": "En {n} frasas da las situaziuns:"},
     heardNowhere: "Na cumpara anc en nagina situaziun.",
@@ -1666,6 +1671,7 @@ export const rm: Dictionary = {
     rows: {
       reason: "Per tge",
       bridge: "Tes tudestg",
+      known: "Autras linguas",
       rhythm: "Ritmus",
       reminders: "Regurdientschas",
       situations: "Situaziuns",
@@ -1673,6 +1679,11 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    known: {
+      question: "Tge autras linguas sas ti?",
+      help: "Heidi dumonda quai per adattar tes emprender: in pled che ti enconuschas d’ina da questas linguas vala per tai sco lev, e Heidi ta numna il pled che ti has gia. Nua ch’ina lingua maina en errur, t’avertescha ella. Tscherna nagina, ina u pliras. Senza tscherna resta tut sco ch’igl è.",
+      none: "Nagina",
     },
     reason: {
       question: "Per tge emprendas ti?",
@@ -2099,6 +2110,12 @@ export const rm: Dictionary = {
         detail:
           "Puncts mesiran quant Heidi che ti has consumà e paran intant da mesirar l'emprender. La seria dumbra mo ils dis che ti has exercità e na finescha mai cun «pers». Qua stattan cifras davart quai che ti has fatg.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "Quai che ti sas gia quinta, era tias autras linguas.",
+        detail:
+          "Perquai pos ti inditgar en il profil tge autras linguas che ti sas: in pled che ti enconuschas d’ina dad ellas («Velo», en franzos «vélo») vala lura sco lev, e Heidi ta numna il pled enconuschent. En in experiment d’emprender èn pleds che sumeglian lur translaziun vegnids emprendids pli tgunsch ed emblidads main che auters. La perscrutaziun davart terzas linguas di che linguas gia emprendidas influenzeschan ina nova, e discuta tgenina; là sa tracti da grammatica. Applitgar quai a singuls pleds è noss giudicament.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "L'entira metoda",

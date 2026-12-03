@@ -801,7 +801,7 @@ export const en: Dictionary = {
       theme: "Light or dark appearance",
       bridgeLevel: "How good you said your German is",
       difficulty: "How hard you want practice to be (your choice)",
-      profile: "Your profile: what you are learning for, what interests you and whether it is set up",
+      profile: "Your profile: what you are learning for, what interests you, which other languages you know and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
       openChat: "Which conversation was open last",
@@ -1475,6 +1475,11 @@ export const en: Dictionary = {
     guessableTitle: "You understand these anyway",
     guessableNote: "They sound almost like Standard German, or a sound rule like k → ch gets you there. There is little to learn.",
     guessableShort: "Guessable from German.",
+    known: {
+      like: "Like «{word}» ({language}).",
+      unlike: "Careful: «{word}» ({language}) means something else.",
+      names: { fr: "French", it: "Italian", en: "English" },
+    },
     showMore: "Show {count} more",
     heardIn: {"one": "In 1 sentence of the situations:", "few": "In {n} sentences of the situations:", "many": "In {n} sentences of the situations:", "other": "In {n} sentences of the situations:"},
     heardNowhere: "Not said in any situation yet.",
@@ -1645,6 +1650,7 @@ export const en: Dictionary = {
     rows: {
       reason: "What for",
       bridge: "Your German",
+      known: "Other languages",
       rhythm: "Rhythm",
       reminders: "Reminders",
       situations: "Situations",
@@ -1652,6 +1658,11 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    known: {
+      question: "Which other languages do you know?",
+      help: "Heidi asks this to tailor your learning: a word you know from one of these languages counts as easy for you, and Heidi names the word you already have. Where a language leads the wrong way, she warns you. Choose none, one or several. With nothing chosen, everything stays as it is.",
+      none: "None",
     },
     reason: {
       question: "What are you learning for?",
@@ -2080,6 +2091,12 @@ export const en: Dictionary = {
         detail:
           "Points measure how much Heidi you consumed while looking like a measure of learning. The streak only counts days you practised and never ends with «lost». What is here are counts of what you did.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "What you already know counts, your other languages included.",
+        detail:
+          "That is why the profile lets you say which other languages you know: a word you know from one of them («Velo», French «vélo») then counts as easy, and Heidi names the word you know. In one learning experiment, words that resemble their translation were learned more easily and forgotten less than others. Research on third languages says that languages already learned carry over into a new one, and disagrees about which; that work is about grammar. Applying it to single words is our judgement.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "The whole method",

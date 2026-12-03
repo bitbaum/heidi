@@ -1,5 +1,6 @@
 "use client";
 
+import { KnownLine } from "./known-line";
 import { useRef } from "react";
 import { Highlight } from "@bitbaum/searchkit/react";
 import type { Dictionary } from "@/lib/i18n";
@@ -120,6 +121,7 @@ export function WordRow({
             {row.mistakenFor && (
               <span className="mt-0.5 block text-sm text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</span>
             )}
+            <KnownLine target={row.target} t={t.known} as="span" className="mt-0.5 block text-sm text-fg-muted" />
           </span>
         </button>
 
