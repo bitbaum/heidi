@@ -1,6 +1,29 @@
-/** The one place the deployed origin is written down. */
+/**
+ * The one place the deployed origin is written down: what a canonical link,
+ * the sitemap, a share image and a link in a mail all say.
+ *
+ * fragheidi.ch since 2026-12-03. The site was born at heidi.orangecat.ch and
+ * that host still serves the same app (`FORMER_SITE_URL`), so a link somebody
+ * saved keeps working.
+ */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://heidi.orangecat.ch";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://fragheidi.ch";
+
+/** The host the site started on. Still served; a request from it is trusted. */
+export const FORMER_SITE_URL = "https://heidi.orangecat.ch";
+
+/**
+ * The origin accounts are anchored to: where a sign-in link in a mail lands,
+ * what a passkey is bound to, and where «Continue with OrangeCat» returns.
+ *
+ * NOT `SITE_URL` YET, AND THAT IS DELIBERATE. OrangeCat only sends a person
+ * back to an address registered for this client, and a passkey made on one
+ * host does not exist on another. Until the new address is registered there,
+ * accounts stay anchored where the box says (`AUTH_URL`), and both hosts pass
+ * the origin check (`authSite.trustedOrigins` in `auth/mail.ts`). Moving it is
+ * then one line in the box's env, with no build.
+ */
+export const AUTH_ORIGIN = (process.env.AUTH_URL || SITE_URL).replace(/\/$/, "");
 
 /**
  * Where people write to — and it has to be an address that RECEIVES.

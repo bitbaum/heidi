@@ -19,6 +19,7 @@ import { ASSISTANT_NAME, CONTACT_EMAIL } from "@/lib/config/site";
 import { DOMAINS } from "@/lib/situations/display";
 import { TrustSection } from "./_components/home/trust-section";
 import { CountView } from "./_components/shared/count-view";
+import { SECTORS, sectorLocale } from "@/lib/config/sectors";
 
 /**
  * Dynamic, and EXPLICITLY so rather than by consequence.
@@ -111,6 +112,8 @@ export default async function Home({
   // The care scenes, counted from the pack: the figure on the page is the figure in the product.
   const care = DOMAINS.find((domain) => domain.id === "care");
   const careLines = care?.scenes.reduce((sum, scene) => sum + scene.phrases.length, 0) ?? 0;
+  /** The care sector's recording of the real app (`sectors.ts`), shown where the care scenes are offered. */
+  const careVideo = SECTORS.find((sector) => sector.id === "care")?.video;
 
   // The headline is two sentences on purpose — understand, then write — but
   // they are not one heading. The first is the title. The second is the line
@@ -224,6 +227,28 @@ export default async function Home({
           </div>
         </section>
 
+        {/* HOW IT GOES, as a path: five stops from a message you cannot read
+            to meeting its words outside without help. The page said what
+            Heidi is and why to trust her, and nowhere what happens to a
+            person who uses her. The words are the method page's own, so the
+            two cannot tell different stories. */}
+        <section className="reveal border-t border-border-subtle py-14 sm:py-24" aria-labelledby="loop" data-home-loop>
+          <SectionHeading id="loop" kicker={dict.nav.method} title={dict.method.loopTitle} />
+          <ol className="relative m-0 mt-10 grid list-none grid-cols-safe gap-x-6 gap-y-6 p-0 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-border-strong lg:grid-cols-5 lg:before:bottom-auto lg:before:left-4 lg:before:right-4 lg:before:top-4 lg:before:h-px lg:before:w-auto">
+            {dict.method.loopSteps.map((step, i) => (
+              <li key={step} className="relative flex min-w-0 items-start gap-4 lg:flex-col lg:gap-4">
+                <span className="z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-action font-mono text-caption text-on-action">{i + 1}</span>
+                <span className="pt-1 text-base leading-relaxed text-fg-primary lg:pt-0">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mb-0 mt-8">
+            <Link href={href(locale, "method")} className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
+              {dict.nav.method} →
+            </Link>
+          </p>
+        </section>
+
         {/* WHY BELIEVE IT, straight after trying it: the checker between the
             model and the reader, the people who read the lines, and the page
             where the numbers are. This is the difference from asking a
@@ -246,7 +271,29 @@ export default async function Home({
             who buy for a care home will land here first. Numbers counted
             from the pack. */}
         <section className="reveal border-t border-border-subtle py-14 sm:py-24" aria-labelledby="orgs" data-home-orgs>
-          <div className="grid grid-cols-safe gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+          <div className={`grid grid-cols-safe gap-10 lg:gap-12 ${careVideo ? "lg:grid-cols-[minmax(0,15rem)_1fr_1fr]" : "lg:grid-cols-[1fr_1fr]"}`}>
+            {/* THE PRODUCT, MOVING: the care page's own screen recording of a
+                handover being practised. This page showed a river and words
+                about the product, and not once the product on a phone. After
+                the text on a phone, beside it on a desk. */}
+            {careVideo && (
+              <figure className="order-last m-0 min-w-0 lg:order-none" data-home-video>
+                <video
+                  className="mx-auto block w-full max-w-60 rounded-control border border-border-subtle bg-surface-raised"
+                  src={careVideo.src}
+                  poster={careVideo.poster}
+                  controls
+                  muted
+                  playsInline
+                  preload="none"
+                  width={390}
+                  height={844}
+                />
+                <figcaption lang={sectorLocale(locale)} className="mx-auto mt-2 max-w-60 text-caption leading-snug text-fg-muted">
+                  {careVideo.caption[sectorLocale(locale)]}
+                </figcaption>
+              </figure>
+            )}
             <div className="min-w-0">
               <SectionHeading id="orgs" kicker={dict.nav.organisations} title={t.orgTitle} lead={dict.situations.domains.care.lead} />
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">

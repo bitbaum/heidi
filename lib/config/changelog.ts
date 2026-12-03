@@ -43,6 +43,22 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "improvement",
+      title: "Heidi wohnt jetzt auf fragheidi.ch, und die Seiten über Heidi zeigen, was sie sagen",
+      summary:
+        "Die Adresse ist fragheidi.ch. Das Whitepaper, die Methode und die Startseite haben Abbildungen bekommen, und zwei Stellen im Whitepaper, die nicht mehr stimmten, sind berichtigt.",
+      items: [
+        "fragheidi.ch ist die Adresse in Links, in der Sitemap und in Mails; heidi.orangecat.ch funktioniert weiter.",
+        "Whitepaper: der Kurs in vier gezählten Zahlen und sechs Abbildungen, etwa der Weg einer Zeile durch das Gate und was auf dem Gerät bleibt.",
+        "Whitepaper berichtigt: Mit Konto wird dein Lernstand mit dem Konto gespeichert, und eine Aufnahme auf Zürichdeutsch wird gesendet, wenn du antippst, ob dich eine Maschine verstanden hat. Vorher stand dort, nichts davon verlasse das Gerät.",
+        "Startseite: die Schleife als Weg in fünf Schritten, und die Aufnahme der echten App bei den Pflege-Situationen.",
+        "Methode: die Regelliste in Spalten statt als ein langer Streifen, und am Ende führt die Seite in den Chat.",
+        "Technik: die Fehlerraten auch als Balken. Fahrplan: Heidi Plus und Zusammen üben gibt es inzwischen, sie stehen nicht mehr als Zukunft da.",
+        "Ein Foto aus Zürich über Whitepaper, Methode, Fahrplan, Änderungen, Mitmachen und der Seite für Organisationen.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
       title: "Jede Frage muss etwas lehren, und «fast» ist nicht «falsch»",
       summary:
         "Fragen, die man ohne Züridütsch richtig hatte, oder deren falsche Antwort nichts testete, werden nicht mehr gestellt. Eine Form, die man in Zürich auch hört, gilt nicht mehr als falsch.",
@@ -1176,6 +1192,22 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Heidi now lives at fragheidi.ch, and the pages about Heidi show what they say",
+      summary:
+        "The address is fragheidi.ch. The white paper, the method page and the home page have figures now, and two statements in the white paper that were no longer true are corrected.",
+      items: [
+        "fragheidi.ch is the address in links, in the sitemap and in mail; heidi.orangecat.ch keeps working.",
+        "White paper: the course in four counted numbers and six figures, such as the path of a line through the gate and what stays on the device.",
+        "White paper corrected: with an account your progress is saved with it, and a Zurich German recording is sent when you tap to ask whether a machine understood you. It used to say none of that leaves the device.",
+        "Home page: the loop as a path in five steps, and the recording of the real app beside the care situations.",
+        "Method: the rule list in columns instead of one long strip, and the page ends in the chat.",
+        "Technology: the error rates as bars too. Roadmap: Heidi Plus and practising together exist now and are no longer listed as the future.",
+        "A photograph of Zurich above the white paper, the method, the roadmap, the changelog, the contribute page and the page for organisations.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "improvement",

@@ -1,6 +1,6 @@
 import { createAuthMailer } from "@bitbaum/accountkit/auth/mail";
 import type { AuthMailer } from "@bitbaum/accountkit/auth/server";
-import { ASSISTANT_NAME, CONTACT_EMAIL, SITE_URL } from "../config/site.ts";
+import { ASSISTANT_NAME, AUTH_ORIGIN, CONTACT_EMAIL, FORMER_SITE_URL, SITE_URL } from "../config/site.ts";
 import { renderAuthMail } from "./mail-copy.ts";
 import { sender } from "./sender.ts";
 
@@ -23,7 +23,13 @@ import { sender } from "./sender.ts";
  * unset, `sender.ts` chooses it); MAIL_ADDRESS (optional, the Reply-To; unset,
  * the contact address in `config/site.ts`).
  */
-export const authSite = { url: SITE_URL, title: ASSISTANT_NAME, slug: ASSISTANT_NAME.toLowerCase() };
+export const authSite = {
+  url: AUTH_ORIGIN,
+  title: ASSISTANT_NAME,
+  slug: ASSISTANT_NAME.toLowerCase(),
+  // Both hosts serve the same app, so a form posted from either is Heidi's own.
+  trustedOrigins: [...new Set([SITE_URL, FORMER_SITE_URL])].filter((origin) => origin !== AUTH_ORIGIN),
+};
 
 /**
  * The environment every Heidi mail is sent with.

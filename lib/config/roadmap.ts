@@ -44,7 +44,7 @@ import type { SectorLocale } from "./sectors.ts";
  */
 export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
-    eyebrow: "Stand 28. November 2026",
+    eyebrow: "Stand 3. Dezember 2026",
     title: "Was als Nächstes kommt",
     lede:
       "Heidi macht Zürichdeutsch verständlich — Situation für Situation, für Einzelne und für Organisationen, deren Leute hier leben und arbeiten. Hier steht, in welcher Reihenfolge wir das ausbauen, und warum.",
@@ -100,21 +100,16 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             line: "Bern, Basel, die Ostschweiz und weitere — mit Kontrasten, die zeigen, was sich von Ort zu Ort ändert.",
           },
           {
-            id: "pro",
-            title: "Heidi Pro",
-            line: "Unbegrenzter Chat und mehr für alle, die schneller vorankommen wollen.",
-          },
-          {
             id: "learning-together",
             title: "Gemeinsam lernen",
-            line: "Sehen, wie du im Vergleich vorankommst, und mit anderen ins Gespräch kommen, die dieselben Situationen üben.",
+            line: "Zusammen üben geht schon: eine Herausforderung verschicken oder eine Live-Runde leiten. Als Nächstes: sehen, wie du im Vergleich vorankommst, und mit anderen ins Gespräch kommen, die dieselben Situationen üben.",
           },
         ],
       },
     ],
   },
   en: {
-    eyebrow: "As of 28 November 2026",
+    eyebrow: "As of 3 December 2026",
     title: "What comes next",
     lede:
       "Heidi makes Zurich German understandable — situation by situation, for individuals and for organisations whose people live and work here. This is the order we are building it in, and why.",
@@ -170,14 +165,9 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             line: "Bern, Basel, eastern Switzerland and more — with contrasts that show what changes from place to place.",
           },
           {
-            id: "pro",
-            title: "Heidi Pro",
-            line: "Unlimited chat and more, for anyone who wants to move faster.",
-          },
-          {
             id: "learning-together",
             title: "Learning together",
-            line: "See how your progress compares, and talk with others practising the same situations.",
+            line: "Practising together already works: send a challenge or host a live round. Next: see how your progress compares, and talk with others practising the same situations.",
           },
         ],
       },

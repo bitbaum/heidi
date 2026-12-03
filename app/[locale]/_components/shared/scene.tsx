@@ -212,6 +212,54 @@ export function Scene({
 }
 
 /**
+ * A photograph beside a page's title, for the pages that are an argument
+ * rather than a place: the white paper, the method, the roadmap.
+ *
+ * Those pages opened on a headline and a rule and nothing else, and read as
+ * documents filed on a website. The same catalogue the scenes use
+ * (`lib/config/photos.ts`) gives each of them somewhere in Zürich to stand,
+ * with the credit the licence asks for directly under the picture.
+ *
+ * Goes in `PageHeader`'s `aside`. Follows the theme like a scene does.
+ */
+export function HeaderPhoto({
+  light,
+  dark = light,
+  photos,
+  creditHref,
+  position = "50% 50%",
+  night = false,
+}: {
+  light: PhotoId;
+  dark?: PhotoId;
+  photos: Dictionary["photos"];
+  creditHref: string;
+  position?: string;
+  night?: boolean;
+}) {
+  return (
+    <figure className="m-0" data-header-photo>
+      <div className="relative aspect-video overflow-hidden rounded-control lg:aspect-3/2">
+        <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} night={night} sizes="(min-width: 1024px) 42rem, 100vw" />
+      </div>
+      <figcaption className="mt-1 text-caption text-fg-muted">
+        <Link href={creditHref} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-fg-primary hover:underline">
+          {light === dark ? (
+            fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
+          ) : (
+            ([light, dark] as const).map((id, i) => (
+              <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
+                {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
+              </span>
+            ))
+          )}
+        </Link>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
  * A page's lead, split for a scene: its first sentence stands on the picture,
  * the rest opens the page under it. One short line is all a photograph can
  * carry; the leads were written as two or three.
