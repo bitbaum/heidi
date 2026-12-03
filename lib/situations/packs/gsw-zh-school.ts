@@ -161,7 +161,7 @@ export const SCHOOL: SituationPack = {
         { target: "Sehr, aber d Sprach isch schwirig.", bridge: "Sehr, aber die Sprache ist schwierig.", direction: "say", source: "idiotikon" },
         { target: "Das glaub ich, Mundart isch nöd eifach.", bridge: "Das glaube ich, Dialekt ist nicht einfach.", direction: "hear", source: "idiotikon" },
         { target: "Wänd Sie emal mit de Chind zu eus cho?", bridge: "Möchten Sie einmal mit den Kindern zu uns kommen?", direction: "hear", source: "idiotikon" },
-        { target: "Gärn, das wär schön.", bridge: "Gern, das wäre schön.", direction: "say", source: "idiotikon" },
+        { target: "Gärn, das wär schön.", bridge: "Gern, das wäre schön.", direction: "say", grammar: "subjunctive", source: "idiotikon" },
         { target: "Am Mittwuch am Namittag isch kei Kindsgi.", bridge: "Am Mittwochnachmittag ist kein Kindergarten.", direction: "hear", source: "idiotikon" },
         { target: "Chömed Sie doch dänn verbi.", bridge: "Kommen Sie doch dann vorbei.", direction: "hear", grammar: "imperative", source: "idiotikon" },
         { target: "Was dörf ich mitbringe?", bridge: "Was darf ich mitbringen?", direction: "say", grammar: "question-words", source: "idiotikon" },
