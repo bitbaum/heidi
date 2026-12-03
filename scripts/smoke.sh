@@ -23,7 +23,7 @@
 #   scripts/smoke.sh http://localhost:3111    # against a local build
 set -uo pipefail
 
-BASE="${1:-https://heidi.orangecat.ch}"
+BASE="${1:-https://fragheidi.ch}"
 # Any non-empty value. Deliberately not a real token: this must be safe to
 # commit, safe to log, and safe to run against production.
 SESSION="__Secure-heidi.session_token=smoke; heidi.session_token=smoke; __Secure-authjs.session-token=smoke"

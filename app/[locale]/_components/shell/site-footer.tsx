@@ -73,6 +73,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
                 <LanguageLink
                   language={l}
                   href={href(l, "")}
+                  keepPage
                   hrefLang={l}
                   /* `lang` as well as `hrefLang`: the text is the language's
                      own name for itself, so a screen reader switches voice. */

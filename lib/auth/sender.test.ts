@@ -14,6 +14,11 @@ test("Heidi's own domain is used only when the mail service says it is verified"
     ownSender(health([["orangecat.ch", "verified"], ["heidi.orangecat.ch", "verified"]])),
     "Heidi <heidi@heidi.orangecat.ch>",
   );
+  // The main address wins over both once it is verified.
+  assert.equal(
+    ownSender(health([["heidi.orangecat.ch", "verified"], ["fragheidi.ch", "verified"]])),
+    "Heidi <heidi@fragheidi.ch>",
+  );
   assert.equal(ownSender({ ok: false, error: "Resend 401" }), null);
 });
 

@@ -150,8 +150,8 @@ export const SECTORS: readonly Sector[] = [
       src: "/videos/care-shift.mp4",
       poster: "/videos/care-shift.jpg",
       caption: {
-        de: "Aufgenommen am 1. Dezember 2026 auf heidi.orangecat.ch, auf einem Handy-Bildschirm, 1,5-fach beschleunigt, ohne Ton: die Übergabe üben, dann eine Nachricht einer Kollegin in den Chat einfügen und verstehen.",
-        en: "Recorded on 1 December 2026 on heidi.orangecat.ch, on a phone-sized screen, sped up 1.5 times, no sound: practising the handover, then pasting a colleague's message into the chat and understanding it.",
+        de: "Aufgenommen am 1. Dezember 2026 in Heidi, auf einem Handy-Bildschirm, 1,5-fach beschleunigt, ohne Ton: die Übergabe üben, dann eine Nachricht einer Kollegin in den Chat einfügen und verstehen.",
+        en: "Recorded on 1 December 2026 in Heidi, on a phone-sized screen, sped up 1.5 times, no sound: practising the handover, then pasting a colleague's message into the chat and understanding it.",
       },
     },
     pilot: {
