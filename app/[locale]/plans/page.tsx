@@ -7,18 +7,20 @@ import { signInMethods } from "@bitbaum/accountkit/auth";
 import { auth, authEnabled, authStatus, mailConfigured } from "@/lib/auth";
 import { signInPath } from "@/lib/auth/paths";
 import { caps } from "@/lib/config/caps";
+import { isSubscriptionPlan, type SubscriptionPlanId, type SubscriptionTier } from "@/lib/config/payments";
 import { pageMetadata } from "@/lib/config/seo";
-import { passModelConfigured } from "@/lib/domain/model/pass-model";
+import { maxModelConfigured, passModelConfigured } from "@/lib/domain/model/pass-model";
 import { getDictionary } from "@/lib/i18n";
 import { authLabels } from "@/lib/i18n/auth-labels";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { freeBenefits, passBenefits, type Benefit } from "@/lib/pay/plan-cards";
+import { freeBenefits, maxBenefits, NATIVE_RECORDINGS_EXIST, passBenefits, type Benefit, type MaxBenefit } from "@/lib/pay/plan-cards";
 import { plansOffer, type Price } from "@/lib/pay/plans";
 import { passesEnabled } from "@/lib/pay/service";
-import { overlapFor, plusOffer } from "@/lib/pay/plus";
+import { overlapFor, subscriptionOffer, type TierOffer } from "@/lib/pay/plus";
+import { payEnv } from "@/lib/pay/settings";
 import { remindersOn } from "@/lib/mail/store";
 import { entitlementOf } from "@/lib/pay/store";
 import { HeidiSignUp } from "../_components/auth/auth-screens";
@@ -26,7 +28,7 @@ import { CountView } from "../_components/shared/count-view";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { RedeemCode } from "../pass/redeem-code";
 import { BuyPass } from "../pass/buy-pass";
-import { PlansView, type PlusView } from "./plans-view";
+import { PlansView, type SubscriptionView, type TierWords } from "./plans-view";
 import { PlusReview } from "./plus-review";
 
 // Prices, switches and the person's pass are read at request time.
@@ -46,11 +48,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const PERIODS = ["month", "year"] as const;
 const isPeriod = (value: string | undefined): value is (typeof PERIODS)[number] => PERIODS.some((p) => p === value);
 
-const isInterval = (value: string | undefined): value is "month" | "year" => value === "month" || value === "year";
+/** `?review=` and `?join=` name a plan (`max-year`); a bare `month`/`year` is Plus's, as links made before Max say. */
+const planParam = (value: string | undefined): SubscriptionPlanId | null =>
+  isSubscriptionPlan(value) ? value : value === "month" || value === "year" ? `plus-${value}` : null;
+
 
 /**
- * The plans: Free, Heidi Plus, your own AI key, Organisations; the one-time
- * Bitcoin pass under them; and the review step before Stripe.
+ * The plans: Free, Heidi Plus, Heidi Max, your own AI key, Organisations;
+ * the one-time Bitcoin pass under them; and the review step before Stripe.
  *
  * The screen is `@bitbaum/paykit/react` (`PlanPicker`, `PlanReview`), the
  * shape people know from subscription pages: a switch for the tier, two
@@ -58,15 +63,18 @@ const isInterval = (value: string | undefined): value is "month" | "year" => val
  * under it. This page only decides what is true and says it in words.
  *
  * WHAT IS TRUE IS READ, NOT WRITTEN. The questions a day come from
- * `lib/config/caps.ts`, the prices from the environment (`plusOffer`,
- * `plansOffer`), the saving is computed from them (paykit's
- * `subscriptionPricing`), and the voice and model lines appear only where
- * those are configured. While Plus is not priced, it shows «Coming soon» and
- * the notify form, and no price at all.
+ * `lib/config/caps.ts`, the prices from the owner's settings over the
+ * environment (`payEnv`, `subscriptionOffer`, `plansOffer`), the saving is
+ * computed from them (paykit's `subscriptionPricing`), and the voice and
+ * model lines appear only where those are configured; what Max promises and
+ * does not have yet says «bald». While a tier is not priced, it shows «Coming
+ * soon» and the notify form, and no price at all. Priced while payments are
+ * not switched on, it shows its prices and says that payment is not on.
  *
- * THE WAY TO PLUS is: this page; sign-up on this page if needed (the panel
- * under the picker, then back with `?review=<period>`); the review step
- * (`?review=month|year`), whose button opens Stripe's page.
+ * THE WAY TO A SUBSCRIPTION is: this page; sign-up on this page if needed
+ * (the panel under the picker, then back with `?review=<plan>`); the review
+ * step (`?review=plus-month|max-year|…`), whose button opens Stripe's page.
+ * With a Stripe TEST key, the picker and the review say «Testmodus».
  *
  * `/pass` redirects here. A code is redeemed from «Have a code?».
  */
@@ -77,14 +85,16 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const dict = getDictionary(locale);
   const t = dict.plans;
   const p = t.plus;
+  const m = t.max;
   const a = dict.pass.auto;
   const tag = LOCALE_TAGS[locale];
 
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId ?? null;
   const pass = actorId ? await entitlementOf(actorId).catch(() => null) : null;
-  const offer = plansOffer();
-  const plus = plusOffer();
+  const env = await payEnv();
+  const offer = plansOffer(env);
+  const subs = subscriptionOffer(env);
   const limits = caps();
 
   const number = new Intl.NumberFormat(tag);
@@ -113,17 +123,40 @@ export default async function PlansPage({ params, searchParams }: Props) {
         return t.passFree;
     }
   };
-  const plusBenefits = passBenefits(limits, { model: passModelConfigured() }).map((benefit) =>
+  const plusBenefits = passBenefits(limits, { model: passModelConfigured(env) }).map((benefit) =>
     benefit.id === "questions" ? fill(p.questions, { n: number.format(benefit.n) }) : benefit.id === "noLimit" ? p.noLimit : words(benefit),
   );
+  const maxWords = (benefit: MaxBenefit): string => {
+    const line = (() => {
+      switch (benefit.id) {
+        case "questions":
+          return fill(m.questions, { n: number.format(benefit.n) });
+        case "noLimit":
+          return m.noLimit;
+        case "more":
+          return m.more;
+        case "model":
+          return m.model;
+        case "weekly":
+          return m.weekly;
+        case "recordings":
+          return m.recordings;
+        case "plusAll":
+          return m.plusAll;
+      }
+    })();
+    return benefit.soon ? fill(m.soon, { line }) : line;
+  };
+  const maxList = maxBenefits(limits, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST }).map(maxWords);
 
   const planPath = href(locale, "plans");
   const methods = signInMethods(process.env, mailConfigured());
 
-  // ── Plus, as the picker shows it ──────────────────────────────────────
-  let plusView: PlusView = { on: false, soonPrice: p.soonPrice };
-  if (plus.on) {
-    const { month, year, yearPerMonth, savePercent, intro } = plus.pricing;
+  // ── Plus and Max, as the picker shows them ─────────────────────────────
+  const payOff = subs.payable ? null : { title: t.payOffTitle, body: t.payOffBody };
+  function viewOf(offered: TierOffer | undefined, cancel: string): SubscriptionView {
+    if (!offered) return { on: false, soonPrice: p.soonPrice };
+    const { month, year, yearPerMonth, savePercent, intro } = offered.pricing;
     const periods = [];
     if (month) {
       periods.push({
@@ -149,32 +182,44 @@ export default async function PlansPage({ params, searchParams }: Props) {
         ...(savePercent !== null ? { badge: fill(t.save, { percent: String(savePercent) }) } : {}),
       });
     }
-    const fine = [p.fineRenew, p.fineCancel, p.finePrice];
+    const fine = [p.fineRenew, cancel, p.finePrice];
     if (intro && month) fine.splice(1, 0, fill(p.fineIntro, { months: String(intro.months), price: chf(month.amount) }));
+    // Said first, where it is true: a price shown is not yet a price that can be paid.
+    if (payOff) fine.unshift(t.payOffLine);
     // Monthly first, as the owner asked: the intro is the offer.
-    plusView = { on: true, periods, defaultPeriod: periods[0]?.id ?? "month", fine };
+    return { on: true, periods, defaultPeriod: periods[0]?.id ?? "month", fine };
   }
-  const plusIntervals = plus.on ? plus.plans.map((plan) => plan.interval) : [];
-  const next = Object.fromEntries(
-    plusIntervals.map((interval) => [interval, actorId ? `${planPath}?review=${interval}#review` : `${planPath}?join=plus-${interval}#join`]),
-  );
+  const plusView = viewOf(subs.tiers.plus, p.fineCancel);
+  const maxView = viewOf(subs.tiers.max, m.fineCancel);
+  const priced = (tier: SubscriptionTier) => subs.tiers[tier]?.plans.map((plan) => plan.id as SubscriptionPlanId) ?? [];
+  const pricedPlans = [...priced("plus"), ...priced("max")];
+  const nextFor = (tier: SubscriptionTier) =>
+    Object.fromEntries(
+      priced(tier).map((plan) => [plan.slice(tier.length + 1), actorId ? `${planPath}?review=${plan}#review` : `${planPath}?join=${plan}#join`]),
+    );
 
   // ── The review step ────────────────────────────────────────────────────
-  const review = plus.on && actorId && isInterval(query.review) && plusIntervals.includes(query.review) ? query.review : null;
+  const wanted = planParam(query.review);
+  const review = actorId && wanted && pricedPlans.includes(wanted) ? wanted : null;
   const reviewData = review && actorId ? await reviewFor(review, actorId) : null;
 
-  async function reviewFor(interval: "month" | "year", actor: string) {
-    if (!plus.on) return null;
-    const { month, year, yearPerMonth, savePercent, intro } = plus.pricing;
+  async function reviewFor(plan: SubscriptionPlanId, actor: string) {
+    const tier: SubscriptionTier = plan.startsWith("max-") ? "max" : "plus";
+    const interval = plan.endsWith("-year") ? "year" : "month";
+    const offered = subs.tiers[tier];
+    if (!offered) return null;
+    const { month, year, yearPerMonth, savePercent, intro } = offered.pricing;
     const r = p.review;
+    const mr = m.review;
     const price = interval === "month" ? month : year;
     if (!price) return null;
     const overlap = await overlapFor(actor).catch(() => null);
     const email = session?.user?.email ?? null;
     const reminders = mailConfigured() && Boolean(email) && !(await remindersOn(actor).catch(() => true));
     return {
+      tier,
       summary: {
-        name: interval === "month" ? r.nameMonth : r.nameYear,
+        name: tier === "max" ? (interval === "month" ? mr.nameMonth : mr.nameYear) : interval === "month" ? r.nameMonth : r.nameYear,
         price: chf(interval === "month" && intro ? intro.amount.amount : price.amount),
         per: interval === "month" ? r.perMonth : r.perYear,
         ...(interval === "month" && intro
@@ -186,32 +231,35 @@ export default async function PlansPage({ params, searchParams }: Props) {
       },
       notes: [
         { id: "renew", icon: "↻", title: r.renewTitle, line: interval === "month" ? r.renewMonth : r.renewYear },
-        { id: "cancel", icon: "×", title: r.cancelTitle, line: r.cancelLine, more: r.cancelMore },
+        { id: "cancel", icon: "×", title: r.cancelTitle, line: r.cancelLine, more: tier === "max" ? mr.cancelMore : r.cancelMore },
         { id: "stripe", icon: "CHF", title: r.stripeTitle, line: r.stripeLine, more: r.stripeMore, link: { href: `${href(locale, "privacy")}#passPayments`, label: r.privacyLink } },
       ],
-      account: email ? { label: r.accountLabel, value: email, hint: r.accountHint } : null,
+      account: email ? { label: r.accountLabel, value: email, hint: tier === "max" ? mr.accountHint : r.accountHint } : null,
+      termRenew: tier === "max" ? mr.termRenew : r.termRenew,
       reminders,
       overlap: overlap
         ? overlap.kind === "subscription"
-          ? { title: r.overlapPlusTitle, body: r.overlapPlusBody, manageable: overlap.manageable }
+          ? { title: overlap.tier === "max" ? m.overlapTitle : r.overlapPlusTitle, body: `${r.overlapPlusBody} ${m.switchLine}`, manageable: overlap.manageable }
           : { title: fill(r.overlapPassTitle, { date: formatDate(overlap.until, locale) }), body: r.overlapPassBody, manageable: false }
-        : null,
+        : // Nothing can be paid yet: the button says so instead of failing (`payOff`).
+          payOff
+          ? { ...payOff, manageable: false }
+          : null,
     };
   }
 
-  // ── Sign-up, on this page: for Plus, for a one-time pass, or a free account ──
-  const joinPlus = query.join === "plus-month" || query.join === "plus-year" ? (query.join.slice(5) as "month" | "year") : null;
+  // ── Sign-up, on this page: for a subscription, for a one-time pass, or a free account ──
+  const joinPlan = isSubscriptionPlan(query.join) && pricedPlans.includes(query.join) ? query.join : null;
   const join = !actorId && authEnabled
     ? query.join === "free"
       ? "free"
-      : joinPlus && plusIntervals.includes(joinPlus)
-        ? query.join
+      : joinPlan
+        ? joinPlan
         : offer.on && isPeriod(query.join) && offer.periods.some((o) => o.id === query.join)
           ? query.join
           : null
     : null;
-  const returnTo =
-    join === "free" ? href(locale, "chat") : joinPlus && join === query.join ? `${planPath}?review=${joinPlus}#review` : `${planPath}?buy=${join}`;
+  const returnTo = join === "free" ? href(locale, "chat") : joinPlan && join === joinPlan ? `${planPath}?review=${joinPlan}#review` : `${planPath}?buy=${join}`;
 
   // The one-time pass, in Bitcoin (or in francs where only that is priced): a
   // single payment that never renews. Back from sign-up with `?buy=` starts it.
@@ -220,6 +268,30 @@ export default async function PlansPage({ params, searchParams }: Props) {
   // A code can be redeemed wherever a pass can be held and somebody can sign in.
   const codes = passesEnabled() && authEnabled;
   const vendors = BYOK_VENDORS.map((v) => v.label).join(", ");
+
+  const plusWords: TierWords = {
+    name: p.name,
+    tagline: p.tagline,
+    badge: t.passBadge,
+    periodsLabel: p.periodsLabel,
+    benefitsLabel: p.benefitsLabel,
+    continue: p.continue,
+    benefits: plusBenefits,
+  };
+  const maxTierWords: TierWords = {
+    name: m.name,
+    tagline: m.tagline,
+    periodsLabel: p.periodsLabel,
+    benefitsLabel: p.benefitsLabel,
+    continue: m.continue,
+    benefits: maxList,
+  };
+  // «Testmodus»: on the picker and the review whenever the Stripe key is a test key, so nobody thinks they paid.
+  const testMode = subs.testMode ? (
+    <p role="status" data-pay="test-mode" className="mx-auto mb-6 max-w-[34rem] rounded-control border border-border-strong px-4 py-3 text-sm font-medium leading-relaxed text-fg-primary">
+      {t.testMode}
+    </p>
+  ) : null;
 
   return (
     <Shell>
@@ -230,13 +302,14 @@ export default async function PlansPage({ params, searchParams }: Props) {
 
       {reviewData && review ? (
         <Section id="review">
+          {testMode}
           <PlusReview
             locale={locale}
-            interval={review}
+            plan={review}
             words={{
               step: p.review.step,
               title: p.review.title,
-              termRenew: p.review.termRenew,
+              termRenew: reviewData.termRenew,
               termReminders: p.review.termReminders,
               requiredHint: p.review.requiredHint,
               confirm: p.review.confirm,
@@ -262,20 +335,15 @@ export default async function PlansPage({ params, searchParams }: Props) {
               {fill(t.passActive, { date: formatDate(pass.expiresAt, locale) })}
             </p>
           )}
+          {testMode}
 
           <PlansView
             locale={locale}
             label={t.switchLabel}
             plus={plusView}
-            plusWords={{
-              name: p.name,
-              tagline: p.tagline,
-              badge: t.passBadge,
-              periodsLabel: p.periodsLabel,
-              benefitsLabel: p.benefitsLabel,
-              continue: p.continue,
-              benefits: plusBenefits,
-            }}
+            plusWords={plusWords}
+            max={maxView}
+            maxWords={maxTierWords}
             notifyWords={{
               soonButton: t.soonButton,
               soonLead: t.soonLead,
@@ -310,7 +378,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
               href: `${href(locale, "organisations")}#start`,
               label: t.orgCta,
             }}
-            paths={{ next }}
+            paths={{ plus: nextFor("plus"), max: nextFor("max") }}
           />
 
           {offer.on && (
@@ -388,7 +456,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
           <CountView step="plans:signup" />
           <div className="mx-auto max-w-md">
             <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">
-              {join === "free" ? authLabels(locale).createAccount : joinPlus ? p.joinTitle : t.joinTitle}
+              {join === "free" ? authLabels(locale).createAccount : joinPlan ? (joinPlan.startsWith("max-") ? m.joinTitle : p.joinTitle) : t.joinTitle}
             </h2>
             <p className="mb-6 mt-2 leading-relaxed text-fg-secondary">{t.joinLead}</p>
             {authStatus().ready ? (

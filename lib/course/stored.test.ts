@@ -352,6 +352,8 @@ describe("every stored record type names its course", () => {
     // Heidi Plus: a person's subscription at Stripe and the Stripe events
     // already handled. What it grants is an `entitlements` row, which has the course.
     "pay_subscriptions", "pay_events",
+    // How the site is paid, as the owner set it (prices, switch, Stripe key): about the site.
+    "pay_settings",
     // A wish for a language that has no course yet: its `language` names what
     // is NOT taught, so there is no course for the row to belong to.
     "language_interest",

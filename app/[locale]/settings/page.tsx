@@ -44,22 +44,24 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const dict = getDictionary(locale);
   const t = dict.settings;
   const session = authEnabled ? await auth() : null;
-  // Heidi Plus, when this person has ever subscribed: its state in one line, and the way to Stripe's portal.
+  // Heidi Plus or Max, when this person has ever subscribed: its state in one line, and the way to Stripe's portal (where Plus becomes Max and back).
   const plus = session?.actorId ? await plusStanding(session.actorId).catch(() => null) : null;
   const m = dict.plans.plus.manage;
+  // The status line in the tier's own words; the title and the button are the same for both.
+  const lines = plus?.tier === "max" ? dict.plans.max.manage : m;
   const plusLine =
     !plus || plus.standing.state === "none"
       ? null
       : plus.standing.state === "renews"
-        ? fill(m.renews, { date: formatDate(plus.standing.date, locale) })
+        ? fill(lines.renews, { date: formatDate(plus.standing.date, locale) })
         : plus.standing.state === "ends"
-          ? fill(m.ends, { date: formatDate(plus.standing.date, locale) })
+          ? fill(lines.ends, { date: formatDate(plus.standing.date, locale) })
           : plus.standing.state === "payment_failed"
             ? plus.standing.date
-              ? fill(m.failedUntil, { date: formatDate(plus.standing.date, locale) })
-              : m.failed
+              ? fill(lines.failedUntil, { date: formatDate(plus.standing.date, locale) })
+              : lines.failed
             : plus.standing.date
-              ? fill(m.ended, { date: formatDate(plus.standing.date, locale) })
+              ? fill(lines.ended, { date: formatDate(plus.standing.date, locale) })
               : null;
 
   /**

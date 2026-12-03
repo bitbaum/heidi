@@ -44,3 +44,40 @@ export function passBenefits(caps: Caps, on: { model: boolean }): Benefit[] {
   out.push({ id: "freeToo" });
   return out;
 }
+
+/**
+ * Heidi Max on top of Plus (the owner, 2026-12-03). `soon` marks a line
+ * that is promised and NOT there yet: the card says «bald» beside it, never
+ * that it is there.
+ *
+ *   questions / noLimit  Max's own daily number, from `caps.ts`
+ *   more                 about three times Plus: questions, voice, dictation
+ *   model                the best models: there only once the owner named one
+ *                        (`HEIDI_MAX_MODELS`); until then «bald»
+ *   weekly               the Rückblick every week (`REVIEW_EVERY_DAYS_BY_TIER`)
+ *   recordings           recordings by native Zurich speakers: none exist yet,
+ *                        so always «bald» until they do
+ *   plusAll              everything Plus has
+ */
+export type MaxBenefit =
+  | { id: "questions"; n: number; soon?: false }
+  | { id: "noLimit" | "more" | "weekly" | "plusAll"; soon?: false }
+  | { id: "model" | "recordings"; soon: boolean };
+
+/**
+ * Recordings by native Zurich speakers for Max: none are made yet. Turned
+ * true by the change that ships the first ones, never before.
+ */
+export const NATIVE_RECORDINGS_EXIST = false;
+
+export function maxBenefits(caps: Caps, on: { model: boolean; recordings: boolean }): MaxBenefit[] {
+  const out: MaxBenefit[] = [];
+  if (caps.maxDaily === 0 && caps.passDaily > 0) out.push({ id: "noLimit" });
+  else if (caps.maxDaily > caps.passDaily && caps.passDaily > 0) out.push({ id: "questions", n: caps.maxDaily });
+  if (caps.maxDaily > caps.passDaily || caps.maxVoiceSeconds > caps.passVoiceSeconds || caps.maxDictation > caps.passDictation) out.push({ id: "more" });
+  out.push({ id: "model", soon: !on.model });
+  out.push({ id: "weekly" });
+  out.push({ id: "recordings", soon: !on.recordings });
+  out.push({ id: "plusAll" });
+  return out;
+}

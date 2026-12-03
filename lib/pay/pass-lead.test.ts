@@ -24,5 +24,7 @@ test("the pass lead promises the read-aloud voice only while a server voice is a
 test("the plans page decides the model line from what is configured", async () => {
   const { readFileSync } = await import("node:fs");
   const page = readFileSync(new URL("../../app/[locale]/plans/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /passBenefits\(limits, \{ model: passModelConfigured\(\) \}\)/);
+  assert.match(page, /passBenefits\(limits, \{ model: passModelConfigured\(env\) \}\)/);
+  // Max promises its own model only when one is named and let through; recordings only once they exist.
+  assert.match(page, /maxBenefits\(limits, \{ model: maxModelConfigured\(env\), recordings: NATIVE_RECORDINGS_EXIST \}\)/);
 });

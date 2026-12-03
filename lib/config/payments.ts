@@ -191,67 +191,118 @@ export function cardConfig(env: Env = process.env): CardConfig | null {
 export const PASS_CHAT_MULTIPLIER = 3;
 
 /**
- * HEIDI PLUS: the subscription, in francs, through the same Stripe account.
- * Off until configured; NO PRICE IS WRITTEN HERE, every number is the
- * owner's, from the environment.
+ * HEIDI PLUS AND HEIDI MAX: the subscriptions, in francs, through the same
+ * Stripe account. Off until configured; NO PRICE IS WRITTEN HERE, every
+ * number is the owner's: set in the back office (Money → «Zahlungen»,
+ * stored in Postgres by `lib/pay/settings.ts`) or in the environment, the
+ * stored value first.
  *
- *   STRIPE_SECRET_KEY         as above; it must also be allowed to create
- *                             Coupons and Billing Portal sessions and read
- *                             Subscriptions
- *   HEIDI_PLUS_MONTH_CHF      the monthly price, in francs (`12` or `12.50`)
- *   HEIDI_PLUS_YEAR_CHF       the yearly price, in francs (optional)
- *   HEIDI_PLUS_INTRO_CHF      the monthly price during the intro (optional;
- *                             only with a monthly price, and lower than it)
- *   HEIDI_PLUS_INTRO_MONTHS   how many months the intro lasts, 1 to 12
- *   STRIPE_WEBHOOK_SECRET     the `whsec_…` secret of the endpoint at
- *                             /api/pay/webhook/stripe. Required for Plus: a
- *                             renewal is only ever heard of through it.
+ *   STRIPE_SECRET_KEY          as above; it must also be allowed to create
+ *                              Products, Prices, Coupons, Webhook endpoints,
+ *                              Billing Portal configurations and sessions,
+ *                              and read Subscriptions («Stripe einrichten»
+ *                              uses all of them)
+ *   STRIPE_WEBHOOK_SECRET      the `whsec_…` secret of the endpoint at
+ *                              /api/pay/webhook/stripe. Required: a renewal
+ *                              is only ever heard of through it. «Stripe
+ *                              einrichten» makes the endpoint and stores it.
+ *   HEIDI_<TIER>_MONTH_CHF     the monthly price, in francs (`12` or `12.50`)
+ *   HEIDI_<TIER>_YEAR_CHF      the yearly price, in francs (optional)
+ *   HEIDI_<TIER>_INTRO_CHF     the monthly price during the intro (optional;
+ *                              only with a monthly price, and lower than it)
+ *   HEIDI_<TIER>_INTRO_MONTHS  how many months the intro lasts, 1 to 12
  *
- * The owner's proposal of 2026-12-03, which is NOT in the code and has to be
- * set to be true: CHF 12 a month, the first 3 months at CHF 6, CHF 99 a year
- * (31 % below twelve months). See `/owner/payments`.
+ * where <TIER> is PLUS or MAX. The owner's prices are NOT in the code and
+ * have to be set to be true.
  *
- * ON when the key, the webhook secret and at least one price are set (and,
- * for selling, `HEIDI_SALES_ENABLED`, like every rail). Bitcoin has no
- * recurring charge, so Plus is francs only; the one-time Bitcoin pass stays.
+ * A subscription is SOLD when the key, the webhook secret and at least one
+ * price are set, and `HEIDI_SALES_ENABLED` is on, like every rail. Bitcoin
+ * has no recurring charge, so the subscriptions are francs only; the
+ * one-time Bitcoin pass stays, and gives what Plus gives.
  */
-export type PlusPlanId = "plus-month" | "plus-year";
+export const SUBSCRIPTION_TIERS = ["plus", "max"] as const;
+export type SubscriptionTier = (typeof SUBSCRIPTION_TIERS)[number];
+export type Interval = "month" | "year";
+export type SubscriptionPlanId = `${SubscriptionTier}-${Interval}`;
 
-export type PlusConfig = {
+/** The environment names of one tier's prices: the same four for each. */
+export function priceNames(tier: SubscriptionTier) {
+  const t = tier.toUpperCase();
+  return {
+    month: `HEIDI_${t}_MONTH_CHF`,
+    intro: `HEIDI_${t}_INTRO_CHF`,
+    introMonths: `HEIDI_${t}_INTRO_MONTHS`,
+    year: `HEIDI_${t}_YEAR_CHF`,
+  } as const;
+}
+
+export type SubscriptionConfig = {
   secretKey: string;
   webhookSecret: string;
   baseUrl: string;
+  /** Every priced plan of every tier. */
   plans: SubscriptionPlan[];
 };
 
 const INTRO_MONTHS_MAX = 12;
 
 /** The intro, when it is set, valid, and cheaper than the monthly price. */
-function plusIntro(env: Env, month: number | null): SubscriptionPlan["intro"] {
-  const amount = rappen(env.HEIDI_PLUS_INTRO_CHF);
-  const months = Number(env.HEIDI_PLUS_INTRO_MONTHS?.trim());
+function introOf(env: Env, tier: SubscriptionTier, month: number | null): SubscriptionPlan["intro"] {
+  const names = priceNames(tier);
+  const amount = rappen(env[names.intro]);
+  const months = Number(env[names.introMonths]?.trim());
   if (month === null || amount === null || amount >= month) return null;
   if (!Number.isInteger(months) || months < 1 || months > INTRO_MONTHS_MAX) return null;
   return { amount: { amount, currency: "CHF" }, months };
 }
 
-/** The Plus plans the owner priced, without asking whether they can be sold. */
-export function plusPlans(env: Env = process.env): SubscriptionPlan[] {
-  const month = rappen(env.HEIDI_PLUS_MONTH_CHF);
-  const year = rappen(env.HEIDI_PLUS_YEAR_CHF);
+/** One tier's plans as the owner priced them, without asking whether they can be sold. */
+export function tierPlans(tier: SubscriptionTier, env: Env = process.env): SubscriptionPlan[] {
+  const names = priceNames(tier);
+  const month = rappen(env[names.month]);
+  const year = rappen(env[names.year]);
   const plans: SubscriptionPlan[] = [];
-  if (month !== null) plans.push({ id: "plus-month", interval: "month", price: { amount: month, currency: "CHF" }, intro: plusIntro(env, month) });
-  if (year !== null) plans.push({ id: "plus-year", interval: "year", price: { amount: year, currency: "CHF" } });
+  if (month !== null) plans.push({ id: `${tier}-month`, interval: "month", price: { amount: month, currency: "CHF" }, intro: introOf(env, tier, month) });
+  if (year !== null) plans.push({ id: `${tier}-year`, interval: "year", price: { amount: year, currency: "CHF" } });
   return plans;
 }
 
-/** null: Plus is not switched on. */
-export function plusConfig(env: Env = process.env): PlusConfig | null {
-  const secretKey = env.STRIPE_SECRET_KEY?.trim();
-  const webhookSecret = env.STRIPE_WEBHOOK_SECRET?.trim();
-  const plans = plusPlans(env);
-  if (!secretKey || !webhookSecret || !plans.length) return null;
-  return { secretKey, webhookSecret, baseUrl: (env.STRIPE_API_BASE?.trim() || "https://api.stripe.com").replace(/\/+$/, ""), plans };
+/** The Plus plans the owner priced. */
+export const plusPlans = (env: Env = process.env): SubscriptionPlan[] => tierPlans("plus", env);
+
+/** Every subscription plan of every tier the owner priced. */
+export function subscriptionPlans(env: Env = process.env): SubscriptionPlan[] {
+  return SUBSCRIPTION_TIERS.flatMap((tier) => tierPlans(tier, env));
 }
 
-export const isPlusPlan = (planId: string): planId is PlusPlanId => planId === "plus-month" || planId === "plus-year";
+export function stripeBase(env: Env = process.env): string {
+  return (env.STRIPE_API_BASE?.trim() || "https://api.stripe.com").replace(/\/+$/, "");
+}
+
+/** null: no subscription can be taken out (no key, no webhook secret, or no price at all). */
+export function subscriptionConfig(env: Env = process.env): SubscriptionConfig | null {
+  const secretKey = env.STRIPE_SECRET_KEY?.trim();
+  const webhookSecret = env.STRIPE_WEBHOOK_SECRET?.trim();
+  const plans = subscriptionPlans(env);
+  if (!secretKey || !webhookSecret || !plans.length) return null;
+  return { secretKey, webhookSecret, baseUrl: stripeBase(env), plans };
+}
+
+export const isSubscriptionPlan = (planId: string | null | undefined): planId is SubscriptionPlanId =>
+  typeof planId === "string" && /^(plus|max)-(month|year)$/.test(planId);
+
+export function planIdOf(tier: SubscriptionTier, interval: Interval): SubscriptionPlanId {
+  return `${tier}-${interval}`;
+}
+
+/**
+ * Is a Stripe key a test key or a live one, read from its prefix
+ * (https://docs.stripe.com/keys: `sk_test_`/`sk_live_`, and `rk_` for a
+ * restricted key). Null for anything that is not a Stripe key.
+ */
+export function stripeKeyMode(key: string | null | undefined): "test" | "live" | null {
+  const value = key?.trim() ?? "";
+  if (/^(sk|rk)_test_/.test(value)) return "test";
+  if (/^(sk|rk)_live_/.test(value)) return "live";
+  return null;
+}

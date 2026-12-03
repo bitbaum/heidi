@@ -70,19 +70,25 @@ test("the plan screens are paykit's: Heidi draws no cards of its own and sets no
   assert.match(view, /from "@bitbaum\/paykit\/react"/);
   assert.match(view, /<PlanPicker\b/);
   assert.match(review, /<PlanReview\b/);
-  // Free | Plus | Own key | Organisations, Plus chosen first.
+  // Free | Plus | Max | Own key | Organisations, Plus chosen first.
   assert.match(view, /defaultTier="plus"/);
-  assert.match(view, /simple\("free", free\), plusTier, simple\("key", ownKey\), simple\("organisations", organisations\)/);
+  assert.match(
+    view,
+    /simple\("free", free\),\s*subscription\("plus", plus, plusWords, paths\.plus\),\s*subscription\("max", max, maxWords, paths\.max\),\s*simple\("key", ownKey\),\s*simple\("organisations", organisations\)/,
+  );
   for (const file of [view, review]) assert.ok(!/\bw-\[\d+px\]|min-w-\[\d+px\]/.test(file), "a fixed pixel width");
-  assert.match(read("../../app/globals.css"), /@import "@bitbaum\/paykit\/styles\.css";/);
+  const css = read("../../app/globals.css");
+  assert.match(css, /@import "@bitbaum\/paykit\/styles\.css";/);
+  // Five tabs on a phone: one row that scrolls, never a wrapped box.
+  assert.match(css, /\.pk-switch\[data-count="5"\]/);
 });
 
-test("Plus shows periods and a button only while it is on sale; otherwise «coming soon» and the notify form", () => {
+test("Plus and Max show periods and a button only while they are on sale; otherwise «coming soon» and the notify form", () => {
   const view = read("../../app/[locale]/plans/plans-view.tsx");
-  const on = view.indexOf("...(plus.on");
+  const on = view.indexOf("...(view.on");
   assert.ok(on > 0);
-  const [onBranch, offBranch] = view.slice(on).split(/\n\s*: \{ price: plus\.soonPrice/);
-  assert.match(onBranch, /periods: plus\.periods/);
-  assert.ok(offBranch !== undefined && offBranch.includes("<Notify"), "no «coming soon» while Plus is off");
-  assert.ok(!offBranch.includes("periods"), "periods drawn while nothing is on sale");
+  const [onBranch, offBranch] = view.slice(on).split(/\n\s*: \{ price: view\.soonPrice/);
+  assert.match(onBranch, /periods: view\.periods/);
+  assert.ok(offBranch !== undefined && offBranch.includes("<Notify"), "no «coming soon» while a tier is off");
+  assert.ok(!offBranch.split("\n")[0]!.includes("periods"), "periods drawn while nothing is on sale");
 });

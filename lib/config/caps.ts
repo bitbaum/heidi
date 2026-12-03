@@ -40,6 +40,18 @@ import { PASS_CHAT_MULTIPLIER } from "./payments.ts";
  *   HEIDI_CAP_FREE_DICTATION_DAILY  dictation clips a day without a pass.
  *                                   Default 10.
  *
+ * HEIDI MAX has "more of everything" (the owner, 2026-12-03): about three
+ * times what Plus has. Each number is its own setting, and an unset one is
+ * `MAX_MULTIPLIER` times Plus's number as it is set now, so raising Plus
+ * raises Max, and `0` (no count, or none at all) stays `0`:
+ *
+ *   HEIDI_CAP_MAX_DAILY             questions a day with Max
+ *   HEIDI_CAP_MAX_VOICE_SECONDS     server voice seconds per 30-day block
+ *   HEIDI_CAP_MAX_DICTATION         dictation clips per 30-day block
+ *
+ * "Pass" in the names above is Plus: a subscription to Plus, a one-time pass
+ * and a pass from a code all give the same (`lib/pay/tier.ts`).
+ *
  * A value that is not a whole number is ignored and the default stands:
  * a typo must not remove a ceiling.
  */
@@ -69,20 +81,60 @@ export type Caps = {
   passDictation: number;
   /** 0: no server dictation for free users. */
   freeDictationDaily: number;
+  /** 0: no daily count. */
+  maxDaily: number;
+  /** 0: no server voice for Max. */
+  maxVoiceSeconds: number;
+  /** 0: no dictation for Max. */
+  maxDictation: number;
 };
+
+/** Max against Plus, for every number Max has not been given one of its own. */
+export const MAX_MULTIPLIER = 3;
 
 export function caps(env: Env = process.env): Caps {
   const legacy = whole(env.HEIDI_FREE_TURNS_PER_DAY);
   const freeDaily = whole(env.HEIDI_CAP_FREE_DAILY) ?? legacy ?? CAP_DEFAULTS.freeDaily;
   const passDaily =
     whole(env.HEIDI_CAP_PASS_DAILY) ?? (legacy !== null ? legacy * PASS_CHAT_MULTIPLIER : CAP_DEFAULTS.passDaily);
+  const passVoiceSeconds = whole(env.HEIDI_CAP_PASS_VOICE_SECONDS) ?? CAP_DEFAULTS.passVoiceSeconds;
+  const passDictation = whole(env.HEIDI_CAP_PASS_DICTATION) ?? CAP_DEFAULTS.passDictation;
   return {
     freeDaily,
     passDaily,
-    passVoiceSeconds: whole(env.HEIDI_CAP_PASS_VOICE_SECONDS) ?? CAP_DEFAULTS.passVoiceSeconds,
-    passDictation: whole(env.HEIDI_CAP_PASS_DICTATION) ?? CAP_DEFAULTS.passDictation,
+    passVoiceSeconds,
+    passDictation,
     freeDictationDaily: whole(env.HEIDI_CAP_FREE_DICTATION_DAILY) ?? CAP_DEFAULTS.freeDictationDaily,
+    maxDaily: whole(env.HEIDI_CAP_MAX_DAILY) ?? passDaily * MAX_MULTIPLIER,
+    maxVoiceSeconds: whole(env.HEIDI_CAP_MAX_VOICE_SECONDS) ?? passVoiceSeconds * MAX_MULTIPLIER,
+    maxDictation: whole(env.HEIDI_CAP_MAX_DICTATION) ?? passDictation * MAX_MULTIPLIER,
   };
+}
+
+/** One tier's allowances. `voiceSeconds` and `dictationBlock` are per 30-day block; free has no block. */
+export type TierCaps = {
+  /** Questions a day; 0: no daily count. */
+  daily: number;
+  /** Server voice seconds per block; 0: none. */
+  voiceSeconds: number;
+  /** Dictation clips per block (Plus, Max), or null where they are counted a day (free). */
+  dictationBlock: number | null;
+};
+
+/**
+ * THE TABLE: what each tier may use, read from `caps` above. Every cap that
+ * differs by tier reads this, with the tier from `lib/pay/tier.ts`.
+ */
+export function capsFor(tier: "free" | "plus" | "max", env: Env = process.env): TierCaps {
+  const c = caps(env);
+  switch (tier) {
+    case "free":
+      return { daily: c.freeDaily, voiceSeconds: 0, dictationBlock: null };
+    case "plus":
+      return { daily: c.passDaily, voiceSeconds: c.passVoiceSeconds, dictationBlock: c.passDictation };
+    case "max":
+      return { daily: c.maxDaily, voiceSeconds: c.maxVoiceSeconds, dictationBlock: c.maxDictation };
+  }
 }
 
 /** The length of one pass block: what the voice and dictation allowances are per. */

@@ -42,6 +42,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "Heidi Max neben Heidi Plus",
+      summary:
+        "Auf «Pläne» steht jetzt ein zweites Abo, Heidi Max, mit monatlich und jährlich wie bei Plus. Wechseln zwischen Plus und Max geht über «Abo verwalten».",
+      items: [
+        "Max gibt rund dreimal so viele Fragen am Tag, dreimal so viel vorgelesene Zeit und Diktat wie Plus.",
+        "Der Rückblick kommt mit Max jede Woche, sonst alle 30 Tage.",
+        "Ein stärkeres Modell und Aufnahmen von Leuten, die mit Züridütsch aufgewachsen sind, stehen als «bald» da: Es gibt sie noch nicht, und die Seite sagt das.",
+        "Ist die Zahlung noch nicht eingeschaltet, sagt der Knopf das, statt zu Stripe zu führen; mit einem Testschlüssel steht «Testmodus» auf der Seite.",
+        "Preise stehen weiter nicht im Code: Sie werden unter «Verwalten» → «Geld» → «Zahlungen» gesetzt, zusammen mit dem Stripe-Schlüssel.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "improvement",
       title: "Jede Frage muss etwas lehren, und «fast» ist nicht «falsch»",
       summary:
@@ -1176,6 +1190,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Heidi Max next to Heidi Plus",
+      summary:
+        "«Plans» now has a second subscription, Heidi Max, monthly or yearly like Plus. Switching between Plus and Max is done in «Manage subscription».",
+      items: [
+        "Max gives about three times the questions a day, read-aloud time and dictation of Plus.",
+        "With Max the review comes every week; otherwise every 30 days.",
+        "A stronger model and recordings by people who grew up with Zurich German are marked «soon»: they do not exist yet, and the page says so.",
+        "While payment is not switched on, the button says so instead of leading to Stripe; with a test key the page says «Test mode».",
+        "Prices are still not written in code: they are set under «Manage» → «Money» → «Payments», together with the Stripe key.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "improvement",

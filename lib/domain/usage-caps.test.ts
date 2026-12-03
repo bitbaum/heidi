@@ -16,7 +16,7 @@ import { chainFor } from "./model/chain.ts";
 
 let pg: PGlite;
 let run: Run;
-let holder: { actorId: string; expiresAt: Date } | null = null;
+let holder: { actorId: string; expiresAt: Date; tier: "plus" | "max" } | null = null;
 let dictationGate: typeof import("./dictation-cap.ts").dictationGate;
 let voice: typeof import("../voice/voice-cap.ts");
 
@@ -69,7 +69,7 @@ test("the counts are in the database, so another process reads the same", async 
 });
 
 test("dictation with a pass stops at the pass cap, with a 429 that names the limit", async () => {
-  holder = { actorId: "pass-dictator", expiresAt: in30() };
+  holder = { actorId: "pass-dictator", expiresAt: in30(), tier: "plus" };
   const env = { HEIDI_CAP_PASS_DICTATION: "3" };
   for (let i = 0; i < 3; i++) assert.equal(await dictationGate(request(), { run, env }), null, `clip ${i + 1} was refused`);
   const refused = await dictationGate(request(), { run, env });
@@ -81,6 +81,18 @@ test("dictation with a pass stops at the pass cap, with a 429 that names the lim
   // The next pass period starts again.
   const next = { actorId: "pass-dictator", expiresAt: new Date(Date.now() + 2 * PASS_BLOCK_MS) };
   assert.notEqual(passBlock(next.expiresAt), passBlock(holder.expiresAt));
+});
+
+test("Max reads its own caps: more dictation and more server voice than Plus, from the same meter", async () => {
+  const env = { HEIDI_CAP_PASS_DICTATION: "2", HEIDI_CAP_MAX_DICTATION: "5", HEIDI_CAP_PASS_VOICE_SECONDS: "20" };
+  holder = { actorId: "max-dictator", expiresAt: in30(), tier: "max" };
+  let allowed = 0;
+  for (let i = 0; i < 8; i++) if ((await dictationGate(request(), { run, env })) === null) allowed++;
+  assert.equal(allowed, 5);
+  // Voice is three times Plus's when Max is not set on its own.
+  holder = { actorId: "max-listener", expiresAt: in30(), tier: "max" };
+  const access = await voice.voiceAccess(request(), { run, env });
+  assert.ok(access.ok && access.leftSeconds === 60);
 });
 
 test("dictation without a pass is counted per day, and the pass meter is not touched", async () => {
@@ -97,7 +109,7 @@ test("server voice is a pass holder's: nobody else gets it, and the check reads 
   holder = null;
   assert.deepEqual(await voice.voiceAccess(request(), { run }), { ok: false, reason: "no-pass" });
 
-  holder = { actorId: "pass-listener", expiresAt: in30() };
+  holder = { actorId: "pass-listener", expiresAt: in30(), tier: "plus" };
   const env = { HEIDI_CAP_PASS_VOICE_SECONDS: "20" };
   const first = await voice.voiceAccess(request(), { run, env });
   assert.ok(first.ok && first.leftSeconds === 20);
@@ -118,7 +130,7 @@ test("server voice is a pass holder's: nobody else gets it, and the check reads 
 });
 
 test("an unreadable meter is never read as 'allowed' for a paid call", async () => {
-  holder = { actorId: "pass-broken", expiresAt: in30() };
+  holder = { actorId: "pass-broken", expiresAt: in30(), tier: "plus" };
   const broken: Run = async () => {
     throw new Error("connection refused");
   };

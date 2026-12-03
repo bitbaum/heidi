@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CAP_DEFAULTS, PASS_BLOCK_MS, caps, passBlock } from "./caps.ts";
+import { CAP_DEFAULTS, PASS_BLOCK_MS, caps, capsFor, passBlock } from "./caps.ts";
 
 test("every cap has the default the owner asked for when nothing is set", () => {
   assert.deepEqual(caps({}), {
@@ -9,6 +9,9 @@ test("every cap has the default the owner asked for when nothing is set", () => 
     passVoiceSeconds: 1200,
     passDictation: 200,
     freeDictationDaily: 10,
+    maxDaily: 180,
+    maxVoiceSeconds: 3600,
+    maxDictation: 600,
   });
   assert.equal(CAP_DEFAULTS.freeDaily, 100);
 });
@@ -21,7 +24,8 @@ test("each cap is read from its own variable", () => {
     HEIDI_CAP_PASS_DICTATION: "20",
     HEIDI_CAP_FREE_DICTATION_DAILY: "3",
   });
-  assert.deepEqual(c, { freeDaily: 50, passDaily: 300, passVoiceSeconds: 600, passDictation: 20, freeDictationDaily: 3 });
+  // Max follows the pass by MAX_MULTIPLIER unless it is set itself.
+  assert.deepEqual(c, { freeDaily: 50, passDaily: 300, passVoiceSeconds: 600, passDictation: 20, freeDictationDaily: 3, maxDaily: 900, maxVoiceSeconds: 1800, maxDictation: 60 });
 });
 
 test("the old name is an alias for the free count, and the pass follows it by the old factor unless it is set", () => {
@@ -59,4 +63,16 @@ test("a pass's blocks are 30 days counted back from its end, and an extension by
   assert.equal(passBlock(year, new Date(new Date(first).getTime() + 1000)), new Date(new Date(first).getTime() + PASS_BLOCK_MS).toISOString());
   // Run out: no block.
   assert.equal(passBlock(end30, new Date(end30.getTime() + 1)), null);
+});
+
+test("one table per tier: free, Plus and Max each read their own caps, and Max can be set on its own", () => {
+  assert.deepEqual(capsFor("free", {}), { daily: 100, voiceSeconds: 0, dictationBlock: null });
+  assert.deepEqual(capsFor("plus", {}), { daily: 60, voiceSeconds: 1200, dictationBlock: 200 });
+  assert.deepEqual(capsFor("max", {}), { daily: 180, voiceSeconds: 3600, dictationBlock: 600 });
+  const env = { HEIDI_CAP_MAX_DAILY: "500", HEIDI_CAP_MAX_VOICE_SECONDS: "7200", HEIDI_CAP_MAX_DICTATION: "900" };
+  assert.deepEqual(capsFor("max", env), { daily: 500, voiceSeconds: 7200, dictationBlock: 900 });
+  // Setting Max leaves Plus alone.
+  assert.deepEqual(capsFor("plus", env), capsFor("plus", {}));
+  // A typo in a Max number falls back to three times Plus, never to no ceiling.
+  assert.equal(capsFor("max", { HEIDI_CAP_MAX_DAILY: "lots", HEIDI_CAP_PASS_DAILY: "70" }).daily, 210);
 });
