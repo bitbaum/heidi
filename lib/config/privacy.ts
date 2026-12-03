@@ -718,6 +718,19 @@ export const FLOWS: readonly Flow[] = [
     recipients: [...MODEL_VENDORS],
   },
   {
+    /**
+     * «Heidis Rückblick» (`lib/domain/coach/review.ts`): counts from the
+     * learner's practice record, sent only when they ask for a review and at
+     * most once a week. Ids and numbers, never a sentence. For an account one
+     * count per week is kept (`usage_meter`, kind `coach-reviews`).
+     */
+    id: "pathReview",
+    place: "vendor",
+    where: "/api/coach",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
     id: "account",
     place: "server",
     where: "OrangeCat OIDC",

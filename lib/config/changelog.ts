@@ -54,6 +54,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     },
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "Heidis Rückblick: auf Wunsch, höchstens einmal pro Woche",
+      summary:
+        "Auf deiner Seite kannst du Heidi bitten, sich anzusehen, wie es läuft. Sie sagt, was dir am öftesten danebengeht, und schlägt bis zu drei Dinge vor, die du mit einem Tipp startest.",
+      items: [
+        "Der Rückblick läuft nur, wenn du ihn startest, und frühestens nach sieben Tagen wieder. Nichts wird von selbst ausgewertet.",
+        "Ein Sprachmodell bekommt dafür nur Zahlen: wie oft welches Grammatikthema und welche Situation gefragt und verfehlt wurde. Keine Sätze, nichts, was du geschrieben hast.",
+        "Vorschlagen kann Heidi nur, was auf einer festen Liste steht: ein Thema gezielt üben, eine Situation nochmals üben, zuerst die Wiederholungen, eine Stufe leichter oder schwieriger.",
+        "Antwortet kein Modell, bekommst du dieselben Vorschläge mit einem Satz von uns.",
+        "Ab etwa dreissig Antworten gibt es etwas zu lesen. Vorher steht das dort.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "improvement",
       title: "Das Profil fragt weniger, und du kannst mehrere Gründe nennen",
       summary:
@@ -1097,6 +1111,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "4816 practice questions, 358 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
         "There are 18 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
         "Whoever manages Heidi sees the figures under «Content», the thin places first. «pnpm run inventory» prints the same figures.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Heidi's review: on request, once a week at most",
+      summary:
+        "On your page you can ask Heidi to look at how it is going. She says what goes wrong most often and proposes up to three things you start with one tap.",
+      items: [
+        "The review runs only when you start it, and not again for seven days. Nothing is analysed by itself.",
+        "A language model gets numbers only: how often each grammar topic and situation was asked and missed. No sentences, nothing you wrote.",
+        "Heidi can propose only what is on a fixed list: practise one topic by itself, practise a situation again, the reviews first, one step easier or harder.",
+        "When no model answers, you get the same proposals with a sentence of ours.",
+        "There is something to read from about thirty answers. Before that the page says so.",
       ],
     },
     {

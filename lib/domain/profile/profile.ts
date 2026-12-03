@@ -6,6 +6,7 @@ import { EMPTY_STREAK, type Streak } from "../progress/streak.ts";
 import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
 import { decodeInterests, type Interest } from "../../listening/interests.ts";
 import { REASONS, isReason, type Reason } from "./reasons.ts";
+import { decodeReview, type ReviewRecord } from "../coach/review.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -26,6 +27,9 @@ import { REASONS, isReason, type Reason } from "./reasons.ts";
  *   setup    whether the setup was finished or skipped, and when
  *   step     where an unfinished setup stands, so it resumes there
  *   offered  that the setup was opened by itself once, so it is not again
+ *   review   the last «Rückblick» the learner asked for and when
+ *            (`lib/domain/coach/review.ts`): the next one is a week later,
+ *            and kept here it is a week later on every device of an account
  *
  * NO LEVEL, NO SCORE (HEIDI.md §8). Nothing here is a judgement about the
  * person: every field is something they said, or (the starting point) a
@@ -45,6 +49,7 @@ export type ProfileRecord = {
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
+  review?: ReviewRecord;
   /** When the record last changed, ISO 8601: what lets a newer one from another device be told from an older. */
   at: string;
 };
@@ -87,7 +92,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, setup, step, offered, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, setup, step, offered, review, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
@@ -96,6 +101,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
+    ...(decodeReview(review) ? { review: decodeReview(review) } : {}),
     at,
   };
 }
@@ -133,6 +139,10 @@ export function withSetup(record: ProfileRecord | null, state: "done" | "skipped
   const next: ProfileRecord = { ...record, setup: { state, at: stamp(now) }, at: stamp(now) };
   delete next.step;
   return next;
+}
+
+export function withReview(record: ProfileRecord | null, review: ReviewRecord): ProfileRecord {
+  return { ...record, review, at: review.at };
 }
 
 export function withOffered(record: ProfileRecord | null, now: Date = new Date()): ProfileRecord {
