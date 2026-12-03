@@ -867,7 +867,7 @@ export const de = {
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
       difficulty: "Wie schwer du üben willst (deine Wahl)",
-      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst, in welcher Sprache du Bedeutungen liest und ob es eingerichtet ist",
+      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst, in welcher Sprache du Bedeutungen liest und welche du nebenbei mitnimmst und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",

@@ -803,7 +803,7 @@ export const en: Dictionary = {
       theme: "Light or dark appearance",
       bridgeLevel: "How good you said your German is",
       difficulty: "How hard you want practice to be (your choice)",
-      profile: "Your profile: what you are learning for, what interests you, which other languages you know, which language you read meanings in and whether it is set up",
+      profile: "Your profile: what you are learning for, what interests you, which other languages you know, which language you read meanings in and which one you pick up along the way and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
       openChat: "Which conversation was open last",

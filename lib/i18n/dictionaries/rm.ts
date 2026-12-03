@@ -820,7 +820,7 @@ export const rm: Dictionary = {
       theme: "Apparientscha clera u stgira",
       bridgeLevel: "Quant bain che ti sas tudestg (tenor tai)",
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
-      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas, en tge lingua che ti legias las significaziuns e sch’el è endrizzà",
+      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas, en tge lingua che ti legias las significaziuns e tgenina che ti emprendas sper via e sch’el è endrizzà",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
       openChat: "Tgenina conversaziun era averta l'ultima giada",

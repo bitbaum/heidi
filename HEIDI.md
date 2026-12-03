@@ -2224,6 +2224,17 @@ pasted message plainly belongs to and the learner has not chosen; an id that
 was not offered is dropped, and the page asks «Zu deinen Situationen
 hinzufügen?». «Meine Situationen» is written only by the learner's tap.
 
+**Built: a side language, along the way.** A learner may switch on one more
+language of the country (French or Italian; Romansh once it has a glossary)
+in the profile row «Nebenbei». Its word is then an extra line under a word's
+meaning after an answer, and only on a question whose card already holds: an
+FSRS stability of a week or more (`SIDE_AFTER_DAYS` in
+`lib/domain/meaning/side.ts`), which a first right answer does not reach and
+a second one after the gap does. That two similar new things at once
+interfere is our assumption, stated as one. The mechanism is generic, «the
+glossary of language X beside the meaning», and the list of side languages is
+the course's (`sideLocales`), so another language is a line of data.
+
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

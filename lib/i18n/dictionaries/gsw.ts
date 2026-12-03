@@ -891,7 +891,7 @@ export const gsw: Dictionary = {
       theme: "Helli oder dunkli Darstellig",
       bridgeLevel: "Wie guet du Dütsch chasch (dini Aagab)",
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
-      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch, i welere Sprach du Bedüütige lisisch und öb s iigrichtet isch",
+      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch, i welere Sprach du Bedüütige lisisch und weli du näbebii mitnimmsch und öb s iigrichtet isch",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
       openChat: "Weles Gspräch zletscht offe gsii isch",

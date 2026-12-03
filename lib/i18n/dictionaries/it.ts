@@ -804,7 +804,7 @@ export const it: Dictionary = {
       theme: "Aspetto chiaro o scuro",
       bridgeLevel: "Quanto è buono il tuo tedesco (secondo te)",
       difficulty: "La difficoltà che hai scelto per gli esercizi",
-      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci, in quale lingua leggi i significati e se è impostato",
+      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci, in quale lingua leggi i significati e quale impari strada facendo e se è impostato",
       dictationVerdict: "Se la dettatura funziona in questo browser",
       deviceConversations: "Conversazioni in questo browser",
       openChat: "Quale conversazione era aperta per ultima",

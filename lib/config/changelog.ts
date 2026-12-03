@@ -43,6 +43,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Nebenbei: eine weitere Landessprache mitnehmen",
+      summary:
+        "Im Profil kannst du Französisch oder Italienisch als Nebensprache einschalten. Nach einer Antwort zeigt Heidi dann ihr Wort als zusätzliche Zeile, aber nur bei Wörtern, die bei dir schon sitzen.",
+      items: [
+        "«Sitzen» heisst: Die Frage ist nach einer Pause wiedergekommen und du hast sie wieder richtig beantwortet, oder du hast das Wort selbst getippt. Vorher kommt die Zeile nicht.",
+        "Dass zwei ähnliche neue Dinge zugleich einander stören, ist unsere Annahme, kein Befund, den wir belegen. Deshalb wartet die Zeile.",
+        "Die Wörter stammen aus den Glossaren, die es für diese Sprachen schon gibt: Entwürfe, die noch niemand gegengelesen hat.",
+        "Rätoromanisch folgt, sobald es ein geprüftes Glossar hat.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Eine Sache am Stück üben: Verbformen, Artikel, Lautregeln",
       summary:
         "Gang, gaasch, gaht, gönd: Solche Formen sitzen erst, wenn sie hintereinander kommen. Eine Runde kann jetzt nur eine Art Frage stellen, quer durch alle Verben und Situationen.",
@@ -1165,6 +1178,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Along the way: pick up another national language",
+      summary:
+        "In your profile you can switch on French or Italian as a side language. After an answer, Heidi then shows its word as an extra line, but only for words that already hold with you.",
+      items: [
+        "«Hold» means: the question came back after a gap and you answered it right again, or you typed the word yourself. Before that, the line does not appear.",
+        "That two similar new things at once get in each other's way is our assumption, not a finding we cite. That is why the line waits.",
+        "The words come from the glossaries that already exist for these languages: drafts nobody has proofread yet.",
+        "Romansh follows once it has a checked glossary.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "feature",
