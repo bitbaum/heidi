@@ -1,0 +1,221 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { cleanNickname, NICKNAME_MAX } from "./nickname.ts";
+import { MAX_POINTS, QUESTION_MS, points, ranked } from "./scoring.ts";
+import { GRACE_MS, ROOM_IDLE_MS, ROOM_MAX_PLAYERS, accepting, canJoin, hostStep, idle, isRoomCode, remainingMs, roomCode, timeUp, type RoomHead } from "./room.ts";
+import { CHALLENGE_MS, clampMs, challengeId, expired, hashSecret, isChallengeId, looksLikeSecret, newSecret } from "./challenge.ts";
+import { answerOf, blind, CHALLENGE_SIZE, chosenIndex, drawQuestions, isPlayable, laidOut, optionCount, optionLabels } from "./questions.ts";
+import { EVERYTHING, parseSubject, playablePool, playItem, scopeOf, subjectKey } from "./subject.ts";
+import { markableInTest } from "../practice/mode.ts";
+import { PACK_ITEMS } from "../practice/published.ts";
+import { decodePlayDevice, withNickname, withRoom } from "./device.ts";
+
+describe("nicknames", () => {
+  test("are trimmed, one space between words, and cut to the cap by characters", () => {
+    assert.equal(cleanNickname("  Anna   Muster \n"), "Anna Muster");
+    assert.equal(cleanNickname("x".repeat(40))!.length, NICKNAME_MAX);
+    // 30 emoji: cut to 24 of them, none split into half a surrogate pair.
+    const cut = cleanNickname("🙂".repeat(30))!;
+    assert.equal(Array.from(cut).length, NICKNAME_MAX);
+    assert.ok(Array.from(cut).every((c) => c === "🙂"));
+  });
+
+  test("lose control and direction-changing characters, and nothing left is no nickname", () => {
+    assert.equal(cleanNickname("Ann‮a\u0007"), "Anna");
+    assert.equal(cleanNickname("​ ​"), null);
+    assert.equal(cleanNickname(""), null);
+    assert.equal(cleanNickname(42), null);
+    // Markup is text: kept as typed, rendered escaped by React.
+    assert.equal(cleanNickname("<b>Bo</b>"), "<b>Bo</b>");
+  });
+});
+
+describe("points", () => {
+  test("a right answer is worth between half and all, falling with the time taken", () => {
+    assert.equal(points(true, 0), MAX_POINTS);
+    assert.equal(points(true, QUESTION_MS / 2), 750);
+    assert.equal(points(true, QUESTION_MS), MAX_POINTS / 2);
+    // Late inside the grace second, or a clock oddity: never below half, never above all.
+    assert.equal(points(true, QUESTION_MS + GRACE_MS), MAX_POINTS / 2);
+    assert.equal(points(true, -50), MAX_POINTS);
+    assert.ok(points(true, 3_000) > points(true, 9_000));
+  });
+
+  test("a wrong answer is worth nothing, however fast", () => {
+    assert.equal(points(false, 0), 0);
+    assert.equal(points(false, 10_000), 0);
+  });
+
+  test("the board: more points first, ties share a rank, then the next rank skips", () => {
+    const board = ranked([
+      { id: "a", nickname: "A", score: 900 },
+      { id: "b", nickname: "B", score: 2400 },
+      { id: "c", nickname: "C", score: 2400 },
+      { id: "d", nickname: "D", score: 0 },
+    ]);
+    assert.deepEqual(board.map((p) => [p.id, p.rank]), [["b", 1], ["c", 1], ["a", 3], ["d", 4]]);
+    // Time orders an equal score (a challenge): quicker first, and then it is no tie.
+    const timed = ranked([
+      { id: "slow", nickname: "S", score: 8, ms: 90_000 },
+      { id: "fast", nickname: "F", score: 8, ms: 60_000 },
+    ]);
+    assert.deepEqual(timed.map((p) => [p.id, p.rank]), [["fast", 1], ["slow", 2]]);
+  });
+});
+
+describe("a room's states", () => {
+  const head = (over: Partial<RoomHead> = {}): RoomHead => ({ phase: "lobby", q: 0, total: 3, openedAt: null, touchedAt: 0, version: 1, ...over });
+
+  test("lobby → question → reveal → question … → podium, by the host's buttons", () => {
+    assert.deepEqual(hostStep(head(), "start"), { phase: "question", q: 0 });
+    assert.deepEqual(hostStep(head({ phase: "question" }), "reveal"), { phase: "reveal", q: 0 });
+    assert.deepEqual(hostStep(head({ phase: "reveal", q: 0 }), "next"), { phase: "question", q: 1 });
+    assert.deepEqual(hostStep(head({ phase: "reveal", q: 2 }), "next"), { phase: "podium", q: 2 });
+  });
+
+  test("a button that does not apply where the room is does nothing", () => {
+    assert.equal(hostStep(head({ phase: "question" }), "start"), null);
+    assert.equal(hostStep(head({ phase: "question" }), "next"), null, "next while a question is open: reveal first");
+    assert.equal(hostStep(head({ phase: "reveal" }), "reveal"), null);
+    assert.equal(hostStep(head({ phase: "podium" }), "next"), null);
+    assert.equal(hostStep(head({ total: 0 }), "start"), null, "a room without questions cannot start");
+  });
+
+  test("a question closes when its time and the grace second are over, and not before", () => {
+    const open = head({ phase: "question", openedAt: 1_000 });
+    assert.equal(remainingMs(open, 1_000), QUESTION_MS);
+    assert.equal(remainingMs(open, 1_000 + QUESTION_MS + 5), 0);
+    assert.equal(accepting(open, 1_000 + QUESTION_MS + GRACE_MS - 1), true, "an answer on the wire at the buzzer still counts");
+    assert.equal(timeUp(open, 1_000 + QUESTION_MS + GRACE_MS - 1), false);
+    assert.equal(timeUp(open, 1_000 + QUESTION_MS + GRACE_MS), true);
+    assert.equal(accepting(open, 1_000 + QUESTION_MS + GRACE_MS), false);
+    assert.equal(timeUp(head({ phase: "reveal", openedAt: 0 }), 10 ** 12), false, "only an open question has a clock");
+    assert.equal(remainingMs(head(), 5), 0);
+  });
+
+  test("a room idle for two hours is over; joining stops at the podium and at fifty", () => {
+    assert.equal(idle(head({ touchedAt: 0 }), ROOM_IDLE_MS), false);
+    assert.equal(idle(head({ touchedAt: 0 }), ROOM_IDLE_MS + 1), true);
+    assert.equal(canJoin(head(), ROOM_MAX_PLAYERS - 1), true);
+    assert.equal(canJoin(head(), ROOM_MAX_PLAYERS), false);
+    assert.equal(canJoin(head({ phase: "question" }), 3), true, "late joiners play the rest");
+    assert.equal(canJoin(head({ phase: "podium" }), 3), false);
+  });
+
+  test("codes are six digits, zero-padded", () => {
+    assert.equal(roomCode(() => 0), "000000");
+    assert.equal(roomCode(() => 0.0421), "042100");
+    assert.equal(roomCode(() => 0.9999999), "999999");
+    assert.ok(isRoomCode("123456"));
+    for (const bad of ["12345", "1234567", "12a456", 123456, null]) assert.equal(isRoomCode(bad), false);
+  });
+});
+
+describe("challenges", () => {
+  test("run out after thirty days", () => {
+    assert.equal(expired(0, CHALLENGE_MS), false);
+    assert.equal(expired(0, CHALLENGE_MS + 1), true);
+  });
+
+  test("ids and secrets have the shapes the routes accept, and only hashes are compared", () => {
+    for (let i = 0; i < 20; i++) {
+      assert.ok(isChallengeId(challengeId()));
+      assert.ok(looksLikeSecret(newSecret()));
+    }
+    assert.notEqual(newSecret(), newSecret());
+    assert.equal(hashSecret("a"), hashSecret("a"));
+    assert.match(hashSecret("a"), /^[0-9a-f]{64}$/);
+    assert.equal(isChallengeId("../etc/passwd"), false);
+  });
+
+  test("a reported time is clamped to something storable", () => {
+    assert.equal(clampMs(61_500.4), 61_500);
+    assert.equal(clampMs(-5), 0);
+    assert.equal(clampMs("12"), 60 * 60_000);
+    assert.equal(clampMs(10 ** 12), 60 * 60_000);
+  });
+});
+
+describe("the questions", () => {
+  test("only what a test may ask, and each has a closed set of answers with one right", () => {
+    const pool = playablePool(EVERYTHING);
+    assert.ok(pool.length >= 100, `only ${pool.length} playable questions`);
+    for (const item of pool) {
+      assert.ok(markableInTest(item), `${item.kind} is not markable in a test`);
+      const answer = answerOf(item);
+      assert.ok(answer >= 0 && answer < optionCount(item), `${item.id}: answer ${answer} of ${optionCount(item)}`);
+    }
+    assert.equal(PACK_ITEMS.filter(isPlayable).length, PACK_ITEMS.filter(markableInTest).length, "every test kind can be played");
+  });
+
+  test("the same seed gives the same questions, in the same order, with the same option order", () => {
+    const pool = playablePool(EVERYTHING);
+    const a = drawQuestions(pool, 1234, CHALLENGE_SIZE).map((item, i) => laidOut(item, 1234, i));
+    const b = drawQuestions(pool, 1234, CHALLENGE_SIZE).map((item, i) => laidOut(item, 1234, i));
+    assert.equal(a.length, CHALLENGE_SIZE);
+    assert.deepEqual(a, b);
+    const c = drawQuestions(pool, 99, CHALLENGE_SIZE);
+    assert.notDeepEqual(a.map((i) => i.id), c.map((i) => i.id));
+    assert.ok(new Set(a.map((i) => i.kind)).size >= 3, "ten questions spread across kinds, not ten of one");
+  });
+
+  test("a question without its answer: nothing on it says which option is right", () => {
+    const pool = playablePool(EVERYTHING);
+    for (const kind of new Set(pool.map((i) => i.kind))) {
+      const item = pool.find((i) => i.kind === kind)!;
+      const hidden = blind(item);
+      if (hidden.kind === "verify") {
+        assert.equal(hidden.truth, "");
+        assert.equal(hidden.correct, false);
+      } else {
+        assert.equal(hidden.answer, -1);
+        assert.equal("listen" in hidden, false);
+        assert.equal("slots" in hidden, false);
+        assert.deepEqual(hidden.options, (item as { options?: readonly string[] }).options, "the options stay where they were");
+      }
+    }
+  });
+
+  test("what a test view reports maps back to the option index", () => {
+    const words = { yes: "Stimmt", no: "Stimmt nicht" };
+    const verify = playablePool(EVERYTHING).find((i) => i.kind === "verify")!;
+    assert.equal(chosenIndex(verify, "Stimmt", words), 0);
+    assert.equal(chosenIndex(verify, "Stimmt nicht", words), 1);
+    assert.equal(chosenIndex(verify, "?", words), -1);
+    assert.deepEqual(optionLabels(verify, words), ["Stimmt", "Stimmt nicht"]);
+    const pick = playablePool(EVERYTHING).find((i) => i.kind === "pick")!;
+    assert.equal(chosenIndex(pick, pick.options[1], words), 1);
+  });
+
+  test("subjects: everything, an area, a situation; anything else is refused", () => {
+    assert.deepEqual(parseSubject(undefined), EVERYTHING);
+    assert.deepEqual(parseSubject("area:care"), { kind: "area", id: "care" });
+    assert.equal(parseSubject("area:bakeries"), null);
+    assert.equal(parseSubject("topic:x"), null);
+    assert.equal(parseSubject({}), null);
+    assert.equal(subjectKey({ kind: "scene", id: "x" }), "scene:x");
+    assert.equal(scopeOf({ kind: "area", id: "care" }).kind, "scenes");
+    const care = playablePool({ kind: "area", id: "care" });
+    assert.ok(care.length >= CHALLENGE_SIZE, `care has only ${care.length} questions to play`);
+    assert.ok(care.length < playablePool(EVERYTHING).length);
+    assert.equal(playItem(care[0]!.id)?.id, care[0]!.id);
+    assert.equal(playItem("no-such-question"), undefined);
+  });
+});
+
+describe("what this browser keeps", () => {
+  const S = "s".repeat(32);
+  test("a nickname and per-room secrets; anything malformed is dropped, not trusted", () => {
+    const raw = JSON.stringify({ nickname: "  Anna ", rooms: { "123456": { host: S, at: 5 }, "12": { host: S, at: 5 }, "654321": { token: "short", at: 5 }, "111111": { token: S } } });
+    assert.deepEqual(decodePlayDevice(raw), { nickname: "Anna", rooms: { "123456": { host: S, at: 5 } } });
+    assert.equal(decodePlayDevice("not json"), null);
+    assert.equal(decodePlayDevice("[]"), null);
+  });
+
+  test("adding a room drops the rooms past a room's life, and keeps the rest", () => {
+    const device = { rooms: { "111111": { token: S, at: 0 }, "222222": { host: S, at: ROOM_IDLE_MS } } };
+    const next = withRoom(device, "333333", { token: S }, ROOM_IDLE_MS + 10);
+    assert.deepEqual(Object.keys(next.rooms).sort(), ["222222", "333333"]);
+    assert.equal(withNickname(next, "Bo").nickname, "Bo");
+  });
+});

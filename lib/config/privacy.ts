@@ -686,6 +686,29 @@ export const FLOWS: readonly Flow[] = [
   },
   {
     /**
+     * Practising together (`lib/domain/play/`): the nickname a player typed
+     * (or a signed-in player's public name), right or wrong per question,
+     * points and time. Seen by everybody in the same challenge or room, and
+     * nobody else. A challenge goes after 30 days, a room 2 hours after its
+     * last activity, deleted when somebody next opens or makes one.
+     */
+    id: "playTogether",
+    place: "server",
+    where: "play_challenges · play_challenge_players · play_rooms · play_room_players · play_room_answers",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    // The nickname last used, and the secret that keeps this browser the host
+    // or a player of a live room through a reload (`play/device.ts`).
+    id: "playDevice",
+    place: "device",
+    where: "localStorage · heidi.play.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
+    /**
      * A dialect line said aloud in a situation, sent to be written down —
      * ONLY when the learner taps «Did a machine understand me?» under their
      * take (`understood-check.tsx`). One recording, one request, not kept;

@@ -23,6 +23,7 @@ import { StreakLine } from "../_components/practice/streak-card";
 import { WarmupInvite } from "../_components/warmup/warmup-invite";
 import { SituationList } from "../_components/situations/situation-list";
 import { situationKit } from "../_components/situations/situation-kit";
+import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { PRACTICE_PHOTOS } from "@/lib/config/photos";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
@@ -223,6 +224,9 @@ export default async function PracticePage({
             which pushed the start button below the first screen of a phone for
             everybody, every time, to say something read once. */}
         <p className="mb-8 max-w-measure text-sm leading-relaxed text-fg-muted">{t.note}</p>
+
+        {/* Practising together: a challenge, or a live round (`/play`). */}
+        <PlayTogether t={dict.play} locale={locale} subject={scope.kind === "scene" ? `scene:${scope.id}` : undefined} />
 
         {/* Only on the unscoped page: inside a scoped sitting the learner has
             already said what they want to work on, and offering them three
