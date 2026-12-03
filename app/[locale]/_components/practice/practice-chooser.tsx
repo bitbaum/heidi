@@ -38,6 +38,7 @@ export function PracticeChooser({
   replace = false,
   available,
   className = "mb-8",
+  quick = false,
 }: {
   mode: Mode;
   flow: Flow;
@@ -53,6 +54,8 @@ export function PracticeChooser({
   /** The choices that have questions in this scope; the rest are not offered. */
   available?: { modes: readonly Mode[]; test: boolean };
   className?: string;
+  /** Shown under the practice builder: only the quick round's mix. */
+  quick?: boolean;
 }) {
 
   /**
@@ -97,7 +100,10 @@ export function PracticeChooser({
 
   return (
     <div className={`${className} flex flex-col gap-6`}>
-      {flows.length > 1 && (
+      {/* Under «Was willst du üben?» (`quick`), the builder already offers
+          a test and its own subjects: this row is only how the quick round at
+          the top mixes, so it says that, and the test row is not repeated. */}
+      {!quick && flows.length > 1 && (
       <Row title={t.flowTitle}>
         {flows.map((value) => (
           <Choice
@@ -124,7 +130,7 @@ export function PracticeChooser({
       {flow === "test" ? (
         <p className="max-w-measure text-sm leading-relaxed text-fg-muted">{t.testOnlyObjective}</p>
       ) : modes.length > 1 && (
-        <Row title={t.modeTitle}>
+        <Row title={quick ? t.quickTitle : t.modeTitle}>
           {modes.map((value) => (
             <Choice
               key={value}

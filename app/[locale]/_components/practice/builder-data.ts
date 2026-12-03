@@ -1,0 +1,57 @@
+import { getDictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import { PRACTISABLE, moduleScenes, sittingPool } from "@/lib/domain/practice/pool";
+import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import { subjectOf } from "@/lib/domain/practice/subject";
+import type { Target } from "@/lib/domain/practice/builder";
+import { DOMAINS, SCENES } from "@/lib/situations/display";
+
+/**
+ * What the «Was willst du üben?» builder can offer, from the packs, with the
+ * titles the pages themselves use. SERVER-SIDE: only ids, titles and subject
+ * keys travel to the browser, never the questions.
+ *
+ * A scene and an area are sent as line counts per scene (their subjects all
+ * start `line:<scene>:`), which keeps the payload a few kilobytes; a word
+ * group and a grammar topic name their subjects.
+ */
+type Shape = Omit<Target, "title" | "meta"> & { domain?: string };
+
+const SHAPES: { topic: Shape[]; scene: Shape[]; group: Shape[]; module: Shape[] } = (() => {
+  const subjects = (items: readonly { id: string; source: (typeof PACK_ITEMS)[number]["source"] }[]) => [...new Set(items.map(subjectOf))];
+  const lineCount = (scene: string) =>
+    new Set(PACK_ITEMS.filter((item) => item.source.kind === "situation" && item.source.scene === scene && item.source.line !== undefined).map(subjectOf)).size;
+  const lines = Object.fromEntries(PRACTISABLE.scene.map((id) => [id, lineCount(id)]));
+  const groups = [...new Set(PACK_ITEMS.flatMap((item) => (item.source.kind === "word" ? [item.source.group] : [])))];
+  return {
+    topic: PRACTISABLE.topic.map((id) => ({ kind: "topic" as const, id, subjects: subjects(sittingPool({ kind: "topic", id })) })),
+    scene: PRACTISABLE.scene.map((id) => ({ kind: "scene" as const, id, lines: { [id]: lines[id]! }, domain: SCENES.find((s) => s.id === id)?.domain })),
+    group: groups.map((id) => ({ kind: "group" as const, id, subjects: subjects(sittingPool({ kind: "group", id })) })),
+    module: DOMAINS.map((domain) => ({
+      kind: "module" as const,
+      id: domain.id,
+      lines: Object.fromEntries(moduleScenes(domain.id).filter((id) => id in lines).map((id) => [id, lines[id]!])),
+    })).filter((shape) => Object.keys(shape.lines).length > 0),
+  };
+})();
+
+export type BuilderTargets = { topic: Target[]; scene: Target[]; group: Target[]; module: Target[] };
+
+export function builderTargets(locale: Locale): BuilderTargets {
+  const dict = getDictionary(locale);
+  const domainTitle = (id: string) => dict.situations.domains[id as keyof typeof dict.situations.domains]?.title ?? id;
+  const strip = ({ domain, ...shape }: Shape) => {
+    void domain;
+    return shape;
+  };
+  return {
+    topic: SHAPES.topic.map((shape) => ({ ...strip(shape), title: dict.grammar.topics[shape.id as keyof typeof dict.grammar.topics]?.title ?? shape.id })),
+    scene: SHAPES.scene.map((shape) => ({
+      ...strip(shape),
+      title: dict.situations.scenes[shape.id as keyof typeof dict.situations.scenes]?.title ?? shape.id,
+      ...(shape.domain ? { meta: domainTitle(shape.domain) } : {}),
+    })),
+    group: SHAPES.group.map((shape) => ({ ...strip(shape), title: dict.vocabulary.groups[shape.id as keyof typeof dict.vocabulary.groups] ?? shape.id })),
+    module: SHAPES.module.map((shape) => ({ ...strip(shape), title: domainTitle(shape.id) })),
+  };
+}

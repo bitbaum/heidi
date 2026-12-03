@@ -28,6 +28,7 @@
  * Deterministic in the sentence and the key.
  */
 import { DAYS, GUARDED, NUMBERS, PAIRS } from "../../variety/packs/near-miss-de.ts";
+import { lookAlike } from "../../text/look-alike.ts";
 
 type Swap = (text: string, pick: number) => string | null;
 
@@ -38,9 +39,9 @@ const word = (w: string) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u");
 const SWAPS: readonly Swap[] = [
   // The guarded swaps first: the negation and its kin are what a line most often turns on.
   ...GUARDED.map(
-    ([pattern, to]): Swap =>
+    ([pattern, to, cased]): Swap =>
       (text) => {
-        const m = new RegExp(`(?<![\\p{L}])${pattern}(?![\\p{L}])`, "iu").exec(text);
+        const m = new RegExp(`(?<![\\p{L}])${pattern}(?![\\p{L}])`, cased ? "u" : "iu").exec(text);
         if (!m) return null;
         const made = to.replace("$e", m[1] ?? "");
         return tidy(text.slice(0, m.index) + (made ? keepCase(m[0], made) : "") + text.slice(m.index + m[0].length));
@@ -88,18 +89,33 @@ function hash(text: string): number {
   return h;
 }
 
-/** Up to `most` near misses of a German sentence, each differing from it and from each other. */
-export function nearMisses(truth: string, key: string, lang: string, most = 2): string[] {
+/**
+ * Up to `most` near misses of a German sentence, each differing from it and
+ * from each other.
+ *
+ * `said`, the Zurich line the sentence means, orders them: the near miss
+ * that the line looks most like comes first. «Es macht drüü Franke» against
+ * "drei" and "zwei" is read off «drüü» by any German reader; «Sie chönd …»
+ * against "können" and "müssen" is not. Measured with `lookAlike`, what a
+ * reader who knows no Zurich German goes by (`scripts/audit/options.ts`).
+ */
+export function nearMisses(truth: string, key: string, lang: string, most = 2, said?: string): string[] {
   if (lang.split("-")[0] !== "de") return [];
   const out: string[] = [];
   const pick = hash(`${key}:${truth}`);
   for (const swap of SWAPS) {
-    if (out.length >= most) break;
+    if (said === undefined && out.length >= most) break;
     const made = swap(truth, pick);
-    if (!made || made === truth || out.includes(made)) continue;
+    if (!made || made === truth || out.includes(keepCase(truth, made))) continue;
     // A sentence emptied to a stump is not an option: «Nicht.» has no near miss.
     if (made.replace(/[^\p{L}]/gu, "").length < 4) continue;
     out.push(keepCase(truth, made));
   }
-  return out;
+  if (said === undefined) return out;
+  // Stable: equally alike near misses keep the tables' order.
+  return out
+    .map((made, at) => ({ made, at, like: lookAlike(said, made) }))
+    .sort((a, b) => b.like - a.like || a.at - b.at)
+    .slice(0, most)
+    .map((x) => x.made);
 }

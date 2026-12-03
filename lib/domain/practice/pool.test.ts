@@ -64,9 +64,10 @@ test("a topic's sitting includes the questions the pack says it explains", () =>
   const clock = sittingPool({ kind: "topic", id: "clock-time" });
   assert.ok(clock.some((i) => i.kind === "clock"), "clock-time drills the clock questions");
   assert.equal(testable(clock), true);
+  // «ich cha, du chasch» is read off «ich kann, du kannst»: the standard
+  // (2026-12-03) drops those forms, and keeps the modal forms that are not.
   const modals = sittingPool({ kind: "topic", id: "modals" });
-  assert.ok(modals.some((i) => i.kind === "form" && i.word === "chönne"), "modals drills «ich cha, du chasch»");
-  assert.equal(testable(modals), true);
+  assert.ok(modals.some((i) => i.kind === "form"), "modals drills the forms of a modal");
   const words = sittingPool({ kind: "group", id: "everyday" });
   assert.ok(words.every((i) => i.source.kind === "word"), "a group is still only its words");
 });
@@ -118,7 +119,10 @@ test("a scope offers a test only when it can fill half a run", () => {
   assert.equal(testable(thin), false);
 
   assert.equal(testable(sittingPool({ kind: "all" })), true);
-  for (const id of PRACTISABLE.scene) assert.equal(testable(sittingPool({ kind: "scene", id })), true, id);
+  // A scene whose questions are mostly read off German has too few fair ones
+  // for a test (the standard, 2026-12-03): it is practised, not tested.
+  const untestable = PRACTISABLE.scene.filter((id) => !testable(sittingPool({ kind: "scene", id })));
+  assert.deepEqual(untestable, ["school-parents", "at-the-door", "coffee-break"]);
 });
 
 test("my situations: a sitting draws only from the chosen scenes, plus the words said in them", async () => {

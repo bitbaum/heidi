@@ -34,6 +34,10 @@ import { UsagePanel } from "../profile/usage-panel";
 import { CoachPanel } from "../profile/coach-panel";
 import { ProfileCard } from "../profile/card";
 import { profileKit } from "../profile/profile-kit";
+import { knowledgeKit } from "../knowledge/knowledge-kit";
+import { NextStep } from "../knowledge/next-step";
+import { PracticeBuilder } from "../practice/practice-builder";
+import { builderTargets } from "../practice/builder-data";
 
 /**
  * The learner's own page, wherever it is rendered.
@@ -115,6 +119,11 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         <div>
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
         </div>
+        {/* «Was willst du üben?» — the owner, 2026-12-03, from this page:
+            "There are no ways for me to choose what I want to exercise." */}
+        <div id="builder" className="scroll-mt-anchor">
+          <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "")} />
+        </div>
         <CourseMap
           scenes={scenes}
           askable={askableByScene}
@@ -123,6 +132,8 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           reading={{ texts: SHELF.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf, mapStart: dict.reading.mapStart, home: dict.reading.home } }}
           locale={locale}
         />
+        {/* «Dein nächster Schritt»: the same step «Was du kannst» opens with, and the whole page one tap away. */}
+        <NextStep kit={knowledgeKit(locale)} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} />
         <UsagePanel
           t={dict.profile.usage}
           locale={locale}

@@ -32,7 +32,7 @@
     "@bitbaum/langkit": "^0.2.0",
     "@bitbaum/limitkit": "^0.2.1",
     "@bitbaum/mail-kit": "0.4.0",
-    "@bitbaum/paykit": "^0.5.0",
+    "@bitbaum/paykit": "^0.6.0",
     "@bitbaum/searchkit": "^0.2.3",
     "@bitbaum/speechkit": "^1.0.1",
     "@bitbaum/threadkit": "^0.1.2",

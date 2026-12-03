@@ -430,3 +430,22 @@ export const languageInterest = limit({ limit: 6, windowMs: 10 * 60_000 });
  * the language list: once is what a person needs.
  */
 export const passNotify = limit({ limit: 6, windowMs: 10 * 60_000 });
+
+/**
+ * Making a challenge or a live room (`/api/play/*`). Each writes a row nobody
+ * has played yet, open to anyone without an account. A teacher makes one room
+ * a lesson and a learner a challenge or two after a sitting; ten in ten
+ * minutes is both with room to spare, and a script filling the tables hits it
+ * at once.
+ */
+export const playCreate = limit({ limit: 10, windowMs: 10 * 60_000 });
+
+/**
+ * Joining a room, or handing in a challenge. Keyed by address like every
+ * anonymous limit, and a class or a care home shares one address: fifty
+ * people joining one room from the same Wi-Fi must all get in, so this sits
+ * above a full room (50) and a second one. It is also what makes walking the
+ * million six-digit codes pointless: 120 tries in ten minutes find a live room
+ * about never.
+ */
+export const playJoin = limit({ limit: 120, windowMs: 10 * 60_000 });

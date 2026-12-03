@@ -191,11 +191,12 @@ test("every navigable route has a label in every language", () => {
 test("nothing private is in the sitemap", () => {
   // Each of these is noindex. A sitemap that advertises one contradicts the
   // page's own robots meta, and search engines distrust both signals when they
-  // disagree. The portal and settings are personal; the investor room is
+  // disagree. The portal, the map of what you know (`progress`) and settings
+  // are personal; the investor room is
   // password-gated, and listing it would be a sign on the door.
   // `models` is this deployment's own numbers, which move every hour.
   // `pass` only redirects (to `plans`), so it is not advertised either.
-  const PRIVATE = ["portal", "settings", "investors", "channels", "models", "pass"] as const;
+  const PRIVATE = ["portal", "progress", "settings", "investors", "channels", "models", "pass"] as const;
   for (const key of PRIVATE) {
     assert.ok(!INDEXED_ROUTES.some((r) => r.key === key), `${key} must not be indexed`);
   }
@@ -304,6 +305,7 @@ test("route segments are the same in every language", () => {
       "about",
       "portal",
       "settings",
+      "progress",
       // The two pages an institution looks for, and the gated room.
       "privacy",
       "impressum",

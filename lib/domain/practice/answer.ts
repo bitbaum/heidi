@@ -37,6 +37,9 @@ export function answerOf(item: PracticeItem): string {
       return item.answer.map((bankIndex) => item.bank[bankIndex] ?? "").join(" · ");
     case "verify":
       return item.truth;
+    // The Zurich word the German one stood in for.
+    case "spot":
+      return item.right;
     default:
       return item.answer;
   }
@@ -75,6 +78,8 @@ export function questionOf(item: PracticeItem): string {
       return item.prompt;
     case "verify":
       return `${item.said} = ${item.meaning}?`;
+    case "spot":
+      return item.words.join(" ");
     default:
       return [item.german ?? item.said, item.focus && item.said ? `«${item.focus}»` : undefined].filter(Boolean).join(" — ");
   }
@@ -92,6 +97,8 @@ export function recapOf(item: PracticeItem): { dialect: string; german?: string 
   switch (item.kind) {
     case "verify":
       return { dialect: item.said, german: item.truth };
+    case "spot":
+      return { dialect: item.line, german: item.bridge };
     case "translate":
     case "build":
       return { dialect: item.answer, german: item.prompt };

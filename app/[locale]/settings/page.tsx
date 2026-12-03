@@ -16,6 +16,10 @@ import { ThemeControl } from "../_components/shell/theme-control";
 import { LanguageLink } from "../_components/shell/language-link";
 import { PushCard } from "../_components/channels/push-card";
 import { pageMetadata } from "@/lib/config/seo";
+import { formatDate } from "@/lib/i18n/dates";
+import { fill } from "@/lib/i18n/fill";
+import { plusStanding } from "@/lib/pay/plus";
+import { ManageSubscription } from "./subscription-section";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -40,6 +44,23 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const dict = getDictionary(locale);
   const t = dict.settings;
   const session = authEnabled ? await auth() : null;
+  // Heidi Plus, when this person has ever subscribed: its state in one line, and the way to Stripe's portal.
+  const plus = session?.actorId ? await plusStanding(session.actorId).catch(() => null) : null;
+  const m = dict.plans.plus.manage;
+  const plusLine =
+    !plus || plus.standing.state === "none"
+      ? null
+      : plus.standing.state === "renews"
+        ? fill(m.renews, { date: formatDate(plus.standing.date, locale) })
+        : plus.standing.state === "ends"
+          ? fill(m.ends, { date: formatDate(plus.standing.date, locale) })
+          : plus.standing.state === "payment_failed"
+            ? plus.standing.date
+              ? fill(m.failedUntil, { date: formatDate(plus.standing.date, locale) })
+              : m.failed
+            : plus.standing.date
+              ? fill(m.ended, { date: formatDate(plus.standing.date, locale) })
+              : null;
 
   /**
    * The sections, once — used to build the index AND to title each one.
@@ -193,6 +214,15 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
               {dict.profile.title} →
             </Link>
           </p>
+        )}
+        {plusLine && plus && (
+          <div id="subscription" className="mt-6 max-w-measure scroll-mt-anchor border-t border-border-subtle pt-6" data-settings="subscription">
+            <h3 className="m-0 font-heading text-lg font-semibold text-fg-primary">{m.title}</h3>
+            <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary" data-subscription={plus.standing.state}>
+              {plusLine}
+            </p>
+            {plus.manageable && <ManageSubscription locale={locale} words={{ button: m.button, opening: m.opening, failedOpen: m.failedOpen }} />}
+          </div>
         )}
         <Link
           href={href(locale, "plans")}

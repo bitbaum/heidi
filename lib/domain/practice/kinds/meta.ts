@@ -33,6 +33,8 @@ export const KIND_META: Record<PracticeItem["kind"], { skill: Skill; rung?: Rung
   gaptext: { skill: "words" },
   // The sound rules: which form is Zurich and which is German.
   pair: { skill: "sounds" },
+  // The one word of a Zurich line that is Standard German.
+  spot: { skill: "sounds", rung: "recognise" },
   // Grammar a German speaker gets wrong.
   form: { skill: "forms" },
   auxiliary: { skill: "forms" },

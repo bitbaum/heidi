@@ -1,5 +1,6 @@
 import type { LessonId, PracticeItem } from "./types.ts";
-import { sceneById, scenesSayingWord, type DisplayPhrase } from "../../situations/display.ts";
+import { linesSayingWord, sceneById, scenesSayingWord, type DisplayPhrase } from "../../situations/display.ts";
+import { otherLines, ruleOf, type CourseLine } from "../questions/standard.ts";
 import { DISPLAY } from "../../variety/display.ts";
 
 /**
@@ -52,6 +53,13 @@ export type Explanation = {
   lesson?: { id: LessonId; slots: Readonly<Record<string, string>> };
   /** The Zurich word the answer turned on, and its German. */
   listen?: { word: string; means: string };
+  /**
+   * Other course lines with the same word, with their German (the
+   * standard's fourth rule, `questions/standard.ts`): what carries the
+   * answer to the next sentence. For a word with two meanings, `other` is a
+   * line where it means the other thing.
+   */
+  also?: { same: readonly CourseLine[]; other: readonly CourseLine[] };
 };
 
 const GAP = /_{2,}/;
@@ -129,7 +137,8 @@ export function explanationFor(item: PracticeItem): Explanation {
   const out: Explanation = { saidIn: [] };
 
   if ("lesson" in item) {
-    out.lesson = { id: item.lesson, slots: item.slots ?? {} };
+    const rule = ruleOf({ id: item.lesson, slots: item.slots ?? {} });
+    if (rule) out.lesson = rule;
     if (item.listen) out.listen = item.listen;
   }
 
@@ -167,9 +176,36 @@ export function explanationFor(item: PracticeItem): Explanation {
       .map((s) => s.id)
       .filter((id) => id !== out.scene?.id)
       .slice(0, 3);
+    // Only a single word: a gap or a form of a sentence is about its line.
+    if (!/\s/.test(term.trim())) {
+      const sense = DISPLAY.senses[fold(term)];
+      const found = otherLines(
+        term.trim(),
+        linesSayingWord(term).map(({ phrase }) => ({ target: phrase.target, bridge: phrase.bridge })),
+        { ...(out.sentence ? { not: out.sentence } : {}), ...(sense ? { cues: sense.cues, otherCues: sense.otherCues } : {}) },
+      );
+      if (found.same.length > 0 || found.other.length > 0) out.also = found;
+    }
   }
 
   return out;
+}
+
+/**
+ * The whole line a question showed only part of, with its meaning — for the
+ * moment after the answer (`exercises/chrome.tsx`).
+ *
+ * Only for the kinds whose question is a FRAGMENT: a gap, a word in its
+ * sentence, a noun, a verb, a form. A question that already showed a whole
+ * line and its meaning (a translation, a «Stimmt das?», a reply) gets
+ * nothing: printing the same sentence twice, two fingers apart, was reported
+ * from a phone on 2026-11-28 as teaching nothing.
+ */
+export function wholeLineOf(item: PracticeItem, e: Explanation = explanationFor(item)): { target: string; bridge: string } | undefined {
+  const fragment = item.kind === "cloze" || item.kind === "meaning" || item.kind === "article" || item.kind === "form" || item.kind === "pair";
+  if (!fragment) return undefined;
+  const line = e.scene?.phrase ?? e.word?.example;
+  return line && line.target.trim() && line.bridge.trim() ? { target: line.target, bridge: line.bridge } : undefined;
 }
 
 /** True when there is nothing at all to show — the case this exists to end. */

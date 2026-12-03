@@ -21,6 +21,7 @@ test("an answer counts: seen, right, typed, time, and the last wrong answer", ()
     ms: 6000,
     at: LATER.getTime(),
     miss: { gave: "Rechnig", at: LATER.getTime() },
+    wrong: LATER.getTime(),
   });
 });
 
@@ -54,7 +55,7 @@ test("devices combine by sum; the newest wrong answer wins", () => {
   const phone = tally(NO_STATS, "w", { outcome: "wrong", mode: "choose", given: "old", ms: 1000 }, NOW);
   const laptop = tally(tally(NO_STATS, "w", { outcome: "wrong", mode: "type", given: "new", ms: 500 }, LATER), "v", { outcome: "right", mode: "choose" }, NOW);
   const both = combineStats([phone, laptop]);
-  assert.deepEqual(both.w, { seen: 2, right: 0, typed: 1, ms: 1500, at: LATER.getTime(), miss: { gave: "new", at: LATER.getTime() } });
+  assert.deepEqual(both.w, { seen: 2, right: 0, typed: 1, ms: 1500, at: LATER.getTime(), miss: { gave: "new", at: LATER.getTime() }, wrong: LATER.getTime() });
   assert.equal(both.v!.seen, 1);
   assert.deepEqual(combineStats([]), {});
 });
@@ -78,7 +79,7 @@ const LEDGER = { history: NO_HISTORY, model: EMPTY_MODEL, memory: NO_MEMORY };
 test("the recorder writes the stats under the word, for every form it is asked in", () => {
   const a = recordAnswer(LEDGER, { item: WORD, outcome: "wrong", first: true, kind: "taught", how: { given: "Rechnung", ms: 1200 } }, NOW);
   const b = recordAnswer({ ...LEDGER, stats: a.stats }, { item: TRANSLATE, outcome: "right", first: true, kind: "taught" }, LATER);
-  assert.deepEqual(b.stats!["word:Regierig"], { seen: 2, right: 1, typed: 1, ms: 1200, at: LATER.getTime(), miss: { gave: "Rechnung", at: NOW.getTime() } });
+  assert.deepEqual(b.stats!["word:Regierig"], { seen: 2, right: 1, typed: 1, ms: 1200, at: LATER.getTime(), miss: { gave: "Rechnung", at: NOW.getTime() }, wrong: NOW.getTime() });
 });
 
 test("a requeued answer is not counted; a test answer is", () => {
@@ -97,4 +98,13 @@ test("only translate is typed unless the screen says otherwise", () => {
   assert.equal(modeOf(WORD), "choose");
   const typedHere = recordAnswer(LEDGER, { item: WORD, outcome: "right", first: true, kind: "taught", how: { mode: "type" } }, NOW);
   assert.equal(typedHere.stats!["word:Regierig"]!.typed, 1);
+});
+
+test("a wrong answer without text is still dated, and that date survives devices and storage", () => {
+  const phone = tally(NO_STATS, "w", { outcome: "wrong", mode: "choose" }, NOW);
+  assert.equal(phone.w!.wrong, NOW.getTime());
+  assert.equal(phone.w!.miss, undefined);
+  const laptop = tally(NO_STATS, "w", { outcome: "wrong", mode: "choose" }, LATER);
+  assert.equal(combineStats([phone, laptop]).w!.wrong, LATER.getTime());
+  assert.deepEqual(decodeStats(JSON.stringify(phone)), phone);
 });

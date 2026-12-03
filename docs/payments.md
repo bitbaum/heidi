@@ -146,6 +146,30 @@ exist. Individuals pay in Bitcoin. The provider is `stripeProvider` from
 Each rail is on or off by itself. `/plans` shows one card per pass, with a
 price and a button for each rail that sells it, francs first.
 
+## Heidi Plus: the subscription
+
+A monthly plan that renews until cancelled, a yearly one, and an optional
+lower price for the first months, through the same Stripe account and the
+same webhook endpoint as the franc pass. Off until `STRIPE_SECRET_KEY`,
+`STRIPE_WEBHOOK_SECRET`, `HEIDI_SALES_ENABLED=1` and `HEIDI_PLUS_MONTH_CHF` or
+`HEIDI_PLUS_YEAR_CHF` are set (`HEIDI_PLUS_INTRO_CHF` and
+`HEIDI_PLUS_INTRO_MONTHS` for the intro). No price is in the code; the
+proposal is on `/owner/payments` and in `.env.example`, marked as one.
+
+- **What it gives** is what a pass gives: the same `entitlements` row, moved to
+  the end of each paid period and never back (`lib/pay/plus.ts`).
+- **The way in** is the plans, sign-up if needed, the review step
+  (`?review=month|year`, paykit's `PlanReview`: the renewal box must be
+  ticked, the practice reminders are an optional box, an active pass or
+  subscription is shown instead of a second one), then Stripe's page.
+- **Stripe's side** is `stripeBilling` from `@bitbaum/paykit/stripe` (0.6):
+  Checkout in `mode=subscription`, the intro as a repeating coupon, the
+  customer portal for «Abo verwalten» in Settings, and the webhook events
+  `invoice.paid`, `invoice.payment_failed` and
+  `customer.subscription.created`/`.updated`/`.deleted`, each handled once
+  (`pay_events`). The record is `pay_subscriptions`.
+- **Deleting the account** cancels the subscription at Stripe first.
+
 ## Usage caps
 
 Required before any sale: a pass that bought unlimited use of something that
@@ -277,9 +301,14 @@ package's own tests cover the signature and the OrangeCat request shapes.
 
 ## The plans page (`/plans`)
 
-`/plans` is where a pass is bought and `/pass` only redirects to it (the
-checkout stays under `/pass/checkout/<id>`: Stripe and open invoices hold that
-address). Three cards: Free, Heidi Pass (highlighted), Organisations.
+`/plans` is where Heidi Plus and a pass are bought and `/pass` only redirects
+to it (the checkout stays under `/pass/checkout/<id>`: Stripe and open invoices
+hold that address). The screen is `@bitbaum/paykit/react`'s `PlanPicker`: a
+switch Free | Heidi Plus (recommended, chosen first) | Your own key |
+Organisations. Your own key is CHF 0 to Heidi and leads to
+`/settings#model`; its provider names come from `@bitbaum/ai-kit/byok`
+(`BYOK_VENDORS`). Below it, «Rather pay once?» offers the one-time pass on
+whichever rail has a price.
 
 - **Nothing is typed into the page.** The questions a day come from
   `lib/config/caps.ts`; the prices from `HEIDI_PASS_30_CHF` / `HEIDI_PASS_365_CHF`

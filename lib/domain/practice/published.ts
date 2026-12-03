@@ -2,6 +2,7 @@ import { COURSE, VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { inCourse, packItems } from "./generate.ts";
 import type { PracticeItem } from "./types.ts";
+import { standardBank } from "../questions/bank.ts";
 
 /**
  * The questions the pack can ask, frozen at module load — and the ONLY thing
@@ -34,3 +35,16 @@ import type { PracticeItem } from "./types.ts";
  * own packs leaking into the assertion.
  */
 export const PACK_ITEMS: readonly PracticeItem[] = inCourse(COURSE, packItems(VARIETY, SITUATIONS, COURSE.entry));
+
+/**
+ * The questions that are ASKED: those of `PACK_ITEMS` that meet the
+ * standard (`questions/standard.ts`, 2026-12-03) — each alone, and kind by
+ * kind against readers who know no Zurich German (`standardBank`).
+ *
+ * `PACK_ITEMS` stays the whole set because ids live on in learners' ledgers,
+ * the warm-up ladder names its rungs, and the glosses are keyed to what the
+ * pack says: a question the standard no longer asks is still a question a
+ * learner once answered. Everything that CHOOSES what to ask — a sitting, a
+ * run, a reading, a game — draws from this.
+ */
+export const ASKED_ITEMS: readonly PracticeItem[] = standardBank(PACK_ITEMS);

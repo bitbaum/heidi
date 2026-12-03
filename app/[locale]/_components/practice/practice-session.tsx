@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
+import { HABITS, counterpartId, sentenceHow, type Habit } from "@/lib/domain/practice/habit";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { sessionSize, type Mode } from "@/lib/domain/practice/mode";
@@ -11,6 +12,7 @@ import { rightRun } from "@/lib/domain/practice/sitting-run";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Momentum } from "../exercises/chrome";
 import { QuestionCard } from "../exercises/question-card";
+import { AnswerHow } from "../exercises/answer-how";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { SessionFrame } from "../session/frame";
 import { LevelRow } from "../session/level-row";
@@ -19,6 +21,10 @@ import { UsedUp } from "../session/used-up";
 import { useSaved } from "../vocabulary/use-saved";
 import type { SituationKit } from "../situations/situation-kit";
 import { useSitting } from "./use-sitting";
+import { NailSummary } from "./nail-summary";
+import { nailProgress } from "@/lib/domain/practice/nail";
+import type { Goal } from "@/lib/domain/practice/sitting";
+import type { Order } from "@/lib/domain/practice/order";
 
 /**
  * A practice sitting, on the session screen (`session/frame.tsx`) — the first
@@ -96,6 +102,8 @@ type SittingProps = {
    * sitting opened from one scene's page promised that scene.
    */
   beyondItems?: readonly PracticeItem[];
+  /** Each word's other form — chosen or typed — for the switch on the question (`habit.ts`). */
+  habitItems?: readonly PracticeItem[];
   /** What the course holds, for "how far through" at the end. */
   catalog: Catalog;
   /** The three level names. */
@@ -105,6 +113,10 @@ type SittingProps = {
   widenHref?: string;
   /** For the ending's hand-over to a situation (`session/summary.tsx`). */
   kit: SituationKit;
+  /** A round, or «Nail it» (`nail.ts`). */
+  goal?: Goal;
+  /** Shuffled, or hardest first (`order.ts`). */
+  order?: Order;
 };
 
 export function PracticeSession(props: Omit<SittingProps, "saved">) {
@@ -135,32 +147,50 @@ function Sitting({
   cover = NOTHING,
   scope,
   beyondItems = NO_ITEMS,
+  habitItems = NO_ITEMS,
   catalog,
   levels,
   scopeLabel,
   widenHref,
   kit,
+  goal = "round",
+  order = "shuffled",
 }: SittingProps) {
   const { t, locale } = words;
-  const sitting = useSitting({ saved, packItems, beyondItems, sessionKey, mode, includeSaved, cover, scope, t: t.fresh, levels });
+  const sitting = useSitting({ saved, packItems, beyondItems, habitItems, sessionKey, mode, includeSaved, cover, scope, goal, order, t: t.fresh, levels });
   const { session, at, outcomes, plan, item } = sitting;
 
   // The planned total stays put; a requeued miss is counted beside it.
   const stand = sittingProgress(session.map((i) => i.id), at);
   const progress = item ? fill(t.progress, { n: String(stand.n), total: String(stand.total) }) : undefined;
   const repeats = stand.repeats > 0 ? plural(t.repeats, stand.repeats, locale) : undefined;
+  // «Nail it» counts what is known, not where the queue is: «12 von 20 sitzen».
+  const drill = plan.nail ? nailProgress(plan.nail, outcomes) : null;
+  const bar = drill
+    ? { n: drill.nailed, done: drill.nailed, total: drill.total, label: fill(t.nail.progress, { n: String(drill.nailed), total: String(drill.total) }), note: t.nail.nailed }
+    : { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats };
 
   return (
     <SessionFrame
       t={sessionT}
       closeHref={closeHref}
       about={about}
-      progress={item ? { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats } : undefined}
+      progress={item ? bar : undefined}
       scrollKey={item ? `${at}:${item.id}` : "done"}
       bleed={!item}
     >
       {!item && session.length === 0 ? (
         <UsedUp t={t} sessionT={sessionT} scopeLabel={scopeLabel} widenHref={widenHref} closeHref={closeHref} onAgain={() => sitting.build("fill")} />
+      ) : !item && plan.nail ? (
+        <NailSummary
+          t={t.nail}
+          sessionT={sessionT}
+          targets={plan.nail}
+          outcomes={outcomes}
+          pool={new Map([...packItems, ...habitItems].map((i) => [i.id, i]))}
+          closeHref={closeHref}
+          onRestart={() => sitting.build()}
+        />
       ) : !item ? (
         <Summary
           t={t}
@@ -185,25 +215,74 @@ function Sitting({
           {/* Said, not hidden. A question the learner already answered arriving
               again with no explanation reads as a bug; saying it is the second
               attempt is also the honest reason the total just went up by one. */}
-          {sitting.isRepeat && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.secondTry}</p>}
+          {sitting.isRepeat && !drill && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.secondTry}</p>}
+          {drill && at === 0 && (
+            <p className="mb-4 max-w-measure text-sm leading-relaxed text-fg-muted" data-nail-rule>
+              {plan.unknown !== undefined && plan.unknown > drill.total
+                ? `${fill(t.nail.capped, { n: String(drill.total), total: String(plan.unknown) })} ${t.nail.rule}`
+                : t.nail.rule}
+            </p>
+          )}
 
           {/* Keyed on the item so every answer starts a genuinely new card:
               without it, React keeps the previous question's revealed state and
               the next one arrives already answered. */}
+          <HabitSwitch habit={sitting.habit} item={item} onChange={sitting.setHabit} t={t.habit} />
+
           <Momentum.Provider value={rightRun(outcomes)}>
-            <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
+            <AnswerHow.Provider value={{ how: sentenceHow(sitting.habit), set: sitting.setHabit, above: true }}>
+              <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
+            </AnswerHow.Provider>
           </Momentum.Provider>
 
-          <LevelRow
+          {!drill && <LevelRow
             t={t.fresh}
             notice={sitting.notice}
             canEasier={sitting.canStep(-1)}
             canHarder={sitting.canStep(1)}
             onStep={sitting.stepLevel}
             onUndo={sitting.undoLevel}
-          />
+          />}
         </>
       )}
     </SessionFrame>
+  );
+}
+
+/**
+ * Choose, tap or type, on the question (`habit.ts`): remembered, and the
+ * questions ahead follow it. Three buttons, the current one pressed; the line
+ * under it says what writing is for, once, while typing is not on.
+ *
+ * ON A TYPED QUESTION IT IS THAT QUESTION'S SWITCH. «Antippen» and «Tippen»
+ * answer the same sentence with tiles or a field (`AnswerHow`), so the
+ * question does not draw a second switch under this one. A sentence that is
+ * not a word's (a scene's line, a grammar example) has no meaning question to
+ * choose instead: there «Wählen» is not offered, and the pressed button is
+ * the way the question is actually answered.
+ */
+function HabitSwitch({ habit, item, onChange, t }: { habit: Habit; item: PracticeItem; onChange: (next: Habit) => void; t: Dictionary["practice"]["habit"] }) {
+  const sentence = item.kind === "translate";
+  const chooseless = sentence && counterpartId(item.id) === null;
+  const shown: Habit = sentence ? sentenceHow(habit) : habit;
+  const labels: Record<Habit, string> = { choose: t.choose, tap: t.tap, type: t.type };
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1" data-habit={habit}>
+      <div role="group" aria-label={t.label} className="inline-flex max-w-full rounded-control border border-border-subtle p-0.5">
+        {HABITS.filter((value) => !(chooseless && value === "choose")).map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={shown === value}
+            data-habit-option={value}
+            onClick={() => shown !== value && onChange(value)}
+            className={`min-h-9 min-w-0 rounded-control px-3 text-sm font-medium ${shown === value ? "bg-action text-on-action" : "text-fg-secondary hover:text-fg-primary"}`}
+          >
+            {labels[value]}
+          </button>
+        ))}
+      </div>
+      {shown !== "type" && <p className="m-0 min-w-0 text-sm text-fg-muted">{t.typeHint}</p>}
+    </div>
   );
 }

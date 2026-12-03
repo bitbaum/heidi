@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PRACTISABLE } from "@/lib/domain/practice/pool";
+import { SessionLink } from "../../_components/session/links";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { scenePhotos } from "@/lib/config/photos";
@@ -96,6 +98,12 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
             <Link href={`${base}/lines`} className={QUIET}>
               {r.brief.allLines}
             </Link>
+            {/* «Bis es sitzt»: this situation's lines and words until each is known (`nail.ts`). */}
+            {PRACTISABLE.scene.includes(scene.id) && (
+              <SessionLink locale={locale} scope={{ kind: "scene", id: scene.id }} goal="nail" className={QUIET}>
+                {dict.practice.nail.entry}
+              </SessionLink>
+            )}
             <Link href={href(locale, "situations")} className={QUIET}>
               {t.backLabel}
             </Link>

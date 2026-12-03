@@ -4,12 +4,14 @@ import { useMeaning } from "../../shared/use-meaning";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { presented } from "@/lib/domain/practice/present";
-import { seeded } from "@/lib/domain/practice/random";
+import { laidOutIn, presentedIn } from "@/lib/domain/practice/present";
 import type { FollowStep as Step, RunOutcome } from "@/lib/domain/situations/run";
+import { lookalikeVerdict } from "@/lib/domain/questions/standard";
 import { DISPLAY } from "@/lib/variety/display";
+import type { LessonId } from "@/lib/domain/practice/types";
+import { shownText } from "@/lib/domain/meaning/meaning";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
-import { Countdown, OptionMark, useAnswered, PROMPT_TEXT, ignoreKey, optionClass } from "../../exercises/chrome";
+import { ASK_TEXT, ContinueButton, HoldControl, OptionMark, PROMPT_TEXT, ignoreKey, optionClass, useMoveOn } from "../../exercises/chrome";
 import { useExerciseWords } from "../../exercises/words";
 import { Meaning } from "../../shared/meaning";
 import { conventionText } from "./convention";
@@ -39,10 +41,10 @@ type T = Dictionary["situationRun"];
  * A line with no question worth asking (`readOnly`) is shown with its German
  * at once, and says that it is only to be read.
  */
-export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (outcome: RunOutcome) => void }) {
+export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (outcome: RunOutcome, how?: { close?: boolean }) => void }) {
   const { t: practiceT } = useExerciseWords();
-  // A fresh order each time the line is shown (`present.ts`).
-  const [question] = useState(() => (step.question ? presented(step.question, seeded(Math.floor(Math.random() * 2 ** 32))) : null));
+  // A fresh order in each sitting (`present.ts`): the question's own options…
+  const [question] = useState(() => (step.question ? presentedIn(step.question) : null));
   /** The option chosen, or — for a «Stimmt das?» — 0 for yes and 1 for no. */
   const [chose, setChose] = useState<number | null>(null);
 
@@ -53,15 +55,19 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const word = step.word ?? null;
   // …or as «which one is the variety?», the line among its look-alikes (`Which`).
   const which = step.which ?? null;
-  const choice = which
-    ? { options: which.options, answer: which.answer, optionsIn: "target" as const }
-    : word
-    ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
-    : pick
-    ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
-    : question && question.kind !== "verify"
-      ? question
-      : null;
+  // …and the step's: generation orders these by a hash of their text, so
+  // without this the right line sat in the same place run after run.
+  const [laid] = useState(() => {
+    const raw = which
+      ? { options: which.options, answer: which.answer, optionsIn: "target" as const }
+      : word
+        ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
+        : pick
+          ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
+          : null;
+    return raw ? laidOutIn(raw, step.id) : null;
+  });
+  const choice = laid ?? (question && question.kind !== "verify" ? question : null);
   /**
    * ALL THE OPTIONS IN ONE LANGUAGE, or the answer gives itself away. The
    * wrong meanings that are ALMOST right (`near-miss.ts`) are made from the
@@ -79,19 +85,33 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   // What the line does beyond its words, once it has been answered: a
   // sentence about what is usually meant would otherwise answer the question.
   const habit = conventionText(t, step.reveal.convention);
-  const right = chose === answer;
-  const [held, setHeld] = useState(false);
+  /**
+   * CLOSE IS NOT WRONG. A look-alike that differs from the line only by a
+   * form said elsewhere in Switzerland («goht» for «gaht») is Swiss German
+   * the learner recognised: the verdict is «Fast», it counts as a hard right
+   * for the schedule, and the note says where that form is said. One rule
+   * for every view (`lookalikeVerdict`).
+   */
+  const verdict = which && laid && chose !== null ? lookalikeVerdict({ options: laid.options, answer: laid.answer, notes: which.notes }, chose) : null;
+  const close = verdict?.verdict === "close";
+  const right = chose === answer || close;
   // «Which one» has an explanation to read; it never moves on by itself.
-  const auto = question !== null && chose !== null && right && !held && !(step.which && step.which.ask !== "back");
+  const eligible = !(step.which && step.which.ask !== "back");
   const count = verify ? 2 : (choice?.options.length ?? 0);
+  // The word's lesson, its meanings shown by the rule every meaning follows.
+  const lessons: Record<LessonId, string> = practiceT.lessons;
+  const lessonSlots = (slots: Readonly<Record<string, string>>) =>
+    Object.fromEntries(Object.entries(slots).map(([slot, value]) => [slot, slot === "means" || slot === "trap" ? shownText(show(value)) : value]));
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (ignoreKey(event)) return;
       if (answered) {
-        if (event.key === "Enter" || event.key === " ") {
+        // An answered question's Enter and Space are «Weiter» (`useMoveOn`);
+        // a line that is only read has no answer, and takes them here.
+        if (question === null && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
-          onDone(question === null ? "done" : right ? "right" : "wrong");
+          onDone("done");
         }
         return;
       }
@@ -105,10 +125,117 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  /** What the answer shows: measured for the beat, and where a touch holds it. */
+  const feedback = (
+    <>
+      {/* «Which one»: why the other two are not it, in the pack's own rule
+          (`Which.notes`). This is the lesson of the step, so it stays on
+          screen, above «Weiter». */}
+      {which && answered && (
+        <div data-run-why className="oc-verdict mt-7 border-t border-border-subtle pt-5">
+          {close && verdict?.note && (
+            <p data-run-close className="mb-3 mt-0 text-base font-semibold leading-relaxed text-fg-primary">
+              {fill(t.follow.close, { wrong: verdict.note.wrong })}
+            </p>
+          )}
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {which.notes.map((note) => (
+              <li key={`${note.wrong}:${note.right}`} className="text-base leading-relaxed text-fg-secondary">
+                {fill(
+                  note.kind === "standard"
+                    ? t.follow.whyStandard
+                    : note.kind === "article" && note.noun
+                      ? t.follow.whyArticle
+                      : note.origin
+                        ? t.follow.whyElsewhere
+                        : t.follow.whyOther,
+                  { wrong: note.wrong, right: note.right, origin: note.origin ?? "", noun: note.noun ?? "" },
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* After a claim that was TRUE, the German is the sentence the learner
+          just judged, two fingers above: printing it again under «Uf Dütsch»
+          (seen on a phone, 2026-11-28) said the same line twice and taught
+          nothing. It is shown when it adds something: after a false claim, a
+          choice, or a line that was only read. */}
+      {answered && !(repeatsClaim && !step.reveal.listen && !habit) && (
+        <div className="oc-verdict mt-7 border-t border-border-subtle pt-5">
+          {!repeatsClaim && (
+            <>
+              <p className="kicker mb-0">{t.follow.german}</p>
+              <p lang={DISPLAY.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
+                <Meaning text={step.reveal.german} />
+              </p>
+            </>
+          )}
+          {step.reveal.listen && (
+            <p className="mb-0 mt-3 text-base leading-relaxed text-fg-secondary">
+              {fill(t.follow.listen, { word: step.reveal.listen.word, means: step.reveal.listen.means })}
+            </p>
+          )}
+          {habit && (
+            <div data-run-convention className="mt-5">
+              <p className="kicker mb-0">{t.follow.convention}</p>
+              <p className="mb-0 mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{habit}</p>
+            </div>
+          )}
+          {/* What carries to the next sentence (the standard's fourth rule,
+              `lib/domain/questions/standard.ts`): the word's rule in one
+              line, and other lines of the course with the same word — for a
+              word with two meanings, one of each. */}
+          {word && word.lesson && (
+            <p data-run-rule className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">
+              {fill(lessons[word.lesson.id], lessonSlots(word.lesson.slots))}
+            </p>
+          )}
+          {word && (word.also?.length || word.otherwise?.length) ? (
+            <div data-run-also className="mt-4 flex flex-col gap-3">
+              {[
+                { title: practiceT.explain.alsoSame, lines: word.also ?? [] },
+                { title: practiceT.explain.alsoOther, lines: word.otherwise ?? [] },
+              ]
+                .filter((group) => group.lines.length > 0)
+                .map((group) => (
+                  <div key={group.title}>
+                    <p className="kicker mb-0">{group.title}</p>
+                    <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+                      {group.lines.map((line) => (
+                        <li key={line.target} className="text-base leading-snug">
+                          <span lang={DISPLAY.tag} className="text-dialect">
+                            «<Marked text={line.target} word={word.word} />»
+                          </span>{" "}
+                          <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                            — <Meaning text={line.bridge} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
+          ) : null}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div data-run-step="follow">
-      <p className="kicker mb-0">
-        {t.follow.title}
+      {/* The same word again, in another line of the run: said, so the
+          learner knows this is the word carried over (`FollowStep.transfer`). */}
+      {word && step.transfer && (
+        <p data-run-transfer className="kicker mb-1">
+          {fill(t.follow.transfer, { word: word.word })}
+        </p>
+      )}
+      {/* What is asked, in the sitting's own small line (`ASK_TEXT`), so a
+          run's question and a practice question are one shape. */}
+      <p className={ASK_TEXT}>
+        {which ? (which.ask === "back" ? t.follow.back : t.follow.which) : word ? fill(t.follow.word, { word: word.word }) : choice ? t.follow.question : verify ? t.follow.verify : t.follow.title}
         {step.register && <> · {t.registers[step.register]}</>}
       </p>
       {which ? (
@@ -131,8 +258,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
               «<Meaning text={verify.meaning} />»
             </p>
           </div>
-          <p className="mb-0 mt-5 font-heading text-lg font-semibold text-fg-primary">{t.follow.verify}</p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             {[t.follow.yes, t.follow.no].map((label, index) => (
               <button key={label} type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer).replace("sm:w-auto sm:min-w-32", "")}>
                 <OptionMark index={index} chose={chose} answer={answer} />
@@ -145,18 +271,11 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
       {choice && (
         <>
-          {which ? (
-            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{which.ask === "back" ? t.follow.back : t.follow.which}</p>
-          ) : word ? (
-            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{fill(t.follow.word, { word: word.word })}</p>
-          ) : (
-            <p className="kicker mb-0 mt-6">{t.follow.question}</p>
-          )}
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="mt-6 flex flex-col gap-2">
             {choice.options.map((option, index) => (
               <li key={option}>
-                <button type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer, true)}>
-                  <OptionMark index={index} chose={chose} answer={answer} />
+                <button type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer, true, close)}>
+                  <OptionMark index={index} chose={chose} answer={answer} close={close} />
                   <span lang={choice.optionsIn === "bridge" ? DISPLAY.bridgeTag : choice.optionsIn === "target" ? DISPLAY.tag : undefined}>
                     {choice.optionsIn === "bridge" && glossAll ? <Meaning text={option} /> : option}
                   </span>
@@ -167,86 +286,76 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         </>
       )}
 
-      {question === null && <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-muted">{t.follow.readOnly}</p>}
+      {question === null && <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-muted">{step.readOnly === "known" ? t.follow.knownToday : t.follow.readOnly}</p>}
 
-      {/* «Which one»: why the other two are not it, in the pack's own rule
-          (`Which.notes`). This is the lesson of the step, so it stays on
-          screen: no moving on by itself here, right or wrong. */}
-      {which && answered && (
-        <div data-run-why className="oc-verdict mt-7 border-t border-border-subtle pt-5">
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {which.notes.map((note) => (
-              <li key={`${note.wrong}:${note.right}`} className="text-base leading-relaxed text-fg-secondary">
-                {fill(note.kind === "standard" ? t.follow.whyStandard : note.origin ? t.follow.whyElsewhere : t.follow.whyOther, {
-                  wrong: note.wrong,
-                  right: note.right,
-                  origin: note.origin ?? "",
-                })}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* Fast when right, patient when wrong, as in a sitting (`useMoveOn`):
+          the beat is as long as what is shown here, and touching anything
+          holds it, for anybody who wants to read on. */}
+      {question !== null && chose !== null ? (
+        <Answered right={right} eligible={eligible} label={t.follow.next} holdT={practiceT.moveOn} onNext={() => onDone(right ? "right" : "wrong", close ? { close: true } : undefined)}>
+          {feedback}
+        </Answered>
+      ) : (
+        feedback
       )}
-
-      {/* After a claim that was TRUE, the German is the sentence the learner
-          just judged, two fingers above: printing it again under «Uf Dütsch»
-          (seen on a phone, 2026-11-28) said the same line twice and taught
-          nothing. It is shown when it adds something: after a false claim, a
-          choice, or a line that was only read. */}
-      {answered && !(repeatsClaim && !step.reveal.listen && !habit) && (
-        <div className="oc-verdict mt-7 border-t border-border-subtle pt-5" onPointerDown={() => setHeld(true)}>
-          {!repeatsClaim && (
-            <>
-              <p className="kicker mb-0">{t.follow.german}</p>
-              <p lang={DISPLAY.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
-                <Meaning text={step.reveal.german} />
-              </p>
-            </>
-          )}
-          {step.reveal.listen && (
-            <p className="mb-0 mt-3 text-base leading-relaxed text-fg-secondary">
-              {fill(t.follow.listen, { word: step.reveal.listen.word, means: step.reveal.listen.means })}
-            </p>
-          )}
-          {habit && (
-            <div data-run-convention className="mt-5">
-              <p className="kicker mb-0">{t.follow.convention}</p>
-              <p className="mb-0 mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{habit}</p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Fast when right, patient when wrong, as in a sitting (`useAnswered`):
-          touching the answer holds it, for anybody who wants to read on. */}
-      {question !== null && chose !== null && <Answered right={right} auto={auto} onNext={() => onDone(right ? "right" : "wrong")} />}
 
       {question !== null && answered && (
         <p role="status" className="sr-only">
-          {right ? practiceT.right : practiceT.wrong}
+          {close && verdict?.note ? fill(t.follow.close, { wrong: verdict.note.wrong }) : right ? practiceT.right : practiceT.wrong}
         </p>
       )}
 
-      <Actions>
-        {answered ? (
-          <button type="button" onClick={() => onDone(question === null ? "done" : right ? "right" : "wrong")} className={`${PRIMARY} relative overflow-hidden`}>
+      {question === null ? (
+        <Actions>
+          <button type="button" onClick={() => onDone("done")} className={PRIMARY}>
             {t.follow.next}
-            {auto && <Countdown />}
           </button>
-        ) : (
-          <button type="button" onClick={() => onDone("skipped")} className={QUIET}>
-            {t.follow.skip}
-          </button>
-        )}
-      </Actions>
+        </Actions>
+      ) : (
+        !answered && (
+          <Actions>
+            <button type="button" onClick={() => onDone("skipped")} className={QUIET}>
+              {t.follow.skip}
+            </button>
+          </Actions>
+        )
+      )}
     </div>
   );
 }
 
-/** Mounted with the answer, so the pulse and the beat start when it is given. */
-function Answered({ right, auto, onNext }: { right: boolean; auto: boolean; onNext: () => void }) {
-  useAnswered(right, auto, onNext);
-  return null;
+/**
+ * Mounted with the answer, so the pulse and the beat start when it is given:
+ * what the answer shows (measured, and where a touch holds the beat), then
+ * «Anhalten» and «Weiter» in the bar — the shape every sitting's verdict has.
+ */
+function Answered({
+  right,
+  eligible,
+  label,
+  holdT,
+  onNext,
+  children,
+}: {
+  right: boolean;
+  eligible: boolean;
+  label: string;
+  holdT: Dictionary["practice"]["moveOn"];
+  onNext: () => void;
+  children: React.ReactNode;
+}) {
+  const [moveOn, region] = useMoveOn({ right, eligible, onNext });
+  return (
+    <>
+      <div ref={region} data-feedback>
+        {children}
+      </div>
+      <Actions>
+        <HoldControl state={moveOn} t={holdT} />
+        <ContinueButton state={moveOn} label={label} />
+      </Actions>
+    </>
+  );
 }
 
 /** The line with the word being asked about underlined, so the question points at something. */

@@ -1,4 +1,4 @@
-import { PACK_ITEMS } from "../practice/published.ts";
+import { ASKED_ITEMS } from "../practice/published.ts";
 import { KIND_META } from "../practice/kinds/meta.ts";
 import { SHELF } from "../reading/shelf.ts";
 import { LISTENING_SOURCES } from "../../listening/sources.ts";
@@ -14,7 +14,7 @@ import { inventoryOf, type Inventory } from "./inventory.ts";
  * practice pool. A page prints figures from it; nothing ships it to a browser.
  */
 export const INVENTORY: Inventory = inventoryOf({
-  items: PACK_ITEMS,
+  items: ASKED_ITEMS,
   skillOf: (kind) => KIND_META[kind].skill,
   vocabulary: VARIETY.vocabulary ?? [],
   grammar: DISPLAY.grammar,

@@ -1,6 +1,19 @@
 import { safeNext } from "../preferences/language.ts";
 import type { Flow, Mode } from "./mode.ts";
 import { ALL, scopeQuery, type Scope } from "./scope.ts";
+import type { Order } from "./order.ts";
+
+/**
+ * What the sitting is FOR: a round of questions (the default), or «Nail it»
+ * (`?goal=nail`, `nail.ts`): the scope until every question in it is known.
+ */
+export type Goal = "round" | "nail";
+
+export function parseGoal(params: Record<string, string | string[] | undefined>): Goal {
+  const raw = params.goal;
+  const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+  return value === "nail" ? "nail" : "round";
+}
 
 /**
  * What a sitting is, as a URL: its scope, its mode and its flow.
@@ -10,17 +23,24 @@ import { ALL, scopeQuery, type Scope } from "./scope.ts";
  * test carries no mode (see `practice-chooser.tsx`: a test may only ask what
  * can be marked outright, so `?mode=write&flow=test` would select nothing).
  */
-export function sittingQuery({ scope, mode, flow }: { scope: Scope; mode: Mode; flow: Flow }): string {
+export function sittingQuery({ scope, mode, flow, goal = "round", order = "shuffled" }: { scope: Scope; mode: Mode; flow: Flow; goal?: Goal; order?: Order }): string {
   const params = new URLSearchParams(scopeQuery(scope).replace(/^\?/, ""));
   const m = flow === "test" ? "mixed" : mode;
   if (m !== "mixed") params.set("mode", m);
   if (flow !== "practice") params.set("flow", flow);
+  // A test asks what it asks, in its own order, once.
+  if (flow === "practice" && goal === "nail") params.set("goal", "nail");
+  if (flow === "practice" && order === "hard") params.set("order", "hard");
   return params.toString();
 }
 
-/** Which sitting a saved one belongs to — see `resume.ts`. */
-export function sittingKey({ scope, mode }: { scope: Scope; mode: Mode }): string {
-  return `${mode}|${scope.kind === "all" ? "all" : `${scope.kind}:${scope.id}`}`;
+/**
+ * Which sitting a saved one belongs to — see `resume.ts`. A drill and a round
+ * on the same scope are two sittings: half a drill does not resume as a round.
+ */
+export function sittingKey({ scope, mode, goal = "round", order = "shuffled" }: { scope: Scope; mode: Mode; goal?: Goal; order?: Order }): string {
+  const base = `${mode}|${scope.kind === "all" ? "all" : `${scope.kind}:${scope.id}`}`;
+  return `${base}${goal === "nail" ? "|nail" : ""}${order === "hard" ? "|hard" : ""}`;
 }
 
 /** The query parameter naming the page a session screen closes to. */
@@ -44,11 +64,11 @@ export function closeTarget(raw: string | string[] | undefined, fallback: string
  */
 export function sessionPath(
   locale: string,
-  sitting: { scope: Scope; mode?: Mode; flow?: Flow },
+  sitting: { scope: Scope; mode?: Mode; flow?: Flow; goal?: Goal; order?: Order },
   back?: string,
 ): string {
   const params = new URLSearchParams(
-    sittingQuery({ scope: sitting.scope, mode: sitting.mode ?? "mixed", flow: sitting.flow ?? "practice" }),
+    sittingQuery({ scope: sitting.scope, mode: sitting.mode ?? "mixed", flow: sitting.flow ?? "practice", goal: sitting.goal, order: sitting.order }),
   );
   if (back) params.set(BACK_PARAM, back);
   const query = params.toString();

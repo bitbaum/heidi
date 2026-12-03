@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { METRICS } from "../../config/investors.ts";
-import { PACK_ITEMS } from "../practice/published.ts";
+import { ASKED_ITEMS } from "../practice/published.ts";
 import { PRACTISABLE } from "../practice/pool.ts";
 import { itemsInScope } from "../practice/scope.ts";
 import { INVENTORY } from "./current.ts";
@@ -11,7 +11,7 @@ const sum = (counts: readonly Count[]) => counts.reduce((n, c) => n + c.n, 0);
 
 describe("the course, counted", () => {
   test("every question is counted once on each axis that covers all of them", () => {
-    assert.equal(INVENTORY.questions, PACK_ITEMS.length);
+    assert.equal(INVENTORY.questions, ASKED_ITEMS.length);
     assert.ok(INVENTORY.questions > 0);
     for (const axis of ["byKind", "bySkill", "bySource"] as const) assert.equal(sum(INVENTORY[axis]), INVENTORY.questions, axis);
     // Not every question has a distance (a sound rule has none), so this axis may hold fewer.
@@ -34,7 +34,7 @@ describe("the course, counted", () => {
   test("a topic's count is the questions a sitting on that topic draws from", () => {
     assert.equal(INVENTORY.grammar.perTopic.length, INVENTORY.grammar.topics, "every topic is listed, also one with no question");
     for (const topic of INVENTORY.grammar.perTopic) {
-      assert.equal(topic.n, itemsInScope(PACK_ITEMS, { kind: "topic", id: topic.id }).length, topic.id);
+      assert.equal(topic.n, itemsInScope(ASKED_ITEMS, { kind: "topic", id: topic.id }).length, topic.id);
     }
     for (const id of PRACTISABLE.topic) assert.ok(INVENTORY.grammar.perTopic.some((t) => t.id === id && t.n > 0), id);
   });

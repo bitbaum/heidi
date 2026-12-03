@@ -1,4 +1,5 @@
 import type { PracticeItem } from "./types.ts";
+import { subjectOf } from "./subject.ts";
 import { KIND_META, SKILLS, type Skill } from "./kinds/meta.ts";
 
 /**
@@ -50,6 +51,20 @@ export type Scope =
    */
   | { kind: "scenes"; id: string }
   /**
+   * Every scene of one situation AREA (`DOMAINS`: everyday, care, hospitals,
+   * employers, schools, relocation): `?module=care`. The owner, 2026-12-03:
+   * "just nail down the elder care facility language and those situations".
+   * Which scenes an area holds is the packs' fact, so it is resolved on the
+   * server (`sittingPool`): this module travels to the browser without them.
+   */
+  | { kind: "module"; id: string }
+  /**
+   * Named subjects (`subjectOf`) — the learner's weak spots, words AND lines,
+   * which no other scope can address: `?subjects=word:nöd,line:apero:3`.
+   * Joined by commas like `words`, at most `MAX_SCOPE_WORDS`.
+   */
+  | { kind: "subjects"; id: string }
+  /**
    * Everything that tests ONE thing: every verb form, every article, every
    * sound rule (`KIND_META[kind].skill`), whichever word or situation it
    * comes from. `?skill=forms`.
@@ -84,7 +99,7 @@ export const ALL: Scope = { kind: "all" };
  * mistyped one degrades to an empty session with an explanation rather than to
  * a parse error.
  */
-export const SCOPE_KEYS = ["topic", "scene", "group", "words", "scenes", "skill"] as const;
+export const SCOPE_KEYS = ["topic", "scene", "group", "words", "scenes", "module", "subjects", "skill"] as const;
 
 /**
  * Read a scope out of a URL's parameters.
@@ -138,6 +153,17 @@ export function scenesScope(ids: readonly string[]): Scope {
   return { kind: "scenes", id: scenes.join(",") };
 }
 
+/** The subjects a `subjects` scope names, in order, without blanks or repeats. */
+export function subjectsIn(id: string): string[] {
+  return [...new Set(id.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX_SCOPE_WORDS);
+}
+
+/** A sitting over exactly these subjects (`subjectOf`); everything when there are none. */
+export function subjectsScope(subjects: readonly string[]): Scope {
+  const ids = subjectsIn(subjects.join(","));
+  return ids.length === 0 ? ALL : { kind: "subjects", id: ids.join(",") };
+}
+
 export function coveredWords(scope: Scope): string[] {
   return scope.kind === "words" ? wordsIn(scope.id) : [];
 }
@@ -185,6 +211,11 @@ export function inScope(item: PracticeItem, scope: Scope): boolean {
       return source.kind === "word" && wordsIn(scope.id).includes(source.word);
     case "scenes":
       return source.kind === "situation" && scenesIn(scope.id).includes(source.scene);
+    case "module":
+      // Needs the packs' map of areas to scenes: `sittingPool` resolves it.
+      return false;
+    case "subjects":
+      return subjectsIn(scope.id).includes(subjectOf(item));
     case "skill":
       // A kept word is the learner's own and scheduled by itself (`includesSaved`).
       return source.kind !== "saved" && (SKILLS as readonly string[]).includes(scope.id) && KIND_META[item.kind].skill === scope.id;

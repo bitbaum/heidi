@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import type { PracticeItem } from "@/lib/domain/practice/types";
-import { presented } from "@/lib/domain/practice/present";
-import { seeded } from "@/lib/domain/practice/random";
+import type { AnswerMode } from "@/lib/domain/practice/stats";
+import { presentedIn } from "@/lib/domain/practice/present";
 import { VIEWS } from "./registry";
+import { ASK_TEXT } from "./chrome";
 import { useExerciseWords } from "./words";
 import { readModelView } from "../sync/sync-stores";
 
@@ -33,17 +34,18 @@ export function QuestionCard({
   /**
    * `chose` is what the learner picked or wrote, as text, when the view knows
    * it; `ms` is how long the question was on screen before it was answered —
-   * both for the answer's record (`stats.ts`).
+   * both for the answer's record (`stats.ts`); `mode` is how it was answered,
+   * when the view knows better than the kind (tiles on a typed question).
    */
-  onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string, ms?: number) => void;
+  onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string, ms?: number, mode?: AnswerMode) => void;
   onRecall: (id: string, prompt: string, knew: boolean) => void;
 }) {
   const { t } = useExerciseWords();
   const View = VIEWS[item.kind];
-  // A fresh layout each time this question is shown (`present.ts`): options,
-  // banks and matching columns move, so a returning question is answered by
+  // A fresh layout in each sitting (`present.ts`, `presentedIn`): options,
+  // banks and matching columns move between sittings, so a returning question is answered by
   // what it says, not where the answer sat last time.
-  const [shown] = useState(() => presented(item, seeded(Math.floor(Math.random() * 2 ** 32))));
+  const [shown] = useState(() => presentedIn(item));
   // When the question appeared, for how long the answer took. Once, on mount:
   // the card is keyed by question, so a new question is a new clock.
   const [shownAt] = useState(() => Date.now());
@@ -65,10 +67,13 @@ export function QuestionCard({
       : // «Do you still know this one?» is a question about a word met before.
         newWord
         ? t.ask.cardNew
-        : // A word shown without a sentence has no "here" to mean something in.
-          item.kind === "meaning" && item.said === item.focus
-          ? t.ask.meaningAlone
-          : t.ask[item.kind];
+        : // A cognate is asked from German: which Zurich word says this.
+          item.kind === "meaning" && item.german
+          ? t.ask.meaningFromGerman
+          : // A word shown without a sentence has no "here" to mean something in.
+            item.kind === "meaning" && item.said === item.focus
+            ? t.ask.meaningAlone
+            : t.ask[item.kind];
 
   return (
     <div data-question>
@@ -76,7 +81,7 @@ export function QuestionCard({
           is one small line — a sentence in sentence case, which fits a phone
           where the wide capitals of a label ran to two lines — and the words
           asked about are the one large thing. */}
-      <p className="mb-0 text-sm font-medium leading-snug text-fg-secondary">{ask}</p>
+      <p className={ASK_TEXT}>{ask}</p>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
           it, React reuses the instance when two consecutive items share a
@@ -86,7 +91,7 @@ export function QuestionCard({
         key={item.id}
         item={shown}
         reveal={reveal}
-        onAnswer={(outcome, chose) => onAnswer(item.id, outcome, chose, Date.now() - shownAt)}
+        onAnswer={(outcome, chose, mode) => onAnswer(item.id, outcome, chose, Date.now() - shownAt, mode)}
         onRecall={(prompt, knew) => onRecall(item.id, prompt, knew)}
       />
     </div>

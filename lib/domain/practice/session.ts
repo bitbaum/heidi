@@ -10,6 +10,8 @@ import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 import type { Random } from "./random.ts";
 import { subjectOf } from "./subject.ts";
 import { KIND_BY_ID } from "./kinds/registry.ts";
+import { hardness } from "./hardness.ts";
+import { arrange, type Order } from "./order.ts";
 
 /**
  * What one sitting asks, and in what order.
@@ -191,6 +193,18 @@ export type PlanOptions = {
   without?: readonly string[];
   /** Only new questions — for swapping the rest of a sitting to another level. */
   newOnly?: boolean;
+  /**
+   * Subjects answered right today and not wrong today, on any screen
+   * (`today.ts`). Not asked again as NEW questions today; a review whose day
+   * has come still is. "Again anyway" (`rest: "fill"`) may still seat them.
+   */
+  knownToday?: ReadonlySet<string>;
+  /**
+   * `hard` (`?order=hard`): the hardest questions are chosen first and asked
+   * first (`hardness.ts`), and the level band is the top one. Default: a
+   * shuffled order (`order.ts`).
+   */
+  order?: Order;
 };
 
 /** What a question is about: in `subject.ts`, so the answer recorder can use it without the generators. */
@@ -221,6 +235,8 @@ export function planSession({
   rest = "skip",
   without = [],
   newOnly = false,
+  knownToday,
+  order = "shuffled",
 }: PlanOptions): Plan {
   const dueIds = new Set(due([...saved], now).map((word) => `recall:${word.target.trim().toLocaleLowerCase()}`));
   const barred = new Set(without);
@@ -280,7 +296,11 @@ export function planSession({
    * everybody from the first answer.
    */
   const band = (item: PracticeItem) => Math.round(pressureOf(model, item) * 4);
-  const target = targetLevel(model, difficulty);
+  // Hardest first aims at the top band; «Harder» moves the band and, inside
+  // it, prefers the harder question (`hardness`).
+  const hard = order === "hard";
+  const target = hard ? 3 : targetLevel(model, difficulty);
+  const preferHard = hard || difficulty === "harder";
 
   // One draw per question and per kind, made once, so the sort stays a
   // consistent order rather than a different coin on every comparison.
@@ -310,6 +330,8 @@ export function planSession({
     if (when !== 1 && fadedOut(item, memory[item.id], target)) return "resting";
     if (when === 0) return "due";
     if (when === 2) return "resting";
+    // Answered right today, here or on another screen: not new again today.
+    if (knownToday?.has(subjectOf(item))) return "resting";
     return recent.has(item.id) ? "resting" : "new";
   };
 
@@ -318,12 +340,22 @@ export function planSession({
     if (dueGap !== 0) return dueGap;
     const pressureGap = band(b) - band(a);
     if (pressureGap !== 0) return pressureGap;
+    // Hardest first, when asked for (`?order=hard`).
+    if (hard) {
+      const hardGap = hardness(b) - hardness(a);
+      if (hardGap !== 0) return hardGap;
+    }
     // Recognise a line first, produce it once it is recognised (`ladderOf`).
     const ladderGap = ladderOf(model, a) - ladderOf(model, b);
     if (ladderGap !== 0) return ladderGap;
     // On the level aimed at before off it (`levelCost`).
     const levelGap = levelCost(a, target) - levelCost(b, target);
     if (levelGap !== 0) return levelGap;
+    // «Harder»: inside the band, the question that asks more.
+    if (preferHard && !hard) {
+      const hardGap = hardness(b) - hardness(a);
+      if (hardGap !== 0) return hardGap;
+    }
     // A subject not met yet before one already met (`touched`): with fifteen
     // forms per word, the next new question was often the same word again.
     const metGap = (touched.has(subjectOf(a)) ? 1 : 0) - (touched.has(subjectOf(b)) ? 1 : 0);
@@ -539,7 +571,7 @@ export function planSession({
   deal(resting, "early", seats);
 
   return {
-    items: tapFirst(interleave(picked), seen.length === 0 && Object.keys(memory).length === 0 && dueRecalls.length === 0),
+    items: tapFirst(arrange(picked, { order, random }), seen.length === 0 && Object.keys(memory).length === 0 && dueRecalls.length === 0),
     ...why,
     reviewOf: Object.fromEntries(
       [...standIn.entries()].filter(([, seated]) => why.due.includes(seated.id)).map(([due, seated]) => [seated.id, due]),
@@ -583,19 +615,6 @@ export function swapFresh({
 }
 
 /**
- * Keep two items of the same kind from sitting next to each other where that
- * can be avoided.
- *
- * Not decoration. Eight multiple-choice questions in a row is the shape that
- * makes a person stop reading the options and start pattern-matching the
- * layout — and the variety is the part of "enjoyable" this module can actually
- * deliver without inventing a score.
- *
- * Best-effort by construction: when the session is all one kind there is
- * nothing to interleave, and it returns the order it was given rather than
- * pretending otherwise.
- */
-/**
  * The very first question somebody meets is one they answer with a tap.
  *
  * Measured on 2026-11-29 over 300 first sittings: 16% opened on a card, a
@@ -611,19 +630,6 @@ function tapFirst(items: PracticeItem[], brandNew: boolean): PracticeItem[] {
   const at = items.findIndex(tapping);
   if (at === -1) return items;
   return [items[at]!, ...items.slice(0, at), ...items.slice(at + 1)];
-}
-
-function interleave(items: PracticeItem[]): PracticeItem[] {
-  const out: PracticeItem[] = [];
-  const rest = [...items];
-
-  while (rest.length > 0) {
-    const previous = out[out.length - 1];
-    const next = rest.findIndex((item) => item.kind !== previous?.kind);
-    out.push(...rest.splice(next === -1 ? 0 : next, 1));
-  }
-
-  return out;
 }
 
 /**

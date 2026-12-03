@@ -5,6 +5,7 @@ import { count } from "@/lib/browser/count";
 import { useEffect, useState } from "react";
 import { commitAnswer } from "@/lib/browser/record-answer";
 import { modeOf } from "@/lib/domain/practice/record";
+import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { runStore } from "@/lib/browser/practice-stores";
 import { useStorageReady } from "@/lib/browser/store";
 import type { Dictionary } from "@/lib/i18n";
@@ -14,9 +15,12 @@ import { answerRun, beginRun, endRun, ledgerItem, openRun, planRun, runOver, typ
 import { outlineOf, type RunScene } from "@/lib/domain/situations/scene";
 import { DISPLAY } from "@/lib/variety/display";
 import { QuestionCard } from "../../exercises/question-card";
+import { AnswerHow, HowToggle } from "../../exercises/answer-how";
+import { SessionSettings } from "../../session/settings";
 import { ExerciseWordsProvider, type ExerciseWords } from "../../exercises/words";
 import { SessionFrame } from "../../session/frame";
-import { readMemoryView, readModelView } from "../../sync/sync-stores";
+import { readMemoryView, readModelView, readStatsView } from "../../sync/sync-stores";
+import { knownToday } from "@/lib/domain/practice/today";
 import type { SituationKit } from "../situation-kit";
 import { useSituations } from "../use-situations";
 import { conventionText } from "./convention";
@@ -64,7 +68,9 @@ export function SituationRun(props: Props) {
 function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Props) {
   const { t } = kit;
   const [{ plan, run }, setState] = useState(() => {
-    const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now: new Date() });
+    const now = new Date();
+    // What was answered right today, anywhere, is read in this run rather than asked again (`withKnownRead`).
+    const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now, knownToday: knownToday(readStatsView(), now) });
     return { plan: opened.plan, run: opened.run };
   });
   const over = runOver(run);
@@ -79,7 +85,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
   // screen. Planned now, from the ledger as this run's answers left it.
   function nextPart(part: number) {
     const now = new Date();
-    const next = planRun(scene, { model: readModelView(), memory: readMemoryView(), now, part });
+    const next = planRun(scene, { model: readModelView(), memory: readMemoryView(), now, part, knownToday: knownToday(readStatsView(), now) });
     setState({ plan: next, run: beginRun(next, now) });
   }
 
@@ -94,14 +100,14 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
 
   // Tap the words or write the line: chosen once, kept while this run is open.
   const [writing, setWriting] = useState(false);
-  function done(outcome: RunOutcome, how?: { given?: string; ms?: number }) {
+  function done(outcome: RunOutcome, how?: { given?: string; ms?: number; mode?: AnswerMode; close?: boolean }) {
     if (!step) return;
     const item = ledgerItem(step);
     // The same ledger as practice: history, model, memory and the day. A line
     // only read, a line said and the replay have nothing the ledger keeps.
     if (item && outcome !== "done") {
       const typed = step.kind === "build" && writing && Boolean(step.write);
-      commitAnswer({ item, outcome, first: true, kind: "taught", how: { ...how, mode: typed ? "type" : modeOf(item) } });
+      commitAnswer({ item, outcome, first: true, kind: "taught", how: { ...how, mode: how?.mode ?? (typed ? "type" : modeOf(item)) } });
       // An anonymous total per question: which ones everybody gets wrong (`usage/keys.ts`).
       count(`step:${item.id}:${outcome}`);
       if (step.kind === "build" && writing && step.write) count("effort:write");
@@ -120,6 +126,9 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
       t={sessionT}
       closeHref={closeHref}
       progress={{ n: run.at + 1, done: run.at, total, label: fill(t.follow.progress, { n: String(run.at + 1), total: String(total) }) }}
+      // The same sheet as a sitting's, behind the same sliders: here it holds
+      // only what a run has to choose — whether a right answer moves on.
+      about={<SessionSettings label={kit.titles[scene.id] ?? scene.id} scopes={[]} t={sessionT} />}
       scrollKey={step.id}
     >
       {/* Keyed by step, so no step's state outlives it. */}
@@ -141,24 +150,24 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
             </div>
           )}
           {/* Tap or write: the learner's choice, kept for the rest of this run
-              (`BuildStep.write`). Keyed, so switching starts the other way clean. */}
-          <QuestionCard
-            key={writing && step.write ? "write" : "tap"}
-            item={writing && step.write ? step.write : step.item}
-            reveal="now"
-            onAnswer={(_, outcome, given, ms) => done(outcome, { given, ms })}
-            onRecall={() => {}}
-          />
+              (`BuildStep.write`). The same switch, in the same place, as a
+              typed question in a sitting (`HowToggle`): «Wörter antippen»
+              builds the line from the scene's tiles, «Tippen» writes it.
+              Keyed, so switching starts the other way clean. */}
           {step.write && (
-            <button
-              type="button"
-              data-run-effort={writing ? "write" : "tap"}
-              onClick={() => setWriting((w) => !w)}
-              className="mt-4 inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary"
-            >
-              {writing ? t.turn.tap : t.turn.write}
-            </button>
+            <div className="mb-4" data-run-effort={writing ? "write" : "tap"}>
+              <HowToggle how={writing ? "type" : "tap"} onChange={(how) => setWriting(how === "type")} t={words.t.answerHow} />
+            </div>
           )}
+          <AnswerHow.Provider value={{ how: writing ? "type" : "tap", set: (how) => setWriting(how === "type"), above: true }}>
+            <QuestionCard
+              key={writing && step.write ? "write" : "tap"}
+              item={writing && step.write ? step.write : step.item}
+              reveal="now"
+              onAnswer={(_, outcome, given, ms, mode) => done(outcome, { given, ms, mode })}
+              onRecall={() => {}}
+            />
+          </AnswerHow.Provider>
         </div>
       )}
       {step.kind === "speak" && <SpeakStep key={step.id} step={step} t={t} speakingT={speakingT} locale={words.locale} onDone={done} />}

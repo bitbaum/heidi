@@ -42,6 +42,54 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "improvement",
+      title: "Jede Frage muss etwas lehren, und «fast» ist nicht «falsch»",
+      summary:
+        "Fragen, die man ohne Züridütsch richtig hatte, oder deren falsche Antwort nichts testete, werden nicht mehr gestellt. Eine Form, die man in Zürich auch hört, gilt nicht mehr als falsch.",
+      items: [
+        "Gestellt wird eine Frage nur, wenn ihre richtige Antwort etwas über Züridütsch zeigt; übrig bleiben 4472 Fragen.",
+        "Eine Form aus einer anderen Gegend, etwa «goht» statt «gaht», heisst jetzt «Fast»: Du siehst, woher sie kommt, und welche Form man in Zürich sagt. Sie zählt als schwer, nicht als Fehler.",
+        "Ist eine Antwort falsch, steht dabei, warum, mit der Regel, gegen die sie verstösst.",
+        "Bei «mir» und «si», die zwei Bedeutungen haben, zeigt eine Zeile, woran man die gemeinte erkennt.",
+        "Ein Fehler ist behoben: «Was heisst «wo» hier?» las das «wo» in «Ah, wo dänn?» in der falschen Bedeutung.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Pläne: Gratis, Heidi Plus, eigener KI-Schlüssel, Organisationen",
+      summary:
+        "Die Seite «Pläne» sah nicht nach einem Abo aus, und wer einen eigenen KI-Schlüssel hat, fand ihn nicht. Jetzt stehen vier Pläne nebeneinander.",
+      items: [
+        "Heidi Plus monatlich oder jährlich, jederzeit kündbar; vor dem Bezahlen fasst ein Schritt zusammen, was du abschliesst, und du bestätigst die Verlängerung.",
+        "«Eigener KI-Schlüssel»: Heidi läuft mit deinem eigenen Schlüssel eines Anbieters, ohne Tageslimit; der Link führt direkt zur Eingabe in den Einstellungen.",
+        "Organisationen: Kontakt statt Preis.",
+        "In den Einstellungen zeigt «Abo», wann es sich verlängert oder endet, mit «Abo verwalten».",
+        "Der Heidi Pass bleibt als einmalige Zahlung ohne Verlängerung.",
+        "Preise stehen nicht im Code: solange keine gesetzt sind, steht bei Plus «Bald verfügbar».",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Üben, neu gedacht: schwerere Fragen, Zeit zum Lesen, Wörter antippen, selbst wählen, zusammen spielen",
+      summary:
+        "Die Übungen waren zu leicht, wiederholten sich und gingen weiter, bevor man lesen konnte. Jetzt testen die falschen Antworten etwas, du wählst, was du übst, und kannst andere herausfordern.",
+      items: [
+        "Falsche Antworten sehen aus wie die richtige: dieselbe Zeile mit einem hochdeutschen Wort, einer Form aus einer anderen Gegend oder einem Artikel, den das Nomen nie hat. Unter jeder steht, warum sie falsch ist. Formen, die Zürcher wirklich sagen («hesch», «Wann»), gelten nie als falsch.",
+        "Neue Übung «Welches Wort ist nicht Züridütsch?»: tippe das Wort an, das in der Zürcher Zeile nicht hingehört.",
+        "Nach einer richtigen Antwort läuft ein Balken in «Weiter», so lang wie der Text; eine Berührung oder «Anhalten» hält ihn an. Nach einer falschen Antwort geht es nie von selbst weiter. In den Einstellungen: «Von selbst weiter» an oder aus.",
+        "Statt zu tippen kannst du Wörter antippen: jede Schreibfrage gibt es auch mit Wortkacheln. Deine Gewohnheit: Wählen, Antippen oder Tippen.",
+        "«Was willst du üben?» auf /practice und auf deiner Seite: nur Wörter, Formen, ein Grammatikthema, eine Situation, einen ganzen Bereich wie die Pflege, oder deine Lücken.",
+        "«Bis es sitzt»: ein Thema üben, bis jede Frage zweimal richtig war, mit Abstand und in schwererer Form; Fehler kommen nach zwei bis vier Fragen zurück.",
+        "«Schwerste zuerst», gemischte Reihenfolge, und was du heute richtig hattest, kommt heute nicht wieder, auch nicht in den Situationen.",
+        "«Was du kannst» (/progress): eine Karte deiner Themen, was sitzt, was fehlt, und was du noch nicht angefangen hast, mit «Üben» und «Bis es sitzt» direkt daneben.",
+        "Zusammen spielen: einen Freund mit einem Link herausfordern, oder eine Live-Runde mit Code, Zeit und Rangliste.",
+        "Die Situationen fragen jetzt in derselben Form wie das Üben.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "feature",
       title: "Wer Zürichdeutsch spricht, kann die Sätze jetzt auch sagen",
       summary:
@@ -86,12 +134,12 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "platform",
-      title: "Der Kurs ist gezählt: 4816 Fragen, 269 Wörter, 53 Situationen",
+      title: "Der Kurs ist gezählt: 4472 Fragen, 269 Wörter, 53 Situationen",
       summary:
         "Was im Kurs steckt, wird jetzt aus dem Material selbst gezählt, an einer Stelle. Bisher zählten drei Seiten je für sich, und niemand sah das Ganze.",
       items: [
-        "4816 Übungsfragen, davon 358 zu Verbformen und 13 zu Artikeln; 53 Situationen mit 1113 Sätzen; 269 Wörter in der Wortliste, 87 davon mit ihren Formen; 21 Grammatikthemen.",
-        "Auf ein Wort der Wortliste kommen 18 Fragen: Die meisten Fragen stammen aus den Sätzen der Situationen. Die Wortliste ist die dünnste Stelle.",
+        "4472 Übungsfragen, davon 254 zu Verbformen und 13 zu Artikeln; 53 Situationen mit 1113 Sätzen; 269 Wörter in der Wortliste, 87 davon mit ihren Formen; 21 Grammatikthemen.",
+        "Auf ein Wort der Wortliste kommen 17 Fragen: Die meisten Fragen stammen aus den Sätzen der Situationen. Die Wortliste ist die dünnste Stelle.",
         "Wer Heidi verwaltet, sieht die Zahlen unter «Inhalt», mit den dünnen Stellen zuerst. «pnpm run inventory» gibt dieselben Zahlen aus.",
       ],
     },
@@ -1159,6 +1207,54 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   en: [
     {
       date: "2026-12-03",
+      tag: "improvement",
+      title: "Every question has to teach something, and «close» is not «wrong»",
+      summary:
+        "Questions you could get right without Zurich German, or whose wrong answer tested nothing, are no longer asked. A form you also hear in Zurich is no longer marked wrong.",
+      items: [
+        "A question is asked only when its right answer shows something about Zurich German; 4472 questions remain.",
+        "A form from another region, such as «goht» for «gaht», is now «Close»: you see where it is from and which form Zurich uses. It counts as hard, not as a mistake.",
+        "A wrong answer says why, with the rule it breaks.",
+        "For «mir» and «si», which have two meanings, a line shows how to tell which one is meant.",
+        "A fault is fixed: «What does «wo» mean here?» read the «wo» in «Ah, wo dänn?» in the wrong meaning.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Plans: Free, Heidi Plus, your own AI key, Organisations",
+      summary:
+        "The plans page did not look like a subscription, and anybody with their own AI key could not find where to enter it. Now four plans stand side by side.",
+      items: [
+        "Heidi Plus monthly or yearly, cancel any time; before paying, one step sums up what you are taking out and asks you to confirm the renewal.",
+        "«Your own AI key»: Heidi runs on your own key from a provider, with no daily limit; the link goes straight to where you enter it in Settings.",
+        "Organisations: contact instead of a price.",
+        "Settings shows «Subscription», when it renews or ends, with «Manage subscription».",
+        "The Heidi Pass stays, as a one-time payment that never renews.",
+        "No price is written in code: until one is set, Plus says «Coming soon».",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Practice, rethought: harder questions, time to read, tap the words, choose what to practise, play together",
+      summary:
+        "The exercises were too easy, repeated themselves and moved on before you could read. Now the wrong options test something, you choose what to practise, and you can challenge other people.",
+      items: [
+        "Wrong options look like the right one: the same line with one Standard German word, a form from another region, or an article the noun never takes. Each says why it is wrong. Forms Zurich speakers really use («hesch», «Wann») are never marked wrong.",
+        "New exercise «Which word is not Zurich German?»: tap the word that does not belong in the Zurich line.",
+        "After a right answer a bar drains inside «Next», as long as the text; a touch or «Hold» stops it. After a wrong answer nothing moves on by itself. Settings: «Move on by itself» on or off.",
+        "Tap the words instead of typing: every typed question also comes as word tiles. Your habit: Choose, Tap or Type.",
+        "«What do you want to practise?» on /practice and your own page: only words, forms, a grammar topic, a situation, a whole area such as care, or your gaps.",
+        "«Nail it»: practise a topic until every question was right twice, spaced and in a harder form; a miss comes back after two to four questions.",
+        "«Hardest first», shuffled order, and what you got right today is not asked again today, in situations either.",
+        "«What you know» (/progress): a map of your topics, what sticks, what is missing and what you have not started, with «Practise» and «Nail it» beside each.",
+        "Play together: challenge a friend with a link, or run a live round with a code, a timer and a leaderboard.",
+        "Situations now ask in the same shape as practice.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "feature",
       title: "Speakers of Zurich German can now say the lines too",
       summary:
@@ -1203,12 +1299,12 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "platform",
-      title: "The course is counted: 4816 questions, 269 words, 53 situations",
+      title: "The course is counted: 4472 questions, 269 words, 53 situations",
       summary:
         "What the course holds is now counted from the material itself, in one place. Until now three pages each counted for themselves, and nobody saw the whole.",
       items: [
-        "4816 practice questions, 358 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
-        "There are 18 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
+        "4472 practice questions, 254 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
+        "There are 17 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
         "Whoever manages Heidi sees the figures under «Content», the thin places first. «pnpm run inventory» prints the same figures.",
       ],
     },

@@ -107,7 +107,7 @@ export function SessionFrame({
               aria-valuemin={0}
               aria-valuemax={progress.total}
               aria-valuenow={progress.done}
-              className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-border-subtle"
+              className="h-1 min-w-10 flex-1 overflow-hidden rounded-full bg-border-subtle"
             >
               <div
                 className="h-full rounded-full bg-fg-primary transition-[width] duration-300 motion-reduce:transition-none"
@@ -117,9 +117,7 @@ export function SessionFrame({
             <span aria-hidden="true" className="shrink-0 font-mono text-caption tabular-nums text-fg-muted">
               {Math.min(progress.n, progress.total)}/{progress.total}
             </span>
-            {progress.note && (
-              <span className="shrink-0 whitespace-nowrap font-mono text-caption tabular-nums text-fg-muted">{progress.note}</span>
-            )}
+            {progress.note && <RepeatNote note={progress.note} />}
           </>
         )}
         {!progress && <div className="flex-1" />}
@@ -149,6 +147,28 @@ export function SessionFrame({
       />
     </div>
     </SessionBack.Provider>
+  );
+}
+
+/**
+ * «+2 Wiederholungen» beside the counter, in the counter's monospace.
+ *
+ * At 320px the whole word took the bar down to a 24px stub between the close
+ * button and the sheet's, and «+12 Wiederholungen» would have pushed the row
+ * past the screen. Below 380px only the number shows, with a «↻» for the
+ * word; the bar keeps 40px. The full sentence is the progress bar's own
+ * label, so nothing is lost to a screen reader (this is hidden from it).
+ */
+function RepeatNote({ note }: { note: string }) {
+  const at = note.indexOf(" ");
+  const head = at === -1 ? note : note.slice(0, at);
+  const tail = at === -1 ? "" : note.slice(at);
+  return (
+    <span aria-hidden="true" data-repeat-note className="shrink-0 whitespace-nowrap font-mono text-caption tabular-nums text-fg-muted">
+      {head}
+      {tail && <span className="max-[379px]:hidden">{tail}</span>}
+      {tail && <span className="min-[380px]:hidden"> ↻</span>}
+    </span>
   );
 }
 

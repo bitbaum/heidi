@@ -1,13 +1,14 @@
 import type { DisplayScene } from "../../situations/display.ts";
 import type { Beat, SceneReviewState } from "../../situations/lines.ts";
 import type { Direction, Reason, Register, Role } from "../../situations/pack.ts";
-import { givesItselfAway, weakVerify } from "../practice/kinds/build.ts";
-import { DISPLAY } from "../../variety/display.ts";
+import { weakVerify } from "../practice/kinds/build.ts";
 import { saysWord } from "../../text/words.ts";
 import { VARIETY } from "../../variety/active.ts";
-import { lookalikePair } from "../../variety/lookalike.ts";
-import { nearMisses } from "./near-miss.ts";
-import type { BuildItem, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
+import { lookalikePair, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
+import { SITUATIONS } from "../../situations/active.ts";
+import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
+import { LENS, askedAlone, claimFair, fairMisses } from "../questions/bank.ts";
+import type { BuildItem, LessonId, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
 
 /**
@@ -56,7 +57,8 @@ export type RunLine = {
  * itself away (`weakVerify`). Asking it would be a tap, not a check, so the
  * line is read and nothing is claimed about it.
  */
-export type ReadOnlyReason = "weak";
+/** `weak`: the pack has no question worth asking. `known`: answered right today (`withKnownRead`). */
+export type ReadOnlyReason = "weak" | "known" | "plain";
 
 /**
  * One PART of a situation: a run of its lines, both ends included, and what
@@ -132,7 +134,8 @@ export function partOf(parts: readonly Part[], line: number): number {
  * means that.
  *
  * Deterministic in the item alone, so a stored run rebuilds the same options.
- * Null when the scene has fewer than two meanings to set beside the right one.
+ * Two or three options: the meaning and one or two near misses. Null when
+ * there is no near miss that turns on an opaque part of the line.
  */
 export type Pick3 = { options: string[]; answer: number };
 
@@ -144,19 +147,24 @@ function hash(text: string): number {
 
 export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | null {
   const truth = item.truth;
-  // First the meanings that are ALMOST right (`near-miss.ts`): the line with
-  // its negation out or its day moved tests the word the meaning turns on.
-  // Then the item's own wrong meaning, then other lines of the scene.
-  const wrong: string[] = nearMisses(truth, item.id, DISPLAY.bridgeTag).filter((made) => !lines.some((l) => l.bridge.trim() === made.trim()));
-  if (!item.correct && wrong.length < 2 && !wrong.includes(item.meaning)) wrong.push(item.meaning);
-  const others = lines
-    .filter((l) => l.direction === "hear" && l.bridge.trim() !== truth.trim() && !givesItselfAway(truth, l.bridge))
-    .map((l) => l.bridge)
-    .sort((a, b) => hash(`${item.id}:${a}`) - hash(`${item.id}:${b}`));
-  for (const other of others) if (wrong.length < 2 && !wrong.includes(other)) wrong.push(other);
-  if (wrong.length < 2) return null;
+  // THE STANDARD (`questions/standard.ts`). A line read off its German is
+  // not asked for its meaning: «Chasch mer schnäll hälfe?» beside «Kannst du
+  // mir kurz helfen?» tests nothing (owner's phone, 2026-12-03).
+  if (transparent(item.said, truth, LENS)) return null;
+  // Only meanings that are ALMOST right (`near-miss.ts`), and only where what
+  // they change is a part of the line no German word gives away
+  // (`turnsOnOpaque`): «nöd» taken out tests «nöd»; «Friitig» made «Samstag»
+  // tests nothing. Never another line of the scene: an unrelated meaning is
+  // filler, rejected on sight.
+  const wrong: string[] = fairMisses(item).filter((made) => !lines.some((l) => l.bridge.trim() === made.trim()));
+  if (!item.correct && wrong.length < 2 && !wrong.includes(item.meaning) && claimFair(item)) wrong.push(item.meaning);
+  // One fair near miss is a fair choice of two; filler to make it three is
+  // not (2026-12-03: a line whose opaque word only one miss could turn on
+  // was otherwise not asked at all).
+  if (wrong.length < 1) return null;
   const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
-  return { options, answer: options.indexOf(truth) };
+  const pick = { options, answer: options.indexOf(truth) };
+  return failures({ prompt: item.said, ...pick }).length === 0 ? pick : null;
 }
 
 /**
@@ -177,7 +185,56 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
  * ONE LEDGER STILL: like `pickOf`, the answer is recorded against the line's
  * own question. It is asked a different way, not a different thing.
  */
-export type WordAsk = { word: string; options: string[]; answer: number; optionsIn: "bridge" | "target" | "plain" | "reader"; means: string };
+export type WordAsk = {
+  word: string;
+  options: string[];
+  answer: number;
+  optionsIn: "bridge" | "target" | "plain" | "reader";
+  means: string;
+  /**
+   * What the feedback teaches, beside the line's German (the standard's
+   * fourth rule): the word's rule in one line — the lesson its meaning
+   * question carries — and other course lines with the same word. For a
+   * homograph, `also` is a line where it means the same and `otherwise` one
+   * where it means the other thing.
+   */
+  lesson?: { id: LessonId; slots: Readonly<Record<string, string>> };
+  also?: readonly CourseLine[];
+  otherwise?: readonly CourseLine[];
+  /**
+   * A homograph in a line where it has its OTHER sense («Mir isch chalt»:
+   * «mir» is «mir»): the same options, the other answer. Asked only as a
+   * run's transfer (`planRun`), after the taught sense was asked on an
+   * earlier line — so the learner has to read the line, not remember the
+   * last answer (owner, 2026-12-03).
+   */
+  contrast?: true;
+};
+
+/** Every line of the course, for the feedback's other examples. */
+let courseLines: CourseLine[] | undefined;
+function allCourseLines(): CourseLine[] {
+  courseLines ??= SITUATIONS.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases.map((p) => ({ target: p.target, bridge: p.bridge }))));
+  return courseLines;
+}
+
+/** The feedback of a word asked in a line: its lesson and the other lines (`otherLines`). */
+function teachingOf(line: RunLine, item: QuestionItem, contrast = false): Pick<WordAsk, "lesson" | "also" | "otherwise"> {
+  const word = item.source.kind === "word" ? item.source.word : (item.focus ?? "");
+  const key = word.toLowerCase();
+  const other = VARIETY.homographOther?.[key];
+  const cues = VARIETY.homographs?.[key];
+  // In a contrast line the senses swap: «also» is the other sense's lines.
+  const senses = other && cues ? (contrast ? { cues: other.cues, otherCues: cues } : { cues, otherCues: other.cues }) : {};
+  const found = otherLines(word, allCourseLines(), { not: line.target, ...senses });
+  const slots = item.slots ?? {};
+  const rule = ruleOf({ id: item.lesson, slots: contrast ? { ...slots, means: slots.trap ?? "", trap: slots.means ?? "" } : slots });
+  return {
+    ...(rule ? { lesson: rule } : {}),
+    ...(found.same.length > 0 ? { also: found.same } : {}),
+    ...(found.other.length > 0 ? { otherwise: found.other } : {}),
+  };
+}
 
 /** How alike two words are, 0 to 1: «scho» and «schon» are nearly one word, «gäll» and «nicht wahr» are not. */
 function alike(a: string, b: string): number {
@@ -204,38 +261,44 @@ export const WORDS_PER_LINE = 3;
 
 /**
  * The words of a line worth asking about, the least German-looking first:
- * «gäll» before «nöd» before nothing at all for «scho».
+ * «gäll» before «nöd» before nothing at all for «scho». A homograph only
+ * where the line's German shows the meaning it is taught with
+ * (`showsMeaning`).
  */
-/**
- * Whether the line's German shows the meaning a homograph is taught with: one
- * of the pack's cues for it, as a whole word (or, for a cue with a comma, as
- * written).
- */
-function shows(bridge: string, cues: readonly string[]): boolean {
-  const german = ` ${bridge.toLowerCase()} `;
-  return cues.some((cue) => (cue.includes(",") ? german.includes(cue) : new RegExp(`(?<![\\p{L}])${cue}(?![\\p{L}])`, "u").test(german)));
-}
-
 function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
   const out: (WordAsk & { like: number })[] = [];
+  const contrasts: WordAsk[] = [];
   const homographs = VARIETY.homographs ?? {};
   for (const item of words) {
     if (item.source.kind !== "word" || !saysWord(line.target, item.source.word)) continue;
     const means = item.options[item.answer];
     if (means === undefined) continue;
+    // The other sense, proven by the line's German: a contrast ask (`WordAsk.contrast`).
+    const other = VARIETY.homographOther?.[item.source.word.toLowerCase()];
+    const taught = homographs[item.source.word.toLowerCase()];
+    if (other && taught && provesMeaning(line.bridge, other.cues, taught)) {
+      const at = item.options.findIndex((option) => option.toLowerCase() === other.means.toLowerCase());
+      if (at >= 0 && item.lesson !== "homograph" && item.slots?.trap) {
+        contrasts.push({ word: item.source.word, options: [...item.options], answer: at, optionsIn: item.optionsIn as WordAsk["optionsIn"], means: item.options[at]!, contrast: true, ...teachingOf(line, item, true) });
+      }
+      continue;
+    }
     // A word spelled like another is asked only where the line's German shows
     // the meaning taught (`VarietyPack.homographs`): «Si hät…» is "sie hat",
     // not "sein".
     const cues = homographs[item.source.word.toLowerCase()];
-    if (cues && !shows(line.bridge, cues)) continue;
+    if (cues && !provesMeaning(line.bridge, cues, VARIETY.homographOther?.[item.source.word.toLowerCase()]?.cues)) continue;
     const like = alike(item.source.word, means);
     if (like >= COGNATE) continue;
-    out.push({ word: item.source.word, options: [...item.options], answer: item.answer, optionsIn: item.optionsIn as WordAsk["optionsIn"], means, like });
+    out.push({ word: item.source.word, options: [...item.options], answer: item.answer, optionsIn: item.optionsIn as WordAsk["optionsIn"], means, like, ...teachingOf(line, item) });
   }
-  return out
-    .sort((a, b) => a.like - b.like || a.word.localeCompare(b.word))
-    .slice(0, WORDS_PER_LINE)
-    .map((ask): WordAsk => ({ word: ask.word, options: ask.options, answer: ask.answer, optionsIn: ask.optionsIn, means: ask.means }));
+  return [
+    ...out
+      .sort((a, b) => a.like - b.like || a.word.localeCompare(b.word))
+      .slice(0, WORDS_PER_LINE)
+      .map(({ like: _like, ...ask }): WordAsk => (void _like, ask)),
+    ...contrasts,
+  ];
 }
 
 /**
@@ -259,18 +322,43 @@ export type Which = {
    * that is not the variety's, the word that is, and where the pack places
    * the wrong one. This is the explanation, and it is the pack's own rule.
    */
-  notes: { wrong: string; right: string; kind: "standard" | "dialect"; origin?: string }[];
+  notes: LookalikeNote[];
 };
 
+/**
+ * Every word the course writes in the variety: the situations' lines and the
+ * vocabulary with its forms and examples. A standard word in here is one the
+ * course itself puts in a Zurich line, so it is never a certainly-wrong one
+ * (`LookalikeContext`).
+ */
+let written: Set<string> | undefined;
+export function courseWritten(): ReadonlySet<string> {
+  written ??= writtenWords([
+    ...SITUATIONS.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases.map((phrase) => phrase.target))),
+    ...(VARIETY.vocabulary ?? []).flatMap((entry) => [entry.target, ...(entry.forms ?? []).map((f) => f.target), ...(entry.example ? [entry.example.target] : [])]),
+  ]);
+  return written;
+}
+
+function notesOf(pair: readonly Lookalike[]): Which["notes"] {
+  const swiss = new Set(VARIETY.swissOrigins ?? []);
+  return pair.map((made) => ({
+    wrong: made.to,
+    right: made.from,
+    kind: made.kind,
+    ...(made.origin ? { origin: made.origin } : {}),
+    ...(made.noun ? { noun: made.noun } : {}),
+    // Swiss German of another region: close, not wrong (`lookalikeVerdict`).
+    ...(made.kind === "dialect" && made.origin && swiss.has(made.origin) ? { close: true as const } : {}),
+  }));
+}
+
 function whichOf(line: RunLine, key: string): Which | undefined {
-  const pair = lookalikePair(line.target, VARIETY, key);
+  const pair = lookalikePair(line.target, VARIETY, key, { written: courseWritten() });
   if (!pair) return undefined;
   const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
-  return {
-    options,
-    answer: options.indexOf(line.target),
-    notes: pair.map((made) => ({ wrong: made.to, right: made.from, kind: made.kind, ...(made.origin ? { origin: made.origin } : {}) })),
-  };
+  const which: Which = { options, answer: options.indexOf(line.target), notes: notesOf(pair) };
+  return failures({ prompt: line.bridge, options, answer: which.answer }).length === 0 ? which : undefined;
 }
 
 /**
@@ -288,16 +376,44 @@ function whichOf(line: RunLine, key: string): Which | undefined {
  * writes them. Two lines with the same German cannot both be offered, and a
  * scene with fewer than three different heard lines has no such question.
  */
-function backOf(line: RunLine, lines: readonly RunLine[], key: string): Which | undefined {
-  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  const others = lines
-    .filter((l) => l.direction === "hear" && l.index !== line.index && !same(l.bridge, line.bridge) && !same(l.target, line.target))
-    .filter((l, i, all) => all.findIndex((x) => same(x.target, l.target)) === i)
-    .sort((a, b) => hash(`${key}:${a.index}`) - hash(`${key}:${b.index}`))
-    .slice(0, 2);
-  if (others.length < 2) return undefined;
-  const options = [line.target, ...others.map((l) => l.target)].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
-  return { options, answer: options.indexOf(line.target), notes: [], ask: "back" };
+function backOf(line: RunLine, key: string): Which | undefined {
+  // The line among two of its look-alikes, where it has them: only knowing
+  // the Zurich words tells them apart. Drawn on another key than «which one»,
+  // so the two ways of asking do not offer the same pair.
+  const pair = lookalikePair(line.target, VARIETY, `back:${key}`, { written: courseWritten() });
+  if (!pair) return undefined;
+  // Only the line among versions of itself (the standard's second rule):
+  // two OTHER lines of the scene beside it were filler, told apart by any
+  // word of German. A line without look-alikes is asked another way.
+  const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
+  const back: Which = { options, answer: options.indexOf(line.target), notes: notesOf(pair), ask: "back" };
+  return failures({ prompt: line.bridge, options, answer: back.answer }).length === 0 ? back : undefined;
+}
+
+/**
+ * One heard line and every way the run may ask it. `items` are the ledger
+ * (the answer is recorded against them, whichever way it is asked); the
+ * rest are the ways, each already held to the standard
+ * (`questions/standard.ts`). `claim: false` — the line is read off its
+ * German, so its «Stimmt das?» is never shown as a claim: it would be
+ * checked against the German, not the Zurich German.
+ */
+export type FollowEntry = {
+  line: number;
+  items: readonly FollowItem[];
+  words?: readonly WordAsk[];
+  which?: Which;
+  back?: Which;
+  /** «Was isch gmeint?» with near-miss meanings (`pickOf`), when the standard allows one. */
+  pick?: Pick3;
+  claim?: false;
+};
+
+/** Whether an entry still has a way to be asked. */
+function askable(entry: FollowEntry): boolean {
+  const authored = entry.items.some((item) => item.kind !== "verify");
+  const check = entry.items.some((item) => item.kind === "verify");
+  return authored || (check && ((entry.words?.length ?? 0) > 0 || !!entry.which || !!entry.back || !!entry.pick || entry.claim !== false));
 }
 
 export type RunScene = {
@@ -313,7 +429,7 @@ export type RunScene = {
    * Per heard line that can be asked about: its questions, authored ones
    * first, and the one word of the line worth asking about (`WordAsk`).
    */
-  follow: readonly { line: number; items: readonly FollowItem[]; words?: readonly WordAsk[]; which?: Which; back?: Which }[];
+  follow: readonly FollowEntry[];
   /** The heard lines with no question worth asking. */
   readOnly: readonly { line: number; why: ReadOnlyReason }[];
   /** One tap-to-build per `say` line of three to nine words. */
@@ -353,8 +469,9 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
   const about = (line: number) => own.filter((item) => lineOf(item, scene.id) === line);
 
   // The pack's own meaning question for each word (`meaning:<word>`).
-  const wordQuestions = items.filter((item): item is QuestionItem => item.kind === "meaning" && item.source.kind === "word");
-  const follow: { line: number; items: FollowItem[]; words?: readonly WordAsk[]; which?: Which; back?: Which }[] = [];
+  // Only those asked from the variety: a word asked from German (a cognate) has Zurich options.
+  const wordQuestions = items.filter((item): item is QuestionItem => item.kind === "meaning" && item.optionsIn === "bridge" && item.source.kind === "word");
+  const follow: FollowEntry[] = [];
   const readOnly: { line: number; why: ReadOnlyReason }[] = [];
   for (const line of lines) {
     if (line.direction !== "hear") continue;
@@ -367,9 +484,20 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     const questions: FollowItem[] = [...authored, ...checks];
     const words = checks.length > 0 ? wordAsksOf(line, wordQuestions) : [];
     const which = checks.length > 0 ? whichOf(line, `${scene.id}:${line.index}`) : undefined;
-    const back = checks.length > 0 ? backOf(line, lines, `${scene.id}:${line.index}`) : undefined;
-    if (questions.length > 0) follow.push({ line: line.index, items: questions, ...(words.length > 0 ? { words } : {}), ...(which ? { which } : {}), ...(back ? { back } : {}) });
-    else readOnly.push({ line: line.index, why: "weak" });
+    const back = checks.length > 0 ? backOf(line, `${scene.id}:${line.index}`) : undefined;
+    const pick = checks[0] ? pickOf(lines, checks[0]) : null;
+    const noClaim = !checks[0] || !askedAlone(checks[0]);
+    const entry: FollowEntry = {
+      line: line.index,
+      items: questions,
+      ...(words.length > 0 ? { words } : {}),
+      ...(which ? { which } : {}),
+      ...(back ? { back } : {}),
+      ...(pick ? { pick } : {}),
+      ...(noClaim ? { claim: false as const } : {}),
+    };
+    if (questions.length > 0 && askable(entry)) follow.push(entry);
+    else readOnly.push({ line: line.index, why: questions.length > 0 ? "plain" : "weak" });
   }
 
   return {
@@ -417,4 +545,95 @@ export function outlineOf(scene: RunScene): SceneOutline {
     askable: scene.follow.map(({ line, items }) => ({ line, ids: items.map((item) => item.id) })),
     parts: scene.parts,
   };
+}
+
+/** The run's ways of asking, as the audit and the balancer group them. */
+export type RunAskKind = "word" | "pick" | "which" | "back";
+
+/** Each way a run may ask a line, as a choice the solvers can try. */
+export function runAsks(scene: RunScene): { kind: RunAskKind; line: number; word?: string; q: Choice }[] {
+  const out: { kind: RunAskKind; line: number; word?: string; q: Choice }[] = [];
+  for (const entry of scene.follow) {
+    const line = scene.lines[entry.line]!;
+    for (const w of entry.words ?? []) out.push({ kind: "word", line: entry.line, word: w.word, q: { prompt: w.word, options: w.options, answer: w.answer, word: w.word } });
+    if (entry.pick) out.push({ kind: "pick", line: entry.line, q: { prompt: line.target, ...entry.pick } });
+    if (entry.which) out.push({ kind: "which", line: entry.line, q: { prompt: line.bridge, options: entry.which.options, answer: entry.which.answer } });
+    if (entry.back) out.push({ kind: "back", line: entry.line, q: { prompt: line.bridge, options: entry.back.options, answer: entry.back.answer } });
+  }
+  return out;
+}
+
+/**
+ * Every scene's ways of asking, held to the standard TOGETHER: kind by kind
+ * across all the scenes, the asks a solver wins most clearly are dropped
+ * until none beats chance by more than the aim (`balance`). A line left with
+ * no way to be asked is shown to be read. Deterministic.
+ */
+export function standardRuns(given: readonly RunScene[]): RunScene[] {
+  // A contrast ask (`WordAsk.contrast`) is only ever a transfer: kept where an
+  // earlier line of the same part asks the word in its taught sense, and not
+  // left to take a place in the balance it will never be asked in.
+  const scenes = given.map((scene) => ({
+    ...scene,
+    follow: scene.follow.map((entry): FollowEntry => {
+      if (!entry.words?.some((w) => w.contrast)) return entry;
+      const part = scene.parts.find((p) => entry.line >= p.from && entry.line <= p.to);
+      const taughtBefore = (word: string) =>
+        scene.follow.some((f) => f.line < entry.line && (!part || f.line >= part.from) && (f.words ?? []).some((w) => w.word === word && !w.contrast));
+      const words = entry.words.filter((w) => !w.contrast || taughtBefore(w.word));
+      const { words: _words, ...rest } = entry;
+      void _words;
+      return words.length > 0 ? { ...rest, words } : rest;
+    }),
+  }));
+  const all =scenes.flatMap((scene, s) => runAsks(scene).map((ask) => ({ ...ask, s })));
+  const kept = new Set<string>();
+  const keyOf = (s: number, kind: RunAskKind, line: number, word?: string) => `${s}:${kind}:${line}:${word ?? ""}`;
+  // The ways each line is asked, by kind: a line's last way is dropped last (`balance`).
+  const lineKey = (a: { s: number; line: number }) => `${a.s}:${a.line}`;
+  const kinds = ["word", "pick", "which", "back"] as const;
+  const counts = new Map<string, number>();
+  for (const a of all) counts.set(`${a.kind}|${lineKey(a)}`, (counts.get(`${a.kind}|${lineKey(a)}`) ?? 0) + 1);
+  const count = (kind: RunAskKind, key: string) => counts.get(`${kind}|${key}`) ?? 0;
+  const settled = new Map<string, number>();
+  kinds.forEach((kind, k) => {
+    const elsewhere = (key: string) => (settled.get(key) ?? 0) + kinds.slice(k + 1).reduce((n, later) => n + count(later, key), 0);
+    for (const ask of balance(all.filter((a) => a.kind === kind), (a) => scoredOf(a.q), BALANCE_AIM, { group: lineKey, elsewhere })) {
+      kept.add(keyOf(ask.s, ask.kind, ask.line, ask.word));
+      settled.set(lineKey(ask), (settled.get(lineKey(ask)) ?? 0) + 1);
+    }
+  });
+  return scenes.map((scene, s) => {
+    const follow: FollowEntry[] = [];
+    const readOnly = [...scene.readOnly];
+    for (const entry of scene.follow) {
+      const words = (entry.words ?? []).filter((w) => kept.has(keyOf(s, "word", entry.line, w.word)));
+      const next: FollowEntry = {
+        line: entry.line,
+        items: entry.items,
+        ...(entry.claim === false ? { claim: false as const } : {}),
+        ...(words.length > 0 ? { words } : {}),
+        ...(entry.which && kept.has(keyOf(s, "which", entry.line)) ? { which: entry.which } : {}),
+        ...(entry.back && kept.has(keyOf(s, "back", entry.line)) ? { back: entry.back } : {}),
+        ...(entry.pick && kept.has(keyOf(s, "pick", entry.line)) ? { pick: entry.pick } : {}),
+      };
+      if (askable(next)) follow.push(next);
+      else readOnly.push({ line: entry.line, why: "plain" });
+    }
+    // Claims level within a part: where a line can only be asked as a
+    // «Stimmt das?», a third claim of the same kind with none of the other
+    // teaches "always true" (or false). Past two, such a line is read: its
+    // one question tests too little here (`weak`).
+    const only = (e: FollowEntry) => !e.words && !e.which && !e.back && !e.pick && e.claim !== false && !e.items.some((i) => i.kind !== "verify");
+    const truth = (e: FollowEntry) => e.items.some((i) => i.kind === "verify" && i.correct);
+    const dropped = new Set<number>();
+    for (const range of scene.parts) {
+      const claims = follow.filter((e) => e.line >= range.from && e.line <= range.to && only(e));
+      if (claims.length < 3 || new Set(claims.map(truth)).size > 1) continue;
+      for (const e of claims.slice(2)) dropped.add(e.line);
+    }
+    for (const line of dropped) readOnly.push({ line, why: "weak" });
+    readOnly.sort((a, b) => a.line - b.line);
+    return { ...scene, follow: follow.filter((e) => !dropped.has(e.line)), readOnly };
+  });
 }

@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CATALOG, sittingPool } from "@/lib/domain/practice/pool";
 import { DRILL_SKILLS, itemsInScope, parseScope } from "@/lib/domain/practice/scope";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import { ASKED_ITEMS } from "@/lib/domain/practice/published";
 import { SessionLink } from "../_components/session/links";
 import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
 import { sittingQuery } from "@/lib/domain/practice/sitting";
@@ -25,10 +25,13 @@ import { StreakLine } from "../_components/practice/streak-card";
 import { WarmupInvite } from "../_components/warmup/warmup-invite";
 import { SituationList } from "../_components/situations/situation-list";
 import { situationKit } from "../_components/situations/situation-kit";
+import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { PRACTICE_PHOTOS } from "@/lib/config/photos";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
+import { PracticeBuilder } from "../_components/practice/practice-builder";
+import { builderTargets } from "../_components/practice/builder-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -42,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * THE ITEMS ARE GENERATED ON THE SERVER and handed to the client component as
  * data. The pack is large and full of prose — every rule's reason, every
  * grammar topic's explanation — and none of it is needed to ask eight
- * questions. `PACK_ITEMS` is the projection that sends the questions and
+ * questions. `ASKED_ITEMS` is the projection that sends the questions and
  * leaves the book behind; this page never sees the pack, which is what
  * `display.test.ts` enforces and why it is a separate module.
  *
@@ -154,6 +157,13 @@ export default async function PracticePage({
     <Shell>
       <div className="pb-2">
         <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
+          {/* «Was willst du üben?»: words, a topic, a situation, an area or
+              the weak spots — a quick round, until it sticks, or a test. */}
+          {scope.kind === "all" && (
+            <div id="builder" className="scroll-mt-anchor border-b border-border-subtle pb-10">
+              <PracticeBuilder t={t.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "practice")} />
+            </div>
+          )}
           {scope.kind !== "all" ? (
             <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
               {t.scopeAll}
@@ -168,6 +178,7 @@ export default async function PracticePage({
             mode={mode}
             flow={flow}
             scope={scope}
+            quick={scope.kind === "all"}
             t={t}
             locale={locale}
             available={{
@@ -184,6 +195,19 @@ export default async function PracticePage({
 
         {/* How far through the course, from the learner's own answers. */}
         {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={CATALOG} className="mb-8" />}
+
+        {/* What you know and what you do not, on one map (`/progress`). */}
+        {scope.kind === "all" && (
+          <Link href={href(locale, "progress")} className="group mb-8 flex min-h-16 min-w-0 items-center gap-3 border-y border-border-subtle py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block font-heading text-base font-semibold leading-snug tracking-display text-fg-primary">{dict.knowledge.practiceLink.title}</span>
+              <span className="block text-sm text-fg-secondary">{dict.knowledge.practiceLink.body}</span>
+            </span>
+            <span aria-hidden="true" className="shrink-0 text-fg-muted group-hover:text-fg-primary">
+              →
+            </span>
+          </Link>
+        )}
 
         {/* Asked once, after the start and never in front of it: which
             language meanings are shown in. Renders nothing in an interface
@@ -213,6 +237,9 @@ export default async function PracticePage({
             everybody, every time, to say something read once. */}
         <p className="mb-8 max-w-measure text-sm leading-relaxed text-fg-muted">{t.note}</p>
 
+        {/* Practising together: a challenge, or a live round (`/play`). */}
+        <PlayTogether t={dict.play} locale={locale} subject={scope.kind === "scene" ? `scene:${scope.id}` : undefined} />
+
         {/* Only on the unscoped page: inside a scoped sitting the learner has
             already said what they want to work on, and offering them three
             other things is the product arguing with them. */}
@@ -234,7 +261,7 @@ export default async function PracticePage({
                     className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
                   >
                     {dict.progressBy.skills[id]}
-                    <span className="tabular-nums text-fg-muted">{itemsInScope(PACK_ITEMS, { kind: "skill", id }).length}</span>
+                    <span className="tabular-nums text-fg-muted">{itemsInScope(ASKED_ITEMS, { kind: "skill", id }).length}</span>
                   </SessionLink>
                 </li>
               ))}

@@ -65,6 +65,7 @@ export function statsView(own: Stats | null, others: OtherDevices | null): Stats
 export const readModelView = () => modelView(modelStore.read(), othersStore.read());
 export const readHistoryView = () => historyView(historyStore.read(), othersStore.read());
 export const readMemoryView = () => memoryView(memoryStore.read(), othersStore.read());
+export const readStatsView = () => statsView(statsStore.read(), othersStore.read());
 
 // Memoised on the two cached references, so a view is one object per change
 // of either store — a fresh object every render would re-render forever.

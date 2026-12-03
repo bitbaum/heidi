@@ -1,40 +1,62 @@
-import { cardConfig } from "../../../../../lib/config/payments.ts";
+import { cardConfig, plusConfig } from "../../../../../lib/config/payments.ts";
 import { dbConfigured } from "../../../../../lib/db/index.ts";
+import { billingFor, handleSubscriptionEvent } from "../../../../../lib/pay/plus.ts";
 import { cardProviderFor, settle } from "../../../../../lib/pay/service.ts";
 
 export const dynamic = "force-dynamic";
 
 /**
- * POST: Stripe's `checkout.session.completed` (and
- * `checkout.session.async_payment_succeeded`), for the endpoint registered in
- * the Stripe account that is paid.
+ * POST: every Stripe event for the endpoint registered in the Stripe account
+ * that is paid. One endpoint, one `whsec_…` secret, two kinds of sale:
+ *
+ * - HEIDI PLUS, the subscription: `checkout.session.completed` in
+ *   subscription mode, `invoice.paid`, `invoice.payment_failed` and
+ *   `customer.subscription.created`/`.updated`/`.deleted`
+ *   (https://docs.stripe.com/billing/subscriptions/webhooks). paykit's
+ *   `stripeBilling` verifies and reads them; `handleSubscriptionEvent` keeps
+ *   the record and moves the pass, idempotent by Stripe's event id.
+ * - THE ONE-TIME PASS in francs: `checkout.session.completed` and
+ *   `checkout.session.async_payment_succeeded` in payment mode, settled as
+ *   before.
  *
  * Its own path, beside OrangeCat's at `/api/pay/webhook`: each provider signs
- * with its own secret and its own header, and a request has to be checked
- * against exactly one of them.
+ * with its own secret and its own header.
  *
  * The body is read as text and handed over untouched: the signature is over
  * the bytes, and a parsed-and-reserialised body no longer matches it.
  *
  * What it answers:
- *   503  paying in francs is not switched on here, or there is no webhook secret
+ *   503  neither Plus nor the franc pass is switched on here, or there is no webhook secret
  *   400  not authentic (and no reason given)
- *   200  authentic: settled, already settled, an event about something else,
- *        or a session that is not one of Heidi's checkouts. Answering those
- *        with an error would make Stripe retry them for days.
+ *   200  authentic: handled, already handled, an event about something else,
+ *        or one that is not Heidi's. Answering those with an error would make
+ *        Stripe retry them for days.
  */
 export async function POST(request: Request) {
-  const config = cardConfig();
-  if (!config || !config.webhookSecret || !dbConfigured()) {
+  const plus = plusConfig();
+  const card = cardConfig();
+  const secret = plus?.webhookSecret ?? card?.webhookSecret ?? null;
+  if (!secret || !dbConfigured() || (!plus && !card)) {
     return Response.json({ error: "Payments are not switched on." }, { status: 503 });
   }
 
   const raw = await request.text();
-  const verdict = cardProviderFor(config).verifyWebhook(raw, request.headers);
+
+  if (plus) {
+    const verdict = billingFor(plus).verifyWebhook(raw, request.headers);
+    if (!verdict.ok) return Response.json({ error: "Bad signature." }, { status: 400 });
+    if (verdict.event) {
+      const outcome = await handleSubscriptionEvent(verdict.event, plus);
+      return Response.json({ received: true, outcome });
+    }
+  }
+
+  if (!card || !card.webhookSecret) return Response.json({ received: true, outcome: "ignored" });
+  const verdict = cardProviderFor(card).verifyWebhook(raw, request.headers);
   if (!verdict.ok) return Response.json({ error: "Bad signature." }, { status: 400 });
   if (!verdict.event) return Response.json({ received: true, outcome: "ignored" });
 
-  const result = await settle(verdict.event, config.plans);
+  const result = await settle(verdict.event, card.plans);
   if (result.outcome === "underpaid" || result.outcome === "wrong-product" || result.outcome === "unknown-plan") {
     console.warn(`[pay] settlement not granted: ${result.outcome} (${verdict.event.externalId})`);
   }
