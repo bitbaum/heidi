@@ -2104,6 +2104,14 @@ answers (`lib/domain/teams/overview.ts`). Without an account, nothing about
 what a person cannot understand leaves their browser; with one, it is kept
 under that account and nowhere else, and one tap takes it back.
 
+**Built: drills.** A sitting can be on one kind of question alone: every verb
+form, every article or every sound rule, whichever word or situation it comes
+from (`Scope` kind `skill`, `lib/domain/practice/scope.ts`). Only the narrow
+skills are drills; "saying it yourself" is a third of the course and would be
+the mixed sitting under another name. The practice page offers the three, the
+focus panel puts one first when that kind keeps going wrong, and Heidi's
+review proposes it ahead of single topics.
+
 **Built: the course, counted.** `lib/domain/inventory/inventory.ts` counts
 what the course holds from the packs and the practice pool themselves:
 questions by kind, by what they test, by where they come from and by distance

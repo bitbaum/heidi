@@ -42,6 +42,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "Eine Sache am Stück üben: Verbformen, Artikel, Lautregeln",
+      summary:
+        "Gang, gaasch, gaht, gönd: Solche Formen sitzen erst, wenn sie hintereinander kommen. Eine Runde kann jetzt nur eine Art Frage stellen, quer durch alle Verben und Situationen.",
+      items: [
+        "Auf der Übungsseite stehen drei solche Runden mit der Zahl ihrer Fragen: nur Verbformen, nur Artikel, nur die Lautregeln.",
+        "Geht dir eine dieser Arten immer wieder daneben, steht sie in «Daran hängst du gerade» an erster Stelle.",
+        "Heidis Rückblick schlägt die Runde vor, sobald du mindestens acht solche Fragen beantwortet und drei von zehn verfehlt hast, vor den einzelnen Themen.",
+        "Alle Formen eines einzelnen Verbs übst du wie bisher von seiner Wortseite aus: «Nur dieses Wort üben».",
+        "Heidis Rückblick schreibt kein ß mehr.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "platform",
       title: "Der Kurs ist gezählt: 4816 Fragen, 269 Wörter, 53 Situationen",
       summary:
@@ -1114,6 +1128,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Drill one thing: verb forms, articles, sound rules",
+      summary:
+        "Gang, gaasch, gaht, gönd: forms like these hold only once they come one after another. A sitting can now ask one kind of question alone, across every verb and situation.",
+      items: [
+        "The practice page lists three such sittings with their number of questions: only verb forms, only articles, only the sound rules.",
+        "When one of these kinds keeps going wrong, it comes first under «What is catching you out».",
+        "Heidi's review proposes the sitting once you answered at least eight such questions and missed three in ten, ahead of single topics.",
+        "All forms of one verb are practised from its word page, as before: «Practise just this word».",
+        "Heidi's review no longer writes an ß.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "platform",

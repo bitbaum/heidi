@@ -1984,6 +1984,7 @@ export const it: Dictionary = {
     testAgain: "Un’altra prova",
     focusTitle: "Dove ti blocchi",
     focusLead: "Questo ti torna sbagliato di continuo. Un tocco esercita solo quello.",
+    drills: { title: "Esercitare una cosa sola", lead: "Solo le forme dei verbi, solo gli articoli o solo le regole dei suoni, una domanda dopo l’altra, finché lo schema resta." },
     scopedTo: "Solo: {what}",
     scopeAll: "Esercitarsi su tutto",
     scopeEmpty:
