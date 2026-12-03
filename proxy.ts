@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, LOCALES, isLocale, negotiate } from "./lib/i18n/locales";
+import { mainAddressFor } from "./lib/config/site";
 
 /**
  * Every page lives under a locale segment, so a bare path has to pick one.
@@ -44,7 +45,15 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+
+  // One host serves pages (`mainAddressFor`): a page opened on the other known
+  // host goes to the same page on the main one, so a session and a sign-in
+  // live in one place. The host is the one the visitor typed, which Caddy
+  // passes on. 307: the main host changes when the site address does.
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const main = mainAddressFor(host, `${pathname}${search}`);
+  if (main) return NextResponse.redirect(main, 307);
 
   const first = pathname.split("/")[1] ?? "";
   if (isLocale(first)) {
