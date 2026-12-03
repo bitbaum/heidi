@@ -21,6 +21,8 @@ import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
 import { tailorToKnown } from "@/lib/domain/practice/known";
+import { needOf } from "@/lib/domain/practice/needs";
+import { SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { profileStore } from "../profile/profile-store";
 
@@ -89,6 +91,8 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
         memory: readMemoryView(),
         items: [...pool.pack, ...own],
         beyond: mine && scope.kind !== "all" ? pool.beyond : [],
+        // On the learner's own situations, every reason they gave gets its turn (`needs.ts`).
+        ...(mine ? { needOf: needOf(profileStore.read()?.reasons ?? [], SCENES) } : {}),
         // Empty in a scoped sitting, so the due-words-first rule has nothing
         // to promote. Passing the full list while withholding the items would
         // make the plan reserve places for questions that do not exist.
