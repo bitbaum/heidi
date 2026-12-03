@@ -206,9 +206,16 @@ export function readFacts(body: unknown, known: { topic: (id: string) => boolean
 /**
  * What the model is asked. Counts, the names of topics and situations, and
  * the closed list. `language` is the name of the language the reading is
- * written in.
+ * written in, `course` the name of the variety the course teaches: the
+ * pack's, never written here (`lib/variety/leak.test.ts`).
  */
-export function reviewPrompt(facts: ReviewFacts, proposals: readonly Proposal[], names: { topic: (id: string) => string; scene: (id: string) => string; skill: (id: string) => string }, language: string): string {
+export function reviewPrompt(
+  facts: ReviewFacts,
+  proposals: readonly Proposal[],
+  names: { topic: (id: string) => string; scene: (id: string) => string; skill: (id: string) => string },
+  language: string,
+  course: string,
+): string {
   const line = (label: string, c: { asked: number; missed: number }) => `${label}: missed ${c.missed} of ${c.asked}`;
   const describe = (p: Proposal): string => {
     switch (p.kind) {
@@ -225,7 +232,7 @@ export function reviewPrompt(facts: ReviewFacts, proposals: readonly Proposal[],
     }
   };
   return [
-    "You are looking at one learner's practice record in a course for understanding Zurich German. The learner asked for this review.",
+    `You are looking at one learner's practice record in a course for understanding ${course}. The learner asked for this review.`,
     "",
     `Answers so far: ${facts.answers}, of which missed: ${facts.missed}. Questions due again now: ${facts.due}.`,
     "By what the questions test:",
@@ -235,7 +242,7 @@ export function reviewPrompt(facts: ReviewFacts, proposals: readonly Proposal[],
     ...proposals.map((p) => `- ${describe(p)}`),
     "",
     `Write in ${language}, addressing the learner informally and directly. Two or three short sentences, at most 60 words: what the record shows and what to do first, and why that first.`,
-    "Say only what the numbers above show. No level, no grade, no percentage, no praise, no greeting. Do not quote or invent any Zurich German word or sentence. Name a topic or situation exactly as it is written above.",
+    "Say only what the numbers above show. No level, no grade, no percentage, no praise, no greeting. Do not quote or invent any word or sentence of the language being learned. Name a topic or situation exactly as it is written above.",
     'Answer with JSON only: {"say": "<the sentences>", "order": ["<id>", …]} with the ids above in the order to do them, the most useful first.',
   ].join("\n");
 }

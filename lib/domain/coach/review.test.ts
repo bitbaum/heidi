@@ -141,7 +141,9 @@ describe("what leaves the device", () => {
       proposalsFor(facts),
       { topic: (id) => `T-${id}`, scene: (id) => `S-${id}`, skill: (id) => `K-${id}` },
       "French",
+      "Testish",
     );
+    assert.match(prompt, /a course for understanding Testish/);
     assert.match(prompt, /Write in French/);
     assert.match(prompt, /topic:verb-go = practise the grammar topic "T-verb-go"/);
     assert.match(prompt, /scene:handover = practise the situation "S-handover"/);

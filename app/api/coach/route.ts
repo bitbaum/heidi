@@ -98,6 +98,7 @@ export async function POST(request: Request) {
             proposals,
             { topic: (id) => topics[id]?.title ?? id, scene: (id) => scenes[id]?.title ?? id, skill: (id) => skills[id] ?? id },
             EXPLANATION_LANGUAGE[locale],
+            VARIETY.name,
           ),
         },
       ],
@@ -107,7 +108,7 @@ export async function POST(request: Request) {
     const order = ordered(proposals, Array.isArray(parsed.order) ? parsed.order : []).map((p) => p.id);
     // Where the site speaks the variety it teaches, the reading is held to
     // the same check as every other generated line.
-    if (!say || (locale === "gsw" && !checkExplanation(say, VARIETY).ok)) return Response.json({ say: null, order, why: "reading-refused" });
+    if (!say || (VARIETY.tag.split("-")[0] === locale && !checkExplanation(say, VARIETY).ok)) return Response.json({ say: null, order, why: "reading-refused" });
     return Response.json({ say, order });
   } catch (error) {
     console.error("[heidi/coach]", redact(error instanceof Error ? error.message : String(error)));
