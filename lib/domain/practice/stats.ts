@@ -54,6 +54,13 @@ export type ItemStat = {
   at: number;
   /** The last wrong answer, when one was recorded with its text. */
   miss?: Miss;
+  /**
+   * When it was last answered WRONG, epoch ms, text or not. What «answered
+   * right today» needs (`today.ts`): `miss` is only kept when the screen
+   * knew the answer as text, and a line missed in a situation run often has
+   * none. Absent on a record written before 2026-12-03.
+   */
+  wrong?: number;
 };
 
 export type Stats = Readonly<Record<string, ItemStat>>;
@@ -90,6 +97,7 @@ export function tally(stats: Stats, subject: string, answer: Tally, now: Date): 
   const cur = stats[subject];
   const gave = answer.given?.trim().slice(0, GAVE_MAX);
   const miss = answer.outcome === "wrong" && gave ? { gave, at } : cur?.miss;
+  const wrong = answer.outcome === "wrong" ? at : cur?.wrong;
   const next: ItemStat = {
     seen: (cur?.seen ?? 0) + 1,
     right: (cur?.right ?? 0) + (answer.outcome === "right" ? 1 : 0),
@@ -97,6 +105,7 @@ export function tally(stats: Stats, subject: string, answer: Tally, now: Date): 
     ms: (cur?.ms ?? 0) + clampMs(answer.ms),
     at,
     ...(miss ? { miss } : {}),
+    ...(wrong !== undefined ? { wrong } : {}),
   };
   return bounded({ ...stats, [subject]: next });
 }
@@ -115,6 +124,7 @@ export function combineStats(records: readonly Stats[]): Stats {
         continue;
       }
       const miss = !cur.miss ? s.miss : !s.miss ? cur.miss : s.miss.at > cur.miss.at ? s.miss : cur.miss;
+      const wrong = cur.wrong === undefined ? s.wrong : s.wrong === undefined ? cur.wrong : Math.max(cur.wrong, s.wrong);
       out[k] = {
         seen: cur.seen + s.seen,
         right: cur.right + s.right,
@@ -122,6 +132,7 @@ export function combineStats(records: readonly Stats[]): Stats {
         ms: cur.ms + s.ms,
         at: Math.max(cur.at, s.at),
         ...(miss ? { miss } : {}),
+        ...(wrong !== undefined ? { wrong } : {}),
       };
     }
   }
@@ -150,7 +161,8 @@ export function decodeStats(raw: string): Stats | null {
       const missAt = m && typeof m === "object" ? count(m.at) : null;
       const miss =
         m && typeof m.gave === "string" && m.gave.trim() && missAt !== null ? { gave: m.gave.trim().slice(0, GAVE_MAX), at: missAt } : undefined;
-      out[k] = { seen, right, typed, ms, at, ...(miss ? { miss } : {}) };
+      const wrong = count(o.wrong);
+      out[k] = { seen, right, typed, ms, at, ...(miss ? { miss } : {}), ...(wrong !== null ? { wrong } : {}) };
     }
     return bounded(out);
   } catch {
