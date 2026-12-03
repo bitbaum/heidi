@@ -430,6 +430,37 @@ export type VocabularyEntry = {
 };
 
 /**
+ * THE KIN OF THE VOCABULARY: per word, the word of another language that a
+ * speaker of that language recognises in it (`lib/domain/vocabulary/
+ * distance.ts`, `knowing`).
+ *
+ * Keyed by the entry's `target`, then by language tag. Kept beside the
+ * vocabulary rather than on each entry because it is a different KIND of
+ * claim with a different source: an entry says what a Zurich word means, a
+ * kin says what a French or Italian word means, and that is read in a
+ * dictionary of THAT language. Every kin names the source it was read in and
+ * `accessed` the day; a test refuses one that names none, a key that is no
+ * vocabulary word, and a tag that is the bridge's own.
+ *
+ * A language with no entry here simply has none: the profile offers only the
+ * languages this register names, so a language is added by writing its rows.
+ */
+export type PackKin = {
+  /** The word of the known language, as that language writes it. */
+  word: string;
+  /** Set when that word means something ELSE there: what it means, in the bridge language. */
+  misleads?: string;
+  /** An id into `lib/research/sources.ts`. */
+  source: string;
+};
+
+export type KinRegister = {
+  /** The day the sources were opened, ISO date. */
+  accessed: string;
+  words: Readonly<Record<string, Readonly<Record<string, PackKin>>>>;
+};
+
+/**
  * How advanced something is, when somebody DECLARES it rather than measures
  * it: the six bands of the Common European Framework.
  *
@@ -971,6 +1002,11 @@ export type VarietyPack = {
    * yet — the page simply does not appear.
    */
   vocabulary?: readonly VocabularyEntry[];
+  /**
+   * Words of OTHER languages a learner may know that lead to a word of this
+   * vocabulary, or away from it. See `KinRegister`.
+   */
+  kin?: KinRegister;
   /**
    * The subject pronoun this variety puts in front of each person's verb form.
    *

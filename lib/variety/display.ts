@@ -3,7 +3,7 @@ import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
 import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, type Severity, type Skill, type Spelling } from "./pack.ts";
-import { yardstickOf, type Yardstick } from "../domain/vocabulary/distance.ts";
+import { yardstickOf, type KinOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
 import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts";
@@ -198,6 +198,14 @@ export type DisplayVariety = {
   }[];
   /** Ids into `lib/research/sources.ts` — keys, not prose, so they project. */
   vocabularySources: readonly string[];
+  /**
+   * Per word, the word of another language a learner may know (`knowing` in
+   * `vocabulary/distance.ts`). The other language's own word and, where it
+   * misleads, its meaning in the bridge language: neither is English prose.
+   */
+  kin: Readonly<Record<string, KinOf>>;
+  /** The languages `kin` has words of, in the order the pack first names them. */
+  kinLanguages: readonly string[];
   /** `note` is deliberately absent — it is a paragraph of English. */
   orthography: { convention: string };
   /** How two spellings are compared, for the exercises that read what was typed. */
@@ -328,6 +336,13 @@ export const DISPLAY: DisplayVariety = {
     ...(w.source ? { source: w.source } : {}),
   })),
   vocabularySources: VARIETY.vocabularySources ?? [],
+  kin: Object.fromEntries(
+    Object.entries(VARIETY.kin?.words ?? {}).map(([target, by]) => [
+      target,
+      Object.fromEntries(Object.entries(by).map(([tag, k]) => [tag, { word: k.word, ...(k.misleads ? { misleads: k.misleads } : {}) }])),
+    ]),
+  ),
+  kinLanguages: [...new Set(Object.values(VARIETY.kin?.words ?? {}).flatMap((by) => Object.keys(by)))],
   areas: areasOf(VARIETY).map((area) => ({
     id: area.id,
     endonym: area.endonym,

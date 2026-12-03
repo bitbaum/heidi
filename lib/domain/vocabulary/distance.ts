@@ -140,3 +140,74 @@ export function ruleBehind(
   }
   return undefined;
 }
+
+/**
+ * A LANGUAGE THE LEARNER KNOWS BESIDES THE SIBLING, and the word of it that
+ * leads to this one (or away from it).
+ *
+ * Everything above measures against ONE language, the sibling the course is
+ * entered from. A learner usually has more than that: somebody with French
+ * meets `Velo`, `Trottoir` and `Poulet` already knowing them, and the
+ * sibling's `Fahrrad` says nothing of the kind. So a word may carry its KIN:
+ * per language, the word of that language a speaker will recognise in it.
+ *
+ * THE KIN IS DATA, NEVER A MEASUREMENT. Spelling distance to a third language
+ * would find `Perron` in French «perron» and call it free, and French
+ * «perron» is the steps before a house door. Whether two words of two
+ * languages mean the same thing is a fact somebody checked in a dictionary,
+ * so it is written in the pack with its source (`PackKin` in
+ * `lib/variety/pack.ts`) and `misleads` says where the known word means
+ * something else.
+ *
+ * Nothing here names a language: the keys are whatever tags the pack wrote,
+ * and `known` is whatever the learner ticked.
+ */
+export type Kin = {
+  /** The word of the known language. */
+  word: string;
+  /** Set when that word means something ELSE: what it means, in the bridge language. */
+  misleads?: string;
+};
+
+/** One word's kin, by language tag. */
+export type KinOf = Readonly<Record<string, Kin>>;
+
+/** A known language and its word. */
+export type Lead = { language: string; word: string };
+
+export type Knowing = {
+  /** The level for THIS learner; undefined where the item had none. */
+  level: Level | undefined;
+  /** A language they know gives the word away. */
+  like?: Lead;
+  /** A language they know leads the wrong way. */
+  unlike?: Lead;
+};
+
+/**
+ * A word's level for a learner who knows these languages.
+ *
+ *   a known language misleads   3: as with the sibling's own traps, the word
+ *                               they are sure of is the hard one
+ *   a known language gives it   1, unless the SIBLING already misleads on it
+ *                               (level 3 stays: they have that language too)
+ *   neither                     the level as measured against the sibling
+ *
+ * With no language known, or no kin on the word, this returns the level it
+ * was given and nothing else: a learner who ticked nothing sees what they saw
+ * before there was such a question.
+ */
+export function knowing(level: Level | undefined, kin: KinOf | undefined, known: readonly string[], siblingMisleads = false): Knowing {
+  if (!kin || known.length === 0) return { level };
+  const lead = (misleads: boolean): Lead | undefined => {
+    const language = known.find((tag) => kin[tag] && Boolean(kin[tag]!.misleads) === misleads);
+    return language ? { language, word: kin[language]!.word } : undefined;
+  };
+  const unlike = lead(true);
+  const like = lead(false);
+  return {
+    level: unlike ? 3 : like && !siblingMisleads ? 1 : level,
+    ...(like ? { like } : {}),
+    ...(unlike ? { unlike } : {}),
+  };
+}

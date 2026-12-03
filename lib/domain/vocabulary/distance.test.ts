@@ -29,3 +29,23 @@ test("every word of the pack gets exactly one level, and all three levels are us
   const levels = new Set(VARIETY.vocabulary!.map((w) => levelOf(closenessOf(w, rules))));
   assert.deepEqual([...levels].sort(), [1, 2, 3]);
 });
+
+test("a known language gives a word away, or leads the wrong way", async () => {
+  const { knowing } = await import("./distance.ts");
+  const velo = { fr: { word: "vélo" } };
+  const perron = { fr: { word: "perron", misleads: "Aussentreppe" } };
+  assert.deepEqual(knowing(3, velo, ["fr"]), { level: 1, like: { language: "fr", word: "vélo" } });
+  assert.deepEqual(knowing(3, perron, ["fr"]), { level: 3, unlike: { language: "fr", word: "perron" } });
+  assert.equal(knowing(1, perron, ["fr"]).level, 3, "the word they are sure of is the hard one");
+  // The sibling's own trap stays a trap, and the known word is still named.
+  assert.deepEqual(knowing(3, { it: { word: "peperoni" } }, ["it"], true), { level: 3, like: { language: "it", word: "peperoni" } });
+});
+
+test("a learner who named no language, or not this one, gets the level as measured", async () => {
+  const { knowing } = await import("./distance.ts");
+  const velo = { fr: { word: "vélo" } };
+  assert.deepEqual(knowing(3, velo, []), { level: 3 });
+  assert.deepEqual(knowing(3, velo, ["it"]), { level: 3 });
+  assert.deepEqual(knowing(2, undefined, ["fr"]), { level: 2 });
+  assert.deepEqual(knowing(undefined, velo, []), { level: undefined });
+});

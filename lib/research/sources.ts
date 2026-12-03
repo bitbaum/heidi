@@ -825,6 +825,74 @@ export const SOURCES = {
     venue: "Journal of the Acoustical Society of America 116(6), 3647–3658",
     url: "https://doi.org/10.1121/1.1815131",
   },
+  /**
+   * WHAT A LEARNER ALREADY HAS, beyond the sibling language: the three
+   * sources behind «Weitere Sprachen» in the profile. Each abstract was
+   * opened on 3 December 2026 (the publisher's page for Rothman, the Crossref
+   * record for the other two, whose publisher pages refused the request).
+   *
+   * What they carry, and no more: de Groot & Keijzer is ONE experiment (60
+   * word pairs, experienced learners, a retest after a week) in which
+   * cognates were easier to learn and less forgotten. Rothman and Bardel &
+   * Falk are about the transfer of GRAMMAR into a third language and disagree
+   * on which known language transfers; neither is about single words, and the
+   * page that cites them says that applying them to words is our judgement.
+   * Two papers on the cognate facilitation effect in word recognition (Costa
+   * et al. 2000; Lemhöfer et al. 2004) are deliberately NOT here: their
+   * abstracts could not be opened.
+   */
+  "de-groot-keijzer-2000": {
+    authors: "de Groot & Keijzer",
+    year: 2000,
+    title:
+      "What is hard to learn is easy to forget: the roles of word concreteness, cognate status, and word frequency in foreign-language vocabulary learning and forgetting",
+    venue: "Language Learning 50(1), 1–56",
+    url: "https://doi.org/10.1111/0023-8333.00110",
+  },
+  "rothman-2015": {
+    authors: "Rothman",
+    year: 2015,
+    title:
+      "Linguistic and cognitive motivations for the Typological Primacy Model (TPM) of third language (L3) transfer: timing of acquisition and proficiency considered",
+    venue: "Bilingualism: Language and Cognition 18(2), 179–190",
+    url: "https://doi.org/10.1017/S136672891300059X",
+  },
+  "bardel-falk-2007": {
+    authors: "Bardel & Falk",
+    year: 2007,
+    title: "The role of the second language in third language acquisition: the case of Germanic syntax",
+    venue: "Second Language Research 23(4), 459–484",
+    url: "https://doi.org/10.1177/0267658307080557",
+  },
+  /**
+   * THE DICTIONARIES THE KIN WAS READ IN (`lib/variety/packs/gsw-zh-kin.ts`):
+   * what a French, Italian or English word means is a claim about THAT
+   * language, so it cites that language's dictionary, by entry.
+   */
+  "wiktionary-fr": {
+    kind: "reference",
+    authors: "Wiktionnaire contributors",
+    year: 2026,
+    title: "Wiktionnaire",
+    venue: "The French Wiktionary; the entry of each French word named, read on 3 December 2026",
+    url: "https://fr.wiktionary.org/",
+  },
+  "wiktionary-it": {
+    kind: "reference",
+    authors: "Wikizionario contributors",
+    year: 2026,
+    title: "Wikizionario",
+    venue: "The Italian Wiktionary; the entry of each Italian word named, read on 3 December 2026",
+    url: "https://it.wiktionary.org/",
+  },
+  "wiktionary-en": {
+    kind: "reference",
+    authors: "Wiktionary contributors",
+    year: 2026,
+    title: "Wiktionary",
+    venue: "The English Wiktionary; the entry of each English word named, read on 3 December 2026",
+    url: "https://en.wiktionary.org/",
+  },
 } as const satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;

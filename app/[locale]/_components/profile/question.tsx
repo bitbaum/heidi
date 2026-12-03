@@ -10,7 +10,7 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -101,6 +101,28 @@ export function ProfileQuestion({
           </div>
         </div>
       );
+    case "known": {
+      const names: Readonly<Record<string, string>> = kit.knownT.names;
+      const mine = profile.known ?? [];
+      return (
+        <div>
+          {head(t.known.question, t.known.help)}
+          <div role="group" aria-label={t.known.question} className="mt-5 grid grid-cols-safe gap-2 sm:grid-cols-2">
+            {kit.kinLanguages.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={mine.includes(tag)}
+                onClick={() => profileStore.write(withKnown(profileStore.read(), mine.includes(tag) ? mine.filter((k) => k !== tag) : [...mine, tag]))}
+                className={TILE}
+              >
+                <span className={TITLE}>{names[tag] ?? tag}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
     case "rhythm":
       return (
         <div>
