@@ -42,6 +42,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "improvement",
+      title: "33 Wörter mehr, aus den Sätzen der Situationen",
+      summary:
+        "Die Wortliste hat jetzt 302 statt 269 Wörter. Neu sind die meistgebrauchten Wörter aus den Situationen, die bisher nicht nachzuschlagen waren, etwa «debii», «Dokter», «sälber» und «gömmer».",
+      items: [
+        "Jedes neue Wort steht mit der Bedeutung da, die die Sätze selbst ihm geben: mindestens drei Sätze sagen es und übersetzen es so. Ein Test hält das fest.",
+        "Nicht aufgenommen: Wörter, die das Deutsche schon verrät («guet», «vo»), und Wörter, die die Sätze verschieden übersetzen.",
+        "Zwei dünne Grammatikthemen haben mehr Fragen: Konjunktiv 54 statt 16, unbetonte Pronomen 43 statt 16. Dafür wurden 25 vorhandene Sätze dem Thema zugeordnet, um das sie sich drehen.",
+        "Partizipien, Hilfsverb im Perfekt und Verbstellung bleiben bei 16: Ihre Sätze gehören schon zum Thema «kein Präteritum», und ein Satz nennt ein Thema.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "feature",
       title: "Eine Sache am Stück üben: Verbformen, Artikel, Lautregeln",
       summary:
@@ -1128,6 +1141,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "33 more words, from the lines of the situations",
+      summary:
+        "The word list now has 302 words instead of 269. The new ones are the most used words of the situations that could not be looked up before, such as «debii», «Dokter», «sälber» and «gömmer».",
+      items: [
+        "Each new word carries the meaning the lines themselves give it: at least three lines say it and translate it that way. A test holds that.",
+        "Not added: words German already gives away («guet», «vo»), and words the lines translate in different ways.",
+        "Two thin grammar topics have more questions: subjunctive 54 instead of 16, unstressed pronouns 43 instead of 16. For that, 25 existing lines were assigned to the topic they turn on.",
+        "Participles, the perfect auxiliary and verb order stay at 16: their lines already belong to «no simple past», and a line names one topic.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "feature",

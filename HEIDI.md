@@ -2121,6 +2121,18 @@ by domain; and it names the thin places. `pnpm run inventory` prints it,
 reads it from there. The function is pure and names no language, so a second
 course is measured by the same count.
 
+**Built: the word list grows from the lines, by a rule.** The scenes said 794
+distinct words that were neither a headword nor a form of one. The most used
+of them are promoted into the vocabulary
+(`lib/variety/packs/gsw-zh-from-lines.ts`) with the meaning the lines
+themselves give: a word is added only if at least three lines say it and
+translate it the way the entry does, which a test holds, and only if German
+does not already give it away. Nothing is glossed from memory, and a word the
+lines translate in different ways is left out. Bare pairs: no article, no
+forms. Untagged lines that turn on a thin grammar topic name it now
+(subjunctive, the unstressed pronouns); a topic whose lines already belong to
+another topic is not raised by re-labelling them.
+
 **Built: a learner profile, and a personal page that answers three questions.**
 The profile is ONE model and almost none of it is stored: it is a view over
 the stores that already held each answer (German level, weekly rhythm,
