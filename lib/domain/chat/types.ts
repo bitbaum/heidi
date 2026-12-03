@@ -97,6 +97,13 @@ export type Answer = {
    * closed. Absent on an old row, which simply shows no chips.
    */
   next?: NextMove[];
+  /**
+   * A situation of the course this message plainly belongs to and the learner
+   * has not chosen: a scene id, offered to be added to «Meine Situationen» on
+   * their tap (`learner.ts`). Present only when they share their profile with
+   * the chat and the model named one of the ids it was offered.
+   */
+  situation?: string;
   note?: string;
   /**
    * What the person is likely to say next, written by the model in their own

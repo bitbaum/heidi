@@ -205,6 +205,13 @@ export type PlanOptions = {
    * shuffled order (`order.ts`).
    */
   order?: Order;
+  /**
+   * Which of the learner's NEEDS a question serves (`needs.ts`), when the
+   * sitting is drawn from several. A new seat then goes to the need seated
+   * least so far (see «EVERY NEED GETS ITS TURN» below). Omitted, or with every
+   * question in one need, the sitting is planned exactly as before.
+   */
+  needOf?: (item: PracticeItem) => string | undefined;
 };
 
 /** What a question is about: in `subject.ts`, so the answer recorder can use it without the generators. */
@@ -237,6 +244,7 @@ export function planSession({
   newOnly = false,
   knownToday,
   order = "shuffled",
+  needOf,
 }: PlanOptions): Plan {
   const dueIds = new Set(due([...saved], now).map((word) => `recall:${word.target.trim().toLocaleLowerCase()}`));
   const barred = new Set(without);
@@ -472,6 +480,8 @@ export function planSession({
   const subjects = new Set<string>();
   const why = { due: [] as string[], fresh: [] as string[], beyond: [] as string[], early: [] as string[] };
   const seat = (item: PracticeItem, reason: keyof typeof why) => {
+    const need = needOf?.(item);
+    if (need !== undefined) seatedFor.set(need, (seatedFor.get(need) ?? 0) + 1);
     picked.push(item);
     subjects.add(subjectOf(item));
     why[reason].push(item.id);
@@ -497,7 +507,37 @@ export function planSession({
    * nothing on level 1 than kinds that do, luck alone could hand a beginner a
    * sitting that is mostly one band too high.
    */
-  const deal = (buckets: Buckets, reason: keyof typeof why, upTo: number, onLevel = false) => {
+  /**
+   * EVERY NEED GETS ITS TURN. The chosen situations were one flat set, so
+   * which need a new question came from followed the amount of material and
+   * the luck of the draw: a need with eighteen scenes beside one with eight.
+   * With `needOf`, where a kind's next question belongs to a need, the seat
+   * goes to the need this sitting has seated least so far: the first question
+   * in the kind's order that is as urgent and as much on the level as the one
+   * it replaces. So the needs stay within a seat of each other while each has
+   * something new, a need that runs out simply stops being chosen, and what
+   * belongs to no need (the words the scenes say) is dealt as before.
+   *
+   * Even, not weighted: the learner named the needs side by side and nothing
+   * here knows that one matters more.
+   */
+  const seatedFor = new Map<string, number>();
+  const fairest = (bucket: readonly PracticeItem[], first: number, distinct: boolean): number => {
+    const head = bucket[first]!;
+    if (!needOf || needOf(head) === undefined) return first;
+    let best = first;
+    for (let at = first + 1; at < bucket.length; at += 1) {
+      const item = bucket[at]!;
+      // The bucket is in rank order: past the head's band and level, nothing is its equal.
+      if (band(item) !== band(head) || levelCost(item, target) !== levelCost(head, target)) break;
+      if (distinct && subjects.has(subjectOf(item))) continue;
+      const need = needOf(item);
+      if (need !== undefined && (seatedFor.get(need) ?? 0) < (seatedFor.get(needOf(bucket[best]!)!) ?? 0)) best = at;
+    }
+    return best;
+  };
+
+  const deal = (buckets: Buckets, reason: keyof typeof why, upTo: number, onLevel = false, balance = false) => {
     const kinds = turnsOf(buckets);
     const stretchAtMost = Math.floor(Math.max(0, upTo - picked.length) / 2);
     let stretched = 0;
@@ -507,7 +547,8 @@ export function planSession({
         moved = false;
         const next = (kind: string) => {
           const bucket = buckets.get(kind) ?? [];
-          return distinct ? bucket.findIndex((item) => !subjects.has(subjectOf(item))) : bucket.length > 0 ? 0 : -1;
+          const first = distinct ? bucket.findIndex((item) => !subjects.has(subjectOf(item))) : bucket.length > 0 ? 0 : -1;
+          return first === -1 || !balance ? first : fairest(bucket, first, distinct);
         };
         const costs = onLevel
           ? kinds.map((kind) => (next(kind) === -1 ? Infinity : levelCost(buckets.get(kind)![next(kind)]!, target)))
@@ -562,9 +603,9 @@ export function planSession({
   // New questions: the scope's own, less the share from next to it; then the
   // neighbours; then whichever of the two still has something.
   const outsideSeats = Math.min(count(adjacent), Math.round(seats * BEYOND_SHARE));
-  deal(fresh, "fresh", seats - outsideSeats, true);
+  deal(fresh, "fresh", seats - outsideSeats, true, true);
   deal(adjacent, "beyond", seats, true);
-  deal(fresh, "fresh", seats, true);
+  deal(fresh, "fresh", seats, true, true);
   // Nothing new anywhere: the reviews that were held back take the room.
   deal(reviews, "due", seats);
   // And only on request, questions before their day — soonest first.

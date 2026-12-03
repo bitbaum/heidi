@@ -424,6 +424,7 @@ export const gsw: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Das tönt nach «{scene}». Zu dine Situatione dezuetue?", add: "Dezuetue", added: "«{scene}» ghört jetzt zu dine Situatione." },
     moves: {
       title: "Und jetz?",
       reply: { label: "Antwort schriibe", say: "Wie antworte ich da druf?" },
@@ -853,6 +854,7 @@ export const gsw: Dictionary = {
       speakingSuggestion: "nu de Satz, wo du bestätigt häsch",
       writtenText: "s gwählte Thema und sini Wörter vom Kurs oder d Schlagziile vo SRF; de Täxt wird nöd gspeicheret, nur zellt, öb er d Prüefig bestande hät",
       pathReview: "nur Zahle, und nur wänn du en Rückblick verlangsch, höchschtens eimal pro Wuche: wie oft weles Grammatikthema und weli Situation gfröget und verfählt worde isch, wie vill fällig isch und d Schwierigkeit; mit Konto bliibt bi ois nur zellt, dass i dere Wuche en Rückblick gmacht worde isch",
+      chatProfile: "nur wänn du s im Profil iischaltisch: mit ere Chat-Nachricht gönd für was du lernsch, dini gwählte Situatione und wie guet dis Dütsch isch as Sprachmodäll; gspeicheret wird devo bi eus nüt",
       account: "nu d Kennig, kein Name und kei Adrässe",
       language: "nu d Sprach, susch nüüt",
       channelFollows: "d Kennig vom Kanal und wänn du gfolgt bisch; nüüt drüber, was du gluegt häsch",
@@ -896,7 +898,7 @@ export const gsw: Dictionary = {
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
       habit: "Öb du lieber wählsch, aatippsch oder tippsch (dini Wahl)",
       moveOn: "Öb di nächscht Frag nach ere richtige Antwort vo sälber chunnt (dini Wahl)",
-      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch und öb s iigrichtet isch",
+      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch, i welere Sprach du Bedüütige lisisch und weli du näbebii mitnimmsch und öb s iigrichtet isch",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
       openChat: "Weles Gspräch zletscht offe gsii isch",
@@ -913,6 +915,7 @@ export const gsw: Dictionary = {
       speakingSuggestion: "Satz zum Prüefe",
       writtenText: "Täxt, wo d Heidi uf Wunsch schriibt",
       pathReview: "Rückblick vo de Heidi",
+      chatProfile: "Dis Profil im Chat",
       account: "Konto",
       groups: "Lerngruppe",
       feedback: "Rückmälde-Fänschter",
@@ -1059,6 +1062,7 @@ export const gsw: Dictionary = {
     change: "Das chasch du i dim Profil ändere.",
     offer: "Antworte au i minere Sprach zeige",
     offerOff: "Nume Dütsch zeige",
+    offerIn: "Antworte au i dere Sprach zeige: {language}",
   },
   voice: {
     speak: "Vorläse",
@@ -1557,6 +1561,7 @@ export const gsw: Dictionary = {
       slang: "Umgangssprach und Derbs",
     },
     register: { casual: "umgangssprachlich", rude: "derb" },
+    registerNote: { casual: "Under Fründe und im Team; i eme Brief isch es fehl am Platz.", rude: "Under Fründe chan s härzlich si; bi Fremde oder em Chef isch es e Beleidigung. Zum Verstah, nöd zum Nasäge." },
     mistakenForLabel: "Nöd: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1586,6 +1591,7 @@ export const gsw: Dictionary = {
     guessableTitle: "Die verstaasch du au eso",
     guessableNote: "Si tönd fascht wie uf Hochdüütsch, oder e Lutregel wie k → ch füert dich häre. Lerne muesch du die chuum.",
     guessableShort: "Vom Düütsche här z errate.",
+    sideLine: "Näbebii uf {language}: «{word}»",
     known: {
       like: "Wie «{word}» ({language}).",
       unlike: "Achtung: «{word}» ({language}) heisst öppis anders.",
@@ -1768,6 +1774,10 @@ export const gsw: Dictionary = {
     rows: {
       reason: "Für was",
       bridge: "Dis Dütsch",
+      explain: "Bedüütige uf",
+      side: "Näbebii",
+      rude: "Derbi Wörter",
+      chat: "Im Chat",
       known: "Wiiteri Sprache",
       rhythm: "Rhythmus",
       reminders: "Erinnerige",
@@ -1776,6 +1786,32 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    rude: {
+      question: "Sölled au derbi Wörter vorcho?",
+      help: "D Heidi fröögt das, zum dis Lerne uf dich zuezschniide. Slang lernsch, demit du en verstaasch. Wörter, wo bi Fremde e Beleidigung sind («Tubel», «huere»), zeigt und fröögt d Heidi nur, wänn du das da iischaltisch.",
+      off: "Usblendet",
+      on: "Iiblendet",
+      yes: "Ja, zeige",
+      no: "Nei",
+    },
+    side: {
+      question: "Wotsch du näbebii no e Sprach mitneh?",
+      help: "Das fröögt d Heidi, zum dis Lerne uf dich zuezschniide. Wählsch e Sprach, zeigt d Heidi dir nach ere Antwort ihres Wort als zuesätzlichi Ziile, aber erscht bi Wörter, wo bi dir scho sitzed. Vorher würd es zweits nöis Wort nur ablänke.",
+      none: "Keini",
+    },
+    chat: {
+      question: "Söll d Heidi im Chat dis Profil känne?",
+      help: "Demit d Antworte zu dir passed: Mit «Ja» gönd mit jedere Nachricht es paar Ziile us dim Profil as Sprachmodäll, wo antwortet: für was du lernsch, dini Situatione und wie guet dis Dütsch isch. Susch nüt, und nüt us dim Üebigsverlauf. Mit «Nei» weiss de Chat nüt über dich.",
+      on: "Kännt dis Profil",
+      off: "Kännt dich nöd",
+      yes: "Ja, Antworte uf mich zueschniide",
+      no: "Nei",
+    },
+    explain: {
+      question: "I welere Sprach söll d Heidi Bedüütige zeige?",
+      help: "Das isch unabhängig vo de Sprach vo de Siite und isch dezue da, dis Lerne uf dich zuezschniide. Mit «Wie d Siite» folged d Bedüütige de Sprach, wo du d Heidi drin lisisch. Öb Dütsch denäbe stah bliibt, entscheidet d Ziile «Dis Dütsch».",
+      auto: "Wie d Siite",
     },
     known: {
       question: "Weli Sprache chasch du susch no?",
@@ -2198,6 +2234,8 @@ export const gsw: Dictionary = {
     keptHere: "Was du hüt beantwortet häsch, isch nur uf dem Gerät gspeicheret. Mit eme gratis Konto bliibt s dir, und Heidi chan dir am Abig schriibe, wo Frage fällig sind.",
     keepProgress: "Fortschritt bhalte",
     remindOffer: "Heidi chan dir am Abig es Mail schriibe, wo Frage fällig sind.",
+    goalOffer: "A wie vilne Täg pro Wuche wotsch du üebe? D Heidi fröögt das eimal, demit d Wuche zu dir passt. Im Profil chasch es jederziit ändere.",
+    notNow: "Jetzt nöd",
     remindMe: "Erinner mich",
     againTitle: "Nomal aaluege",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
@@ -3191,6 +3229,18 @@ export const gsw: Dictionary = {
         title: "En Aabig im Verein",
         scene: "De erscht Aabig, und di erscht Regle chunt i de erschte Minute: Da seit mer sich du. Dänn: wänn, wie vill, und was du as Summerfescht mitbringsch.",
       },
+      "police-stop": {
+        title: "Vo de Polizei aaghalte",
+        scene: "Öpper i Uniform redt dich aa: Uuswiis, wo du wohnsch, sit wänn du da bisch. De wichtigscht Satz isch dine: dass du s nöd verstande häsch und s bitte langsamer wotsch ghöre.",
+      },
+      "emergency-call": {
+        title: "144 aalüte",
+        scene: "Zerscht wird gfröögt wo, dänn was. Öb d Person wach isch, öb si atmet, und dänn bliibsch du am Telefon. Im Ernschtfall gilt: aalüte und i de Sprach rede, wo du häsch.",
+      },
+      "emergency-patient": {
+        title: "Als Patiäntin oder Patiänt im Notfall",
+        scene: "S gliich Gspröch wie uf de Notfallstation, vo de andere Siite: Du bisch usgrutscht, du wirsch gfröögt, wo s weh tuet, sit wänn, und öb du allergisch bisch.",
+      },
     },
   },
 
@@ -3229,6 +3279,7 @@ export const gsw: Dictionary = {
     copied: "Link kopiert.",
   },
   situationRun: {
+    safety: "Die Sätz hät no kei Person gläse, wo Züritüütsch als Muetersprach redt. Da zellt jedes Wort: Im Ernschtfall lüt aa und red i de Sprach, wo du am beschte chasch.",
     brief: {
       lines: "{n} Sätz",
       parts: "Di ganz Situation hät {n} Sätz: {hear} verstaasch du, {say} seisch du sälber.",

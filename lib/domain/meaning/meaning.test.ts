@@ -53,3 +53,14 @@ describe("which language a meaning is shown in", () => {
     assert.deepEqual([...BRIDGE_LEVELS], levels);
   });
 });
+
+test("the language a gloss is shown in: the learner's choice, else the page's, else none", async () => {
+  const { explainIn } = await import("./meaning.ts");
+  const available = ["en", "ru"];
+  assert.equal(explainIn("ru", "gsw", available), "ru", "chosen, on a page that has no glosses of its own");
+  assert.equal(explainIn("ru", "en", available), "ru", "chosen wins over the page's");
+  assert.equal(explainIn(undefined, "en", available), "en", "nothing chosen: the page's, as before");
+  assert.equal(explainIn(undefined, "gsw", available), null, "nothing chosen and no glosses for the page: none, as before");
+  assert.equal(explainIn("fr", "en", available), "en", "a choice the course has no glosses in falls back to the page's");
+  assert.equal(explainIn("fr", "gsw", available), null);
+});

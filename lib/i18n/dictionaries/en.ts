@@ -401,6 +401,7 @@ export const en: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "That sounds like «{scene}». Add it to your situations?", add: "Add", added: "«{scene}» is now one of your situations." },
     moves: {
       title: "What now?",
       reply: { label: "Write a reply", say: "How do I reply to this?" },
@@ -764,6 +765,7 @@ export const en: Dictionary = {
       speakingSuggestion: "only the sentence you confirmed",
       writtenText: "the chosen topic and its course words, or SRF's headline; the text is not stored, only whether it passed the check is counted",
       pathReview: "numbers only, and only when you ask for a review, once a week at most: how often each grammar topic and situation was asked and missed, how much is due and the difficulty; with an account we keep only a count that a review was made this week",
+      chatProfile: "only if you switch it on in your profile: with a chat message, what you are learning for, the situations you chose and how good your German is go to the language model; we store none of it",
       account: "only the identifier — no name and no address",
       language: "only the language, nothing else",
       channelFollows: "the channel's id and when you followed it; nothing about what you watched",
@@ -807,7 +809,7 @@ export const en: Dictionary = {
       difficulty: "How hard you want practice to be (your choice)",
       habit: "Whether you prefer to choose, tap or type (your choice)",
       moveOn: "Whether the next question comes by itself after a right answer (your choice)",
-      profile: "Your profile: what you are learning for, what interests you, which other languages you know and whether it is set up",
+      profile: "Your profile: what you are learning for, what interests you, which other languages you know, which language you read meanings in and which one you pick up along the way and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
       openChat: "Which conversation was open last",
@@ -824,6 +826,7 @@ export const en: Dictionary = {
       speakingSuggestion: "Sentence sent to be checked",
       writtenText: "Text Heidi writes on request",
       pathReview: "Heidi's review",
+      chatProfile: "Your profile in the chat",
       account: "Account",
       groups: "Study groups",
       feedback: "Feedback widget",
@@ -1034,6 +1037,7 @@ export const en: Dictionary = {
     change: "You can change this in your profile.",
     offer: "Also show the answers in English",
     offerOff: "Show German only",
+    offerIn: "Also show the answers in: {language}",
   },
   voice: {
     speak: "Read aloud",
@@ -1532,6 +1536,7 @@ export const en: Dictionary = {
       slang: "Slang, casual and rude",
     },
     register: { casual: "casual", rude: "rude" },
+    registerNote: { casual: "Among friends and in the team; out of place in a letter.", rude: "Among friends it can be warm; to a stranger or a boss it is an insult. For understanding, not for repeating." },
     mistakenForLabel: "Not: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1561,6 +1566,7 @@ export const en: Dictionary = {
     guessableTitle: "You understand these anyway",
     guessableNote: "They sound almost like Standard German, or a sound rule like k → ch gets you there. There is little to learn.",
     guessableShort: "Guessable from German.",
+    sideLine: "Along the way, in {language}: «{word}»",
     known: {
       like: "Like «{word}» ({language}).",
       unlike: "Careful: «{word}» ({language}) means something else.",
@@ -1743,6 +1749,10 @@ export const en: Dictionary = {
     rows: {
       reason: "What for",
       bridge: "Your German",
+      explain: "Meanings in",
+      side: "Along the way",
+      rude: "Rude words",
+      chat: "In the chat",
       known: "Other languages",
       rhythm: "Rhythm",
       reminders: "Reminders",
@@ -1751,6 +1761,32 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    rude: {
+      question: "Should rude words come up too?",
+      help: "Heidi asks this to tailor your learning. You learn slang so that you understand it. Words that are an insult to a stranger («Tubel», «huere») are shown and asked only if you switch this on.",
+      off: "Hidden",
+      on: "Shown",
+      yes: "Yes, show them",
+      no: "No",
+    },
+    side: {
+      question: "Would you like to pick up another language along the way?",
+      help: "Heidi asks this to tailor your learning. If you choose a language, Heidi shows you its word as an extra line after an answer, but only for words that already hold with you. Before that, a second new word would only distract.",
+      none: "None",
+    },
+    chat: {
+      question: "Should Heidi know your profile in the chat?",
+      help: "So that the answers fit you: with «Yes», a few lines of your profile go with each message to the language model that answers: what you are learning for, your situations and how good your German is. Nothing else, and nothing from your practice record. With «No», the chat knows nothing about you.",
+      on: "Knows your profile",
+      off: "Does not know you",
+      yes: "Yes, fit the answers to me",
+      no: "No",
+    },
+    explain: {
+      question: "Which language should Heidi show meanings in?",
+      help: "This is independent of the language of the page, and it is asked to tailor your learning. With «Like the page», meanings follow the language you read Heidi in. Whether German stays beside them is decided by the row «Your German».",
+      auto: "Like the page",
     },
     known: {
       question: "Which other languages do you know?",
@@ -2175,6 +2211,8 @@ export const en: Dictionary = {
     keptHere: "What you answered today is kept on this device only. With a free account it stays yours, and Heidi can email you on the evening questions are due.",
     keepProgress: "Keep my progress",
     remindOffer: "Heidi can email you on the evening questions are due.",
+    goalOffer: "On how many days a week would you like to practise? Heidi asks this once, so that the week fits you. You can change it in your profile at any time.",
+    notNow: "Not now",
     remindMe: "Remind me",
     againTitle: "Worth another look",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
@@ -3168,6 +3206,18 @@ export const en: Dictionary = {
         title: "An evening at the club",
         scene: "The first evening, and the first rule comes in the first minute: here everybody says «du». After that: when, how much, and what you bring to the summer party.",
       },
+      "police-stop": {
+        title: "Stopped by the police",
+        scene: "Somebody in uniform speaks to you: ID, where you live, how long you have been here. The most important sentence is yours: that you did not understand and would like to hear it more slowly.",
+      },
+      "emergency-call": {
+        title: "Calling 144",
+        scene: "First they ask where, then what. Whether the person is awake, whether they are breathing, and then you stay on the phone. In a real emergency: call, and speak in the language you have.",
+      },
+      "emergency-patient": {
+        title: "In the emergency department as the patient",
+        scene: "The same conversation as on the emergency ward, from the other side: you slipped, and you are asked where it hurts, since when, and whether you are allergic to anything.",
+      },
     },
   },
 
@@ -3206,6 +3256,7 @@ export const en: Dictionary = {
     copied: "Link copied.",
   },
   situationRun: {
+    safety: "No native speaker of Zurich German has read these sentences yet. Every word counts here: in a real emergency, call and speak in the language you know best.",
     brief: {
       lines: "{n} lines",
       parts: "The whole situation has {n} lines: {hear} to understand, {say} you say yourself.",

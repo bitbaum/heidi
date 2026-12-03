@@ -214,7 +214,7 @@ export function Summary({
       <div className="flex flex-col gap-6">
         <CourseProgress t={f} catalog={catalog} />
         <DifficultyControl t={f} levels={levels} onChange={onDifficulty} />
-        <ComeBack tomorrow={tomorrow} t={t} locale={locale} />
+        <ComeBack tomorrow={tomorrow} t={t} streakT={streakT} locale={locale} />
         <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">{t.savedHint}</p>
       </div>
     </Ending>

@@ -401,6 +401,7 @@ export const fr: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Cela ressemble à «{scene}». L’ajouter à tes situations ?", add: "Ajouter", added: "«{scene}» fait maintenant partie de tes situations." },
     moves: {
       title: "Et maintenant ?",
       reply: { label: "Écrire une réponse", say: "Comment est-ce que je réponds à ça ?" },
@@ -765,6 +766,7 @@ export const fr: Dictionary = {
       speakingSuggestion: "seulement la phrase que tu as confirmée",
       writtenText: "le thème choisi et ses mots du cours, ou le titre de SRF ; le texte n’est pas conservé, on compte seulement s’il a passé le contrôle",
       pathReview: "des chiffres seulement, et seulement quand tu demandes un bilan, une fois par semaine au maximum : combien de fois chaque thème de grammaire et chaque situation a été demandé et manqué, ce qui est à revoir et la difficulté ; avec un compte, nous gardons seulement le compte qu’un bilan a été fait cette semaine",
+      chatProfile: "seulement si tu l’actives dans ton profil : avec un message du chat, pourquoi tu apprends, les situations choisies et ton niveau d’allemand vont au modèle de langage ; nous n’en enregistrons rien",
       account: "seulement l\u2019identifiant — ni nom ni adresse",
       language: "seulement la langue, rien d\u2019autre",
       channelFollows: "l’identifiant de la chaîne et la date à laquelle tu l’as suivie ; rien sur ce que tu as regardé",
@@ -808,7 +810,7 @@ export const fr: Dictionary = {
       difficulty: "La difficulté que tu as choisie pour les exercices",
       habit: "Si tu préfères choisir, toucher les mots ou taper (ton choix)",
       moveOn: "Si la question suivante arrive d’elle-même après une bonne réponse (ton choix)",
-      profile: "Ton profil : pourquoi tu apprends, ce qui t’intéresse, les autres langues que tu connais et s’il est configuré",
+      profile: "Ton profil : pourquoi tu apprends, ce qui t’intéresse, les autres langues que tu connais, la langue dans laquelle tu lis les sens et celle que tu apprends en passant et s’il est configuré",
       dictationVerdict: "Si la dictée fonctionne dans ce navigateur",
       deviceConversations: "Conversations dans ce navigateur",
       openChat: "Quelle conversation était ouverte en dernier",
@@ -825,6 +827,7 @@ export const fr: Dictionary = {
       speakingSuggestion: "Phrase envoyée pour vérification",
       writtenText: "Texte que Heidi écrit sur demande",
       pathReview: "Le bilan de Heidi",
+      chatProfile: "Ton profil dans le chat",
       account: "Compte",
       groups: "Groupes d'apprentissage",
       feedback: "Fenêtre de retour",
@@ -1035,6 +1038,7 @@ export const fr: Dictionary = {
     change: "Tu peux le modifier dans ton profil.",
     offer: "Afficher aussi les réponses en français",
     offerOff: "Afficher seulement l’allemand",
+    offerIn: "Afficher aussi les réponses en : {language}",
   },
   voice: {
     speak: "Lire à voix haute",
@@ -1537,6 +1541,7 @@ export const fr: Dictionary = {
       slang: "Argot, familier et grossier",
     },
     register: { casual: "familier", rude: "grossier" },
+    registerNote: { casual: "Entre amis et dans l’équipe ; déplacé dans une lettre.", rude: "Entre amis, cela peut être chaleureux ; envers un inconnu ou un supérieur, c’est une insulte. Pour comprendre, pas pour répéter." },
     mistakenForLabel: "Et non : {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1566,6 +1571,7 @@ export const fr: Dictionary = {
     guessableTitle: "Ceux-là, tu les comprends déjà",
     guessableNote: "Ils sonnent presque comme en allemand standard, ou une règle de sons comme k → ch t’y mène. Il n'y a guère à apprendre.",
     guessableShort: "Devinable depuis l'allemand.",
+    sideLine: "En passant, en {language} : «{word}»",
     known: {
       like: "Comme «{word}» ({language}).",
       unlike: "Attention : «{word}» ({language}) veut dire autre chose.",
@@ -1748,6 +1754,10 @@ export const fr: Dictionary = {
     rows: {
       reason: "Pour quoi",
       bridge: "Ton allemand",
+      explain: "Sens en",
+      side: "En passant",
+      rude: "Mots grossiers",
+      chat: "Dans le chat",
       known: "Autres langues",
       rhythm: "Rythme",
       reminders: "Rappels",
@@ -1756,6 +1766,32 @@ export const fr: Dictionary = {
       difficulty: "Difficulté",
       warmup: "Point de départ",
       language: "Ta langue",
+    },
+    rude: {
+      question: "Les mots grossiers doivent-ils apparaître aussi ?",
+      help: "Heidi le demande pour adapter ton apprentissage. Tu apprends l’argot pour le comprendre. Les mots qui sont une insulte envers un inconnu («Tubel», «huere») ne sont montrés et demandés que si tu actives ceci.",
+      off: "Masqués",
+      on: "Affichés",
+      yes: "Oui, les afficher",
+      no: "Non",
+    },
+    side: {
+      question: "Veux-tu apprendre une autre langue en passant ?",
+      help: "Heidi le demande pour adapter ton apprentissage. Si tu choisis une langue, Heidi te montre son mot sur une ligne supplémentaire après une réponse, mais seulement pour les mots que tu retiens déjà. Avant, un deuxième mot nouveau ne ferait que distraire.",
+      none: "Aucune",
+    },
+    chat: {
+      question: "Heidi doit-elle connaître ton profil dans le chat ?",
+      help: "Pour que les réponses te correspondent : avec «Oui», quelques lignes de ton profil accompagnent chaque message vers le modèle de langage qui répond : pourquoi tu apprends, tes situations et ton niveau d’allemand. Rien d’autre, et rien de ton historique d’exercices. Avec «Non», le chat ne sait rien de toi.",
+      on: "Connaît ton profil",
+      off: "Ne te connaît pas",
+      yes: "Oui, adapter les réponses à moi",
+      no: "Non",
+    },
+    explain: {
+      question: "Dans quelle langue Heidi doit-elle montrer les sens ?",
+      help: "C’est indépendant de la langue de la page et cela sert à adapter ton apprentissage. Avec «Comme la page», les sens suivent la langue dans laquelle tu lis Heidi. La ligne «Ton allemand» décide si l’allemand reste à côté.",
+      auto: "Comme la page",
     },
     known: {
       question: "Quelles autres langues connais-tu ?",
@@ -2178,6 +2214,8 @@ export const fr: Dictionary = {
     keptHere: "Ce que tu as répondu aujourd’hui n’est gardé que sur cet appareil. Avec un compte gratuit, tu le gardes, et Heidi peut t’écrire le soir où des questions sont à revoir.",
     keepProgress: "Garder ma progression",
     remindOffer: "Heidi peut t’écrire le soir où des questions sont à revoir.",
+    goalOffer: "Combien de jours par semaine veux-tu t’exercer ? Heidi le demande une fois, pour que la semaine te convienne. Tu peux le changer à tout moment dans ton profil.",
+    notNow: "Pas maintenant",
     remindMe: "Me le rappeler",
     againTitle: "À revoir",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
@@ -3171,6 +3209,18 @@ export const fr: Dictionary = {
         title: "Une soirée au club",
         scene: "Le premier soir, et la première règle tombe dès la première minute : ici, tout le monde se tutoie. Ensuite : quand, combien, et ce que tu apportes à la fête d'été.",
       },
+      "police-stop": {
+        title: "Contrôle de police",
+        scene: "Quelqu’un en uniforme t’adresse la parole : pièce d’identité, domicile, depuis quand tu es ici. La phrase la plus importante est la tienne : que tu n’as pas compris et que tu aimerais l’entendre plus lentement.",
+      },
+      "emergency-call": {
+        title: "Appeler le 144",
+        scene: "On demande d’abord où, puis quoi. Si la personne est consciente, si elle respire, puis tu restes au téléphone. En cas d’urgence réelle : appelle, et parle dans la langue que tu as.",
+      },
+      "emergency-patient": {
+        title: "Aux urgences en tant que patient",
+        scene: "La même conversation qu’aux urgences, vue de l’autre côté : tu as glissé, et on te demande où tu as mal, depuis quand, et si tu es allergique à quelque chose.",
+      },
     },
   },
 
@@ -3209,6 +3259,7 @@ export const fr: Dictionary = {
     copied: "Lien copié.",
   },
   situationRun: {
+    safety: "Aucune personne de langue maternelle zurichoise n’a encore lu ces phrases. Ici chaque mot compte : en cas d’urgence réelle, appelle et parle dans la langue que tu maîtrises le mieux.",
     brief: {
       lines: "{n} phrases",
       parts: "Toute la situation compte {n} phrases : {hear} à comprendre, {say} que tu dis toi-même.",

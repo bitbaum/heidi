@@ -171,6 +171,7 @@ export function DockPanel({
           <Transcript
             voiceT={dict.voice}
             navT={dict.nav}
+                scenesT={dict.situations.scenes}
             messages={chat.messages}
             me={LEARNER_ID}
             t={t}

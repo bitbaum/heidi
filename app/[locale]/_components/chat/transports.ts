@@ -5,7 +5,7 @@ import { HEIDI_ID } from "@/lib/domain/chat/types";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Locale } from "@/lib/i18n/locales";
 import { wasUnanswered } from "./turn";
-import { noteServed, prefsPayload } from "./chat-prefs";
+import { learnerPayload, noteServed, prefsPayload } from "./chat-prefs";
 
 /**
  * Where a message goes, and what comes back.
@@ -163,6 +163,7 @@ export function streamingDraftTransport(): Transport {
           // Translate or talk, and the picked model — read at the moment of
           // sending, so a tap on the switch counts for the very next message.
           ...prefsPayload(),
+          ...learnerPayload(),
         }),
         signal,
       });
@@ -235,7 +236,7 @@ export function savedConversationTransport(conversationId: string): Transport {
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, byok, images, locale, ...prefsPayload() }),
+        body: JSON.stringify({ text, byok, images, locale, ...prefsPayload(), ...learnerPayload() }),
         signal,
       });
 

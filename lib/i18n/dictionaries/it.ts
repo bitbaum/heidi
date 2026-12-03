@@ -401,6 +401,7 @@ export const it: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Sembra «{scene}». Aggiungerla alle tue situazioni?", add: "Aggiungi", added: "«{scene}» ora fa parte delle tue situazioni." },
     moves: {
       title: "E adesso?",
       reply: { label: "Scrivere una risposta", say: "Come rispondo a questo?" },
@@ -765,6 +766,7 @@ export const it: Dictionary = {
       speakingSuggestion: "solo la frase che hai confermato",
       writtenText: "il tema scelto e le sue parole del corso, o il titolo di SRF; il testo non viene salvato, si conta solo se ha passato il controllo",
       pathReview: "solo numeri, e solo quando chiedi un bilancio, al massimo una volta alla settimana: quante volte ogni tema di grammatica e ogni situazione è stato chiesto e sbagliato, quanto è da ripassare e la difficoltà; con un account teniamo solo il conteggio che questa settimana è stato fatto un bilancio",
+      chatProfile: "solo se lo attivi nel profilo: con un messaggio della chat, perché stai imparando, le situazioni scelte e quanto è buono il tuo tedesco vanno al modello linguistico; da noi non ne resta salvato nulla",
       account: "solo l\u2019identificativo — nessun nome e nessun indirizzo",
       language: "solo la lingua, nient\u2019altro",
       channelFollows: "l’identificativo del canale e quando l’hai seguito; nulla su ciò che hai guardato",
@@ -808,7 +810,7 @@ export const it: Dictionary = {
       difficulty: "La difficoltà che hai scelto per gli esercizi",
       habit: "Se preferisci scegliere, toccare le parole o scrivere (la tua scelta)",
       moveOn: "Se la domanda successiva arriva da sola dopo una risposta giusta (la tua scelta)",
-      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci e se è impostato",
+      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci, in quale lingua leggi i significati e quale impari strada facendo e se è impostato",
       dictationVerdict: "Se la dettatura funziona in questo browser",
       deviceConversations: "Conversazioni in questo browser",
       openChat: "Quale conversazione era aperta per ultima",
@@ -825,6 +827,7 @@ export const it: Dictionary = {
       speakingSuggestion: "Frase inviata per il controllo",
       writtenText: "Testo che Heidi scrive su richiesta",
       pathReview: "Il bilancio di Heidi",
+      chatProfile: "Il tuo profilo nella chat",
       account: "Account",
       groups: "Gruppi di studio",
       feedback: "Finestra di riscontro",
@@ -1035,6 +1038,7 @@ export const it: Dictionary = {
     change: "Puoi cambiarlo nel tuo profilo.",
     offer: "Mostra le risposte anche in italiano",
     offerOff: "Mostra solo il tedesco",
+    offerIn: "Mostra le risposte anche in: {language}",
   },
   voice: {
     speak: "Leggi ad alta voce",
@@ -1537,6 +1541,7 @@ export const it: Dictionary = {
       slang: "Gergo, colloquiale e volgare",
     },
     register: { casual: "colloquiale", rude: "volgare" },
+    registerNote: { casual: "Tra amici e in squadra; fuori posto in una lettera.", rude: "Tra amici può essere affettuoso; con un estraneo o un superiore è un insulto. Per capire, non per ripetere." },
     mistakenForLabel: "Non: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1566,6 +1571,7 @@ export const it: Dictionary = {
     guessableTitle: "Queste le capisci comunque",
     guessableNote: "Suonano quasi come in tedesco standard, oppure una regola di suono come k → ch ti porta alla parola. C'è poco da imparare.",
     guessableShort: "Indovinabile dal tedesco.",
+    sideLine: "Strada facendo, in {language}: «{word}»",
     known: {
       like: "Come «{word}» ({language}).",
       unlike: "Attenzione: «{word}» ({language}) significa un’altra cosa.",
@@ -1748,6 +1754,10 @@ export const it: Dictionary = {
     rows: {
       reason: "Per cosa",
       bridge: "Il tuo tedesco",
+      explain: "Significati in",
+      side: "Strada facendo",
+      rude: "Parole volgari",
+      chat: "Nella chat",
       known: "Altre lingue",
       rhythm: "Ritmo",
       reminders: "Promemoria",
@@ -1756,6 +1766,32 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+    },
+    rude: {
+      question: "Devono comparire anche le parole volgari?",
+      help: "Heidi lo chiede per adattare il tuo apprendimento. Impari lo slang per capirlo. Le parole che per un estraneo sono un insulto («Tubel», «huere») vengono mostrate e chieste solo se attivi questa opzione.",
+      off: "Nascoste",
+      on: "Mostrate",
+      yes: "Sì, mostrale",
+      no: "No",
+    },
+    side: {
+      question: "Vuoi imparare un’altra lingua strada facendo?",
+      help: "Heidi lo chiede per adattare il tuo apprendimento. Se scegli una lingua, Heidi ti mostra la sua parola come riga in più dopo una risposta, ma solo per le parole che ricordi già. Prima, una seconda parola nuova distrarrebbe soltanto.",
+      none: "Nessuna",
+    },
+    chat: {
+      question: "Heidi deve conoscere il tuo profilo nella chat?",
+      help: "Perché le risposte siano adatte a te: con «Sì», alcune righe del tuo profilo accompagnano ogni messaggio al modello linguistico che risponde: perché stai imparando, le tue situazioni e quanto è buono il tuo tedesco. Nient’altro, e niente della tua cronologia di esercizi. Con «No», la chat non sa nulla di te.",
+      on: "Conosce il tuo profilo",
+      off: "Non ti conosce",
+      yes: "Sì, adatta le risposte a me",
+      no: "No",
+    },
+    explain: {
+      question: "In quale lingua Heidi deve mostrare i significati?",
+      help: "È indipendente dalla lingua della pagina e serve ad adattare il tuo apprendimento. Con «Come la pagina» i significati seguono la lingua in cui leggi Heidi. La riga «Il tuo tedesco» decide se il tedesco resta accanto.",
+      auto: "Come la pagina",
     },
     known: {
       question: "Quali altre lingue conosci?",
@@ -2178,6 +2214,8 @@ export const it: Dictionary = {
     keptHere: "Quello che hai risposto oggi è salvato solo su questo dispositivo. Con un account gratuito resta tuo, e Heidi può scriverti la sera in cui ci sono domande da ripassare.",
     keepProgress: "Tieni i miei progressi",
     remindOffer: "Heidi può scriverti la sera in cui ci sono domande da ripassare.",
+    goalOffer: "Quanti giorni alla settimana vuoi esercitarti? Heidi lo chiede una volta, perché la settimana sia adatta a te. Puoi cambiarlo in ogni momento nel profilo.",
+    notNow: "Non ora",
     remindMe: "Ricordamelo",
     againTitle: "Da rivedere",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
@@ -3171,6 +3209,18 @@ export const it: Dictionary = {
         title: "Una sera in società",
         scene: "La prima sera, e la prima regola arriva nel primo minuto: qui ci si dà tutti del tu. Poi: quando, quanto costa, e che cosa porti alla festa d'estate.",
       },
+      "police-stop": {
+        title: "Fermati dalla polizia",
+        scene: "Qualcuno in uniforme ti rivolge la parola: documento, dove abiti, da quanto sei qui. La frase più importante è la tua: che non hai capito e che vorresti sentirlo più lentamente.",
+      },
+      "emergency-call": {
+        title: "Chiamare il 144",
+        scene: "Prima chiedono dove, poi che cosa. Se la persona è sveglia, se respira, e poi resti al telefono. In una vera emergenza: chiama, e parla nella lingua che hai.",
+      },
+      "emergency-patient": {
+        title: "Al pronto soccorso come paziente",
+        scene: "La stessa conversazione del pronto soccorso, vista dall’altra parte: sei scivolato, e ti chiedono dove fa male, da quando, e se sei allergico a qualcosa.",
+      },
     },
   },
 
@@ -3209,6 +3259,7 @@ export const it: Dictionary = {
     copied: "Link copiato.",
   },
   situationRun: {
+    safety: "Nessuna persona di madrelingua zurighese ha ancora letto queste frasi. Qui ogni parola conta: in una vera emergenza chiama e parla nella lingua che conosci meglio.",
     brief: {
       lines: "{n} frasi",
       parts: "Tutta la situazione ha {n} frasi: {hear} da capire, {say} le dici tu.",
