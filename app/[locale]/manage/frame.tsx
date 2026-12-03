@@ -18,6 +18,7 @@ export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] 
   { id: "money", title: "Money", admin: true },
   // Heidi's own.
   { id: "quality", title: "Quality" },
+  { id: "content", title: "Content" },
 ];
 
 export async function Frame({

@@ -28,7 +28,7 @@
 import { DISPLAY } from "../variety/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
-import { PACK_ITEMS } from "../domain/practice/published.ts";
+import { INVENTORY } from "../domain/inventory/current.ts";
 import { SOURCE_URL } from "./site.ts";
 
 export type Metric = {
@@ -75,8 +75,8 @@ export const METRICS: readonly Metric[] = [
   { label: "Situations, with per-situation mastery", value: String(SCENES.length), verify: "/situations" },
   { label: "Lines in the situations", value: `${LINES}, of which ${CARE_LINES} in ${CARE.length} care scenes`, verify: "/situations" },
   { label: "Lines read by a native speaker", value: `${REVIEWED} of ${LINES}; review tool live since 28 Nov 2026`, verify: "/situations/review" },
-  { label: "Practice questions", value: String(PACK_ITEMS.length), verify: "/practice" },
-  { label: "Vocabulary entries", value: String(DISPLAY.vocabulary.length), verify: "/vocabulary" },
+  { label: "Practice questions", value: String(INVENTORY.questions), verify: "/practice" },
+  { label: "Vocabulary entries", value: String(INVENTORY.vocabulary.words), verify: "/vocabulary" },
   { label: "Interface languages", value: "7", verify: "The language switcher." },
   { label: "Paying users", value: "None yet: passes are built, prices not yet set", verify: "/pass" },
 ];

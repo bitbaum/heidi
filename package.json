@@ -18,6 +18,7 @@
     "audit:overlays": "node scripts/audit/overlays.mjs",
     "audit:speaking": "node scripts/audit/speaking.mjs",
     "audit:language": "node scripts/audit/language.mjs",
+    "inventory": "node --no-warnings --experimental-strip-types scripts/inventory.ts",
     "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts"
   },
   "dependencies": {

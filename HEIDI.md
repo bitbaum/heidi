@@ -2104,6 +2104,15 @@ answers (`lib/domain/teams/overview.ts`). Without an account, nothing about
 what a person cannot understand leaves their browser; with one, it is kept
 under that account and nowhere else, and one tap takes it back.
 
+**Built: the course, counted.** `lib/domain/inventory/inventory.ts` counts
+what the course holds from the packs and the practice pool themselves:
+questions by kind, by what they test, by where they come from and by distance
+from German; the word list by group; questions per grammar topic; situations
+by domain; and it names the thin places. `pnpm run inventory` prints it,
+`/manage/content` shows it, and every page that states one of these figures
+reads it from there. The function is pure and names no language, so a second
+course is measured by the same count.
+
 **Built: a learner profile, and a personal page that answers three questions.**
 The profile is ONE model and almost none of it is stored: it is a view over
 the stores that already held each answer (German level, weekly rhythm,
