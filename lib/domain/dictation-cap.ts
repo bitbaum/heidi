@@ -1,4 +1,4 @@
-import { caps, passBlock } from "../config/caps.ts";
+import { capsFor, passBlock } from "../config/caps.ts";
 import { run as appRun, type Run } from "../db/run.ts";
 import { callerPassHolder } from "../pay/service.ts";
 import { allow, dictationDaily } from "./limits.ts";
@@ -11,7 +11,7 @@ import { take } from "./usage-meter.ts";
  *
  *   without a pass   `HEIDI_CAP_FREE_DICTATION_DAILY` a day (by account, by
  *                    address for somebody not signed in)
- *   with a pass      `HEIDI_CAP_PASS_DICTATION` per 30-day block of the pass,
+ *   with a pass      `HEIDI_CAP_PASS_DICTATION` (Max: `HEIDI_CAP_MAX_DICTATION`) per 30-day block of the pass,
  *                    counted in Postgres
  *
  * Returns null when the clip may go on, or the 429 to answer. The body names
@@ -40,7 +40,7 @@ export async function dictationGate(
   const block = holder ? passBlock(holder.expiresAt, deps.now) : null;
   if (holder && block) {
     try {
-      const cap = caps(deps.env).passDictation;
+      const cap = capsFor(holder.tier, deps.env).dictationBlock ?? 0;
       const taken = await take(deps.run ?? appRun, holder.actorId, "dictation-clips", block, 1, cap);
       return taken.ok ? null : refused(true);
     } catch (error) {

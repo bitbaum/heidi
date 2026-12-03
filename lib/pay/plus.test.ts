@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../db/schema.ts";
-import { plusConfig, plusPlans } from "../config/payments.ts";
+import { subscriptionConfig, plusPlans, tierPlans } from "../config/payments.ts";
+import { capsFor } from "../config/caps.ts";
+import { reviewEveryDays } from "../domain/coach/review.ts";
 import { readiness } from "./readiness.ts";
 
 /**
@@ -63,8 +65,8 @@ async function passUntil(actorId: string): Promise<string | null> {
 }
 
 test("the page's prices come from the environment: the yearly saving and the intro are computed", () => {
-  const offer = plus.plusOffer(ENV, true);
-  assert.ok(offer.on);
+  const offer = plus.subscriptionOffer(ENV, true).tiers.plus;
+  assert.ok(offer);
   assert.equal(offer.pricing.month?.amount, 1000);
   assert.equal(offer.pricing.year?.amount, 8400);
   // 84 a year is 7 a month; 120 at the monthly price: 30 % less.
@@ -73,22 +75,22 @@ test("the page's prices come from the environment: the yearly saving and the int
   assert.deepEqual(offer.pricing.intro, { amount: { amount: 500, currency: "CHF" }, months: 2 });
 
   // An intro that is not cheaper is not an intro; a yearly price that saves nothing shows no saving.
-  const flat = plus.plusOffer({ ...ENV, HEIDI_PLUS_INTRO_CHF: "10", HEIDI_PLUS_YEAR_CHF: "120" }, true);
-  assert.ok(flat.on);
+  const flat = plus.subscriptionOffer({ ...ENV, HEIDI_PLUS_INTRO_CHF: "10", HEIDI_PLUS_YEAR_CHF: "120" }, true).tiers.plus;
+  assert.ok(flat);
   assert.equal(flat.pricing.intro, null);
   assert.equal(flat.pricing.savePercent, null);
 });
 
 test("without prices, or with sales off, or without the webhook secret, Plus is not sold", () => {
-  assert.equal(plus.plusOffer({ HEIDI_SALES_ENABLED: "1", ...KEYS }, true).on, false);
-  assert.equal(plus.plusOffer({ ...ENV, HEIDI_SALES_ENABLED: "" }, true).on, false);
-  assert.equal(plus.plusOffer({ ...ENV, STRIPE_WEBHOOK_SECRET: "" }, true).on, false);
-  assert.equal(plus.plusOffer(ENV, false).on, false, "no database, no subscription record");
+  assert.equal(plus.subscriptionOffer({ HEIDI_SALES_ENABLED: "1", ...KEYS }, true).payable, false);
+  assert.equal(plus.subscriptionOffer({ ...ENV, HEIDI_SALES_ENABLED: "" }, true).payable, false);
+  assert.equal(plus.subscriptionOffer({ ...ENV, STRIPE_WEBHOOK_SECRET: "" }, true).payable, false);
+  assert.equal(plus.subscriptionOffer(ENV, false).payable, false, "no database, no subscription record");
 });
 
 test("no price is written in code: an empty environment prices nothing, and no copy names a franc amount", () => {
   assert.deepEqual(plusPlans({}), []);
-  assert.equal(plusConfig({ ...KEYS }), null);
+  assert.equal(subscriptionConfig({ ...KEYS }), null);
   const files = [
     "../../app/[locale]/plans/page.tsx",
     "../../app/[locale]/plans/plans-view.tsx",
@@ -96,6 +98,15 @@ test("no price is written in code: an empty environment prices nothing, and no c
     "../../app/[locale]/settings/subscription-section.tsx",
     "../../app/api/pay/subscribe/route.ts",
     "./plus.ts",
+    "./settings.ts",
+    "./stripe-setup.ts",
+    "./tier.ts",
+    "./plan-cards.ts",
+    "../../app/[locale]/manage/money/payments/page.tsx",
+    "../../app/[locale]/manage/money/payments/payments-form.tsx",
+    "../../app/api/owner/pay-settings/route.ts",
+    "../../app/api/owner/stripe-setup/route.ts",
+    "../i18n/dictionaries/operator.ts",
     ...["de", "en", "fr", "it", "rm", "ru", "gsw"].map((l) => `../i18n/dictionaries/${l}.ts`),
   ];
   for (const file of files) {
@@ -106,7 +117,7 @@ test("no price is written in code: an empty environment prices nothing, and no c
 });
 
 test("a paid checkout starts Plus; each paid invoice moves the pass to its period end", async () => {
-  const config = plusConfig(ENV);
+  const config = subscriptionConfig(ENV);
   assert.ok(config);
   const start = Date.now();
   await pg.query(
@@ -146,11 +157,11 @@ test("a paid checkout starts Plus; each paid invoice moves the pass to its perio
   assert.equal(renewed, "handled");
   assert.equal(await passUntil("actor-plus"), iso(start + 60 * day));
   const standing = await plus.plusStanding("actor-plus", new Date(start + 31 * day));
-  assert.deepEqual(standing, { standing: { state: "renews", date: iso(start + 60 * day) }, manageable: true });
+  assert.deepEqual(standing, { standing: { state: "renews", date: iso(start + 60 * day) }, manageable: true, tier: "plus" });
 });
 
 test("a failed payment shows in Settings and keeps what was paid; a cancelled subscription stops renewing", async () => {
-  const config = plusConfig(ENV);
+  const config = subscriptionConfig(ENV);
   assert.ok(config);
   const now = Date.now();
   const before = await passUntil("actor-plus");
@@ -192,7 +203,7 @@ test("a failed payment shows in Settings and keeps what was paid; a cancelled su
 });
 
 test("an invoice for a subscription Heidi has not linked yet is answered, and changes nothing", async () => {
-  const config = plusConfig(ENV);
+  const config = subscriptionConfig(ENV);
   assert.ok(config);
   const outcome = await plus.handleSubscriptionEvent(
     { type: "invoice_paid", eventId: "evt_9", createdAt: new Date().toISOString(), subscriptionId: "sub_unknown", customerId: null, invoiceId: null, periodEnd: null, amount: null },
@@ -201,7 +212,7 @@ test("an invoice for a subscription Heidi has not linked yet is answered, and ch
   assert.equal(outcome, "unknown-subscription");
 });
 
-test("the owner's page lists what Plus needs and the proposal, never a value", () => {
+test("the owner's page lists what Plus and Max need and points at «Stripe einrichten», never a value", () => {
   const rail = (env: Record<string, string>) => readiness(env).rails.find((r) => r.id === "plus");
   const off = rail({});
   assert.equal(off?.on, false);
@@ -209,11 +220,113 @@ test("the owner's page lists what Plus needs and the proposal, never a value", (
     off?.checks.filter((c) => !c.set && !c.optional).map((c) => c.name),
     ["HEIDI_SALES_ENABLED=1", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "HEIDI_PLUS_MONTH_CHF"],
   );
-  // The proposal is shown as a proposal, next to the variable it is for.
-  assert.equal(off?.checks.find((c) => c.name === "HEIDI_PLUS_MONTH_CHF")?.proposal, "12");
-  assert.ok(off?.steps.some((s) => s.includes("https://dashboard.stripe.com/settings/billing/portal")));
-  assert.ok(off?.steps.some((s) => s.includes("invoice.paid") && s.includes("customer.subscription.deleted")));
+  // No price is proposed in code: the owner decides them.
+  assert.equal(off?.checks.some((c) => c.proposal), false);
+  assert.ok(off?.checks.some((c) => c.name === "HEIDI_MAX_MONTH_CHF" && c.optional));
+  assert.ok(off?.steps.some((s) => s.includes("Stripe einrichten") && s.includes("invoice.paid") && s.includes("customer.subscription.deleted")));
 
   const dump = JSON.stringify(readiness(ENV));
   for (const value of Object.values(KEYS)) assert.equal(dump.includes(value), false, `${value} reached the page`);
+});
+
+// ── Heidi Max ──────────────────────────────────────────────────────────────
+
+const MAX_PRICES = { HEIDI_MAX_MONTH_CHF: "30", HEIDI_MAX_YEAR_CHF: "240", HEIDI_MAX_INTRO_CHF: "20", HEIDI_MAX_INTRO_MONTHS: "3" };
+const BOTH = { ...ENV, ...MAX_PRICES };
+
+test("Max is offered only when the owner priced it, with its own saving and intro", () => {
+  assert.equal(plus.subscriptionOffer(ENV, true).tiers.max, undefined, "Max shown without a price");
+  assert.deepEqual(tierPlans("max", {}), []);
+  const max = plus.subscriptionOffer(BOTH, true).tiers.max;
+  assert.ok(max);
+  assert.deepEqual(
+    max.plans.map((p) => p.id),
+    ["max-month", "max-year"],
+  );
+  // 240 a year is 20 a month against 30: a third less.
+  assert.equal(max.pricing.yearPerMonth?.amount, 2000);
+  assert.equal(max.pricing.savePercent, 33);
+  assert.deepEqual(max.pricing.intro, { amount: { amount: 2000, currency: "CHF" }, months: 3 });
+  assert.equal(subscriptionConfig(BOTH)?.plans.length, 4);
+});
+
+test("a TEST key is test mode, and the page says so; a live key is not", () => {
+  assert.equal(plus.subscriptionOffer(BOTH, true).testMode, true);
+  assert.equal(plus.subscriptionOffer({ ...BOTH, STRIPE_SECRET_KEY: "sk_live_0123456789" }, true).testMode, false);
+  assert.equal(plus.subscriptionOffer({ ...BOTH, STRIPE_SECRET_KEY: "" }, true).why, "no-key");
+});
+
+test("a Max checkout gives Max: its caps and its weekly Rückblick; a switch in the portal moves the tier with the Price", async () => {
+  const { tierOf } = await import("./tier.ts");
+  const config = subscriptionConfig(BOTH);
+  assert.ok(config);
+  const start = Date.now();
+  const actor = "actor-max";
+  assert.equal(await tierOf(actor), "free");
+
+  await pg.query(
+    "insert into pay_checkouts (id, actor_id, provider, plan_id, amount, currency) values ('cs_test_max', $1, 'stripe', 'max-year', 24000, 'CHF')",
+    [actor],
+  );
+  stripe.subscription = {
+    id: "sub_max",
+    customer: "cus_max",
+    status: "active",
+    cancel_at_period_end: false,
+    metadata: { plan_id: "max-year" },
+    items: { data: [{ current_period_end: unix(start + 365 * day) }] },
+  };
+  const started = await plus.handleSubscriptionEvent(
+    { type: "checkout_completed", eventId: "evt_max_1", createdAt: iso(start), checkoutId: "cs_test_max", subscriptionId: "sub_max", customerId: "cus_max", paid: true, planId: "max-year" },
+    config,
+  );
+  assert.equal(started, "handled");
+  const tier = await tierOf(actor);
+  assert.equal(tier, "max");
+  assert.equal(capsFor(tier, {}).daily, capsFor("plus", {}).daily * 3);
+  assert.equal(reviewEveryDays(tier), 7);
+  assert.equal((await plus.plusStanding(actor)).tier, "max");
+
+  // Down to Plus in Stripe's portal: the subscription's metadata still says
+  // max-year; the Price it is on now says plus-month.
+  const raw = (lookup: string) =>
+    JSON.stringify({ data: { object: { id: "sub_max", items: { data: [{ price: { id: "price_x", lookup_key: lookup, metadata: {} } }] } } } });
+  const down = plus.withPlanFromPrice(
+    {
+      type: "subscription_updated",
+      eventId: "evt_max_2",
+      createdAt: iso(start + day),
+      subscription: { id: "sub_max", customerId: "cus_max", status: "active", periodEnd: iso(start + 30 * day), cancelAtPeriodEnd: false, cancelAt: null, endedAt: null, planId: "max-year" },
+    },
+    raw("heidi-plus-month"),
+  );
+  assert.equal(down.type === "subscription_updated" && down.subscription.planId, "plus-month");
+  assert.equal(await plus.handleSubscriptionEvent(down, config), "handled");
+  assert.equal(await tierOf(actor), "plus");
+  assert.equal(reviewEveryDays(await tierOf(actor)), 30);
+
+  // And back up to Max.
+  const up = plus.withPlanFromPrice(
+    {
+      type: "subscription_updated",
+      eventId: "evt_max_3",
+      createdAt: iso(start + 2 * day),
+      subscription: { id: "sub_max", customerId: "cus_max", status: "active", periodEnd: iso(start + 30 * day), cancelAtPeriodEnd: false, cancelAt: null, endedAt: null, planId: "max-year" },
+    },
+    raw("heidi-max-month"),
+  );
+  assert.equal(await plus.handleSubscriptionEvent(up, config), "handled");
+  assert.equal(await tierOf(actor), "max");
+});
+
+test("a Price Heidi did not make leaves the plan as the event says it", () => {
+  const event = {
+    type: "subscription_updated" as const,
+    eventId: "evt_x",
+    createdAt: null,
+    subscription: { id: "sub_x", customerId: null, status: "active" as const, periodEnd: null, cancelAtPeriodEnd: false, cancelAt: null, endedAt: null, planId: "plus-year" },
+  };
+  const raw = JSON.stringify({ data: { object: { items: { data: [{ price: { id: "price_other", lookup_key: "someone-else", metadata: {} } }] } } } });
+  assert.deepEqual(plus.withPlanFromPrice(event, raw), event);
+  assert.deepEqual(plus.withPlanFromPrice(event, "not json"), event);
 });

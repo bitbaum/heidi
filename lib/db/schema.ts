@@ -700,6 +700,25 @@ export const payEvents = pgTable("pay_events", {
 });
 
 /**
+ * How Heidi is paid, as the owner set it in the back office (Money →
+ * «Zahlungen», `lib/pay/settings.ts`), so the owner never edits a file on
+ * the server: the subscription prices, the sales switch, the Stripe key and
+ * webhook secret, and what «Stripe einrichten» made at Stripe (the ids of
+ * the prices, the portal configuration and the webhook endpoint).
+ *
+ * `name` is the environment variable it stands for: a row here wins over
+ * the variable, no row leaves the variable in charge. A secret is stored
+ * sealed (`sealed`: AES-256-GCM under the session secret, `@bitbaum/ai-kit/seal`)
+ * and never sent back to a page. Nothing about a person is in this table.
+ */
+export const paySettings = pgTable("pay_settings", {
+  name: text("name").primaryKey(),
+  value: text("value").notNull(),
+  sealed: boolean("sealed").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * Pass codes: a pass that was paid for somewhere Heidi cannot see.
  *
  * An organisation pays for its people in francs, by bank transfer, and there

@@ -6,6 +6,8 @@ import {
   allowToday,
   chat,
   chatDaily,
+  chatDailyFor,
+  chatDailyWithMax,
   chatDailyWithPass,
   dailyLimitReached,
   freeTurnsPerDay,
@@ -37,24 +39,32 @@ test("a day holds far more than a burst, and a pass has its own number", () => {
   assert.equal(chatDaily.rule.windowMs, 24 * 60 * 60_000);
 });
 
+test("each tier reads its own day from the one table: Max above Plus above free", () => {
+  assert.equal(chatDailyFor("free"), chatDaily);
+  assert.equal(chatDailyFor("plus"), chatDailyWithPass);
+  assert.equal(chatDailyFor("max"), chatDailyWithMax);
+  assert.equal(chatDailyWithMax?.rule.limit, caps({}).maxDaily);
+  assert.ok((chatDailyWithMax?.rule.limit ?? 0) > (chatDailyWithPass?.rule.limit ?? 0));
+});
+
 test("the free allowance runs out, the pass allowance does not run out with it, and an own key never counts", async () => {
   const limit = chatDaily?.rule.limit ?? 0;
   const free = req("198.51.100.1");
-  for (let i = 0; i < limit; i++) assert.equal(await allowToday(free, { pass: false, ownKey: false }), null, `turn ${i + 1} was refused`);
-  const refused = await allowToday(free, { pass: false, ownKey: false });
+  for (let i = 0; i < limit; i++) assert.equal(await allowToday(free, { tier: "free", ownKey: false }), null, `turn ${i + 1} was refused`);
+  const refused = await allowToday(free, { tier: "free", ownKey: false });
   assert.ok(refused && !refused.allowed);
 
   // Nothing counted against somebody on their own key, however many.
-  for (let i = 0; i < limit + 5; i++) assert.equal(await allowToday(req("198.51.100.2"), { pass: false, ownKey: true }), null);
+  for (let i = 0; i < limit + 5; i++) assert.equal(await allowToday(req("198.51.100.2"), { tier: "free", ownKey: true }), null);
   // The same caller on their own key is not stopped by the spent free allowance.
-  assert.equal(await allowToday(free, { pass: false, ownKey: true }), null);
+  assert.equal(await allowToday(free, { tier: "free", ownKey: true }), null);
 });
 
 test("the refusal says which limit it is, so the chat can offer a pass instead of «try again»", async () => {
   const limit = chatDaily?.rule.limit ?? 0;
   const caller = req("198.51.100.3");
-  for (let i = 0; i < limit; i++) await allowToday(caller, { pass: false, ownKey: false });
-  const spent = await allowToday(caller, { pass: false, ownKey: false });
+  for (let i = 0; i < limit; i++) await allowToday(caller, { tier: "free", ownKey: false });
+  const spent = await allowToday(caller, { tier: "free", ownKey: false });
   assert.ok(spent);
   if (!spent) return;
   const daily = dailyLimitReached(spent);
@@ -69,7 +79,7 @@ test("both chat routes apply it after reading which key the turn brings, and the
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
   for (const route of ["../../app/api/chat/route.ts", "../../app/api/conversations/[id]/messages/route.ts"]) {
     const src = read(route);
-    assert.match(src, /allowToday\(request, \{ pass, ownKey: readByok\(byok\)\.ok/, `${route} does not apply the day's allowance`);
+    assert.match(src, /allowToday\(request, \{ tier, ownKey: readByok\(byok\)\.ok/, `${route} does not apply the day's allowance`);
     assert.match(src, /if \(spent\) return dailyLimitReached\(spent\);/);
   }
   const transport = read("../../app/[locale]/_components/chat/transports.ts");
@@ -80,7 +90,7 @@ test("both chat routes apply it after reading which key the turn brings, and the
 
 test("the speaking judgement draws on the same daily count as the chat", () => {
   const src = readFileSync(new URL("../../app/api/speaking/take/route.ts", import.meta.url), "utf8");
-  assert.match(src, /allowToday\(request, \{ pass, ownKey: readByok\(take\.byok\)\.ok \}\)/);
+  assert.match(src, /allowToday\(request, \{ tier, ownKey: readByok\(take\.byok\)\.ok \}\)/);
   assert.match(src, /dailyLimitReached\(spent\)/);
   // One key for both, so they are one count.
   const limits = readFileSync(new URL("./limits.ts", import.meta.url), "utf8");
