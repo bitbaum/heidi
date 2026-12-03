@@ -2945,6 +2945,11 @@ export const en: Dictionary = {
       readOnly: "There is no question about this line. Just read it.",
       german: "In German",
       listen: "«{word}» means «{means}»",
+      convention: "What is usual here",
+      conventions: {
+        "request-is-instruction": "In German-speaking Switzerland a polite question often stands in for an instruction and counts the same: when the person who hands out the work asks like this, they expect it to be done.",
+        "order-as-a-wish": "You order as a wish: «Ich hett gärn …». «Ich krieg …» is perfectly normal in Germany and not meant rudely; in German-speaking Switzerland it sounds brusque.",
+      },
       next: "Next",
       skip: "Skip",
     },

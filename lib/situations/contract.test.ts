@@ -11,6 +11,7 @@ import { EVERYDAY } from "./packs/gsw-zh-everyday.ts";
 import { SITUATIONS } from "./active.ts";
 import { DOMAINS, SCENES } from "./display.ts";
 import { phrasesOf, resolvesTo, type SituationPack } from "./pack.ts";
+import { CONVENTIONS, CONVENTION_IDS, conventionOf, isConvention } from "./conventions.ts";
 import { purityProblems, spellingClashes } from "../variety/purity.ts";
 
 /**
@@ -246,6 +247,60 @@ describe("situations and their words", () => {
  * applies, is an entirely reasonable pull request. This is what stops it
  * rendering in Russian.
  */
+/**
+ * Conventions: what a line does beyond its words (`conventions.ts`).
+ *
+ * The easiest content here to invent, so held to what a dialect form is held
+ * to. These run over `SITUATIONS`, every pack the build serves.
+ */
+describe("conventions on lines", () => {
+  const carried = SITUATIONS.flatMap((pack) =>
+    pack.situations.flatMap((situation) =>
+      situation.phrases.flatMap((phrase, line) => (phrase.convention ? [{ scene: situation.id, line, phrase }] : [])),
+    ),
+  );
+
+  test("every convention a line names exists, and is of the line's own direction", () => {
+    for (const { scene, line, phrase } of carried) {
+      const convention = conventionOf(phrase.convention);
+      assert.ok(convention, `${scene}:${line} names a convention that does not exist: «${phrase.convention}»`);
+      assert.equal(
+        convention.direction,
+        phrase.direction,
+        `${scene}:${line} is a ${phrase.direction} line and carries «${convention.id}», which is about what you ${convention.direction}`,
+      );
+    }
+  });
+
+  test("every convention names sources that exist", () => {
+    for (const id of CONVENTION_IDS) {
+      const { sources } = CONVENTIONS[id];
+      assert.ok(sources.length > 0, `${id} rests on nothing`);
+      for (const source of sources) assert.ok(source in SOURCES, `${id} cites unknown source «${source}»`);
+    }
+  });
+
+  test("no convention is defined that no line carries", () => {
+    const used = new Set(carried.map((c) => c.phrase.convention));
+    const idle = CONVENTION_IDS.filter((id) => !used.has(id));
+    assert.deepEqual(idle, [], `conventions no line carries: ${idle.join(", ")}`);
+  });
+
+  test("every convention has its sentence in every language, and no dictionary has one more", () => {
+    for (const locale of LOCALES) {
+      const words = getDictionary(locale).situationRun.follow.conventions as Record<string, string>;
+      for (const id of CONVENTION_IDS) assert.ok(words[id]?.trim(), `${locale}: no sentence for «${id}»`);
+      for (const id of Object.keys(words)) assert.ok(isConvention(id), `${locale}: a sentence for «${id}», which is no convention`);
+    }
+  });
+
+  test("the projection carries the convention to the page", () => {
+    const shown = SCENES.flatMap((scene) => scene.phrases.filter((p) => p.convention)).length;
+    assert.equal(shown, carried.length);
+    assert.ok(shown > 0);
+  });
+});
+
 describe("the situations projection", () => {
   const SOURCE_ONLY = ["reason", "cue", "note", "who", "because"] as const;
 

@@ -2968,6 +2968,11 @@ export const gsw: Dictionary = {
       readOnly: "Zu dem Satz gits kei Frag. Lis en eifach.",
       german: "Uf Dütsch",
       listen: "«{word}» heisst «{means}»",
+      convention: "Was da üblich isch",
+      conventions: {
+        "request-is-instruction": "I de Dütschschwiiz staht d höflichi Frag oft für d Aawiisig und gilt gliich vill: Wer d Arbet verteilt und so fröget, erwartet, dass es gmacht wird.",
+        "order-as-a-wish": "Bstellt wird als Wunsch: «Ich hett gärn …». «Ich krieg …» isch z Dütschland ganz normal und nöd unhöflich gmeint; i de Dütschschwiiz tönt s grob.",
+      },
       next: "Wiiter",
       skip: "Überspringe",
     },

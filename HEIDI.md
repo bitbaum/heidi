@@ -475,6 +475,24 @@ production — the reply to somebody frightened at six in the morning is not a
 sentence you get to compose in Standard German first — and a rule that failed
 the honest pack is a rule nobody keeps.
 
+**A line may name a convention, and a convention is held to a source.** The
+bridge of a line translates its words, on purpose: «Chasch das bis morn
+aaluege?» is «Kannst du das bis morgen anschauen?». What a reader of German
+still lacks is the habit behind it — from the person who hands out the work,
+that question is the assignment. So a line may carry one convention id
+(`Phrase.convention`, `lib/situations/conventions.ts`); its sentence is in the
+seven dictionaries, and it is shown after a heard line is answered, above a
+line the learner builds, and on the scene's list of lines with its sources
+linked. This is the easiest content in the product to invent — "the Swiss never
+say no" writes itself — so the registry is held to what a dialect form is held
+to: every convention names sources opened for that claim, applies in one
+direction (`hear`: what is meant; `say`: how to put it), and exists only while
+a line carries it. Two on four lines today (a polite question as an
+instruction; an order put as a wish). The one most often asked for, that «mer
+luegt dänn» is usually a no, has no entry: the scene `indirect-no` teaches it
+softened to "usually", and no opened source says it of refusals. It gets one
+when a source or a named Zurich speaker vouches for it.
+
 **Where it surfaces.** `/situations` is the list: the learner's own situations
 first, then each domain, one row per situation with where the learner stands
 in it (new, begun, followed, due again) and a run left half way pinned on top.

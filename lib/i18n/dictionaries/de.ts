@@ -3179,6 +3179,17 @@ export const de = {
       readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
       german: "Auf Deutsch",
       listen: "«{word}» heisst «{means}»",
+      /**
+       * What a line does beyond its words (`lib/situations/conventions.ts`):
+       * one sentence per convention id, shown after a heard line is answered,
+       * above a line the learner builds, and on the scene's list of lines.
+       * Each is held to the sources its id names; reword, never widen.
+       */
+      convention: "Was hier üblich ist",
+      conventions: {
+        "request-is-instruction": "In der Deutschschweiz ersetzt die höfliche Frage oft die Anweisung und gilt gleich viel: Wer die Arbeit verteilt und so fragt, erwartet, dass es gemacht wird.",
+        "order-as-a-wish": "Bestellt wird als Wunsch: «Ich hett gärn …». «Ich krieg …» ist in Deutschland ganz normal und nicht unhöflich gemeint; in der Deutschschweiz klingt es schroff.",
+      },
       next: "Weiter",
       skip: "Überspringen",
     },

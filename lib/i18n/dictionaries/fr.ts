@@ -2948,6 +2948,11 @@ export const fr: Dictionary = {
       readOnly: "Pas de question sur cette phrase. Lis-la simplement.",
       german: "En allemand",
       listen: "«{word}» veut dire «{means}»",
+      convention: "Ce qui se fait ici",
+      conventions: {
+        "request-is-instruction": "En Suisse alémanique, la question polie remplace souvent la consigne et vaut autant : quand la personne qui distribue le travail demande ainsi, elle s’attend à ce que ce soit fait.",
+        "order-as-a-wish": "On commande sous forme de souhait : «Ich hett gärn …». «Ich krieg …» est tout à fait normal en Allemagne et n’y a rien d’impoli ; en Suisse alémanique, cela sonne brusque.",
+      },
       next: "Continuer",
       skip: "Passer",
     },

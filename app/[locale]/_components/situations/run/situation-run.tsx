@@ -19,6 +19,7 @@ import { SessionFrame } from "../../session/frame";
 import { readMemoryView, readModelView } from "../../sync/sync-stores";
 import type { SituationKit } from "../situation-kit";
 import { useSituations } from "../use-situations";
+import { conventionText } from "./convention";
 import { FollowStep } from "./follow-step";
 import { ReplayStep } from "./replay-step";
 import { RunEnding, type ReadingHandover } from "./run-ending";
@@ -131,6 +132,12 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
               <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
                 «{step.after.said}»
               </p>
+            </div>
+          )}
+          {conventionText(t, step.convention) && (
+            <div data-run-convention className="mb-6">
+              <p className="kicker mb-1">{t.follow.convention}</p>
+              <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{conventionText(t, step.convention)}</p>
             </div>
           )}
           {/* Tap or write: the learner's choice, kept for the rest of this run

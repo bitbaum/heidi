@@ -8,6 +8,7 @@ import { areasOf, sourcesFor } from "../variety/family.ts";
 import { VARIETY } from "../variety/active.ts";
 import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
 import { mapSources } from "../geo/language-areas.ts";
+import { conventionSources } from "../situations/conventions.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
@@ -144,6 +145,9 @@ test("no source is defined but never cited", () => {
   for (const id of registerSources()) used.add(id);
   for (const ids of Object.values(PROFILE_SOURCES)) for (const id of ids) used.add(id);
   for (const id of mapSources()) used.add(id);
+  // A convention on a situation line is a claim about how people put things,
+  // and names what it rests on (`lib/situations/conventions.ts`).
+  for (const id of conventionSources()) used.add(id);
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));
   assert.deepEqual(orphans, [], `defined but never cited: ${orphans.join(", ")}`);

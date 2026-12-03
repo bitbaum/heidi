@@ -44,6 +44,8 @@ export type RunLine = {
   /** The line of this scene it is a fitting reply to. */
   answers?: number;
   beat: number;
+  /** What the line does beyond its words: an id into `lib/situations/conventions.ts`. */
+  convention?: string;
   reviewed: boolean;
 };
 
@@ -343,6 +345,7 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     ...(phrase.register ? { register: phrase.register } : {}),
     ...(phrase.answers !== undefined ? { answers: phrase.answers } : {}),
     beat: phrase.beat,
+    ...(phrase.convention ? { convention: phrase.convention } : {}),
     reviewed: phrase.reviewed,
   }));
 

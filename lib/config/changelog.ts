@@ -43,6 +43,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Was ein Satz hier bedeutet, über die Wörter hinaus",
+      summary:
+        "«Chasch das bis morn aaluege?» heisst wörtlich nur: Kannst du das bis morgen anschauen? Von der Person, die die Arbeit verteilt, ist es der Auftrag. Solche Gepflogenheiten stehen jetzt beim Satz, jede mit ihrer Quelle.",
+      items: [
+        "In einer Situation erscheint der Hinweis «Was hier üblich ist», nachdem du die Frage zum Satz beantwortet hast, nicht davor.",
+        "Beim Bestellen in der Bäckerei und im Restaurant steht er über dem Satz, den du selbst baust: «Ich hett gärn …», nicht «Ich krieg …».",
+        "In der Satzliste jeder Situation steht er unter dem Satz, mit Link zu den Quellen.",
+        "Zum Start sind es zwei Gepflogenheiten auf vier Sätzen. Mehr kommt nur mit einer Quelle oder mit einer Person aus Zürich, die dafür einsteht.",
+        "Dass «mer luegt dänn» meist ein Nein ist, bleibt in der Situation «Wenn Nein nicht Nein heisst» und hat hier noch keinen Eintrag: Wir haben dafür keine Quelle gefunden, die es für Absagen sagt.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Eine Sache am Stück üben: Verbformen, Artikel, Lautregeln",
       summary:
         "Gang, gaasch, gaht, gönd: Solche Formen sitzen erst, wenn sie hintereinander kommen. Eine Runde kann jetzt nur eine Art Frage stellen, quer durch alle Verben und Situationen.",
@@ -1115,6 +1129,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "What a line means here, beyond its words",
+      summary:
+        "«Chasch das bis morn aaluege?» says only: can you look at this by tomorrow? From the person who hands out the work, it is the assignment. Habits like this now stand with the line, each with its source.",
+      items: [
+        "In a situation the note «What is usual here» appears after you answered the question about the line, not before.",
+        "When ordering at the bakery and the restaurant it stands above the line you build yourself: «Ich hett gärn …», not «Ich krieg …».",
+        "In every situation's list of lines it stands under the line, with links to its sources.",
+        "It starts with two habits on four lines. More arrive only with a source, or with a person from Zurich who vouches for it.",
+        "That «mer luegt dänn» is usually a no stays in the situation «When no does not sound like no» and has no entry here yet: we found no source that says it of refusals.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "feature",

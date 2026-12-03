@@ -2964,6 +2964,11 @@ export const rm: Dictionary = {
       readOnly: "Tar questa frasa na datti nagina dumonda. Legia ella simplamain.",
       german: "Per tudestg",
       listen: "«{word}» vul dir «{means}»",
+      convention: "Quai ch’è usità qua",
+      conventions: {
+        "request-is-instruction": "En la Svizra tudestga remplazza la dumonda curtaschaivla savens l’instrucziun e vala tuttina: tgi che reparta la lavur e dumonda uschia, spetga ch’i vegnia fatg.",
+        "order-as-a-wish": "Ins empusta sco giavisch: «Ich hett gärn …». «Ich krieg …» è en Germania dal tut normal e betg manegià malcurtaschaivel; en la Svizra tudestga tuna quai brusc.",
+      },
       next: "Vinavant",
       skip: "Sursiglir",
     },

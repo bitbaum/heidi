@@ -2948,6 +2948,11 @@ export const it: Dictionary = {
       readOnly: "Su questa frase non c’è una domanda. Leggila e basta.",
       german: "In tedesco",
       listen: "«{word}» vuol dire «{means}»",
+      convention: "Come si usa qui",
+      conventions: {
+        "request-is-instruction": "Nella Svizzera tedesca la domanda cortese sostituisce spesso l’ordine e vale altrettanto: quando chi distribuisce il lavoro chiede così, si aspetta che venga fatto.",
+        "order-as-a-wish": "Si ordina esprimendo un desiderio: «Ich hett gärn …». «Ich krieg …» in Germania è del tutto normale e non è inteso come scortese; nella Svizzera tedesca suona brusco.",
+      },
       next: "Avanti",
       skip: "Salta",
     },
