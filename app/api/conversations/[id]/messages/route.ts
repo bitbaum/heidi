@@ -18,7 +18,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../../lib/i18n/l
 import { allow, allowToday, conversationMessage, conversationMessageWithPass, dailyLimitReached, tooMany } from "../../../../../lib/domain/limits.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
-import { hasPass } from "../../../../../lib/pay/service.ts";
+import { tierOf } from "../../../../../lib/pay/tier.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -43,7 +43,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // By actor, not by IP: a signed-in person should not be rationed by whoever
   // else is behind their office's address.
   // A pass triples the allowance here as it does in `/api/chat`.
-  const pass = await hasPass(who.actorId);
+  const tier = await tierOf(who.actorId);
+  const pass = tier !== "free";
   const allowed = await allow(pass ? conversationMessageWithPass : conversationMessage, request, "conversation-message", who.actorId);
   if (!allowed.allowed) return tooMany(allowed);
 
@@ -77,7 +78,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   // The day's allowance of free turns, counted with `/api/chat`'s (`allowToday`).
-  const spent = await allowToday(request, { pass, ownKey: readByok(byok).ok, actorId: who.actorId });
+  const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok, actorId: who.actorId });
   if (spent) return dailyLimitReached(spent);
 
   const room = mayAppend(await countMessages(conversation.id));
@@ -130,7 +131,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       locale,
       byok,
       // A pass holder's turn tries the pass model first; see `/api/chat`.
-      pass,
+      pass: tier,
       pictures,
       // Translate or talk, and the reader's model pick; checked in respond.
       intent,

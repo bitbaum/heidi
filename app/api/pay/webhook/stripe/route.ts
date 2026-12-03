@@ -1,6 +1,7 @@
-import { cardConfig, plusConfig } from "../../../../../lib/config/payments.ts";
+import { cardConfig, subscriptionConfig } from "../../../../../lib/config/payments.ts";
 import { dbConfigured } from "../../../../../lib/db/index.ts";
-import { billingFor, handleSubscriptionEvent } from "../../../../../lib/pay/plus.ts";
+import { billingFor, handleSubscriptionEvent, withPlanFromPrice } from "../../../../../lib/pay/plus.ts";
+import { payEnv } from "../../../../../lib/pay/settings.ts";
 import { cardProviderFor, settle } from "../../../../../lib/pay/service.ts";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
  * POST: every Stripe event for the endpoint registered in the Stripe account
  * that is paid. One endpoint, one `whsec_…` secret, two kinds of sale:
  *
- * - HEIDI PLUS, the subscription: `checkout.session.completed` in
+ * - HEIDI PLUS AND MAX, the subscriptions: `checkout.session.completed` in
  *   subscription mode, `invoice.paid`, `invoice.payment_failed` and
  *   `customer.subscription.created`/`.updated`/`.deleted`
  *   (https://docs.stripe.com/billing/subscriptions/webhooks). paykit's
@@ -33,8 +34,10 @@ export const dynamic = "force-dynamic";
  *        Stripe retry them for days.
  */
 export async function POST(request: Request) {
-  const plus = plusConfig();
-  const card = cardConfig();
+  // The owner's settings over the environment: the signing secret «Stripe einrichten» stored is read here.
+  const env = await payEnv();
+  const plus = subscriptionConfig(env);
+  const card = cardConfig(env);
   const secret = plus?.webhookSecret ?? card?.webhookSecret ?? null;
   if (!secret || !dbConfigured() || (!plus && !card)) {
     return Response.json({ error: "Payments are not switched on." }, { status: 503 });
@@ -46,7 +49,8 @@ export async function POST(request: Request) {
     const verdict = billingFor(plus).verifyWebhook(raw, request.headers);
     if (!verdict.ok) return Response.json({ error: "Bad signature." }, { status: 400 });
     if (verdict.event) {
-      const outcome = await handleSubscriptionEvent(verdict.event, plus);
+      // A switch between Plus and Max in the portal is read from the new Price (`withPlanFromPrice`).
+      const outcome = await handleSubscriptionEvent(withPlanFromPrice(verdict.event, raw), plus);
       return Response.json({ received: true, outcome });
     }
   }

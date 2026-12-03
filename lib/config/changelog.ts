@@ -42,6 +42,28 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "Heidi Max neben Heidi Plus",
+      summary:
+        "Auf «Pläne» steht jetzt ein zweites Abo, Heidi Max, mit monatlich und jährlich wie bei Plus. Wechseln zwischen Plus und Max geht über «Abo verwalten».",
+      items: [
+        "Die Karten von Plus und Max nennen jetzt ihre Mengen: Fragen pro Tag, Minuten mit Heidis eigener Stimme, Diktate und wie oft der Rückblick kommt. Max gibt rund dreimal so viel wie Plus.",
+        "Ein Fehler ist behoben: Plus hatte 60 Fragen am Tag, weniger als gratis (100). Wer mehr bezahlt, bekommt jetzt nie weniger; Plus hat 300.",
+        "Der Rückblick kommt mit Max jede Woche, sonst alle 30 Tage.",
+        "Ein stärkeres Modell und Aufnahmen von Leuten, die mit Züridütsch aufgewachsen sind, stehen als «bald» da: Es gibt sie noch nicht, und die Seite sagt das.",
+        "Ist die Zahlung noch nicht eingeschaltet, sagt der Knopf das, statt zu Stripe zu führen; mit einem Testschlüssel steht «Testmodus» auf der Seite.",
+        "Preise stehen weiter nicht im Code: Sie werden unter «Verwalten» → «Geld» → «Zahlungen» gesetzt, zusammen mit dem Stripe-Schlüssel.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Die Knöpfe sprechen dich an: «Frag Heidi»",
+      summary:
+        "Knöpfe, mit denen du etwas anfängst, sagen es jetzt als Aufforderung an dich: «Frag Heidi» statt «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto». Dasselbe in allen sieben Sprachen.",
+    },
+    {
+      date: "2026-12-03",
       tag: "improvement",
       title: "Jede Frage muss etwas lehren, und «fast» ist nicht «falsch»",
       summary:
@@ -1253,6 +1275,28 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Heidi Max next to Heidi Plus",
+      summary:
+        "«Plans» now has a second subscription, Heidi Max, monthly or yearly like Plus. Switching between Plus and Max is done in «Manage subscription».",
+      items: [
+        "The Plus and Max cards now name their amounts: questions a day, minutes of Heidi's own voice, dictations and how often the review comes. Max gives about three times what Plus gives.",
+        "A fault is fixed: Plus had 60 questions a day, fewer than free (100). Paying more now never gives less; Plus has 300.",
+        "With Max the review comes every week; otherwise every 30 days.",
+        "A stronger model and recordings by people who grew up with Zurich German are marked «soon»: they do not exist yet, and the page says so.",
+        "While payment is not switched on, the button says so instead of leading to Stripe; with a test key the page says «Test mode».",
+        "Prices are still not written in code: they are set under «Manage» → «Money» → «Payments», together with the Stripe key.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "The buttons speak to you: «Ask Heidi»",
+      summary:
+        "Buttons that start something now say it as a call to you: in German «Frag Heidi» instead of «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto»; in English «Create your free account». The same in all seven languages.",
+    },
     {
       date: "2026-12-03",
       tag: "improvement",

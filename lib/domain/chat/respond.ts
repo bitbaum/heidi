@@ -13,6 +13,7 @@ import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
+import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown } from "../model/cooldown.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
@@ -304,7 +305,7 @@ export async function respondInThread(args: {
    * (`model/pass-model.ts`) and falls back to the free chain; their own key,
    * when they brought one, still replaces both.
    */
-  pass?: boolean;
+  pass?: boolean | Tier;
   /** Inline data URLs. Only a brought key can see them. */
   pictures?: string[];
   health?: HealthTracker;
@@ -348,7 +349,7 @@ export async function respondInThread(args: {
   // A brought key replaces the free chain rather than extending it; why is
   // in `modelChain`. (`complete()` routes on vision since ai-kit 1.11 and will
   // not hand a picture to a blind link, ours or theirs.)
-  const { chain, env } = modelChain(args.byok, process.env, args.pass === true, args.prefer);
+  const { chain, env } = modelChain(args.byok, process.env, args.pass ?? false, args.prefer);
   const chosen = readIntent(args.intent);
   if (chain.length === 0) return { status: "unconfigured" };
 

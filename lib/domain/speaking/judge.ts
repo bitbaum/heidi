@@ -7,6 +7,7 @@ import { EXPLANATION_LANGUAGE, DEFAULT_LOCALE, isLocale, type Locale } from "../
 import { DEFAULT_CORRECTION, isCorrectionLevel, type CorrectionLevel } from "../../voice/correction.ts";
 import { extractJson } from "../chat/parse.ts";
 import { llmHealth, modelChain, type ModelChain } from "../model/chain.ts";
+import type { Tier } from "../../pay/tier.ts";
 import { languageNotes, type Note } from "./feedback.ts";
 import type { Opinion } from "./opinion.ts";
 import { meaningInstructions, meaningPrompt, parseMeaning, type Meaning } from "./meaning.ts";
@@ -79,7 +80,7 @@ export type JudgeDeps = {
   complete?: (args: Parameters<typeof kitComplete>[0]) => Promise<{ text: string }>;
   signal?: AbortSignal;
   /** The learner holds a pass: their calls take the pass route (`chainFor`). */
-  pass?: boolean;
+  pass?: boolean | Tier;
   /** Called with the error of a failed model call. The judgement still returns. */
   onError?: (error: unknown) => void;
 };
@@ -101,7 +102,7 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
    */
   if (request.variety !== "target") {
     if (!asked) return NO_JUDGEMENT;
-    const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass === true);
+    const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass ?? false);
     if (chain.length === 0) return { ...NO_JUDGEMENT, opinion: "unavailable" };
     try {
       const { text: raw } = await complete({
@@ -142,7 +143,7 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
    */
   const language = request.level === "off" ? [] : languageNotes(text, pack);
 
-  const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass === true);
+  const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass ?? false);
   // No model configured is a deployment without this one extra opinion, not
   // an error: the measurements and the gate findings above still stand.
   if (chain.length === 0) return { language, suggestion: null, meaning: null, opinion: "unavailable" };

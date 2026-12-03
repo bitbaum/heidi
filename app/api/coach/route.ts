@@ -4,7 +4,8 @@ import { run } from "../../../lib/db/run.ts";
 import { getDictionary } from "../../../lib/i18n/index.ts";
 import { DEFAULT_LOCALE, EXPLANATION_LANGUAGE, isLocale, type Locale } from "../../../lib/i18n/locales.ts";
 import { checkExplanation, extractJson } from "../../../lib/domain/chat/parse.ts";
-import { cleanSay, ordered, proposalsFor, readFacts, reviewable, reviewPeriod, reviewPrompt } from "../../../lib/domain/coach/review.ts";
+import { cleanSay, ordered, proposalsFor, readFacts, reviewable, reviewEveryDays, reviewPeriod, reviewPrompt } from "../../../lib/domain/coach/review.ts";
+import { tierOf } from "../../../lib/pay/tier.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 import { allow, coachReview, tooMany } from "../../../lib/domain/limits.ts";
 import { redact } from "../../../lib/domain/model/byok.ts";
@@ -33,7 +34,8 @@ const SKILLS = new Set<string>(Object.values(KIND_META).map((m) => m.skill));
  * is the only place the review spends a model call: one, with a prompt of
  * counts and names.
  *
- * ONCE A WEEK. An account is counted in Postgres per week (`usage_meter`,
+ * ONCE PER THE TIER'S RHYTHM (weekly with Max, every 30 days for Plus and
+ * free). An account is counted in Postgres per period (`usage_meter`,
  * kind `coach-reviews`), so a second device or a cleared browser does not buy
  * a second review. Without an account the learner's own record holds the
  * date, and this route allows a caller two a day at most.
@@ -61,8 +63,12 @@ export async function POST(request: Request) {
 
   if (actorId) {
     try {
-      const counted = await take(run, actorId, "coach-reviews", reviewPeriod(), 1, 1);
-      if (!counted.ok) return none("weekly");
+      // Once per the tier's rhythm (`REVIEW_EVERY_DAYS_BY_TIER`): weekly with Max, every 30 days otherwise.
+      const days = reviewEveryDays(await tierOf(actorId));
+      // A week keeps the key it always had (the Monday); a longer period names its length.
+      const period = days === 7 ? reviewPeriod(new Date(), 7) : `${days}d:${reviewPeriod(new Date(), days)}`;
+      const counted = await take(run, actorId, "coach-reviews", period, 1, 1);
+      if (!counted.ok) return none(days === 7 ? "weekly" : "period");
     } catch (error) {
       // A model call is never made on a count nobody could write.
       console.error("[heidi/coach] the meter could not be written", { error: (error as Error).name });

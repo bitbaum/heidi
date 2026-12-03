@@ -445,7 +445,8 @@ test("the home page shows one sentence as the title and a button under it", () =
   for (const locale of ["de", "gsw"] as const) {
     assert.doesNotMatch(getDictionary(locale).home.ctaTry, /test/i, `${locale}: the hero button reads as the practice test`);
   }
-  assert.equal(getDictionary("de").home.ctaTry, "Nachricht einfügen und verstehen");
+  // Since 2026-12-03 a call to the learner, like every door that starts something.
+  assert.equal(getDictionary("de").home.ctaTry, "Füg eine Nachricht ein und versteh sie");
   assert.equal(getDictionary("de").home.headline.split(/(?<=\.)\s+/)[0], "Schweizerdeutsch verstehen.");
   assert.equal(getDictionary("de").home.headline.split(/(?<=\.)\s+/)[1], "Dann schreiben wie jemand von hier.");
 });

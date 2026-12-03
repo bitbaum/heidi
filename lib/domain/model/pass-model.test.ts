@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkSpend, isPaidProvider } from "@bitbaum/ai-kit";
 import { chainFor } from "./chain.ts";
-import { passLinks, passModelConfigured } from "./pass-model.ts";
+import { maxLinks, maxModelConfigured, passLinks, passModelConfigured } from "./pass-model.ts";
 
 // Stand-ins: which model a pass buys is the deployment's decision, and no
 // real id is written in this repository.
@@ -76,9 +76,28 @@ test("the override that names pass models is not the free row's", () => {
   assert.ok(!free.includes("HEIDI_PASS_MODELS"));
 });
 
-test("both chat routes tell the turn whether its asker holds a pass", () => {
+test("both chat routes tell the turn which tier its asker holds", () => {
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
-  assert.match(read("../../../app/api/chat/route.ts"), /callerHasPass\(request\)[\s\S]*\n\s+pass,\n/);
-  assert.match(read("../../../app/api/conversations/[id]/messages/route.ts"), /const pass = await hasPass\(who\.actorId\)[\s\S]*\n\s+pass,\n/);
-  assert.match(read("../chat/respond.ts"), /modelChain\(args\.byok, process\.env, args\.pass === true[,)]/);
+  assert.match(read("../../../app/api/chat/route.ts"), /const tier = await callerTier\(request\)[\s\S]*\n\s+pass: tier,\n/);
+  assert.match(read("../../../app/api/conversations/[id]/messages/route.ts"), /const tier = await tierOf\(who\.actorId\)[\s\S]*\n\s+pass: tier,\n/);
+  assert.match(read("../chat/respond.ts"), /modelChain\(args\.byok, process\.env, args\.pass \?\? false[,)]/);
+});
+
+test("Max with no model of its own named is exactly the Plus route: nothing spends money without the owner saying so", () => {
+  assert.deepEqual(maxLinks(OPEN), []);
+  assert.equal(maxModelConfigured(OPEN), false);
+  assert.deepEqual(chainFor("max", OPEN), chainFor("plus", OPEN));
+  assert.deepEqual(chainFor("max", KEYS), chainFor("free", KEYS));
+});
+
+test("named, Max models come first for Max only, are paid, and are let through only as the pass models are", () => {
+  const MAX = { ...OPEN, HEIDI_MAX_MODELS: "vendor/strongest" };
+  assert.deepEqual(maxLinks({ ...NAMED, HEIDI_MAX_MODELS: "vendor/strongest" }), [], "in the chain with paid calls off");
+  const max = chainFor("max", MAX);
+  assert.equal(max[0]?.model, "vendor/strongest");
+  assert.equal(isPaidProvider(max[0]!.provider), true);
+  assert.equal(max[0]!.provider.modelsEnv, "HEIDI_MAX_MODELS");
+  assert.deepEqual(max.slice(1), chainFor("plus", MAX));
+  assert.ok(!chainFor("plus", MAX).some((l) => l.model === "vendor/strongest"), "Plus reached a Max model");
+  assert.equal(maxModelConfigured(MAX), true);
 });

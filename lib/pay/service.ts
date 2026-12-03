@@ -1,7 +1,8 @@
-import { applySettlement, isActive, type Entitlement, type PaymentProvider, type Plan, type SettlementOutcome } from "@bitbaum/paykit/checkout";
+import { applySettlement, type Entitlement, type PaymentProvider, type Plan, type SettlementOutcome } from "@bitbaum/paykit/checkout";
 import { OrangeCatError, orangeCatProvider } from "@bitbaum/paykit/orangecat";
-import { cardConfig, isPlusPlan, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
+import { cardConfig, isSubscriptionPlan, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
 import { plusCheckoutState } from "./plus.ts";
+import { holderOf, type Holder, type Tier } from "./tier.ts";
 import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
@@ -187,7 +188,7 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
 
   // Heidi Plus: Stripe brings the subscriber back here; reading the session
   // starts Plus at once, whichever of this and the webhook comes first.
-  if (isPlusPlan(row.planId)) {
+  if (isSubscriptionPlan(row.planId)) {
     let state: CheckoutView["state"] = "pending";
     try {
       state = await plusCheckoutState(row);
@@ -245,10 +246,13 @@ export function passesEnabled(): boolean {
   return dbConfigured();
 }
 
-/** Does this person hold a pass that has not run out. */
+/**
+ * Does this person hold a pass that has not run out: Plus or Max, by
+ * subscription, by a one-time pass or by a code. The same question as
+ * "is their tier not free" (`tier.ts`), asked there.
+ */
 export async function hasPass(actorId: string | null | undefined): Promise<boolean> {
-  if (!actorId || !passesEnabled()) return false;
-  return isActive(await entitlementOf(actorId).catch(() => null));
+  return (await passHolder(actorId)) !== null;
 }
 
 const SESSION_COOKIE = /session_token=/;
@@ -263,20 +267,16 @@ const SESSION_COOKIE = /session_token=/;
  * so the guard is now the cookie.
  */
 export async function callerHasPass(request: Request): Promise<boolean> {
-  if (!passesEnabled() || !SESSION_COOKIE.test(request.headers.get("cookie") ?? "")) return false;
-  const { auth, authEnabled } = await import("../auth/index.ts");
-  if (!authEnabled) return false;
-  return hasPass((await auth())?.actorId);
+  return (await callerPassHolder(request)) !== null;
 }
 
-/** Somebody whose pass has not run out, and when it does. */
-export type PassHolder = { actorId: string; expiresAt: Date };
+/** Somebody whose pass has not run out, when it does, and which tier it gives. */
+export type PassHolder = Holder;
 
 /** The pass this person holds, or null. Reads the database once. */
 export async function passHolder(actorId: string | null | undefined): Promise<PassHolder | null> {
-  if (!actorId || !passesEnabled()) return null;
-  const entitlement = await entitlementOf(actorId).catch(() => null);
-  return entitlement && isActive(entitlement) ? { actorId, expiresAt: new Date(entitlement.expiresAt) } : null;
+  if (!passesEnabled()) return null;
+  return holderOf(actorId);
 }
 
 /** The pass held by whoever makes this request. Nobody without a session cookie holds one, and nothing is read for them. */
@@ -286,3 +286,9 @@ export async function callerPassHolder(request: Request): Promise<PassHolder | n
   if (!authEnabled) return null;
   return passHolder((await auth())?.actorId);
 }
+
+/** The tier of whoever makes this request: free, plus or max (`tier.ts`). */
+export async function callerTier(request: Request): Promise<Tier> {
+  return (await callerPassHolder(request).catch(() => null))?.tier ?? "free";
+}
+

@@ -1,6 +1,7 @@
 import { createHealthTracker, freeChain, usableChain, type Link } from "@bitbaum/ai-kit";
 import { byokChain, readByok } from "./byok.ts";
-import { fallbackLinks, passLinks } from "./pass-model.ts";
+import { fallbackLinks, maxLinks, passLinks } from "./pass-model.ts";
+import type { Tier } from "../../pay/tier.ts";
 import { isWeakFallback } from "./stats.ts";
 
 /**
@@ -75,10 +76,19 @@ function arranged(free: Link[], env: Env): Link[] {
   return [...strong, ...fallbackLinks(env), ...weak];
 }
 
-/** The chain for one turn without a brought key: the pass route for a pass holder (the pass model first), the free chain for everybody. */
-export function chainFor(pass: boolean, env: Env = process.env): Link[] {
-  if (!pass) return arranged(usableChain(freeChain("HEIDI"), env), env);
-  return [...passLinks(env), ...arranged(usableChain(passFreeProviders(env), env), env)];
+/**
+ * The chain for one turn without a brought key, by tier (`lib/pay/tier.ts`):
+ * the free chain for free; the pass route for Plus (the pass model first);
+ * for Max the Max model first (`HEIDI_MAX_MODELS`) and then exactly Plus's
+ * route, so an unset Max model is Plus's route link for link.
+ *
+ * `true`/`false` are read as Plus/free, for callers that only know "pass".
+ */
+export function chainFor(tier: Tier | boolean, env: Env = process.env): Link[] {
+  const t: Tier = tier === true ? "plus" : tier === false ? "free" : tier;
+  if (t === "free") return arranged(usableChain(freeChain("HEIDI"), env), env);
+  const plus = [...passLinks(env), ...arranged(usableChain(passFreeProviders(env), env), env)];
+  return t === "max" ? [...maxLinks(env), ...plus] : plus;
 }
 
 /** The models a reader may pick first: the free ones. A paid row is never a pick. */
@@ -86,11 +96,11 @@ export function pickable(env: Env = process.env): string[] {
   return [...new Set(chainFor(false, env).filter((link) => !link.provider.paid).map((link) => link.model))];
 }
 
-export function modelChain(byok: unknown, env: Env = process.env, pass = false, prefer?: unknown): ModelChain {
+export function modelChain(byok: unknown, env: Env = process.env, tier: Tier | boolean = "free", prefer?: unknown): ModelChain {
   const own = readByok(byok);
   const links = own.ok ? byokChain(own.config) : null;
   if (links) return { chain: links.chain, env: { ...env, ...links.env }, own: true };
-  return { chain: preferred(chainFor(pass, env), prefer), env, own: false };
+  return { chain: preferred(chainFor(tier, env), prefer), env, own: false };
 }
 
 /**
