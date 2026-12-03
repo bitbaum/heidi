@@ -1,0 +1,199 @@
+import { test, describe, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import type { Run } from "../../db/run.ts";
+import { CHALLENGE_MS } from "./challenge.ts";
+import { answerOf, laidOut, optionCount } from "./questions.ts";
+import { GRACE_MS, ROOM_IDLE_MS, ROOM_MAX_PLAYERS } from "./room.ts";
+import { QUESTION_MS } from "./scoring.ts";
+import * as store from "./store.ts";
+import { answerRoom, challengeBoard, challengeToPlay, createChallenge, createRoom, hostAction, joinRoom, pollRoom, submitChallenge } from "./service.ts";
+import { EVERYTHING, playItem } from "./subject.ts";
+
+/**
+ * Practising together against a real Postgres (in process), with the schema
+ * built from the migration files the deploy applies. Every call is given its
+ * `now`; nothing here reads a clock.
+ */
+describe("practising together, in the database", () => {
+  let db: PGlite;
+  const run: Run = async (text, params) => (await db.query<Record<string, unknown>>(text, [...params])).rows;
+  const DIR = new URL("../../../drizzle/", import.meta.url);
+  before(async () => {
+    db = new PGlite();
+    for (const file of readdirSync(DIR).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) {
+      for (const statement of readFileSync(new URL(file, DIR), "utf8").split("--> statement-breakpoint")) {
+        if (statement.trim()) await db.exec(statement);
+      }
+    }
+  });
+  after(async () => db.close());
+
+  const T0 = Date.parse("2026-12-03T10:00:00Z");
+
+  /** The right answer to the open question, as the server lays it out. */
+  async function rightChoice(code: string, now: number): Promise<number> {
+    const room = (await store.readRoom(run, code, now))!;
+    return answerOf(laidOut(playItem(room.itemIds[room.q]!)!, room.seed, room.q));
+  }
+
+  test("a full round: join, three questions, points for right and fast, podium", async () => {
+    const made = (await createRoom(run, EVERYTHING, 3, T0))!;
+    assert.match(made.code, /^\d{6}$/);
+    const host = made.hostSecret;
+
+    const first = await pollRoom(run, made.code, { v: null, host }, T0);
+    assert.equal(first.kind, "view");
+    if (first.kind !== "view") return;
+    assert.equal(first.view.phase, "lobby");
+    assert.equal(first.view.total, 3);
+    assert.equal(first.host, true);
+
+    // Nobody in the room yet: the host cannot start.
+    assert.deepEqual(await hostAction(run, made.code, host, "start", T0), { ok: false, error: "not-now" });
+
+    const anna = await joinRoom(run, made.code, "Anna", T0 + 1);
+    const bo = await joinRoom(run, made.code, "Bo", T0 + 2);
+    assert.ok(anna.ok && bo.ok);
+    if (!anna.ok || !bo.ok) return;
+    assert.deepEqual(await joinRoom(run, made.code, "Anna", T0 + 3), { ok: false, error: "taken" });
+
+    // The host sees both names; a phone that is up to date gets nothing.
+    const lobby = await pollRoom(run, made.code, { v: first.view.v, host }, T0 + 4);
+    assert.equal(lobby.kind, "view");
+    if (lobby.kind !== "view") return;
+    assert.deepEqual(lobby.view.names, ["Anna", "Bo"]);
+    assert.deepEqual(await pollRoom(run, made.code, { v: lobby.view.v, token: anna.token }, T0 + 5), { kind: "same" });
+
+    // A stranger's secret moves nothing.
+    assert.deepEqual(await hostAction(run, made.code, anna.token, "start", T0 + 6), { ok: false, error: "forbidden" });
+    assert.deepEqual(await hostAction(run, made.code, host, "start", T0 + 10), { ok: true });
+    assert.deepEqual(await hostAction(run, made.code, host, "start", T0 + 10), { ok: false, error: "not-now" }, "a double press moves the room once");
+
+    for (let q = 0; q < 3; q++) {
+      const opened = (await store.readRoom(run, made.code, T0 + 10 + q * 60_000))!;
+      const at = opened.openedAt!;
+      const right = await rightChoice(made.code, at);
+      const view = await pollRoom(run, made.code, { v: null, token: anna.token }, at + 100);
+      assert.equal(view.kind, "view");
+      if (view.kind !== "view") return;
+      assert.equal(view.view.phase, "question");
+      assert.equal(view.view.q, q);
+      assert.equal(view.view.answer, undefined, "no answer while the question is open");
+      assert.ok(view.view.remainingMs > QUESTION_MS - 200);
+
+      // Anna right in 2 s; Bo wrong in 1 s (or, on the last question, not at all).
+      assert.deepEqual(await answerRoom(run, made.code, anna.token, q, right, at + 2_000), { ok: true, counted: true });
+      assert.deepEqual(await answerRoom(run, made.code, anna.token, q, right, at + 2_500), { ok: true, counted: false }, "a second tap counts nothing");
+      // The host's count moves without moving the version.
+      const count = await pollRoom(run, made.code, { v: view.view.v, host }, at + 2_600);
+      assert.deepEqual(count, { kind: "count", answered: 1, players: 2 });
+      if (q < 2) {
+        const wrong = (right + 1) % optionCount(view.view.question!);
+        await answerRoom(run, made.code, bo.token, q, wrong, at + 1_000);
+        // Everybody answered: the question closed at once.
+        assert.equal((await store.readRoom(run, made.code, at + 3_000))!.phase, "reveal");
+      } else {
+        // Bo never answers: the next poll after the clock closes it.
+        assert.equal((await store.readRoom(run, made.code, at + 3_000))!.phase, "question");
+        assert.deepEqual(await answerRoom(run, made.code, bo.token, q, 0, at + QUESTION_MS + GRACE_MS), { ok: false, error: "closed" });
+        await pollRoom(run, made.code, { v: null }, at + QUESTION_MS + GRACE_MS);
+      }
+      const revealed = await pollRoom(run, made.code, { v: null, token: bo.token }, at + QUESTION_MS + GRACE_MS + 10);
+      assert.equal(revealed.kind, "view");
+      if (revealed.kind !== "view") return;
+      assert.equal(revealed.view.phase, "reveal");
+      assert.equal(revealed.view.answer, right);
+      assert.equal(revealed.view.counts![right], 1);
+      assert.equal(revealed.view.counts!.reduce((a, b) => a + b, 0), q < 2 ? 2 : 1);
+      assert.equal(revealed.view.me!.right, false);
+      assert.equal(revealed.view.me!.points, 0);
+      assert.deepEqual(await hostAction(run, made.code, host, "next", at + 40_000), { ok: true });
+    }
+
+    const podium = await pollRoom(run, made.code, { v: null, token: anna.token }, T0 + 300_000);
+    assert.equal(podium.kind, "view");
+    if (podium.kind !== "view") return;
+    assert.equal(podium.view.phase, "podium");
+    assert.deepEqual(podium.view.board!.map((b) => b.nickname), ["Anna", "Bo"]);
+    assert.equal(podium.view.board![0]!.score, 3 * 950, "three right answers in 2 s of 20: 950 each");
+    assert.equal(podium.view.me!.rank, 1);
+    assert.deepEqual(await joinRoom(run, made.code, "Late", T0 + 300_001), { ok: false, error: "over" });
+  });
+
+  test("a room holds fifty, and is gone two hours after anybody touched it", async () => {
+    const made = (await createRoom(run, EVERYTHING, 3, T0))!;
+    for (let i = 0; i < ROOM_MAX_PLAYERS; i++) assert.ok((await joinRoom(run, made.code, `P${i}`, T0 + i)).ok);
+    assert.deepEqual(await joinRoom(run, made.code, "One too many", T0 + 100), { ok: false, error: "full" });
+
+    const last = T0 + ROOM_MAX_PLAYERS - 1;
+    assert.equal((await pollRoom(run, made.code, { v: null }, last + ROOM_IDLE_MS)).kind, "view");
+    assert.deepEqual(await pollRoom(run, made.code, { v: null }, last + ROOM_IDLE_MS + 1), { kind: "gone" });
+    const [{ n }] = (await run(`SELECT count(*)::int AS n FROM play_room_players WHERE room_code = $1`, [made.code])) as [{ n: number }];
+    assert.equal(n, 0, "its players went with it");
+  });
+
+  test("making a room sweeps the idle ones", async () => {
+    const old = (await createRoom(run, EVERYTHING, 3, T0))!;
+    await createRoom(run, EVERYTHING, 3, T0 + ROOM_IDLE_MS + 60_000);
+    assert.equal((await run(`SELECT code FROM play_rooms WHERE code = $1`, [old.code])).length, 0);
+  });
+
+  test("a size that is not offered, or a subject without the questions, makes no room", async () => {
+    assert.equal(await createRoom(run, EVERYTHING, 7, T0), null);
+    assert.equal(await createRoom(run, EVERYTHING, "10", T0), null);
+  });
+
+  test("a challenge: two players, marked on the server, a board by right answers then time", async () => {
+    const made = (await createChallenge(run, EVERYTHING, T0))!;
+    const play = (await challengeToPlay(run, made.id, T0 + 1))!;
+    assert.equal(play.questions.length, 10);
+    for (const q of play.questions) {
+      if (q.kind === "verify") assert.equal(q.truth, "");
+      else assert.equal(q.answer, -1, "the questions travel without their answers");
+    }
+    // The key, as the server lays it out.
+    const stored = (await store.readChallenge(run, made.id, T0))!;
+    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
+
+    const allRight = await submitChallenge(run, made.id, { nickname: "Anna", picks: key, ms: 95_000 }, T0 + 2);
+    const someWrong = key.map((k, i) => (i < 3 ? (k === 0 ? 1 : 0) : k));
+    const bo = await submitChallenge(run, made.id, { nickname: "Bo", picks: someWrong, ms: 40_000 }, T0 + 3);
+    assert.ok(allRight.ok && bo.ok);
+    if (!allRight.ok || !bo.ok) return;
+    assert.equal(allRight.result.right, 10);
+    assert.equal(bo.result.right, 7);
+    assert.deepEqual(bo.result.answers.slice(0, 4), [false, false, false, true]);
+    assert.deepEqual(bo.board.map((b) => [b.nickname, b.right, b.rank]), [["Anna", 10, 1], ["Bo", 7, 2]], "right answers first, whatever the time");
+    assert.equal(bo.board[1]!.mine, true);
+
+    // Same score: the quicker one first.
+    const cleo = await submitChallenge(run, made.id, { nickname: "Cleo", picks: someWrong, ms: 30_000 }, T0 + 4);
+    assert.ok(cleo.ok);
+    const board = (await challengeBoard(run, made.id, T0 + 5))!;
+    assert.deepEqual(board.map((b) => b.nickname), ["Anna", "Cleo", "Bo"]);
+
+    // Wrong shapes are refused, not stored.
+    assert.deepEqual(await submitChallenge(run, made.id, { nickname: "X", picks: [0, 1], ms: 1 }, T0), { ok: false, error: "bad-answers" });
+    assert.deepEqual(await submitChallenge(run, made.id, { nickname: "X", picks: key.map(() => 9), ms: 1 }, T0), { ok: false, error: "bad-answers" });
+    assert.deepEqual(await submitChallenge(run, made.id, { nickname: "X", picks: "0,1", ms: 1 }, T0), { ok: false, error: "bad-answers" });
+    // No answer is an answer: -1.
+    const blank = await submitChallenge(run, made.id, { nickname: "Dan", picks: key.map(() => -1), ms: 5 }, T0 + 6);
+    assert.ok(blank.ok && blank.result.right === 0);
+  });
+
+  test("a challenge is gone after thirty days, with its players, and making one sweeps the old", async () => {
+    const made = (await createChallenge(run, EVERYTHING, T0))!;
+    const stored = (await store.readChallenge(run, made.id, T0))!;
+    await submitChallenge(run, made.id, { nickname: "Anna", picks: stored.itemIds.map(() => -1), ms: 1 }, T0);
+    assert.ok(await challengeToPlay(run, made.id, T0 + CHALLENGE_MS));
+    assert.equal(await challengeToPlay(run, made.id, T0 + CHALLENGE_MS + 1), null);
+    assert.equal((await run(`SELECT id FROM play_challenge_players WHERE challenge_id = $1`, [made.id])).length, 0);
+
+    const old = (await createChallenge(run, EVERYTHING, T0))!;
+    await createChallenge(run, EVERYTHING, T0 + CHALLENGE_MS + 60_000);
+    assert.equal((await run(`SELECT id FROM play_challenges WHERE id = $1`, [old.id])).length, 0);
+    assert.deepEqual(await submitChallenge(run, old.id, { nickname: "Late", picks: [], ms: 1 }, T0 + CHALLENGE_MS + 61_000), { ok: false, error: "gone" });
+  });
+});

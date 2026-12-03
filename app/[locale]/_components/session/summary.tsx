@@ -29,6 +29,7 @@ import { CloseLink } from "./links";
 import { NextSituationMark } from "../situations/next-situation";
 import type { SituationKit } from "../situations/situation-kit";
 import { useNextSituation } from "../situations/use-situations";
+import { ChallengeLink } from "../play/challenge-link";
 
 /**
  * The end of a sitting: what happened, what was new, what comes back, one
@@ -207,6 +208,8 @@ export function Summary({
           {f.nextRound}
         </button>
       )}
+
+      <ChallengeLink locale={locale} label={sessionT.challenge} />
 
       <div className="flex flex-col gap-6">
         <CourseProgress t={f} catalog={catalog} />

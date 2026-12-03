@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { fill } from "@/lib/i18n/fill";
+import { pageMetadata } from "@/lib/config/seo";
+import { dbConfigured } from "@/lib/db";
+import { run } from "@/lib/db/run";
+import { isChallengeId } from "@/lib/domain/play/challenge";
+import { challengeBoard, challengeToPlay } from "@/lib/domain/play/service";
+import { currentName } from "@/lib/domain/play/who";
+import { PageHeader, Shell } from "../../../_components/shell/page-shell";
+import { exerciseWords } from "../../../_components/exercises/words-of";
+import { ChallengePlay } from "../../../_components/play/challenge-play";
+import { subjectLabel } from "../../subjects";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  // A link passed between people, not a page to find.
+  return pageMetadata(raw, null, { title: dict.play.challengeTitle, description: dict.play.challengeLead, noindex: true });
+}
+
+/** The challenge and its board, read once at the time of the request. */
+async function load(id: string) {
+  if (!dbConfigured() || !isChallengeId(id)) return { challenge: null, board: [] };
+  const now = Date.now();
+  const challenge = await challengeToPlay(run, id, now).catch(() => null);
+  const board = challenge ? ((await challengeBoard(run, id, now).catch(() => null)) ?? []) : [];
+  return { challenge, board };
+}
+
+/**
+ * A challenge somebody sent: the same ten questions for everybody who opens
+ * the link, then the board. Gone after thirty days, and then the page says so
+ * and offers to make a new one.
+ */
+export default async function ChallengePage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale: raw, id } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const t = dict.play;
+  const { challenge, board } = await load(id);
+
+  if (!challenge || challenge.questions.length === 0) {
+    return (
+      <Shell>
+        <PageHeader eyebrow={t.title} title={t.challengeTitle} lead={t.challengeGone} />
+        <div className="flex flex-wrap gap-x-6 gap-y-2 pb-12">
+          <Link href={href(locale, "play/new")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+            {t.challengeNew}
+          </Link>
+          <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+            {t.practiseOn}
+          </Link>
+        </div>
+      </Shell>
+    );
+  }
+
+  const subject = subjectLabel(dict, challenge.subject);
+  return (
+    <Shell>
+      <PageHeader eyebrow={t.title} title={fill(t.challengeOn, { subject })} />
+      <div className="max-w-2xl pb-12">
+        <ChallengePlay
+          id={challenge.id}
+          questions={challenge.questions}
+          subject={subject}
+          board={board}
+          words={exerciseWords(dict, locale)}
+          t={t}
+          micT={dict.chat}
+          locale={locale}
+          signedInAs={await currentName()}
+        />
+        <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">
+          {t.stored}{" "}
+          <Link href={href(locale, "privacy")} className="text-link underline underline-offset-4 hover:text-accent">
+            {t.privacyLink}
+          </Link>
+        </p>
+      </div>
+    </Shell>
+  );
+}

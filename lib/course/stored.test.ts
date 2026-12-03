@@ -190,6 +190,7 @@ describe("every stored record type names its course", () => {
     "heidi.chat.open.v1": "which conversation is open",
     "heidi.chat.prefs.v1": "translate or talk, and the picked model: about the chat, not a course",
     "heidi.review.reader.v1": "a native-speaker reader's id and answered lines, keyed by scene",
+    "heidi.play.v1": "a nickname and the secrets of live rooms; the room itself names its course",
     // Owned by the speaking and listening code: one list for every course,
     // each entry naming its course id itself (`course` on a take, `variety`
     // on a listening record) rather than by envelope. An entry without one,
@@ -338,7 +339,8 @@ describe("every stored record type names its course", () => {
 
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
-  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes"];
+  // `play_challenges`, `play_rooms`: their questions are one course's.
+  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes", "play_challenges", "play_rooms"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",
@@ -374,6 +376,8 @@ describe("every stored record type names its course", () => {
     "org_requests",
     // An address that asked to be told when passes are on sale: about a person, not a course.
     "pass_interest",
+    // Who played a challenge or a room, and their answers: the challenge or room names the course.
+    "play_challenge_players", "play_room_players", "play_room_answers",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 
