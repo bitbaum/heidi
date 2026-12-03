@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { combineStreaks, decodeSyncSetting, newerRecord, newestSaved, sumModels, syncStance, unionHistory } from "./sync.ts";
+import { keepsWithAccount, combineStreaks, decodeSyncSetting, newerRecord, newestSaved, sumModels, syncStance, unionHistory } from "./sync.ts";
 import { EMPTY_MODEL } from "../practice/model.ts";
 import { EMPTY_STREAK } from "./streak.ts";
 
@@ -95,4 +95,24 @@ test("the profile: the newer record wins, whichever device it is on", () => {
   assert.equal(newerRecord(mine, [older, newer]), newer);
   assert.equal(newerRecord(null, [older]), older, "a fresh device takes what there is");
   assert.equal(newerRecord(mine, []), null);
+});
+
+test("signed in, progress is saved with the account unless the learner chose «device only»", () => {
+  const on = { on: true, device: DEVICE, savedChangedAt: null };
+  const off = { on: false, device: DEVICE, savedChangedAt: null };
+  const informed = { ...off, informed: true };
+  const byDefault = { ...on, by: "default" as const };
+  // No stored choice (ask), the sign-in marker, the default and an explicit yes: saved.
+  for (const setting of [null, informed, byDefault, on]) assert.equal(keepsWithAccount(setting, true), true);
+  // An explicit {on:false} is never overridden.
+  assert.equal(keepsWithAccount(off, true), false);
+  // Signed out: nothing is sent, whatever the record says.
+  for (const setting of [null, informed, byDefault, on, off]) assert.equal(keepsWithAccount(setting, false), false);
+});
+
+test("an explicit «device only» survives a round trip through the decoder", () => {
+  const raw = JSON.stringify({ on: false, device: DEVICE, savedChangedAt: "2026-11-01T10:00:00Z" });
+  const decoded = decodeSyncSetting(raw);
+  assert.equal(syncStance(decoded), "off");
+  assert.equal(keepsWithAccount(decoded, true), false);
 });

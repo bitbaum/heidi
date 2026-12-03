@@ -13,7 +13,7 @@ import { othersStore, syncSettingStore } from "./sync-stores";
 import { focusStore } from "@/lib/browser/focus-store";
 import { bridgeLevelStore } from "../shared/use-meaning";
 import { profileStore } from "../profile/profile-store";
-import { turnSyncOnByDefault } from "./sync-switch";
+import { adoptAccountDefault, hasStoredSyncChoice, turnSyncOnByDefault } from "./sync-switch";
 import { noteSyncExchange, onSyncRequested, resetSyncStatus } from "./sync-status";
 
 const PUSH_AFTER_MS = 3000;
@@ -21,7 +21,7 @@ const PULL_EVERY_MS = 5 * 60_000;
 
 /**
  * Keeps this browser's progress and the learner's other devices in step —
- * only when the learner has turned sync on (settings, signed in).
+ * while the learner is signed in and has not chosen «device only».
  *
  * Mounted on every page and does nothing otherwise: no request, no timer.
  * Signed out (401) it stops for the page view rather than retrying, and says
@@ -68,6 +68,24 @@ export function SyncRunner() {
       live = false;
     };
   }, [pending, device]);
+
+  // No stored choice at all: the default is saved with the account, for a
+  // browser that is signed in. A signed-out one stays as it is, and a stored
+  // `on: false` (the learner's own «device only») never gets here.
+  const unchosen = ready && setting === null && !hasStoredSyncChoice();
+  useEffect(() => {
+    if (!unchosen) return;
+    let live = true;
+    authClient
+      .getSession()
+      .then(({ data }) => {
+        if (live && data?.user) adoptAccountDefault();
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [unchosen]);
 
   useEffect(() => {
     if (!on || !device) return;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { syncStance } from "@/lib/domain/progress/sync";
+import { keepsWithAccount, syncStance } from "@/lib/domain/progress/sync";
 import { syncSettingStore } from "../sync/sync-stores";
 import { turnSyncOff, turnSyncOn } from "../sync/sync-switch";
 import { SyncStatusNote } from "./sync-status-note";
@@ -18,10 +18,10 @@ const QUIET = "inline-flex min-h-11 items-center text-sm font-medium text-fg-pri
  * WITH AN ACCOUNT it is always one status line and one quiet link, never a
  * question with two buttons:
  *
- *   saved    «Saved with your account» (their choice, or the default since
- *            sign-in), with «Keep on this device only».
- *   device   «Saved on this device only» (their choice, or none made yet:
- *            nothing is sent until they say so), with «Save with the account».
+ *   saved    «Saved with your account» (their choice, or the default: no
+ *            choice stored counts as saved), with «Keep on this device only».
+ *   device   «Saved on this device only» (their stored choice, `on: false`),
+ *            with «Save with the account».
  *
  * While it is saved, `SyncStatusNote` adds how the last attempt went: when it
  * got through, that it did not, or that this browser is signed out. «Delete
@@ -63,10 +63,10 @@ export function SyncLine({ t, signedIn, signUpHref }: { t: Dictionary["profile"]
   // Seen at sign-in, about to be switched on by `SyncRunner`: a moment, not a state to draw.
   if (stance === "pending") return <div className="min-h-11" aria-hidden="true" />;
 
-  // Saved with the account: stored on, or on by default since sign-in. «ask»
-  // (never chose, never saw the line) sends nothing yet, so it reads as the
-  // device-only line, with the one quiet link that saves with the account.
-  const saved = stance === "on" || stance === "told";
+  // Saved with the account unless the learner chose «device only»: no record
+  // yet (`ask`) is the default and counts as saved; `SyncRunner` writes the
+  // record once it sees the session. Only a stored `on: false` reads as device-only.
+  const saved = keepsWithAccount(setting, true);
 
   return (
     <div>
