@@ -29,7 +29,7 @@ import { DISPLAY } from "../variety/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
 import { INVENTORY } from "../domain/inventory/current.ts";
-import { SOURCE_URL } from "./site.ts";
+import { SITE_HOST, SOURCE_URL } from "./site.ts";
 
 export type Metric = {
   label: string;
@@ -65,7 +65,7 @@ const REVIEWED = DISPLAY_SCENES.reduce((sum, scene) => sum + scene.review.review
 const SOURCE = SOURCE_URL.replace("https://", "");
 
 export const METRICS: readonly Metric[] = [
-  { label: "Live at", value: "heidi.orangecat.ch", verify: "Open it." },
+  { label: "Live at", value: SITE_HOST, verify: "Open it." },
   { label: "Built since", value: "10 September 2026", verify: "git log" },
   { label: "Merged pull requests", value: "387", verify: SOURCE },
   { label: "Automated tests", value: `2462 across ${ADVERTISED_TEST_FILES} files`, verify: "pnpm verify" },

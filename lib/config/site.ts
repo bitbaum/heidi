@@ -1,6 +1,83 @@
-/** The one place the deployed origin is written down. */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://heidi.orangecat.ch";
+/** The hosts Heidi answers on while it moves to fragheidi.ch; both are trusted by sign-in. */
+export const SITE_ORIGINS = ["https://heidi.orangecat.ch", "https://fragheidi.ch"] as const;
+
+/** Used when no env value names the address, so a deploy with the old env changes nothing. */
+const DEFAULT_SITE_URL = "https://heidi.orangecat.ch";
+
+/**
+ * The one place the deployed origin is decided: the first non-empty of
+ * SITE_URL, AUTH_URL, NEXT_PUBLIC_SITE_URL, else the default. Trailing
+ * slashes are dropped; anything that is not https falls back to the default,
+ * so no link is ever built from a bad value.
+ *
+ * Each is read by its literal name so the bundler can inline the public one
+ * into the browser build; `next.config.mjs` copies the resolved value into
+ * NEXT_PUBLIC_SITE_URL at build time, which is what client code sees.
+ */
+export function resolveSiteUrl(values: Record<string, string | undefined>): string {
+  const raw = [values.SITE_URL, values.AUTH_URL, values.NEXT_PUBLIC_SITE_URL].find((v) => v && v.trim());
+  const trimmed = raw?.trim().replace(/\/+$/, "") ?? "";
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "https:" && url.pathname === "/" && !url.search && !url.hash) return url.origin;
+  } catch {
+    // fall through to the default
+  }
+  return DEFAULT_SITE_URL;
+}
+
+export const SITE_URL = resolveSiteUrl({
+  SITE_URL: process.env.SITE_URL,
+  AUTH_URL: process.env.AUTH_URL,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+});
+
+/** The host alone, for words on a page ("Live at …"). */
+export const SITE_HOST = new URL(SITE_URL).host;
+
+/**
+ * Origins sign-in trusts besides SITE_URL: both known hosts, plus any in
+ * SITE_EXTRA_ORIGINS (comma-separated, https only).
+ */
+export function trustedSiteOrigins(extra: string | undefined = process.env.SITE_EXTRA_ORIGINS): string[] {
+  const more = (extra ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .flatMap((v) => {
+      try {
+        const u = new URL(v);
+        return u.protocol === "https:" ? [u.origin] : [];
+      } catch {
+        return [];
+      }
+    });
+  return [...new Set([...SITE_ORIGINS, ...more])];
+}
+
+/**
+ * Where a page opened on the OTHER known host belongs, or null to stay.
+ *
+ * WHY. Sessions and the OrangeCat sign-in are tied to one host: cookies are
+ * host-only, and OrangeCat returns a sign-in to the callback under SITE_URL.
+ * On 2026-12-03 fragheidi.ch served pages while SITE_URL was still the old
+ * host, so «Weiter mit OrangeCat» started there came back on the other host:
+ * the sign-in failed, or the person was signed in where they were not
+ * looking. One host serves pages; the other one forwards to it. When the env
+ * value moves to the new host, the direction turns by itself.
+ *
+ * Only the known hosts forward. localhost, a preview or a test stays put.
+ */
+export function mainAddressFor(
+  host: string | null | undefined,
+  pathAndSearch: string,
+  siteUrl: string = SITE_URL,
+): string | null {
+  const asked = (host ?? "").trim().toLowerCase();
+  if (!asked || asked === new URL(siteUrl).host) return null;
+  if (!SITE_ORIGINS.some((origin) => new URL(origin).host === asked)) return null;
+  // One leading slash exactly: `//host/…` would name another host.
+  return new URL(`/${pathAndSearch.replace(/^[/\\]+/, "")}`, siteUrl).toString();
+}
 
 /**
  * Where people write to — and it has to be an address that RECEIVES.

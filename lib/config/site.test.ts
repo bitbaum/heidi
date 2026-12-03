@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { CONTACT_EMAIL, OPERATOR_ORG, SITE_URL } from "./site.ts";
+import { CONTACT_EMAIL, OPERATOR_ORG, SITE_HOST, SITE_ORIGINS, SITE_URL, mainAddressFor, resolveSiteUrl, trustedSiteOrigins } from "./site.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
@@ -93,6 +93,30 @@ describe("the site's own identity", () => {
     assert.ok(!SITE_URL.endsWith("/"), `${SITE_URL} would produce a double slash in every built URL`);
   });
 
+  test("the address comes from SITE_URL, then AUTH_URL, then NEXT_PUBLIC_SITE_URL, else the current host", () => {
+    assert.equal(resolveSiteUrl({}), "https://heidi.orangecat.ch");
+    assert.equal(resolveSiteUrl({ AUTH_URL: "https://heidi.orangecat.ch", NEXT_PUBLIC_APP_URL: "https://x.example" }), "https://heidi.orangecat.ch");
+    assert.equal(resolveSiteUrl({ AUTH_URL: "https://fragheidi.ch/", NEXT_PUBLIC_SITE_URL: "https://b.example" }), "https://fragheidi.ch");
+    assert.equal(resolveSiteUrl({ SITE_URL: "https://fragheidi.ch", AUTH_URL: "https://heidi.orangecat.ch" }), "https://fragheidi.ch");
+    assert.equal(resolveSiteUrl({ SITE_URL: "  ", AUTH_URL: "", NEXT_PUBLIC_SITE_URL: "https://c.example///" }), "https://c.example");
+  });
+
+  test("a value that is not an https origin never becomes the address", () => {
+    for (const bad of ["http://fragheidi.ch", "fragheidi.ch", "https://fragheidi.ch/de", "javascript:alert(1)"]) {
+      assert.equal(resolveSiteUrl({ SITE_URL: bad }), "https://heidi.orangecat.ch", bad);
+    }
+  });
+
+  test("both hosts are known, and the host is the one in SITE_URL", () => {
+    assert.deepEqual([...SITE_ORIGINS], ["https://heidi.orangecat.ch", "https://fragheidi.ch"]);
+    assert.equal(SITE_HOST, new URL(SITE_URL).host);
+  });
+
+  test("extra trusted origins must be https", () => {
+    assert.deepEqual(trustedSiteOrigins(undefined), [...SITE_ORIGINS]);
+    assert.deepEqual(trustedSiteOrigins("https://a.example, http://b.example,nonsense,https://fragheidi.ch/"), [...SITE_ORIGINS, "https://a.example"]);
+  });
+
   test("the operator is the Heidi project under bitbaum, in every language, and never a person or an address", () => {
     // The owner's decision: no private name and no postal address on the
     // legal notice, and none invented. Every language names the project and
@@ -103,5 +127,34 @@ describe("the site's own identity", () => {
       assert.ok(t.operator.includes(OPERATOR_ORG), `${locale}: the operator line does not name ${OPERATOR_ORG}`);
       assert.ok(t.statusNote.includes(OPERATOR_ORG), `${locale}: the legal form does not say whose project this is`);
     }
+  });
+});
+
+describe("one host serves pages", () => {
+  const OLD = "https://heidi.orangecat.ch";
+  const NEW = "https://fragheidi.ch";
+
+  test("a page on the other known host goes to the same page on the main one", () => {
+    assert.equal(
+      mainAddressFor("fragheidi.ch", "/de/sign-in?next=%2Fde%2Fportal", OLD),
+      "https://heidi.orangecat.ch/de/sign-in?next=%2Fde%2Fportal",
+    );
+  });
+
+  test("the direction turns when the site address moves", () => {
+    assert.equal(mainAddressFor("heidi.orangecat.ch", "/de", NEW), "https://fragheidi.ch/de");
+    assert.equal(mainAddressFor("fragheidi.ch", "/de", NEW), null);
+  });
+
+  test("the main host, an unknown host and no host stay where they are", () => {
+    assert.equal(mainAddressFor("heidi.orangecat.ch", "/de", OLD), null);
+    assert.equal(mainAddressFor("HEIDI.orangecat.ch", "/de", OLD), null);
+    assert.equal(mainAddressFor("localhost:3000", "/de", OLD), null);
+    assert.equal(mainAddressFor("evil.example", "/de", OLD), null);
+    assert.equal(mainAddressFor(null, "/de", OLD), null);
+  });
+
+  test("a path cannot name another host", () => {
+    assert.equal(mainAddressFor("fragheidi.ch", "//evil.example/x", OLD), "https://heidi.orangecat.ch/evil.example/x");
   });
 });
