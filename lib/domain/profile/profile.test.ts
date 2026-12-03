@@ -166,6 +166,7 @@ describe("the profile is a view over the stores that already hold each answer", 
       known: null,
       bridge: null,
       ownLanguage: "ru",
+      explain: null,
       startAt: null,
       followed: [],
       warmupDone: false,
@@ -292,4 +293,13 @@ test("the known languages: well-formed tags, each once, sorted; absent is never 
   assert.deepEqual(decodeProfile(JSON.stringify({ at, known: ["it", "fr", "fr", 7, "<script>", "FR"] }))?.known, ["fr", "it"]);
   assert.deepEqual(withKnown(null, ["it", "fr"], new Date(at)), { known: ["fr", "it"], at });
   assert.deepEqual(withKnown({ at, known: ["fr"] }, [], new Date(at)).known, []);
+});
+
+test("the language meanings are shown in: a well-formed tag, and null goes back to the page's", async () => {
+  const { withExplain } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at, explain: "ru" }))?.explain, "ru");
+  assert.equal(decodeProfile(JSON.stringify({ at, explain: "<ru>" }))?.explain, undefined);
+  assert.deepEqual(withExplain({ at }, "ru", new Date(at)), { explain: "ru", at });
+  assert.deepEqual(withExplain({ at, explain: "ru" }, null, new Date(at)), { at });
 });

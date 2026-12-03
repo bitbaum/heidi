@@ -69,6 +69,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Bedeutungen in einer anderen Sprache als die Seite",
+      summary:
+        "Im Profil wählst du mit der Zeile «Bedeutungen auf», in welcher Sprache Heidi dir Bedeutungen zeigt: unabhängig davon, in welcher Sprache du die Seite liest.",
+      items: [
+        "Wer Heidi auf Schweizerdeutsch liest, kann die Bedeutungen jetzt auf Russisch, Englisch, Französisch oder Italienisch haben. Vorher gab es dort nur Deutsch.",
+        "Wählst du eine Sprache und dein Deutsch stand auf «gut», stellt Heidi es auf «etwas»: Deutsch bleibt stehen, die gewählte Sprache kommt dazu. Mit der Zeile «Dein Deutsch» änderst du das.",
+        "Auf Rätoromanisch gibt es noch keine Bedeutungen: dafür fehlt ein geprüftes Glossar.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Weitere Sprachen: Was du aus Französisch, Italienisch oder Englisch kennst, zählt",
       summary:
         "Im Profil kannst du angeben, welche Sprachen du sonst noch kannst. Ein Wort, das du aus einer davon hast, gilt für dich als leicht, und Heidi nennt dir das bekannte Wort.",
@@ -1152,6 +1164,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "4816 practice questions, 358 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
         "There are 18 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
         "Whoever manages Heidi sees the figures under «Content», the thin places first. «pnpm run inventory» prints the same figures.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Meanings in a different language from the page",
+      summary:
+        "The profile row «Meanings in» lets you choose the language Heidi shows meanings in, whatever language you read the page in.",
+      items: [
+        "If you read Heidi in Swiss German, you can now have meanings in Russian, English, French or Italian. Before, that page only had German.",
+        "If you choose a language while your German was set to «good», Heidi moves it to «some»: the German stays and the chosen language is added. The row «Your German» changes that.",
+        "There are no meanings in Romansh yet: there is no checked glossary for it.",
       ],
     },
     {

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useBrowserStore } from "@/lib/browser/store";
 import { fill } from "@/lib/i18n/fill";
-import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
+import { LOCALE_NAMES, MENU_ORDER, languageName } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { plural } from "@/lib/i18n/plural";
-import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
+import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { withExplain, withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -117,6 +117,38 @@ export function ProfileQuestion({
                 className={TILE}
               >
                 <span className={TITLE}>{names[tag] ?? tag}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    case "explain": {
+      const chosen = profile.explain && kit.glossLanguages.includes(profile.explain) ? profile.explain : null;
+      const choose = (language: string | null) => {
+        profileStore.write(withExplain(profileStore.read(), language));
+        // A chosen language with «German: good» would show nothing of it: the
+        // level moves to «some», German and the gloss, which takes nothing away.
+        if (language && (bridgeLevelStore.read() ?? DEFAULT_BRIDGE_LEVEL) === DEFAULT_BRIDGE_LEVEL) bridgeLevelStore.write("some");
+        onAnswered?.();
+      };
+      return (
+        <div>
+          {head(t.explain.question, t.explain.help)}
+          <div role="group" aria-label={t.explain.question} className="mt-5 grid grid-cols-2 gap-2">
+            <button type="button" aria-pressed={chosen === null} onClick={() => choose(null)} className="choice col-span-2 flex min-h-12 w-full items-center justify-center px-2 text-center text-base">
+              {t.explain.auto}
+            </button>
+            {kit.glossLanguages.map((language) => (
+              <button
+                key={language}
+                type="button"
+                lang={language}
+                aria-pressed={chosen === language}
+                onClick={() => choose(language)}
+                className="choice flex min-h-12 w-full min-w-0 items-center justify-center px-2 text-center text-base"
+              >
+                {languageName(language)}
               </button>
             ))}
           </div>

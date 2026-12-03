@@ -2,6 +2,8 @@ import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { sceneLookup } from "@/lib/domain/warmup/run";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { glossLocales } from "@/lib/variety/packs/glosses";
 import { SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { WARMUP_ITEMS } from "../../warmup/items";
@@ -27,6 +29,7 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
     levels: dict.progressBy.levels,
     knownT: dict.vocabulary.known,
     kinLanguages: DISPLAY.kinLanguages,
+    glossLanguages: glossLocales(ACTIVE_COURSE.id),
     domains: situationDomains(locale),
     sceneTitles: Object.fromEntries(SCENES.map((s) => [s.id, scenes[s.id as keyof typeof scenes]?.title ?? s.id])),
     sceneOfItem: Object.fromEntries(WARMUP_ITEMS.flatMap((item) => (sceneOf(item.id) ? [[item.id, sceneOf(item.id)!]] : []))),

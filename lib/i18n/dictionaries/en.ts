@@ -801,7 +801,7 @@ export const en: Dictionary = {
       theme: "Light or dark appearance",
       bridgeLevel: "How good you said your German is",
       difficulty: "How hard you want practice to be (your choice)",
-      profile: "Your profile: what you are learning for, what interests you, which other languages you know and whether it is set up",
+      profile: "Your profile: what you are learning for, what interests you, which other languages you know, which language you read meanings in and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
       openChat: "Which conversation was open last",
@@ -1027,6 +1027,7 @@ export const en: Dictionary = {
     change: "You can change this in your profile.",
     offer: "Also show the answers in English",
     offerOff: "Show German only",
+    offerIn: "Also show the answers in: {language}",
   },
   voice: {
     speak: "Read aloud",
@@ -1650,6 +1651,7 @@ export const en: Dictionary = {
     rows: {
       reason: "What for",
       bridge: "Your German",
+      explain: "Meanings in",
       known: "Other languages",
       rhythm: "Rhythm",
       reminders: "Reminders",
@@ -1658,6 +1660,11 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    explain: {
+      question: "Which language should Heidi show meanings in?",
+      help: "This is independent of the language of the page, and it is asked to tailor your learning. With «Like the page», meanings follow the language you read Heidi in. Whether German stays beside them is decided by the row «Your German».",
+      auto: "Like the page",
     },
     known: {
       question: "Which other languages do you know?",

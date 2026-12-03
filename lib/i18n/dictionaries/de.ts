@@ -865,7 +865,7 @@ export const de = {
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
       difficulty: "Wie schwer du üben willst (deine Wahl)",
-      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst und ob es eingerichtet ist",
+      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst, in welcher Sprache du Bedeutungen liest und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",
@@ -1119,6 +1119,7 @@ export const de = {
      */
     offer: "Antworten auch in meiner Sprache zeigen",
     offerOff: "Nur Deutsch zeigen",
+    offerIn: "Antworten auch in dieser Sprache zeigen: {language}",
   },
   voice: {
     speak: "Vorlesen",
@@ -1788,6 +1789,7 @@ export const de = {
     rows: {
       reason: "Wofür",
       bridge: "Dein Deutsch",
+      explain: "Bedeutungen auf",
       known: "Weitere Sprachen",
       rhythm: "Rhythmus",
       reminders: "Erinnerungen",
@@ -1796,6 +1798,11 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    explain: {
+      question: "In welcher Sprache soll Heidi Bedeutungen zeigen?",
+      help: "Das ist unabhängig von der Sprache der Seite und dient dazu, dein Lernen auf dich zuzuschneiden. Mit «Wie die Seite» folgen die Bedeutungen der Sprache, in der du Heidi liest. Ob Deutsch daneben stehen bleibt, entscheidet die Zeile «Dein Deutsch».",
+      auto: "Wie die Seite",
     },
     known: {
       question: "Welche Sprachen kannst du sonst noch?",

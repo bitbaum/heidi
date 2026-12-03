@@ -802,7 +802,7 @@ export const fr: Dictionary = {
       theme: "Apparence claire ou sombre",
       bridgeLevel: "Ton niveau d’allemand (selon toi)",
       difficulty: "La difficulté que tu as choisie pour les exercices",
-      profile: "Ton profil : pourquoi tu apprends, ce qui t’intéresse, les autres langues que tu connais et s’il est configuré",
+      profile: "Ton profil : pourquoi tu apprends, ce qui t’intéresse, les autres langues que tu connais, la langue dans laquelle tu lis les sens et s’il est configuré",
       dictationVerdict: "Si la dictée fonctionne dans ce navigateur",
       deviceConversations: "Conversations dans ce navigateur",
       openChat: "Quelle conversation était ouverte en dernier",
@@ -1028,6 +1028,7 @@ export const fr: Dictionary = {
     change: "Tu peux le modifier dans ton profil.",
     offer: "Afficher aussi les réponses en français",
     offerOff: "Afficher seulement l’allemand",
+    offerIn: "Afficher aussi les réponses en : {language}",
   },
   voice: {
     speak: "Lire à voix haute",
@@ -1655,6 +1656,7 @@ export const fr: Dictionary = {
     rows: {
       reason: "Pour quoi",
       bridge: "Ton allemand",
+      explain: "Sens en",
       known: "Autres langues",
       rhythm: "Rythme",
       reminders: "Rappels",
@@ -1663,6 +1665,11 @@ export const fr: Dictionary = {
       difficulty: "Difficulté",
       warmup: "Point de départ",
       language: "Ta langue",
+    },
+    explain: {
+      question: "Dans quelle langue Heidi doit-elle montrer les sens ?",
+      help: "C’est indépendant de la langue de la page et cela sert à adapter ton apprentissage. Avec «Comme la page», les sens suivent la langue dans laquelle tu lis Heidi. La ligne «Ton allemand» décide si l’allemand reste à côté.",
+      auto: "Comme la page",
     },
     known: {
       question: "Quelles autres langues connais-tu ?",

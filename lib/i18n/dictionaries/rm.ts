@@ -818,7 +818,7 @@ export const rm: Dictionary = {
       theme: "Apparientscha clera u stgira",
       bridgeLevel: "Quant bain che ti sas tudestg (tenor tai)",
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
-      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas e sch’el è endrizzà",
+      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas, en tge lingua che ti legias las significaziuns e sch’el è endrizzà",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
       openChat: "Tgenina conversaziun era averta l'ultima giada",
@@ -1044,6 +1044,7 @@ export const rm: Dictionary = {
     change: "Quai pos ti midar en tes profil.",
     offer: "Mussar las respostas er en mia lingua",
     offerOff: "Mussar mo tudestg",
+    offerIn: "Mussar las respostas er en: {language}",
   },
   voice: {
     speak: "Leger ad auta vusch",
@@ -1671,6 +1672,7 @@ export const rm: Dictionary = {
     rows: {
       reason: "Per tge",
       bridge: "Tes tudestg",
+      explain: "Significaziuns en",
       known: "Autras linguas",
       rhythm: "Ritmus",
       reminders: "Regurdientschas",
@@ -1679,6 +1681,11 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    explain: {
+      question: "En tge lingua duai Heidi mussar las significaziuns?",
+      help: "Quai è independent da la lingua da la pagina e serva ad adattar tes emprender. Cun «Sco la pagina» suondan las significaziuns la lingua en la quala ti legias Heidi. La lingia «Tes tudestg» decida sch’il tudestg resta daspera.",
+      auto: "Sco la pagina",
     },
     known: {
       question: "Tge autras linguas sas ti?",

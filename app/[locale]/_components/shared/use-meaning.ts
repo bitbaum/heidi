@@ -8,6 +8,7 @@ import { ACTIVE_COURSE } from "@/lib/course/registry";
 import {
   DEFAULT_BRIDGE_LEVEL,
   decodeBridgeLevel,
+  explainIn,
   meaningOf,
   meaningText,
   shownMeaning,
@@ -16,15 +17,16 @@ import {
   type ShownMeaning,
 } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
-import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
+import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
+import { profileStore } from "../profile/profile-store";
 
 /**
  * The learner's answer to "how good is your German?", and the glosses it may
  * call for — the wiring around `lib/domain/meaning/meaning.ts`, which holds
  * the rule.
  *
- * THE GLOSSES ARE FETCHED ONLY WHEN THEY WILL BE SHOWN: the interface
- * language has a set AND the learner has said their German is less than
+ * THE GLOSSES ARE FETCHED ONLY WHEN THEY WILL BE SHOWN: the language the
+ * learner has meanings in (their choice, else the page's) has a set AND the learner has said their German is less than
  * good. Until both are true nothing is downloaded and every meaning renders
  * as the bridge form, exactly as it did before glosses existed.
  */
@@ -64,16 +66,27 @@ function useLocale(): string {
   return locale ?? "";
 }
 
+/**
+ * The language a gloss is shown in for this learner: the one they chose in
+ * the profile, else the page's, and null where the course has glosses in
+ * neither (`explainIn`). Null on the server pass for a chosen language, since
+ * the choice lives in the browser.
+ */
+export function useExplainLanguage(): string | null {
+  const chosen = useBrowserStore(profileStore)?.explain;
+  return explainIn(chosen, useLocale(), glossLocales(ACTIVE_COURSE.id));
+}
+
 export function useBridgeLevel(): {
   level: BridgeLevel;
   /** Whether the learner has answered at all; false on the server and before hydration. */
   answered: boolean;
-  /** Whether this interface language has glosses, so the question is worth asking. */
+  /** Whether there is a language to gloss in (the chosen one or the page's), so the question is worth asking. */
   offered: boolean;
   set: (level: BridgeLevel) => void;
 } {
   const stored = useBrowserStore(bridgeLevelStore);
-  const offered = hasGlosses(ACTIVE_COURSE.id, useLocale());
+  const offered = useExplainLanguage() !== null;
   const set = useCallback((level: BridgeLevel) => bridgeLevelStore.write(level), []);
   return { level: stored ?? DEFAULT_BRIDGE_LEVEL, answered: stored !== null, offered, set };
 }
@@ -85,9 +98,12 @@ export function useMeaning(): {
   text: (bridge: string) => string;
   locale: string;
 } {
-  const locale = useLocale();
-  const { level, offered } = useBridgeLevel();
-  const wanted = offered && level !== DEFAULT_BRIDGE_LEVEL;
+  const page = useLocale();
+  const language = useExplainLanguage();
+  // The language the gloss is IN, for its `lang`: not the page's when the learner chose another.
+  const locale = language ?? page;
+  const { level } = useBridgeLevel();
+  const wanted = language !== null && level !== DEFAULT_BRIDGE_LEVEL;
 
   useEffect(() => {
     if (wanted) ensureGlossary(locale);

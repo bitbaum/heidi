@@ -24,6 +24,7 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  *            course: as many as apply, because a nurse is also a parent
  *   interests what they would listen to anyway (`lib/listening/interests.ts`),
  *            which decides the listening sources they are shown first
+ *   explain  the language meanings are shown in, when not the page's own
  *   known    the other languages they know: a word they have from one of
  *            them counts as easy and is named (`knowing` in
  *            `lib/domain/vocabulary/distance.ts`)
@@ -56,6 +57,11 @@ export type ProfileRecord = {
    * has words for is kept and changes nothing.
    */
   known?: string[];
+  /**
+   * The language meanings are shown in, when it is not the page's own
+   * (`explainIn` in `lib/domain/meaning/meaning.ts`). Absent: the page's.
+   */
+  explain?: string;
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
@@ -84,7 +90,7 @@ export type ProfileRecord = {
  */
 export const STEP_ORDER = ["reason", "situations", "bridge", "warmup"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["known", "rhythm", "reminders", "interests", "difficulty", "language"] as const;
+export const EXTRA_STEPS = ["known", "explain", "rhythm", "reminders", "interests", "difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -102,13 +108,14 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, setup, step, offered, review, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, setup, step, offered, review, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
     ...(decodeReasons(reasons, reason) ? { reasons: decodeReasons(reasons, reason) } : {}),
     ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),
     ...(decodeKnown(known) ? { known: decodeKnown(known) } : {}),
+    ...(typeof explain === "string" && TAG.test(explain) ? { explain } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
@@ -152,6 +159,14 @@ export function withInterests(record: ProfileRecord | null, interests: readonly 
 
 export function withKnown(record: ProfileRecord | null, known: readonly string[], now: Date = new Date()): ProfileRecord {
   return { ...record, known: decodeKnown([...known]) ?? [], at: stamp(now) };
+}
+
+/** The language meanings are shown in; null goes back to the page's own. */
+export function withExplain(record: ProfileRecord | null, language: string | null, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  if (language && TAG.test(language)) next.explain = language;
+  else delete next.explain;
+  return next;
 }
 
 export function withStep(record: ProfileRecord | null, step: StepId, now: Date = new Date()): ProfileRecord {
@@ -231,8 +246,10 @@ export type Profile = {
   known: string[] | null;
   /** How good their German is, as they said; null until answered. */
   bridge: BridgeLevel | null;
-  /** The language Heidi explains in: the interface language. */
+  /** The interface language. */
   ownLanguage: string;
+  /** The language they chose to have meanings in; null while it follows the page. */
+  explain: string | null;
   /** Where the warm-up says starting pays off, as a scene; null before a warm-up or when nothing was missed. */
   startAt: string | null;
   /** The scenes the warm-up found they already follow. */
@@ -269,6 +286,7 @@ export function profileOf(s: ProfileSources): Profile {
     known: s.record?.known ?? null,
     bridge: s.bridge,
     ownLanguage: s.locale,
+    explain: s.record?.explain ?? null,
     startAt: p?.startAt ?? null,
     followed: p?.followed ?? [],
     warmupDone: s.warmup !== null,

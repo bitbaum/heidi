@@ -2188,6 +2188,16 @@ research behind it is cited on /practice, with its limit stated: one
 experiment on cognates in word learning, and two papers on the transfer of
 grammar into a third language; applying those to single words is ours.
 
+**Built: meanings in a language of the learner's choosing.** A meaning was
+glossed in the interface language only, so a reader of the Swiss German,
+German or Romansh interface could have nothing but German. The profile row
+«Bedeutungen auf» now sets the language (`explain` on the profile record;
+`explainIn` in `lib/domain/meaning/meaning.ts`): the choice where the course
+has glosses in it (English, French, Italian, Russian today), else the page's
+own, else none. The German-level row still decides whether German is shown
+beside it; choosing a language while that stands at «good» moves it to
+«some», so the choice shows at once and takes nothing away.
+
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

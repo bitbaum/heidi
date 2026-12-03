@@ -802,7 +802,7 @@ export const it: Dictionary = {
       theme: "Aspetto chiaro o scuro",
       bridgeLevel: "Quanto è buono il tuo tedesco (secondo te)",
       difficulty: "La difficoltà che hai scelto per gli esercizi",
-      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci e se è impostato",
+      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci, in quale lingua leggi i significati e se è impostato",
       dictationVerdict: "Se la dettatura funziona in questo browser",
       deviceConversations: "Conversazioni in questo browser",
       openChat: "Quale conversazione era aperta per ultima",
@@ -1028,6 +1028,7 @@ export const it: Dictionary = {
     change: "Puoi cambiarlo nel tuo profilo.",
     offer: "Mostra le risposte anche in italiano",
     offerOff: "Mostra solo il tedesco",
+    offerIn: "Mostra le risposte anche in: {language}",
   },
   voice: {
     speak: "Leggi ad alta voce",
@@ -1655,6 +1656,7 @@ export const it: Dictionary = {
     rows: {
       reason: "Per cosa",
       bridge: "Il tuo tedesco",
+      explain: "Significati in",
       known: "Altre lingue",
       rhythm: "Ritmo",
       reminders: "Promemoria",
@@ -1663,6 +1665,11 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+    },
+    explain: {
+      question: "In quale lingua Heidi deve mostrare i significati?",
+      help: "È indipendente dalla lingua della pagina e serve ad adattare il tuo apprendimento. Con «Come la pagina» i significati seguono la lingua in cui leggi Heidi. La riga «Il tuo tedesco» decide se il tedesco resta accanto.",
+      auto: "Come la pagina",
     },
     known: {
       question: "Quali altre lingue conosci?",

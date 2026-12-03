@@ -889,7 +889,7 @@ export const gsw: Dictionary = {
       theme: "Helli oder dunkli Darstellig",
       bridgeLevel: "Wie guet du Dütsch chasch (dini Aagab)",
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
-      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch und öb s iigrichtet isch",
+      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch, i welere Sprach du Bedüütige lisisch und öb s iigrichtet isch",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
       openChat: "Weles Gspräch zletscht offe gsii isch",
@@ -1052,6 +1052,7 @@ export const gsw: Dictionary = {
     change: "Das chasch du i dim Profil ändere.",
     offer: "Antworte au i minere Sprach zeige",
     offerOff: "Nume Dütsch zeige",
+    offerIn: "Antworte au i dere Sprach zeige: {language}",
   },
   voice: {
     speak: "Vorläse",
@@ -1675,6 +1676,7 @@ export const gsw: Dictionary = {
     rows: {
       reason: "Für was",
       bridge: "Dis Dütsch",
+      explain: "Bedüütige uf",
       known: "Wiiteri Sprache",
       rhythm: "Rhythmus",
       reminders: "Erinnerige",
@@ -1683,6 +1685,11 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    explain: {
+      question: "I welere Sprach söll d Heidi Bedüütige zeige?",
+      help: "Das isch unabhängig vo de Sprach vo de Siite und isch dezue da, dis Lerne uf dich zuezschniide. Mit «Wie d Siite» folged d Bedüütige de Sprach, wo du d Heidi drin lisisch. Öb Dütsch denäbe stah bliibt, entscheidet d Ziile «Dis Dütsch».",
+      auto: "Wie d Siite",
     },
     known: {
       question: "Weli Sprache chasch du susch no?",
