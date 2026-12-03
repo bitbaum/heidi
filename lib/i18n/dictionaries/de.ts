@@ -1791,7 +1791,7 @@ export const de = {
     },
     reason: {
       question: "Wofür lernst du?",
-      help: "Heidi schlägt dir dazu passende Situationen vor. Ändern kannst du sie jederzeit.",
+      help: "Wähl alles, was auf dich zutrifft. Danach zeigt dir Heidi nur die Situationen dazu, und deine Übungen kommen aus ihnen. Ändern kannst du das jederzeit.",
       options: {
         work: { title: "Für die Arbeit", hint: "Büro, Pause, Apéro" },
         care: { title: "Für die Arbeit in Pflege und Spital", hint: "Übergabe, Schmerz, Notaufnahme, Austritt" },
@@ -1815,7 +1815,9 @@ export const de = {
       failed: "Das hat nicht geklappt. Versuch es noch einmal.",
     },
     situations: {
+      question: "In welchen Situationen genau?",
       all: "Alle",
+      more: "Weitere Situationen",
       picked: { one: "{n} gewählt", few: "{n} gewählt", many: "{n} gewählt", other: "{n} gewählt" },
     },
     interests: {

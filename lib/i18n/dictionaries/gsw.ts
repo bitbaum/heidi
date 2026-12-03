@@ -1678,7 +1678,7 @@ export const gsw: Dictionary = {
     },
     reason: {
       question: "Für was lernsch du?",
-      help: "D Heidi schlaat dir passendi Situatione vor. Ändere chasch si jederziit.",
+      help: "Wähl alles, wo uf dich zuetrifft. Dänn zeigt dir d Heidi nur d Situatione dezue, und dini Üebige chömed us ihne. Ändere chasch das jederziit.",
       options: {
         work: { title: "Für d Arbet", hint: "Büro, Pause, Apéro" },
         care: { title: "Für d Arbet i de Pfleg oder im Spital", hint: "Übergab, Schmerz, Notfall, Austritt" },
@@ -1702,7 +1702,9 @@ export const gsw: Dictionary = {
       failed: "Das hät nöd klappet. Probier s nomal.",
     },
     situations: {
+      question: "I was für Situatione gnau?",
       all: "Alli",
+      more: "Wiiteri Situatione",
       picked: { one: "{n} uusgwählt", few: "{n} uusgwählt", many: "{n} uusgwählt", other: "{n} uusgwählt" },
     },
     interests: {

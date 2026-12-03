@@ -2108,11 +2108,17 @@ under that account and nowhere else, and one tap takes it back.
 The profile is ONE model and almost none of it is stored: it is a view over
 the stores that already held each answer (German level, weekly rhythm,
 situations, difficulty, the warm-up's starting point, the reminder switch),
-plus the one thing that had no home, the reason for learning
+plus the one thing that had no home, the reasons for learning: a set, since
+2026-12-03, because a nurse is also a parent
 (`lib/domain/profile/profile.ts`; which scenes serve which reason is declared
 in the situation packs). «Dein Profil einrichten» asks one question per
 screen, every one skippable, and opens by itself once, after a newcomer's
-first finished sitting, never before it. The personal page answers «Was mache
+first finished sitting, never before it. It asks only what decides the
+material: the reasons, the situations that follow from them (the scenes
+serving those reasons, every other one folded away), the German level and the
+warm-up. Weekly goal, reminders and interests are rows of the profile,
+answered where they stand; every row opens its question in place, on the
+setup's last page as on the personal page. The personal page answers «Was mache
 ich heute?», «Wo stehe ich?» (counts of the material: situations, words,
 grammar topics, lessons, takes; never a figure about the person, §8) and
 «Nutze ich Heidi gut?»: the last four weeks against the learner's OWN goal and

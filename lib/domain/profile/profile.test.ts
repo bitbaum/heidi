@@ -9,15 +9,16 @@ import {
   setupOpen,
   stepAfter,
   stepBefore,
+  isStep,
   stepsFor,
   withOffered,
-  withReason,
+  withReasons,
   withSetup,
   withInterests,
   withStep,
   type ProfileSources,
 } from "./profile.ts";
-import { REASONS, isReason, scenesFor } from "./reasons.ts";
+import { REASONS, isReason, scenesFor, situationsAfter } from "./reasons.ts";
 import { EMPTY_STREAK, withWeekGoal } from "../progress/streak.ts";
 import { PRACTISABLE } from "../practice/pool.ts";
 import { DOMAINS, SCENES } from "../../situations/display.ts";
@@ -38,7 +39,8 @@ describe("the profile's own record", () => {
       score: 73,
     });
     assert.deepEqual(decodeProfile(raw), {
-      reason: "care",
+      // One reason, as it was stored before there could be several, is read as a list of one.
+      reasons: ["care"],
       setup: { state: "done", at: NOW.toISOString() },
       step: "rhythm",
       offered: NOW.toISOString(),
@@ -55,37 +57,59 @@ describe("the profile's own record", () => {
 
   test("every change is stamped, so a newer record can be told from an older one", () => {
     const later = new Date("2026-11-26T10:00:00.000Z");
-    const first = withReason(null, "work", NOW);
+    const first = withReasons(null, ["work"], NOW);
     const second = withStep(first, "rhythm", later);
     assert.equal(first.at, NOW.toISOString());
-    assert.deepEqual(second, { reason: "work", step: "rhythm", at: later.toISOString() });
+    assert.deepEqual(second, { reasons: ["work"], step: "rhythm", at: later.toISOString() });
     assert.deepEqual(decodeProfile(JSON.stringify(second)), second);
   });
 
   test("interests are kept as chosen, in the offered order, and an empty answer is an answer", () => {
-    const some = withInterests(withReason(null, "work", NOW), ["sport", "politics"], NOW);
-    assert.deepEqual(some, { reason: "work", interests: ["politics", "sport"], at: NOW.toISOString() });
+    const some = withInterests(withReasons(null, ["work"], NOW), ["sport", "politics"], NOW);
+    assert.deepEqual(some, { reasons: ["work"], interests: ["politics", "sport"], at: NOW.toISOString() });
     assert.deepEqual(decodeProfile(JSON.stringify(some)), some);
     assert.deepEqual(withInterests(some, [], NOW).interests, []);
     assert.equal(decodeProfile(JSON.stringify({ at: NOW.toISOString() }))?.interests, undefined);
   });
 
+  test("several reasons are kept in the packs' order, and none is an answer too", () => {
+    const two = withReasons(null, ["family", "care", "care"], NOW);
+    assert.deepEqual(two.reasons, ["care", "family"]);
+    assert.deepEqual(decodeProfile(JSON.stringify(two)), two);
+    assert.deepEqual(decodeProfile(JSON.stringify({ reasons: ["family", "tourism", "work"], at: NOW.toISOString() }))?.reasons, ["work", "family"]);
+    assert.deepEqual(withReasons(two, [], NOW).reasons, []);
+    assert.equal(decodeProfile(JSON.stringify({ at: NOW.toISOString() }))?.reasons, undefined);
+    // Where both are stored, the list is the newer answer.
+    assert.deepEqual(decodeProfile(JSON.stringify({ reason: "care", reasons: ["work"], at: NOW.toISOString() }))?.reasons, ["work"]);
+  });
+
   test("finishing or skipping the setup forgets the step it stood at", () => {
-    const done = withSetup(withStep(withReason(null, "family", NOW), "situations", NOW), "done", NOW);
-    assert.deepEqual(done, { reason: "family", setup: { state: "done", at: NOW.toISOString() }, at: NOW.toISOString() });
+    const done = withSetup(withStep(withReasons(null, ["family"], NOW), "situations", NOW), "done", NOW);
+    assert.deepEqual(done, { reasons: ["family"], setup: { state: "done", at: NOW.toISOString() }, at: NOW.toISOString() });
     assert.equal(withSetup(null, "skipped", NOW).setup?.state, "skipped");
   });
 });
 
 describe("the setup", () => {
   test("asks only the questions that can change something for this learner", () => {
-    assert.deepEqual(stepsFor({ bridge: true, reminders: true }), ["reason", "bridge", "rhythm", "reminders", "situations", "interests", "warmup"]);
-    // German interface, signed out: no meanings to choose a language for, no address to remind.
-    assert.deepEqual(stepsFor({ bridge: false, reminders: false }), ["reason", "rhythm", "situations", "interests", "warmup"]);
+    assert.deepEqual(stepsFor({ bridge: true }), ["reason", "situations", "bridge", "warmup"]);
+    // German interface: no meanings to choose a language for.
+    assert.deepEqual(stepsFor({ bridge: false }), ["reason", "situations", "warmup"]);
+  });
+
+  test("the situations follow the reasons directly: they are that question's follow-up", () => {
+    for (const can of [{ bridge: true }, { bridge: false }]) assert.equal(stepAfter("reason", stepsFor(can)), "situations");
+  });
+
+  test("what changes no question of a sitting is a row of the profile, not a screen of the setup", () => {
+    for (const step of ["rhythm", "reminders", "interests", "difficulty", "language"] as const) {
+      assert.ok(isStep(step), `${step} can still be opened`);
+      assert.ok(!stepsFor({ bridge: true }).includes(step), `${step} is asked up front`);
+    }
   });
 
   test("the warm-up is offered last, and the reason first", () => {
-    for (const can of [{ bridge: true, reminders: true }, { bridge: false, reminders: false }]) {
+    for (const can of [{ bridge: true }, { bridge: false }]) {
       const steps = stepsFor(can);
       assert.equal(steps[0], "reason");
       assert.equal(steps.at(-1), "warmup");
@@ -93,23 +117,23 @@ describe("the setup", () => {
   });
 
   test("resumes where it was left, and at the start when that step is no longer asked", () => {
-    const short = stepsFor({ bridge: false, reminders: false });
+    const short = stepsFor({ bridge: false });
     assert.equal(resumeAt(null, short), "reason");
     assert.equal(resumeAt(withStep(null, "situations", NOW), short), "situations");
     assert.equal(resumeAt(withStep(null, "reminders", NOW), short), "reason");
   });
 
   test("walks forward to the summary and back to the first question", () => {
-    const steps = stepsFor({ bridge: false, reminders: false });
-    assert.equal(stepAfter("reason", steps), "rhythm");
+    const steps = stepsFor({ bridge: false });
+    assert.equal(stepAfter("reason", steps), "situations");
     assert.equal(stepAfter("warmup", steps), null, "after the last question comes the summary");
-    assert.equal(stepBefore("rhythm", steps), "reason");
+    assert.equal(stepBefore("situations", steps), "reason");
     assert.equal(stepBefore("reason", steps), null);
   });
 
   test("opens by itself once, and never again after it was opened, finished or skipped", () => {
     assert.equal(setupDue(null), true);
-    assert.equal(setupDue(withReason(null, "work", NOW)), true, "an answer given elsewhere is not the setup having been offered");
+    assert.equal(setupDue(withReasons(null, ["work"], NOW)), true, "an answer given elsewhere is not the setup having been offered");
     assert.equal(setupDue(withOffered(null, NOW)), false);
     assert.equal(setupDue(withSetup(null, "skipped", NOW)), false);
     assert.equal(setupDue(withSetup(null, "done", NOW)), false);
@@ -137,7 +161,7 @@ describe("the profile is a view over the stores that already hold each answer", 
   test("with nothing stored it shows the defaults and says nothing was answered", () => {
     assert.deepEqual(profileOf(base), {
       course: DEFAULT_COURSE.id,
-      reason: null,
+      reasons: [],
       interests: [],
       bridge: null,
       ownLanguage: "ru",
@@ -155,7 +179,7 @@ describe("the profile is a view over the stores that already hold each answer", 
   test("each field is read from its own store", () => {
     const p = profileOf({
       ...base,
-      record: withSetup(withReason(null, "care", NOW), "done", NOW),
+      record: withSetup(withReasons(null, ["care"], NOW), "done", NOW),
       bridge: "some",
       streak: withWeekGoal(EMPTY_STREAK, 5),
       focus: { scenes: ["handover", "pain"], at: NOW.toISOString() },
@@ -163,7 +187,7 @@ describe("the profile is a view over the stores that already hold each answer", 
       warmup: { at: NOW.toISOString(), answers: [{ id: "a", right: true }, { id: "b", right: false }] },
       reminders: { state: "on", channel: "email" },
     });
-    assert.equal(p.reason, "care");
+    assert.deepEqual(p.reasons, ["care"]);
     assert.equal(p.bridge, "some");
     assert.equal(p.weekGoal, 5);
     assert.deepEqual(p.situations, ["handover", "pain"]);
@@ -211,6 +235,46 @@ describe("a reason starts with situations that exist", () => {
   test("care work starts with the whole care pack, then the hospital's, and nothing from outside them", () => {
     const of = (id: string) => DOMAINS.find((d) => d.id === id)!.scenes.filter((s) => PRACTISABLE.scene.includes(s.id)).map((s) => s.id);
     assert.deepEqual(scenesFor("care", available), [...of("care"), ...of("hospitals")]);
+  });
+
+  test("several reasons start with the situations of each, every one once, in the packs' order", () => {
+    const both = scenesFor(["family", "care"], available);
+    assert.deepEqual(both, available.filter((s) => s.reasons.includes("care") || s.reasons.includes("family")).map((s) => s.id));
+    assert.equal(new Set(both).size, both.length);
+    assert.deepEqual(scenesFor([], available), []);
+  });
+
+  describe("giving a reason and taking it back", () => {
+    const SCENES = [
+      { id: "handover", reasons: ["care"] },
+      { id: "doctor", reasons: ["care", "everyday"] },
+      { id: "tram", reasons: ["everyday"] },
+      { id: "school", reasons: ["family"] },
+    ] as const;
+
+    test("a reason given brings its situations and leaves the chosen ones in place", () => {
+      assert.deepEqual(situationsAfter([], [], ["care"], SCENES), ["handover", "doctor"]);
+      assert.deepEqual(situationsAfter(["school", "doctor"], ["family"], ["family", "care"], SCENES), ["school", "doctor", "handover"]);
+    });
+
+    test("a reason dropped takes its situations with it, except what a kept reason also serves", () => {
+      assert.deepEqual(situationsAfter(["handover", "doctor", "tram"], ["care", "everyday"], ["everyday"], SCENES), ["doctor", "tram"]);
+      assert.deepEqual(situationsAfter(["handover", "doctor"], ["care"], [], SCENES), []);
+    });
+
+    test("a situation picked by hand under no reason is never touched", () => {
+      assert.deepEqual(situationsAfter(["school", "handover"], ["care"], [], SCENES), ["school"]);
+      assert.deepEqual(situationsAfter(["school"], [], ["care"], SCENES), ["school", "handover", "doctor"]);
+    });
+
+    test("taking a reason back undoes what giving it did", () => {
+      const before = ["school"];
+      assert.deepEqual(situationsAfter(situationsAfter(before, ["family"], ["family", "care"], SCENES), ["family", "care"], ["family"], SCENES), before);
+    });
+
+    test("nothing changed, nothing moves", () => {
+      assert.deepEqual(situationsAfter(["tram", "handover"], ["care"], ["care"], SCENES), ["tram", "handover"]);
+    });
   });
 
   test("a scene that is not available is left out, not offered dead", () => {

@@ -1653,7 +1653,7 @@ export const en: Dictionary = {
     },
     reason: {
       question: "What are you learning for?",
-      help: "Heidi suggests situations that fit. You can change them at any time.",
+      help: "Choose everything that applies to you. Heidi then shows you only the situations that go with it, and your practice is drawn from them. You can change this at any time.",
       options: {
         work: { title: "For work", hint: "Office, breaks, after-work drinks" },
         care: { title: "For work in care or a hospital", hint: "Handover, pain, emergency, discharge" },
@@ -1677,7 +1677,9 @@ export const en: Dictionary = {
       failed: "That did not work. Please try again.",
     },
     situations: {
+      question: "In which situations exactly?",
       all: "All",
+      more: "More situations",
       picked: { one: "{n} chosen", few: "{n} chosen", many: "{n} chosen", other: "{n} chosen" },
     },
     interests: {

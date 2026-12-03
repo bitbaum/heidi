@@ -24,7 +24,7 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
   const scene = profile.startAt ? (kit.sceneTitles[profile.startAt] ?? profile.startAt) : null;
   const row = (step: StepId, value: string | null): ProfileRow => ({ step, label: t.rows[step], value: value ?? t.notSet, open: value === null });
   return [
-    row("reason", profile.reason ? t.reason.options[profile.reason].title : null),
+    row("reason", reasonsValue(profile, kit)),
     ...(bridgeOffered ? [row("bridge", profile.bridge ? kit.meaningT.levels[profile.bridge] : null)] : []),
     row("rhythm", plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)),
     ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
@@ -34,6 +34,13 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null),
     row("language", LOCALE_NAMES[kit.locale]),
   ];
+}
+
+/** One reason by its name, several as a count: the names are whole phrases and a row is one line on a phone. */
+function reasonsValue(profile: Profile, kit: ProfileKit): string | null {
+  const { reasons } = profile;
+  if (reasons.length === 0) return null;
+  return reasons.length === 1 ? kit.t.reason.options[reasons[0]!].title : plural(kit.t.situations.picked, reasons.length, kit.locale);
 }
 
 /** Up to two interests by name, more as a count: a row is one line on a phone. Nothing chosen is still open. */

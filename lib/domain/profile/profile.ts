@@ -5,7 +5,7 @@ import type { Focus } from "../practice/focus.ts";
 import { EMPTY_STREAK, type Streak } from "../progress/streak.ts";
 import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
 import { decodeInterests, type Interest } from "../../listening/interests.ts";
-import { isReason, type Reason } from "./reasons.ts";
+import { REASONS, isReason, type Reason } from "./reasons.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -19,7 +19,8 @@ import { isReason, type Reason } from "./reasons.ts";
  * through the old control would make the profile wrong. So `profileOf` READS
  * those stores and the profile's own record holds only what had no home:
  *
- *   reason   why this person is learning (`reasons.ts`), per course
+ *   reasons  what this person needs the language for (`reasons.ts`), per
+ *            course: as many as apply, because a nurse is also a parent
  *   interests what they would listen to anyway (`lib/listening/interests.ts`),
  *            which decides the listening sources they are shown first
  *   setup    whether the setup was finished or skipped, and when
@@ -33,7 +34,12 @@ import { isReason, type Reason } from "./reasons.ts";
  * Pure. `app/[locale]/_components/profile/` is the part that touches storage.
  */
 export type ProfileRecord = {
-  reason?: Reason;
+  /**
+   * Absent: never answered. Empty: answered, and nothing chosen. In the
+   * packs' order, never the order of the taps, so two devices that chose the
+   * same things hold the same record.
+   */
+  reasons?: Reason[];
   /** Absent: never answered. Empty: answered, and nothing chosen. */
   interests?: Interest[];
   setup?: { state: "done" | "skipped"; at: string };
@@ -43,10 +49,27 @@ export type ProfileRecord = {
   at: string;
 };
 
-/** The single-question screens, by name. `STEP_ORDER` is the order the setup asks them in. */
-export const STEP_ORDER = ["reason", "bridge", "rhythm", "reminders", "situations", "interests", "warmup"] as const;
-/** Questions the profile card can open that the setup does not ask. */
-export const EXTRA_STEPS = ["difficulty", "language"] as const;
+/**
+ * The single-question screens, by name. `STEP_ORDER` is the order the setup
+ * asks them in.
+ *
+ * THE SETUP ASKS ONLY WHAT DECIDES THE MATERIAL (2026-12-03). It was seven
+ * questions in a line. Each was held to one test: does what the learner is
+ * shown or asked differ by the answer? What they need it for and the
+ * situations that follow from it: yes, every sitting draws from them. How
+ * much German they have: yes, it is the language a meaning is shown in. The
+ * warm-up: yes, it is where the course starts. How many days a week, an
+ * evening mail and what they like to listen to change no question of a first
+ * sitting, so they are no longer asked up front. They are rows of the same
+ * profile, open until answered and answered where they stand.
+ *
+ * THE ORDER IS A TREE, NOT A LINE: the situations come straight after the
+ * reasons because they are that question's follow-up, and the screen shows
+ * the situations of the reasons just given (`question.tsx`).
+ */
+export const STEP_ORDER = ["reason", "situations", "bridge", "warmup"] as const;
+/** Questions the profile's rows can open that the setup does not ask. */
+export const EXTRA_STEPS = ["rhythm", "reminders", "interests", "difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -64,11 +87,11 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, interests, setup, step, offered, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, setup, step, offered, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
-    ...(isReason(reason) ? { reason } : {}),
+    ...(decodeReasons(reasons, reason) ? { reasons: decodeReasons(reasons, reason) } : {}),
     ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
@@ -77,10 +100,24 @@ export function decodeProfile(raw: string): ProfileRecord | null {
   };
 }
 
+/**
+ * The reasons a stored record holds, or undefined when it never answered.
+ *
+ * A RECORD FROM BEFORE 2026-12-03 HELD ONE (`reason`). It is read as a list
+ * of that one, so nobody who answered is asked again; it is written back as
+ * `reasons` on the next change.
+ */
+function decodeReasons(reasons: unknown, legacy: unknown): Reason[] | undefined {
+  if (Array.isArray(reasons)) return inPackOrder(reasons.filter(isReason));
+  return isReason(legacy) ? [legacy] : undefined;
+}
+
+const inPackOrder = (reasons: readonly Reason[]): Reason[] => REASONS.filter((reason) => reasons.includes(reason));
+
 const stamp = (now: Date) => now.toISOString();
 
-export function withReason(record: ProfileRecord | null, reason: Reason, now: Date = new Date()): ProfileRecord {
-  return { ...record, reason, at: stamp(now) };
+export function withReasons(record: ProfileRecord | null, reasons: readonly Reason[], now: Date = new Date()): ProfileRecord {
+  return { ...record, reasons: inPackOrder(reasons), at: stamp(now) };
 }
 
 export function withInterests(record: ProfileRecord | null, interests: readonly Interest[], now: Date = new Date()): ProfileRecord {
@@ -107,10 +144,10 @@ export function withOffered(record: ProfileRecord | null, now: Date = new Date()
  *
  * A step that cannot change anything for them is left out rather than shown
  * disabled: the German question where the interface language has no meanings
- * to show, the reminder where there is no account an evening mail could go to.
+ * to show.
  */
-export function stepsFor(can: { bridge: boolean; reminders: boolean }): StepId[] {
-  return STEP_ORDER.filter((step) => (step === "bridge" ? can.bridge : step === "reminders" ? can.reminders : true));
+export function stepsFor(can: { bridge: boolean }): StepId[] {
+  return STEP_ORDER.filter((step) => (step === "bridge" ? can.bridge : true));
 }
 
 /** Where a setup opens: the step it was left at when that is still asked, otherwise the first. */
@@ -152,7 +189,8 @@ export type Reminders = { state: "on" | "off"; channel: "email" } | { state: "un
 
 export type Profile = {
   course: CourseId;
-  reason: Reason | null;
+  /** What they need it for, in the packs' order; empty until chosen. */
+  reasons: Reason[];
   /** What they said interests them; empty until chosen. */
   interests: Interest[];
   /** How good their German is, as they said; null until answered. */
@@ -190,7 +228,7 @@ export function profileOf(s: ProfileSources): Profile {
   const p = s.warmup ? portrait(s.warmup.answers, s.sceneOf) : null;
   return {
     course: s.course,
-    reason: s.record?.reason ?? null,
+    reasons: s.record?.reasons ?? [],
     interests: s.record?.interests ?? [],
     bridge: s.bridge,
     ownLanguage: s.locale,
