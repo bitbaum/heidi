@@ -42,6 +42,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "improvement",
+      title: "Jede Frage muss etwas lehren, und «fast» ist nicht «falsch»",
+      summary:
+        "Fragen, die man ohne Züridütsch richtig hatte, oder deren falsche Antwort nichts testete, werden nicht mehr gestellt. Eine Form, die man in Zürich auch hört, gilt nicht mehr als falsch.",
+      items: [
+        "Gestellt wird eine Frage nur, wenn ihre richtige Antwort etwas über Züridütsch zeigt; übrig bleiben 4472 Fragen.",
+        "Eine Form aus einer anderen Gegend, etwa «goht» statt «gaht», heisst jetzt «Fast»: Du siehst, woher sie kommt, und welche Form man in Zürich sagt. Sie zählt als schwer, nicht als Fehler.",
+        "Ist eine Antwort falsch, steht dabei, warum, mit der Regel, gegen die sie verstösst.",
+        "Bei «mir» und «si», die zwei Bedeutungen haben, zeigt eine Zeile, woran man die gemeinte erkennt.",
+        "Ein Fehler ist behoben: «Was heisst «wo» hier?» las das «wo» in «Ah, wo dänn?» in der falschen Bedeutung.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "feature",
       title: "Pläne: Gratis, Heidi Plus, eigener KI-Schlüssel, Organisationen",
       summary:
@@ -72,6 +86,73 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "«Was du kannst» (/progress): eine Karte deiner Themen, was sitzt, was fehlt, und was du noch nicht angefangen hast, mit «Üben» und «Bis es sitzt» direkt daneben.",
         "Zusammen spielen: einen Freund mit einem Link herausfordern, oder eine Live-Runde mit Code, Zeit und Rangliste.",
         "Die Situationen fragen jetzt in derselben Form wie das Üben.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Eine Sache am Stück üben: Verbformen, Artikel, Lautregeln",
+      summary:
+        "Gang, gaasch, gaht, gönd: Solche Formen sitzen erst, wenn sie hintereinander kommen. Eine Runde kann jetzt nur eine Art Frage stellen, quer durch alle Verben und Situationen.",
+      items: [
+        "Auf der Übungsseite stehen drei solche Runden mit der Zahl ihrer Fragen: nur Verbformen, nur Artikel, nur die Lautregeln.",
+        "Geht dir eine dieser Arten immer wieder daneben, steht sie in «Daran hängst du gerade» an erster Stelle.",
+        "Heidis Rückblick schlägt die Runde vor, sobald du mindestens acht solche Fragen beantwortet und drei von zehn verfehlt hast, vor den einzelnen Themen.",
+        "Alle Formen eines einzelnen Verbs übst du wie bisher von seiner Wortseite aus: «Nur dieses Wort üben».",
+        "Heidis Rückblick schreibt kein ß mehr.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "platform",
+      title: "Der Kurs ist gezählt: 4472 Fragen, 269 Wörter, 53 Situationen",
+      summary:
+        "Was im Kurs steckt, wird jetzt aus dem Material selbst gezählt, an einer Stelle. Bisher zählten drei Seiten je für sich, und niemand sah das Ganze.",
+      items: [
+        "4472 Übungsfragen, davon 254 zu Verbformen und 13 zu Artikeln; 53 Situationen mit 1113 Sätzen; 269 Wörter in der Wortliste, 87 davon mit ihren Formen; 21 Grammatikthemen.",
+        "Auf ein Wort der Wortliste kommen 17 Fragen: Die meisten Fragen stammen aus den Sätzen der Situationen. Die Wortliste ist die dünnste Stelle.",
+        "Wer Heidi verwaltet, sieht die Zahlen unter «Inhalt», mit den dünnen Stellen zuerst. «pnpm run inventory» gibt dieselben Zahlen aus.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Weitere Sprachen: Was du aus Französisch, Italienisch oder Englisch kennst, zählt",
+      summary:
+        "Im Profil kannst du angeben, welche Sprachen du sonst noch kannst. Ein Wort, das du aus einer davon hast, gilt für dich als leicht, und Heidi nennt dir das bekannte Wort.",
+      items: [
+        "«Velo», «Trottoir», «Poulet», «Coiffeur», «Glace», «Billett», «merci», «Salü» und «Tram» mit Französisch; «Tram», «Tschau» und «Peperoni» mit Italienisch; «Tram» mit Englisch.",
+        "Wo eine Sprache in die Irre führt, steht eine Warnung: französisch «perron» ist die Treppe vor der Haustür, nicht der Bahnsteig; englisch «pepperoni» ist eine Wurst.",
+        "Es sind fünfzehn Einträge, jeder im Wörterbuch der jeweiligen Sprache nachgeschlagen. Kein Modell rät hier etwas, und es ist bewusst eine kurze Liste.",
+        "Die Frage ist freiwillig und steht als Zeile «Weitere Sprachen» im Profil. Ohne Auswahl bleibt alles genau wie bisher.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Heidis Rückblick: auf Wunsch, höchstens einmal pro Woche",
+      summary:
+        "Auf deiner Seite kannst du Heidi bitten, sich anzusehen, wie es läuft. Sie sagt, was dir am öftesten danebengeht, und schlägt bis zu drei Dinge vor, die du mit einem Tipp startest.",
+      items: [
+        "Der Rückblick läuft nur, wenn du ihn startest, und frühestens nach sieben Tagen wieder. Nichts wird von selbst ausgewertet.",
+        "Ein Sprachmodell bekommt dafür nur Zahlen: wie oft welches Grammatikthema und welche Situation gefragt und verfehlt wurde. Keine Sätze, nichts, was du geschrieben hast.",
+        "Vorschlagen kann Heidi nur, was auf einer festen Liste steht: ein Thema gezielt üben, eine Situation nochmals üben, zuerst die Wiederholungen, eine Stufe leichter oder schwieriger.",
+        "Antwortet kein Modell, bekommst du dieselben Vorschläge mit einem Satz von uns.",
+        "Ab etwa dreissig Antworten gibt es etwas zu lesen. Vorher steht das dort.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Das Profil fragt weniger, und du kannst mehrere Gründe nennen",
+      summary:
+        "Die Einrichtung waren sieben Fragen hintereinander, und «Wofür lernst du?» liess nur eine Antwort zu. Jetzt sind es höchstens vier, und die Situationen folgen aus deinen Gründen.",
+      items: [
+        "«Wofür lernst du?» nimmt mehrere Antworten: Wer in der Pflege arbeitet und ein Kind in der Schule hat, wählt beides.",
+        "Die nächste Frage zeigt nur die Situationen zu deinen Gründen. Alle anderen stehen unter «Weitere Situationen».",
+        "Nimmst du einen Grund zurück, gehen seine Situationen mit. Was du selbst oder über einen anderen Grund gewählt hast, bleibt.",
+        "Wochenziel, Erinnerungen und Interessen fragt die Einrichtung nicht mehr. Sie stehen als Zeilen im Profil und lassen sich dort beantworten.",
+        "Auf der letzten Seite der Einrichtung öffnet ein Tipp auf eine Zeile ihre Frage. Vorher führte nur «Zurück» durch alle Fragen.",
       ],
     },
     {
@@ -134,16 +215,6 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Jeder Text geht durch dieselbe Prüfung wie die Sätze im Chat; besteht er sie auch im zweiten Versuch nicht, wird er nicht gezeigt.",
         "Jeder Text trägt den Hinweis «Von Heidi geschrieben, nicht von Menschen gelesen». Bei der Nachricht stehen Schlagzeile und Link zur Meldung; der Artikel wird nicht kopiert.",
         "Ein Text zählt wie eine Frage im Chat gegen das Tageskontingent.",
-      ],
-    },
-    {
-      date: "2026-12-01",
-      tag: "feature",
-      title: "Wählen oder tippen, auf jeder Übungsfrage",
-      summary: "Über jeder Frage steht jetzt «Wählen | Tippen». Mit «Tippen» fragt Heidi bei einem Wort nicht mehr, was es heisst, sondern lässt dich seinen Satz selbst auf Züridütsch schreiben. Den Vergleich mit dem Satz des Kurses machst du selbst, wie beim Übersetzen. Die Wahl gilt sofort für die Fragen, die noch kommen, und bleibt für die nächsten Übungen.",
-      items: [
-        "Wer tippen will, muss nicht mehr 16 Antworten warten.",
-        "Wählen bleibt der Anfang; Tippen wird als getippt gezählt.",
       ],
     },
     {
@@ -1107,6 +1178,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   en: [
     {
       date: "2026-12-03",
+      tag: "improvement",
+      title: "Every question has to teach something, and «close» is not «wrong»",
+      summary:
+        "Questions you could get right without Zurich German, or whose wrong answer tested nothing, are no longer asked. A form you also hear in Zurich is no longer marked wrong.",
+      items: [
+        "A question is asked only when its right answer shows something about Zurich German; 4472 questions remain.",
+        "A form from another region, such as «goht» for «gaht», is now «Close»: you see where it is from and which form Zurich uses. It counts as hard, not as a mistake.",
+        "A wrong answer says why, with the rule it breaks.",
+        "For «mir» and «si», which have two meanings, a line shows how to tell which one is meant.",
+        "A fault is fixed: «What does «wo» mean here?» read the «wo» in «Ah, wo dänn?» in the wrong meaning.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "feature",
       title: "Plans: Free, Heidi Plus, your own AI key, Organisations",
       summary:
@@ -1137,6 +1222,73 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "«What you know» (/progress): a map of your topics, what sticks, what is missing and what you have not started, with «Practise» and «Nail it» beside each.",
         "Play together: challenge a friend with a link, or run a live round with a code, a timer and a leaderboard.",
         "Situations now ask in the same shape as practice.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Drill one thing: verb forms, articles, sound rules",
+      summary:
+        "Gang, gaasch, gaht, gönd: forms like these hold only once they come one after another. A sitting can now ask one kind of question alone, across every verb and situation.",
+      items: [
+        "The practice page lists three such sittings with their number of questions: only verb forms, only articles, only the sound rules.",
+        "When one of these kinds keeps going wrong, it comes first under «What is catching you out».",
+        "Heidi's review proposes the sitting once you answered at least eight such questions and missed three in ten, ahead of single topics.",
+        "All forms of one verb are practised from its word page, as before: «Practise just this word».",
+        "Heidi's review no longer writes an ß.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "platform",
+      title: "The course is counted: 4472 questions, 269 words, 53 situations",
+      summary:
+        "What the course holds is now counted from the material itself, in one place. Until now three pages each counted for themselves, and nobody saw the whole.",
+      items: [
+        "4472 practice questions, 254 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
+        "There are 17 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
+        "Whoever manages Heidi sees the figures under «Content», the thin places first. «pnpm run inventory» prints the same figures.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Other languages: what you know from French, Italian or English counts",
+      summary:
+        "The profile lets you say which other languages you know. A word you have from one of them counts as easy for you, and Heidi names the word you know.",
+      items: [
+        "«Velo», «Trottoir», «Poulet», «Coiffeur», «Glace», «Billett», «merci», «Salü» and «Tram» with French; «Tram», «Tschau» and «Peperoni» with Italian; «Tram» with English.",
+        "Where a language leads the wrong way there is a warning: French «perron» is the steps before a front door, not the platform; English «pepperoni» is a sausage.",
+        "There are fifteen entries, each looked up in that language's dictionary. No model guesses anything here, and the list is short on purpose.",
+        "The question is optional and sits in the profile as the row «Other languages». With nothing chosen, everything stays exactly as it was.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Heidi's review: on request, once a week at most",
+      summary:
+        "On your page you can ask Heidi to look at how it is going. She says what goes wrong most often and proposes up to three things you start with one tap.",
+      items: [
+        "The review runs only when you start it, and not again for seven days. Nothing is analysed by itself.",
+        "A language model gets numbers only: how often each grammar topic and situation was asked and missed. No sentences, nothing you wrote.",
+        "Heidi can propose only what is on a fixed list: practise one topic by itself, practise a situation again, the reviews first, one step easier or harder.",
+        "When no model answers, you get the same proposals with a sentence of ours.",
+        "There is something to read from about thirty answers. Before that the page says so.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "The profile asks less, and takes more than one reason",
+      summary:
+        "The setup was seven questions in a row, and «What are you learning for?» took one answer. It is now four at most, and the situations follow from your reasons.",
+      items: [
+        "«What are you learning for?» takes several answers: somebody who works in care and has a child at school chooses both.",
+        "The next question shows only the situations for your reasons. Every other one is under «More situations».",
+        "Take a reason back and its situations go with it. What you chose yourself, or through another reason, stays.",
+        "The setup no longer asks for a weekly goal, reminders or interests. They are rows of the profile and are answered there.",
+        "On the setup's last page a tap on a row opens its question. Before, only «Back» led there, through every question.",
       ],
     },
     {
@@ -1199,16 +1351,6 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Every text goes through the same check as the chat's lines; if it fails the second try too, it is not shown.",
         "Every text says «Written by Heidi, not read by a person». A retelling shows the report's headline and link; the article is not copied.",
         "A text counts against the daily allowance like a question in the chat.",
-      ],
-    },
-    {
-      date: "2026-12-01",
-      tag: "feature",
-      title: "Choose or type, on every practice question",
-      summary: "Each question now has «Choose | Type» above it. With «Type», for a word Heidi no longer asks what it means but has you write its sentence in Zurich German yourself, and you compare it with the course's sentence, as in translating. The choice applies at once to the questions still ahead and stays for the next sittings.",
-      items: [
-        "Whoever wants to type no longer waits 16 answers for it.",
-        "Choosing stays the default; typing is recorded as typed.",
       ],
     },
     {

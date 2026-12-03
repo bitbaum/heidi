@@ -80,7 +80,7 @@ function plan(ledger = record({}), profile: { reason?: Reason; situations?: stri
     course: COURSE,
     outlines: OUTLINES,
     ledger,
-    profile: { reason: profile.reason ?? null, situations: profile.situations ?? [] },
+    profile: { reasons: profile.reason ? [profile.reason] : [], situations: profile.situations ?? [] },
     warmup: null,
     now: NOW,
   });
@@ -120,7 +120,7 @@ test("tram and Apéro aced, the restaurant never opened: the restaurant is next,
   // In a course where other new situations come first, the one the step names still leads its area.
   const longer = [outline("shopping", "everyday", 3, ["everyday"]), ...OUTLINES];
   const course: Course = { ...COURSE, nodes: [{ id: "scene:shopping", kind: "scene", ref: "shopping", area: "everyday", size: 3 }, ...COURSE.nodes] };
-  const p = planOf({ course, outlines: longer, ledger, profile: { reason: null, situations: ["tram", "apero", "restaurant"] }, warmup: null, now: NOW });
+  const p = planOf({ course, outlines: longer, ledger, profile: { reasons: [], situations: ["tram", "apero", "restaurant"] }, warmup: null, now: NOW });
   assert.equal(p.next?.why.kind === "situation" && p.next.why.ref, "restaurant");
   assert.deepEqual(p.areas[0]!.items.map((i) => i.ref), ["restaurant", "shopping", "tram", "apero"]);
 

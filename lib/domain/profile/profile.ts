@@ -5,7 +5,8 @@ import type { Focus } from "../practice/focus.ts";
 import { EMPTY_STREAK, type Streak } from "../progress/streak.ts";
 import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
 import { decodeInterests, type Interest } from "../../listening/interests.ts";
-import { isReason, type Reason } from "./reasons.ts";
+import { REASONS, isReason, type Reason } from "./reasons.ts";
+import { decodeReview, type ReviewRecord } from "../coach/review.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -19,12 +20,19 @@ import { isReason, type Reason } from "./reasons.ts";
  * through the old control would make the profile wrong. So `profileOf` READS
  * those stores and the profile's own record holds only what had no home:
  *
- *   reason   why this person is learning (`reasons.ts`), per course
+ *   reasons  what this person needs the language for (`reasons.ts`), per
+ *            course: as many as apply, because a nurse is also a parent
  *   interests what they would listen to anyway (`lib/listening/interests.ts`),
  *            which decides the listening sources they are shown first
+ *   known    the other languages they know: a word they have from one of
+ *            them counts as easy and is named (`knowing` in
+ *            `lib/domain/vocabulary/distance.ts`)
  *   setup    whether the setup was finished or skipped, and when
  *   step     where an unfinished setup stands, so it resumes there
  *   offered  that the setup was opened by itself once, so it is not again
+ *   review   the last «Rückblick» the learner asked for and when
+ *            (`lib/domain/coach/review.ts`): the next one is a week later,
+ *            and kept here it is a week later on every device of an account
  *
  * NO LEVEL, NO SCORE (HEIDI.md §8). Nothing here is a judgement about the
  * person: every field is something they said, or (the starting point) a
@@ -33,20 +41,50 @@ import { isReason, type Reason } from "./reasons.ts";
  * Pure. `app/[locale]/_components/profile/` is the part that touches storage.
  */
 export type ProfileRecord = {
-  reason?: Reason;
+  /**
+   * Absent: never answered. Empty: answered, and nothing chosen. In the
+   * packs' order, never the order of the taps, so two devices that chose the
+   * same things hold the same record.
+   */
+  reasons?: Reason[];
   /** Absent: never answered. Empty: answered, and nothing chosen. */
   interests?: Interest[];
+  /**
+   * The languages they know besides the one the course is entered from, as
+   * language tags, sorted. Absent: never answered, and nothing is tailored.
+   * Which tags mean anything is the pack's (`KinRegister`); a tag no pack
+   * has words for is kept and changes nothing.
+   */
+  known?: string[];
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
+  review?: ReviewRecord;
   /** When the record last changed, ISO 8601: what lets a newer one from another device be told from an older. */
   at: string;
 };
 
-/** The single-question screens, by name. `STEP_ORDER` is the order the setup asks them in. */
-export const STEP_ORDER = ["reason", "bridge", "rhythm", "reminders", "situations", "interests", "warmup"] as const;
-/** Questions the profile card can open that the setup does not ask. */
-export const EXTRA_STEPS = ["difficulty", "language"] as const;
+/**
+ * The single-question screens, by name. `STEP_ORDER` is the order the setup
+ * asks them in.
+ *
+ * THE SETUP ASKS ONLY WHAT DECIDES THE MATERIAL (2026-12-03). It was seven
+ * questions in a line. Each was held to one test: does what the learner is
+ * shown or asked differ by the answer? What they need it for and the
+ * situations that follow from it: yes, every sitting draws from them. How
+ * much German they have: yes, it is the language a meaning is shown in. The
+ * warm-up: yes, it is where the course starts. How many days a week, an
+ * evening mail and what they like to listen to change no question of a first
+ * sitting, so they are no longer asked up front. They are rows of the same
+ * profile, open until answered and answered where they stand.
+ *
+ * THE ORDER IS A TREE, NOT A LINE: the situations come straight after the
+ * reasons because they are that question's follow-up, and the screen shows
+ * the situations of the reasons just given (`question.tsx`).
+ */
+export const STEP_ORDER = ["reason", "situations", "bridge", "warmup"] as const;
+/** Questions the profile's rows can open that the setup does not ask. */
+export const EXTRA_STEPS = ["known", "rhythm", "reminders", "interests", "difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -64,27 +102,56 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, interests, setup, step, offered, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, setup, step, offered, review, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
-    ...(isReason(reason) ? { reason } : {}),
+    ...(decodeReasons(reasons, reason) ? { reasons: decodeReasons(reasons, reason) } : {}),
     ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),
+    ...(decodeKnown(known) ? { known: decodeKnown(known) } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
+    ...(decodeReview(review) ? { review: decodeReview(review) } : {}),
     at,
   };
 }
 
+/**
+ * The reasons a stored record holds, or undefined when it never answered.
+ *
+ * A RECORD FROM BEFORE 2026-12-03 HELD ONE (`reason`). It is read as a list
+ * of that one, so nobody who answered is asked again; it is written back as
+ * `reasons` on the next change.
+ */
+function decodeReasons(reasons: unknown, legacy: unknown): Reason[] | undefined {
+  if (Array.isArray(reasons)) return inPackOrder(reasons.filter(isReason));
+  return isReason(legacy) ? [legacy] : undefined;
+}
+
+/** A language tag's shape: a primary subtag and, at most, one more («fr», «pt-BR»). */
+const TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
+
+/** The known languages a stored value holds: well-formed tags, each once, sorted so two devices agree. */
+function decodeKnown(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return [...new Set(value.filter((tag): tag is string => typeof tag === "string" && TAG.test(tag)))].sort();
+}
+
+const inPackOrder = (reasons: readonly Reason[]): Reason[] => REASONS.filter((reason) => reasons.includes(reason));
+
 const stamp = (now: Date) => now.toISOString();
 
-export function withReason(record: ProfileRecord | null, reason: Reason, now: Date = new Date()): ProfileRecord {
-  return { ...record, reason, at: stamp(now) };
+export function withReasons(record: ProfileRecord | null, reasons: readonly Reason[], now: Date = new Date()): ProfileRecord {
+  return { ...record, reasons: inPackOrder(reasons), at: stamp(now) };
 }
 
 export function withInterests(record: ProfileRecord | null, interests: readonly Interest[], now: Date = new Date()): ProfileRecord {
   return { ...record, interests: decodeInterests(interests) ?? [], at: stamp(now) };
+}
+
+export function withKnown(record: ProfileRecord | null, known: readonly string[], now: Date = new Date()): ProfileRecord {
+  return { ...record, known: decodeKnown([...known]) ?? [], at: stamp(now) };
 }
 
 export function withStep(record: ProfileRecord | null, step: StepId, now: Date = new Date()): ProfileRecord {
@@ -98,6 +165,10 @@ export function withSetup(record: ProfileRecord | null, state: "done" | "skipped
   return next;
 }
 
+export function withReview(record: ProfileRecord | null, review: ReviewRecord): ProfileRecord {
+  return { ...record, review, at: review.at };
+}
+
 export function withOffered(record: ProfileRecord | null, now: Date = new Date()): ProfileRecord {
   return { ...record, offered: stamp(now), at: record?.at ?? stamp(now) };
 }
@@ -107,10 +178,10 @@ export function withOffered(record: ProfileRecord | null, now: Date = new Date()
  *
  * A step that cannot change anything for them is left out rather than shown
  * disabled: the German question where the interface language has no meanings
- * to show, the reminder where there is no account an evening mail could go to.
+ * to show.
  */
-export function stepsFor(can: { bridge: boolean; reminders: boolean }): StepId[] {
-  return STEP_ORDER.filter((step) => (step === "bridge" ? can.bridge : step === "reminders" ? can.reminders : true));
+export function stepsFor(can: { bridge: boolean }): StepId[] {
+  return STEP_ORDER.filter((step) => (step === "bridge" ? can.bridge : true));
 }
 
 /** Where a setup opens: the step it was left at when that is still asked, otherwise the first. */
@@ -152,9 +223,12 @@ export type Reminders = { state: "on" | "off"; channel: "email" } | { state: "un
 
 export type Profile = {
   course: CourseId;
-  reason: Reason | null;
+  /** What they need it for, in the packs' order; empty until chosen. */
+  reasons: Reason[];
   /** What they said interests them; empty until chosen. */
   interests: Interest[];
+  /** The other languages they said they know; null until answered. */
+  known: string[] | null;
   /** How good their German is, as they said; null until answered. */
   bridge: BridgeLevel | null;
   /** The language Heidi explains in: the interface language. */
@@ -190,8 +264,9 @@ export function profileOf(s: ProfileSources): Profile {
   const p = s.warmup ? portrait(s.warmup.answers, s.sceneOf) : null;
   return {
     course: s.course,
-    reason: s.record?.reason ?? null,
+    reasons: s.record?.reasons ?? [],
     interests: s.record?.interests ?? [],
+    known: s.record?.known ?? null,
     bridge: s.bridge,
     ownLanguage: s.locale,
     startAt: p?.startAt ?? null,

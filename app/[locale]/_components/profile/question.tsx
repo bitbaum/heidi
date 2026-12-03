@@ -10,11 +10,11 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withReason, type Profile, type StepId } from "@/lib/domain/profile/profile";
-import { REASONS, scenesFor, type Reason } from "@/lib/domain/profile/reasons";
+import { withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
-import { SituationTiles } from "../situations/my-situations";
+import { SituationTiles, type SituationDomain } from "../situations/my-situations";
 import { DifficultyControl } from "../session/difficulty";
 import { setWeekGoal } from "@/lib/browser/streak-store";
 import { syncSettingStore } from "../sync/sync-stores";
@@ -37,6 +37,11 @@ const TITLE = "font-heading text-lg font-semibold leading-snug tracking-display 
  * value (`lib/domain/profile/profile.ts` says which), and `onAnswered` tells
  * the caller a single-choice question is done, so the setup can move on and
  * the card can close. Questions that take several taps never call it.
+ *
+ * THE SITUATIONS ARE THE REASONS' FOLLOW-UP. With reasons given, that
+ * question shows the situations that serve them and keeps every other one
+ * behind one line (`SituationsQuestion`): a carer is not asked about forty
+ * tiles to find her fourteen.
  */
 export function ProfileQuestion({
   step,
@@ -66,7 +71,7 @@ export function ProfileQuestion({
           {head(t.reason.question, t.reason.help)}
           <div role="group" aria-label={t.reason.question} className="mt-5 grid grid-cols-safe gap-2">
             {REASONS.map((reason) => (
-              <button key={reason} type="button" aria-pressed={profile.reason === reason} onClick={() => chooseReason(reason, kit, onAnswered)} className={TILE}>
+              <button key={reason} type="button" aria-pressed={profile.reasons.includes(reason)} onClick={() => toggleReason(reason, kit)} className={TILE}>
                 <span className={TITLE}>{t.reason.options[reason].title}</span>
                 <span className="text-sm text-fg-secondary">{t.reason.options[reason].hint}</span>
               </button>
@@ -96,6 +101,28 @@ export function ProfileQuestion({
           </div>
         </div>
       );
+    case "known": {
+      const names: Readonly<Record<string, string>> = kit.knownT.names;
+      const mine = profile.known ?? [];
+      return (
+        <div>
+          {head(t.known.question, t.known.help)}
+          <div role="group" aria-label={t.known.question} className="mt-5 grid grid-cols-safe gap-2 sm:grid-cols-2">
+            {kit.kinLanguages.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={mine.includes(tag)}
+                onClick={() => profileStore.write(withKnown(profileStore.read(), mine.includes(tag) ? mine.filter((k) => k !== tag) : [...mine, tag]))}
+                className={TILE}
+              >
+                <span className={TITLE}>{names[tag] ?? tag}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
     case "rhythm":
       return (
         <div>
@@ -127,14 +154,11 @@ export function ProfileQuestion({
     case "situations":
       return (
         <div>
-          {head(kit.situationsT.title, kit.situationsT.lead)}
-          <SituationTiles
-            domains={kit.domains}
-            chosen={profile.situations}
-            onToggle={(id) =>
-              focusStore.write(focusOf(profile.situations.includes(id) ? profile.situations.filter((s) => s !== id) : [...profile.situations, id]))
-            }
-          />
+          {/* After reasons were given this is their follow-up, and it is headed as
+              one: «Wofür brauchst du …?» directly after «Wofür lernst du?» read as
+              the same question asked twice. */}
+          {head(profile.reasons.length > 0 ? t.situations.question : kit.situationsT.title, kit.situationsT.lead)}
+          <SituationsQuestion kit={kit} profile={profile} />
           <p aria-live="polite" className="mb-0 mt-4 font-mono text-caption uppercase tracking-caps text-fg-muted">
             {plural(t.situations.picked, profile.situations.length, kit.locale)}
           </p>
@@ -202,16 +226,62 @@ export function ProfileQuestion({
 }
 
 /**
- * The reason, and the situations it starts with — only while none are chosen:
- * a learner who already picked their situations keeps exactly those.
+ * A reason given or taken back, and with it the situations it brings
+ * (`situationsAfter`): what another reason or the learner's own tap chose
+ * stays as it is.
  */
-function chooseReason(reason: Reason, kit: ProfileKit, onAnswered?: () => void) {
-  profileStore.write(withReason(profileStore.read(), reason));
-  if ((focusStore.read()?.scenes.length ?? 0) === 0) {
-    const start = scenesFor(reason, kit.domains.flatMap((d) => d.scenes));
-    if (start.length > 0) focusStore.write(focusOf(start));
-  }
-  onAnswered?.();
+function toggleReason(reason: Reason, kit: ProfileKit) {
+  const record = profileStore.read();
+  const before = record?.reasons ?? [];
+  const after = before.includes(reason) ? before.filter((r) => r !== reason) : [...before, reason];
+  profileStore.write(withReasons(record, after));
+  const chosen = focusStore.read()?.scenes ?? [];
+  const next = situationsAfter(chosen, before, after, kit.domains.flatMap((d) => d.scenes));
+  if (next.length !== chosen.length || next.some((id, i) => id !== chosen[i])) focusStore.write(focusOf(next));
+}
+
+/** The domains with only the scenes `keep` lets through; a domain left empty is dropped. */
+function domainsWith(domains: readonly SituationDomain[], keep: (id: string) => boolean): SituationDomain[] {
+  return domains.map((domain) => ({ ...domain, scenes: domain.scenes.filter((scene) => keep(scene.id)) })).filter((domain) => domain.scenes.length > 0);
+}
+
+/**
+ * «Meine Situationen», asked as the follow-up of the reasons.
+ *
+ * With reasons given: their situations, and every other one behind «Weitere
+ * Situationen». That line starts open when one of the others is already
+ * chosen, so nothing chosen is out of sight when the question opens. With no reason given there
+ * is nothing to narrow by, and every situation is shown, as before.
+ */
+function SituationsQuestion({ kit, profile }: { kit: ProfileKit; profile: Profile }) {
+  const serving = new Set(scenesFor(profile.reasons, kit.domains.flatMap((d) => d.scenes)));
+  const mine = domainsWith(kit.domains, (id) => serving.has(id));
+  const rest = domainsWith(kit.domains, (id) => !serving.has(id));
+  // Read once, when the question opens: a tile chosen in there later must not fold or unfold it.
+  const [startOpen] = useState(() => profile.situations.some((id) => !serving.has(id)));
+  const toggle = (id: string) =>
+    focusStore.write(focusOf(profile.situations.includes(id) ? profile.situations.filter((s) => s !== id) : [...profile.situations, id]));
+
+  if (mine.length === 0) return <SituationTiles domains={kit.domains} chosen={profile.situations} onToggle={toggle} />;
+
+  return (
+    <>
+      <SituationTiles domains={mine} chosen={profile.situations} onToggle={toggle} />
+      {rest.length > 0 && (
+        /* A native disclosure: it is a part of this question folded away,
+           not a panel over the page, so there is nothing to dismiss. */
+        <details open={startOpen} className="group mt-6 border-t border-border-subtle pt-2">
+          <summary className="flex min-h-12 min-w-0 cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-fg-primary [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0">{kit.t.situations.more}</span>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
+              <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+          <SituationTiles domains={rest} chosen={profile.situations} onToggle={toggle} />
+        </details>
+      )}
+    </>
+  );
 }
 
 function RemindersQuestion({

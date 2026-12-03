@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
 import { href } from "@/lib/i18n/routes";
-import type { StepId } from "@/lib/domain/profile/profile";
-import { ProfileQuestion } from "./question";
-import { profileRows, ProfileRows } from "./rows";
+import { EditableProfileRows } from "./editable-rows";
+import { profileRows } from "./rows";
 import { SyncLine } from "./sync-line";
 import { useProfile, type ProfileKit } from "./use-profile";
 
@@ -16,8 +14,8 @@ import { useProfile, type ProfileKit } from "./use-profile";
  * ONE PLACE FOR HOW SOMEBODY LEARNS. The German level sat in the settings,
  * the weekly goal and the situations under «Mehr», the reminder beside the
  * account, the difficulty inside a sitting. They are one list now, and a tap
- * on a row opens the SAME question the setup asks (`ProfileQuestion`), so
- * there is no second form to keep in step with the first.
+ * on a row opens the SAME question the setup asks (`EditableProfileRows`),
+ * so there is no second form to keep in step with the first.
  *
  * Before the setup is done the card is its invitation: one outlined button,
  * never the filled one — today's sitting is this page's primary action.
@@ -25,8 +23,6 @@ import { useProfile, type ProfileKit } from "./use-profile";
 export function ProfileCard({ kit }: { kit: ProfileKit }) {
   const { t } = kit;
   const { profile, ready, bridgeOffered } = useProfile(kit);
-  const [open, setOpen] = useState<StepId | null>(null);
-  const close = useCallback(() => setOpen(null), []);
 
   // Nothing is drawn until the stores are read: «Noch offen» must not flash
   // over answers that are there.
@@ -55,24 +51,7 @@ export function ProfileCard({ kit }: { kit: ProfileKit }) {
 
       {started && (
       <div className="mt-3">
-        <ProfileRows
-          rows={rows}
-          openStep={open}
-          onOpen={(step) => setOpen((now) => (now === step ? null : step))}
-          onClose={close}
-          renderOpen={(step) => (
-            <>
-              <ProfileQuestion step={step} kit={kit} profile={profile} heading="h3" onAnswered={() => setOpen(null)} />
-              <button
-                type="button"
-                onClick={() => setOpen(null)}
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-raised"
-              >
-                {t.done}
-              </button>
-            </>
-          )}
-        />
+        <EditableProfileRows kit={kit} profile={profile} bridgeOffered={bridgeOffered} />
       </div>
       )}
 

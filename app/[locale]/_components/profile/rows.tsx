@@ -24,8 +24,10 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
   const scene = profile.startAt ? (kit.sceneTitles[profile.startAt] ?? profile.startAt) : null;
   const row = (step: StepId, value: string | null): ProfileRow => ({ step, label: t.rows[step], value: value ?? t.notSet, open: value === null });
   return [
-    row("reason", profile.reason ? t.reason.options[profile.reason].title : null),
+    row("reason", reasonsValue(profile, kit)),
     ...(bridgeOffered ? [row("bridge", profile.bridge ? kit.meaningT.levels[profile.bridge] : null)] : []),
+    // Only where the course has words of other languages to tailor by.
+    ...(kit.kinLanguages.length > 0 ? [row("known", knownValue(profile, kit))] : []),
     row("rhythm", plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)),
     ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
     row("situations", profile.situations.length > 0 ? plural(t.situations.picked, profile.situations.length, kit.locale) : t.situations.all),
@@ -34,6 +36,21 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null),
     row("language", LOCALE_NAMES[kit.locale]),
   ];
+}
+
+/** One reason by its name, several as a count: the names are whole phrases and a row is one line on a phone. */
+function reasonsValue(profile: Profile, kit: ProfileKit): string | null {
+  const { reasons } = profile;
+  if (reasons.length === 0) return null;
+  return reasons.length === 1 ? kit.t.reason.options[reasons[0]!].title : plural(kit.t.situations.picked, reasons.length, kit.locale);
+}
+
+/** The known languages by name; «none» is an answer, never answered is open. */
+function knownValue(profile: Profile, kit: ProfileKit): string | null {
+  if (profile.known === null) return null;
+  const names: Readonly<Record<string, string>> = kit.knownT.names;
+  const mine = kit.kinLanguages.filter((tag) => profile.known!.includes(tag));
+  return mine.length === 0 ? kit.t.known.none : mine.map((tag) => names[tag] ?? tag).join(", ");
 }
 
 /** Up to two interests by name, more as a count: a row is one line on a phone. Nothing chosen is still open. */

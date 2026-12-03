@@ -26,6 +26,12 @@ import { nailNext, pickNail } from "@/lib/domain/practice/nail";
 import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
+import { tailorToKnown } from "@/lib/domain/practice/known";
+import { DISPLAY } from "@/lib/variety/display";
+import { profileStore } from "../profile/profile-store";
+
+/** The words the sibling language itself misleads on. */
+const SIBLING_TRAPS: ReadonlySet<string> = new Set(DISPLAY.vocabulary.filter((w) => w.mistakenFor).map((w) => w.target));
 
 /** What the line under the question says after the level moved, and how to take it back. */
 export type LevelNotice = { text: string; undo: Difficulty };
@@ -74,17 +80,28 @@ export function useSitting({ saved, packItems, beyondItems, habitItems = [], ses
    * than subscribed to, for the same reason the history is: writing to a
    * store mid-session would rebuild the session under the learner's hands.
    */
+  /**
+   * The pool as THIS learner meets it: a word they have from another language
+   * they said they know is level 1 for them (`tailorToKnown`). Read at the
+   * call, like every other store here; the same arrays when nothing is known.
+   */
+  const pools = () => {
+    const known = profileStore.read()?.known ?? [];
+    return { pack: tailorToKnown(packItems, DISPLAY.kin, known, SIBLING_TRAPS), beyond: tailorToKnown(beyondItems, DISPLAY.kin, known, SIBLING_TRAPS) };
+  };
+
   const planNow = (options: { size: number; rest?: "skip" | "fill"; without?: readonly string[]; newOnly?: boolean; difficulty: Difficulty }) => {
     const own = includeSaved ? inCourse(ACTIVE_COURSE, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
     // The neighbours join only the sitting on the learner's own situations.
     const mine = sittingKey({ scope, mode }) === sittingKey({ scope: focusScope(focusStore.read()), mode });
+    const pool = pools();
     return {
       own,
       plan: planSession({
         model: readModelView(),
         memory: readMemoryView(),
-        items: [...packItems, ...own],
-        beyond: mine && scope.kind !== "all" ? beyondItems : [],
+        items: [...pool.pack, ...own],
+        beyond: mine && scope.kind !== "all" ? pool.beyond : [],
         // Empty in a scoped sitting, so the due-words-first rule has nothing
         // to promote. Passing the full list while withholding the items would
         // make the plan reserve places for questions that do not exist.
@@ -108,7 +125,7 @@ export function useSitting({ saved, packItems, beyondItems, habitItems = [], ses
     if (nail) return startNail(fresh, setting);
     // A card run is longer because a card is faster. See `sessionSize`.
     const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
-    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...beyondItems, ...habitItems, ...planned.own], new Date());
+    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...pools().pack, ...pools().beyond, ...habitItems, ...planned.own], new Date());
     return {
       // A new sitting is seated in the learner's habit: choose or type (`habit.ts`).
       session: back?.session ?? withHabit(planned.plan.items, 0, habitStore.read() ?? DEFAULT_HABIT, pool()),

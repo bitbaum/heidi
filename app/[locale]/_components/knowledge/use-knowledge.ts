@@ -37,7 +37,7 @@ export function useKnowledge(kit: Pick<KnowledgeKit, "course">, situations: Pick
       course: kit.course,
       outlines: situations.outlines,
       ledger: { model, memory },
-      profile: { reason: record?.reason ?? null, situations: focus?.scenes ?? [] },
+      profile: { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [] },
       warmup: warmup ? portrait(warmup.answers, (id) => situations.warmupScenes[id]) : null,
       now,
     });

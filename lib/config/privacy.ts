@@ -489,7 +489,8 @@ export const FLOWS: readonly Flow[] = [
   },
   // Why the learner is learning (work, care work, family, everyday life, new
   // here), what they said interests them (sport, politics, …: it orders the
-  // listening sources they are shown) and whether the profile setup is done. Their own answers; with an
+  // listening sources they are shown), which other languages they said they know
+  // (a word they have from one of them counts as easy) and whether the profile setup is done. Their own answers; with an
   // account it travels inside `progressSync`.
   {
     id: "profile",
@@ -764,6 +765,19 @@ export const FLOWS: readonly Flow[] = [
     id: "writtenText",
     place: "vendor",
     where: "/api/reading/write",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
+    /**
+     * «Heidis Rückblick» (`lib/domain/coach/review.ts`): counts from the
+     * learner's practice record, sent only when they ask for a review and at
+     * most once a week. Ids and numbers, never a sentence. For an account one
+     * count per week is kept (`usage_meter`, kind `coach-reviews`).
+     */
+    id: "pathReview",
+    place: "vendor",
+    where: "/api/coach",
     leavesDevice: true,
     recipients: [...MODEL_VENDORS],
   },

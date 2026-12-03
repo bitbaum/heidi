@@ -17,7 +17,7 @@ import { decode as decodeSavedWords } from "../domain/saved/collection.ts";
 import { decodeOthers } from "../domain/progress/sync.ts";
 import { decodeStreak } from "../domain/progress/streak.ts";
 import { decodeBridgeLevel } from "../domain/meaning/meaning.ts";
-import { decodeProfile, withInterests, withReason } from "../domain/profile/profile.ts";
+import { decodeProfile, withInterests, withReasons } from "../domain/profile/profile.ts";
 import * as schema from "../db/schema.ts";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
@@ -234,7 +234,7 @@ describe("every stored record type names its course", () => {
     const storage = memoryStorage();
     const store = createCourseStore("profile", decodeProfile, DEFAULT_COURSE, () => storage);
     assert.equal(store.getSnapshot(), null);
-    const record = withReason(null, "care", new Date("2026-11-25T10:00:00.000Z"));
+    const record = withReasons(null, ["care"], new Date("2026-11-25T10:00:00.000Z"));
     store.write(record);
     assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.profile.key)!), { v: 2, courses: { [DEFAULT_COURSE.id]: record } });
     assert.deepEqual(store.getSnapshot(), record);
@@ -250,11 +250,11 @@ describe("every stored record type names its course", () => {
     // privacy page beyond the profile's.
     const storage = memoryStorage();
     const store = createCourseStore("profile", decodeProfile, DEFAULT_COURSE, () => storage);
-    const record = withInterests(withReason(null, "work", new Date("2026-11-25T10:00:00.000Z")), ["sport", "politics"], new Date("2026-11-25T10:01:00.000Z"));
+    const record = withInterests(withReasons(null, ["work"], new Date("2026-11-25T10:00:00.000Z")), ["sport", "politics"], new Date("2026-11-25T10:01:00.000Z"));
     store.write(record);
     assert.deepEqual(JSON.parse(storage.data.get(COURSE_STORES.profile.key)!), {
       v: 2,
-      courses: { [DEFAULT_COURSE.id]: { reason: "work", interests: ["politics", "sport"], at: "2026-11-25T10:01:00.000Z" } },
+      courses: { [DEFAULT_COURSE.id]: { reasons: ["work"], interests: ["politics", "sport"], at: "2026-11-25T10:01:00.000Z" } },
     });
     assert.deepEqual(store.getSnapshot(), record);
     assert.equal(createCourseStore("profile", decodeProfile, FRENCH, () => storage).getSnapshot(), null);

@@ -25,6 +25,8 @@ export function scopeName(dict: Dictionary, scope: Scope): string {
       return dict.situations.scenes[scope.id as keyof typeof dict.situations.scenes]?.title ?? scope.id;
     case "group":
       return dict.vocabulary.groups[scope.id as keyof typeof dict.vocabulary.groups] ?? scope.id;
+    case "skill":
+      return dict.progressBy.skills[scope.id as keyof typeof dict.progressBy.skills] ?? scope.id;
     case "scenes": {
       const titles = scenesIn(scope.id).map(
         (id) => dict.situations.scenes[id as keyof typeof dict.situations.scenes]?.title ?? id,

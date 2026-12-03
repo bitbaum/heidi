@@ -2104,15 +2104,51 @@ answers (`lib/domain/teams/overview.ts`). Without an account, nothing about
 what a person cannot understand leaves their browser; with one, it is kept
 under that account and nowhere else, and one tap takes it back.
 
+**Built: drills.** A sitting can be on one kind of question alone: every verb
+form, every article or every sound rule, whichever word or situation it comes
+from (`Scope` kind `skill`, `lib/domain/practice/scope.ts`). Only the narrow
+skills are drills; "saying it yourself" is a third of the course and would be
+the mixed sitting under another name. The practice page offers the three, the
+focus panel puts one first when that kind keeps going wrong, and Heidi's
+review proposes it ahead of single topics.
+
+**Built: the course, counted.** `lib/domain/inventory/inventory.ts` counts
+what the course holds from the packs and the practice pool themselves:
+questions by kind, by what they test, by where they come from and by distance
+from German; the word list by group; questions per grammar topic; situations
+by domain; and it names the thin places. `pnpm run inventory` prints it,
+`/manage/content` shows it, and every page that states one of these figures
+reads it from there. The function is pure and names no language, so a second
+course is measured by the same count.
+
 **Built: a learner profile, and a personal page that answers three questions.**
 The profile is ONE model and almost none of it is stored: it is a view over
 the stores that already held each answer (German level, weekly rhythm,
 situations, difficulty, the warm-up's starting point, the reminder switch),
-plus the one thing that had no home, the reason for learning
+plus the one thing that had no home, the reasons for learning: a set, since
+2026-12-03, because a nurse is also a parent
 (`lib/domain/profile/profile.ts`; which scenes serve which reason is declared
 in the situation packs). «Dein Profil einrichten» asks one question per
 screen, every one skippable, and opens by itself once, after a newcomer's
-first finished sitting, never before it. The personal page answers «Was mache
+first finished sitting, never before it. It asks only what decides the
+material: the reasons, the situations that follow from them (the scenes
+serving those reasons, every other one folded away), the German level and the
+warm-up. Weekly goal, reminders and interests are rows of the profile,
+answered where they stand; every row opens its question in place, on the
+setup's last page as on the personal page.
+
+**Built: «Heidis Rückblick», a review the learner asks for.** On the personal
+page a learner can have Heidi look at their practice record. It runs only on
+that button, at most once in seven days, never by itself: no timer, no page
+load, no end of a sitting starts it. The facts are counted by plain code from
+the learner model (`lib/domain/coach/review.ts`): the grammar topics and
+situations missed most, what is due, how hard the questions have been. What
+can be proposed is a closed list built from those facts; a model is handed
+counts and names, never a sentence the learner wrote or was asked, and returns
+two or three sentences and an order (`/api/coach`, free models or the
+learner's own key only). Without a model the same proposals show with a
+sentence from the dictionaries. Every proposal is one tap: a sitting on that
+topic or situation, the due reviews, or the difficulty setting. The personal page answers «Was mache
 ich heute?», «Wo stehe ich?» (counts of the material: situations, words,
 grammar topics, lessons, takes; never a figure about the person, §8) and
 «Nutze ich Heidi gut?»: the last four weeks against the learner's OWN goal and
@@ -2133,6 +2169,24 @@ in `lib/channels/policy.ts`), at most one of them Standard German; a row that
 supports only the question about the whole says so. The choice is made in the
 browser: the page stays cached and the same for everyone. There is no
 «Fussball»: the register has sport as a whole.
+
+**Built: what a learner has from another language counts.** The distance
+engine measured a Zurich word against German only. A word may now carry its
+kin: the word of another language a speaker of it recognises (`KinRegister`
+on the pack; `knowing` in `lib/domain/vocabulary/distance.ts`). The profile
+row «Weitere Sprachen» (several answers, none required, said to be asked in
+order to tailor) holds which of them the learner knows. For such a learner a
+kin word is level 1 in a sitting and joins the words they understand anyway on
+the vocabulary page, and the answer names the word they have («Wie «vélo»
+(Französisch)»); where the known word means something else (French «perron»,
+English «pepperoni») it is level 3 with a warning. The kin is checked data,
+never a measurement and never a model's guess: 15 rows over 12 words for
+French, Italian and English, each read in that language's dictionary
+(`lib/variety/packs/gsw-zh-kin.ts`), and a language is added by writing its
+rows. A learner who names no language sees exactly what they saw before. The
+research behind it is cited on /practice, with its limit stated: one
+experiment on cognates in word learning, and two papers on the transfer of
+grammar into a third language; applying those to single words is ours.
 
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by

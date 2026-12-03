@@ -764,6 +764,7 @@ export const it: Dictionary = {
       spokenLineHeard: "solo se tocchi «Una macchina mi ha capito?» dopo aver parlato in una situazione: quella sola registrazione, una volta, per essere trascritta; non la conserviamo",
       speakingSuggestion: "solo la frase che hai confermato",
       writtenText: "il tema scelto e le sue parole del corso, o il titolo di SRF; il testo non viene salvato, si conta solo se ha passato il controllo",
+      pathReview: "solo numeri, e solo quando chiedi un bilancio, al massimo una volta alla settimana: quante volte ogni tema di grammatica e ogni situazione è stato chiesto e sbagliato, quanto è da ripassare e la difficoltà; con un account teniamo solo il conteggio che questa settimana è stato fatto un bilancio",
       account: "solo l\u2019identificativo — nessun nome e nessun indirizzo",
       language: "solo la lingua, nient\u2019altro",
       channelFollows: "l’identificativo del canale e quando l’hai seguito; nulla su ciò che hai guardato",
@@ -807,7 +808,7 @@ export const it: Dictionary = {
       difficulty: "La difficoltà che hai scelto per gli esercizi",
       habit: "Se preferisci scegliere, toccare le parole o scrivere (la tua scelta)",
       moveOn: "Se la domanda successiva arriva da sola dopo una risposta giusta (la tua scelta)",
-      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa e se è impostato",
+      profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa, quali altre lingue conosci e se è impostato",
       dictationVerdict: "Se la dettatura funziona in questo browser",
       deviceConversations: "Conversazioni in questo browser",
       openChat: "Quale conversazione era aperta per ultima",
@@ -823,6 +824,7 @@ export const it: Dictionary = {
       spokenLineHeard: "Frase pronunciata, trascritta su richiesta",
       speakingSuggestion: "Frase inviata per il controllo",
       writtenText: "Testo che Heidi scrive su richiesta",
+      pathReview: "Il bilancio di Heidi",
       account: "Account",
       groups: "Gruppi di studio",
       feedback: "Finestra di riscontro",
@@ -1564,6 +1566,11 @@ export const it: Dictionary = {
     guessableTitle: "Queste le capisci comunque",
     guessableNote: "Suonano quasi come in tedesco standard, oppure una regola di suono come k → ch ti porta alla parola. C'è poco da imparare.",
     guessableShort: "Indovinabile dal tedesco.",
+    known: {
+      like: "Come «{word}» ({language}).",
+      unlike: "Attenzione: «{word}» ({language}) significa un’altra cosa.",
+      names: { fr: "francese", it: "italiano", en: "inglese" },
+    },
     showMore: "Mostra altre {count}",
     heardIn: {"one": "In 1 frase delle situazioni:", "few": "In {n} frasi delle situazioni:", "many": "In {n} frasi delle situazioni:", "other": "In {n} frasi delle situazioni:"},
     heardNowhere: "Non compare ancora in nessuna situazione.",
@@ -1741,6 +1748,7 @@ export const it: Dictionary = {
     rows: {
       reason: "Per cosa",
       bridge: "Il tuo tedesco",
+      known: "Altre lingue",
       rhythm: "Ritmo",
       reminders: "Promemoria",
       situations: "Situazioni",
@@ -1749,9 +1757,14 @@ export const it: Dictionary = {
       warmup: "Punto di partenza",
       language: "La tua lingua",
     },
+    known: {
+      question: "Quali altre lingue conosci?",
+      help: "Heidi lo chiede per adattare il tuo apprendimento: una parola che conosci da una di queste lingue conta come facile per te, e Heidi ti indica la parola che hai già. Dove una lingua porta fuori strada, ti avverte. Scegline nessuna, una o più. Senza scelta tutto resta com’è.",
+      none: "Nessuna",
+    },
     reason: {
       question: "Perché stai imparando?",
-      help: "Heidi ti propone le situazioni adatte. Puoi cambiarle in qualsiasi momento.",
+      help: "Scegli tutto ciò che ti riguarda. Poi Heidi ti mostra solo le situazioni adatte, e i tuoi esercizi vengono da lì. Puoi cambiarlo in qualsiasi momento.",
       options: {
         work: { title: "Per il lavoro", hint: "Ufficio, pausa, aperitivo" },
         care: { title: "Per il lavoro nelle cure o in ospedale", hint: "Consegne, dolore, pronto soccorso, dimissione" },
@@ -1775,7 +1788,9 @@ export const it: Dictionary = {
       failed: "Non ha funzionato. Riprova.",
     },
     situations: {
+      question: "In quali situazioni esattamente?",
       all: "Tutte",
+      more: "Altre situazioni",
       picked: { one: "{n} scelta", few: "{n} scelte", many: "{n} scelte", other: "{n} scelte" },
     },
     interests: {
@@ -1810,6 +1825,25 @@ export const it: Dictionary = {
     },
     language: {
       question: "In quale lingua deve spiegare Heidi?",
+    },
+    coach: {
+      title: "Il bilancio di Heidi",
+      offer: "Vuoi che Heidi guardi come sta andando e ti dica su cosa conviene esercitarti adesso?",
+      sent: "Per farlo, alcuni numeri dei tuoi esercizi vanno a un modello linguistico: quante volte ogni tema è stato chiesto e sbagliato. Nessuna frase, niente di ciò che hai scritto. Al massimo una volta alla settimana.",
+      start: "Fare il bilancio",
+      working: "Heidi sta guardando …",
+      notYet: "Dopo una trentina di risposte, Heidi può dirti qui su cosa conviene esercitarti.",
+      nothing: "Per ora non spicca niente: nessun tema viene sbagliato più spesso degli altri.",
+      next: "Prossimo bilancio dal {date}.",
+      weakTopic: "Il tema sbagliato più spesso, {missed} risposte su {asked}: {topic}.",
+      weakScene: "Sbagliata più spesso: la situazione «{scene}», {missed} risposte su {asked}.",
+      tooHard: "Molte domande sono andate male. Un gradino più facile aiuta, finché più cose restano.",
+      tooEasy: "Quasi tutto resta. Un gradino più difficile ti porta avanti.",
+      drillTopic: "Esercitare da solo: {topic}",
+      drillScene: "Rifare «{scene}»",
+      easier: "Un gradino più facile",
+      harder: "Un gradino più difficile",
+      applied: "Impostato",
     },
     summary: {
       title: "Ecco come Heidi si adatta a te",
@@ -2115,6 +2149,7 @@ export const it: Dictionary = {
     testAgain: "Un’altra prova",
     focusTitle: "Dove ti blocchi",
     focusLead: "Questo ti torna sbagliato di continuo. Un tocco esercita solo quello.",
+    drills: { title: "Esercitare una cosa sola", lead: "Solo le forme dei verbi, solo gli articoli o solo le regole dei suoni, una domanda dopo l’altra, finché lo schema resta." },
     scopedTo: "Solo: {what}",
     scopeAll: "Esercitarsi su tutto",
     scopeEmpty:
@@ -2232,6 +2267,12 @@ export const it: Dictionary = {
         detail:
           "I punti misurano quanta Heidi hai consumato mentre sembrano misurare l'apprendimento. La serie conta solo i giorni in cui hai fatto esercizio e non finisce mai con «persa». Qui ci sono numeri su ciò che hai fatto.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "Quello che sai già conta, anche le tue altre lingue.",
+        detail:
+          "Per questo nel profilo puoi indicare quali altre lingue conosci: una parola che conosci da una di esse («Velo», in francese «vélo») conta allora come facile, e Heidi ti indica la parola nota. In un esperimento di apprendimento, le parole che somigliano alla loro traduzione sono state imparate più facilmente e dimenticate meno delle altre. La ricerca sulle terze lingue dice che le lingue già apprese influiscono su quella nuova, e discute su quale; riguarda la grammatica. Applicarla alle singole parole è una nostra valutazione.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "Tutto il metodo",

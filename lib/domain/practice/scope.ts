@@ -1,5 +1,6 @@
 import type { PracticeItem } from "./types.ts";
 import { subjectOf } from "./subject.ts";
+import { KIND_META, SKILLS, type Skill } from "./kinds/meta.ts";
 
 /**
  * What a sitting is about — the difference between "practise" and "practise
@@ -62,7 +63,31 @@ export type Scope =
    * which no other scope can address: `?subjects=word:nöd,line:apero:3`.
    * Joined by commas like `words`, at most `MAX_SCOPE_WORDS`.
    */
-  | { kind: "subjects"; id: string };
+  | { kind: "subjects"; id: string }
+  /**
+   * Everything that tests ONE thing: every verb form, every article, every
+   * sound rule (`KIND_META[kind].skill`), whichever word or situation it
+   * comes from. `?skill=forms`.
+   *
+   * THE DRILL. «Mir gönd go ässe»: gang, gaasch, gaht, gönd are not learned
+   * by meeting one of them in every fourth question of a mixed sitting. They
+   * become a reflex by being asked one after another, verb after verb, until
+   * the pattern is heard (George, 2026-12-03). A topic scope is about a rule
+   * and a group scope about a list of words; this one is about a kind of
+   * knowing, and it cuts across both.
+   */
+  | { kind: "skill"; id: string };
+
+/**
+ * The skills narrow enough to drill: a sitting on "saying it yourself" would
+ * be 1,846 questions about everything, which is the mixed sitting under
+ * another name. These three are each one pattern asked many times.
+ */
+export const DRILL_SKILLS = ["forms", "articles", "sounds"] as const satisfies readonly Skill[];
+
+export function isDrillSkill(id: string): id is (typeof DRILL_SKILLS)[number] {
+  return (DRILL_SKILLS as readonly string[]).includes(id);
+}
 
 export const ALL: Scope = { kind: "all" };
 
@@ -74,7 +99,7 @@ export const ALL: Scope = { kind: "all" };
  * mistyped one degrades to an empty session with an explanation rather than to
  * a parse error.
  */
-export const SCOPE_KEYS = ["topic", "scene", "group", "words", "scenes", "module", "subjects"] as const;
+export const SCOPE_KEYS = ["topic", "scene", "group", "words", "scenes", "module", "subjects", "skill"] as const;
 
 /**
  * Read a scope out of a URL's parameters.
@@ -191,6 +216,9 @@ export function inScope(item: PracticeItem, scope: Scope): boolean {
       return false;
     case "subjects":
       return subjectsIn(scope.id).includes(subjectOf(item));
+    case "skill":
+      // A kept word is the learner's own and scheduled by itself (`includesSaved`).
+      return source.kind !== "saved" && (SKILLS as readonly string[]).includes(scope.id) && KIND_META[item.kind].skill === scope.id;
   }
 }
 

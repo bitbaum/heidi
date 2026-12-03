@@ -51,7 +51,7 @@ export function useSituations(kit: Pick<SituationKit, "outlines" | "warmupScenes
 
   return useMemo(() => {
     const progress = progressAcross(kit.outlines, { model, memory }, now);
-    const profile = { reason: record?.reason ?? null, situations: focus?.scenes ?? [] };
+    const profile = { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [] };
     const found = warmup ? portrait(warmup.answers, (id) => kit.warmupScenes[id]) : null;
     const open =
       stored && !runOver(stored) && now.getTime() - Date.parse(stored.savedAt) <= RUN_RESUME_WITHIN_MS && stored.at > 0

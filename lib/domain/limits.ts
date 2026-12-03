@@ -112,6 +112,14 @@ export const DAILY_LIMIT_HEADER = "x-heidi-limit";
 export const modelCheck = limit({ limit: 6, windowMs: 5 * 60_000 });
 
 /**
+ * «Heidis Rückblick» (`app/api/coach/route.ts`): one model call a learner
+ * asked for. Two a day per caller is the outer bound for somebody without an
+ * account, whose week is held in their own browser; an account is counted
+ * per week in Postgres on top.
+ */
+export const coachReview = limit({ limit: 2, windowMs: DAY_MS });
+
+/**
  * Dictation that falls back to the server.
  *
  * The browser's own recogniser is free and local; this path is neither. It

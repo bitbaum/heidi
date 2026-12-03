@@ -780,6 +780,7 @@ export const rm: Dictionary = {
       spokenLineHeard: "be sche ti tippas «M'ha ina maschina chapì?» suenter avair discurrì en ina situaziun: be questa registraziun, ina giada, per la transcriver; nus na la conservain betg",
       speakingSuggestion: "mo la frasa che ti has confermà",
       writtenText: "il tema tschernì e ses pleds dal curs, u il titel da SRF; il text na vegn betg memorisà, i vegn mo dumbrà sch’el ha passà la controlla",
+      pathReview: "mo cifras, e mo sche ti dumondas ina retrospectiva, il pli savens ina giada l’emna: quant savens che mintga tema da grammatica e mintga situaziun è vegnì dumandà e fallà, quant ch’è da repeter e la difficultad; cun in conto tegnain nus mo il dumber ch’ina retrospectiva è vegnida fatga quest’emna",
       account: "mo l\u2019identificatur — nagin num e nagina adressa",
       language: "mo la lingua, nagut auter",
       channelFollows: "l’identificaziun dal chanal e cura che ti has cumenzà a suandar el; nagut davart quai che ti has guardà",
@@ -823,7 +824,7 @@ export const rm: Dictionary = {
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
       habit: "Sche ti preferas da tscherner, da tutgar ils pleds u da tippar (tia tscherna)",
       moveOn: "Sche la proxima dumonda vegn da sasez suenter ina resposta dretga (tia tscherna)",
-      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa e sch’el è endrizzà",
+      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas e sch’el è endrizzà",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
       openChat: "Tgenina conversaziun era averta l'ultima giada",
@@ -839,6 +840,7 @@ export const rm: Dictionary = {
       spokenLineHeard: "Frasa discurrida, transcritta sin dumonda",
       speakingSuggestion: "Frasa tramessa per controlla",
       writtenText: "Text che Heidi scriva sin dumonda",
+      pathReview: "La retrospectiva da Heidi",
       account: "Conto",
       groups: "Gruppas d'emprender",
       feedback: "Fanestra da resposta",
@@ -1580,6 +1582,11 @@ export const rm: Dictionary = {
     guessableTitle: "Quels chapeschas ti er uschia",
     guessableNote: "Els tunan bunamain sco en tudestg standard, u ina regla da tuns sco k → ch ta maina tar il pled. I dat pauc d'emprender.",
     guessableShort: "Engiavinabel dal tudestg.",
+    known: {
+      like: "Sco «{word}» ({language}).",
+      unlike: "Attenziun: «{word}» ({language}) vul dir insatge auter.",
+      names: { fr: "franzos", it: "talian", en: "englais" },
+    },
     showMore: "Mussar {count} ulteriurs",
     heardIn: {"one": "En 1 frasa da las situaziuns:", "few": "En {n} frasas da las situaziuns:", "many": "En {n} frasas da las situaziuns:", "other": "En {n} frasas da las situaziuns:"},
     heardNowhere: "Na cumpara anc en nagina situaziun.",
@@ -1757,6 +1764,7 @@ export const rm: Dictionary = {
     rows: {
       reason: "Per tge",
       bridge: "Tes tudestg",
+      known: "Autras linguas",
       rhythm: "Ritmus",
       reminders: "Regurdientschas",
       situations: "Situaziuns",
@@ -1765,9 +1773,14 @@ export const rm: Dictionary = {
       warmup: "Punct da partenza",
       language: "Tia lingua",
     },
+    known: {
+      question: "Tge autras linguas sas ti?",
+      help: "Heidi dumonda quai per adattar tes emprender: in pled che ti enconuschas d’ina da questas linguas vala per tai sco lev, e Heidi ta numna il pled che ti has gia. Nua ch’ina lingua maina en errur, t’avertescha ella. Tscherna nagina, ina u pliras. Senza tscherna resta tut sco ch’igl è.",
+      none: "Nagina",
+    },
     reason: {
       question: "Per tge emprendas ti?",
-      help: "Heidi ta propona situaziuns adattadas. Ti las pos midar da tut temp.",
+      help: "Tscherna tut quai che vala per tai. Lura ta mussa Heidi mo las situaziuns adattadas, e tes exercizis vegnan da quellas. Ti pos midar quai da tut temp.",
       options: {
         work: { title: "Per la lavur", hint: "Biro, pausa, aperitiv" },
         care: { title: "Per la lavur en la tgira u en l’ospital", hint: "Surdada, dolur, urgenzas, sortida" },
@@ -1791,7 +1804,9 @@ export const rm: Dictionary = {
       failed: "Quai n’ha betg funcziunà. Emprova anc ina giada.",
     },
     situations: {
+      question: "En tgeninas situaziuns?",
       all: "Tuttas",
+      more: "Ulteriuras situaziuns",
       picked: { one: "{n} tschernida", few: "{n} tschernidas", many: "{n} tschernidas", other: "{n} tschernidas" },
     },
     interests: {
@@ -1826,6 +1841,25 @@ export const rm: Dictionary = {
     },
     language: {
       question: "En tge lingua duai Heidi explitgar?",
+    },
+    coach: {
+      title: "La retrospectiva da Heidi",
+      offer: "Duai Heidi guardar co ch’i va e ta dir tge ch’i vala la paina d’exercitar ussa?",
+      sent: "Per quai van cifras da tes exercizis ad in model da lingua: quant savens che mintga tema è vegnì dumandà e fallà. Naginas frasas, nagut che ti has scrit. Il pli savens ina giada l’emna.",
+      start: "Far la retrospectiva",
+      working: "Heidi guarda …",
+      notYet: "Suenter var trenta respostas po Heidi ta dir qua tge ch’i vala la paina d’exercitar.",
+      nothing: "Per il mument na dat nagut en egl: nagin tema na va pli savens fallà ch’ils auters.",
+      next: "Proxima retrospectiva a partir dals {date}.",
+      weakTopic: "Il tema il pli savens fallà, {missed} da {asked} respostas: {topic}.",
+      weakScene: "Il pli savens fallà: la situaziun «{scene}», {missed} da {asked} respostas.",
+      tooHard: "Bleras dumondas èn idas fallà. In stgalim pli simpel gida, fin che dapli tegna.",
+      tooEasy: "Quasi tut tegna. In stgalim pli difficil ta porta vinavant.",
+      drillTopic: "Exercitar sulet: {topic}",
+      drillScene: "Exercitar anc ina giada «{scene}»",
+      easier: "In stgalim pli simpel",
+      harder: "In stgalim pli difficil",
+      applied: "Reglà",
     },
     summary: {
       title: "Uschia s’adatta Heidi a tai",
@@ -2131,6 +2165,7 @@ export const rm: Dictionary = {
     testAgain: "In auter test",
     focusTitle: "Tge che ta ferma",
     focusLead: "Quai turna adina puspè fallà tar tai. In clic exercitescha mo quai.",
+    drills: { title: "Exercitar ina suletta chaussa", lead: "Mo las furmas dals verbs, mo ils artitgels u mo las reglas dals suns, ina dumonda suenter l’autra, fin ch’il muster tegna." },
     scopedTo: "Mo: {what}",
     scopeAll: "Exercitar tut",
     scopeEmpty:
@@ -2248,6 +2283,12 @@ export const rm: Dictionary = {
         detail:
           "Puncts mesiran quant Heidi che ti has consumà e paran intant da mesirar l'emprender. La seria dumbra mo ils dis che ti has exercità e na finescha mai cun «pers». Qua stattan cifras davart quai che ti has fatg.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "Quai che ti sas gia quinta, era tias autras linguas.",
+        detail:
+          "Perquai pos ti inditgar en il profil tge autras linguas che ti sas: in pled che ti enconuschas d’ina dad ellas («Velo», en franzos «vélo») vala lura sco lev, e Heidi ta numna il pled enconuschent. En in experiment d’emprender èn pleds che sumeglian lur translaziun vegnids emprendids pli tgunsch ed emblidads main che auters. La perscrutaziun davart terzas linguas di che linguas gia emprendidas influenzeschan ina nova, e discuta tgenina; là sa tracti da grammatica. Applitgar quai a singuls pleds è noss giudicament.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "L'entira metoda",

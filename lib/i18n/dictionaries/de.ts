@@ -827,6 +827,7 @@ export const de = {
       spokenLineHeard: "nur wenn du nach dem Sprechen in einer Situation auf «Hat mich eine Maschine verstanden?» tippst: diese eine Aufnahme, einmal, zum Mitschreiben; wir bewahren sie nicht auf",
       speakingSuggestion: "nur der Satz, den du bestätigt hast",
       writtenText: "das gewählte Thema und seine Kurswörter oder die Schlagzeile von SRF; der Text wird nicht gespeichert, nur gezählt, ob er die Prüfung bestand",
+      pathReview: "nur Zahlen, und nur wenn du einen Rückblick verlangst, höchstens einmal pro Woche: wie oft welches Grammatikthema und welche Situation gefragt und verfehlt wurde, wie viel fällig ist und die Schwierigkeit; mit Konto bleibt bei uns nur gezählt, dass in dieser Woche ein Rückblick gemacht wurde",
       account: "nur die Kennung, kein Name und keine Adresse",
       language: "nur die Sprache, sonst nichts",
       channelFollows: "die Kanal-Kennung und wann du gefolgt bist; keine Angabe, was du angeschaut hast",
@@ -870,7 +871,7 @@ export const de = {
       difficulty: "Wie schwer du üben willst (deine Wahl)",
       habit: "Ob du lieber wählst, antippst oder tippst (deine Wahl)",
       moveOn: "Ob die nächste Frage nach einer richtigen Antwort von selbst kommt (deine Wahl)",
-      profile: "Dein Profil: wofür du lernst, was dich interessiert und ob es eingerichtet ist",
+      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",
@@ -886,6 +887,7 @@ export const de = {
       spokenLineHeard: "Gesprochener Satz, auf Tipp zum Mitschreiben",
       speakingSuggestion: "Satz zum Prüfen",
       writtenText: "Text, den Heidi auf Wunsch schreibt",
+      pathReview: "Heidis Rückblick",
       account: "Konto",
       groups: "Lerngruppen",
       feedback: "Rückmelde-Fenster",
@@ -1672,6 +1674,11 @@ export const de = {
     guessableTitle: "Diese verstehst du auch so",
     guessableNote: "Sie klingen fast wie auf Hochdeutsch, oder eine Lautregel wie k → ch führt dich hin. Lernen musst du diese kaum.",
     guessableShort: "Vom Deutschen her zu erraten.",
+    known: {
+      like: "Wie «{word}» ({language}).",
+      unlike: "Achtung: «{word}» ({language}) bedeutet etwas anderes.",
+      names: { fr: "Französisch", it: "Italienisch", en: "Englisch" },
+    },
     showMore: "{count} weitere zeigen",
     heardIn: {"one": "In 1 Satz der Situationen:", "few": "In {n} Sätzen der Situationen:", "many": "In {n} Sätzen der Situationen:", "other": "In {n} Sätzen der Situationen:"},
     heardNowhere: "In den Situationen kommt es noch nicht vor.",
@@ -1874,6 +1881,7 @@ export const de = {
     rows: {
       reason: "Wofür",
       bridge: "Dein Deutsch",
+      known: "Weitere Sprachen",
       rhythm: "Rhythmus",
       reminders: "Erinnerungen",
       situations: "Situationen",
@@ -1882,9 +1890,14 @@ export const de = {
       warmup: "Einstieg",
       language: "Deine Sprache",
     },
+    known: {
+      question: "Welche Sprachen kannst du sonst noch?",
+      help: "Das fragt Heidi, um dein Lernen auf dich zuzuschneiden: Ein Wort, das du aus einer dieser Sprachen kennst, gilt für dich als leicht, und Heidi nennt dir das Wort, das du schon hast. Wo eine Sprache in die Irre führt, warnt sie dich. Wähle keine, eine oder mehrere. Ohne Auswahl bleibt alles, wie es ist.",
+      none: "Keine",
+    },
     reason: {
       question: "Wofür lernst du?",
-      help: "Heidi schlägt dir dazu passende Situationen vor. Ändern kannst du sie jederzeit.",
+      help: "Wähl alles, was auf dich zutrifft. Danach zeigt dir Heidi nur die Situationen dazu, und deine Übungen kommen aus ihnen. Ändern kannst du das jederzeit.",
       options: {
         work: { title: "Für die Arbeit", hint: "Büro, Pause, Apéro" },
         care: { title: "Für die Arbeit in Pflege und Spital", hint: "Übergabe, Schmerz, Notaufnahme, Austritt" },
@@ -1908,7 +1921,9 @@ export const de = {
       failed: "Das hat nicht geklappt. Versuch es noch einmal.",
     },
     situations: {
+      question: "In welchen Situationen genau?",
       all: "Alle",
+      more: "Weitere Situationen",
       picked: { one: "{n} gewählt", few: "{n} gewählt", many: "{n} gewählt", other: "{n} gewählt" },
     },
     interests: {
@@ -1943,6 +1958,25 @@ export const de = {
     },
     language: {
       question: "In welcher Sprache soll Heidi erklären?",
+    },
+    coach: {
+      title: "Heidis Rückblick",
+      offer: "Soll Heidi sich ansehen, wie es bei dir läuft, und dir sagen, worauf es sich jetzt zu üben lohnt?",
+      sent: "Dazu gehen Zahlen aus deinen Übungen an ein Sprachmodell: wie oft welches Thema gefragt und verfehlt wurde. Keine Sätze, nichts, was du geschrieben hast. Höchstens einmal pro Woche.",
+      start: "Rückblick machen",
+      working: "Heidi schaut es sich an …",
+      notYet: "Nach etwa dreissig Antworten kann Heidi dir hier sagen, worauf es sich zu üben lohnt.",
+      nothing: "Im Moment fällt nichts auf: Kein Thema geht dir öfter daneben als die anderen.",
+      next: "Nächster Rückblick ab {date}.",
+      weakTopic: "Am öftesten daneben ging dieses Thema, {missed} von {asked} Antworten: {topic}.",
+      weakScene: "Am öftesten daneben ging die Situation «{scene}»: {missed} von {asked} Antworten.",
+      tooHard: "Viele Fragen gingen daneben. Eine Stufe leichter hilft, bis mehr sitzt.",
+      tooEasy: "Fast alles sitzt. Eine Stufe schwieriger bringt dich weiter.",
+      drillTopic: "Gezielt üben: {topic}",
+      drillScene: "«{scene}» nochmals üben",
+      easier: "Eine Stufe leichter",
+      harder: "Eine Stufe schwieriger",
+      applied: "Eingestellt",
     },
     summary: {
       title: "So richtet sich Heidi nach dir",
@@ -2276,6 +2310,7 @@ export const de = {
      */
     focusTitle: "Daran hängst du gerade",
     focusLead: "Das kommt bei dir immer wieder vor. Ein Klick übt nur das.",
+    drills: { title: "Eine Sache am Stück üben", lead: "Nur Verbformen, nur Artikel oder nur die Lautregeln, eine Frage nach der anderen, bis das Muster sitzt." },
     /**
      * Eine Übung, die eingegrenzt wurde, sagt das — sonst sieht ein kleiner
      * Fragenpool wie ein kaputtes Produkt aus.
@@ -2405,6 +2440,12 @@ export const de = {
         detail:
           "Punkte messen, wie viel Heidi du konsumiert hast, und sehen dabei aus wie ein Mass fürs Lernen. Die Serie zählt nur Tage, an denen du geübt hast, und endet nie mit einem «verloren». Was hier steht, sind Zahlen über das, was du getan hast.",
         source: cite("yang-2021"),
+      },
+      {
+        claim: "Was du schon kannst, zählt – auch deine anderen Sprachen.",
+        detail:
+          "Darum kannst du im Profil angeben, welche Sprachen du sonst noch kannst: Ein Wort, das du aus einer davon kennst («Velo», französisch «vélo»), gilt dann als leicht, und Heidi nennt dir das bekannte Wort. In einem Lernexperiment wurden Wörter, die ihrer Übersetzung ähneln, leichter gelernt und weniger vergessen als andere. Die Forschung zu Drittsprachen sagt, dass bereits gelernte Sprachen in eine neue hineinwirken, und streitet darüber, welche; dort geht es um Grammatik. Dass wir es auf einzelne Wörter anwenden, ist unser Ermessen.",
+        source: cite("de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"),
       },
     ],
     whyMore: "Die ganze Methode",

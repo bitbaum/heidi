@@ -852,6 +852,7 @@ export const gsw: Dictionary = {
       spokenLineHeard: "nur wänn du nach em Rede i de Situation uf «Hät mich e Maschine verstande?» tippsch: die eint Uufnahm, eimal, zum Mitschriibe; mir bhalted si nöd",
       speakingSuggestion: "nu de Satz, wo du bestätigt häsch",
       writtenText: "s gwählte Thema und sini Wörter vom Kurs oder d Schlagziile vo SRF; de Täxt wird nöd gspeicheret, nur zellt, öb er d Prüefig bestande hät",
+      pathReview: "nur Zahle, und nur wänn du en Rückblick verlangsch, höchschtens eimal pro Wuche: wie oft weles Grammatikthema und weli Situation gfröget und verfählt worde isch, wie vill fällig isch und d Schwierigkeit; mit Konto bliibt bi ois nur zellt, dass i dere Wuche en Rückblick gmacht worde isch",
       account: "nu d Kennig, kein Name und kei Adrässe",
       language: "nu d Sprach, susch nüüt",
       channelFollows: "d Kennig vom Kanal und wänn du gfolgt bisch; nüüt drüber, was du gluegt häsch",
@@ -895,7 +896,7 @@ export const gsw: Dictionary = {
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
       habit: "Öb du lieber wählsch, aatippsch oder tippsch (dini Wahl)",
       moveOn: "Öb di nächscht Frag nach ere richtige Antwort vo sälber chunnt (dini Wahl)",
-      profile: "Dis Profil: für was du lernsch, was dich interessiert und öb s iigrichtet isch",
+      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch und öb s iigrichtet isch",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
       openChat: "Weles Gspräch zletscht offe gsii isch",
@@ -911,6 +912,7 @@ export const gsw: Dictionary = {
       spokenLineHeard: "Gredte Satz, uf Tipp zum Mitschriibe",
       speakingSuggestion: "Satz zum Prüefe",
       writtenText: "Täxt, wo d Heidi uf Wunsch schriibt",
+      pathReview: "Rückblick vo de Heidi",
       account: "Konto",
       groups: "Lerngruppe",
       feedback: "Rückmälde-Fänschter",
@@ -1584,6 +1586,11 @@ export const gsw: Dictionary = {
     guessableTitle: "Die verstaasch du au eso",
     guessableNote: "Si tönd fascht wie uf Hochdüütsch, oder e Lutregel wie k → ch füert dich häre. Lerne muesch du die chuum.",
     guessableShort: "Vom Düütsche här z errate.",
+    known: {
+      like: "Wie «{word}» ({language}).",
+      unlike: "Achtung: «{word}» ({language}) heisst öppis anders.",
+      names: { fr: "Französisch", it: "Italienisch", en: "Änglisch" },
+    },
     showMore: "No {count} zeige",
     heardIn: {"one": "I 1 Satz vo de Situatione:", "few": "I {n} Sätz vo de Situatione:", "many": "I {n} Sätz vo de Situatione:", "other": "I {n} Sätz vo de Situatione:"},
     heardNowhere: "I de Situatione chunt s no nöd vor.",
@@ -1761,6 +1768,7 @@ export const gsw: Dictionary = {
     rows: {
       reason: "Für was",
       bridge: "Dis Dütsch",
+      known: "Wiiteri Sprache",
       rhythm: "Rhythmus",
       reminders: "Erinnerige",
       situations: "Situatione",
@@ -1769,9 +1777,14 @@ export const gsw: Dictionary = {
       warmup: "Iistiig",
       language: "Dini Sprach",
     },
+    known: {
+      question: "Weli Sprache chasch du susch no?",
+      help: "Das fröögt d Heidi, zum dis Lerne uf dich zuezschniide: Es Wort, wo du us einere vo dene Sprache kännsch, gilt für dich als liecht, und d Heidi seit dir s Wort, wo du scho häsch. Wo e Sprach i d Irri füert, warnt si dich. Wähl keini, eini oder mehreri. Ohni Uswahl bliibt alles, wie s isch.",
+      none: "Keini",
+    },
     reason: {
       question: "Für was lernsch du?",
-      help: "D Heidi schlaat dir passendi Situatione vor. Ändere chasch si jederziit.",
+      help: "Wähl alles, wo uf dich zuetrifft. Dänn zeigt dir d Heidi nur d Situatione dezue, und dini Üebige chömed us ihne. Ändere chasch das jederziit.",
       options: {
         work: { title: "Für d Arbet", hint: "Büro, Pause, Apéro" },
         care: { title: "Für d Arbet i de Pfleg oder im Spital", hint: "Übergab, Schmerz, Notfall, Austritt" },
@@ -1795,7 +1808,9 @@ export const gsw: Dictionary = {
       failed: "Das hät nöd klappet. Probier s nomal.",
     },
     situations: {
+      question: "I was für Situatione gnau?",
       all: "Alli",
+      more: "Wiiteri Situatione",
       picked: { one: "{n} uusgwählt", few: "{n} uusgwählt", many: "{n} uusgwählt", other: "{n} uusgwählt" },
     },
     interests: {
@@ -1830,6 +1845,25 @@ export const gsw: Dictionary = {
     },
     language: {
       question: "I welere Sprach söll d Heidi erkläre?",
+    },
+    coach: {
+      title: "Rückblick vo de Heidi",
+      offer: "Söll d Heidi aaluege, wie s bi dir lauft, und dir säge, was sich jetzt z üebe lohnt?",
+      sent: "Dezue gönd Zahle us dine Üebige a es Sprachmodäll: wie oft weles Thema gfröget und verfählt worde isch. Kei Sätz, nüt, wo du gschribe häsch. Höchschtens eimal pro Wuche.",
+      start: "Rückblick mache",
+      working: "D Heidi lueget s aa …",
+      notYet: "Nach öppe drissg Antworte cha dir d Heidi da säge, was sich z üebe lohnt.",
+      nothing: "Im Momänt fallt nüt uf: Kei Thema gaht dir öfter denäbe als di andere.",
+      next: "Nächschte Rückblick ab em {date}.",
+      weakTopic: "Am öftischte denäbe gange isch das Thema, {missed} vo {asked} Antworte: {topic}.",
+      weakScene: "Am öftischte denäbe gange isch d Situation «{scene}»: {missed} vo {asked} Antworte.",
+      tooHard: "Vill Frage sind denäbe gange. E Stufe liechter hilft, bis meh sitzt.",
+      tooEasy: "Fascht alles sitzt. E Stufe schwieriger bringt dich wiiter.",
+      drillTopic: "Gezielt üebe: {topic}",
+      drillScene: "«{scene}» nomal üebe",
+      easier: "E Stufe liechter",
+      harder: "E Stufe schwieriger",
+      applied: "Iigstellt",
     },
     summary: {
       title: "So richtet sich d Heidi nach dir",
@@ -2135,6 +2169,7 @@ export const gsw: Dictionary = {
     testAgain: "Nöie Test",
     focusTitle: "Da hängsch du grad",
     focusLead: "Das chunt bi dir immer wider. Ei Klick üebt nur das.",
+    drills: { title: "Ei Sach am Stuck üebe", lead: "Nur Verbforme, nur Artikel oder nur d Lautregle, ei Frag nach de andere, bis s Muschter sitzt." },
     scopedTo: "Nur zu: {what}",
     scopeAll: "Alles üebe",
     scopeEmpty:
@@ -2252,6 +2287,12 @@ export const gsw: Dictionary = {
         detail:
           "Pünkt mässed, wie vill Heidi du konsumiert häsch, und gsehnd dobii us wie es Mass fürs Lerne. D Serie zellt nur Täg, wo du güebt häsch, und hört nie mit «verlore» uuf. Was da staht, sind Zahle über das, wo du gmacht häsch.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "Was du scho chasch, zellt – au dini andere Sprache.",
+        detail:
+          "Drum chasch du im Profil aagä, weli Sprache du susch no chasch: Es Wort, wo du us einere devo kännsch («Velo», französisch «vélo»), gilt dänn als liecht, und d Heidi seit dir s bekannte Wort. I eim Lernexperimänt sind Wörter, wo ihrere Übersetzig gliiched, liechter glernt und weniger vergässe worde als anderi. D Forschig zu Drittsprache seit, dass scho glernti Sprache i e neui inewürked, und striitet drüber, weli; dört gaht s um Grammatik. Dass mir s uf einzelni Wörter aawänded, isch euses Ermässe.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "Di ganz Methode",

@@ -7,12 +7,13 @@ import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { wordsScope } from "@/lib/domain/practice/scope";
 import { wordSlug } from "@/lib/domain/practice/slug";
-import { NEXT_BATCH, nextWords, wordStatus, type WordStatus } from "@/lib/domain/vocabulary/rank";
+import { NEXT_BATCH, nextWords, rankKnowing, wordStatus, type WordStatus } from "@/lib/domain/vocabulary/rank";
 import { findWords, vocabularySearch } from "@/lib/domain/vocabulary/search";
 import { DISPLAY } from "@/lib/variety/display";
 import { SessionLink } from "../session/links";
 import { useModelView } from "../sync/sync-stores";
 import { useSaved } from "./use-saved";
+import { knownAbout, useKnownLanguages } from "./known-line";
 import { StatusMark, WordRow } from "./word-list";
 import { Meaning } from "../shared/meaning";
 
@@ -35,6 +36,8 @@ export interface VocabRow {
   /** The scenes those lines are in, each once, in scene order. */
   scenes: readonly SceneLink[];
   guessable: boolean;
+  /** Guessable for THIS learner because another language they know has the word (`rankKnowing`). */
+  known?: boolean;
   /** Whether the practice pool has a question about it. */
   practisable: boolean;
 }
@@ -61,7 +64,7 @@ const STATUSES: readonly WordStatus[] = ["new", "learning", "known"];
  * learning order, so it is not drawn while the list answers a query.
  */
 export function VocabularyBrowser({
-  rows,
+  rows: ranked,
   groups,
   t,
   chatT,
@@ -77,6 +80,16 @@ export function VocabularyBrowser({
   locale: Locale;
   portalHref: string;
 }) {
+  // A word the learner has from another language they know is guessable for them.
+  const known = useKnownLanguages();
+  const rows = useMemo(
+    () =>
+      rankKnowing(ranked, (target) => {
+        const about = knownAbout(target, known);
+        return Boolean(about.like) && !about.unlike;
+      }),
+    [ranked, known],
+  );
   const model = useModelView();
   const saved = useSaved();
   const ready = saved.ready;

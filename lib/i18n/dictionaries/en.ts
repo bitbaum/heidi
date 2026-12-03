@@ -763,6 +763,7 @@ export const en: Dictionary = {
       spokenLineHeard: "only when you tap “Did a machine understand me?” after speaking in a situation: that one recording, once, to be written down; we do not keep it",
       speakingSuggestion: "only the sentence you confirmed",
       writtenText: "the chosen topic and its course words, or SRF's headline; the text is not stored, only whether it passed the check is counted",
+      pathReview: "numbers only, and only when you ask for a review, once a week at most: how often each grammar topic and situation was asked and missed, how much is due and the difficulty; with an account we keep only a count that a review was made this week",
       account: "only the identifier — no name and no address",
       language: "only the language, nothing else",
       channelFollows: "the channel's id and when you followed it; nothing about what you watched",
@@ -806,7 +807,7 @@ export const en: Dictionary = {
       difficulty: "How hard you want practice to be (your choice)",
       habit: "Whether you prefer to choose, tap or type (your choice)",
       moveOn: "Whether the next question comes by itself after a right answer (your choice)",
-      profile: "Your profile: what you are learning for, what interests you and whether it is set up",
+      profile: "Your profile: what you are learning for, what interests you, which other languages you know and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
       openChat: "Which conversation was open last",
@@ -822,6 +823,7 @@ export const en: Dictionary = {
       spokenLineHeard: "A spoken line, sent to be written down on a tap",
       speakingSuggestion: "Sentence sent to be checked",
       writtenText: "Text Heidi writes on request",
+      pathReview: "Heidi's review",
       account: "Account",
       groups: "Study groups",
       feedback: "Feedback widget",
@@ -1559,6 +1561,11 @@ export const en: Dictionary = {
     guessableTitle: "You understand these anyway",
     guessableNote: "They sound almost like Standard German, or a sound rule like k → ch gets you there. There is little to learn.",
     guessableShort: "Guessable from German.",
+    known: {
+      like: "Like «{word}» ({language}).",
+      unlike: "Careful: «{word}» ({language}) means something else.",
+      names: { fr: "French", it: "Italian", en: "English" },
+    },
     showMore: "Show {count} more",
     heardIn: {"one": "In 1 sentence of the situations:", "few": "In {n} sentences of the situations:", "many": "In {n} sentences of the situations:", "other": "In {n} sentences of the situations:"},
     heardNowhere: "Not said in any situation yet.",
@@ -1736,6 +1743,7 @@ export const en: Dictionary = {
     rows: {
       reason: "What for",
       bridge: "Your German",
+      known: "Other languages",
       rhythm: "Rhythm",
       reminders: "Reminders",
       situations: "Situations",
@@ -1744,9 +1752,14 @@ export const en: Dictionary = {
       warmup: "Starting point",
       language: "Your language",
     },
+    known: {
+      question: "Which other languages do you know?",
+      help: "Heidi asks this to tailor your learning: a word you know from one of these languages counts as easy for you, and Heidi names the word you already have. Where a language leads the wrong way, she warns you. Choose none, one or several. With nothing chosen, everything stays as it is.",
+      none: "None",
+    },
     reason: {
       question: "What are you learning for?",
-      help: "Heidi suggests situations that fit. You can change them at any time.",
+      help: "Choose everything that applies to you. Heidi then shows you only the situations that go with it, and your practice is drawn from them. You can change this at any time.",
       options: {
         work: { title: "For work", hint: "Office, breaks, after-work drinks" },
         care: { title: "For work in care or a hospital", hint: "Handover, pain, emergency, discharge" },
@@ -1770,7 +1783,9 @@ export const en: Dictionary = {
       failed: "That did not work. Please try again.",
     },
     situations: {
+      question: "In which situations exactly?",
       all: "All",
+      more: "More situations",
       picked: { one: "{n} chosen", few: "{n} chosen", many: "{n} chosen", other: "{n} chosen" },
     },
     interests: {
@@ -1805,6 +1820,25 @@ export const en: Dictionary = {
     },
     language: {
       question: "Which language should Heidi explain in?",
+    },
+    coach: {
+      title: "Heidi's review",
+      offer: "Shall Heidi look at how it is going and tell you what is worth practising now?",
+      sent: "For that, numbers from your practice go to a language model: how often each topic was asked and missed. No sentences, nothing you wrote. Once a week at most.",
+      start: "Do the review",
+      working: "Heidi is looking …",
+      notYet: "After about thirty answers Heidi can tell you here what is worth practising.",
+      nothing: "Nothing stands out right now: no topic goes wrong more often than the others.",
+      next: "Next review from {date}.",
+      weakTopic: "Missed most often, {missed} of {asked} answers: {topic}.",
+      weakScene: "Missed most often: the situation «{scene}», {missed} of {asked} answers.",
+      tooHard: "Many questions went wrong. One step easier helps until more of it holds.",
+      tooEasy: "Almost everything holds. One step harder takes you further.",
+      drillTopic: "Practise by itself: {topic}",
+      drillScene: "Practise «{scene}» again",
+      easier: "One step easier",
+      harder: "One step harder",
+      applied: "Set",
     },
     summary: {
       title: "This is how Heidi adapts to you",
@@ -2112,6 +2146,7 @@ export const en: Dictionary = {
     testAgain: "Another test",
     focusTitle: "What is catching you out",
     focusLead: "These keep coming back wrong for you. One tap practises only those.",
+    drills: { title: "Drill one thing", lead: "Only verb forms, only articles or only the sound rules, one question after another, until the pattern holds." },
     scopedTo: "Just: {what}",
     scopeAll: "Practise everything",
     scopeEmpty:
@@ -2229,6 +2264,12 @@ export const en: Dictionary = {
         detail:
           "Points measure how much Heidi you consumed while looking like a measure of learning. The streak only counts days you practised and never ends with «lost». What is here are counts of what you did.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "What you already know counts, your other languages included.",
+        detail:
+          "That is why the profile lets you say which other languages you know: a word you know from one of them («Velo», French «vélo») then counts as easy, and Heidi names the word you know. In one learning experiment, words that resemble their translation were learned more easily and forgotten less than others. Research on third languages says that languages already learned carry over into a new one, and disagrees about which; that work is about grammar. Applying it to single words is our judgement.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "The whole method",
