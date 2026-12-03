@@ -20,7 +20,7 @@ import type { PracticeItem, QuestionKind, VerifyItem } from "../practice/types.t
  * per question), so the second player of a challenge sees exactly what the
  * first one saw.
  */
-export type PlayItem = Extract<PracticeItem, { kind: "pair" | "pick" | "article" | "form" | QuestionKind | "verify" }>;
+export type PlayItem = Extract<PracticeItem, { kind: "pair" | "pick" | "article" | "form" | QuestionKind | "verify" | "spot" }>;
 
 /** How many questions a challenge holds. */
 export const CHALLENGE_SIZE = 10;
@@ -29,6 +29,8 @@ export const CHALLENGE_SIZE = 10;
 export function isPlayable(item: PracticeItem): item is PlayItem {
   if (!markableInTest(item)) return false;
   if (item.kind === "verify") return true;
+  // «Find the German word»: one tap on one of the line's words, in the line's own order.
+  if (item.kind === "spot") return item.words.length >= 2;
   return "options" in item && typeof (item as { answer?: unknown }).answer === "number" && item.options.length >= 2;
 }
 
@@ -60,7 +62,9 @@ export function answerOf(item: PlayItem): number {
 
 /** How many answers there are to choose from. */
 export function optionCount(item: PlayItem): number {
-  return item.kind === "verify" ? 2 : item.options.length;
+  if (item.kind === "verify") return 2;
+  if (item.kind === "spot") return item.words.length;
+  return item.options.length;
 }
 
 /** Whether an index is one of this question's answers. */
@@ -100,12 +104,15 @@ export function blind(item: PlayItem): PlayItem {
 export function chosenIndex(item: PlayItem, chose: string | undefined, words: { yes: string; no: string }): number {
   if (chose === undefined) return -1;
   if (item.kind === "verify") return chose === words.yes ? 0 : chose === words.no ? 1 : -1;
+  // «Find the German word» reports the word tapped; a line can hold a word twice, and either is the same tap.
+  if (item.kind === "spot") return item.words.indexOf(chose);
   return item.options.indexOf(chose);
 }
 
 /** What each answer says, in order: the options, or «yes» and «no». */
 export function optionLabels(item: PlayItem, words: { yes: string; no: string }): readonly string[] {
-  return item.kind === "verify" ? [words.yes, words.no] : item.options;
+  if (item.kind === "verify") return [words.yes, words.no];
+  return item.kind === "spot" ? item.words : item.options;
 }
 
 /** The question in one line, for the list at the end of a challenge. */
@@ -121,6 +128,8 @@ export function promptLine(item: PlayItem): string {
       return `___ ${item.noun}`;
     case "form":
       return item.subject ? `${item.subject} ___ (${item.word})` : item.word;
+    case "spot":
+      return item.words.join(" ");
     default:
       return item.said ? `«${item.said}»` : (item.german ?? item.options.join(" / "));
   }

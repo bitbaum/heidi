@@ -171,7 +171,8 @@ describe("the questions", () => {
         assert.equal(hidden.answer, -1);
         assert.equal("listen" in hidden, false);
         assert.equal("slots" in hidden, false);
-        assert.deepEqual(hidden.options, (item as { options?: readonly string[] }).options, "the options stay where they were");
+        const shown = (i: object) => ("options" in i ? i.options : "words" in i ? i.words : undefined);
+        assert.deepEqual(shown(hidden), shown(item), "the options stay where they were");
       }
     }
   });
