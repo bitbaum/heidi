@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-03
 
+- Content inventory (`lib/domain/inventory/`, `pnpm run inventory`, `/manage/content`): the course counted from its own material in one place. Questions by kind, by what they test, by source and by distance from German; the word list by group with forms, articles and traps; questions per grammar topic; situations by domain; thin places named. `investors.ts` and `paper.ts` read their figures from it.
 - Profile: reasons are a set (`reasons`, a stored single `reason` is read as a list of one), and the setup is four questions at most instead of seven: reasons, their situations, German level, warm-up. The situations question shows the scenes serving the reasons given and folds the rest under «Weitere Situationen»; giving or dropping a reason moves exactly its scenes (`situationsAfter`). Weekly goal, reminders and interests are rows of the profile, not screens. The summary's rows open their question in place (`EditableProfileRows`, shared with the card).
 
 ## 2026-12-02

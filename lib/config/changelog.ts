@@ -42,6 +42,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "platform",
+      title: "Der Kurs ist gezählt: 4816 Fragen, 269 Wörter, 53 Situationen",
+      summary:
+        "Was im Kurs steckt, wird jetzt aus dem Material selbst gezählt, an einer Stelle. Bisher zählten drei Seiten je für sich, und niemand sah das Ganze.",
+      items: [
+        "4816 Übungsfragen, davon 358 zu Verbformen und 13 zu Artikeln; 53 Situationen mit 1113 Sätzen; 269 Wörter in der Wortliste, 87 davon mit ihren Formen; 21 Grammatikthemen.",
+        "Auf ein Wort der Wortliste kommen 18 Fragen: Die meisten Fragen stammen aus den Sätzen der Situationen. Die Wortliste ist die dünnste Stelle.",
+        "Wer Heidi verwaltet, sieht die Zahlen unter «Inhalt», mit den dünnen Stellen zuerst. «pnpm run inventory» gibt dieselben Zahlen aus.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "improvement",
       title: "Das Profil fragt weniger, und du kannst mehrere Gründe nennen",
       summary:
@@ -1075,6 +1087,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "platform",
+      title: "The course is counted: 4816 questions, 269 words, 53 situations",
+      summary:
+        "What the course holds is now counted from the material itself, in one place. Until now three pages each counted for themselves, and nobody saw the whole.",
+      items: [
+        "4816 practice questions, 358 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
+        "There are 18 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
+        "Whoever manages Heidi sees the figures under «Content», the thin places first. «pnpm run inventory» prints the same figures.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "improvement",
