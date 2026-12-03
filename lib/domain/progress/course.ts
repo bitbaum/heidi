@@ -9,16 +9,16 @@ import type { SceneOutline } from "../situations/scene.ts";
 import { nodeId, type Course, type CourseArea, type CourseNode } from "./knowledge.ts";
 
 /**
- * The course as the knowledge map draws it: every situation a sitting can be
+ * The course as «Was du kannst» reads it: every situation a sitting can be
  * opened on, by its area; every grammar topic with questions; every word
  * group. Read from the packs on each build, never typed, so content added
- * tomorrow is on the map tomorrow (owner rule: no hard-coded counts).
+ * tomorrow is on the page tomorrow (owner rule: no hard-coded counts).
  *
  * SERVER-SIDE ONLY, like `pool.ts`: it reads the published items. The browser
  * gets the `Course`, plain data.
  *
  * `ids` sends each topic's and group's question ids, so the page can say
- * what is due and when it was last seen. About 3,000 ids: the map page sends
+ * what is due and when it was last seen. About 3,000 ids: «Was du kannst» sends
  * them, the personal page's card does not need them.
  */
 export function courseOf(outlines: readonly SceneOutline[], { ids = false }: { ids?: boolean } = {}, items: readonly PracticeItem[] = PACK_ITEMS): Course {
@@ -51,16 +51,6 @@ export function courseOf(outlines: readonly SceneOutline[], { ids = false }: { i
     nodes.push({ id: nodeId("group", group), kind: "group", ref: group, area: "words", size: words.length, words, ...(ids ? { ids: scheduled.map((i) => i.id) } : {}) });
   }
 
-  // A scene and the grammar its lines turn on: the relation drawn when either is selected.
-  const present = new Set(nodes.map((n) => n.id));
-  const links = new Map<string, { from: string; to: string }>();
-  for (const item of items) {
-    if (item.source.kind !== "situation" || !item.source.topic) continue;
-    const from = nodeId("scene", item.source.scene);
-    const to = nodeId("topic", item.source.topic);
-    if (present.has(from) && present.has(to)) links.set(`${from}>${to}`, { from, to });
-  }
-
-  return { areas, nodes, links: [...links.values()] };
+  return { areas, nodes };
 }
 

@@ -1,4 +1,3 @@
-import type { KnowledgeState } from "../../visual/knowledge-map/types.ts";
 import { holds } from "../practice/mastered.ts";
 import { stateOf, type Card, type Memory } from "../practice/memory.ts";
 import type { LearnerModel, Trace } from "../practice/model.ts";
@@ -17,7 +16,7 @@ import type { SceneOutline } from "../situations/scene.ts";
  * ONE LEDGER, read, never written. The learner model's traces (`model.ts`),
  * the review memory's cards (`memory.ts`) and, for a situation, the same two
  * readings the situation pages give (`progress.ts`, `situation-strength.ts`),
- * so the map and the list of situations cannot disagree about a scene.
+ * so «Was du kannst» and the list of situations cannot disagree about a scene.
  *
  * NOT A SCORE (§8). A node has a state and the counts it came from; there is
  * no percentage of the person anywhere here.
@@ -27,6 +26,14 @@ import type { SceneOutline } from "../situations/scene.ts";
  */
 
 export type NodeKind = "scene" | "topic" | "group";
+
+/**
+ * Where a learner stands on one node, in five steps.
+ *
+ * `weak` is not a step between `started` and `solid`: it is what any node is
+ * once it was answered wrong lately, whatever it was before.
+ */
+export type KnowledgeState = "new" | "started" | "weak" | "solid" | "mastered";
 
 export type CourseArea = { id: string; kind: "situations" | "grammar" | "words" };
 
@@ -49,11 +56,11 @@ export type CourseNode = {
   words?: readonly string[];
 };
 
-export type Course = { areas: readonly CourseArea[]; nodes: readonly CourseNode[]; links: readonly { from: string; to: string }[] };
+export type Course = { areas: readonly CourseArea[]; nodes: readonly CourseNode[] };
 
 export const nodeId = (kind: NodeKind, ref: string): string => `${kind}:${ref}`;
 
-/** «Fragewörter — und die Falle darin» prints as «Fragewörter» on the map; the sheet says the rest. */
+/** «Fragewörter — und die Falle darin» prints as «Fragewörter» in a row; the topic's page says the rest. */
 export function shortName(title: string): string {
   return title.split(/\s+[—–]\s+/)[0]!.trim() || title;
 }
@@ -80,7 +87,7 @@ export type NodeReading = {
 /**
  * A card whose answer did not hold: due again, and with less than a day of
  * stability left — what FSRS leaves after an «again». A card answered right
- * and simply due again has days or weeks of stability and is NOT this: a map
+ * and simply due again has days or weeks of stability and is NOT this: a page
  * that turned red each time the schedule asked for a review would be red for
  * every learner who practises, and would say nothing.
  */
@@ -163,13 +170,6 @@ export function readCourse(course: Course, outlines: readonly SceneOutline[], le
   return course.nodes.map((node) => readNode(node, ledger, now, node.kind === "scene" ? byId.get(node.ref) : undefined));
 }
 
-/** How many nodes are in each state: the legend's counts. */
-export function countStates(readings: readonly NodeReading[]): Record<KnowledgeState, number> {
-  const out: Record<KnowledgeState, number> = { new: 0, started: 0, weak: 0, solid: 0, mastered: 0 };
-  for (const r of readings) out[r.state] += 1;
-  return out;
-}
-
 /** Every word of the course's groups: what "words that keep slipping" are counted among. */
 export function vocabularyOf(course: Course): string[] {
   return course.nodes.flatMap((n) => n.words ?? []);
@@ -185,99 +185,4 @@ export function slippingWords(model: LearnerModel, vocabulary: readonly string[]
     .filter(([word, trace]) => known.has(word) && trace.missed >= 2 && missedOften(trace))
     .sort(([a, x], [b, y]) => y.missed / y.asked - x.missed / x.asked || y.missed - x.missed || a.localeCompare(b))
     .map(([word]) => word);
-}
-
-/**
- * One line of «Deine Lücken», each something to do.
- *
- * `known`      situations that hold: practise them so they stay.
- * `notStarted` your own situations not yet begun: start the first.
- * `weak`       situations, or one grammar topic, that wobble: drill until it sits.
- * `areaNew`    situations not begun in the areas you are in: start the first.
- * `slipping`   words missed again and again: drill those words.
- * `start`      nothing done yet: where to begin.
- */
-export type Spot =
-  | { kind: "known"; refs: string[] }
-  | { kind: "notStarted"; refs: string[] }
-  | { kind: "weak"; of: "scene" | "topic"; refs: string[] }
-  | { kind: "areaNew"; refs: string[] }
-  | { kind: "slipping"; words: string[] }
-  | { kind: "start"; ref: string };
-
-/** At most this many lines: a card, not a report. The map is one tap away. */
-export const SPOTS_MAX = 5;
-
-/**
- * The lines, in the order that serves the learner (owner, 2026-12-03): their
- * own situations first — what holds, what they have not begun, what wobbles —
- * then the situations not begun in the areas they chose, then what wobbles
- * elsewhere, then the words that keep slipping.
- *
- * `yours` is the learner's own situations, in their order (`yoursOf` in
- * `next.ts`: the ones they picked, or the ones that serve their reason).
- * Without any, "your areas" are the areas they have begun something in.
- * `start` is where a learner with nothing done begins (`nextSituation`).
- *
- * Nothing is counted in advance: every list is read from the course as it is
- * now, so a situation added tomorrow is in tomorrow's card.
- */
-export function weakSpots({
-  readings,
-  yours,
-  slipping,
-  start,
-  max = SPOTS_MAX,
-}: {
-  readings: readonly NodeReading[];
-  yours: readonly string[];
-  slipping: readonly string[];
-  start: string | null;
-  max?: number;
-}): Spot[] {
-  const scenes = readings.filter((r) => r.kind === "scene");
-  if (readings.every((r) => r.state === "new") && slipping.length === 0) return start ? [{ kind: "start", ref: start }] : [];
-
-  const byRef = new Map(scenes.map((r) => [r.ref, r]));
-  const own = yours.map((ref) => byRef.get(ref)).filter((r): r is NodeReading => r !== undefined);
-  const mine = new Set(own.map((r) => r.ref));
-  const holdsWell = (r: NodeReading) => r.state === "solid" || r.state === "mastered";
-  const areas = new Set((own.length > 0 ? own : scenes.filter((r) => r.state !== "new")).map((r) => r.area));
-  const refs = (list: readonly NodeReading[]) => list.map((r) => r.ref);
-
-  const spots: Spot[] = [];
-  const add = (spot: Spot, list: readonly unknown[]) => {
-    if (list.length > 0) spots.push(spot);
-  };
-
-  const pool = own.length > 0 ? own : scenes;
-  const known = pool.filter(holdsWell);
-  add({ kind: "known", refs: refs(known) }, known);
-  if (own.length > 0) {
-    const notStarted = own.filter((r) => r.state === "new");
-    add({ kind: "notStarted", refs: refs(notStarted) }, notStarted);
-  }
-  const weakOwn = own.filter((r) => r.state === "weak");
-  add({ kind: "weak", of: "scene", refs: refs(weakOwn) }, weakOwn);
-  const areaNew = scenes.filter((r) => !mine.has(r.ref) && areas.has(r.area) && r.state === "new");
-  const weakElsewhere = scenes.filter((r) => !mine.has(r.ref) && r.state === "weak");
-  // With situations of their own, their areas come before what wobbles elsewhere;
-  // without, everything is "elsewhere", and what wobbles comes first.
-  if (own.length > 0) {
-    add({ kind: "areaNew", refs: refs(areaNew) }, areaNew);
-    add({ kind: "weak", of: "scene", refs: refs(weakElsewhere) }, weakElsewhere);
-  } else {
-    add({ kind: "weak", of: "scene", refs: refs(weakElsewhere) }, weakElsewhere);
-    add({ kind: "areaNew", refs: refs(areaNew) }, areaNew);
-  }
-  // One grammar topic at a time: the drill is on one topic, so the line names one.
-  const topic = readings.filter((r) => r.kind === "topic" && r.state === "weak").sort((a, b) => b.asked - b.right - (a.asked - a.right))[0];
-  if (topic) spots.push({ kind: "weak", of: "topic", refs: [topic.ref] });
-  add({ kind: "slipping", words: [...slipping] }, slipping);
-
-  // The words are kept when the card is full: "14 words keep slipping" is the line a learner can act on today.
-  if (spots.length <= max) return spots;
-  const words = spots.find((s) => s.kind === "slipping");
-  const rest = spots.filter((s) => s !== words);
-  return words ? [...rest.slice(0, max - 1), words] : rest.slice(0, max);
 }

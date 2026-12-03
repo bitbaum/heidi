@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { EMPTY_MODEL, type LearnerModel } from "../practice/model.ts";
 import type { Card, Memory } from "../practice/memory.ts";
 import type { SceneOutline } from "../situations/scene.ts";
-import { countStates, readCourse, readNode, slipped, slippingWords, vocabularyOf, weakSpots, type Course, type NodeReading } from "./knowledge.ts";
+import { readCourse, readNode, slipped, slippingWords, vocabularyOf, type Course, type NodeReading } from "./knowledge.ts";
 
 const NOW = new Date("2026-12-03T12:00:00Z");
 const DAY = 86_400_000;
@@ -35,7 +35,6 @@ const COURSE: Course = {
     { id: "topic:no-preterite", kind: "topic", ref: "no-preterite", area: "grammar", size: 4, ids: ["cloze:np:0", "cloze:np:1"] },
     { id: "group:function", kind: "group", ref: "function", area: "words", size: 3, words: ["nöd", "grad", "scho"], ids: ["meaning:nöd", "meaning:grad", "meaning:scho"] },
   ],
-  links: [{ from: "scene:tram", to: "topic:no-preterite" }],
 };
 
 function model(patch: Partial<{ [K in keyof LearnerModel]: LearnerModel[K] }>): LearnerModel {
@@ -55,7 +54,7 @@ const stateOf = (readings: NodeReading[], id: string) => readings.find((r) => r.
 test("with nothing done, everything is «not started» and nothing is due", () => {
   const readings = read(EMPTY_MODEL);
   assert.ok(readings.every((r) => r.state === "new" && r.asked === 0 && r.due === 0 && r.lastSeen === null));
-  assert.deepEqual(countStates(readings), { new: 6, started: 0, weak: 0, solid: 0, mastered: 0 });
+  assert.equal(readings.length, 6);
 });
 
 test("a scene goes from started, to solid when every line is followed, to mastered when it has come back and held", () => {
@@ -129,45 +128,4 @@ test("words that keep slipping: missed twice and more than a third of the time, 
   assert.deepEqual(slippingWords(m, vocabularyOf(COURSE)), ["nöd"]);
   const m2 = model({ words: { nöd: { asked: 4, missed: 3 }, grad: { asked: 5, missed: 2 } } });
   assert.deepEqual(slippingWords(m2, vocabularyOf(COURSE)), ["nöd", "grad"]);
-});
-
-test("the card for a learner with nothing done says where to start, and only that", () => {
-  assert.deepEqual(weakSpots({ readings: read(EMPTY_MODEL), yours: [], slipping: [], start: "tram" }), [{ kind: "start", ref: "tram" }]);
-});
-
-test("the card puts the learner's own situations first: what holds, what is not begun, then their areas, then the words", () => {
-  // The owner's example: Tram and Apéro aced, the restaurant never opened.
-  const m = model({
-    lines: { ...lines("tram", 3, 1), ...lines("apero", 3, 1) },
-    scenes: { tram: { asked: 3, missed: 0 }, apero: { asked: 3, missed: 0 } },
-    words: { nöd: { asked: 4, missed: 3 } },
-  });
-  const spots = weakSpots({ readings: read(m), yours: ["tram", "apero", "restaurant"], slipping: ["nöd"], start: null });
-  assert.deepEqual(spots, [
-    { kind: "known", refs: ["tram", "apero"] },
-    { kind: "notStarted", refs: ["restaurant"] },
-    { kind: "slipping", words: ["nöd"] },
-  ]);
-});
-
-test("without chosen situations, the areas begun decide what is new nearby, and wobbling situations come before it", () => {
-  const m = model({ lines: { ...lines("tram", 3, 1), "handover:0": { asked: 3, missed: 2 } }, scenes: { tram: { asked: 3, missed: 0 }, handover: { asked: 3, missed: 2 } } });
-  const spots = weakSpots({ readings: read(m), yours: [], slipping: [], start: null });
-  assert.deepEqual(spots, [
-    { kind: "known", refs: ["tram"] },
-    { kind: "weak", of: "scene", refs: ["handover"] },
-    { kind: "areaNew", refs: ["apero", "restaurant"] },
-  ]);
-});
-
-test("a full card keeps the slipping words as its last line", () => {
-  const m = model({
-    lines: { ...lines("tram", 3, 1), "apero:0": { asked: 3, missed: 2 }, "handover:0": { asked: 3, missed: 2 } },
-    scenes: { tram: { asked: 3, missed: 0 }, apero: { asked: 3, missed: 2 }, handover: { asked: 3, missed: 2 } },
-    topics: { "no-preterite": { asked: 4, missed: 3 } },
-  });
-  const spots = weakSpots({ readings: read(m), yours: ["tram", "apero"], slipping: ["nöd", "grad"], start: null, max: 3 });
-  assert.equal(spots.length, 3);
-  assert.deepEqual(spots.at(-1), { kind: "slipping", words: ["nöd", "grad"] });
-  assert.deepEqual(spots[0], { kind: "known", refs: ["tram"] });
 });

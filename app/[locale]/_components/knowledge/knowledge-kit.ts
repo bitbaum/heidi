@@ -1,56 +1,46 @@
 import { getDictionary, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { SESSION_SIZE } from "@/lib/domain/practice/types";
 import { OUTLINES } from "@/lib/domain/situations/scenes";
+import { DISPLAY } from "@/lib/variety/display";
 import { courseOf } from "@/lib/domain/progress/course";
 import { shortName, type Course } from "@/lib/domain/progress/knowledge";
 
 /**
  * What «Was du kannst» needs, gathered on the server: the course as plain
- * data (`course.ts`), every node's name in the reader's language, and the
- * words. The packs stay on the server; the learner's data stays in the
- * browser, where the two meet (`use-knowledge.ts`).
+ * data (`course.ts`) and every row's name in the reader's language. The packs
+ * stay on the server; the learner's data stays in the browser, where the two
+ * meet (`use-knowledge.ts`).
  */
 export type KnowledgeKit = {
   locale: Locale;
   course: Course;
-  /** By node id: the full name, the short one the map prints, and one line on what it is. */
-  names: Readonly<Record<string, { title: string; short: string; about?: string }>>;
+  /** By node id: the full name, and the short one a row prints. */
+  names: Readonly<Record<string, { title: string; short: string }>>;
   /** By area id. */
   areas: Readonly<Record<string, string>>;
-  /** How many questions «Üben» asks: the sitting's own length. */
-  sitting: number;
+  /** The language tag of the taught variety: the words that keep slipping are printed in it. */
+  tag: string;
   t: Dictionary["knowledge"];
 };
 
 /**
- * `ids`: the questions of each topic and group, for the map's numbers.
- * `lean`: names without the line on what each is, for the card alone.
+ * `ids`: the questions of each topic and group, for their bars. The page
+ * sends them; the personal page's card, which shows only the next step, does
+ * not need them (the step is read from the learner model alone, `plan.ts`).
  */
-export function knowledgeKit(locale: Locale, { ids = false, lean = false }: { ids?: boolean; lean?: boolean } = {}): KnowledgeKit {
+export function knowledgeKit(locale: Locale, { ids = false }: { ids?: boolean } = {}): KnowledgeKit {
   const dict = getDictionary(locale);
   const course = courseOf(OUTLINES, { ids });
-  const scenes = dict.situations.scenes as Record<string, { title: string; scene?: string } | undefined>;
-  const topics = dict.grammar.topics as Record<string, { title: string; rule?: string } | undefined>;
+  const scenes = dict.situations.scenes as Record<string, { title: string } | undefined>;
+  const topics = dict.grammar.topics as Record<string, { title: string } | undefined>;
   const groups = dict.vocabulary.groups as Record<string, string | undefined>;
   const domains = dict.situations.domains as Record<string, { title: string } | undefined>;
 
-  const names: Record<string, { title: string; short: string; about?: string }> = {};
+  const names: Record<string, { title: string; short: string }> = {};
   for (const node of course.nodes) {
-    if (node.kind === "scene") {
-      const entry = scenes[node.ref];
-      const title = entry?.title ?? node.ref;
-      names[node.id] = { title, short: title, ...(entry?.scene ? { about: entry.scene } : {}) };
-    } else if (node.kind === "topic") {
-      const entry = topics[node.ref];
-      const title = entry?.title ?? node.ref;
-      names[node.id] = { title, short: shortName(title), ...(entry?.rule ? { about: entry.rule } : {}) };
-    } else {
-      const title = groups[node.ref] ?? node.ref;
-      // What a group is, is the words in it: the first few, as the pack lists them.
-      const words = node.words ?? [];
-      names[node.id] = { title, short: title, ...(words.length > 0 ? { about: `${words.slice(0, 8).join(", ")}${words.length > 8 ? ", …" : ""}` } : {}) };
-    }
+    const title =
+      node.kind === "scene" ? (scenes[node.ref]?.title ?? node.ref) : node.kind === "topic" ? (topics[node.ref]?.title ?? node.ref) : (groups[node.ref] ?? node.ref);
+    names[node.id] = { title, short: node.kind === "topic" ? shortName(title) : title };
   }
 
   const areas: Record<string, string> = {};
@@ -59,6 +49,5 @@ export function knowledgeKit(locale: Locale, { ids = false, lean = false }: { id
       area.kind === "grammar" ? dict.knowledge.areas.grammar : area.kind === "words" ? dict.knowledge.areas.words : (domains[area.id]?.title ?? area.id);
   }
 
-  if (lean) for (const id of Object.keys(names)) delete names[id]!.about;
-  return { locale, course, names, areas, sitting: SESSION_SIZE, t: dict.knowledge };
+  return { locale, course, names, areas, tag: DISPLAY.tag, t: dict.knowledge };
 }

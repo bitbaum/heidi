@@ -2,45 +2,45 @@
 
 import { useMemo, useState } from "react";
 import { focusStore } from "@/lib/browser/focus-store";
-import { useBrowserStore } from "@/lib/browser/store";
-import { yoursOf } from "@/lib/domain/situations/next";
-import { readCourse, slippingWords, vocabularyOf, weakSpots, type NodeReading, type Spot } from "@/lib/domain/progress/knowledge";
+import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
+import { warmupStore } from "@/lib/browser/warmup-store";
+import { planOf, type Plan } from "@/lib/domain/progress/plan";
+import { portrait } from "@/lib/domain/warmup/run";
 import { profileStore } from "../profile/profile-store";
 import { useMemoryView, useModelView } from "../sync/sync-stores";
-import { useSituations } from "../situations/use-situations";
 import type { SituationKit } from "../situations/situation-kit";
 import type { KnowledgeKit } from "./knowledge-kit";
 
-export type Knowledge = {
+export type Knowledge = Plan & {
   /** False until this browser's stores are readable: draw no state before. */
   ready: boolean;
-  readings: NodeReading[];
-  spots: Spot[];
-  /** Where a learner with nothing done begins: the situation recommended next. */
-  start: string | null;
 };
 
 /**
- * Where this learner stands on every node of the course, and the few lines
- * worth acting on. Read from this browser's records, with the other devices'
- * added where progress is kept with the account (`sync-stores.ts`) — the same
- * views every other progress surface reads, so signed out and signed in see
- * the same rule over the data they have.
+ * Where this learner stands and what to do next (`planOf`). Read from this
+ * browser's records, with the other devices' added where progress is kept
+ * with the account (`sync-stores.ts`) — the same views, the same profile and
+ * the same warm-up every situation screen reads (`use-situations.ts`), so
+ * this page and the list of situations recommend the same situation.
  */
 export function useKnowledge(kit: Pick<KnowledgeKit, "course">, situations: Pick<SituationKit, "outlines" | "warmupScenes">): Knowledge {
-  const { ready, progress, next } = useSituations(situations);
+  const ready = useStorageReady();
   const model = useModelView();
   const memory = useMemoryView();
   const record = useBrowserStore(profileStore);
   const focus = useBrowserStore(focusStore);
+  const warmup = useBrowserStore(warmupStore);
   const [now] = useState(() => new Date());
 
   return useMemo(() => {
-    const readings = readCourse(kit.course, situations.outlines, { model, memory }, now);
-    const yours = yoursOf({ reason: record?.reason ?? null, situations: focus?.scenes ?? [] }, progress).ids;
-    const first = kit.course.nodes.find((n) => n.kind === "scene")?.ref ?? null;
-    const start = next?.scene ?? first;
-    const spots = weakSpots({ readings, yours, slipping: slippingWords(model, vocabularyOf(kit.course)), start });
-    return { ready, readings, spots, start };
-  }, [kit.course, situations.outlines, model, memory, record, focus, progress, next, ready, now]);
+    const plan = planOf({
+      course: kit.course,
+      outlines: situations.outlines,
+      ledger: { model, memory },
+      profile: { reason: record?.reason ?? null, situations: focus?.scenes ?? [] },
+      warmup: warmup ? portrait(warmup.answers, (id) => situations.warmupScenes[id]) : null,
+      now,
+    });
+    return { ...plan, ready };
+  }, [kit.course, situations.outlines, situations.warmupScenes, model, memory, record, focus, warmup, ready, now]);
 }
