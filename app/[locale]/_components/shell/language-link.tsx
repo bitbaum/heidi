@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
 import { LANGUAGE_ROUTE } from "@/lib/domain/preferences/language";
-import type { Locale } from "@/lib/i18n/locales";
+import { isLocale, type Locale } from "@/lib/i18n/locales";
 
 /**
  * A link to the site in another language that also tells the account, so a
@@ -15,6 +16,11 @@ import type { Locale } from "@/lib/i18n/locales";
  * navigation it rides along with must never wait on it, and a failed save
  * costs one device a language, not the click.
  *
+ * `keepPage` points the link at the page being read, in the other language,
+ * rather than at that language's home: the footer list is the only language
+ * control a phone has, and sending people to the start page from the About
+ * page is why they stop using it. The header switcher does the same.
+ *
  * It does not ask whether anyone is signed in. Knowing that here would mean
  * reading the session while rendering every page, and a second session read
  * in one render can spend OrangeCat's single-use refresh token twice. The
@@ -22,12 +28,17 @@ import type { Locale } from "@/lib/i18n/locales";
  */
 export function LanguageLink({
   language,
+  keepPage,
   onClick,
   ...props
-}: ComponentProps<typeof Link> & { language: Locale }) {
+}: ComponentProps<typeof Link> & { language: Locale; keepPage?: boolean }) {
+  const pathname = usePathname();
+  const parts = pathname.split("/").filter(Boolean);
+  const rest = (parts.length > 0 && isLocale(parts[0]) ? parts.slice(1) : parts).join("/");
   return (
     <Link
       {...props}
+      href={keepPage ? (rest ? `/${language}/${rest}` : `/${language}`) : props.href}
       onClick={(event) => {
         onClick?.(event);
         void fetch(LANGUAGE_ROUTE, {
