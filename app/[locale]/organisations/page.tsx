@@ -10,6 +10,7 @@ import { moduleOf } from "@/lib/domain/situations/module";
 import { sceneById } from "@/lib/situations/display";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { HeaderPhoto } from "../_components/shared/scene";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { ProblemsSection } from "../_components/home/problems-section";
 import { pageMetadata } from "@/lib/config/seo";
@@ -111,7 +112,7 @@ export default async function OrganisationsPage({
   return (
     <Shell>
       <CountView step="org:hub" />
-      <PageHeader title={t.title} lead={t.lead} />
+      <PageHeader title={t.title} lead={t.lead} aside={<HeaderPhoto light="lakeDay" photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />} />
 
       {/* The sector argument is German and English, for the reason
           `sectors.ts` gives at length. A French reader gets told that

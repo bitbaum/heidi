@@ -6,6 +6,7 @@ import { href } from "@/lib/i18n/routes";
 import { CHANGELOG } from "@/lib/config/changelog";
 import { sectorLocale } from "@/lib/config/sectors";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { HeaderPhoto } from "../_components/shared/scene";
 import { formatDate } from "@/lib/i18n/dates";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { ChangelogDocument } from "@bitbaum/bip-kit/react";
@@ -55,6 +56,7 @@ export default async function ChangelogPage({
   return (
     <Shell>
       <PageHeader
+        aside={<HeaderPhoto light="postDay" position="88% 50%" photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />}
         eyebrow={dict.nav.changelog}
         title={t.title}
         lead={t.lead}

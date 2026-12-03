@@ -7,6 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/config/site";
 import { LEARNER_NOTE, ROLES, roleMailto } from "@/lib/config/roles";
 import { sectorLocale } from "@/lib/config/sectors";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { HeaderPhoto } from "../_components/shared/scene";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { pageMetadata } from "@/lib/config/seo";
 
@@ -49,7 +50,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
   return (
     <Shell>
-      <PageHeader eyebrow={dict.nav.contribute} title={t.title} lead={t.lead} />
+      <PageHeader eyebrow={dict.nav.contribute} title={t.title} lead={t.lead} aside={<HeaderPhoto light="clubDay" position="30% 50%" photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />} />
 
       <Section title={t.whyTitle}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.whyBody}</p>
