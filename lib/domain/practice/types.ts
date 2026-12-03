@@ -686,6 +686,7 @@ export const LESSON_IDS = [
   "modal-past",
   "direction",
   "name-role",
+  "homograph",
 ] as const;
 
 export type LessonId = (typeof LESSON_IDS)[number];

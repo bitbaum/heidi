@@ -1,7 +1,7 @@
 import { SITUATIONS } from "../../situations/active.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { readingFor } from "../../variety/reading.ts";
-import { PACK_ITEMS } from "../practice/published.ts";
+import { ASKED_ITEMS } from "../practice/published.ts";
 import { meaningItems } from "../practice/kinds/question.ts";
 import type { QuestionItem } from "../practice/types.ts";
 import { RUN_SCENES } from "../situations/scenes.ts";
@@ -50,11 +50,11 @@ const refused = new Set(REFUSED.map((r) => r.text.id));
 const NAMED = new Set(READING.sourced.map((text) => text.word));
 // Only those asked from the variety: a cognate is asked from German in practice
 // (`meaningItems`), and a text asks what its word means.
-const PRACTISED: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning" && item.optionsIn === "bridge");
+const PRACTISED: readonly QuestionItem[] = ASKED_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning" && item.optionsIn === "bridge");
 const practised = new Set(PRACTISED.map((item) => item.id));
 export const MEANING_ITEMS: readonly QuestionItem[] = [
   ...PRACTISED,
-  ...meaningItems(VARIETY, { giveaways: true }).filter(
+  ...meaningItems(VARIETY, { giveaways: true, lines: SITUATIONS.flatMap((d) => d.situations.flatMap((scene) => scene.phrases)) }).filter(
     (item) => !practised.has(item.id) && item.source.kind === "word" && NAMED.has(item.source.word),
   ),
 ];
@@ -63,10 +63,13 @@ export const MEANING_ITEMS: readonly QuestionItem[] = [
  * A situation text whose lines hold no vocabulary word in the sense its own
  * translation gives it cannot end on the word question every text ends on,
  * so it waits off the shelf (`post-office`, 2026-11-26) rather than asking
- * about a word in a sense the sentence may not have.
+ * about a word in a sense the sentence may not have. A sourced text likewise
+ * waits when its named word has no fair question: «wo» in
+ * `chloschter-eisidle` had only «nicht» and «auch» beside its answer
+ * (2026-12-03), and is not asked with filler.
  */
 export const UNASKABLE: readonly string[] = CANDIDATES.filter(
-  (text) => text.origin.kind === "situation" && questionsFor(text, { scenes: RUN_SCENES, meanings: MEANING_ITEMS, authored: () => 0 }).at(-1)?.kind !== "word",
+  (text) => questionsFor(text, { scenes: RUN_SCENES, meanings: MEANING_ITEMS, authored: () => 0 }).at(-1)?.kind !== "word",
 ).map((text) => text.id);
 
 export const SHELF: readonly ReadingText[] = CANDIDATES.filter((text) => !refused.has(text.id) && !UNASKABLE.includes(text.id));

@@ -1,5 +1,6 @@
 import type { LessonId, PracticeItem } from "./types.ts";
-import { sceneById, scenesSayingWord, type DisplayPhrase } from "../../situations/display.ts";
+import { linesSayingWord, sceneById, scenesSayingWord, type DisplayPhrase } from "../../situations/display.ts";
+import { otherLines, type CourseLine } from "../questions/standard.ts";
 import { DISPLAY } from "../../variety/display.ts";
 
 /**
@@ -52,6 +53,13 @@ export type Explanation = {
   lesson?: { id: LessonId; slots: Readonly<Record<string, string>> };
   /** The Zurich word the answer turned on, and its German. */
   listen?: { word: string; means: string };
+  /**
+   * Other course lines with the same word, with their German (the
+   * standard's fourth rule, `questions/standard.ts`): what carries the
+   * answer to the next sentence. For a word with two meanings, `other` is a
+   * line where it means the other thing.
+   */
+  also?: { same: readonly CourseLine[]; other: readonly CourseLine[] };
 };
 
 const GAP = /_{2,}/;
@@ -167,6 +175,16 @@ export function explanationFor(item: PracticeItem): Explanation {
       .map((s) => s.id)
       .filter((id) => id !== out.scene?.id)
       .slice(0, 3);
+    // Only a single word: a gap or a form of a sentence is about its line.
+    if (!/\s/.test(term.trim())) {
+      const sense = DISPLAY.senses[fold(term)];
+      const found = otherLines(
+        term.trim(),
+        linesSayingWord(term).map(({ phrase }) => ({ target: phrase.target, bridge: phrase.bridge })),
+        { ...(out.sentence ? { not: out.sentence } : {}), ...(sense ? { cues: sense.cues, otherCues: sense.otherCues } : {}) },
+      );
+      if (found.same.length > 0 || found.other.length > 0) out.also = found;
+    }
   }
 
   return out;

@@ -26,7 +26,8 @@ function solved(scores: readonly number[], answer: number): number {
  * pack that grows, and fail long before either giveaway comes back.
  */
 test("a reader who knows no Zurich German does no better than chance by picking the look-alike, or the odd one out", () => {
-  assert.ok(forward.length >= 120, `only ${forward.length} meaning questions asked from Zurich German`);
+  // 2026-12-03: a word with fewer than three wrong meanings of its own kind, or a homograph with no line that shows its sense, is not asked.
+  assert.ok(forward.length >= 100, `only ${forward.length} meaning questions asked from Zurich German`);
   let like = 0;
   let unlike = 0;
   for (const item of forward) {

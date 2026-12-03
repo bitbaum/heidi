@@ -1,17 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { measure, solveLike, solveShape, solveUnlike, verifyRow, type Row } from "../../../scripts/audit/options.ts";
+import { BEATS_CHANCE_AT_MOST } from "../questions/standard.ts";
 
 /**
  * Every chosen-answer question, measured against readers who know no Zurich
  * German (`scripts/audit/options.ts`). Owner, 2026-12-03, from a phone:
- * "ridiculously easy", "the options just don't make sense".
+ * "ridiculously easy", "the options just don't make sense", and then "Are
+ * they difficult, or ridiculously simple?"
  *
- * Before that day, measured: «How do you say this in Zurich German?» in a
- * run was answered by the option most like the German 99% of the time
- * (chance 33%); «Stimmt das?» by how much line and claim look alike 96%
- * (chance 50%). The bounds hold the rebuilt questions near chance, with room
- * for a course that grows.
+ * Before the standard (`lib/domain/questions/standard.ts`), measured that
+ * day: «what is meant?» in a run answered by the option most like the line
+ * 88% of the time (chance 33%), a word asked from German 91% (chance 25%),
+ * «which word is missing» 65%, «which sentence says this» 70%. The bound is
+ * the standard's: no reader beats chance by more than 15 points, for any
+ * kind. The floors keep the bank from passing by having nothing in it.
  */
 const report = measure();
 const row = (kind: string): Row => {
@@ -20,55 +23,40 @@ const row = (kind: string): Row => {
   return found;
 };
 
-test("«say it in Zurich German»: neither the most nor the least German-looking option gives the line away", () => {
-  const r = row("run: say it in Zurich");
-  assert.ok(r.n >= 600, `${r.n} questions`);
-  assert.ok(r.like! <= 0.4, `most like the German: ${r.like}`);
-  assert.ok(r.unlike! <= 0.45, `least like the German: ${r.unlike}`);
-  assert.ok(r.shape <= 0.4 && r.longest <= 0.4, `shape ${r.shape}, longest ${r.longest}`);
+test("the standard: no reader who knows no Zurich German beats chance by more than 15 points, for any kind", () => {
+  const over = report.rows.filter((r) => r.n > 0 && r.worst > BEATS_CHANCE_AT_MOST + 1e-9);
+  assert.deepEqual(
+    over.map((r) => `${r.kind}: ${Object.entries(r.solvers).map(([id, x]) => `${id} ${x === null ? "–" : Math.round(x * 100)}%`).join(", ")} against ${Math.round(r.chance * 100)}%`),
+    [],
+  );
 });
 
-test("«say it in Zurich German»: the wrong options are near misses of the line for most lines; the rest are counted", () => {
-  const { backNear, backFallback } = report.coverage;
-  assert.ok(backNear / (backNear + backFallback) >= 0.7, `${backNear} near misses, ${backFallback} fallbacks`);
+test("the bank still asks: every kind keeps questions after the standard", () => {
+  const floors: Record<string, number> = {
+    meaning: 60,
+    form: 150,
+    pair: 40,
+    transform: 30,
+    pick: 20,
+    "spot (find the German word)": 40,
+    "verify (true/false)": 100,
+    "run: word in its line": 120,
+    "run: which is Zurich": 120,
+    "run: say it in Zurich": 120,
+    "run: verify (true/false)": 100,
+  };
+  for (const [kind, floor] of Object.entries(floors)) assert.ok(row(kind).n >= floor, `${kind}: ${row(kind).n} questions, fewer than ${floor}`);
 });
 
-test("«which one is Zurich German»: no better than a guess by looks", () => {
-  const r = row("run: which is Zurich");
-  assert.ok(r.like! <= 0.4 && r.unlike! <= 0.5, `like ${r.like}, unlike ${r.unlike}`);
+test("«say it in Zurich German»: the wrong options are always versions of the line itself, never other lines", () => {
+  assert.equal(report.coverage.backFallback, 0);
+  assert.ok(report.coverage.backNear > 0);
 });
 
-test("«Stimmt das?»: a false claim is never another line, and resemblance tells true from false far less", () => {
-  const { verifyFalseOther, verifyFalseNear } = report.coverage;
+test("«Stimmt das?»: a false claim is never another line, and true and false claims are asked as often", () => {
+  const { verifyFalseOther, verifyFalseNear, verifyTrue } = report.coverage;
   assert.equal(verifyFalseOther, 0);
-  assert.ok(verifyFalseNear >= 200, `${verifyFalseNear} false claims`);
-  for (const kind of ["verify (true/false)", "run: verify (true/false)"]) {
-    const r = row(kind);
-    // The best threshold in hindsight, an upper bound on any reader by looks.
-    assert.ok(r.like! <= 0.7, `${kind}: by resemblance ${r.like}`);
-    assert.ok(r.shape <= 0.62, `${kind}: by shape or the commoner answer ${r.shape}`);
-  }
-});
-
-test("«what does this word mean?», asked from Zurich German: near chance by looks either way", () => {
-  const r = row("meaning");
-  assert.ok(r.like! <= 0.4 && r.unlike! <= 0.35, `like ${r.like}, unlike ${r.unlike}`);
-});
-
-test("«what is meant?»: more lines have a wrong meaning that is almost right", () => {
-  const { meantOne, heard } = report.coverage;
-  // 145 of 680 before 2026-12-03.
-  assert.ok(meantOne / heard >= 0.4, `${meantOne} of ${heard}`);
-});
-
-test("«Find the German word»: the ending, the length and the odd one out do not find it", () => {
-  const r = row("spot (find the German word)");
-  assert.ok(r.n >= 600, `only ${r.n}`);
-  // A German reader who taps any word their own German writes: about twice
-  // chance, because Zurich lines share many words with German («Sie», «das»).
-  assert.ok(r.like! <= 0.45, `a German word ${r.like}`);
-  assert.ok(r.unlike! <= 0.32, `the lone -en ${r.unlike}`);
-  assert.ok(r.shape <= 0.25 && r.longest <= 0.25, `shape ${r.shape}, longest ${r.longest}`);
+  assert.ok(Math.abs(verifyTrue - verifyFalseNear) <= Math.max(2, 0.1 * (verifyTrue + verifyFalseNear)), `${verifyTrue} true, ${verifyFalseNear} false`);
 });
 
 test("the solvers themselves: a tie is shared, the odd one out is found", () => {

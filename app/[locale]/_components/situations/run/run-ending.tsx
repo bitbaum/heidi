@@ -57,6 +57,8 @@ export function RunEnding({
   const e = t.ending;
   const base = href(locale, "situations");
   const facts = [
+    // A word met again in a new sentence: the knowledge carried over (`RunEnding.transfer`).
+    ended.transfer.of > 0 && fill(e.transfer, { right: String(ended.transfer.right), of: String(ended.transfer.of) }),
     ended.built.of > 0 && fill(e.built, { right: String(ended.built.right), of: String(ended.built.of) }),
     ended.spoken > 0 && fill(e.spoken, { n: String(ended.spoken) }),
   ].filter(Boolean);

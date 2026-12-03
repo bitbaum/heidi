@@ -21,7 +21,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { counterpartsOf } from "@/lib/domain/practice/habit";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import { ASKED_ITEMS } from "@/lib/domain/practice/published";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -149,7 +149,7 @@ export default async function PracticeSessionPage({
       cover={coveredWords(scope)}
       scope={scope}
       beyondItems={itemsFor(adjacentPool(scope), mode, flow)}
-      habitItems={counterpartsOf(items, PACK_ITEMS)}
+      habitItems={counterpartsOf(items, ASKED_ITEMS)}
       catalog={CATALOG}
       levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}

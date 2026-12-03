@@ -127,8 +127,8 @@ export const MAX_INTERVAL_DAYS = 180;
  */
 export const REVIEWS_PER_DAY = 24;
 
-/** FSRS ratings used here: a miss (Again), a right answer chosen (Good), typed (Easy). */
-export type Rating = 1 | 3 | 4;
+/** FSRS ratings used here: a miss (Again), a close one (Hard), a right answer chosen (Good), typed (Easy). */
+export type Rating = 1 | 2 | 3 | 4;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const w = FSRS_WEIGHTS;
@@ -152,7 +152,8 @@ function nextStability(d: number, s: number, r: number, g: Rating): number {
     return clamp(Math.min(s, afterFail), S_MIN, S_MAX);
   }
   const easy = g === 4 ? w[16] : 1;
-  const grown = s * (1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp((1 - r) * w[10]) - 1) * easy);
+  const hard = g === 2 ? w[15] : 1;
+  const grown = s * (1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp((1 - r) * w[10]) - 1) * hard * easy);
   return clamp(grown, S_MIN, S_MAX);
 }
 
@@ -181,19 +182,22 @@ export function stateOf(card: Card): { s: number; d: number } {
  * leaves the card as it was. A right answer TYPED counts as FSRS's «easy»
  * when the caller says so: producing a word is the harder retrieval than
  * choosing it (Laufer and Goldstein 2004), so it stretches the next interval
- * further. A miss is «again», a right answer chosen «good».
+ * further. A miss is «again», a right answer chosen «good», a close one
+ * (Swiss German of another region for the Zurich form) «hard».
  */
 export function scheduleAnswer(
   memory: Memory,
   item: Pick<PracticeItem, "id" | "kind">,
   outcome: "right" | "wrong" | "skipped",
   now: Date,
-  { typed = false }: { typed?: boolean } = {},
+  { typed = false, close = false }: { typed?: boolean; close?: boolean } = {},
 ): Memory {
   if (outcome === "skipped" || !schedules(item)) return memory;
   const before = memory[item.id];
   const right = outcome === "right";
-  const g: Rating = !right ? 1 : typed ? 4 : 3;
+  // CLOSE (`lookalikeVerdict`): a form of another region chosen for the
+  // Zurich one is FSRS's «hard» — known, not yet told apart. Not a miss.
+  const g: Rating = !right ? 1 : close ? 2 : typed ? 4 : 3;
   const at = now.getTime();
   let s: number;
   let d: number;

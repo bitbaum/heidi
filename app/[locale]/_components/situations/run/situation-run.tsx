@@ -99,7 +99,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
 
   // Tap the words or write the line: chosen once, kept while this run is open.
   const [writing, setWriting] = useState(false);
-  function done(outcome: RunOutcome, how?: { given?: string; ms?: number; mode?: AnswerMode }) {
+  function done(outcome: RunOutcome, how?: { given?: string; ms?: number; mode?: AnswerMode; close?: boolean }) {
     if (!step) return;
     const item = ledgerItem(step);
     // The same ledger as practice: history, model, memory and the day. A line

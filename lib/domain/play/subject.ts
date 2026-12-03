@@ -1,5 +1,5 @@
 import { DOMAINS } from "../../situations/display.ts";
-import { PACK_ITEMS } from "../practice/published.ts";
+import { ASKED_ITEMS, PACK_ITEMS } from "../practice/published.ts";
 import { sittingPool } from "../practice/pool.ts";
 import { ALL, type Scope } from "../practice/scope.ts";
 import type { PracticeItem } from "../practice/types.ts";
@@ -55,7 +55,7 @@ export function subjectOfScope(scope: Scope): Subject {
 }
 
 /** The questions a subject can ask together. */
-export function playablePool(subject: Subject, items: readonly PracticeItem[] = PACK_ITEMS): PlayItem[] {
+export function playablePool(subject: Subject, items: readonly PracticeItem[] = ASKED_ITEMS): PlayItem[] {
   return sittingPool(scopeOf(subject), items).filter(isPlayable);
 }
 

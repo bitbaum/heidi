@@ -75,7 +75,7 @@ export type Answer = {
    * picked or written, and how long it took. Left out, the mode is the
    * question kind's own (`modeOf`) and nothing else is recorded.
    */
-  how?: { mode?: AnswerMode; given?: string; ms?: number };
+  how?: { mode?: AnswerMode; given?: string; ms?: number; close?: boolean };
 };
 
 /**
@@ -134,7 +134,8 @@ export function recordAnswer(
     model: observe(ledger.model, item, outcome),
     // A right answer the learner TYPED is FSRS's «easy»: recalled, not
     // recognised. Tiles are not typing: the words were on the screen.
-    memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now, { typed: (answer.how?.mode ?? modeOf(item)) === "type" }),
+    // A close answer (`lookalikeVerdict`) is recorded right, and scheduled as FSRS's «hard».
+    memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now, { typed: (answer.how?.mode ?? modeOf(item)) === "type", close: answer.how?.close === true }),
     practised: true,
   };
 }
