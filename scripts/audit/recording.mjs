@@ -55,13 +55,24 @@ const browser = await chromium.launch({
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ["microphone"] });
   const page = await context.newPage();
+  // Playwright does not hand back the body of a form that carries a file, so
+  // the page itself notes how large the audio in each upload was.
+  await page.addInitScript(() => {
+    const sent = [];
+    Object.defineProperty(window, "__uploadedAudio", { value: sent });
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      const audio = init?.body instanceof FormData ? init.body.get("audio") : null;
+      if (audio instanceof Blob) sent.push({ bytes: audio.size, type: audio.type });
+      return original(input, init);
+    };
+  });
   const uploads = [];
   const deletes = [];
   page.on("response", (response) => {
     const request = response.request();
     if (!response.url().endsWith("/api/review/recording")) return;
-    // The declared length: Playwright does not hand back the body of a form that carries a file.
-    if (request.method() === "POST") uploads.push({ status: response.status(), bytes: Number(request.headers()["content-length"] ?? 0) });
+    if (request.method() === "POST") uploads.push({ status: response.status() });
     if (request.method() === "DELETE") deletes.push({ status: response.status() });
   });
 
@@ -91,7 +102,8 @@ try {
   await line.locator('[data-record="send"]').click();
   await line.locator('[data-record="take-back"]').waitFor({ timeout: 20_000 });
   check(uploads.length === 1 && uploads[0].status === 200, `one upload, answered 200 (${JSON.stringify(uploads)})`);
-  check((uploads[0]?.bytes ?? 0) > 2000, `the upload carried audio (${uploads[0]?.bytes ?? 0} bytes)`);
+  const audio = (await page.evaluate(() => window.__uploadedAudio))[0];
+  check((audio?.bytes ?? 0) > 2000 && /^audio\//.test(audio?.type ?? ""), `the upload carried audio (${audio?.bytes ?? 0} bytes, ${audio?.type || "no type"})`);
 
   await page.reload({ waitUntil: "domcontentloaded" });
   // Read from the browser's own store, so it is there once the page is interactive, not in the first HTML.
