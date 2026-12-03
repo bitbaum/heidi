@@ -28,6 +28,8 @@ import { pageMetadata } from "@/lib/config/seo";
 import { PRACTICE_PHOTOS } from "@/lib/config/photos";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
+import { PracticeBuilder } from "../_components/practice/practice-builder";
+import { builderTargets } from "../_components/practice/builder-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -153,6 +155,13 @@ export default async function PracticePage({
     <Shell>
       <div className="pb-2">
         <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
+          {/* «Was willst du üben?»: words, a topic, a situation, an area or
+              the weak spots — a quick round, until it sticks, or a test. */}
+          {scope.kind === "all" && (
+            <div id="builder" className="scroll-mt-anchor border-b border-border-subtle pb-10">
+              <PracticeBuilder t={t.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "practice")} />
+            </div>
+          )}
           {scope.kind !== "all" ? (
             <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
               {t.scopeAll}

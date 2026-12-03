@@ -20,6 +20,10 @@ import { UsedUp } from "../session/used-up";
 import { useSaved } from "../vocabulary/use-saved";
 import type { SituationKit } from "../situations/situation-kit";
 import { useSitting } from "./use-sitting";
+import { NailSummary } from "./nail-summary";
+import { nailProgress } from "@/lib/domain/practice/nail";
+import type { Goal } from "@/lib/domain/practice/sitting";
+import type { Order } from "@/lib/domain/practice/order";
 
 /**
  * A practice sitting, on the session screen (`session/frame.tsx`) — the first
@@ -108,6 +112,10 @@ type SittingProps = {
   widenHref?: string;
   /** For the ending's hand-over to a situation (`session/summary.tsx`). */
   kit: SituationKit;
+  /** A round, or «Nail it» (`nail.ts`). */
+  goal?: Goal;
+  /** Shuffled, or hardest first (`order.ts`). */
+  order?: Order;
 };
 
 export function PracticeSession(props: Omit<SittingProps, "saved">) {
@@ -144,27 +152,44 @@ function Sitting({
   scopeLabel,
   widenHref,
   kit,
+  goal = "round",
+  order = "shuffled",
 }: SittingProps) {
   const { t, locale } = words;
-  const sitting = useSitting({ saved, packItems, beyondItems, habitItems, sessionKey, mode, includeSaved, cover, scope, t: t.fresh, levels });
+  const sitting = useSitting({ saved, packItems, beyondItems, habitItems, sessionKey, mode, includeSaved, cover, scope, goal, order, t: t.fresh, levels });
   const { session, at, outcomes, plan, item } = sitting;
 
   // The planned total stays put; a requeued miss is counted beside it.
   const stand = sittingProgress(session.map((i) => i.id), at);
   const progress = item ? fill(t.progress, { n: String(stand.n), total: String(stand.total) }) : undefined;
   const repeats = stand.repeats > 0 ? plural(t.repeats, stand.repeats, locale) : undefined;
+  // «Nail it» counts what is known, not where the queue is: «12 von 20 sitzen».
+  const drill = plan.nail ? nailProgress(plan.nail, outcomes) : null;
+  const bar = drill
+    ? { n: drill.nailed, done: drill.nailed, total: drill.total, label: fill(t.nail.progress, { n: String(drill.nailed), total: String(drill.total) }), note: t.nail.nailed }
+    : { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats };
 
   return (
     <SessionFrame
       t={sessionT}
       closeHref={closeHref}
       about={about}
-      progress={item ? { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats } : undefined}
+      progress={item ? bar : undefined}
       scrollKey={item ? `${at}:${item.id}` : "done"}
       bleed={!item}
     >
       {!item && session.length === 0 ? (
         <UsedUp t={t} sessionT={sessionT} scopeLabel={scopeLabel} widenHref={widenHref} closeHref={closeHref} onAgain={() => sitting.build("fill")} />
+      ) : !item && plan.nail ? (
+        <NailSummary
+          t={t.nail}
+          sessionT={sessionT}
+          targets={plan.nail}
+          outcomes={outcomes}
+          pool={new Map([...packItems, ...habitItems].map((i) => [i.id, i]))}
+          closeHref={closeHref}
+          onRestart={() => sitting.build()}
+        />
       ) : !item ? (
         <Summary
           t={t}
@@ -189,7 +214,14 @@ function Sitting({
           {/* Said, not hidden. A question the learner already answered arriving
               again with no explanation reads as a bug; saying it is the second
               attempt is also the honest reason the total just went up by one. */}
-          {sitting.isRepeat && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.secondTry}</p>}
+          {sitting.isRepeat && !drill && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.secondTry}</p>}
+          {drill && at === 0 && (
+            <p className="mb-4 max-w-measure text-sm leading-relaxed text-fg-muted" data-nail-rule>
+              {plan.unknown !== undefined && plan.unknown > drill.total
+                ? `${fill(t.nail.capped, { n: String(drill.total), total: String(plan.unknown) })} ${t.nail.rule}`
+                : t.nail.rule}
+            </p>
+          )}
 
           {/* Keyed on the item so every answer starts a genuinely new card:
               without it, React keeps the previous question's revealed state and
@@ -200,14 +232,14 @@ function Sitting({
             <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
           </Momentum.Provider>
 
-          <LevelRow
+          {!drill && <LevelRow
             t={t.fresh}
             notice={sitting.notice}
             canEasier={sitting.canStep(-1)}
             canHarder={sitting.canStep(1)}
             onStep={sitting.stepLevel}
             onUndo={sitting.undoLevel}
-          />
+          />}
         </>
       )}
     </SessionFrame>

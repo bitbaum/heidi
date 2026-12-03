@@ -195,7 +195,7 @@ describe("the questions", () => {
     assert.equal(parseSubject("topic:x"), null);
     assert.equal(parseSubject({}), null);
     assert.equal(subjectKey({ kind: "scene", id: "x" }), "scene:x");
-    assert.equal(scopeOf({ kind: "area", id: "care" }).kind, "scenes");
+    assert.equal(scopeOf({ kind: "area", id: "care" }).kind, "module", "an area is the practice page's own area scope");
     const care = playablePool({ kind: "area", id: "care" });
     assert.ok(care.length >= CHALLENGE_SIZE, `care has only ${care.length} questions to play`);
     assert.ok(care.length < playablePool(EVERYTHING).length);

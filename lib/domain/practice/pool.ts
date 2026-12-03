@@ -1,4 +1,4 @@
-import { SCENES } from "../../situations/display.ts";
+import { DOMAINS, SCENES } from "../../situations/display.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
 import { PACK_ITEMS } from "./published.ts";
@@ -34,9 +34,23 @@ import type { PracticeItem } from "./types.ts";
  * packs must not travel with it.
  */
 export function sittingPool(scope: Scope, items: readonly PracticeItem[] = PACK_ITEMS): PracticeItem[] {
+  if (scope.kind === "module") {
+    // An area is its scenes: their lines, and the words said in them.
+    const ids = new Set(moduleScenes(scope.id));
+    return scenePool([...ids], items.filter((item) => item.source.kind === "situation" && ids.has(item.source.scene)), items);
+  }
   const own = itemsInScope(items, scope);
   if (scope.kind !== "scene" && scope.kind !== "scenes") return own;
-  const ids = scope.kind === "scene" ? [scope.id] : scenesIn(scope.id);
+  return scenePool(scope.kind === "scene" ? [scope.id] : scenesIn(scope.id), own, items);
+}
+
+/** The scenes of one situation area (`DOMAINS`), in the order the area lists them; none for an unknown id. */
+export function moduleScenes(id: string): string[] {
+  return DOMAINS.find((domain) => domain.id === id)?.scenes.map((scene) => scene.id) ?? [];
+}
+
+/** A scenes sitting: its own items, and the words said in those scenes. */
+function scenePool(ids: readonly string[], own: PracticeItem[], items: readonly PracticeItem[]): PracticeItem[] {
   const scenes = SCENES.filter((s) => ids.includes(s.id));
   if (scenes.length === 0) return own;
 

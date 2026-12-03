@@ -56,7 +56,8 @@ export type RunLine = {
  * itself away (`weakVerify`). Asking it would be a tap, not a check, so the
  * line is read and nothing is claimed about it.
  */
-export type ReadOnlyReason = "weak";
+/** `weak`: the pack has no question worth asking. `known`: answered right today (`withKnownRead`). */
+export type ReadOnlyReason = "weak" | "known";
 
 /**
  * One PART of a situation: a run of its lines, both ends included, and what

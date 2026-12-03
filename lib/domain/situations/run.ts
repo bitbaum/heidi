@@ -1,7 +1,8 @@
 import type { SceneReviewState } from "../../situations/lines.ts";
 import type { Register, Role } from "../../situations/pack.ts";
 import { meaningOf, shownMeaning, DEFAULT_BRIDGE_LEVEL, type BridgeLevel, type Glossary, type ShownMeaning } from "../meaning/meaning.ts";
-import type { Memory } from "../practice/memory.ts";
+import { urgency, type Memory } from "../practice/memory.ts";
+import { subjectOf } from "../practice/subject.ts";
 import { lineKey, type LearnerModel } from "../practice/model.ts";
 import type { TranslateItem, BuildItem, PracticeItem } from "../practice/types.ts";
 import type { SpeakingTask } from "../speaking/tasks.ts";
@@ -74,6 +75,12 @@ export type LearnerState = {
   bridge?: BridgeLevel;
   /** The glosses of the learner's own language for this course, when it has them. */
   glossary?: Glossary | null;
+  /**
+   * Subjects answered right today and not wrong today, on any screen
+   * (`today.ts`). Such a line is shown to be read instead of asked
+   * (`withKnownRead`), unless its review is due.
+   */
+  knownToday?: ReadonlySet<string>;
 };
 
 /** What is shown once a heard line has been answered: the German, and the same in the learner's language. */
@@ -238,6 +245,8 @@ const AS_WORD = "~word";
 const AS_WHICH = "~which";
 /** The German first, the line as the answer among other lines of the scene (`backOf`). */
 const AS_BACK = "~back";
+/** Marks a heard line shown to be read because it was answered right today (`withKnownRead`). */
+const AS_KNOWN = "~known";
 const followId = (line: number, item: FollowItem | null, pick = false, word?: string, which = false, back = false) =>
   `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : which ? AS_WHICH : back ? AS_BACK : word ? `${AS_WORD}~${word}` : ""}`;
 const buildId = (line: number) => `build:${line}`;
@@ -397,6 +406,20 @@ function stepOf(
   if (kind === "follow") {
     if (line.direction !== "hear") return undefined;
     const named = rest.join(":");
+    if (named === `${READ}${AS_KNOWN}`) {
+      return {
+        kind: "follow",
+        id,
+        line: line.index,
+        beat: line.beat,
+        said: line.target,
+        speaker: line.speaker,
+        ...(line.register ? { register: line.register } : {}),
+        question: null,
+        readOnly: "known",
+        reveal: revealOf(scene, line.index, null, learner),
+      };
+    }
     const asPick = named.endsWith(AS_PICK);
     const wordAt = named.lastIndexOf(`${AS_WORD}~`);
     const asWord = wordAt !== -1;
@@ -470,7 +493,8 @@ function secondsOf(steps: readonly RunStep[]): number {
 
 function planOf(scene: RunScene, seed: string, steps: RunStep[]): RunPlan {
   const follow = steps.filter((s): s is FollowStep => s.kind === "follow");
-  const readOnly = follow.filter((s) => s.question === null).map((s) => s.line);
+  // A line shown to be read because it is known today could be asked: it is no shortfall.
+  const readOnly = follow.filter((s) => s.question === null && s.readOnly !== "known").map((s) => s.line);
   const builds = steps.filter((s) => s.kind === "build").length;
   const speaks = steps.filter((s) => s.kind === "speak").length;
   const hear = scene.lines.filter((line) => line.direction === "hear").length;
@@ -515,7 +539,52 @@ export function planRun(scene: RunScene, learner: LearnerState): RunPlan {
   const part = Math.min(last, Math.max(0, learner.part ?? partToRun(outlineOf(scene), learner, learner.now)));
   const ids = chooseSteps(scene, learner, seed, part);
   const steps = ids.map((id) => stepOf(scene, id, learner, ids)!);
-  return planOf(scene, seed, steps);
+  const plan = planOf(scene, seed, steps);
+  return learner.knownToday ? withKnownRead(plan, scene, learner) : plan;
+}
+
+/**
+ * STEP SELECTION AFTER THE PLAN: what was answered right today is not asked
+ * again today (`today.ts`). The owner, 2026-12-03, practised and then opened
+ * the Apéro, and met «Chumm guet hei!» and «Nehmen Sie sich ein Glas.» again.
+ *
+ * - A heard line answered right today, and not wrong, is shown to be READ:
+ *   the line, its German, and one tap on. It is still part of the scene the
+ *   learner walks through; it is just not a question again. A review whose
+ *   day has come (`urgency`) is asked as planned.
+ * - A line to build that is known today gives its turn to another line of the
+ *   same part that is not, where there is one.
+ *
+ * Kept apart from `chooseSteps`, which decides the questions' FORMS: this
+ * only decides which steps ask.
+ */
+export function withKnownRead(plan: RunPlan, scene: RunScene, learner: LearnerState): RunPlan {
+  const known = learner.knownToday;
+  if (!known || known.size === 0) return plan;
+  const due = (item: PracticeItem) => urgency(learner.memory, item.id, learner.now) === 0;
+  const isKnown = (item: PracticeItem) => known.has(subjectOf(item)) && !due(item);
+  const range = scene.parts[plan.part] ?? { from: 0, to: scene.lines.length - 1 };
+  const built = new Set(plan.steps.filter((s) => s.kind === "build").map((s) => s.line));
+  const spare = scene.build
+    .filter((item) => {
+      const line = lineOfItem(item);
+      return line >= range.from && line <= range.to && !built.has(line) && !isKnown(item);
+    })
+    .map(lineOfItem);
+  const ids = plan.steps.map((step) => {
+    if (step.kind === "follow" && step.question && isKnown(step.question)) return `${followId(step.line, null)}${AS_KNOWN}`;
+    if (step.kind === "build" && isKnown(step.item)) {
+      const other = spare.shift();
+      return other === undefined ? step.id : buildId(other);
+    }
+    return step.id;
+  });
+  if (ids.every((id, i) => id === plan.steps[i]!.id)) return plan;
+  // Built lines stay in the order they are said.
+  const builds = ids.filter((id) => id.startsWith("build:")).sort((a, b) => Number(a.slice(6)) - Number(b.slice(6)));
+  const ordered = ids.map((id) => (id.startsWith("build:") ? builds.shift()! : id));
+  const steps = ordered.map((id) => stepOf(scene, id, learner, ordered)!);
+  return planOf(scene, plan.seed, steps);
 }
 
 /** Whether a run offers everything a run can: every heard line of the part asked, two lines built, one said. */

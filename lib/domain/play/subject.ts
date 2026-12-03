@@ -1,7 +1,7 @@
 import { DOMAINS } from "../../situations/display.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
 import { sittingPool } from "../practice/pool.ts";
-import { ALL, scenesScope, type Scope } from "../practice/scope.ts";
+import { ALL, type Scope } from "../practice/scope.ts";
 import type { PracticeItem } from "../practice/types.ts";
 import { isPlayable, type PlayItem } from "./questions.ts";
 
@@ -39,8 +39,8 @@ export function subjectKey(subject: Subject): string {
 export function scopeOf(subject: Subject): Scope {
   if (subject.kind === "all") return ALL;
   if (subject.kind === "scene") return { kind: "scene", id: subject.id };
-  const domain = DOMAINS.find((d) => d.id === subject.id);
-  return domain ? scenesScope(domain.scenes.map((s) => s.id)) : ALL;
+  // An area is the practice page's own area scope, so a round on «care» asks what «Bis es sitzt» on care asks.
+  return DOMAINS.some((d) => d.id === subject.id) ? { kind: "module", id: subject.id } : ALL;
 }
 
 /**
@@ -50,6 +50,7 @@ export function scopeOf(subject: Subject): Scope {
  */
 export function subjectOfScope(scope: Scope): Subject {
   if (scope.kind === "scene") return parseSubject(`scene:${scope.id}`) ?? EVERYTHING;
+  if (scope.kind === "module") return parseSubject(`area:${scope.id}`) ?? EVERYTHING;
   return EVERYTHING;
 }
 

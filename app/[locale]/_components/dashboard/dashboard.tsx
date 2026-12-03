@@ -35,6 +35,8 @@ import { ProfileCard } from "../profile/card";
 import { profileKit } from "../profile/profile-kit";
 import { knowledgeKit } from "../knowledge/knowledge-kit";
 import { WeakSpots } from "../knowledge/weak-spots";
+import { PracticeBuilder } from "../practice/practice-builder";
+import { builderTargets } from "../practice/builder-data";
 
 /**
  * The learner's own page, wherever it is rendered.
@@ -115,6 +117,11 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
         <div>
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
+        </div>
+        {/* «Was willst du üben?» — the owner, 2026-12-03, from this page:
+            "There are no ways for me to choose what I want to exercise." */}
+        <div id="builder" className="scroll-mt-anchor">
+          <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "")} />
         </div>
         <CourseMap
           scenes={scenes}

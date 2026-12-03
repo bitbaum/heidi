@@ -39,26 +39,41 @@ export type SavedSession = {
   plan?: SittingPlan;
 };
 
-export type SittingPlan = { fresh: string[]; beyond: string[]; left: number };
+export type SittingPlan = {
+  fresh: string[];
+  beyond: string[];
+  left: number;
+  /** A «Nail it» drill's subjects, as the first question of each (`nail.ts`). Absent for a round. */
+  nail?: string[];
+  /** Of a drill: how many subjects of the scope were not known yet when it began (more than `nail` when capped). */
+  unknown?: number;
+};
 
 export const NO_PLAN: SittingPlan = { fresh: [], beyond: [], left: 0 };
 
 function decodePlan(value: unknown): SittingPlan | undefined {
   if (!value || typeof value !== "object") return undefined;
-  const { fresh, beyond, left } = value as Record<string, unknown>;
+  const { fresh, beyond, left, nail, unknown } = value as Record<string, unknown>;
   const ids = (list: unknown) =>
     Array.isArray(list) && list.length <= MAX_ITEMS && list.every((id) => typeof id === "string") ? (list as string[]) : null;
   const a = ids(fresh);
   const b = ids(beyond);
   if (!a || !b || typeof left !== "number" || !Number.isInteger(left) || left < 0) return undefined;
-  return { fresh: a, beyond: b, left };
+  const drill = nail === undefined ? undefined : ids(nail);
+  if (drill === null) return undefined;
+  const open = typeof unknown === "number" && Number.isInteger(unknown) && unknown >= 0 ? unknown : undefined;
+  return { fresh: a, beyond: b, left, ...(drill ? { nail: drill } : {}), ...(drill && open !== undefined ? { unknown: open } : {}) };
 }
 
 /** A sitting older than this is yesterday's, and starts fresh. */
 export const RESUME_WITHIN_MS = 12 * 60 * 60 * 1000;
 
-/** Enough for a card run and its requeues; anything longer is not ours. */
-const MAX_ITEMS = 80;
+/**
+ * Enough for a card run and its requeues, and for a «Nail it» drill: thirty
+ * subjects, each asked at least twice, and the misses (`nail.ts`). Anything
+ * longer is not ours.
+ */
+const MAX_ITEMS = 240;
 
 const OUTCOMES: readonly string[] = ["right", "wrong", "skipped"];
 

@@ -140,6 +140,17 @@ export default async function GrammarTopicPage({
             {t.practiseTopic}
           </SessionLink>
         )}
+        {/* «Bis es sitzt»: this topic until every question in it is known (`nail.ts`). */}
+        {askable && (
+          <SessionLink
+            locale={locale}
+            scope={{ kind: "topic", id: topic.id }}
+            goal="nail"
+            className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
+          >
+            {dict.practice.nail.entry}
+          </SessionLink>
+        )}
         {/* The other way of using a topic, and the one that predates the
             practice link: two sentences on demand, from the assistant, without
             leaving the page or composing the request. */}

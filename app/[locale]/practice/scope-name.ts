@@ -31,6 +31,10 @@ export function scopeName(dict: Dictionary, scope: Scope): string {
       );
       return titles.slice(0, 2).join(", ") + (titles.length > 2 ? " …" : "");
     }
+    case "module":
+      return dict.situations.domains[scope.id as keyof typeof dict.situations.domains]?.title ?? scope.id;
+    case "subjects":
+      return dict.practice.builder.kinds.weak;
     case "words": {
       const words = wordsIn(scope.id);
       const shown = words.slice(0, 3).join(", ") + (words.length > 3 ? " …" : "");
