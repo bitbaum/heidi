@@ -163,6 +163,7 @@ describe("the profile is a view over the stores that already hold each answer", 
       course: DEFAULT_COURSE.id,
       reasons: [],
       interests: [],
+      known: null,
       bridge: null,
       ownLanguage: "ru",
       startAt: null,
@@ -281,4 +282,14 @@ describe("a reason starts with situations that exist", () => {
     assert.deepEqual(scenesFor("work", [{ id: "a", reasons: ["work"] }, { id: "b", reasons: ["care"] }]), ["a"]);
     assert.deepEqual(scenesFor("work", []), []);
   });
+});
+
+test("the known languages: well-formed tags, each once, sorted; absent is never answered", async () => {
+  const { withKnown } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at }))?.known, undefined);
+  assert.deepEqual(decodeProfile(JSON.stringify({ at, known: [] }))?.known, []);
+  assert.deepEqual(decodeProfile(JSON.stringify({ at, known: ["it", "fr", "fr", 7, "<script>", "FR"] }))?.known, ["fr", "it"]);
+  assert.deepEqual(withKnown(null, ["it", "fr"], new Date(at)), { known: ["fr", "it"], at });
+  assert.deepEqual(withKnown({ at, known: ["fr"] }, [], new Date(at)).known, []);
 });

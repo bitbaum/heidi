@@ -478,7 +478,8 @@ export const FLOWS: readonly Flow[] = [
   },
   // Why the learner is learning (work, care work, family, everyday life, new
   // here), what they said interests them (sport, politics, …: it orders the
-  // listening sources they are shown) and whether the profile setup is done. Their own answers; with an
+  // listening sources they are shown), which other languages they said they know
+  // (a word they have from one of them counts as easy) and whether the profile setup is done. Their own answers; with an
   // account it travels inside `progressSync`.
   {
     id: "profile",

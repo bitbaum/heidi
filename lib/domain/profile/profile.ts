@@ -24,6 +24,9 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  *            course: as many as apply, because a nurse is also a parent
  *   interests what they would listen to anyway (`lib/listening/interests.ts`),
  *            which decides the listening sources they are shown first
+ *   known    the other languages they know: a word they have from one of
+ *            them counts as easy and is named (`knowing` in
+ *            `lib/domain/vocabulary/distance.ts`)
  *   setup    whether the setup was finished or skipped, and when
  *   step     where an unfinished setup stands, so it resumes there
  *   offered  that the setup was opened by itself once, so it is not again
@@ -46,6 +49,13 @@ export type ProfileRecord = {
   reasons?: Reason[];
   /** Absent: never answered. Empty: answered, and nothing chosen. */
   interests?: Interest[];
+  /**
+   * The languages they know besides the one the course is entered from, as
+   * language tags, sorted. Absent: never answered, and nothing is tailored.
+   * Which tags mean anything is the pack's (`KinRegister`); a tag no pack
+   * has words for is kept and changes nothing.
+   */
+  known?: string[];
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
@@ -74,7 +84,7 @@ export type ProfileRecord = {
  */
 export const STEP_ORDER = ["reason", "situations", "bridge", "warmup"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["rhythm", "reminders", "interests", "difficulty", "language"] as const;
+export const EXTRA_STEPS = ["known", "rhythm", "reminders", "interests", "difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -92,12 +102,13 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, setup, step, offered, review, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, setup, step, offered, review, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
     ...(decodeReasons(reasons, reason) ? { reasons: decodeReasons(reasons, reason) } : {}),
     ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),
+    ...(decodeKnown(known) ? { known: decodeKnown(known) } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
@@ -118,6 +129,15 @@ function decodeReasons(reasons: unknown, legacy: unknown): Reason[] | undefined 
   return isReason(legacy) ? [legacy] : undefined;
 }
 
+/** A language tag's shape: a primary subtag and, at most, one more («fr», «pt-BR»). */
+const TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
+
+/** The known languages a stored value holds: well-formed tags, each once, sorted so two devices agree. */
+function decodeKnown(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return [...new Set(value.filter((tag): tag is string => typeof tag === "string" && TAG.test(tag)))].sort();
+}
+
 const inPackOrder = (reasons: readonly Reason[]): Reason[] => REASONS.filter((reason) => reasons.includes(reason));
 
 const stamp = (now: Date) => now.toISOString();
@@ -128,6 +148,10 @@ export function withReasons(record: ProfileRecord | null, reasons: readonly Reas
 
 export function withInterests(record: ProfileRecord | null, interests: readonly Interest[], now: Date = new Date()): ProfileRecord {
   return { ...record, interests: decodeInterests(interests) ?? [], at: stamp(now) };
+}
+
+export function withKnown(record: ProfileRecord | null, known: readonly string[], now: Date = new Date()): ProfileRecord {
+  return { ...record, known: decodeKnown([...known]) ?? [], at: stamp(now) };
 }
 
 export function withStep(record: ProfileRecord | null, step: StepId, now: Date = new Date()): ProfileRecord {
@@ -203,6 +227,8 @@ export type Profile = {
   reasons: Reason[];
   /** What they said interests them; empty until chosen. */
   interests: Interest[];
+  /** The other languages they said they know; null until answered. */
+  known: string[] | null;
   /** How good their German is, as they said; null until answered. */
   bridge: BridgeLevel | null;
   /** The language Heidi explains in: the interface language. */
@@ -240,6 +266,7 @@ export function profileOf(s: ProfileSources): Profile {
     course: s.course,
     reasons: s.record?.reasons ?? [],
     interests: s.record?.interests ?? [],
+    known: s.record?.known ?? null,
     bridge: s.bridge,
     ownLanguage: s.locale,
     startAt: p?.startAt ?? null,

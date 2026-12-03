@@ -890,7 +890,7 @@ export const gsw: Dictionary = {
       theme: "Helli oder dunkli Darstellig",
       bridgeLevel: "Wie guet du Dütsch chasch (dini Aagab)",
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
-      profile: "Dis Profil: für was du lernsch, was dich interessiert und öb s iigrichtet isch",
+      profile: "Dis Profil: für was du lernsch, was dich interessiert, weli Sprache du susch no chasch und öb s iigrichtet isch",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
       openChat: "Weles Gspräch zletscht offe gsii isch",
@@ -1502,6 +1502,11 @@ export const gsw: Dictionary = {
     guessableTitle: "Die verstaasch du au eso",
     guessableNote: "Si tönd fascht wie uf Hochdüütsch, oder e Lutregel wie k → ch füert dich häre. Lerne muesch du die chuum.",
     guessableShort: "Vom Düütsche här z errate.",
+    known: {
+      like: "Wie «{word}» ({language}).",
+      unlike: "Achtung: «{word}» ({language}) heisst öppis anders.",
+      names: { fr: "Französisch", it: "Italienisch", en: "Änglisch" },
+    },
     showMore: "No {count} zeige",
     heardIn: {"one": "I 1 Satz vo de Situatione:", "few": "I {n} Sätz vo de Situatione:", "many": "I {n} Sätz vo de Situatione:", "other": "I {n} Sätz vo de Situatione:"},
     heardNowhere: "I de Situatione chunt s no nöd vor.",
@@ -1672,6 +1677,7 @@ export const gsw: Dictionary = {
     rows: {
       reason: "Für was",
       bridge: "Dis Dütsch",
+      known: "Wiiteri Sprache",
       rhythm: "Rhythmus",
       reminders: "Erinnerige",
       situations: "Situatione",
@@ -1679,6 +1685,11 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    known: {
+      question: "Weli Sprache chasch du susch no?",
+      help: "Das fröögt d Heidi, zum dis Lerne uf dich zuezschniide: Es Wort, wo du us einere vo dene Sprache kännsch, gilt für dich als liecht, und d Heidi seit dir s Wort, wo du scho häsch. Wo e Sprach i d Irri füert, warnt si dich. Wähl keini, eini oder mehreri. Ohni Uswahl bliibt alles, wie s isch.",
+      none: "Keini",
     },
     reason: {
       question: "Für was lernsch du?",
@@ -2106,6 +2117,12 @@ export const gsw: Dictionary = {
         detail:
           "Pünkt mässed, wie vill Heidi du konsumiert häsch, und gsehnd dobii us wie es Mass fürs Lerne. D Serie zellt nur Täg, wo du güebt häsch, und hört nie mit «verlore» uuf. Was da staht, sind Zahle über das, wo du gmacht häsch.",
         source: ["yang-2021"],
+      },
+      {
+        claim: "Was du scho chasch, zellt – au dini andere Sprache.",
+        detail:
+          "Drum chasch du im Profil aagä, weli Sprache du susch no chasch: Es Wort, wo du us einere devo kännsch («Velo», französisch «vélo»), gilt dänn als liecht, und d Heidi seit dir s bekannte Wort. I eim Lernexperimänt sind Wörter, wo ihrere Übersetzig gliiched, liechter glernt und weniger vergässe worde als anderi. D Forschig zu Drittsprache seit, dass scho glernti Sprache i e neui inewürked, und striitet drüber, weli; dört gaht s um Grammatik. Dass mir s uf einzelni Wörter aawänded, isch euses Ermässe.",
+        source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
     ],
     whyMore: "Di ganz Methode",

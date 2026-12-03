@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { sceneLookup } from "@/lib/domain/warmup/run";
 import { SCENES } from "@/lib/situations/display";
+import { DISPLAY } from "@/lib/variety/display";
 import { WARMUP_ITEMS } from "../../warmup/items";
 import { situationDomains } from "../situations/situation-domains";
 import type { ProfileKit } from "./use-profile";
@@ -24,6 +25,8 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
     situationsT: dict.mySituations,
     freshT: dict.practice.fresh,
     levels: dict.progressBy.levels,
+    knownT: dict.vocabulary.known,
+    kinLanguages: DISPLAY.kinLanguages,
     domains: situationDomains(locale),
     sceneTitles: Object.fromEntries(SCENES.map((s) => [s.id, scenes[s.id as keyof typeof scenes]?.title ?? s.id])),
     sceneOfItem: Object.fromEntries(WARMUP_ITEMS.flatMap((item) => (sceneOf(item.id) ? [[item.id, sceneOf(item.id)!]] : []))),

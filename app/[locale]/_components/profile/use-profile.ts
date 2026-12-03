@@ -27,6 +27,10 @@ export type ProfileKit = {
   situationsT: Dictionary["mySituations"];
   freshT: Dictionary["practice"]["fresh"];
   levels: Dictionary["progressBy"]["levels"];
+  /** The names of the languages a learner may say they know, by tag. */
+  knownT: Dictionary["vocabulary"]["known"];
+  /** The languages the course has kin words of (`DISPLAY.kinLanguages`): the options of «Weitere Sprachen». */
+  kinLanguages: readonly string[];
   domains: SituationDomain[];
   /** Every scene's title, including those no sitting opens on: a warm-up may name one. */
   sceneTitles: Readonly<Record<string, string>>;
