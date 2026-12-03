@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isTier, tierOfEntitlement, tierOfPlan, TIERS } from "./tier.ts";
-import { caps } from "../config/caps.ts";
-import { maxBenefits, NATIVE_RECORDINGS_EXIST } from "./plan-cards.ts";
+import { NATIVE_RECORDINGS_EXIST, paidBenefits } from "./plan-cards.ts";
 
 /**
  * One answer to «what does this person have»: free, Plus or Max, read from
@@ -38,16 +37,10 @@ test("the three tiers and nothing else", () => {
 });
 
 test("Max's card promises only what is there: the model and the recordings are «soon» until they exist", () => {
-  const c = caps({});
-  const benefits = maxBenefits(c, { model: false, recordings: NATIVE_RECORDINGS_EXIST });
-  assert.deepEqual(
-    benefits.map((b) => b.id),
-    ["questions", "more", "model", "weekly", "recordings", "plusAll"],
-  );
-  assert.deepEqual(benefits.find((b) => b.id === "questions"), { id: "questions", n: c.maxDaily });
-  assert.equal(benefits.find((b) => b.id === "model")?.soon, true);
+  const benefits = paidBenefits("max", {}, { model: false, recordings: NATIVE_RECORDINGS_EXIST });
+  assert.equal(benefits.find((b) => b.id === "model" && b.soon) !== undefined, true);
   // No recording by a native speaker exists yet: the card must say «soon».
   assert.equal(NATIVE_RECORDINGS_EXIST, false);
-  assert.equal(benefits.find((b) => b.id === "recordings")?.soon, true);
-  assert.equal(maxBenefits(c, { model: true, recordings: true }).find((b) => b.id === "model")?.soon, false);
+  assert.deepEqual(benefits.find((b) => b.id === "recordings"), { id: "recordings", soon: true });
+  assert.deepEqual(paidBenefits("max", {}, { model: true, recordings: true }).find((b) => b.id === "model"), { id: "model", soon: false });
 });

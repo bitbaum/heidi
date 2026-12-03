@@ -70,7 +70,7 @@ test("the counts are in the database, so another process reads the same", async 
 
 test("dictation with a pass stops at the pass cap, with a 429 that names the limit", async () => {
   holder = { actorId: "pass-dictator", expiresAt: in30(), tier: "plus" };
-  const env = { HEIDI_CAP_PASS_DICTATION: "3" };
+  const env = { HEIDI_CAP_PASS_DICTATION: "3", HEIDI_CAP_FREE_DICTATION_DAILY: "0" };
   for (let i = 0; i < 3; i++) assert.equal(await dictationGate(request(), { run, env }), null, `clip ${i + 1} was refused`);
   const refused = await dictationGate(request(), { run, env });
   assert.ok(refused);
@@ -84,7 +84,7 @@ test("dictation with a pass stops at the pass cap, with a 429 that names the lim
 });
 
 test("Max reads its own caps: more dictation and more server voice than Plus, from the same meter", async () => {
-  const env = { HEIDI_CAP_PASS_DICTATION: "2", HEIDI_CAP_MAX_DICTATION: "5", HEIDI_CAP_PASS_VOICE_SECONDS: "20" };
+  const env = { HEIDI_CAP_PASS_DICTATION: "2", HEIDI_CAP_MAX_DICTATION: "5", HEIDI_CAP_PASS_VOICE_SECONDS: "20", HEIDI_CAP_FREE_DICTATION_DAILY: "0" };
   holder = { actorId: "max-dictator", expiresAt: in30(), tier: "max" };
   let allowed = 0;
   for (let i = 0; i < 8; i++) if ((await dictationGate(request(), { run, env })) === null) allowed++;

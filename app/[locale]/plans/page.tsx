@@ -16,7 +16,7 @@ import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { freeBenefits, maxBenefits, NATIVE_RECORDINGS_EXIST, passBenefits, type Benefit, type MaxBenefit } from "@/lib/pay/plan-cards";
+import { freeBenefits, NATIVE_RECORDINGS_EXIST, paidBenefits, type Benefit, type PaidBenefit } from "@/lib/pay/plan-cards";
 import { plansOffer, type Price } from "@/lib/pay/plans";
 import { passesEnabled } from "@/lib/pay/service";
 import { overlapFor, subscriptionOffer, type TierOffer } from "@/lib/pay/plus";
@@ -113,41 +113,34 @@ export default async function PlansPage({ params, searchParams }: Props) {
         return t.freeLessons;
       case "browserVoice":
         return t.freeVoice;
-      case "ownAllowance":
-        return t.passOwn;
-      case "dictation":
-        return t.passDictation;
-      case "model":
-        return t.passModel;
-      case "freeToo":
-        return t.passFree;
     }
   };
-  const plusBenefits = passBenefits(limits, { model: passModelConfigured(env) }).map((benefit) =>
-    benefit.id === "questions" ? fill(p.questions, { n: number.format(benefit.n) }) : benefit.id === "noLimit" ? p.noLimit : words(benefit),
-  );
-  const maxWords = (benefit: MaxBenefit): string => {
+  // Plus and Max: one shape, every number from the tier's effective caps (`plan-cards.ts`).
+  const paidWords = (tier: "plus" | "max", benefit: PaidBenefit): string => {
     const line = (() => {
       switch (benefit.id) {
         case "questions":
-          return fill(m.questions, { n: number.format(benefit.n) });
+          return fill(t.freeQuestions, { n: number.format(benefit.n) });
         case "noLimit":
-          return m.noLimit;
-        case "more":
-          return m.more;
+          return t.freeNoLimit;
+        case "voice":
+          return fill(t.paidVoice, { n: number.format(benefit.minutes) });
+        case "dictation":
+          return fill(t.paidDictation, { n: number.format(benefit.n) });
+        case "review":
+          return benefit.days === 7 ? t.paidReviewWeekly : fill(t.paidReview, { n: number.format(benefit.days) });
         case "model":
-          return m.model;
-        case "weekly":
-          return m.weekly;
+          return tier === "max" ? m.model : t.passModel;
         case "recordings":
           return m.recordings;
-        case "plusAll":
-          return m.plusAll;
+        case "below":
+          return tier === "max" ? m.plusAll : t.passFree;
       }
     })();
-    return benefit.soon ? fill(m.soon, { line }) : line;
+    return "soon" in benefit && benefit.soon ? fill(m.soon, { line }) : line;
   };
-  const maxList = maxBenefits(limits, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST }).map(maxWords);
+  const plusBenefits = paidBenefits("plus", process.env, { model: passModelConfigured(env) }).map((b) => paidWords("plus", b));
+  const maxList = paidBenefits("max", process.env, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST }).map((b) => paidWords("max", b));
 
   const planPath = href(locale, "plans");
   const methods = signInMethods(process.env, mailConfigured());

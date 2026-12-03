@@ -17,16 +17,14 @@ import { PASS_CHAT_MULTIPLIER } from "./payments.ts";
  *                                   count off for free users.
  *                                   (Old name, still read: HEIDI_FREE_TURNS_PER_DAY.)
  *   HEIDI_CAP_PASS_DAILY            the same for somebody holding a pass.
- *                                   Default 60: a pass holder is answered on
- *                                   their own route (`HEIDI_PASS_CHAIN`),
- *                                   which is meant to become paid, so the
- *                                   default is what that route can carry, not
- *                                   what the free pool allows. While the pass
- *                                   route is still the free chain, set 300
- *                                   (three times the free 100, what a pass
- *                                   used to mean). `0` switches it off.
- *                                   Not set but HEIDI_FREE_TURNS_PER_DAY is:
- *                                   that value times `PASS_CHAT_MULTIPLIER`.
+ *                                   Default: the free number times
+ *                                   `PASS_CHAT_MULTIPLIER` (300 with the
+ *                                   default 100), because the pass route
+ *                                   is still the free chain until
+ *                                   `HEIDI_PASS_MODELS` is set; lower it to
+ *                                   what a paid route can carry then. Never
+ *                                   below the free number (`caps`). `0`
+ *                                   switches the count off.
  *   HEIDI_CAP_PASS_VOICE_SECONDS    seconds of server voice (Gemini TTS) per
  *                                   30-day block of a pass. Default 1200.
  *                                   Only NEW audio counts: a line served from
@@ -59,7 +57,6 @@ type Env = Record<string, string | undefined>;
 
 export const CAP_DEFAULTS = {
   freeDaily: 100,
-  passDaily: 60,
   passVoiceSeconds: 1200,
   passDictation: 200,
   freeDictationDaily: 10,
@@ -92,22 +89,43 @@ export type Caps = {
 /** Max against Plus, for every number Max has not been given one of its own. */
 export const MAX_MULTIPLIER = 3;
 
+/** The days in one pass block (`passBlock`): what the voice and dictation allowances are per. */
+const BLOCK_DAYS = 30;
+
+/**
+ * A daily count where 0 means "no count": never fewer than the tier below.
+ * Below has no count, so this has none; this has none, so it keeps none.
+ */
+function dailyAtLeast(own: number, below: number): number {
+  if (below === 0 || own === 0) return 0;
+  return Math.max(own, below);
+}
+
+/**
+ * THE NUMBERS EACH TIER GETS, AND ONLY EVER MORE AS SOMEBODY PAYS MORE:
+ * every paid allowance is at least the one of the tier below it, whatever
+ * the environment says (a Plus buyer was once given 60 questions a day
+ * against free's 100). Every reader of a cap reads it from here.
+ */
 export function caps(env: Env = process.env): Caps {
   const legacy = whole(env.HEIDI_FREE_TURNS_PER_DAY);
   const freeDaily = whole(env.HEIDI_CAP_FREE_DAILY) ?? legacy ?? CAP_DEFAULTS.freeDaily;
-  const passDaily =
-    whole(env.HEIDI_CAP_PASS_DAILY) ?? (legacy !== null ? legacy * PASS_CHAT_MULTIPLIER : CAP_DEFAULTS.passDaily);
+  // Unset: three times free (what a pass has always meant), while the pass route is still the free chain.
+  const passDaily = dailyAtLeast(whole(env.HEIDI_CAP_PASS_DAILY) ?? freeDaily * PASS_CHAT_MULTIPLIER, freeDaily);
   const passVoiceSeconds = whole(env.HEIDI_CAP_PASS_VOICE_SECONDS) ?? CAP_DEFAULTS.passVoiceSeconds;
-  const passDictation = whole(env.HEIDI_CAP_PASS_DICTATION) ?? CAP_DEFAULTS.passDictation;
+  const freeDictationDaily = whole(env.HEIDI_CAP_FREE_DICTATION_DAILY) ?? CAP_DEFAULTS.freeDictationDaily;
+  const ownDictation = whole(env.HEIDI_CAP_PASS_DICTATION) ?? CAP_DEFAULTS.passDictation;
+  // Free counts dictation a day, Plus per 30-day block: never fewer than free gets in the same 30 days.
+  const passDictation = Math.max(ownDictation, freeDictationDaily * BLOCK_DAYS);
   return {
     freeDaily,
     passDaily,
     passVoiceSeconds,
     passDictation,
-    freeDictationDaily: whole(env.HEIDI_CAP_FREE_DICTATION_DAILY) ?? CAP_DEFAULTS.freeDictationDaily,
-    maxDaily: whole(env.HEIDI_CAP_MAX_DAILY) ?? passDaily * MAX_MULTIPLIER,
-    maxVoiceSeconds: whole(env.HEIDI_CAP_MAX_VOICE_SECONDS) ?? passVoiceSeconds * MAX_MULTIPLIER,
-    maxDictation: whole(env.HEIDI_CAP_MAX_DICTATION) ?? passDictation * MAX_MULTIPLIER,
+    freeDictationDaily,
+    maxDaily: dailyAtLeast(whole(env.HEIDI_CAP_MAX_DAILY) ?? passDaily * MAX_MULTIPLIER, passDaily),
+    maxVoiceSeconds: Math.max(whole(env.HEIDI_CAP_MAX_VOICE_SECONDS) ?? passVoiceSeconds * MAX_MULTIPLIER, passVoiceSeconds),
+    maxDictation: Math.max(whole(env.HEIDI_CAP_MAX_DICTATION) ?? ownDictation * MAX_MULTIPLIER, passDictation),
   };
 }
 
@@ -138,7 +156,7 @@ export function capsFor(tier: "free" | "plus" | "max", env: Env = process.env): 
 }
 
 /** The length of one pass block: what the voice and dictation allowances are per. */
-export const PASS_BLOCK_MS = 30 * 24 * 60 * 60_000;
+export const PASS_BLOCK_MS = BLOCK_DAYS * 24 * 60 * 60_000;
 
 /**
  * The block of the pass that `now` falls in, named by the moment it ends, or

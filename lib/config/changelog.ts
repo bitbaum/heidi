@@ -47,7 +47,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Auf «Pläne» steht jetzt ein zweites Abo, Heidi Max, mit monatlich und jährlich wie bei Plus. Wechseln zwischen Plus und Max geht über «Abo verwalten».",
       items: [
-        "Max gibt rund dreimal so viele Fragen am Tag, dreimal so viel vorgelesene Zeit und Diktat wie Plus.",
+        "Die Karten von Plus und Max nennen jetzt ihre Mengen: Fragen pro Tag, Minuten mit Heidis eigener Stimme, Diktate und wie oft der Rückblick kommt. Max gibt rund dreimal so viel wie Plus.",
+        "Ein Fehler ist behoben: Plus hatte 60 Fragen am Tag, weniger als gratis (100). Wer mehr bezahlt, bekommt jetzt nie weniger; Plus hat 300.",
         "Der Rückblick kommt mit Max jede Woche, sonst alle 30 Tage.",
         "Ein stärkeres Modell und Aufnahmen von Leuten, die mit Züridütsch aufgewachsen sind, stehen als «bald» da: Es gibt sie noch nicht, und die Seite sagt das.",
         "Ist die Zahlung noch nicht eingeschaltet, sagt der Knopf das, statt zu Stripe zu führen; mit einem Testschlüssel steht «Testmodus» auf der Seite.",
@@ -1197,7 +1198,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "«Plans» now has a second subscription, Heidi Max, monthly or yearly like Plus. Switching between Plus and Max is done in «Manage subscription».",
       items: [
-        "Max gives about three times the questions a day, read-aloud time and dictation of Plus.",
+        "The Plus and Max cards now name their amounts: questions a day, minutes of Heidi's own voice, dictations and how often the review comes. Max gives about three times what Plus gives.",
+        "A fault is fixed: Plus had 60 questions a day, fewer than free (100). Paying more now never gives less; Plus has 300.",
         "With Max the review comes every week; otherwise every 30 days.",
         "A stronger model and recordings by people who grew up with Zurich German are marked «soon»: they do not exist yet, and the page says so.",
         "While payment is not switched on, the button says so instead of leading to Stripe; with a test key the page says «Test mode».",
