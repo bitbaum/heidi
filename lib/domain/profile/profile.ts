@@ -31,6 +31,8 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  *   setup    whether the setup was finished or skipped, and when
  *   step     where an unfinished setup stands, so it resumes there
  *   offered  that the setup was opened by itself once, so it is not again
+ *   asked    which of the two end-of-sitting questions were shown already
+ *            (`sittingAsk`), so each is shown once
  *   review   the last «Rückblick» the learner asked for and when
  *            (`lib/domain/coach/review.ts`): the next one is a week later,
  *            and kept here it is a week later on every device of an account
@@ -66,6 +68,8 @@ export type ProfileRecord = {
   step?: StepId;
   offered?: string;
   review?: ReviewRecord;
+  /** When each question asked at the end of a sitting was shown (`sittingAsk`): each is shown once. */
+  asked?: Partial<Record<SittingAsk, string>>;
   /** When the record last changed, ISO 8601: what lets a newer one from another device be told from an older. */
   at: string;
 };
@@ -108,7 +112,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, setup, step, offered, review, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, setup, step, offered, review, asked, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
@@ -120,6 +124,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
     ...(decodeReview(review) ? { review: decodeReview(review) } : {}),
+    ...(decodeAsked(asked) ? { asked: decodeAsked(asked) } : {}),
     at,
   };
 }
@@ -186,6 +191,43 @@ export function withReview(record: ProfileRecord | null, review: ReviewRecord): 
 
 export function withOffered(record: ProfileRecord | null, now: Date = new Date()): ProfileRecord {
   return { ...record, offered: stamp(now), at: record?.at ?? stamp(now) };
+}
+
+/**
+ * THE TWO QUESTIONS ASKED WHEN THEY MATTER, not up front.
+ *
+ * How many days a week, and whether to be reminded, change nothing about a
+ * first sitting, so the setup stopped asking them (see `STEP_ORDER`). They
+ * matter at the END of a sitting, when "when do I come back?" is the open
+ * question. So each is offered there as one quiet line, ONCE, and can be
+ * closed unanswered; after that it is a row of the profile like any other.
+ *
+ *   never during the first finished sitting: that one opens the setup
+ *   one line per sitting, the weekly goal before the reminder
+ *   the reminder only for an account that can be mailed and has it off
+ *
+ * A rule, no model: it reads the record and what the caller knows.
+ */
+export const SITTING_ASKS = ["rhythm", "reminders"] as const;
+export type SittingAsk = (typeof SITTING_ASKS)[number];
+
+export function sittingAsk(record: ProfileRecord | null, can: { reminders: boolean }): SittingAsk | null {
+  if (setupDue(record)) return null;
+  if (!record?.asked?.rhythm) return "rhythm";
+  if (can.reminders && !record.asked.reminders) return "reminders";
+  return null;
+}
+
+/** The line was shown: it is not shown a second time, answered or not. */
+export function withAsked(record: ProfileRecord | null, ask: SittingAsk, now: Date = new Date()): ProfileRecord {
+  return { ...record, asked: { ...record?.asked, [ask]: stamp(now) }, at: record?.at ?? stamp(now) };
+}
+
+function decodeAsked(value: unknown): Partial<Record<SittingAsk, string>> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const from = value as Record<string, unknown>;
+  const asked = Object.fromEntries(SITTING_ASKS.filter((ask) => ISO(from[ask])).map((ask) => [ask, from[ask] as string]));
+  return Object.keys(asked).length > 0 ? asked : undefined;
 }
 
 /**

@@ -2198,6 +2198,20 @@ own, else none. The German-level row still decides whether German is shown
 beside it; choosing a language while that stands at «good» moves it to
 «some», so the choice shows at once and takes nothing away.
 
+**Built: every need gets its turn, and two questions wait for their moment.**
+A sitting on «Meine Situationen» drew from the chosen scenes as one flat set,
+so new questions followed the amount of material: with work and care work
+given, care (18 scenes) took 57 new questions to work's 32 over twelve
+sittings. The planner is now told which need a question serves
+(`lib/domain/practice/needs.ts`) and gives a new seat to the need seated
+least so far, among questions equally urgent and on the same level: 46 to 42
+in the same simulation. Even, not weighted; nothing knows that one need
+matters more. The two questions the setup stopped asking are asked where they
+matter (`sittingAsk`): at the end of a sitting, once each and closable, the
+weekly goal and then the email reminder, the latter only for an account that
+can be mailed. Not on the first finished sitting, which opens the setup. A
+rule over the stored record; no model.
+
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

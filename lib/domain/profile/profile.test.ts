@@ -303,3 +303,20 @@ test("the language meanings are shown in: a well-formed tag, and null goes back 
   assert.deepEqual(withExplain({ at }, "ru", new Date(at)), { explain: "ru", at });
   assert.deepEqual(withExplain({ at, explain: "ru" }, null, new Date(at)), { at });
 });
+
+test("the two end-of-sitting questions: never on the first sitting, one at a time, each once", async () => {
+  const { sittingAsk, withAsked, withOffered } = await import("./profile.ts");
+  const at = new Date("2026-12-03T10:00:00.000Z");
+  // The first finished sitting opens the setup; nothing else is asked then.
+  assert.equal(sittingAsk(null, { reminders: true }), null);
+  const met = withOffered(null, at);
+  assert.equal(sittingAsk(met, { reminders: true }), "rhythm", "the weekly goal first");
+  const afterGoal = withAsked(met, "rhythm", at);
+  assert.equal(sittingAsk(afterGoal, { reminders: true }), "reminders");
+  assert.equal(sittingAsk(afterGoal, { reminders: false }), null, "no reminder line without an account that can be mailed, or with reminders on");
+  const afterBoth = withAsked(afterGoal, "reminders", at);
+  assert.equal(sittingAsk(afterBoth, { reminders: true }), null, "shown once, answered or not");
+  // It survives storage, and a malformed value is dropped.
+  assert.deepEqual(decodeProfile(JSON.stringify(afterBoth))?.asked, afterBoth.asked);
+  assert.equal(decodeProfile(JSON.stringify({ at: at.toISOString(), asked: { rhythm: "yesterday", other: at.toISOString() } }))?.asked, undefined);
+});

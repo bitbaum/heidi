@@ -2020,6 +2020,8 @@ export const fr: Dictionary = {
     keptHere: "Ce que tu as répondu aujourd’hui n’est gardé que sur cet appareil. Avec un compte gratuit, tu le gardes, et Heidi peut t’écrire le soir où des questions sont à revoir.",
     keepProgress: "Garder ma progression",
     remindOffer: "Heidi peut t’écrire le soir où des questions sont à revoir.",
+    goalOffer: "Combien de jours par semaine veux-tu t’exercer ? Heidi le demande une fois, pour que la semaine te convienne. Tu peux le changer à tout moment dans ton profil.",
+    notNow: "Pas maintenant",
     remindMe: "Me le rappeler",
     againTitle: "À revoir",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */

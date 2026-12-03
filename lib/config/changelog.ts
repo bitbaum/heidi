@@ -56,6 +56,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     },
     {
       date: "2026-12-03",
+      tag: "improvement",
+      title: "Jeder deiner Gründe kommt dran, und zwei Fragen kommen erst, wenn sie zählen",
+      summary:
+        "Wer mehrere Gründe angegeben hat, bekommt neue Fragen aus allen: Ein Grund mit vielen Situationen verdrängt keinen mit wenigen mehr. Und nach einer Runde fragt Heidi einmal nach deinem Wochenziel und einmal nach der Erinnerung.",
+      items: [
+        "Gemessen über zwölf Runden mit «Arbeit» und «Pflege»: vorher 57 neue Fragen aus der Pflege und 32 aus der Arbeit, jetzt 46 und 42.",
+        "Am Ende einer Runde steht einmal die Frage, an wie vielen Tagen pro Woche du üben möchtest. Mit «Jetzt nicht» ist sie weg; im Profil bleibt sie als Zeile.",
+        "Die Erinnerung per E-Mail wird nur noch einmal angeboten statt nach jeder Runde, und nur mit einem Konto, das eine E-Mail bekommen kann.",
+        "Das sind feste Regeln. Kein Sprachmodell wertet dafür etwas aus.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "platform",
       title: "Der Kurs ist gezählt: 4816 Fragen, 269 Wörter, 53 Situationen",
       summary:
@@ -1152,6 +1165,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Heidi's review proposes the sitting once you answered at least eight such questions and missed three in ten, ahead of single topics.",
         "All forms of one verb are practised from its word page, as before: «Practise just this word».",
         "Heidi's review no longer writes an ß.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Each of your reasons gets its turn, and two questions wait until they matter",
+      summary:
+        "If you gave several reasons, new questions come from all of them: a reason with many situations no longer crowds out one with few. And after a round, Heidi asks once about your weekly goal and once about a reminder.",
+      items: [
+        "Measured over twelve rounds with «work» and «care work»: before, 57 new questions from care and 32 from work; now 46 and 42.",
+        "At the end of a round there is, once, the question of how many days a week you want to practise. «Not now» closes it; it stays a row in your profile.",
+        "The email reminder is offered once instead of after every round, and only with an account that can receive mail.",
+        "These are fixed rules. No language model analyses anything for them.",
       ],
     },
     {

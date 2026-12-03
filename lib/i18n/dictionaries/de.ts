@@ -2193,6 +2193,8 @@ export const de = {
     keptHere: "Was du heute beantwortet hast, ist nur auf diesem Gerät gespeichert. Mit einem kostenlosen Konto bleibt es dir, und Heidi kann dir am Abend schreiben, an dem Fragen fällig sind.",
     keepProgress: "Fortschritt behalten",
     remindOffer: "Heidi kann dir am Abend eine E-Mail schreiben, an dem Fragen fällig sind.",
+    goalOffer: "An wie vielen Tagen pro Woche möchtest du üben? Heidi fragt das einmal, damit die Woche zu dir passt. Im Profil änderst du es jederzeit.",
+    notNow: "Jetzt nicht",
     remindMe: "Erinnere mich",
     againTitle: "Nochmals anschauen",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */

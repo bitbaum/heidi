@@ -2040,6 +2040,8 @@ export const gsw: Dictionary = {
     keptHere: "Was du hüt beantwortet häsch, isch nur uf dem Gerät gspeicheret. Mit eme gratis Konto bliibt s dir, und Heidi chan dir am Abig schriibe, wo Frage fällig sind.",
     keepProgress: "Fortschritt bhalte",
     remindOffer: "Heidi chan dir am Abig es Mail schriibe, wo Frage fällig sind.",
+    goalOffer: "A wie vilne Täg pro Wuche wotsch du üebe? D Heidi fröögt das eimal, demit d Wuche zu dir passt. Im Profil chasch es jederziit ändere.",
+    notNow: "Jetzt nöd",
     remindMe: "Erinner mich",
     againTitle: "Nomal aaluege",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */

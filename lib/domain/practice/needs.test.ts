@@ -85,8 +85,8 @@ test("with every question in one need, or in none, the plan is exactly the plan 
   const { scenes } = unevenPair();
   const items = sittingPool(scenesScope(scenes));
   const flat = planSession({ items, saved: [], now: START, random: seeded(7) });
-  for (const of of [() => "same", () => undefined]) {
-    const one = planSession({ items, saved: [], now: START, random: seeded(7), needOf: of });
+  for (const need of [() => "same", () => undefined]) {
+    const one = planSession({ items, saved: [], now: START, random: seeded(7), needOf: need });
     assert.deepEqual(one.items.map((item) => item.id), flat.items.map((item) => item.id));
   }
 });

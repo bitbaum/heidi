@@ -20,6 +20,7 @@ import { setWeekGoal } from "@/lib/browser/streak-store";
 import { syncSettingStore } from "../sync/sync-stores";
 import { bridgeLevelStore } from "../shared/use-meaning";
 import { InterestTiles } from "./interest-tiles";
+import { WeekGoalChoice } from "./week-goal-choice";
 import { profileStore } from "./profile-store";
 import { useReminders, type ProfileKit } from "./use-profile";
 
@@ -159,22 +160,16 @@ export function ProfileQuestion({
       return (
         <div>
           {head(t.rhythm.question, t.rhythm.help)}
-          <div role="group" aria-label={t.rhythm.question} className="mt-5 grid grid-cols-4 gap-2">
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={profile.weekGoal === n}
-                aria-label={plural(kit.streakT.goalDays, n, kit.locale)}
-                onClick={() => {
-                  setWeekGoal(n);
-                  onAnswered?.();
-                }}
-                className="choice flex min-h-14 min-w-0 items-center justify-center font-heading text-xl font-semibold tracking-display"
-              >
-                {n}
-              </button>
-            ))}
+          <div className="mt-5">
+            <WeekGoalChoice
+              label={t.rhythm.question}
+              chosen={profile.weekGoal}
+              dayLabel={(n) => plural(kit.streakT.goalDays, n, kit.locale)}
+              onChoose={(n) => {
+                setWeekGoal(n);
+                onAnswered?.();
+              }}
+            />
           </div>
           <p aria-live="polite" className="mb-0 mt-3 text-sm text-fg-secondary">
             {plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)}

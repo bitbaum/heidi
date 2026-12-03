@@ -2036,6 +2036,8 @@ export const rm: Dictionary = {
     keptHere: "Quai che ti has respundì oz è memorisà mo sin quest apparat. Cun in conto gratuit resti quai tes, e Heidi po ta scriver la saira che dumondas èn da repeter.",
     keepProgress: "Tegnair mes progress",
     remindOffer: "Heidi po ta scriver ina e-mail la saira che dumondas èn da repeter.",
+    goalOffer: "Quants dis l’emna vuls ti exercitar? Heidi dumonda quai ina giada, per che l’emna constettia per tai. En il profil pos ti midar quai da tut temp.",
+    notNow: "Betg ussa",
     remindMe: "Ma regorda",
     againTitle: "Da vesair anc ina giada",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */

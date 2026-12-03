@@ -2017,6 +2017,8 @@ export const en: Dictionary = {
     keptHere: "What you answered today is kept on this device only. With a free account it stays yours, and Heidi can email you on the evening questions are due.",
     keepProgress: "Keep my progress",
     remindOffer: "Heidi can email you on the evening questions are due.",
+    goalOffer: "On how many days a week would you like to practise? Heidi asks this once, so that the week fits you. You can change it in your profile at any time.",
+    notNow: "Not now",
     remindMe: "Remind me",
     againTitle: "Worth another look",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
