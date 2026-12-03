@@ -604,6 +604,18 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: true,
     recipients: [],
   },
+  /**
+   * A line said aloud by a native speaker and sent (`line_recordings`): the
+   * voice itself, under the same random id. Played to learners only once a
+   * person has approved it; the sender deletes it from the page it was sent on.
+   */
+  {
+    id: "lineRecordings",
+    place: "server",
+    where: "line_recordings · /api/review/recording",
+    leavesDevice: true,
+    recipients: [],
+  },
   /** That random id, and which lines this browser has already answered. */
   {
     id: "reviewReader",

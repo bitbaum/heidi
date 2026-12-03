@@ -1,7 +1,7 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
 import { createManagerTables } from "@bitbaum/accountkit/auth/schema";
-import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
 /**
@@ -944,6 +944,49 @@ export const lineReviews = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
+);
+
+/** Raw bytes. Drizzle has no built-in column for them. */
+const bytea = customType<{ data: Uint8Array }>({ dataType: () => "bytea" });
+
+/**
+ * A native speaker saying one line of a situation (`lib/domain/review/recordings.ts`
+ * for why, for what consent means here, and for why the bytes are in the row).
+ *
+ * The same `reader` as `line_reviews`: a random id from the browser, no
+ * account, no name. One row per reader and line; saying it again replaces the
+ * take and puts it back to `new`. `status` is `new` until a person in the back
+ * office has listened: only `approved` rows are ever served to learners.
+ * `shown` is the line as it was said, so a recording of a wording corrected
+ * since is not offered under the new one.
+ */
+export const lineRecordings = pgTable(
+  "line_recordings",
+  {
+    id: uuid("id").primaryKey(),
+    reader: text("reader").notNull(),
+    scene: text("scene").notNull(),
+    line: integer("line").notNull(),
+    shown: text("shown").notNull(),
+    mime: text("mime").notNull(),
+    bytes: integer("bytes").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    audio: bytea("audio").notNull(),
+    origin: text("origin"),
+    via: text("via"),
+    /** `new` | `approved` | `rejected`. */
+    status: text("status").notNull().default("new"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** The actor id of whoever listened and decided. */
+    decidedBy: text("decided_by"),
+    /** When the reader agreed that learners may hear it: the moment they sent it. */
+    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("line_recordings_reader_line_idx").on(t.reader, t.scene, t.line),
+    index("line_recordings_scene_idx").on(t.scene, t.status),
+  ],
 );
 
 /**

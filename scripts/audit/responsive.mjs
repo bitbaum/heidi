@@ -90,7 +90,7 @@ const PATHS = [
   // `evening-unrest` is the scene whose rows carry a grammar link under both
   // halves — the three-deep stack that has nothing to shrink if the grid track
   // is left at `auto`.
-  "/situations", "/situations/handover", "/situations/evening-unrest", "/languages",
+  "/situations", "/culture", "/situations/at-work/lines", "/situations/review", "/situations/handover", "/situations/evening-unrest", "/languages",
   // Two of the scenes added on 2026-11-26, one per domain: the longest
   // German line of the new care scenes (`at-the-door`) and the longest
   // everyday title in Russian (`asking-the-way`).

@@ -54,6 +54,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Eine Seite für das, was hier üblich ist",
+      summary:
+        "Was mit einem Satz gemeint ist, wie man etwas sagt, ohne anzuecken, und welche Wörter verraten, woher jemand kommt: Das stand verstreut. Jetzt hat es eine Seite im Menü, gleich nach den Situationen.",
+      items: [
+        "«Gepflogenheiten» im Menü unter dem Lernstoff führt auf die Seite «Was hier üblich ist».",
+        "Jede Gepflogenheit steht mit ihrer Quelle da und mit den Sätzen, an denen du sie übst.",
+        "Sechs Situationen, in denen nicht die Wörter schwer sind: das höfliche Nein, der Bünzli, die Waschküche, die Nachbarn, der Apéro, der Small Talk.",
+        "Drei Wörter, die nicht überall gleich heissen, abgelesen im Sprachatlas für sieben Mundarten.",
+        "Die Seite ist absichtlich klein: Über Gepflogenheiten steht dort nur, was sich belegen lässt.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Heidi Max neben Heidi Plus",
       summary:
         "Auf «Pläne» steht jetzt ein zweites Abo, Heidi Max, mit monatlich und jährlich wie bei Plus. Wechseln zwischen Plus und Max geht über «Abo verwalten».",
@@ -119,6 +133,35 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "«Was du kannst» (/progress): eine Karte deiner Themen, was sitzt, was fehlt, und was du noch nicht angefangen hast, mit «Üben» und «Bis es sitzt» direkt daneben.",
         "Zusammen spielen: einen Freund mit einem Link herausfordern, oder eine Live-Runde mit Code, Zeit und Rangliste.",
         "Die Situationen fragen jetzt in derselben Form wie das Üben.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Wer Zürichdeutsch spricht, kann die Sätze jetzt auch sagen",
+      summary:
+        "Bisher konnte man einen Satz gegenlesen: stimmt, stimmt nicht. Jetzt kann man ihn auf derselben Seite auch aufnehmen, vom Handy aus, ohne Konto und ohne Termin. So bekommen die Sätze echte Stimmen.",
+      items: [
+        "Nach «So sagt man das» erscheint beim Satz «Magst du den Satz einmal sagen?»: aufnehmen, anhören, senden.",
+        "Vor dem Senden verlässt nichts das Gerät. Neben dem Knopf steht, was das Senden erlaubt: dass Heidi die Aufnahme Lernenden vorspielt.",
+        "Jede Aufnahme hört zuerst ein Mensch bei Heidi an. Erst nach der Freigabe hören Lernende sie.",
+        "Wer eine Aufnahme gesendet hat, nimmt sie auf derselben Seite wieder zurück; dann ist sie gelöscht.",
+        "Freigegebene Stimmen stehen in der Satzliste der Situation als «Anhören», ein Knopf pro Person.",
+        "Eine Computerstimme gibt es für Zürichdeutsch weiterhin nicht: Wo niemand den Satz gesagt hat, steht kein Knopf.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Was ein Satz hier bedeutet, über die Wörter hinaus",
+      summary:
+        "«Chasch das bis morn aaluege?» heisst wörtlich nur: Kannst du das bis morgen anschauen? Von der Person, die die Arbeit verteilt, ist es der Auftrag. Solche Gepflogenheiten stehen jetzt beim Satz, jede mit ihrer Quelle.",
+      items: [
+        "In einer Situation erscheint der Hinweis «Was hier üblich ist», nachdem du die Frage zum Satz beantwortet hast, nicht davor.",
+        "Beim Bestellen in der Bäckerei und im Restaurant steht er über dem Satz, den du selbst baust: «Ich hett gärn …», nicht «Ich krieg …».",
+        "In der Satzliste jeder Situation steht er unter dem Satz, mit Link zu den Quellen.",
+        "Zum Start sind es zwei Gepflogenheiten auf vier Sätzen. Mehr kommt nur mit einer Quelle oder mit einer Person aus Zürich, die dafür einsteht.",
+        "Dass «mer luegt dänn» meist ein Nein ist, bleibt in der Situation «Wenn Nein nicht Nein heisst» und hat hier noch keinen Eintrag: Wir haben dafür keine Quelle gefunden, die es für Absagen sagt.",
       ],
     },
     {
@@ -1223,6 +1266,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "A page for what is usual here",
+      summary:
+        "What a line means, how to put something without giving offence, and which words give away where somebody is from: that was scattered. Now it has a page in the menu, right after the situations.",
+      items: [
+        "«Customs» in the menu, under the material, opens the page «What is usual here».",
+        "Each habit stands with its source and with the lines you practise it on.",
+        "Six situations where the words are not the hard part: the polite no, the Bünzli, the laundry room, the neighbours, the apéro, small talk.",
+        "Three words that are not called the same everywhere, read in the language atlas for seven dialects.",
+        "The page is small on purpose: about habits it says only what can be sourced.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Heidi Max next to Heidi Plus",
       summary:
         "«Plans» now has a second subscription, Heidi Max, monthly or yearly like Plus. Switching between Plus and Max is done in «Manage subscription».",
@@ -1288,6 +1345,35 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "«What you know» (/progress): a map of your topics, what sticks, what is missing and what you have not started, with «Practise» and «Nail it» beside each.",
         "Play together: challenge a friend with a link, or run a live round with a code, a timer and a leaderboard.",
         "Situations now ask in the same shape as practice.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Speakers of Zurich German can now say the lines too",
+      summary:
+        "Until now a line could be checked: right, not right. Now it can also be recorded on the same page, from a phone, with no account and no appointment. That is how the lines get real voices.",
+      items: [
+        "After «That is how we say it» the line offers «Would you say the line once?»: record, listen, send.",
+        "Nothing leaves the device before sending. Beside the button it says what sending allows: that Heidi plays the recording to learners.",
+        "A person at Heidi listens to every recording first. Learners hear it only once it is approved.",
+        "Whoever sent a recording takes it back on the same page; then it is deleted.",
+        "Approved voices appear in the situation's list of lines as «Listen», one button per person.",
+        "There is still no computer voice for Zurich German: where nobody has said the line, there is no button.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "What a line means here, beyond its words",
+      summary:
+        "«Chasch das bis morn aaluege?» says only: can you look at this by tomorrow? From the person who hands out the work, it is the assignment. Habits like this now stand with the line, each with its source.",
+      items: [
+        "In a situation the note «What is usual here» appears after you answered the question about the line, not before.",
+        "When ordering at the bakery and the restaurant it stands above the line you build yourself: «Ich hett gärn …», not «Ich krieg …».",
+        "In every situation's list of lines it stands under the line, with links to its sources.",
+        "It starts with two habits on four lines. More arrive only with a source, or with a person from Zurich who vouches for it.",
+        "That «mer luegt dänn» is usually a no stays in the situation «When no does not sound like no» and has no entry here yet: we found no source that says it of refusals.",
       ],
     },
     {

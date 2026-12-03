@@ -84,6 +84,29 @@ function walk(plan: RunPlan, outcomeOf: (step: RunStep, i: number) => RunOutcome
 
 const allRight = (step: RunStep): RunOutcome => (ledgerItem(step) ? "right" : "done");
 
+describe("conventions in a run", () => {
+  test("a heard line's convention is in its reveal, a said line's is on its build step, and nowhere else", () => {
+    let revealed = 0;
+    let built = 0;
+    for (const scene of RUN_SCENES) {
+      for (const plan of partPlans(scene)) {
+        for (const step of plan.steps) {
+          if (step.kind === "follow") {
+            assert.equal(step.reveal.convention, scene.lines[step.line]!.convention, `${scene.id}:${step.line}`);
+            if (step.reveal.convention) revealed += 1;
+          } else if (step.kind === "build") {
+            assert.equal(step.convention, scene.lines[step.line]!.convention, `${scene.id}:${step.line}`);
+            if (step.convention) built += 1;
+          }
+        }
+      }
+    }
+    // The pack has both kinds today; a run that dropped them would pass the loop above with nothing in it.
+    assert.ok(revealed > 0, "no heard line of any run showed a convention");
+    assert.ok(built > 0, "no built line of any run showed a convention");
+  });
+});
+
 describe("the guided run of one situation", () => {
   for (const scene of RUN_SCENES) {
     test(`${scene.id}: each part follows in the order it is said, then your turn, then the replay of that part`, () => {

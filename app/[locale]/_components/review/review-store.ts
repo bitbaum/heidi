@@ -18,6 +18,8 @@ export type ReviewState = {
   via?: string;
   /** `<scene>:<line>` → what they said. */
   verdicts: Record<string, Verdict>;
+  /** `<scene>:<line>` of every line they recorded and sent, so the page can offer to take it back. */
+  recorded?: string[];
 };
 
 const store = createBrowserStore<ReviewState>("heidi.review.reader.v1", (raw) => {
@@ -30,7 +32,14 @@ const store = createBrowserStore<ReviewState>("heidi.review.reader.v1", (raw) =>
       if ((VERDICTS as readonly string[]).includes(value as string)) verdicts[key] = value as Verdict;
     }
     const via = readVia(parsed?.via);
-    return { id, origin: typeof parsed?.origin === "string" ? parsed.origin.slice(0, MAX_ORIGIN) : "", ...(via ? { via } : {}), verdicts };
+    const recorded = Array.isArray(parsed?.recorded) ? parsed.recorded.filter((key): key is string => typeof key === "string").slice(0, 2000) : [];
+    return {
+      id,
+      origin: typeof parsed?.origin === "string" ? parsed.origin.slice(0, MAX_ORIGIN) : "",
+      ...(via ? { via } : {}),
+      verdicts,
+      ...(recorded.length > 0 ? { recorded } : {}),
+    };
   } catch {
     return null;
   }
@@ -69,6 +78,14 @@ export function setOrigin(origin: string): void {
 export function noteVerdict(scene: string, line: number, verdict: Verdict): void {
   const state = readerState();
   store.write({ ...state, verdicts: { ...state.verdicts, [`${scene}:${line}`]: verdict } });
+}
+
+/** A line this reader recorded and sent, or took back. */
+export function noteRecorded(scene: string, line: number, sent: boolean): void {
+  const state = readerState();
+  const key = `${scene}:${line}`;
+  const others = (state.recorded ?? []).filter((k) => k !== key);
+  store.write({ ...state, recorded: sent ? [...others, key] : others });
 }
 
 /** Null until the browser has been read, and for a reader who has answered nothing yet. */

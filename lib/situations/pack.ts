@@ -142,6 +142,14 @@ export type Phrase = {
    */
   answers?: number;
   /**
+   * What the line DOES beyond what its words say, as an id from
+   * `conventions.ts` — never prose here. Only a convention of the line's own
+   * direction, and only where a source says it of this kind of moment: the
+   * contract suite refuses an unknown id and a `hear` convention on a `say`
+   * line. Most lines have none, and that is the honest answer for them.
+   */
+  convention?: string;
+  /**
    * Whether a speaker of the variety has read THIS line.
    *
    * Absent means "as the pack": `Provenance.nativeReviewed`, which is false
