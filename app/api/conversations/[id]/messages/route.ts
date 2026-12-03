@@ -62,7 +62,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Could not read that request." }, { status: 400 });
   }
 
-  const { text, byok, images, locale: asked, intent, prefer } = (body ?? {}) as {
+  const { text, byok, images, locale: asked, intent, prefer, learner } = (body ?? {}) as {
+    learner?: unknown;
     intent?: unknown;
     prefer?: unknown;
     text?: unknown;
@@ -134,6 +135,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       // Translate or talk, and the reader's model pick; checked in respond.
       intent,
       prefer,
+      learner,
       signal: request.signal,
     });
 

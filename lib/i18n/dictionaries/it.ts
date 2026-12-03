@@ -400,6 +400,7 @@ export const it: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Sembra «{scene}». Aggiungerla alle tue situazioni?", add: "Aggiungi", added: "«{scene}» ora fa parte delle tue situazioni." },
     moves: {
       title: "E adesso?",
       reply: { label: "Scrivere una risposta", say: "Come rispondo a questo?" },
@@ -763,6 +764,7 @@ export const it: Dictionary = {
       speakingSuggestion: "solo la frase che hai confermato",
       writtenText: "il tema scelto e le sue parole del corso, o il titolo di SRF; il testo non viene salvato, si conta solo se ha passato il controllo",
       pathReview: "solo numeri, e solo quando chiedi un bilancio, al massimo una volta alla settimana: quante volte ogni tema di grammatica e ogni situazione è stato chiesto e sbagliato, quanto è da ripassare e la difficoltà; con un account teniamo solo il conteggio che questa settimana è stato fatto un bilancio",
+      chatProfile: "solo se lo attivi nel profilo: con un messaggio della chat, perché stai imparando, le situazioni scelte e quanto è buono il tuo tedesco vanno al modello linguistico; da noi non ne resta salvato nulla",
       account: "solo l\u2019identificativo — nessun nome e nessun indirizzo",
       language: "solo la lingua, nient\u2019altro",
       channelFollows: "l’identificativo del canale e quando l’hai seguito; nulla su ciò che hai guardato",
@@ -819,6 +821,7 @@ export const it: Dictionary = {
       speakingSuggestion: "Frase inviata per il controllo",
       writtenText: "Testo che Heidi scrive su richiesta",
       pathReview: "Il bilancio di Heidi",
+      chatProfile: "Il tuo profilo nella chat",
       account: "Account",
       groups: "Gruppi di studio",
       feedback: "Finestra di riscontro",
@@ -1657,6 +1660,7 @@ export const it: Dictionary = {
       reason: "Per cosa",
       bridge: "Il tuo tedesco",
       explain: "Significati in",
+      chat: "Nella chat",
       known: "Altre lingue",
       rhythm: "Ritmo",
       reminders: "Promemoria",
@@ -1665,6 +1669,14 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+    },
+    chat: {
+      question: "Heidi deve conoscere il tuo profilo nella chat?",
+      help: "Perché le risposte siano adatte a te: con «Sì», alcune righe del tuo profilo accompagnano ogni messaggio al modello linguistico che risponde: perché stai imparando, le tue situazioni e quanto è buono il tuo tedesco. Nient’altro, e niente della tua cronologia di esercizi. Con «No», la chat non sa nulla di te.",
+      on: "Conosce il tuo profilo",
+      off: "Non ti conosce",
+      yes: "Sì, adatta le risposte a me",
+      no: "No",
     },
     explain: {
       question: "In quale lingua Heidi deve mostrare i significati?",

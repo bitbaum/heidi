@@ -423,6 +423,7 @@ export const gsw: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Das tönt nach «{scene}». Zu dine Situatione dezuetue?", add: "Dezuetue", added: "«{scene}» ghört jetzt zu dine Situatione." },
     moves: {
       title: "Und jetz?",
       reply: { label: "Antwort schriibe", say: "Wie antworte ich da druf?" },
@@ -850,6 +851,7 @@ export const gsw: Dictionary = {
       speakingSuggestion: "nu de Satz, wo du bestätigt häsch",
       writtenText: "s gwählte Thema und sini Wörter vom Kurs oder d Schlagziile vo SRF; de Täxt wird nöd gspeicheret, nur zellt, öb er d Prüefig bestande hät",
       pathReview: "nur Zahle, und nur wänn du en Rückblick verlangsch, höchschtens eimal pro Wuche: wie oft weles Grammatikthema und weli Situation gfröget und verfählt worde isch, wie vill fällig isch und d Schwierigkeit; mit Konto bliibt bi ois nur zellt, dass i dere Wuche en Rückblick gmacht worde isch",
+      chatProfile: "nur wänn du s im Profil iischaltisch: mit ere Chat-Nachricht gönd für was du lernsch, dini gwählte Situatione und wie guet dis Dütsch isch as Sprachmodäll; gspeicheret wird devo bi eus nüt",
       account: "nu d Kennig, kein Name und kei Adrässe",
       language: "nu d Sprach, susch nüüt",
       channelFollows: "d Kennig vom Kanal und wänn du gfolgt bisch; nüüt drüber, was du gluegt häsch",
@@ -906,6 +908,7 @@ export const gsw: Dictionary = {
       speakingSuggestion: "Satz zum Prüefe",
       writtenText: "Täxt, wo d Heidi uf Wunsch schriibt",
       pathReview: "Rückblick vo de Heidi",
+      chatProfile: "Dis Profil im Chat",
       account: "Konto",
       groups: "Lerngruppe",
       feedback: "Rückmälde-Fänschter",
@@ -1677,6 +1680,7 @@ export const gsw: Dictionary = {
       reason: "Für was",
       bridge: "Dis Dütsch",
       explain: "Bedüütige uf",
+      chat: "Im Chat",
       known: "Wiiteri Sprache",
       rhythm: "Rhythmus",
       reminders: "Erinnerige",
@@ -1685,6 +1689,14 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    chat: {
+      question: "Söll d Heidi im Chat dis Profil känne?",
+      help: "Demit d Antworte zu dir passed: Mit «Ja» gönd mit jedere Nachricht es paar Ziile us dim Profil as Sprachmodäll, wo antwortet: für was du lernsch, dini Situatione und wie guet dis Dütsch isch. Susch nüt, und nüt us dim Üebigsverlauf. Mit «Nei» weiss de Chat nüt über dich.",
+      on: "Kännt dis Profil",
+      off: "Kännt dich nöd",
+      yes: "Ja, Antworte uf mich zueschniide",
+      no: "Nei",
     },
     explain: {
       question: "I welere Sprach söll d Heidi Bedüütige zeige?",

@@ -167,6 +167,7 @@ describe("the profile is a view over the stores that already hold each answer", 
       bridge: null,
       ownLanguage: "ru",
       explain: null,
+      chat: false,
       startAt: null,
       followed: [],
       warmupDone: false,
@@ -319,4 +320,14 @@ test("the two end-of-sitting questions: never on the first sitting, one at a tim
   // It survives storage, and a malformed value is dropped.
   assert.deepEqual(decodeProfile(JSON.stringify(afterBoth))?.asked, afterBoth.asked);
   assert.equal(decodeProfile(JSON.stringify({ at: at.toISOString(), asked: { rhythm: "yesterday", other: at.toISOString() } }))?.asked, undefined);
+});
+
+test("the chat is told about the profile only after a stored yes", async () => {
+  const { withChat, profileOf } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at }))?.chat, undefined);
+  assert.equal(decodeProfile(JSON.stringify({ at, chat: "yes" }))?.chat, undefined, "anything but true is no");
+  assert.deepEqual(withChat({ at }, true, new Date(at)), { chat: true, at });
+  assert.deepEqual(withChat({ at, chat: true }, false, new Date(at)), { at }, "off is the same record as never asked");
+  assert.equal(typeof profileOf, "function");
 });

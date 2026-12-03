@@ -56,6 +56,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     },
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "Der Chat kann dein Profil kennen, wenn du das einschaltest",
+      summary:
+        "Mit der Profilzeile «Im Chat» gehen mit einer Nachricht ein paar Zeilen aus deinem Profil mit, damit die Antworten zu dir passen. Ausgeschaltet, wie am Anfang, weiss der Chat nichts über dich.",
+      items: [
+        "Mitgeschickt wird: wofür du lernst, deine gewählten Situationen und wie gut dein Deutsch ist. Nichts aus deinem Übungsverlauf, und gespeichert wird davon bei uns nichts.",
+        "Gehört eine eingefügte Nachricht klar zu einer Situation, die du nicht gewählt hast, fragt Heidi unter der Antwort: «Das klingt nach «Schule». Zu deinen Situationen hinzufügen?» Hinzugefügt wird nur mit deinem Tipp.",
+        "Dafür gibt es keinen zweiten Aufruf eines Sprachmodells: Der Vorschlag kommt in derselben Antwort, und er kann nur eine Situation aus dem Kurs nennen.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "improvement",
       title: "Jeder deiner Gründe kommt dran, und zwei Fragen kommen erst, wenn sie zählen",
       summary:
@@ -1165,6 +1177,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Heidi's review proposes the sitting once you answered at least eight such questions and missed three in ten, ahead of single topics.",
         "All forms of one verb are practised from its word page, as before: «Practise just this word».",
         "Heidi's review no longer writes an ß.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "The chat can know your profile, if you switch that on",
+      summary:
+        "With the profile row «In the chat», a few lines of your profile go with a message so that the answers fit you. Switched off, which is where it starts, the chat knows nothing about you.",
+      items: [
+        "What is sent: what you are learning for, the situations you chose and how good your German is. Nothing from your practice record, and we store none of it.",
+        "If a message you pasted clearly belongs to a situation you have not chosen, Heidi asks under the answer: «That sounds like «School». Add it to your situations?» It is added only on your tap.",
+        "There is no second call to a language model for this: the suggestion comes in the same answer, and it can only name a situation of the course.",
       ],
     },
     {

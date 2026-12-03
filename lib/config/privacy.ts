@@ -734,6 +734,20 @@ export const FLOWS: readonly Flow[] = [
     recipients: [...MODEL_VENDORS],
   },
   {
+    /**
+     * A few lines of the profile with a chat message
+     * (`lib/domain/chat/learner.ts`): the reasons for learning, the chosen
+     * situations and the German level, as ids. Sent only by a learner who
+     * switched «Im Chat» on in the profile (off until then), only with a
+     * message they send, and stored nowhere on the server.
+     */
+    id: "chatProfile",
+    place: "vendor",
+    where: "/api/chat",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
     id: "account",
     place: "server",
     where: "OrangeCat OIDC",

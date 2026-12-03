@@ -10,7 +10,7 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withExplain, withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { withChat, withExplain, withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -156,6 +156,28 @@ export function ProfileQuestion({
         </div>
       );
     }
+    case "chat":
+      return (
+        <div>
+          {head(t.chat.question, t.chat.help)}
+          <div role="group" aria-label={t.chat.question} className="mt-5 grid grid-cols-safe gap-2">
+            {([true, false] as const).map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                aria-pressed={profile.chat === on}
+                onClick={() => {
+                  profileStore.write(withChat(profileStore.read(), on));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span className={TITLE}>{on ? t.chat.yes : t.chat.no}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
     case "rhythm":
       return (
         <div>

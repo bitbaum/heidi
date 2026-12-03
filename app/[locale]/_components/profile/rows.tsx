@@ -30,6 +30,7 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     ...(kit.glossLanguages.length > 0 ? [row("explain", profile.explain && kit.glossLanguages.includes(profile.explain) ? languageName(profile.explain) : t.explain.auto)] : []),
     // Only where the course has words of other languages to tailor by.
     ...(kit.kinLanguages.length > 0 ? [row("known", knownValue(profile, kit))] : []),
+    row("chat", profile.chat ? t.chat.on : t.chat.off),
     row("rhythm", plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)),
     ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
     row("situations", profile.situations.length > 0 ? plural(t.situations.picked, profile.situations.length, kit.locale) : t.situations.all),

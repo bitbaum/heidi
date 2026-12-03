@@ -21,6 +21,7 @@ import type { VarietyPack } from "../../variety/pack.ts";
 import { personsDisagree } from "../../variety/person.ts";
 import { type Answer, type Gloss, type Mode, MODES, type Suggestion, TONES, type Tone } from "./types.ts";
 import { decodeMoves } from "./moves.ts";
+import { storedSituation } from "./learner.ts";
 import { extractReplies } from "@bitbaum/chatkit";
 
 /** `k → ch`, `k -> ch` and `K  →  CH` are the same claim. */
@@ -300,6 +301,8 @@ export function parseAnswer(
     // Validated against the closed vocabulary here, at generation time, so a
     // move the model invented never reaches storage in the first place.
     ...(decodeMoves(data.next).length ? { next: decodeMoves(data.next) } : {}),
+    // Shape only; `respond.ts` keeps it only where it was offered (`suggestedSituation`).
+    ...(storedSituation(data.situation) ? { situation: storedSituation(data.situation) } : {}),
     ...(str(data.note) ? { note: str(data.note) } : {}),
     ...(replies.length ? { replies } : {}),
     model,

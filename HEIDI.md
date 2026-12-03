@@ -2212,6 +2212,18 @@ weekly goal and then the email reminder, the latter only for an account that
 can be mailed. Not on the first finished sitting, which opens the setup. A
 rule over the stored record; no model.
 
+**Built: the chat reads the profile, when the learner says it may.** The
+chat's prompt knew the variety and the reader's language and nothing about the
+person. With the profile row «Im Chat» switched on (it starts off), a message
+carries a few lines of the profile: the reasons, the chosen situations and the
+German level, as ids, checked on the server against the course
+(`lib/domain/chat/learner.ts`) and stored nowhere. Nothing from the practice
+record goes with it, and nothing is analysed. In the same answer, with no
+second model call, the model may name one situation of the course that a
+pasted message plainly belongs to and the learner has not chosen; an id that
+was not offered is dropped, and the page asks «Zu deinen Situationen
+hinzufügen?». «Meine Situationen» is written only by the learner's tap.
+
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

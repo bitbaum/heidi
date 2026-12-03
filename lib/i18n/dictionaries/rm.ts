@@ -416,6 +416,7 @@ export const rm: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Quai tuna sco «{scene}». Agiuntar a tias situaziuns?", add: "Agiuntar", added: "«{scene}» tutga ussa tar tias situaziuns." },
     moves: {
       title: "Ed ussa?",
       reply: { label: "Scriver ina resposta", say: "Co respund jau a quai?" },
@@ -779,6 +780,7 @@ export const rm: Dictionary = {
       speakingSuggestion: "mo la frasa che ti has confermà",
       writtenText: "il tema tschernì e ses pleds dal curs, u il titel da SRF; il text na vegn betg memorisà, i vegn mo dumbrà sch’el ha passà la controlla",
       pathReview: "mo cifras, e mo sche ti dumondas ina retrospectiva, il pli savens ina giada l’emna: quant savens che mintga tema da grammatica e mintga situaziun è vegnì dumandà e fallà, quant ch’è da repeter e la difficultad; cun in conto tegnain nus mo il dumber ch’ina retrospectiva è vegnida fatga quest’emna",
+      chatProfile: "mo sche ti activeschas quai en il profil: cun in messadi dal chat van per tge che ti emprendas, las situaziuns tschernidas e quant bun che tes tudestg è al model linguistic; nus na memorisain nagut da quai",
       account: "mo l\u2019identificatur — nagin num e nagina adressa",
       language: "mo la lingua, nagut auter",
       channelFollows: "l’identificaziun dal chanal e cura che ti has cumenzà a suandar el; nagut davart quai che ti has guardà",
@@ -835,6 +837,7 @@ export const rm: Dictionary = {
       speakingSuggestion: "Frasa tramessa per controlla",
       writtenText: "Text che Heidi scriva sin dumonda",
       pathReview: "La retrospectiva da Heidi",
+      chatProfile: "Tes profil en il chat",
       account: "Conto",
       groups: "Gruppas d'emprender",
       feedback: "Fanestra da resposta",
@@ -1673,6 +1676,7 @@ export const rm: Dictionary = {
       reason: "Per tge",
       bridge: "Tes tudestg",
       explain: "Significaziuns en",
+      chat: "En il chat",
       known: "Autras linguas",
       rhythm: "Ritmus",
       reminders: "Regurdientschas",
@@ -1681,6 +1685,14 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    chat: {
+      question: "Duai Heidi enconuscher tes profil en il chat?",
+      help: "Per che las respostas constettian per tai: cun «Gea» van cun mintga messadi in pèr lingias da tes profil al model linguistic che respunda: per tge che ti emprendas, tias situaziuns e quant bun che tes tudestg è. Nagut auter, e nagut da tes exercizis. Cun «Na» na sa il chat nagut da tai.",
+      on: "Enconuscha tes profil",
+      off: "Na t’enconuscha betg",
+      yes: "Gea, adattar las respostas a mai",
+      no: "Na",
     },
     explain: {
       question: "En tge lingua duai Heidi mussar las significaziuns?",

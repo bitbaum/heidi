@@ -400,6 +400,7 @@ export const fr: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Cela ressemble à «{scene}». L’ajouter à tes situations ?", add: "Ajouter", added: "«{scene}» fait maintenant partie de tes situations." },
     moves: {
       title: "Et maintenant ?",
       reply: { label: "Écrire une réponse", say: "Comment est-ce que je réponds à ça ?" },
@@ -763,6 +764,7 @@ export const fr: Dictionary = {
       speakingSuggestion: "seulement la phrase que tu as confirmée",
       writtenText: "le thème choisi et ses mots du cours, ou le titre de SRF ; le texte n’est pas conservé, on compte seulement s’il a passé le contrôle",
       pathReview: "des chiffres seulement, et seulement quand tu demandes un bilan, une fois par semaine au maximum : combien de fois chaque thème de grammaire et chaque situation a été demandé et manqué, ce qui est à revoir et la difficulté ; avec un compte, nous gardons seulement le compte qu’un bilan a été fait cette semaine",
+      chatProfile: "seulement si tu l’actives dans ton profil : avec un message du chat, pourquoi tu apprends, les situations choisies et ton niveau d’allemand vont au modèle de langage ; nous n’en enregistrons rien",
       account: "seulement l\u2019identifiant — ni nom ni adresse",
       language: "seulement la langue, rien d\u2019autre",
       channelFollows: "l’identifiant de la chaîne et la date à laquelle tu l’as suivie ; rien sur ce que tu as regardé",
@@ -819,6 +821,7 @@ export const fr: Dictionary = {
       speakingSuggestion: "Phrase envoyée pour vérification",
       writtenText: "Texte que Heidi écrit sur demande",
       pathReview: "Le bilan de Heidi",
+      chatProfile: "Ton profil dans le chat",
       account: "Compte",
       groups: "Groupes d'apprentissage",
       feedback: "Fenêtre de retour",
@@ -1657,6 +1660,7 @@ export const fr: Dictionary = {
       reason: "Pour quoi",
       bridge: "Ton allemand",
       explain: "Sens en",
+      chat: "Dans le chat",
       known: "Autres langues",
       rhythm: "Rythme",
       reminders: "Rappels",
@@ -1665,6 +1669,14 @@ export const fr: Dictionary = {
       difficulty: "Difficulté",
       warmup: "Point de départ",
       language: "Ta langue",
+    },
+    chat: {
+      question: "Heidi doit-elle connaître ton profil dans le chat ?",
+      help: "Pour que les réponses te correspondent : avec «Oui», quelques lignes de ton profil accompagnent chaque message vers le modèle de langage qui répond : pourquoi tu apprends, tes situations et ton niveau d’allemand. Rien d’autre, et rien de ton historique d’exercices. Avec «Non», le chat ne sait rien de toi.",
+      on: "Connaît ton profil",
+      off: "Ne te connaît pas",
+      yes: "Oui, adapter les réponses à moi",
+      no: "Non",
     },
     explain: {
       question: "Dans quelle langue Heidi doit-elle montrer les sens ?",

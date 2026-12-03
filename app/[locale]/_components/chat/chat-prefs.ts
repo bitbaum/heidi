@@ -3,6 +3,9 @@
 import { useSyncExternalStore } from "react";
 import { createBrowserStore, useBrowserStore } from "@/lib/browser/store";
 import { readIntent, type Intent } from "@/lib/domain/chat/intent";
+import { focusStore } from "@/lib/browser/focus-store";
+import { profileStore } from "../profile/profile-store";
+import { bridgeLevelStore } from "../shared/use-meaning";
 
 /**
  * Translate or talk, and which free model answers — the two choices the chat
@@ -53,6 +56,18 @@ export function useChatPrefs(): ChatPrefs {
 export function prefsPayload(): { intent: Intent; prefer?: string } {
   const prefs = readChatPrefs();
   return prefs.model ? { intent: prefs.intent, prefer: prefs.model } : { intent: prefs.intent };
+}
+
+/**
+ * A few lines of the learner's profile, for a learner who switched «Im Chat»
+ * on in the profile (`lib/domain/chat/learner.ts`): the reasons, the chosen
+ * situations and the German level, read at the moment of sending. Nothing at
+ * all while the switch is off, which is where it starts.
+ */
+export function learnerPayload(): { learner?: { reasons: string[]; situations: string[]; bridge: string | null } } {
+  const record = profileStore.read();
+  if (record?.chat !== true) return {};
+  return { learner: { reasons: record.reasons ?? [], situations: focusStore.read()?.scenes ?? [], bridge: bridgeLevelStore.read() } };
 }
 
 /**

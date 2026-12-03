@@ -442,6 +442,7 @@ export const de = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Das klingt nach «{scene}». Zu deinen Situationen hinzufügen?", add: "Hinzufügen", added: "«{scene}» gehört jetzt zu deinen Situationen." },
     moves: {
       /** The accessible name of the ONE button row under an answer — the
           suggested replies, these moves and the learn chips (`answerRow`). */
@@ -826,6 +827,7 @@ export const de = {
       speakingSuggestion: "nur der Satz, den du bestätigt hast",
       writtenText: "das gewählte Thema und seine Kurswörter oder die Schlagzeile von SRF; der Text wird nicht gespeichert, nur gezählt, ob er die Prüfung bestand",
       pathReview: "nur Zahlen, und nur wenn du einen Rückblick verlangst, höchstens einmal pro Woche: wie oft welches Grammatikthema und welche Situation gefragt und verfehlt wurde, wie viel fällig ist und die Schwierigkeit; mit Konto bleibt bei uns nur gezählt, dass in dieser Woche ein Rückblick gemacht wurde",
+      chatProfile: "nur wenn du es im Profil einschaltest: mit einer Chat-Nachricht gehen wofür du lernst, deine gewählten Situationen und wie gut dein Deutsch ist an das Sprachmodell; gespeichert wird davon bei uns nichts",
       account: "nur die Kennung, kein Name und keine Adresse",
       language: "nur die Sprache, sonst nichts",
       channelFollows: "die Kanal-Kennung und wann du gefolgt bist; keine Angabe, was du angeschaut hast",
@@ -882,6 +884,7 @@ export const de = {
       speakingSuggestion: "Satz zum Prüfen",
       writtenText: "Text, den Heidi auf Wunsch schreibt",
       pathReview: "Heidis Rückblick",
+      chatProfile: "Dein Profil im Chat",
       account: "Konto",
       groups: "Lerngruppen",
       feedback: "Rückmelde-Fenster",
@@ -1790,6 +1793,7 @@ export const de = {
       reason: "Wofür",
       bridge: "Dein Deutsch",
       explain: "Bedeutungen auf",
+      chat: "Im Chat",
       known: "Weitere Sprachen",
       rhythm: "Rhythmus",
       reminders: "Erinnerungen",
@@ -1798,6 +1802,14 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    chat: {
+      question: "Soll Heidi im Chat dein Profil kennen?",
+      help: "Damit die Antworten zu dir passen: Mit «Ja» gehen mit jeder Nachricht ein paar Zeilen aus deinem Profil an das Sprachmodell, das antwortet: wofür du lernst, deine Situationen und wie gut dein Deutsch ist. Sonst nichts, und nichts aus deinem Übungsverlauf. Mit «Nein» weiss der Chat nichts über dich.",
+      on: "Kennt dein Profil",
+      off: "Kennt dich nicht",
+      yes: "Ja, Antworten auf mich zuschneiden",
+      no: "Nein",
     },
     explain: {
       question: "In welcher Sprache soll Heidi Bedeutungen zeigen?",

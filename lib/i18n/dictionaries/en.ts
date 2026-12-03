@@ -400,6 +400,7 @@ export const en: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "That sounds like «{scene}». Add it to your situations?", add: "Add", added: "«{scene}» is now one of your situations." },
     moves: {
       title: "What now?",
       reply: { label: "Write a reply", say: "How do I reply to this?" },
@@ -762,6 +763,7 @@ export const en: Dictionary = {
       speakingSuggestion: "only the sentence you confirmed",
       writtenText: "the chosen topic and its course words, or SRF's headline; the text is not stored, only whether it passed the check is counted",
       pathReview: "numbers only, and only when you ask for a review, once a week at most: how often each grammar topic and situation was asked and missed, how much is due and the difficulty; with an account we keep only a count that a review was made this week",
+      chatProfile: "only if you switch it on in your profile: with a chat message, what you are learning for, the situations you chose and how good your German is go to the language model; we store none of it",
       account: "only the identifier — no name and no address",
       language: "only the language, nothing else",
       channelFollows: "the channel's id and when you followed it; nothing about what you watched",
@@ -818,6 +820,7 @@ export const en: Dictionary = {
       speakingSuggestion: "Sentence sent to be checked",
       writtenText: "Text Heidi writes on request",
       pathReview: "Heidi's review",
+      chatProfile: "Your profile in the chat",
       account: "Account",
       groups: "Study groups",
       feedback: "Feedback widget",
@@ -1652,6 +1655,7 @@ export const en: Dictionary = {
       reason: "What for",
       bridge: "Your German",
       explain: "Meanings in",
+      chat: "In the chat",
       known: "Other languages",
       rhythm: "Rhythm",
       reminders: "Reminders",
@@ -1660,6 +1664,14 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    chat: {
+      question: "Should Heidi know your profile in the chat?",
+      help: "So that the answers fit you: with «Yes», a few lines of your profile go with each message to the language model that answers: what you are learning for, your situations and how good your German is. Nothing else, and nothing from your practice record. With «No», the chat knows nothing about you.",
+      on: "Knows your profile",
+      off: "Does not know you",
+      yes: "Yes, fit the answers to me",
+      no: "No",
     },
     explain: {
       question: "Which language should Heidi show meanings in?",
