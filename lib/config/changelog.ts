@@ -140,14 +140,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "improvement",
-      title: "33 Wörter mehr, aus den Sätzen der Situationen",
+      title: "32 Wörter mehr, aus den Sätzen der Situationen",
       summary:
-        "Die Wortliste hat jetzt 302 statt 269 Wörter. Neu sind die meistgebrauchten Wörter aus den Situationen, die bisher nicht nachzuschlagen waren, etwa «debii», «Dokter», «sälber» und «gömmer».",
+        "Die Wortliste hat jetzt 301 statt 269 Wörter. Neu sind die meistgebrauchten Wörter aus den Situationen, die bisher nicht nachzuschlagen waren, etwa «debii», «Dokter», «sälber» und «gömmer».",
       items: [
         "Jedes neue Wort steht mit der Bedeutung da, die die Sätze selbst ihm geben: mindestens drei Sätze sagen es und übersetzen es so. Ein Test hält das fest.",
         "Nicht aufgenommen: Wörter, die das Deutsche schon verrät («guet», «vo»), und Wörter, die die Sätze verschieden übersetzen.",
-        "Zwei dünne Grammatikthemen haben mehr Fragen: Konjunktiv 54 statt 16, unbetonte Pronomen 43 statt 16. Dafür wurden 25 vorhandene Sätze dem Thema zugeordnet, um das sie sich drehen.",
-        "Partizipien, Hilfsverb im Perfekt und Verbstellung bleiben bei 16: Ihre Sätze gehören schon zum Thema «kein Präteritum», und ein Satz nennt ein Thema.",
+        "Zwei dünne Grammatikthemen haben mehr Fragen: Konjunktiv 48 statt 9, unbetonte Pronomen 36 statt 11. Dafür wurden 25 vorhandene Sätze dem Thema zugeordnet, um das sie sich drehen.",
+        "Partizipien, Hilfsverb im Perfekt und Verbstellung bleiben, wie sie sind: Ihre Sätze gehören schon zum Thema «kein Präteritum», und ein Satz nennt ein Thema.",
       ],
     },
     {
@@ -183,7 +183,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Wer mehrere Gründe angegeben hat, bekommt neue Fragen aus allen: Ein Grund mit vielen Situationen verdrängt keinen mit wenigen mehr. Und nach einer Runde fragt Heidi einmal nach deinem Wochenziel und einmal nach der Erinnerung.",
       items: [
-        "Gemessen über zwölf Runden mit «Arbeit» und «Pflege»: vorher 57 neue Fragen aus der Pflege und 32 aus der Arbeit, jetzt 46 und 42.",
+        "Gemessen über zwölf Runden mit «Arbeit» und «Neu hier»: vorher 33 neue Fragen aus der Arbeit und 73 aus «Neu hier», jetzt 54 und 53.",
         "Am Ende einer Runde steht einmal die Frage, an wie vielen Tagen pro Woche du üben möchtest. Mit «Jetzt nicht» ist sie weg; im Profil bleibt sie als Zeile.",
         "Die Erinnerung per E-Mail wird nur noch einmal angeboten statt nach jeder Runde, und nur mit einem Konto, das eine E-Mail bekommen kann.",
         "Das sind feste Regeln. Kein Sprachmodell wertet dafür etwas aus.",
@@ -1375,14 +1375,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "improvement",
-      title: "33 more words, from the lines of the situations",
+      title: "32 more words, from the lines of the situations",
       summary:
-        "The word list now has 302 words instead of 269. The new ones are the most used words of the situations that could not be looked up before, such as «debii», «Dokter», «sälber» and «gömmer».",
+        "The word list now has 301 words instead of 269. The new ones are the most used words of the situations that could not be looked up before, such as «debii», «Dokter», «sälber» and «gömmer».",
       items: [
         "Each new word carries the meaning the lines themselves give it: at least three lines say it and translate it that way. A test holds that.",
         "Not added: words German already gives away («guet», «vo»), and words the lines translate in different ways.",
-        "Two thin grammar topics have more questions: subjunctive 54 instead of 16, unstressed pronouns 43 instead of 16. For that, 25 existing lines were assigned to the topic they turn on.",
-        "Participles, the perfect auxiliary and verb order stay at 16: their lines already belong to «no simple past», and a line names one topic.",
+        "Two thin grammar topics have more questions: subjunctive 48 instead of 9, unstressed pronouns 36 instead of 11. For that, 25 existing lines were assigned to the topic they turn on.",
+        "Participles, the perfect auxiliary and verb order stay as they are: their lines already belong to «no simple past», and a line names one topic.",
       ],
     },
     {
@@ -1418,7 +1418,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "If you gave several reasons, new questions come from all of them: a reason with many situations no longer crowds out one with few. And after a round, Heidi asks once about your weekly goal and once about a reminder.",
       items: [
-        "Measured over twelve rounds with «work» and «care work»: before, 57 new questions from care and 32 from work; now 46 and 42.",
+        "Measured over twelve rounds with «work» and «new here»: before, 33 new questions from work and 73 from «new here»; now 54 and 53.",
         "At the end of a round there is, once, the question of how many days a week you want to practise. «Not now» closes it; it stays a row in your profile.",
         "The email reminder is offered once instead of after every round, and only with an account that can receive mail.",
         "These are fixed rules. No language model analyses anything for them.",

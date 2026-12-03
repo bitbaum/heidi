@@ -2212,12 +2212,13 @@ beside it; choosing a language while that stands at «good» moves it to
 
 **Built: every need gets its turn, and two questions wait for their moment.**
 A sitting on «Meine Situationen» drew from the chosen scenes as one flat set,
-so new questions followed the amount of material: with work and care work
-given, care (18 scenes) took 57 new questions to work's 32 over twelve
-sittings. The planner is now told which need a question serves
+so new questions followed the amount of material: with work and having
+just moved here given, moving (which has more scenes) took 73 new questions to work's 33
+over twelve sittings. The planner is now told which need a question serves
 (`lib/domain/practice/needs.ts`) and gives a new seat to the need seated
-least so far, among questions equally urgent and on the same level: 46 to 42
-in the same simulation. Even, not weighted; nothing knows that one need
+least so far, among questions equally urgent, as far up the ladder and on the
+same level: 53 to 54 in the same simulation, and across all ten pairs of
+reasons no need ends more than a quarter ahead of the other. Even, not weighted; nothing knows that one need
 matters more. The two questions the setup stopped asking are asked where they
 matter (`sittingAsk`): at the end of a sitting, once each and closable, the
 weekly goal and then the email reminder, the latter only for an account that

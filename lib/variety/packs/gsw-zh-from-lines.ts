@@ -6,8 +6,7 @@ import type { VocabularyEntry } from "../pack.ts";
  * The word list had 269 headwords while the 1,113 lines of the scenes said
  * 794 more distinct words that were neither a headword nor one of its forms
  * (counted on 2026-12-03, `pnpm run inventory` for the totals). A learner met
- * «debii», «Dokter» and «sälber» in fourteen lines each and could look none
- * of them up.
+ * «debii» and «Dokter» in fourteen lines each and could look neither up.
  *
  * WHAT IS HERE, AND THE RULE THAT KEEPS IT HONEST. The most used of those
  * words, each with the meaning THE LINES THEMSELVES GIVE IT: a row is here
