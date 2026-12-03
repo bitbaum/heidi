@@ -2,6 +2,7 @@
 @import "@bitbaum/chatkit/styles.css";
 @import "@bitbaum/accountkit/styles.css";
 @import "@bitbaum/bip-kit/styles.css";
+@import "@bitbaum/paykit/styles.css";
 
 /**
  * Heidi — design tokens. The only place a colour, font or radius is defined.
@@ -317,6 +318,27 @@
   --ck-radius-sm: var(--radius-control);
   --ck-font: var(--font-sans);
   --ck-mono: var(--font-mono);
+}
+
+/* The plan screens (/plans, its review step) are @bitbaum/paykit/react.
+   The same tokens: black action, the cow's lines and surfaces, and the
+   danger red for the one warning. No orange: that is Bitcoin's. */
+:root {
+  --pk-fg: var(--color-fg-primary);
+  --pk-muted: var(--color-fg-secondary);
+  --pk-surface: var(--color-surface-page);
+  --pk-raised: var(--color-surface-raised);
+  --pk-line: var(--color-border-subtle);
+  --pk-line-strong: var(--color-border-strong);
+  --pk-action: var(--color-action);
+  --pk-on-action: var(--color-on-action);
+  --pk-badge: var(--color-action);
+  --pk-on-badge: var(--color-on-action);
+  --pk-warning: var(--color-danger);
+  --pk-focus: var(--color-action);
+  --pk-radius: var(--radius-control);
+  --pk-font: var(--font-sans);
+  --pk-display: var(--font-heading);
 }
 
 /* Dark: the same cow, the other way round. Only the role of the two values
@@ -1175,6 +1197,11 @@ body:has([data-focus="open"]) #loki-feedback-host {
   animation-name: oc-countdown;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+/* Reduced motion: no draining bar; «Weiter» counts the seconds instead
+   (`ContinueButton`, exercises/chrome.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .oc-countdown { display: none; }
 }
 
 /*

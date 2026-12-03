@@ -1,70 +1,40 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useState } from "react";
-import { fill } from "@/lib/i18n/fill";
+import { useRouter } from "next/navigation";
+import { PlanPicker, type PickerPeriod, type PickerTier } from "@bitbaum/paykit/react";
 import type { Locale } from "@/lib/i18n/locales";
-import { BuyPass } from "../pass/buy-pass";
 
-export type PeriodView = {
-  id: "month" | "year";
-  rail: "bitcoin" | "card";
-  /** The price as the page writes it, already formatted. */
-  priceText: string;
-  /** Under the price: «per year», «per 30 days». */
-  perText: string;
-  /** What is said about how it is paid, for the rail that takes it. */
-  payText: string;
-  label: string;
-};
+/**
+ * What /plans shows, drawn by `@bitbaum/paykit/react`'s `PlanPicker`: a
+ * switch Free | Plus | Own key | Organisations, Plus chosen first and marked
+ * as recommended, the chosen tier's benefits, the period cards and one
+ * button. The layout and the behaviour are the package's; everything here is
+ * words, links and where the button goes. Every number was decided on the
+ * server (`plusOffer`, `plan-cards.ts`, `caps.ts`).
+ */
 
-export type PlansWords = {
-  periodLabel: string;
-  save: string;
-  freeName: string;
-  freeTagline: string;
-  freeCtaOut: string;
-  freeCtaIn: string;
-  passName: string;
-  passBadge: string;
-  passTagline: string;
-  passBuy: string;
-  passFailed: string;
-  starting: string;
+export type PlusView =
+  | { on: true; periods: PickerPeriod[]; defaultPeriod: string; fine: string[] }
+  | { on: false; soonPrice: string };
+
+export type SimpleTier = { name: string; tagline: string; price: string; per?: string; benefits: string[]; href: string; label: string };
+
+export type NotifyWords = {
   soonButton: string;
-  soonTitle: string;
   soonLead: string;
   emailLabel: string;
   notifyButton: string;
   notifyDone: string;
   notifyFailed: string;
   soonFine: string;
-  orgName: string;
-  orgTagline: string;
-  orgPrice: string;
-  orgCta: string;
 };
 
 const FILLED =
   "inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-5 text-center font-semibold text-on-action hover:opacity-90 disabled:opacity-60";
-const OUTLINED =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-control border border-border-strong px-5 text-center font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page disabled:opacity-60";
-
-function Bullets({ items }: { items: string[] }) {
-  return (
-    <ul className="m-0 flex list-none flex-col gap-2 p-0">
-      {items.map((item) => (
-        <li key={item} className="flex gap-3 text-base leading-snug text-fg-primary">
-          <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-fg-muted" />
-          <span className="min-w-0">{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** «Coming soon, get notified»: a button that opens one field, and sends it to our own server. */
-function Notify({ locale, words }: { locale: Locale; words: PlansWords }) {
+function Notify({ locale, words }: { locale: Locale; words: NotifyWords }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -128,159 +98,74 @@ function Notify({ locale, words }: { locale: Locale; words: PlansWords }) {
   );
 }
 
-/**
- * The three cards, and the one control that changes them: how long a pass
- * lasts. Everything it draws was decided on the server (`plansOffer`,
- * `plan-cards.ts`): this holds the choice of period and the buttons.
- *
- * ON A PHONE the Pass card comes first (`order-first`), then Free, then
- * Organisations; from `lg` up they are in a row, Free · Pass · Organisations.
- * Nothing here has a fixed width, and the grid is `grid-cols-safe` so a long
- * word cannot widen the column.
- */
 export function PlansView({
   locale,
-  words,
-  signedIn,
-  on,
-  periods,
-  defaultPeriod,
-  savePercent,
-  autoBuy,
-  freeBullets,
-  passBullets,
-  orgBullets,
+  label,
+  plus,
+  plusWords,
+  notifyWords,
+  free,
+  ownKey,
+  organisations,
   paths,
 }: {
   locale: Locale;
-  words: PlansWords;
-  signedIn: boolean;
-  on: boolean;
-  periods: PeriodView[];
-  defaultPeriod: "month" | "year";
-  savePercent: number | null;
-  /** The period to start paying for as soon as the page is shown (back from sign-up). */
-  autoBuy: "month" | "year" | null;
-  freeBullets: string[];
-  passBullets: string[];
-  orgBullets: string[];
-  paths: { plans: string; chat: string; organisations: string };
+  /** What the switch chooses, for screen readers. */
+  label: string;
+  plus: PlusView;
+  plusWords: { name: string; tagline: string; badge: string; periodsLabel: string; benefitsLabel: string; continue: string; benefits: string[] };
+  notifyWords: NotifyWords;
+  free: SimpleTier;
+  ownKey: SimpleTier;
+  organisations: SimpleTier;
+  /** Where «continue» goes for a period: the review step, or sign-up first. */
+  paths: { next: Record<string, string> };
 }) {
-  const [period, setPeriod] = useState<"month" | "year">(defaultPeriod);
-  const current = periods.find((p) => p.id === period) ?? periods[0];
-  const joinPass = (id: string) => `${paths.plans}?join=${id}#join`;
+  const router = useRouter();
+  const simple = (id: string, tier: SimpleTier): PickerTier => ({
+    id,
+    name: tier.name,
+    tagline: tier.tagline,
+    price: tier.price,
+    ...(tier.per ? { per: tier.per } : {}),
+    benefits: tier.benefits,
+    benefitsLabel: plusWords.benefitsLabel,
+    action: { kind: "link", href: tier.href, label: tier.label },
+  });
+
+  const plusTier: PickerTier = {
+    id: "plus",
+    name: plusWords.name,
+    tagline: plusWords.tagline,
+    badge: plusWords.badge,
+    benefits: plusWords.benefits,
+    benefitsLabel: plusWords.benefitsLabel,
+    ...(plus.on
+      ? {
+          periods: plus.periods,
+          defaultPeriod: plus.defaultPeriod,
+          periodsLabel: plusWords.periodsLabel,
+          action: {
+            kind: "button" as const,
+            label: plusWords.continue,
+            onSelect: (period: string | null) => router.push(paths.next[period ?? plus.defaultPeriod] ?? paths.next.month ?? ""),
+          },
+          fine: (
+            <>
+              {plus.fine.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </>
+          ),
+        }
+      : { price: plus.soonPrice, action: { kind: "custom" as const, node: <Notify locale={locale} words={notifyWords} /> } }),
+  };
 
   return (
-    <div>
-      {on && periods.length > 1 && (
-        <div
-          role="group"
-          aria-label={words.periodLabel}
-          data-plans="toggle"
-          className="mx-auto mb-8 flex w-full max-w-sm rounded-control border border-border-strong p-1"
-        >
-          {periods.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={p.id === period}
-              data-period={p.id}
-              onClick={() => setPeriod(p.id)}
-              className={`flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2 rounded-control px-3 text-center text-sm font-medium ${
-                p.id === period ? "bg-action text-on-action" : "text-fg-primary hover:bg-surface-sunk"
-              }`}
-            >
-              <span>{p.label}</span>
-              {p.id === "year" && savePercent !== null && (
-                <span data-plans="save" className="text-xs font-semibold opacity-90">
-                  {fill(words.save, { percent: String(savePercent) })}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <ul className="m-0 grid list-none grid-cols-safe gap-5 p-0 lg:grid-cols-3" data-plans="cards">
-        <li className="flex min-w-0 flex-col gap-5 rounded-control border border-border-subtle p-6" data-plan="free">
-          <div>
-            <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">{words.freeName}</h2>
-            <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{words.freeTagline}</p>
-          </div>
-          <Bullets items={freeBullets} />
-          <div className="mt-auto">
-            {signedIn ? (
-              <Link href={paths.chat} className={OUTLINED} data-plan-cta="free">
-                {words.freeCtaIn}
-              </Link>
-            ) : (
-              <Link href={`${paths.plans}?join=free#join`} prefetch={false} className={OUTLINED} data-plan-cta="free">
-                {words.freeCtaOut}
-              </Link>
-            )}
-          </div>
-        </li>
-
-        <li
-          className="order-first flex min-w-0 flex-col gap-5 rounded-control border-2 border-fg-primary p-6 lg:order-none"
-          data-plan="pass"
-        >
-          <div>
-            <p className="m-0 mb-2 inline-flex rounded-full bg-fg-primary px-3 py-1 text-xs font-semibold uppercase tracking-caps text-surface-page" data-plans="badge">
-              {words.passBadge}
-            </p>
-            <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">{words.passName}</h2>
-            <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{words.passTagline}</p>
-          </div>
-          {on && current && (
-            <div>
-              <p className="m-0 font-heading text-3xl font-semibold text-fg-primary" data-plans="price">
-                {current.priceText}
-              </p>
-              <p className="mb-0 mt-1 text-sm text-fg-secondary">{current.perText}</p>
-              <p className="mb-0 mt-3 text-sm leading-relaxed text-fg-secondary">{current.payText}</p>
-            </div>
-          )}
-          <Bullets items={passBullets} />
-          <div className="mt-auto">
-            {on && current ? (
-              signedIn ? (
-                <BuyPass
-                  key={current.id}
-                  plan={current.id}
-                  rail={current.rail}
-                  locale={locale}
-                  label={words.passBuy}
-                  busyLabel={words.starting}
-                  failed={words.passFailed}
-                  primary
-                  autoStart={autoBuy === current.id}
-                />
-              ) : (
-                <Link href={joinPass(current.id)} prefetch={false} className={FILLED} data-plan-cta="pass">
-                  {words.passBuy}
-                </Link>
-              )
-            ) : (
-              <Notify locale={locale} words={words} />
-            )}
-          </div>
-        </li>
-
-        <li className="flex min-w-0 flex-col gap-5 rounded-control border border-border-subtle p-6" data-plan="organisations">
-          <div>
-            <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">{words.orgName}</h2>
-            <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{words.orgTagline}</p>
-          </div>
-          <p className="m-0 font-heading text-3xl font-semibold text-fg-primary">{words.orgPrice}</p>
-          <Bullets items={orgBullets} />
-          <div className="mt-auto">
-            <Link href={paths.organisations} className={OUTLINED} data-plan-cta="organisations">
-              {words.orgCta}
-            </Link>
-          </div>
-        </li>
-      </ul>
-    </div>
+    <PlanPicker
+      label={label}
+      defaultTier="plus"
+      tiers={[simple("free", free), plusTier, simple("key", ownKey), simple("organisations", organisations)]}
+    />
   );
 }

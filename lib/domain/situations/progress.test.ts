@@ -105,7 +105,8 @@ describe("how far a learner is in one situation", () => {
     assert.equal(all.length, OUTLINES.length);
     for (const p of all) {
       assert.equal(p.state, "new");
-      assert.ok(p.total >= 8, `${p.scene} has ${p.total} lines to follow`);
+      // Lines read off their German are read, not asked (the standard, 2026-12-03): a scene of plain lines has fewer to count.
+      assert.ok(p.total >= 3, `${p.scene} has ${p.total} lines to follow`);
       assert.ok(SITUATION_STATES.includes(p.state));
     }
     for (const outline of OUTLINES) {

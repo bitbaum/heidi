@@ -9,6 +9,7 @@ import { RECALL } from "./recall.ts";
 import { TRANSLATE } from "./translate.ts";
 import { CARD } from "./card.ts";
 import { BUILD, VERIFY } from "./build.ts";
+import { SPOT } from "./spot.ts";
 import { CLOCK_KIND, GIST_KIND, MEANING_KIND, REPLY_KIND, TRANSFORM_KIND } from "./question.ts";
 
 /**
@@ -35,6 +36,7 @@ export const KINDS: readonly ExerciseKind[] = [
   TRANSFORM_KIND,
   CLOCK_KIND,
   VERIFY,
+  SPOT,
   ARTICLE,
   FORM,
   MATCH,

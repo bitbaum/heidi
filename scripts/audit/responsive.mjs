@@ -41,6 +41,7 @@
  *   pnpm run dev                    # in another terminal
  *   pnpm run audit:responsive
  *   LOCALES=de,fr WIDTHS=320 pnpm run audit:responsive   # narrow it down
+ *   ONLY=/practice/session?scene=apero,/situations/handover/run pnpm run audit:responsive
  *
  * NOT part of `pnpm run verify`: it needs a running server and a browser
  * binary, which `verify` deliberately does not. Run it when you touch layout.
@@ -52,6 +53,8 @@ const BASE = process.env.BASE ?? "http://localhost:3000";
 const LOCALES = (process.env.LOCALES ?? "de,fr,ru").split(",");
 const WIDTHS = (process.env.WIDTHS ?? "320,360,390").split(",").map(Number);
 const THEMES = (process.env.THEMES ?? "light,dark").split(",");
+/** Some of `PATHS` only, exactly as written there: the pages a change touched. */
+const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
 
 /**
  * Where the header's dropdowns are opened and measured.
@@ -77,7 +80,10 @@ const PATHS = [
   "/plans",
   // Which models answer: a table of names and numbers, the widest thing on it a model id.
   "/models",
-  "/practice", "/privacy", "/settings", "/speaking", "/technology", "/vocabulary",
+  "/practice", "/privacy", "/settings",
+  // «Was du kannst»: the knowledge map, an SVG laid out to the width it gets,
+  // with every label of the course under a node.
+  "/progress", "/speaking", "/technology", "/vocabulary",
   // The situations index, plus the two scenes most likely to break a phone:
   // `handover` holds the longest line in the pack («S Zimmer, wo mir gschtern
   // gruumt händ, isch parat.») beside a German gloss that is longer still, and
@@ -370,7 +376,7 @@ for (const theme of THEMES) {
     );
 
     for (const locale of LOCALES) {
-      for (const path of PATHS) {
+      for (const path of ONLY ? PATHS.filter((p) => ONLY.includes(p)) : PATHS) {
         const url = `${BASE}/${locale}${path}`;
         let response;
         try {
@@ -440,7 +446,17 @@ for (const theme of THEMES) {
             if (kind === "follow") {
               await page.locator("[data-run-step] button:not([disabled])").first().click({ timeout: 5_000 }).catch(() => {});
               if (first) states.push({ name: " [run: follow, answered]", ...(await measure()) });
-              await bar.locator("button").first().click({ timeout: 5_000 }).catch(() => {});
+              // A right answer carries «Anhalten» beside «Weiter» (`useMoveOn`):
+              // measured held once, the state a reader stops in.
+              const hold = bar.locator("button[aria-pressed][data-move-on]");
+              if (!seen.has("follow:held") && (await hold.count()) > 0) {
+                seen.add("follow:held");
+                await hold.click({ timeout: 5_000 }).catch(() => {});
+                await page.waitForTimeout(150);
+                states.push({ name: " [run: follow, held]", ...(await measure()) });
+              }
+              // «Weiter» is the bar's LAST button: the first may be «Anhalten».
+              await bar.locator("button").last().click({ timeout: 5_000 }).catch(() => {});
             } else if (kind === "build") {
               const tiles = page.locator("[data-run-step] ul button:not([disabled])");
               const count = await tiles.count();
@@ -471,6 +487,29 @@ for (const theme of THEMES) {
         // And the answered states of a sitting: a typed answer compared with
         // the line it should be, then a gap revealed.
         if (path === ANSWERED.path) {
+          // A typed question opens on its tiles (a learner is never made to
+          // type): measured with two placed, then switched to the field.
+          // In a language with glosses the exercise first asks how good the
+          // learner's German is (`MeaningGate`); that screen was measured
+          // above, so answer it and go on to the question behind it.
+          const gate = page.locator("[data-meaning-gate] button");
+          // A click before hydration lands on a button with no handler yet
+          // (a cold dev server compiles for a minute): wait, then try until
+          // the gate is gone.
+          await page.waitForLoadState("networkidle", { timeout: 90_000 }).catch(() => {});
+          for (let tries = 0; tries < 5 && (await gate.count()) > 0; tries++) {
+            await gate.first().click({ timeout: 5_000 }).catch(() => {});
+            await page.locator("[data-meaning-gate]").waitFor({ state: "detached", timeout: 2_000 }).catch(() => {});
+          }
+          const heap = page.locator("[data-tiles] ul button:not([disabled])");
+          if ((await heap.count()) > 0) {
+            await heap.first().click({ timeout: 5_000 }).catch(() => {});
+            await heap.first().click({ timeout: 5_000 }).catch(() => {});
+            await page.waitForTimeout(150);
+            states.push({ name: " [typed question, as tiles]", ...(await measure()) });
+          }
+          await page.locator("[data-habit-option=type]").click({ timeout: 5_000 }).catch(() => {});
+          await page.waitForTimeout(250);
           const field = page.locator("textarea");
           if ((await field.count()) === 0) {
             console.log(`ERR  ${locale}${path} @${width} ${theme}: the typed question did not open (see ANSWERED)`);

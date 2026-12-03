@@ -1,7 +1,8 @@
-import { SCENES } from "../../situations/display.ts";
+import { DOMAINS, SCENES } from "../../situations/display.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
-import { PACK_ITEMS } from "./published.ts";
+import { ASKED_ITEMS } from "./published.ts";
+import { askedAlone } from "../questions/bank.ts";
 import { itemsInScope, scenesIn, type Scope } from "./scope.ts";
 import { catalogOf, type Catalog } from "./round.ts";
 import type { PracticeItem } from "./types.ts";
@@ -33,10 +34,32 @@ import type { PracticeItem } from "./types.ts";
  * SERVER-SIDE ONLY. `scope.ts` travels to the browser with the chooser; the
  * packs must not travel with it.
  */
-export function sittingPool(scope: Scope, items: readonly PracticeItem[] = PACK_ITEMS): PracticeItem[] {
+/**
+ * The standard (`questions/standard.ts`): a «Stimmt das?» about a line read
+ * off its German is not asked on its own (`askedAlone`).
+ */
+export function sittingPool(scope: Scope, items: readonly PracticeItem[] = ASKED_ITEMS): PracticeItem[] {
+  return poolOf(scope, items).filter(askedAlone);
+}
+
+function poolOf(scope: Scope, items: readonly PracticeItem[]): PracticeItem[] {
+  if (scope.kind === "module") {
+    // An area is its scenes: their lines, and the words said in them.
+    const ids = new Set(moduleScenes(scope.id));
+    return scenePool([...ids], items.filter((item) => item.source.kind === "situation" && ids.has(item.source.scene)), items);
+  }
   const own = itemsInScope(items, scope);
   if (scope.kind !== "scene" && scope.kind !== "scenes") return own;
-  const ids = scope.kind === "scene" ? [scope.id] : scenesIn(scope.id);
+  return scenePool(scope.kind === "scene" ? [scope.id] : scenesIn(scope.id), own, items);
+}
+
+/** The scenes of one situation area (`DOMAINS`), in the order the area lists them; none for an unknown id. */
+export function moduleScenes(id: string): string[] {
+  return DOMAINS.find((domain) => domain.id === id)?.scenes.map((scene) => scene.id) ?? [];
+}
+
+/** A scenes sitting: its own items, and the words said in those scenes. */
+function scenePool(ids: readonly string[], own: PracticeItem[], items: readonly PracticeItem[]): PracticeItem[] {
   const scenes = SCENES.filter((s) => ids.includes(s.id));
   if (scenes.length === 0) return own;
 
@@ -85,11 +108,11 @@ export const PRACTISABLE: { scene: readonly string[]; topic: readonly string[] }
  * still knows how to seat `beyond` questions when a caller has a reason to
  * pass some.
  */
-export function adjacentPool(scope: Scope, items: readonly PracticeItem[] = PACK_ITEMS): PracticeItem[] {
+export function adjacentPool(scope: Scope, items: readonly PracticeItem[] = ASKED_ITEMS): PracticeItem[] {
   void scope;
   void items;
   return [];
 }
 
 /** The words and scenes the course holds: what "met so far" is counted against (`round.ts`). */
-export const CATALOG: Catalog = catalogOf(PACK_ITEMS);
+export const CATALOG: Catalog = catalogOf(ASKED_ITEMS);

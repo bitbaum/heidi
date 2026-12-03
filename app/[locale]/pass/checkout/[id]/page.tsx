@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { renderSVG } from "uqr";
 import { auth, authEnabled } from "@/lib/auth";
 import { signInPath } from "@/lib/auth/paths";
-import { chfPrice, passDays } from "@/lib/config/payments";
+import { chfPrice, isPlusPlan, passDays } from "@/lib/config/payments";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
@@ -45,11 +45,17 @@ export default async function CheckoutPage({ params }: { params: Params }) {
   const view = await checkoutView(id, session.actorId).catch(() => null);
   if (!view) notFound();
 
-  const days = passDays(view.planId);
+  // Heidi Plus comes back here from Stripe too: the same page, the plan's own words.
+  const plus = isPlusPlan(view.planId) ? getDictionary(locale).plans.plus : null;
+  const days = plus ? null : passDays(view.planId);
   const card = view.rail === "card";
   const chf = chfPrice(view.planId);
   // Francs are stored in rappen; sats are whole.
-  const title = card
+  const title = plus
+    ? view.planId === "plus-year"
+      ? plus.review.nameYear
+      : plus.review.nameMonth
+    : card
     ? fill(t.cardCheckoutTitle, { price: new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: view.currency }).format(view.amount / 100) })
     : fill(t.checkoutTitle, { sats: new Intl.NumberFormat(LOCALE_TAGS[locale]).format(view.amount) });
   // A wide quiet zone and black on white whatever the theme: a wallet's
@@ -83,7 +89,7 @@ export default async function CheckoutPage({ params }: { params: Params }) {
             copy: t.copy,
             copied: t.copied,
             waiting: t.waiting,
-            paid: t.paid,
+            paid: plus ? plus.paid : t.paid,
             expired: card ? t.cardExpired : t.expired,
             again: card ? t.cardAgain : t.again,
             qrLabel: t.qrLabel,

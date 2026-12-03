@@ -1,6 +1,7 @@
 import { applySettlement, isActive, type Entitlement, type PaymentProvider, type Plan, type SettlementOutcome } from "@bitbaum/paykit/checkout";
 import { OrangeCatError, orangeCatProvider } from "@bitbaum/paykit/orangecat";
-import { cardConfig, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
+import { cardConfig, isPlusPlan, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
+import { plusCheckoutState } from "./plus.ts";
 import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
@@ -183,6 +184,18 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
   };
   if (row.settledAt) return { ...base, state: "paid", entitlement: await entitlementOf(actorId) };
+
+  // Heidi Plus: Stripe brings the subscriber back here; reading the session
+  // starts Plus at once, whichever of this and the webhook comes first.
+  if (isPlusPlan(row.planId)) {
+    let state: CheckoutView["state"] = "pending";
+    try {
+      state = await plusCheckoutState(row);
+    } catch {
+      if (row.expiresAt && row.expiresAt.getTime() < Date.now()) state = "expired";
+    }
+    return { ...base, state, entitlement: state === "paid" ? await entitlementOf(actorId) : null };
+  }
 
   const card = isCard ? cardConfig() : null;
   const config = isCard ? null : paymentsConfig();

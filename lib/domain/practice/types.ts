@@ -598,7 +598,40 @@ export type VerifyItem = {
   source: ItemSource;
 };
 
+/**
+ * «Find the German word»: a Zurich line of the course in which exactly one
+ * word has been put back into Standard German, and the learner taps it.
+ *
+ * WHY. The owner asked for questions that are actually difficult, and the
+ * mistake a German reader cannot see is a line that is almost Zurich German:
+ * «Was machen Sie beruflich?» reads as fine to anybody who has only ever
+ * read German. Spotting the one word that is not the dialect is the skill
+ * they need the day they write a message themselves.
+ *
+ * WRONG BY CONSTRUCTION (`lookalike.ts`, standard kind only): the word put
+ * in is one the gate refuses, or the course's own Standard German for that
+ * Zurich word where the course never writes it in Zurich German. No Zurich
+ * form is made; the line is the pack's, with one word of German.
+ */
+export type SpotItem = {
+  id: string;
+  kind: "spot";
+  marking: "objective";
+  /** The line with one German word in it, as tiles in order. */
+  words: readonly string[];
+  /** Which tile is the German word. */
+  answer: number;
+  /** The Zurich word it replaced, shown after answering. */
+  right: string;
+  /** The real Zurich line. */
+  line: string;
+  /** Its German meaning, shown after answering. */
+  bridge: string;
+  source: ItemSource;
+};
+
 export type PracticeItem =
+  | SpotItem
   | PairItem
   | RecallItem
   | ClozeItem
@@ -653,6 +686,12 @@ export const LESSON_IDS = [
   "modal-past",
   "direction",
   "name-role",
+  "homograph",
+  // A homograph whose sense the line shows by a rule the pack names
+  // (`VarietyPack.homographOther[word].lesson`): by the verb's number and
+  // the case (`role`), or as the verb after a modal (`modal`).
+  "homograph-role",
+  "homograph-modal",
 ] as const;
 
 export type LessonId = (typeof LESSON_IDS)[number];

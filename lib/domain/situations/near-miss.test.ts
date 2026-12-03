@@ -48,7 +48,7 @@ test("what was read and thrown out stays out", () => {
 });
 
 test("nothing to turn, nothing made; German only; the same key gives the same options", () => {
-  assert.deepEqual(made("Grüezi, Frau Meier."), []);
+  assert.deepEqual(made("Grüezi zusammen."), []);
   assert.deepEqual(nearMisses("Am Sonntag wird nicht gewaschen.", "k", "ru"), []);
   assert.deepEqual(made("Nicht."), []);
   assert.deepEqual(nearMisses("Am Sonntag wird nicht gewaschen.", "a", "de"), nearMisses("Am Sonntag wird nicht gewaschen.", "a", "de"));

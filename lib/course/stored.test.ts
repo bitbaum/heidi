@@ -32,7 +32,7 @@ import { PgTable } from "drizzle-orm/pg-core";
  */
 const TRACE = { asked: 4, missed: 1 };
 /** The stores that existed before courses. `bridge`, `difficulty`, `profile`, `test`, `run`, `reading` and `stats` are newer and have no old key. */
-type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run" | "reading" | "stats">;
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run" | "reading" | "stats" | "habit">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -184,12 +184,14 @@ describe("every stored record type names its course", () => {
     "heidi.sync.v1": "this device's sync switch and id",
     "heidi.byok.v1": "the learner's own model key",
     "heidi.theme.v1": "light or dark",
+    "heidi.practice.move-on.v1": "whether a right answer moves on by itself: how this person likes to read, in any course",
     "heidi.voice.v1": "how Heidi reads aloud and corrects, whichever course",
     "heidi.dictation.recogniser-dead.v1": "a fact about this browser",
     "heidi.chats": "conversations, kept by the chat package",
     "heidi.chat.open.v1": "which conversation is open",
     "heidi.chat.prefs.v1": "translate or talk, and the picked model: about the chat, not a course",
     "heidi.review.reader.v1": "a native-speaker reader's id and answered lines, keyed by scene",
+    "heidi.play.v1": "a nickname and the secrets of live rooms; the room itself names its course",
     // Owned by the speaking and listening code: one list for every course,
     // each entry naming its course id itself (`course` on a take, `variety`
     // on a listening record) rather than by envelope. An entry without one,
@@ -338,7 +340,8 @@ describe("every stored record type names its course", () => {
 
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
-  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes"];
+  // `play_challenges`, `play_rooms`: their questions are one course's.
+  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes", "play_challenges", "play_rooms"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",
@@ -346,6 +349,9 @@ describe("every stored record type names its course", () => {
     "feedback_stances", "feedback_comments", "feedback_suggestions", "feedback_support",
     "preferences", "mail_preferences", "channels", "channel_videos", "channel_follows",
     "push_subscriptions", "chat_feedback", "pay_checkouts",
+    // Heidi Plus: a person's subscription at Stripe and the Stripe events
+    // already handled. What it grants is an `entitlements` row, which has the course.
+    "pay_subscriptions", "pay_events",
     // A wish for a language that has no course yet: its `language` names what
     // is NOT taught, so there is no course for the row to belong to.
     "language_interest",
@@ -374,6 +380,8 @@ describe("every stored record type names its course", () => {
     "org_requests",
     // An address that asked to be told when passes are on sale: about a person, not a course.
     "pass_interest",
+    // Who played a challenge or a room, and their answers: the challenge or room names the course.
+    "play_challenge_players", "play_room_players", "play_room_answers",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

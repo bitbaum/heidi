@@ -1,0 +1,199 @@
+import { randomInt } from "node:crypto";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
+import type { Run } from "../../db/run.ts";
+import { clampMs, challengeId, hashSecret, newSecret, newSeed } from "./challenge.ts";
+import { answerOf, blind, CHALLENGE_SIZE, drawQuestions, isOption, laidOut, type PlayItem } from "./questions.ts";
+import { accepting, hostStep, idle, roomCode, timeUp, ROUND_SIZES, type HostAction } from "./room.ts";
+import { points } from "./scoring.ts";
+import * as store from "./store.ts";
+import { playablePool, playItem, subjectKey, type Subject } from "./subject.ts";
+import { roomView, type RoomView } from "./view.ts";
+
+/**
+ * Practising together, as the routes call it: each function is one request's
+ * work, given the database (`Run`) and the time. The routes add the rate
+ * limits and the HTTP; `store.ts` holds the statements; this decides.
+ */
+
+// ---------------------------------------------------------------- challenges
+
+export type ChallengeResult = { right: number; answers: boolean[]; key: number[] };
+export type ChallengeBoard = { nickname: string; right: number; ms: number; rank: number; mine?: boolean }[];
+
+/** A new challenge on a subject, or null when the subject has too few questions for one. */
+export async function createChallenge(run: Run, subject: Subject, now: number): Promise<{ id: string } | null> {
+  const seed = newSeed();
+  const items = drawQuestions(playablePool(subject), seed, CHALLENGE_SIZE);
+  if (items.length < CHALLENGE_SIZE) return null;
+  const id = challengeId();
+  await store.saveChallenge(run, { id, course: ACTIVE_COURSE.id, subject: subjectKey(subject), itemIds: items.map((i) => i.id), seed }, now);
+  return { id };
+}
+
+/** The questions as everybody plays them, laid out by the challenge's seed. Missing ones (a pack changed) drop out. */
+function challengeQuestions(itemIds: readonly string[], seed: number): { index: number; item: PlayItem }[] {
+  return itemIds.flatMap((id, index) => {
+    const item = playItem(id);
+    return item ? [{ index, item: laidOut(item, seed, index) }] : [];
+  });
+}
+
+/** A challenge to play: its subject and its questions without their answers. */
+export async function challengeToPlay(run: Run, id: string, now: number) {
+  const challenge = await store.readChallenge(run, id, now);
+  if (!challenge) return null;
+  const questions = challengeQuestions(challenge.itemIds, challenge.seed).map(({ item }) => blind(item));
+  return { id: challenge.id, subject: challenge.subject, createdAt: challenge.createdAt, questions };
+}
+
+export function boardOf(entries: readonly store.ChallengeEntry[], mine?: string | null): ChallengeBoard {
+  let rank = 0;
+  return entries.map((entry, i) => {
+    const before = entries[i - 1];
+    if (!before || before.right !== entry.right || before.ms !== entry.ms) rank = i + 1;
+    return { nickname: entry.nickname, right: entry.right, ms: entry.ms, rank, ...(mine && entry.id === mine ? { mine: true } : {}) };
+  });
+}
+
+export async function challengeBoard(run: Run, id: string, now: number, mine?: string | null): Promise<ChallengeBoard | null> {
+  if (!(await store.readChallenge(run, id, now))) return null;
+  return boardOf(await store.challengeEntries(run, id), mine);
+}
+
+export type SubmitOutcome =
+  | { ok: true; entry: string; result: ChallengeResult; board: ChallengeBoard }
+  | { ok: false; error: "gone" | "bad-answers" | "full" };
+
+/**
+ * A player hands in their answers: one chosen option per question, in order
+ * (-1 for none). Marked here, against the pack, never by the browser.
+ */
+export async function submitChallenge(
+  run: Run,
+  id: string,
+  given: { nickname: string; picks: unknown; ms: unknown },
+  now: number,
+): Promise<SubmitOutcome> {
+  const challenge = await store.readChallenge(run, id, now);
+  if (!challenge) return { ok: false, error: "gone" };
+  const questions = challengeQuestions(challenge.itemIds, challenge.seed);
+  const picks = given.picks;
+  if (!Array.isArray(picks) || picks.length !== questions.length) return { ok: false, error: "bad-answers" };
+  if (!picks.every((p, i) => p === -1 || isOption(questions[i]!.item, p))) return { ok: false, error: "bad-answers" };
+  const key = questions.map(({ item }) => answerOf(item));
+  const answers = picks.map((p, i) => p === key[i]);
+  const entry = await store.addChallengeEntry(run, id, { nickname: given.nickname, answers, ms: clampMs(given.ms) }, now);
+  if (!entry) return { ok: false, error: "full" };
+  const board = boardOf(await store.challengeEntries(run, id), entry);
+  return { ok: true, entry, result: { right: answers.filter(Boolean).length, answers, key }, board };
+}
+
+// --------------------------------------------------------------------- rooms
+
+export async function createRoom(run: Run, subject: Subject, size: unknown, now: number): Promise<{ code: string; hostSecret: string } | null> {
+  const total = (ROUND_SIZES as readonly unknown[]).includes(size) ? (size as number) : null;
+  if (total === null) return null;
+  const seed = newSeed();
+  const items = drawQuestions(playablePool(subject), seed, total);
+  if (items.length < total) return null;
+  await store.sweepRooms(run, now);
+  const hostSecret = newSecret();
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const code = roomCode(() => randomInt(0, 1_000_000) / 1_000_000);
+    const saved = await store.saveRoom(
+      run,
+      { code, course: ACTIVE_COURSE.id, subject: subjectKey(subject), itemIds: items.map((i) => i.id), seed, hostHash: hashSecret(hostSecret) },
+      now,
+    );
+    if (saved) return { code, hostSecret };
+  }
+  throw new Error("no free room code after 8 attempts");
+}
+
+export type PollOutcome =
+  | { kind: "gone" }
+  /** Nothing changed since `v`: the poll's cheap answer. */
+  | { kind: "same" }
+  /** Nothing changed for everybody, but the host's count of answers moves on its own. */
+  | { kind: "count"; answered: number; players: number }
+  | { kind: "view"; view: RoomView; host: boolean };
+
+/**
+ * A phone asks what changed since version `v`.
+ *
+ * One row read (`readRoom`). If the open question's clock has run out, this
+ * request closes it (every phone may try; one succeeds) and reads again. If the
+ * version is the phone's, that is the whole answer, except for the host during
+ * a question, who also gets the count of answers so far. Otherwise the players
+ * and the answers to the question on screen are read and the view is built.
+ */
+export async function pollRoom(run: Run, code: string, ask: { v: number | null; token?: string | null; host?: string | null }, now: number): Promise<PollOutcome> {
+  let room = await store.readRoom(run, code, now);
+  if (!room) return { kind: "gone" };
+  if (timeUp(room, now)) {
+    await store.closeQuestion(run, code, room.q);
+    room = await store.readRoom(run, code, now);
+    if (!room) return { kind: "gone" };
+  }
+  const host = Boolean(ask.host) && hashSecret(ask.host!) === room.hostHash;
+  if (ask.v === room.version) {
+    if (host && room.phase === "question") return { kind: "count", ...(await store.answeredCount(run, code, room.q)) };
+    return { kind: "same" };
+  }
+  const [players, answers, me] = await Promise.all([
+    store.roomPlayers(run, code),
+    room.phase === "question" || room.phase === "reveal" ? store.answersTo(run, code, room.q) : Promise.resolve([]),
+    ask.token ? store.playerByToken(run, code, hashSecret(ask.token)) : Promise.resolve(null),
+  ]);
+  const item = room.itemIds[room.q] ? playItem(room.itemIds[room.q]!) : undefined;
+  return { kind: "view", host, view: roomView({ room, players, answers, item, meId: me?.id, now }) };
+}
+
+export type JoinResult = { ok: true; token: string } | { ok: false; error: "gone" | "taken" | "full" | "over" };
+
+export async function joinRoom(run: Run, code: string, nickname: string, now: number): Promise<JoinResult> {
+  const room = await store.readRoom(run, code, now);
+  if (!room) return { ok: false, error: "gone" };
+  if (room.phase === "podium") return { ok: false, error: "over" };
+  const token = newSecret();
+  const joined = await store.joinRoom(run, code, nickname, hashSecret(token), now);
+  return joined.ok ? { ok: true, token } : { ok: false, error: joined.reason };
+}
+
+export type HostResult = { ok: true } | { ok: false; error: "gone" | "forbidden" | "not-now" };
+
+/** The host's buttons: start, close the question now, next question (or the podium after the last). */
+export async function hostAction(run: Run, code: string, secret: string, action: HostAction, now: number): Promise<HostResult> {
+  const room = await store.readRoom(run, code, now);
+  if (!room) return { ok: false, error: "gone" };
+  if (hashSecret(secret) !== room.hostHash) return { ok: false, error: "forbidden" };
+  if (action === "start" && (await store.roomPlayers(run, code)).length === 0) return { ok: false, error: "not-now" };
+  const to = hostStep(room, action);
+  if (!to) return { ok: false, error: "not-now" };
+  const moved = await store.moveRoom(run, code, room.version, to, now);
+  return moved === null ? { ok: false, error: "not-now" } : { ok: true };
+}
+
+export type AnswerResult = { ok: true; counted: boolean } | { ok: false; error: "gone" | "forbidden" | "closed" | "bad-choice" };
+
+/**
+ * A player's tap. Marked and scored here: the time is when it ARRIVED minus
+ * when the question opened, both by the server's clock. When it was the last
+ * answer missing, the question closes at once.
+ */
+export async function answerRoom(run: Run, code: string, token: string, q: unknown, choice: unknown, now: number): Promise<AnswerResult> {
+  const room = await store.readRoom(run, code, now);
+  if (!room || idle(room, now)) return { ok: false, error: "gone" };
+  const player = await store.playerByToken(run, code, hashSecret(token));
+  if (!player) return { ok: false, error: "forbidden" };
+  if (q !== room.q || !accepting(room, now)) return { ok: false, error: "closed" };
+  const raw = room.itemIds[room.q] ? playItem(room.itemIds[room.q]!) : undefined;
+  if (!raw) return { ok: false, error: "closed" };
+  const item = laidOut(raw, room.seed, room.q);
+  if (!isOption(item, choice)) return { ok: false, error: "bad-choice" };
+  const took = Math.max(0, now - (room.openedAt ?? now));
+  const right = choice === answerOf(item);
+  const { counted, everyone } = await store.answer(run, code, room.q, player.id, { choice, right, points: points(right, took), ms: took });
+  if (counted && everyone) await store.closeQuestion(run, code, room.q);
+  return { ok: true, counted };
+}

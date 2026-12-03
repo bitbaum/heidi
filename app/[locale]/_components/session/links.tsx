@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Flow, Mode } from "@/lib/domain/practice/mode";
 import { parseScope, scopeQuery, type Scope } from "@/lib/domain/practice/scope";
-import { sessionPath } from "@/lib/domain/practice/sitting";
+import { sessionPath, type Goal } from "@/lib/domain/practice/sitting";
 import { openedFrom, rememberOrigin, stepBack, takeReturn } from "./origin";
 
 /**
@@ -30,6 +30,7 @@ export function SessionLink({
   scope,
   mode,
   flow,
+  goal,
   className,
   onClick,
   children,
@@ -38,6 +39,8 @@ export function SessionLink({
   scope: Scope;
   mode?: Mode;
   flow?: Flow;
+  /** «Nail it» (`goal=nail`): the scope until every question is known. */
+  goal?: Goal;
   className?: string;
   onClick?: () => void;
   children: React.ReactNode;
@@ -46,7 +49,7 @@ export function SessionLink({
   const within = useContext(SessionBack);
   const link = (
     <Link
-      href={sessionPath(locale, { scope, mode, flow }, within ?? pathname)}
+      href={sessionPath(locale, { scope, mode, flow, goal }, within ?? pathname)}
       replace={within !== null}
       prefetch={false}
       onClick={() => {

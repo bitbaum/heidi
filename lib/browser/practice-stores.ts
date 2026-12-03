@@ -1,5 +1,6 @@
 import { createCourseStore } from "./course-store.ts";
 import { decodeDifficulty } from "../domain/practice/difficulty.ts";
+import { decodeHabit } from "../domain/practice/habit.ts";
 import { decodeHistory } from "../domain/practice/history.ts";
 import { decodeMemory } from "../domain/practice/memory.ts";
 import { decodeModel } from "../domain/practice/model.ts";
@@ -49,6 +50,9 @@ export const testStore = createCourseStore("test", decodeSavedTest);
 
 /** The learner's own setting for how hard new questions are. This device only. */
 export const difficultyStore = createCourseStore("difficulty", decodeDifficulty);
+
+/** Choose or type: how the learner likes to answer (`habit.ts`). This device only. */
+export const habitStore = createCourseStore("habit", decodeHabit);
 
 /**
  * The guided run of a situation in progress (`lib/domain/situations/run.ts`).

@@ -75,16 +75,17 @@ export type Answer = {
    * picked or written, and how long it took. Left out, the mode is the
    * question kind's own (`modeOf`) and nothing else is recorded.
    */
-  how?: { mode?: AnswerMode; given?: string; ms?: number };
+  how?: { mode?: AnswerMode; given?: string; ms?: number; close?: boolean };
 };
 
 /**
- * Chosen or typed, from the question alone: only `translate` asks the learner
- * to write. A screen that offers typing on another kind (a situation run's
- * «Schreiben» switch) says so in `how.mode`.
+ * Chosen, tapped or typed, from the question alone: only `translate` asks the
+ * learner to write, and `build` to put tiles in order. A screen that answers a
+ * kind another way says so in `how.mode`: a situation run's «Schreiben»
+ * switch (typed), or a translate question answered with tiles (tapped).
  */
 export function modeOf(item: Pick<PracticeItem, "kind">): AnswerMode {
-  return item.kind === "translate" ? "type" : "choose";
+  return item.kind === "translate" ? "type" : item.kind === "build" ? "tap" : "choose";
 }
 
 /** What to write. A field left out is a record this answer does not change. */
@@ -131,7 +132,10 @@ export function recordAnswer(
     history,
     stats,
     model: observe(ledger.model, item, outcome),
-    memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now),
+    // A right answer the learner TYPED is FSRS's «easy»: recalled, not
+    // recognised. Tiles are not typing: the words were on the screen.
+    // A close answer (`lookalikeVerdict`) is recorded right, and scheduled as FSRS's «hard».
+    memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now, { typed: (answer.how?.mode ?? modeOf(item)) === "type", close: answer.how?.close === true }),
     practised: true,
   };
 }

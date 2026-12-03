@@ -1,11 +1,17 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { wordSlug } from "@/lib/domain/practice/slug";
+import { wholeLineOf } from "@/lib/domain/practice/explanation";
+import { DEFAULT_MOVE_ON, moveOnMs } from "@/lib/domain/practice/move-on";
+import { moveOnStore } from "@/lib/browser/move-on-store";
+import { useBrowserStore } from "@/lib/browser/store";
+import { DISPLAY } from "@/lib/variety/display";
+import { Meaning } from "../shared/meaning";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Explanation } from "./explanation";
 import { useExerciseWords } from "./words";
@@ -35,36 +41,235 @@ import { Actions, PRIMARY } from "./actions";
  */
 export const Momentum = createContext(0);
 
-/** A right answer moves on by itself after this long, unless the learner stops it. */
-export const AUTO_ADVANCE_MS = 1300;
-
 /**
- * What every answered question does, in ONE place: the pulse a thumb feels,
- * and the move to the next question after a beat while `auto` holds.
+ * THE MOMENT AFTER AN ANSWER, in ONE place: the pulse a thumb feels, the beat
+ * before a right answer moves on, and everything that stops it.
  *
- * It was written inside `Verdict`, so the situation run, which draws its own
- * steps, had neither: a right answer there waited for «Wiiter» while the same
- * answer in a sitting moved on by itself. Reported from a phone on
- * 2026-11-28 as the inconsistency it was.
+ * It was a fixed 1.3 s, and the owner, from a phone on 2026-12-03: "It's nice,
+ * I like it. But there's a lot of content there. What if I want to read it?
+ * Can I stop the change?" So:
+ *
+ *   - the beat is as long as what is on screen to read (`moveOnMs`: 1.3 s
+ *     plus 45 ms a character, at most 6 s), measured from the answer's own
+ *     text once it is laid out;
+ *   - a touch, a scroll, a wheel or focus anywhere on the session screen, or
+ *     the small «Anhalten» beside «Weiter», HOLDS it: the bar fades, the
+ *     control reads «Angehalten» in the same place, and «Weiter» waits;
+ *   - Enter or Space is «Weiter», unless the focus is on another control;
+ *   - a wrong answer or a skip never moves on (`right` false: no beat at all);
+ *   - «Von selbst weiter: Aus» in the sitting's sheet turns it off on this
+ *     device (`moveOnStore`);
+ *   - with reduced motion the bar does not drain: «Weiter» counts the seconds.
+ *
+ * Shared by every view's verdict and by the situation run's steps, which draw
+ * their own screens — two shapes of the same moment is the inconsistency that
+ * was reported on 2026-11-28.
  */
-export function useAnswered(right: boolean, auto: boolean, onNext: () => void): void {
-  const next = useRef(onNext);
+export type MoveOnState = {
+  /** `off`: no beat (wrong, a skip, turned off); `counting`: moving on; `held`: waiting for «Weiter». */
+  phase: "off" | "counting" | "held";
+  /** The beat, once the answer's text is measured. */
+  ms: number | null;
+  /** Prefers reduced motion: the bar does not drain, the seconds are counted instead. */
+  reduced: boolean;
+  hold: () => void;
+  /** Move on now. Once, however many ways it is asked for. */
+  next: () => void;
+};
+
+/** Where an event comes from the «Weiter» or «Anhalten» controls, which do their own thing. */
+const OWN = "[data-move-on]";
+/** Keys that read rather than answer: they hold the beat. */
+const READING_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", "Tab"]);
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function useMoveOn({
+  right,
+  eligible = true,
+  extraChars = 0,
+  onNext,
+}: {
+  right: boolean;
+  /** False where the step has a lesson to read whatever the answer (a «which one» step). */
+  eligible?: boolean;
+  /** Text shown outside the measured region (the verdict strip in the bar). */
+  extraChars?: number;
+  onNext: () => void;
+}): [MoveOnState, (element: HTMLElement | null) => void] {
+  const setting = useBrowserStore(moveOnStore) ?? DEFAULT_MOVE_ON;
+  const [held, setHeld] = useState(false);
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [ms, setMs] = useState<number | null>(null);
+  const [reduced] = useState(prefersReducedMotion);
+  const fired = useRef(false);
+  const latest = useRef(onNext);
   useEffect(() => {
-    next.current = onNext;
+    latest.current = onNext;
   }, [onNext]);
+
+  const phase: MoveOnState["phase"] = !right || !eligible || setting === "off" ? "off" : held ? "held" : "counting";
+
+  const next = useCallback(() => {
+    if (fired.current) return;
+    fired.current = true;
+    latest.current();
+  }, []);
+  const hold = useCallback(() => setHeld(true), []);
+  // What there is to read, measured as the answer is laid out: `innerText`,
+  // so a folded «more» and anything hidden does not count.
+  const region = useCallback(
+    (node: HTMLElement | null) => {
+      setElement(node);
+      if (node) setMs(moveOnMs((node.innerText ?? "").replace(/\s+/g, " ").trim().length + extraChars));
+    },
+    [extraChars],
+  );
+
   useEffect(() => {
     buzz(right);
   }, [right]);
+
+
   useEffect(() => {
-    if (!auto) return;
-    const timer = window.setTimeout(() => next.current(), AUTO_ADVANCE_MS);
+    if (phase !== "counting" || ms === null) return;
+    const timer = window.setTimeout(next, ms);
     return () => window.clearTimeout(timer);
-  }, [auto]);
+  }, [phase, ms, next]);
+
+  // Reading holds it: a touch, a wheel or focus anywhere on the screen the
+  // answer is on, except on «Weiter» and «Anhalten» themselves.
+  useEffect(() => {
+    if (phase !== "counting" || !element) return;
+    const root: HTMLElement = element.closest<HTMLElement>("[data-chrome='session']") ?? element.closest<HTMLElement>("[data-question]") ?? element;
+    const onTouch = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest(OWN)) return;
+      setHeld(true);
+    };
+    const onWheel = () => setHeld(true);
+    root.addEventListener("pointerdown", onTouch);
+    root.addEventListener("focusin", onTouch);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      root.removeEventListener("pointerdown", onTouch);
+      root.removeEventListener("focusin", onTouch);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, [phase, element]);
+
+  // Enter or Space is «Weiter» — unless another control has the focus, which
+  // keeps its own key (a link, «mehr dazu», the sheet's button). Reading keys hold.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (ignoreKey(event)) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const elsewhere = target && !target.closest(OWN) && target.closest("a, button, summary, [role=button]");
+      if (event.key === "Enter" || event.key === " ") {
+        if (elsewhere) {
+          setHeld(true);
+          return;
+        }
+        event.preventDefault();
+        next();
+      } else if (READING_KEYS.has(event.key)) {
+        setHeld(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next]);
+
+  // The callback ref apart from the state: put on the answer's text, it is
+  // what is measured and where a touch holds.
+  return [{ phase, ms, reduced, hold, next }, region];
 }
 
-/** The bar under «Weiter» that shows the beat before a right answer moves on. */
-export function Countdown() {
-  return <span aria-hidden="true" className="oc-countdown absolute inset-x-0 bottom-0 h-1 bg-on-action/40" style={{ animationDuration: `${AUTO_ADVANCE_MS}ms` }} />;
+/**
+ * «Weiter», carrying the beat: a bar along its foot that drains while it
+ * counts, and fades when it is held. With reduced motion it does not drain;
+ * the seconds left are written beside the word instead.
+ */
+export function ContinueButton({ state, label, className = PRIMARY }: { state: MoveOnState; label: string; className?: string }) {
+  const counting = state.phase === "counting" && state.ms !== null;
+  return (
+    <button type="button" data-move-on data-move-on-phase={state.phase} onClick={state.next} className={`${className} relative overflow-hidden`} autoFocus>
+      {label}
+      {counting && state.reduced && <Seconds ms={state.ms!} />}
+      {state.phase !== "off" && state.ms !== null && !state.reduced && (
+        <span
+          aria-hidden="true"
+          className={`oc-countdown absolute inset-x-0 bottom-0 h-1 bg-on-action/40 transition-opacity duration-300 ${counting ? "" : "opacity-0 [animation-play-state:paused]"}`}
+          style={{ animationDuration: `${state.ms}ms` }}
+        />
+      )}
+    </button>
+  );
+}
+
+/** The seconds left, for reduced motion: a number that changes, not a bar that moves. */
+function Seconds({ ms }: { ms: number }) {
+  const [left, setLeft] = useState(() => Math.ceil(ms / 1000));
+  useEffect(() => {
+    const started = Date.now();
+    const timer = window.setInterval(() => setLeft(Math.max(0, Math.ceil((ms - (Date.now() - started)) / 1000))), 250);
+    return () => window.clearInterval(timer);
+  }, [ms]);
+  return (
+    <span aria-hidden="true" className="ml-2 font-mono tabular-nums opacity-70">
+      {left}
+    </span>
+  );
+}
+
+/**
+ * «Anhalten», beside «Weiter» while it counts; «Angehalten», in the same box,
+ * once it is held. Both words are laid out in one cell and only one is
+ * visible, so the switch never moves «Weiter» — a calm change, not a jump.
+ * Absent when there is no beat to hold (a wrong answer, or turned off).
+ */
+export function HoldControl({ state, t }: { state: MoveOnState; t: Dictionary["practice"]["moveOn"] }) {
+  if (state.phase === "off") return null;
+  const held = state.phase === "held";
+  return (
+    <button
+      type="button"
+      data-move-on
+      aria-pressed={held}
+      aria-label={t.holdLabel}
+      disabled={held}
+      onClick={state.hold}
+      className={`inline-grid min-h-12 items-center rounded-control px-3 text-sm font-medium transition-colors ${held ? "text-fg-muted" : "text-fg-secondary hover:bg-surface-raised hover:text-fg-primary"}`}
+    >
+      <span className={`col-start-1 row-start-1 inline-flex items-center gap-2 ${held ? "invisible" : ""}`}>
+        <PauseMark />
+        {t.hold}
+      </span>
+      <span aria-hidden={!held} className={`col-start-1 row-start-1 inline-flex items-center gap-2 ${held ? "" : "invisible"}`}>
+        <HeldMark />
+        {t.held}
+      </span>
+    </button>
+  );
+}
+
+function PauseMark() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
+    </svg>
+  );
+}
+
+function HeldMark() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4" />
+    </svg>
+  );
 }
 
 export function Verdict({
@@ -81,42 +286,41 @@ export function Verdict({
 }) {
   const { t } = useExerciseWords();
   /*
-    FAST WHEN RIGHT, PATIENT WHEN WRONG.
+    THE ANSWER IS ON SCREEN, RIGHT OR WRONG.
 
-    Every answer used to stop on "Weiter", right or not — a tap per question
-    that bought nothing when the learner already knew. Now a right answer
-    moves on by itself after a beat (the bar under "Weiter" shows the beat),
-    and the why is one tap away instead of on screen; opening it holds the
-    beat. A wrong answer never moves on: the explanation is the point of
-    being wrong.
+    A right answer used to move on after 1.3 s with the why one tap away, so
+    the reason was never read by the people who got it right — and a line
+    they got right by luck was gone before they could find out. Now both show
+    the whole line where the question showed part of it, and the reason; a
+    right answer moves on after a beat as long as that text (`useMoveOn`),
+    and any touch holds it. A wrong answer never moves on.
   */
-  const [why, setWhy] = useState(!right);
-  // Opening the why holds it; nothing else has to be listened for.
-  const auto = right && !why;
-  useAnswered(right, auto, onNext);
+  const [moveOn, region] = useMoveOn({ right, onNext, extraChars: 12 });
+  const whole = wholeLineOf(item);
 
   return (
     <>
-      {why && (
-        <div>
-          {item.kind === "pair" && item.origin && (
-            <p className="mt-5 text-sm leading-relaxed text-fg-secondary">{fill(t.origin, { origin: item.origin })}</p>
-          )}
-          <Explanation item={item} mine={mine} />
-          <Trace item={item} />
-        </div>
-      )}
+      <div ref={region} data-feedback>
+        {whole && (
+          <div className="mt-5">
+            <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+              «{whole.target}»
+            </p>
+            <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-relaxed text-fg-secondary">
+              <Meaning text={whole.bridge} />
+            </p>
+          </div>
+        )}
+        {item.kind === "pair" && item.origin && (
+          <p className="mt-5 text-sm leading-relaxed text-fg-secondary">{fill(t.origin, { origin: item.origin })}</p>
+        )}
+        <Explanation item={item} mine={mine} />
+        <Trace item={item} />
+      </div>
 
       <Actions status={<VerdictLine right={right} t={t} item={item} />}>
-        {right && !why && (
-          <button type="button" onClick={() => setWhy(true)} className="min-h-12 rounded-control px-4 text-sm font-medium text-fg-secondary underline underline-offset-4 hover:text-fg-primary">
-            {t.whyAnswer}
-          </button>
-        )}
-        <button type="button" onClick={onNext} className={`${PRIMARY} relative overflow-hidden`} autoFocus>
-          {t.next}
-          {auto && <Countdown />}
-        </button>
+        <HoldControl state={moveOn} t={t.moveOn} />
+        <ContinueButton state={moveOn} label={t.next} />
       </Actions>
     </>
   );
@@ -285,7 +489,7 @@ export { answerOf } from "@/lib/domain/practice/answer";
  * correct one is marked even if it was not the one pressed. A drill that only
  * says "no" teaches the learner that they were wrong and not what was right.
  */
-export function optionClass(index: number, chose: number | null, answer: number, sentence = false): string {
+export function optionClass(index: number, chose: number | null, answer: number, sentence = false, close = false): string {
   /**
    * A sentence option is a full-width, left-aligned row that may wrap; a word
    * or a number is a button as wide as itself. Two classes, not one class with
@@ -308,6 +512,9 @@ export function optionClass(index: number, chose: number | null, answer: number,
   */
   if (index === answer && chose === answer) return `${base} oc-pop border-correct bg-correct-tint text-fg-primary`;
   if (index === answer) return `${base} border-correct bg-surface-page text-fg-primary`;
+  // Close (`lookalikeVerdict`): the same language from another place — not
+  // red, not a shake; a plain outline and «≈», and the right one beside it.
+  if (index === chose && close) return `${base} border-border-strong bg-surface-raised text-fg-primary`;
   if (index === chose) return `${base} oc-shake border-incorrect bg-incorrect-tint text-incorrect-ink`;
   // Out of the running, and still readable: muted ink (4.5:1 or more on
   // every surface), not muted ink at 60% — which was 2.4:1 and grey on grey.
@@ -315,12 +522,12 @@ export function optionClass(index: number, chose: number | null, answer: number,
 }
 
 /** The tick or cross inside an answered option, so the verdict does not rely on colour alone. */
-export function OptionMark({ index, chose, answer }: { index: number; chose: number | null; answer: number }) {
+export function OptionMark({ index, chose, answer, close = false }: { index: number; chose: number | null; answer: number; close?: boolean }) {
   if (chose === null || (index !== answer && index !== chose)) return null;
   const right = index === answer;
   return (
     <span aria-hidden="true" className="mr-2 inline-block font-sans">
-      {right ? "✓" : "✕"}
+      {right ? "✓" : close ? "≈" : "✕"}
     </span>
   );
 }
@@ -335,6 +542,9 @@ export function OptionMark({ index, chose, answer }: { index: number; chose: num
  * order Tailwind emits them, not the order they are written. So each caller
  * states its colour, next to the `lang` that says what the text is.
  */
+/** What a question asks, in one small line above it: the same in a sitting and in a situation run. */
+export const ASK_TEXT = "mb-0 text-sm font-medium leading-snug text-fg-secondary";
+
 export const PROMPT_TEXT = "mt-4 font-heading text-3xl font-bold leading-[1.15] tracking-display sm:text-4xl";
 
 /**

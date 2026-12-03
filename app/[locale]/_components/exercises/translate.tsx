@@ -1,7 +1,7 @@
 // experience-exempt: the answer is graded as written Zurich German; dictation would write it in Standard German and grade the recogniser, not the learner (HEIDI.md §6)
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { DISPLAY, preferredForms } from "@/lib/variety/display";
 import type { TranslateItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
@@ -12,6 +12,9 @@ import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
 import { fill } from "@/lib/i18n/fill";
 import { compareWords, markDiffering, selfVerdict } from "@/lib/domain/practice/compare";
 import { Meaning } from "../shared/meaning";
+import { tilesFor } from "@/lib/domain/practice/tiles";
+import { AnswerHow, HowToggle, type SentenceHow } from "./answer-how";
+import { TileAnswer } from "./tiles";
 
 /**
  * Write it in Zurich German.
@@ -35,9 +38,68 @@ import { Meaning } from "../shared/meaning";
  * never. The comparison is easy and
  * it is theirs; a machine placed between them would add only false authority.
  */
-export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
+export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
   const { t } = useExerciseWords();
   const translate = item as TranslateItem;
+  /**
+   * TAP OR TYPE, and tapping first (the owner, 2026-12-03: "If they don't
+   * feel like typing, can they just click and then some words appear …?").
+   * The screen around may decide (`AnswerHow`: the sitting's habit, the
+   * run's turn); otherwise the question keeps its own choice. Once answered,
+   * the way it was answered is kept: a flip then is for the next question.
+   */
+  const around = useContext(AnswerHow);
+  const [own, setOwn] = useState<SentenceHow>("tap");
+  const [locked, setLocked] = useState<SentenceHow | null>(null);
+  const how = locked ?? around?.how ?? own;
+  const setHow = around?.set ?? setOwn;
+  const [tiles] = useState(() => tilesFor(translate));
+
+  return (
+    <>
+      {/* NO SECOND LABEL HERE. The question card already prints "how do you
+          say that in Zurich German?" above this, and a line under it reading
+          "write it in Zurich German" is the same instruction twice — the
+          duplicate-label problem that was reported on the buttons, in its
+          other form. `translateLabel` is still used, as the field's
+          accessible name, where it is the only label there is. */}
+      {/* German, the sentence translated FROM — so it takes the page's ink.
+          It was painted in the dialect's while `PROMPT_TEXT` carried a colour;
+          now each view states its own beside the `lang` that says why. */}
+      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
+        <Meaning text={translate.prompt} />
+      </p>
+
+      {!around?.above && !locked && <HowToggle how={how} onChange={setHow} t={t.answerHow} className="mt-4" />}
+
+      <div data-translate-how={how}>
+        {how === "tap" ? (
+          <TileAnswer
+            key="tap"
+            item={item}
+            words={tiles.words}
+            extra={tiles.extra}
+            answer={translate.answer}
+            reveal={reveal}
+            mode="tap"
+            onAnswer={onAnswer}
+            onChecked={() => setLocked("tap")}
+          />
+        ) : (
+          <TypedAnswer key="type" item={translate} onAnswer={onAnswer} onShown={() => setLocked("type")} />
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The sentence typed into a field, then set beside the course's — and marked
+ * by the learner, never by the machine (§6).
+ */
+function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswer: ExerciseViewProps["onAnswer"]; onShown: () => void }) {
+  const { t } = useExerciseWords();
+  const translate = item;
   const [shown, setShown] = useState(false);
   const [wrote, setWrote] = useState("");
   const fieldId = useId();
@@ -65,10 +127,10 @@ export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
       if (!shown) return;
       if (event.key === "Enter" || digit === 1) {
         event.preventDefault();
-        onAnswer("right", wrote);
+        onAnswer("right", wrote, "type");
       } else if (digit === 2) {
         event.preventDefault();
-        onAnswer("wrong", wrote);
+        onAnswer("wrong", wrote, "type");
       }
     }
 
@@ -84,6 +146,7 @@ export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
   function reveal() {
     field.current?.blur();
     setShown(true);
+    onShown();
   }
 
   const { missing, differs } = shownComparison(wrote, translate.answer);
@@ -92,19 +155,6 @@ export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
 
   return (
     <>
-      {/* NO SECOND LABEL HERE. The question card already prints "how do you
-          say that in Zurich German?" above this, and a line under it reading
-          "write it in Zurich German" is the same instruction twice — the
-          duplicate-label problem that was reported on the buttons, in its
-          other form. `translateLabel` is still used, as the field's
-          accessible name, where it is the only label there is. */}
-      {/* German, the sentence translated FROM — so it takes the page's ink.
-          It was painted in the dialect's while `PROMPT_TEXT` carried a colour;
-          now each view states its own beside the `lang` that says why. */}
-      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
-        <Meaning text={translate.prompt} />
-      </p>
-
       {shown ? (
         <div className="mt-5">
           {/* What they wrote, then what the pack says, same size, no verdict
@@ -186,10 +236,10 @@ export function TranslateView({ item, onAnswer }: ExerciseViewProps) {
           <Trace item={item} />
           <Explanation item={item} mine={wrote.trim() || undefined} />
           <Actions>
-            <button type="button" onClick={() => onAnswer("right", wrote)} className={PRIMARY}>
+            <button type="button" onClick={() => onAnswer("right", wrote, "type")} className={PRIMARY}>
               {t.knew}
             </button>
-            <button type="button" onClick={() => onAnswer("wrong", wrote)} className={SECONDARY}>
+            <button type="button" onClick={() => onAnswer("wrong", wrote, "type")} className={SECONDARY}>
               {t.missed}
             </button>
           </Actions>

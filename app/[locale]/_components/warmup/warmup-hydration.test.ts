@@ -6,8 +6,9 @@ import { join } from "node:path";
 /**
  * A question card is never in the server's HTML.
  *
- * `QuestionCard` shuffles its options with `Math.random()` when it mounts, on
- * purpose (`present.ts`). Rendered on the server, that is one order in the
+ * `QuestionCard` lays out its options from the sitting's random seed when it
+ * mounts, on purpose (`present.ts`: `presentedIn`, whose seed is drawn with
+ * `Math.random()`). Rendered on the server, that is one order in the
  * HTML and another in the browser: React error #418 on every visit to
  * `/warmup/session`, found in the console of the live site and by nothing
  * else — every test passed, the page looked right after the re-render.
@@ -20,7 +21,8 @@ const DIR = join(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(join(DIR, file), "utf8");
 
 test("the card's layout really is random, which is why the guard is needed", () => {
-  assert.match(read("exercises/question-card.tsx"), /useState\(\(\) => presented\(item, seeded\(Math\.floor\(Math\.random\(\)/);
+  assert.match(read("exercises/question-card.tsx"), /useState\(\(\) => presentedIn\(item\)\)/);
+  assert.match(readFileSync(join(DIR, "../../../lib/domain/practice/present.ts"), "utf8"), /Math\.floor\(Math\.random\(\) \* 2 \*\* 32\)/);
 });
 
 test("the warm-up mounts its card only once the browser is ready", () => {

@@ -392,9 +392,20 @@ export const FLOWS: readonly Flow[] = [
     // Both are named as possible recipients whether or not their rail is
     // switched on, as the model vendors are. A redeemed code records who
     // redeemed it and when (`pass_codes`); no provider hears of a code.
+    //
+    // Heidi Plus, the subscription, also goes through Stripe: the review step
+    // before Stripe's page, then Stripe's page in subscription mode. Stripe is
+    // given the account's email address to fill in its form, so receipts and
+    // renewal notices reach the person; it keeps the card or TWINT mandate and
+    // charges it each period. Heidi keeps the subscription's id and Stripe's
+    // customer id (to open Stripe's portal for that person), its status, the
+    // end of the paid period and whether the last payment failed
+    // (`pay_subscriptions`), and the id of each Stripe event already handled,
+    // so none counts twice (`pay_events`). Deleting the account cancels the
+    // subscription at Stripe first (`lib/domain/account/erase.ts`).
     id: "passPayments",
     place: "server",
-    where: "pay_checkouts · entitlements · pass_codes",
+    where: "pay_checkouts · entitlements · pass_codes · pay_subscriptions · pay_events",
     leavesDevice: true,
     recipients: ["OrangeCat", "Stripe"],
   },
@@ -503,6 +514,22 @@ export const FLOWS: readonly Flow[] = [
     id: "difficulty",
     place: "device",
     where: "localStorage · heidi.practice.difficulty.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
+    id: "habit",
+    place: "device",
+    where: "localStorage · heidi.practice.habit.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
+  // Whether a right answer moves on by itself (`move-on.ts`): on or off,
+  // nothing else. About the person, so one key for every course.
+  {
+    id: "moveOn",
+    place: "device",
+    where: "localStorage · heidi.practice.move-on.v1",
     leavesDevice: false,
     recipients: [],
   },
@@ -677,6 +704,29 @@ export const FLOWS: readonly Flow[] = [
     where: "org_requests · /api/organisations/request",
     leavesDevice: true,
     recipients: [MAIL_VENDOR],
+  },
+  {
+    /**
+     * Practising together (`lib/domain/play/`): the nickname a player typed
+     * (or a signed-in player's public name), right or wrong per question,
+     * points and time. Seen by everybody in the same challenge or room, and
+     * nobody else. A challenge goes after 30 days, a room 2 hours after its
+     * last activity, deleted when somebody next opens or makes one.
+     */
+    id: "playTogether",
+    place: "server",
+    where: "play_challenges · play_challenge_players · play_rooms · play_room_players · play_room_answers",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    // The nickname last used, and the secret that keeps this browser the host
+    // or a player of a live room through a reload (`play/device.ts`).
+    id: "playDevice",
+    place: "device",
+    where: "localStorage · heidi.play.v1",
+    leavesDevice: false,
+    recipients: [],
   },
   {
     /**

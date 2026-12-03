@@ -1,11 +1,13 @@
 import type { VarietyPack, VocabularyEntry } from "../../../variety/pack.ts";
 import { saysWord } from "../../../text/words.ts";
+import { lookAlike, resembles } from "../../../text/look-alike.ts";
 import { QUESTION_OPTIONS, type QuestionItem } from "../types.ts";
 import { clockItem, gistItem, place, replyItem, transformItem, type Library } from "../templates/template.ts";
 import { authoredFor } from "../../../variety/authored.ts";
 import { words } from "./text.ts";
 import { closenessOf, ruleBehind, yardstickOf } from "../../vocabulary/distance.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
+import { classOf, provesMeaning } from "../../questions/standard.ts";
 
 /**
  * The five kinds built on `QuestionItem` — four authored through the template
@@ -103,30 +105,13 @@ const SAME_GROUP_BONUS = 0.1;
 /** How far the answer may out-resemble every wrong option before the question gives itself away. */
 const GIVEAWAY_MARGIN = 0.1;
 
-/**
- * How much two words look alike, 0 to 1: shared letter pairs (Dice), with
- * case, accents and umlauts folded. What a reader who knows no Zurich German
- * goes by, and so what a fair set of options has to even out. Exported for
- * the test that measures it.
- */
-export function lookAlike(a: string, b: string): number {
-  const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
-  const pairs = (s: string) => Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2));
-  const left = pairs(fold(a));
-  const right = pairs(fold(b));
-  if (left.length === 0 || right.length === 0) return 0;
-  let shared = 0;
-  for (const pair of left) {
-    const at = right.indexOf(pair);
-    if (at >= 0) {
-      shared++;
-      right.splice(at, 1);
-    }
-  }
-  return (2 * shared) / (left.length + pairs(fold(b)).length);
-}
+/** How much two words look alike (`lib/text/look-alike.ts`); exported here for the tests that measure it. */
+export { lookAlike };
 
-export function meaningItems(pack: VarietyPack, { giveaways = false }: { giveaways?: boolean } = {}): QuestionItem[] {
+export function meaningItems(
+  pack: VarietyPack,
+  { giveaways = false, lines = [] }: { giveaways?: boolean; lines?: readonly { target: string; bridge: string }[] } = {},
+): QuestionItem[] {
   const vocabulary = pack.vocabulary ?? [];
   /**
    * NOT THE GREETINGS. «Ade», «Tschüss» and «Uf Widerluege» are glossed with
@@ -144,7 +129,17 @@ export function meaningItems(pack: VarietyPack, { giveaways = false }: { giveawa
 
   const items: QuestionItem[] = [];
   for (const [index, entry] of eligible.entries()) {
-    const trap = entry.mistakenFor?.trim();
+    /**
+     * THE CONFUSION FIRST (the standard, `lib/domain/questions/standard.ts`).
+     * The meaning a German reader reaches for: the pack's `mistakenFor`, or
+     * the other meaning of a homograph («mir»: «wir» and «mir»). For a
+     * homograph that is not a trap but a second right answer elsewhere, so
+     * it is asked only in a sentence whose German shows the taught meaning,
+     * and its lesson says the word has both.
+     */
+    const homograph = pack.homographOther?.[entry.target.trim().toLowerCase()];
+    const taughtCues = pack.homographs?.[entry.target.trim().toLowerCase()];
+    const trap = entry.mistakenFor?.trim() ?? homograph?.means;
     const chosen: string[] = trap ? [trap] : [];
 
     /**
@@ -161,7 +156,6 @@ export function meaningItems(pack: VarietyPack, { giveaways = false }: { giveawa
      * with several senses, and one of them may be the answer's. It can be an
      * answer; it is never offered as a wrong one.
      */
-    const noun = (gloss: string) => /^\p{Lu}/u.test(gloss);
     /**
      * LOOK-ALIKES FIRST (owner, 2026-12-01: "vagina or Regierung, that's a
      * bad question"). Most Zurich words look like their German meaning —
@@ -180,35 +174,90 @@ export function meaningItems(pack: VarietyPack, { giveaways = false }: { giveawa
      * answer; it is never offered as a wrong one.
      */
     const target = entry.target.trim();
+    const means = entry.bridge.trim();
+    /**
+     * AS ALIKE AS THE ANSWER, NOT MORE (2026-12-03). Ranking the wrong
+     * glosses by how much they look like the word (above) beat the reader who
+     * picks the look-alike — and handed the game to the reader who picks the
+     * one that looks LEAST like it: measured, right 56% of the time against
+     * 25% by chance. So a wrong gloss is now one that looks like the word
+     * about as much as the right one does (`resembles`, which also sees
+     * consonant skeletons: «gah» and «gehen»). Then neither rule finds it.
+     */
+    const answerLooks = resembles(target, means);
     const pool = eligible
-      .filter((other) => other !== entry && noun(other.bridge.trim()) === noun(entry.bridge.trim()))
+      // The same KIND of meaning (`classOf`): a pronoun among pronouns, a
+      // time among times. «nirgends», «nicht» and «übermorgen» beside «wir»
+      // was answered by elimination (owner's phone, 2026-12-03).
+      .filter((other) => other !== entry && classOf(other.bridge.trim()) === classOf(means))
       .map((other, i) => ({
         gloss: other.bridge.trim(),
-        score: lookAlike(target, other.bridge.trim()) + (other.group === entry.group ? SAME_GROUP_BONUS : 0),
+        score: -Math.abs(resembles(target, other.bridge.trim()) - answerLooks) + (other.group === entry.group ? SAME_GROUP_BONUS : 0),
         turn: (i + index * 7) % eligible.length,
       }))
       .sort((a, b) => b.score - a.score || a.turn - b.turn);
     for (const { gloss } of pool) {
       if (chosen.length >= QUESTION_OPTIONS - 1) break;
       if (gloss.includes(",")) continue;
-      if (glossesOverlap(gloss, entry.bridge)) continue;
+      if (glossesOverlap(gloss, means)) continue;
       if (chosen.some((c) => glossesOverlap(c, gloss))) continue;
       chosen.push(gloss);
     }
+    // Too few meanings of the word's own kind: no question, on every surface.
+    // The reading shelf once filled the gap with any kind («wo»: «der, die,
+    // das» beside «nicht» and «auch», owner's phone, 2026-12-03) — answered
+    // by elimination, which is rule 2 of `standard.ts`.
     if (chosen.length < QUESTION_OPTIONS - 1) continue;
-    /**
-     * NOT ASKED WHEN IT ASKS NOTHING. «dört» means «dort», «säge» «sagen»:
-     * when the answer looks like the word by a clear margin over every wrong
-     * option, the question is answered by its spelling, not by knowing Zurich
-     * German. Such a word is taught by the cards and the grid, and tested by
-     * which form is Zurich German; not here. `giveaways` keeps them, for
-     * the one caller that names its word itself (the reading shelf).
-     */
-    const answerLooks = lookAlike(target, entry.bridge.trim());
-    if (!giveaways && !trap && chosen.every((gloss) => answerLooks - lookAlike(target, gloss) > GIVEAWAY_MARGIN)) continue;
 
     const id = `meaning:${target.toLowerCase()}`;
-    const inSentence = entry.example && saysWord(entry.example.target, target) ? entry.example.target : undefined;
+    /**
+     * A COGNATE IS ASKED THE OTHER WAY ROUND. «gah» means «gehen», «säge»
+     * «sagen»: when the answer looks like the word by a clear margin over
+     * every wrong option, the question is answered by its spelling, not by
+     * knowing Zurich German (owner's phone, 2026-12-03: "gah: zahlen /
+     * erzählen / fahren / gehen"). Such a word is asked from German: «Which
+     * is the Zurich German word for "gehen"?», among course words that look
+     * like «gehen» about as much as «gah» does and mean something else
+     * (`reverseOf`). Telling «gah» from «gä» and «ghöre» is the thing a
+     * German reader has to learn. `giveaways` keeps the easy direction, for
+     * the one caller that names its word itself (the reading shelf).
+     */
+    const cognate = !trap && chosen.every((gloss) => answerLooks - resembles(target, gloss) > GIVEAWAY_MARGIN);
+    if (cognate && !giveaways) {
+      const reverse = reverseOf(entry, eligible, index);
+      if (reverse) {
+        items.push({
+          id,
+          kind: "meaning",
+          marking: "objective",
+          german: means,
+          focus: target,
+          ...place(id, target, reverse),
+          optionsIn: "target",
+          ...lessonFor(entry, pack, trap),
+          source: { kind: "word", word: entry.target, group: entry.group },
+        });
+      }
+      continue;
+    }
+
+    let inSentence = entry.example && saysWord(entry.example.target, target) ? entry.example.target : undefined;
+    // A homograph alone has two right answers: it is asked in a sentence
+    // whose German shows the taught meaning — its example, or the shortest
+    // course line that does — or not at all.
+    if (taughtCues) {
+      // And not the other meaning as well: «Ah, wo dänn?» is «Ah, wo dann?»,
+      // whose comma before «wo» is not a relative clause.
+      const otherCues = pack.homographOther?.[target.toLowerCase()]?.cues ?? [];
+      const only = (bridge: string) => provesMeaning(bridge, taughtCues, otherCues);
+      const shows = entry.example && inSentence && only(entry.example.bridge);
+      if (!shows) {
+        inSentence = [...lines]
+          .filter((l) => saysWord(l.target, target) && only(l.bridge))
+          .sort((a, b) => a.target.length - b.target.length || a.target.localeCompare(b.target))[0]?.target;
+      }
+      if (!inSentence) continue;
+    }
 
     items.push({
       id,
@@ -216,7 +265,7 @@ export function meaningItems(pack: VarietyPack, { giveaways = false }: { giveawa
       marking: "objective",
       said: inSentence ?? target,
       focus: target,
-      ...place(id, entry.bridge.trim(), chosen),
+      ...place(id, means, chosen),
       optionsIn: "bridge",
       ...lessonFor(entry, pack, trap),
       source: { kind: "word", word: entry.target, group: entry.group },
@@ -225,13 +274,60 @@ export function meaningItems(pack: VarietyPack, { giveaways = false }: { giveawa
   return items;
 }
 
+/**
+ * Three Zurich words to set beside `entry`'s when it is asked from German:
+ * real course words of the same kind (noun or not), whose meanings do not
+ * overlap with it, that look like the German word about as much as the
+ * right Zurich word does. Every option is a word of the course with its own
+ * meaning, so nothing is invented and none of them can secretly be right.
+ * Undefined when the course has fewer than three.
+ */
+function reverseOf(entry: VocabularyEntry, eligible: readonly VocabularyEntry[], index: number): string[] | undefined {
+  const target = entry.target.trim();
+  const means = entry.bridge.trim();
+  const own = new Set([target, ...(entry.forms ?? []).map((f) => f.target.trim())].map((w) => w.toLowerCase()));
+  const looks = resembles(target, means);
+  // The words and their one-word forms: «gä» (geben), «gseh» (sehen) and
+  // «seit» (sagt) are as much course words with their own meaning as the
+  // headwords are.
+  // The same group of the course (`VocabularyEntry.group`) and never a rude
+  // word: «Zwiebel» was offered «Zibele», «Rüebli», «Tubel» (an insult) and
+  // «Billett» (a ticket) — two of them no kind of food (owner, 2026-12-03).
+  const words = eligible
+    .filter((other) => other !== entry && other.group === entry.group && other.register !== "rude")
+    .flatMap((other) => [
+      { word: other.target.trim(), means: other.bridge.trim(), group: other.group },
+      ...(other.forms ?? []).map((f) => ({ word: f.target.trim(), means: f.bridge.trim(), group: other.group })),
+    ])
+    .filter((w) => !/\s/.test(w.word) && !own.has(w.word.toLowerCase()) && classOf(w.means) === classOf(means))
+    .filter((w) => !glossesOverlap(w.means, means) && w.word.toLowerCase() !== means.toLowerCase());
+  const pool = words
+    .map((other, i) => ({
+      word: other.word,
+      score: -Math.abs(resembles(other.word, means) - looks) + (other.group === entry.group ? SAME_GROUP_BONUS : 0),
+      turn: (i + index * 7) % words.length,
+    }))
+    .sort((a, b) => b.score - a.score || a.turn - b.turn);
+  const chosen: string[] = [];
+  for (const { word } of pool) {
+    if (chosen.length >= QUESTION_OPTIONS - 1) break;
+    if (chosen.some((c) => c.toLowerCase() === word.toLowerCase())) continue;
+    // As German-looking as the answer, or the answer is the one option that
+    // looks like the German word and is found by its shape: then there is
+    // no fair question from German either, and the word is not asked.
+    if (looks - resembles(word, means) > GIVEAWAY_MARGIN) continue;
+    chosen.push(word);
+  }
+  return chosen.length === QUESTION_OPTIONS - 1 ? chosen : undefined;
+}
+
 export const MEANING_KIND: ExerciseKind = {
   id: "meaning",
   answering: "tap",
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (m) => meaningItems(m.pack),
+  generate: (m) => meaningItems(m.pack, { lines: m.situations.flatMap((d) => d.situations.flatMap((scene) => scene.phrases)) }),
 };
 
 /**
@@ -247,6 +343,8 @@ function lessonFor(
 ): Pick<QuestionItem, "lesson" | "slots"> {
   const word = entry.target.trim();
   const means = entry.bridge.trim();
+  const homograph = pack.homographOther?.[word.toLowerCase()];
+  if (trap && homograph) return { lesson: homograph.lesson ?? "homograph", slots: { word, means, trap } };
   if (trap) return { lesson: "false-friend", slots: { word, means, trap } };
   const closeness = closenessOf(entry, yardstickOf(pack));
   if (closeness === "same" || closeness === "close") return { lesson: "word-close", slots: { word, means } };

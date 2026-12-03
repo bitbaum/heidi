@@ -1,4 +1,4 @@
-import type { Plan } from "@bitbaum/paykit/checkout";
+import type { Plan, SubscriptionPlan } from "@bitbaum/paykit/checkout";
 
 /**
  * Who is paid and what Heidi sells, read from config and nowhere else.
@@ -189,3 +189,69 @@ export function cardConfig(env: Env = process.env): CardConfig | null {
  * `HEIDI_CAP_PASS_DAILY` gives a pass this many times the free number.
  */
 export const PASS_CHAT_MULTIPLIER = 3;
+
+/**
+ * HEIDI PLUS: the subscription, in francs, through the same Stripe account.
+ * Off until configured; NO PRICE IS WRITTEN HERE, every number is the
+ * owner's, from the environment.
+ *
+ *   STRIPE_SECRET_KEY         as above; it must also be allowed to create
+ *                             Coupons and Billing Portal sessions and read
+ *                             Subscriptions
+ *   HEIDI_PLUS_MONTH_CHF      the monthly price, in francs (`12` or `12.50`)
+ *   HEIDI_PLUS_YEAR_CHF       the yearly price, in francs (optional)
+ *   HEIDI_PLUS_INTRO_CHF      the monthly price during the intro (optional;
+ *                             only with a monthly price, and lower than it)
+ *   HEIDI_PLUS_INTRO_MONTHS   how many months the intro lasts, 1 to 12
+ *   STRIPE_WEBHOOK_SECRET     the `whsec_…` secret of the endpoint at
+ *                             /api/pay/webhook/stripe. Required for Plus: a
+ *                             renewal is only ever heard of through it.
+ *
+ * The owner's proposal of 2026-12-03, which is NOT in the code and has to be
+ * set to be true: CHF 12 a month, the first 3 months at CHF 6, CHF 99 a year
+ * (31 % below twelve months). See `/owner/payments`.
+ *
+ * ON when the key, the webhook secret and at least one price are set (and,
+ * for selling, `HEIDI_SALES_ENABLED`, like every rail). Bitcoin has no
+ * recurring charge, so Plus is francs only; the one-time Bitcoin pass stays.
+ */
+export type PlusPlanId = "plus-month" | "plus-year";
+
+export type PlusConfig = {
+  secretKey: string;
+  webhookSecret: string;
+  baseUrl: string;
+  plans: SubscriptionPlan[];
+};
+
+const INTRO_MONTHS_MAX = 12;
+
+/** The intro, when it is set, valid, and cheaper than the monthly price. */
+function plusIntro(env: Env, month: number | null): SubscriptionPlan["intro"] {
+  const amount = rappen(env.HEIDI_PLUS_INTRO_CHF);
+  const months = Number(env.HEIDI_PLUS_INTRO_MONTHS?.trim());
+  if (month === null || amount === null || amount >= month) return null;
+  if (!Number.isInteger(months) || months < 1 || months > INTRO_MONTHS_MAX) return null;
+  return { amount: { amount, currency: "CHF" }, months };
+}
+
+/** The Plus plans the owner priced, without asking whether they can be sold. */
+export function plusPlans(env: Env = process.env): SubscriptionPlan[] {
+  const month = rappen(env.HEIDI_PLUS_MONTH_CHF);
+  const year = rappen(env.HEIDI_PLUS_YEAR_CHF);
+  const plans: SubscriptionPlan[] = [];
+  if (month !== null) plans.push({ id: "plus-month", interval: "month", price: { amount: month, currency: "CHF" }, intro: plusIntro(env, month) });
+  if (year !== null) plans.push({ id: "plus-year", interval: "year", price: { amount: year, currency: "CHF" } });
+  return plans;
+}
+
+/** null: Plus is not switched on. */
+export function plusConfig(env: Env = process.env): PlusConfig | null {
+  const secretKey = env.STRIPE_SECRET_KEY?.trim();
+  const webhookSecret = env.STRIPE_WEBHOOK_SECRET?.trim();
+  const plans = plusPlans(env);
+  if (!secretKey || !webhookSecret || !plans.length) return null;
+  return { secretKey, webhookSecret, baseUrl: (env.STRIPE_API_BASE?.trim() || "https://api.stripe.com").replace(/\/+$/, ""), plans };
+}
+
+export const isPlusPlan = (planId: string): planId is PlusPlanId => planId === "plus-month" || planId === "plus-year";

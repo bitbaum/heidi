@@ -54,3 +54,45 @@ export function RowLink({
     </li>
   );
 }
+
+/**
+ * One row that is CHOSEN rather than followed: the same shape as `RowLink`
+ * (title, a quieter line, a small fact at its foot), a button instead of a
+ * link, and a round mark where the arrow is — empty, or ticked when chosen.
+ * The pressed state is the attribute a screen reader hears (`aria-pressed`).
+ */
+export function RowChoice({
+  pressed,
+  onPress,
+  title,
+  body,
+  meta,
+  lang,
+}: {
+  pressed: boolean;
+  onPress: () => void;
+  title: React.ReactNode;
+  body?: React.ReactNode;
+  meta?: React.ReactNode;
+  lang?: string;
+}) {
+  return (
+    <li className="min-w-0">
+      <button type="button" aria-pressed={pressed} onClick={onPress} className="group flex min-h-16 w-full items-center gap-4 py-4 text-left sm:gap-6">
+        <span className="min-w-0 flex-1">
+          <span lang={lang} className="block font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+            {title}
+          </span>
+          {body && <span className="mt-1 block max-w-measure text-base leading-relaxed text-fg-secondary">{body}</span>}
+          {meta && <span className="kicker mt-2 block">{meta}</span>}
+        </span>
+        <span
+          aria-hidden="true"
+          className={`grid size-6 shrink-0 place-items-center rounded-full border text-xs font-bold ${pressed ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-strong text-transparent group-hover:border-fg-primary"}`}
+        >
+          ✓
+        </span>
+      </button>
+    </li>
+  );
+}

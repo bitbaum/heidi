@@ -171,13 +171,16 @@ describe("the lessons", () => {
 });
 
 describe("the meaning question", () => {
-  const items = meaningItems(VARIETY);
+  const all = meaningItems(VARIETY);
+  // Asked from Zurich German. A cognate is asked from German instead, with
+  // Zurich options (`meaningItems`, `question.test.ts`).
+  const items = all.filter((item) => item.optionsIn === "bridge");
 
   test("offers the trap for every false friend the pack names", () => {
     const traps = (VARIETY.vocabulary ?? []).filter((v) => v.mistakenFor && !/\s/.test(v.target));
     assert.ok(traps.length > 0);
     for (const entry of traps) {
-      const item = items.find((i) => i.focus === entry.target.trim());
+      const item = all.find((i) => i.focus === entry.target.trim());
       assert.ok(item, `no question for the false friend ${entry.target}`);
       assert.ok(item.options.includes(entry.mistakenFor!.trim()), `${entry.target} does not offer its trap`);
       assert.equal(item.lesson, "false-friend");
@@ -199,5 +202,16 @@ describe("the meaning question", () => {
   test("a word shown in its sentence is shown WITHOUT the German", () => {
     // The German of the example contains the answer; the item carries none.
     for (const item of items) assert.equal(item.german, undefined, item.id);
+  });
+
+  test("asked from German, the German is the question and the answer is the word", () => {
+    const reverse = all.filter((item) => item.optionsIn === "target");
+    assert.ok(reverse.length > 0);
+    const gloss = new Map((VARIETY.vocabulary ?? []).map((v) => [v.target.trim(), v.bridge.trim()]));
+    for (const item of reverse) {
+      assert.equal(item.options[item.answer], item.focus, item.id);
+      assert.equal(item.german, gloss.get(item.focus!), item.id);
+      assert.equal(item.said, undefined, item.id);
+    }
   });
 });

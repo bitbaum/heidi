@@ -199,6 +199,12 @@ export type DisplayVariety = {
   /** Ids into `lib/research/sources.ts` — keys, not prose, so they project. */
   vocabularySources: readonly string[];
   /**
+   * The words with two meanings (`VarietyPack.homographs`, `homographOther`):
+   * what in a line's German shows the taught meaning, and the other one. Bridge
+   * words, not prose. The feedback shows one line of each.
+   */
+  senses: Readonly<Record<string, { cues: readonly string[]; other: string; otherCues: readonly string[] }>>;
+  /**
    * Per word, the word of another language a learner may know (`knowing` in
    * `vocabulary/distance.ts`). The other language's own word and, where it
    * misleads, its meaning in the bridge language: neither is English prose.
@@ -336,6 +342,12 @@ export const DISPLAY: DisplayVariety = {
     ...(w.source ? { source: w.source } : {}),
   })),
   vocabularySources: VARIETY.vocabularySources ?? [],
+  senses: Object.fromEntries(
+    Object.entries(VARIETY.homographOther ?? {}).flatMap(([word, other]) => {
+      const cues = VARIETY.homographs?.[word];
+      return cues ? [[word, { cues, other: other.means, otherCues: other.cues }]] : [];
+    }),
+  ),
   kin: Object.fromEntries(
     Object.entries(VARIETY.kin?.words ?? {}).map(([target, by]) => [
       target,

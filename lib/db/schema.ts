@@ -653,6 +653,53 @@ export const entitlements = pgTable("entitlements", {
 });
 
 /**
+ * Heidi Plus: the subscription a person holds at Stripe, as paykit's
+ * `SubscriptionRecord` (`applySubscriptionEvent` keeps it).
+ *
+ * One row per person. `subscription_id` and `customer_id` are Stripe's ids:
+ * the first is how a renewal (`invoice.paid`) finds the person, the second is
+ * what opens Stripe's portal to manage or cancel, and is reused when the same
+ * person subscribes again. No card, no address, no name: those stay at Stripe.
+ * `period_end` is the end of the latest paid period, and access runs to it;
+ * the pass in `entitlements` is moved to it on every paid invoice.
+ * `event_at` is the newest Stripe event folded in, so an older one arriving
+ * late cannot undo a newer one.
+ *
+ * Erased with the account (`eraseActorData`). Cancelling at Stripe is the
+ * person's own step in the portal; erasing here does not cancel there.
+ */
+export const paySubscriptions = pgTable(
+  "pay_subscriptions",
+  {
+    actorId: text("actor_id").primaryKey(),
+    provider: text("provider").notNull(),
+    subscriptionId: text("subscription_id").notNull(),
+    customerId: text("customer_id"),
+    planId: text("plan_id"),
+    status: text("status").notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }),
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    paymentFailed: boolean("payment_failed").notNull().default(false),
+    eventAt: timestamp("event_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("pay_subscriptions_subscription_idx").on(t.subscriptionId)],
+);
+
+/**
+ * Provider events already handled, by the provider's own event id: a
+ * webhook delivered twice is acknowledged the second time and does nothing.
+ * Only ids, types and times; no payload.
+ */
+export const payEvents = pgTable("pay_events", {
+  id: text("id").primaryKey(),
+  provider: text("provider").notNull(),
+  type: text("type").notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * Pass codes: a pass that was paid for somewhere Heidi cannot see.
  *
  * An organisation pays for its people in francs, by bank transfer, and there
@@ -948,3 +995,107 @@ export const orgRequests = pgTable("org_requests", {
  * 0030 created.
  */
 export const { adminInvites, adminEvents } = createManagerTables();
+
+/**
+ * Practising together (`lib/domain/play/`): a challenge behind a link, and a
+ * live round with a six-digit code. Nicknames and scores, nothing else about
+ * a person: no account, no address, no device id. A challenge and its players
+ * go 30 days after it was made; a room and everything in it 2 hours after
+ * anybody last touched it. Both are swept when somebody next opens or makes
+ * one, never by a timer.
+ *
+ * `item_ids` are question ids of the course (`PACK_ITEMS`), in the order they
+ * are asked; with `seed` they fix the questions and the order of every
+ * question's options for every player.
+ */
+export const playChallenges = pgTable(
+  "play_challenges",
+  {
+    id: text("id").primaryKey(),
+    course: course(),
+    /** What it is about: `all`, `area:<domain>` or `scene:<id>` (`play/subject.ts`). */
+    subject: text("subject").notNull(),
+    itemIds: jsonb("item_ids").$type<string[]>().notNull(),
+    seed: integer("seed").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("play_challenges_created_idx").on(t.createdAt)],
+);
+
+export const playChallengePlayers = pgTable(
+  "play_challenge_players",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    challengeId: text("challenge_id")
+      .notNull()
+      .references(() => playChallenges.id, { onDelete: "cascade" }),
+    nickname: text("nickname").notNull(),
+    /** Right or wrong, per question, in the challenge's order. */
+    answers: jsonb("answers").$type<boolean[]>().notNull(),
+    right: integer("right").notNull(),
+    /** How long the whole challenge took, as the player's browser measured it. */
+    ms: integer("ms").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("play_challenge_players_challenge_idx").on(t.challengeId)],
+);
+
+/**
+ * A live room. The one row every phone polls: `version` goes up whenever
+ * something everybody must see changes (a player joins, a question opens or
+ * closes), so a phone that is up to date is answered from this row alone.
+ */
+export const playRooms = pgTable(
+  "play_rooms",
+  {
+    code: text("code").primaryKey(),
+    course: course(),
+    subject: text("subject").notNull(),
+    itemIds: jsonb("item_ids").$type<string[]>().notNull(),
+    seed: integer("seed").notNull(),
+    /** sha256 of the host's secret, which only the host's browser holds. */
+    hostHash: text("host_hash").notNull(),
+    phase: text("phase").notNull().default("lobby"),
+    q: integer("q").notNull().default(0),
+    openedAt: timestamp("opened_at", { withTimezone: true }),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    touchedAt: timestamp("touched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("play_rooms_touched_idx").on(t.touchedAt)],
+);
+
+export const playRoomPlayers = pgTable(
+  "play_room_players",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomCode: text("room_code")
+      .notNull()
+      .references(() => playRooms.code, { onDelete: "cascade" }),
+    /** sha256 of the player's secret, which only their browser holds. */
+    tokenHash: text("token_hash").notNull(),
+    nickname: text("nickname").notNull(),
+    score: integer("score").notNull().default(0),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("play_room_players_name_idx").on(t.roomCode, t.nickname)],
+);
+
+/** One answer per player per question: the key is what makes a second tap count nothing. */
+export const playRoomAnswers = pgTable(
+  "play_room_answers",
+  {
+    roomCode: text("room_code")
+      .notNull()
+      .references(() => playRooms.code, { onDelete: "cascade" }),
+    q: integer("q").notNull(),
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => playRoomPlayers.id, { onDelete: "cascade" }),
+    choice: integer("choice").notNull(),
+    right: boolean("right").notNull(),
+    points: integer("points").notNull(),
+    ms: integer("ms").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.roomCode, t.q, t.playerId] })],
+);
