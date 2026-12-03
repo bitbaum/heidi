@@ -29,3 +29,12 @@ Pages are served on one host. A page opened on the other known host is forwarded
 - Passkeys registered on `heidi.orangecat.ch` stop working on `fragheidi.ch`: the passkey RP ID is the host of `SITE_URL`.
 - Sessions are per host, so everyone signs in once more by email.
 - OAuth redirect URIs at Morulia and OrangeCat are registered by their teams.
+
+## Switched
+
+On 3 Dec 2026 the box env `AUTH_URL` became `https://fragheidi.ch`.
+
+- `heidi.orangecat.ch` answers 301 (GET/HEAD) or 308 (other methods) to the same path on `fragheidi.ch`, from Caddy.
+- Exception: `/api/pay/webhook` and `/api/pay/webhook/*` stay proxied on the old host, because the OrangeCat payment webhook is registered there.
+- OrangeCat accepts the `fragheidi.ch` callback since `bitbaum/orangecat#1871`.
+- Passkeys from the old host no longer work; people sign in once by email.
