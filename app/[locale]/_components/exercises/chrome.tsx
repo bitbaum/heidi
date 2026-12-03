@@ -539,6 +539,9 @@ export function OptionMark({ index, chose, answer }: { index: number; chose: num
  * order Tailwind emits them, not the order they are written. So each caller
  * states its colour, next to the `lang` that says what the text is.
  */
+/** What a question asks, in one small line above it: the same in a sitting and in a situation run. */
+export const ASK_TEXT = "mb-0 text-sm font-medium leading-snug text-fg-secondary";
+
 export const PROMPT_TEXT = "mt-4 font-heading text-3xl font-bold leading-[1.15] tracking-display sm:text-4xl";
 
 /**

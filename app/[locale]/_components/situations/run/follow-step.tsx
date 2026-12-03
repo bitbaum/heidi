@@ -8,7 +8,7 @@ import { laidOutIn, presentedIn } from "@/lib/domain/practice/present";
 import type { FollowStep as Step, RunOutcome } from "@/lib/domain/situations/run";
 import { DISPLAY } from "@/lib/variety/display";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
-import { ContinueButton, HoldControl, OptionMark, PROMPT_TEXT, ignoreKey, optionClass, useMoveOn } from "../../exercises/chrome";
+import { ASK_TEXT, ContinueButton, HoldControl, OptionMark, PROMPT_TEXT, ignoreKey, optionClass, useMoveOn } from "../../exercises/chrome";
 import { useExerciseWords } from "../../exercises/words";
 import { Meaning } from "../../shared/meaning";
 
@@ -159,8 +159,10 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
   return (
     <div data-run-step="follow">
-      <p className="kicker mb-0">
-        {t.follow.title}
+      {/* What is asked, in the sitting's own small line (`ASK_TEXT`), so a
+          run's question and a practice question are one shape. */}
+      <p className={ASK_TEXT}>
+        {which ? (which.ask === "back" ? t.follow.back : t.follow.which) : word ? fill(t.follow.word, { word: word.word }) : choice ? t.follow.question : verify ? t.follow.verify : t.follow.title}
         {step.register && <> · {t.registers[step.register]}</>}
       </p>
       {which ? (
@@ -183,8 +185,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
               «<Meaning text={verify.meaning} />»
             </p>
           </div>
-          <p className="mb-0 mt-5 font-heading text-lg font-semibold text-fg-primary">{t.follow.verify}</p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             {[t.follow.yes, t.follow.no].map((label, index) => (
               <button key={label} type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer).replace("sm:w-auto sm:min-w-32", "")}>
                 <OptionMark index={index} chose={chose} answer={answer} />
@@ -197,14 +198,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
 
       {choice && (
         <>
-          {which ? (
-            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{which.ask === "back" ? t.follow.back : t.follow.which}</p>
-          ) : word ? (
-            <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{fill(t.follow.word, { word: word.word })}</p>
-          ) : (
-            <p className="kicker mb-0 mt-6">{t.follow.question}</p>
-          )}
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="mt-6 flex flex-col gap-2">
             {choice.options.map((option, index) => (
               <li key={option}>
                 <button type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer, true)}>

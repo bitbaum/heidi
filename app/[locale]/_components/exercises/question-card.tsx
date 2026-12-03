@@ -5,6 +5,7 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { presentedIn } from "@/lib/domain/practice/present";
 import { VIEWS } from "./registry";
+import { ASK_TEXT } from "./chrome";
 import { useExerciseWords } from "./words";
 import { readModelView } from "../sync/sync-stores";
 
@@ -80,7 +81,7 @@ export function QuestionCard({
           is one small line — a sentence in sentence case, which fits a phone
           where the wide capitals of a label ran to two lines — and the words
           asked about are the one large thing. */}
-      <p className="mb-0 text-sm font-medium leading-snug text-fg-secondary">{ask}</p>
+      <p className={ASK_TEXT}>{ask}</p>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
           it, React reuses the instance when two consecutive items share a
