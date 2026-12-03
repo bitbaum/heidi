@@ -55,6 +55,31 @@ export function trustedSiteOrigins(extra: string | undefined = process.env.SITE_
 }
 
 /**
+ * Where a page opened on the OTHER known host belongs, or null to stay.
+ *
+ * WHY. Sessions and the OrangeCat sign-in are tied to one host: cookies are
+ * host-only, and OrangeCat returns a sign-in to the callback under SITE_URL.
+ * On 2026-12-03 fragheidi.ch served pages while SITE_URL was still the old
+ * host, so «Weiter mit OrangeCat» started there came back on the other host:
+ * the sign-in failed, or the person was signed in where they were not
+ * looking. One host serves pages; the other one forwards to it. When the env
+ * value moves to the new host, the direction turns by itself.
+ *
+ * Only the known hosts forward. localhost, a preview or a test stays put.
+ */
+export function mainAddressFor(
+  host: string | null | undefined,
+  pathAndSearch: string,
+  siteUrl: string = SITE_URL,
+): string | null {
+  const asked = (host ?? "").trim().toLowerCase();
+  if (!asked || asked === new URL(siteUrl).host) return null;
+  if (!SITE_ORIGINS.some((origin) => new URL(origin).host === asked)) return null;
+  // One leading slash exactly: `//host/…` would name another host.
+  return new URL(`/${pathAndSearch.replace(/^[/\\]+/, "")}`, siteUrl).toString();
+}
+
+/**
  * Where people write to — and it has to be an address that RECEIVES.
  *
  * THIS WAS `heidi@fleetcrown.orangecat.ch` AND IT WAS A BLACK HOLE.
