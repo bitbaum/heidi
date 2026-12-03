@@ -1,0 +1,229 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import type { Dictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { fill } from "@/lib/i18n/fill";
+import { DISPLAY } from "@/lib/variety/display";
+import { useBrowserStore, useClientValue } from "@/lib/browser/store";
+import { playStore } from "@/lib/browser/play-store";
+import { withNickname } from "@/lib/domain/play/device";
+import { cleanNickname } from "@/lib/domain/play/nickname";
+import { optionLabels, promptLine, type PlayItem } from "@/lib/domain/play/questions";
+import type { ChallengeBoard, ChallengeResult } from "@/lib/domain/play/service";
+import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
+import { Actions, PRIMARY, QUIET } from "../exercises/actions";
+import { NicknameField } from "./nickname-field";
+import { PlayQuestion } from "./play-question";
+import { ShareLink } from "./share-link";
+import { Board } from "./board";
+import { clock, refusal, send } from "./api";
+
+const readOrigin = () => window.location.origin;
+
+type Stage = { kind: "intro" } | { kind: "play"; at: number } | { kind: "done"; result: ChallengeResult; board: ChallengeBoard };
+
+/**
+ * A challenge, played: a name, ten questions, the board.
+ *
+ * The questions arrive without their answers; each tap is kept here, and the
+ * ten are handed in together and marked on the server, which sends back what
+ * was right and the board. Time runs from the first question to the last
+ * answer and only orders equal scores.
+ */
+export function ChallengePlay(props: {
+  id: string;
+  questions: readonly PlayItem[];
+  subject: string;
+  board: ChallengeBoard;
+  words: ExerciseWords;
+  t: Dictionary["play"];
+  micT: Dictionary["chat"];
+  locale: Locale;
+  signedInAs: string | null;
+}) {
+  return (
+    <ExerciseWordsProvider {...props.words}>
+      <Challenge {...props} />
+    </ExerciseWordsProvider>
+  );
+}
+
+function Challenge({ id, questions, subject, board: initialBoard, words, t, micT, locale, signedInAs }: Parameters<typeof ChallengePlay>[0]) {
+  const device = useBrowserStore(playStore);
+  const [typed, setTyped] = useState<string | null>(null);
+  const nickname = typed ?? device?.nickname ?? "";
+  const [stage, setStage] = useState<Stage>({ kind: "intro" });
+  const picks = useRef<number[]>([]);
+  const startedAt = useRef(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const origin = useClientValue(readOrigin, "");
+  const total = questions.length;
+  const yesNo = { yes: words.t.verifyYes, no: words.t.verifyNo };
+
+  function begin() {
+    const name = signedInAs ?? cleanNickname(nickname);
+    if (!name) return setError(t.errors.nickname);
+    if (!signedInAs) playStore.write(withNickname(device, name));
+    setError(null);
+    picks.current = [];
+    startedAt.current = Date.now();
+    setStage({ kind: "play", at: 0 });
+  }
+
+  async function choose(index: number) {
+    if (stage.kind !== "play") return;
+    picks.current[stage.at] = index;
+    if (stage.at + 1 < total) return setStage({ kind: "play", at: stage.at + 1 });
+    await handIn();
+  }
+
+  async function handIn() {
+    setBusy(true);
+    setError(null);
+    const sent = await send<{ result: ChallengeResult; board: ChallengeBoard }>(`/api/play/challenges/${id}`, {
+      nickname: signedInAs ?? cleanNickname(nickname),
+      picks: picks.current,
+      ms: Date.now() - startedAt.current,
+    });
+    setBusy(false);
+    if (sent.ok) setStage({ kind: "done", result: sent.body.result, board: sent.body.board });
+    else setError(refusal(t, sent.code));
+  }
+
+  if (stage.kind === "intro") {
+    return (
+      <div className="flex min-w-0 flex-col gap-6">
+        <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.challengeIntro}</p>
+        <form
+          className="flex min-w-0 flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            begin();
+          }}
+        >
+          <NicknameField t={t} micT={micT} locale={locale} value={nickname} onChange={setTyped} signedInAs={signedInAs} />
+          <button type="submit" className={`${PRIMARY} self-start`} data-play-start>
+            {t.start}
+          </button>
+          {error && (
+            <p role="alert" className="mb-0 text-sm text-incorrect-ink">
+              {error}
+            </p>
+          )}
+        </form>
+        <BoardSection t={t} board={initialBoard} />
+      </div>
+    );
+  }
+
+  if (stage.kind === "play") {
+    const item = questions[stage.at]!;
+    const last = stage.at + 1 === total;
+    return (
+      <section aria-live="off" className="flex min-w-0 flex-col gap-2" data-challenge-question={stage.at}>
+        <p className="mb-2 font-mono text-caption tabular-nums text-fg-muted">{fill(t.questionOf, { n: String(stage.at + 1), total: String(total) })}</p>
+        {busy || (last && picks.current.length === total) ? (
+          error ? (
+            <div className="flex flex-col gap-3">
+              <p role="alert" className="mb-0 text-sm text-incorrect-ink">
+                {error}
+              </p>
+              <button type="button" onClick={handIn} className={`${PRIMARY} self-start`}>
+                {t.retry}
+              </button>
+            </div>
+          ) : (
+            <p className="mb-0 text-base text-fg-secondary">{t.sending}</p>
+          )
+        ) : (
+          <>
+            <PlayQuestion key={stage.at} item={item} onChoose={choose} />
+            <Actions>
+              <button type="button" onClick={() => choose(-1)} className={QUIET}>
+                {words.t.skip}
+              </button>
+            </Actions>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  const { result, board } = stage;
+  const link = `${origin}${href(locale, `play/c/${id}`)}`;
+  return (
+    <div className="flex min-w-0 flex-col gap-8" data-challenge-done>
+      <div>
+        <p className="mb-1 font-heading text-3xl font-semibold tracking-display text-fg-primary">
+          {fill(t.resultTitle, { right: String(result.right), total: String(result.answers.length) })}
+        </p>
+        <p className="mb-0 text-base text-fg-secondary">{subject}</p>
+      </div>
+
+      <BoardSection t={t} board={board} />
+
+      <section aria-labelledby="challenge-again" className="flex min-w-0 flex-col gap-3">
+        <h2 id="challenge-again" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
+          {t.challengeAgain}
+        </h2>
+        <ShareLink url={link} title={fill(t.challengeShareText, { subject })} t={t} />
+      </section>
+
+      <section aria-labelledby="challenge-answers" className="flex min-w-0 flex-col gap-3">
+        <h2 id="challenge-answers" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
+          {t.yourAnswers}
+        </h2>
+        <ol className="flex flex-col gap-3">
+          {questions.map((item, i) => {
+            const labels = optionLabels(item, yesNo);
+            const right = result.answers[i];
+            const said = promptLine(item);
+            const mine = picks.current[i] ?? -1;
+            return (
+              <li key={item.id} className="flex min-w-0 flex-col gap-0.5 border-b border-border-subtle pb-3">
+                <span lang={DISPLAY.tag} className="wrap-anywhere text-base text-fg-primary">
+                  <span aria-hidden="true" className={right ? "text-correct" : "text-incorrect-ink"}>
+                    {right ? "✓ " : "✕ "}
+                  </span>
+                  {said}
+                </span>
+                <span className="wrap-anywhere text-sm text-fg-secondary">
+                  {fill(t.rightWas, { answer: labels[result.key[i]!] ?? "" })}
+                  {!right && ` · ${fill(t.youChose, { answer: mine >= 0 ? (labels[mine] ?? "") : t.none })}`}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
+        {t.practiseOn}
+      </Link>
+    </div>
+  );
+}
+
+function BoardSection({ t, board }: { t: Dictionary["play"]; board: ChallengeBoard }) {
+  return (
+    <section aria-labelledby="challenge-board" className="flex min-w-0 flex-col gap-3">
+      <h2 id="challenge-board" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
+        {t.board}
+      </h2>
+      {board.length === 0 ? (
+        <p className="mb-0 text-base text-fg-secondary">{t.boardEmpty}</p>
+      ) : (
+        <Board
+          t={t}
+          lines={board.map((b) => ({ rank: b.rank, nickname: b.nickname, value: `${b.right}`, extra: clock(b.ms), mine: b.mine }))}
+          valueLabel={t.colRight}
+          extraLabel={t.colTime}
+        />
+      )}
+    </section>
+  );
+}
