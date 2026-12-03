@@ -1834,6 +1834,7 @@ export const gsw: Dictionary = {
     verifyYes: "Stimmt",
     verifyNo: "Stimmt nöd",
     verifyMeans: "Es heisst: {meaning}",
+    spotWhy: "«{wrong}» isch Hochdütsch. Uf Züridütsch: «{right}».",
     explain: {
       show: "Erklärig",
       ruleTitle: "D Regle",
@@ -1877,6 +1878,8 @@ export const gsw: Dictionary = {
       clock: "Weli Zahl isch das?",
       meaning: "Was heisst s Wort da?",
       meaningAlone: "Was heisst s Wort?",
+      meaningFromGerman: "Wele Wort isch das uf Züridütsch?",
+      spot: "Wele Wort isch nöd Züridütsch?",
     },
     /**
      * One sentence per teaching point of the template-built questions

@@ -4,8 +4,7 @@ import { useMeaning } from "../../shared/use-meaning";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { presented } from "@/lib/domain/practice/present";
-import { seeded } from "@/lib/domain/practice/random";
+import { laidOutIn, presentedIn } from "@/lib/domain/practice/present";
 import type { FollowStep as Step, RunOutcome } from "@/lib/domain/situations/run";
 import { DISPLAY } from "@/lib/variety/display";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
@@ -40,8 +39,8 @@ type T = Dictionary["situationRun"];
  */
 export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (outcome: RunOutcome) => void }) {
   const { t: practiceT } = useExerciseWords();
-  // A fresh order each time the line is shown (`present.ts`).
-  const [question] = useState(() => (step.question ? presented(step.question, seeded(Math.floor(Math.random() * 2 ** 32))) : null));
+  // A fresh order in each sitting (`present.ts`): the question's own options…
+  const [question] = useState(() => (step.question ? presentedIn(step.question) : null));
   /** The option chosen, or — for a «Stimmt das?» — 0 for yes and 1 for no. */
   const [chose, setChose] = useState<number | null>(null);
 
@@ -52,15 +51,19 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const word = step.word ?? null;
   // …or as «which one is the variety?», the line among its look-alikes (`Which`).
   const which = step.which ?? null;
-  const choice = which
-    ? { options: which.options, answer: which.answer, optionsIn: "target" as const }
-    : word
-    ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
-    : pick
-    ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
-    : question && question.kind !== "verify"
-      ? question
-      : null;
+  // …and the step's: generation orders these by a hash of their text, so
+  // without this the right line sat in the same place run after run.
+  const [laid] = useState(() => {
+    const raw = which
+      ? { options: which.options, answer: which.answer, optionsIn: "target" as const }
+      : word
+        ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
+        : pick
+          ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
+          : null;
+    return raw ? laidOutIn(raw, step.id) : null;
+  });
+  const choice = laid ?? (question && question.kind !== "verify" ? question : null);
   /**
    * ALL THE OPTIONS IN ONE LANGUAGE, or the answer gives itself away. The
    * wrong meanings that are ALMOST right (`near-miss.ts`) are made from the

@@ -1822,6 +1822,7 @@ export const ru: Dictionary = {
     verifyYes: "Верно",
     verifyNo: "Неверно",
     verifyMeans: "Это значит: {meaning}",
+    spotWhy: "«{wrong}» — это литературный немецкий. По-цюрихски: «{right}».",
     explain: {
       show: "Объяснение",
       ruleTitle: "Правило",
@@ -1865,6 +1866,8 @@ export const ru: Dictionary = {
       clock: "Какое это число?",
       meaning: "Что здесь значит это слово?",
       meaningAlone: "Что значит это слово?",
+      meaningFromGerman: "Каким словом это говорят по-цюрихски?",
+      spot: "Какое слово здесь не цюрихское?",
     },
     /**
      * One sentence per teaching point of the template-built questions

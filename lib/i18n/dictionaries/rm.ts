@@ -1830,6 +1830,7 @@ export const rm: Dictionary = {
     verifyYes: "Correct",
     verifyNo: "Fallà",
     verifyMeans: "Quai munta: {meaning}",
+    spotWhy: "«{wrong}» è tudestg da standard. En tudestg da Turitg: «{right}».",
     explain: {
       show: "Explicaziun",
       ruleTitle: "La regla",
@@ -1873,6 +1874,8 @@ export const rm: Dictionary = {
       clock: "Tge numer è quai?",
       meaning: "Tge munta il pled qua?",
       meaningAlone: "Tge munta il pled?",
+      meaningFromGerman: "Tge pled di quai en tudestg da Turitg?",
+      spot: "Tge pled n’è betg tudestg da Turitg?",
     },
     /**
      * One sentence per teaching point of the template-built questions
