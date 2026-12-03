@@ -64,3 +64,8 @@ export function saysWord(sentence: string, word: string): boolean {
 export function replaceWord(sentence: string, word: string, with_: string): string {
   return sentence.replace(wordPattern(word, "g"), with_);
 }
+
+/** A word without the punctuation its tile carries: «bstelle?» is the word «bstelle». */
+export function bare(word: string): string {
+  return word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+}

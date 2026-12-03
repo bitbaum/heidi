@@ -24,16 +24,23 @@ test("a cognate asked from Zurich German («gah»: … gehen) rates easier than 
   // practice asks a cognate from German (`meaningItems`).
   const easy = new Map(meaningItems(ZURICH_GERMAN, { giveaways: true }).map((item) => [item.focus, item]));
   const reverse = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning" && item.optionsIn === "target");
-  assert.ok(reverse.length >= 40);
+  // Most cognates asked from German were answered by looks and are not asked
+  // at all since the standard (2026-12-03, `questions/standard.ts`); the few
+  // left still rate harder than the easy direction.
+  // Since 2026-12-03 a word is asked from German only among words of its
+  // group that look as much like the German (`reverseOf`): none in the
+  // published course, so this compares the generator's own.
+  const pool = reverse.length > 0 ? reverse : meaningItems(ZURICH_GERMAN).filter((item) => item.optionsIn === "target");
+  assert.ok(pool.length >= 1, `${pool.length} asked from German`);
   let compared = 0;
-  for (const item of reverse) {
+  for (const item of pool) {
     const forward = easy.get(item.focus);
     if (!forward || forward.optionsIn !== "bridge") continue;
     compared += 1;
     const level = { ...forward.source, ...(item.source.level ? { level: item.source.level } : {}) };
     assert.ok(hardness({ ...forward, source: level }) < hardness(item), `${item.focus}: ${hardness(forward)} vs ${hardness(item)}`);
   }
-  assert.ok(compared >= 40, `${compared} words compared`);
+  assert.ok(compared >= 1, `${compared} words compared`);
 });
 
 test("a false claim that is a near miss rates harder than one that is plainly another sentence", () => {

@@ -1,6 +1,8 @@
 import type { PracticeItem, SpotItem } from "./types.ts";
 import { KIND_META } from "./kinds/meta.ts";
 import { lookAlike, resembles } from "../../text/look-alike.ts";
+import { distractorQuality, opacity } from "../questions/standard.ts";
+import { DISPLAY } from "../../variety/display.ts";
 
 /**
  * How hard a question is, from 0 (anyone who reads German gets it) to 1 (only
@@ -41,8 +43,16 @@ export function hardness(item: Pick<PracticeItem, "kind" | "source">): number {
   const giveaway = Math.max(cognate, shown ? giveawayOf(shown) * (fromGerman ? 0.5 : 1) : 0);
   const options = shown ? shown.options.length : item.kind === "verify" || item.kind === "pair" ? 2 : 4;
   const odds = Math.min(1, Math.max(0, (options - 2) / 2));
-  return clamp01(0.35 * byLevel + 0.2 * produce + 0.2 * confusable + 0.15 * (1 - giveaway) + 0.1 * odds);
+  // THE STANDARD (`questions/standard.ts`, 2026-12-03): how much of the line
+  // no German word gives away, and how good the wrong options are — the same
+  // kind of meaning, as alike to what is asked as the answer is.
+  const opaque = claim ? opacity(claim.said, claim.truth, LENS) : byLevel;
+  const quality = shown ? distractorQuality(shown) : claim && !claim.correct ? lookAlike(claim.truth, claim.meaning) : 0.5;
+  return clamp01(0.3 * byLevel + 0.15 * produce + 0.15 * confusable + 0.1 * quality + 0.1 * opaque + 0.12 * (1 - giveaway) + 0.08 * odds);
 }
+
+/** The pack's sound rules, as the opacity of a line is measured with them. */
+const LENS = { rules: DISPLAY.correspondences };
 
 /**
  * «Find the German word»: the planted word is harder to see the closer it is

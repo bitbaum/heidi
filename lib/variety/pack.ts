@@ -1093,6 +1093,39 @@ export type VarietyPack = {
    */
   homographs?: Readonly<Record<string, readonly string[]>>;
   /**
+   * The OTHER meaning of each homograph, in the bridge language, and the
+   * words that show it in a line's German: «mir» is taught as «wir» and is
+   * also «mir». It is the first wrong option a question about the word
+   * offers — the confusion a German reader actually makes — and the feedback
+   * shows one course line of each meaning side by side
+   * (`lib/domain/questions/standard.ts`). Only words in `homographs`, and
+   * only the meanings the pack's own note on them names.
+   */
+  homographOther?: Readonly<
+    Record<
+      string,
+      {
+        means: string;
+        cues: readonly string[];
+        /**
+         * The rule that tells the two senses apart in a line, when there is
+         * one the learner can use: `role` (the verb's number and the case),
+         * `modal` (the verb after a modal). The words are the dictionaries'
+         * (`practice.lessons["homograph-role"]`). Without it, the feedback
+         * says only that the word has the other sense, and shows a line of it.
+         */
+        lesson?: "homograph-role" | "homograph-modal";
+      }
+    >
+  >;
+  /**
+   * The rule origins (`VarietyRule.origin`) that are Swiss German of another
+   * region: a form from one of them, chosen in place of the taught one, is
+   * close, not wrong (`questions/standard.ts`, `lookalikeVerdict`). An
+   * origin not listed («Germany», «Standard German») stays wrong.
+   */
+  swissOrigins?: readonly string[];
+  /**
    * One message written twice in the taught variety, for the model: `wrong`
    * with a tone instruction («but friendly») leaked into the wording, `right`
    * with the tone carried by the words. An example teaches the difference

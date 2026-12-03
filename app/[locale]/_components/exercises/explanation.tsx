@@ -99,6 +99,30 @@ export function Explanation({
               {fill(lessons[e.lesson.id], lessonSlots)}
             </p>
           )}
+          {/* What carries to the next sentence: the same word in other lines
+              of the course, and for a word with two meanings one line of the
+              other (`Explanation.also`). */}
+          {e.also &&
+            [
+              { title: x.alsoSame, lines: e.also.same },
+              { title: x.alsoOther, lines: e.also.other },
+            ]
+              .filter((group) => group.lines.length > 0)
+              .map((group) => (
+                <div key={group.title} data-also className="mt-3">
+                  <p className="text-sm text-fg-muted">{group.title}</p>
+                  <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+                    {group.lines.map((line) => (
+                      <li key={line.target} className="text-sm leading-snug">
+                        <span lang={DISPLAY.tag} className="text-dialect">«{line.target}»</span>{" "}
+                        <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                          — <Meaning text={line.bridge} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
         </Part>
       )}
 

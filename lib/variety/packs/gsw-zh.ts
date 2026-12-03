@@ -398,12 +398,36 @@ export const ZURICH_GERMAN: VarietyPack = {
   // taught one: a relative «wo» stands after a comma as «der/die/das».
   homographs: {
     si: ["sein"],
-    wo: [", der", ", die", ", das", ", wo"],
+    // Not ", wo": the German «Ah, wo denn?» has it, and there «wo» is the
+    // question word (reported live, 2026-12-03). A relative «wo» is a
+    // «der, die, das» in the line's German, or the line does not prove it.
+    wo: [", der", ", die", ", das"],
     mir: ["wir"],
     wele: ["will", "wollen", "willst", "wollt"],
     grad: ["gerade", "sofort"],
     gliich: ["trotzdem"],
     znacht: ["abendessen"],
+  },
+  // The other meaning of each, as the note above names it (2026-11-28, read
+  // off the situation lines): what a German reader takes the word for, and
+  // what in a line's German shows it. «mir» as the dative is the one the
+  // vocabulary's own note on «mir» warns of: a German reader "takes `mir`
+  // for the dative 'me' and loses the subject" — and it is also right, in
+  // «Chönd Sie mir säge …» (municipality) and «Das isch mir ächli z
+  // bünzlig» (buenzli).
+  // The origins this pack's rules name that are Swiss German of another
+  // region, read off the rules below: Bern, Basel, Wallis and the rest are
+  // dialects; «Germany», «Standard German» and «Form of another person» are
+  // not.
+  swissOrigins: ["Basel", "Bern", "Glarus", "Graubünden", "Innerschweiz", "Ostschweiz", "Sense", "Wallis"],
+  homographOther: {
+    si: { means: "sie", cues: ["sie"], lesson: "homograph-modal" },
+    wo: { means: "wo", cues: ["wo"] },
+    mir: { means: "mir", cues: ["mir"], lesson: "homograph-role" },
+    wele: { means: "welche", cues: ["welche", "welcher", "welches", "welchen"] },
+    grad: { means: "Grad", cues: ["grad"] },
+    gliich: { means: "gleich", cues: ["gleich"] },
+    znacht: { means: "nachts", cues: ["nachts"] },
   },
 
   toneExample: {

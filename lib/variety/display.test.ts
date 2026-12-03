@@ -151,6 +151,10 @@ test("the projection carries no English name for anything", () => {
       // it is sent to; shown on the owner page only, which is in English.
       "reviewInvitations",
       "rules",
+      // A word spelled like another: the German words that show which
+      // meaning a line has (`homographs`, `homographOther`). German and
+      // Zurich forms only, read the same in every language.
+      "senses",
       "showcase",
       "speech",
       "speechRule",

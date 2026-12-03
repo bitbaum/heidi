@@ -182,7 +182,9 @@ const TEXTS: readonly SourcedText[] = [
       "D Bibliothek isch 934 gründet worde.",
     ],
     paragraphs: [2, 4, 6],
-    word: "wo",
+    // «cho», not «wo»: «wo» is relative in one line and «als» in the next, and
+    // the course has no fair wrong meanings for it (2026-12-03).
+    word: "cho",
     whole: false,
     source: { ...ALS, page: "Kloster Einsiedeln", revision: 1086042, url: "https://als.wikipedia.org/w/index.php?title=Kloster_Einsiedeln&oldid=1086042", authors: "https://als.wikipedia.org/w/index.php?title=Kloster_Einsiedeln&action=history" },
   },

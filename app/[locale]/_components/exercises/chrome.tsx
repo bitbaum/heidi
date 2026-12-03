@@ -489,7 +489,7 @@ export { answerOf } from "@/lib/domain/practice/answer";
  * correct one is marked even if it was not the one pressed. A drill that only
  * says "no" teaches the learner that they were wrong and not what was right.
  */
-export function optionClass(index: number, chose: number | null, answer: number, sentence = false): string {
+export function optionClass(index: number, chose: number | null, answer: number, sentence = false, close = false): string {
   /**
    * A sentence option is a full-width, left-aligned row that may wrap; a word
    * or a number is a button as wide as itself. Two classes, not one class with
@@ -512,6 +512,9 @@ export function optionClass(index: number, chose: number | null, answer: number,
   */
   if (index === answer && chose === answer) return `${base} oc-pop border-correct bg-correct-tint text-fg-primary`;
   if (index === answer) return `${base} border-correct bg-surface-page text-fg-primary`;
+  // Close (`lookalikeVerdict`): the same language from another place — not
+  // red, not a shake; a plain outline and «≈», and the right one beside it.
+  if (index === chose && close) return `${base} border-border-strong bg-surface-raised text-fg-primary`;
   if (index === chose) return `${base} oc-shake border-incorrect bg-incorrect-tint text-incorrect-ink`;
   // Out of the running, and still readable: muted ink (4.5:1 or more on
   // every surface), not muted ink at 60% — which was 2.4:1 and grey on grey.
@@ -519,12 +522,12 @@ export function optionClass(index: number, chose: number | null, answer: number,
 }
 
 /** The tick or cross inside an answered option, so the verdict does not rely on colour alone. */
-export function OptionMark({ index, chose, answer }: { index: number; chose: number | null; answer: number }) {
+export function OptionMark({ index, chose, answer, close = false }: { index: number; chose: number | null; answer: number; close?: boolean }) {
   if (chose === null || (index !== answer && index !== chose)) return null;
   const right = index === answer;
   return (
     <span aria-hidden="true" className="mr-2 inline-block font-sans">
-      {right ? "✓" : "✕"}
+      {right ? "✓" : close ? "≈" : "✕"}
     </span>
   );
 }

@@ -198,6 +198,12 @@ export type DisplayVariety = {
   }[];
   /** Ids into `lib/research/sources.ts` — keys, not prose, so they project. */
   vocabularySources: readonly string[];
+  /**
+   * The words with two meanings (`VarietyPack.homographs`, `homographOther`):
+   * what in a line's German shows the taught meaning, and the other one. Bridge
+   * words, not prose. The feedback shows one line of each.
+   */
+  senses: Readonly<Record<string, { cues: readonly string[]; other: string; otherCues: readonly string[] }>>;
   /** `note` is deliberately absent — it is a paragraph of English. */
   orthography: { convention: string };
   /** How two spellings are compared, for the exercises that read what was typed. */
@@ -328,6 +334,12 @@ export const DISPLAY: DisplayVariety = {
     ...(w.source ? { source: w.source } : {}),
   })),
   vocabularySources: VARIETY.vocabularySources ?? [],
+  senses: Object.fromEntries(
+    Object.entries(VARIETY.homographOther ?? {}).flatMap(([word, other]) => {
+      const cues = VARIETY.homographs?.[word];
+      return cues ? [[word, { cues, other: other.means, otherCues: other.cues }]] : [];
+    }),
+  ),
   areas: areasOf(VARIETY).map((area) => ({
     id: area.id,
     endonym: area.endonym,

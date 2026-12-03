@@ -686,6 +686,12 @@ export const LESSON_IDS = [
   "modal-past",
   "direction",
   "name-role",
+  "homograph",
+  // A homograph whose sense the line shows by a rule the pack names
+  // (`VarietyPack.homographOther[word].lesson`): by the verb's number and
+  // the case (`role`), or as the verb after a modal (`modal`).
+  "homograph-role",
+  "homograph-modal",
 ] as const;
 
 export type LessonId = (typeof LESSON_IDS)[number];
