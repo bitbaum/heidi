@@ -48,3 +48,10 @@ test("the ledger passed in is not changed", () => {
   recordAnswer(EMPTY, { item, outcome: "right", first: true, kind: "taught" }, NOW);
   assert.equal(JSON.stringify(EMPTY), before);
 });
+
+test("a right answer typed comes back later than the same answer chosen", () => {
+  const word = PACK_ITEMS.find((i) => i.kind === "translate")!;
+  const chosen = recordAnswer(EMPTY, { item: word, outcome: "right", first: true, kind: "taught", how: { mode: "choose" } }, NOW);
+  const typed = recordAnswer(EMPTY, { item: word, outcome: "right", first: true, kind: "taught", how: { mode: "type" } }, NOW);
+  assert.ok(typed.memory![word.id]!.due > chosen.memory![word.id]!.due);
+});

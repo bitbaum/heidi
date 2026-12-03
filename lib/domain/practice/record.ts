@@ -131,7 +131,8 @@ export function recordAnswer(
     history,
     stats,
     model: observe(ledger.model, item, outcome),
-    memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now),
+    // A right answer the learner TYPED is FSRS's «easy»: recalled, not recognised.
+    memory: scheduleAnswer(ledger.memory, due ?? item, outcome, now, { typed: (answer.how?.mode ?? modeOf(item)) === "type" }),
     practised: true,
   };
 }
