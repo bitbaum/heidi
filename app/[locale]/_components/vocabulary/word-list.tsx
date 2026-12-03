@@ -1,5 +1,6 @@
 "use client";
 
+import { KnownLine } from "./known-line";
 import { useRef } from "react";
 import { Highlight } from "@bitbaum/searchkit/react";
 import type { Dictionary } from "@/lib/i18n";
@@ -120,6 +121,7 @@ export function WordRow({
             {row.mistakenFor && (
               <span className="mt-0.5 block text-sm text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</span>
             )}
+            <KnownLine target={row.target} t={t.known} as="span" className="mt-0.5 block text-sm text-fg-muted" />
           </span>
         </button>
 
@@ -222,7 +224,7 @@ export function WordDetail({
           </span>
         ))}
         {row.scenes.length > SCENES_SHOWN && ` ${fill(t.moreScenes, { count: String(row.scenes.length - SCENES_SHOWN) })}`}
-        {row.guessable && ` ${t.guessableShort}`}
+        {row.guessable && !row.known && ` ${t.guessableShort}`}
       </p>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

@@ -145,6 +145,11 @@ test("the projection carries no English name for anything", () => {
       // dictionaries.
       "frontDoor",
       "grammar",
+      // Words of OTHER languages a learner may know («vélo»), by language
+      // tag, and where one misleads its meaning in the bridge language: never
+      // English prose. The tags' names are in the dictionaries.
+      "kin",
+      "kinLanguages",
       "orthography",
       "practice",
       // Messages to find native readers, each in the language of the people

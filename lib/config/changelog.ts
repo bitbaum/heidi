@@ -69,6 +69,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Weitere Sprachen: Was du aus Französisch, Italienisch oder Englisch kennst, zählt",
+      summary:
+        "Im Profil kannst du angeben, welche Sprachen du sonst noch kannst. Ein Wort, das du aus einer davon hast, gilt für dich als leicht, und Heidi nennt dir das bekannte Wort.",
+      items: [
+        "«Velo», «Trottoir», «Poulet», «Coiffeur», «Glace», «Billett», «merci», «Salü» und «Tram» mit Französisch; «Tram», «Tschau» und «Peperoni» mit Italienisch; «Tram» mit Englisch.",
+        "Wo eine Sprache in die Irre führt, steht eine Warnung: französisch «perron» ist die Treppe vor der Haustür, nicht der Bahnsteig; englisch «pepperoni» ist eine Wurst.",
+        "Es sind fünfzehn Einträge, jeder im Wörterbuch der jeweiligen Sprache nachgeschlagen. Kein Modell rät hier etwas, und es ist bewusst eine kurze Liste.",
+        "Die Frage ist freiwillig und steht als Zeile «Weitere Sprachen» im Profil. Ohne Auswahl bleibt alles genau wie bisher.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Heidis Rückblick: auf Wunsch, höchstens einmal pro Woche",
       summary:
         "Auf deiner Seite kannst du Heidi bitten, sich anzusehen, wie es läuft. Sie sagt, was dir am öftesten danebengeht, und schlägt bis zu drei Dinge vor, die du mit einem Tipp startest.",
@@ -1139,6 +1152,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "4816 practice questions, 358 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
         "There are 18 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
         "Whoever manages Heidi sees the figures under «Content», the thin places first. «pnpm run inventory» prints the same figures.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Other languages: what you know from French, Italian or English counts",
+      summary:
+        "The profile lets you say which other languages you know. A word you have from one of them counts as easy for you, and Heidi names the word you know.",
+      items: [
+        "«Velo», «Trottoir», «Poulet», «Coiffeur», «Glace», «Billett», «merci», «Salü» and «Tram» with French; «Tram», «Tschau» and «Peperoni» with Italian; «Tram» with English.",
+        "Where a language leads the wrong way there is a warning: French «perron» is the steps before a front door, not the platform; English «pepperoni» is a sausage.",
+        "There are fifteen entries, each looked up in that language's dictionary. No model guesses anything here, and the list is short on purpose.",
+        "The question is optional and sits in the profile as the row «Other languages». With nothing chosen, everything stays exactly as it was.",
       ],
     },
     {

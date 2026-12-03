@@ -2170,6 +2170,24 @@ supports only the question about the whole says so. The choice is made in the
 browser: the page stays cached and the same for everyone. There is no
 «Fussball»: the register has sport as a whole.
 
+**Built: what a learner has from another language counts.** The distance
+engine measured a Zurich word against German only. A word may now carry its
+kin: the word of another language a speaker of it recognises (`KinRegister`
+on the pack; `knowing` in `lib/domain/vocabulary/distance.ts`). The profile
+row «Weitere Sprachen» (several answers, none required, said to be asked in
+order to tailor) holds which of them the learner knows. For such a learner a
+kin word is level 1 in a sitting and joins the words they understand anyway on
+the vocabulary page, and the answer names the word they have («Wie «vélo»
+(Französisch)»); where the known word means something else (French «perron»,
+English «pepperoni») it is level 3 with a warning. The kin is checked data,
+never a measurement and never a model's guess: 15 rows over 12 words for
+French, Italian and English, each read in that language's dictionary
+(`lib/variety/packs/gsw-zh-kin.ts`), and a language is added by writing its
+rows. A learner who names no language sees exactly what they saw before. The
+research behind it is cited on /practice, with its limit stated: one
+experiment on cognates in word learning, and two papers on the transfer of
+grammar into a third language; applying those to single words is ours.
+
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

@@ -123,6 +123,8 @@ test("no source is defined but never cited", () => {
   // used, not orphaned.
   for (const area of areasOf(VARIETY)) for (const id of sourcesFor(VARIETY, area)) used.add(id);
   for (const id of VARIETY.vocabularySources ?? []) used.add(id);
+  // The kin of a word cites the dictionary of the language it is a word of.
+  for (const by of Object.values(VARIETY.kin?.words ?? {})) for (const k of Object.values(by)) used.add(k.source);
   // The technology page vouches for every figure it prints the same way, and
   // its data lives outside the dictionaries because a number is not
   // translatable. See `language-tech.ts`.

@@ -14,6 +14,7 @@ import { useExerciseWords } from "./words";
 import { Meaning } from "../shared/meaning";
 import { useMeaning } from "../shared/use-meaning";
 import { shownText } from "@/lib/domain/meaning/meaning";
+import { KnownLine } from "../vocabulary/known-line";
 
 /**
  * What a learner sees after answering: why, where it lives, and what next.
@@ -77,6 +78,9 @@ export function Explanation({
       )
     : {};
 
+  // The word of another language the learner said they know, on a question about one word.
+  const kinWord = item.source.kind === "word" ? item.source.word : undefined;
+
   const hasLesson = Boolean(e.listen || e.lesson);
   const lessonPart = (
     <>
@@ -99,6 +103,7 @@ export function Explanation({
               {fill(lessons[e.lesson.id], lessonSlots)}
             </p>
           )}
+          {e.lesson && kinWord && <KnownLine target={kinWord} t={vocabularyT.known} className="mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" />}
         </Part>
       )}
 
@@ -148,6 +153,8 @@ export function Explanation({
               {fill(vocabularyT.mistakenForLabel, { assumed: e.word.mistakenFor })}
             </p>
           )}
+          {/* Said once: with a lesson above it is under the lesson's sentence. */}
+          {!e.lesson && <KnownLine target={e.word.target} t={vocabularyT.known} className="mt-1 text-sm text-fg-secondary" />}
           {e.word.forms && e.word.forms.length > 0 && (
             <p lang={DISPLAY.tag} className="mt-1 text-sm text-fg-secondary">
               {e.word.forms.map((f) => f.target).join(" · ")}

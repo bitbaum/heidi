@@ -12,6 +12,7 @@
 
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
+import { ZURICH_KIN } from "./gsw-zh-kin.ts";
 import { HOUSE_MARKS } from "./gsw-zh-house.ts";
 
 /**
@@ -2757,6 +2758,9 @@ export const ZURICH_GERMAN: VarietyPack = {
   ],
 
   vocabularySources: ["idiotikon"],
+
+  // What a speaker of French, Italian or English already has: `gsw-zh-kin.ts`.
+  kin: ZURICH_KIN,
 
   grammar: [
     {
