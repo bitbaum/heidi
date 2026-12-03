@@ -10,6 +10,18 @@ function commitSha() {
   }
 }
 
+/** Same precedence as lib/config/site.ts: SITE_URL, AUTH_URL, NEXT_PUBLIC_SITE_URL, else the old host. */
+function siteUrl(values = process.env) {
+  const raw = [values.SITE_URL, values.AUTH_URL, values.NEXT_PUBLIC_SITE_URL].find((v) => v && v.trim());
+  try {
+    const url = new URL(raw.trim().replace(/\/+$/, ""));
+    if (url.protocol === "https:" && url.pathname === "/" && !url.search && !url.hash) return url.origin;
+  } catch {
+    // default below
+  }
+  return "https://heidi.orangecat.ch";
+}
+
 /**
  * How photographs are served (`lib/media/variants.mjs`). With
  * `NEXT_PUBLIC_MEDIA_BASE` set, `next/image` uses the custom loader, which
@@ -73,6 +85,8 @@ const nextConfig = {
   // See `app/global-not-found.tsx`.
   experimental: { globalNotFound: true },
   images: imagesConfig(),
-  env: { COMMIT_SHA: commitSha() },
+  // The site address is read from the env by lib/config/site.ts on the server;
+  // the browser build only sees NEXT_PUBLIC_*, so the resolved value goes there.
+  env: { COMMIT_SHA: commitSha(), NEXT_PUBLIC_SITE_URL: siteUrl() },
 };
 export default nextConfig;
