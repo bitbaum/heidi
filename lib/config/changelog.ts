@@ -43,6 +43,13 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "improvement",
+      title: "Die Knöpfe sprechen dich an: «Frag Heidi»",
+      summary:
+        "Knöpfe, mit denen du etwas anfängst, sagen es jetzt als Aufforderung an dich: «Frag Heidi» statt «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto». Dasselbe in allen sieben Sprachen.",
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
       title: "Jede Frage muss etwas lehren, und «fast» ist nicht «falsch»",
       summary:
         "Fragen, die man ohne Züridütsch richtig hatte, oder deren falsche Antwort nichts testete, werden nicht mehr gestellt. Eine Form, die man in Zürich auch hört, gilt nicht mehr als falsch.",
@@ -1176,6 +1183,13 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "The buttons speak to you: «Ask Heidi»",
+      summary:
+        "Buttons that start something now say it as a call to you: in German «Frag Heidi» instead of «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto»; in English «Create your free account». The same in all seven languages.",
+    },
     {
       date: "2026-12-03",
       tag: "improvement",

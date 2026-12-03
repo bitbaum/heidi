@@ -213,7 +213,7 @@
   /* What you press. Black: a page of red buttons is a page shouting. */
   --color-action: var(--primitive-black);
   --color-on-action: var(--primitive-white);
-  /* What floats over every page — the dock's «Üben | Heidi fragen» pill.
+  /* What floats over every page — the dock's «Üben | Frag Heidi» pill.
      Black on the white page, like an action. In dark it does NOT flip to
      white like an action does: a white slab that never leaves the corner of
      a dark screen was reported as a bug, and a control that is always there
@@ -972,9 +972,9 @@ body:has([data-chrome="session"]) > main {
   min-height: 0;
 }
 
-/* The launcher pill — Üben and Heidi fragen — would sit on the answer bar,
+/* The launcher pill — Üben and Frag Heidi — would sit on the answer bar,
    and one of its halves is the screen already open. The dock itself stays:
-   "Heidi fragen" under an explanation opens it from here. */
+   "Frag Heidi, warum" under an explanation opens it from here. */
 body:has([data-chrome="session"]) [data-dock="heidi"] [data-dock-launcher] {
   display: none;
 }
