@@ -55,6 +55,12 @@ export default async function OwnerPaymentsPage({ params }: { params: Promise<{ 
                   <div className="min-w-0">
                     <p className="wrap-anywhere font-mono text-sm text-fg-primary">{check.name}</p>
                     <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{check.note}</p>
+                    {check.proposal && !check.set && (
+                      <p className="mt-1 text-sm leading-relaxed text-fg-secondary" data-check="proposal">
+                        Proposal (yours to decide, not applied): <span className="font-mono text-fg-primary">{check.name}={check.proposal.split(" ")[0]}</span>
+                        {check.proposal.includes(" ") ? ` ${check.proposal.slice(check.proposal.indexOf(" ") + 1)}` : ""}
+                      </p>
+                    )}
                   </div>
                   <p className={`shrink-0 font-mono text-sm ${check.set ? "text-ok" : "text-fg-muted"}`}>
                     {check.set ? "set" : check.optional ? "optional" : "missing"}
@@ -66,7 +72,16 @@ export default async function OwnerPaymentsPage({ params }: { params: Promise<{ 
               <ol className="mt-4 max-w-measure list-decimal pl-5 text-sm leading-relaxed text-fg-secondary">
                 {rail.steps.map((step) => (
                   <li key={step} className="wrap-anywhere mt-1">
-                    {step}
+                    {/* Addresses are links: a step the owner cannot click is not guidance. */}
+                    {step.split(/(https:\/\/[^\s]+?)(?=[\s,;]|\s—|$)/).map((part, i) =>
+                      /^https:\/\//.test(part) ? (
+                        <a key={i} href={part} target="_blank" rel="noreferrer" className="text-link underline underline-offset-4">
+                          {part}
+                        </a>
+                      ) : (
+                        part
+                      ),
+                    )}
                   </li>
                 ))}
               </ol>

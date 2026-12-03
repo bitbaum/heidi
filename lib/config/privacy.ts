@@ -392,9 +392,20 @@ export const FLOWS: readonly Flow[] = [
     // Both are named as possible recipients whether or not their rail is
     // switched on, as the model vendors are. A redeemed code records who
     // redeemed it and when (`pass_codes`); no provider hears of a code.
+    //
+    // Heidi Plus, the subscription, also goes through Stripe: the review step
+    // before Stripe's page, then Stripe's page in subscription mode. Stripe is
+    // given the account's email address to fill in its form, so receipts and
+    // renewal notices reach the person; it keeps the card or TWINT mandate and
+    // charges it each period. Heidi keeps the subscription's id and Stripe's
+    // customer id (to open Stripe's portal for that person), its status, the
+    // end of the paid period and whether the last payment failed
+    // (`pay_subscriptions`), and the id of each Stripe event already handled,
+    // so none counts twice (`pay_events`). Deleting the account cancels the
+    // subscription at Stripe first (`lib/domain/account/erase.ts`).
     id: "passPayments",
     place: "server",
-    where: "pay_checkouts · entitlements · pass_codes",
+    where: "pay_checkouts · entitlements · pass_codes · pay_subscriptions · pay_events",
     leavesDevice: true,
     recipients: ["OrangeCat", "Stripe"],
   },

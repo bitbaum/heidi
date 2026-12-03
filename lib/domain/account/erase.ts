@@ -17,6 +17,7 @@ import {
   mailPreferences,
   passCodes,
   payCheckouts,
+  paySubscriptions,
   preferences,
   progressDevices,
   pushSubscriptions,
@@ -49,6 +50,7 @@ export const ERASED = {
   entitlements: "deleted: a pass ends with the account",
   usage_meter: "deleted: what they had used of a pass period goes with the pass",
   pay_checkouts: "deleted; the payment itself is OrangeCat's record, which holds no Heidi account",
+  pay_subscriptions: "cancelled at Stripe first, so nothing is charged again, then deleted",
   pass_codes: "kept, so a redeemed code stays used; no longer attributed to whoever redeemed or issued it",
   certificates: "deleted",
   channel_follows: "deleted",
@@ -80,6 +82,11 @@ export const NOBODY = "deleted-account";
 export async function eraseActorData(actorId: string, email?: string | null): Promise<void> {
   if (!actorId) return;
   const address = email?.trim().toLowerCase();
+  // Nobody goes on paying for an account that no longer exists: Heidi Plus is
+  // stopped at Stripe before its row goes. Imported here, not at the top, so
+  // erasing an account without Plus never loads the payment code.
+  const { cancelForErasure } = await import("../../pay/plus.ts");
+  if ((await cancelForErasure(actorId)) === "failed") console.error("[erase] the Stripe subscription could not be cancelled; it is still deleted here");
   await db.transaction(async (tx) => {
     if (address) await tx.delete(languageInterest).where(eq(languageInterest.email, address));
     // A pilot request is keyed by address too: its form works signed out.
@@ -128,6 +135,7 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.delete(entitlements).where(eq(entitlements.actorId, actorId));
     await tx.delete(usageMeter).where(eq(usageMeter.actorId, actorId));
     await tx.delete(payCheckouts).where(eq(payCheckouts.actorId, actorId));
+    await tx.delete(paySubscriptions).where(eq(paySubscriptions.actorId, actorId));
     // A redeemed code stays redeemed (deleting the row would make it look
     // never issued), with nobody's name on it.
     await tx.update(passCodes).set({ redeemedBy: NOBODY }).where(eq(passCodes.redeemedBy, actorId));
