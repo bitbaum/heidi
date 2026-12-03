@@ -1674,7 +1674,7 @@ export const rm: Dictionary = {
     },
     reason: {
       question: "Per tge emprendas ti?",
-      help: "Heidi ta propona situaziuns adattadas. Ti las pos midar da tut temp.",
+      help: "Tscherna tut quai che vala per tai. Lura ta mussa Heidi mo las situaziuns adattadas, e tes exercizis vegnan da quellas. Ti pos midar quai da tut temp.",
       options: {
         work: { title: "Per la lavur", hint: "Biro, pausa, aperitiv" },
         care: { title: "Per la lavur en la tgira u en l’ospital", hint: "Surdada, dolur, urgenzas, sortida" },
@@ -1698,7 +1698,9 @@ export const rm: Dictionary = {
       failed: "Quai n’ha betg funcziunà. Emprova anc ina giada.",
     },
     situations: {
+      question: "En tgeninas situaziuns?",
       all: "Tuttas",
+      more: "Ulteriuras situaziuns",
       picked: { one: "{n} tschernida", few: "{n} tschernidas", many: "{n} tschernidas", other: "{n} tschernidas" },
     },
     interests: {

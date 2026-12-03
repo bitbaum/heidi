@@ -600,7 +600,7 @@ describe("one ledger: a run's answers are practice answers", () => {
     );
     const all = progressAcross(OUTLINES, ledger, at);
     const progress = all.find((p) => p.scene === "handover")!;
-    const next = nextSituation({ reason: "care", situations: [] }, all, null, { after: "handover" });
+    const next = nextSituation({ reasons: ["care"], situations: [] }, all, null, { after: "handover" });
     const ending = endRun(plan, run, { progress, next, nextPart: partAfter(outline, ledger, at, plan.part), memory: ledger.memory, now: at });
 
     assert.deepEqual({ part: ending.part, parts: ending.parts, nextPart: ending.nextPart }, { part: 0, parts: 2, nextPart: 1 });

@@ -19,18 +19,19 @@ import {
 } from "@/lib/domain/profile/profile";
 import { ALL } from "@/lib/domain/practice/scope";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "../exercises/actions";
+import { EditableProfileRows } from "./editable-rows";
 import { SessionFrame } from "../session/frame";
 import { SessionLink } from "../session/links";
 import { profileStore } from "./profile-store";
 import { ProfileQuestion } from "./question";
-import { profileRows, ProfileRows } from "./rows";
 import { useProfile, type ProfileKit } from "./use-profile";
 
 /** How long a chosen tile stays in view before the next question replaces it. */
 const SEEN_MS = 280;
 
 /**
- * «Dein Profil einrichten»: one question per screen, every one skippable.
+ * «Dein Profil einrichten»: one question per screen, every one skippable,
+ * and only the questions that decide the material (`STEP_ORDER`).
  *
  * THE SAME SCREEN AS A SITTING (`SessionFrame`): a cross to leave, a bar that
  * says how far, the question, and the way on at the foot. A learner already
@@ -46,13 +47,15 @@ const SEEN_MS = 280;
  * read from the warm-up's own record.
  *
  * IT ENDS ON ONE CARD AND ONE BUTTON, which starts the first sitting that
- * fits: the scene the warm-up pointed at, else a chosen situation.
+ * fits: the scene the warm-up pointed at, else a chosen situation. The card
+ * is the profile itself: every row on it opens its question in place, so an
+ * answer is corrected there and not by walking back through the screens.
  */
 export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; sessionT: Dictionary["session"]; closeHref: string }) {
   const { t } = kit;
   const { profile, ready, bridgeOffered } = useProfile(kit);
   const record = useBrowserStore(profileStore);
-  const steps = stepsFor({ bridge: bridgeOffered, reminders: kit.canMail });
+  const steps = stepsFor({ bridge: bridgeOffered });
   /** Where the learner has moved to on this visit; null until they move. */
   const [moved, setMoved] = useState<StepId | "summary" | null>(null);
   // Until then: a finished setup opens on its summary, an unfinished one
@@ -87,9 +90,9 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
   const n = at + 1;
   const before = stepBefore(view, steps);
   const forward = () => show(stepAfter(view, steps) ?? "summary");
-  const answered = isAnswered(view, profile, record?.reason !== undefined);
-  // A single tap answers these, and the tap itself moves on.
-  const oneTap = view === "reason" || view === "bridge" || view === "rhythm" || view === "reminders";
+  const answered = view === "bridge" && profile.bridge !== null;
+  // A single tap answers this one, and the tap itself moves on. The others take several.
+  const oneTap = view === "bridge";
 
   return (
     <SessionFrame
@@ -116,14 +119,6 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
   );
 }
 
-/** Whether this step already holds an answer, so the way on reads «Weiter» rather than «Überspringen». */
-function isAnswered(step: StepId, profile: Profile, hasReason: boolean): boolean {
-  if (step === "reason") return hasReason;
-  if (step === "bridge") return profile.bridge !== null;
-  if (step === "reminders") return profile.reminders.state === "on";
-  return false;
-}
-
 function Summary({ kit, profile, bridgeOffered, onBack }: { kit: ProfileKit; profile: Profile; bridgeOffered: boolean; onBack: () => void }) {
   const t = kit.t.summary;
   const first = firstSession(profile);
@@ -133,7 +128,7 @@ function Summary({ kit, profile, bridgeOffered, onBack }: { kit: ProfileKit; pro
     <div>
       <h1 className="font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{t.title}</h1>
       <div className="card mt-5 px-5 py-2 sm:px-6">
-        <ProfileRows rows={profileRows(profile, kit, bridgeOffered)} />
+        <EditableProfileRows kit={kit} profile={profile} bridgeOffered={bridgeOffered} />
       </div>
       <p className="mb-0 mt-3 text-sm leading-relaxed text-fg-muted">{t.lead}</p>
       {/* Quiet, and last: an account is worth having and is not what this screen is for. */}

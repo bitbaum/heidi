@@ -1658,7 +1658,7 @@ export const fr: Dictionary = {
     },
     reason: {
       question: "Pourquoi apprends-tu ?",
-      help: "Heidi te propose des situations qui vont avec. Tu peux les changer à tout moment.",
+      help: "Choisis tout ce qui te concerne. Heidi te montre ensuite seulement les situations qui vont avec, et tes exercices viennent de là. Tu peux changer cela à tout moment.",
       options: {
         work: { title: "Pour le travail", hint: "Bureau, pause, apéro" },
         care: { title: "Pour le travail en soins ou à l’hôpital", hint: "Transmission, douleur, urgences, sortie" },
@@ -1682,7 +1682,9 @@ export const fr: Dictionary = {
       failed: "Cela n’a pas fonctionné. Réessaie.",
     },
     situations: {
+      question: "Dans quelles situations exactement ?",
       all: "Toutes",
+      more: "Autres situations",
       picked: { one: "{n} choisie", few: "{n} choisies", many: "{n} choisies", other: "{n} choisies" },
     },
     interests: {

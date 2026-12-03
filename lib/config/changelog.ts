@@ -41,6 +41,20 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Das Profil fragt weniger, und du kannst mehrere Gründe nennen",
+      summary:
+        "Die Einrichtung waren sieben Fragen hintereinander, und «Wofür lernst du?» liess nur eine Antwort zu. Jetzt sind es höchstens vier, und die Situationen folgen aus deinen Gründen.",
+      items: [
+        "«Wofür lernst du?» nimmt mehrere Antworten: Wer in der Pflege arbeitet und ein Kind in der Schule hat, wählt beides.",
+        "Die nächste Frage zeigt nur die Situationen zu deinen Gründen. Alle anderen stehen unter «Weitere Situationen».",
+        "Nimmst du einen Grund zurück, gehen seine Situationen mit. Was du selbst oder über einen anderen Grund gewählt hast, bleibt.",
+        "Wochenziel, Erinnerungen und Interessen fragt die Einrichtung nicht mehr. Sie stehen als Zeilen im Profil und lassen sich dort beantworten.",
+        "Auf der letzten Seite der Einrichtung öffnet ein Tipp auf eine Zeile ihre Frage. Vorher führte nur «Zurück» durch alle Fragen.",
+      ],
+    },
+    {
       date: "2026-12-02",
       tag: "fix",
       title: "Chat, Sprechen, Aufwärmrunde und Anmeldung: neun Fehler behoben",
@@ -1061,6 +1075,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "The profile asks less, and takes more than one reason",
+      summary:
+        "The setup was seven questions in a row, and «What are you learning for?» took one answer. It is now four at most, and the situations follow from your reasons.",
+      items: [
+        "«What are you learning for?» takes several answers: somebody who works in care and has a child at school chooses both.",
+        "The next question shows only the situations for your reasons. Every other one is under «More situations».",
+        "Take a reason back and its situations go with it. What you chose yourself, or through another reason, stays.",
+        "The setup no longer asks for a weekly goal, reminders or interests. They are rows of the profile and are answered there.",
+        "On the setup's last page a tap on a row opens its question. Before, only «Back» led there, through every question.",
+      ],
+    },
     {
       date: "2026-12-02",
       tag: "fix",

@@ -11,7 +11,7 @@ import type { SituationProgress, SituationState } from "./progress.ts";
  * is that one, and the list of situations marks the same one.
  *
  * WHAT IT READS, and nothing else: what the learner said they need it for
- * (`Profile.reason`, `Profile.situations`), where the warm-up found the going
+ * (`Profile.reasons`, `Profile.situations`), where the warm-up found the going
  * hard (`Portrait.startAt`) and easy (`Portrait.followed`), and how far each
  * situation is (`SituationProgress`). No popularity, no guess about the
  * person.
@@ -40,7 +40,7 @@ export const NEXT_REASONS: readonly NextReason[] = ["started", "due", "warmup", 
 
 export type NextSituation = { scene: string; why: NextReason; state: SituationState };
 
-export type NextProfile = Pick<Profile, "reason" | "situations">;
+export type NextProfile = Pick<Profile, "reasons" | "situations">;
 
 /** What the warm-up found: the whole portrait, or the two fields of it this reads. */
 export type WarmupResult = Pick<Portrait, "followed" | "startAt">;
@@ -49,15 +49,16 @@ type Yours = { ids: string[]; by: "chosen" | "reason" | null };
 
 /**
  * The learner's own situations: the ones they picked, in the order they
- * picked them; or, when they picked none, every one that serves their reason.
+ * picked them; or, when they picked none, every one that serves a reason
+ * they gave.
  */
 export function yoursOf(profile: NextProfile | null, progress: readonly SituationProgress[]): Yours {
   const known = new Set(progress.map((p) => p.scene));
   const chosen = [...new Set(profile?.situations ?? [])].filter((id) => known.has(id));
   if (chosen.length > 0) return { ids: chosen, by: "chosen" };
-  const reason = profile?.reason;
-  if (!reason) return { ids: [], by: null };
-  return { ids: progress.filter((p) => p.reasons.includes(reason)).map((p) => p.scene), by: "reason" };
+  const reasons = profile?.reasons ?? [];
+  if (reasons.length === 0) return { ids: [], by: null };
+  return { ids: progress.filter((p) => p.reasons.some((reason) => reasons.includes(reason))).map((p) => p.scene), by: "reason" };
 }
 
 /**
