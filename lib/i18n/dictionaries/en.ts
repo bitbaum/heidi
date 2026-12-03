@@ -1970,6 +1970,7 @@ export const en: Dictionary = {
     testAgain: "Another test",
     focusTitle: "What is catching you out",
     focusLead: "These keep coming back wrong for you. One tap practises only those.",
+    drills: { title: "Drill one thing", lead: "Only verb forms, only articles or only the sound rules, one question after another, until the pattern holds." },
     scopedTo: "Just: {what}",
     scopeAll: "Practise everything",
     scopeEmpty:

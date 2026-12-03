@@ -1,5 +1,6 @@
 import { pressure, weakest, type LearnerModel, type Trace } from "../practice/model.ts";
 import type { Difficulty } from "../practice/difficulty.ts";
+import { isDrillSkill } from "../practice/scope.ts";
 
 /**
  * «Heidis Rückblick» — a look at what a learner has been doing, with a few
@@ -46,6 +47,10 @@ export const REVIEW_PILE = 10;
 /** Share of answers missed above which the questions are called too hard, and below which too easy. */
 export const TOO_HARD = 0.4;
 export const TOO_EASY = 0.08;
+/** Share of a drillable skill's answers missed above which a drill on it is proposed. Ours. */
+export const DRILL_FROM = 0.3;
+/** Answers a skill needs before a drill on it may be proposed. */
+export const DRILL_MIN_ASKED = 8;
 /** Proposals a review shows. More than three is a list to feel behind on. */
 export const SHOWN = 3;
 /** The longest reading a model may return, in characters. */
@@ -69,6 +74,8 @@ export type ReviewFacts = {
 };
 
 export type Proposal =
+  /** A drill: every question that tests one thing (`Scope` kind `skill`). */
+  | { id: string; kind: "skill"; skill: string; asked: number; missed: number }
   | { id: string; kind: "topic"; topic: string; asked: number; missed: number }
   | { id: string; kind: "scene"; scene: string; asked: number; missed: number }
   | { id: "review"; kind: "review"; due: number }
@@ -101,13 +108,17 @@ export function reviewable(facts: Pick<ReviewFacts, "answers">): boolean {
 
 /**
  * Everything this learner could be proposed, in the order the rules put it:
- * what is slipping away first (reviews waiting), then what is missed most
- * (topics before situations: a topic recurs in every situation), then how
- * hard the questions are.
+ * what is slipping away first (reviews waiting), then a drill where one kind
+ * of knowing is missed across the board (verb forms, articles, the sound
+ * rules: it sits under every topic and situation, so it comes before them),
+ * then what is missed most (topics before situations: a topic recurs in
+ * every situation), then how hard the questions are.
  */
 export function proposalsFor(facts: ReviewFacts): Proposal[] {
   const out: Proposal[] = [];
   if (facts.due >= REVIEW_PILE) out.push({ id: "review", kind: "review", due: facts.due });
+  const drill = facts.skills.find((s) => isDrillSkill(s.id) && s.asked >= DRILL_MIN_ASKED && s.missed / s.asked >= DRILL_FROM);
+  if (drill) out.push({ id: `skill:${drill.id}`, kind: "skill", skill: drill.id, asked: drill.asked, missed: drill.missed });
   for (const t of facts.topics) out.push({ id: `topic:${t.id}`, kind: "topic", topic: t.id, asked: t.asked, missed: t.missed });
   for (const s of facts.scenes) out.push({ id: `scene:${s.id}`, kind: "scene", scene: s.id, asked: s.asked, missed: s.missed });
   const rate = facts.answers > 0 ? facts.missed / facts.answers : 0;
@@ -145,10 +156,16 @@ export function decodeReview(value: unknown): ReviewRecord | undefined {
   return { at, picks: picks.filter((p): p is string => typeof p === "string").slice(0, SHOWN), ...(clean ? { say: clean } : {}) };
 }
 
-/** A reading fit to show: one paragraph, bounded. Anything else is no reading. */
+/**
+ * A reading fit to show: one paragraph, bounded. Anything else is no reading.
+ *
+ * WRITTEN THE SWISS WAY. The first live reading said «größte»: a model asked
+ * for German writes Germany's spelling, and nothing on this site has an ß.
+ * The letter is replaced, which is the whole of the Swiss rule for it.
+ */
 export function cleanSay(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const text = value.replace(/\s+/g, " ").trim();
+  const text = value.replace(/\s+/g, " ").replace(/ß/g, "ss").trim();
   return text.length > 0 && text.length <= SAY_MAX ? text : null;
 }
 
@@ -219,6 +236,8 @@ export function reviewPrompt(
   const line = (label: string, c: { asked: number; missed: number }) => `${label}: missed ${c.missed} of ${c.asked}`;
   const describe = (p: Proposal): string => {
     switch (p.kind) {
+      case "skill":
+        return `${p.id} = a drill on "${names.skill(p.skill)}" alone: every question of that kind, one after another (${line("so far", p)})`;
       case "topic":
         return `${p.id} = practise the grammar topic "${names.topic(p.topic)}" by itself (${line("so far", p)})`;
       case "scene":

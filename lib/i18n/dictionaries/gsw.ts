@@ -1993,6 +1993,7 @@ export const gsw: Dictionary = {
     testAgain: "Nöie Test",
     focusTitle: "Da hängsch du grad",
     focusLead: "Das chunt bi dir immer wider. Ei Klick üebt nur das.",
+    drills: { title: "Ei Sach am Stuck üebe", lead: "Nur Verbforme, nur Artikel oder nur d Lautregle, ei Frag nach de andere, bis s Muschter sitzt." },
     scopedTo: "Nur zu: {what}",
     scopeAll: "Alles üebe",
     scopeEmpty:

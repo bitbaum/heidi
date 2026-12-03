@@ -45,6 +45,7 @@ export function CoachPanel({
   locale,
   topics,
   scenes,
+  skills,
 }: {
   t: Dictionary["profile"]["coach"];
   usageT: Dictionary["profile"]["usage"];
@@ -53,6 +54,8 @@ export function CoachPanel({
   topics: Readonly<Record<string, string>>;
   /** Situation titles by id. */
   scenes: Readonly<Record<string, string>>;
+  /** What a question tests, by id: «Verbformen», «Artikel». */
+  skills: Readonly<Record<string, string>>;
 }) {
   const ready = useStorageReady();
   const model = useModelView();
@@ -116,7 +119,7 @@ export function CoachPanel({
     const shown = ordered(proposals, last.picks).filter((p) => last.picks.includes(p.id));
     return frame(
       <>
-        <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-primary">{last.say ?? sentence(shown[0], t, usageT, locale, topics, scenes)}</p>
+        <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-primary">{last.say ?? sentence(shown[0], t, usageT, locale, topics, scenes, skills)}</p>
         {shown.length > 0 && (
           <ul className="mt-4 grid grid-cols-safe gap-2">
             {shown.map((p) => (
@@ -128,6 +131,7 @@ export function CoachPanel({
                   locale={locale}
                   topics={topics}
                   scenes={scenes}
+                  skills={skills}
                   reviewScope={focusScope(focus)}
                   applied={applied === p.id}
                   onDifficulty={(to) => {
@@ -169,9 +173,13 @@ function sentence(
   locale: Locale,
   topics: Readonly<Record<string, string>>,
   scenes: Readonly<Record<string, string>>,
+  skills: Readonly<Record<string, string>>,
 ): string {
   if (!first) return t.nothing;
   switch (first.kind) {
+    case "skill":
+      // The same sentence as a topic: both name what was missed and how often.
+      return fill(t.weakTopic, { topic: skills[first.skill] ?? first.skill, missed: String(first.missed), asked: String(first.asked) });
     case "topic":
       return fill(t.weakTopic, { topic: topics[first.topic] ?? first.topic, missed: String(first.missed), asked: String(first.asked) });
     case "scene":
@@ -192,6 +200,7 @@ function ProposalAction({
   locale,
   topics,
   scenes,
+  skills,
   reviewScope,
   applied,
   onDifficulty,
@@ -202,11 +211,18 @@ function ProposalAction({
   locale: Locale;
   topics: Readonly<Record<string, string>>;
   scenes: Readonly<Record<string, string>>;
+  skills: Readonly<Record<string, string>>;
   reviewScope: ReturnType<typeof focusScope>;
   applied: boolean;
   onDifficulty: (to: "easier" | "harder") => void;
 }) {
   switch (proposal.kind) {
+    case "skill":
+      return (
+        <SessionLink locale={locale} scope={{ kind: "skill", id: proposal.skill }} className={ACTION}>
+          {fill(t.drillTopic, { topic: skills[proposal.skill] ?? proposal.skill })} →
+        </SessionLink>
+      );
     case "topic":
       return (
         <SessionLink locale={locale} scope={{ kind: "topic", id: proposal.topic }} className={ACTION}>

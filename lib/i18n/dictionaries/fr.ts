@@ -1973,6 +1973,7 @@ export const fr: Dictionary = {
     testAgain: "Un autre test",
     focusTitle: "Ce qui t’accroche",
     focusLead: "Cela revient souvent chez toi. Un clic n’exerce que cela.",
+    drills: { title: "Exercer une seule chose", lead: "Seulement les formes des verbes, seulement les articles ou seulement les règles de sons, une question après l’autre, jusqu’à ce que le schéma tienne." },
     scopedTo: "Seulement : {what}",
     scopeAll: "Tout réviser",
     scopeEmpty:

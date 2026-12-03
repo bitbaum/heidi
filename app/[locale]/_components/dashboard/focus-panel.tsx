@@ -3,6 +3,7 @@
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { weakest } from "@/lib/domain/practice/model";
+import { isDrillSkill } from "@/lib/domain/practice/scope";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
 
@@ -32,12 +33,15 @@ export function FocusPanel({
   t,
   grammarT,
   situationsT,
+  skillsT,
   locale,
 }: {
   t: Dictionary["practice"];
   /** Topic titles come from the grammar dictionary — one name per thing. */
   grammarT: Dictionary["grammar"];
   situationsT: Dictionary["situations"];
+  /** What a question tests, by id (`progressBy.skills`). */
+  skillsT: Dictionary["progressBy"]["skills"];
   locale: Locale;
 }) {
   const model = useModelView();
@@ -52,7 +56,16 @@ export function FocusPanel({
     return words ? [{ id: area.id, title: words.title, scope: "scene" as const }] : [];
   });
 
-  const areas = [...topics, ...scenes];
+  // One kind of question missed across the board (verb forms, articles, the
+  // sound rules): a drill on it, first, because it sits under every topic.
+  // Four answers before it is named: a skill is asked far more often than a
+  // topic, so two would name it after the first sitting.
+  const drills = weakest(model, "skills", { limit: 3, minimum: 4 })
+    .filter((area) => isDrillSkill(area.id))
+    .slice(0, 1)
+    .map((area) => ({ id: area.id, title: skillsT[area.id as keyof typeof skillsT] ?? area.id, scope: "skill" as const }));
+
+  const areas = [...drills, ...topics, ...scenes];
 
   /**
    * NOTHING YET RENDERS NOTHING. It used to show an empty box because the
