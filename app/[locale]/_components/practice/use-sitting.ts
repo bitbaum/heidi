@@ -21,10 +21,14 @@ import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
 import { tailorToKnown } from "@/lib/domain/practice/known";
+import { rudeIn, withoutRude } from "@/lib/domain/practice/register";
 import { needOf } from "@/lib/domain/practice/needs";
 import { SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { profileStore } from "../profile/profile-store";
+
+/** What the pack marks rude: asked only of a learner who opted in. */
+const RUDE = rudeIn(DISPLAY.vocabulary, SCENES);
 
 /** The words the sibling language itself misleads on. */
 const SIBLING_TRAPS: ReadonlySet<string> = new Set(DISPLAY.vocabulary.filter((w) => w.mistakenFor).map((w) => w.target));
@@ -75,8 +79,11 @@ export function useSitting({ saved, packItems, beyondItems, sessionKey, mode, in
    * call, like every other store here; the same arrays when nothing is known.
    */
   const pools = () => {
-    const known = profileStore.read()?.known ?? [];
-    return { pack: tailorToKnown(packItems, DISPLAY.kin, known, SIBLING_TRAPS), beyond: tailorToKnown(beyondItems, DISPLAY.kin, known, SIBLING_TRAPS) };
+    const record = profileStore.read();
+    const known = record?.known ?? [];
+    // Rude words are asked only of a learner who switched them on (`register.ts`).
+    const mine = (items: readonly PracticeItem[]) => tailorToKnown(withoutRude(items, RUDE, record?.rude === true), DISPLAY.kin, known, SIBLING_TRAPS);
+    return { pack: mine(packItems), beyond: mine(beyondItems) };
   };
 
   const planNow = (options: { size: number; rest?: "skip" | "fill"; without?: readonly string[]; newOnly?: boolean; difficulty: Difficulty }) => {

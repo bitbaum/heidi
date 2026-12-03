@@ -1475,6 +1475,7 @@ export const gsw: Dictionary = {
       slang: "Umgangssprach und Derbs",
     },
     register: { casual: "umgangssprachlich", rude: "derb" },
+    registerNote: { casual: "Under Fründe und im Team; i eme Brief isch es fehl am Platz.", rude: "Under Fründe chan s härzlich si; bi Fremde oder em Chef isch es e Beleidigung. Zum Verstah, nöd zum Nasäge." },
     mistakenForLabel: "Nöd: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1682,6 +1683,7 @@ export const gsw: Dictionary = {
       bridge: "Dis Dütsch",
       explain: "Bedüütige uf",
       side: "Näbebii",
+      rude: "Derbi Wörter",
       chat: "Im Chat",
       known: "Wiiteri Sprache",
       rhythm: "Rhythmus",
@@ -1691,6 +1693,14 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    rude: {
+      question: "Sölled au derbi Wörter vorcho?",
+      help: "D Heidi fröögt das, zum dis Lerne uf dich zuezschniide. Slang lernsch, demit du en verstaasch. Wörter, wo bi Fremde e Beleidigung sind («Tubel», «huere»), zeigt und fröögt d Heidi nur, wänn du das da iischaltisch.",
+      off: "Usblendet",
+      on: "Iiblendet",
+      yes: "Ja, zeige",
+      no: "Nei",
     },
     side: {
       question: "Wotsch du näbebii no e Sprach mitneh?",
@@ -2948,6 +2958,18 @@ export const gsw: Dictionary = {
         title: "En Aabig im Verein",
         scene: "De erscht Aabig, und di erscht Regle chunt i de erschte Minute: Da seit mer sich du. Dänn: wänn, wie vill, und was du as Summerfescht mitbringsch.",
       },
+      "police-stop": {
+        title: "Vo de Polizei aaghalte",
+        scene: "Öpper i Uniform redt dich aa: Uuswiis, wo du wohnsch, sit wänn du da bisch. De wichtigscht Satz isch dine: dass du s nöd verstande häsch und s bitte langsamer wotsch ghöre.",
+      },
+      "emergency-call": {
+        title: "144 aalüte",
+        scene: "Zerscht wird gfröögt wo, dänn was. Öb d Person wach isch, öb si atmet, und dänn bliibsch du am Telefon. Im Ernschtfall gilt: aalüte und i de Sprach rede, wo du häsch.",
+      },
+      "emergency-patient": {
+        title: "Als Patiäntin oder Patiänt im Notfall",
+        scene: "S gliich Gspröch wie uf de Notfallstation, vo de andere Siite: Du bisch usgrutscht, du wirsch gfröögt, wo s weh tuet, sit wänn, und öb du allergisch bisch.",
+      },
     },
   },
 
@@ -2986,6 +3008,7 @@ export const gsw: Dictionary = {
     copied: "Link kopiert.",
   },
   situationRun: {
+    safety: "Die Sätz hät no kei Person gläse, wo Züritüütsch als Muetersprach redt. Da zellt jedes Wort: Im Ernschtfall lüt aa und red i de Sprach, wo du am beschte chasch.",
     brief: {
       lines: "{n} Sätz",
       parts: "Di ganz Situation hät {n} Sätz: {hear} verstaasch du, {say} seisch du sälber.",

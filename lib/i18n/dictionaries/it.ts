@@ -1455,6 +1455,7 @@ export const it: Dictionary = {
       slang: "Gergo, colloquiale e volgare",
     },
     register: { casual: "colloquiale", rude: "volgare" },
+    registerNote: { casual: "Tra amici e in squadra; fuori posto in una lettera.", rude: "Tra amici può essere affettuoso; con un estraneo o un superiore è un insulto. Per capire, non per ripetere." },
     mistakenForLabel: "Non: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1662,6 +1663,7 @@ export const it: Dictionary = {
       bridge: "Il tuo tedesco",
       explain: "Significati in",
       side: "Strada facendo",
+      rude: "Parole volgari",
       chat: "Nella chat",
       known: "Altre lingue",
       rhythm: "Ritmo",
@@ -1671,6 +1673,14 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+    },
+    rude: {
+      question: "Devono comparire anche le parole volgari?",
+      help: "Heidi lo chiede per adattare il tuo apprendimento. Impari lo slang per capirlo. Le parole che per un estraneo sono un insulto («Tubel», «huere») vengono mostrate e chieste solo se attivi questa opzione.",
+      off: "Nascoste",
+      on: "Mostrate",
+      yes: "Sì, mostrale",
+      no: "No",
     },
     side: {
       question: "Vuoi imparare un’altra lingua strada facendo?",
@@ -2928,6 +2938,18 @@ export const it: Dictionary = {
         title: "Una sera in società",
         scene: "La prima sera, e la prima regola arriva nel primo minuto: qui ci si dà tutti del tu. Poi: quando, quanto costa, e che cosa porti alla festa d'estate.",
       },
+      "police-stop": {
+        title: "Fermati dalla polizia",
+        scene: "Qualcuno in uniforme ti rivolge la parola: documento, dove abiti, da quanto sei qui. La frase più importante è la tua: che non hai capito e che vorresti sentirlo più lentamente.",
+      },
+      "emergency-call": {
+        title: "Chiamare il 144",
+        scene: "Prima chiedono dove, poi che cosa. Se la persona è sveglia, se respira, e poi resti al telefono. In una vera emergenza: chiama, e parla nella lingua che hai.",
+      },
+      "emergency-patient": {
+        title: "Al pronto soccorso come paziente",
+        scene: "La stessa conversazione del pronto soccorso, vista dall’altra parte: sei scivolato, e ti chiedono dove fa male, da quando, e se sei allergico a qualcosa.",
+      },
     },
   },
 
@@ -2966,6 +2988,7 @@ export const it: Dictionary = {
     copied: "Link copiato.",
   },
   situationRun: {
+    safety: "Nessuna persona di madrelingua zurighese ha ancora letto queste frasi. Qui ogni parola conta: in una vera emergenza chiama e parla nella lingua che conosci meglio.",
     brief: {
       lines: "{n} frasi",
       parts: "Tutta la situazione ha {n} frasi: {hear} da capire, {say} le dici tu.",

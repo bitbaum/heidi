@@ -14,6 +14,8 @@ import { SessionLink } from "../session/links";
 import { useModelView } from "../sync/sync-stores";
 import { useSaved } from "./use-saved";
 import { knownAbout, useKnownLanguages } from "./known-line";
+import { useBrowserStore } from "@/lib/browser/store";
+import { profileStore } from "../profile/profile-store";
 import { StatusMark, WordRow } from "./word-list";
 import { Meaning } from "../shared/meaning";
 
@@ -82,13 +84,15 @@ export function VocabularyBrowser({
 }) {
   // A word the learner has from another language they know is guessable for them.
   const known = useKnownLanguages();
+  // Rude words are part of the list only for a learner who switched them on in the profile.
+  const showRude = useBrowserStore(profileStore)?.rude === true;
   const rows = useMemo(
     () =>
-      rankKnowing(ranked, (target) => {
+      rankKnowing(showRude ? ranked : ranked.filter((row) => row.register !== "rude"), (target) => {
         const about = knownAbout(target, known);
         return Boolean(about.like) && !about.unlike;
       }),
-    [ranked, known],
+    [ranked, known, showRude],
   );
   const model = useModelView();
   const saved = useSaved();

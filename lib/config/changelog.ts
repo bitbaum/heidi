@@ -43,6 +43,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Drei Situationen für den Ernstfall, und derbe Wörter nur auf Wunsch",
+      summary:
+        "Neu: von der Polizei angehalten werden, 144 anrufen, und die Notfallstation als Patientin oder Patient. Derbe Wörter zeigt und fragt Heidi nur noch, wenn du das im Profil einschaltest.",
+      items: [
+        "Die drei Situationen sagen oben und deutlich, dass sie noch niemand gelesen hat, der Zürichdeutsch als Muttersprache spricht, und dass du im Ernstfall anrufst und in der Sprache redest, die du am besten kannst.",
+        "Die Notfallstation aus Patientensicht ist dasselbe Gespräch wie in der Spital-Situation, mit vertauschten Rollen: kein Satz ist neu.",
+        "In den beiden anderen sind sechs Wörter neu im Kurs. Fünf sind im Schweizerischen Idiotikon nachgeschlagen (Polizī, Nōtfall, Antwort, ātmeⁿ, Telefōn); «Ambulanz» steht dort nicht und ist geschrieben wie im Schweizer Hochdeutschen.",
+        "Sechs derbe Wörter («Tubel», «huere» …) sind aus der Wortliste und den Übungen ausgeblendet, bis du sie mit der Zeile «Derbe Wörter» einblendest. Bei Slang steht jetzt, wo er passt.",
+        "Nicht gebaut: Pakete für Berufe (Polizei, Sanität, Feuerwehr). Dafür braucht es eine Partnerorganisation.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Nebenbei: eine weitere Landessprache mitnehmen",
       summary:
         "Im Profil kannst du Französisch oder Italienisch als Nebensprache einschalten. Nach einer Antwort zeigt Heidi dann ihr Wort als zusätzliche Zeile, aber nur bei Wörtern, die bei dir schon sitzen.",
@@ -1178,6 +1192,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Three situations for an emergency, and rude words only on request",
+      summary:
+        "New: being stopped by the police, calling 144, and the emergency department as the patient. Heidi now shows and asks rude words only if you switch that on in your profile.",
+      items: [
+        "The three situations say at the top, plainly, that no native speaker of Zurich German has read them yet, and that in a real emergency you call and speak in the language you know best.",
+        "The emergency department from the patient's side is the same conversation as the hospital situation with the roles reversed: no sentence is new.",
+        "In the other two, six words are new to the course. Five were looked up in the Schweizerisches Idiotikon (Polizī, Nōtfall, Antwort, ātmeⁿ, Telefōn); «Ambulanz» is not in it and is written as in Swiss Standard German.",
+        "Six rude words («Tubel», «huere» …) are hidden from the word list and the exercises until you show them with the row «Rude words». Slang now says where it fits.",
+        "Not built: packs for professions (police, paramedics, fire service). Those need a partner organisation.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "feature",

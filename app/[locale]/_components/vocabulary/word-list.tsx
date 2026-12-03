@@ -213,6 +213,9 @@ export function WordDetail({
         </dl>
       )}
 
+      {/* Where the word fits: slang is taught to be understood, and this says where it is said. */}
+      {row.register && <p className="text-sm leading-relaxed text-fg-secondary">{t.registerNote[row.register]}</p>}
+
       <p className="text-sm leading-relaxed text-fg-muted">
         {row.heard > 0 ? plural(t.heardIn, row.heard, locale) : t.heardNowhere}
         {row.scenes.slice(0, SCENES_SHOWN).map((scene, i) => (

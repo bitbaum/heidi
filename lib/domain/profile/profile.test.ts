@@ -168,6 +168,7 @@ describe("the profile is a view over the stores that already hold each answer", 
       ownLanguage: "ru",
       explain: null,
       side: null,
+      rude: false,
       chat: false,
       startAt: null,
       followed: [],
@@ -340,4 +341,12 @@ test("the side language: a well-formed tag, and null is none", async () => {
   assert.equal(decodeProfile(JSON.stringify({ at, side: 7 }))?.side, undefined);
   assert.deepEqual(withSide({ at }, "it", new Date(at)), { side: "it", at });
   assert.deepEqual(withSide({ at, side: "it" }, null, new Date(at)), { at });
+});
+
+test("rude words are shown only after a stored yes", async () => {
+  const { withRude } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at, rude: 1 }))?.rude, undefined);
+  assert.deepEqual(withRude({ at }, true, new Date(at)), { rude: true, at });
+  assert.deepEqual(withRude({ at, rude: true }, false, new Date(at)), { at });
 });

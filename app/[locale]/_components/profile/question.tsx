@@ -10,7 +10,7 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withChat, withExplain, withKnown, withReasons, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { withChat, withExplain, withKnown, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -185,6 +185,28 @@ export function ProfileQuestion({
         </div>
       );
     }
+    case "rude":
+      return (
+        <div>
+          {head(t.rude.question, t.rude.help)}
+          <div role="group" aria-label={t.rude.question} className="mt-5 grid grid-cols-safe gap-2">
+            {([true, false] as const).map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                aria-pressed={profile.rude === on}
+                onClick={() => {
+                  profileStore.write(withRude(profileStore.read(), on));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span className={TITLE}>{on ? t.rude.yes : t.rude.no}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
     case "chat":
       return (
         <div>

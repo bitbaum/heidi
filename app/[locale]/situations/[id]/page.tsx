@@ -1,3 +1,4 @@
+import { sceneById } from "@/lib/situations/display";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -88,6 +89,14 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
           {domain && <p className="kicker mb-0">{domain}</p>}
           {rest && <p className="mb-0 text-lead leading-relaxed text-fg-secondary">{rest}</p>}
           <p className="mb-0 text-base leading-relaxed text-fg-secondary">{fill(r.brief.parts, { n: String(brief.lines), hear: String(brief.hear), say: String(brief.say) })}</p>
+          {/* A safety-critical scene says it plainly and first, not in the small
+              print: nobody who speaks the variety has read these lines, and
+              what to do in the real moment. Only while that is still true. */}
+          {sceneById(scene.id)?.safety && brief.review.state !== "all" && (
+            <p role="note" data-safety-note className="mb-0 rounded-control border border-border-strong bg-surface-raised p-4 text-base leading-relaxed text-fg-primary">
+              {r.safety}
+            </p>
+          )}
           {/* Once, and calm: whether a speaker of the variety has read this. */}
           <p className="mb-0 text-sm leading-relaxed text-fg-muted">
             {fill(r.review[brief.review.state], { reviewed: String(brief.review.reviewed), total: String(brief.review.total) })}

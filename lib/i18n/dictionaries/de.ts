@@ -1554,6 +1554,7 @@ export const de = {
       slang: "Umgangssprache und Derbes",
     },
     register: { casual: "umgangssprachlich", rude: "derb" },
+    registerNote: { casual: "Unter Freunden und im Team; in einem Brief wirkt es fehl am Platz.", rude: "Unter Freunden kann es herzlich sein; bei Fremden oder Vorgesetzten ist es eine Beleidigung. Zum Verstehen, nicht zum Nachsagen." },
     mistakenForLabel: "Nicht: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1795,6 +1796,7 @@ export const de = {
       bridge: "Dein Deutsch",
       explain: "Bedeutungen auf",
       side: "Nebenbei",
+      rude: "Derbe Wörter",
       chat: "Im Chat",
       known: "Weitere Sprachen",
       rhythm: "Rhythmus",
@@ -1804,6 +1806,14 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    rude: {
+      question: "Sollen auch derbe Wörter vorkommen?",
+      help: "Heidi fragt das, um dein Lernen auf dich zuzuschneiden. Slang lernst du, damit du ihn verstehst. Wörter, die bei Fremden eine Beleidigung sind («Tubel», «huere»), zeigt und fragt Heidi nur, wenn du das hier einschaltest.",
+      off: "Ausgeblendet",
+      on: "Eingeblendet",
+      yes: "Ja, zeigen",
+      no: "Nein",
     },
     side: {
       question: "Möchtest du nebenbei eine weitere Sprache mitnehmen?",
@@ -3147,6 +3157,18 @@ export const de = {
         title: "Ein Abend im Verein",
         scene: "Der erste Abend, und die erste Regel fällt in der ersten Minute: Hier sagen sich alle du. Danach: wann, wie viel, und was du ans Sommerfest mitbringst.",
       },
+      "police-stop": {
+        title: "Von der Polizei angehalten",
+        scene: "Jemand in Uniform spricht dich an: Ausweis, Wohnort, seit wann du hier bist. Der wichtigste Satz ist deiner: dass du es nicht verstanden hast und es bitte langsamer hören möchtest.",
+      },
+      "emergency-call": {
+        title: "144 anrufen",
+        scene: "Zuerst wird gefragt, wo, dann was. Ob die Person wach ist, ob sie atmet, und dann bleibst du am Telefon. Im Ernstfall gilt: anrufen und in der Sprache reden, die du hast.",
+      },
+      "emergency-patient": {
+        title: "Als Patientin oder Patient im Notfall",
+        scene: "Dasselbe Gespräch wie auf der Notfallstation, von der anderen Seite: Du bist ausgerutscht, du wirst gefragt, wo es weh tut, seit wann, und ob du allergisch bist.",
+      },
     },
   },
 
@@ -3191,6 +3213,7 @@ export const de = {
     copied: "Link kopiert.",
   },
   situationRun: {
+    safety: "Diese Sätze hat noch keine Person gelesen, die Zürichdeutsch als Muttersprache spricht. Hier zählt jedes Wort: Im Ernstfall ruf an und sprich in der Sprache, die du am besten kannst.",
     brief: {
       lines: "{n} Sätze",
       parts: "Die ganze Situation hat {n} Sätze: {hear} verstehst du, {say} sagst du selbst.",

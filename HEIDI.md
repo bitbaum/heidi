@@ -2235,6 +2235,21 @@ interfere is our assumption, stated as one. The mechanism is generic, «the
 glossary of language X beside the meaning», and the list of side languages is
 the course's (`sideLocales`), so another language is a line of data.
 
+**Built: scenes for an emergency, from the citizen's side, and rude words on
+request.** Three scenes anybody can need: stopped by the police, calling 144,
+and the emergency department as the patient. They are marked safety-critical
+(`Situation.safety`), and the scene page says above its lines that no native
+speaker has read them and that in a real emergency one calls and speaks the
+language one has. The patient's scene is the hospital pack's emergency scene
+with the roles reversed, so it adds no sentence; the other two add six words
+to the course, five checked in the Idiotikon register and one («Ambulanz»)
+written as in Swiss Standard German. Packs for professions (police,
+paramedics, dispatch, fire service) are not built: they need a pilot partner.
+Rude words (`register: "rude"` in the pack) are held back from sittings and
+from the word list until the learner switches them on in the profile
+(`lib/domain/practice/register.ts`); casual slang stays, with a note on where
+it fits, because it is taught to be understood.
+
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by
 `actor_id` with no foreign key to it, so until 2026-11-10 that left a person's

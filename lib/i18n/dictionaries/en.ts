@@ -1450,6 +1450,7 @@ export const en: Dictionary = {
       slang: "Slang, casual and rude",
     },
     register: { casual: "casual", rude: "rude" },
+    registerNote: { casual: "Among friends and in the team; out of place in a letter.", rude: "Among friends it can be warm; to a stranger or a boss it is an insult. For understanding, not for repeating." },
     mistakenForLabel: "Not: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1657,6 +1658,7 @@ export const en: Dictionary = {
       bridge: "Your German",
       explain: "Meanings in",
       side: "Along the way",
+      rude: "Rude words",
       chat: "In the chat",
       known: "Other languages",
       rhythm: "Rhythm",
@@ -1666,6 +1668,14 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    rude: {
+      question: "Should rude words come up too?",
+      help: "Heidi asks this to tailor your learning. You learn slang so that you understand it. Words that are an insult to a stranger («Tubel», «huere») are shown and asked only if you switch this on.",
+      off: "Hidden",
+      on: "Shown",
+      yes: "Yes, show them",
+      no: "No",
     },
     side: {
       question: "Would you like to pick up another language along the way?",
@@ -2925,6 +2935,18 @@ export const en: Dictionary = {
         title: "An evening at the club",
         scene: "The first evening, and the first rule comes in the first minute: here everybody says «du». After that: when, how much, and what you bring to the summer party.",
       },
+      "police-stop": {
+        title: "Stopped by the police",
+        scene: "Somebody in uniform speaks to you: ID, where you live, how long you have been here. The most important sentence is yours: that you did not understand and would like to hear it more slowly.",
+      },
+      "emergency-call": {
+        title: "Calling 144",
+        scene: "First they ask where, then what. Whether the person is awake, whether they are breathing, and then you stay on the phone. In a real emergency: call, and speak in the language you have.",
+      },
+      "emergency-patient": {
+        title: "In the emergency department as the patient",
+        scene: "The same conversation as on the emergency ward, from the other side: you slipped, and you are asked where it hurts, since when, and whether you are allergic to anything.",
+      },
     },
   },
 
@@ -2963,6 +2985,7 @@ export const en: Dictionary = {
     copied: "Link copied.",
   },
   situationRun: {
+    safety: "No native speaker of Zurich German has read these sentences yet. Every word counts here: in a real emergency, call and speak in the language you know best.",
     brief: {
       lines: "{n} lines",
       parts: "The whole situation has {n} lines: {hear} to understand, {say} you say yourself.",

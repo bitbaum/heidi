@@ -480,7 +480,7 @@ export const FLOWS: readonly Flow[] = [
   // here), what they said interests them (sport, politics, …: it orders the
   // listening sources they are shown), which other languages they said they know
   // (a word they have from one of them counts as easy), which language they chose to have
-  // meanings in, a side language they pick up along the way, which of the two end-of-sitting questions were already shown, and whether
+  // meanings in, a side language they pick up along the way, whether rude words are shown, which of the two end-of-sitting questions were already shown, and whether
   // the profile setup is done. Their own answers; with an
   // account it travels inside `progressSync`.
   {

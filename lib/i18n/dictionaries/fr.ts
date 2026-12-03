@@ -1455,6 +1455,7 @@ export const fr: Dictionary = {
       slang: "Argot, familier et grossier",
     },
     register: { casual: "familier", rude: "grossier" },
+    registerNote: { casual: "Entre amis et dans l’équipe ; déplacé dans une lettre.", rude: "Entre amis, cela peut être chaleureux ; envers un inconnu ou un supérieur, c’est une insulte. Pour comprendre, pas pour répéter." },
     mistakenForLabel: "Et non : {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1662,6 +1663,7 @@ export const fr: Dictionary = {
       bridge: "Ton allemand",
       explain: "Sens en",
       side: "En passant",
+      rude: "Mots grossiers",
       chat: "Dans le chat",
       known: "Autres langues",
       rhythm: "Rythme",
@@ -1671,6 +1673,14 @@ export const fr: Dictionary = {
       difficulty: "Difficulté",
       warmup: "Point de départ",
       language: "Ta langue",
+    },
+    rude: {
+      question: "Les mots grossiers doivent-ils apparaître aussi ?",
+      help: "Heidi le demande pour adapter ton apprentissage. Tu apprends l’argot pour le comprendre. Les mots qui sont une insulte envers un inconnu («Tubel», «huere») ne sont montrés et demandés que si tu actives ceci.",
+      off: "Masqués",
+      on: "Affichés",
+      yes: "Oui, les afficher",
+      no: "Non",
     },
     side: {
       question: "Veux-tu apprendre une autre langue en passant ?",
@@ -2928,6 +2938,18 @@ export const fr: Dictionary = {
         title: "Une soirée au club",
         scene: "Le premier soir, et la première règle tombe dès la première minute : ici, tout le monde se tutoie. Ensuite : quand, combien, et ce que tu apportes à la fête d'été.",
       },
+      "police-stop": {
+        title: "Contrôle de police",
+        scene: "Quelqu’un en uniforme t’adresse la parole : pièce d’identité, domicile, depuis quand tu es ici. La phrase la plus importante est la tienne : que tu n’as pas compris et que tu aimerais l’entendre plus lentement.",
+      },
+      "emergency-call": {
+        title: "Appeler le 144",
+        scene: "On demande d’abord où, puis quoi. Si la personne est consciente, si elle respire, puis tu restes au téléphone. En cas d’urgence réelle : appelle, et parle dans la langue que tu as.",
+      },
+      "emergency-patient": {
+        title: "Aux urgences en tant que patient",
+        scene: "La même conversation qu’aux urgences, vue de l’autre côté : tu as glissé, et on te demande où tu as mal, depuis quand, et si tu es allergique à quelque chose.",
+      },
     },
   },
 
@@ -2966,6 +2988,7 @@ export const fr: Dictionary = {
     copied: "Lien copié.",
   },
   situationRun: {
+    safety: "Aucune personne de langue maternelle zurichoise n’a encore lu ces phrases. Ici chaque mot compte : en cas d’urgence réelle, appelle et parle dans la langue que tu maîtrises le mieux.",
     brief: {
       lines: "{n} phrases",
       parts: "Toute la situation compte {n} phrases : {hear} à comprendre, {say} que tu dis toi-même.",

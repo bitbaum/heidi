@@ -1471,6 +1471,7 @@ export const rm: Dictionary = {
       slang: "Lingua populara e grossa",
     },
     register: { casual: "familiar", rude: "grond" },
+    registerNote: { casual: "Tranter amis ed en il team; en ina brev n’è quai betg adattà.", rude: "Tranter amis po quai esser cordial; per in ester u in superiur è quai in’offaisa. Per chapir, betg per repeter." },
     mistakenForLabel: "Betg: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1678,6 +1679,7 @@ export const rm: Dictionary = {
       bridge: "Tes tudestg",
       explain: "Significaziuns en",
       side: "Sper via",
+      rude: "Pleds groppers",
       chat: "En il chat",
       known: "Autras linguas",
       rhythm: "Ritmus",
@@ -1687,6 +1689,14 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    rude: {
+      question: "Duain era pleds groppers cumparair?",
+      help: "Heidi dumonda quai per adattar tes emprender. Slang emprendas ti per al chapir. Pleds ch’èn in’offaisa per in ester («Tubel», «huere») vegnan mussads e dumandads mo sche ti activeschas quai.",
+      off: "Zuppads",
+      on: "Mussads",
+      yes: "Gea, mussar",
+      no: "Na",
     },
     side: {
       question: "Vuls ti emprender sper via anc ina lingua?",
@@ -2944,6 +2954,18 @@ export const rm: Dictionary = {
         title: "Ina saira en l'uniun",
         scene: "L'emprima saira, e l'emprima regla vegn en l'emprima minuta: qua sa din tuts ti. Suenter: cura, quant, e tge che ti portas a la festa da stad.",
       },
+      "police-stop": {
+        title: "Fermà da la polizia",
+        scene: "Insatgi en unifurma ta discurra: legitimaziun, nua che ti abitas, dapi cura che ti es qua. La frasa la pli impurtanta è la tia: che ti n’has betg chapì e che ti vulessas udir quai pli plaun.",
+      },
+      "emergency-call": {
+        title: "Telefonar al 144",
+        scene: "L’emprim vegn dumandà nua, lura tge. Sche la persuna è svegliada, sch’ella respira, e lura restas ti al telefon. En in vair cas d’urgenza: telefona e discurra en la lingua che ti has.",
+      },
+      "emergency-patient": {
+        title: "Sco pazient en l’urgenza",
+        scene: "Il medem discurs sco en la staziun d’urgenza, da l’autra vart: ti es sglischà, e ti vegns dumandà nua ch’i fa mal, dapi cura, e sche ti es allergic sin insatge.",
+      },
     },
   },
 
@@ -2982,6 +3004,7 @@ export const rm: Dictionary = {
     copied: "Colliaziun copiada.",
   },
   situationRun: {
+    safety: "Nagina persuna da lingua materna turitgaisa ha anc legì questas frasas. Qua quinta mintga pled: en in vair cas d’urgenza telefona e discurra en la lingua che ti sas il meglier.",
     brief: {
       lines: "{n} frasas",
       parts: "L’entira situaziun ha {n} frasas: {hear} chapeschas ti, {say} dis ti sez.",
