@@ -44,6 +44,7 @@ export const it: Dictionary = {
     investors: "Investitori",
     pass: "Pagare Heidi",
     models: "Modelli",
+    culture: "Usanze",
     languages: "Lingue della Svizzera",
     groupUse: "Usare",
     groupLearn: "Imparare",
@@ -62,6 +63,7 @@ export const it: Dictionary = {
     langDialect: "Dialetto",
     langOther: "Altre lingue",
     blurbs: {
+      culture: "Che cosa vuol dire qui una frase, e come dirla",
       languages: "Che cosa c’è oggi e che cosa è previsto",
       settings: "Lingua, aspetto e i tuoi dati",
       aboutHub: "Metodo, blog, tabella di marcia e chi c’è dietro",
@@ -3178,6 +3180,16 @@ export const it: Dictionary = {
   },
 
   /** A native speaker reading the situations line by line (`line_reviews`). */
+  culture: {
+    eyebrow: "Lingua e usanze",
+    title: "Come si usa qui",
+    lead: "Certe frasi si capiscono parola per parola e comunque male. Questa pagina dice che cosa vuol dire una frase a Zurigo, come chiedere qualcosa senza urtare, e quali parole rivelano da dove viene una persona.",
+    conventions: { title: "Come lo si dice qui", lead: "Usanze legate a una frase. Ognuna compare con la sua fonte e con le frasi su cui la eserciti.", inScene: "Da «{scene}»", sources: "Fonti:" },
+    scenes: { title: "Quando le parole sono facili e il senso no", lead: "Situazioni in cui il difficile non sono le parole, ma ciò che vogliono dire.", start: "Inizia" },
+    words: { title: "Una parola, tanti luoghi", lead: "La stessa cosa non si chiama ovunque allo stesso modo. Le forme sono state lette nell’atlante linguistico, nel luogo di ciascun dialetto.", link: "Confronta due dialetti" },
+    more: { title: "Per approfondire" },
+    native: { title: "Sei di qui?", lead: "Qui c’è poco, ed è voluto: sulle usanze scriviamo solo ciò che ha una fonte. Se parli lo zurighese, rileggi le frasi e dille una volta. Il resto nasce da lì.", link: "Rileggi le frasi" },
+  },
   nativeReview: {
     title: "Si dice così?",
     lead: "Parli lo zurighese? Allora leggi queste frasi e dicci se si dice davvero così. Una situazione richiede circa dieci minuti. Scegline una che conosci dalla tua vita o dal tuo lavoro.",

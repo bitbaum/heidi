@@ -493,6 +493,14 @@ luegt dänn» is usually a no, has no entry: the scene `indirect-no` teaches it
 softened to "usually", and no opened source says it of refusals. It gets one
 when a source or a named Zurich speaker vouches for it.
 
+**One door to it: `/culture`.** The conventions, the six situations where
+the meaning is the hard part, three words that differ from place to place
+(cells of the dialect register) and the essays are gathered on one page, in
+the menu right after the situations (`lib/config/culture.ts`). It states
+nothing of its own: its dictionary section holds headings and leads only, and
+its last section is the way in for speakers of the variety, who check the
+lines and say them.
+
 **Where it surfaces.** `/situations` is the list: the learner's own situations
 first, then each domain, one row per situation with where the learner stands
 in it (new, begun, followed, due again) and a run left half way pinned on top.

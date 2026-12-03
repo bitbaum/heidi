@@ -42,6 +42,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "Eine Seite für das, was hier üblich ist",
+      summary:
+        "Was mit einem Satz gemeint ist, wie man etwas sagt, ohne anzuecken, und welche Wörter verraten, woher jemand kommt: Das stand verstreut. Jetzt hat es eine Seite im Menü, gleich nach den Situationen.",
+      items: [
+        "«Gepflogenheiten» im Menü unter dem Lernstoff führt auf die Seite «Was hier üblich ist».",
+        "Jede Gepflogenheit steht mit ihrer Quelle da und mit den Sätzen, an denen du sie übst.",
+        "Sechs Situationen, in denen nicht die Wörter schwer sind: das höfliche Nein, der Bünzli, die Waschküche, die Nachbarn, der Apéro, der Small Talk.",
+        "Drei Wörter, die nicht überall gleich heissen, abgelesen im Sprachatlas für sieben Mundarten.",
+        "Die Seite ist absichtlich klein: Über Gepflogenheiten steht dort nur, was sich belegen lässt.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "improvement",
       title: "Jede Frage muss etwas lehren, und «fast» ist nicht «falsch»",
       summary:
@@ -1205,6 +1219,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "A page for what is usual here",
+      summary:
+        "What a line means, how to put something without giving offence, and which words give away where somebody is from: that was scattered. Now it has a page in the menu, right after the situations.",
+      items: [
+        "«Customs» in the menu, under the material, opens the page «What is usual here».",
+        "Each habit stands with its source and with the lines you practise it on.",
+        "Six situations where the words are not the hard part: the polite no, the Bünzli, the laundry room, the neighbours, the apéro, small talk.",
+        "Three words that are not called the same everywhere, read in the language atlas for seven dialects.",
+        "The page is small on purpose: about habits it says only what can be sourced.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "improvement",

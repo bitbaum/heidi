@@ -44,6 +44,7 @@ export const en: Dictionary = {
     investors: "Investors",
     pass: "Pay Heidi",
     models: "Models",
+    culture: "Customs",
     languages: "Languages of Switzerland",
     groupUse: "Use it",
     groupLearn: "Learn",
@@ -62,6 +63,7 @@ export const en: Dictionary = {
     langDialect: "Dialect",
     langOther: "Other languages",
     blurbs: {
+      culture: "What a line means here, and how to put it",
       languages: "What there is today and what is planned",
       settings: "Language, appearance and your data",
       aboutHub: "Method, blog, roadmap and who is behind it",
@@ -3175,6 +3177,16 @@ export const en: Dictionary = {
   },
 
   /** A native speaker reading the situations line by line (`line_reviews`). */
+  culture: {
+    eyebrow: "Language and manners",
+    title: "What is usual here",
+    lead: "Some lines you understand word for word and still get wrong. This page says what a line means in Zurich, how to put something without giving offence, and which words give away where somebody is from.",
+    conventions: { title: "How it is put here", lead: "Habits that hang on a line. Each stands with its source and with the lines you practise it on.", inScene: "From «{scene}»", sources: "Sources:" },
+    scenes: { title: "When the words are easy and the meaning is not", lead: "Situations where the words are not the hard part; what is meant by them is.", start: "Start" },
+    words: { title: "One word, many places", lead: "The same thing is not called the same everywhere. The forms were read in the language atlas at each dialect's own town.", link: "Compare two dialects" },
+    more: { title: "Read on" },
+    native: { title: "You are from here?", lead: "There is little here, on purpose: about habits we write only what can be sourced. If you speak Zurich German, check the lines and say them once. The rest comes from that.", link: "Check the lines" },
+  },
   nativeReview: {
     title: "Is this how you say it?",
     lead: "You speak Zurich German? Then read these lines and tell us whether people really say it like this. One situation takes about ten minutes. Pick one you know from your own life or work.",

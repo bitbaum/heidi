@@ -44,6 +44,7 @@ export const fr: Dictionary = {
     investors: "Investisseurs",
     pass: "Payer Heidi",
     models: "Modèles",
+    culture: "Usages",
     languages: "Langues de la Suisse",
     groupUse: "Utiliser",
     groupLearn: "Apprendre",
@@ -62,6 +63,7 @@ export const fr: Dictionary = {
     langDialect: "Dialecte",
     langOther: "Autres langues",
     blurbs: {
+      culture: "Ce qu’une phrase veut dire ici, et comment la tourner",
       languages: "Ce qui existe aujourd’hui et ce qui est prévu",
       settings: "Langue, apparence et tes données",
       aboutHub: "Méthode, blog, feuille de route et qui est derrière",
@@ -3178,6 +3180,16 @@ export const fr: Dictionary = {
   },
 
   /** A native speaker reading the situations line by line (`line_reviews`). */
+  culture: {
+    eyebrow: "Langue et usages",
+    title: "Ce qui se fait ici",
+    lead: "Certaines phrases se comprennent mot à mot et pourtant de travers. Cette page dit ce qu’une phrase veut dire à Zurich, comment tourner une demande sans froisser, et quels mots trahissent d’où vient quelqu’un.",
+    conventions: { title: "Comment on le dit ici", lead: "Des usages attachés à une phrase. Chacun figure avec sa source et avec les phrases sur lesquelles tu l’exerces.", inScene: "Dans «{scene}»", sources: "Sources :" },
+    scenes: { title: "Quand les mots sont faciles et le sens ne l’est pas", lead: "Des situations où la difficulté n’est pas dans les mots, mais dans ce qu’ils veulent dire.", start: "Commencer" },
+    words: { title: "Un mot, plusieurs lieux", lead: "La même chose ne porte pas partout le même nom. Les formes ont été relevées dans l’atlas linguistique, au lieu de chaque dialecte.", link: "Comparer deux dialectes" },
+    more: { title: "Pour aller plus loin" },
+    native: { title: "Tu es d’ici ?", lead: "Il y a peu de choses ici, et c’est voulu : sur les usages, nous n’écrivons que ce qui peut être sourcé. Si tu parles le zurichois, relis les phrases et dis-les une fois. Le reste en découlera.", link: "Relire les phrases" },
+  },
   nativeReview: {
     title: "On le dit comme ça ?",
     lead: "Tu parles le zurichois ? Alors lis ces phrases et dis-nous si on le dit vraiment ainsi. Une situation prend environ dix minutes. Choisis-en une que tu connais de ta vie ou de ton travail.",

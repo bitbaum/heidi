@@ -69,6 +69,7 @@ export const de = {
     investors: "Investoren",
     pass: "Heidi bezahlen",
     models: "Modelle",
+    culture: "Gepflogenheiten",
     languages: "Sprachen der Schweiz",
     groupUse: "Benutzen",
     groupLearn: "Lernen",
@@ -87,6 +88,7 @@ export const de = {
     langDialect: "Dialekt",
     langOther: "Weitere Sprachen",
     blurbs: {
+      culture: "Was mit einem Satz gemeint ist, und wie man es hier sagt",
       languages: "Was es heute gibt und was geplant ist",
       settings: "Sprache, Darstellung und deine Daten",
       aboutHub: "Methode, Blog, Fahrplan und wer dahintersteht",
@@ -3408,6 +3410,23 @@ export const de = {
    * nächste. Kein Punktestand und keine Note zur Aussprache (HEIDI.md §8).
    */
   /** A native speaker reading the situations line by line (`line_reviews`). */
+  /**
+   * `/culture`: what a line means here and how to put it. The page is built
+   * from data that already carries its sources (`lib/situations/conventions.ts`,
+   * the scenes, the dialect register); these are only its headings and leads.
+   * Nothing here states a custom: a sentence about how people behave belongs
+   * in `situationRun.follow.conventions`, where it must name a source.
+   */
+  culture: {
+    eyebrow: "Sprache und Sitten",
+    title: "Was hier üblich ist",
+    lead: "Manche Sätze versteht man Wort für Wort und trotzdem falsch. Hier steht, was in Zürich mit einem Satz gemeint ist, wie man etwas sagt, ohne anzuecken, und welche Wörter verraten, woher jemand kommt.",
+    conventions: { title: "Wie man es hier sagt", lead: "Gepflogenheiten, die an einem Satz hängen. Jede steht mit ihrer Quelle da und mit den Sätzen, an denen du sie übst.", inScene: "Aus «{scene}»", sources: "Quellen:" },
+    scenes: { title: "Wenn die Wörter leicht sind und die Bedeutung nicht", lead: "Situationen, in denen nicht die Wörter schwer sind, sondern was mit ihnen gemeint ist.", start: "Anfangen" },
+    words: { title: "Ein Wort, viele Orte", lead: "Dieselbe Sache heisst nicht überall gleich. Die Formen sind im Sprachatlas am Ort der jeweiligen Mundart abgelesen.", link: "Zwei Mundarten vergleichen" },
+    more: { title: "Weiterlesen" },
+    native: { title: "Du bist von hier?", lead: "Was hier steht, ist wenig, und das mit Absicht: Über Gepflogenheiten schreiben wir nur, was sich belegen lässt. Wenn du Zürichdeutsch sprichst, lies die Sätze gegen und sag sie einmal. Daraus wird der Rest.", link: "Sätze gegenlesen" },
+  },
   nativeReview: {
     title: "Sagt man das so?",
     lead: "Du sprichst Zürichdeutsch? Dann lies diese Sätze und sag uns, ob man es wirklich so sagt. Eine Situation dauert etwa zehn Minuten. Nimm eine, die du aus deinem eigenen Alltag oder Beruf kennst.",

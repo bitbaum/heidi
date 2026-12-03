@@ -67,6 +67,7 @@ export const gsw: Dictionary = {
     investors: "Investore",
     pass: "Heidi zahle",
     models: "Modell",
+    culture: "Was da üblich isch",
     languages: "Sprache vo de Schwiiz",
     groupUse: "Bruuche",
     groupLearn: "Lerne",
@@ -85,6 +86,7 @@ export const gsw: Dictionary = {
     langDialect: "Dialäkt",
     langOther: "Wiiteri Sprache",
     blurbs: {
+      culture: "Was mit eme Satz gmeint isch, und wie mer s da seit",
       languages: "Was es hüt git und was planet isch",
       settings: "Sprach, Darstellig und dini Date",
       aboutHub: "Methode, Blog, Fahrplan und wer dehinder staht",
@@ -3198,6 +3200,16 @@ export const gsw: Dictionary = {
   },
 
   /** A native speaker reading the situations line by line (`line_reviews`). */
+  culture: {
+    eyebrow: "Sprach und Sitte",
+    title: "Was da üblich isch",
+    lead: "Mängi Sätz verstaht mer Wort für Wort und glich falsch. Da staht, was z Züri mit eme Satz gmeint isch, wie mer öppis seit, ohni aazegge, und weli Wörter verraated, vo wo öpper chunnt.",
+    conventions: { title: "Wie mer s da seit", lead: "Sache, wo a eim Satz hanged. Jedi staht mit ihrer Quälle da und mit de Sätz, wo du si dra üebsch.", inScene: "Us «{scene}»", sources: "Quälle:" },
+    scenes: { title: "Wänn d Wörter eifach sind und d Bedüütig nöd", lead: "Situatione, wo nöd d Wörter schwer sind, sondern was mit ene gmeint isch.", start: "Aafange" },
+    words: { title: "Eis Wort, vill Ort", lead: "S Gliich heisst nöd überall gliich. D Forme sind im Sprachatlas am Ort vo de jewiilige Mundart abgläse.", link: "Zwei Mundarte vergliiche" },
+    more: { title: "Wiiterläse" },
+    native: { title: "Du bisch vo da?", lead: "Was da staht, isch wenig, und das mit Absicht: Über das, was üblich isch, schriibed mir nur, was sich belege laat. Wänn du Züridütsch redsch, lis d Sätz gäge und säg si eimal. Us däm wird de Räscht.", link: "Sätz gägeläse" },
+  },
   nativeReview: {
     title: "Seit me das eso?",
     lead: "Du redsch Züridütsch? Dänn lies die Sätz und säg ois, öb me das würkli eso seit. Ei Situation gaht öppe zäh Minute. Nimm eini, wo du us dim eigene Alltag oder vo de Arbet kännsch.",

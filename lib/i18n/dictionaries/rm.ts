@@ -60,6 +60,7 @@ export const rm: Dictionary = {
     investors: "Investiders",
     pass: "Pajar Heidi",
     models: "Models",
+    culture: "Usits",
     languages: "Linguas da la Svizra",
     groupUse: "Duvrar",
     groupLearn: "Emprender",
@@ -78,6 +79,7 @@ export const rm: Dictionary = {
     langDialect: "Dialect",
     langOther: "Autras linguas",
     blurbs: {
+      culture: "Tge ch’ina frasa vul dir qua, e co ch’ins la di",
       languages: "Quai ch’i dat oz e quai ch’è planisà",
       settings: "Lingua, apparientscha e tias datas",
       aboutHub: "Metoda, blog, plan e tgi che stat davos",
@@ -3194,6 +3196,16 @@ export const rm: Dictionary = {
   },
 
   /** A native speaker reading the situations line by line (`line_reviews`). */
+  culture: {
+    eyebrow: "Lingua ed usits",
+    title: "Quai ch’è usità qua",
+    lead: "Tschertas frasas chapesch’ins pled per pled e tuttina fallà. Questa pagina di tge ch’ina frasa vul dir a Turitg, co ch’ins dumonda insatge senza offender, e tge pleds che tradeschan danunder ch’insatgi vegn.",
+    conventions: { title: "Co ch’ins di quai qua", lead: "Usits ch’èn liads ad ina frasa. Mintgin stat cun sia funtauna e cun las frasas, cun las qualas ti al exerciteschas.", inScene: "Or da «{scene}»", sources: "Funtaunas:" },
+    scenes: { title: "Cura ch’ils pleds èn simpels ed il senn betg", lead: "Situaziuns, nua che betg ils pleds èn difficils, mabain quai ch’els vulan dir.", start: "Cumenzar" },
+    words: { title: "In pled, blers lieus", lead: "La medema chaussa na vegn betg numnada dapertut tuttina. Las furmas èn legidas en l’atlas linguistic, al lieu da mintga dialect.", link: "Cumparegliar dus dialects" },
+    more: { title: "Leger vinavant" },
+    native: { title: "Es ti da qua?", lead: "Qua stat pauc, e quai cun intenziun: davart usits scrivain nus mo quai ch’ins po cumprovar. Sche ti discurras tudestg da Turitg, controllescha las frasas e di ellas ina giada. Il rest nascha da quai.", link: "Controllar las frasas" },
+  },
   nativeReview: {
     title: "Din ins quai uschia?",
     lead: "Ti discurras tudestg da Turitg? Lura legia questas frasas e di a nus, sch'ins di propi uschia. Ina situaziun dura circa diesch minutas. Tscherna ina che ti enconuschas da tia vita u da tia lavur.",
