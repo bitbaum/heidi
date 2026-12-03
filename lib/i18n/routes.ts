@@ -35,6 +35,7 @@ export type RouteKey =
   | "contribute"
   | "about"
   | "portal"
+  | "progress"
   | "settings"
   | "privacy"
   | "impressum"
@@ -214,6 +215,10 @@ export const ROUTES: readonly Route[] = [
   // the nav of a site you are not signed in to reads as a locked door.
   { key: "portal", segment: "portal", indexed: false, priority: 0.3 },
   { key: "settings", segment: "settings", indexed: false, priority: 0.3 },
+  // «Was du kannst»: the learner's own map of what holds and what does not.
+  // Personal like the two above, so out of the menu and the sitemap: it is
+  // reached from the avatar menu, the personal page's card and `/practice`.
+  { key: "progress", segment: "progress", indexed: false, priority: 0.3 },
   // Reached from the footer rather than the menu. INDEXED, unlike the personal
   // pages: an institution checking whether this is a serious project looks for
   // exactly these two, and a privacy page a search engine cannot see is a
@@ -305,7 +310,7 @@ export const ROUTES: readonly Route[] = [
  * navigating through it, which is why this carries the two separately rather
  * than reusing the route's own segment.
  */
-export const ACCOUNT_MENU_KEYS = ["portal", "settings"] as const;
+export const ACCOUNT_MENU_KEYS = ["portal", "progress", "settings"] as const;
 export type AccountMenuKey = (typeof ACCOUNT_MENU_KEYS)[number];
 
 /** The account menu, resolved to routes. Throws at build if one goes missing. */

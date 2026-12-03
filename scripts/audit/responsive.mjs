@@ -77,7 +77,10 @@ const PATHS = [
   "/plans",
   // Which models answer: a table of names and numbers, the widest thing on it a model id.
   "/models",
-  "/practice", "/privacy", "/settings", "/speaking", "/technology", "/vocabulary",
+  "/practice", "/privacy", "/settings",
+  // «Was du kannst»: the knowledge map, an SVG laid out to the width it gets,
+  // with every label of the course under a node.
+  "/progress", "/speaking", "/technology", "/vocabulary",
   // The situations index, plus the two scenes most likely to break a phone:
   // `handover` holds the longest line in the pack («S Zimmer, wo mir gschtern
   // gruumt händ, isch parat.») beside a German gloss that is longer still, and
