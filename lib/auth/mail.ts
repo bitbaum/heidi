@@ -1,6 +1,6 @@
 import { createAuthMailer } from "@bitbaum/accountkit/auth/mail";
 import type { AuthMailer } from "@bitbaum/accountkit/auth/server";
-import { ASSISTANT_NAME, CONTACT_EMAIL, SITE_URL } from "../config/site.ts";
+import { ASSISTANT_NAME, CONTACT_EMAIL, SITE_URL, trustedSiteOrigins } from "../config/site.ts";
 import { renderAuthMail } from "./mail-copy.ts";
 import { sender } from "./sender.ts";
 
@@ -23,7 +23,14 @@ import { sender } from "./sender.ts";
  * unset, `sender.ts` chooses it); MAIL_ADDRESS (optional, the Reply-To; unset,
  * the contact address in `config/site.ts`).
  */
-export const authSite = { url: SITE_URL, title: ASSISTANT_NAME, slug: ASSISTANT_NAME.toLowerCase() };
+export const authSite = {
+  url: SITE_URL,
+  title: ASSISTANT_NAME,
+  slug: ASSISTANT_NAME.toLowerCase(),
+  // Both known hosts pass the origin check during the move to fragheidi.ch, so
+  // a form or sign-in link opened on the old host still works. Cookies stay host-only.
+  trustedOrigins: trustedSiteOrigins(),
+};
 
 /**
  * The environment every Heidi mail is sent with.
