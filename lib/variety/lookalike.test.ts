@@ -76,3 +76,13 @@ test("«Tschüss» is never planted as the wrong, Standard German word", () => {
     assert.ok(!found.some((l) => /tschüss/i.test(l)), found.join("\n"));
   }
 });
+
+test("a spelling or a form real Zurich speakers use is never marked wrong (owner, 2026-12-03: «hesch», «Wann»)", () => {
+  const found = lookalikes("Wänn häsch Fiirabig?", ZURICH_GERMAN).map((l) => l.to.toLowerCase());
+  assert.ok(!found.includes("hesch"), found.join(", "));
+  assert.ok(!found.includes("wann"), found.join(", "));
+});
+
+test("a wrong article names the noun it never goes with", () => {
+  for (const l of lookalikes("D Rächnig, bitte.", ZURICH_GERMAN)) if (l.kind === "article") assert.ok(l.noun, JSON.stringify(l));
+});

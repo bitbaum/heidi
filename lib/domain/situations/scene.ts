@@ -262,7 +262,7 @@ export type Which = {
    * that is not the variety's, the word that is, and where the pack places
    * the wrong one. This is the explanation, and it is the pack's own rule.
    */
-  notes: { wrong: string; right: string; kind: "standard" | "dialect" | "article"; origin?: string }[];
+  notes: { wrong: string; right: string; kind: "standard" | "dialect" | "article"; origin?: string; noun?: string }[];
 };
 
 /**
@@ -281,7 +281,7 @@ export function courseWritten(): ReadonlySet<string> {
 }
 
 function notesOf(pair: readonly Lookalike[]): Which["notes"] {
-  return pair.map((made) => ({ wrong: made.to, right: made.from, kind: made.kind, ...(made.origin ? { origin: made.origin } : {}) }));
+  return pair.map((made) => ({ wrong: made.to, right: made.from, kind: made.kind, ...(made.origin ? { origin: made.origin } : {}), ...(made.noun ? { noun: made.noun } : {}) }));
 }
 
 function whichOf(line: RunLine, key: string): Which | undefined {

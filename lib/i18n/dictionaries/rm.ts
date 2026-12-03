@@ -3102,6 +3102,7 @@ export const rm: Dictionary = {
       back: "Co din ins quai en tudestg da Turitg?",
       whyStandard: "«{wrong}» è tudestg da standard. En tudestg da Turitg: «{right}».",
       whyElsewhere: "«{wrong}» din ins en auters lieus ({origin}). En tudestg da Turitg: «{right}».",
+      whyArticle: "«{noun}» na prenda mai «{wrong}». En tudestg da Turitg: «{right} {noun}».",
       whyOther: "«{wrong}» n'è betg la furma da Turitg. En tudestg da Turitg: «{right}».",
       verify: "È quai gist?",
       claim: "Pretensiun",

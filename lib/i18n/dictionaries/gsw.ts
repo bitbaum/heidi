@@ -3106,6 +3106,7 @@ export const gsw: Dictionary = {
       back: "Wie seit me das uf Züridütsch?",
       whyStandard: "«{wrong}» isch Hochdütsch. Uf Züridütsch: «{right}».",
       whyElsewhere: "«{wrong}» seit mer anderscht wo ({origin}). Uf Züridütsch: «{right}».",
+      whyArticle: "«{noun}» hät nie «{wrong}». Uf Züridütsch: «{right} {noun}».",
       whyOther: "«{wrong}» isch nöd d Zürcher Form. Uf Züridütsch: «{right}».",
       verify: "Stimmt das?",
       claim: "Behauptig",

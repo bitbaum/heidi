@@ -48,6 +48,8 @@ export type Lookalike = {
   kind: "standard" | "dialect" | "article";
   /** Where the pack places the form («Bern», «Basel»), when its rule says. */
   origin?: string;
+  /** For `article`: the noun that never takes it, so the reason can name it. */
+  noun?: string;
 };
 
 /**
@@ -156,11 +158,11 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
   const out: Lookalike[] = [];
   const seen = new Set<string>();
   const twoWords = ambiguous(pack);
-  const push = (at: RegExpExecArray, to: string, kind: Lookalike["kind"], origin?: string) => {
+  const push = (at: RegExpExecArray, to: string, kind: Lookalike["kind"], origin?: string, noun?: string) => {
     const made = line.slice(0, at.index) + to + line.slice(at.index + at[0].length);
     if (made === line || seen.has(made)) return;
     seen.add(made);
-    out.push({ line: made, from: at[0].trim(), to: to.trim(), kind, ...(origin ? { origin } : {}) });
+    out.push({ line: made, from: at[0].trim(), to: to.trim(), kind, ...(origin ? { origin } : {}), ...(noun ? { noun } : {}) });
   };
 
   // 1. The pack's rules, read backwards, each refused by the gate.
@@ -202,7 +204,7 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
     if (!wrong || !ONE_WORD.test(entry.target)) continue;
     const at = new RegExp(`(?<![\\p{L}])${entry.article} (?=${entry.target}(?![\\p{L}]))`, "iu").exec(line);
     if (!at) continue;
-    push(at, `${withCaseOf(at[0], wrong)} `, "article");
+    push(at, `${withCaseOf(at[0], wrong)} `, "article", undefined, entry.target);
   }
   return out;
 }

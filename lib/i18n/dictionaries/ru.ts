@@ -3095,6 +3095,7 @@ export const ru: Dictionary = {
       back: "Как это сказать на цюрихском немецком?",
       whyStandard: "«{wrong}» — это литературный немецкий. По-цюрихски: «{right}».",
       whyElsewhere: "«{wrong}» говорят в других местах ({origin}). По-цюрихски: «{right}».",
+      whyArticle: "С «{noun}» никогда не бывает «{wrong}». По-цюрихски: «{right} {noun}».",
       whyOther: "«{wrong}» — не цюрихская форма. По-цюрихски: «{right}».",
       verify: "Это верно?",
       claim: "Утверждение",

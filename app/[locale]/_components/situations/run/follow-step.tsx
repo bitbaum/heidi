@@ -176,11 +176,16 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {which.notes.map((note) => (
               <li key={`${note.wrong}:${note.right}`} className="text-base leading-relaxed text-fg-secondary">
-                {fill(note.kind === "standard" ? t.follow.whyStandard : note.origin ? t.follow.whyElsewhere : t.follow.whyOther, {
-                  wrong: note.wrong,
-                  right: note.right,
-                  origin: note.origin ?? "",
-                })}
+                {fill(
+                  note.kind === "standard"
+                    ? t.follow.whyStandard
+                    : note.kind === "article" && note.noun
+                      ? t.follow.whyArticle
+                      : note.origin
+                        ? t.follow.whyElsewhere
+                        : t.follow.whyOther,
+                  { wrong: note.wrong, right: note.right, origin: note.origin ?? "", noun: note.noun ?? "" },
+                )}
               </li>
             ))}
           </ul>

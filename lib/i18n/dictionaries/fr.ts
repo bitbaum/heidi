@@ -3086,6 +3086,7 @@ export const fr: Dictionary = {
       back: "Comment dit-on cela en zurichois ?",
       whyStandard: "«{wrong}» est de l'allemand standard. En zurichois : «{right}».",
       whyElsewhere: "«{wrong}» se dit ailleurs ({origin}). En zurichois : «{right}».",
+      whyArticle: "«{noun}» ne prend jamais «{wrong}». En zurichois : «{right} {noun}».",
       whyOther: "«{wrong}» n'est pas la forme zurichoise. En zurichois : «{right}».",
       verify: "C’est juste ?",
       claim: "Affirmation",

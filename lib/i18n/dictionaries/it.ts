@@ -3086,6 +3086,7 @@ export const it: Dictionary = {
       back: "Come si dice in zurighese?",
       whyStandard: "«{wrong}» è tedesco standard. In zurighese: «{right}».",
       whyElsewhere: "«{wrong}» si dice altrove ({origin}). In zurighese: «{right}».",
+      whyArticle: "«{noun}» non prende mai «{wrong}». In zurighese: «{right} {noun}».",
       whyOther: "«{wrong}» non è la forma zurighese. In zurighese: «{right}».",
       verify: "È giusto?",
       claim: "Affermazione",

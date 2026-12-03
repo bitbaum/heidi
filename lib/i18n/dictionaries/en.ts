@@ -3083,6 +3083,7 @@ export const en: Dictionary = {
       back: "How do you say this in Zurich German?",
       whyStandard: "«{wrong}» is Standard German. In Zurich German: «{right}».",
       whyElsewhere: "«{wrong}» is said elsewhere ({origin}). In Zurich German: «{right}».",
+      whyArticle: "«{noun}» never takes «{wrong}». In Zurich German: «{right} {noun}».",
       whyOther: "«{wrong}» is not the Zurich form. In Zurich German: «{right}».",
       verify: "Is that right?",
       claim: "Claim",

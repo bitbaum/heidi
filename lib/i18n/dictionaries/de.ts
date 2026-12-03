@@ -3317,6 +3317,7 @@ export const de = {
       back: "Wie sagt man das auf Züridütsch?",
       whyStandard: "«{wrong}» ist Hochdeutsch. Auf Züridütsch: «{right}».",
       whyElsewhere: "«{wrong}» sagt man anderswo ({origin}). Auf Züridütsch: «{right}».",
+      whyArticle: "«{noun}» steht nie mit «{wrong}». Auf Züridütsch: «{right} {noun}».",
       whyOther: "«{wrong}» ist nicht die Zürcher Form. Auf Züridütsch: «{right}».",
       verify: "Stimmt das?",
       claim: "Behauptung",
