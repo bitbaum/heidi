@@ -41,6 +41,25 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Üben, neu gedacht: schwerere Fragen, Zeit zum Lesen, Wörter antippen, selbst wählen, zusammen spielen",
+      summary:
+        "Die Übungen waren zu leicht, wiederholten sich und gingen weiter, bevor man lesen konnte. Jetzt testen die falschen Antworten etwas, du wählst, was du übst, und kannst andere herausfordern.",
+      items: [
+        "Falsche Antworten sehen aus wie die richtige: dieselbe Zeile mit einem hochdeutschen Wort, einer Form aus einer anderen Gegend oder einem Artikel, den das Nomen nie hat. Unter jeder steht, warum sie falsch ist. Formen, die Zürcher wirklich sagen («hesch», «Wann»), gelten nie als falsch.",
+        "Neue Übung «Welches Wort ist nicht Züridütsch?»: tippe das Wort an, das in der Zürcher Zeile nicht hingehört.",
+        "Nach einer richtigen Antwort läuft ein Balken in «Weiter», so lang wie der Text; eine Berührung oder «Anhalten» hält ihn an. Nach einer falschen Antwort geht es nie von selbst weiter. In den Einstellungen: «Von selbst weiter» an oder aus.",
+        "Statt zu tippen kannst du Wörter antippen: jede Schreibfrage gibt es auch mit Wortkacheln. Deine Gewohnheit: Wählen, Antippen oder Tippen.",
+        "«Was willst du üben?» auf /practice und auf deiner Seite: nur Wörter, Formen, ein Grammatikthema, eine Situation, einen ganzen Bereich wie die Pflege, oder deine Lücken.",
+        "«Bis es sitzt»: ein Thema üben, bis jede Frage zweimal richtig war, mit Abstand und in schwererer Form; Fehler kommen nach zwei bis vier Fragen zurück.",
+        "«Schwerste zuerst», gemischte Reihenfolge, und was du heute richtig hattest, kommt heute nicht wieder, auch nicht in den Situationen.",
+        "«Was du kannst» (/progress): eine Karte deiner Themen, was sitzt, was fehlt, und was du noch nicht angefangen hast, mit «Üben» und «Bis es sitzt» direkt daneben.",
+        "Zusammen spielen: einen Freund mit einem Link herausfordern, oder eine Live-Runde mit Code, Zeit und Rangliste.",
+        "Die Situationen fragen jetzt in derselben Form wie das Üben.",
+      ],
+    },
+    {
       date: "2026-12-02",
       tag: "fix",
       title: "Chat, Sprechen, Aufwärmrunde und Anmeldung: neun Fehler behoben",
@@ -1071,6 +1090,25 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Practice, rethought: harder questions, time to read, tap the words, choose what to practise, play together",
+      summary:
+        "The exercises were too easy, repeated themselves and moved on before you could read. Now the wrong options test something, you choose what to practise, and you can challenge other people.",
+      items: [
+        "Wrong options look like the right one: the same line with one Standard German word, a form from another region, or an article the noun never takes. Each says why it is wrong. Forms Zurich speakers really use («hesch», «Wann») are never marked wrong.",
+        "New exercise «Which word is not Zurich German?»: tap the word that does not belong in the Zurich line.",
+        "After a right answer a bar drains inside «Next», as long as the text; a touch or «Hold» stops it. After a wrong answer nothing moves on by itself. Settings: «Move on by itself» on or off.",
+        "Tap the words instead of typing: every typed question also comes as word tiles. Your habit: Choose, Tap or Type.",
+        "«What do you want to practise?» on /practice and your own page: only words, forms, a grammar topic, a situation, a whole area such as care, or your gaps.",
+        "«Nail it»: practise a topic until every question was right twice, spaced and in a harder form; a miss comes back after two to four questions.",
+        "«Hardest first», shuffled order, and what you got right today is not asked again today, in situations either.",
+        "«What you know» (/progress): a map of your topics, what sticks, what is missing and what you have not started, with «Practise» and «Nail it» beside each.",
+        "Play together: challenge a friend with a link, or run a live round with a code, a timer and a leaderboard.",
+        "Situations now ask in the same shape as practice.",
+      ],
+    },
     {
       date: "2026-12-02",
       tag: "fix",

@@ -21,6 +21,15 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-03
+
+- Exercises revamp (owner, from a phone, 2026-12-03: "ridiculously easy", repeats, no time to read). Wrong options are look-alikes of the right line (`lib/variety/lookalike.ts`: one Standard German word, a form the pack places elsewhere, an article the noun never takes), never a house-style or real Zurich variant («hesch», «Wann»); each wrong option says why, an article names its noun. Measured with a "most like the prompt" solver (`scripts/audit/options.ts`): say-it-in-Zurich 99%→32%, verify 96%→64%, meaning 50%→19%. New kind «Find the German word» (`spot`). Options laid out afresh each sitting.
+- The answer moment: a right answer drains a bar inside «Weiter» for `min(6s, 1.3s + 45ms × chars)`; a touch or «Anhalten» holds it; a wrong answer never moves on; «Von selbst weiter» setting (device store, privacy flow `moveOn`). Tap-the-words tiles on every typed question with real course words as decoys; habit «Wählen | Antippen | Tippen»; a right typed answer is FSRS «easy», a tap is not.
+- Choose what to practise: «Was willst du üben?» on /practice and the personal page; `module=` area scope; `goal=nail` («Bis es sitzt»: twice right, spaced, harder form); `order=hard` by `hardness.ts`; `arrange` replaces `interleave`; nothing right today asked again today unless also wrong (`knownToday`), across practice and situation runs. Simulated: five Apéro sittings in a day went from 10.3 repeats to 0.
+- «Was du kannst» (/progress): a knowledge map (`lib/visual/knowledge-map/`) and «Was sitzt, was fehlt» on the personal page.
+- Play together: challenge by link and live rounds with a code (`/play`, migration 0033, limitkit); test kinds only, same layout for every player.
+- Situation runs ask in the practice question's own line (`ASK_TEXT`) and share its answer moment and tiles.
+
 ## 2026-12-02
 
 - Chat, speaking, warm-up and sign-in, nine faults: «Was heisst Chunnsch au no verbi?» keeps its «too» on every model path (the showcase's stretch is known whole, `ground-examples.test.ts` pins every path); «No foreign dialect forms found» only when dialect was read (`checkClaim`); speaking says which language to speak; the warm-up opener asks in «du» and its English-gloss link switches off again; sign-in asks the session before `/api/progress`; «Create an account» is a 44px target; the shared sign-in button says a choice follows; `/listen` no longer repeats its first heading. Heidi PR #421 (organisation pages) is carried in, changelogs kept as a union.
