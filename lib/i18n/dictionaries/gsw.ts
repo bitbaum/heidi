@@ -2010,6 +2010,7 @@ export const gsw: Dictionary = {
     cardProduce: "Bedütig → Mundart",
     cardTurn: "Umtue",
 
+    quickTitle: "Für di churz Rundi obe",
     modeTitle: "Was üebe?",
     modeMixed: "Gmischt",
     modeMixedNote: "Vo allem öppis — de normal Wäg.",

@@ -176,6 +176,7 @@ export default async function PracticePage({
             mode={mode}
             flow={flow}
             scope={scope}
+            quick={scope.kind === "all"}
             t={t}
             locale={locale}
             available={{

@@ -1990,6 +1990,7 @@ export const it: Dictionary = {
     cardProduce: "Significato → dialetto",
     cardTurn: "Girare",
 
+    quickTitle: "Per il giro veloce qui sopra",
     modeTitle: "Che cosa vuoi esercitare?",
     modeMixed: "Misto",
     modeMixedNote: "Un po’ di tutto, mescolato — la via normale.",

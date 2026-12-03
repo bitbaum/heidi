@@ -2006,6 +2006,7 @@ export const rm: Dictionary = {
     cardProduce: "Senn → dialect",
     cardTurn: "Voltar",
 
+    quickTitle: "Per la runda curta",
     modeTitle: "Tge vuls ti exercitar?",
     modeMixed: "Maschadà",
     modeMixedNote: "Da tut in pau, maschadà — la via normala.",

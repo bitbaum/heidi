@@ -1999,6 +1999,7 @@ export const ru: Dictionary = {
     cardProduce: "Значение → диалект",
     cardTurn: "Перевернуть",
 
+    quickTitle: "Для короткого раунда выше",
     modeTitle: "Что тренировать?",
     modeMixed: "Вперемешку",
     modeMixedNote: "Всего понемногу — обычный путь.",

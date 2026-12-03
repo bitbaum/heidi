@@ -1987,6 +1987,7 @@ export const en: Dictionary = {
     cardProduce: "Meaning → dialect",
     cardTurn: "Turn over",
 
+    quickTitle: "For the quick round above",
     modeTitle: "What do you want to practise?",
     modeMixed: "Mixed",
     modeMixedNote: "All of it, shuffled — the ordinary way.",

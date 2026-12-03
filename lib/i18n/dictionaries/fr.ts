@@ -1990,6 +1990,7 @@ export const fr: Dictionary = {
     cardProduce: "Sens → dialecte",
     cardTurn: "Retourner",
 
+    quickTitle: "Pour la petite série ci-dessus",
     modeTitle: "Que veux-tu travailler ?",
     modeMixed: "Mélangé",
     modeMixedNote: "De tout, dans le désordre — la voie normale.",

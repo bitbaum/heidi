@@ -2138,6 +2138,7 @@ export const de = {
      * tun die Hände, und wann erfahre ich es. Beide stehen in der URL, damit
      * ein Link «Schreiben, Test» weitergeben kann.
      */
+    quickTitle: "Für die kurze Runde oben",
     modeTitle: "Was üben?",
     modeMixed: "Gemischt",
     modeMixedNote: "Alles durcheinander — der normale Weg.",
