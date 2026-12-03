@@ -66,7 +66,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
           {FLOWS.map((flow) => (
             <li
               key={flow.id}
-              className="grid gap-1 rounded-control border border-border-subtle p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)] sm:gap-4"
+              id={flow.id}
+              className="scroll-mt-anchor grid gap-1 rounded-control border border-border-subtle p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)] sm:gap-4"
             >
               <div>
                 <p className="font-mono text-caption uppercase tracking-caps text-fg-muted sm:hidden">{t.col.what}</p>

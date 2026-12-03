@@ -1,5 +1,5 @@
 import { caps } from "../config/caps.ts";
-import { cardConfig, paymentsConfig } from "../config/payments.ts";
+import { cardConfig, paymentsConfig, plusConfig, plusPlans } from "../config/payments.ts";
 import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
 import { dbConfigured } from "../db/index.ts";
@@ -22,10 +22,20 @@ import { serverVoiceConfigured } from "../voice/server-tts.ts";
 
 type Env = Record<string, string | undefined>;
 
-export type Check = { name: string; set: boolean; optional?: boolean; note: string };
+export type Check = {
+  name: string;
+  set: boolean;
+  optional?: boolean;
+  note: string;
+  /**
+   * A value the owner was offered, never applied: it is shown beside the
+   * line as "proposal", and the page says the decision is the owner's.
+   */
+  proposal?: string;
+};
 
 export type Rail = {
-  id: "card" | "bitcoin" | "codes" | "model" | "voice" | "caps";
+  id: "plus" | "card" | "bitcoin" | "codes" | "model" | "voice" | "caps";
   title: string;
   on: boolean;
   /** One sentence: what is sold, or what is missing. */
@@ -44,14 +54,52 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
   const selling = salesEnabled(env);
   const limits = caps(env);
   const stripeHook = `${SITE_URL}/api/pay/webhook/stripe`;
+  const plus = plusConfig(env);
+  const plusPriced = plusPlans(env);
   const orangecatHook = `${SITE_URL}/api/pay/webhook`;
 
   return {
     database,
     rails: [
       {
+        id: "plus",
+        title: "Heidi Plus: the subscription in francs (Stripe)",
+        on: database && plus !== null && selling,
+        summary: plus
+          ? `${selling ? "On" : "Ready, but HEIDI_SALES_ENABLED is not on"}. ${plus.plans
+              .map((p) =>
+                p.interval === "month"
+                  ? `CHF ${(p.price.amount / 100).toFixed(2)} a month${p.intro ? `, the first ${p.intro.months} months CHF ${(p.intro.amount.amount / 100).toFixed(2)}` : ""}`
+                  : `CHF ${(p.price.amount / 100).toFixed(2)} a year`,
+              )
+              .join("; ")}.`
+          : plusPriced.length
+            ? "Off: prices are set, but the Stripe key or the webhook secret is missing. A renewal is only ever heard of through the webhook, so Plus is not sold without it."
+            : "Off until a Stripe key, the webhook secret and at least one Plus price are set. Until then /plans shows Plus as «Coming soon» with the notify form.",
+        checks: [
+          { name: "HEIDI_SALES_ENABLED=1", set: selling, note: "The master switch, the same as for every rail." },
+          { name: "STRIPE_SECRET_KEY", set: has(env, "STRIPE_SECRET_KEY"), note: "Secret key, or a restricted key that may write Checkout Sessions, Coupons and Customer portal sessions and read and cancel Subscriptions." },
+          {
+            name: "STRIPE_WEBHOOK_SECRET",
+            set: has(env, "STRIPE_WEBHOOK_SECRET"),
+            note: "The endpoint's whsec_… secret. Required for Plus: renewals, cancellations and failed payments arrive only through it.",
+          },
+          { name: "HEIDI_PLUS_MONTH_CHF", set: has(env, "HEIDI_PLUS_MONTH_CHF"), note: "The monthly price in francs, e.g. 12 or 12.50.", proposal: "12" },
+          { name: "HEIDI_PLUS_YEAR_CHF", set: has(env, "HEIDI_PLUS_YEAR_CHF"), optional: true, note: "The yearly price in francs. The page computes the saving against twelve months.", proposal: "99 (31 % below 12 × 12)" },
+          { name: "HEIDI_PLUS_INTRO_CHF", set: has(env, "HEIDI_PLUS_INTRO_CHF"), optional: true, note: "The monthly price during the intro; lower than the monthly price. Needs HEIDI_PLUS_INTRO_MONTHS.", proposal: "6" },
+          { name: "HEIDI_PLUS_INTRO_MONTHS", set: has(env, "HEIDI_PLUS_INTRO_MONTHS"), optional: true, note: "How many months the intro lasts, 1 to 12.", proposal: "3" },
+        ],
+        steps: [
+          "Stripe API keys: https://dashboard.stripe.com/apikeys — copy the secret key into STRIPE_SECRET_KEY.",
+          `Stripe webhooks: https://dashboard.stripe.com/webhooks — add an endpoint at ${stripeHook} for checkout.session.completed, checkout.session.async_payment_succeeded, invoice.paid, invoice.payment_failed, customer.subscription.created, customer.subscription.updated and customer.subscription.deleted; copy its signing secret into STRIPE_WEBHOOK_SECRET.`,
+          "Stripe customer portal: https://dashboard.stripe.com/settings/billing/portal — save the settings once (allow cancelling, at the end of the billing period, and updating the payment method). «Abo verwalten» in Settings opens this portal.",
+          "Stripe payment methods: https://dashboard.stripe.com/settings/payment_methods — card is on by default; switch TWINT on to offer it (Stripe lists it as supporting recurring payments).",
+          "Failed payments: https://dashboard.stripe.com/settings/billing/automatic — choose the retries and what happens after the last one.",
+        ],
+      },
+      {
         id: "card",
-        title: "Francs: card, TWINT, wallets (Stripe)",
+        title: "Francs, one-time pass: card, TWINT, wallets (Stripe)",
         on: database && card !== null,
         summary: card
           ? `On. ${card.plans.map((p) => `${p.days} days for CHF ${(p.price.amount / 100).toFixed(2)}`).join(", ")}.`

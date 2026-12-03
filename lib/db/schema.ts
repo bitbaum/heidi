@@ -653,6 +653,53 @@ export const entitlements = pgTable("entitlements", {
 });
 
 /**
+ * Heidi Plus: the subscription a person holds at Stripe, as paykit's
+ * `SubscriptionRecord` (`applySubscriptionEvent` keeps it).
+ *
+ * One row per person. `subscription_id` and `customer_id` are Stripe's ids:
+ * the first is how a renewal (`invoice.paid`) finds the person, the second is
+ * what opens Stripe's portal to manage or cancel, and is reused when the same
+ * person subscribes again. No card, no address, no name: those stay at Stripe.
+ * `period_end` is the end of the latest paid period, and access runs to it;
+ * the pass in `entitlements` is moved to it on every paid invoice.
+ * `event_at` is the newest Stripe event folded in, so an older one arriving
+ * late cannot undo a newer one.
+ *
+ * Erased with the account (`eraseActorData`). Cancelling at Stripe is the
+ * person's own step in the portal; erasing here does not cancel there.
+ */
+export const paySubscriptions = pgTable(
+  "pay_subscriptions",
+  {
+    actorId: text("actor_id").primaryKey(),
+    provider: text("provider").notNull(),
+    subscriptionId: text("subscription_id").notNull(),
+    customerId: text("customer_id"),
+    planId: text("plan_id"),
+    status: text("status").notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }),
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    paymentFailed: boolean("payment_failed").notNull().default(false),
+    eventAt: timestamp("event_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("pay_subscriptions_subscription_idx").on(t.subscriptionId)],
+);
+
+/**
+ * Provider events already handled, by the provider's own event id: a
+ * webhook delivered twice is acknowledged the second time and does nothing.
+ * Only ids, types and times; no payload.
+ */
+export const payEvents = pgTable("pay_events", {
+  id: text("id").primaryKey(),
+  provider: text("provider").notNull(),
+  type: text("type").notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * Pass codes: a pass that was paid for somewhere Heidi cannot see.
  *
  * An organisation pays for its people in francs, by bank transfer, and there

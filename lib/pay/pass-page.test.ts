@@ -64,17 +64,25 @@ test("a code is redeemed under the cards, whether or not passes are sold", () =>
   assert.ok(page.indexOf("{codes && (") > page.indexOf("<PlansView"));
 });
 
-test("on a phone the pass card is first and there is no fixed width", () => {
+test("the plan screens are paykit's: Heidi draws no cards of its own and sets no fixed width", () => {
   const view = read("../../app/[locale]/plans/plans-view.tsx");
-  assert.match(view, /grid-cols-safe[^"]*lg:grid-cols-3/);
-  assert.match(view, /order-first[^"]*lg:order-none/);
-  assert.ok(!/\bw-\[\d+px\]|min-w-\[\d+px\]/.test(view), "a card has a fixed pixel width");
+  const review = read("../../app/[locale]/plans/plus-review.tsx");
+  assert.match(view, /from "@bitbaum\/paykit\/react"/);
+  assert.match(view, /<PlanPicker\b/);
+  assert.match(review, /<PlanReview\b/);
+  // Free | Plus | Own key | Organisations, Plus chosen first.
+  assert.match(view, /defaultTier="plus"/);
+  assert.match(view, /simple\("free", free\), plusTier, simple\("key", ownKey\), simple\("organisations", organisations\)/);
+  for (const file of [view, review]) assert.ok(!/\bw-\[\d+px\]|min-w-\[\d+px\]/.test(file), "a fixed pixel width");
+  assert.match(read("../../app/globals.css"), /@import "@bitbaum\/paykit\/styles\.css";/);
 });
 
-test("the price is drawn only while something is on sale", () => {
+test("Plus shows periods and a button only while it is on sale; otherwise «coming soon» and the notify form", () => {
   const view = read("../../app/[locale]/plans/plans-view.tsx");
-  const price = view.indexOf("current.priceText");
-  assert.ok(price > 0);
-  assert.ok(view.lastIndexOf("{on && current", price) > view.indexOf('data-plan="pass"'), "the price is outside the on-sale branch");
-  assert.ok(view.includes("<Notify"), "no «coming soon» for the pass while it is off");
+  const on = view.indexOf("...(plus.on");
+  assert.ok(on > 0);
+  const [onBranch, offBranch] = view.slice(on).split(/\n\s*: \{ price: plus\.soonPrice/);
+  assert.match(onBranch, /periods: plus\.periods/);
+  assert.ok(offBranch !== undefined && offBranch.includes("<Notify"), "no «coming soon» while Plus is off");
+  assert.ok(!offBranch.includes("periods"), "periods drawn while nothing is on sale");
 });
