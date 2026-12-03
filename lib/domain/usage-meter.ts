@@ -15,7 +15,8 @@ import type { Run } from "../db/run.ts";
  * built from the migration files.
  */
 
-export type Meter = "voice-seconds" | "dictation-clips";
+/** `coach-reviews` is counted per week (`reviewPeriod`), the others per block of a pass. */
+export type Meter = "voice-seconds" | "dictation-clips" | "coach-reviews";
 
 export async function used(run: Run, actorId: string, kind: Meter, period: string): Promise<number> {
   const [row] = await run("select amount from usage_meter where actor_id = $1 and kind = $2 and period = $3", [actorId, kind, period]);

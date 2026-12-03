@@ -31,6 +31,7 @@ import { DISPLAY } from "@/lib/variety/display";
 import { CourseMap } from "../profile/course-map";
 import { suggested } from "@/lib/listening/suggested";
 import { UsagePanel } from "../profile/usage-panel";
+import { CoachPanel } from "../profile/coach-panel";
 import { ProfileCard } from "../profile/card";
 import { profileKit } from "../profile/profile-kit";
 
@@ -134,6 +135,13 @@ export async function Dashboard({ locale }: { locale: Locale }) {
             spokenT: dict.listening.spoken,
             candidates: suggested().map(({ candidate, source }) => ({ ...candidate, name: source.name, publisher: source.publisher, url: source.url, spoken: source.spoken })),
           }}
+        />
+        <CoachPanel
+          t={dict.profile.coach}
+          usageT={dict.profile.usage}
+          locale={locale}
+          topics={Object.fromEntries(DISPLAY.grammar.map((topic) => [topic.id, (dict.grammar.topics as Record<string, { title: string } | undefined>)[topic.id]?.title ?? topic.id]))}
+          scenes={Object.fromEntries(scenes.map((scene) => [scene.id, scene.title]))}
         />
         <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled })} />
 
