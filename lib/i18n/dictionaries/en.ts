@@ -800,7 +800,8 @@ export const en: Dictionary = {
       theme: "Light or dark appearance",
       bridgeLevel: "How good you said your German is",
       difficulty: "How hard you want practice to be (your choice)",
-      habit: "Whether you prefer to choose or to type (your choice)",
+      habit: "Whether you prefer to choose, tap or type (your choice)",
+      moveOn: "Whether the next question comes by itself after a right answer (your choice)",
       profile: "Your profile: what you are learning for, what interests you and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
       deviceConversations: "Conversations in this browser",
@@ -1599,6 +1600,12 @@ export const en: Dictionary = {
     resume: "Continue — question {n} of {total}",
     adjust: "Adjust",
     adjustTitle: "What and how you practise",
+    moveOn: {
+      title: "Move on by itself",
+      hint: "After a right answer the next question comes by itself, once there has been time to read. Touching the answer holds it.",
+      on: "On",
+      off: "Off",
+    },
     what: "About",
     everything: "Everything, mixed",
   },
@@ -1801,7 +1808,18 @@ export const en: Dictionary = {
     missed: "Not yet",
     next: "Next",
     cheers: ["Right!", "Exactly.", "Nailed it.", "Perfect.", "Nice."],
-    whyAnswer: "Why?",
+    /** The beat after a right answer, and the control that stops it (`exercises/chrome.tsx`). */
+    moveOn: {
+      hold: "Hold",
+      held: "Held",
+      holdLabel: "Do not move on by itself",
+    },
+    /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
+    answerHow: {
+      label: "Answer by",
+      tap: "Tap the words",
+      type: "Type",
+    },
     inARow: {"one": "{n} in a row", "few": "{n} in a row", "many": "{n} in a row", "other": "{n} in a row"},
     buildCheck: "Check",
     buildClear: "Start over",
@@ -1982,8 +2000,9 @@ export const en: Dictionary = {
     habit: {
       label: "Answer by",
       choose: "Choose",
+      tap: "Tap",
       type: "Type",
-      typeHint: "Writing it yourself sticks better. Type asks you for the word in its sentence.",
+      typeHint: "Writing it yourself sticks better. Tap and Type ask you for the word in its sentence.",
     },
     fresh: {
       difficultyTitle: "How hard?",
@@ -2935,8 +2954,6 @@ export const en: Dictionary = {
       title: "Your turn",
       build: "Put the sentence together",
       after: "The reply",
-      write: "Write it instead",
-      tap: "Tap it instead",
       speak: "Say it aloud",
       speakNote: "You then hear yourself and see the line in Zurich German. There is no mark: no machine can judge how dialect sounds.",
       speakIn: "Say this in Zurich German:",

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { counterpartId, decodeHabit, withHabit } from "./habit.ts";
+import { counterpartId, decodeHabit, sentenceHow, withHabit } from "./habit.ts";
 import type { PracticeItem } from "./types.ts";
 
 const item = (id: string) => ({ id }) as PracticeItem;
@@ -26,12 +26,27 @@ test("choosing swaps back; the length never changes and nothing is seated twice"
   assert.deepEqual(chosen, ["translate:word:nüme", "meaning:nüme", "meaning:öppis"]);
 });
 
-test("only the two habits are read back, from the JSON the store keeps", () => {
+test("tapping asks the word's sentence, like typing: the meaning questions ahead are swapped", () => {
+  const session = [item("meaning:nüme"), item("meaning:öppis")];
+  assert.deepEqual(withHabit(session, 0, "tap", pool).map((i) => i.id), ["translate:word:nüme", "translate:word:öppis"]);
+  // …and between tapping and typing nothing is swapped: the same question, answered another way.
+  const tapped = withHabit(session, 0, "tap", pool);
+  assert.deepEqual(withHabit(tapped, 0, "type", pool), tapped);
+});
+
+test("a sentence is a text field only when typing was chosen", () => {
+  assert.equal(sentenceHow("type"), "type");
+  assert.equal(sentenceHow("tap"), "tap");
+  assert.equal(sentenceHow("choose"), "tap");
+});
+
+test("the three habits are read back, from the JSON the store keeps; values stored before «tap» stay valid", () => {
   // The course store hands a decoder JSON text (`decodeByCourse`), so "type"
   // arrives with its quotes. A bare word is not what was stored.
   assert.equal(decodeHabit(JSON.stringify("type")), "type");
   assert.equal(decodeHabit(JSON.stringify("choose")), "choose");
-  assert.equal(decodeHabit(JSON.stringify("tap")), null);
+  assert.equal(decodeHabit(JSON.stringify("tap")), "tap");
+  assert.equal(decodeHabit(JSON.stringify("write")), null);
   assert.equal(decodeHabit("type"), null);
 });
 

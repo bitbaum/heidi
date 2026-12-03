@@ -801,7 +801,8 @@ export const it: Dictionary = {
       theme: "Aspetto chiaro o scuro",
       bridgeLevel: "Quanto è buono il tuo tedesco (secondo te)",
       difficulty: "La difficoltà che hai scelto per gli esercizi",
-      habit: "Se preferisci scegliere o scrivere (la tua scelta)",
+      habit: "Se preferisci scegliere, toccare le parole o scrivere (la tua scelta)",
+      moveOn: "Se la domanda successiva arriva da sola dopo una risposta giusta (la tua scelta)",
       profile: "Il tuo profilo: perché stai imparando, che cosa ti interessa e se è impostato",
       dictationVerdict: "Se la dettatura funziona in questo browser",
       deviceConversations: "Conversazioni in questo browser",
@@ -1604,6 +1605,12 @@ export const it: Dictionary = {
     resume: "Riprendi — domanda {n} di {total}",
     adjust: "Adatta",
     adjustTitle: "Cosa e come esercitarsi",
+    moveOn: {
+      title: "Avanti da solo",
+      hint: "Dopo una risposta giusta la domanda successiva arriva da sola, dopo il tempo di leggere. Toccare la risposta la ferma.",
+      on: "Sì",
+      off: "No",
+    },
     what: "Su cosa",
     everything: "Tutto, misto",
   },
@@ -1806,7 +1813,18 @@ export const it: Dictionary = {
     missed: "Non ancora",
     next: "Avanti",
     cheers: ["Giusto!", "Esatto.", "Perfetto.", "Bravo.", "Ottimo."],
-    whyAnswer: "Perché?",
+    /** The beat after a right answer, and the control that stops it (`exercises/chrome.tsx`). */
+    moveOn: {
+      hold: "Ferma",
+      held: "Fermato",
+      holdLabel: "Non andare avanti da solo",
+    },
+    /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
+    answerHow: {
+      label: "Rispondi",
+      tap: "Tocca le parole",
+      type: "Scrivere",
+    },
     inARow: {"one": "{n} di fila", "few": "{n} di fila", "many": "{n} di fila", "other": "{n} di fila"},
     buildCheck: "Verificare",
     buildClear: "Ricominciare",
@@ -1985,8 +2003,9 @@ export const it: Dictionary = {
     habit: {
       label: "Rispondi",
       choose: "Scegliere",
+      tap: "Toccare",
       type: "Scrivere",
-      typeHint: "Quello che scrivi da te resta meglio. Scrivere ti chiede la parola nella sua frase.",
+      typeHint: "Quello che scrivi da te resta meglio. Toccare e Scrivere ti chiedono la parola nella sua frase.",
     },
     fresh: {
       difficultyTitle: "Quanto difficile?",
@@ -2938,8 +2957,6 @@ export const it: Dictionary = {
       title: "Tocca a te",
       build: "Ricomponi la frase",
       after: "La risposta",
-      write: "Preferisco scriverla",
-      tap: "Preferisco toccare le parole",
       speak: "Dilla ad alta voce",
       speakNote: "Poi ti riascolti e vedi la frase in zurighese. Non c'è un voto: nessuna macchina può giudicare come suona il dialetto.",
       speakIn: "Dillo in zurighese:",

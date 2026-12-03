@@ -817,7 +817,8 @@ export const rm: Dictionary = {
       theme: "Apparientscha clera u stgira",
       bridgeLevel: "Quant bain che ti sas tudestg (tenor tai)",
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
-      habit: "Sche ti preferas da tscherner u da tippar (tia tscherna)",
+      habit: "Sche ti preferas da tscherner, da tutgar ils pleds u da tippar (tia tscherna)",
+      moveOn: "Sche la proxima dumonda vegn da sasez suenter ina resposta dretga (tia tscherna)",
       profile: "Tes profil: per tge che ti emprendas, tge che t’interessa e sch’el è endrizzà",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
@@ -1620,6 +1621,12 @@ export const rm: Dictionary = {
     resume: "Cuntinuar — dumonda {n} da {total}",
     adjust: "Adattar",
     adjustTitle: "Tge e co exercitar",
+    moveOn: {
+      title: "Vinavant da sasez",
+      hint: "Suenter ina resposta dretga vegn la proxima dumonda da sasez, cur che ti has gì temp da leger. Tutgar la resposta la ferma.",
+      on: "En",
+      off: "Ora",
+    },
     what: "Davart tge",
     everything: "Tut, maschadà",
   },
@@ -1822,7 +1829,18 @@ export const rm: Dictionary = {
     missed: "Anc betg",
     next: "Vinavant",
     cheers: ["Correct!", "Exact.", "Perfect.", "Brav.", "Fitg bain."],
-    whyAnswer: "Pertge?",
+    /** The beat after a right answer, and the control that stops it (`exercises/chrome.tsx`). */
+    moveOn: {
+      hold: "Fermar",
+      held: "Fermà",
+      holdLabel: "Betg ir vinavant da sasez",
+    },
+    /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
+    answerHow: {
+      label: "Respunder",
+      tap: "Tutgar ils pleds",
+      type: "Tippar",
+    },
     inARow: {"one": "{n} in suandor", "few": "{n} in suandor", "many": "{n} in suandor", "other": "{n} in suandor"},
     buildCheck: "Controllar",
     buildClear: "Cumenzar da nov",
@@ -2001,8 +2019,9 @@ export const rm: Dictionary = {
     habit: {
       label: "Respunder",
       choose: "Tscherner",
+      tap: "Tutgar",
       type: "Tippar",
-      typeHint: "Quai che ti scrivas sez resta meglier. Tippar ta dumonda il pled en sia frasa.",
+      typeHint: "Quai che ti scrivas sez resta meglier. Tutgar e Tippar ta dumondan il pled en sia frasa.",
     },
     fresh: {
       difficultyTitle: "Quant grev?",
@@ -2954,8 +2973,6 @@ export const rm: Dictionary = {
       title: "Ussa ti",
       build: "Metta ensemen la frasa",
       after: "La resposta",
-      write: "Pli gugent scriver",
-      tap: "Pli gugent tutgar",
       speak: "Di quai dad aut",
       speakNote: "Suenter taidlas ti tatez e vesas la frasa en tudestg da Turitg. I na dat nagina nota: nagina maschina po giuditgar co ch'il dialect tuna.",
       speakIn: "Di quai en tudestg da Turitg:",

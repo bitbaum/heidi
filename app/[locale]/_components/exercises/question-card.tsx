@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { PracticeItem } from "@/lib/domain/practice/types";
+import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { presented } from "@/lib/domain/practice/present";
 import { seeded } from "@/lib/domain/practice/random";
 import { VIEWS } from "./registry";
@@ -33,9 +34,10 @@ export function QuestionCard({
   /**
    * `chose` is what the learner picked or wrote, as text, when the view knows
    * it; `ms` is how long the question was on screen before it was answered —
-   * both for the answer's record (`stats.ts`).
+   * both for the answer's record (`stats.ts`); `mode` is how it was answered,
+   * when the view knows better than the kind (tiles on a typed question).
    */
-  onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string, ms?: number) => void;
+  onAnswer: (id: string, outcome: "right" | "wrong" | "skipped", chose?: string, ms?: number, mode?: AnswerMode) => void;
   onRecall: (id: string, prompt: string, knew: boolean) => void;
 }) {
   const { t } = useExerciseWords();
@@ -86,7 +88,7 @@ export function QuestionCard({
         key={item.id}
         item={shown}
         reveal={reveal}
-        onAnswer={(outcome, chose) => onAnswer(item.id, outcome, chose, Date.now() - shownAt)}
+        onAnswer={(outcome, chose, mode) => onAnswer(item.id, outcome, chose, Date.now() - shownAt, mode)}
         onRecall={(prompt, knew) => onRecall(item.id, prompt, knew)}
       />
     </div>

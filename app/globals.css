@@ -1176,6 +1176,11 @@ body:has([data-focus="open"]) #loki-feedback-host {
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+/* Reduced motion: no draining bar; «Weiter» counts the seconds instead
+   (`ContinueButton`, exercises/chrome.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .oc-countdown { display: none; }
+}
 
 /*
  * The language map (`_components/dialect/language-map.tsx`): the area under

@@ -184,6 +184,7 @@ describe("every stored record type names its course", () => {
     "heidi.sync.v1": "this device's sync switch and id",
     "heidi.byok.v1": "the learner's own model key",
     "heidi.theme.v1": "light or dark",
+    "heidi.practice.move-on.v1": "whether a right answer moves on by itself: how this person likes to read, in any course",
     "heidi.voice.v1": "how Heidi reads aloud and corrects, whichever course",
     "heidi.dictation.recogniser-dead.v1": "a fact about this browser",
     "heidi.chats": "conversations, kept by the chat package",

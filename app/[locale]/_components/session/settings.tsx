@@ -4,6 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { ModalSheet } from "../shared/modal-sheet";
+import { moveOnStore } from "@/lib/browser/move-on-store";
+import { useBrowserStore } from "@/lib/browser/store";
+import { DEFAULT_MOVE_ON, type MoveOn } from "@/lib/domain/practice/move-on";
 
 /**
  * What this sitting is — "Im Spital · Gemischt" — and its choices, behind one
@@ -31,8 +34,8 @@ export function SessionSettings({
   /** What else this could be about, with the current one marked. Hidden when there is no choice. */
   scopes: ReadonlyArray<{ label: string; href: string; current: boolean }>;
   t: Dictionary["session"];
-  /** How and whether it is a test: the practice chooser, pointed at this screen. */
-  children: React.ReactNode;
+  /** How and whether it is a test: the practice chooser, pointed at this screen. Absent in a situation run. */
+  children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -76,10 +79,47 @@ export function SessionSettings({
             )}
 
             {children}
+
+            <MoveOnSetting t={t.moveOn} />
           </div>
         </ModalSheet>
       )}
     </>
+  );
+}
+
+/**
+ * «Von selbst weiter: An | Aus» — whether a right answer moves on by itself
+ * (`useMoveOn`, exercises/chrome.tsx). Remembered on this device
+ * (`moveOnStore`), for every sitting and run; holding one answer with a
+ * touch does not need this, turning the beat off for good does.
+ */
+function MoveOnSetting({ t }: { t: Dictionary["session"]["moveOn"] }) {
+  const value = useBrowserStore(moveOnStore) ?? DEFAULT_MOVE_ON;
+  const options: { value: MoveOn; label: string }[] = [
+    { value: "on", label: t.on },
+    { value: "off", label: t.off },
+  ];
+  return (
+    <div className="mt-6" data-move-on-setting={value}>
+      <h3 id="move-on-title" className="font-mono text-caption uppercase tracking-caps text-fg-muted">
+        {t.title}
+      </h3>
+      <div role="group" aria-labelledby="move-on-title" className="mt-2 inline-flex rounded-control border border-border-subtle p-0.5">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => moveOnStore.write(option.value)}
+            className={`min-h-11 min-w-16 rounded-control px-4 text-sm font-medium ${value === option.value ? "bg-action text-on-action" : "text-fg-secondary hover:text-fg-primary"}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      <p className="mb-0 mt-2 max-w-measure text-sm leading-relaxed text-fg-muted">{t.hint}</p>
+    </div>
   );
 }
 

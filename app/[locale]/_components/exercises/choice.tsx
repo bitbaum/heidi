@@ -72,12 +72,8 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
           event.preventDefault();
           pick(digit - 1);
         }
-        return;
       }
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        onAnswer(chose === choice.answer ? "right" : "wrong", choice.options[chose]);
-      }
+      // Once answered, Enter and Space are «Weiter»: the verdict's (`useMoveOn`).
     }
 
     window.addEventListener("keydown", onKey);
