@@ -7,6 +7,7 @@ import { ROADMAP } from "@/lib/config/roadmap";
 import { sectorLocale } from "@/lib/config/sectors";
 import { RoadmapDocument } from "@bitbaum/bip-kit/react";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { HeaderPhoto } from "../_components/shared/scene";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { pageMetadata } from "@/lib/config/seo";
 
@@ -49,6 +50,7 @@ export default async function RoadmapPage({
   return (
     <Shell>
       <PageHeader
+        aside={<HeaderPhoto light="tramEvening" position="38% 50%" night photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />}
         eyebrow={doc.eyebrow}
         title={doc.title}
         lead={doc.lede}
