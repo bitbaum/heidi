@@ -22,6 +22,8 @@ Changing the env alone leaves static pages on the old host. Changing the env nee
 
 Sign-in trusts both hosts (`SITE_ORIGINS`) plus any https origin in `SITE_EXTRA_ORIGINS` (comma-separated). Cookies are host-only.
 
+Pages are served on one host. A page opened on the other known host is forwarded (307) to the same page on `SITE_URL` (`mainAddressFor` in `lib/config/site.ts`, called from `proxy.ts`), because the OrangeCat sign-in returns to the callback under `SITE_URL` and a session is per host. `/api/*`, `robots.txt` and `sitemap.xml` are not forwarded. While `SITE_URL` is the old host, `fragheidi.ch` forwards to it; after step 2 the direction turns. Before step 2, OrangeCat must accept `https://fragheidi.ch/api/auth/callback/orangecat` as a redirect URI: on 2026-12-03 it did not.
+
 ## What changes for people
 
 - Passkeys registered on `heidi.orangecat.ch` stop working on `fragheidi.ch`: the passkey RP ID is the host of `SITE_URL`.
