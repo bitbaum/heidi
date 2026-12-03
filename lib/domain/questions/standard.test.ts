@@ -12,6 +12,7 @@ import {
   otherLines,
   provesMeaning,
   readOff,
+  ruleOf,
   scoredOf,
   transparent,
   turnsOnOpaque,
@@ -28,7 +29,11 @@ import { OUTLINES, RUN_SCENES, runScene } from "../situations/scenes.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { check } from "../../variety/check.ts";
-import type { QuestionItem } from "../practice/types.ts";
+import type { QuestionItem, SpotItem } from "../practice/types.ts";
+import { explanationFor } from "../practice/explanation.ts";
+import { spellingOnly } from "../practice/kinds/spot.ts";
+import { bare } from "../../text/words.ts";
+import { getDictionary } from "../../i18n/index.ts";
 
 /**
  * The standard (`standard.ts`), pinned on the two screens the owner reported
@@ -52,7 +57,7 @@ describe("the two screens of 2026-12-03", () => {
     assert.ok(options.includes("mir"), "«mir» (the German dative, the reading a German reader brings) is an option");
     for (const filler of ["nirgends", "nicht", "übermorgen"]) assert.ok(!options.includes(filler), `${filler} is not an option`);
     for (const o of ask.options) assert.equal(classOf(o), "pronoun", `${o} is a personal pronoun`);
-    assert.equal(ask.lesson?.id, "homograph");
+    assert.equal(ask.lesson?.id, "homograph-role");
 
     // The practice question about the same word, wherever it is asked.
     const meaning = ASKED_ITEMS.find((i) => i.id === "meaning:mir") as QuestionItem | undefined;
@@ -203,7 +208,7 @@ describe("a homograph is asked only where the line's German proves the sense", (
 
   test("no practice item asks «wo» on «Ah, wo dänn?», and every homograph item's line proves its sense", () => {
     for (const item of PACK_ITEMS) {
-      if (item.kind !== "meaning" || item.lesson !== "homograph" || !item.said) continue;
+      if (item.kind !== "meaning" || !item.lesson.startsWith("homograph") || !item.said) continue;
       const word = String(item.focus).toLowerCase();
       assert.notEqual(item.said, "Ah, wo dänn?", item.id);
       const bridge = bridgeOf(item.said);
@@ -211,8 +216,9 @@ describe("a homograph is asked only where the line's German proves the sense", (
     }
   });
 
-  test("no run asks a homograph on a line whose German does not prove the taught sense", () => {
+  test("no run asks a homograph on a line whose German does not prove the sense it asks", () => {
     let asks = 0;
+    let contrasts = 0;
     for (const scene of RUN_SCENES)
       for (const entry of scene.follow)
         for (const ask of entry.words ?? []) {
@@ -220,9 +226,32 @@ describe("a homograph is asked only where the line's German proves the sense", (
           if (!homographs[word]) continue;
           asks++;
           const line = scene.lines[entry.line]!;
-          assert.ok(provesMeaning(line.bridge, homographs[word]!, other[word]?.cues), `${scene.id} ${entry.line}: «${line.target}» = «${line.bridge}»`);
+          const [cues, otherCues] = ask.contrast ? [other[word]!.cues, homographs[word]!] : [homographs[word]!, other[word]?.cues];
+          if (ask.contrast) {
+            contrasts++;
+            assert.equal(ask.options[ask.answer], other[word]!.means);
+          }
+          assert.ok(provesMeaning(line.bridge, cues, otherCues), `${scene.id} ${entry.line}: «${line.target}» = «${line.bridge}»`);
         }
-    assert.ok(asks > 0);
+    assert.ok(asks > 0 && contrasts > 0);
+  });
+
+  test("a word is asked at most twice in a run, and the transfer goes to a line of the other sense where the part has one", () => {
+    let contrastTransfers = 0;
+    for (const scene of RUN_SCENES)
+      for (let part = 0; part < scene.parts.length; part++) {
+        const plan = planRun(scene, { ...FRESH, part });
+        const asked = plan.steps.filter((s): s is FollowStep => s.kind === "follow" && s.word !== undefined);
+        const per = new Map<string, FollowStep[]>();
+        for (const s of asked) per.set(s.word!.word, [...(per.get(s.word!.word) ?? []), s]);
+        for (const [word, steps] of per) {
+          assert.ok(steps.length <= 2, `${scene.id} part ${part}: «${word}» asked ${steps.length} times`);
+          assert.ok(!steps[0]!.word!.contrast, `${scene.id}: «${word}» is first asked in its other sense`);
+          if (steps.length === 2) assert.notEqual(steps[0]!.line, steps[1]!.line);
+          if (steps[1]?.word?.contrast) contrastTransfers++;
+        }
+      }
+    assert.ok(contrastTransfers > 0, "some run carries «mir» or «si» to a line of the other sense");
   });
 });
 
@@ -292,5 +321,65 @@ describe("close is not wrong: a form said elsewhere in Switzerland", () => {
     assert.ok(close.due > wrong.due, "and later than a miss");
     assert.equal(close.lapses, 0);
     assert.equal(wrong.lapses, 1);
+  });
+});
+
+/** The learner's review of the samples, 2026-12-03, evening. */
+describe("the samples, read as a learner", () => {
+  test("a rule line only where there is a rule: no line for a word nothing in German leads to", () => {
+    assert.equal(ruleOf({ id: "word", slots: { word: "öppis", means: "etwas" } }), undefined);
+    assert.equal(ruleOf({ id: "word-rule", slots: {} })?.id, "word-rule");
+    const oeppis = PACK_ITEMS.find((i) => i.id === "meaning:öppis") as QuestionItem;
+    assert.equal(oeppis.lesson, "word");
+    assert.equal(explanationFor(oeppis).lesson, undefined);
+    for (const scene of RUN_SCENES) for (const entry of scene.follow) for (const ask of entry.words ?? []) assert.notEqual(ask.lesson?.id, "word", `${scene.id} ${entry.line}`);
+  });
+
+  test("«mir» and «si» carry the rule that tells their senses apart, not «the sentence decides»", () => {
+    const mir = PACK_ITEMS.find((i) => i.id === "meaning:mir") as QuestionItem;
+    const si = PACK_ITEMS.find((i) => i.id === "meaning:si") as QuestionItem;
+    assert.equal(mir.lesson, "homograph-role");
+    assert.equal(si.lesson, "homograph-modal");
+    for (const locale of ["de", "en", "fr", "it", "rm", "ru", "gsw"] as const) {
+      const lessons = getDictionary(locale).practice.lessons;
+      for (const id of ["homograph", "homograph-role", "homograph-modal", "word"] as const) {
+        assert.doesNotMatch(lessons[id], /entscheidet|decides|décide|decide|decida|решает|Merk|Keep it|Retiens|Ricordalo|Tegna|Запоминай/, `${locale} ${id}`);
+      }
+    }
+  });
+
+  test("asked from German: never a rude word, never another group, never an answer that alone looks like the German", () => {
+    const vocabulary = VARIETY.vocabulary ?? [];
+    const entryOf = (word: string) => vocabulary.find((e) => e.target === word || (e.forms ?? []).some((f) => f.target === word));
+    for (const item of PACK_ITEMS) {
+      if (item.kind !== "meaning" || item.optionsIn !== "target") continue;
+      const answer = entryOf(item.options[item.answer]!)!;
+      for (const [i, option] of item.options.entries()) {
+        if (i === item.answer) continue;
+        const entry = entryOf(option);
+        assert.ok(entry, `${item.id}: «${option}» is a course word`);
+        assert.equal(entry.group, answer.group, `${item.id}: «${option}»`);
+        assert.notEqual(entry.register, "rude", `${item.id}: «${option}»`);
+      }
+    }
+    assert.equal(PACK_ITEMS.some((i) => i.id === "meaning:zibele" && i.kind === "meaning" && i.options.includes("Tubel")), false);
+  });
+
+  test("spot plants only a word of the standard, never a spelling of the Zurich one, and quotes it without punctuation", () => {
+    assert.equal(spellingOnly("bstelle?", "bestelle?"), true);
+    assert.equal(spellingOnly("ghört", "gehört"), true);
+    assert.equal(spellingOnly("di", "die"), true);
+    assert.equal(spellingOnly("häsch", "hast"), false);
+    assert.equal(spellingOnly("hät", "hat"), false);
+    assert.equal(spellingOnly("nöd", "nicht"), false);
+    assert.equal(bare("bestelle?"), "bestelle");
+    assert.equal(bare("«Grüezi»,"), "Grüezi");
+    const spots = PACK_ITEMS.filter((i): i is SpotItem => i.kind === "spot");
+    assert.ok(spots.length > 0);
+    assert.equal(spots.some((s) => s.words.includes("bestelle?")), false, "«bestelle» for «bstelle» is not planted");
+    for (const spot of spots) {
+      assert.equal(spot.right, bare(spot.right), spot.id);
+      assert.equal(spellingOnly(spot.right, spot.words[spot.answer]!), false, `${spot.id}: «${spot.words[spot.answer]}» for «${spot.right}»`);
+    }
   });
 });

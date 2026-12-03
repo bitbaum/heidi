@@ -2025,7 +2025,7 @@ export const fr: Dictionary = {
      */
     lessons: {
       "false-friend": "« {word} » ressemble à un mot allemand que tu connais — mais il ne veut pas dire « {trap} », il veut dire « {means} ». Ce sont les mots qu'on comprend de travers sans jamais s'en apercevoir.",
-      "word": "« {word} » veut dire « {means} ». Retiens-le avec sa phrase, pas tout seul : un mot reconnu en contexte se reconnaît aussi dans une conversation.",
+      "word": "« {word} » veut dire « {means} ».",
       "word-close": "«{word}» veut dire «{means}», presque comme en allemand : seul un son ou la terminaison change. Écoute le mot allemand derrière, et tu comprendras ces mots en conversation.",
       "word-rule": "«{word}» veut dire «{means}» selon une règle de son : {rule}, comme dans {example}. Qui connaît la règle comprend beaucoup de mots d’un coup.",
       "clock-half": "« halbi drüü », c'est « halb drei » : la demi-heure AVANT l'heure nommée, donc 2:30 — pas trois heures et demie. L'heure prend souvent un -i : vieri, achti, zwölfi.",
@@ -2053,7 +2053,9 @@ export const fr: Dictionary = {
       "modal-past": "Avec un verbe modal, le passé n'a pas de « gekonnt » : « ha nöd chönne cho » signifie « konnte nicht kommen », et le modal se place AVANT l'autre verbe, à l'inverse de l'allemand. chönne = können, müesse = müssen, dörfe = dürfen, wele = wollen, lah = lassen.",
       "direction": "Un petit mot porte la direction : ine (dedans), use (dehors), ufe (en haut), abe (en bas), ume (de l'autre côté), zrugg (en arrière). Le zurichois ne distingue pas hin- et her- : « ine » est à la fois hinein et herein. Écoute DANS QUEL SENS on va.",
       "name-role": "Un prénom prend un article, et l'article montre le rôle : « d Anna », « de Peter » est celui qui agit ou que l'action touche ; « de Anna », « em Peter » est celui À QUI l'on donne, dit ou montre quelque chose. Écoute qui fait quoi à qui.",
-      "homograph": "Ici, «{word}» veut dire «{means}». Attention : le même mot peut aussi vouloir dire «{trap}» — c'est la phrase qui décide, pas le mot.",
+      "homograph": "Ici, «{word}» veut dire «{means}». Dans d'autres phrases, le même mot veut dire «{trap}».",
+      "homograph-role": "«mir» avec un verbe au pluriel, c'est «wir» (nous) : «Mir händ …», «mir mached …», «mir gönd …». Quand la phrase demande «à qui ?», c'est «mir» (à moi) : «Mir isch chalt.»",
+      "homograph-modal": "«si» après «dörf», «mues», «chönd», «sött» ou «wett», c'est le verbe «sein» (être) : «Was dörf s si?». Quand «si» est la personne dont on parle, c'est «sie» (elle) : «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
     },
     matchHint: "Touche un mot, puis sa signification.",
     auxiliaryHint: "Choisis l'auxiliaire de chaque verbe, puis vérifie.",

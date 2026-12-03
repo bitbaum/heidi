@@ -319,11 +319,20 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
     // else — once. Knowing «mir» in «Mir händ …» is one thing; reading it in
     // «Chumm, mir mached Pause» is the knowledge carried to the next
     // sentence. Counted as such at the end (`RunEnding.transfer`).
-    const again = check ? (entry?.words ?? []).find((w) => wordsAsked.has(w.word) && !transferred.has(w.word)) : undefined;
+    //
+    // Where a later line of the part has the word in its OTHER sense
+    // (`WordAsk.contrast`), the transfer waits for that line: the learner
+    // has to read the line, not repeat the last answer. A contrast ask is
+    // never the first ask of its word.
+    const contrastLater = (word: string) =>
+      scene.follow.some((f) => f.line > line.index && here(f.line) && (f.words ?? []).some((w) => w.word === word && w.contrast));
+    const again = check
+      ? (entry?.words ?? []).find((w) => wordsAsked.has(w.word) && !transferred.has(w.word) && (w.contrast === true || !contrastLater(w.word)))
+      : undefined;
     if (authored.length > 0 && first) choices.push(followId(line.index, authored[draw % authored.length]!));
     // Otherwise a word is asked once in a run: three lines with «nöd» are not
     // three questions about «nöd».
-    const word = (entry?.words ?? []).find((w) => !wordsAsked.has(w.word));
+    const word = (entry?.words ?? []).find((w) => !wordsAsked.has(w.word) && !w.contrast);
     if (check && word) choices.push(followId(line.index, check, false, word.word));
     // «Which one is the variety?» once the line has been met: the meaning
     // first, then telling it from its look-alikes.

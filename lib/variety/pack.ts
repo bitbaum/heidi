@@ -1101,7 +1101,23 @@ export type VarietyPack = {
    * (`lib/domain/questions/standard.ts`). Only words in `homographs`, and
    * only the meanings the pack's own note on them names.
    */
-  homographOther?: Readonly<Record<string, { means: string; cues: readonly string[] }>>;
+  homographOther?: Readonly<
+    Record<
+      string,
+      {
+        means: string;
+        cues: readonly string[];
+        /**
+         * The rule that tells the two senses apart in a line, when there is
+         * one the learner can use: `role` (the verb's number and the case),
+         * `modal` (the verb after a modal). The words are the dictionaries'
+         * (`practice.lessons["homograph-role"]`). Without it, the feedback
+         * says only that the word has the other sense, and shows a line of it.
+         */
+        lesson?: "homograph-role" | "homograph-modal";
+      }
+    >
+  >;
   /**
    * The rule origins (`VarietyRule.origin`) that are Swiss German of another
    * region: a form from one of them, chosen in place of the taught one, is

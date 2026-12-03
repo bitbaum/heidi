@@ -298,7 +298,9 @@ describe("the guided run of one situation", () => {
         const line = scene.lines[entry.line]!;
         for (const word of entry.words ?? []) {
           const cues = homographs[word.word.toLowerCase()];
-          if (!cues) continue;
+          // A contrast ask is the OTHER sense, proven the other way round
+          // (`WordAsk.contrast`, pinned in questions/standard.test.ts).
+          if (!cues || word.contrast) continue;
           const german = ` ${line.bridge.toLowerCase()} `;
           assert.ok(
             cues.some((cue) => (cue.includes(",") ? german.includes(cue) : new RegExp(`(?<![\\p{L}])${cue}(?![\\p{L}])`, "u").test(german))),

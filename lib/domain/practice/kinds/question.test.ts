@@ -55,12 +55,14 @@ test("a cognate is the giveaway the letters missed: «gah» looks like «gehen»
   assert.equal(resembles("nöd", "nicht"), 0);
 });
 
-test("a word that reads as its German meaning is asked the other way round, from German", () => {
+test("a word that reads as its German meaning is never asked from Zurich German", () => {
   const asked = new Map(items.map((item) => [item.focus, item]));
-  // «dört» is «dort», «gah» is «gehen»: answered by spelling alone from Zurich German.
+  // «dört» is «dort», «gah» is «gehen»: answered by spelling alone from Zurich
+  // German. Asked from German only among words of its group that look as
+  // much like the German word — or not at all (2026-12-03).
   for (const word of ["dört", "gah", "säge"]) {
     const item = asked.get(word);
-    assert.ok(item, `${word} is not asked at all`);
+    if (!item) continue;
     assert.equal(item.optionsIn, "target", `${word} is still asked from Zurich German`);
     assert.equal(item.options[item.answer], word);
     assert.ok(item.german, `${word} has no German to ask from`);
@@ -75,7 +77,9 @@ test("asked from German: every option is a real course word, none of them the wo
     words.set(entry.target.trim().toLowerCase(), entry.bridge);
     for (const form of entry.forms ?? []) words.set(form.target.trim().toLowerCase(), form.bridge);
   }
-  assert.ok(reverse.length >= 40, `${reverse.length} questions asked from German`);
+  // Few since 2026-12-03: wrong options of the word's own group, none rude,
+  // and as German-looking as the answer — or the word is not asked.
+  assert.ok(reverse.length >= 1, `${reverse.length} questions asked from German`);
   for (const item of reverse) {
     assert.equal(new Set(item.options.map((o) => o.toLowerCase())).size, item.options.length, item.id);
     const entry = (ZURICH_GERMAN.vocabulary ?? []).find((e) => e.target === item.focus)!;

@@ -2041,7 +2041,7 @@ export const rm: Dictionary = {
      */
     lessons: {
       "false-friend": "«{word}» para in pled tudestg che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
-      "word": "«{word}» munta «{means}». Tegna endament el cun sia frasa, betg sulet: in pled renconuschì en il context renconuscha ins er en in discurs.",
+      "word": "«{word}» munta «{means}».",
       "word-close": "«{word}» è «{means}», quasi sco en tudestg: mo in tun u la terminaziun è different. Taidla il pled tudestg davostiers, lura chapeschas ti tals pleds en il discurs.",
       "word-rule": "«{word}» è «{means}» tenor ina regla da tun: {rule}, sco en {example}. Tgi che enconuscha la regla, chapescha blers pleds a la giada.",
       "clock-half": "«halbi drüü» è «halb drei»: la mesa ura AVANT l'ura numnada, pia 2:30 — betg las trais e mesa. L'ura survegn savens in -i: vieri, achti, zwölfi.",
@@ -2069,7 +2069,9 @@ export const rm: Dictionary = {
       "modal-past": "Cun in verb modal n'ha il passà nagin «gekonnt»: «ha nöd chönne cho» è «konnte nicht kommen», ed il verb modal stat AVANT l'auter verb, il cuntrari dal tudestg. chönne = können, müesse = müssen, dörfe = dürfen, wele = wollen, lah = lassen.",
       "direction": "In pled pitschen porta la direcziun: ine (en), use (or), ufe (si), abe (giu), ume (vi), zrugg (enavos). Il tudestg da Turitg na fa nagina differenza tranter hin- e her-: «ine» è hinein e herein. Taidla EN TGE DIRECZIUN ch'i va.",
       "name-role": "In prenum ha in artitgel, e l'artitgel mussa la rolla: «d Anna», «de Peter» è tgi che fa insatge u tgi che vegn tutgà; «de Anna», «em Peter» è A TGI ch'ins dat, di u mussa insatge. Taidla tgi che fa tge a tgi.",
-      "homograph": "Qua vul «{word}» dir «{means}». Attenziun: il medem pled po er vulair dir «{trap}» — la frasa decida, betg il pled.",
+      "homograph": "Qua vul «{word}» dir «{means}». En autras frasas vul il medem pled dir «{trap}».",
+      "homograph-role": "«mir» cun in verb en il plural è «wir» (nus): «Mir händ …», «mir mached …», «mir gönd …». Sche la frasa dumonda «a tgi?», è quai «mir» (a mai): «Mir isch chalt.»",
+      "homograph-modal": "«si» suenter «dörf», «mues», «chönd», «sött» u «wett» è il verb «sein» (esser): «Was dörf s si?». Sche «si» è la persuna da la quala la frasa discurra, è quai «sie» (ella): «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
     },
     matchHint: "Tutga in pled, lura sia significaziun.",
     auxiliaryHint: "Tscherna il verb auxiliar per mintga verb, lura controllescha.",

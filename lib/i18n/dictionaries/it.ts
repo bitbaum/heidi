@@ -2025,7 +2025,7 @@ export const it: Dictionary = {
      */
     lessons: {
       "false-friend": "«{word}» sembra una parola tedesca che conosci — ma non vuol dire «{trap}», vuol dire «{means}». Sono proprio le parole che si fraintendono senza accorgersene.",
-      "word": "«{word}» vuol dire «{means}». Ricordalo con la sua frase, non da solo: una parola riconosciuta nel contesto si riconosce anche in una conversazione.",
+      "word": "«{word}» vuol dire «{means}».",
       "word-close": "«{word}» significa «{means}», quasi come in tedesco: cambia solo un suono o la desinenza. Ascolta la parola tedesca che c’è dietro e capirai parole così in una conversazione.",
       "word-rule": "«{word}» significa «{means}» per una regola di suono: {rule}, come in {example}. Chi conosce la regola capisce molte parole insieme.",
       "clock-half": "«halbi drüü» è «halb drei»: la mezz'ora PRIMA dell'ora nominata, quindi 2:30 — non le tre e mezza. L'ora prende spesso una -i: vieri, achti, zwölfi.",
@@ -2053,7 +2053,9 @@ export const it: Dictionary = {
       "modal-past": "Con un verbo modale il passato non ha «gekonnt»: «ha nöd chönne cho» è «konnte nicht kommen», e il modale sta PRIMA dell'altro verbo, al contrario del tedesco. chönne = können, müesse = müssen, dörfe = dürfen, wele = wollen, lah = lassen.",
       "direction": "Una piccola parola porta la direzione: ine (dentro), use (fuori), ufe (su), abe (giù), ume (di là), zrugg (indietro). Lo zurighese non distingue tra hin- e her-: «ine» è sia hinein sia herein. Ascolta IN CHE DIREZIONE si va.",
       "name-role": "Un nome proprio prende l'articolo, e l'articolo mostra il ruolo: «d Anna», «de Peter» è chi fa qualcosa o chi la subisce; «de Anna», «em Peter» è A CHI si dà, si dice o si mostra qualcosa. Ascolta chi fa cosa a chi.",
-      "homograph": "Qui «{word}» vuol dire «{means}». Attenzione: la stessa parola può voler dire anche «{trap}» — decide la frase, non la parola.",
+      "homograph": "Qui «{word}» vuol dire «{means}». In altre frasi la stessa parola vuol dire «{trap}».",
+      "homograph-role": "«mir» con un verbo al plurale è «wir» (noi): «Mir händ …», «mir mached …», «mir gönd …». Quando la frase chiede «a chi?», è «mir» (a me): «Mir isch chalt.»",
+      "homograph-modal": "«si» dopo «dörf», «mues», «chönd», «sött» o «wett» è il verbo «sein» (essere): «Was dörf s si?». Quando «si» è la persona di cui si parla, è «sie» (lei): «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
     },
     matchHint: "Tocca una parola, poi il suo significato.",
     auxiliaryHint: "Scegli l'ausiliare per ogni verbo, poi controlla.",

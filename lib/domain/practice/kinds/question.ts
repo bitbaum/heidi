@@ -290,8 +290,11 @@ function reverseOf(entry: VocabularyEntry, eligible: readonly VocabularyEntry[],
   // The words and their one-word forms: «gä» (geben), «gseh» (sehen) and
   // «seit» (sagt) are as much course words with their own meaning as the
   // headwords are.
+  // The same group of the course (`VocabularyEntry.group`) and never a rude
+  // word: «Zwiebel» was offered «Zibele», «Rüebli», «Tubel» (an insult) and
+  // «Billett» (a ticket) — two of them no kind of food (owner, 2026-12-03).
   const words = eligible
-    .filter((other) => other !== entry)
+    .filter((other) => other !== entry && other.group === entry.group && other.register !== "rude")
     .flatMap((other) => [
       { word: other.target.trim(), means: other.bridge.trim(), group: other.group },
       ...(other.forms ?? []).map((f) => ({ word: f.target.trim(), means: f.bridge.trim(), group: other.group })),
@@ -309,6 +312,10 @@ function reverseOf(entry: VocabularyEntry, eligible: readonly VocabularyEntry[],
   for (const { word } of pool) {
     if (chosen.length >= QUESTION_OPTIONS - 1) break;
     if (chosen.some((c) => c.toLowerCase() === word.toLowerCase())) continue;
+    // As German-looking as the answer, or the answer is the one option that
+    // looks like the German word and is found by its shape: then there is
+    // no fair question from German either, and the word is not asked.
+    if (looks - resembles(word, means) > GIVEAWAY_MARGIN) continue;
     chosen.push(word);
   }
   return chosen.length === QUESTION_OPTIONS - 1 ? chosen : undefined;
@@ -336,7 +343,8 @@ function lessonFor(
 ): Pick<QuestionItem, "lesson" | "slots"> {
   const word = entry.target.trim();
   const means = entry.bridge.trim();
-  if (trap && pack.homographOther?.[word.toLowerCase()]) return { lesson: "homograph", slots: { word, means, trap } };
+  const homograph = pack.homographOther?.[word.toLowerCase()];
+  if (trap && homograph) return { lesson: homograph.lesson ?? "homograph", slots: { word, means, trap } };
   if (trap) return { lesson: "false-friend", slots: { word, means, trap } };
   const closeness = closenessOf(entry, yardstickOf(pack));
   if (closeness === "same" || closeness === "close") return { lesson: "word-close", slots: { word, means } };

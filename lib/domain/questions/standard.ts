@@ -455,7 +455,7 @@ export function balance<T>(
         worst = k;
       }
     }
-    if (worst === -1 || keep.size <= 1) break;
+    if (worst === -1 || keep.size === 0) break;
     // How many questions of this kind are still kept per group.
     const left = new Map<string, number>();
     if (group) for (const i of keep) left.set(groups[i]!, (left.get(groups[i]!) ?? 0) + 1);
@@ -534,6 +534,18 @@ export function provesMeaning(bridge: string, cues: readonly string[], otherCues
     const first = new RegExp(`(?:^|[.!?]\\s+)${escaped}(?![\\p{L}])`, "iu");
     return inside.test(bridge) || first.test(bridge.trim());
   });
+}
+
+/**
+ * The rule line a question's feedback shows, or none. A rule is shown only
+ * where there is one: a sound rule, a false friend, a homograph and how its
+ * line tells the two senses apart. A word that nothing in German leads to
+ * (`word`) has no rule — «remember it in its sentence» was printed under
+ * every such word, and teaches nothing (owner, 2026-12-03). Its feedback is
+ * the meaning and the course's other lines with the word.
+ */
+export function ruleOf<L extends string>(lesson: { id: L; slots: Readonly<Record<string, string>> } | undefined): { id: L; slots: Readonly<Record<string, string>> } | undefined {
+  return lesson && lesson.id !== "word" ? lesson : undefined;
 }
 
 // ---------------------------------------------------------------------------

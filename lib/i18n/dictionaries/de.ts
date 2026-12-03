@@ -2159,7 +2159,7 @@ export const de = {
      */
     lessons: {
       "false-friend": "«{word}» sieht aus wie ein Wort, das du kennst — aber es heisst nicht «{trap}», sondern «{means}». Genau solche Wörter versteht man falsch, ohne es zu merken.",
-      "word": "«{word}» heisst «{means}». Merk es dir im Satz, nicht allein: ein Wort, das man im Zusammenhang erkannt hat, erkennt man auch im Gespräch wieder.",
+      "word": "«{word}» heisst «{means}».",
       "word-close": "«{word}» ist «{means}», fast wie im Deutschen: nur ein Laut oder die Endung ist anders. Hör auf das deutsche Wort dahinter, dann verstehst du solche Wörter im Gespräch.",
       "word-rule": "«{word}» ist «{means}» nach einer Lautregel: {rule}, wie bei {example}. Wer die Regel kennt, versteht viele Wörter auf einmal.",
       "clock-half": "«halbi drüü» ist halb drei: die halbe Stunde VOR der genannten Stunde, also 2:30 — nicht halb nach drei wie im Englischen. Die Stundenzahl bekommt oft ein -i: vieri, achti, zwölfi.",
@@ -2187,7 +2187,9 @@ export const de = {
       "modal-past": "Mit einem Modalverb hat die Vergangenheit kein «gekonnt»: «ha nöd chönne cho» heisst «konnte nicht kommen», und das Modalverb steht VOR dem anderen Verb — spiegelverkehrt zum Deutschen. chönne = können, müesse = müssen, dörfe = dürfen, wele = wollen, lah = lassen.",
       "direction": "Ein kleines Wort trägt die Richtung: ine (hinein), use (hinaus), ufe (hinauf), abe (hinunter), ume (hinüber), zrugg (zurück). Züridütsch trennt nicht zwischen hin- und her-: «ine» ist hinein und herein. Hör darauf, WOHIN es geht.",
       "name-role": "Ein Vorname hat einen Artikel, und der Artikel zeigt die Rolle: «d Anna», «de Peter» ist, wer etwas tut oder wen es trifft; «de Anna», «em Peter» ist, WEM etwas gegeben, gesagt oder gezeigt wird. Hör darauf, wer was mit wem macht.",
-      "homograph": "«{word}» heisst hier «{means}». Aufgepasst: Dasselbe Wort kann auch «{trap}» heissen — der Satz entscheidet, nicht das Wort.",
+      "homograph": "«{word}» heisst hier «{means}». In anderen Sätzen heisst dasselbe Wort «{trap}».",
+      "homograph-role": "«mir» mit einem Verb in der Mehrzahl ist «wir»: «Mir händ …», «mir mached …», «mir gönd …». Fragt der Satz «wem?», ist es «mir»: «Mir isch chalt.»",
+      "homograph-modal": "«si» nach «dörf», «mues», «chönd», «sött» oder «wett» ist das Verb «sein»: «Was dörf s si?». Ist «si» die Person, um die es geht, ist es «sie»: «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
     },
     matchHint: "Tipp ein Wort an, dann seine Bedeutung.",
     auxiliaryHint: "Wähle für jedes Verb das Hilfsverb, dann prüfen.",

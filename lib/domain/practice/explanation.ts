@@ -1,6 +1,6 @@
 import type { LessonId, PracticeItem } from "./types.ts";
 import { linesSayingWord, sceneById, scenesSayingWord, type DisplayPhrase } from "../../situations/display.ts";
-import { otherLines, type CourseLine } from "../questions/standard.ts";
+import { otherLines, ruleOf, type CourseLine } from "../questions/standard.ts";
 import { DISPLAY } from "../../variety/display.ts";
 
 /**
@@ -137,7 +137,8 @@ export function explanationFor(item: PracticeItem): Explanation {
   const out: Explanation = { saidIn: [] };
 
   if ("lesson" in item) {
-    out.lesson = { id: item.lesson, slots: item.slots ?? {} };
+    const rule = ruleOf({ id: item.lesson, slots: item.slots ?? {} });
+    if (rule) out.lesson = rule;
     if (item.listen) out.listen = item.listen;
   }
 

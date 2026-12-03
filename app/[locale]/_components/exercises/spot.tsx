@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { SpotItem } from "@/lib/domain/practice/types";
 import { fill } from "@/lib/i18n/fill";
+import { bare } from "@/lib/text/words";
 import { Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -68,7 +69,7 @@ export function SpotView({ item, reveal, onAnswer }: ExerciseViewProps) {
       {chose !== null && (
         <div className="mt-5 space-y-2">
           <p lang={DISPLAY.bridgeTag} className="text-base leading-relaxed text-fg-secondary">
-            {fill(t.spotWhy, { wrong: spot.words[spot.answer]!, right: spot.right })}
+            {fill(t.spotWhy, { wrong: bare(spot.words[spot.answer]!), right: spot.right })}
           </p>
           <p lang={DISPLAY.tag} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
             «{spot.line}»

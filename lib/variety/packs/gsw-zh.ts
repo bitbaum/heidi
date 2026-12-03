@@ -421,9 +421,9 @@ export const ZURICH_GERMAN: VarietyPack = {
   // not.
   swissOrigins: ["Basel", "Bern", "Glarus", "Graubünden", "Innerschweiz", "Ostschweiz", "Sense", "Wallis"],
   homographOther: {
-    si: { means: "sie", cues: ["sie"] },
+    si: { means: "sie", cues: ["sie"], lesson: "homograph-modal" },
     wo: { means: "wo", cues: ["wo"] },
-    mir: { means: "mir", cues: ["mir"] },
+    mir: { means: "mir", cues: ["mir"], lesson: "homograph-role" },
     wele: { means: "welche", cues: ["welche", "welcher", "welches", "welchen"] },
     grad: { means: "Grad", cues: ["grad"] },
     gliich: { means: "gleich", cues: ["gleich"] },

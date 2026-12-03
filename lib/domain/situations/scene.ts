@@ -6,7 +6,7 @@ import { saysWord } from "../../text/words.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { lookalikePair, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
 import { SITUATIONS } from "../../situations/active.ts";
-import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, scoredOf, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
+import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
 import { LENS, askedAlone, claimFair, fairMisses } from "../questions/bank.ts";
 import type { BuildItem, LessonId, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
@@ -199,6 +199,14 @@ export type WordAsk = {
   lesson?: { id: LessonId; slots: Readonly<Record<string, string>> };
   also?: readonly CourseLine[];
   otherwise?: readonly CourseLine[];
+  /**
+   * A homograph in a line where it has its OTHER sense («Mir isch chalt»:
+   * «mir» is «mir»): the same options, the other answer. Asked only as a
+   * run's transfer (`planRun`), after the taught sense was asked on an
+   * earlier line — so the learner has to read the line, not remember the
+   * last answer (owner, 2026-12-03).
+   */
+  contrast?: true;
 };
 
 /** Every line of the course, for the feedback's other examples. */
@@ -209,14 +217,18 @@ function allCourseLines(): CourseLine[] {
 }
 
 /** The feedback of a word asked in a line: its lesson and the other lines (`otherLines`). */
-function teachingOf(line: RunLine, item: QuestionItem): Pick<WordAsk, "lesson" | "also" | "otherwise"> {
+function teachingOf(line: RunLine, item: QuestionItem, contrast = false): Pick<WordAsk, "lesson" | "also" | "otherwise"> {
   const word = item.source.kind === "word" ? item.source.word : (item.focus ?? "");
   const key = word.toLowerCase();
   const other = VARIETY.homographOther?.[key];
   const cues = VARIETY.homographs?.[key];
-  const found = otherLines(word, allCourseLines(), { not: line.target, ...(other && cues ? { cues, otherCues: other.cues } : {}) });
+  // In a contrast line the senses swap: «also» is the other sense's lines.
+  const senses = other && cues ? (contrast ? { cues: other.cues, otherCues: cues } : { cues, otherCues: other.cues }) : {};
+  const found = otherLines(word, allCourseLines(), { not: line.target, ...senses });
+  const slots = item.slots ?? {};
+  const rule = ruleOf({ id: item.lesson, slots: contrast ? { ...slots, means: slots.trap ?? "", trap: slots.means ?? "" } : slots });
   return {
-    lesson: { id: item.lesson, slots: item.slots ?? {} },
+    ...(rule ? { lesson: rule } : {}),
     ...(found.same.length > 0 ? { also: found.same } : {}),
     ...(found.other.length > 0 ? { otherwise: found.other } : {}),
   };
@@ -253,11 +265,22 @@ export const WORDS_PER_LINE = 3;
  */
 function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
   const out: (WordAsk & { like: number })[] = [];
+  const contrasts: WordAsk[] = [];
   const homographs = VARIETY.homographs ?? {};
   for (const item of words) {
     if (item.source.kind !== "word" || !saysWord(line.target, item.source.word)) continue;
     const means = item.options[item.answer];
     if (means === undefined) continue;
+    // The other sense, proven by the line's German: a contrast ask (`WordAsk.contrast`).
+    const other = VARIETY.homographOther?.[item.source.word.toLowerCase()];
+    const taught = homographs[item.source.word.toLowerCase()];
+    if (other && taught && provesMeaning(line.bridge, other.cues, taught)) {
+      const at = item.options.findIndex((option) => option.toLowerCase() === other.means.toLowerCase());
+      if (at >= 0 && item.lesson !== "homograph" && item.slots?.trap) {
+        contrasts.push({ word: item.source.word, options: [...item.options], answer: at, optionsIn: item.optionsIn as WordAsk["optionsIn"], means: item.options[at]!, contrast: true, ...teachingOf(line, item, true) });
+      }
+      continue;
+    }
     // A word spelled like another is asked only where the line's German shows
     // the meaning taught (`VarietyPack.homographs`): «Si hät…» is "sie hat",
     // not "sein".
@@ -267,10 +290,13 @@ function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
     if (like >= COGNATE) continue;
     out.push({ word: item.source.word, options: [...item.options], answer: item.answer, optionsIn: item.optionsIn as WordAsk["optionsIn"], means, like, ...teachingOf(line, item) });
   }
-  return out
-    .sort((a, b) => a.like - b.like || a.word.localeCompare(b.word))
-    .slice(0, WORDS_PER_LINE)
-    .map(({ like: _like, ...ask }): WordAsk => (void _like, ask));
+  return [
+    ...out
+      .sort((a, b) => a.like - b.like || a.word.localeCompare(b.word))
+      .slice(0, WORDS_PER_LINE)
+      .map(({ like: _like, ...ask }): WordAsk => (void _like, ask)),
+    ...contrasts,
+  ];
 }
 
 /**
@@ -540,8 +566,24 @@ export function runAsks(scene: RunScene): { kind: RunAskKind; line: number; word
  * until none beats chance by more than the aim (`balance`). A line left with
  * no way to be asked is shown to be read. Deterministic.
  */
-export function standardRuns(scenes: readonly RunScene[]): RunScene[] {
-  const all = scenes.flatMap((scene, s) => runAsks(scene).map((ask) => ({ ...ask, s })));
+export function standardRuns(given: readonly RunScene[]): RunScene[] {
+  // A contrast ask (`WordAsk.contrast`) is only ever a transfer: kept where an
+  // earlier line of the same part asks the word in its taught sense, and not
+  // left to take a place in the balance it will never be asked in.
+  const scenes = given.map((scene) => ({
+    ...scene,
+    follow: scene.follow.map((entry): FollowEntry => {
+      if (!entry.words?.some((w) => w.contrast)) return entry;
+      const part = scene.parts.find((p) => entry.line >= p.from && entry.line <= p.to);
+      const taughtBefore = (word: string) =>
+        scene.follow.some((f) => f.line < entry.line && (!part || f.line >= part.from) && (f.words ?? []).some((w) => w.word === word && !w.contrast));
+      const words = entry.words.filter((w) => !w.contrast || taughtBefore(w.word));
+      const { words: _words, ...rest } = entry;
+      void _words;
+      return words.length > 0 ? { ...rest, words } : rest;
+    }),
+  }));
+  const all =scenes.flatMap((scene, s) => runAsks(scene).map((ask) => ({ ...ask, s })));
   const kept = new Set<string>();
   const keyOf = (s: number, kind: RunAskKind, line: number, word?: string) => `${s}:${kind}:${line}:${word ?? ""}`;
   // The ways each line is asked, by kind: a line's last way is dropped last (`balance`).

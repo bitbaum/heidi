@@ -2022,7 +2022,7 @@ export const en: Dictionary = {
      */
     lessons: {
       "false-friend": "«{word}» looks like a German word you know — but it does not mean «{trap}», it means «{means}». These are the words people misunderstand without ever noticing.",
-      "word": "«{word}» means «{means}». Keep it with its sentence, not on its own: a word recognised in context is a word you will recognise in conversation.",
+      "word": "«{word}» means «{means}».",
       "word-close": "«{word}» is «{means}», almost as in German: only one sound or the ending differs. Listen for the German word behind it and you will understand words like this in conversation.",
       "word-rule": "«{word}» is «{means}» by a sound rule: {rule}, as in {example}. Know the rule and you understand many words at once.",
       "clock-half": "«halbi drüü» is «halb drei»: the half hour BEFORE the hour named, so 2:30 — not half past three, as «half three» would be in English. The hour often takes an -i: vieri, achti, zwölfi.",
@@ -2050,7 +2050,9 @@ export const en: Dictionary = {
       "modal-past": "With a modal verb the past has no «gekonnt»: «ha nöd chönne cho» is «konnte nicht kommen», and the modal stands BEFORE the other verb, the mirror of German. chönne = können, müesse = müssen, dörfe = dürfen, wele = wollen, lah = lassen.",
       "direction": "One small word carries the direction: ine (in), use (out), ufe (up), abe (down), ume (over), zrugg (back). Zurich German does not split hin- from her-: «ine» is both hinein and herein. Listen for WHICH WAY.",
       "name-role": "A first name takes an article, and the article shows the role: «d Anna», «de Peter» is who does something or whom it is done to; «de Anna», «em Peter» is TO WHOM something is given, said or shown. Listen for who does what to whom.",
-      "homograph": "«{word}» means «{means}» here. Careful: the same word can also mean «{trap}» — the sentence decides, not the word.",
+      "homograph": "«{word}» means «{means}» here. In other sentences the same word means «{trap}».",
+      "homograph-role": "«mir» with a plural verb is «wir» (we): «Mir händ …», «mir mached …», «mir gönd …». Where the sentence asks «to whom?», it is «mir» (me): «Mir isch chalt.»",
+      "homograph-modal": "«si» after «dörf», «mues», «chönd», «sött» or «wett» is the verb «sein» (to be): «Was dörf s si?». Where «si» is the person the sentence is about, it is «sie» (she, her): «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
     },
     matchHint: "Tap a word, then its meaning.",
     auxiliaryHint: "Choose the auxiliary for each verb, then check.",

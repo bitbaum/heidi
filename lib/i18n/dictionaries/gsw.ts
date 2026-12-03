@@ -2045,7 +2045,7 @@ export const gsw: Dictionary = {
      */
     lessons: {
       "false-friend": "«{word}» gseht us wie es dütsches Wort, wo du kännsch — aber es heisst nöd «{trap}», sondern «{means}». Genau settigi Wörter verstaht mer falsch, ohni s z merke.",
-      "word": "«{word}» heisst «{means}». Merk s Wort im Satz, nöd elei: es Wort, wo mer im Zämehang erkännt hät, erkännt mer au im Gspröch wider.",
+      "word": "«{word}» heisst «{means}».",
       "word-close": "«{word}» isch «{means}», fascht wie im Hochdütsche: nur en Luut oder d Ändig isch anders. Wänn du s hochdütsche Wort drhinder ghörsch, verstaasch du sone Wörter im Gspröch.",
       "word-rule": "«{word}» isch «{means}» nach ere Luutregle: {rule}, wie bi {example}. Wer d Regle kännt, verstaht vill Wörter uf eimal.",
       "clock-half": "«halbi drüü» isch halb drüü: di halb Stund VOR de gnannte Stund, also 2:30 — nöd halbi nach drüü wie im Änglische. D Stund überchunt oft es -i: vieri, achti, zwölfi.",
@@ -2073,7 +2073,9 @@ export const gsw: Dictionary = {
       "modal-past": "Mit eme Modalverb hät d Vergangeheit kei «gekonnt»: «ha nöd chönne cho» heisst «konnte nicht kommen», und s Modalverb staht VOR em andere Verb — umgchehrt als im Hochdüütsche. chönne = «können», müesse = «müssen», dörfe = «dürfen», wele = «wollen», lah = «lassen».",
       "direction": "Es chliises Wort treit d Richtig: ine (hinein), use (hinaus), ufe (hinauf), abe (hinunter), ume (hinüber), zrugg (zurück). Züridütsch unterscheidet nöd zwüsche hin- und her-: «ine» isch hinein und herein. Los druf, WOHÄRE s gaht.",
       "name-role": "En Vorname hät en Artikel, und de Artikel zeigt d Rolle: «d Anna», «de Peter» isch, wer öppis macht oder wän s trifft; «de Anna», «em Peter» isch, WÄM öppis ggä, gseit oder zeigt wird. Los druf, wer was mit wäm macht.",
-      "homograph": "«{word}» heisst da «{means}». Pass uf: s gliich Wort cha au «{trap}» heisse — de Satz entscheidet, nöd s Wort.",
+      "homograph": "«{word}» heisst da «{means}». I andere Sätz heisst s gliich Wort «{trap}».",
+      "homograph-role": "«mir» mit eme Verb i de Mehrzahl isch «wir»: «Mir händ …», «mir mached …», «mir gönd …». Fröget de Satz «wem?», isch es «mir»: «Mir isch chalt.»",
+      "homograph-modal": "«si» nach «dörf», «mues», «chönd», «sött» oder «wett» isch s Verb «sein»: «Was dörf s si?». Isch «si» d Person, um die s gaht, isch es «sie»: «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
     },
     matchHint: "Tipp es Wort aa, dänn si Bedütig.",
     auxiliaryHint: "Wähl für jedes Verb s Hilfsverb, dänn prüefe.",
