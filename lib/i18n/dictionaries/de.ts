@@ -817,6 +817,7 @@ export const de = {
       usageTotals: "Heidi zählt, wie oft eine Situation begonnen und beendet wird und wie oft eine Frage richtig oder falsch beantwortet wird, damit die Übungen besser werden. Gespeichert wird ein Tag, was gezählt wurde und eine Zahl. Kein Konto, keine Kennung, keine Adresse: Zwei Personen lassen sich darin nicht unterscheiden. Ebenso, wie viele Besuche von einer Seite zur nächsten kommen (Startseite geöffnet, Chat ausprobiert, Antwort erhalten, Pilot angefragt), als blosse Zahlen.",
       orgRequests: "Wer auf einer Seite für Organisationen einen Pilot anfragt, schickt Name, Organisation, E-Mail-Adresse und, wenn gewünscht, Rolle, ungefähre Anzahl Leute und eine Nachricht. Das wird auf unserem Server gespeichert und uns per E-Mail zugestellt, sonst niemandem.",
       lineReviews: "Wer Zürichdeutsch spricht, kann die Sätze der Situationen gegenlesen. Gespeichert wird pro Satz die Antwort (stimmt, stimmt nicht, nicht sicher), ein eigener Vorschlag, falls einer geschrieben wurde, die freiwillige Angabe, woher der Dialekt kommt, und eine zufällige Kennung aus dem Browser. Kein Konto, kein Name, keine Adresse. Kam jemand über einen Einladungslink, wird dessen Kürzel mitgespeichert, damit wir wissen, aus welcher Einladung eine Antwort stammt.",
+      lineRecordings: "Die Aufnahme, die jemand von einem Satz gemacht und gesendet hat: die Stimme, der Satz, die freiwillige Angabe, woher der Dialekt kommt, und die zufällige Kennung des Browsers. Kein Name, kein Konto. Lernende hören sie erst, nachdem ein Mensch bei Heidi sie angehört und freigegeben hat. Wer sie gesendet hat, nimmt sie auf derselben Seite wieder zurück; dann ist sie gelöscht.",
       progressSync: "Nur mit Konto, dann von Anfang an: Übungsstand, bereits gestellte Fragen, Fragenplan, deine Antworten pro Wort und Satz, Serie und Wochenziel, gemerkte Wörter, Situationen und Profil (wofür du lernst, dein Deutsch, die Schwierigkeit). Die Anmeldeseite sagt das, bevor etwas gesendet wird. Wer schon angemeldet war, bevor das die Voreinstellung wurde, wird einmal gefragt. «Nur auf diesem Gerät behalten» in deinem Bereich löscht die Kopie dieses Geräts; mit dem Konto wird alles gelöscht.",
       languageInterest: "E-Mail-Adresse, Sprache, auf Wunsch die Region, die Sprache der Seite und das Datum. Nur um zu sehen, welche Sprache wir als Nächstes bauen, und um dir einmal zu schreiben, wenn es sie gibt. Wird mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
       passInterest: "Die Adresse, die du hinterlassen hast, um zu erfahren, wann Pässe verkauft werden, und die Sprache der Seite. Wird einmal genutzt und mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
@@ -873,6 +874,7 @@ export const de = {
       usageTotals: "Anonyme Zählungen",
       orgRequests: "Pilot-Anfragen von Organisationen",
       lineReviews: "Gegengelesene Sätze",
+      lineRecordings: "Aufgenommene Sätze",
       reviewReader: "Deine Kennung fürs Gegenlesen und welche Sätze du schon beantwortet hast",
       dictation: "Diktieren",
       pictures: "Bilder",
@@ -3144,6 +3146,27 @@ export const de = {
     shareButton: "Link weiterschicken",
     shareText: "Sprichst du Zürichdeutsch? Hilf zehn Minuten mit: Lies Sätze gegen für Menschen, die den Dialekt lernen.",
     copied: "Link kopiert.",
+    /**
+     * Saying a line aloud for learners (`lib/domain/review/recordings.ts`).
+     * `consent` stands beside the send button and is what the reader agrees
+     * to: change it only together with what the product does with a recording.
+     */
+    record: {
+      offer: "Magst du den Satz einmal sagen? So hören Lernende eine echte Stimme aus Zürich.",
+      start: "Aufnehmen",
+      stop: "Fertig",
+      again: "Nochmal",
+      send: "Aufnahme senden",
+      consent: "Mit «Aufnahme senden» erlaubst du, dass Heidi sie Lernenden vorspielt. Gespeichert wird sie ohne Namen, und du kannst sie hier jederzeit zurücknehmen.",
+      sending: "Wird gesendet …",
+      kept: "Danke, angekommen. Wir hören jede Aufnahme an, bevor Lernende sie hören.",
+      takeBack: "Aufnahme zurücknehmen",
+      takenBack: "Zurückgenommen und gelöscht.",
+      failed: "Das ist nicht angekommen. Tipp nochmal.",
+      denied: "Das Mikrofon ist für diese Seite gesperrt. Erlaube es in den Einstellungen des Browsers.",
+      unsupported: "Dieser Browser kann hier nicht aufnehmen.",
+      short: "Das war zu kurz. Sag den ganzen Satz.",
+    },
   },
   situationRun: {
     brief: {

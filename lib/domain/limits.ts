@@ -393,6 +393,14 @@ export const usage = limit({ limit: 240, windowMs: 5 * 60_000 });
 export const lineReview = limit({ limit: 200, windowMs: 5 * 60_000 });
 
 /**
+ * A native speaker's recordings (`/api/review/recording`): one upload of a
+ * few seconds per line said, or one taken back. A scene is about twenty
+ * lines; sixty in five minutes is three scenes said without a pause, and
+ * each is at most 400 kB.
+ */
+export const lineRecording = limit({ limit: 60, windowMs: 5 * 60_000 });
+
+/**
  * A pilot asked for on a sector page: a person filling in a form. Five in an
  * hour is a team asking for several sectors; more is not a person.
  */

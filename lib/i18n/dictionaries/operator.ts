@@ -164,6 +164,18 @@ const de = {
       send: "Fertige Nachrichten zum Senden",
       sendNote: "Kopiere eine Nachricht und sende sie. Jede hat ihren eigenen Link: so siehst du oben, welche Nachricht Leute gebracht hat.",
     },
+    recordings: {
+      title: "Aufnahmen von Leuten von hier",
+      progress: (speakers: number, total: number, waiting: number) =>
+        `${speakers === 1 ? "1 Person hat" : `${speakers} Personen haben`} ${total === 1 ? "1 Satz" : `${total} Sätze`} aufgenommen. ${waiting === 0 ? "Keine wartet." : waiting === 1 ? "1 wartet auf dich." : `${waiting} warten auf dich.`}`,
+      how: "Hör jede Aufnahme an. Freigegeben wird, was der Satz ist, gut hörbar und von einer Stimme. Erst dann hören Lernende sie.",
+      none: "Noch hat niemand einen Satz aufgenommen. Wer einen Satz gegenliest und bestätigt, kann ihn auf derselben Seite auch sagen.",
+      failed: "Die Aufnahmen liessen sich gerade nicht lesen. Lade die Seite später noch einmal.",
+      moved: "Der Satz wurde seither geändert: Diese Aufnahme sagt die alte Fassung und erscheint nicht beim neuen Satz.",
+      approve: "Freigeben",
+      reject: "Ablehnen",
+      status: { new: "Wartet", approved: "Freigegeben", rejected: "Abgelehnt" },
+    },
     tests: {
       title: "Zwei Tests, die du selbst startest",
       cost: "Jeder Test stellt dem Chat echte Fragen. Das braucht einen Teil der Antworten, die Heidi pro Tag kostenlos geben kann: an einem Tag mit vielen Besuchen bleibt dann weniger für sie. Von selbst läuft kein Test.",
@@ -373,6 +385,18 @@ const en: Words = {
       direct: "Came without an invitation",
       send: "Messages ready to send",
       sendNote: "Copy a message and send it. Each has its own link: that is how you see above which message brought people.",
+    },
+    recordings: {
+      title: "Recordings from people from here",
+      progress: (speakers: number, total: number, waiting: number) =>
+        `${speakers === 1 ? "1 person has" : `${speakers} people have`} recorded ${total === 1 ? "1 line" : `${total} lines`}. ${waiting === 0 ? "None is waiting." : waiting === 1 ? "1 is waiting for you." : `${waiting} are waiting for you.`}`,
+      how: "Listen to each recording. Approve what is the line, clearly audible and one voice. Only then do learners hear it.",
+      none: "Nobody has recorded a line yet. Whoever checks a line and confirms it can also say it on the same page.",
+      failed: "The recordings could not be read just now. Load the page again later.",
+      moved: "The line has been changed since: this recording says the old wording and does not appear with the new line.",
+      approve: "Approve",
+      reject: "Decline",
+      status: { new: "Waiting", approved: "Approved", rejected: "Declined" },
     },
     tests: {
       title: "Two tests you start yourself",
