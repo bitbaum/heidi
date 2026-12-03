@@ -65,6 +65,8 @@ export function ReviewLines({
   const [originSent, setOriginSent] = useState<Sent | null>(null);
   /** The one line whose recorder is open: one microphone at a time. */
   const [recording, setRecording] = useState<number | null>(null);
+  /** Lines whose recording was taken back in this visit: said once, where the reader did it. */
+  const [takenBack, setTakenBack] = useState<readonly number[]>([]);
 
   const verdictOf = (line: number): Verdict | undefined => state?.verdicts[`${scene}:${line}`];
   const recorded = (line: number): boolean => state?.recorded?.includes(`${scene}:${line}`) ?? false;
@@ -183,9 +185,21 @@ export function ReviewLines({
                   tap is the favour asked; the voice is a second, optional one. */}
               {(verdict === "ok" || verdict === "other") &&
                 (recorded(line.index) && recording !== line.index ? (
-                  <TakeBack scene={scene} line={line.index} t={t.record} />
+                  <TakeBack scene={scene} line={line.index} t={t.record} onTaken={() => setTakenBack((lines) => [...lines, line.index])} />
                 ) : recording === line.index ? (
-                  <RecordLine scene={scene} line={line.index} t={t.record} onSent={() => setRecording(null)} />
+                  <RecordLine
+                    scene={scene}
+                    line={line.index}
+                    t={t.record}
+                    onSent={() => {
+                      setRecording(null);
+                      setTakenBack((lines) => lines.filter((index) => index !== line.index));
+                    }}
+                  />
+                ) : takenBack.includes(line.index) ? (
+                  <p className="mt-3 text-sm text-fg-muted" role="status" data-record-status="taken-back">
+                    {t.record.takenBack}
+                  </p>
                 ) : (
                   <button
                     type="button"

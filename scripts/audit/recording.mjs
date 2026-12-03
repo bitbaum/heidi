@@ -60,7 +60,8 @@ try {
   page.on("response", (response) => {
     const request = response.request();
     if (!response.url().endsWith("/api/review/recording")) return;
-    if (request.method() === "POST") uploads.push({ status: response.status(), bytes: request.postDataBuffer()?.length ?? 0 });
+    // The declared length: Playwright does not hand back the body of a form that carries a file.
+    if (request.method() === "POST") uploads.push({ status: response.status(), bytes: Number(request.headers()["content-length"] ?? 0) });
     if (request.method() === "DELETE") deletes.push({ status: response.status() });
   });
 
@@ -93,7 +94,14 @@ try {
   check((uploads[0]?.bytes ?? 0) > 2000, `the upload carried audio (${uploads[0]?.bytes ?? 0} bytes)`);
 
   await page.reload({ waitUntil: "domcontentloaded" });
-  check((await page.locator("[data-review-line]").first().locator('[data-record="take-back"]').count()) === 1, "after a reload the line still offers to take the recording back");
+  // Read from the browser's own store, so it is there once the page is interactive, not in the first HTML.
+  const kept = await page
+    .locator("[data-review-line]")
+    .first()
+    .locator('[data-record="take-back"]')
+    .waitFor({ timeout: 20_000 })
+    .then(() => true, () => false);
+  check(kept, "after a reload the line still offers to take the recording back");
 
   await page.locator("[data-review-line]").first().locator('[data-record="take-back"]').click();
   await page.locator('[data-record-status="taken-back"]').waitFor({ timeout: 15_000 });

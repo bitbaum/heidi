@@ -118,8 +118,8 @@ export function RecordLine({ scene, line, t, onSent }: { scene: string; line: nu
 }
 
 /** A line already sent from this browser: the way to take it back. */
-export function TakeBack({ scene, line, t }: { scene: string; line: number; t: T }) {
-  const [state, setState] = useState<"idle" | "sending" | "failed" | "done">("idle");
+export function TakeBack({ scene, line, t, onTaken }: { scene: string; line: number; t: T; onTaken?: () => void }) {
+  const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
 
   async function takeBack() {
     setState("sending");
@@ -130,14 +130,15 @@ export function TakeBack({ scene, line, t }: { scene: string; line: number; t: T
         body: JSON.stringify({ reader: readerState().id, scene, line }),
       });
       if (!response.ok) throw new Error(String(response.status));
+      // The line stops being "recorded" for this browser, so this component
+      // goes away with it: the parent says that it is deleted (`onTaken`).
       noteRecorded(scene, line, false);
-      setState("done");
+      onTaken?.();
     } catch {
       setState("failed");
     }
   }
 
-  if (state === "done") return <p className="mt-3 text-sm text-fg-muted" role="status" data-record-status="taken-back">{t.takenBack}</p>;
   return (
     <p className="mt-3 text-sm text-fg-muted">
       {t.kept}{" "}
