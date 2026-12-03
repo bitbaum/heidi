@@ -9,6 +9,7 @@ const PATHS: Record<string, string> = {
   home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
   chat: "M4 5h16v11H9l-5 4z",
   situations: "M5 6h14v12H5zM5 10h14M9 6V4m6 2V4",
+  culture: "M4 5h10v7H8l-4 3zM10 14v2h6l4 3V9h-4",
   reading: "M4 6c3-1.5 5-1.5 8 0v13c-3-1.5-5-1.5-8 0zM12 6c3-1.5 5-1.5 8 0v13c-3-1.5-5-1.5-8 0z",
   grammar: "M5 5h10a4 4 0 0 1 0 8H5zM5 13h11a4 4 0 0 1 0 8H5z",
   dialect: "M12 3a6 6 0 0 1 6 6c0 5-6 11-6 11S6 14 6 9a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",

@@ -253,6 +253,13 @@
       "when": 1796302347256,
       "tag": "0035_pay_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796310422557,
+      "tag": "0036_line_recordings",
+      "breakpoints": true
     }
   ]
 }

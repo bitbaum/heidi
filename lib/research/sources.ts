@@ -159,6 +159,48 @@ export const SOURCES = {
     url: "https://www.idiotikon.ch/",
   },
   /**
+   * HOW PEOPLE PUT THINGS, as opposed to which form they use.
+   *
+   * A fourth kind of claim: what a polite question is taken to mean, how an
+   * order is worded. `lib/situations/conventions.ts` cites these and nothing
+   * else may be said there. One measured study and two press pieces, each
+   * opened and read on 2026-12-03 for the sentence it carries: the study is
+   * about REQUESTS (not refusals), the swissinfo piece quotes the leader of a
+   * course for German employees, and the SonntagsZeitung piece reports a
+   * Zurich dissertation and quotes the canton's own integration poster. The
+   * last is linked as the copy the University of Zurich's German department
+   * keeps in its press archive.
+   */
+  "ackermann-2021": {
+    authors: "Ackermann, T.",
+    year: 2021,
+    title: "«Bitte könnte ich vielleicht?» Eine kontrastive Untersuchung zu Aufforderungen in Deutschland und in der deutschsprachigen Schweiz",
+    venue: "Zeitschrift für Dialektologie und Linguistik 88(3), 265–301",
+    url: "https://doi.org/10.25162/zdl-2021-0012",
+  },
+  "kuenzle-2011": {
+    kind: "reference",
+    authors: "Künzle, A.",
+    year: 2011,
+    title: "Schweizer und Deutsche: Tonfall und Wortwahl",
+    venue: "SWI swissinfo.ch, 6 October 2011; a report on a course for German employees of a Bernese utility",
+    venueIn: {
+      de: "SWI swissinfo.ch, 6. Oktober 2011; Bericht über einen Kurs für deutsche Angestellte eines Berner Energieunternehmens",
+    },
+    url: "https://www.swissinfo.ch/ger/demografie/schweizer-und-deutsche-tonfall-und-wortwahl/31267638",
+  },
+  "benini-2023": {
+    kind: "reference",
+    authors: "Benini, S.",
+    year: 2023,
+    title: "Wer ist unhöflicher, Schweizer oder Deutsche?",
+    venue: "SonntagsZeitung, 8 July 2023; on Kerstin Maire's Zurich dissertation comparing complaints and demands in German-speaking Switzerland and Germany",
+    venueIn: {
+      de: "SonntagsZeitung, 8. Juli 2023; über Kerstin Maires Zürcher Dissertation zu Forderungen und Beschwerden in der Deutschschweiz und in Deutschland",
+    },
+    url: "https://www.ds.uzh.ch/apps/_files/uploads/presse/867.pdf",
+  },
+  /**
    * THE REGIONAL LITERATURE, one or more works per dialect area: the grammars
    * and dictionaries of the series «Grammatiken und Wörterbücher des
    * Schweizerdeutschen», the regional dictionaries outside it, and the

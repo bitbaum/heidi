@@ -14,6 +14,7 @@ import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
 import { ASK_TEXT, ContinueButton, HoldControl, OptionMark, PROMPT_TEXT, ignoreKey, optionClass, useMoveOn } from "../../exercises/chrome";
 import { useExerciseWords } from "../../exercises/words";
 import { Meaning } from "../../shared/meaning";
+import { conventionText } from "./convention";
 
 type T = Dictionary["situationRun"];
 
@@ -81,6 +82,9 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const sameLine = (x: string, y: string) => x.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase() === y.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase();
   // …and after «which one», the German was the question itself.
   const repeatsClaim = which !== null || (verify !== null && verify.correct === true && sameLine(verify.meaning, step.reveal.german));
+  // What the line does beyond its words, once it has been answered: a
+  // sentence about what is usually meant would otherwise answer the question.
+  const habit = conventionText(t, step.reveal.convention);
   /**
    * CLOSE IS NOT WRONG. A look-alike that differs from the line only by a
    * form said elsewhere in Switzerland («goht» for «gaht») is Swiss German
@@ -158,7 +162,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           (seen on a phone, 2026-11-28) said the same line twice and taught
           nothing. It is shown when it adds something: after a false claim, a
           choice, or a line that was only read. */}
-      {answered && !(repeatsClaim && !step.reveal.listen) && (
+      {answered && !(repeatsClaim && !step.reveal.listen && !habit) && (
         <div className="oc-verdict mt-7 border-t border-border-subtle pt-5">
           {!repeatsClaim && (
             <>
@@ -172,6 +176,12 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
             <p className="mb-0 mt-3 text-base leading-relaxed text-fg-secondary">
               {fill(t.follow.listen, { word: step.reveal.listen.word, means: step.reveal.listen.means })}
             </p>
+          )}
+          {habit && (
+            <div data-run-convention className="mt-5">
+              <p className="kicker mb-0">{t.follow.convention}</p>
+              <p className="mb-0 mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{habit}</p>
+            </div>
           )}
           {/* What carries to the next sentence (the standard's fourth rule,
               `lib/domain/questions/standard.ts`): the word's rule in one

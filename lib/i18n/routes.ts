@@ -28,6 +28,7 @@ export type RouteKey =
   | "vocabulary"
   | "languages"
   | "situations"
+  | "culture"
   | "reading"
   | "grammar"
   | "method"
@@ -162,6 +163,12 @@ export const ROUTES: readonly Route[] = [
   // a real search by a real person with a shift tomorrow, and it currently has
   // no good answer anywhere.
   { key: "situations", segment: "situations", group: "learn", indexed: true, priority: 0.75 },
+  // Right after the situations, because it is made of them: what a line means
+  // beyond its words, the scenes where that is the whole difficulty, and the
+  // words that give a place away (`/culture`, `lib/config/culture.ts`).
+  // Indexed: «Schweizer Höflichkeit» and «was meinen Schweizer mit» are real
+  // searches, mostly answered by lists nobody sourced.
+  { key: "culture", segment: "culture", group: "learn", indexed: true, priority: 0.7 },
   // Beside the situations, because it is the same lines read rather than
   // heard, and then prose by people who write the dialect. Indexed: «Zürich-
   // deutsch lesen» has no good answer, since most of what is online mixes
