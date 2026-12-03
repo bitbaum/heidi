@@ -42,6 +42,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
+      tag: "fix",
+      title: "Anmelden über fragheidi.ch",
+      summary:
+        "Wer Heidi über fragheidi.ch öffnete, konnte sich nicht anmelden: Es stand nur «Das hat nicht geklappt», und nach zehn Versuchen war die Anmeldung für eine Viertelstunde gesperrt.",
+      items: [
+        "Die Anmeldung gehörte noch zur alten Adresse heidi.orangecat.ch. Seiten auf fragheidi.ch führen jetzt dorthin weiter, bis der Umzug fertig ist; danach läuft es umgekehrt.",
+        "«Weiter mit OrangeCat» kommt damit wieder dort an, wo man angefangen hat.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "feature",
       title: "Heidi Max neben Heidi Plus",
       summary:
@@ -1198,6 +1209,17 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "fix",
+      title: "Signing in from fragheidi.ch",
+      summary:
+        "Anyone who opened Heidi on fragheidi.ch could not sign in: the page only said it had not worked, and after ten tries sign-in was locked for a quarter of an hour.",
+      items: [
+        "Sign-in still belonged to the old address, heidi.orangecat.ch. Pages on fragheidi.ch now forward there until the move is finished; after that it runs the other way.",
+        "«Continue with OrangeCat» now comes back to where you started.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "feature",

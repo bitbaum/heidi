@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { CONTACT_EMAIL, OPERATOR_ORG, SITE_HOST, SITE_ORIGINS, SITE_URL, resolveSiteUrl, trustedSiteOrigins } from "./site.ts";
+import { CONTACT_EMAIL, OPERATOR_ORG, SITE_HOST, SITE_ORIGINS, SITE_URL, mainAddressFor, resolveSiteUrl, trustedSiteOrigins } from "./site.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
@@ -127,5 +127,34 @@ describe("the site's own identity", () => {
       assert.ok(t.operator.includes(OPERATOR_ORG), `${locale}: the operator line does not name ${OPERATOR_ORG}`);
       assert.ok(t.statusNote.includes(OPERATOR_ORG), `${locale}: the legal form does not say whose project this is`);
     }
+  });
+});
+
+describe("one host serves pages", () => {
+  const OLD = "https://heidi.orangecat.ch";
+  const NEW = "https://fragheidi.ch";
+
+  test("a page on the other known host goes to the same page on the main one", () => {
+    assert.equal(
+      mainAddressFor("fragheidi.ch", "/de/sign-in?next=%2Fde%2Fportal", OLD),
+      "https://heidi.orangecat.ch/de/sign-in?next=%2Fde%2Fportal",
+    );
+  });
+
+  test("the direction turns when the site address moves", () => {
+    assert.equal(mainAddressFor("heidi.orangecat.ch", "/de", NEW), "https://fragheidi.ch/de");
+    assert.equal(mainAddressFor("fragheidi.ch", "/de", NEW), null);
+  });
+
+  test("the main host, an unknown host and no host stay where they are", () => {
+    assert.equal(mainAddressFor("heidi.orangecat.ch", "/de", OLD), null);
+    assert.equal(mainAddressFor("HEIDI.orangecat.ch", "/de", OLD), null);
+    assert.equal(mainAddressFor("localhost:3000", "/de", OLD), null);
+    assert.equal(mainAddressFor("evil.example", "/de", OLD), null);
+    assert.equal(mainAddressFor(null, "/de", OLD), null);
+  });
+
+  test("a path cannot name another host", () => {
+    assert.equal(mainAddressFor("fragheidi.ch", "//evil.example/x", OLD), "https://heidi.orangecat.ch/evil.example/x");
   });
 });
