@@ -214,6 +214,19 @@ export function syncStance(setting: SyncSetting | null): SyncStance {
   return setting.informed ? "pending" : "off";
 }
 
+/**
+ * Whether a SIGNED-IN browser with this record keeps progress and profile with
+ * the account. The default is yes: only a stored `{ on: false }` that is not
+ * the sign-in marker (`informed`) is the learner's own «device only», and it
+ * is never overridden. Signed out nothing is sent, whatever the record says.
+ *
+ * `ask` (no record at all) counts as saved: `SyncRunner` writes the record
+ * (with `by: "default"`, only where none exists) the moment a session is seen.
+ */
+export function keepsWithAccount(setting: SyncSetting | null, signedIn: boolean): boolean {
+  return signedIn && syncStance(setting) !== "off";
+}
+
 export function isDeviceId(value: unknown): value is string {
   return typeof value === "string" && DEVICE.test(value);
 }
