@@ -32,9 +32,12 @@ import { profileStore } from "../profile/profile-store";
  */
 export const bridgeLevelStore = createCourseStore("bridge", decodeBridgeLevel);
 
-/** One loaded set at a time: the interface language changes by navigation, rarely. */
-let loaded: { locale: string; glossary: Glossary } | null = null;
-let loading: string | null = null;
+/**
+ * The sets fetched so far, by language. More than one may be in use at once:
+ * the language meanings are shown in, and a side language (`use-side.ts`).
+ */
+const loaded = new Map<string, Glossary>();
+const loading = new Set<string>();
 const listeners = new Set<() => void>();
 
 function subscribe(onChange: () => void): () => void {
@@ -43,19 +46,33 @@ function subscribe(onChange: () => void): () => void {
 }
 
 function ensureGlossary(locale: string): void {
-  if (loaded?.locale === locale || loading === locale) return;
-  loading = locale;
+  if (loaded.has(locale) || loading.has(locale)) return;
+  loading.add(locale);
   void loadGlosses(ACTIVE_COURSE.id, locale)
     .then((set) => {
-      if (loading !== locale) return;
-      loaded = set ? { locale, glossary: glossaryOf(set) } : null;
+      if (set) loaded.set(locale, glossaryOf(set));
     })
     // Offline or a failed chunk: meanings stay in the bridge language.
     .catch(() => undefined)
     .finally(() => {
-      if (loading === locale) loading = null;
+      loading.delete(locale);
       for (const l of listeners) l();
     });
+}
+
+/**
+ * One language's glosses, fetched when asked for and not before. Null while
+ * they load, where the course has none, and for `null` (nothing wanted).
+ */
+export function useGlossary(locale: string | null): Glossary | null {
+  useEffect(() => {
+    if (locale) ensureGlossary(locale);
+  }, [locale]);
+  return useSyncExternalStore(
+    subscribe,
+    () => (locale ? (loaded.get(locale) ?? null) : null),
+    NOTHING,
+  );
 }
 
 const NOTHING = () => null;
@@ -105,15 +122,7 @@ export function useMeaning(): {
   const { level } = useBridgeLevel();
   const wanted = language !== null && level !== DEFAULT_BRIDGE_LEVEL;
 
-  useEffect(() => {
-    if (wanted) ensureGlossary(locale);
-  }, [wanted, locale]);
-
-  const glossary = useSyncExternalStore(
-    subscribe,
-    () => (wanted && loaded?.locale === locale ? loaded.glossary : null),
-    NOTHING,
-  );
+  const glossary = useGlossary(wanted ? locale : null);
   const show = useCallback((bridge: string) => shownMeaning(meaningOf(bridge, glossary), level), [glossary, level]);
   const text = useCallback((bridge: string) => meaningText(meaningOf(bridge, glossary), level), [glossary, level]);
   return { show, text, locale };

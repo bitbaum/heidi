@@ -1484,6 +1484,7 @@ export const it: Dictionary = {
     guessableTitle: "Queste le capisci comunque",
     guessableNote: "Suonano quasi come in tedesco standard, oppure una regola di suono come k → ch ti porta alla parola. C'è poco da imparare.",
     guessableShort: "Indovinabile dal tedesco.",
+    sideLine: "Strada facendo, in {language}: «{word}»",
     known: {
       like: "Come «{word}» ({language}).",
       unlike: "Attenzione: «{word}» ({language}) significa un’altra cosa.",
@@ -1660,6 +1661,7 @@ export const it: Dictionary = {
       reason: "Per cosa",
       bridge: "Il tuo tedesco",
       explain: "Significati in",
+      side: "Strada facendo",
       chat: "Nella chat",
       known: "Altre lingue",
       rhythm: "Ritmo",
@@ -1669,6 +1671,11 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+    },
+    side: {
+      question: "Vuoi imparare un’altra lingua strada facendo?",
+      help: "Heidi lo chiede per adattare il tuo apprendimento. Se scegli una lingua, Heidi ti mostra la sua parola come riga in più dopo una risposta, ma solo per le parole che ricordi già. Prima, una seconda parola nuova distrarrebbe soltanto.",
+      none: "Nessuna",
     },
     chat: {
       question: "Heidi deve conoscere il tuo profilo nella chat?",

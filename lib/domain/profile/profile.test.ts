@@ -167,6 +167,7 @@ describe("the profile is a view over the stores that already hold each answer", 
       bridge: null,
       ownLanguage: "ru",
       explain: null,
+      side: null,
       chat: false,
       startAt: null,
       followed: [],
@@ -330,4 +331,13 @@ test("the chat is told about the profile only after a stored yes", async () => {
   assert.deepEqual(withChat({ at }, true, new Date(at)), { chat: true, at });
   assert.deepEqual(withChat({ at, chat: true }, false, new Date(at)), { at }, "off is the same record as never asked");
   assert.equal(typeof profileOf, "function");
+});
+
+test("the side language: a well-formed tag, and null is none", async () => {
+  const { withSide } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at, side: "fr" }))?.side, "fr");
+  assert.equal(decodeProfile(JSON.stringify({ at, side: 7 }))?.side, undefined);
+  assert.deepEqual(withSide({ at }, "it", new Date(at)), { side: "it", at });
+  assert.deepEqual(withSide({ at, side: "it" }, null, new Date(at)), { at });
 });

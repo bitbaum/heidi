@@ -10,7 +10,7 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withChat, withExplain, withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { withChat, withExplain, withKnown, withReasons, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -141,6 +141,35 @@ export function ProfileQuestion({
               {t.explain.auto}
             </button>
             {kit.glossLanguages.map((language) => (
+              <button
+                key={language}
+                type="button"
+                lang={language}
+                aria-pressed={chosen === language}
+                onClick={() => choose(language)}
+                className="choice flex min-h-12 w-full min-w-0 items-center justify-center px-2 text-center text-base"
+              >
+                {languageName(language)}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    case "side": {
+      const chosen = profile.side && kit.sideLanguages.includes(profile.side) ? profile.side : null;
+      const choose = (language: string | null) => {
+        profileStore.write(withSide(profileStore.read(), language));
+        onAnswered?.();
+      };
+      return (
+        <div>
+          {head(t.side.question, t.side.help)}
+          <div role="group" aria-label={t.side.question} className="mt-5 grid grid-cols-2 gap-2">
+            <button type="button" aria-pressed={chosen === null} onClick={() => choose(null)} className="choice col-span-2 flex min-h-12 w-full items-center justify-center px-2 text-center text-base">
+              {t.side.none}
+            </button>
+            {kit.sideLanguages.map((language) => (
               <button
                 key={language}
                 type="button"

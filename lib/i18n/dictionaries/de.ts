@@ -1592,6 +1592,7 @@ export const de = {
     guessableTitle: "Diese verstehst du auch so",
     guessableNote: "Sie klingen fast wie auf Hochdeutsch, oder eine Lautregel wie k → ch führt dich hin. Lernen musst du diese kaum.",
     guessableShort: "Vom Deutschen her zu erraten.",
+    sideLine: "Nebenbei auf {language}: «{word}»",
     known: {
       like: "Wie «{word}» ({language}).",
       unlike: "Achtung: «{word}» ({language}) bedeutet etwas anderes.",
@@ -1793,6 +1794,7 @@ export const de = {
       reason: "Wofür",
       bridge: "Dein Deutsch",
       explain: "Bedeutungen auf",
+      side: "Nebenbei",
       chat: "Im Chat",
       known: "Weitere Sprachen",
       rhythm: "Rhythmus",
@@ -1802,6 +1804,11 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    side: {
+      question: "Möchtest du nebenbei eine weitere Sprache mitnehmen?",
+      help: "Das fragt Heidi, um dein Lernen auf dich zuzuschneiden. Wählst du eine Sprache, zeigt Heidi dir nach einer Antwort ihr Wort als zusätzliche Zeile, aber erst bei Wörtern, die bei dir schon sitzen. Vorher würde ein zweites neues Wort nur ablenken.",
+      none: "Keine",
     },
     chat: {
       question: "Soll Heidi im Chat dein Profil kennen?",

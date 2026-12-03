@@ -1504,6 +1504,7 @@ export const gsw: Dictionary = {
     guessableTitle: "Die verstaasch du au eso",
     guessableNote: "Si tönd fascht wie uf Hochdüütsch, oder e Lutregel wie k → ch füert dich häre. Lerne muesch du die chuum.",
     guessableShort: "Vom Düütsche här z errate.",
+    sideLine: "Näbebii uf {language}: «{word}»",
     known: {
       like: "Wie «{word}» ({language}).",
       unlike: "Achtung: «{word}» ({language}) heisst öppis anders.",
@@ -1680,6 +1681,7 @@ export const gsw: Dictionary = {
       reason: "Für was",
       bridge: "Dis Dütsch",
       explain: "Bedüütige uf",
+      side: "Näbebii",
       chat: "Im Chat",
       known: "Wiiteri Sprache",
       rhythm: "Rhythmus",
@@ -1689,6 +1691,11 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    side: {
+      question: "Wotsch du näbebii no e Sprach mitneh?",
+      help: "Das fröögt d Heidi, zum dis Lerne uf dich zuezschniide. Wählsch e Sprach, zeigt d Heidi dir nach ere Antwort ihres Wort als zuesätzlichi Ziile, aber erscht bi Wörter, wo bi dir scho sitzed. Vorher würd es zweits nöis Wort nur ablänke.",
+      none: "Keini",
     },
     chat: {
       question: "Söll d Heidi im Chat dis Profil känne?",

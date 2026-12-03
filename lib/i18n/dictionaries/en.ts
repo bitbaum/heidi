@@ -1479,6 +1479,7 @@ export const en: Dictionary = {
     guessableTitle: "You understand these anyway",
     guessableNote: "They sound almost like Standard German, or a sound rule like k → ch gets you there. There is little to learn.",
     guessableShort: "Guessable from German.",
+    sideLine: "Along the way, in {language}: «{word}»",
     known: {
       like: "Like «{word}» ({language}).",
       unlike: "Careful: «{word}» ({language}) means something else.",
@@ -1655,6 +1656,7 @@ export const en: Dictionary = {
       reason: "What for",
       bridge: "Your German",
       explain: "Meanings in",
+      side: "Along the way",
       chat: "In the chat",
       known: "Other languages",
       rhythm: "Rhythm",
@@ -1664,6 +1666,11 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    side: {
+      question: "Would you like to pick up another language along the way?",
+      help: "Heidi asks this to tailor your learning. If you choose a language, Heidi shows you its word as an extra line after an answer, but only for words that already hold with you. Before that, a second new word would only distract.",
+      none: "None",
     },
     chat: {
       question: "Should Heidi know your profile in the chat?",

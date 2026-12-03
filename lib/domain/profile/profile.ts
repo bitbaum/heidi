@@ -24,6 +24,7 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  *            course: as many as apply, because a nurse is also a parent
  *   interests what they would listen to anyway (`lib/listening/interests.ts`),
  *            which decides the listening sources they are shown first
+ *   side     one more language picked up along the way
  *   chat     whether the chat is told the reasons, situations and German
  *            level with a message (off until switched on)
  *   explain  the language meanings are shown in, when not the page's own
@@ -67,6 +68,12 @@ export type ProfileRecord = {
    */
   explain?: string;
   /**
+   * One more language picked up along the way: its word is shown as an extra
+   * line on a word that already holds (`lib/domain/meaning/side.ts`). Absent:
+   * none.
+   */
+  side?: string;
+  /**
    * Whether a few lines of this profile go with a chat message
    * (`lib/domain/chat/learner.ts`). Absent or false: nothing is sent.
    */
@@ -101,7 +108,7 @@ export type ProfileRecord = {
  */
 export const STEP_ORDER = ["reason", "situations", "bridge", "warmup"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["known", "explain", "chat", "rhythm", "reminders", "interests", "difficulty", "language"] as const;
+export const EXTRA_STEPS = ["known", "explain", "side", "chat", "rhythm", "reminders", "interests", "difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -119,7 +126,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, chat, setup, step, offered, review, asked, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, chat, setup, step, offered, review, asked, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
@@ -127,6 +134,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),
     ...(decodeKnown(known) ? { known: decodeKnown(known) } : {}),
     ...(typeof explain === "string" && TAG.test(explain) ? { explain } : {}),
+    ...(typeof side === "string" && TAG.test(side) ? { side } : {}),
     ...(chat === true ? { chat: true } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
@@ -179,6 +187,14 @@ export function withExplain(record: ProfileRecord | null, language: string | nul
   const next: ProfileRecord = { ...record, at: stamp(now) };
   if (language && TAG.test(language)) next.explain = language;
   else delete next.explain;
+  return next;
+}
+
+/** The side language; null for none. */
+export function withSide(record: ProfileRecord | null, language: string | null, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  if (language && TAG.test(language)) next.side = language;
+  else delete next.side;
   return next;
 }
 
@@ -308,6 +324,8 @@ export type Profile = {
   ownLanguage: string;
   /** The language they chose to have meanings in; null while it follows the page. */
   explain: string | null;
+  /** The language they pick up along the way; null for none. */
+  side: string | null;
   /** Whether a few lines of the profile go with a chat message. Off until they say so. */
   chat: boolean;
   /** Where the warm-up says starting pays off, as a scene; null before a warm-up or when nothing was missed. */
@@ -347,6 +365,7 @@ export function profileOf(s: ProfileSources): Profile {
     bridge: s.bridge,
     ownLanguage: s.locale,
     explain: s.record?.explain ?? null,
+    side: s.record?.side ?? null,
     chat: s.record?.chat === true,
     startAt: p?.startAt ?? null,
     followed: p?.followed ?? [],

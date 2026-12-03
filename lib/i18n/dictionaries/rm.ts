@@ -1500,6 +1500,7 @@ export const rm: Dictionary = {
     guessableTitle: "Quels chapeschas ti er uschia",
     guessableNote: "Els tunan bunamain sco en tudestg standard, u ina regla da tuns sco k → ch ta maina tar il pled. I dat pauc d'emprender.",
     guessableShort: "Engiavinabel dal tudestg.",
+    sideLine: "Sper via, en {language}: «{word}»",
     known: {
       like: "Sco «{word}» ({language}).",
       unlike: "Attenziun: «{word}» ({language}) vul dir insatge auter.",
@@ -1676,6 +1677,7 @@ export const rm: Dictionary = {
       reason: "Per tge",
       bridge: "Tes tudestg",
       explain: "Significaziuns en",
+      side: "Sper via",
       chat: "En il chat",
       known: "Autras linguas",
       rhythm: "Ritmus",
@@ -1685,6 +1687,11 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    side: {
+      question: "Vuls ti emprender sper via anc ina lingua?",
+      help: "Heidi dumonda quai per adattar tes emprender. Sche ti tschernas ina lingua, ta mussa Heidi suenter ina resposta ses pled sco lingia supplementara, ma pir tar pleds che ti sas gia. Avant distrajess in segund pled nov mo.",
+      none: "Nagina",
     },
     chat: {
       question: "Duai Heidi enconuscher tes profil en il chat?",
