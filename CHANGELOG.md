@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-03
 
+- «Heidis Rückblick» (`lib/domain/coach/review.ts`, `/api/coach`, the panel on the personal page): a review of the learner's own practice record, started by the learner only and at most once in seven days. Facts are counted by plain code from the learner model; proposals are a closed list (a grammar topic by itself, a situation again, the due reviews, one step easier or harder); one model call on free models or the learner's own key returns two or three sentences and an order, and cannot add to the list. Counted per week for an account (`usage_meter`, kind `coach-reviews`). Without a model the same proposals show with a dictionary sentence.
 - Profile: reasons are a set (`reasons`, a stored single `reason` is read as a list of one), and the setup is four questions at most instead of seven: reasons, their situations, German level, warm-up. The situations question shows the scenes serving the reasons given and folds the rest under «Weitere Situationen»; giving or dropping a reason moves exactly its scenes (`situationsAfter`). Weekly goal, reminders and interests are rows of the profile, not screens. The summary's rows open their question in place (`EditableProfileRows`, shared with the card).
 
 ## 2026-12-02

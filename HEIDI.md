@@ -2118,7 +2118,20 @@ material: the reasons, the situations that follow from them (the scenes
 serving those reasons, every other one folded away), the German level and the
 warm-up. Weekly goal, reminders and interests are rows of the profile,
 answered where they stand; every row opens its question in place, on the
-setup's last page as on the personal page. The personal page answers «Was mache
+setup's last page as on the personal page.
+
+**Built: «Heidis Rückblick», a review the learner asks for.** On the personal
+page a learner can have Heidi look at their practice record. It runs only on
+that button, at most once in seven days, never by itself: no timer, no page
+load, no end of a sitting starts it. The facts are counted by plain code from
+the learner model (`lib/domain/coach/review.ts`): the grammar topics and
+situations missed most, what is due, how hard the questions have been. What
+can be proposed is a closed list built from those facts; a model is handed
+counts and names, never a sentence the learner wrote or was asked, and returns
+two or three sentences and an order (`/api/coach`, free models or the
+learner's own key only). Without a model the same proposals show with a
+sentence from the dictionaries. Every proposal is one tap: a sitting on that
+topic or situation, the due reviews, or the difficulty setting. The personal page answers «Was mache
 ich heute?», «Wo stehe ich?» (counts of the material: situations, words,
 grammar topics, lessons, takes; never a figure about the person, §8) and
 «Nutze ich Heidi gut?»: the last four weeks against the learner's OWN goal and

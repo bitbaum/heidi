@@ -1,0 +1,117 @@
+import { complete } from "@bitbaum/ai-kit";
+import { auth, authEnabled } from "../../../lib/auth/index.ts";
+import { run } from "../../../lib/db/run.ts";
+import { getDictionary } from "../../../lib/i18n/index.ts";
+import { DEFAULT_LOCALE, EXPLANATION_LANGUAGE, isLocale, type Locale } from "../../../lib/i18n/locales.ts";
+import { checkExplanation, extractJson } from "../../../lib/domain/chat/parse.ts";
+import { cleanSay, ordered, proposalsFor, readFacts, reviewable, reviewPeriod, reviewPrompt } from "../../../lib/domain/coach/review.ts";
+import { reportServerError } from "../../../lib/domain/errors/report.ts";
+import { allow, coachReview, tooMany } from "../../../lib/domain/limits.ts";
+import { redact } from "../../../lib/domain/model/byok.ts";
+import { llmHealth, modelChain } from "../../../lib/domain/model/chain.ts";
+import { take } from "../../../lib/domain/usage-meter.ts";
+import { KIND_META } from "../../../lib/domain/practice/kinds/meta.ts";
+import { SCENES } from "../../../lib/situations/display.ts";
+import { VARIETY } from "../../../lib/variety/active.ts";
+import { DISPLAY } from "../../../lib/variety/display.ts";
+
+export const dynamic = "force-dynamic";
+
+/** Short work: two sentences and a list of ids. */
+const TIMEOUT_MS = 20_000;
+
+const TOPICS = new Set(DISPLAY.grammar.map((t) => t.id));
+const SCENE_IDS = new Set(SCENES.map((s) => s.id));
+const SKILLS = new Set<string>(Object.values(KIND_META).map((m) => m.skill));
+
+/**
+ * POST — the reading of a «Rückblick» a learner asked for
+ * (`lib/domain/coach/review.ts`): `{ say, order }`, or `{ say: null }` when no
+ * model wrote one. The page shows the same proposals either way.
+ *
+ * NOTHING HERE STARTS BY ITSELF. This route is called from one button, and it
+ * is the only place the review spends a model call: one, with a prompt of
+ * counts and names.
+ *
+ * ONCE A WEEK. An account is counted in Postgres per week (`usage_meter`,
+ * kind `coach-reviews`), so a second device or a cleared browser does not buy
+ * a second review. Without an account the learner's own record holds the
+ * date, and this route allows a caller two a day at most.
+ *
+ * FREE MODELS ONLY, or the learner's own key. A paid fallback is never tried:
+ * a review is not worth a charge nobody approved.
+ *
+ * FAILING IS FINE. Every path that cannot produce a reading answers 200 with
+ * `say: null`, and says why in `why`, so the page falls back to its own
+ * sentence without an error to handle.
+ */
+export async function POST(request: Request) {
+  const actorId = authEnabled ? ((await auth().catch(() => null))?.actorId ?? null) : null;
+  const allowed = await allow(coachReview, request, "coach", actorId);
+  if (!allowed.allowed) return tooMany(allowed);
+
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const locale: Locale = typeof body?.locale === "string" && isLocale(body.locale) ? body.locale : DEFAULT_LOCALE;
+  const facts = readFacts(body?.facts, { topic: (id) => TOPICS.has(id), scene: (id) => SCENE_IDS.has(id), skill: (id) => SKILLS.has(id) });
+  if (!facts) return Response.json({ error: "These are not the facts of a review." }, { status: 400 });
+
+  const proposals = proposalsFor(facts);
+  const none = (why: string) => Response.json({ say: null, order: [], why });
+  if (!reviewable(facts) || proposals.length === 0) return none("nothing-to-read");
+
+  if (actorId) {
+    try {
+      const counted = await take(run, actorId, "coach-reviews", reviewPeriod(), 1, 1);
+      if (!counted.ok) return none("weekly");
+    } catch (error) {
+      // A model call is never made on a count nobody could write.
+      console.error("[heidi/coach] the meter could not be written", { error: (error as Error).name });
+      return none("meter");
+    }
+  }
+
+  const { chain, env, own } = modelChain(body?.byok);
+  const links = own ? chain : chain.filter((link) => !link.provider.paid);
+  if (links.length === 0) return none("no-model");
+
+  // The names as the reader's own pages write them, so the reading names a
+  // topic the way the button under it does.
+  const names = getDictionary(locale);
+  const topics = names.grammar.topics as Record<string, { title: string } | undefined>;
+  const scenes = names.situations.scenes as Record<string, { title: string } | undefined>;
+  const skills = names.progressBy.skills as Record<string, string | undefined>;
+
+  try {
+    const { text: raw } = await complete({
+      chain: links,
+      env,
+      health: llmHealth,
+      temperature: 0.3,
+      maxTokens: 300,
+      timeoutMs: TIMEOUT_MS,
+      signal: request.signal,
+      messages: [
+        {
+          role: "user",
+          content: reviewPrompt(
+            facts,
+            proposals,
+            { topic: (id) => topics[id]?.title ?? id, scene: (id) => scenes[id]?.title ?? id, skill: (id) => skills[id] ?? id },
+            EXPLANATION_LANGUAGE[locale],
+          ),
+        },
+      ],
+    });
+    const parsed = (extractJson(raw) ?? {}) as { say?: unknown; order?: unknown };
+    const say = cleanSay(parsed.say);
+    const order = ordered(proposals, Array.isArray(parsed.order) ? parsed.order : []).map((p) => p.id);
+    // Where the site speaks the variety it teaches, the reading is held to
+    // the same check as every other generated line.
+    if (!say || (locale === "gsw" && !checkExplanation(say, VARIETY).ok)) return Response.json({ say: null, order, why: "reading-refused" });
+    return Response.json({ say, order });
+  } catch (error) {
+    console.error("[heidi/coach]", redact(error instanceof Error ? error.message : String(error)));
+    void reportServerError("/api/coach", error);
+    return none("no-answer");
+  }
+}
