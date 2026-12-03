@@ -116,11 +116,16 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {which.notes.map((note) => (
               <li key={`${note.wrong}:${note.right}`} className="text-base leading-relaxed text-fg-secondary">
-                {fill(note.kind === "standard" ? t.follow.whyStandard : note.origin ? t.follow.whyElsewhere : t.follow.whyOther, {
-                  wrong: note.wrong,
-                  right: note.right,
-                  origin: note.origin ?? "",
-                })}
+                {fill(
+                  note.kind === "standard"
+                    ? t.follow.whyStandard
+                    : note.kind === "article" && note.noun
+                      ? t.follow.whyArticle
+                      : note.origin
+                        ? t.follow.whyElsewhere
+                        : t.follow.whyOther,
+                  { wrong: note.wrong, right: note.right, origin: note.origin ?? "", noun: note.noun ?? "" },
+                )}
               </li>
             ))}
           </ul>
@@ -215,30 +220,6 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       )}
 
       {question === null && <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-muted">{step.readOnly === "known" ? t.follow.knownToday : t.follow.readOnly}</p>}
-
-      {/* «Which one»: why the other two are not it, in the pack's own rule
-          (`Which.notes`). This is the lesson of the step, so it stays on
-          screen, above «Weiter». */}
-      {which && answered && (
-        <div data-run-why className="oc-verdict mt-7 border-t border-border-subtle pt-5">
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {which.notes.map((note) => (
-              <li key={`${note.wrong}:${note.right}`} className="text-base leading-relaxed text-fg-secondary">
-                {fill(
-                  note.kind === "standard"
-                    ? t.follow.whyStandard
-                    : note.kind === "article" && note.noun
-                      ? t.follow.whyArticle
-                      : note.origin
-                        ? t.follow.whyElsewhere
-                        : t.follow.whyOther,
-                  { wrong: note.wrong, right: note.right, origin: note.origin ?? "", noun: note.noun ?? "" },
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       {/* Fast when right, patient when wrong, as in a sitting (`useMoveOn`):
           the beat is as long as what is shown here, and touching anything
