@@ -87,13 +87,21 @@ export function writtenWords(texts: Iterable<string>): Set<string> {
  * each of its forms, where both halves are one word and differ. A homograph
  * (`si`, `mir`) is left out: which word it is depends on the line.
  */
+/**
+ * Standard words a speaker of the variety may well say too, so they are never
+ * offered as "certainly wrong". Leaving one out can only lose a wrong option,
+ * never claim something false. «Tschüss» beside «Tschau»: flagged in review
+ * on 2026-12-03, nothing in the pack says it is never said in Zurich.
+ */
+const SAID_TOO: ReadonlySet<string> = new Set(["tschüss"]);
+
 function lexicon(pack: VarietyPack): (readonly [string, string])[] {
   const homographs = new Set(Object.keys(pack.homographs ?? {}).map((w) => w.toLowerCase()));
   const out = new Map<string, readonly [string, string]>();
   const add = (target: string, bridge: string) => {
     const t = target.trim();
     const b = bridge.trim();
-    if (!ONE_WORD.test(t) || !ONE_WORD.test(b) || t.toLowerCase() === b.toLowerCase() || homographs.has(t.toLowerCase())) return;
+    if (!ONE_WORD.test(t) || !ONE_WORD.test(b) || t.toLowerCase() === b.toLowerCase() || homographs.has(t.toLowerCase()) || SAID_TOO.has(b.toLowerCase())) return;
     out.set(`${t.toLowerCase()}>${b.toLowerCase()}`, [t, b]);
   };
   for (const entry of pack.vocabulary ?? []) {

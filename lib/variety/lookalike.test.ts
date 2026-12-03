@@ -69,3 +69,10 @@ test("across the whole pack: the real line passes the gate, every look-alike is 
   }
   assert.ok(pairs > 450, `${pairs} lines have two look-alikes`);
 });
+
+test("«Tschüss» is never planted as the wrong, Standard German word", () => {
+  for (const line of ["Tschau zäme!", "Tschau Lea, bis morn!"]) {
+    const found = lookalikes(line, ZURICH_GERMAN).map((l) => JSON.stringify(l));
+    assert.ok(!found.some((l) => /tschüss/i.test(l)), found.join("\n"));
+  }
+});
