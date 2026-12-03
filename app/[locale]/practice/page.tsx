@@ -5,7 +5,9 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CATALOG, sittingPool } from "@/lib/domain/practice/pool";
-import { parseScope } from "@/lib/domain/practice/scope";
+import { DRILL_SKILLS, itemsInScope, parseScope } from "@/lib/domain/practice/scope";
+import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import { SessionLink } from "../_components/session/links";
 import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
 import { sittingQuery } from "@/lib/domain/practice/sitting";
 import { fill } from "@/lib/i18n/fill";
@@ -214,8 +216,33 @@ export default async function PracticePage({
         {/* Only on the unscoped page: inside a scoped sitting the learner has
             already said what they want to work on, and offering them three
             other things is the product arguing with them. */}
+        {/* One thing on end: every verb form, every article, every sound
+            rule (`Scope` kind `skill`). Offered here to anybody; the weak
+            points below and Heidi's review offer the one this learner needs. */}
         {scope.kind === "all" && flow === "practice" && (
-          <FocusPanel t={t} grammarT={dict.grammar} situationsT={dict.situations} locale={locale} />
+          <section aria-labelledby="drills-heading" className="mb-8 border-t border-border-subtle pt-8">
+            <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+              {t.drills.title}
+            </h2>
+            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.drills.lead}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {DRILL_SKILLS.map((id) => (
+                <li key={id}>
+                  <SessionLink
+                    locale={locale}
+                    scope={{ kind: "skill", id }}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
+                  >
+                    {dict.progressBy.skills[id]}
+                    <span className="tabular-nums text-fg-muted">{itemsInScope(PACK_ITEMS, { kind: "skill", id }).length}</span>
+                  </SessionLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {scope.kind === "all" && flow === "practice" && (
+          <FocusPanel t={t} grammarT={dict.grammar} situationsT={dict.situations} skillsT={dict.progressBy.skills} locale={locale} />
         )}
       </div>
 

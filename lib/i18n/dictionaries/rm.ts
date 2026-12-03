@@ -1989,6 +1989,7 @@ export const rm: Dictionary = {
     testAgain: "In auter test",
     focusTitle: "Tge che ta ferma",
     focusLead: "Quai turna adina puspè fallà tar tai. In clic exercitescha mo quai.",
+    drills: { title: "Exercitar ina suletta chaussa", lead: "Mo las furmas dals verbs, mo ils artitgels u mo las reglas dals suns, ina dumonda suenter l’autra, fin ch’il muster tegna." },
     scopedTo: "Mo: {what}",
     scopeAll: "Exercitar tut",
     scopeEmpty:

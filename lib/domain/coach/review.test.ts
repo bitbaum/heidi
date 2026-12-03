@@ -60,7 +60,17 @@ describe("the facts of a review", () => {
 describe("what a review can propose", () => {
   test("is built from the facts alone: what is due, then topics, then situations", () => {
     const ids = proposalsFor(factsOf(MODEL, 12, "fit")).map((p) => p.id);
-    assert.deepEqual(ids, ["review", "topic:verb-go", "topic:articles", "scene:handover"]);
+    assert.deepEqual(ids, ["review", "skill:forms", "topic:verb-go", "topic:articles", "scene:handover"]);
+  });
+
+  test("one kind of knowing missed across the board is a drill, and comes before the topics", () => {
+    // 9 of 20 verb forms missed: under every topic and situation.
+    const ids = proposalsFor(factsOf(MODEL, 0, "fit")).map((p) => p.id);
+    assert.deepEqual(ids, ["skill:forms", "topic:verb-go", "topic:articles", "scene:handover"]);
+    const few = factsOf({ ...MODEL, skills: { forms: { asked: 6, missed: 5 } } }, 0, "fit");
+    assert.ok(!proposalsFor(few).some((p) => p.kind === "skill"), "six answers are an afternoon");
+    const broad = factsOf({ ...MODEL, skills: { produce: { asked: 40, missed: 30 } } }, 0, "fit");
+    assert.ok(!proposalsFor(broad).some((p) => p.kind === "skill"), "saying it yourself is everything, not a drill");
   });
 
   test("a few reviews waiting are not a pile", () => {
@@ -80,13 +90,13 @@ describe("what a review can propose", () => {
   test("a model orders the list and cannot add to it", () => {
     const proposals = proposalsFor(factsOf(MODEL, 12, "fit"));
     const shown = ordered(proposals, ["scene:handover", "topic:made-up", 7, "scene:handover", "review"]);
-    assert.deepEqual(shown.map((p) => p.id), ["scene:handover", "review", "topic:verb-go"]);
+    assert.deepEqual(shown.map((p) => p.id), ["scene:handover", "review", "skill:forms"]);
     assert.equal(shown.length, SHOWN);
   });
 
   test("without a model the rules' order stands", () => {
     const proposals = proposalsFor(factsOf(MODEL, 12, "fit"));
-    assert.deepEqual(ordered(proposals).map((p) => p.id), ["review", "topic:verb-go", "topic:articles"]);
+    assert.deepEqual(ordered(proposals).map((p) => p.id), ["review", "skill:forms", "topic:verb-go"]);
   });
 });
 
@@ -118,6 +128,7 @@ describe("once a week", () => {
 describe("what leaves the device", () => {
   test("a reading is one bounded paragraph or nothing", () => {
     assert.equal(cleanSay("  Zuerst\n die  Verben. "), "Zuerst die Verben.");
+    assert.equal(cleanSay("Der größte Schwachpunkt, die Straße."), "Der grösste Schwachpunkt, die Strasse.");
     assert.equal(cleanSay(""), null);
     assert.equal(cleanSay(7), null);
     assert.equal(cleanSay("x".repeat(SAY_MAX + 1)), null);
