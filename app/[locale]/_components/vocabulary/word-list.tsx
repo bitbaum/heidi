@@ -224,7 +224,7 @@ export function WordDetail({
           </span>
         ))}
         {row.scenes.length > SCENES_SHOWN && ` ${fill(t.moreScenes, { count: String(row.scenes.length - SCENES_SHOWN) })}`}
-        {row.guessable && ` ${t.guessableShort}`}
+        {row.guessable && !row.known && ` ${t.guessableShort}`}
       </p>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

@@ -36,6 +36,8 @@ export interface VocabRow {
   /** The scenes those lines are in, each once, in scene order. */
   scenes: readonly SceneLink[];
   guessable: boolean;
+  /** Guessable for THIS learner because another language they know has the word (`rankKnowing`). */
+  known?: boolean;
   /** Whether the practice pool has a question about it. */
   practisable: boolean;
 }

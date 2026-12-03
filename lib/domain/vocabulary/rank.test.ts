@@ -74,7 +74,7 @@ test("on the real pack, the first words to learn are not ones German gives away"
 
 test("a word the learner has from another language joins the guessable block, in its order", async () => {
   const { rankKnowing } = await import("./rank.ts");
-  const rows = [
+  const rows: { target: string; guessable: boolean; mistakenFor?: string; known?: boolean }[] = [
     { target: "nöd", guessable: false },
     { target: "Velo", guessable: false },
     { target: "Perron", guessable: false },
@@ -85,4 +85,6 @@ test("a word the learner has from another language joins the guessable block, in
   const known = rankKnowing(rows, (target) => target === "Velo" || target === "Peperoni");
   assert.deepEqual(known.map((r) => r.target), ["nöd", "Perron", "Peperoni", "Velo", "Huus"]);
   assert.equal(known.find((r) => r.target === "Peperoni")!.guessable, false, "a trap is never guessable");
+  assert.equal(known.find((r) => r.target === "Velo")!.known, true, "and the row says why it is guessable");
+  assert.equal(known.find((r) => r.target === "Huus")!.known, undefined);
 });

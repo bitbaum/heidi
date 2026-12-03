@@ -147,8 +147,12 @@ export function nextWords(
  * The same array comes back when nothing changes, so a learner who named no
  * language is handed exactly the list everybody else is.
  */
-export function rankKnowing<R extends { target: string; guessable: boolean; mistakenFor?: string }>(rows: readonly R[], free: (target: string) => boolean): readonly R[] {
-  const moved = rows.map((row) => (!row.guessable && !row.mistakenFor && free(row.target) ? { ...row, guessable: true } : row));
+export function rankKnowing<R extends { target: string; guessable: boolean; mistakenFor?: string; known?: boolean }>(
+  rows: readonly R[],
+  free: (target: string) => boolean,
+): readonly R[] {
+  // `known` says WHY it is guessable: the page must not tell a French speaker that «Velo» is guessable from the sibling.
+  const moved = rows.map((row) => (!row.guessable && !row.mistakenFor && free(row.target) ? { ...row, guessable: true, known: true } : row));
   if (moved.every((row, i) => row === rows[i])) return rows;
   return [...moved.filter((row) => !row.guessable), ...moved.filter((row) => row.guessable)];
 }
