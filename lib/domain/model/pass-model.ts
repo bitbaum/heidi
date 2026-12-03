@@ -63,6 +63,28 @@ export function passLinks(env: Env = process.env): Link[] {
 }
 
 /**
+ * HEIDI MAX: «the best AI models» (the owner, 2026-12-03). One more row in
+ * front of the pass row, the models named in `HEIDI_MAX_MODELS`, on the same
+ * key and under exactly the same rules (the fleet's kill switch, Heidi's
+ * opt-in, the daily caps, all ai-kit's).
+ *
+ * UNSET, MAX IS ANSWERED ON THE PASS ROUTE, link for link: nothing spends
+ * money until the owner names a model (the fleet's rule: no spending without
+ * the owner's say). Its own provider id, for the reason `fallbackLinks` has
+ * one: a day spent on one row must not drop the next.
+ */
+const MAX_MODELS_ENV = "HEIDI_MAX_MODELS";
+
+export function maxLinks(env: Env = process.env): Link[] {
+  return usableChain([{ ...passProvider(), id: "openrouter-max", modelsEnv: MAX_MODELS_ENV }], env);
+}
+
+/** Has the owner named a Max model that can be used here. */
+export function maxModelConfigured(env: Env = process.env): boolean {
+  return maxLinks(env).length > 0;
+}
+
+/**
  * Is there a pass model on this deployment, as far as configuration can say.
  *
  * This is what a page may promise from: a model is named, its key is here,

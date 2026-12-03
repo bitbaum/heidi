@@ -9,7 +9,8 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/loca
 import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
 import { readByok, redact } from "../../../../lib/domain/model/byok.ts";
 import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../../lib/domain/limits.ts";
-import { callerHasPass } from "../../../../lib/pay/service.ts";
+import { callerTier } from "../../../../lib/pay/service.ts";
+import type { Tier } from "../../../../lib/pay/tier.ts";
 import { countUsage } from "../../../../lib/domain/usage/count.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
@@ -32,11 +33,11 @@ export const NEWS_FEED = "https://www.srf.ch/news/bnf/rss/1646";
 
 type Deps = {
   /** The model for this request, or null when this deployment has none. */
-  model: (request: Request, byok: unknown, pass: boolean) => Ask | null;
+  model: (request: Request, byok: unknown, pass: boolean | Tier) => Ask | null;
   news: (signal: AbortSignal) => Promise<NewsItem | null>;
   count: (key: string) => Promise<void>;
   /** The limits, as the chat applies them; null means go on. */
-  limits: (request: Request, byok: unknown) => Promise<{ refused: Response | null; pass: boolean }>;
+  limits: (request: Request, byok: unknown) => Promise<{ refused: Response | null; pass: boolean | Tier }>;
 };
 
 const realDeps: Deps = {
@@ -65,11 +66,12 @@ const realDeps: Deps = {
   limits: async (request, byok) => {
     // The same ceilings as the chat, and the same daily allowance: a text
     // costs what a turn costs.
-    const pass = await callerHasPass(request);
+    const tier = await callerTier(request);
+    const pass = tier !== "free";
     const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
-    if (!allowed.allowed) return { refused: tooMany(allowed), pass };
-    const spent = await allowToday(request, { pass, ownKey: readByok(byok).ok });
-    return { refused: spent ? dailyLimitReached(spent) : null, pass };
+    if (!allowed.allowed) return { refused: tooMany(allowed), pass: tier };
+    const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok });
+    return { refused: spent ? dailyLimitReached(spent) : null, pass: tier };
   },
 };
 

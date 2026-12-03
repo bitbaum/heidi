@@ -1,4 +1,4 @@
-import { caps, passBlock } from "../config/caps.ts";
+import { capsFor, passBlock } from "../config/caps.ts";
 import { run as appRun, type Run } from "../db/run.ts";
 import { add, used } from "../domain/usage-meter.ts";
 import { callerPassHolder, type PassHolder } from "../pay/service.ts";
@@ -9,7 +9,7 @@ import { callerPassHolder, type PassHolder } from "../pay/service.ts";
  * EVERY SECOND OF IT IS A BILLED GEMINI CALL, so it is not for everybody:
  * somebody without a pass reads aloud with their browser's own voice, which
  * is free and never leaves the device. A pass holder has
- * `HEIDI_CAP_PASS_VOICE_SECONDS` of NEW audio per 30-day block of the pass
+ * `HEIDI_CAP_PASS_VOICE_SECONDS` (Max: `HEIDI_CAP_MAX_VOICE_SECONDS`) of NEW audio per 30-day block of the pass
  * (`lib/config/caps.ts`); a line served from the cache costs them nothing.
  *
  * The check comes before the synthesis and the charge after it, because the
@@ -31,7 +31,7 @@ export async function voiceAccess(request: Request, deps: Deps = {}): Promise<Vo
   const block = passBlock(holder.expiresAt, deps.now);
   if (!block) return { ok: false, reason: "no-pass" };
   try {
-    const cap = caps(deps.env).passVoiceSeconds;
+    const cap = capsFor(holder.tier, deps.env).voiceSeconds;
     const spent = await used(deps.run ?? appRun, holder.actorId, "voice-seconds", block);
     const leftSeconds = Math.max(0, cap - spent);
     return leftSeconds > 0 ? { ok: true, holder, block, leftSeconds } : { ok: false, reason: "spent" };

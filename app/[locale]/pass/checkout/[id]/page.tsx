@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { renderSVG } from "uqr";
 import { auth, authEnabled } from "@/lib/auth";
 import { signInPath } from "@/lib/auth/paths";
-import { chfPrice, isPlusPlan, passDays } from "@/lib/config/payments";
+import { chfPrice, isSubscriptionPlan, passDays } from "@/lib/config/payments";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
@@ -45,14 +45,15 @@ export default async function CheckoutPage({ params }: { params: Params }) {
   const view = await checkoutView(id, session.actorId).catch(() => null);
   if (!view) notFound();
 
-  // Heidi Plus comes back here from Stripe too: the same page, the plan's own words.
-  const plus = isPlusPlan(view.planId) ? getDictionary(locale).plans.plus : null;
+  // Heidi Plus and Max come back here from Stripe too: the same page, the plan's own words.
+  const plans = getDictionary(locale).plans;
+  const plus = isSubscriptionPlan(view.planId) ? (view.planId.startsWith("max-") ? { ...plans.plus, ...plans.max, review: { ...plans.plus.review, ...plans.max.review } } : plans.plus) : null;
   const days = plus ? null : passDays(view.planId);
   const card = view.rail === "card";
   const chf = chfPrice(view.planId);
   // Francs are stored in rappen; sats are whole.
   const title = plus
-    ? view.planId === "plus-year"
+    ? view.planId.endsWith("-year")
       ? plus.review.nameYear
       : plus.review.nameMonth
     : card

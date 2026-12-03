@@ -12,7 +12,8 @@ import { isDrillSkill } from "../practice/scope.ts";
  * a product that reads its learners' records unasked five times an hour is
  * one nobody can afford to run (George, 2026-12-03).
  *
- * HOW OFTEN. Once in seven days at most (`REVIEW_EVERY_DAYS`), counted where
+ * HOW OFTEN. Once a week at most with Heidi Max, once in 30 days otherwise
+ * (`REVIEW_EVERY_DAYS_BY_TIER`), counted where
  * the answer is kept: in the learner's own record, and for an account on the
  * server too (`app/api/coach/route.ts`).
  *
@@ -36,8 +37,19 @@ import { isDrillSkill } from "../practice/scope.ts";
  * Pure. The page gathers the facts on the device; the route calls the model.
  */
 
-/** Days between two reviews. George's number: once a week, at most. */
-export const REVIEW_EVERY_DAYS = 7;
+/**
+ * Days between two reviews, BY TIER: the one table (`lib/pay/tier.ts` says
+ * who is which). George's number was once a week for everybody; on
+ * 2026-12-03 the owner made the weekly Rückblick part of Heidi Max, and
+ * every 30 days the rhythm for Plus and free.
+ */
+export const REVIEW_EVERY_DAYS_BY_TIER = { free: 30, plus: 30, max: 7 } as const satisfies Record<"free" | "plus" | "max", number>;
+/** The shortest rhythm any tier has: the bound for a caller nobody knows. */
+export const REVIEW_EVERY_DAYS = Math.min(...Object.values(REVIEW_EVERY_DAYS_BY_TIER));
+
+export function reviewEveryDays(tier: keyof typeof REVIEW_EVERY_DAYS_BY_TIER): number {
+  return REVIEW_EVERY_DAYS_BY_TIER[tier];
+}
 /** Answers before there is anything to review. Ours: under this the rates are about an afternoon, not the material. */
 export const REVIEW_MIN_ANSWERS = 30;
 /** Answers a topic or a situation needs before it may be named. */
@@ -140,7 +152,7 @@ export function ordered(proposals: readonly Proposal[], picks: readonly unknown[
 
 /** What a learner's record keeps of their last review. */
 export type ReviewRecord = {
-  /** When it was made, ISO 8601: the next one is seven days later. */
+  /** When it was made, ISO 8601: the next one is the tier's rhythm later. */
   at: string;
   /** The proposals it showed, by id, in order. */
   picks: string[];
@@ -169,18 +181,26 @@ export function cleanSay(value: unknown): string | null {
   return text.length > 0 && text.length <= SAY_MAX ? text : null;
 }
 
-/** When the next review may be made; null when one may be made now. */
-export function nextReviewAt(last: Pick<ReviewRecord, "at"> | null | undefined, now: Date = new Date()): Date | null {
+/** When the next review may be made, `days` after the last (the tier's rhythm); null when one may be made now. */
+export function nextReviewAt(last: Pick<ReviewRecord, "at"> | null | undefined, now: Date = new Date(), days: number = REVIEW_EVERY_DAYS): Date | null {
   if (!last) return null;
-  const next = new Date(Date.parse(last.at) + REVIEW_EVERY_DAYS * 24 * 60 * 60_000);
+  const next = new Date(Date.parse(last.at) + days * 24 * 60 * 60_000);
   return next.getTime() > now.getTime() ? next : null;
 }
 
-/** The week a review is counted in on the server: the Monday it began, UTC, as `YYYY-MM-DD`. */
-export function reviewPeriod(now: Date = new Date()): string {
-  const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
-  return day.toISOString().slice(0, 10);
+/** A Monday, from which the server's periods are counted: so a 7-day period is a calendar week. */
+const PERIOD_EPOCH = Date.UTC(1970, 0, 5);
+const DAY = 24 * 60 * 60_000;
+
+/**
+ * The period a review is counted in on the server, as the `YYYY-MM-DD` it
+ * began (UTC): `days` long, counted from a Monday, so with 7 it is the
+ * Monday of the week, as it always was.
+ */
+export function reviewPeriod(now: Date = new Date(), days: number = REVIEW_EVERY_DAYS): string {
+  const today = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - PERIOD_EPOCH) / DAY);
+  const start = today - (((today % days) + days) % days);
+  return new Date(PERIOD_EPOCH + start * DAY).toISOString().slice(0, 10);
 }
 
 const MAX_COUNT = 1_000_000;

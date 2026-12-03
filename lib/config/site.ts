@@ -1,29 +1,58 @@
-/**
- * The one place the deployed origin is written down: what a canonical link,
- * the sitemap, a share image and a link in a mail all say.
- *
- * fragheidi.ch since 2026-12-03. The site was born at heidi.orangecat.ch and
- * that host still serves the same app (`FORMER_SITE_URL`), so a link somebody
- * saved keeps working.
- */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://fragheidi.ch";
+/** The hosts Heidi answers on while it moves to fragheidi.ch; both are trusted by sign-in. */
+export const SITE_ORIGINS = ["https://heidi.orangecat.ch", "https://fragheidi.ch"] as const;
 
-/** The host the site started on. Still served; a request from it is trusted. */
-export const FORMER_SITE_URL = "https://heidi.orangecat.ch";
+/** Used when no env value names the address, so a deploy with the old env changes nothing. */
+const DEFAULT_SITE_URL = "https://heidi.orangecat.ch";
 
 /**
- * The origin accounts are anchored to: where a sign-in link in a mail lands,
- * what a passkey is bound to, and where «Continue with OrangeCat» returns.
+ * The one place the deployed origin is decided: the first non-empty of
+ * SITE_URL, AUTH_URL, NEXT_PUBLIC_SITE_URL, else the default. Trailing
+ * slashes are dropped; anything that is not https falls back to the default,
+ * so no link is ever built from a bad value.
  *
- * NOT `SITE_URL` YET, AND THAT IS DELIBERATE. OrangeCat only sends a person
- * back to an address registered for this client, and a passkey made on one
- * host does not exist on another. Until the new address is registered there,
- * accounts stay anchored where the box says (`AUTH_URL`), and both hosts pass
- * the origin check (`authSite.trustedOrigins` in `auth/mail.ts`). Moving it is
- * then one line in the box's env, with no build.
+ * Each is read by its literal name so the bundler can inline the public one
+ * into the browser build; `next.config.mjs` copies the resolved value into
+ * NEXT_PUBLIC_SITE_URL at build time, which is what client code sees.
  */
-export const AUTH_ORIGIN = (process.env.AUTH_URL || SITE_URL).replace(/\/$/, "");
+export function resolveSiteUrl(values: Record<string, string | undefined>): string {
+  const raw = [values.SITE_URL, values.AUTH_URL, values.NEXT_PUBLIC_SITE_URL].find((v) => v && v.trim());
+  const trimmed = raw?.trim().replace(/\/+$/, "") ?? "";
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "https:" && url.pathname === "/" && !url.search && !url.hash) return url.origin;
+  } catch {
+    // fall through to the default
+  }
+  return DEFAULT_SITE_URL;
+}
+
+export const SITE_URL = resolveSiteUrl({
+  SITE_URL: process.env.SITE_URL,
+  AUTH_URL: process.env.AUTH_URL,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+});
+
+/** The host alone, for words on a page ("Live at …"). */
+export const SITE_HOST = new URL(SITE_URL).host;
+
+/**
+ * Origins sign-in trusts besides SITE_URL: both known hosts, plus any in
+ * SITE_EXTRA_ORIGINS (comma-separated, https only).
+ */
+export function trustedSiteOrigins(extra: string | undefined = process.env.SITE_EXTRA_ORIGINS): string[] {
+  const more = (extra ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .flatMap((v) => {
+      try {
+        const u = new URL(v);
+        return u.protocol === "https:" ? [u.origin] : [];
+      } catch {
+        return [];
+      }
+    });
+  return [...new Set([...SITE_ORIGINS, ...more])];
+}
 
 /**
  * Where people write to — and it has to be an address that RECEIVES.

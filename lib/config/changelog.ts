@@ -42,12 +42,34 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-03",
-      tag: "improvement",
-      title: "Heidi wohnt jetzt auf fragheidi.ch, und die Seiten über Heidi zeigen, was sie sagen",
+      tag: "feature",
+      title: "Heidi Max neben Heidi Plus",
       summary:
-        "Die Adresse ist fragheidi.ch. Das Whitepaper, die Methode und die Startseite haben Abbildungen bekommen, und zwei Stellen im Whitepaper, die nicht mehr stimmten, sind berichtigt.",
+        "Auf «Pläne» steht jetzt ein zweites Abo, Heidi Max, mit monatlich und jährlich wie bei Plus. Wechseln zwischen Plus und Max geht über «Abo verwalten».",
       items: [
-        "fragheidi.ch ist die Adresse in Links, in der Sitemap und in Mails; heidi.orangecat.ch funktioniert weiter.",
+        "Die Karten von Plus und Max nennen jetzt ihre Mengen: Fragen pro Tag, Minuten mit Heidis eigener Stimme, Diktate und wie oft der Rückblick kommt. Max gibt rund dreimal so viel wie Plus.",
+        "Ein Fehler ist behoben: Plus hatte 60 Fragen am Tag, weniger als gratis (100). Wer mehr bezahlt, bekommt jetzt nie weniger; Plus hat 300.",
+        "Der Rückblick kommt mit Max jede Woche, sonst alle 30 Tage.",
+        "Ein stärkeres Modell und Aufnahmen von Leuten, die mit Züridütsch aufgewachsen sind, stehen als «bald» da: Es gibt sie noch nicht, und die Seite sagt das.",
+        "Ist die Zahlung noch nicht eingeschaltet, sagt der Knopf das, statt zu Stripe zu führen; mit einem Testschlüssel steht «Testmodus» auf der Seite.",
+        "Preise stehen weiter nicht im Code: Sie werden unter «Verwalten» → «Geld» → «Zahlungen» gesetzt, zusammen mit dem Stripe-Schlüssel.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Die Knöpfe sprechen dich an: «Frag Heidi»",
+      summary:
+        "Knöpfe, mit denen du etwas anfängst, sagen es jetzt als Aufforderung an dich: «Frag Heidi» statt «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto». Dasselbe in allen sieben Sprachen.",
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Die Seiten über Heidi zeigen, was sie sagen",
+      summary:
+        "Das Whitepaper, die Methode und die Startseite haben Abbildungen bekommen, und zwei Stellen im Whitepaper, die nicht mehr stimmten, sind berichtigt. Heidi ist neu auch unter fragheidi.ch erreichbar.",
+      items: [
+        "Heidi antwortet auch unter fragheidi.ch; heidi.orangecat.ch funktioniert weiter.",
         "Whitepaper: der Kurs in vier gezählten Zahlen und sechs Abbildungen, etwa der Weg einer Zeile durch das Gate und was auf dem Gerät bleibt.",
         "Whitepaper berichtigt: Mit Konto wird dein Lernstand mit dem Konto gespeichert, und eine Aufnahme auf Zürichdeutsch wird gesendet, wenn du antippst, ob dich eine Maschine verstanden hat. Vorher stand dort, nichts davon verlasse das Gerät.",
         "Startseite: die Schleife als Weg in fünf Schritten, und die Aufnahme der echten App bei den Pflege-Situationen.",
@@ -1194,12 +1216,34 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   en: [
     {
       date: "2026-12-03",
-      tag: "improvement",
-      title: "Heidi now lives at fragheidi.ch, and the pages about Heidi show what they say",
+      tag: "feature",
+      title: "Heidi Max next to Heidi Plus",
       summary:
-        "The address is fragheidi.ch. The white paper, the method page and the home page have figures now, and two statements in the white paper that were no longer true are corrected.",
+        "«Plans» now has a second subscription, Heidi Max, monthly or yearly like Plus. Switching between Plus and Max is done in «Manage subscription».",
       items: [
-        "fragheidi.ch is the address in links, in the sitemap and in mail; heidi.orangecat.ch keeps working.",
+        "The Plus and Max cards now name their amounts: questions a day, minutes of Heidi's own voice, dictations and how often the review comes. Max gives about three times what Plus gives.",
+        "A fault is fixed: Plus had 60 questions a day, fewer than free (100). Paying more now never gives less; Plus has 300.",
+        "With Max the review comes every week; otherwise every 30 days.",
+        "A stronger model and recordings by people who grew up with Zurich German are marked «soon»: they do not exist yet, and the page says so.",
+        "While payment is not switched on, the button says so instead of leading to Stripe; with a test key the page says «Test mode».",
+        "Prices are still not written in code: they are set under «Manage» → «Money» → «Payments», together with the Stripe key.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "The buttons speak to you: «Ask Heidi»",
+      summary:
+        "Buttons that start something now say it as a call to you: in German «Frag Heidi» instead of «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto»; in English «Create your free account». The same in all seven languages.",
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "The pages about Heidi show what they say",
+      summary:
+        "The white paper, the method page and the home page have figures now, and two statements in the white paper that were no longer true are corrected. Heidi also answers at fragheidi.ch now.",
+      items: [
+        "Heidi also answers at fragheidi.ch; heidi.orangecat.ch keeps working.",
         "White paper: the course in four counted numbers and six figures, such as the path of a line through the gate and what stays on the device.",
         "White paper corrected: with an account your progress is saved with it, and a Zurich German recording is sent when you tap to ask whether a machine understood you. It used to say none of that leaves the device.",
         "Home page: the loop as a path in five steps, and the recording of the real app beside the care situations.",

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { ownerActor } from "@/lib/domain/owner/session";
 import { readiness } from "@/lib/pay/readiness";
+import { payEnv } from "@/lib/pay/settings";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function OwnerPaymentsPage({ params }: { params: Promise<{ locale: string }> }) {
   if (!(await ownerActor())) notFound();
   const { locale } = await params;
-  const { database, rails } = readiness();
+  // The owner's settings («Zahlungen») over the environment: what is set there counts as set.
+  const { database, rails } = readiness(await payEnv());
 
   return (
     <Shell>
