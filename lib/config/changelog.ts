@@ -43,6 +43,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Pläne: Gratis, Heidi Plus, eigener KI-Schlüssel, Organisationen",
+      summary:
+        "Die Seite «Pläne» sah nicht nach einem Abo aus, und wer einen eigenen KI-Schlüssel hat, fand ihn nicht. Jetzt stehen vier Pläne nebeneinander.",
+      items: [
+        "Heidi Plus monatlich oder jährlich, jederzeit kündbar; vor dem Bezahlen fasst ein Schritt zusammen, was du abschliesst, und du bestätigst die Verlängerung.",
+        "«Eigener KI-Schlüssel»: Heidi läuft mit deinem eigenen Schlüssel eines Anbieters, ohne Tageslimit; der Link führt direkt zur Eingabe in den Einstellungen.",
+        "Organisationen: Kontakt statt Preis.",
+        "In den Einstellungen zeigt «Abo», wann es sich verlängert oder endet, mit «Abo verwalten».",
+        "Der Heidi Pass bleibt als einmalige Zahlung ohne Verlängerung.",
+        "Preise stehen nicht im Code: solange keine gesetzt sind, steht bei Plus «Bald verfügbar».",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Üben, neu gedacht: schwerere Fragen, Zeit zum Lesen, Wörter antippen, selbst wählen, zusammen spielen",
       summary:
         "Die Übungen waren zu leicht, wiederholten sich und gingen weiter, bevor man lesen konnte. Jetzt testen die falschen Antworten etwas, du wählst, was du übst, und kannst andere herausfordern.",
@@ -1090,6 +1105,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Plans: Free, Heidi Plus, your own AI key, Organisations",
+      summary:
+        "The plans page did not look like a subscription, and anybody with their own AI key could not find where to enter it. Now four plans stand side by side.",
+      items: [
+        "Heidi Plus monthly or yearly, cancel any time; before paying, one step sums up what you are taking out and asks you to confirm the renewal.",
+        "«Your own AI key»: Heidi runs on your own key from a provider, with no daily limit; the link goes straight to where you enter it in Settings.",
+        "Organisations: contact instead of a price.",
+        "Settings shows «Subscription», when it renews or ends, with «Manage subscription».",
+        "The Heidi Pass stays, as a one-time payment that never renews.",
+        "No price is written in code: until one is set, Plus says «Coming soon».",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "feature",
