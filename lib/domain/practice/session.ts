@@ -528,8 +528,9 @@ export function planSession({
     let best = first;
     for (let at = first + 1; at < bucket.length; at += 1) {
       const item = bucket[at]!;
-      // The bucket is in rank order: past the head's band and level, nothing is its equal.
-      if (band(item) !== band(head) || levelCost(item, target) !== levelCost(head, target)) break;
+      // Only a question as urgent, as far up the ladder and as much on the level as the head may take its seat.
+      if (band(item) !== band(head)) break;
+      if (levelCost(item, target) !== levelCost(head, target) || ladderOf(model, item) !== ladderOf(model, head)) continue;
       if (distinct && subjects.has(subjectOf(item))) continue;
       const need = needOf(item);
       if (need !== undefined && (seatedFor.get(need) ?? 0) < (seatedFor.get(needOf(bucket[best]!)!) ?? 0)) best = at;

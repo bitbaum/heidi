@@ -42,7 +42,6 @@ export const FROM_LINES: readonly VocabularyEntry[] = [
   f("nöchscht", "nächste"),
   f("eme", "einem"),
   f("früener", "früher"),
-  f("hei", "nach Hause"),
   f("dra", "an der Reihe"),
   f("zäh", "zehn"),
   f("parat", "bereit"),

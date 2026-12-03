@@ -959,7 +959,7 @@ export const EVERYDAY: SituationPack = {
       phrases: [
         { target: "Grüezi, Polizei. Händ Sie en Uuswiis debii?", bridge: "Guten Tag, Polizei. Haben Sie einen Ausweis dabei?", direction: "hear", source: "idiotikon" },
         { target: "Ja, da isch mini ID.", bridge: "Ja, hier ist meine ID.", direction: "say", source: "idiotikon" },
-        { target: "Wo wohned Sie?", bridge: "Wo wohnen Sie?", direction: "hear", source: "idiotikon" },
+        { target: "Wo sind Sie deheim?", bridge: "Wo sind Sie zu Hause?", direction: "hear", source: "idiotikon" },
         { target: "Ich wohne z Züri.", bridge: "Ich wohne in Zürich.", direction: "say", source: "idiotikon" },
         { target: "Wie lang sind Sie scho i de Schwiiz?", bridge: "Wie lange sind Sie schon in der Schweiz?", direction: "hear", source: "idiotikon" },
         { target: "Ich bi sit zwei Jahr da.", bridge: "Ich bin seit zwei Jahren hier.", direction: "say", source: "idiotikon" },
@@ -998,7 +998,7 @@ export const EVERYDAY: SituationPack = {
         { target: "Ich bi bim Bahnhof, bi de Apothek.", bridge: "Ich bin beim Bahnhof, bei der Apotheke.", direction: "say", source: "idiotikon" },
         { target: "Was isch passiert?", bridge: "Was ist passiert?", direction: "hear", source: "idiotikon" },
         { target: "En Maa isch umgheit und staht nüme uf.", bridge: "Ein Mann ist umgefallen und steht nicht mehr auf.", direction: "say", source: "idiotikon" },
-        { target: "Isch er wach?", bridge: "Ist er wach?", direction: "hear", source: "idiotikon" },
+        { target: "Isch er wach? Seit er öppis?", bridge: "Ist er wach? Sagt er etwas?", direction: "hear", source: "idiotikon" },
         { target: "Nei, er git kei Antwort.", bridge: "Nein, er gibt keine Antwort.", direction: "say", source: "idiotikon" },
         { target: "Atmet er no?", bridge: "Atmet er noch?", direction: "hear", source: "idiotikon" },
         { target: "Ja, er atmet no.", bridge: "Ja, er atmet noch.", direction: "say", source: "idiotikon" },

@@ -1561,7 +1561,7 @@ export const gsw: Dictionary = {
       slang: "Umgangssprach und Derbs",
     },
     register: { casual: "umgangssprachlich", rude: "derb" },
-    registerNote: { casual: "Under Fründe und im Team; i eme Brief isch es fehl am Platz.", rude: "Under Fründe chan s härzlich si; bi Fremde oder em Chef isch es e Beleidigung. Zum Verstah, nöd zum Nasäge." },
+    registerNote: { casual: "Under Fründe und im Team; i eme Brief isch es fehl am Platz.", rude: "Under Fründe chan s härzlich si; bi Fremde oder em Chef isch es e Beleidigig. Zum Verstah, nöd zum Nasäge." },
     mistakenForLabel: "Nöd: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1789,7 +1789,7 @@ export const gsw: Dictionary = {
     },
     rude: {
       question: "Sölled au derbi Wörter vorcho?",
-      help: "D Heidi fröögt das, zum dis Lerne uf dich zuezschniide. Slang lernsch, demit du en verstaasch. Wörter, wo bi Fremde e Beleidigung sind («Tubel», «huere»), zeigt und fröögt d Heidi nur, wänn du das da iischaltisch.",
+      help: "D Heidi fröögt das, zum dis Lerne uf dich zuezschniide. Slang lernsch, demit du en verstaasch. Wörter, wo bi Fremde e Beleidigig sind («Tubel», «huere»), zeigt und fröögt d Heidi nur, wänn du das da iischaltisch.",
       off: "Usblendet",
       on: "Iiblendet",
       yes: "Ja, zeige",
@@ -3279,7 +3279,7 @@ export const gsw: Dictionary = {
     copied: "Link kopiert.",
   },
   situationRun: {
-    safety: "Die Sätz hät no kei Person gläse, wo Züritüütsch als Muetersprach redt. Da zellt jedes Wort: Im Ernschtfall lüt aa und red i de Sprach, wo du am beschte chasch.",
+    safety: "Die Sätz hät no kei Person gläse, wo Züridütsch als Muetersprach redt. Da zellt jedes Wort: Im Ernschtfall lüt aa und red i de Sprach, wo du am beschte chasch.",
     brief: {
       lines: "{n} Sätz",
       parts: "Di ganz Situation hät {n} Sätz: {hear} verstaasch du, {say} seisch du sälber.",

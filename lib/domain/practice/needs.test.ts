@@ -13,7 +13,7 @@ import { SCENES } from "../../situations/display.ts";
 const START = new Date("2026-12-03T08:00:00Z");
 const DAY = 86_400_000;
 
-/** The two reasons whose material differs most in size and that share no scene: from the packs, not typed here. */
+/** Two reasons of different size that share no scene: from the packs, not typed here. */
 function unevenPair(): { big: Reason; small: Reason; scenes: string[] } {
   const sized = REASONS.map((reason) => ({ reason, scenes: scenesFor(reason, SCENES) })).sort((a, b) => b.scenes.length - a.scenes.length);
   const big = sized[0]!;
@@ -64,21 +64,35 @@ test("a scene line belongs to the first reason given that its scene serves; a ha
   assert.equal(of({ source: { kind: "word", word: "nöd", group: "function" } } as PracticeItem), undefined, "a word is not a scene line");
 });
 
-test("the small need is not crowded out by the large one", () => {
-  const { big, small, scenes } = unevenPair();
-  const items = sittingPool(scenesScope(scenes));
-  const of = needOf([big, small], SCENES)!;
-  const flat = newPerNeed(items, of, false);
-  const even = newPerNeed(items, of, true);
-
-  // The premise, measured: without needs the larger one takes clearly more.
-  assert.ok(flat[big]! > flat[small]! * 1.3, `without needs: ${JSON.stringify(flat)}`);
-  // With needs the small one gets more than it did, and the gap closes to under a quarter.
-  assert.ok(even[small]! > flat[small]!, `${small}: ${even[small]} with needs, ${flat[small]} without`);
-  assert.ok(Math.abs(even[big]! - even[small]!) < Math.abs(flat[big]! - flat[small]!) / 2, `with needs: ${JSON.stringify(even)}; without: ${JSON.stringify(flat)}`);
-  assert.ok(Math.max(even[big]!, even[small]!) / Math.min(even[big]!, even[small]!) < 1.25, JSON.stringify(even));
-  // And what belongs to no need (the words the scenes say) is dealt as it was, give or take the luck of the order.
-  assert.ok(Math.abs((even.none ?? 0) - (flat.none ?? 0)) <= 6, `${even.none} and ${flat.none}`);
+test("no need is crowded out: for every pair of reasons the needs end closer together, and the widest gap at least halves", () => {
+  // Every pair of reasons the packs have, measured the way a learner meets them.
+  const pairs: { pair: string; flat: number; even: number; ratio: number }[] = [];
+  for (let a = 0; a < REASONS.length; a += 1) {
+    for (let b = a + 1; b < REASONS.length; b += 1) {
+      const reasons = [REASONS[a]!, REASONS[b]!];
+      const scenes = [...new Set(reasons.flatMap((reason) => scenesFor(reason, SCENES)))];
+      const items = sittingPool(scenesScope(scenes));
+      const of = needOf(reasons, SCENES)!;
+      const flat = newPerNeed(items, of, false);
+      const even = newPerNeed(items, of, true);
+      const gap = (counts: Record<string, number>) => Math.abs((counts[reasons[0]!] ?? 0) - (counts[reasons[1]!] ?? 0));
+      const [x, y] = [even[reasons[0]!] ?? 0, even[reasons[1]!] ?? 0];
+      pairs.push({ pair: reasons.join("+"), flat: gap(flat), even: gap(even), ratio: Math.max(x, y) / Math.max(1, Math.min(x, y)) });
+      // What belongs to no need (the words the scenes say) is dealt as it was, give or take the luck of the order.
+      assert.ok(Math.abs((even.none ?? 0) - (flat.none ?? 0)) <= 8, `${reasons.join("+")}: ${even.none} and ${flat.none}`);
+    }
+  }
+  const said = JSON.stringify(pairs);
+  // The premise, measured: without needs some pair is far apart.
+  const widest = [...pairs].sort((a, b) => b.flat - a.flat)[0]!;
+  assert.ok(widest.flat >= 30, `the widest gap without needs is ${widest.flat}: ${said}`);
+  assert.ok(widest.even <= widest.flat / 2, `${widest.pair}: ${widest.flat} without needs, ${widest.even} with`);
+  for (const p of pairs) {
+    // Never worse than it was, or within eight seats of some hundred: two reasons that
+    // share most of their scenes (a shared scene counts for the first) drift by luck.
+    assert.ok(p.even <= Math.max(p.flat, 8), `${p.pair} is further apart with needs: ${said}`);
+    assert.ok(p.ratio < 1.3, `${p.pair} is still far apart with needs: ${said}`);
+  }
 });
 
 test("with every question in one need, or in none, the plan is exactly the plan without needs", () => {
