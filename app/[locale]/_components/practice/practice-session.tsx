@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import type { Habit } from "@/lib/domain/practice/habit";
+import { HABITS, counterpartId, sentenceHow, type Habit } from "@/lib/domain/practice/habit";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { sessionSize, type Mode } from "@/lib/domain/practice/mode";
@@ -12,6 +12,7 @@ import { rightRun } from "@/lib/domain/practice/sitting-run";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Momentum } from "../exercises/chrome";
 import { QuestionCard } from "../exercises/question-card";
+import { AnswerHow } from "../exercises/answer-how";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { SessionFrame } from "../session/frame";
 import { LevelRow } from "../session/level-row";
@@ -226,10 +227,12 @@ function Sitting({
           {/* Keyed on the item so every answer starts a genuinely new card:
               without it, React keeps the previous question's revealed state and
               the next one arrives already answered. */}
-          <HabitSwitch habit={sitting.habit} onChange={sitting.setHabit} t={t.habit} />
+          <HabitSwitch habit={sitting.habit} item={item} onChange={sitting.setHabit} t={t.habit} />
 
           <Momentum.Provider value={rightRun(outcomes)}>
-            <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
+            <AnswerHow.Provider value={{ how: sentenceHow(sitting.habit), set: sitting.setHabit, above: true }}>
+              <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
+            </AnswerHow.Provider>
           </Momentum.Provider>
 
           {!drill && <LevelRow
@@ -247,31 +250,39 @@ function Sitting({
 }
 
 /**
- * Choose or type, on the question (`habit.ts`): remembered, and the questions
- * ahead follow it. Two buttons, the current one pressed; the line under it
- * says what typing is for, once, while choosing is on.
+ * Choose, tap or type, on the question (`habit.ts`): remembered, and the
+ * questions ahead follow it. Three buttons, the current one pressed; the line
+ * under it says what writing is for, once, while typing is not on.
+ *
+ * ON A TYPED QUESTION IT IS THAT QUESTION'S SWITCH. «Antippen» and «Tippen»
+ * answer the same sentence with tiles or a field (`AnswerHow`), so the
+ * question does not draw a second switch under this one. A sentence that is
+ * not a word's (a scene's line, a grammar example) has no meaning question to
+ * choose instead: there «Wählen» is not offered, and the pressed button is
+ * the way the question is actually answered.
  */
-function HabitSwitch({ habit, onChange, t }: { habit: Habit; onChange: (next: Habit) => void; t: Dictionary["practice"]["habit"] }) {
-  const options: { value: Habit; label: string }[] = [
-    { value: "choose", label: t.choose },
-    { value: "type", label: t.type },
-  ];
+function HabitSwitch({ habit, item, onChange, t }: { habit: Habit; item: PracticeItem; onChange: (next: Habit) => void; t: Dictionary["practice"]["habit"] }) {
+  const sentence = item.kind === "translate";
+  const chooseless = sentence && counterpartId(item.id) === null;
+  const shown: Habit = sentence ? sentenceHow(habit) : habit;
+  const labels: Record<Habit, string> = { choose: t.choose, tap: t.tap, type: t.type };
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1" data-habit>
-      <div role="group" aria-label={t.label} className="inline-flex rounded-control border border-border-subtle p-0.5">
-        {options.map((option) => (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1" data-habit={habit}>
+      <div role="group" aria-label={t.label} className="inline-flex max-w-full rounded-control border border-border-subtle p-0.5">
+        {HABITS.filter((value) => !(chooseless && value === "choose")).map((value) => (
           <button
-            key={option.value}
+            key={value}
             type="button"
-            aria-pressed={habit === option.value}
-            onClick={() => habit !== option.value && onChange(option.value)}
-            className={`min-h-9 rounded-control px-3 text-sm font-medium ${habit === option.value ? "bg-action text-on-action" : "text-fg-secondary hover:text-fg-primary"}`}
+            aria-pressed={shown === value}
+            data-habit-option={value}
+            onClick={() => shown !== value && onChange(value)}
+            className={`min-h-9 min-w-0 rounded-control px-3 text-sm font-medium ${shown === value ? "bg-action text-on-action" : "text-fg-secondary hover:text-fg-primary"}`}
           >
-            {option.label}
+            {labels[value]}
           </button>
         ))}
       </div>
-      {habit === "choose" && <p className="m-0 min-w-0 text-sm text-fg-muted">{t.typeHint}</p>}
+      {shown !== "type" && <p className="m-0 min-w-0 text-sm text-fg-muted">{t.typeHint}</p>}
     </div>
   );
 }

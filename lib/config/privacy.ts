@@ -512,6 +512,15 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // Whether a right answer moves on by itself (`move-on.ts`): on or off,
+  // nothing else. About the person, so one key for every course.
+  {
+    id: "moveOn",
+    place: "device",
+    where: "localStorage · heidi.practice.move-on.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
   /**
    * THE ONE THAT WAS MISSING, found by an audit rather than by this file.
    *

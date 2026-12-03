@@ -55,3 +55,11 @@ test("a right answer typed comes back later than the same answer chosen", () => 
   const typed = recordAnswer(EMPTY, { item: word, outcome: "right", first: true, kind: "taught", how: { mode: "type" } }, NOW);
   assert.ok(typed.memory![word.id]!.due > chosen.memory![word.id]!.due);
 });
+
+test("a translate question answered with tiles is tapped: not typed, and not scheduled as recalled", () => {
+  const word = PACK_ITEMS.find((i) => i.kind === "translate")!;
+  const chosen = recordAnswer(EMPTY, { item: word, outcome: "right", first: true, kind: "taught", how: { mode: "choose" } }, NOW);
+  const tapped = recordAnswer(EMPTY, { item: word, outcome: "right", first: true, kind: "taught", how: { mode: "tap" } }, NOW);
+  assert.equal(tapped.memory![word.id]!.due, chosen.memory![word.id]!.due);
+  assert.equal(Object.values(tapped.stats!)[0]!.typed, 0);
+});

@@ -67,7 +67,12 @@ export type Stats = Readonly<Record<string, ItemStat>>;
 
 export const NO_STATS: Stats = {};
 
-export type AnswerMode = "choose" | "type";
+/**
+ * How an answer was given. `tap` is a sentence built from tiles (`tiles.ts`,
+ * the build kind): more than recognising one option, less than writing it, so
+ * it is neither counted as typed nor treated as recalled (`record.ts`).
+ */
+export type AnswerMode = "choose" | "tap" | "type";
 
 export type Tally = {
   outcome: Outcome;

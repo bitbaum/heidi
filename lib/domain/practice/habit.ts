@@ -1,7 +1,8 @@
 import type { PracticeItem } from "./types.ts";
 
 /**
- * How the learner likes to answer: by CHOOSING among options, or by TYPING.
+ * How the learner likes to answer: by CHOOSING among options, by TAPPING the
+ * words of the sentence into place, or by TYPING it.
  *
  * THE OWNER, 2026-12-01: "typing it … or picking the right answer. And that
  * should be easy switch … Encourage people to put effort, but leave the door
@@ -25,16 +26,32 @@ import type { PracticeItem } from "./types.ts";
  * the learner, never graded: §6). A flip in the middle of a sitting swaps the
  * questions still ahead, one for one, so the sitting keeps its length and its
  * place.
+ *
+ * THREE, NOT TWO (the owner, 2026-12-03: "If they don't feel like typing, can
+ * they just click and then some words appear … and throw it into that
+ * bucket?"). A learner must never be forced to type, so the word's sentence
+ * can also be built from tiles: its own words, shuffled, with a few real
+ * Zurich words that are not in it (`tiles.ts`). «Antippen» and «Tippen» ask
+ * the same question — the word's sentence — and differ only in how it is
+ * answered; «Wählen» asks the meaning. Tiles are marked by the machine,
+ * because they can only rebuild the course's own spelling; typing stays the
+ * learner's to mark (§6).
  */
-export type Habit = "choose" | "type";
+export type Habit = "choose" | "tap" | "type";
+
+/** Every habit, in the order the switch shows them. */
+export const HABITS: readonly Habit[] = ["choose", "tap", "type"];
 
 export const DEFAULT_HABIT: Habit = "choose";
 
-/** A stored habit, from the JSON text a course store hands its decoder. */
+/**
+ * A stored habit, from the JSON text a course store hands its decoder. The two
+ * values written before «tap» existed read back unchanged.
+ */
 export function decodeHabit(raw: string): Habit | null {
   try {
     const value: unknown = JSON.parse(raw);
-    return value === "choose" || value === "type" ? value : null;
+    return value === "choose" || value === "tap" || value === "type" ? value : null;
   } catch {
     return null;
   }
@@ -52,7 +69,12 @@ export function counterpartId(id: string): string | null {
 
 /** Whether a question is the form the habit does NOT want, for a word that has both. */
 function unwanted(item: Pick<PracticeItem, "id">, habit: Habit): boolean {
-  return habit === "type" ? item.id.startsWith(MEANING) : item.id.startsWith(WRITE);
+  return habit === "choose" ? item.id.startsWith(WRITE) : item.id.startsWith(MEANING);
+}
+
+/** How a sentence question is answered under a habit: the field only when typing was chosen. */
+export function sentenceHow(habit: Habit): "tap" | "type" {
+  return habit === "type" ? "type" : "tap";
 }
 
 /**

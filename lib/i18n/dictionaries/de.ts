@@ -868,7 +868,8 @@ export const de = {
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
       difficulty: "Wie schwer du üben willst (deine Wahl)",
-      habit: "Ob du lieber wählst oder tippst (deine Wahl)",
+      habit: "Ob du lieber wählst, antippst oder tippst (deine Wahl)",
+      moveOn: "Ob die nächste Frage nach einer richtigen Antwort von selbst kommt (deine Wahl)",
       profile: "Dein Profil: wofür du lernst, was dich interessiert und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
@@ -1738,6 +1739,12 @@ export const de = {
     resume: "Weitermachen — Frage {n} von {total}",
     adjust: "Anpassen",
     adjustTitle: "Was und wie du übst",
+    moveOn: {
+      title: "Von selbst weiter",
+      hint: "Nach einer richtigen Antwort kommt die nächste Frage von selbst, sobald du gelesen hast. Ein Antippen der Antwort hält sie an.",
+      on: "An",
+      off: "Aus",
+    },
     what: "Worüber",
     everything: "Alles gemischt",
     challenge: "Fordere jemanden heraus",
@@ -2000,7 +2007,18 @@ export const de = {
     missed: "Noch nicht",
     next: "Weiter",
     cheers: ["Richtig!", "Genau.", "Sitzt.", "Perfekt.", "Stark."],
-    whyAnswer: "Warum?",
+    /** The beat after a right answer, and the control that stops it (`exercises/chrome.tsx`). */
+    moveOn: {
+      hold: "Anhalten",
+      held: "Angehalten",
+      holdLabel: "Nicht von selbst weiter",
+    },
+    /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
+    answerHow: {
+      label: "So antworten",
+      tap: "Wörter antippen",
+      type: "Tippen",
+    },
     inARow: {"one": "{n} in Folge", "few": "{n} in Folge", "many": "{n} in Folge", "other": "{n} in Folge"},
     buildCheck: "Prüfen",
     buildClear: "Neu anfangen",
@@ -2222,8 +2240,9 @@ export const de = {
     habit: {
       label: "Antworten",
       choose: "Wählen",
+      tap: "Antippen",
       type: "Tippen",
-      typeHint: "Selbst schreiben bleibt besser hängen. Tippen fragt dich das Wort in seinem Satz.",
+      typeHint: "Selbst schreiben bleibt besser hängen. Antippen und Tippen fragen dich das Wort in seinem Satz.",
     },
     fresh: {
       difficultyTitle: "Wie schwer?",
@@ -3334,8 +3353,6 @@ export const de = {
       title: "Jetzt du",
       build: "Setz den Satz zusammen",
       after: "Die Antwort",
-      write: "Lieber schreiben",
-      tap: "Lieber antippen",
       speak: "Sag es laut",
       speakNote: "Du hörst dich danach selbst an und siehst den Satz auf Züridütsch. Eine Note gibt es nicht: Keine Maschine kann beurteilen, wie Mundart klingt.",
       speakIn: "Sag das auf Züridütsch:",

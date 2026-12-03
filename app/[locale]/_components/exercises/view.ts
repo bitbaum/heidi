@@ -1,4 +1,5 @@
 import type { PracticeItem } from "@/lib/domain/practice/types";
+import type { AnswerMode } from "@/lib/domain/practice/stats";
 
 /**
  * What every exercise view is handed, and the only thing it may report back.
@@ -52,8 +53,11 @@ export type ExerciseViewProps<T extends PracticeItem = PracticeItem> = {
    * chose `chunnsch`, the answer is `chömed`" is the whole of what makes the
    * results worth reading. Optional because most kinds have nothing single to
    * report — a filled-in grid is not a string.
+   *
+   * `mode` is how it was answered, when that is not the kind's own
+   * (`modeOf`): a translate question built from tiles is tapped, not typed.
    */
-  onAnswer: (outcome: "right" | "wrong" | "skipped", chose?: string) => void;
+  onAnswer: (outcome: "right" | "wrong" | "skipped", chose?: string, mode?: AnswerMode) => void;
   /**
    * A recall answer is also a REVIEW answer: the word carries its own
    * schedule, and practising it without telling the schedule would spend the

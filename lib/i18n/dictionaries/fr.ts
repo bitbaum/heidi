@@ -805,7 +805,8 @@ export const fr: Dictionary = {
       theme: "Apparence claire ou sombre",
       bridgeLevel: "Ton niveau d’allemand (selon toi)",
       difficulty: "La difficulté que tu as choisie pour les exercices",
-      habit: "Si tu préfères choisir ou taper (ton choix)",
+      habit: "Si tu préfères choisir, toucher les mots ou taper (ton choix)",
+      moveOn: "Si la question suivante arrive d’elle-même après une bonne réponse (ton choix)",
       profile: "Ton profil : pourquoi tu apprends, ce qui t’intéresse et s’il est configuré",
       dictationVerdict: "Si la dictée fonctionne dans ce navigateur",
       deviceConversations: "Conversations dans ce navigateur",
@@ -1612,6 +1613,12 @@ export const fr: Dictionary = {
     resume: "Reprendre — question {n} sur {total}",
     adjust: "Ajuster",
     adjustTitle: "Quoi et comment t’exercer",
+    moveOn: {
+      title: "Passer tout seul",
+      hint: "Après une bonne réponse, la question suivante arrive d’elle-même, le temps de lire. Toucher la réponse l’arrête.",
+      on: "Oui",
+      off: "Non",
+    },
     what: "Sur quoi",
     everything: "Tout, mélangé",
     challenge: "Lance un défi à quelqu’un",
@@ -1867,7 +1874,18 @@ export const fr: Dictionary = {
     missed: "Pas encore",
     next: "Suivant",
     cheers: ["Juste !", "Exactement.", "Bien vu.", "Parfait.", "Bravo."],
-    whyAnswer: "Pourquoi ?",
+    /** The beat after a right answer, and the control that stops it (`exercises/chrome.tsx`). */
+    moveOn: {
+      hold: "Attendre",
+      held: "En attente",
+      holdLabel: "Ne pas passer tout seul",
+    },
+    /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
+    answerHow: {
+      label: "Répondre en",
+      tap: "Toucher les mots",
+      type: "Taper",
+    },
     inARow: {"one": "{n} d'affilée", "few": "{n} d'affilée", "many": "{n} d'affilée", "other": "{n} d'affilée"},
     buildCheck: "Vérifier",
     buildClear: "Recommencer",
@@ -2049,8 +2067,9 @@ export const fr: Dictionary = {
     habit: {
       label: "Répondre en",
       choose: "Choisir",
+      tap: "Toucher",
       type: "Taper",
-      typeHint: "Ce qu'on écrit soi-même reste mieux en tête. Taper te demande le mot dans sa phrase.",
+      typeHint: "Ce qu'on écrit soi-même reste mieux en tête. Toucher et Taper te demandent le mot dans sa phrase.",
     },
     fresh: {
       difficultyTitle: "Quelle difficulté ?",
@@ -3103,8 +3122,6 @@ export const fr: Dictionary = {
       title: "À toi",
       build: "Remets la phrase dans l’ordre",
       after: "La réponse",
-      write: "Plutôt l'écrire",
-      tap: "Plutôt toucher les mots",
       speak: "Dis-le à voix haute",
       speakNote: "Tu t'écoutes ensuite et tu vois la phrase en zurichois. Il n'y a pas de note : aucune machine ne peut juger comment sonne le dialecte.",
       speakIn: "Dis cela en zurichois :",

@@ -893,7 +893,8 @@ export const gsw: Dictionary = {
       theme: "Helli oder dunkli Darstellig",
       bridgeLevel: "Wie guet du Dütsch chasch (dini Aagab)",
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
-      habit: "Öb du lieber wählsch oder tippsch (dini Wahl)",
+      habit: "Öb du lieber wählsch, aatippsch oder tippsch (dini Wahl)",
+      moveOn: "Öb di nächscht Frag nach ere richtige Antwort vo sälber chunnt (dini Wahl)",
       profile: "Dis Profil: für was du lernsch, was dich interessiert und öb s iigrichtet isch",
       dictationVerdict: "Öb s Diktat i dem Browser gaht",
       deviceConversations: "Gspräch i dem Browser",
@@ -1632,6 +1633,12 @@ export const gsw: Dictionary = {
     resume: "Wiitermache — Frag {n} vo {total}",
     adjust: "Aapasse",
     adjustTitle: "Was und wie du üebsch",
+    moveOn: {
+      title: "Vo sälber wiiter",
+      hint: "Nach ere richtige Antwort chunnt di nächscht Frag vo sälber, wänn du gläse häsch. Wänn du d Antwort aatippsch, haltet si aa.",
+      on: "Ii",
+      off: "Uus",
+    },
     what: "Wodrüber",
     everything: "Alles gmischt",
     challenge: "Fordere öpper use",
@@ -1887,7 +1894,18 @@ export const gsw: Dictionary = {
     missed: "Na nöd",
     next: "Wiiter",
     cheers: ["Richtig!", "Genau.", "Sitzt.", "Perfekt.", "Stark."],
-    whyAnswer: "Werum?",
+    /** The beat after a right answer, and the control that stops it (`exercises/chrome.tsx`). */
+    moveOn: {
+      hold: "Aahalte",
+      held: "Aaghalte",
+      holdLabel: "Nöd vo sälber wiiter",
+    },
+    /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
+    answerHow: {
+      label: "So antworte",
+      tap: "Wörter aatippe",
+      type: "Tippe",
+    },
     inARow: {"one": "{n} hintereinand", "few": "{n} hintereinand", "many": "{n} hintereinand", "other": "{n} hintereinand"},
     buildCheck: "Prüefe",
     buildClear: "Nöi aafange",
@@ -2069,8 +2087,9 @@ export const gsw: Dictionary = {
     habit: {
       label: "Antworte",
       choose: "Wähle",
+      tap: "Aatippe",
       type: "Tippe",
-      typeHint: "Sälber schriibe bliibt besser hange. Tippe fröget dich s Wort i sim Satz.",
+      typeHint: "Sälber schriibe bliibt besser hange. Aatippe und Tippe frööged dich s Wort i sim Satz.",
     },
     fresh: {
       difficultyTitle: "Wie schwär?",
@@ -3123,8 +3142,6 @@ export const gsw: Dictionary = {
       title: "Jetz du",
       build: "Setz de Satz zäme",
       after: "D Antwort",
-      write: "Lieber schriibe",
-      tap: "Lieber aatippe",
       speak: "Säg s luut",
       speakNote: "Du losisch dich nachher sälber aa und gsehsch de Satz uf Züridütsch. E Note gits nöd: Kei Maschine cha beurteile, wie Mundart tönt.",
       speakIn: "Säg das uf Züridütsch:",

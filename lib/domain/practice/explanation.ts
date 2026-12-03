@@ -172,6 +172,23 @@ export function explanationFor(item: PracticeItem): Explanation {
   return out;
 }
 
+/**
+ * The whole line a question showed only part of, with its meaning — for the
+ * moment after the answer (`exercises/chrome.tsx`).
+ *
+ * Only for the kinds whose question is a FRAGMENT: a gap, a word in its
+ * sentence, a noun, a verb, a form. A question that already showed a whole
+ * line and its meaning (a translation, a «Stimmt das?», a reply) gets
+ * nothing: printing the same sentence twice, two fingers apart, was reported
+ * from a phone on 2026-11-28 as teaching nothing.
+ */
+export function wholeLineOf(item: PracticeItem, e: Explanation = explanationFor(item)): { target: string; bridge: string } | undefined {
+  const fragment = item.kind === "cloze" || item.kind === "meaning" || item.kind === "article" || item.kind === "form" || item.kind === "pair";
+  if (!fragment) return undefined;
+  const line = e.scene?.phrase ?? e.word?.example;
+  return line && line.target.trim() && line.bridge.trim() ? { target: line.target, bridge: line.bridge } : undefined;
+}
+
 /** True when there is nothing at all to show — the case this exists to end. */
 export function isEmpty(e: Explanation): boolean {
   return !e.topic && !e.scene && !e.word && !e.sentence && !e.term && !e.lesson;
