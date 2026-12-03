@@ -1,17 +1,15 @@
 import type { SourceId } from "../research/sources.ts";
 import type { SectorLocale } from "./sectors.ts";
-import { SITUATIONS } from "../situations/active.ts";
-import { PACK_ITEMS } from "../domain/practice/published.ts";
-import { DISPLAY } from "../variety/display.ts";
+import { INVENTORY } from "../domain/inventory/current.ts";
 
 /**
  * Counted from the packs, not typed: this page said "nineteen scenes" and
  * "2,482 practice questions" on 2026-11-28, when there were 37 and 4,006.
  */
-const SCENE_COUNT = SITUATIONS.flatMap((pack) => pack.situations).length;
-const QUESTION_COUNT = PACK_ITEMS.length;
-const WORD_COUNT = DISPLAY.vocabulary.length;
-const TOPIC_COUNT = DISPLAY.grammar.length;
+const SCENE_COUNT = INVENTORY.situations.scenes;
+const QUESTION_COUNT = INVENTORY.questions;
+const WORD_COUNT = INVENTORY.vocabulary.words;
+const TOPIC_COUNT = INVENTORY.grammar.topics;
 
 /**
  * The white paper: what Heidi does, how it is built, and how to check it.
