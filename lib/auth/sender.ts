@@ -14,7 +14,8 @@ import { ASSISTANT_NAME } from "../config/site.ts";
  * Heidi asks the mail service which domains THIS deployment's key may send
  * from, and uses the first of its own that is verified:
  *
- *   heidi.orangecat.ch   Heidi's own host. Has no sending records in DNS yet.
+ *   fragheidi.ch         Heidi's main address since 3 Dec 2026. Used once verified.
+ *   heidi.orangecat.ch   the former host. Has no sending records in DNS yet.
  *   orangecat.ch         the apex. Has sending records; whether this
  *                        deployment's key owns them is what the probe answers.
  *
@@ -26,7 +27,7 @@ import { ASSISTANT_NAME } from "../config/site.ts";
  * `/api/health` reports the same answer (`mail`), so which sender is in use
  * and why can be read from outside instead of guessed.
  */
-export const HEIDI_SENDER_DOMAINS = ["heidi.orangecat.ch", "orangecat.ch"] as const;
+export const HEIDI_SENDER_DOMAINS = ["fragheidi.ch", "heidi.orangecat.ch", "orangecat.ch"] as const;
 
 const MAILBOX = "heidi";
 const TTL_MS = 10 * 60_000;
