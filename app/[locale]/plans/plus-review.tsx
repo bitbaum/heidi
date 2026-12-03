@@ -5,7 +5,7 @@ import { PlanReview, type ReviewNote, type ReviewOverlap } from "@bitbaum/paykit
 import type { Locale } from "@/lib/i18n/locales";
 
 /**
- * The step between the plan and Stripe's page, drawn by paykit's
+ * The step between the plan (Plus or Max, monthly or yearly) and Stripe's page, drawn by paykit's
  * `PlanReview`. Heidi's part: which terms exist (one: that it renews; Heidi
  * has no terms-of-service page to link, so none is invented), which opt-in
  * (the practice reminders that already exist), and the two calls: subscribe,
@@ -13,7 +13,7 @@ import type { Locale } from "@/lib/i18n/locales";
  */
 export function PlusReview({
   locale,
-  interval,
+  plan,
   words,
   summary,
   notes,
@@ -23,7 +23,8 @@ export function PlusReview({
   backHref,
 }: {
   locale: Locale;
-  interval: "month" | "year";
+  /** The plan being taken out: `plus-month`, `max-year`, … */
+  plan: string;
   words: {
     step: string;
     title: string;
@@ -116,7 +117,7 @@ export function PlusReview({
           go(
             "/api/pay/subscribe",
             {
-              interval,
+              plan,
               locale,
               accepted: { renew: accepted.renew === true },
               reminders: accepted.reminders === true,

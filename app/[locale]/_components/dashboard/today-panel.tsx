@@ -35,7 +35,7 @@ const BUTTON =
  * the foot of the screen, eight centimetres above it: two buttons, one label,
  * and no way to tell they differ. It now names the thing today is asking for
  * — «6 Fragen wiederholen» — and only falls back to a plain round when
- * nothing is due. «Heidi fragen» left this card: it is in that same bar.
+ * nothing is due. «Frag Heidi» left this card: it is in that same bar.
  *
  * HEIDI.md §3 still holds: gain, never loss. An ended run is an invitation to
  * start, nothing counts down, and a day already practised says so.

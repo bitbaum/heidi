@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { intlDate } from "@/lib/i18n/dates";
 import type { Locale } from "@/lib/i18n/locales";
@@ -9,7 +9,7 @@ import { plural } from "@/lib/i18n/plural";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { focusStore } from "@/lib/browser/focus-store";
 import { difficultyStore } from "@/lib/browser/practice-stores";
-import { factsOf, nextReviewAt, ordered, proposalsFor, reviewable, type Proposal, type ReviewRecord } from "@/lib/domain/coach/review";
+import { factsOf, nextReviewAt, ordered, proposalsFor, REVIEW_EVERY_DAYS_BY_TIER, reviewable, type Proposal, type ReviewRecord } from "@/lib/domain/coach/review";
 import { DEFAULT_DIFFICULTY } from "@/lib/domain/practice/difficulty";
 import { focusScope } from "@/lib/domain/practice/focus";
 import { todayCount } from "@/lib/domain/practice/memory";
@@ -27,7 +27,8 @@ const ACTION =
  *
  * HEIDI OFFERS, THE LEARNER STARTS. The offer is this panel being there once
  * there is enough practice to read; the model is called by the button and by
- * nothing else, and not again for seven days (`lib/domain/coach/review.ts`).
+ * nothing else, and not again for the tier's rhythm: seven days with Heidi
+ * Max, thirty otherwise (`REVIEW_EVERY_DAYS_BY_TIER`, read from `/api/pay/state`).
  * Before anything is sent the panel says what is sent: counts, no sentences.
  *
  * THE SAME REVIEW WITHOUT A MODEL. When none answers, the proposals are shown
@@ -68,6 +69,20 @@ export function CoachPanel({
   const [busy, setBusy] = useState(false);
   /** The difficulty a proposal just set, so its button says so. */
   const [applied, setApplied] = useState<string | null>(null);
+  /** Days between reviews for this person's tier; free's until the server says otherwise. */
+  const [days, setDays] = useState<number>(REVIEW_EVERY_DAYS_BY_TIER.free);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/pay/state")
+      .then((res) => (res.ok ? (res.json() as Promise<{ reviewEveryDays?: unknown }>) : null))
+      .then((body) => {
+        if (live && typeof body?.reviewEveryDays === "number" && body.reviewEveryDays > 0) setDays(body.reviewEveryDays);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const { facts, proposals } = useMemo(() => {
     const f = factsOf(model, todayCount(memory, new Date(now)), difficulty);
@@ -77,7 +92,7 @@ export function CoachPanel({
   if (!ready) return <div className="min-h-24" aria-hidden="true" />;
 
   const last = record?.review ?? null;
-  const next = nextReviewAt(last, new Date(now));
+  const next = nextReviewAt(last, new Date(now), days);
 
   const start = async () => {
     setBusy(true);
@@ -114,7 +129,7 @@ export function CoachPanel({
     </section>
   );
 
-  // A review made in the last seven days: what it said, and what is still worth doing.
+  // A review made within the rhythm: what it said, and what is still worth doing.
   if (last && next) {
     const shown = ordered(proposals, last.picks).filter((p) => last.picks.includes(p.id));
     return frame(

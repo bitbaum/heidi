@@ -5,6 +5,7 @@ import { run } from "../db/run.ts";
 import { hit, sweep, sweepDue } from "./limit-counter.ts";
 import { CAP_DEFAULTS, caps } from "../config/caps.ts";
 import { PASS_CHAT_MULTIPLIER } from "../config/payments.ts";
+import type { Tier } from "../pay/tier.ts";
 
 /**
  * How much of Heidi one stranger may use.
@@ -67,6 +68,13 @@ const configured = caps();
 /** Null when the deployment switched the daily allowance off. */
 export const chatDaily: Limit | null = configured.freeDaily > 0 ? limit({ limit: configured.freeDaily, windowMs: DAY_MS }) : null;
 export const chatDailyWithPass: Limit | null = configured.passDaily > 0 ? limit({ limit: configured.passDaily, windowMs: DAY_MS }) : null;
+/** Heidi Max's day (`HEIDI_CAP_MAX_DAILY`, by default three times Plus's). */
+export const chatDailyWithMax: Limit | null = configured.maxDaily > 0 ? limit({ limit: configured.maxDaily, windowMs: DAY_MS }) : null;
+
+/** The day's allowance for a tier (`lib/pay/tier.ts`), from the one table in `caps.ts`. */
+export function chatDailyFor(tier: Tier): Limit | null {
+  return tier === "max" ? chatDailyWithMax : tier === "plus" ? chatDailyWithPass : chatDaily;
+}
 
 /**
  * Dictation clips a day for somebody without a pass (the server leg only; the
@@ -83,9 +91,9 @@ export const dictationDaily: Limit | null =
  */
 export async function allowToday(
   request: Request,
-  opts: { pass: boolean; ownKey: boolean; actorId?: string | null },
+  opts: { tier: Tier; ownKey: boolean; actorId?: string | null },
 ): Promise<LimitResult | null> {
-  const of = opts.pass ? chatDailyWithPass : chatDaily;
+  const of = chatDailyFor(opts.tier);
   if (!of || opts.ownKey) return null;
   const result = await allow(of, request, "chat-day", opts.actorId);
   return result.allowed ? null : result;

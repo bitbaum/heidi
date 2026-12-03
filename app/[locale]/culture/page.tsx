@@ -116,7 +116,7 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
                       key={`${scene}:${phrase.target}`}
                       href={`${situations}/${scene}`}
                       lang={DISPLAY.tag}
-                      title={<span className="text-dialect">{phrase.target}</span>}
+                      title={<span lang={DISPLAY.tag} className="text-dialect">{phrase.target}</span>}
                       body={<Meaning text={phrase.bridge} />}
                       meta={fill(t.conventions.inScene, { scene: sceneWords(scene)?.title ?? scene })}
                     />

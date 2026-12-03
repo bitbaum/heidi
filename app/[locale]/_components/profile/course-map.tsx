@@ -43,7 +43,7 @@ export function CourseMap({
   scenes: readonly { id: string; title: string }[];
   askable: Readonly<Record<string, readonly number[]>>;
   t: Dictionary["profile"]["map"];
-  /** «Weiter üben», from the shell's words. */
+  /** «Üb weiter», from the shell's words. */
   resume: string;
   /** The texts on the shelf and the words for «3 Texte gelesen · von 26». */
   reading: { texts: readonly { id: string }[]; t: Pick<Dictionary["reading"], "map" | "mapOf" | "mapStart" | "home"> };

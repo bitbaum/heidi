@@ -5,7 +5,7 @@ import { recallItems } from "./kinds/recall.ts";
 import { answerOf, questionOf } from "./answer.ts";
 
 test("every question can be quoted to Heidi, with its answer", () => {
-  // "Heidi fragen, warum" sends both. An empty quote would be a message that
+  // "Frag Heidi, warum" sends both. An empty quote would be a message that
   // asks about nothing.
   const kept = recallItems([{ target: "däm", bridge: "diesem", savedAt: "2026-09-30T10:00:00Z" }]);
   for (const item of [...PACK_ITEMS, ...kept]) {
