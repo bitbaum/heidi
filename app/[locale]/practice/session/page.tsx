@@ -6,7 +6,8 @@ import { href } from "@/lib/i18n/routes";
 import { CATALOG, PRACTISABLE, adjacentPool, sittingPool } from "@/lib/domain/practice/pool";
 import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/domain/practice/scope";
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
-import { BACK_PARAM, closeTarget, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
+import { BACK_PARAM, closeTarget, parseGoal, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
+import { parseOrder } from "@/lib/domain/practice/order";
 import { PracticeSession } from "../../_components/practice/practice-session";
 import { MeaningGate } from "../../_components/shared/meaning";
 import { TestSession } from "../../_components/practice/test-session";
@@ -61,10 +62,12 @@ export default async function PracticeSessionPage({
   const scope = parseScope(query);
   const mode = parseMode(query);
   const flow = parseFlow(query);
+  const goal = parseGoal(query);
+  const order = parseOrder(query);
   const pool = sittingPool(scope);
   const items = itemsFor(pool, mode, flow);
 
-  const sitting = sittingQuery({ scope, mode, flow });
+  const sitting = sittingQuery({ scope, mode, flow, goal, order });
   const hub = sitting ? `${href(locale, "practice")}?${sitting}` : href(locale, "practice");
   const closeHref = closeTarget(query[BACK_PARAM], hub);
   // Too few to measure anything: the same scope, practised.
@@ -115,7 +118,7 @@ export default async function PracticeSessionPage({
 
   // Keyed on the sitting: a choice in the sheet is a new sitting on the same
   // route, and without a key React would keep the old one's questions.
-  const key = `${sittingKey({ scope, mode })}|${flow}`;
+  const key = `${sittingKey({ scope, mode, goal, order })}|${flow}`;
   const kit = situationKit(locale);
 
   return <MeaningGate t={dict.meaning}>{flow === "test" ? (
@@ -138,7 +141,9 @@ export default async function PracticeSessionPage({
       streakT={dict.streak}
       closeHref={closeHref}
       about={about}
-      sessionKey={sittingKey({ scope, mode })}
+      sessionKey={sittingKey({ scope, mode, goal, order })}
+      goal={goal}
+      order={order}
       mode={mode}
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}

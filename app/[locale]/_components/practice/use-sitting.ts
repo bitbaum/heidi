@@ -17,7 +17,11 @@ import { focusStore } from "@/lib/browser/focus-store";
 import { difficultyStore, habitStore, sessionStore } from "@/lib/browser/practice-stores";
 import { DEFAULT_HABIT, withHabit, type Habit } from "@/lib/domain/practice/habit";
 import { commitAnswer } from "@/lib/browser/record-answer";
-import { readHistoryView, readMemoryView, readModelView } from "../sync/sync-stores";
+import { readHistoryView, readMemoryView, readModelView, readStatsView } from "../sync/sync-stores";
+import { knownToday } from "@/lib/domain/practice/today";
+import type { Order } from "@/lib/domain/practice/order";
+import type { Goal } from "@/lib/domain/practice/sitting";
+import { nailNext, pickNail } from "@/lib/domain/practice/nail";
 import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
@@ -37,6 +41,10 @@ export type SittingInput = {
   includeSaved: boolean;
   cover: readonly string[];
   scope: Scope;
+  /** A round (default) or «Nail it»: the scope until every question is known (`nail.ts`). */
+  goal?: Goal;
+  /** Shuffled (default) or hardest first (`order.ts`). */
+  order?: Order;
   /** The level notices' words, and the three level names they mention. */
   t: Dictionary["practice"]["fresh"];
   levels: Dictionary["progressBy"]["levels"];
@@ -56,7 +64,8 @@ export type SittingInput = {
  * it does to the queue and the level is `sitting-run.ts`, and which questions
  * a sitting holds is `session.ts`. This holds the state and calls them.
  */
-export function useSitting({ saved, packItems, beyondItems, habitItems = [], sessionKey, mode, includeSaved, cover, scope, t, levels }: SittingInput) {
+export function useSitting({ saved, packItems, beyondItems, habitItems = [], sessionKey, mode, includeSaved, cover, scope, goal = "round", order = "shuffled", t, levels }: SittingInput) {
+  const nail = goal === "nail";
   const grade = useGrade();
 
   /**
@@ -84,6 +93,9 @@ export function useSitting({ saved, packItems, beyondItems, habitItems = [], ses
         cover: options.newOnly ? [] : cover,
         // A new seed per sitting: tomorrow, and the next round, are not today again.
         random: seeded(Date.now()),
+        // Right today on any screen, and not wrong today: not new again today (`today.ts`).
+        knownToday: knownToday(readStatsView(), new Date()),
+        order,
         ...options,
       }),
     };
@@ -92,6 +104,7 @@ export function useSitting({ saved, packItems, beyondItems, habitItems = [], ses
   /** `fresh` for the next round; otherwise a sitting left half way is picked up again. */
   const start = (fresh: boolean, rest: "skip" | "fill" = "skip") => {
     const setting = difficultyStore.read() ?? DEFAULT_DIFFICULTY;
+    if (nail) return startNail(fresh, setting);
     // A card run is longer because a card is faster. See `sessionSize`.
     const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
     const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...beyondItems, ...habitItems, ...planned.own], new Date());
@@ -107,6 +120,26 @@ export function useSitting({ saved, packItems, beyondItems, habitItems = [], ses
       difficulty: setting,
     };
   };
+
+  /**
+   * «Nail it»: the scope's subjects not known yet, hardest first, at most
+   * `NAIL_MAX` (`pickNail`); picked up again where it was left.
+   */
+  function startNail(fresh: boolean, setting: Difficulty) {
+    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...habitItems], new Date());
+    if (back?.plan.nail) {
+      return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting };
+    }
+    const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()) });
+    return {
+      session: picked.targets,
+      at: 0,
+      outcomes: [] as SavedSession["outcomes"],
+      plan: { fresh: [], beyond: [], left: 0, nail: picked.targets.map((item) => item.id), unknown: picked.unknown },
+      dueSeats: 0,
+      difficulty: setting,
+    };
+  }
 
   /** Every question this sitting could seat, by id: what a flip of the habit swaps from. */
   const pool = () => new Map([...packItems, ...beyondItems, ...habitItems].map((item) => [item.id, item]));
@@ -229,7 +262,7 @@ export function useSitting({ saved, packItems, beyondItems, habitItems = [], ses
 
     // The level listens to the same first answers. Applied to the questions
     // still ahead, said in a line under the next question, one tap takes it back.
-    if (firstAnswer && !autoOff.current) {
+    if (firstAnswer && !autoOff.current && !nail) {
       const nudge = nudgeAfter(outcomes, { id, outcome }, nudgeFrom.current);
       if (nudge.step !== 0) stepLevel(nudge.step, true, nudge.right, nudge.answered);
     }
@@ -246,7 +279,13 @@ export function useSitting({ saved, packItems, beyondItems, habitItems = [], ses
      * `outcomes` has not been updated yet in this pass, which is exactly the
      * list `withMissed` wants: what was answered BEFORE this one.
      */
-    if (outcome === "wrong") setSession((previous) => withMissed(previous, at, outcomes.map((o) => o.id)));
+    if (nail) {
+      // «Nail it»: right once comes back later in its harder form, a miss after
+      // two to four others, until each is right twice in a row (`nailNext`).
+      const byId = pool();
+      const targets = (plan.nail ?? []).map((id) => byId.get(id)).filter((item): item is PracticeItem => item !== undefined);
+      setSession((previous) => nailNext({ queue: previous, at, outcomes: [...outcomes, { id, outcome }], targets, pool: byId }));
+    } else if (outcome === "wrong") setSession((previous) => withMissed(previous, at, outcomes.map((o) => o.id)));
 
     setAt((previous) => previous + 1);
   }

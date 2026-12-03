@@ -77,7 +77,8 @@ export type NailPick = {
  * Which subjects a drill takes, and the first question for each.
  *
  * The first question is one answered by choosing where the subject has one
- * (the harder, typed form is what confirms it), the hardest such. Subjects the
+ * (the harder, typed form is what confirms it), marked by the page rather
+ * than by the learner where it can be, the hardest such. Subjects the
  * record already calls known are left out; a scope that is all known is
  * drilled whole, as a check.
  */
@@ -104,8 +105,11 @@ export function pickNail({
     bySubject.set(subject, list);
   }
   const first = (list: PracticeItem[]) => {
+    // Marked by the page where it can be: a card the learner marks themselves
+    // says less about "known" than a choice that is right or wrong.
     const tap = list.filter((item) => !typed(item));
-    const from = tap.length > 0 ? tap : list;
+    const marked = tap.filter((item) => KIND_BY_ID.get(item.kind)?.marking === "objective");
+    const from = marked.length > 0 ? marked : tap.length > 0 ? tap : list;
     return from.reduce((best, item) => (hardness(item) > hardness(best) ? item : best));
   };
   const all = [...bySubject.entries()].map(([subject, list]) => ({

@@ -16,7 +16,8 @@ import { DISPLAY } from "@/lib/variety/display";
 import { QuestionCard } from "../../exercises/question-card";
 import { ExerciseWordsProvider, type ExerciseWords } from "../../exercises/words";
 import { SessionFrame } from "../../session/frame";
-import { readMemoryView, readModelView } from "../../sync/sync-stores";
+import { readMemoryView, readModelView, readStatsView } from "../../sync/sync-stores";
+import { knownToday } from "@/lib/domain/practice/today";
 import type { SituationKit } from "../situation-kit";
 import { useSituations } from "../use-situations";
 import { FollowStep } from "./follow-step";
@@ -63,7 +64,9 @@ export function SituationRun(props: Props) {
 function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Props) {
   const { t } = kit;
   const [{ plan, run }, setState] = useState(() => {
-    const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now: new Date() });
+    const now = new Date();
+    // What was answered right today, anywhere, is read in this run rather than asked again (`withKnownRead`).
+    const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now, knownToday: knownToday(readStatsView(), now) });
     return { plan: opened.plan, run: opened.run };
   });
   const over = runOver(run);
@@ -78,7 +81,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
   // screen. Planned now, from the ledger as this run's answers left it.
   function nextPart(part: number) {
     const now = new Date();
-    const next = planRun(scene, { model: readModelView(), memory: readMemoryView(), now, part });
+    const next = planRun(scene, { model: readModelView(), memory: readMemoryView(), now, part, knownToday: knownToday(readStatsView(), now) });
     setState({ plan: next, run: beginRun(next, now) });
   }
 

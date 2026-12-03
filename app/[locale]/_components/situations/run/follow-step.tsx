@@ -163,7 +163,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         </>
       )}
 
-      {question === null && <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-muted">{t.follow.readOnly}</p>}
+      {question === null && <p className="mb-0 mt-5 max-w-measure text-base leading-relaxed text-fg-muted">{step.readOnly === "known" ? t.follow.knownToday : t.follow.readOnly}</p>}
 
       {/* «Which one»: why the other two are not it, in the pack's own rule
           (`Which.notes`). This is the lesson of the step, so it stays on
