@@ -1956,6 +1956,7 @@ export const de = {
     verifyYes: "Stimmt",
     verifyNo: "Stimmt nicht",
     verifyMeans: "Es heisst: {meaning}",
+    spotWhy: "«{wrong}» ist Hochdeutsch. Auf Züridütsch: «{right}».",
     explain: {
       show: "Erklärung",
       ruleTitle: "Die Regel",
@@ -1999,6 +2000,8 @@ export const de = {
       clock: "Welche Zahl ist das?",
       meaning: "Was heisst das Wort hier?",
       meaningAlone: "Was heisst dieses Wort?",
+      meaningFromGerman: "Welches Wort sagt man dafür auf Züridütsch?",
+      spot: "Welches Wort ist nicht Züridütsch?",
     },
     /**
      * Ein Satz pro Lernpunkt der Vorlagen-Fragen (`LESSON_IDS` in

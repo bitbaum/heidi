@@ -1,6 +1,8 @@
 import type { SituationPack } from "../../../situations/pack.ts";
+import { bridgeLanguageTag } from "../../../variety/pack.ts";
 import type { BuildItem, VerifyItem } from "../types.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
+import { nearMisses } from "../../situations/near-miss.ts";
 
 /** A line's words as tiles: split on spaces, the sentence's punctuation kept on its word. */
 export function tilesOf(line: string): string[] {
@@ -70,23 +72,36 @@ export function weakVerify(item: Pick<VerifyItem, "correct" | "truth" | "meaning
   return !item.correct && givesItselfAway(item.truth, item.meaning);
 }
 
-export function verifyItems(packs: readonly SituationPack[]): VerifyItem[] {
+/**
+ * «Stimmt das?» for every heard line.
+ *
+ * THE FALSE CLAIM IS THE LINE'S OWN MEANING WITH ONE THING TURNED
+ * (`near-miss.ts`): «Darf ich …?» as «Muss ich …?», Tuesday as Sunday, the
+ * negation out. It used to be another line of the scene — «Chumm guet hei!»
+ * claimed to mean "Ah, Sie sind die mit dem Velo." (owner's phone,
+ * 2026-12-03) — which anyone rejects without reading a word of Zurich German:
+ * measured, a reader going by how much line and claim look alike was right
+ * 96% of the time. Now the claim looks as much like the line either way, and
+ * only the one word the meaning turns on («törf», «mues», «nöd») decides.
+ *
+ * Where no near miss can be made, the line is asked TRUE: an unrelated
+ * pairing asks nothing, so it is not offered. Lines with a near miss are
+ * asked false, which keeps the two answers close to level over the course.
+ *
+ * `lang` is the bridge's language tag: the near misses are German tables.
+ */
+export function verifyItems(packs: readonly SituationPack[], lang = "de"): VerifyItem[] {
   const items: VerifyItem[] = [];
   for (const pack of packs) {
     for (const scene of pack.situations) {
       const heard = scene.phrases.map((phrase, index) => ({ phrase, index })).filter(({ phrase }) => phrase.direction === "hear");
       for (const { phrase, index } of heard) {
-        const others = heard.filter((o) => o.index !== index && o.phrase.bridge.trim() !== phrase.bridge.trim());
-        // A wrong meaning of the same shape, where the scene has one: offering
-        // a question as the meaning of a statement is answered by the
-        // punctuation, without a word of the line being understood.
-        const alike = others.filter((o) => !givesItselfAway(phrase.bridge, o.phrase.bridge));
-        const pool = alike.length > 0 ? alike : others;
-        const h = hash(`${scene.id}:${index}`);
-        const correct = pool.length === 0 || h % 2 === 0;
-        const meaning = correct ? phrase.bridge : pool[(h >>> 1) % pool.length].phrase.bridge;
+        const id = `verify:${scene.id}:${index}`;
+        const near = nearMisses(phrase.bridge, id, lang, 1, phrase.target);
+        const correct = near.length === 0;
+        const meaning = correct ? phrase.bridge : near[0]!;
         items.push({
-          id: `verify:${scene.id}:${index}`,
+          id,
           kind: "verify",
           marking: "objective",
           said: phrase.target,
@@ -116,5 +131,5 @@ export const VERIFY: ExerciseKind = {
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (material: Material) => verifyItems(material.situations),
+  generate: (material: Material) => verifyItems(material.situations, bridgeLanguageTag(material.pack)),
 };

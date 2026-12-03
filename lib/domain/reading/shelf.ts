@@ -48,7 +48,9 @@ const refused = new Set(REFUSED.map((r) => r.text.id));
  * name keep their question here, and only here.
  */
 const NAMED = new Set(READING.sourced.map((text) => text.word));
-const PRACTISED: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning");
+// Only those asked from the variety: a cognate is asked from German in practice
+// (`meaningItems`), and a text asks what its word means.
+const PRACTISED: readonly QuestionItem[] = PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "meaning" && item.optionsIn === "bridge");
 const practised = new Set(PRACTISED.map((item) => item.id));
 export const MEANING_ITEMS: readonly QuestionItem[] = [
   ...PRACTISED,

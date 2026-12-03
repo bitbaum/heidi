@@ -1,28 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { lookAlike, meaningItems } from "./question.ts";
+import { resembles } from "../../../text/look-alike.ts";
 import { ZURICH_GERMAN } from "../../../variety/packs/gsw-zh.ts";
+
+const items = meaningItems(ZURICH_GERMAN);
+const forward = items.filter((item) => item.optionsIn === "bridge");
+const reverse = items.filter((item) => item.optionsIn === "target");
+
+/** The share of a point an argmax earns over `scores`: 1/k when the answer is one of k tied bests. */
+function solved(scores: readonly number[], answer: number): number {
+  const best = Math.max(...scores);
+  const tied = scores.flatMap((s, i) => (Math.abs(s - best) < 1e-9 ? [i] : []));
+  return tied.includes(answer) ? 1 / tied.length : 0;
+}
 
 /**
  * A meaning question must be answered by knowing the word, not by its looks.
  *
- * THE SOLVER knows no Zurich German: it picks the option that looks most like
- * the word (`lookAlike`). Before 2026-12-01 it was right on 71% of these
- * questions with four options (chance is 25%), which is what made them feel
- * too easy. The bound below leaves room for a pack that grows, and fails long
- * before the old giveaway comes back.
+ * THE SOLVERS know no Zurich German: one picks the option that looks most
+ * like the word, the other the one that looks least like it (`resembles`,
+ * which also sees consonant skeletons: «gah», «gehen»). Before 2026-12-01 the
+ * first was right on 71% of these questions with four options (chance is
+ * 25%); after it, the second was right on 56%. The bounds leave room for a
+ * pack that grows, and fail long before either giveaway comes back.
  */
-test("a reader who knows no Zurich German does no better than chance by picking the look-alike", () => {
-  const items = meaningItems(ZURICH_GERMAN);
-  assert.ok(items.length >= 120, `only ${items.length} meaning questions left`);
-  let right = 0;
-  for (const item of items) {
-    const options = item.options ?? [];
-    const looks = options.map((o) => lookAlike(item.focus ?? item.said ?? "", o));
-    if (looks.indexOf(Math.max(...looks)) === item.answer) right++;
+test("a reader who knows no Zurich German does no better than chance by picking the look-alike, or the odd one out", () => {
+  assert.ok(forward.length >= 120, `only ${forward.length} meaning questions asked from Zurich German`);
+  let like = 0;
+  let unlike = 0;
+  for (const item of forward) {
+    const word = item.focus ?? item.said ?? "";
+    const looks = item.options.map((o) => resembles(word, o));
+    like += solved(looks, item.answer);
+    unlike += solved(looks.map((l) => -l), item.answer);
   }
-  const share = right / items.length;
-  assert.ok(share <= 0.35, `the look-alike solver is right on ${(share * 100).toFixed(0)}%`);
+  assert.ok(like / forward.length <= 0.4, `the look-alike solver is right on ${((like / forward.length) * 100).toFixed(0)}%`);
+  assert.ok(unlike / forward.length <= 0.35, `the least-alike solver is right on ${((unlike / forward.length) * 100).toFixed(0)}%`);
 });
 
 test("look-alike: identical is 1, unrelated is 0, case and umlauts folded", () => {
@@ -32,8 +46,42 @@ test("look-alike: identical is 1, unrelated is 0, case and umlauts folded", () =
   assert.ok(lookAlike("Regierig", "Regierung") > lookAlike("Regierig", "Wäsche"));
 });
 
-test("a word that is its German meaning is not asked as a meaning question", () => {
-  const asked = new Set(meaningItems(ZURICH_GERMAN).map((item) => item.focus));
-  // «dört» is «dort» and «öb» is «ob»: answered by spelling alone.
-  for (const word of ["dört", "öb"]) assert.ok(!asked.has(word), `${word} is still asked`);
+test("a cognate is the giveaway the letters missed: «gah» looks like «gehen», «öppis» not like «etwas»", () => {
+  assert.equal(lookAlike("gah", "gehen"), 0, "letter pairs alone see nothing");
+  assert.equal(resembles("gah", "gehen"), 1);
+  assert.equal(resembles("säge", "sagen"), 1);
+  assert.equal(resembles("öppis", "etwas"), 0);
+  assert.equal(resembles("nöd", "nicht"), 0);
+});
+
+test("a word that reads as its German meaning is asked the other way round, from German", () => {
+  const asked = new Map(items.map((item) => [item.focus, item]));
+  // «dört» is «dort», «gah» is «gehen»: answered by spelling alone from Zurich German.
+  for (const word of ["dört", "gah", "säge"]) {
+    const item = asked.get(word);
+    assert.ok(item, `${word} is not asked at all`);
+    assert.equal(item.optionsIn, "target", `${word} is still asked from Zurich German`);
+    assert.equal(item.options[item.answer], word);
+    assert.ok(item.german, `${word} has no German to ask from`);
+  }
+  // And a word that does not read as its German is asked from Zurich German.
+  assert.equal(asked.get("öppis")?.optionsIn, "bridge");
+});
+
+test("asked from German: every option is a real course word, none of them the word's own form, none meaning the same", () => {
+  const words = new Map<string, string>();
+  for (const entry of ZURICH_GERMAN.vocabulary ?? []) {
+    words.set(entry.target.trim().toLowerCase(), entry.bridge);
+    for (const form of entry.forms ?? []) words.set(form.target.trim().toLowerCase(), form.bridge);
+  }
+  assert.ok(reverse.length >= 40, `${reverse.length} questions asked from German`);
+  for (const item of reverse) {
+    assert.equal(new Set(item.options.map((o) => o.toLowerCase())).size, item.options.length, item.id);
+    const entry = (ZURICH_GERMAN.vocabulary ?? []).find((e) => e.target === item.focus)!;
+    const own = new Set([entry.target, ...(entry.forms ?? []).map((f) => f.target)].map((w) => w.toLowerCase()));
+    item.options.forEach((option, i) => {
+      assert.ok(words.has(option.toLowerCase()), `«${option}» in ${item.id} is not a course word`);
+      if (i !== item.answer) assert.ok(!own.has(option.toLowerCase()), `«${option}» in ${item.id} is a form of the word itself`);
+    });
+  }
 });

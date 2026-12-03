@@ -329,7 +329,7 @@ describe("the guided run of one situation", () => {
       assert.equal(new Set(step.pick.options).size, 3);
       assert.equal(step.pick.options[step.pick.answer], step.reveal.german);
       // A wrong meaning is another heard line of the scene, or the right one with one word turned (`near-miss.ts`).
-      const near = new Set(nearMisses(step.reveal.german, step.question.id, "de"));
+      const near = new Set(nearMisses(step.reveal.german, step.question.id, "de", 2, step.said));
       for (const option of step.pick.options) assert.ok(meanings.has(option) || near.has(option), `«${option}» is neither a heard line of ${scene.id} nor a near miss`);
       assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
     }
@@ -436,14 +436,15 @@ describe("the guided run of one situation", () => {
         ["indirect-no", 0, [{ kind: "build", have: 0, want: 2 }, { kind: "speak", have: 0, want: 1 }]],
         // The first half of the handover is listening: one line is the learner's.
         ["handover", 0, [{ kind: "build", have: 1, want: 2 }]],
-        // «Gänd Sie mer no ächli Brot?» is the only question a resident asks at
-        // the table: every wrong meaning the scene could offer is a statement.
-        ["meals", 0, [{ kind: "read-only", lines: [15] }]],
       ],
     );
+    // «Gänd Sie mer no ächli Brot?» was read only: its false claim had to be
+    // another line of the scene, and every one of them is a statement. A
+    // false claim is now a near miss of the line's own meaning or none at
+    // all (`verifyItems`), so it is asked like every other line.
     const meals = runScene("meals")!;
-    assert.deepEqual(meals.readOnly, [{ line: 15, why: "weak" }]);
-    assert.equal(outlineOf(meals).askable.length, 8);
+    assert.deepEqual(meals.readOnly, []);
+    assert.equal(outlineOf(meals).askable.length, 9);
     for (const scene of RUN_SCENES) assert.ok(scene.follow.length >= 8 && scene.build.length >= TURN_BUILD, scene.id);
   });
 

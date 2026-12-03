@@ -1823,6 +1823,7 @@ export const fr: Dictionary = {
     verifyYes: "Juste",
     verifyNo: "Fausse",
     verifyMeans: "Cela veut dire : {meaning}",
+    spotWhy: "«{wrong}» est de l'allemand standard. En zurichois : «{right}».",
     explain: {
       show: "Explication",
       ruleTitle: "La règle",
@@ -1866,6 +1867,8 @@ export const fr: Dictionary = {
       clock: "Quel nombre est-ce ?",
       meaning: "Que veut dire ce mot ici ?",
       meaningAlone: "Que veut dire ce mot ?",
+      meaningFromGerman: "Quel mot dit cela en zurichois ?",
+      spot: "Quel mot n’est pas du zurichois ?",
     },
     /**
      * One sentence per teaching point of the template-built questions

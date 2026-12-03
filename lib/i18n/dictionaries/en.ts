@@ -1818,6 +1818,7 @@ export const en: Dictionary = {
     verifyYes: "Right",
     verifyNo: "Wrong",
     verifyMeans: "It means: {meaning}",
+    spotWhy: "«{wrong}» is Standard German. In Zurich German: «{right}».",
     explain: {
       show: "Explanation",
       ruleTitle: "The rule",
@@ -1863,6 +1864,8 @@ export const en: Dictionary = {
       meaning: "What does the word mean here?",
       /** The word stands alone: the pack has no sentence for it, so there is no "here". */
       meaningAlone: "What does this word mean?",
+      meaningFromGerman: "Which word says this in Zurich German?",
+      spot: "Which word is not Zurich German?",
     },
     /**
      * One sentence per teaching point of the template-built questions

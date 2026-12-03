@@ -10,6 +10,7 @@ import { GapTextView } from "./gaptext";
 import { CardView } from "./card";
 import { TranslateView } from "./translate";
 import { BuildView, VerifyView } from "./build";
+import { SpotView } from "./spot";
 
 /**
  * Which component renders which kind — the rendering half of the registry.
@@ -66,4 +67,5 @@ export const VIEWS: Record<PracticeItem["kind"], ExerciseView> = {
   meaning: ChoiceView,
   build: BuildView,
   verify: VerifyView,
+  spot: SpotView,
 };

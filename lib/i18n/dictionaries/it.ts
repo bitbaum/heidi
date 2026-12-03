@@ -1823,6 +1823,7 @@ export const it: Dictionary = {
     verifyYes: "Giusta",
     verifyNo: "Sbagliata",
     verifyMeans: "Significa: {meaning}",
+    spotWhy: "«{wrong}» è tedesco standard. In zurighese: «{right}».",
     explain: {
       show: "Spiegazione",
       ruleTitle: "La regola",
@@ -1866,6 +1867,8 @@ export const it: Dictionary = {
       clock: "Che numero è?",
       meaning: "Che cosa vuol dire la parola qui?",
       meaningAlone: "Che cosa vuol dire questa parola?",
+      meaningFromGerman: "Quale parola lo dice in zurighese?",
+      spot: "Quale parola non è zurighese?",
     },
     /**
      * One sentence per teaching point of the template-built questions

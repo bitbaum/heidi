@@ -5,8 +5,10 @@ import { givesItselfAway, weakVerify } from "../practice/kinds/build.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
 import { VARIETY } from "../../variety/active.ts";
-import { lookalikePair } from "../../variety/lookalike.ts";
+import { lookalikePair, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
+import { SITUATIONS } from "../../situations/active.ts";
 import { nearMisses } from "./near-miss.ts";
+import { lookAlike } from "../../text/look-alike.ts";
 import type { BuildItem, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
 
@@ -145,12 +147,14 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
   // First the meanings that are ALMOST right (`near-miss.ts`): the line with
   // its negation out or its day moved tests the word the meaning turns on.
   // Then the item's own wrong meaning, then other lines of the scene.
-  const wrong: string[] = nearMisses(truth, item.id, DISPLAY.bridgeTag).filter((made) => !lines.some((l) => l.bridge.trim() === made.trim()));
+  const wrong: string[] = nearMisses(truth, item.id, DISPLAY.bridgeTag, 2, item.said).filter((made) => !lines.some((l) => l.bridge.trim() === made.trim()));
   if (!item.correct && wrong.length < 2 && !wrong.includes(item.meaning)) wrong.push(item.meaning);
   const others = lines
     .filter((l) => l.direction === "hear" && l.bridge.trim() !== truth.trim() && !givesItselfAway(truth, l.bridge))
     .map((l) => l.bridge)
-    .sort((a, b) => hash(`${item.id}:${a}`) - hash(`${item.id}:${b}`));
+    // The lines the heard one looks most like first: an unrelated meaning is
+    // rejected on sight, a look-alike one has to be read (`lookAlike`).
+    .sort((a, b) => lookAlike(item.said, b) - lookAlike(item.said, a) || hash(`${item.id}:${a}`) - hash(`${item.id}:${b}`));
   for (const other of others) if (wrong.length < 2 && !wrong.includes(other)) wrong.push(other);
   if (wrong.length < 2) return null;
   const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
@@ -257,18 +261,33 @@ export type Which = {
    * that is not the variety's, the word that is, and where the pack places
    * the wrong one. This is the explanation, and it is the pack's own rule.
    */
-  notes: { wrong: string; right: string; kind: "standard" | "dialect"; origin?: string }[];
+  notes: { wrong: string; right: string; kind: "standard" | "dialect" | "article"; origin?: string }[];
 };
 
+/**
+ * Every word the course writes in the variety: the situations' lines and the
+ * vocabulary with its forms and examples. A standard word in here is one the
+ * course itself puts in a Zurich line, so it is never a certainly-wrong one
+ * (`LookalikeContext`).
+ */
+let written: Set<string> | undefined;
+export function courseWritten(): ReadonlySet<string> {
+  written ??= writtenWords([
+    ...SITUATIONS.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases.map((phrase) => phrase.target))),
+    ...(VARIETY.vocabulary ?? []).flatMap((entry) => [entry.target, ...(entry.forms ?? []).map((f) => f.target), ...(entry.example ? [entry.example.target] : [])]),
+  ]);
+  return written;
+}
+
+function notesOf(pair: readonly Lookalike[]): Which["notes"] {
+  return pair.map((made) => ({ wrong: made.to, right: made.from, kind: made.kind, ...(made.origin ? { origin: made.origin } : {}) }));
+}
+
 function whichOf(line: RunLine, key: string): Which | undefined {
-  const pair = lookalikePair(line.target, VARIETY, key);
+  const pair = lookalikePair(line.target, VARIETY, key, { written: courseWritten() });
   if (!pair) return undefined;
   const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
-  return {
-    options,
-    answer: options.indexOf(line.target),
-    notes: pair.map((made) => ({ wrong: made.to, right: made.from, kind: made.kind, ...(made.origin ? { origin: made.origin } : {}) })),
-  };
+  return { options, answer: options.indexOf(line.target), notes: notesOf(pair) };
 }
 
 /**
@@ -287,11 +306,19 @@ function whichOf(line: RunLine, key: string): Which | undefined {
  * scene with fewer than three different heard lines has no such question.
  */
 function backOf(line: RunLine, lines: readonly RunLine[], key: string): Which | undefined {
+  // The line among two of its look-alikes, where it has them: only knowing
+  // the Zurich words tells them apart. Drawn on another key than «which one»,
+  // so the two ways of asking do not offer the same pair.
+  const pair = lookalikePair(line.target, VARIETY, `back:${key}`, { written: courseWritten() });
+  if (pair) {
+    const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
+    return { options, answer: options.indexOf(line.target), notes: notesOf(pair), ask: "back" };
+  }
   const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
   const others = lines
     .filter((l) => l.direction === "hear" && l.index !== line.index && !same(l.bridge, line.bridge) && !same(l.target, line.target))
     .filter((l, i, all) => all.findIndex((x) => same(x.target, l.target)) === i)
-    .sort((a, b) => hash(`${key}:${a.index}`) - hash(`${key}:${b.index}`))
+    .sort((a, b) => lookAlike(line.bridge, b.target) - lookAlike(line.bridge, a.target) || hash(`${key}:${a.index}`) - hash(`${key}:${b.index}`))
     .slice(0, 2);
   if (others.length < 2) return undefined;
   const options = [line.target, ...others.map((l) => l.target)].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
@@ -350,7 +377,8 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
   const about = (line: number) => own.filter((item) => lineOf(item, scene.id) === line);
 
   // The pack's own meaning question for each word (`meaning:<word>`).
-  const wordQuestions = items.filter((item): item is QuestionItem => item.kind === "meaning" && item.source.kind === "word");
+  // Only those asked from the variety: a word asked from German (a cognate) has Zurich options.
+  const wordQuestions = items.filter((item): item is QuestionItem => item.kind === "meaning" && item.optionsIn === "bridge" && item.source.kind === "word");
   const follow: { line: number; items: FollowItem[]; words?: readonly WordAsk[]; which?: Which; back?: Which }[] = [];
   const readOnly: { line: number; why: ReadOnlyReason }[] = [];
   for (const line of lines) {

@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import type { PracticeItem } from "@/lib/domain/practice/types";
-import { presented } from "@/lib/domain/practice/present";
-import { seeded } from "@/lib/domain/practice/random";
+import { presentedIn } from "@/lib/domain/practice/present";
 import { VIEWS } from "./registry";
 import { useExerciseWords } from "./words";
 import { readModelView } from "../sync/sync-stores";
@@ -40,10 +39,10 @@ export function QuestionCard({
 }) {
   const { t } = useExerciseWords();
   const View = VIEWS[item.kind];
-  // A fresh layout each time this question is shown (`present.ts`): options,
-  // banks and matching columns move, so a returning question is answered by
+  // A fresh layout in each sitting (`present.ts`, `presentedIn`): options,
+  // banks and matching columns move between sittings, so a returning question is answered by
   // what it says, not where the answer sat last time.
-  const [shown] = useState(() => presented(item, seeded(Math.floor(Math.random() * 2 ** 32))));
+  const [shown] = useState(() => presentedIn(item));
   // When the question appeared, for how long the answer took. Once, on mount:
   // the card is keyed by question, so a new question is a new clock.
   const [shownAt] = useState(() => Date.now());
@@ -65,10 +64,13 @@ export function QuestionCard({
       : // «Do you still know this one?» is a question about a word met before.
         newWord
         ? t.ask.cardNew
-        : // A word shown without a sentence has no "here" to mean something in.
-          item.kind === "meaning" && item.said === item.focus
-          ? t.ask.meaningAlone
-          : t.ask[item.kind];
+        : // A cognate is asked from German: which Zurich word says this.
+          item.kind === "meaning" && item.german
+          ? t.ask.meaningFromGerman
+          : // A word shown without a sentence has no "here" to mean something in.
+            item.kind === "meaning" && item.said === item.focus
+            ? t.ask.meaningAlone
+            : t.ask[item.kind];
 
   return (
     <div data-question>
