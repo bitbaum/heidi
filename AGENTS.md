@@ -81,6 +81,8 @@ The forge on git.orangecat.ch does their work, from `bitbaum/forge-ops`:
    https://heidi.orangecat.ch/api/health reports and ships it; the build runs
    on the app box.
 
+Heidi's main address is https://fragheidi.ch; the site address is one env value (`docs/site-address.md`), and the forge's health check still reads the old host until the move is done.
+
 Expect live within about 15–40 minutes of opening the pull request. If nothing
 moves, check the forge's Actions page for `bitbaum/forge-ops` before anything
 else: on 2026-11-20 the merge bridge was disabled by hand and every light repo
