@@ -18,12 +18,26 @@ import { useGlossary } from "./use-meaning";
  * Nothing is fetched and nothing is drawn for a learner with no side
  * language: the glossary is asked for only once one is chosen.
  */
-export function SideLine({ itemId, bridge, template, className }: { itemId: string; bridge: string; /** With `{language}` and `{word}`. */ template: string; className?: string }) {
+export function SideLine({
+  itemId,
+  bridge,
+  template,
+  missed = false,
+  className,
+}: {
+  itemId: string;
+  bridge: string;
+  /** With `{language}` and `{word}`. */
+  template: string;
+  /** The answer just given was wrong: the card under the verdict is still the one from before it. */
+  missed?: boolean;
+  className?: string;
+}) {
   const language = sideLanguage(useBrowserStore(profileStore)?.side, sideLocales(ACTIVE_COURSE.id));
   const glossary = useGlossary(language);
   const memory = useMemoryView();
   if (!language) return null;
-  const word = sideGloss(bridge, glossary, sideReady(memory[itemId]));
+  const word = sideGloss(bridge, glossary, sideReady(memory[itemId], missed));
   if (!word) return null;
   const [before, after] = fill(template, { language: languageName(language), word: "\u0000" }).split("\u0000");
   return (

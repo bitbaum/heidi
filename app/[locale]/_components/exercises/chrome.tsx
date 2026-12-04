@@ -314,7 +314,7 @@ export function Verdict({
         {item.kind === "pair" && item.origin && (
           <p className="mt-5 text-sm leading-relaxed text-fg-secondary">{fill(t.origin, { origin: item.origin })}</p>
         )}
-        <Explanation item={item} mine={mine} />
+        <Explanation item={item} mine={mine} missed={!right} />
         <Trace item={item} />
       </div>
 

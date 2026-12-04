@@ -42,6 +42,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-04",
+      tag: "fix",
+      title: "Der Vorschlag «Zu deinen Situationen hinzufügen?» kommt jetzt wirklich",
+      summary:
+        "Seit gestern sollte Heidi im Chat eine Situation vorschlagen, wenn eine eingefügte Nachricht klar dazu gehört. Mit einer echten Antwort kam der Vorschlag nie. Das ist behoben.",
+      items: [
+        "Die Ursache: Das Feld für die Situation stand nur in einem Zusatz am Ende der Anweisung, nicht im Antwortformat, das das Sprachmodell ausfüllt. Jetzt steht es im Format.",
+        "Dafür gibt es weiterhin keinen zweiten Aufruf eines Sprachmodells, und der Vorschlag kann nur eine Situation aus dem Kurs nennen, die du noch nicht gewählt hast.",
+        "Die Zeile der Nebensprache erschien einmal direkt nach einer falschen Antwort. Sie kommt jetzt nur noch, wenn die eben gegebene Antwort nicht falsch war.",
+      ],
+    },
+    {
+      date: "2026-12-04",
       tag: "improvement",
       title: "Auch die übrigen Seiten zeigen, was sie sagen",
       summary:
@@ -1360,6 +1372,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-04",
+      tag: "fix",
+      title: "The suggestion «Add it to your situations?» now really comes",
+      summary:
+        "Since yesterday Heidi was meant to suggest a situation in the chat when a pasted message clearly belongs to it. With a real answer the suggestion never came. That is fixed.",
+      items: [
+        "The cause: the field for the situation was only in an addition at the end of the instruction, not in the answer format the language model fills in. It is in the format now.",
+        "There is still no second call to a language model for this, and the suggestion can only name a situation of the course you have not chosen yet.",
+        "The side-language line appeared once right after a wrong answer. It now comes only when the answer just given was not wrong.",
+      ],
+    },
     {
       date: "2026-12-04",
       tag: "improvement",

@@ -50,3 +50,12 @@ test("only a language the course offers as a side language is one", () => {
   assert.equal(sideLanguage("ru", ["fr", "it"]), null);
   assert.equal(sideLanguage(undefined, ["fr", "it"]), null);
 });
+
+test("a question answered wrong a moment ago shows no line, though its card from before the answer still holds", () => {
+  let memory: Memory = scheduleAnswer({}, item, "right", START);
+  memory = scheduleAnswer(memory, item, "right", new Date(memory[item.id]!.due));
+  const before = memory[item.id];
+  assert.equal(sideReady(before), true, "the card as it stands under the verdict: not yet rewritten");
+  assert.equal(sideReady(before, true), false, "the answer just given was a miss");
+  assert.equal(sideReady(before, false), true);
+});

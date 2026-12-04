@@ -26,9 +26,18 @@ import type { Glossary } from "./meaning.ts";
  */
 export const SIDE_AFTER_DAYS = 7;
 
-/** Whether the side language's line may be shown for the question this card belongs to. */
-export function sideReady(card: Card | undefined): boolean {
-  return card !== undefined && stateOf(card).s >= SIDE_AFTER_DAYS;
+/**
+ * Whether the side language's line may be shown for the question this card
+ * belongs to.
+ *
+ * `missed` is the answer JUST given, where the caller knows it: a question
+ * answered wrong a moment ago does not hold, whatever its card still says.
+ * The card is written when the learner moves on, so under a verdict it is the
+ * card from BEFORE the answer, and reading it alone showed the extra line
+ * right after a miss (seen live on 2026-12-04).
+ */
+export function sideReady(card: Card | undefined, missed = false): boolean {
+  return !missed && card !== undefined && stateOf(card).s >= SIDE_AFTER_DAYS;
 }
 
 /** The side language a stored choice names, where the course offers it; else none. */

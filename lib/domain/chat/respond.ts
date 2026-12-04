@@ -32,7 +32,7 @@ import { partialField } from "./partial.ts";
 import { declined, isCode, outOfScope } from "./scope.ts";
 import { getDictionary } from "../../i18n/index.ts";
 import { withReply } from "./moves.ts";
-import { learnerNote, readLearner, suggestedSituation } from "./learner.ts";
+import { learnerNote, offerable, readLearner, suggestedSituation } from "./learner.ts";
 import { REASONS } from "../profile/reasons.ts";
 import { HEIDI_ID } from "./types.ts";
 import { RICH_ANSWERS_INSTRUCTION, REPLIES_INSTRUCTION } from "@bitbaum/chatkit";
@@ -408,7 +408,9 @@ export async function respondInThread(args: {
   const known = groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", EXPLANATION_LANGUAGE[args.locale]);
   const sceneIds = SCENES.map((scene) => scene.id);
   const learner = readLearner(args.learner, { reasons: REASONS, scenes: sceneIds });
-  const aboutLearner = learner ? learnerNote(learner, bridge?.name ?? "", sceneIds) : "";
+  const aboutLearner = learner ? learnerNote(learner, bridge?.name ?? "") : "";
+  // The situations a suggestion may name: in the answer format itself, or no model fills the field.
+  const onOffer = learner ? offerable(learner, sceneIds) : [];
   const explainInVariety = VARIETY.tag.split("-")[0] === args.locale;
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
@@ -461,8 +463,9 @@ export async function respondInThread(args: {
       // (`translatePrompt`): a quarter of the tokens, so the free tier's
       // per-minute window holds two or three of them where it held one.
       systemPrompt: translating
-        ? [translatePrompt(VARIETY, explainIn), known, translating, extra].filter(Boolean).join("\n\n")
-        : [systemPrompt(VARIETY, explainIn), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+        ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
+        
+        : [systemPrompt(VARIETY, explainIn, onOffer), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
       ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
