@@ -42,6 +42,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2026-12-04",
+      tag: "fix",
+      title: "Heidi erklärt in der Sprache, in der du schreibst",
+      summary:
+        "Wer im Chat Englisch schrieb, bekam die Erklärung oft auf Deutsch zurück, weil nur die Sprache der Seite zählte. Jetzt zählt deine letzte Nachricht.",
+      items: [
+        "Die Erklärung kommt in der Sprache deiner letzten Nachricht. Schreibst du nur «ok», einen Namen oder ein einzelnes Wort, bleibt die Sprache des Gesprächs, sonst die der Seite.",
+        "Zürichdeutsch bleibt Zürichdeutsch: Heidis Sätze und Vorschläge im Dialekt ändern sich nicht.",
+        "Der Chat schickt weniger alten Verlauf mit, das spart Antwortzeit.",
+        "Der Stammtisch ist durchgesehen: Zwei Personen, die gleichzeitig Platz nehmen, bekommen sicher zwei Plätze, und wer jemanden gesperrt hat, trifft ihn auch über einen Link nicht mehr.",
+      ],
+    },
+    {
+      date: "2026-12-04",
       tag: "feature",
       title: "Der Stammtisch: mit anderen Lernenden reden",
       summary:
@@ -1387,6 +1400,19 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-04",
+      tag: "fix",
+      title: "Heidi explains in the language you write in",
+      summary:
+        "Whoever wrote English in the chat often got the explanation back in German, because only the language of the site counted. Now your latest message does.",
+      items: [
+        "The explanation comes in the language of your latest message. If you write only «ok», a name or a single word, the language of the conversation stays, else the site's.",
+        "Zurich German stays Zurich German: Heidi's dialect lines and suggestions do not change.",
+        "The chat sends less old history along, which saves answer time.",
+        "The Stammtisch has been reviewed: two people sitting down at the same moment are sure to get two seats, and somebody you blocked does not reach you through a link any more.",
+      ],
+    },
     {
       date: "2026-12-04",
       tag: "feature",

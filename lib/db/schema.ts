@@ -1228,7 +1228,12 @@ export const stammtischSeats = pgTable(
     seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
     leftAt: timestamp("left_at", { withTimezone: true }),
   },
-  (t) => [primaryKey({ columns: [t.tableId, t.actorId] }), index("stammtisch_seats_actor_idx").on(t.actorId)],
+  (t) => [
+    primaryKey({ columns: [t.tableId, t.actorId] }),
+    index("stammtisch_seats_actor_idx").on(t.actorId),
+    // Two people sitting down at the same instant cannot both be seat n: the second statement fails and `sit` asks again.
+    uniqueIndex("stammtisch_seats_table_n_idx").on(t.tableId, t.n),
+  ],
 );
 
 export const stammtischMessages = pgTable(

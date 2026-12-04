@@ -105,5 +105,6 @@ ALTER TABLE "stammtisch_seats" ADD CONSTRAINT "stammtisch_seats_table_id_stammti
 CREATE INDEX "stammtisch_events_name_at_idx" ON "stammtisch_events" USING btree ("name","at");--> statement-breakpoint
 CREATE INDEX "stammtisch_reports_open_idx" ON "stammtisch_reports" USING btree ("resolved_at","created_at");--> statement-breakpoint
 CREATE INDEX "stammtisch_seats_actor_idx" ON "stammtisch_seats" USING btree ("actor_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "stammtisch_seats_table_n_idx" ON "stammtisch_seats" USING btree ("table_id","n");--> statement-breakpoint
 CREATE INDEX "stammtisch_tables_touched_idx" ON "stammtisch_tables" USING btree ("touched_at");--> statement-breakpoint
 CREATE INDEX "stammtisch_tables_open_idx" ON "stammtisch_tables" USING btree ("open","kind");

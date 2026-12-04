@@ -184,6 +184,9 @@ export async function joinByLink(deps: Deps, rules: Rulebook, who: Who, id: stri
   if ((p.suspendedUntil ?? 0) > now) return { ok: false, error: "suspended" };
   const table = await store.readTable(run, id, now, idleMs(rules));
   if (!table) return { ok: false, error: "gone" };
+  // A link does not undo a block: nobody is sat down with somebody they blocked, or who blocked them.
+  // (Looks like the table is full, so the blocked person learns nothing.)
+  if (await store.blockedAtTable(run, id, who.actorId)) return { ok: false, error: "full" };
   const sat = await store.sit(run, id, who.actorId, who.name, now);
   if (!sat.ok) return { ok: false, error: sat.reason };
   if (!sat.back) await seated(deps, who.actorId, id, "people", p.learned, now);
@@ -359,6 +362,9 @@ export async function say(deps: Deps, rules: Rulebook, id: string, actorId: stri
   if (!text) return { ok: false, error: "empty" };
   if (Array.from(text).length > MAX_MESSAGE) return { ok: false, error: "too-long" };
   if ((me.mutedUntil ?? 0) > now) return { ok: false, error: "muted", mutedMs: me.mutedUntil! - now };
+  // Kept out of the Stammtisch: not at a table they were already sitting at either.
+  const standing = await store.person(run, actorId);
+  if ((standing.suspendedUntil ?? 0) > now) return { ok: false, error: "muted", mutedMs: standing.suspendedUntil! - now };
 
   const topic = storedTopic(table.topic, deps.scenes);
   const seed = hash(id) + table.lastSeq + 1;
@@ -412,6 +418,8 @@ export async function say(deps: Deps, rules: Rulebook, id: string, actorId: stri
   const mediation = asked ? await deps.mediate(text, asked) : null;
   const outcome = decide(situation, asked, mediation, topic ? replacement(topic, deps.scenes, deps.fallbackScene, seed) : null);
   if (outcome.kind === "retry") {
+    // Nothing was sent and nothing was read: the day does not pay for it.
+    if (planned.kind === "ask") await store.refundMessage(run, actorId, dayOf(now), now);
     await note(run, { name: "held", actorId, tableId: id }, now);
     return { ok: false, error: "retry" };
   }

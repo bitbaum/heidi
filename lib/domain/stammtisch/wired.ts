@@ -59,8 +59,15 @@ const onError = (where: string) => (error: unknown) => {
 };
 
 /** What a request needs, for somebody of this tier. Heidi's calls take the route their tier buys (`chainFor`). */
+export function tableChain(tier: Tier, env: Record<string, string | undefined> = process.env) {
+  const routed = modelChain(null, env, tier);
+  // A free person's table talk is paid for by the free pool and never by the capped paid fallback the free
+  // chain keeps for chat turns: a screen of one line is not worth the day's paid calls (`mediate.ts`).
+  return tier === "free" ? { ...routed, chain: routed.chain.filter((link) => !link.provider.paid) } : routed;
+}
+
 export function depsFor(tier: Tier, signal?: AbortSignal): Deps {
-  const chain = modelChain(null, process.env, tier);
+  const chain = tableChain(tier);
   return {
     run,
     course: ACTIVE_COURSE.id,

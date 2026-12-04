@@ -100,6 +100,28 @@ export async function useMessage(run: Run, actorId: string, day: string, perDay:
   return rows.length === 1 && perDay > 0;
 }
 
+/** Give back the message `useMessage` took, when Heidi could not read the line and nothing was sent. */
+export async function refundMessage(run: Run, actorId: string, day: string, now: number): Promise<void> {
+  await run(`UPDATE stammtisch_people SET used = GREATEST(used - 1, 0), updated_at = $3 WHERE actor_id = $1 AND day = $2`, [actorId, day, iso(now)]);
+}
+
+/** Whether either of the two has blocked the other. */
+export async function blockedBetween(run: Run, a: string, b: string): Promise<boolean> {
+  const rows = await run(`SELECT 1 FROM stammtisch_blocks WHERE (actor_id = $1 AND blocked_id = $2) OR (actor_id = $2 AND blocked_id = $1) LIMIT 1`, [a, b]);
+  return rows.length > 0;
+}
+
+/** Whether somebody sitting at the table (or moved away at it) has blocked, or been blocked by, this person. */
+export async function blockedAtTable(run: Run, tableId: string, actorId: string): Promise<boolean> {
+  const rows = await run(
+    `SELECT 1 FROM stammtisch_seats s JOIN stammtisch_blocks b
+       ON (b.actor_id = $2 AND b.blocked_id = s.actor_id) OR (b.actor_id = s.actor_id AND b.blocked_id = $2)
+     WHERE s.table_id = $1 AND s.left_at IS NULL AND s.actor_id <> $2 LIMIT 1`,
+    [tableId, actorId],
+  );
+  return rows.length > 0;
+}
+
 /** One more flagged message this week. Returns the week's count, this one included. */
 export async function addStrike(run: Run, actorId: string, now: number, windowMs: number): Promise<number> {
   const [row] = await run(
@@ -235,7 +257,7 @@ export type SitOutcome = { ok: true; n: number; back: boolean } | { ok: false; r
  * people tapping at once cannot both get the last chair. The table's version
  * moves, so the others see the name.
  */
-export async function sit(run: Run, tableId: string, actorId: string, name: string, now: number): Promise<SitOutcome> {
+async function sitOnce(run: Run, tableId: string, actorId: string, name: string, now: number): Promise<SitOutcome> {
   const [row] = await run(
     `WITH t AS (SELECT id, seats FROM stammtisch_tables WHERE id = $1),
      mine AS (SELECT n FROM stammtisch_seats WHERE table_id = $1 AND actor_id = $2),
@@ -254,6 +276,27 @@ export async function sit(run: Run, tableId: string, actorId: string, name: stri
   if (Number(row?.found ?? 0) === 0) return { ok: false, reason: "gone" };
   if (row?.n === null || row?.n === undefined) return { ok: false, reason: "full" };
   return { ok: true, n: Number(row.n), back: row.before !== null && row.before !== undefined };
+}
+
+/** Postgres' «unique_violation»: two people took seat n at the same instant. */
+const isSeatRace = (error: unknown) => (error as { code?: string } | null)?.code === "23505" || /stammtisch_seats_table_n_idx|duplicate key/i.test(String((error as Error | null)?.message ?? ""));
+
+/**
+ * `sitOnce`, asked again when it lost a race for the same seat number.
+ *
+ * One statement cannot see a seat another statement is inserting at that
+ * moment, so two phones tapping together both pick the same number; the unique
+ * index lets one win and this asks the loser again, now seeing the winner, so
+ * the loser gets the next number or learns the table is full.
+ */
+export async function sit(run: Run, tableId: string, actorId: string, name: string, now: number): Promise<SitOutcome> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await sitOnce(run, tableId, actorId, name, now);
+    } catch (error) {
+      if (!isSeatRace(error) || attempt >= 4) throw error;
+    }
+  }
 }
 
 export async function leave(run: Run, tableId: string, actorId: string, now: number): Promise<boolean> {

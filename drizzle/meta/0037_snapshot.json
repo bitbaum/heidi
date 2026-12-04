@@ -3757,6 +3757,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "stammtisch_seats_table_n_idx": {
+          "name": "stammtisch_seats_table_n_idx",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "n",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {

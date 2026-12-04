@@ -25,15 +25,10 @@ import {
   usageMeter,
   roundAttendance,
   speakingTopics,
-  stammtischBlocks,
-  stammtischEvents,
-  stammtischMessages,
-  stammtischPeople,
-  stammtischReports,
-  stammtischSeats,
   studyGroups,
   topicInterest,
 } from "../../db/schema.ts";
+import { eraseStammtisch } from "../stammtisch/erase.ts";
 
 /**
  * WHAT DELETING AN ACCOUNT LEAVES BEHIND, and why this exists.
@@ -151,15 +146,8 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     // never issued), with nobody's name on it.
     await tx.update(passCodes).set({ redeemedBy: NOBODY }).where(eq(passCodes.redeemedBy, actorId));
     await tx.update(passCodes).set({ createdBy: NOBODY }).where(eq(passCodes.createdBy, actorId));
-    // The Stammtisch. A report they made or that is about them goes too (its
-    // columns are `reporter_id` and `reported_id`, which the schema walk in
-    // `erase.test.ts` does not know as a person, so it is named here).
-    await tx.delete(stammtischMessages).where(eq(stammtischMessages.authorId, actorId));
-    await tx.delete(stammtischSeats).where(eq(stammtischSeats.actorId, actorId));
-    await tx.delete(stammtischPeople).where(eq(stammtischPeople.actorId, actorId));
-    await tx.delete(stammtischBlocks).where(or(eq(stammtischBlocks.actorId, actorId), eq(stammtischBlocks.blockedId, actorId)));
-    await tx.delete(stammtischReports).where(or(eq(stammtischReports.reporterId, actorId), eq(stammtischReports.reportedId, actorId)));
-    await tx.update(stammtischEvents).set({ actorId: null }).where(eq(stammtischEvents.actorId, actorId));
+    // The Stammtisch (`stammtisch/erase.ts`).
+    await eraseStammtisch(tx, actorId);
     await tx.delete(preferences).where(eq(preferences.actorId, actorId));
     // Their request counters: the account is the last part of the key.
     await tx.delete(rateLimits).where(like(rateLimits.key, `%:${actorId.replace(/[\\%_]/g, "\\$&")}`));
