@@ -51,9 +51,12 @@ import { SideLine } from "../shared/side-line";
 export function Explanation({
   item,
   mine,
+  missed = false,
   compact = false,
 }: {
   item: PracticeItem;
+  /** The answer just given was wrong. Where the caller cannot tell (a turned card, a self-marked answer), false. */
+  missed?: boolean;
   /** What the learner answered, when it differs from the right answer — quoted to Heidi. */
   mine?: string;
   /** In a long review list: folded behind one control instead of expanded. */
@@ -179,7 +182,7 @@ export function Explanation({
             </p>
           )}
           {/* One more language along the way, on a word that already holds (`SideLine`). */}
-          <SideLine itemId={item.id} bridge={e.word.bridge} template={vocabularyT.sideLine} className="mt-1 text-sm text-fg-muted" />
+          <SideLine itemId={item.id} bridge={e.word.bridge} template={vocabularyT.sideLine} missed={missed} className="mt-1 text-sm text-fg-muted" />
           {/* Said once: with a lesson above it is under the lesson's sentence. */}
           {!e.lesson && <KnownLine target={e.word.target} t={vocabularyT.known} className="mt-1 text-sm text-fg-secondary" />}
           {e.word.forms && e.word.forms.length > 0 && (

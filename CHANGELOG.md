@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-04
 
+- Fix: the chat's situation suggestion never appeared with a real model answer (seen live). The `situation` field was described only in a note appended to the prompt; it is now part of the answer format itself (`systemPrompt` and `translatePrompt` take the situations on offer, `lib/variety/prompt.ts`), with a test that fails without it. Without anything on offer the prompts are byte for byte what they were. Fix: the side-language line showed right after a wrong answer, because the card under a verdict is still the one from before it; `sideReady` takes the answer just given.
 - Remaining pages about Heidi: `PathSteps` (`shared/path-steps.tsx`) is the one shape for ordered steps (home and method loop, how a pilot starts); each sector page opens with a `HeaderPhoto`; about shows the counted course (`StatStrip`); privacy counts its rows by place before listing them; the legal notice shows each credited photograph; models draws clean rates as bars; the blog index gets a photograph. Header: `NavCard narrow` stacks icon over label in a five-card panel below `xl`, where «Gepflogenheiten» was clipped at 1024 px.
 
 ## 2026-12-03

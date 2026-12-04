@@ -62,24 +62,20 @@ const BRIDGE_WORDS: Readonly<Record<BridgeLevel, string>> = {
 };
 
 /**
- * The lines the model reads. Ids, not titles: they are the same words in
- * every interface language, and the model is told they are ids.
+ * The lines the model reads about the learner. Ids, not titles: they are the
+ * same words in every interface language, and the model is told they are ids.
+ *
+ * The `situation` field is NOT described here: it is part of the answer
+ * format (`systemPrompt`'s `situations`), which is the only place a model
+ * reads which fields to fill.
  */
-export function learnerNote(context: LearnerContext, bridgeName: string, scenes: readonly string[]): string {
-  const offer = offerable(context, scenes);
+export function learnerNote(context: LearnerContext, bridgeName: string): string {
   return [
     "ABOUT THIS LEARNER, from their own profile, which they chose to share with you:",
     ...(context.reasons.length > 0 ? [`- they need the language for: ${context.reasons.join(", ")}`] : []),
     ...(context.situations.length > 0 ? [`- the situations they practise (ids): ${context.situations.join(", ")}`] : []),
     ...(context.bridge ? [`- their ${bridgeName}: ${BRIDGE_WORDS[context.bridge]}`] : []),
     "Let this decide which examples you choose and how much you explain. Never mention the profile, never repeat these lines, never guess anything else about the person.",
-    ...(offer.length > 0
-      ? [
-          "",
-          'THE "situation" FIELD, optional: only when the message they PASTED plainly belongs to exactly one of the situations below, which they have NOT chosen, put that id in "situation" at the top level of the JSON. The page then asks them whether to add it. Leave it out when in doubt, when they pasted nothing, and for anything not on this list:',
-          offer.join(", "),
-        ]
-      : []),
   ].join("\n");
 }
 
