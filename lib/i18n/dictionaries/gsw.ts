@@ -2809,6 +2809,7 @@ export const gsw: Dictionary = {
     score: "{points} Pünkt · {own} sälber gschribe · {helped} mit de Heidi irer Hilf",
     marks: { own: "sälber gschribe", suggested: "mit de Heidi irer Hilf", auto: "vo de Heidi übersetzt", filtered: "vo de Heidi gfilteret" },
     filteredEmpty: "D Heidi hät da öppis gfilteret.",
+    filteredMine: "D Heidi hät das nöd wiitergee.",
     sentAs: "So isch es aacho: {text}",
     empty: "No niemert hät öppis gseit. Fang aa, oder tipp une uf en Satz.",
     placeholder: "Schriib uf Züridütsch …",

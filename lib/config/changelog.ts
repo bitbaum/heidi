@@ -43,6 +43,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-04",
       tag: "fix",
+      title: "Deutsche Fragen werden deutsch beantwortet; Stammtisch: gefilterte Zeilen, Aufstehen, Layout",
+      summary:
+        "Wer Heidi auf Deutsch etwas fragt, bekommt die Erklärung auf Deutsch, auch auf der englischen Seite. Am Stammtisch zeigt eine gefilterte Zeile den anderen keine fremden Worte mehr.",
+      items: [
+        "Eine deutsche Frage oder Bitte («Wie sage ich das höflicher?») wird auf Deutsch erklärt. Nur eine eingefügte Zeile zum Entschlüsseln folgt weiter dem bisherigen Gespräch.",
+        "Die Zeile unter dem Chat nennt die Sprache der letzten Antwort, nicht die der Seite.",
+        "Wenn alle kostenlosen Modelle gerade «beschäftigt» melden, versucht Heidi es nach drei Sekunden noch einmal, statt gleich aufzugeben.",
+        "Stammtisch: Eine gefilterte Zeile erscheint für die anderen als «Heidi hat hier etwas gefiltert.», nie als andere Worte im Namen der Person. Wer sie schrieb, sieht sie markiert: «Heidi hat das nicht weitergegeben.»",
+        "Stammtisch: Wer aufsteht oder lange nichts mehr von sich hören lässt, ist beim nächsten Abruf der anderen weg oder «abwesend».",
+        "Stammtisch auf dem Handy und am Laptop: Das Schreibfeld liegt über der Leiste unten, die Filter darüber, und die letzte Zeile bleibt lesbar.",
+      ],
+    },
+    {
+      date: "2026-12-04",
+      tag: "fix",
       title: "Heidi erklärt in der Sprache, in der du schreibst",
       summary:
         "Wer im Chat Englisch schrieb, bekam die Erklärung oft auf Deutsch zurück, weil nur die Sprache der Seite zählte. Jetzt zählt deine letzte Nachricht.",
@@ -1400,6 +1415,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-04",
+      tag: "fix",
+      title: "German questions get German answers; Stammtisch: filtered lines, leaving, layout",
+      summary:
+        "Ask Heidi something in German and the explanation comes in German, on the English site too. At the Stammtisch a filtered line no longer shows the others words nobody wrote.",
+      items: [
+        "A German question or request («Wie sage ich das höflicher?») is explained in German. Only a pasted line to decode still follows the conversation so far.",
+        "The line under the chat names the language of the last answer, not the site's.",
+        "When every free model says «busy» at once, Heidi tries once more after three seconds instead of giving up at once.",
+        "Stammtisch: a filtered line reaches the others as «Heidi filtered something here.», never as other words in the person's name. Whoever wrote it sees it marked: «Heidi did not pass this on.»",
+        "Stammtisch: somebody who gets up, or goes quiet for long, is gone or «away» on the other person's next poll.",
+        "Stammtisch on a phone and a laptop: the box sits above the bar at the bottom, the filters above it, and the last line stays readable.",
+      ],
+    },
     {
       date: "2026-12-04",
       tag: "fix",

@@ -130,6 +130,8 @@ export type Answer = {
   intent?: "translate";
   /** The switch the reader's message was sent with, for the transcript's mode divider. Absent on old rows. */
   sentIn?: "translate" | "talk";
+  /** The language the explanation was written in (`ReplyLanguage.code`), for the footer. Absent on old rows: the interface language then. */
+  explainedIn?: string;
   /**
    * Words of the dialect line that nothing in the course vouches for, after
    * one more try (`doubt.ts`). Shown to the reader as worth checking, so a

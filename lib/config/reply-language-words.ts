@@ -28,7 +28,10 @@ export const STOP: Record<string, Set<string>> = {
   ),
 };
 
-/** A learner talking TO Heidi in German, not pasting German at her. Du-forms and request verbs, not «Sie». */
+/**
+ * A learner talking TO Heidi in German, not pasting German at her: a question
+ * mark, a question word, a request or imperative verb, or a first-person ask.
+ * Only used on text that already has two German stopword hits.
+ */
 export const GERMAN_ASKING =
-  /\b(was\s+(bedeutet|heisst|heißt|ist|sagt|meint)|wie\s+(sagt|sag|schreib|schreibt|übersetz|antwort|erkläre)|kannst\s+du|könntest\s+du|kann\s+ich|sag\s+mir|sag\s+ma|erklär|übersetz|schreib\s+mir|warum|wieso|weshalb|wozu|was\s+sind|gibt\s+es|zeig\s+mir|hilf\s+mir|ich\s+(möchte|will|brauche|suche|verstehe\s+nicht|weiss\s+nicht|weiß\s+nicht))\b/i;
-
+  /\?|\b(wie|was|warum|wieso|weshalb|wozu|wo|wohin|woher|wann|welche[rsmn]?|wer|wen|wem|ich|mir|mich|kann|kannst|könnte|könntest|darf|soll|sollte|bitte|sag|sage|sagt|sagen|übersetze|übersetz|übersetzen|erkläre|erklär|erklären|zeig|zeige|hilf|hilfe|schreib|schreibe|gib|nenn|nenne|antworte|antworten|frage|fragen|bedeutet|heisst|heißt|gibt\s+es)\b/i;

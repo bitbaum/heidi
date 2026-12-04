@@ -2789,6 +2789,7 @@ export const fr: Dictionary = {
     score: "{points} points · {own} écrites par toi · {helped} avec l'aide de Heidi",
     marks: { own: "écrit sans aide", suggested: "avec l'aide de Heidi", auto: "traduit par Heidi", filtered: "filtré par Heidi" },
     filteredEmpty: "Heidi a filtré quelque chose ici.",
+    filteredMine: "Heidi ne l'a pas transmis.",
     sentAs: "Voici ce qui est arrivé : {text}",
     empty: "Personne n'a encore rien dit. Commence, ou touche une phrase ci-dessous.",
     placeholder: "Écris en zurichois …",

@@ -38,7 +38,7 @@ export type Rulebook = {
     cooldownSeconds: number;
   };
   safety: {
-    /** What a filtered reader gets in place of a flagged message: a harmless line from the table's topic, or nothing. */
+    /** Kept for the owner's rulebook. A filtered reader is shown a neutral placeholder either way (never words in the sender's place); the stored line is not shown. */
     onFlag: "replace" | "drop";
     /** Flagged messages at one table before their sender is moved away from the others. 0: never. */
     splitAfter: number;

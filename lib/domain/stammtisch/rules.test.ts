@@ -182,11 +182,11 @@ describe("what one reader sees", () => {
   const line = (over: Partial<StoredLine>): StoredLine => ({ authorId: "a", body: "raw words", shown: null, treatment: "plain", flag: "ok", unhelped: false, ...over });
   const filtered = line({ treatment: "filtered", flag: "insult", shown: "Ich hett gärn zwei Gipfeli." });
 
-  test("the sender of a filtered line sees their own words and no mark", () => {
-    assert.deepEqual(lineFor(filtered, { actorId: "a", ears: true }, rules), { text: "raw words", mark: "plain" });
+  test("the sender of a filtered line sees their own words, marked as filtered", () => {
+    assert.deepEqual(lineFor(filtered, { actorId: "a", ears: true }, rules), { text: "raw words", mark: "filtered" });
   });
-  test("a reader sees the line put in its place, marked as filtered", () => {
-    assert.deepEqual(lineFor(filtered, { actorId: "b", ears: true }, rules), { text: "Ich hett gärn zwei Gipfeli.", mark: "filtered" });
+  test("a reader sees no words in the sender's place, only the filtered mark", () => {
+    assert.deepEqual(lineFor(filtered, { actorId: "b", ears: true }, rules), { text: null, mark: "filtered" });
   });
   test("ears off is not enough: the sender's mouth must have been off too", () => {
     assert.equal(lineFor(filtered, { actorId: "b", ears: false }, rules).mark, "filtered");

@@ -6,8 +6,9 @@ import type { Run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import type { Ask, Mediation } from "./mediate.ts";
 import { DEFAULT_RULEBOOK } from "./rulebook.ts";
-import { enter, joinByLink, leaveTable, lobby, poll, reportSeat, say, type Deps, type TableView } from "./service.ts";
+import { enter, joinByLink, leaveTable, lobby, poll, reportSeat, say, setFilters, type Deps, type TableView } from "./service.ts";
 import * as store from "./store.ts";
+import { AWAY_MS } from "./table.ts";
 import type { TopicScene } from "./topics.ts";
 import { drizzle } from "drizzle-orm/pglite";
 import { eraseStammtisch } from "./erase.ts";
@@ -252,5 +253,72 @@ describe("the Stammtisch between several people", () => {
     // The person who stayed keeps their own words, and the table goes on.
     assert.ok((await store.messagesAfter(run, t.id, 0)).some((m) => m.authorId === "vic"));
     assert.equal((await view(t.id, "vic", day + 4000)).people.length, 1);
+  });
+  describe("a filtered line (QA of 4 Dec 2026)", () => {
+    const mark = async (id: string, actorId: string, now: number) => (await view(id, actorId, now)).lines.at(-1)!;
+    const sit = async (a: string, b: string, day: number) => {
+      await adult(a, b);
+      const t = await enter(deps(), rules, who(a), want({ private: true }), day);
+      assert.ok(t.ok);
+      if (!t.ok) throw new Error("no table");
+      assert.ok((await joinByLink(deps(), rules, who(b), t.id, day + 500)).ok);
+      return t.id;
+    };
+
+    test("the mouth filter: the reader gets no words in the sender's place; the sender sees their line marked filtered", async () => {
+      const day = T0 + 30 * 24 * 60 * 60_000;
+      const id = await sit("mia", "noa", day);
+      assert.ok((await say(deps(), rules, id, "mia", { text: "du Tubel" }, day + 1000)).ok);
+      const reader = await mark(id, "noa", day + 2000);
+      assert.equal(reader.text, null, "no substituted words attributed to the sender");
+      assert.equal(reader.mark, "filtered");
+      assert.equal(reader.mine, false);
+      const sender = await mark(id, "mia", day + 2000);
+      assert.deepEqual([sender.text, sender.mark, sender.mine], ["du Tubel", "filtered", true]);
+      // Nothing of the topic's own lines reaches the reader under the sender's name either.
+      for (const l of (await view(id, "noa", day + 3000)).lines.filter((x) => x.from === 1)) assert.equal(l.text, null);
+    });
+
+    test("the ear filter: a sender without a mouth filter is screened for a reader whose ears are on", async () => {
+      const day = T0 + 31 * 24 * 60 * 60_000;
+      const id = await sit("ola", "pia", day);
+      assert.deepEqual(await setFilters(deps(), rules, id, "ola", { mouth: false }, day + 600), { ok: true });
+      assert.deepEqual(await setFilters(deps(), rules, id, "pia", { ears: true }, day + 700), { ok: true });
+      assert.ok((await say(deps(), rules, id, "ola", { text: "du Tubel" }, day + 1000)).ok);
+      const reader = await mark(id, "pia", day + 2000);
+      assert.deepEqual([reader.text, reader.mark], [null, "filtered"]);
+      const sender = await mark(id, "ola", day + 2000);
+      assert.deepEqual([sender.text, sender.mark], ["du Tubel", "filtered"]);
+    });
+  });
+
+  describe("leaving and being away", () => {
+    test("the other reader's NEXT poll shows the person gone, even from an up-to-date version", async () => {
+      const day = T0 + 32 * 24 * 60 * 60_000;
+      await adult("quo", "ria");
+      const t = await enter(deps(), rules, who("quo"), want({ private: true }), day);
+      assert.ok(t.ok);
+      if (!t.ok) return;
+      await joinByLink(deps(), rules, who("ria"), t.id, day + 500);
+      const before = await view(t.id, "quo", day + 1000);
+      assert.deepEqual(before.people.map((p) => [p.name, p.here]), [["QUO", true], ["RIA", true]]);
+      await leaveTable(deps(), t.id, "ria", day + 2000);
+      const next = await poll(deps(), rules, t.id, "quo", { v: before.v, after: 0 }, day + 2500);
+      assert.equal(next.kind, "view", "the version moved: not answered `same`");
+      assert.deepEqual((next as { view: TableView }).view.people.map((p) => p.name), ["QUO"]);
+      assert.equal((await run(`SELECT left_at FROM stammtisch_seats WHERE actor_id = 'ria' AND table_id = $1`, [t.id]))[0]!.left_at !== null, true);
+    });
+
+    test("somebody who has not polled for the presence window reads as away, not here", async () => {
+      const day = T0 + 33 * 24 * 60 * 60_000;
+      await adult("sam", "tia");
+      const t = await enter(deps(), rules, who("sam"), want({ private: true }), day);
+      assert.ok(t.ok);
+      if (!t.ok) return;
+      await joinByLink(deps(), rules, who("tia"), t.id, day + 500);
+      const later = day + 500 + AWAY_MS + 5_000;
+      const seen = (await view(t.id, "sam", later)).people;
+      assert.deepEqual(seen.map((p) => [p.name, p.here]), [["SAM", true], ["TIA", false]]);
+    });
   });
 });

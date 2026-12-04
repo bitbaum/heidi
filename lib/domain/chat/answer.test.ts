@@ -136,3 +136,9 @@ test("a fallback flag survives a round trip, and only true counts", async () => 
   assert.equal(decodeAnswer({ text: "x", model: "m", fallback: true })?.fallback, true);
   assert.equal(decodeAnswer({ text: "x", model: "m", fallback: "yes" })?.fallback, undefined);
 });
+
+test("the language the answer was explained in is kept; old rows and junk have none", () => {
+  assert.equal(decodeAnswer({ ...full, explainedIn: "de" })!.explainedIn, "de");
+  assert.equal(decodeAnswer(full)!.explainedIn, undefined);
+  assert.equal(decodeAnswer({ ...full, explainedIn: "<script>" })!.explainedIn, undefined);
+});

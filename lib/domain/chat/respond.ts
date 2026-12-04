@@ -76,6 +76,8 @@ export const REPLIES_PROMPT = [
 
 /** Per link, not shared — a shared deadline is spent by the first vendor. */
 const TIMEOUT_MS = 25_000;
+/** One short wait before one more pass when every link said "busy" with no wait given. */
+const BUSY_RETRY_MS = 3_000;
 /**
  * The reply a translation reserves. The longest input is 2,000 characters;
  * its translation, two glosses and the envelope fit well inside this, with
@@ -459,6 +461,9 @@ export async function respondInThread(args: {
     ? asTextToTranslate(args.messages, VARIETY.name, redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
     : args.messages;
 
+  // What went wrong on the links of THIS turn, and whether any text reached the reader.
+  let linkKinds: string[] = [];
+  let shown = false;
   const ask = (extra: string, onText?: (soFar: string) => void) =>
     heidiTurn(args.thread, turnMessages, {
       // The pasted-message note is appended HERE rather than by each caller, so
@@ -485,6 +490,7 @@ export async function respondInThread(args: {
           onLinkFailure: (link: { model: string }, error: Error) => {
             linkCooldown.record(link as Parameters<typeof linkCooldown.record>[0], error);
             const kind = failureKind(error as Error & { status?: number; kind?: string });
+            linkKinds.push(kind);
             recordFailure(link.model, kind, redact(error.message ?? ""));
             console.warn(`[heidi/chat] skipped ${link.model}: ${kind}`);
           },
@@ -537,6 +543,7 @@ export async function respondInThread(args: {
             // the finished answer will be the decline, and a script must not
             // flash past on the way to it.
             const soFar = partialField(raw);
+            if (soFar) shown = true;
             if (!isCode(soFar)) onText(soFar);
           } else if (delta.type === "end") {
             raw = delta.text;
@@ -559,13 +566,20 @@ export async function respondInThread(args: {
      * moment" — while the refusals themselves said how many seconds. Nothing
      * was shown before the failure, so retrying cannot repeat any text.
      */
-    const wait = briefWait(chain, linkCooldown.cooling());
+    // A 429 without a stated wait leaves no cooldown to read: when every link
+    // that was tried said "busy" and nothing was shown, one short fixed wait
+    // and one more pass over the same free chain (first try of a long prompt
+    // against the per-minute window, live 2026-12-04). Timeouts are not
+    // retried: they already cost 25 s a link.
+    const allBusy = linkKinds.length > 0 && linkKinds.every((k) => k === "busy") && !shown;
+    const wait = briefWait(chain, linkCooldown.cooling()) ?? (allBusy ? BUSY_RETRY_MS : null);
     if (wait === null || args.signal?.aborted) {
       if (!args.signal?.aborted) recordOutcome(false);
       throw error;
     }
     await new Promise((resolve) => setTimeout(resolve, wait + 250));
     if (args.signal?.aborted) throw error;
+    linkKinds = [];
     try {
       turn = await ask("", args.onText);
     } catch (again) {
@@ -582,7 +596,7 @@ export async function respondInThread(args: {
 
   const parse = (raw: string, model: string) => {
     const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), language.code);
-    const stamped: Answer = { ...read, sentIn: chosen, ...(translating ? { intent: "translate" as const } : {}) };
+    const stamped: Answer = { ...read, sentIn: chosen, explainedIn: language.code, ...(translating ? { intent: "translate" as const } : {}) };
     if (!elsewhere) return stamped;
     // Carried into another language: the whole text is the answer, and there
     // is no dialect line to gate. A model that put it in the dialect field
