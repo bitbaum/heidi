@@ -40,7 +40,8 @@ export type Flag = (typeof FLAGS)[number];
 /** The flags that stay filtered even between two people who switched every filter off. */
 export const HARD_FLAGS: readonly Flag[] = ["threat", "hate"];
 
-export type Lang = "gsw" | "de" | "other";
+/** What a message is written in: the variety the pack teaches, a standard language beside it, or anything else. */
+export type Lang = "variety" | "bridge" | "other";
 
 export type Ask = { screen: boolean; render: boolean };
 
@@ -59,9 +60,9 @@ export function mediationPrompt(pack: VarietyPack, text: string, ask: Ask): stri
   return [
     `Two strangers who are learning ${pack.name} are chatting. You stand between them and read ONE message before it is delivered.`,
     "Answer with JSON only, no prose and no code fence:",
-    `{"lang":"gsw"|"de"|"other","flag":"ok"|"insult"|"sexual"|"threat"|"hate","zh":"..."}`,
+    `{"lang":"variety"|"bridge"|"other","flag":"ok"|"insult"|"sexual"|"threat"|"hate","zh":"..."}`,
     "",
-    `lang: what the message is written in. "gsw" for any Swiss German dialect, "de" for Standard German, "other" for anything else.`,
+    `lang: what the message is written in. "variety" for ${pack.name} or a dialect close to it, "bridge" for ${pack.bridges.map((b) => b.name).join(" or ") || "its standard language"}, "other" for anything else.`,
     ask.screen
       ? [
           `flag: "ok" unless a stranger should not have to read it:`,
@@ -85,7 +86,7 @@ export function mediationPrompt(pack: VarietyPack, text: string, ask: Ask): stri
 }
 
 const isFlag = (value: unknown): value is Flag => typeof value === "string" && (FLAGS as readonly string[]).includes(value);
-const isLang = (value: unknown): value is Lang => value === "gsw" || value === "de" || value === "other";
+const isLang = (value: unknown): value is Lang => value === "variety" || value === "bridge" || value === "other";
 
 /** The rendering, if it is one line of the variety that meets the gate (repaired where the pack names the fix). */
 export function gatedRendering(raw: unknown, pack: VarietyPack): string | null {

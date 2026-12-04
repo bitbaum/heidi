@@ -8,6 +8,7 @@ import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import type { LineOut } from "@/lib/domain/stammtisch/service";
+import { DISPLAY } from "@/lib/variety/display";
 import { Composer } from "../chat/composer";
 import { refusal, send } from "./api";
 import { useTable } from "./use-table";
@@ -172,12 +173,12 @@ export function Table({
             {line.text === null ? (
               <span className="rounded-control border border-dashed border-border-strong px-3 py-2 text-sm italic text-fg-secondary">{t.filteredEmpty}</span>
             ) : (
-              <span lang={line.mark === "plain" ? undefined : "gsw"} className={`rounded-control px-3 py-2 text-base leading-relaxed wrap-anywhere ${line.mine ? "bg-action text-on-action" : "bg-surface-raised text-fg-primary"}`}>
+              <span lang={line.mark === "plain" ? undefined : DISPLAY.tag} className={`rounded-control px-3 py-2 text-base leading-relaxed wrap-anywhere ${line.mine ? "bg-action text-on-action" : "bg-surface-raised text-fg-primary"}`}>
                 {line.text}
               </span>
             )}
             {line.text !== null && line.mark !== "plain" && line.from !== "heidi" && <span className="text-xs text-fg-muted">{t.marks[line.mark]}</span>}
-            {line.sentAs && <span lang="gsw" className="max-w-full text-sm text-fg-secondary wrap-anywhere">{fill(t.sentAs, { text: line.sentAs })}</span>}
+            {line.sentAs && <span lang={DISPLAY.tag} className="max-w-full text-sm text-fg-secondary wrap-anywhere">{fill(t.sentAs, { text: line.sentAs })}</span>}
           </li>
         ))}
         <div ref={end} />
@@ -186,7 +187,7 @@ export function Table({
       {suggestion && (
         <section aria-labelledby="st-suggest" className="rounded-control border border-accent bg-accent-tint p-4" data-stammtisch-suggest>
           <h3 id="st-suggest" className="mb-1 text-sm font-medium text-fg-secondary">{t.suggestTitle}</h3>
-          <p lang="gsw" className="mb-0 font-heading text-xl font-semibold text-fg-primary wrap-anywhere">{suggestion.zh}</p>
+          <p lang={DISPLAY.tag} className="mb-0 font-heading text-xl font-semibold text-fg-primary wrap-anywhere">{suggestion.zh}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className={PRIMARY} disabled={busy} onClick={() => say(suggestion.zh, { ticket: suggestion.ticket })}>{t.suggestSend}</button>
             <button
@@ -214,7 +215,7 @@ export function Table({
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {view.starters.map((line) => (
               <li key={line} className="min-w-0">
-                <button type="button" lang="gsw" className="min-h-11 max-w-full rounded-control border border-border-subtle px-3 py-2 text-left text-sm text-fg-primary hover:border-border-strong wrap-anywhere" onClick={() => setDraft(line)}>
+                <button type="button" lang={DISPLAY.tag} className="min-h-11 max-w-full rounded-control border border-border-subtle px-3 py-2 text-left text-sm text-fg-primary hover:border-border-strong wrap-anywhere" onClick={() => setDraft(line)}>
                   {line}
                 </button>
               </li>

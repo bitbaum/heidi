@@ -74,7 +74,7 @@ export function tryMessage(
   if (planned.kind !== "ask") return { text, reading, plan: planned, outcome: planned.kind === "send" ? decide(situation, null, null, "…") : null };
   const flag: Flag = (FLAGS as readonly unknown[]).includes(given.flag) ? (given.flag as Flag) : "ok";
   const mediation: Mediation | null =
-    given.heidiDown === true ? null : { flag, lang: reading.kind === "own" ? "gsw" : "de", zh: planned.ask.render && flag === "ok" ? "«…»" : null };
+    given.heidiDown === true ? null : { flag, lang: reading.kind === "own" ? "variety" : "bridge", zh: planned.ask.render && flag === "ok" ? "«…»" : null };
   return { text, reading, plan: planned, outcome: decide(situation, planned.ask, mediation, "«…»") };
 }
 

@@ -123,7 +123,7 @@ export function decide(s: Situation, asked: Ask | null, mediation: Mediation | n
   const counts = s.filteredReaders || HARD_FLAGS.includes(flag);
   if (flag !== "ok" && counts) return deliver("filtered", { flag, shown: safety.onFlag === "replace" ? replacement : null });
 
-  const own = s.reading.kind === "own" || (s.reading.kind === "unknown" && mediation?.lang === "gsw");
+  const own = s.reading.kind === "own" || (s.reading.kind === "unknown" && mediation?.lang === "variety");
   if (own) return deliver("own", { points: game.pointsOwn, meter: 1 });
   // Too short to say, or sent without help, or a language nobody could name: as written, and nothing is said about it.
   if (!wantsHelp(s) || (s.reading.kind === "unknown" && !mediation)) return deliver("plain");

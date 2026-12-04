@@ -44,9 +44,9 @@ describe("the Stammtisch, in the database", () => {
   const mediate = async (text: string, ask: Ask): Promise<Mediation | null> => {
     asked.push({ text, ask });
     if (!heidiUp) return null;
-    if (text.includes("Tubel") || text.includes("Beleidigung")) return { flag: "insult", lang: "gsw", zh: null };
-    if (text === "Ich habe heute keine Zeit.") return { flag: "ok", lang: "de", zh: ask.render ? "Ich ha hüt kei Ziit." : null };
-    return { flag: "ok", lang: "gsw", zh: null };
+    if (text.includes("Tubel") || text.includes("Beleidigung")) return { flag: "insult", lang: "variety", zh: null };
+    if (text === "Ich habe heute keine Zeit.") return { flag: "ok", lang: "bridge", zh: ask.render ? "Ich ha hüt kei Ziit." : null };
+    return { flag: "ok", lang: "variety", zh: null };
   };
   const paid = new Set<string>();
   const deps = (): Deps => ({
