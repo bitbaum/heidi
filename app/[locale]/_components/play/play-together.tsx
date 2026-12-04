@@ -16,7 +16,7 @@ import { ENDING_QUIET } from "../shared/ending";
 const DOOR =
   "inline-flex min-h-12 items-center justify-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90";
 
-export function PlayTogether({ t, locale, subject }: { t: Dictionary["play"]; locale: Locale; subject?: string }) {
+export function PlayTogether({ t, locale, subject, stammtisch }: { t: Dictionary["play"]; locale: Locale; subject?: string; stammtisch?: Dictionary["stammtisch"] }) {
   const challenge = `${href(locale, "play/new")}${subject && subject !== "all" ? `?subject=${encodeURIComponent(subject)}` : ""}`;
   return (
     <section aria-labelledby="play-together" className="mb-10 border-t border-border-subtle pt-10" data-play-together>
@@ -45,6 +45,15 @@ export function PlayTogether({ t, locale, subject }: { t: Dictionary["play"]; lo
           </div>
         </div>
       </div>
+      {stammtisch && (
+        <div className="mt-8 flex min-w-0 flex-col gap-3" data-stammtisch-door>
+          <h3 className="mb-0 font-heading text-lg font-semibold text-fg-primary">{stammtisch.doorTitle}</h3>
+          <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{stammtisch.doorLead}</p>
+          <Link href={href(locale, "stammtisch")} className={`${DOOR} self-start`}>
+            {stammtisch.door}
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

@@ -44,7 +44,7 @@ import type { SectorLocale } from "./sectors.ts";
  */
 export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
-    eyebrow: "Stand 3. Dezember 2026",
+    eyebrow: "Stand 4. Dezember 2026",
     title: "Was als Nächstes kommt",
     lede:
       "Heidi macht Zürichdeutsch verständlich — Situation für Situation, für Einzelne und für Organisationen, deren Leute hier leben und arbeiten. Hier steht, in welcher Reihenfolge wir das ausbauen, und warum.",
@@ -102,14 +102,14 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "learning-together",
             title: "Gemeinsam lernen",
-            line: "Zusammen üben geht schon: eine Herausforderung verschicken oder eine Live-Runde leiten. Als Nächstes: sehen, wie du im Vergleich vorankommst, und mit anderen ins Gespräch kommen, die dieselben Situationen üben.",
+            line: "Zusammen üben geht schon: eine Herausforderung verschicken, eine Live-Runde leiten, oder am Stammtisch mit anderen Lernenden auf Zürichdeutsch reden. Als Nächstes: sehen, wie du im Vergleich vorankommst.",
           },
         ],
       },
     ],
   },
   en: {
-    eyebrow: "As of 3 December 2026",
+    eyebrow: "As of 4 December 2026",
     title: "What comes next",
     lede:
       "Heidi makes Zurich German understandable — situation by situation, for individuals and for organisations whose people live and work here. This is the order we are building it in, and why.",
@@ -167,7 +167,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "learning-together",
             title: "Learning together",
-            line: "Practising together already works: send a challenge or host a live round. Next: see how your progress compares, and talk with others practising the same situations.",
+            line: "Practising together already works: send a challenge, host a live round, or talk with other learners in Zurich German at the Stammtisch. Next: see how your progress compares.",
           },
         ],
       },

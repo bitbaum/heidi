@@ -43,6 +43,34 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-04",
       tag: "fix",
+      title: "Heidi erklärt in der Sprache, in der du schreibst",
+      summary:
+        "Wer im Chat Englisch schrieb, bekam die Erklärung oft auf Deutsch zurück, weil nur die Sprache der Seite zählte. Jetzt zählt deine letzte Nachricht.",
+      items: [
+        "Die Erklärung kommt in der Sprache deiner letzten Nachricht. Schreibst du nur «ok», einen Namen oder ein einzelnes Wort, bleibt die Sprache des Gesprächs, sonst die der Seite.",
+        "Zürichdeutsch bleibt Zürichdeutsch: Heidis Sätze und Vorschläge im Dialekt ändern sich nicht.",
+        "Der Chat schickt weniger alten Verlauf mit, das spart Antwortzeit.",
+        "Der Stammtisch ist durchgesehen: Zwei Personen, die gleichzeitig Platz nehmen, bekommen sicher zwei Plätze, und wer jemanden gesperrt hat, trifft ihn auch über einen Link nicht mehr.",
+      ],
+    },
+    {
+      date: "2026-12-04",
+      tag: "feature",
+      title: "Der Stammtisch: mit anderen Lernenden reden",
+      summary:
+        "Bisher hast du mit Heidi allein geübt. Am Stammtisch redest du mit anderen, die Zürichdeutsch lernen, zu zweit oder in der Gruppe. Je mehr Situationen du gelernt hast, desto mehr kannst du dort.",
+      items: [
+        "Unter «Zusammen üben» führt «Setz dich an den Stammtisch» zu einem Tisch: über eine Situation, die du gelernt hast, oder ein eigenes Thema.",
+        "Schreibst du noch nicht Zürichdeutsch, zeigt dir Heidi deinen Satz im Dialekt, bevor du ihn sendest. Eigene Sätze geben am meisten Punkte, und der Tisch füllt zusammen ein Ziel.",
+        "Heidi liest mit und filtert Beleidigungen, Anzügliches, Drohungen und Hass. Was sie filtert, ist für die anderen als gefiltert markiert.",
+        "Du kannst Heidis Hilfe und den Filter ausschalten. Ungefiltert liest du nur, wer das auch so gewählt hat.",
+        "Wartet gerade niemand, setzt sich Heidi zu dir, bis jemand kommt.",
+        "Der Stammtisch braucht ein Konto und ist für Erwachsene. Ein stiller Tisch wird mit allen Nachrichten gelöscht.",
+      ],
+    },
+    {
+      date: "2026-12-04",
+      tag: "fix",
       title: "Der Vorschlag «Zu deinen Situationen hinzufügen?» kommt jetzt wirklich",
       summary:
         "Seit gestern sollte Heidi im Chat eine Situation vorschlagen, wenn eine eingefügte Nachricht klar dazu gehört. Mit einer echten Antwort kam der Vorschlag nie. Das ist behoben.",
@@ -1372,6 +1400,34 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-04",
+      tag: "fix",
+      title: "Heidi explains in the language you write in",
+      summary:
+        "Whoever wrote English in the chat often got the explanation back in German, because only the language of the site counted. Now your latest message does.",
+      items: [
+        "The explanation comes in the language of your latest message. If you write only «ok», a name or a single word, the language of the conversation stays, else the site's.",
+        "Zurich German stays Zurich German: Heidi's dialect lines and suggestions do not change.",
+        "The chat sends less old history along, which saves answer time.",
+        "The Stammtisch has been reviewed: two people sitting down at the same moment are sure to get two seats, and somebody you blocked does not reach you through a link any more.",
+      ],
+    },
+    {
+      date: "2026-12-04",
+      tag: "feature",
+      title: "The Stammtisch: talk with other learners",
+      summary:
+        "Until now you practised with Heidi alone. At the Stammtisch you talk with other people learning Zurich German, in a pair or a group. The more situations you have learned, the more you can do there.",
+      items: [
+        "Under «Practise together», «Sit down at the Stammtisch» leads to a table: about a situation you have learned, or a topic of your own.",
+        "If you do not write Zurich German yet, Heidi shows you your line in dialect before you send it. Lines of your own earn the most points, and the table fills one goal together.",
+        "Heidi reads along and filters insults, sexual advances, threats and hate. What she filters is marked as filtered for the others.",
+        "You can switch Heidi's help and the filter off. You only read unfiltered what somebody else also chose to send that way.",
+        "If nobody is waiting, Heidi sits with you until somebody comes.",
+        "The Stammtisch needs an account and is for adults. A quiet table is deleted with all its messages.",
+      ],
+    },
     {
       date: "2026-12-04",
       tag: "fix",

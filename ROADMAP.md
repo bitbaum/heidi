@@ -30,4 +30,4 @@ Many different Zurich voices — people who hear several speakers understand the
 Bern, Basel, eastern Switzerland and more — with contrasts that show what changes from place to place.
 
 ### Learning together
-Practising together already works: send a challenge or host a live round. Next: see how your progress compares, and talk with others practising the same situations.
+Practising together already works: send a challenge, host a live round, or talk with other learners in Zurich German at the Stammtisch. Next: see how your progress compares.

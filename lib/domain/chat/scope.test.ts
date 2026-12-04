@@ -136,7 +136,7 @@ describe("the pipeline uses it", () => {
   test("the one place answers are made holds them to scope, in the stream as well", async () => {
     const { readFileSync } = await import("node:fs");
     const source = readFileSync(new URL("./respond.ts", import.meta.url), "utf8");
-    assert.match(source, /if \(outOfScope\(answer\)\) return \{ status: "answered", answer: declined\(getDictionary\(args\.locale\)\.chat\.outOfScope\) \}/);
+    assert.match(source, /if \(outOfScope\(answer\)\) return \{ status: "answered", answer: declined\(getDictionary\(siteLocaleOf\(language, args\.locale\)\)\.chat\.outOfScope\) \}/);
     assert.match(source, /if \(!isCode\(soFar\)\) onText\(soFar\)/);
   });
 });

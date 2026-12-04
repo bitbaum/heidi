@@ -1974,6 +1974,66 @@ kilobytes, capped at 20 seconds and 400 kB, the nightly database backup then
 covers them, and taking one back is one DELETE. `pnpm run audit:recording`
 walks the reader's path in a real browser with a fake microphone.
 
+### Built: the Stammtisch
+
+*2026-12-04.* The owner's sentence: "the more you learn, the more you can
+play." Everything Heidi had was one person and a model; the Stammtisch is a
+table where two to six learners talk to each other in Zurich German, with
+Heidi between them (`lib/domain/stammtisch/`, `/stammtisch`, migration 0037).
+
+- **A table.** A pair or a group, about a situation of the course or a topic
+  of the person's own. There is no queue: whoever finds nobody waiting opens a
+  table and is the next person's match (`service.ts`, `enter`). Somebody who
+  waits alone is joined by Heidi after a moment, on that person's next poll;
+  nothing runs on a timer. A table and its messages are deleted once it has
+  been quiet.
+- **What learning buys** (`unlock.ts`). The situations somebody can follow are
+  read from their own browser's record, the same reading the situations list
+  shows. They decide which situations a table may be about, whether a topic of
+  one's own and a group table are open, and how many messages a day Heidi
+  reads. The lobby says what the next situation would add.
+- **One message, one pipeline** (`decide.ts`): read (the deterministic gate,
+  `reading.ts`), plan (does Heidi need to be asked), mediate (one small model
+  call that screens and renders, `mediate.ts`), decide, and the view each
+  reader gets. A rendering is trusted only after the gate has passed or
+  repaired it (§6): a model does not grade its own dialect here either.
+- **Two filters, both the person's own.** The mouth: Heidi helps what I send
+  into Zurich German. The ears: Heidi screens what I receive. The ears win: a
+  line is read as written only by somebody whose ears are off, from somebody
+  whose mouth was off. Threats and hate stay filtered whatever the switches
+  say.
+- **A flagged line.** Its sender sees their own words. Everybody else reads a
+  harmless line of the table's topic in its place, MARKED as filtered by
+  Heidi: nobody is shown words as a person's own that the person did not
+  write. After the rulebook's count the sender is moved away from the others
+  without being told, and talks on to lines of the topic at no model cost;
+  after more, the account is kept out for a day.
+- **An account, and adults.** Unlike the quiz rounds, a table needs a
+  signed-in account and a one-time confirmation of being 18 or older: a
+  report or a block has to mean a person. Links, addresses and phone numbers
+  are taken out of every message.
+- **Every rule is data** (`rulebook.ts`). What happens to a line that is not
+  Zurich German (suggest, translate at once, only point it out, refuse and
+  pause), what replaces a flagged line, when Heidi sits down, what a learned
+  situation buys, the table's goal and the points: one object, read per
+  request, edited on `/manage/stammtisch`. The editor is drawn from
+  `RULE_FIELDS`, so a rule added to the rulebook appears on the screen without
+  a change to the screen, and a message can be tried against edited rules
+  before they are saved (no table, no model).
+- **What it is steered by** (`metrics.ts`, same screen). One number: GOOD
+  TABLES a week, a table where at least two people each said four lines.
+  Four drivers: matched within a minute, the share of lines people wrote in
+  Zurich German themselves (the learning number, and the one the "translate
+  at once" rule would quietly ruin), came back the next week, learned a new
+  situation since last time. Four guardrails: flagged per 100 messages,
+  reports per 100 tables, messages held because Heidi could not check them,
+  the median wait. Each has a target and names the rules that move it. They
+  are counted from events that carry no text.
+
+Not claimed: that the screen catches everything (it is a model's judgement,
+which is why there is a report button and a person deciding reports), and
+that anybody has sat at a table yet. The targets are first guesses.
+
 ### Designed, not built: the listening lab
 
 *Status 2026-10-01: design agreed on paper; blocked on recordings. 2026-10-22:
@@ -2571,6 +2631,17 @@ it produces rows that nobody can ever prove are theirs in order to delete them.
 route checks ownership before anything else, and a conversation that is not
 yours answers 404 rather than 403 — whether a given id names a real
 conversation is not a stranger's to learn.
+
+**At the Stammtisch, what you write is read by the people at your table, and
+by a model on the way.** A table is a conversation between signed-in adults.
+Each message is read once by a model that screens it and, if asked, puts it
+into Zurich German; the people at the table then read it, or what Heidi put in
+its place. A table and its messages are deleted once it has been quiet. What
+outlives a table: that the account confirmed being an adult, its counts, who
+it blocked, a report with the reported person's last lines until somebody has
+decided it, and ninety days of events that hold no text. Deleting the account
+deletes all of it; the events stay as counts with nobody's id on them
+(`account/erase.ts`).
 
 **Delete means delete.** Deleting a conversation destroys its messages in the
 same transaction. The conversation row itself remains as an empty tombstone,

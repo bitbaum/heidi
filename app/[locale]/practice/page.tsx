@@ -238,7 +238,7 @@ export default async function PracticePage({
         <p className="mb-8 max-w-measure text-sm leading-relaxed text-fg-muted">{t.note}</p>
 
         {/* Practising together: a challenge, or a live round (`/play`). */}
-        <PlayTogether t={dict.play} locale={locale} subject={scope.kind === "scene" ? `scene:${scope.id}` : undefined} />
+        <PlayTogether t={dict.play} locale={locale} subject={scope.kind === "scene" ? `scene:${scope.id}` : undefined} stammtisch={dict.stammtisch} />
 
         {/* Only on the unscoped page: inside a scoped sitting the learner has
             already said what they want to work on, and offering them three

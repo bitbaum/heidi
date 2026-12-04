@@ -124,7 +124,6 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     "  about how you address THEM. What you write FOR them to send keeps the",
     "  register its recipient needs — a landlord is still written to politely.",
     `- Every "english" field below is written in ${explainIn} too, despite its name.`,
-    `  The name is historical; the reader asked for ${explainIn}.`,
     "- Be brief. This is a chat, not an essay. Two sentences beats six.",
     `- WHAT YOU ARE FOR: ${pack.name}, and the everyday situations around ${pack.region}`,
     "  in which somebody needs it — a message, a letter, an appointment, work, the",
@@ -486,4 +485,24 @@ export function takePrompt(
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+/**
+ * The rules for WRITING the variety, alone: the forms never to mix in, the
+ * spelling convention. For a caller with a prompt of its own that needs a
+ * line rendered in the variety (the Stammtisch's mediator), so the gate's
+ * rules are stated once here and not retyped beside it.
+ */
+export function writingRules(pack: VarietyPack): string[] {
+  const avoid = contaminants(pack);
+  const examples = forbiddenExamples(pack);
+  return [
+    `- Natural, modern, readable ${pack.name}. Not phonetic, not rural cosplay.`,
+    avoid.length ? `- Never mix in forms from: ${avoid.join(", ")}.` : "",
+    examples.length ? `- Specifically never write: ${examples.join("; ")}.` : "",
+    pack.orthography.standardised
+      ? `- Spelling follows ${pack.orthography.convention}.`
+      : `- There is no official spelling. Follow ${pack.orthography.convention}; spell the same word the same way every time.`,
+    "- Never invent a word you are unsure of; keep the plain word in the variety's spelling instead.",
+  ].filter((line) => line !== "");
 }

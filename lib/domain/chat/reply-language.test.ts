@@ -1,0 +1,127 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { readLanguage, replyLanguage } from "./reply-language.ts";
+import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
+import { VARIETY } from "../../variety/active.ts";
+import { LOCALES, type Locale } from "../../i18n/locales.ts";
+
+const pick = (messages: string[], locale: Locale) => replyLanguage({ learnerMessages: messages, locale });
+const code = (messages: string[], locale: Locale) => pick(messages, locale).code;
+
+describe("the language of the latest message wins", () => {
+  test("English on every locale", () => {
+    for (const locale of LOCALES) assert.equal(code(["What does Znüni mean?"], locale), "en", locale);
+  });
+  test("German on every locale (a question to Heidi)", () => {
+    for (const locale of LOCALES) assert.equal(code(["Was bedeutet Znüni? Kannst du es erklären?"], locale), "de", locale);
+  });
+  test("French and Italian on every locale", () => {
+    for (const locale of LOCALES) {
+      assert.equal(code(["Comment dit-on merci en dialecte, s'il te plaît ?"], locale), "fr", locale);
+      assert.equal(code(["Cosa significa questa parola? Puoi aiutarmi?"], locale), "it", locale);
+    }
+  });
+  test("Russian by script, others by name", () => {
+    assert.equal(code(["Что значит Знюни?"], "de"), "ru");
+    assert.equal(pick(["¿Qué significa esto? Puedo pedir ayuda, gracias"], "de").name, "Spanish");
+  });
+  test("Swiss German typed on the Swiss German site stays Swiss German", () => {
+    assert.equal(code(["Was heisst das? Ich han das nöd verstande, isch das höflich?"], "gsw"), "gsw");
+  });
+  test("the cases measured live", () => {
+    assert.equal(code(["How do I say thank you?"], "gsw"), "en");
+    assert.equal(code(["Who won the election"], "gsw"), "en");
+    assert.equal(code(["Are you arriving at 18:10?"], "fr"), "en");
+    assert.equal(code(["i moved to zurich and my neighbour left a note"], "de"), "en");
+    assert.equal(code(["What is Novartis trying to advertise here?"], "de"), "en");
+    assert.equal(code(["Was bedeutet Znüni?"], "en"), "de");
+  });
+});
+
+describe("a message that cannot say keeps the conversation's language", () => {
+  const silent = ["ok", "Znüni", "Le Bilan", "42", "👍", "Müller", "12.5.2026", "Thanks!"];
+  for (const quiet of silent.slice(0, 7)) {
+    test(`«${quiet}» after English, German and French`, () => {
+      assert.equal(code(["What does Znüni mean?", quiet], "de"), "en");
+      assert.equal(code(["Was bedeutet Znüni? Kannst du es erklären?", quiet], "en"), "de");
+      assert.equal(code(["Comment dit-on merci en dialecte, s'il te plaît ?", quiet], "de"), "fr");
+      assert.equal(pick(["What does Znüni mean?", quiet], "de").why, "history");
+    });
+  }
+  test("no history: the interface language", () => {
+    for (const locale of LOCALES) {
+      const expected = locale === "rm" ? "de" : locale;
+      assert.equal(code(["ok"], locale), expected);
+      assert.equal(pick(["ok"], locale).why, "locale");
+      assert.equal(code([], locale), expected);
+    }
+  });
+  test("a line of the variety, pasted, is explained in the language they have been using", () => {
+    const line = "Chönd er bitte d Unterlage dürelese? Ich han das nöd gsee.";
+    assert.equal(code([line], "en"), "en");
+    assert.equal(code(["What does this mean?", line], "fr"), "en");
+    assert.equal(code(["Comment dit-on merci en dialecte, s'il te plaît ?", line], "en"), "fr");
+  });
+  test("Standard German pasted on /en to be understood is explained in English; asked about in German it is German", () => {
+    assert.equal(code(["Sehr geehrte Frau Meier, wir haben Ihre Unterlagen erhalten und melden uns."], "en"), "en");
+    assert.equal(code(["Warum sagt man das so? Ich verstehe nicht, was das heisst."], "en"), "de");
+  });
+});
+
+describe("switching and mixing", () => {
+  test("EN -> DE -> EN follows each latest message", () => {
+    const history = ["What does Znüni mean?"];
+    assert.equal(code(history, "de"), "en");
+    history.push("Und was heisst Zmittag? Kannst du mir das sagen?");
+    assert.equal(code(history, "de"), "de");
+    history.push("and what about Zvieri, please?");
+    assert.equal(code(history, "de"), "en");
+  });
+  test("mixed: the majority of the learner's own words, quoted text left out", () => {
+    assert.equal(code(["What does «Chönd er bitte d Unterlage dürelese» mean and why is it polite?"], "de"), "en");
+    assert.equal(code(["Kannst du mir sagen, was «how are you doing today my friend» bedeutet?"], "en"), "de");
+    assert.equal(code(["«What time is it, and where are you?»"], "de"), "de", "only quoted words: the interface decides");
+  });
+  test("20 turns of English, then German at the end", () => {
+    const history = Array.from({ length: 19 }, (_, i) => `What does word number ${i} mean in this text?`);
+    history.push("Und jetzt bitte auf Deutsch: was bedeutet das? Kannst du es erklären?");
+    assert.equal(code(history, "en"), "de");
+    assert.equal(code([...history, "ok"], "en"), "de");
+  });
+  test("20 turns of German, then English at the end", () => {
+    const history = Array.from({ length: 19 }, () => "Was bedeutet das? Kannst du mir helfen?");
+    history.push("sorry, can you say that in English please?");
+    assert.equal(code(history, "de"), "en");
+  });
+  test("German grounding text in the system prompt never moves the answer language", () => {
+    // The grounding note holds German meanings; only learner messages are read.
+    assert.equal(code(["What does this mean?"], "de"), "en");
+  });
+});
+
+describe("readLanguage", () => {
+  test("nothing to read says null", () => {
+    for (const quiet of ["", "ok", "👍", "1234", "Znüni", "Le Bilan", "Müller Meier"]) assert.equal(readLanguage(quiet).code, null, quiet);
+  });
+});
+
+describe("the prompt names exactly one explanation language", () => {
+  const names = ["English", "German", "French", "Italian", "Russian", "Spanish", "Zurich German (Züridütsch)"];
+  for (const [text, locale, expected] of [
+    ["What does Znüni mean?", "de", "English"],
+    ["Was bedeutet Znüni? Kannst du es erklären?", "en", "German"],
+    ["Cosa significa questa parola? Puoi aiutarmi?", "fr", "Italian"],
+  ] as const) {
+    test(`${expected} for «${text}» on /${locale}`, () => {
+      const language = pick([text], locale);
+      assert.equal(language.name, expected);
+      for (const prompt of [systemPrompt(VARIETY, language.name), translatePrompt(VARIETY, language.name)]) {
+        // The chosen language is named; no other site language is told to the model as the reader's.
+        assert.ok(prompt.includes(`in ${expected}`));
+        for (const other of names.filter((n) => n !== expected && n !== "English" && n !== "German")) {
+          assert.ok(!prompt.includes(`in ${other}`), `prompt tells the reader's language is also ${other}`);
+        }
+      }
+    });
+  }
+});

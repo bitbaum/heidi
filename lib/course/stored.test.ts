@@ -341,7 +341,7 @@ describe("every stored record type names its course", () => {
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
   // `play_challenges`, `play_rooms`: their questions are one course's.
-  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes", "play_challenges", "play_rooms"];
+  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",
@@ -386,6 +386,14 @@ describe("every stored record type names its course", () => {
     "pass_interest",
     // Who played a challenge or a room, and their answers: the challenge or room names the course.
     "play_challenge_players", "play_room_players", "play_room_answers",
+    // Who sits at a Stammtisch table and what was said there: the table names the course.
+    "stammtisch_seats", "stammtisch_messages",
+    // A person at the Stammtisch (adult confirmation, counts, a suspension), who they blocked, and reports: about a person.
+    "stammtisch_people", "stammtisch_blocks", "stammtisch_reports",
+    // What happened at the Stammtisch, without text: the table names the course.
+    "stammtisch_events",
+    // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
+    "stammtisch_rules",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 
