@@ -2564,7 +2564,9 @@ into Zurich German; the people at the table then read it, or what Heidi put in
 its place. A table and its messages are deleted once it has been quiet. What
 outlives a table: that the account confirmed being an adult, its counts, who
 it blocked, a report with the reported person's last lines until somebody has
-decided it, and ninety days of events that hold no text.
+decided it, and ninety days of events that hold no text. Deleting the account
+deletes all of it; the events stay as counts with nobody's id on them
+(`account/erase.ts`).
 
 **Delete means delete.** Deleting a conversation destroys its messages in the
 same transaction. The conversation row itself remains as an empty tombstone,
