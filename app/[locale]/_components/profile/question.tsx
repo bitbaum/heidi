@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useBrowserStore } from "@/lib/browser/store";
 import { fill } from "@/lib/i18n/fill";
-import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
+import { LOCALE_NAMES, MENU_ORDER, languageName } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { plural } from "@/lib/i18n/plural";
-import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
+import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withKnown, withReasons, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { withChat, withExplain, withKnown, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -20,6 +20,7 @@ import { setWeekGoal } from "@/lib/browser/streak-store";
 import { syncSettingStore } from "../sync/sync-stores";
 import { bridgeLevelStore } from "../shared/use-meaning";
 import { InterestTiles } from "./interest-tiles";
+import { WeekGoalChoice } from "./week-goal-choice";
 import { profileStore } from "./profile-store";
 import { useReminders, type ProfileKit } from "./use-profile";
 
@@ -123,26 +124,125 @@ export function ProfileQuestion({
         </div>
       );
     }
+    case "explain": {
+      const chosen = profile.explain && kit.glossLanguages.includes(profile.explain) ? profile.explain : null;
+      const choose = (language: string | null) => {
+        profileStore.write(withExplain(profileStore.read(), language));
+        // A chosen language with «German: good» would show nothing of it: the
+        // level moves to «some», German and the gloss, which takes nothing away.
+        if (language && (bridgeLevelStore.read() ?? DEFAULT_BRIDGE_LEVEL) === DEFAULT_BRIDGE_LEVEL) bridgeLevelStore.write("some");
+        onAnswered?.();
+      };
+      return (
+        <div>
+          {head(t.explain.question, t.explain.help)}
+          <div role="group" aria-label={t.explain.question} className="mt-5 grid grid-cols-2 gap-2">
+            <button type="button" aria-pressed={chosen === null} onClick={() => choose(null)} className="choice col-span-2 flex min-h-12 w-full items-center justify-center px-2 text-center text-base">
+              {t.explain.auto}
+            </button>
+            {kit.glossLanguages.map((language) => (
+              <button
+                key={language}
+                type="button"
+                lang={language}
+                aria-pressed={chosen === language}
+                onClick={() => choose(language)}
+                className="choice flex min-h-12 w-full min-w-0 items-center justify-center px-2 text-center text-base"
+              >
+                {languageName(language)}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    case "side": {
+      const chosen = profile.side && kit.sideLanguages.includes(profile.side) ? profile.side : null;
+      const choose = (language: string | null) => {
+        profileStore.write(withSide(profileStore.read(), language));
+        onAnswered?.();
+      };
+      return (
+        <div>
+          {head(t.side.question, t.side.help)}
+          <div role="group" aria-label={t.side.question} className="mt-5 grid grid-cols-2 gap-2">
+            <button type="button" aria-pressed={chosen === null} onClick={() => choose(null)} className="choice col-span-2 flex min-h-12 w-full items-center justify-center px-2 text-center text-base">
+              {t.side.none}
+            </button>
+            {kit.sideLanguages.map((language) => (
+              <button
+                key={language}
+                type="button"
+                lang={language}
+                aria-pressed={chosen === language}
+                onClick={() => choose(language)}
+                className="choice flex min-h-12 w-full min-w-0 items-center justify-center px-2 text-center text-base"
+              >
+                {languageName(language)}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    case "rude":
+      return (
+        <div>
+          {head(t.rude.question, t.rude.help)}
+          <div role="group" aria-label={t.rude.question} className="mt-5 grid grid-cols-safe gap-2">
+            {([true, false] as const).map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                aria-pressed={profile.rude === on}
+                onClick={() => {
+                  profileStore.write(withRude(profileStore.read(), on));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span className={TITLE}>{on ? t.rude.yes : t.rude.no}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    case "chat":
+      return (
+        <div>
+          {head(t.chat.question, t.chat.help)}
+          <div role="group" aria-label={t.chat.question} className="mt-5 grid grid-cols-safe gap-2">
+            {([true, false] as const).map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                aria-pressed={profile.chat === on}
+                onClick={() => {
+                  profileStore.write(withChat(profileStore.read(), on));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span className={TITLE}>{on ? t.chat.yes : t.chat.no}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
     case "rhythm":
       return (
         <div>
           {head(t.rhythm.question, t.rhythm.help)}
-          <div role="group" aria-label={t.rhythm.question} className="mt-5 grid grid-cols-4 gap-2">
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={profile.weekGoal === n}
-                aria-label={plural(kit.streakT.goalDays, n, kit.locale)}
-                onClick={() => {
-                  setWeekGoal(n);
-                  onAnswered?.();
-                }}
-                className="choice flex min-h-14 min-w-0 items-center justify-center font-heading text-xl font-semibold tracking-display"
-              >
-                {n}
-              </button>
-            ))}
+          <div className="mt-5">
+            <WeekGoalChoice
+              label={t.rhythm.question}
+              chosen={profile.weekGoal}
+              dayLabel={(n) => plural(kit.streakT.goalDays, n, kit.locale)}
+              onChoose={(n) => {
+                setWeekGoal(n);
+                onAnswered?.();
+              }}
+            />
           </div>
           <p aria-live="polite" className="mb-0 mt-3 text-sm text-fg-secondary">
             {plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)}

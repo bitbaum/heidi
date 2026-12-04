@@ -72,7 +72,8 @@ export async function POST(request: Request) {
     return bad("Could not read that request.", 400);
   }
 
-  const { input, history, locale, byok, images, stream, intent, prefer } = (body ?? {}) as {
+  const { input, history, locale, byok, images, stream, intent, prefer, learner } = (body ?? {}) as {
+    learner?: unknown;
     intent?: unknown;
     prefer?: unknown;
     input?: unknown;
@@ -136,6 +137,8 @@ export async function POST(request: Request) {
     // downstream (`intent.ts`, `preferred`), so nothing here trusts them.
     intent,
     prefer,
+    // A few lines of the profile, from a learner who switched that on; checked downstream (`learner.ts`).
+    learner,
     health: llmHealth,
     signal: request.signal,
   };

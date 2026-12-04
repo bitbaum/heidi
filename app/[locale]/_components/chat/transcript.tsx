@@ -37,6 +37,7 @@ export function Transcript({
   t,
   voiceT,
   navT,
+  scenesT,
   busy,
   streaming,
   nameFor,
@@ -55,6 +56,8 @@ export function Transcript({
   voiceT: Dictionary["voice"];
   /** Page names, for a link to the page a question asks for. */
   navT?: Dictionary["nav"];
+  /** Scene titles, for the «add this situation» line under an answer. Absent: the line is not offered. */
+  scenesT?: Dictionary["situations"]["scenes"];
   busy?: boolean;
   /**
    * The explanation arriving, before the answer has been checked.
@@ -185,6 +188,7 @@ export function Transcript({
                     t={t}
                     voiceT={voiceT}
                     navT={navT}
+        scenesT={scenesT}
                     context={askedBefore(messages, i, me)}
                     onMove={onMove}
                     onReply={i === last ? replyable : undefined}
@@ -277,6 +281,7 @@ export function AnswerFooter({
   t,
   voiceT,
   navT,
+  scenesT,
   onMove,
   locale,
 }: {
@@ -287,6 +292,8 @@ export function AnswerFooter({
   voiceT: Dictionary["voice"];
   /** Page names, for a link to the page a question asks for. */
   navT?: Dictionary["nav"];
+  /** Scene titles, for the «add this situation» line under an answer. Absent: the line is not offered. */
+  scenesT?: Dictionary["situations"]["scenes"];
   /** A move or learn chip: sends its sentence (ChatApp's `renderFooter` send). */
   onMove?: (say: string) => void;
   locale: Locale;
@@ -298,6 +305,7 @@ export function AnswerFooter({
         t={t}
         voiceT={voiceT}
         navT={navT}
+        scenesT={scenesT}
         context={asked}
         onMove={onMove}
         locale={locale}

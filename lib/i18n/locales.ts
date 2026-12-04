@@ -71,6 +71,15 @@ export const LOCALE_NAMES = Object.fromEntries(
 ) as Record<Locale, string>;
 
 /**
+ * A language's own name by its tag, for a tag that may not be an interface
+ * language (a course's gloss language): the tag itself where this site has no
+ * name for it.
+ */
+export function languageName(tag: string): string {
+  return (LOCALE_NAMES as Readonly<Record<string, string>>)[tag] ?? tag;
+}
+
+/**
  * Short label for the compact switcher.
  *
  * Swiss German is "CH", not its ISO code: "GSW" is what the URL says

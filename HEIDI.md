@@ -2187,6 +2187,18 @@ by domain; and it names the thin places. `pnpm run inventory` prints it,
 reads it from there. The function is pure and names no language, so a second
 course is measured by the same count.
 
+**Built: the word list grows from the lines, by a rule.** The scenes said 794
+distinct words that were neither a headword nor a form of one. The most used
+of them are promoted into the vocabulary
+(`lib/variety/packs/gsw-zh-from-lines.ts`) with the meaning the lines
+themselves give: a word is added only if at least three lines say it and
+translate it the way the entry does, which a test holds, and only if German
+does not already give it away. Nothing is glossed from memory, and a word the
+lines translate in different ways is left out. Bare pairs: no article, no
+forms. Untagged lines that turn on a thin grammar topic name it now
+(subjunctive, the unstressed pronouns); a topic whose lines already belong to
+another topic is not raised by re-labelling them.
+
 **Built: a learner profile, and a personal page that answers three questions.**
 The profile is ONE model and almost none of it is stored: it is a view over
 the stores that already held each answer (German level, weekly rhythm,
@@ -2253,6 +2265,69 @@ rows. A learner who names no language sees exactly what they saw before. The
 research behind it is cited on /practice, with its limit stated: one
 experiment on cognates in word learning, and two papers on the transfer of
 grammar into a third language; applying those to single words is ours.
+
+**Built: meanings in a language of the learner's choosing.** A meaning was
+glossed in the interface language only, so a reader of the Swiss German,
+German or Romansh interface could have nothing but German. The profile row
+«Bedeutungen auf» now sets the language (`explain` on the profile record;
+`explainIn` in `lib/domain/meaning/meaning.ts`): the choice where the course
+has glosses in it (English, French, Italian, Russian today), else the page's
+own, else none. The German-level row still decides whether German is shown
+beside it; choosing a language while that stands at «good» moves it to
+«some», so the choice shows at once and takes nothing away.
+
+**Built: every need gets its turn, and two questions wait for their moment.**
+A sitting on «Meine Situationen» drew from the chosen scenes as one flat set,
+so new questions followed the amount of material: with work and having
+just moved here given, moving (which has more scenes) took 73 new questions to work's 33
+over twelve sittings. The planner is now told which need a question serves
+(`lib/domain/practice/needs.ts`) and gives a new seat to the need seated
+least so far, among questions equally urgent, as far up the ladder and on the
+same level: 53 to 54 in the same simulation, and across all ten pairs of
+reasons no need ends more than a quarter ahead of the other. Even, not weighted; nothing knows that one need
+matters more. The two questions the setup stopped asking are asked where they
+matter (`sittingAsk`): at the end of a sitting, once each and closable, the
+weekly goal and then the email reminder, the latter only for an account that
+can be mailed. Not on the first finished sitting, which opens the setup. A
+rule over the stored record; no model.
+
+**Built: the chat reads the profile, when the learner says it may.** The
+chat's prompt knew the variety and the reader's language and nothing about the
+person. With the profile row «Im Chat» switched on (it starts off), a message
+carries a few lines of the profile: the reasons, the chosen situations and the
+German level, as ids, checked on the server against the course
+(`lib/domain/chat/learner.ts`) and stored nowhere. Nothing from the practice
+record goes with it, and nothing is analysed. In the same answer, with no
+second model call, the model may name one situation of the course that a
+pasted message plainly belongs to and the learner has not chosen; an id that
+was not offered is dropped, and the page asks «Zu deinen Situationen
+hinzufügen?». «Meine Situationen» is written only by the learner's tap.
+
+**Built: a side language, along the way.** A learner may switch on one more
+language of the country (French or Italian; Romansh once it has a glossary)
+in the profile row «Nebenbei». Its word is then an extra line under a word's
+meaning after an answer, and only on a question whose card already holds: an
+FSRS stability of a week or more (`SIDE_AFTER_DAYS` in
+`lib/domain/meaning/side.ts`), which a first right answer does not reach and
+a second one after the gap does. That two similar new things at once
+interfere is our assumption, stated as one. The mechanism is generic, «the
+glossary of language X beside the meaning», and the list of side languages is
+the course's (`sideLocales`), so another language is a line of data.
+
+**Built: scenes for an emergency, from the citizen's side, and rude words on
+request.** Three scenes anybody can need: stopped by the police, calling 144,
+and the emergency department as the patient. They are marked safety-critical
+(`Situation.safety`), and the scene page says above its lines that no native
+speaker has read them and that in a real emergency one calls and speaks the
+language one has. The patient's scene is the hospital pack's emergency scene
+with the roles reversed, so it adds no sentence; the other two add six words
+to the course, five checked in the Idiotikon register and one («Ambulanz»)
+written as in Swiss Standard German. Packs for professions (police,
+paramedics, dispatch, fire service) are not built: they need a pilot partner.
+Rude words (`register: "rude"` in the pack) are held back from sittings and
+from the word list until the learner switches them on in the profile
+(`lib/domain/practice/register.ts`); casual slang stays, with a note on where
+it fits, because it is taught to be understood.
 
 **Built: deleting an account deletes the person.** The account page has «delete my
 account» (accountkit removes the login). Heidi's own tables are keyed by

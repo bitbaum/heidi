@@ -31,6 +31,10 @@ export type ProfileKit = {
   knownT: Dictionary["vocabulary"]["known"];
   /** The languages the course has kin words of (`DISPLAY.kinLanguages`): the options of «Weitere Sprachen». */
   kinLanguages: readonly string[];
+  /** The languages the course has meanings in (`glossLocales`): the options of «Bedeutungen auf». */
+  glossLanguages: readonly string[];
+  /** The languages the course offers to pick up along the way (`sideLocales`): the options of «Nebenbei». */
+  sideLanguages: readonly string[];
   domains: SituationDomain[];
   /** Every scene's title, including those no sitting opens on: a warm-up may name one. */
   sceneTitles: Readonly<Record<string, string>>;

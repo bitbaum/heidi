@@ -225,7 +225,7 @@ export const EVERYDAY: SituationPack = {
         { target: "Schaffed Sie no am gliiche Ort?", bridge: "Arbeiten Sie noch am gleichen Ort?", direction: "hear", source: "idiotikon" },
         { target: "Ja, immer no im Spital.", bridge: "Ja, immer noch im Spital.", direction: "say", source: "idiotikon" },
         { target: "Dänn bruuch ich no de Arbetsvertrag.", bridge: "Dann brauche ich noch den Arbeitsvertrag.", direction: "hear", grammar: "articles", source: "idiotikon" },
-        { target: "Chan ich en per Mail schicke?", bridge: "Kann ich ihn per Mail schicken?", direction: "say", source: "idiotikon" },
+        { target: "Chan ich en per Mail schicke?", bridge: "Kann ich ihn per Mail schicken?", direction: "say", grammar: "pronoun-clitics", source: "idiotikon" },
         { target: "Ja, d Adrässe staht uf em Formular.", bridge: "Ja, die Adresse steht auf dem Formular.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "De nöi Uuswiis chunt i öppe vier Wuche.", bridge: "Der neue Ausweis kommt in etwa vier Wochen.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "Gilt de alt Uuswiis bis dänn no?", bridge: "Gilt der alte Ausweis bis dann noch?", direction: "say", source: "idiotikon" },
@@ -436,7 +436,7 @@ export const EVERYDAY: SituationPack = {
         { target: "Wo chan ich das naaläse?", bridge: "Wo kann ich das nachlesen?", direction: "say", grammar: "question-words", source: "idiotikon" },
         { target: "Das isch nöd bös gmeint gsi.", bridge: "Das war nicht böse gemeint.", direction: "say", grammar: "no-preterite", source: "idiotikon" },
         { target: "Chönd mer das in Rueh aaluege?", bridge: "Können wir das in Ruhe anschauen?", direction: "say", source: "idiotikon" },
-        { target: "Ich wett kei Striit mit de Nachbere.", bridge: "Ich möchte keinen Streit mit den Nachbarn.", direction: "say", source: "idiotikon" },
+        { target: "Ich wett kei Striit mit de Nachbere.", bridge: "Ich möchte keinen Streit mit den Nachbarn.", direction: "say", grammar: "subjunctive", source: "idiotikon" },
       ],
     },
 
@@ -770,8 +770,8 @@ export const EVERYDAY: SituationPack = {
         { target: "Probiered Sie emal die Chüechli.", bridge: "Probieren Sie einmal diese Küchlein.", direction: "hear", grammar: "diminutive-li", source: "idiotikon" },
         { target: "Die sind sälber gmacht.", bridge: "Die sind selbst gemacht.", direction: "hear", source: "idiotikon" },
         { target: "Chunnsch nöchscht Wuche au as Quartierfescht?", bridge: "Kommst du nächste Woche auch ans Quartierfest?", direction: "hear", source: "idiotikon" },
-        { target: "Mer sött emal öppis zäme mache.", bridge: "Man sollte einmal etwas zusammen machen.", direction: "hear", source: "idiotikon" },
-        { target: "Gärn, das wär schön.", bridge: "Gerne, das wäre schön.", direction: "say", source: "idiotikon" },
+        { target: "Mer sött emal öppis zäme mache.", bridge: "Man sollte einmal etwas zusammen machen.", direction: "hear", grammar: "subjunctive", source: "idiotikon" },
+        { target: "Gärn, das wär schön.", bridge: "Gerne, das wäre schön.", direction: "say", grammar: "subjunctive", source: "idiotikon" },
         { target: "Ich mues langsam gah.", bridge: "Ich muss langsam gehen.", direction: "say", source: "idiotikon" },
         { target: "Chumm guet hei!", bridge: "Komm gut nach Hause!", direction: "hear", grammar: "imperative", source: "idiotikon" },
       ],
@@ -797,7 +797,7 @@ export const EVERYDAY: SituationPack = {
       id: "indirect-no",
       reasons: ["work"],
       phrases: [
-        { target: "Mer chönnt sich das überlegge.", bridge: "Man könnte sich das überlegen.", direction: "hear", source: "idiotikon" },
+        { target: "Mer chönnt sich das überlegge.", bridge: "Man könnte sich das überlegen.", direction: "hear", grammar: "subjunctive", source: "idiotikon" },
         { target: "Das isch ächli schwirig.", bridge: "Das ist etwas schwierig.", direction: "hear", source: "idiotikon" },
         { target: "Das müesst mer no aaluege.", bridge: "Das müsste man noch anschauen.", direction: "hear", source: "idiotikon" },
         { target: "Ich weiss nöd, öb das gaht.", bridge: "Ich weiss nicht, ob das geht.", direction: "hear", source: "idiotikon" },
@@ -809,12 +809,12 @@ export const EVERYDAY: SituationPack = {
         { target: "Ich mues das no mit em Team bespräche.", bridge: "Ich muss das noch mit dem Team besprechen.", direction: "hear", grammar: "articles", source: "idiotikon" },
         { target: "Das isch im Momänt grad nöd so günschtig.", bridge: "Das ist im Moment gerade nicht so günstig.", direction: "hear", source: "idiotikon" },
         { target: "Mir händ das früener au scho probiert.", bridge: "Wir haben das früher auch schon versucht.", direction: "hear", grammar: "no-preterite", source: "idiotikon" },
-        { target: "Das wär dänn scho no ächli vill.", bridge: "Das wäre dann schon noch ein bisschen viel.", direction: "hear", source: "idiotikon" },
-        { target: "Ich wett nöd unhöflich si, aber …", bridge: "Ich möchte nicht unhöflich sein, aber …", direction: "hear", source: "idiotikon" },
+        { target: "Das wär dänn scho no ächli vill.", bridge: "Das wäre dann schon noch ein bisschen viel.", direction: "hear", grammar: "subjunctive", source: "idiotikon" },
+        { target: "Ich wett nöd unhöflich si, aber …", bridge: "Ich möchte nicht unhöflich sein, aber …", direction: "hear", grammar: "subjunctive", source: "idiotikon" },
         { target: "Villicht es anders Mal.", bridge: "Vielleicht ein andermal.", direction: "hear", source: "idiotikon" },
         { target: "Heisst das eher Nei?", bridge: "Heisst das eher Nein?", direction: "say", source: "idiotikon" },
         { target: "Ich verstah. Wänn chönnt s dänn gah?", bridge: "Ich verstehe. Wann könnte es dann gehen?", direction: "say", grammar: "question-words", source: "idiotikon" },
-        { target: "Das wär mir leider ächli z vill.", bridge: "Das wäre mir leider etwas zu viel.", direction: "say", source: "idiotikon" },
+        { target: "Das wär mir leider ächli z vill.", bridge: "Das wäre mir leider etwas zu viel.", direction: "say", grammar: "subjunctive", source: "idiotikon" },
         { target: "Ich überlegg mer s no.", bridge: "Ich überlege es mir noch.", direction: "say", source: "idiotikon" },
         { target: "Merci, aber ich lah s lieber.", bridge: "Danke, aber ich lasse es lieber.", direction: "say", source: "idiotikon" },
         { target: "Kei Stress, es pressiert nöd.", bridge: "Kein Stress, es eilt nicht.", direction: "hear", source: "idiotikon" },
@@ -938,6 +938,113 @@ export const EVERYDAY: SituationPack = {
         { target: "Am Samschtig am zwei bim Schuelhuus.", bridge: "Am Samstag um zwei beim Schulhaus.", direction: "hear", grammar: "clock-time", source: "idiotikon" },
         { target: "Guet, ich bi debii.", bridge: "Gut, ich bin dabei.", direction: "say", source: "idiotikon" },
         { target: "Super, dänn bis am Donnschtig!", bridge: "Super, dann bis Donnerstag!", direction: "hear", source: "idiotikon" },
+      ],
+    },
+    {
+      /**
+       * STOPPED BY THE POLICE, from the side of the person stopped: the
+       * papers, where you live, since when, and the sentence that matters
+       * most, that you did not understand and need it said again.
+       *
+       * SAFETY-CRITICAL (`safety`): a misunderstanding here costs more than
+       * anywhere else in the course. No speaker of the variety has read these
+       * lines; the scene says so above its first line.
+       *
+       * Every word but one is said in another scene of the course already.
+       * Checked in the Idiotikon register (2026-12-03): Polizī 4,1184.
+       */
+      id: "police-stop",
+      reasons: ["everyday", "moving"],
+      safety: true,
+      phrases: [
+        { target: "Grüezi, Polizei. Händ Sie en Uuswiis debii?", bridge: "Guten Tag, Polizei. Haben Sie einen Ausweis dabei?", direction: "hear", source: "idiotikon" },
+        { target: "Ja, da isch mini ID.", bridge: "Ja, hier ist meine ID.", direction: "say", source: "idiotikon" },
+        { target: "Wo sind Sie deheim?", bridge: "Wo sind Sie zu Hause?", direction: "hear", source: "idiotikon" },
+        { target: "Ich wohne z Züri.", bridge: "Ich wohne in Zürich.", direction: "say", source: "idiotikon" },
+        { target: "Wie lang sind Sie scho i de Schwiiz?", bridge: "Wie lange sind Sie schon in der Schweiz?", direction: "hear", source: "idiotikon" },
+        { target: "Ich bi sit zwei Jahr da.", bridge: "Ich bin seit zwei Jahren hier.", direction: "say", source: "idiotikon" },
+        { target: "Was mached Sie da?", bridge: "Was machen Sie hier?", direction: "hear", source: "idiotikon" },
+        { target: "Ich bi am warte uf min Maa.", bridge: "Ich warte auf meinen Mann.", direction: "say", source: "idiotikon" },
+        { target: "Ich verstah Sie nöd guet.", bridge: "Ich verstehe Sie nicht gut.", direction: "say", source: "idiotikon" },
+        { target: "Chönd Sie das bitte langsamer säge?", bridge: "Können Sie das bitte langsamer sagen?", direction: "say", source: "idiotikon" },
+        { target: "Kei Problem. Händ Sie öppis gseh?", bridge: "Kein Problem. Haben Sie etwas gesehen?", direction: "hear", source: "idiotikon" },
+        { target: "Nei, ich ha nüt gseh.", bridge: "Nein, ich habe nichts gesehen.", direction: "say", source: "idiotikon" },
+        { target: "Chönd Sie mir Ihri Nummere gä?", bridge: "Können Sie mir Ihre Nummer geben?", direction: "hear", source: "idiotikon" },
+        { target: "Mues ich no öppis underschriibe?", bridge: "Muss ich noch etwas unterschreiben?", direction: "say", source: "idiotikon" },
+        { target: "Nei, das isch alles. Merci, en schöne Tag.", bridge: "Nein, das ist alles. Danke, einen schönen Tag.", direction: "hear", source: "idiotikon" },
+      ],
+    },
+    {
+      /**
+       * CALLING 144, from the side of the caller: where, what happened,
+       * whether the person is awake and breathing, and staying on the line.
+       * The order is the dispatcher's, who asks where before what.
+       *
+       * SAFETY-CRITICAL, and unread by a speaker of the variety, like
+       * `police-stop`. The scene also says the one thing that matters more
+       * than any line: in a real emergency, call and speak whatever language
+       * you have.
+       *
+       * Words outside the course checked in the Idiotikon register
+       * (2026-12-03): Nōtfall 1,742; Antwort 16,1693; ātmeⁿ 1,588; Telefōn
+       * 12,1438. «Ambulanz» is not in the register: a modern word, written as
+       * in Swiss Standard German.
+       */
+      id: "emergency-call",
+      reasons: ["everyday", "moving"],
+      safety: true,
+      phrases: [
+        { target: "Grüezi, wo isch de Notfall?", bridge: "Guten Tag, wo ist der Notfall?", direction: "hear", source: "idiotikon" },
+        { target: "Ich bi bim Bahnhof, bi de Apothek.", bridge: "Ich bin beim Bahnhof, bei der Apotheke.", direction: "say", source: "idiotikon" },
+        { target: "Was isch passiert?", bridge: "Was ist passiert?", direction: "hear", source: "idiotikon" },
+        { target: "En Maa isch umgheit und staht nüme uf.", bridge: "Ein Mann ist umgefallen und steht nicht mehr auf.", direction: "say", source: "idiotikon" },
+        { target: "Isch er wach? Seit er öppis?", bridge: "Ist er wach? Sagt er etwas?", direction: "hear", source: "idiotikon" },
+        { target: "Nei, er git kei Antwort.", bridge: "Nein, er gibt keine Antwort.", direction: "say", source: "idiotikon" },
+        { target: "Atmet er no?", bridge: "Atmet er noch?", direction: "hear", source: "idiotikon" },
+        { target: "Ja, er atmet no.", bridge: "Ja, er atmet noch.", direction: "say", source: "idiotikon" },
+        { target: "Blibed Sie bi ihm. D Ambulanz chunt grad.", bridge: "Bleiben Sie bei ihm. Die Ambulanz kommt gleich.", direction: "hear", source: "idiotikon" },
+        { target: "Wie lang gaht das öppe?", bridge: "Wie lange dauert das etwa?", direction: "say", source: "idiotikon" },
+        { target: "Öppe zäh Minute. Wie heissed Sie?", bridge: "Etwa zehn Minuten. Wie heissen Sie?", direction: "hear", source: "idiotikon" },
+        { target: "Min Name isch Novak.", bridge: "Mein Name ist Novak.", direction: "say", source: "idiotikon" },
+        { target: "Und Ihri Nummere?", bridge: "Und Ihre Nummer?", direction: "hear", source: "idiotikon" },
+        { target: "Blibed Sie am Telefon, bis d Ambulanz da isch.", bridge: "Bleiben Sie am Telefon, bis die Ambulanz da ist.", direction: "hear", source: "idiotikon" },
+      ],
+    },
+    {
+      /**
+       * THE EMERGENCY DEPARTMENT AS THE PATIENT. The same exchange as the
+       * hospital pack's `emergency`, line for line, with the roles turned
+       * round: there the learner asks and the patient answers, here the
+       * learner is the one who slipped on the stairs. No line is new, so no
+       * word is either; what is new is which half the learner has to say.
+       *
+       * SAFETY-CRITICAL, and unread by a speaker of the variety.
+       */
+      id: "emergency-patient",
+      reasons: ["everyday", "moving"],
+      safety: true,
+      beats: [10],
+      phrases: [
+        { target: "Grüezi, was isch passiert?", bridge: "Guten Tag, was ist passiert?", direction: "hear", source: "idiotikon" },
+        { target: "Ich bi uf de Stäge usgrutscht.", bridge: "Ich bin auf der Treppe ausgerutscht.", direction: "say", source: "idiotikon" },
+        { target: "Jetzt chan ich fascht nüme lauffe.", bridge: "Jetzt kann ich fast nicht mehr gehen.", direction: "say", source: "idiotikon" },
+        { target: "Wo tuet s Ihne weh?", bridge: "Wo tut es Ihnen weh?", direction: "hear", grammar: "question-words", source: "idiotikon" },
+        { target: "Da am Fuess. Er isch ganz gschwulle.", bridge: "Hier am Fuss. Er ist ganz geschwollen.", direction: "say", source: "idiotikon" },
+        { target: "Sit wänn händ Sie die Schmerze?", bridge: "Seit wann haben Sie diese Schmerzen?", direction: "hear", grammar: "question-words", source: "idiotikon" },
+        { target: "Sit geschter am Aabig.", bridge: "Seit gestern Abend.", direction: "say", source: "idiotikon" },
+        { target: "Ich han tänkt, es gaht vo sälber verbi.", bridge: "Ich habe gedacht, es geht von selbst vorbei.", direction: "say", grammar: "no-preterite", source: "idiotikon" },
+        { target: "Chönd Sie de Fuess bewege?", bridge: "Können Sie den Fuss bewegen?", direction: "hear", source: "idiotikon" },
+        { target: "Nur ächli, susch tuet s z fescht weh.", bridge: "Nur ein bisschen, sonst tut es zu stark weh.", direction: "say", source: "idiotikon" },
+        { target: "Händ Sie Ihri Versicherigscharte debii?", bridge: "Haben Sie Ihre Versicherungskarte dabei?", direction: "hear", source: "idiotikon" },
+        { target: "Ja, si isch i de Täsche.", bridge: "Ja, sie ist in der Tasche.", direction: "say", source: "idiotikon" },
+        { target: "Sind Sie uf öppis allergisch?", bridge: "Sind Sie auf etwas allergisch?", direction: "hear", source: "idiotikon" },
+        { target: "Nöd dass ich wüsst.", bridge: "Nicht dass ich wüsste.", direction: "say", source: "idiotikon" },
+        { target: "Mues ich lang warte?", bridge: "Muss ich lange warten?", direction: "say", source: "idiotikon" },
+        { target: "Sie müend leider ächli warte.", bridge: "Sie müssen leider etwas warten.", direction: "hear", source: "idiotikon" },
+        { target: "Wie lang gaht s öppe?", bridge: "Wie lange dauert es ungefähr?", direction: "say", grammar: "question-words", source: "idiotikon" },
+        { target: "Ich chan s nöd gnau säge, villicht e Stund.", bridge: "Ich kann es nicht genau sagen, vielleicht eine Stunde.", direction: "hear", source: "idiotikon" },
+        { target: "Mini Frau chunt grad no.", bridge: "Meine Frau kommt gleich noch.", direction: "say", source: "idiotikon" },
+        { target: "Bitte mälded Sie sich, wänn s schlächter wird.", bridge: "Bitte melden Sie sich, wenn es schlimmer wird.", direction: "hear", source: "idiotikon" },
       ],
     },
   ],

@@ -166,6 +166,10 @@ describe("the profile is a view over the stores that already hold each answer", 
       known: null,
       bridge: null,
       ownLanguage: "ru",
+      explain: null,
+      side: null,
+      rude: false,
+      chat: false,
       startAt: null,
       followed: [],
       warmupDone: false,
@@ -292,4 +296,57 @@ test("the known languages: well-formed tags, each once, sorted; absent is never 
   assert.deepEqual(decodeProfile(JSON.stringify({ at, known: ["it", "fr", "fr", 7, "<script>", "FR"] }))?.known, ["fr", "it"]);
   assert.deepEqual(withKnown(null, ["it", "fr"], new Date(at)), { known: ["fr", "it"], at });
   assert.deepEqual(withKnown({ at, known: ["fr"] }, [], new Date(at)).known, []);
+});
+
+test("the language meanings are shown in: a well-formed tag, and null goes back to the page's", async () => {
+  const { withExplain } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at, explain: "ru" }))?.explain, "ru");
+  assert.equal(decodeProfile(JSON.stringify({ at, explain: "<ru>" }))?.explain, undefined);
+  assert.deepEqual(withExplain({ at }, "ru", new Date(at)), { explain: "ru", at });
+  assert.deepEqual(withExplain({ at, explain: "ru" }, null, new Date(at)), { at });
+});
+
+test("the two end-of-sitting questions: never on the first sitting, one at a time, each once", async () => {
+  const { sittingAsk, withAsked, withOffered } = await import("./profile.ts");
+  const at = new Date("2026-12-03T10:00:00.000Z");
+  // The first finished sitting opens the setup; nothing else is asked then.
+  assert.equal(sittingAsk(null, { reminders: true }), null);
+  const met = withOffered(null, at);
+  assert.equal(sittingAsk(met, { reminders: true }), "rhythm", "the weekly goal first");
+  const afterGoal = withAsked(met, "rhythm", at);
+  assert.equal(sittingAsk(afterGoal, { reminders: true }), "reminders");
+  assert.equal(sittingAsk(afterGoal, { reminders: false }), null, "no reminder line without an account that can be mailed, or with reminders on");
+  const afterBoth = withAsked(afterGoal, "reminders", at);
+  assert.equal(sittingAsk(afterBoth, { reminders: true }), null, "shown once, answered or not");
+  // It survives storage, and a malformed value is dropped.
+  assert.deepEqual(decodeProfile(JSON.stringify(afterBoth))?.asked, afterBoth.asked);
+  assert.equal(decodeProfile(JSON.stringify({ at: at.toISOString(), asked: { rhythm: "yesterday", other: at.toISOString() } }))?.asked, undefined);
+});
+
+test("the chat is told about the profile only after a stored yes", async () => {
+  const { withChat, profileOf } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at }))?.chat, undefined);
+  assert.equal(decodeProfile(JSON.stringify({ at, chat: "yes" }))?.chat, undefined, "anything but true is no");
+  assert.deepEqual(withChat({ at }, true, new Date(at)), { chat: true, at });
+  assert.deepEqual(withChat({ at, chat: true }, false, new Date(at)), { at }, "off is the same record as never asked");
+  assert.equal(typeof profileOf, "function");
+});
+
+test("the side language: a well-formed tag, and null is none", async () => {
+  const { withSide } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at, side: "fr" }))?.side, "fr");
+  assert.equal(decodeProfile(JSON.stringify({ at, side: 7 }))?.side, undefined);
+  assert.deepEqual(withSide({ at }, "it", new Date(at)), { side: "it", at });
+  assert.deepEqual(withSide({ at, side: "it" }, null, new Date(at)), { at });
+});
+
+test("rude words are shown only after a stored yes", async () => {
+  const { withRude } = await import("./profile.ts");
+  const at = "2026-12-03T10:00:00.000Z";
+  assert.equal(decodeProfile(JSON.stringify({ at, rude: 1 }))?.rude, undefined);
+  assert.deepEqual(withRude({ at }, true, new Date(at)), { rude: true, at });
+  assert.deepEqual(withRude({ at, rude: true }, false, new Date(at)), { at });
 });

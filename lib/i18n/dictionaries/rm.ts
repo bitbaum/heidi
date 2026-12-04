@@ -419,6 +419,7 @@ export const rm: Dictionary = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Quai tuna sco «{scene}». Agiuntar a tias situaziuns?", add: "Agiuntar", added: "«{scene}» tutga ussa tar tias situaziuns." },
     moves: {
       title: "Ed ussa?",
       reply: { label: "Scriver ina resposta", say: "Co respund jau a quai?" },
@@ -784,6 +785,7 @@ export const rm: Dictionary = {
       speakingSuggestion: "mo la frasa che ti has confermà",
       writtenText: "il tema tschernì e ses pleds dal curs, u il titel da SRF; il text na vegn betg memorisà, i vegn mo dumbrà sch’el ha passà la controlla",
       pathReview: "mo cifras, e mo sche ti dumondas ina retrospectiva, il pli savens ina giada l’emna: quant savens che mintga tema da grammatica e mintga situaziun è vegnì dumandà e fallà, quant ch’è da repeter e la difficultad; cun in conto tegnain nus mo il dumber ch’ina retrospectiva è vegnida fatga quest’emna",
+      chatProfile: "mo sche ti activeschas quai en il profil: cun in messadi dal chat van per tge che ti emprendas, las situaziuns tschernidas e quant bun che tes tudestg è al model linguistic; nus na memorisain nagut da quai",
       account: "mo l\u2019identificatur — nagin num e nagina adressa",
       language: "mo la lingua, nagut auter",
       channelFollows: "l’identificaziun dal chanal e cura che ti has cumenzà a suandar el; nagut davart quai che ti has guardà",
@@ -827,7 +829,7 @@ export const rm: Dictionary = {
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
       habit: "Sche ti preferas da tscherner, da tutgar ils pleds u da tippar (tia tscherna)",
       moveOn: "Sche la proxima dumonda vegn da sasez suenter ina resposta dretga (tia tscherna)",
-      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas e sch’el è endrizzà",
+      profile: "Tes profil: per tge che ti emprendas, tge che t’interessa, tge autras linguas che ti sas, en tge lingua che ti legias las significaziuns e tgenina che ti emprendas sper via e sch’el è endrizzà",
       dictationVerdict: "Sche la dictaziun funcziunescha en quest browser",
       deviceConversations: "Conversaziuns en quest browser",
       openChat: "Tgenina conversaziun era averta l'ultima giada",
@@ -845,6 +847,7 @@ export const rm: Dictionary = {
       speakingSuggestion: "Frasa tramessa per controlla",
       writtenText: "Text che Heidi scriva sin dumonda",
       pathReview: "La retrospectiva da Heidi",
+      chatProfile: "Tes profil en il chat",
       account: "Conto",
       groups: "Gruppas d'emprender",
       feedback: "Fanestra da resposta",
@@ -1055,6 +1058,7 @@ export const rm: Dictionary = {
     change: "Quai pos ti midar en tes profil.",
     offer: "Mussar las respostas er en mia lingua",
     offerOff: "Mussar mo tudestg",
+    offerIn: "Mussar las respostas er en: {language}",
   },
   voice: {
     speak: "Leger ad auta vusch",
@@ -1589,6 +1593,7 @@ export const rm: Dictionary = {
       slang: "Lingua populara e grossa",
     },
     register: { casual: "familiar", rude: "grond" },
+    registerNote: { casual: "Tranter amis ed en il team; en ina brev n’è quai betg adattà.", rude: "Tranter amis po quai esser cordial; per in ester u in superiur è quai in’offaisa. Per chapir, betg per repeter." },
     mistakenForLabel: "Betg: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1618,6 +1623,7 @@ export const rm: Dictionary = {
     guessableTitle: "Quels chapeschas ti er uschia",
     guessableNote: "Els tunan bunamain sco en tudestg standard, u ina regla da tuns sco k → ch ta maina tar il pled. I dat pauc d'emprender.",
     guessableShort: "Engiavinabel dal tudestg.",
+    sideLine: "Sper via, en {language}: «{word}»",
     known: {
       like: "Sco «{word}» ({language}).",
       unlike: "Attenziun: «{word}» ({language}) vul dir insatge auter.",
@@ -1800,6 +1806,10 @@ export const rm: Dictionary = {
     rows: {
       reason: "Per tge",
       bridge: "Tes tudestg",
+      explain: "Significaziuns en",
+      side: "Sper via",
+      rude: "Pleds groppers",
+      chat: "En il chat",
       known: "Autras linguas",
       rhythm: "Ritmus",
       reminders: "Regurdientschas",
@@ -1808,6 +1818,32 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    rude: {
+      question: "Duain era pleds groppers cumparair?",
+      help: "Heidi dumonda quai per adattar tes emprender. Slang emprendas ti per al chapir. Pleds ch’èn in’offaisa per in ester («Tubel», «huere») vegnan mussads e dumandads mo sche ti activeschas quai.",
+      off: "Zuppads",
+      on: "Mussads",
+      yes: "Gea, mussar",
+      no: "Na",
+    },
+    side: {
+      question: "Vuls ti emprender sper via anc ina lingua?",
+      help: "Heidi dumonda quai per adattar tes emprender. Sche ti tschernas ina lingua, ta mussa Heidi suenter ina resposta ses pled sco lingia supplementara, ma pir tar pleds che ti sas gia. Avant distrajess in segund pled nov mo.",
+      none: "Nagina",
+    },
+    chat: {
+      question: "Duai Heidi enconuscher tes profil en il chat?",
+      help: "Per che las respostas constettian per tai: cun «Gea» van cun mintga messadi in pèr lingias da tes profil al model linguistic che respunda: per tge che ti emprendas, tias situaziuns e quant bun che tes tudestg è. Nagut auter, e nagut da tes exercizis. Cun «Na» na sa il chat nagut da tai.",
+      on: "Enconuscha tes profil",
+      off: "Na t’enconuscha betg",
+      yes: "Gea, adattar las respostas a mai",
+      no: "Na",
+    },
+    explain: {
+      question: "En tge lingua duai Heidi mussar las significaziuns?",
+      help: "Quai è independent da la lingua da la pagina e serva ad adattar tes emprender. Cun «Sco la pagina» suondan las significaziuns la lingua en la quala ti legias Heidi. La lingia «Tes tudestg» decida sch’il tudestg resta daspera.",
+      auto: "Sco la pagina",
     },
     known: {
       question: "Tge autras linguas sas ti?",
@@ -2230,6 +2266,8 @@ export const rm: Dictionary = {
     keptHere: "Quai che ti has respundì oz è memorisà mo sin quest apparat. Cun in conto gratuit resti quai tes, e Heidi po ta scriver la saira che dumondas èn da repeter.",
     keepProgress: "Tegnair mes progress",
     remindOffer: "Heidi po ta scriver ina e-mail la saira che dumondas èn da repeter.",
+    goalOffer: "Quants dis l’emna vuls ti exercitar? Heidi dumonda quai ina giada, per che l’emna constettia per tai. En il profil pos ti midar quai da tut temp.",
+    notNow: "Betg ussa",
     remindMe: "Ma regorda",
     againTitle: "Da vesair anc ina giada",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
@@ -3224,6 +3262,18 @@ export const rm: Dictionary = {
         title: "Ina saira en l'uniun",
         scene: "L'emprima saira, e l'emprima regla vegn en l'emprima minuta: qua sa din tuts ti. Suenter: cura, quant, e tge che ti portas a la festa da stad.",
       },
+      "police-stop": {
+        title: "Fermà da la polizia",
+        scene: "Insatgi en unifurma ta discurra: legitimaziun, nua che ti abitas, dapi cura che ti es qua. La frasa la pli impurtanta è la tia: che ti n’has betg chapì e che ti vulessas udir quai pli plaun.",
+      },
+      "emergency-call": {
+        title: "Telefonar al 144",
+        scene: "L’emprim vegn dumandà nua, lura tge. Sche la persuna è svegliada, sch’ella respira, e lura restas ti al telefon. En in vair cas d’urgenza: telefona e discurra en la lingua che ti has.",
+      },
+      "emergency-patient": {
+        title: "Sco pazient en l’urgenza",
+        scene: "Il medem discurs sco en la staziun d’urgenza, da l’autra vart: ti es sglischà, e ti vegns dumandà nua ch’i fa mal, dapi cura, e sche ti es allergic sin insatge.",
+      },
     },
   },
 
@@ -3288,6 +3338,7 @@ export const rm: Dictionary = {
     },
   },
   situationRun: {
+    safety: "Nagina persuna da lingua materna turitgaisa ha anc legì questas frasas. Qua quinta mintga pled: en in vair cas d’urgenza telefona e discurra en la lingua che ti sas il meglier.",
     brief: {
       lines: "{n} frasas",
       parts: "L’entira situaziun ha {n} frasas: {hear} chapeschas ti, {say} dis ti sez.",

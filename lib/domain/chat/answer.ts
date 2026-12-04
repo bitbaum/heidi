@@ -1,6 +1,7 @@
 import type { Answer, Gloss, Mode, Suggestion, Tone } from "./types.ts";
 import { MODES, TONES } from "./types.ts";
 import { decodeMoves } from "./moves.ts";
+import { storedSituation } from "./learner.ts";
 import { REPLIES_FENCE, extractReplies } from "@bitbaum/chatkit";
 
 /**
@@ -105,6 +106,7 @@ export function decodeAnswer(value: unknown): Answer | null {
     // than rendered, because a chip whose label cannot be looked up is a blank
     // button that does nothing when pressed.
     ...(decodeMoves(a.next).length ? { next: decodeMoves(a.next) } : {}),
+    ...(storedSituation(a.situation) ? { situation: storedSituation(a.situation) } : {}),
     ...(str(a.note) ? { note: a.note as string } : {}),
     // Stored data a reader can edit (the draft lives in localStorage), so it
     // is re-bounded exactly like a model's output rather than trusted.

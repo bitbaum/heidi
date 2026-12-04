@@ -3,7 +3,10 @@
 import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
 import type { Dictionary } from "@/lib/i18n";
 import { useStorageReady } from "@/lib/browser/store";
-import { useBridgeLevel, useMeaning } from "./use-meaning";
+import { useParams } from "next/navigation";
+import { fill } from "@/lib/i18n/fill";
+import { languageName } from "@/lib/i18n/locales";
+import { useBridgeLevel, useExplainLanguage, useMeaning } from "./use-meaning";
 
 /**
  * A meaning, in the language this learner reads it in.
@@ -129,10 +132,14 @@ export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; childre
  * A text link, not a button that looks like an answer, under the options.
  * It switches both ways: once on it offers to turn itself off.
  */
-export function GlossOffer({ label, offLabel }: { label: string; offLabel: string }) {
+export function GlossOffer({ label, labelIn, offLabel }: { label: string; /** With `{language}`: for a learner whose meanings are in another language than the page. */ labelIn: string; offLabel: string }) {
   const ready = useStorageReady();
   const { level, offered, set } = useBridgeLevel();
+  const { locale: page } = useParams<{ locale?: string }>();
+  const language = useExplainLanguage();
   if (!ready || !offered) return null;
+  // `label` names the page's language («… in English»), which is wrong for one who chose another.
+  const offer = language && language !== page ? fill(labelIn, { language: languageName(language) }) : label;
   // A switch, not a one-way door: with the gloss on, the same place turns it
   // off again (back to the German alone), so it never vanishes under a finger.
   const on = level !== DEFAULT_BRIDGE_LEVEL;
@@ -144,7 +151,7 @@ export function GlossOffer({ label, offLabel }: { label: string; offLabel: strin
       onClick={() => set(on ? DEFAULT_BRIDGE_LEVEL : "some")}
       className="mt-4 inline-flex min-h-11 items-center text-left text-sm text-fg-secondary underline decoration-border-strong underline-offset-4 hover:text-fg-primary"
     >
-      {on ? offLabel : label}
+      {on ? offLabel : offer}
     </button>
   );
 }
