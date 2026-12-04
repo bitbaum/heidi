@@ -90,6 +90,12 @@ export type Reveal = {
   shown: ShownMeaning;
   /** One Zurich word of the line and what it means, when the question carries one. */
   listen?: { word: string; means: string };
+  /**
+   * What the line does beyond its words, as a convention id — shown AFTER the
+   * answer, never before: the question is about what was said, and a sentence
+   * about what is usually meant would answer it.
+   */
+  convention?: string;
 };
 
 export type FollowStep = {
@@ -146,6 +152,11 @@ export type BuildStep = {
   write?: TranslateItem;
   /** The heard line this one replies to, when a reply question pairs them. */
   after?: { line: number; said: string };
+  /**
+   * How this is put here, as a convention id (`say` conventions only). Shown
+   * WITH the task: it is about how to word the line, which is the task.
+   */
+  convention?: string;
 };
 
 export type SpeakStep = {
@@ -393,6 +404,7 @@ function revealOf(scene: RunScene, line: number, question: FollowItem | null, le
     ...(meaning.gloss ? { gloss: meaning.gloss } : {}),
     shown: shownMeaning(meaning, learner.bridge ?? DEFAULT_BRIDGE_LEVEL),
     ...(listen ? { listen } : {}),
+    ...(scene.lines[line]!.convention ? { convention: scene.lines[line]!.convention } : {}),
   };
 }
 
@@ -497,6 +509,7 @@ function stepOf(
       item,
       ...(write ? { write } : {}),
       ...(heard ? { after: { line: heard.index, said: heard.target } } : {}),
+      ...(line.convention ? { convention: line.convention } : {}),
     };
   }
   if (kind === "speak" && rest.length === 0) {

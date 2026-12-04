@@ -6,7 +6,8 @@ import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/local
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { SCENES, domainOf, sceneById } from "@/lib/situations/display";
-import { SOURCES, type SourceId } from "@/lib/research/sources";
+import { SOURCES, shortCitation, type SourceId } from "@/lib/research/sources";
+import { conventionOf } from "@/lib/situations/conventions";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { askableLines as askableLinesOf } from "@/lib/domain/practice/situation-strength";
@@ -16,6 +17,7 @@ import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { SourceList } from "../../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { Meaning } from "../../../_components/shared/meaning";
+import { LineVoices, PlayLine } from "../../../_components/situations/line-voices";
 
 /**
  * Every scene, in every language, at build time. There are six of them and
@@ -86,7 +88,11 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
   // the same dictionary, and six identical citations under six sentences is
   // noise rather than rigour. The id lives on each phrase so this stays true
   // by construction when a second source appears.
-  const sources = [...new Set(scene.phrases.map((p) => p.source))].filter((s): s is SourceId => s in SOURCES);
+  // The lines' own sources, then what their conventions rest on: a sentence
+  // about manners is listed where a reader looks for what the page stands on.
+  const sources = [
+    ...new Set([...scene.phrases.map((p) => p.source), ...scene.phrases.flatMap((p) => conventionOf(p.convention)?.sources ?? [])]),
+  ].filter((s): s is SourceId => s in SOURCES);
 
   /**
    * Whether a scoped sitting on this scene would have anything in it.
@@ -121,11 +127,26 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
         </p>
       )}
 
+      <LineVoices scene={scene.id}>
       <ul className="mt-10 flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
-        {scene.phrases.map((phrase) => {
+        {scene.phrases.map((phrase, index) => {
           const topic = phrase.grammar
             ? dict.grammar.topics[phrase.grammar as keyof typeof dict.grammar.topics]
             : undefined;
+
+          const convention = conventionOf(phrase.convention);
+          const habitText = convention
+            ? (dict.situationRun.follow.conventions as Record<string, string | undefined>)[convention.id]
+            : undefined;
+          const habit =
+            convention && habitText
+              ? {
+                  text: habitText,
+                  sources: convention.sources
+                    .filter((id): id is SourceId => id in SOURCES)
+                    .map((id) => ({ id, url: SOURCES[id].url, short: shortCitation(id) })),
+                }
+              : undefined;
 
           return (
             <li key={phrase.target} className="min-w-0 py-5">
@@ -149,6 +170,22 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
                   <p lang={DISPLAY.bridgeTag} className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
                     <Meaning text={phrase.bridge} />
                   </p>
+                  <PlayLine line={index} label={t.voice} />
+
+                  {habit && (
+                    <p data-convention className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">
+                      <span className="mb-1 block font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.situationRun.follow.convention}</span>
+                      {habit.text}{" "}
+                      {habit.sources.map((source, index) => (
+                        <span key={source.id}>
+                          {index > 0 && ", "}
+                          <a href={source.url} rel="noreferrer" className="text-link underline underline-offset-4 hover:text-accent">
+                            {source.short}
+                          </a>
+                        </span>
+                      ))}
+                    </p>
+                  )}
 
                   {phrase.grammar && topic && (
                     <p className="mt-2 text-sm leading-relaxed">
@@ -166,6 +203,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
           );
         })}
       </ul>
+      </LineVoices>
 
       <SituationStrength
         scene={scene.id}

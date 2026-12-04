@@ -63,6 +63,8 @@ export type DisplayPhrase = {
   answers?: number;
   /** Which beat of the scene it is in, counted from 0. */
   beat: number;
+  /** What the line does beyond its words: an id into `conventions.ts`, never prose. */
+  convention?: string;
   /** Whether a speaker of the variety has read this line. False everywhere today. */
   reviewed: boolean;
 };
@@ -126,6 +128,7 @@ export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
         ...(register ? { register } : {}),
         ...(answers !== undefined ? { answers } : {}),
         beat: beatOf(beats, index),
+        ...(phrase.convention ? { convention: phrase.convention } : {}),
         reviewed: lineReviewed(phrase, pack.provenance),
       };
     });

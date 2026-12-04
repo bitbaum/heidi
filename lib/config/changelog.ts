@@ -54,6 +54,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Eine Seite für das, was hier üblich ist",
+      summary:
+        "Was mit einem Satz gemeint ist, wie man etwas sagt, ohne anzuecken, und welche Wörter verraten, woher jemand kommt: Das stand verstreut. Jetzt hat es eine Seite im Menü, gleich nach den Situationen.",
+      items: [
+        "«Gepflogenheiten» im Menü unter dem Lernstoff führt auf die Seite «Was hier üblich ist».",
+        "Jede Gepflogenheit steht mit ihrer Quelle da und mit den Sätzen, an denen du sie übst.",
+        "Sechs Situationen, in denen nicht die Wörter schwer sind: das höfliche Nein, der Bünzli, die Waschküche, die Nachbarn, der Apéro, der Small Talk.",
+        "Drei Wörter, die nicht überall gleich heissen, abgelesen im Sprachatlas für sieben Mundarten.",
+        "Die Seite ist absichtlich klein: Über Gepflogenheiten steht dort nur, was sich belegen lässt.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Heidi Max neben Heidi Plus",
       summary:
         "Auf «Pläne» steht jetzt ein zweites Abo, Heidi Max, mit monatlich und jährlich wie bei Plus. Wechseln zwischen Plus und Max geht über «Abo verwalten».",
@@ -72,6 +86,22 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       title: "Die Knöpfe sprechen dich an: «Frag Heidi»",
       summary:
         "Knöpfe, mit denen du etwas anfängst, sagen es jetzt als Aufforderung an dich: «Frag Heidi» statt «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto». Dasselbe in allen sieben Sprachen.",
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Die Seiten über Heidi zeigen, was sie sagen",
+      summary:
+        "Das Whitepaper, die Methode und die Startseite haben Abbildungen bekommen, und zwei Stellen im Whitepaper, die nicht mehr stimmten, sind berichtigt. Heidi ist neu auch unter fragheidi.ch erreichbar.",
+      items: [
+        "Heidi antwortet auch unter fragheidi.ch; heidi.orangecat.ch funktioniert weiter.",
+        "Whitepaper: der Kurs in vier gezählten Zahlen und sechs Abbildungen, etwa der Weg einer Zeile durch das Gate und was auf dem Gerät bleibt.",
+        "Whitepaper berichtigt: Mit Konto wird dein Lernstand mit dem Konto gespeichert, und eine Aufnahme auf Zürichdeutsch wird gesendet, wenn du antippst, ob dich eine Maschine verstanden hat. Vorher stand dort, nichts davon verlasse das Gerät.",
+        "Startseite: die Schleife als Weg in fünf Schritten, und die Aufnahme der echten App bei den Pflege-Situationen.",
+        "Methode: die Regelliste in Spalten statt als ein langer Streifen, und am Ende führt die Seite in den Chat.",
+        "Technik: die Fehlerraten auch als Balken. Fahrplan: Heidi Plus und Zusammen üben gibt es inzwischen, sie stehen nicht mehr als Zukunft da.",
+        "Ein Foto aus Zürich über Whitepaper, Methode, Fahrplan, Änderungen, Mitmachen und der Seite für Organisationen.",
+      ],
     },
     {
       date: "2026-12-03",
@@ -159,6 +189,35 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Nicht aufgenommen: Wörter, die das Deutsche schon verrät («guet», «vo»), und Wörter, die die Sätze verschieden übersetzen.",
         "Zwei dünne Grammatikthemen haben mehr Fragen: Konjunktiv 48 statt 9, unbetonte Pronomen 36 statt 11. Dafür wurden 25 vorhandene Sätze dem Thema zugeordnet, um das sie sich drehen.",
         "Partizipien, Hilfsverb im Perfekt und Verbstellung bleiben, wie sie sind: Ihre Sätze gehören schon zum Thema «kein Präteritum», und ein Satz nennt ein Thema.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Wer Zürichdeutsch spricht, kann die Sätze jetzt auch sagen",
+      summary:
+        "Bisher konnte man einen Satz gegenlesen: stimmt, stimmt nicht. Jetzt kann man ihn auf derselben Seite auch aufnehmen, vom Handy aus, ohne Konto und ohne Termin. So bekommen die Sätze echte Stimmen.",
+      items: [
+        "Nach «So sagt man das» erscheint beim Satz «Magst du den Satz einmal sagen?»: aufnehmen, anhören, senden.",
+        "Vor dem Senden verlässt nichts das Gerät. Neben dem Knopf steht, was das Senden erlaubt: dass Heidi die Aufnahme Lernenden vorspielt.",
+        "Jede Aufnahme hört zuerst ein Mensch bei Heidi an. Erst nach der Freigabe hören Lernende sie.",
+        "Wer eine Aufnahme gesendet hat, nimmt sie auf derselben Seite wieder zurück; dann ist sie gelöscht.",
+        "Freigegebene Stimmen stehen in der Satzliste der Situation als «Anhören», ein Knopf pro Person.",
+        "Eine Computerstimme gibt es für Zürichdeutsch weiterhin nicht: Wo niemand den Satz gesagt hat, steht kein Knopf.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Was ein Satz hier bedeutet, über die Wörter hinaus",
+      summary:
+        "«Chasch das bis morn aaluege?» heisst wörtlich nur: Kannst du das bis morgen anschauen? Von der Person, die die Arbeit verteilt, ist es der Auftrag. Solche Gepflogenheiten stehen jetzt beim Satz, jede mit ihrer Quelle.",
+      items: [
+        "In einer Situation erscheint der Hinweis «Was hier üblich ist», nachdem du die Frage zum Satz beantwortet hast, nicht davor.",
+        "Beim Bestellen in der Bäckerei und im Restaurant steht er über dem Satz, den du selbst baust: «Ich hett gärn …», nicht «Ich krieg …».",
+        "In der Satzliste jeder Situation steht er unter dem Satz, mit Link zu den Quellen.",
+        "Zum Start sind es zwei Gepflogenheiten auf vier Sätzen. Mehr kommt nur mit einer Quelle oder mit einer Person aus Zürich, die dafür einsteht.",
+        "Dass «mer luegt dänn» meist ein Nein ist, bleibt in der Situation «Wenn Nein nicht Nein heisst» und hat hier noch keinen Eintrag: Wir haben dafür keine Quelle gefunden, die es für Absagen sagt.",
       ],
     },
     {
@@ -1300,6 +1359,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "A page for what is usual here",
+      summary:
+        "What a line means, how to put something without giving offence, and which words give away where somebody is from: that was scattered. Now it has a page in the menu, right after the situations.",
+      items: [
+        "«Customs» in the menu, under the material, opens the page «What is usual here».",
+        "Each habit stands with its source and with the lines you practise it on.",
+        "Six situations where the words are not the hard part: the polite no, the Bünzli, the laundry room, the neighbours, the apéro, small talk.",
+        "Three words that are not called the same everywhere, read in the language atlas for seven dialects.",
+        "The page is small on purpose: about habits it says only what can be sourced.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Heidi Max next to Heidi Plus",
       summary:
         "«Plans» now has a second subscription, Heidi Max, monthly or yearly like Plus. Switching between Plus and Max is done in «Manage subscription».",
@@ -1318,6 +1391,22 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       title: "The buttons speak to you: «Ask Heidi»",
       summary:
         "Buttons that start something now say it as a call to you: in German «Frag Heidi» instead of «Heidi fragen», «Entdecke die Situationen», «Fang an», «Probier es aus», «Erstell dein Gratis-Konto»; in English «Create your free account». The same in all seven languages.",
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "The pages about Heidi show what they say",
+      summary:
+        "The white paper, the method page and the home page have figures now, and two statements in the white paper that were no longer true are corrected. Heidi also answers at fragheidi.ch now.",
+      items: [
+        "Heidi also answers at fragheidi.ch; heidi.orangecat.ch keeps working.",
+        "White paper: the course in four counted numbers and six figures, such as the path of a line through the gate and what stays on the device.",
+        "White paper corrected: with an account your progress is saved with it, and a Zurich German recording is sent when you tap to ask whether a machine understood you. It used to say none of that leaves the device.",
+        "Home page: the loop as a path in five steps, and the recording of the real app beside the care situations.",
+        "Method: the rule list in columns instead of one long strip, and the page ends in the chat.",
+        "Technology: the error rates as bars too. Roadmap: Heidi Plus and practising together exist now and are no longer listed as the future.",
+        "A photograph of Zurich above the white paper, the method, the roadmap, the changelog, the contribute page and the page for organisations.",
+      ],
     },
     {
       date: "2026-12-03",
@@ -1405,6 +1494,35 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Not added: words German already gives away («guet», «vo»), and words the lines translate in different ways.",
         "Two thin grammar topics have more questions: subjunctive 48 instead of 9, unstressed pronouns 36 instead of 11. For that, 25 existing lines were assigned to the topic they turn on.",
         "Participles, the perfect auxiliary and verb order stay as they are: their lines already belong to «no simple past», and a line names one topic.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Speakers of Zurich German can now say the lines too",
+      summary:
+        "Until now a line could be checked: right, not right. Now it can also be recorded on the same page, from a phone, with no account and no appointment. That is how the lines get real voices.",
+      items: [
+        "After «That is how we say it» the line offers «Would you say the line once?»: record, listen, send.",
+        "Nothing leaves the device before sending. Beside the button it says what sending allows: that Heidi plays the recording to learners.",
+        "A person at Heidi listens to every recording first. Learners hear it only once it is approved.",
+        "Whoever sent a recording takes it back on the same page; then it is deleted.",
+        "Approved voices appear in the situation's list of lines as «Listen», one button per person.",
+        "There is still no computer voice for Zurich German: where nobody has said the line, there is no button.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "What a line means here, beyond its words",
+      summary:
+        "«Chasch das bis morn aaluege?» says only: can you look at this by tomorrow? From the person who hands out the work, it is the assignment. Habits like this now stand with the line, each with its source.",
+      items: [
+        "In a situation the note «What is usual here» appears after you answered the question about the line, not before.",
+        "When ordering at the bakery and the restaurant it stands above the line you build yourself: «Ich hett gärn …», not «Ich krieg …».",
+        "In every situation's list of lines it stands under the line, with links to its sources.",
+        "It starts with two habits on four lines. More arrive only with a source, or with a person from Zurich who vouches for it.",
+        "That «mer luegt dänn» is usually a no stays in the situation «When no does not sound like no» and has no entry here yet: we found no source that says it of refusals.",
       ],
     },
     {

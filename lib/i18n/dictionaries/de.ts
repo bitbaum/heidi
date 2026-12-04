@@ -69,6 +69,7 @@ export const de = {
     investors: "Investoren",
     pass: "Heidi bezahlen",
     models: "Modelle",
+    culture: "Gepflogenheiten",
     languages: "Sprachen der Schweiz",
     groupUse: "Benutzen",
     groupLearn: "Lernen",
@@ -87,6 +88,7 @@ export const de = {
     langDialect: "Dialekt",
     langOther: "Weitere Sprachen",
     blurbs: {
+      culture: "Was mit einem Satz gemeint ist, und wie man es hier sagt",
       languages: "Was es heute gibt und was geplant ist",
       settings: "Sprache, Darstellung und deine Daten",
       aboutHub: "Methode, Blog, Fahrplan und wer dahintersteht",
@@ -820,6 +822,7 @@ export const de = {
       usageTotals: "Heidi zählt, wie oft eine Situation begonnen und beendet wird und wie oft eine Frage richtig oder falsch beantwortet wird, damit die Übungen besser werden. Gespeichert wird ein Tag, was gezählt wurde und eine Zahl. Kein Konto, keine Kennung, keine Adresse: Zwei Personen lassen sich darin nicht unterscheiden. Ebenso, wie viele Besuche von einer Seite zur nächsten kommen (Startseite geöffnet, Chat ausprobiert, Antwort erhalten, Pilot angefragt), als blosse Zahlen.",
       orgRequests: "Wer auf einer Seite für Organisationen einen Pilot anfragt, schickt Name, Organisation, E-Mail-Adresse und, wenn gewünscht, Rolle, ungefähre Anzahl Leute und eine Nachricht. Das wird auf unserem Server gespeichert und uns per E-Mail zugestellt, sonst niemandem.",
       lineReviews: "Wer Zürichdeutsch spricht, kann die Sätze der Situationen gegenlesen. Gespeichert wird pro Satz die Antwort (stimmt, stimmt nicht, nicht sicher), ein eigener Vorschlag, falls einer geschrieben wurde, die freiwillige Angabe, woher der Dialekt kommt, und eine zufällige Kennung aus dem Browser. Kein Konto, kein Name, keine Adresse. Kam jemand über einen Einladungslink, wird dessen Kürzel mitgespeichert, damit wir wissen, aus welcher Einladung eine Antwort stammt.",
+      lineRecordings: "Die Aufnahme, die jemand von einem Satz gemacht und gesendet hat: die Stimme, der Satz, die freiwillige Angabe, woher der Dialekt kommt, und die zufällige Kennung des Browsers. Kein Name, kein Konto. Lernende hören sie erst, nachdem ein Mensch bei Heidi sie angehört und freigegeben hat. Wer sie gesendet hat, nimmt sie auf derselben Seite wieder zurück; dann ist sie gelöscht.",
       progressSync: "Nur mit Konto, dann von Anfang an: Übungsstand, bereits gestellte Fragen, Fragenplan, deine Antworten pro Wort und Satz, Serie und Wochenziel, gemerkte Wörter, Situationen und Profil (wofür du lernst, dein Deutsch, die Schwierigkeit). Die Anmeldeseite sagt das, bevor etwas gesendet wird. Wer schon angemeldet war, bevor das die Voreinstellung wurde, wird einmal gefragt. «Nur auf diesem Gerät behalten» in deinem Bereich löscht die Kopie dieses Geräts; mit dem Konto wird alles gelöscht.",
       languageInterest: "E-Mail-Adresse, Sprache, auf Wunsch die Region, die Sprache der Seite und das Datum. Nur um zu sehen, welche Sprache wir als Nächstes bauen, und um dir einmal zu schreiben, wenn es sie gibt. Wird mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
       passInterest: "Die Adresse, die du hinterlassen hast, um zu erfahren, wann Pässe verkauft werden, und die Sprache der Seite. Wird einmal genutzt und mit deinem Konto gelöscht, sonst auf eine Mail an uns.",
@@ -881,6 +884,7 @@ export const de = {
       usageTotals: "Anonyme Zählungen",
       orgRequests: "Pilot-Anfragen von Organisationen",
       lineReviews: "Gegengelesene Sätze",
+      lineRecordings: "Aufgenommene Sätze",
       reviewReader: "Deine Kennung fürs Gegenlesen und welche Sätze du schon beantwortet hast",
       dictation: "Diktieren",
       pictures: "Bilder",
@@ -3198,6 +3202,12 @@ export const de = {
     verified: "Jeder Satz ist maschinell auf Zürcher Formen geprüft: Formen aus anderen Mundarten oder aus Deutschland kommen nicht durch.",
     hear: "Das hörst du",
     say: "Das sagst du",
+    /**
+     * The button that plays a line said by a person who speaks the variety
+     * (`line-voices.tsx`). Only ever on a recorded, approved voice: a line
+     * nobody has said has no button.
+     */
+    voice: "Anhören",
     linesLabel: "Sätze",
     heardLabel: "zum Verstehen",
     grammarLabel: "Was hier immer wieder vorkommt",
@@ -3482,6 +3492,23 @@ export const de = {
    * nächste. Kein Punktestand und keine Note zur Aussprache (HEIDI.md §8).
    */
   /** A native speaker reading the situations line by line (`line_reviews`). */
+  /**
+   * `/culture`: what a line means here and how to put it. The page is built
+   * from data that already carries its sources (`lib/situations/conventions.ts`,
+   * the scenes, the dialect register); these are only its headings and leads.
+   * Nothing here states a custom: a sentence about how people behave belongs
+   * in `situationRun.follow.conventions`, where it must name a source.
+   */
+  culture: {
+    eyebrow: "Sprache und Sitten",
+    title: "Was hier üblich ist",
+    lead: "Manche Sätze versteht man Wort für Wort und trotzdem falsch. Hier steht, was in Zürich mit einem Satz gemeint ist, wie man etwas sagt, ohne anzuecken, und welche Wörter verraten, woher jemand kommt.",
+    conventions: { title: "Wie man es hier sagt", lead: "Gepflogenheiten, die an einem Satz hängen. Jede steht mit ihrer Quelle da und mit den Sätzen, an denen du sie übst.", inScene: "Aus «{scene}»", sources: "Quellen:" },
+    scenes: { title: "Wenn die Wörter leicht sind und die Bedeutung nicht", lead: "Situationen, in denen nicht die Wörter schwer sind, sondern was mit ihnen gemeint ist.", start: "Anfangen" },
+    words: { title: "Ein Wort, viele Orte", lead: "Dieselbe Sache heisst nicht überall gleich. Die Formen sind im Sprachatlas am Ort der jeweiligen Mundart abgelesen.", link: "Zwei Mundarten vergleichen" },
+    more: { title: "Weiterlesen" },
+    native: { title: "Du bist von hier?", lead: "Was hier steht, ist wenig, und das mit Absicht: Über Gepflogenheiten schreiben wir nur, was sich belegen lässt. Wenn du Zürichdeutsch sprichst, lies die Sätze gegen und sag sie einmal. Daraus wird der Rest.", link: "Sätze gegenlesen" },
+  },
   nativeReview: {
     title: "Sagt man das so?",
     lead: "Du sprichst Zürichdeutsch? Dann lies diese Sätze und sag uns, ob man es wirklich so sagt. Eine Situation dauert etwa zehn Minuten. Nimm eine, die du aus deinem eigenen Alltag oder Beruf kennst.",
@@ -3514,6 +3541,27 @@ export const de = {
     shareButton: "Link weiterschicken",
     shareText: "Sprichst du Zürichdeutsch? Hilf zehn Minuten mit: Lies Sätze gegen für Menschen, die den Dialekt lernen.",
     copied: "Link kopiert.",
+    /**
+     * Saying a line aloud for learners (`lib/domain/review/recordings.ts`).
+     * `consent` stands beside the send button and is what the reader agrees
+     * to: change it only together with what the product does with a recording.
+     */
+    record: {
+      offer: "Magst du den Satz einmal sagen? So hören Lernende eine echte Stimme aus Zürich.",
+      start: "Aufnehmen",
+      stop: "Fertig",
+      again: "Nochmal",
+      send: "Aufnahme senden",
+      consent: "Mit «Aufnahme senden» erlaubst du, dass Heidi sie Lernenden vorspielt. Gespeichert wird sie ohne Namen, und du kannst sie hier jederzeit zurücknehmen.",
+      sending: "Wird gesendet …",
+      kept: "Danke, angekommen. Wir hören jede Aufnahme an, bevor Lernende sie hören.",
+      takeBack: "Aufnahme zurücknehmen",
+      takenBack: "Zurückgenommen und gelöscht.",
+      failed: "Das ist nicht angekommen. Tipp nochmal.",
+      denied: "Das Mikrofon ist für diese Seite gesperrt. Erlaube es in den Einstellungen des Browsers.",
+      unsupported: "Dieser Browser kann hier nicht aufnehmen.",
+      short: "Das war zu kurz. Sag den ganzen Satz.",
+    },
   },
   situationRun: {
     safety: "Diese Sätze hat noch keine Person gelesen, die Zürichdeutsch als Muttersprache spricht. Hier zählt jedes Wort: Im Ernstfall ruf an und sprich in der Sprache, die du am besten kannst.",
@@ -3553,6 +3601,17 @@ export const de = {
       knownToday: "Diesen Satz hast du heute schon richtig beantwortet. Lies ihn noch einmal und mach weiter.",
       german: "Auf Deutsch",
       listen: "«{word}» heisst «{means}»",
+      /**
+       * What a line does beyond its words (`lib/situations/conventions.ts`):
+       * one sentence per convention id, shown after a heard line is answered,
+       * above a line the learner builds, and on the scene's list of lines.
+       * Each is held to the sources its id names; reword, never widen.
+       */
+      convention: "Was hier üblich ist",
+      conventions: {
+        "request-is-instruction": "In der Deutschschweiz ersetzt die höfliche Frage oft die Anweisung und gilt gleich viel: Wer die Arbeit verteilt und so fragt, erwartet, dass es gemacht wird.",
+        "order-as-a-wish": "Bestellt wird als Wunsch: «Ich hett gärn …». «Ich krieg …» ist in Deutschland ganz normal und nicht unhöflich gemeint; in der Deutschschweiz klingt es schroff.",
+      },
       transfer: "Noch einmal «{word}», in einem anderen Satz.",
       next: "Weiter",
       skip: "Überspringen",

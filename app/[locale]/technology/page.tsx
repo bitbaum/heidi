@@ -138,6 +138,12 @@ export default async function TechnologyPage({ params }: { params: Promise<{ loc
                 </p>
                 <Cite id={result.source} />
               </div>
+              {/* The rate as a length, so three systems compare at a glance:
+                  out of a hundred words, this many come back wrong. The width
+                  is the measured number itself, not a styling choice. */}
+              <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface-sunk sm:col-span-2" data-wer-bar>
+                <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, result.wer)}%` }} />
+              </div>
             </li>
           ))}
         </ul>

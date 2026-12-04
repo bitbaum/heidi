@@ -17,6 +17,7 @@
     "audit:responsive": "node scripts/audit/responsive.mjs",
     "audit:overlays": "node scripts/audit/overlays.mjs",
     "audit:speaking": "node scripts/audit/speaking.mjs",
+    "audit:recording": "node scripts/audit/recording.mjs",
     "audit:language": "node scripts/audit/language.mjs",
     "inventory": "node --no-warnings --experimental-strip-types scripts/inventory.ts",
     "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts"

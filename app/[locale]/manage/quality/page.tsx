@@ -5,6 +5,7 @@ import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { Frame } from "../frame";
 import { Path, RunBenchmark, RunUnderstand } from "../parts";
 import { Reviewers } from "../reviewers";
+import { Recordings } from "../recordings";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -20,6 +21,7 @@ export default async function Quality({ params }: { params: Promise<{ locale: st
       {() => (
         <>
           <Reviewers locale={locale} />
+          <Recordings locale={locale} />
           <div className="mb-8 max-w-measure" data-owner-tests>
             <h2 className="kicker">{w.tests.title}</h2>
             <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary">{w.tests.cost}</p>

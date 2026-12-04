@@ -29,8 +29,5 @@ Many different Zurich voices — people who hear several speakers understand the
 ### More dialects
 Bern, Basel, eastern Switzerland and more — with contrasts that show what changes from place to place.
 
-### Heidi Pro
-Unlimited chat and more, for anyone who wants to move faster.
-
 ### Learning together
-See how your progress compares, and talk with others practising the same situations.
+Practising together already works: send a challenge or host a live round. Next: see how your progress compares, and talk with others practising the same situations.

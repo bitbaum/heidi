@@ -4,6 +4,7 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { NumberedList, PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { HeaderPhoto } from "../_components/shared/scene";
 import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { RuleCheck } from "../_components/dialect/rule-check";
 import { DISPLAY } from "@/lib/variety/display";
@@ -110,7 +111,7 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
 
   return (
     <Shell>
-      <PageHeader eyebrow={dict.nav.method} title={t.title} lead={t.lead} />
+      <PageHeader eyebrow={dict.nav.method} title={t.title} lead={t.lead} aside={<HeaderPhoto light="stationDay" dark="stationDim" position="70% 50%" photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />} />
 
       {/*
         THE THIRD ONE. `section-nav.tsx` says "it was two" and was wrong: this
@@ -133,9 +134,13 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
       <Section id="gate" title={dict.check.whyTitle}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{dict.check.whyBody}</p>
 
-        <ul className="mt-6 flex flex-col gap-2 rounded-control border border-border-subtle bg-surface-raised p-4 font-mono text-sm">
+        {/* IN COLUMNS. As one column this list stood eleven hundred pixels
+            tall on a desktop, a grey strip a reader scrolled past to find the
+            box where a sentence can be tried. Columns keep every rule on the
+            page and put that box back within a screen of the heading. */}
+        <ul className="mt-6 columns-1 gap-x-8 rounded-control border border-border-subtle bg-surface-raised p-4 font-mono text-sm sm:columns-2 xl:columns-3">
           {DISPLAY.rules.map((rule) => (
-            <li key={rule.label} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <li key={rule.label} className="flex break-inside-avoid flex-wrap items-baseline gap-x-3 gap-y-1 py-1">
               <span className="text-fg-primary">{rule.label}</span>
               {rule.origin && (
                 <span className="text-caption uppercase tracking-caps text-fg-muted">{rule.origin}</span>
@@ -154,13 +159,16 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
       </Section>
 
       <Section id="loop" title={t.loopTitle}>
-        <ol className="flex flex-col gap-0">
+        {/* A PATH, DRAWN AS ONE: a numbered stop for each step and a line
+            through them, so the order is seen before a word is read. It was
+            five ruled rows, which is how a list of unrelated things looks. */}
+        <ol className="relative m-0 flex list-none flex-col gap-5 p-0 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-border-strong" data-method-loop>
           {t.loopSteps.map((step, i) => (
-            <li key={step} className="flex gap-4 border-b border-border-subtle py-4 last:border-b-0">
-              <span className="shrink-0 font-mono text-caption uppercase tracking-caps text-fg-muted">
-                {String(i + 1).padStart(2, "0")}
+            <li key={step} className="relative flex items-start gap-4">
+              <span className="z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-action font-mono text-caption text-on-action">
+                {i + 1}
               </span>
-              <span className="max-w-measure text-base leading-relaxed text-fg-secondary">{step}</span>
+              <span className="max-w-measure pt-1 text-base leading-relaxed text-fg-primary">{step}</span>
             </li>
           ))}
         </ol>
@@ -217,13 +225,24 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
         </div>
       </Section>
 
+      {/* THE WAY OUT IS THE PRODUCT. This page ended on a lone link back to
+          the start, after seven sections arguing that the method works: the
+          reader who believes it should be one press from trying it. */}
       <Section>
-        <Link
-          href={href(locale, "")}
-          className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
-        >
-          {dict.nav.home}
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link
+            href={href(locale, "chat")}
+            className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90"
+          >
+            {dict.home.ctaTry} →
+          </Link>
+          <Link
+            href={href(locale, "paper")}
+            className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
+          >
+            {dict.nav.paper}
+          </Link>
+        </div>
       </Section>
       </SectionNavLayout>
     </Shell>

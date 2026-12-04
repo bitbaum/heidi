@@ -6,6 +6,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { MAX_ORIGIN, MAX_SUGGESTION, type Verdict } from "@/lib/domain/review/lines";
 import { TextField } from "../shared/text-field";
+import { RecordLine, TakeBack } from "./record-line";
 import { noteVerdict, readerState, setOrigin, useReviewState } from "./review-store";
 import { ShareReview } from "./share-review";
 
@@ -62,8 +63,13 @@ export function ReviewLines({
   const [better, setBetter] = useState<Record<number, string>>({});
   const [origin, setOriginDraft] = useState<string | null>(null);
   const [originSent, setOriginSent] = useState<Sent | null>(null);
+  /** The one line whose recorder is open: one microphone at a time. */
+  const [recording, setRecording] = useState<number | null>(null);
+  /** Lines whose recording was taken back in this visit: said once, where the reader did it. */
+  const [takenBack, setTakenBack] = useState<readonly number[]>([]);
 
   const verdictOf = (line: number): Verdict | undefined => state?.verdicts[`${scene}:${line}`];
+  const recorded = (line: number): boolean => state?.recorded?.includes(`${scene}:${line}`) ?? false;
   const done = lines.filter((line) => verdictOf(line.index)).length;
   const originNow = origin ?? state?.origin ?? "";
 
@@ -173,6 +179,37 @@ export function ReviewLines({
               <p className="mt-2 min-h-5 text-sm text-fg-muted" role="status" data-review-status={status ?? ""}>
                 {status === "noted" ? t.noted : status === "failed" ? t.failed : ""}
               </p>
+
+              {/* Only on a line the reader ACCEPTED: a line somebody calls wrong
+                  is not a line to record. Quiet, and after the verdict — the
+                  tap is the favour asked; the voice is a second, optional one. */}
+              {(verdict === "ok" || verdict === "other") &&
+                (recorded(line.index) && recording !== line.index ? (
+                  <TakeBack scene={scene} line={line.index} t={t.record} onTaken={() => setTakenBack((lines) => [...lines, line.index])} />
+                ) : recording === line.index ? (
+                  <RecordLine
+                    scene={scene}
+                    line={line.index}
+                    t={t.record}
+                    onSent={() => {
+                      setRecording(null);
+                      setTakenBack((lines) => lines.filter((index) => index !== line.index));
+                    }}
+                  />
+                ) : takenBack.includes(line.index) ? (
+                  <p className="mt-3 text-sm text-fg-muted" role="status" data-record-status="taken-back">
+                    {t.record.takenBack}
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    data-record="open"
+                    onClick={() => setRecording(line.index)}
+                    className="mt-1 inline-flex min-h-11 items-center text-left text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary"
+                  >
+                    {t.record.offer}
+                  </button>
+                ))}
             </li>
           );
         })}

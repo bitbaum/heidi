@@ -8,9 +8,14 @@ import { sectorLocale } from "@/lib/config/sectors";
 import { SOURCES } from "@/lib/research/sources";
 import { SourceList } from "../_components/shared/source-list";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { HeaderPhoto } from "../_components/shared/scene";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { pageMetadata } from "@/lib/config/seo";
+import { PAPER_FIGURES } from "@/lib/config/paper-figures";
+import { INVENTORY } from "@/lib/domain/inventory/current";
+import { DISPLAY } from "@/lib/variety/display";
+import { CheckFigure, DataFigure, FileFigure, GateFigure, RefuseFigure, SentenceFigure, StatStrip } from "../_components/paper/figures";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -50,6 +55,36 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
   const lang = sectorLocale(locale);
   const paper = PAPER[lang];
 
+  /**
+   * ONE FIGURE PER SECTION THAT HAS AN ARGUMENT TO DRAW, after its first
+   * paragraph: the claim is read, then seen, then argued. Numbered in page
+   * order, so a figure can be cited like a section.
+   */
+  const fig = PAPER_FIGURES[lang];
+  const drawn: Record<string, (number: number) => React.ReactNode> = {
+    ...(DISPLAY.showcase
+      ? {
+          hard: (number: number) => (
+            <SentenceFigure
+              number={number}
+              label={fig.figure}
+              t={fig.sentence}
+              // The showcase line and its Standard German reading, as the home page shows them.
+              standard={getDictionary("de").home.demo.meaning}
+              dialect={DISPLAY.showcase!.line}
+              dialectTag={DISPLAY.tag}
+            />
+          ),
+        }
+      : {}),
+    variety: (number) => <FileFigure number={number} label={fig.figure} t={fig.file} />,
+    gate: (number) => <GateFigure number={number} label={fig.figure} t={fig.gate} caught={DISPLAY.caught} dialectTag={DISPLAY.tag} />,
+    refuse: (number) => <RefuseFigure number={number} label={fig.figure} t={fig.refuse} />,
+    privacy: (number) => <DataFigure number={number} label={fig.figure} t={fig.data} />,
+    check: (number) => <CheckFigure number={number} label={fig.figure} t={fig.check} />,
+  };
+  const figureNumber = new Map(paper.sections.filter((section) => drawn[section.id]).map((section, index) => [section.id, index + 1]));
+
   /** Cited once at the foot, in the order the sections use them. */
   const cited = [...new Set(paper.sections.flatMap((section) => section.sources ?? []))];
 
@@ -59,6 +94,7 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
           the argument rather than after it. A reader who finds out on page
           four that this is a working note has been managed. */}
       <PageHeader
+        aside={<HeaderPhoto light="townHallDay" photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />}
         eyebrow={dict.nav.paper}
         title={paper.title}
         lead={paper.lead}
@@ -71,6 +107,20 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
             surface with this shape. */}
         <OtherLanguage asked={locale} got={lang} reason="byDesign" t={dict.language} />
       </PageHeader>
+
+      {/* The course in four counted numbers, before the argument: what exists today. */}
+      <div lang={lang}>
+        <StatStrip
+          locale={locale}
+          t={fig.stats}
+          counts={{
+            topics: INVENTORY.grammar.topics,
+            words: INVENTORY.vocabulary.words,
+            scenes: INVENTORY.situations.scenes,
+            questions: INVENTORY.questions,
+          }}
+        />
+      </div>
 
       <SectionNavLayout
         nav={
@@ -95,10 +145,11 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
           </h2>
 
           <div className="mt-5 flex flex-col gap-4">
-            {section.body.map((paragraph) => (
-              <p key={paragraph.slice(0, 40)} className="max-w-measure text-base leading-relaxed text-fg-secondary">
-                {paragraph}
-              </p>
+            {section.body.map((paragraph, at) => (
+              <div key={paragraph.slice(0, 40)} className="contents">
+                <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{paragraph}</p>
+                {at === 0 && drawn[section.id]?.(figureNumber.get(section.id) ?? 0)}
+              </div>
             ))}
           </div>
 
