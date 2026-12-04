@@ -14,6 +14,7 @@ import { situationKit } from "./_components/situations/situation-kit";
 import { Scene, SCENE_ACTION, leadParts } from "./_components/shared/scene";
 import { RowLink, RowList } from "./_components/shared/rows";
 import { SectionHeading } from "./_components/shared/section-heading";
+import { PathSteps } from "./_components/shared/path-steps";
 import { auth, authEnabled } from "@/lib/auth";
 import { ASSISTANT_NAME, CONTACT_EMAIL } from "@/lib/config/site";
 import { DOMAINS } from "@/lib/situations/display";
@@ -234,14 +235,9 @@ export default async function Home({
             two cannot tell different stories. */}
         <section className="reveal border-t border-border-subtle py-14 sm:py-24" aria-labelledby="loop" data-home-loop>
           <SectionHeading id="loop" kicker={dict.nav.method} title={dict.method.loopTitle} />
-          <ol className="relative m-0 mt-10 grid list-none grid-cols-safe gap-x-6 gap-y-6 p-0 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-border-strong lg:grid-cols-5 lg:before:bottom-auto lg:before:left-4 lg:before:right-4 lg:before:top-4 lg:before:h-px lg:before:w-auto">
-            {dict.method.loopSteps.map((step, i) => (
-              <li key={step} className="relative flex min-w-0 items-start gap-4 lg:flex-col lg:gap-4">
-                <span className="z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-action font-mono text-caption text-on-action">{i + 1}</span>
-                <span className="pt-1 text-base leading-relaxed text-fg-primary lg:pt-0">{step}</span>
-              </li>
-            ))}
-          </ol>
+<div className="mt-10">
+            <PathSteps across steps={dict.method.loopSteps.map((body) => ({ body }))} />
+          </div>
           <p className="mb-0 mt-8">
             <Link href={href(locale, "method")} className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
               {dict.nav.method} →

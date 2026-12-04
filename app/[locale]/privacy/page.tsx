@@ -62,6 +62,26 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
       <BandHeader title={t.title} lead={t.lead} caption={t.bindingNote} />
 
       <Section border="top" title={t.flowsTitle} lead={t.flowsLead}>
+        {/* THE SHAPE OF THE LIST, BEFORE THE LIST: how many of the rows below
+            stay on the device, sit on our server, or go to a vendor. Counted
+            from the same rows, so the three numbers cannot disagree with
+            them. Fifty rows read one by one never said that most of it never
+            leaves the phone. */}
+        <ul className="m-0 mt-5 grid list-none grid-cols-safe gap-px overflow-hidden rounded-control border border-border-subtle bg-border-subtle p-0 sm:grid-cols-3" data-privacy-places>
+          {(["device", "server", "vendor"] as const).map((place) => {
+            const count = FLOWS.filter((flow) => flow.place === place).length;
+            return (
+              <li key={place} className="min-w-0 bg-surface-page p-4 sm:p-5">
+                <p className="mb-0 font-heading text-title font-semibold leading-none tracking-display text-fg-primary tabular-nums">{count}</p>
+                <p className="mb-0 mt-2 text-sm leading-snug text-fg-secondary">{t.place[place]}</p>
+                <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-sunk">
+                  <div className={`h-full rounded-full ${place === "device" ? "bg-action" : place === "server" ? "bg-fg-muted" : "bg-accent"}`} style={{ width: `${Math.round((count / FLOWS.length) * 100)}%` }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
         <ul className="mt-5 flex flex-col gap-2">
           {FLOWS.map((flow) => (
             <li
