@@ -84,6 +84,11 @@ describe("a German question or instruction is answered in German (QA of f41fca0)
       assert.equal(code(["Wie bestelle ich einen Kaffee?"], locale), "de", locale);
     }
   });
+  test("QA: German questions and follow-ups on /en and after English history are asking", () => {
+    assert.equal(code(["Wie frage ich höflich nach der Rechnung?"], "en"), "de");
+    assert.equal(code(["How do I order a coffee?", "Und wie antworte ich darauf?"], "en"), "de");
+    assert.equal(code(["How do I order a coffee?", "Und wie sage ich das höflicher?"], "en"), "de");
+  });
   test("a question in the variety on /en keeps an English explanation (the variety decides first)", () => {
     assert.equal(code(["Chunnsch au no verbi?"], "en"), "en");
   });

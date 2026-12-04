@@ -73,3 +73,14 @@ test("a stored suggestion is re-read as an id or dropped", () => {
   assert.equal(storedSituation("<script>"), undefined);
   assert.equal(storedSituation(7), undefined);
 });
+
+test("produce needs an explanation in the reader's language, and a standard-language reader gets no dialect prose", () => {
+  for (const prompt of [systemPrompt(VARIETY, "German"), translatePrompt(VARIETY, "German")]) {
+    assert.match(prompt, /ALWAYS present, in German/);
+    assert.match(prompt, new RegExp(`German means its written standard: no ${VARIETY.name} word, form or spelling`));
+  }
+  // The variety's own site writes its explanations in the variety: no such line there.
+  const own = `${VARIETY.name} (${VARIETY.endonym})`;
+  assert.doesNotMatch(systemPrompt(VARIETY, own), /means its written standard/);
+  assert.doesNotMatch(translatePrompt(VARIETY, own), /means its written standard/);
+});

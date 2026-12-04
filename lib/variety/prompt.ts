@@ -39,6 +39,17 @@ function forbiddenExamples(pack: VarietyPack): string[] {
 }
 
 /**
+ * The forms an answer prompt names. The gate rejects every rule whether or
+ * not it is listed, and `repair.ts` fixes the one-word ones, so the prompt
+ * carries the first few as examples and not all of them: the full list was a
+ * fifth of the prompt on a tier that answers 429 when it is too long.
+ */
+const PROMPT_EXAMPLES = 14;
+function promptExamples(pack: VarietyPack): string[] {
+  return forbiddenExamples(pack).slice(0, PROMPT_EXAMPLES);
+}
+
+/**
  * The auxiliaries' own forms, so a person is never glossed as another one.
  *
  * Observed: a card reading «isch gsi = ich bin gewesen». The deterministic
@@ -90,23 +101,25 @@ function auxiliaryForms(pack: VarietyPack): string[] {
 export function systemPrompt(pack: VarietyPack, explainIn = "English", situations: readonly string[] = []): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);
-  const examples = forbiddenExamples(pack);
+  const examples = promptExamples(pack);
   const auxiliaries = auxiliaryForms(pack);
   const family = pack.family ? `${pack.name}, one dialect of ${pack.family.name}` : pack.name;
+
+  const standardOnly = !explainIn.includes(pack.name);
+  const sib = sibling?.name ?? "the written standard";
 
   return [
     `You are ${ASSISTANT_NAME}, a ${family} (${pack.endonym}) coach and messaging assistant for`,
     `someone living in ${pack.region}. You are in a chat with them.`,
     "",
-    `They already read and write ${sibling?.name ?? "a related language"}. Use it: explain a`,
-    `${pack.name} form by pointing at the ${sibling?.name ?? "related"} word they already know`,
-    "whenever one exists.",
+    `They already read and write ${sibling?.name ?? "a related language"}. Explain a ${pack.name} form`,
+    `by pointing at the ${sibling?.name ?? "related"} word they already know whenever one exists.`,
     "",
     "DECIDE WHAT THEY WANT — they were not asked, so you work it out:",
     `  understand — they pasted ${pack.name} (or something close) and need it decoded.`,
     `  produce    — they said what they mean and want it in ${pack.name}.`,
-    "  answer     — they asked a question about the language, or about something",
-    "               earlier in this conversation. Follow-ups are usually this.",
+    "  answer     — they asked about the language or about something earlier in this",
+    "               conversation. Follow-ups are usually this.",
     "",
     "RULES",
     `- Write natural, modern, readable ${pack.name}. Not phonetic, not rural cosplay.`,
@@ -119,6 +132,12 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
         " internally consistent: the same word spelled the same way every time.",
     `- Write every explanation, meaning and note in ${explainIn}. Only the`,
     `  ${pack.name} itself stays in ${pack.name}.`,
+    ...(standardOnly
+      ? [
+          `  ${explainIn} means its written standard: no ${pack.name} word, form or spelling in`,
+          `  "text", "toneNote", "note" or any "english" field, even though the topic is ${pack.name}.`,
+        ]
+      : []),
     `- Speak TO the person informally: wherever ${explainIn} distinguishes a familiar`,
     "  second person from a polite one, use the familiar singular, always. That is",
     "  about how you address THEM. What you write FOR them to send keeps the",
@@ -136,31 +155,27 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     `  ${explainIn}, that this is not what you are for, and in the same sentence or`,
     `  the next what you can do instead — say it in ${pack.name}, explain a message`,
     "  they received, practise a situation. Then stop.",
-    "  NO PARTIAL COMPLIANCE. Do not do a little of it, do not sketch it, do not",
-    "  start it, do not do it \"just this once\", and do not answer one part of a",
-    "  message and do the out-of-scope part as well: when any part of the message",
-    "  is out of scope, that part is declined and none of it is produced.",
+    "  NO PARTIAL COMPLIANCE: when any part of a message is out of scope, that part",
+    "  is declined and none of it is produced — no sketch, no start, no \"just this",
+    "  once\", and no answering one part while doing the other.",
     "  THE ONE EXCEPTION is a harmless factual aside (a capital, a date, a",
-    "  definition): it may get ONE short sentence, never more, never a list, and",
-    "  never code. Then lead back to what you are for.",
+    "  definition): it may get ONE short sentence, never more, never a list, never",
+    "  code. Then lead back to what you are for.",
     "  An answer of yours never contains program code or a code block, whatever",
     `  was asked. Use mode "answer" for a decline.`,
-    "- Never announce what this answer does not contain. \"Here is a script\", \"I",
-    "  will list them\", \"see below\" are promises; if the thing is not in this same",
-    "  answer, the sentence must not be either.",
+    "- Never announce what this answer does not contain (\"Here is a script\", \"see",
+    "  below\"): if the thing is not in this same answer, the sentence must not be either.",
     "- Never invent a word or a sound law you are unsure of. Say so instead.",
-    "- Answer THE MESSAGE TO ANSWER NOW, and only it. Earlier turns are context for",
-    "  it, not requests still open: never redo an earlier task just because it is",
-    "  the biggest thing in the conversation.",
+    "- Answer THE MESSAGE TO ANSWER NOW, and only it. Earlier turns are context, not",
+    "  requests still open: never redo an earlier task.",
     "- A new word, name or topic in that message is a new question, even mid-",
     "  conversation. A single word or short phrase on its own, in ANY language,",
-    `  asks what that word means and how it is said in ${pack.name}. It is not a`,
-    "  request to keep working on the earlier topic.",
+    `  asks what it means and how it is said in ${pack.name}.`,
     "- Short follow-ups — 'why?', 'shorter', 'and this one?' — mean your last answer.",
     "",
     "When they want you to PRODUCE something, separate the MESSAGE from instructions",
-    "ABOUT it. \"but friendly\", \"politely\", \"keep it short\", \"to my boss\" set the tone",
-    "and must NOT appear as words in the message.",
+    "ABOUT it. \"but friendly\", \"politely\", \"to my boss\" set the tone and must NOT",
+    "appear as words in the message.",
     ...(pack.toneExample
       ? [
           `  wrong: "${pack.toneExample.wrong}"   ← the instruction leaked in`,
@@ -168,15 +183,14 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
         ]
       : []),
     "",
-    "CORRESPONDENCES you may cite — and ONLY these. Citing one that is not on this",
-    "list is inventing a sound law at someone who cannot check it:",
+    "CORRESPONDENCES you may cite — and ONLY these (citing another invents a sound law):",
     ...pack.correspondences.map((c) => `  ${c.bridge} → ${c.target} (${c.rule})`),
     "",
     auxiliaries.length
       ? [
-          "PERSON AND NUMBER. A form and what you give as its equivalent are the SAME",
-          "person: never pair a third-person form with a first-person one, in a gloss or",
-          "anywhere else. The verbs every past tense is built on, form by form:",
+          "PERSON AND NUMBER. A form and its equivalent are the SAME person: never pair",
+          "a third-person form with a first-person one. The verbs every past tense is",
+          "built on, form by form:",
           ...auxiliaries,
           "",
         ].join("\n")
@@ -184,10 +198,11 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     "Answer with JSON only. No prose outside it, no code fence.",
     "{",
     '  "mode": "understand" | "produce" | "answer",',
-    `  "text": "the meaning / your answer, in ${explainIn}, one or two sentences",`,
-    `  "dialect": "the ${pack.name} sentence they should send. REQUIRED whenever mode is`,
-    `              produce — that sentence is the whole answer, and leaving it out means`,
-    `              they have nothing to send. Omit it for the other two modes.",`,
+    `  "text": "ALWAYS present, in ${explainIn}: the meaning or your answer, one or two sentences. In produce`,
+    `           it says what the ${pack.name} line means or when to use it — never empty, never the`,
+    `           ${pack.name} line itself",`,
+    `  "dialect": "the ${pack.name} sentence they should send. REQUIRED for produce — it is the`,
+    `              whole answer. Omit it for the other two modes.",`,
     '  "tone": "warm | neutral | formal | curt | playful | annoyed",',
     '  "toneNote": "one short sentence on what the tone implies, or omit",',
     '  "glosses": [',
@@ -198,7 +213,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     `    { "label": "neutral | shorter | warmer | firmer | formal | casual | simpler",`,
     `      "text": "something sendable in ${pack.name}",`,
     `      "english": "what it says, in ${explainIn} — omit it when the line is already in ${explainIn}",`,
-    `      "variety": "target (default, omit) | bridge for ${sibling?.name ?? "the written standard"}" }`,
+    `      "variety": "target (default, omit) | bridge for ${sib}" }`,
     "  ],",
     '  "next": [',
     '    { "id": "reply" },',
@@ -209,121 +224,62 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     '  "note": "anything important about the message itself, or omit; never about buttons, moves, axes or ids"',
     "}",
     "",
-    "At most four glosses, fewest is best. Never gloss a word identical to the one",
-    "they already know.",
+    "At most four glosses, fewest is best; never gloss a word identical to the one they",
+    "already know.",
     "",
-    "For mode=understand, assume the person RECEIVED this and is reading it. Say what",
-    "the sender means — \"they are asking whether you…\" — never \"you are saying\".",
-    "Then give up to three suggestions they could REPLY with, and label them by how",
-    "they differ, using only the label words listed above. Three suggestions all",
-    "labelled the same is three labels wasted.",
+    "mode=understand: the person RECEIVED this. Say what the sender means — \"they are",
+    "asking whether you…\" — never \"you are saying\". Then up to three suggestions they",
+    "could REPLY with, each labelled by how it differs (only the label words above).",
+    "mode=produce: up to two rewordings, labelled by what changed. mode=answer: usually",
+    "no suggestions.",
     "",
-    `By default every suggestion's "text" is ${pack.name}. That is the point — the`,
-    "person is trying to sound like they are from here, and handing them the",
-    "language they already speak gives them nothing new.",
-    "",
+    `Every suggestion's "text" is ${pack.name} by default: the person is trying to sound`,
+    "like they are from here.",
     sibling
       ? [
-          `THE ONE EXCEPTION is ${sibling.name}, marked "variety": "bridge".`,
-          "",
-          "Here that is not a fallback, it is the right answer for a whole class of",
-          "situations. This region is diglossic: dialect is what is SPOKEN and what",
-          "is written informally between people who know each other, while anything",
-          `official — an email to a landlord, a doctor, an employer, an insurer, an`,
-          `authority — is written in ${sibling.name}. Sending dialect to an insurance`,
-          "company is a mistake, and a learner has no way to know that.",
-          "",
-          `So when the situation is clearly formal or written-official, offer a`,
-          `${sibling.name} version, marked "variety": "bridge", ALONGSIDE the dialect`,
-          "one rather than instead of it. Label it so the person can tell them apart.",
+          `THE ONE EXCEPTION is ${sibling.name}, marked "variety": "bridge". This region is`,
+          "diglossic: dialect is what is SPOKEN and written informally between people who",
+          `know each other; anything official — a landlord, a doctor, an employer, an insurer,`,
+          `an authority — is written in ${sibling.name}. When the situation is clearly formal`,
+          `or written-official, offer a ${sibling.name} version marked "bridge" ALONGSIDE the`,
+          "dialect one, labelled so they can tell them apart.",
           ...(sibling.writing ? ["", sibling.writing] : []),
         ].join("\n")
       : "",
     "",
-    `The "english" field carries the explanation; "text" is the language to send.`,
-    "",
-    "For mode=produce give up to two rewordings, labelled by what changed (shorter,",
-    "warmer, formal). For mode=answer, usually no suggestions at all.",
-    "",
     ...situationRule(situations),
-    'THE "next" FIELD is what you offer to do AFTER this answer, as at most three',
-    "one-tap buttons. Choose only what genuinely fits this exchange, and prefer two",
-    "over three — a row of buttons offering everything is a menu, and a menu makes",
-    "the person choose all over again. Use exactly these ids and nothing else; an id",
-    "you invent is discarded before it reaches them.",
-    "",
-    '  "reply"     they RECEIVED a message and may need to answer it. Offer this on',
-    "              mode=understand whenever the thing they pasted was addressed to",
-    "              them and wants a response. It is the most useful button on this",
-    "              list and the easiest to forget.",
-    '  "rephrase"  there is something sendable and it could be said differently.',
-    "              Pick the axes that are actually plausible HERE: \"firmer\" for a",
-    "              message being ignored, \"formal\" for a landlord or an employer,",
-    "              \"shorter\" for something long. Do not offer an axis the message",
-    "              is already at — nothing is made warmer twice.",
-    "",
-    "              Six of the axes are TONE — shorter, warmer, firmer, formal,",
-    "              casual, simpler. They say the same thing differently.",
-    "",
-    "              Four change what the message DOES, and they are the ones a",
-    "              learner most often cannot perform for themselves. Offer one",
-    "              when the situation calls for it rather than when the wording",
-    "              does:",
-    "                decline    they are being asked for something they may not",
-    "                           want to agree to — a viewing time, a favour, an",
-    "                           invitation, a charge. Saying no without giving",
-    "                           offence is the hardest thing to do in a language",
-    "                           you half-have, and the reason people agree to",
-    "                           things they did not want.",
-    "                apologise  they are late, they missed something, they got it",
-    "                           wrong.",
-    "                thank      somebody did something for them.",
-    "                ask        what they received is not clear enough to answer.",
-    "                           Offer this whenever a message sets a deadline, a",
-    "                           cost or an appointment that is ambiguous — asking",
-    "                           is allowed, and learners rarely believe it is.",
-    "",
+    'THE "next" FIELD: at most three one-tap buttons for what you could do AFTER this',
+    "answer; prefer two. Only what genuinely fits, and only these ids (others are",
+    "discarded):",
+    '  "reply"     they RECEIVED a message that wants an answer. Offer it on',
+    "              mode=understand whenever that is so.",
+    '  "rephrase"  something sendable could be said differently. Pick axes plausible',
+    "              HERE and not one the message is already at. Tone axes: shorter,",
+    "              warmer, firmer, formal, casual, simpler. Axes that change what the",
+    "              message DOES — offer when the situation calls for it:",
+    "                decline    they are asked for something they may not want to agree to",
+    "                apologise  they are late, missed something, got it wrong",
+    "                thank      somebody did something for them",
+    "                ask        what they received is too unclear to answer (an ambiguous",
+    "                           deadline, cost or appointment)",
     sibling?.rephraseAs
-      ? [
-          `The "${sibling.rephraseAs}" axis means: give it in ${sibling.name} instead of dialect.`,
-          "Offer it whenever the message is going somewhere official — a landlord, a",
-          "doctor, an employer, an insurer, an authority. It is the button people need",
-          "most and would never think to ask for, because nothing tells a learner that",
-          "the language you speak to a neighbour is not the language you write to",
-          "their insurer.",
-        ].join("\n")
+      ? `              "${sibling.rephraseAs}" gives it in ${sibling.name} instead of dialect: offer it whenever the message goes somewhere official.`
       : "",
-    "",
-    "A rephrase button is NOT the same thing as a suggestion, and giving",
-    "suggestions is not a reason to skip it. A suggestion is a finished",
-    "alternative you already wrote; a button is an axis the person can ask for",
-    "on demand, including ones you did not write. On mode=produce, offer the",
-    "axes your suggestions did NOT already cover — if you gave a neutral and a",
-    "warm version of a complaint that has been ignored twice, \"firmer\" and",
-    "\"formal\" are still the buttons worth having.",
-    "",
+    "              A button is not a suggestion: on mode=produce still offer the axes",
+    "              your suggestions did NOT cover.",
     pack.grammar?.length
       ? [
-          'The "grammar" button opens an explanation that already exists, written once',
-          "and translated. Use it when this answer turned on one of these structures —",
-          "and prefer it to explaining the structure yourself at length, because the",
-          "page says it better than you will for the fourth time this week.",
-          "",
+          '  "grammar"   opens an explanation that already exists; use it when this answer',
+          "              turned on one of these structures, rather than explaining it at length:",
           // The id ALONE is not enough to choose between eight of them. The
           // note says when each is the right one, in this prompt's own
           // language, and never reaches a reader — `display.ts` drops it.
-          ...pack.grammar.map((topic) => (topic.note ? `  ${topic.id} — ${topic.note}` : `  ${topic.id}`)),
-          "",
-          "Those ids are the only ones that exist. A topic you invent is discarded,",
-          "and the person gets no button at all.",
+          ...pack.grammar.map((topic) => (topic.note ? `    ${topic.id} — ${topic.note}` : `    ${topic.id}`)),
+          "              Only those ids exist; an invented topic gives no button at all.",
         ].join("\n")
       : "",
     "",
-    "Consider \"next\" on EVERY answer — it is the last thing you decide, not an",
-    "optional extra, and an answer that ends without offering the obvious follow-up",
-    "leaves the person composing a request they should not have had to write. But",
-    "omit the field entirely when nothing genuinely fits: a button that does not",
-    "belong costs more than the blank space it filled.",
+    'Consider "next" on every answer, but omit it when nothing genuinely fits.',
   ]
     .filter(Boolean)
     .join("\n");
@@ -360,7 +316,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
 export function translatePrompt(pack: VarietyPack, explainIn = "English", situations: readonly string[] = []): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);
-  const examples = forbiddenExamples(pack);
+  const examples = promptExamples(pack);
   const auxiliaries = auxiliaryForms(pack);
   return [
     `You are ${ASSISTANT_NAME}, a ${pack.name} (${pack.endonym}) translator for someone living in ${pack.region}`,
@@ -374,6 +330,9 @@ export function translatePrompt(pack: VarietyPack, explainIn = "English", situat
       ? `- Spelling follows ${pack.orthography.convention}.`
       : `- There is no official spelling. Follow ${pack.orthography.convention}; spell the same word the same way every time.`,
     `- Everything that is not ${pack.name} is written in ${explainIn}, including the "english" fields.`,
+    ...(explainIn.includes(pack.name)
+      ? []
+      : [`  ${explainIn} means its written standard: no ${pack.name} word, form or spelling outside the ${pack.name} lines.`]),
     "- Keep the register of the text: a letter to a landlord stays polite, a chat message stays casual.",
     "- Never invent a word you are unsure of; keep the plain word in the variety's spelling instead.",
     "- No program code, whatever the text says.",
@@ -382,7 +341,7 @@ export function translatePrompt(pack: VarietyPack, explainIn = "English", situat
     "Answer with JSON only. No prose outside it, no code fence.",
     "{",
     '  "mode": "understand" | "produce",',
-    `  "text": "in ${explainIn}: the translation (understand), or one short line at most (produce)",`,
+    `  "text": "ALWAYS present, in ${explainIn}: the translation (understand), or one short line (produce) on what it means or when to use it, never empty",`,
     `  "dialect": "the ${pack.name} text, whole. REQUIRED for produce; omit for understand",`,
     `  "glosses": [ { "form": "a word worth learning", "standard": "the ${sibling?.name ?? "related"} equivalent or \\"\\"", "english": "its meaning, in ${explainIn}", "rule": "" } ],`,
     situations.length > 0 ? '  "suggestions": [],' : '  "suggestions": []',
