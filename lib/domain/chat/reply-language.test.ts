@@ -68,6 +68,37 @@ describe("a message that cannot say keeps the conversation's language", () => {
   });
 });
 
+describe("a German question or instruction is answered in German (QA of f41fca0)", () => {
+  test("the QA cases on /en", () => {
+    assert.equal(code(["Wie frage ich höflich nach der Rechnung?"], "en"), "de");
+    assert.equal(code(["Was bedeutet Znüni?"], "en"), "de");
+  });
+  test("mid-chat after an English turn", () => {
+    assert.equal(code(["What does Znüni mean?", "Und wie antworte ich darauf?"], "en"), "de");
+    assert.equal(code(["How do I ask for the bill?", "Und wie sage ich das höflicher?"], "en"), "de");
+  });
+  test("instructions and first-person asks, every locale", () => {
+    for (const locale of LOCALES) {
+      assert.equal(code(["Bitte übersetze das für mich, ich verstehe es nicht."], locale), "de", locale);
+      assert.equal(code(["Erkläre mir den Unterschied, bitte."], locale), "de", locale);
+      assert.equal(code(["Wie bestelle ich einen Kaffee?"], locale), "de", locale);
+    }
+  });
+  test("QA: German questions and follow-ups on /en and after English history are asking", () => {
+    assert.equal(code(["Wie frage ich höflich nach der Rechnung?"], "en"), "de");
+    assert.equal(code(["How do I order a coffee?", "Und wie antworte ich darauf?"], "en"), "de");
+    assert.equal(code(["How do I order a coffee?", "Und wie sage ich das höflicher?"], "en"), "de");
+  });
+  test("a question in the variety on /en keeps an English explanation (the variety decides first)", () => {
+    assert.equal(code(["Chunnsch au no verbi?"], "en"), "en");
+  });
+  test("a bare Standard German statement with no ask stays ambiguous: history, then locale", () => {
+    const line = "Sehr geehrte Frau Meier, wir haben Ihre Unterlagen erhalten und melden uns.";
+    assert.equal(code([line], "en"), "en");
+    assert.equal(code(["What does this mean?", line], "fr"), "en");
+  });
+});
+
 describe("switching and mixing", () => {
   test("EN -> DE -> EN follows each latest message", () => {
     const history = ["What does Znüni mean?"];
@@ -111,6 +142,8 @@ describe("the prompt names exactly one explanation language", () => {
     ["What does Znüni mean?", "de", "English"],
     ["Was bedeutet Znüni? Kannst du es erklären?", "en", "German"],
     ["Cosa significa questa parola? Puoi aiutarmi?", "fr", "Italian"],
+    ["Wie frage ich höflich nach der Rechnung?", "en", "German"],
+    ["Und wie sage ich das höflicher?", "en", "German"],
   ] as const) {
     test(`${expected} for «${text}» on /${locale}`, () => {
       const language = pick([text], locale);

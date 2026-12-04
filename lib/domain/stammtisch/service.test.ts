@@ -129,19 +129,17 @@ describe("the Stammtisch, in the database", () => {
     assert.equal((await view(id, "bo", T0 + 12_000)).me.points, rules.game.pointsHelped);
   });
 
-  test("a flagged line: the reader gets a line of the topic and a mark; the sender sees their own words", async () => {
+  test("a flagged line: the reader gets a neutral placeholder and a mark, never other words; the sender sees their own words, marked", async () => {
     const id = (await store.currentTable(run, "bo", T0 + 13_000, 1e9))!;
     assert.deepEqual(await say(deps(), rules, id, "bo", { text: INSULT }, T0 + 13_000), { ok: true, kind: "sent", nudge: false, goal: false });
     const va = await view(id, "anna", T0 + 14_000);
     const got = va.lines.at(-1)!;
     assert.equal(got.mark, "filtered");
-    assert.notEqual(got.text, INSULT);
-    const topicLines = SCENES.find((s) => va.topic?.kind === "scene" && s.id === va.topic.id)!.lines.map((l) => l.text);
-    assert.ok(topicLines.includes(got.text!), "the line in its place is one of the topic's own");
-    assert.equal((await view(id, "anna", T0 + 15_000)).lines.at(-1)!.text, got.text, "and the same one on every poll");
+    assert.equal(got.text, null, "no words of anybody's in the sender's place");
+    assert.equal((await view(id, "anna", T0 + 15_000)).lines.at(-1)!.text, null, "and the same on every poll");
 
     const vb = await view(id, "bo", T0 + 14_000);
-    assert.deepEqual([vb.lines.at(-1)!.text, vb.lines.at(-1)!.mark], [INSULT, "plain"]);
+    assert.deepEqual([vb.lines.at(-1)!.text, vb.lines.at(-1)!.mark], [INSULT, "filtered"]);
     assert.equal(va.meter, 2, "a flagged line adds nothing to the table");
   });
 
@@ -219,7 +217,7 @@ describe("the Stammtisch, in the database", () => {
     assert.equal(asked.length, calls, "no model call at all");
     assert.equal((await view(id, "gus", T0 + 57_000, book)).lines.at(-1)!.text, "Das ist eine Beleidigung, du Esel");
 
-    // The same line to somebody whose ears are on is screened, and replaced.
+    // The same line to somebody whose ears are on is screened.
     await setFilters(deps(), book, id, "gus", { ears: true }, T0 + 58_000);
     await say(deps(), book, id, "fay", { text: "Das ist eine Beleidigung, du Esel" }, T0 + 59_000);
     assert.equal((await view(id, "gus", T0 + 60_000, book)).lines.at(-1)!.mark, "filtered");

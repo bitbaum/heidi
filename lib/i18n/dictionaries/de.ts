@@ -2983,6 +2983,7 @@ export const de = {
     score: "{points} Punkte · {own} selbst geschrieben · {helped} mit Heidis Hilfe",
     marks: { own: "selbst geschrieben", suggested: "mit Heidis Hilfe", auto: "von Heidi übersetzt", filtered: "von Heidi gefiltert" },
     filteredEmpty: "Heidi hat hier etwas gefiltert.",
+    filteredMine: "Heidi hat das nicht weitergegeben.",
     sentAs: "So kam es an: {text}",
     empty: "Noch hat niemand etwas gesagt. Fang an, oder tipp unten auf einen Satz.",
     placeholder: "Schreib auf Züridütsch …",

@@ -264,6 +264,20 @@ export function parseAnswer(
 
   if (!text && !dialect) throw new Error("the model returned nothing to show");
 
+  // Produce mode always carries a short explanation in the reader's language.
+  // A model that gives only the variety line (live: «Merci!» for "How do I say
+  // thank you?") leaves `text` empty or equal to it; the suggestion's own
+  // "english" line, or the first gloss's meaning, is written in the reader's
+  // language by contract and says what the line means.
+  const same = (a: string, b: string) => a.trim().toLowerCase().replace(/\s+/g, " ") === b.trim().toLowerCase().replace(/\s+/g, " ");
+  const explanation =
+    mode === "produce" && (!text || same(text, dialect))
+      ? ([promoted, ...suggestions].map((s) => s?.english).find((e) => e && !same(e, dialect)) ??
+        arr(data.glosses)
+          .map((g) => (g && typeof g === "object" ? str((g as Record<string, unknown>).english) : undefined))
+          .find((e) => e && !same(e, dialect)))
+      : undefined;
+
   // `text` is in the reader's language and must NOT face the dialect gate —
   // it would flag ordinary words and refuse a correct answer. Only `dialect`
   // claims to be the target variety, so only `dialect` is checked.
@@ -282,7 +296,7 @@ export function parseAnswer(
 
   return {
     mode,
-    text: text || dialect,
+    text: explanation ?? (text || dialect),
     ...(dialect ? { dialect } : {}),
     ...(verdict
       ? {

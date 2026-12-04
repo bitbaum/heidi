@@ -2786,6 +2786,7 @@ export const en: Dictionary = {
     score: "{points} points · {own} written yourself · {helped} with Heidi's help",
     marks: { own: "written by them", suggested: "with Heidi's help", auto: "translated by Heidi", filtered: "filtered by Heidi" },
     filteredEmpty: "Heidi filtered something here.",
+    filteredMine: "Heidi did not pass this on.",
     sentAs: "This is how it arrived: {text}",
     empty: "Nobody has said anything yet. Start, or tap a line below.",
     placeholder: "Write in Zurich German …",

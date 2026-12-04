@@ -2002,10 +2002,11 @@ Heidi between them (`lib/domain/stammtisch/`, `/stammtisch`, migration 0037).
   line is read as written only by somebody whose ears are off, from somebody
   whose mouth was off. Threats and hate stay filtered whatever the switches
   say.
-- **A flagged line.** Its sender sees their own words. Everybody else reads a
-  harmless line of the table's topic in its place, MARKED as filtered by
-  Heidi: nobody is shown words as a person's own that the person did not
-  write. After the rulebook's count the sender is moved away from the others
+- **A flagged line.** Its sender sees their own words, marked as filtered
+  with a note that Heidi did not pass it on. Everybody else reads a neutral
+  «Heidi filtered something here» with the same mark, never other words in
+  the sender's place: nobody is shown words as a person's own that the person
+  did not write. After the rulebook's count the sender is moved away from the others
   without being told, and talks on to lines of the topic at no model cost;
   after more, the account is kept out for a day.
 - **An account, and adults.** Unlike the quiz rounds, a table needs a

@@ -114,6 +114,21 @@ test("the reader-language text is never promoted into the send box", () => {
   assert.equal(a.dialect, undefined);
 });
 
+test("produce always carries an explanation: an empty or echoing text takes the suggestion's or gloss's", () => {
+  const line = "Merci!";
+  const withSuggestion = { mode: "produce", dialect: line, suggestions: [{ label: "neutral", text: "Merci vilmal.", english: "Thank you very much." }] };
+  assert.equal(parse({ ...withSuggestion, text: line }).text, "Thank you very much.");
+  assert.equal(parse({ ...withSuggestion }).text, "Thank you very much.");
+  const withGloss = { mode: "produce", text: "merci!", dialect: line, glosses: [{ form: "Merci", standard: "Danke", english: "thank you", rule: "" }] };
+  const a = parse(withGloss);
+  assert.equal(a.text, "thank you");
+  assert.equal(a.dialect, line, "the dialect line stays the variety");
+  // A real explanation is never replaced.
+  assert.equal(parse({ ...withGloss, text: "A casual thanks." }).text, "A casual thanks.");
+  // Nothing to fall back on: the old behaviour.
+  assert.equal(parse({ mode: "produce", dialect: line }).text, line);
+});
+
 test("a produce answer with only a dialect line still works", () => {
   // The model sometimes puts everything in `dialect` and leaves `text` empty.
   const a = parse({ mode: "produce", dialect: "Ich chum spöter." });

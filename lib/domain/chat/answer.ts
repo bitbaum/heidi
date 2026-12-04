@@ -117,6 +117,7 @@ export function decodeAnswer(value: unknown): Answer | null {
     ...(a.fallback === true ? { fallback: true as const } : {}),
     ...(a.intent === "translate" ? { intent: "translate" as const } : {}),
     ...(a.sentIn === "translate" || a.sentIn === "talk" ? { sentIn: a.sentIn } : {}),
+    ...(typeof a.explainedIn === "string" && /^[a-z]{2,3}$/.test(a.explainedIn) ? { explainedIn: a.explainedIn } : {}),
     ...(Array.isArray(a.unvouched) && a.unvouched.some((w) => typeof w === "string")
       ? { unvouched: a.unvouched.filter((w): w is string => typeof w === "string").slice(0, 12) }
       : {}),

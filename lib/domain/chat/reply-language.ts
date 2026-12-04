@@ -93,7 +93,7 @@ export function readLanguage(text: string): Reading {
   const [top, topScore] = ranked[0]!;
   const second = ranked[1]?.[1] ?? 0;
   if (topScore < 2 || topScore === second) return { code: null, asking: false };
-  if (top === "de") return { code: "de", asking: GERMAN_ASKING.test(text) };
+  if (top === "de") return { code: "de", asking: GERMAN_ASKING.test(own) };
   return { code: top, asking: true };
 }
 

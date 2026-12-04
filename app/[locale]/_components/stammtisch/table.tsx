@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
@@ -57,6 +57,9 @@ export function Table({
   const [reporting, setReporting] = useState<{ n: number; name: string } | null>(null);
   const [reported, setReported] = useState(false);
   const end = useRef<HTMLDivElement | null>(null);
+  // The composer's own height, so the last line is scrolled to ABOVE it and the dock.
+  const composerBox = useRef<HTMLDivElement | null>(null);
+  const [composerH, setComposerH] = useState(96);
 
   // Somebody who opened a shared link has no seat yet: ask for one, once.
   const asked = useRef(false);
@@ -76,7 +79,18 @@ export function Table({
   const last = lines.length ? lines[lines.length - 1]!.seq : 0;
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
-  }, [last, suggestion]);
+  }, [last, suggestion, composerH]);
+
+  const ready = view !== null;
+  useEffect(() => {
+    const box = composerBox.current;
+    if (!box) return;
+    const measure = () => setComposerH(Math.ceil(box.getBoundingClientRect().height));
+    measure();
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(box);
+    return () => watcher.disconnect();
+  }, [ready]);
 
   if (joinError) {
     return (
@@ -136,7 +150,7 @@ export function Table({
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-5" data-stammtisch-table>
+    <div className="flex max-w-2xl flex-col gap-5" data-stammtisch-table style={{ "--st-composer": `${composerH}px` } as CSSProperties}>
       <header className="flex flex-col gap-3">
         {topic && <h2 className="mb-0 font-heading text-2xl font-semibold text-fg-primary wrap-anywhere">{fill(t.topicIs, { topic })}</h2>}
         <ul aria-label={t.people} className="m-0 flex list-none flex-wrap gap-2 p-0" data-stammtisch-people>
@@ -171,18 +185,20 @@ export function Table({
           <li key={line.seq} className={`flex min-w-0 max-w-[85%] flex-col ${line.mine ? "items-end self-end" : "items-start self-start"}`} data-mark={line.mark}>
             <span className="text-sm text-fg-muted">{nameOf(line)}</span>
             {line.text === null ? (
-              <span className="rounded-control border border-dashed border-border-strong px-3 py-2 text-sm italic text-fg-secondary">{t.filteredEmpty}</span>
+              <span className="rounded-control border border-dashed border-border-strong px-3 py-2 text-sm italic text-fg-secondary wrap-anywhere">{t.filteredEmpty}</span>
             ) : (
-              <span lang={line.mark === "plain" ? undefined : DISPLAY.tag} className={`rounded-control px-3 py-2 text-base leading-relaxed wrap-anywhere ${line.mine ? "bg-action text-on-action" : "bg-surface-raised text-fg-primary"}`}>
+              <span lang={line.mark === "plain" || line.mark === "filtered" ? undefined : DISPLAY.tag} className={`rounded-control px-3 py-2 text-base leading-relaxed wrap-anywhere ${line.mine ? "bg-action text-on-action" : "bg-surface-raised text-fg-primary"}`}>
                 {line.text}
               </span>
             )}
-            {line.text !== null && line.mark !== "plain" && line.from !== "heidi" && <span className="text-xs text-fg-muted">{t.marks[line.mark]}</span>}
+            {line.mark !== "plain" && line.from !== "heidi" && <span className="text-xs text-fg-muted">{t.marks[line.mark]}</span>}
+            {line.mine && line.mark === "filtered" && <span className="text-xs text-fg-muted wrap-anywhere">{t.filteredMine}</span>}
             {line.sentAs && <span lang={DISPLAY.tag} className="max-w-full text-sm text-fg-secondary wrap-anywhere">{fill(t.sentAs, { text: line.sentAs })}</span>}
           </li>
         ))}
-        <div ref={end} />
       </ol>
+      {/* Where the newest line is scrolled to: its margin is the composer and the dock, so nothing covers it. */}
+      <div ref={end} aria-hidden data-stammtisch-end className="-mt-5 h-px scroll-mb-[calc(var(--st-composer)+var(--dock-room)+1rem)]" />
 
       {suggestion && (
         <section aria-labelledby="st-suggest" className="rounded-control border border-accent bg-accent-tint p-4" data-stammtisch-suggest>
@@ -224,8 +240,6 @@ export function Table({
         </div>
       )}
 
-      <Composer value={draft} onChange={setDraft} onSend={(text) => void say(text)} busy={busy} t={chatT} modelT={modelT} placeholder={t.placeholder} locale={locale} sticky />
-
       {view.unfiltered && (
         <fieldset className="m-0 min-w-0 rounded-control border border-border-subtle p-4" data-stammtisch-filters>
           <legend className="px-1 text-sm font-medium text-fg-secondary">{t.filtersTitle}</legend>
@@ -233,6 +247,11 @@ export function Table({
           <Switch on={view.me.ears} label={t.ears} hint={t.earsHint} onChange={(ears) => filters({ ears })} />
         </fieldset>
       )}
+
+      {/* In the flow, above the dock: sticky at the dock's edge, never under it. */}
+      <div ref={composerBox} data-stammtisch-composer className="sticky bottom-[var(--dock-room)] z-10 -mx-1 bg-surface-page px-1">
+        <Composer value={draft} onChange={setDraft} onSend={(text) => void say(text)} busy={busy} t={chatT} modelT={modelT} placeholder={t.placeholder} locale={locale} />
+      </div>
 
       <footer className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border-subtle pt-3">
         <button type="button" className={LINK} onClick={copy}>{copied ? t.invited : t.invite}</button>

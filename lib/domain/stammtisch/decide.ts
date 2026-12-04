@@ -26,10 +26,12 @@ import type { Rulebook } from "./rulebook.ts";
  * ears are off AND from a sender whose mouth was off: two people who both
  * chose it. Threats and hate stay filtered whatever the switches say.
  *
- * THE SENDER OF A FLAGGED MESSAGE IS NOT TOLD. They see their own words, as
- * sent. The reader sees another line in their place and a mark that Heidi
- * filtered something, so nobody is ever shown words as somebody's own that
- * the person did not write.
+ * A FLAGGED MESSAGE. The sender still reads their own words, marked as
+ * filtered, so they know Heidi did not pass it on. The reader sees a neutral
+ * «Heidi filtered something here» and the same mark, never other words in the
+ * sender's place: nobody is shown words as somebody's own that the person did
+ * not write (QA of 4 Dec 2026: «du Tubel» reached the reader as «Chan ich das
+ * umtuusche?», attributed to the sender).
  */
 
 /**
@@ -37,7 +39,7 @@ import type { Rulebook } from "./rulebook.ts";
  * `suggested`  Heidi's Zurich German, which the sender chose to send
  * `auto`       Heidi's Zurich German, sent in place of what was written
  * `plain`      as written, in whatever language
- * `filtered`   flagged: the reader gets `shown` (a line of the topic) or nothing
+ * `filtered`   flagged: the reader gets a neutral placeholder, the sender their own words marked
  */
 export type Treatment = "own" | "suggested" | "auto" | "plain" | "filtered";
 
@@ -168,7 +170,7 @@ export type StoredLine = {
 };
 
 export type LineView = {
-  /** What this reader sees. Null: Heidi filtered it and put nothing in its place. */
+  /** What this reader sees. Null: Heidi filtered it, and the reader's page says so in its own words. */
   text: string | null;
   /** For the sender of an `auto` line: how it reached the others. */
   sentAs?: string;
@@ -178,18 +180,20 @@ export type LineView = {
 /**
  * What ONE reader sees of a stored message.
  *
- * The sender always reads their own words, marked as they would be had
- * nothing been filtered. Everybody else reads the filtered version, unless
+ * The sender always reads their own words, marked `filtered` when Heidi did
+ * not pass them on. Everybody else reads the filtered version, unless
  * both they and the sender chose otherwise and the flag is not a hard one.
  */
 export function lineFor(line: StoredLine, reader: { actorId: string; ears: boolean }, rules: Rulebook): LineView {
   const quiet: Treatment = line.treatment === "filtered" ? "plain" : line.treatment;
   if (line.authorId === reader.actorId) {
+    if (line.treatment === "filtered") return { text: line.body, mark: "filtered" };
     return line.treatment === "auto" && line.shown ? { text: line.body, sentAs: line.shown, mark: "auto" } : { text: line.body, mark: quiet };
   }
   const asWritten = rules.safety.allowUnfiltered && !reader.ears && line.unhelped && !HARD_FLAGS.includes(line.flag);
   if (asWritten) return { text: line.body, mark: quiet === "auto" ? "plain" : quiet };
-  if (line.treatment === "filtered") return { text: line.shown, mark: "filtered" };
+  // Never `shown` here: a line of the topic in the sender's place would be words they did not say.
+  if (line.treatment === "filtered") return { text: null, mark: "filtered" };
   if (line.treatment === "auto" && line.shown) return { text: line.shown, mark: "auto" };
   return { text: line.body, mark: line.treatment };
 }

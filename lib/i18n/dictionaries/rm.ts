@@ -2805,6 +2805,7 @@ export const rm: Dictionary = {
     score: "{points} puncts · {own} scrittas sez · {helped} cun l'agid da Heidi",
     marks: { own: "scrit senza agid", suggested: "cun l'agid da Heidi", auto: "translatà da Heidi", filtered: "filtrà da Heidi" },
     filteredEmpty: "Heidi ha filtrà insatge qua.",
+    filteredMine: "Heidi n'ha betg transmess quai.",
     sentAs: "Uschia èsi arrivà: {text}",
     empty: "Anc nagin n'ha ditg insatge. Cumenza, u tutga ina frasa sutvart.",
     placeholder: "Scriva per tudestg da Turitg …",

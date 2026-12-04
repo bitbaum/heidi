@@ -9,6 +9,7 @@ import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { explainedInLabel } from "@/lib/i18n/explained-in";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../byok/use-byok";
 import { useChatPrefs } from "./chat-prefs";
@@ -70,6 +71,12 @@ function modeAt(messages: readonly { role: string }[], index: number): Intent | 
   return next?.role === "assistant" ? (decodeAnswer(next.answer)?.sentIn ?? null) : null;
 }
 
+/** Tells the workspace which language the last answer was explained in, from inside the thread. Draws nothing. */
+function ReportLanguage({ code, onChange }: { code: string | null; onChange: (code: string | null) => void }) {
+  useEffect(() => onChange(code), [code, onChange]);
+  return null;
+}
+
 export function ChatWorkspace({
   locale,
   dict,
@@ -102,6 +109,8 @@ export function ChatWorkspace({
   // (a thread carried over from the home card), so it lists it and opens it.
   const [generation, setGeneration] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The language the last answer was explained in, for the footer line.
+  const [explainedIn, setExplainedIn] = useState<string | null>(null);
   // Translate or talk, and the picked model (`chat-prefs.ts`).
   const prefs = useChatPrefs();
   // The box's text, only so the paste button knows whether it is empty.
@@ -237,7 +246,15 @@ export function ChatWorkspace({
             let last = messages.length - 1;
             while (last >= 0 && messages[last]?.role !== "user") last--;
             const was = last >= 0 ? modeAt(messages, last) : null;
-            return was && was !== prefs.intent ? <ThreadDivider label={t.modeFrom.replace("{mode}", modeName(prefs.intent))} /> : null;
+            let lastAnswer = messages.length - 1;
+            while (lastAnswer >= 0 && messages[lastAnswer]?.role !== "assistant") lastAnswer--;
+            const language = lastAnswer >= 0 ? (decodeAnswer((messages[lastAnswer] as HeidiMessage).answer)?.explainedIn ?? null) : null;
+            return (
+              <>
+                <ReportLanguage code={language} onChange={setExplainedIn} />
+                {was && was !== prefs.intent ? <ThreadDivider label={t.modeFrom.replace("{mode}", modeName(prefs.intent))} /> : null}
+              </>
+            );
           },
           // The explanation and a link to Heidi, from the person's own phone (`shareTarget`).
           share: shareTarget(locale),
@@ -285,7 +302,7 @@ export function ChatWorkspace({
           // through Settings. It names the model that answers (`ModelChip`).
           byok.ready ? <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" /> : null
         }
-        footnote={t.explanationsIn}
+        footnote={explainedInLabel(explainedIn, t.explanationsIn)}
       />
 
       {/* Select a word Heidi did not gloss and ask about it. Outside the

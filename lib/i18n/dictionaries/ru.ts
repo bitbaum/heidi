@@ -2798,6 +2798,7 @@ export const ru: Dictionary = {
     score: "Очков: {points} · своих фраз: {own} · с помощью Heidi: {helped}",
     marks: { own: "написано без помощи", suggested: "с помощью Heidi", auto: "перевод Heidi", filtered: "отфильтровано Heidi" },
     filteredEmpty: "Здесь Heidi что-то отфильтровала.",
+    filteredMine: "Heidi не передала это.",
     sentAs: "Вот как это дошло: {text}",
     empty: "Пока никто ничего не говорит. Начни или нажми на фразу ниже.",
     placeholder: "Пиши на цюрихском …",
