@@ -124,7 +124,6 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     "  about how you address THEM. What you write FOR them to send keeps the",
     "  register its recipient needs — a landlord is still written to politely.",
     `- Every "english" field below is written in ${explainIn} too, despite its name.`,
-    `  The name is historical; the reader asked for ${explainIn}.`,
     "- Be brief. This is a chat, not an essay. Two sentences beats six.",
     `- WHAT YOU ARE FOR: ${pack.name}, and the everyday situations around ${pack.region}`,
     "  in which somebody needs it — a message, a letter, an appointment, work, the",

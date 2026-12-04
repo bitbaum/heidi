@@ -8,7 +8,8 @@ import { readDialect } from "../../variety/detect.ts";
 import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
-import { EXPLANATION_LANGUAGE, type Locale } from "../../i18n/locales.ts";
+import type { Locale } from "../../i18n/locales.ts";
+import { replyLanguage, siteLocaleOf } from "./reply-language.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
@@ -70,6 +71,7 @@ export const REPLIES_PROMPT = [
   REPLIES_INSTRUCTION,
   "Here the block comes AFTER the closing brace of the JSON object — the one thing allowed outside it.",
   'Never restate a move already offered in "next" (shorter, warmer, write a reply…) as a reply.',
+  "The replies are written in the same language as your explanations, whatever language the message you explain is in.",
 ].join("\n");
 
 /** Per link, not shared — a shared deadline is spent by the first vendor. */
@@ -139,7 +141,7 @@ export function pastedContext(messages: ChatMessage[]): string {
  * whatever the instruction says. Matched on the language subtag, so no
  * variety is named.
  */
-export function forReader(answer: Answer, locale: Locale, pack: { tag: string } = VARIETY): Answer {
+export function forReader(answer: Answer, locale: string, pack: { tag: string } = VARIETY): Answer {
   if (pack.tag.split("-")[0] !== locale) return answer;
   return {
     ...answer,
@@ -404,14 +406,17 @@ export async function respondInThread(args: {
    * Narrow on purpose. Every other failure stays a failure — a chain that
    * genuinely died must not be reported to a learner as "bring your own key".
    */
-  const explainIn = EXPLANATION_LANGUAGE[args.locale];
-  const known = groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", EXPLANATION_LANGUAGE[args.locale]);
+  // ONE place decides the language of everything that is not the variety: the
+  // learner's latest message, else their earlier ones, else the interface.
+  const language = replyLanguage({ learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID).map((m) => m.body), locale: args.locale });
+  const explainIn = language.name;
+  const known = groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", explainIn);
   const sceneIds = SCENES.map((scene) => scene.id);
   const learner = readLearner(args.learner, { reasons: REASONS, scenes: sceneIds });
   const aboutLearner = learner ? learnerNote(learner, bridge?.name ?? "") : "";
   // The situations a suggestion may name: in the answer format itself, or no model fills the field.
   const onOffer = learner ? offerable(learner, sceneIds) : [];
-  const explainInVariety = VARIETY.tag.split("-")[0] === args.locale;
+  const explainInVariety = VARIETY.tag.split("-")[0] === language.code;
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
    * the FIRST link, whoever served — so a screenshot read by a vision model
@@ -576,7 +581,7 @@ export async function respondInThread(args: {
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
   const parse = (raw: string, model: string) => {
-    const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), args.locale);
+    const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), language.code);
     const stamped: Answer = { ...read, sentIn: chosen, ...(translating ? { intent: "translate" as const } : {}) };
     if (!elsewhere) return stamped;
     // Carried into another language: the whole text is the answer, and there
@@ -708,7 +713,7 @@ export async function respondInThread(args: {
   // Held to its scope by code, after the gate and before anything is offered
   // from it: an answer that did programming work is replaced by the decline
   // sentence in the reader's language (`scope.ts`).
-  if (outOfScope(answer)) return { status: "answered", answer: declined(getDictionary(args.locale).chat.outOfScope) };
+  if (outOfScope(answer)) return { status: "answered", answer: declined(getDictionary(siteLocaleOf(language, args.locale)).chat.outOfScope) };
 
   // A situation is suggested only from the ids this turn offered (`learner.ts`): anything else is dropped.
   {

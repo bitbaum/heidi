@@ -95,7 +95,7 @@ export type TurnResult =
  * a few answers up; beyond it the oldest turns stop earning their tokens and
  * start pulling the answer back towards themselves.
  */
-export const MAX_CONTEXT = 20;
+export const MAX_CONTEXT = 12;
 
 /**
  * What a turn SAID, as the model should remember it.
@@ -107,8 +107,14 @@ export const MAX_CONTEXT = 20;
  */
 export function contextBody(message: ChatMessage): string {
   const dialect = message.answer?.dialect?.trim();
-  return dialect ? `${message.body}\n  [the sendable line: ${dialect}]` : message.body;
+  // An earlier explanation of Heidi's is context, not an answer to be rebuilt:
+  // the first lines carry what it said, and the rest is paid for on every later turn.
+  const body = message.authorId === HEIDI_ID && message.body.length > EARLIER_ANSWER_CHARS ? `${message.body.slice(0, EARLIER_ANSWER_CHARS)}…` : message.body;
+  return dialect ? `${body}\n  [the sendable line: ${dialect}]` : body;
 }
+
+/** How much of one earlier answer of Heidi's goes back to the model. */
+export const EARLIER_ANSWER_CHARS = 600;
 
 function speaker(thread: Thread, authorId: string): string {
   if (authorId === HEIDI_ID) return ASSISTANT_NAME;
