@@ -5,6 +5,7 @@ import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/config/site";
 import { BandHeader, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 import { PHOTOS, PHOTO_IDS, type Photo } from "@/lib/config/photos";
+import { ScenePhoto } from "../_components/shared/scene";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -73,7 +74,12 @@ export default async function ImpressumPage({ params }: { params: Promise<{ loca
             {PHOTO_IDS.map((id) => {
               const photo: Photo = PHOTOS[id];
               return (
-                <li key={id} className="min-w-0">
+                <li key={id} className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
+                  {/* The picture the credit is for: a list of file names told
+                      nobody which photograph was whose. */}
+                  <div className="relative row-span-2 aspect-3/2 overflow-hidden rounded-control">
+                    <ScenePhoto light={id} dark={id} alt={null} night sizes="7rem" />
+                  </div>
                   <a href={photo.page} rel="noreferrer" className={LINK}>
                     <span className="min-w-0 wrap-anywhere">{photo.file}</span>
                   </a>

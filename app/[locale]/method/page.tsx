@@ -4,6 +4,7 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { NumberedList, PageHeader, Section, Shell } from "../_components/shell/page-shell";
+import { PathSteps } from "../_components/shared/path-steps";
 import { HeaderPhoto } from "../_components/shared/scene";
 import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { RuleCheck } from "../_components/dialect/rule-check";
@@ -162,16 +163,7 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
         {/* A PATH, DRAWN AS ONE: a numbered stop for each step and a line
             through them, so the order is seen before a word is read. It was
             five ruled rows, which is how a list of unrelated things looks. */}
-        <ol className="relative m-0 flex list-none flex-col gap-5 p-0 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-border-strong" data-method-loop>
-          {t.loopSteps.map((step, i) => (
-            <li key={step} className="relative flex items-start gap-4">
-              <span className="z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-action font-mono text-caption text-on-action">
-                {i + 1}
-              </span>
-              <span className="max-w-measure pt-1 text-base leading-relaxed text-fg-primary">{step}</span>
-            </li>
-          ))}
-        </ol>
+        <PathSteps steps={t.loopSteps.map((body) => ({ body }))} />
         <p className="mt-6 max-w-measure border-l-2 border-accent pl-4 text-base leading-relaxed text-fg-primary">
           {t.loopNote}
         </p>

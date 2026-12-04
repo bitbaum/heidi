@@ -4,19 +4,36 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, SECTOR_PAGE, sectorLocale } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, SECTOR_PAGE, sectorLocale, type SectorId } from "@/lib/config/sectors";
+import type { PhotoId } from "@/lib/config/photos";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
 import { sceneById } from "@/lib/situations/display";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { OtherLanguage } from "../../_components/shared/other-language";
 import { RowLink, RowList } from "../../_components/shared/rows";
+import { HeaderPhoto } from "../../_components/shared/scene";
+import { PathSteps } from "../../_components/shared/path-steps";
 import { DecisionFaq } from "../../_components/organisations/decision-faq";
 import { PilotForm } from "../../_components/organisations/pilot-form";
 import { CountView } from "../../_components/shared/count-view";
 import { moduleOf } from "@/lib/domain/situations/module";
 import { DISPLAY } from "@/lib/variety/display";
 import { wordPath } from "@/lib/domain/practice/slug";
+
+/**
+ * Where each sector's page opens: a place its people know, from the catalogue
+ * (`lib/config/photos.ts`). A sector page was a title and a rule; the six
+ * looked like one page with the words swapped.
+ */
+const SECTOR_PHOTO: Record<SectorId, { light: PhotoId; position?: string }> = {
+  care: { light: "lakeDay" },
+  hospitals: { light: "courtyardDay", position: "40% 50%" },
+  schools: { light: "badiDay", position: "50% 60%" },
+  languageSchools: { light: "townHallDay" },
+  relocation: { light: "stationDay", position: "70% 50%" },
+  employers: { light: "guildHousesDay", position: "72% 50%" },
+};
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => SECTORS.map((sector) => ({ locale, sector: sector.id })));
@@ -75,7 +92,12 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
         </Link>
       </div>
       <div lang={lang}>
-        <PageHeader eyebrow={dict.nav.organisations} title={sector.name[lang]} lead={sector.moment[lang]} />
+        <PageHeader
+          eyebrow={dict.nav.organisations}
+          title={sector.name[lang]}
+          lead={sector.moment[lang]}
+          aside={<HeaderPhoto {...SECTOR_PHOTO[sector.id]} photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />}
+        />
       </div>
       <div lang={lang} className="pt-6">
         <a href="#pilot" className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90" data-sector-cta>
@@ -202,17 +224,9 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
         <Section>
           <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.pilotTitle[lang]}</h2>
           <p className="mt-3 max-w-measure text-lg leading-relaxed text-fg-primary">{sector.pilot[lang]}</p>
-          <ol className="mt-6 flex flex-col gap-5 p-0">
-            {HOW_IT_STARTS.map((entry, index) => (
-              <li key={entry.step[lang]} className="flex list-none gap-4">
-                <span aria-hidden="true" className="mt-0.5 shrink-0 font-mono text-caption text-fg-muted">{index + 1}</span>
-                <div className="min-w-0">
-                  <h3 className="font-heading text-lg font-semibold leading-snug text-fg-primary">{entry.step[lang]}</h3>
-                  <p className="mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{entry.detail[lang]}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-6">
+            <PathSteps steps={HOW_IT_STARTS.map((entry) => ({ title: entry.step[lang], body: entry.detail[lang] }))} />
+          </div>
           <div className="mt-8 max-w-measure border-l-2 border-border-strong pl-4">
             <h3 className="kicker">{t.unknownLabel}</h3>
             <p className="mt-1 text-base leading-relaxed text-fg-secondary">{sector.unknown[lang]}</p>

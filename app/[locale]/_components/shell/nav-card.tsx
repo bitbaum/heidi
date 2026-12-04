@@ -17,6 +17,7 @@ export function NavCard({
   dict,
   current = false,
   onPick,
+  narrow = false,
 }: {
   route: Route;
   locale: Locale;
@@ -24,6 +25,12 @@ export function NavCard({
   current?: boolean;
   /** Closes the panel the card sits in, when it sits in one. */
   onPick?: () => void;
+  /**
+   * Five cards across a 1024px panel leave a label 116px, and «Gepflogenheiten»
+   * is 128: it was drawn clipped the day the page was added. A narrow card puts
+   * the icon above the words until the panel is wide enough for both side by side.
+   */
+  narrow?: boolean;
 }) {
   const blurb = (dict.nav.blurbs as Record<string, string>)[route.key];
   return (
@@ -32,7 +39,7 @@ export function NavCard({
       prefetch={false}
       onClick={onPick}
       aria-current={current ? "page" : undefined}
-      className={`group flex h-full gap-3 rounded-control border p-4 transition-colors hover:border-border-strong hover:bg-surface-raised ${
+      className={`group flex h-full rounded-control border p-4 ${narrow ? "flex-col gap-2 xl:flex-row xl:gap-3" : "gap-3"} transition-colors hover:border-border-strong hover:bg-surface-raised ${
         current ? "border-border-strong" : "border-border-subtle"
       }`}
     >

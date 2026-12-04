@@ -41,6 +41,21 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-04",
+      tag: "improvement",
+      title: "Auch die übrigen Seiten zeigen, was sie sagen",
+      summary:
+        "Nach Whitepaper, Methode und Startseite haben jetzt auch die Seiten für Organisationen, der Blog, «Über Heidi», Datenschutz, Impressum und die Modellseite Bilder und Zahlen, wo vorher nur Text stand.",
+      items: [
+        "Jede Seite für einen Bereich (Pflegeheime, Spitäler, Schulen und die anderen) beginnt mit einem Foto, und der Weg zu einem Pilot ist als Weg in drei Schritten gezeichnet.",
+        "«Über Heidi» zeigt den Kurs in vier gezählten Zahlen, jede führt zu dem, was sie zählt.",
+        "Datenschutz: drei Zahlen vor der Liste sagen, wie viele Zeilen nur auf deinem Gerät liegen, wie viele auf unserem Server und wie viele bei einem Anbieter.",
+        "Impressum: Neben jedem Bildnachweis steht das Bild, zu dem er gehört.",
+        "Modelle: Der Anteil sauberer Antworten steht auch als Balken da, mit und ohne Heidis Prüfung untereinander.",
+        "Der Blog beginnt mit einem Foto. Im Menü «Lernen» war «Gepflogenheiten» auf schmalen Bildschirmen abgeschnitten; das ist behoben.",
+      ],
+    },
+    {
       date: "2026-12-03",
       tag: "fix",
       title: "Anmelden über fragheidi.ch",
@@ -1268,6 +1283,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-04",
+      tag: "improvement",
+      title: "The remaining pages show what they say, too",
+      summary:
+        "After the white paper, the method and the home page, the pages for organisations, the blog, the about page, privacy, the legal notice and the models page now have pictures and numbers where there was only text.",
+      items: [
+        "Every sector page (care homes, hospitals, schools and the others) opens with a photograph, and the way to a pilot is drawn as a path in three steps.",
+        "The about page shows the course in four counted numbers, each leading to what it counts.",
+        "Privacy: three numbers before the list say how many rows stay only on your device, how many are on our server and how many go to a vendor.",
+        "Legal notice: every photo credit stands beside the picture it belongs to.",
+        "Models: the share of clean answers is also drawn as a bar, with and without Heidi's check one under the other.",
+        "The blog opens with a photograph. In the «Learn» menu a long label was cut off on narrow screens; that is fixed.",
+      ],
+    },
     {
       date: "2026-12-03",
       tag: "fix",
