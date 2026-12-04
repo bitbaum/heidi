@@ -83,7 +83,7 @@ export function StatStrip({
           </li>
         ))}
       </ul>
-      <p className="mb-0 mt-3 text-sm text-fg-muted">{t.caption}</p>
+      {t.caption && <p className="mb-0 mt-3 text-sm text-fg-muted">{t.caption}</p>}
     </div>
   );
 }

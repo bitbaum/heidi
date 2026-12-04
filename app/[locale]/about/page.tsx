@@ -5,6 +5,8 @@ import { href, navGroups, NAV_SECTIONS } from "@/lib/i18n/routes";
 import { NavCard } from "../_components/shell/nav-card";
 import Link from "next/link";
 import { NumberedList, Section, Shell } from "../_components/shell/page-shell";
+import { StatStrip } from "../_components/paper/figures";
+import { INVENTORY } from "@/lib/domain/inventory/current";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { pageMetadata } from "@/lib/config/seo";
 
@@ -44,6 +46,14 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </Scene>
     <Shell>
       {leadRest && <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{leadRest}</p>}
+
+      {/* WHAT EXISTS TODAY, in four counted numbers, each a door to the thing
+          counted. «Über Heidi» said who and why and never how much there is. */}
+      <StatStrip
+        locale={locale}
+        t={{ topics: dict.nav.grammar, words: dict.nav.vocabulary, scenes: dict.nav.situations, questions: dict.nav.practice, caption: "" }}
+        counts={{ topics: INVENTORY.grammar.topics, words: INVENTORY.vocabulary.words, scenes: INVENTORY.situations.scenes, questions: INVENTORY.questions }}
+      />
 
       {/*
         THE HUB. The menu's one entry «Über Heidi» lands here, so this is where

@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-04
+
+- Remaining pages about Heidi: `PathSteps` (`shared/path-steps.tsx`) is the one shape for ordered steps (home and method loop, how a pilot starts); each sector page opens with a `HeaderPhoto`; about shows the counted course (`StatStrip`); privacy counts its rows by place before listing them; the legal notice shows each credited photograph; models draws clean rates as bars; the blog index gets a photograph. Header: `NavCard narrow` stacks icon over label in a five-card panel below `xl`, where «Gepflogenheiten» was clipped at 1024 px.
+
 ## 2026-12-03
 
 - Marketing pages: white paper gets a counted stat strip and six figures (`_components/paper/figures.tsx`, words in `lib/config/paper-figures.ts`); its data section is corrected (account sync, the one Zurich German recording sent on a tap). Home gets the loop as a five-stop path and the care recording; method gets the rules in columns, the loop as a path and a closing action; technology gets error-rate bars; roadmap drops «Heidi Pro» (shipped as Plus) and says practising together exists. `HeaderPhoto` (`shared/scene.tsx`) puts a credited photograph beside the title of six pages.
