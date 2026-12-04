@@ -1161,3 +1161,174 @@ export const playRoomAnswers = pgTable(
   },
   (t) => [primaryKey({ columns: [t.roomCode, t.q, t.playerId] })],
 );
+
+/**
+ * The Stammtisch (`lib/domain/stammtisch/`): people who are learning talk to
+ * each other in Zurich German, two at a table or a few, with Heidi between
+ * them. Every statement is in `stammtisch/store.ts`.
+ *
+ * WHAT IS KEPT, AND FOR HOW LONG. A table, its seats and its messages go
+ * together, `idleMinutes` (the rulebook) after anybody last touched the
+ * table; they are swept when somebody next asks for a table, never by a
+ * timer. What outlives a table: a person's standing (`stammtisch_people`),
+ * who they blocked, a report with the lines it is about, and the events the
+ * numbers are counted from, which hold no text.
+ */
+export const stammtischTables = pgTable(
+  "stammtisch_tables",
+  {
+    /** Random, and for a private table the link is the key (like a group's invite). */
+    id: text("id").primaryKey(),
+    course: course(),
+    /** `pair` or `group` (`stammtisch/table.ts`). */
+    kind: text("kind").notNull(),
+    seats: integer("seats").notNull(),
+    /** Strangers may be seated here. False for a table made to be shared by link. */
+    open: boolean("open").notNull().default(true),
+    /** `{ kind: "scene", id }` or `{ kind: "own", text }` (`stammtisch/topics.ts`). */
+    topic: jsonb("topic").$type<{ kind: "scene"; id: string } | { kind: "own"; text: string }>().notNull(),
+    /** Heidi sits at the table: she answers while one person is alone at it. */
+    heidi: boolean("heidi").notNull().default(false),
+    /** Lines in Zurich German so far, everybody's together: the table's shared goal. */
+    meter: integer("meter").notNull().default(0),
+    /** Goes up with everything a phone must see; an up-to-date phone is answered from this row. */
+    version: integer("version").notNull().default(1),
+    lastSeq: integer("last_seq").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    touchedAt: timestamp("touched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("stammtisch_tables_touched_idx").on(t.touchedAt), index("stammtisch_tables_open_idx").on(t.open, t.kind)],
+);
+
+export const stammtischSeats = pgTable(
+  "stammtisch_seats",
+  {
+    tableId: text("table_id")
+      .notNull()
+      .references(() => stammtischTables.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").notNull(),
+    /** The seat's number at this table: what other phones name a person by, never the account id. */
+    n: integer("n").notNull(),
+    name: text("name").notNull(),
+    /** The mouth filter: Heidi helps what this person sends into Zurich German. */
+    mouth: boolean("mouth").notNull().default(true),
+    /** The ear filter: Heidi screens what this person receives. */
+    ears: boolean("ears").notNull().default(true),
+    /** Set when this person was moved away from the others: the last line of the table they still share. */
+    shadowSeq: integer("shadow_seq"),
+    /** Flagged messages at this table; confident misses of the dialect in a row. */
+    flagged: integer("flagged").notNull().default(0),
+    misses: integer("misses").notNull().default(0),
+    mutedUntil: timestamp("muted_until", { withTimezone: true }),
+    /** Lines written in Zurich German unaided; lines sent the way Heidi suggested; points. */
+    own: integer("own").notNull().default(0),
+    helped: integer("helped").notNull().default(0),
+    points: integer("points").notNull().default(0),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+    leftAt: timestamp("left_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.tableId, t.actorId] }), index("stammtisch_seats_actor_idx").on(t.actorId)],
+);
+
+export const stammtischMessages = pgTable(
+  "stammtisch_messages",
+  {
+    tableId: text("table_id")
+      .notNull()
+      .references(() => stammtischTables.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    /** An account id, or `heidi`. */
+    authorId: text("author_id").notNull(),
+    /** What was written. */
+    body: text("body").notNull(),
+    /** What a filtered reader gets, where it differs: Heidi's Zurich German, or the line put in a flagged message's place. Null with `filtered` means nothing is shown. */
+    shown: text("shown"),
+    /** `own` | `suggested` | `auto` | `plain` | `filtered` (`stammtisch/decide.ts`). */
+    treatment: text("treatment").notNull(),
+    flag: text("flag").notNull().default("ok"),
+    /** Sent with the sender's mouth filter off: a reader whose ear filter is off too reads it as written. */
+    unhelped: boolean("unhelped").notNull().default(false),
+    /** `all`, or the one account that sees it (a person moved away, and what is answered to them). */
+    audience: text("audience").notNull().default("all"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.tableId, t.seq] })],
+);
+
+/** One row per person who has opened the Stammtisch: their standing, their day, their totals. */
+export const stammtischPeople = pgTable("stammtisch_people", {
+  actorId: text("actor_id").primaryKey(),
+  /** When they said they are an adult. Without it, no table. */
+  adultAt: timestamp("adult_at", { withTimezone: true }),
+  strikes: integer("strikes").notNull().default(0),
+  strikesAt: timestamp("strikes_at", { withTimezone: true }),
+  suspendedUntil: timestamp("suspended_until", { withTimezone: true }),
+  /** How many situations their browser said they can follow, last time they asked for a table. */
+  learned: integer("learned").notNull().default(0),
+  /** The day `used` counts (UTC, `YYYY-MM-DD`), and the messages sent on it that cost a model call. */
+  day: text("day"),
+  used: integer("used").notNull().default(0),
+  tables: integer("tables").notNull().default(0),
+  goals: integer("goals").notNull().default(0),
+  own: integer("own").notNull().default(0),
+  helped: integer("helped").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Somebody a person does not want to be seated with again. Either way round keeps them apart. */
+export const stammtischBlocks = pgTable(
+  "stammtisch_blocks",
+  {
+    actorId: text("actor_id").notNull(),
+    blockedId: text("blocked_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.actorId, t.blockedId] })],
+);
+
+/**
+ * A report. It keeps the reported person's last lines as they were written,
+ * because a report with nothing to read cannot be judged; that is the one
+ * place a table's words outlive the table.
+ */
+export const stammtischReports = pgTable(
+  "stammtisch_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tableId: text("table_id").notNull(),
+    reporterId: text("reporter_id").notNull(),
+    reportedId: text("reported_id").notNull(),
+    reportedName: text("reported_name").notNull(),
+    reason: text("reason").notNull(),
+    excerpt: jsonb("excerpt").$type<{ body: string; flag: string; at: string }[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    /** `dismissed` | `suspended`. */
+    resolution: text("resolution"),
+  },
+  (t) => [index("stammtisch_reports_open_idx").on(t.resolvedAt, t.createdAt)],
+);
+
+/** What happened, without what was said: the rows the Stammtisch's numbers are counted from (`stammtisch/metrics.ts`). */
+export const stammtischEvents = pgTable(
+  "stammtisch_events",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    name: text("name").notNull(),
+    detail: text("detail"),
+    actorId: text("actor_id"),
+    tableId: text("table_id"),
+    n: integer("n"),
+  },
+  (t) => [index("stammtisch_events_name_at_idx").on(t.name, t.at)],
+);
+
+/** The rulebook as the owner set it (`stammtisch/rulebook.ts`); no row means the defaults. */
+export const stammtischRules = pgTable("stammtisch_rules", {
+  course: text("course").primaryKey(),
+  rules: jsonb("rules").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: text("updated_by"),
+});

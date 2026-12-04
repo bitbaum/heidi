@@ -453,3 +453,23 @@ export function takePrompt(
     .filter(Boolean)
     .join("\n");
 }
+
+/**
+ * The rules for WRITING the variety, alone: the forms never to mix in, the
+ * spelling convention. For a caller with a prompt of its own that needs a
+ * line rendered in the variety (the Stammtisch's mediator), so the gate's
+ * rules are stated once here and not retyped beside it.
+ */
+export function writingRules(pack: VarietyPack): string[] {
+  const avoid = contaminants(pack);
+  const examples = forbiddenExamples(pack);
+  return [
+    `- Natural, modern, readable ${pack.name}. Not phonetic, not rural cosplay.`,
+    avoid.length ? `- Never mix in forms from: ${avoid.join(", ")}.` : "",
+    examples.length ? `- Specifically never write: ${examples.join("; ")}.` : "",
+    pack.orthography.standardised
+      ? `- Spelling follows ${pack.orthography.convention}.`
+      : `- There is no official spelling. Follow ${pack.orthography.convention}; spell the same word the same way every time.`,
+    "- Never invent a word you are unsure of; keep the plain word in the variety's spelling instead.",
+  ].filter((line) => line !== "");
+}

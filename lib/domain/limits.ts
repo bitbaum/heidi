@@ -457,3 +457,20 @@ export const playCreate = limit({ limit: 10, windowMs: 10 * 60_000 });
  * about never.
  */
 export const playJoin = limit({ limit: 120, windowMs: 10 * 60_000 });
+
+/**
+ * Asking for a table at the Stammtisch (`/api/stammtisch/tables`). Each one
+ * may open a table and, for a topic of somebody's own, costs Heidi a read.
+ * Somebody hopping tables asks a handful of times an evening.
+ */
+export const stammtischEnter = limit({ limit: 20, windowMs: 10 * 60_000 });
+
+/**
+ * Saying something at a table. A fast typist in a lively chat sends a line
+ * every few seconds; this is above that and far below a script. The day's
+ * allowance (`stammtisch/unlock.ts`) is the budget; this only stops a flood.
+ */
+export const stammtischSay = limit({ limit: 40, windowMs: 60_000 });
+
+/** Switching a filter, leaving, reporting, blocking, saying one is an adult. */
+export const stammtischWrite = limit({ limit: 60, windowMs: 10 * 60_000 });

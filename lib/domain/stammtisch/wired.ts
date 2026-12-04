@@ -1,0 +1,80 @@
+import { randomInt } from "node:crypto";
+import { sessionSecret } from "../../auth/secret.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
+import { run } from "../../db/run.ts";
+import { SCENES } from "../../situations/display.ts";
+import { VARIETY } from "../../variety/active.ts";
+import { tierOf, type Tier } from "../../pay/tier.ts";
+import { reportServerError } from "../errors/report.ts";
+import { redact } from "../model/byok.ts";
+import { llmHealth, modelChain } from "../model/chain.ts";
+import { heidiLine, mediate } from "./mediate.ts";
+import { DEFAULT_RULEBOOK, parseRulebook, type Rulebook } from "./rulebook.ts";
+import type { Deps } from "./service.ts";
+import { readRules } from "./store.ts";
+import type { TopicScene } from "./topics.ts";
+
+/**
+ * The Stammtisch wired to this deployment: the course's situations, the
+ * model chain, the database, and the rulebook the owner set. The one place
+ * the routes get their `Deps` from; `service.ts` itself imports none of it.
+ */
+
+/** The course's situations as a table needs them: their lines in the variety, and who says each. */
+export const TOPIC_SCENES: readonly TopicScene[] = SCENES.map((scene) => ({
+  id: scene.id,
+  lines: scene.phrases.map((p) => ({ text: p.target, say: p.direction === "say" })),
+}));
+
+/** The situation an own topic borrows its lines from: small talk, where the build has it. */
+export const FALLBACK_SCENE = TOPIC_SCENES.some((s) => s.id === "small-talk") ? "small-talk" : (TOPIC_SCENES[0]?.id ?? "");
+
+/**
+ * The rulebook, read at most every few seconds: a phone at a table asks once
+ * a second and a half, and the rules change when the owner presses save.
+ */
+const RULES_TTL_MS = 5_000;
+let cached: { at: number; rules: Rulebook } | null = null;
+
+export async function currentRules(now = Date.now()): Promise<Rulebook> {
+  if (cached && now - cached.at < RULES_TTL_MS) return cached.rules;
+  try {
+    cached = { at: now, rules: parseRulebook(await readRules(run, ACTIVE_COURSE.id)) };
+    return cached.rules;
+  } catch {
+    // The rules could not be read: the last ones known, or the defaults. Never no rules.
+    return cached?.rules ?? DEFAULT_RULEBOOK;
+  }
+}
+
+/** After a save, so the next request reads what was saved. */
+export function forgetRules(): void {
+  cached = null;
+}
+
+const onError = (where: string) => (error: unknown) => {
+  // redact(): a vendor error can echo the request.
+  console.error(`[stammtisch/${where}]`, redact(error instanceof Error ? error.message : String(error)));
+  void reportServerError(`/api/stammtisch#${where}`, error);
+};
+
+/** What a request needs, for somebody of this tier. Heidi's calls take the route their tier buys (`chainFor`). */
+export function depsFor(tier: Tier, signal?: AbortSignal): Deps {
+  const chain = modelChain(null, process.env, tier);
+  return {
+    run,
+    course: ACTIVE_COURSE.id,
+    pack: VARIETY,
+    scenes: TOPIC_SCENES,
+    fallbackScene: FALLBACK_SCENE,
+    secret: sessionSecret(),
+    mediate: (text, ask) => mediate(text, ask, { pack: VARIETY, chain, health: llmHealth, signal, onError: onError("mediate") }),
+    heidi: (topic, lines) => heidiLine(topic, lines, { pack: VARIETY, chain, health: llmHealth, signal, onError: onError("heidi") }),
+    paid: async () => tier !== "free",
+    seed: () => randomInt(0, 2 ** 31 - 1),
+  };
+}
+
+export async function depsOf(actorId: string, signal?: AbortSignal): Promise<Deps> {
+  return depsFor(await tierOf(actorId), signal);
+}

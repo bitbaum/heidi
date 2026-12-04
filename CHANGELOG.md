@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-04
+
+- The Stammtisch (`lib/domain/stammtisch/`, `/stammtisch`, migration 0037): signed-in adults talk in pairs or groups about a learned situation or a topic of their own. A waiting open table is the queue; Heidi sits down with somebody waiting alone (on their poll, no timer). One pipeline per message (`decide.ts`: read with the deterministic gate, plan, one model call that screens and renders, decide, per-reader view); a rendering is used only after the gate passed or repaired it. Mouth and ears filters per person, the ears win, threats and hate always filtered; a flagged line is replaced for readers by a line of the topic and marked as filtered, its sender sees their own words; repeated flags move the sender away, then keep the account out. Learned situations (read from the browser's own record) decide topics, own topics, group tables and messages a day (`unlock.ts`). Every rule is data (`rulebook.ts`), edited on `/manage/stammtisch` in an editor drawn from `RULE_FIELDS`, with a dry run of a message against unsaved rules. Metrics on the same screen (`metrics.ts`): good tables a week as the one number, four drivers, four guardrails, each with a target and the rules that move it, counted from events without text. Privacy flow `stammtisch`.
+
 ## 2026-12-03
 
 - Marketing pages: white paper gets a counted stat strip and six figures (`_components/paper/figures.tsx`, words in `lib/config/paper-figures.ts`); its data section is corrected (account sync, the one Zurich German recording sent on a tap). Home gets the loop as a five-stop path and the care recording; method gets the rules in columns, the loop as a path and a closing action; technology gets error-rate bars; roadmap drops «Heidi Pro» (shipped as Plus) and says practising together exists. `HeaderPhoto` (`shared/scene.tsx`) puts a credited photograph beside the title of six pages.

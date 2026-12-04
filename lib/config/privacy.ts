@@ -732,6 +732,23 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    /**
+     * The Stammtisch (`lib/domain/stammtisch/`): what somebody says at a
+     * table, read by the people at that table and, on the way, by the model
+     * that screens it and puts it into the variety. A table and its messages
+     * are deleted after the rulebook's idle time, when somebody next asks for
+     * a table. Kept beyond that: that the account confirmed being an adult,
+     * its counts (tables, lines, flagged messages, a suspension), who it
+     * blocked, a report with the reported person's last lines until it is
+     * decided, and events with no text for 90 days (`metrics.ts`).
+     */
+    id: "stammtisch",
+    place: "server",
+    where: "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
     // The nickname last used, and the secret that keeps this browser the host
     // or a player of a live room through a reload (`play/device.ts`).
     id: "playDevice",
