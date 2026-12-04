@@ -445,6 +445,7 @@ export const de = {
      * label the model invented arrives in whatever language it felt like and
      * can promise something pressing it does not do.
      */
+    addSituation: { offer: "Das klingt nach «{scene}». Zu deinen Situationen hinzufügen?", add: "Hinzufügen", added: "«{scene}» gehört jetzt zu deinen Situationen." },
     moves: {
       /** The accessible name of the ONE button row under an answer — the
           suggested replies, these moves and the learn chips (`answerRow`). */
@@ -832,6 +833,7 @@ export const de = {
       speakingSuggestion: "nur der Satz, den du bestätigt hast",
       writtenText: "das gewählte Thema und seine Kurswörter oder die Schlagzeile von SRF; der Text wird nicht gespeichert, nur gezählt, ob er die Prüfung bestand",
       pathReview: "nur Zahlen, und nur wenn du einen Rückblick verlangst, höchstens einmal pro Woche: wie oft welches Grammatikthema und welche Situation gefragt und verfehlt wurde, wie viel fällig ist und die Schwierigkeit; mit Konto bleibt bei uns nur gezählt, dass in dieser Woche ein Rückblick gemacht wurde",
+      chatProfile: "nur wenn du es im Profil einschaltest: mit einer Chat-Nachricht gehen wofür du lernst, deine gewählten Situationen und wie gut dein Deutsch ist an das Sprachmodell; gespeichert wird davon bei uns nichts",
       account: "nur die Kennung, kein Name und keine Adresse",
       language: "nur die Sprache, sonst nichts",
       channelFollows: "die Kanal-Kennung und wann du gefolgt bist; keine Angabe, was du angeschaut hast",
@@ -876,7 +878,7 @@ export const de = {
       difficulty: "Wie schwer du üben willst (deine Wahl)",
       habit: "Ob du lieber wählst, antippst oder tippst (deine Wahl)",
       moveOn: "Ob die nächste Frage nach einer richtigen Antwort von selbst kommt (deine Wahl)",
-      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst und ob es eingerichtet ist",
+      profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst, in welcher Sprache du Bedeutungen liest und welche du nebenbei mitnimmst und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
       deviceConversations: "Gespräche in diesem Browser",
       openChat: "Welches Gespräch zuletzt offen war",
@@ -894,6 +896,7 @@ export const de = {
       speakingSuggestion: "Satz zum Prüfen",
       writtenText: "Text, den Heidi auf Wunsch schreibt",
       pathReview: "Heidis Rückblick",
+      chatProfile: "Dein Profil im Chat",
       account: "Konto",
       groups: "Lerngruppen",
       feedback: "Rückmelde-Fenster",
@@ -1132,6 +1135,7 @@ export const de = {
      */
     offer: "Antworten auch in meiner Sprache zeigen",
     offerOff: "Nur Deutsch zeigen",
+    offerIn: "Antworten auch in dieser Sprache zeigen: {language}",
   },
   voice: {
     speak: "Vorlesen",
@@ -1674,6 +1678,7 @@ export const de = {
       slang: "Umgangssprache und Derbes",
     },
     register: { casual: "umgangssprachlich", rude: "derb" },
+    registerNote: { casual: "Unter Freunden und im Team; in einem Brief wirkt es fehl am Platz.", rude: "Unter Freunden kann es herzlich sein; bei Fremden oder Vorgesetzten ist es eine Beleidigung. Zum Verstehen, nicht zum Nachsagen." },
     mistakenForLabel: "Nicht: {assumed}",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
@@ -1712,6 +1717,7 @@ export const de = {
     guessableTitle: "Diese verstehst du auch so",
     guessableNote: "Sie klingen fast wie auf Hochdeutsch, oder eine Lautregel wie k → ch führt dich hin. Lernen musst du diese kaum.",
     guessableShort: "Vom Deutschen her zu erraten.",
+    sideLine: "Nebenbei auf {language}: «{word}»",
     known: {
       like: "Wie «{word}» ({language}).",
       unlike: "Achtung: «{word}» ({language}) bedeutet etwas anderes.",
@@ -1919,6 +1925,10 @@ export const de = {
     rows: {
       reason: "Wofür",
       bridge: "Dein Deutsch",
+      explain: "Bedeutungen auf",
+      side: "Nebenbei",
+      rude: "Derbe Wörter",
+      chat: "Im Chat",
       known: "Weitere Sprachen",
       rhythm: "Rhythmus",
       reminders: "Erinnerungen",
@@ -1927,6 +1937,32 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    rude: {
+      question: "Sollen auch derbe Wörter vorkommen?",
+      help: "Heidi fragt das, um dein Lernen auf dich zuzuschneiden. Slang lernst du, damit du ihn verstehst. Wörter, die bei Fremden eine Beleidigung sind («Tubel», «huere»), zeigt und fragt Heidi nur, wenn du das hier einschaltest.",
+      off: "Ausgeblendet",
+      on: "Eingeblendet",
+      yes: "Ja, zeigen",
+      no: "Nein",
+    },
+    side: {
+      question: "Möchtest du nebenbei eine weitere Sprache mitnehmen?",
+      help: "Das fragt Heidi, um dein Lernen auf dich zuzuschneiden. Wählst du eine Sprache, zeigt Heidi dir nach einer Antwort ihr Wort als zusätzliche Zeile, aber erst bei Wörtern, die bei dir schon sitzen. Vorher würde ein zweites neues Wort nur ablenken.",
+      none: "Keine",
+    },
+    chat: {
+      question: "Soll Heidi im Chat dein Profil kennen?",
+      help: "Damit die Antworten zu dir passen: Mit «Ja» gehen mit jeder Nachricht ein paar Zeilen aus deinem Profil an das Sprachmodell, das antwortet: wofür du lernst, deine Situationen und wie gut dein Deutsch ist. Sonst nichts, und nichts aus deinem Übungsverlauf. Mit «Nein» weiss der Chat nichts über dich.",
+      on: "Kennt dein Profil",
+      off: "Kennt dich nicht",
+      yes: "Ja, Antworten auf mich zuschneiden",
+      no: "Nein",
+    },
+    explain: {
+      question: "In welcher Sprache soll Heidi Bedeutungen zeigen?",
+      help: "Das ist unabhängig von der Sprache der Seite und dient dazu, dein Lernen auf dich zuzuschneiden. Mit «Wie die Seite» folgen die Bedeutungen der Sprache, in der du Heidi liest. Ob Deutsch daneben stehen bleibt, entscheidet die Zeile «Dein Deutsch».",
+      auto: "Wie die Seite",
     },
     known: {
       question: "Welche Sprachen kannst du sonst noch?",
@@ -2389,6 +2425,8 @@ export const de = {
     keptHere: "Was du heute beantwortet hast, ist nur auf diesem Gerät gespeichert. Mit einem kostenlosen Konto bleibt es dir, und Heidi kann dir am Abend schreiben, an dem Fragen fällig sind.",
     keepProgress: "Fortschritt behalten",
     remindOffer: "Heidi kann dir am Abend eine E-Mail schreiben, an dem Fragen fällig sind.",
+    goalOffer: "An wie vielen Tagen pro Woche möchtest du üben? Heidi fragt das einmal, damit die Woche zu dir passt. Im Profil änderst du es jederzeit.",
+    notNow: "Jetzt nicht",
     remindMe: "Erinnere mich",
     againTitle: "Nochmals anschauen",
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
@@ -3552,6 +3590,18 @@ export const de = {
         title: "Ein Abend im Verein",
         scene: "Der erste Abend, und die erste Regel fällt in der ersten Minute: Hier sagen sich alle du. Danach: wann, wie viel, und was du ans Sommerfest mitbringst.",
       },
+      "police-stop": {
+        title: "Von der Polizei angehalten",
+        scene: "Jemand in Uniform spricht dich an: Ausweis, Wohnort, seit wann du hier bist. Der wichtigste Satz ist deiner: dass du es nicht verstanden hast und es bitte langsamer hören möchtest.",
+      },
+      "emergency-call": {
+        title: "144 anrufen",
+        scene: "Zuerst wird gefragt, wo, dann was. Ob die Person wach ist, ob sie atmet, und dann bleibst du am Telefon. Im Ernstfall gilt: anrufen und in der Sprache reden, die du hast.",
+      },
+      "emergency-patient": {
+        title: "Als Patientin oder Patient im Notfall",
+        scene: "Dasselbe Gespräch wie auf der Notfallstation, von der anderen Seite: Du bist ausgerutscht, du wirst gefragt, wo es weh tut, seit wann, und ob du allergisch bist.",
+      },
     },
   },
 
@@ -3634,6 +3684,7 @@ export const de = {
     },
   },
   situationRun: {
+    safety: "Diese Sätze hat noch keine Person gelesen, die Zürichdeutsch als Muttersprache spricht. Hier zählt jedes Wort: Im Ernstfall ruf an und sprich in der Sprache, die du am besten kannst.",
     brief: {
       lines: "{n} Sätze",
       parts: "Die ganze Situation hat {n} Sätze: {hear} verstehst du, {say} sagst du selbst.",

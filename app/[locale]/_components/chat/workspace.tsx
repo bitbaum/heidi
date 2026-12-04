@@ -268,6 +268,7 @@ export function ChatWorkspace({
                 t={t}
                 voiceT={dict.voice}
                 navT={dict.nav}
+                scenesT={dict.situations.scenes}
                 onMove={(say) => send(say)}
                 locale={locale}
               />

@@ -54,7 +54,9 @@ test("every interface language says the offer, and the warm-up shows it under th
   assert.match(meaning, /set\(on \? DEFAULT_BRIDGE_LEVEL : "some"\)/, "the offer must answer «some», never replace the German");
 
   const session = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/warmup/warmup-session.tsx", import.meta.url)), "utf8");
-  assert.match(session, /<QuestionCard key=\{item\.id\}.*\/>\s*<GlossOffer label=\{meaningT\.offer\} offLabel=\{meaningT\.offerOff\} \/>/);
+  assert.match(session, /<QuestionCard key=\{item\.id\}.*\/>\s*<GlossOffer label=\{meaningT\.offer\} labelIn=\{meaningT\.offerIn\} offLabel=\{meaningT\.offerOff\} \/>/);
+  // A learner whose meanings are in another language than the page is offered THAT language by name.
+  for (const locale of LOCALES) assert.match(getDictionary(locale).meaning.offerIn, /\{language\}/, `${locale}: the offer cannot name the chosen language`);
 });
 
 test("the offer switches both ways: with the gloss on it says so and turns it off", () => {
@@ -63,7 +65,7 @@ test("the offer switches both ways: with the gloss on it says so and turns it of
   const offer = meaning.slice(meaning.indexOf("export function GlossOffer"));
   assert.doesNotMatch(offer, /answered\) return null/, "the offer must not disappear once the gloss is on");
   assert.match(offer, /set\(on \? DEFAULT_BRIDGE_LEVEL : "some"\)/);
-  assert.match(offer, /on \? offLabel : label/);
+  assert.match(offer, /on \? offLabel : offer/);
 });
 
 test("the opener asks in «du», as the line it plays does", () => {

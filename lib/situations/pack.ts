@@ -240,6 +240,16 @@ export type Situation = {
    */
   phrases: readonly Phrase[];
   /**
+   * A scene where a misunderstanding can cost somebody their health or their
+   * rights: an emergency call, the police, the emergency department.
+   *
+   * It changes nothing about how the scene is practised. It makes the page
+   * say, above the first line and not in a footnote, whether a speaker of the
+   * variety has read these lines, and what to do in the real moment. Set only
+   * where it is true; a scene about ordering coffee is not safety-critical.
+   */
+  safety?: boolean;
+  /**
    * Where each beat after the first begins, as line indexes, ascending.
    *
    * A beat is a group of lines that belong to one stretch of the moment. The

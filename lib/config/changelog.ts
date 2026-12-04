@@ -56,6 +56,33 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       ],
     },
     {
+      date: "2026-12-04",
+      tag: "fix",
+      title: "Der Vorschlag «Zu deinen Situationen hinzufügen?» kommt jetzt wirklich",
+      summary:
+        "Seit gestern sollte Heidi im Chat eine Situation vorschlagen, wenn eine eingefügte Nachricht klar dazu gehört. Mit einer echten Antwort kam der Vorschlag nie. Das ist behoben.",
+      items: [
+        "Die Ursache: Das Feld für die Situation stand nur in einem Zusatz am Ende der Anweisung, nicht im Antwortformat, das das Sprachmodell ausfüllt. Jetzt steht es im Format.",
+        "Dafür gibt es weiterhin keinen zweiten Aufruf eines Sprachmodells, und der Vorschlag kann nur eine Situation aus dem Kurs nennen, die du noch nicht gewählt hast.",
+        "Die Zeile der Nebensprache erschien einmal direkt nach einer falschen Antwort. Sie kommt jetzt nur noch, wenn die eben gegebene Antwort nicht falsch war.",
+      ],
+    },
+    {
+      date: "2026-12-04",
+      tag: "improvement",
+      title: "Auch die übrigen Seiten zeigen, was sie sagen",
+      summary:
+        "Nach Whitepaper, Methode und Startseite haben jetzt auch die Seiten für Organisationen, der Blog, «Über Heidi», Datenschutz, Impressum und die Modellseite Bilder und Zahlen, wo vorher nur Text stand.",
+      items: [
+        "Jede Seite für einen Bereich (Pflegeheime, Spitäler, Schulen und die anderen) beginnt mit einem Foto, und der Weg zu einem Pilot ist als Weg in drei Schritten gezeichnet.",
+        "«Über Heidi» zeigt den Kurs in vier gezählten Zahlen, jede führt zu dem, was sie zählt.",
+        "Datenschutz: drei Zahlen vor der Liste sagen, wie viele Zeilen nur auf deinem Gerät liegen, wie viele auf unserem Server und wie viele bei einem Anbieter.",
+        "Impressum: Neben jedem Bildnachweis steht das Bild, zu dem er gehört.",
+        "Modelle: Der Anteil sauberer Antworten steht auch als Balken da, mit und ohne Heidis Prüfung untereinander.",
+        "Der Blog beginnt mit einem Foto. Im Menü «Lernen» war «Gepflogenheiten» auf schmalen Bildschirmen abgeschnitten; das ist behoben.",
+      ],
+    },
+    {
       date: "2026-12-03",
       tag: "fix",
       title: "Anmelden über fragheidi.ch",
@@ -169,6 +196,46 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Drei Situationen für den Ernstfall, und derbe Wörter nur auf Wunsch",
+      summary:
+        "Neu: von der Polizei angehalten werden, 144 anrufen, und die Notfallstation als Patientin oder Patient. Derbe Wörter zeigt und fragt Heidi nur noch, wenn du das im Profil einschaltest.",
+      items: [
+        "Die drei Situationen sagen oben und deutlich, dass sie noch niemand gelesen hat, der Zürichdeutsch als Muttersprache spricht, und dass du im Ernstfall anrufst und in der Sprache redest, die du am besten kannst.",
+        "Die Notfallstation aus Patientensicht ist dasselbe Gespräch wie in der Spital-Situation, mit vertauschten Rollen: kein Satz ist neu.",
+        "In den beiden anderen sind sechs Wörter neu im Kurs. Fünf sind im Schweizerischen Idiotikon nachgeschlagen (Polizī, Nōtfall, Antwort, ātmeⁿ, Telefōn); «Ambulanz» steht dort nicht und ist geschrieben wie im Schweizer Hochdeutschen.",
+        "Sechs derbe Wörter («Tubel», «huere» …) sind aus der Wortliste und den Übungen ausgeblendet, bis du sie mit der Zeile «Derbe Wörter» einblendest. Bei Slang steht jetzt, wo er passt.",
+        "Nicht gebaut: Pakete für Berufe (Polizei, Sanität, Feuerwehr). Dafür braucht es eine Partnerorganisation.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Nebenbei: eine weitere Landessprache mitnehmen",
+      summary:
+        "Im Profil kannst du Französisch oder Italienisch als Nebensprache einschalten. Nach einer Antwort zeigt Heidi dann ihr Wort als zusätzliche Zeile, aber nur bei Wörtern, die bei dir schon sitzen.",
+      items: [
+        "«Sitzen» heisst: Die Frage ist nach einer Pause wiedergekommen und du hast sie wieder richtig beantwortet, oder du hast das Wort selbst getippt. Vorher kommt die Zeile nicht.",
+        "Dass zwei ähnliche neue Dinge zugleich einander stören, ist unsere Annahme, kein Befund, den wir belegen. Deshalb wartet die Zeile.",
+        "Die Wörter stammen aus den Glossaren, die es für diese Sprachen schon gibt: Entwürfe, die noch niemand gegengelesen hat.",
+        "Rätoromanisch folgt, sobald es ein geprüftes Glossar hat.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "32 Wörter mehr, aus den Sätzen der Situationen",
+      summary:
+        "Die Wortliste hat jetzt 301 statt 269 Wörter. Neu sind die meistgebrauchten Wörter aus den Situationen, die bisher nicht nachzuschlagen waren, etwa «debii», «Dokter», «sälber» und «gömmer».",
+      items: [
+        "Jedes neue Wort steht mit der Bedeutung da, die die Sätze selbst ihm geben: mindestens drei Sätze sagen es und übersetzen es so. Ein Test hält das fest.",
+        "Nicht aufgenommen: Wörter, die das Deutsche schon verrät («guet», «vo»), und Wörter, die die Sätze verschieden übersetzen.",
+        "Zwei dünne Grammatikthemen haben mehr Fragen: Konjunktiv 48 statt 9, unbetonte Pronomen 36 statt 11. Dafür wurden 25 vorhandene Sätze dem Thema zugeordnet, um das sie sich drehen.",
+        "Partizipien, Hilfsverb im Perfekt und Verbstellung bleiben, wie sie sind: Ihre Sätze gehören schon zum Thema «kein Präteritum», und ein Satz nennt ein Thema.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Wer Zürichdeutsch spricht, kann die Sätze jetzt auch sagen",
       summary:
         "Bisher konnte man einen Satz gegenlesen: stimmt, stimmt nicht. Jetzt kann man ihn auf derselben Seite auch aufnehmen, vom Handy aus, ohne Konto und ohne Termin. So bekommen die Sätze echte Stimmen.",
@@ -211,6 +278,31 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     },
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "Der Chat kann dein Profil kennen, wenn du das einschaltest",
+      summary:
+        "Mit der Profilzeile «Im Chat» gehen mit einer Nachricht ein paar Zeilen aus deinem Profil mit, damit die Antworten zu dir passen. Ausgeschaltet, wie am Anfang, weiss der Chat nichts über dich.",
+      items: [
+        "Mitgeschickt wird: wofür du lernst, deine gewählten Situationen und wie gut dein Deutsch ist. Nichts aus deinem Übungsverlauf, und gespeichert wird davon bei uns nichts.",
+        "Gehört eine eingefügte Nachricht klar zu einer Situation, die du nicht gewählt hast, fragt Heidi unter der Antwort: «Das klingt nach «Schule». Zu deinen Situationen hinzufügen?» Hinzugefügt wird nur mit deinem Tipp.",
+        "Dafür gibt es keinen zweiten Aufruf eines Sprachmodells: Der Vorschlag kommt in derselben Antwort, und er kann nur eine Situation aus dem Kurs nennen.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Jeder deiner Gründe kommt dran, und zwei Fragen kommen erst, wenn sie zählen",
+      summary:
+        "Wer mehrere Gründe angegeben hat, bekommt neue Fragen aus allen: Ein Grund mit vielen Situationen verdrängt keinen mit wenigen mehr. Und nach einer Runde fragt Heidi einmal nach deinem Wochenziel und einmal nach der Erinnerung.",
+      items: [
+        "Gemessen über zwölf Runden mit «Arbeit» und «Neu hier»: vorher 33 neue Fragen aus der Arbeit und 73 aus «Neu hier», jetzt 54 und 53.",
+        "Am Ende einer Runde steht einmal die Frage, an wie vielen Tagen pro Woche du üben möchtest. Mit «Jetzt nicht» ist sie weg; im Profil bleibt sie als Zeile.",
+        "Die Erinnerung per E-Mail wird nur noch einmal angeboten statt nach jeder Runde, und nur mit einem Konto, das eine E-Mail bekommen kann.",
+        "Das sind feste Regeln. Kein Sprachmodell wertet dafür etwas aus.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "platform",
       title: "Der Kurs ist gezählt: 4472 Fragen, 269 Wörter, 53 Situationen",
       summary:
@@ -219,6 +311,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "4472 Übungsfragen, davon 254 zu Verbformen und 13 zu Artikeln; 53 Situationen mit 1113 Sätzen; 269 Wörter in der Wortliste, 87 davon mit ihren Formen; 21 Grammatikthemen.",
         "Auf ein Wort der Wortliste kommen 17 Fragen: Die meisten Fragen stammen aus den Sätzen der Situationen. Die Wortliste ist die dünnste Stelle.",
         "Wer Heidi verwaltet, sieht die Zahlen unter «Inhalt», mit den dünnen Stellen zuerst. «pnpm run inventory» gibt dieselben Zahlen aus.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Bedeutungen in einer anderen Sprache als die Seite",
+      summary:
+        "Im Profil wählst du mit der Zeile «Bedeutungen auf», in welcher Sprache Heidi dir Bedeutungen zeigt: unabhängig davon, in welcher Sprache du die Seite liest.",
+      items: [
+        "Wer Heidi auf Schweizerdeutsch liest, kann die Bedeutungen jetzt auf Russisch, Englisch, Französisch oder Italienisch haben. Vorher gab es dort nur Deutsch.",
+        "Wählst du eine Sprache und dein Deutsch stand auf «gut», stellt Heidi es auf «etwas»: Deutsch bleibt stehen, die gewählte Sprache kommt dazu. Mit der Zeile «Dein Deutsch» änderst du das.",
+        "Auf Rätoromanisch gibt es noch keine Bedeutungen: dafür fehlt ein geprüftes Glossar.",
       ],
     },
     {
@@ -1299,6 +1403,33 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       ],
     },
     {
+      date: "2026-12-04",
+      tag: "fix",
+      title: "The suggestion «Add it to your situations?» now really comes",
+      summary:
+        "Since yesterday Heidi was meant to suggest a situation in the chat when a pasted message clearly belongs to it. With a real answer the suggestion never came. That is fixed.",
+      items: [
+        "The cause: the field for the situation was only in an addition at the end of the instruction, not in the answer format the language model fills in. It is in the format now.",
+        "There is still no second call to a language model for this, and the suggestion can only name a situation of the course you have not chosen yet.",
+        "The side-language line appeared once right after a wrong answer. It now comes only when the answer just given was not wrong.",
+      ],
+    },
+    {
+      date: "2026-12-04",
+      tag: "improvement",
+      title: "The remaining pages show what they say, too",
+      summary:
+        "After the white paper, the method and the home page, the pages for organisations, the blog, the about page, privacy, the legal notice and the models page now have pictures and numbers where there was only text.",
+      items: [
+        "Every sector page (care homes, hospitals, schools and the others) opens with a photograph, and the way to a pilot is drawn as a path in three steps.",
+        "The about page shows the course in four counted numbers, each leading to what it counts.",
+        "Privacy: three numbers before the list say how many rows stay only on your device, how many are on our server and how many go to a vendor.",
+        "Legal notice: every photo credit stands beside the picture it belongs to.",
+        "Models: the share of clean answers is also drawn as a bar, with and without Heidi's check one under the other.",
+        "The blog opens with a photograph. In the «Learn» menu a long label was cut off on narrow screens; that is fixed.",
+      ],
+    },
+    {
       date: "2026-12-03",
       tag: "fix",
       title: "Signing in from fragheidi.ch",
@@ -1412,6 +1543,46 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
+      title: "Three situations for an emergency, and rude words only on request",
+      summary:
+        "New: being stopped by the police, calling 144, and the emergency department as the patient. Heidi now shows and asks rude words only if you switch that on in your profile.",
+      items: [
+        "The three situations say at the top, plainly, that no native speaker of Zurich German has read them yet, and that in a real emergency you call and speak in the language you know best.",
+        "The emergency department from the patient's side is the same conversation as the hospital situation with the roles reversed: no sentence is new.",
+        "In the other two, six words are new to the course. Five were looked up in the Schweizerisches Idiotikon (Polizī, Nōtfall, Antwort, ātmeⁿ, Telefōn); «Ambulanz» is not in it and is written as in Swiss Standard German.",
+        "Six rude words («Tubel», «huere» …) are hidden from the word list and the exercises until you show them with the row «Rude words». Slang now says where it fits.",
+        "Not built: packs for professions (police, paramedics, fire service). Those need a partner organisation.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Along the way: pick up another national language",
+      summary:
+        "In your profile you can switch on French or Italian as a side language. After an answer, Heidi then shows its word as an extra line, but only for words that already hold with you.",
+      items: [
+        "«Hold» means: the question came back after a gap and you answered it right again, or you typed the word yourself. Before that, the line does not appear.",
+        "That two similar new things at once get in each other's way is our assumption, not a finding we cite. That is why the line waits.",
+        "The words come from the glossaries that already exist for these languages: drafts nobody has proofread yet.",
+        "Romansh follows once it has a checked glossary.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "32 more words, from the lines of the situations",
+      summary:
+        "The word list now has 301 words instead of 269. The new ones are the most used words of the situations that could not be looked up before, such as «debii», «Dokter», «sälber» and «gömmer».",
+      items: [
+        "Each new word carries the meaning the lines themselves give it: at least three lines say it and translate it that way. A test holds that.",
+        "Not added: words German already gives away («guet», «vo»), and words the lines translate in different ways.",
+        "Two thin grammar topics have more questions: subjunctive 48 instead of 9, unstressed pronouns 36 instead of 11. For that, 25 existing lines were assigned to the topic they turn on.",
+        "Participles, the perfect auxiliary and verb order stay as they are: their lines already belong to «no simple past», and a line names one topic.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
       title: "Speakers of Zurich German can now say the lines too",
       summary:
         "Until now a line could be checked: right, not right. Now it can also be recorded on the same page, from a phone, with no account and no appointment. That is how the lines get real voices.",
@@ -1454,6 +1625,31 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     },
     {
       date: "2026-12-03",
+      tag: "feature",
+      title: "The chat can know your profile, if you switch that on",
+      summary:
+        "With the profile row «In the chat», a few lines of your profile go with a message so that the answers fit you. Switched off, which is where it starts, the chat knows nothing about you.",
+      items: [
+        "What is sent: what you are learning for, the situations you chose and how good your German is. Nothing from your practice record, and we store none of it.",
+        "If a message you pasted clearly belongs to a situation you have not chosen, Heidi asks under the answer: «That sounds like «School». Add it to your situations?» It is added only on your tap.",
+        "There is no second call to a language model for this: the suggestion comes in the same answer, and it can only name a situation of the course.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "improvement",
+      title: "Each of your reasons gets its turn, and two questions wait until they matter",
+      summary:
+        "If you gave several reasons, new questions come from all of them: a reason with many situations no longer crowds out one with few. And after a round, Heidi asks once about your weekly goal and once about a reminder.",
+      items: [
+        "Measured over twelve rounds with «work» and «new here»: before, 33 new questions from work and 73 from «new here»; now 54 and 53.",
+        "At the end of a round there is, once, the question of how many days a week you want to practise. «Not now» closes it; it stays a row in your profile.",
+        "The email reminder is offered once instead of after every round, and only with an account that can receive mail.",
+        "These are fixed rules. No language model analyses anything for them.",
+      ],
+    },
+    {
+      date: "2026-12-03",
       tag: "platform",
       title: "The course is counted: 4472 questions, 269 words, 53 situations",
       summary:
@@ -1462,6 +1658,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "4472 practice questions, 254 of them on verb forms and 13 on articles; 53 situations with 1113 lines; 269 words in the word list, 87 of them with their forms; 21 grammar topics.",
         "There are 17 questions for each word of the word list: most questions come from the lines of the situations. The word list is the thinnest place.",
         "Whoever manages Heidi sees the figures under «Content», the thin places first. «pnpm run inventory» prints the same figures.",
+      ],
+    },
+    {
+      date: "2026-12-03",
+      tag: "feature",
+      title: "Meanings in a different language from the page",
+      summary:
+        "The profile row «Meanings in» lets you choose the language Heidi shows meanings in, whatever language you read the page in.",
+      items: [
+        "If you read Heidi in Swiss German, you can now have meanings in Russian, English, French or Italian. Before, that page only had German.",
+        "If you choose a language while your German was set to «good», Heidi moves it to «some»: the German stays and the chosen language is added. The row «Your German» changes that.",
+        "There are no meanings in Romansh yet: there is no checked glossary for it.",
       ],
     },
     {

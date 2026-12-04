@@ -68,7 +68,8 @@ test("«au» is «too», «no» is «still», «verbi» is «by»: the whole phr
 test("the note reaches every model path: Talk, Translate, streamed, plain, every link", () => {
   const respond = readFileSync(new URL("../domain/chat/respond.ts", import.meta.url), "utf8");
   const prompts = respond.slice(respond.indexOf("systemPrompt: translating"), respond.indexOf("...(translating ? { maxTokens"));
-  assert.match(prompts, /translatePrompt\(VARIETY, explainIn\), known,/, "Translate prompt lacks the note");
+  // `onOffer`: the situations a suggestion may name, part of the answer format (`prompt.ts`).
+  assert.match(prompts, /translatePrompt\(VARIETY, explainIn, onOffer\), known,/, "Translate prompt lacks the note");
   assert.match(prompts, /pasted, hasTranslatedTexts\(args\.messages\) \? TEXTS_IN_HISTORY : "", known,/, "Talk prompt lacks the note");
   // Two system messages in the file: the answer's, and `meaningPrompt`'s check of a finished translation (not an answer).
   assert.equal((respond.match(/\{ role: "system" as const, content: system \}/g) ?? []).length, 2);

@@ -86,6 +86,8 @@ export type DisplayScene = {
   pairs: readonly TurnPair[];
   /** How much of the scene a speaker of the variety has read. A screen showing the scene prints this. */
   review: SceneReviewState;
+  /** A scene where a misunderstanding can cost health or rights (`Situation.safety`): the page says so above the lines. */
+  safety: boolean;
 };
 
 export type DisplayDomain = {
@@ -140,6 +142,7 @@ export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
       beats,
       pairs,
       review: sceneReviewState({ phrases }),
+      safety: situation.safety === true,
     };
   }),
 }));

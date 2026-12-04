@@ -6,6 +6,7 @@ import { href } from "@/lib/i18n/routes";
 import { formatDate } from "@/lib/i18n/dates";
 import { essaysFor } from "@/lib/essays/registry";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { HeaderPhoto } from "../_components/shared/scene";
 import { pageMetadata } from "@/lib/config/seo";
 
 /** Seven locales, a handful of essays, and both change rarely. */
@@ -41,7 +42,11 @@ export default async function EssaysPage({ params }: { params: Promise<{ locale:
 
   return (
     <Shell>
-      <PageHeader title={t.title} lead={t.lead} />
+      <PageHeader
+        title={t.title}
+        lead={t.lead}
+        aside={<HeaderPhoto light="luzernDay" dark="luzernNight" photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />}
+      />
 
       {essays.length === 0 ? (
         <p className="py-10 max-w-measure text-base leading-relaxed text-fg-secondary">{t.none}</p>
@@ -49,7 +54,12 @@ export default async function EssaysPage({ params }: { params: Promise<{ locale:
         <ul className="flex flex-col">
           {essays.map(({ essay, text, asked, got }) => (
             <li key={essay.slug} className="border-b border-border-subtle py-8">
-              <Link href={`${href(locale, "essays")}/${essay.slug}`} className="group block">
+              {/* The whole entry is the door, and says so: an arrow at its
+                  edge that moves with the title, as the rows elsewhere do. */}
+              <Link href={`${href(locale, "essays")}/${essay.slug}`} className="group relative block pr-12">
+                <span aria-hidden="true" className="absolute right-0 top-1 font-heading text-section text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-accent">
+                  →
+                </span>
                 <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">
                   <time dateTime={essay.published}>{formatDate(essay.published, locale)}</time>
                   {/* The language they are about to get, but only when it is

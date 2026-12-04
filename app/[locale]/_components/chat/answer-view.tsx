@@ -16,6 +16,7 @@ import { Copy } from "./copy-button";
 import { Speak } from "./speak-button";
 import { ChatMarkdown } from "./chat-markdown";
 import { AnswerGlosses } from "./answer-glosses";
+import { SituationOffer } from "./situation-offer";
 import { AnswerRow } from "./answer-row";
 import { AnswerSuggestions } from "./answer-suggestions";
 
@@ -49,6 +50,7 @@ export function AnswerView({
   explanation = true,
   latest = true,
   navT,
+  scenesT,
 }: {
   /**
    * The names of the site's pages. Given, a question that is really asking
@@ -56,6 +58,8 @@ export function AnswerView({
    * answer (`pagesFor`). Absent, no links: a surface that cannot leave.
    */
   navT?: Dictionary["nav"];
+  /** Scene titles, for the «add this situation» line under an answer. Absent: the line is not offered. */
+  scenesT?: Dictionary["situations"]["scenes"];
   /**
    * This is the newest answer. «Nur übersetzen» is offered there only: under
    * every earlier answer it was the same button again and again, each one
@@ -246,6 +250,12 @@ export function AnswerView({
           LEARN from it — de-duplicated and capped by `answerRow`. */}
       {onMove && (
         <AnswerRow answer={a} t={t} onMove={onMove} replies={onReply ? a.replies : undefined} onReply={onReply} locale={locale} />
+      )}
+
+      {/* A situation this message belongs to and the learner has not chosen:
+          asked, and added only on their tap (`SituationOffer`). */}
+      {onMove && a.situation && scenesT && (
+        <SituationOffer scene={a.situation} title={(scenesT as Readonly<Record<string, { title: string } | undefined>>)[a.situation]?.title} t={t.addSituation} />
       )}
 
       {/* What the gate found — and NOT which model wrote the line. The model

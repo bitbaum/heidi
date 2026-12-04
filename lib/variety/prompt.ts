@@ -77,7 +77,17 @@ function auxiliaryForms(pack: VarietyPack): string[] {
   return lines;
 }
 
-export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
+/**
+ * `situations`: ids of situations of the course the learner has NOT chosen,
+ * for a learner who shares their profile with the chat (`lib/domain/chat/
+ * learner.ts`). With any, the answer format itself names the `situation`
+ * field. It has to be THERE: the format says to answer with this JSON and
+ * nothing else, and a field described only in a note further down was never
+ * filled by a real model (seen live on 2026-12-04, a parents' evening pasted
+ * with the school scenes on offer). Without any, the prompt is byte for byte
+ * what it was.
+ */
+export function systemPrompt(pack: VarietyPack, explainIn = "English", situations: readonly string[] = []): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);
   const examples = forbiddenExamples(pack);
@@ -196,6 +206,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     `    { "id": "rephrase", "axis": "${[...TONE_AXES, ...bridgeAxes(pack)].join(" | ")}" },`,
     '    { "id": "grammar", "topic": "one of the topic ids listed below" }',
     "  ],",
+    ...situationField(situations),
     '  "note": "anything important about the message itself, or omit; never about buttons, moves, axes or ids"',
     "}",
     "",
@@ -235,6 +246,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
     "For mode=produce give up to two rewordings, labelled by what changed (shorter,",
     "warmer, formal). For mode=answer, usually no suggestions at all.",
     "",
+    ...situationRule(situations),
     'THE "next" FIELD is what you offer to do AFTER this answer, as at most three',
     "one-tap buttons. Choose only what genuinely fits this exchange, and prefer two",
     "over three — a row of buttons offering everything is a menu, and a menu makes",
@@ -346,7 +358,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English"): string {
  * forms never to mix in, the spelling convention, the auxiliaries, and the
  * same JSON envelope `parseAnswer` reads, with the optional parts left out.
  */
-export function translatePrompt(pack: VarietyPack, explainIn = "English"): string {
+export function translatePrompt(pack: VarietyPack, explainIn = "English", situations: readonly string[] = []): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);
   const examples = forbiddenExamples(pack);
@@ -374,11 +386,33 @@ export function translatePrompt(pack: VarietyPack, explainIn = "English"): strin
     `  "text": "in ${explainIn}: the translation (understand), or one short line at most (produce)",`,
     `  "dialect": "the ${pack.name} text, whole. REQUIRED for produce; omit for understand",`,
     `  "glosses": [ { "form": "a word worth learning", "standard": "the ${sibling?.name ?? "related"} equivalent or \\"\\"", "english": "its meaning, in ${explainIn}", "rule": "" } ],`,
-    '  "suggestions": []',
+    situations.length > 0 ? '  "suggestions": [],' : '  "suggestions": []',
+    ...situationField(situations).map((line) => line.replace(/,$/, "")),
     "}",
+    ...situationRule(situations),
   ]
     .filter((line) => line !== "")
     .join("\n");
+}
+
+/** The `situation` line of the answer format; nothing when no situation is on offer. */
+function situationField(situations: readonly string[]): string[] {
+  return situations.length > 0 ? ['  "situation": "ONE id from the SITUATION list below when the pasted message plainly belongs to it; otherwise leave this field out",'] : [];
+}
+
+/** When to fill it, and the closed list it may be filled from. */
+function situationRule(situations: readonly string[]): string[] {
+  if (situations.length === 0) return [];
+  return [
+    'THE "situation" FIELD names where the message they PASTED comes from, so the page can',
+    "offer to add that situation to the ones they practise. Fill it only when a message",
+    "was pasted and it plainly belongs to exactly one situation of this list (these are",
+    "ids, and the only values allowed): a letter from a school belongs to the school's",
+    "situation, a note in a stairwell to the neighbours'. Leave the field out when",
+    "nothing was pasted, when two would fit, or when in doubt.",
+    `SITUATION: ${situations.join(", ")}`,
+    "",
+  ];
 }
 
 export function examplePrompt(pack: VarietyPack, word: { target: string; bridge: string }): string {

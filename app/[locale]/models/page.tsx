@@ -116,6 +116,15 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
                   {fill(t.bench.answered, { x: String(day.answered), y: String(day.total) })}
                   {day.medianSeconds !== null && ` · ${fill(t.bench.speed, { s: seconds.format(day.medianSeconds) })}`}
                 </p>
+                {/* With Heidi's check and without it, as two lengths over the same total. */}
+                {day.compared > 0 && (
+                  <div aria-hidden="true" className="mt-2 flex max-w-measure flex-col gap-1" data-bench-bars>
+                    <Meter value={day.heidiClean / day.compared} />
+                    <span className="block h-1.5 overflow-hidden rounded-full bg-surface-sunk">
+                      <span className="block h-full rounded-full bg-fg-muted" style={{ width: `${Math.round((day.rawClean / day.compared) * 100)}%` }} />
+                    </span>
+                  </div>
+                )}
                 {day.compared > 0 && (
                   <p className="mb-0 mt-1 text-fg-secondary">
                     {fill(t.bench.heidi, { x: String(day.heidiClean), y: String(day.compared) })} · {fill(t.bench.raw, { x: String(day.rawClean), y: String(day.compared) })}
@@ -174,6 +183,15 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
 
 type PageT = ReturnType<typeof getDictionary>["model"]["page"];
 
+/** A share as a length: the measured rate itself, drawn above the sentence that states it. */
+function Meter({ value }: { value: number }) {
+  return (
+    <span aria-hidden="true" className="mb-1.5 mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-sunk" data-model-meter>
+      <span className="block h-full rounded-full bg-action" style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} />
+    </span>
+  );
+}
+
 function Numbers({
   t,
   live,
@@ -194,6 +212,7 @@ function Numbers({
         <dl className="m-0 text-sm">
           <dt className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.live}</dt>
           <dd className="m-0 text-fg-primary">
+            <Meter value={live.cleanRate} />
             {t.answers} {live.answers} · {t.clean} {percent.format(live.cleanRate)} · {t.retried} {live.retried}
             {live.medianMs !== null && ` · ${t.speed} ${seconds.format(live.medianMs / 1000)}`}
             {live.reliability !== null && ` · ${t.reliable} ${percent.format(live.reliability)}`}
@@ -205,6 +224,7 @@ function Numbers({
         <dl className="m-0 text-sm">
           <dt className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.stored}</dt>
           <dd className="m-0 text-fg-primary">
+            <Meter value={stored.cleanRate} />
             {t.answers} {stored.answers} · {t.clean} {percent.format(stored.cleanRate)}
           </dd>
         </dl>

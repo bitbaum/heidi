@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useDismiss } from "../shared/use-dismiss";
 import { fill } from "@/lib/i18n/fill";
-import { LOCALE_NAMES } from "@/lib/i18n/locales";
+import { LOCALE_NAMES, languageName } from "@/lib/i18n/locales";
 import { plural } from "@/lib/i18n/plural";
 import type { Profile, StepId } from "@/lib/domain/profile/profile";
 import type { ProfileKit } from "./use-profile";
@@ -26,8 +26,14 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
   return [
     row("reason", reasonsValue(profile, kit)),
     ...(bridgeOffered ? [row("bridge", profile.bridge ? kit.meaningT.levels[profile.bridge] : null)] : []),
+    // Only where the course has meanings in some language to choose from.
+    ...(kit.glossLanguages.length > 0 ? [row("explain", profile.explain && kit.glossLanguages.includes(profile.explain) ? languageName(profile.explain) : t.explain.auto)] : []),
     // Only where the course has words of other languages to tailor by.
     ...(kit.kinLanguages.length > 0 ? [row("known", knownValue(profile, kit))] : []),
+    // Only where the course offers a language to pick up along the way.
+    ...(kit.sideLanguages.length > 0 ? [row("side", profile.side && kit.sideLanguages.includes(profile.side) ? languageName(profile.side) : t.side.none)] : []),
+    row("rude", profile.rude ? t.rude.on : t.rude.off),
+    row("chat", profile.chat ? t.chat.on : t.chat.off),
     row("rhythm", plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)),
     ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
     row("situations", profile.situations.length > 0 ? plural(t.situations.picked, profile.situations.length, kit.locale) : t.situations.all),

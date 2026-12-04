@@ -81,3 +81,21 @@ export function shownText(shown: ShownMeaning): string {
   if (shown.bridge === undefined) return shown.gloss;
   return shown.gloss === undefined ? shown.bridge : `${shown.bridge} · ${shown.gloss}`;
 }
+
+/**
+ * THE LANGUAGE A GLOSS IS SHOWN IN, which is not always the page's.
+ *
+ * It was the interface language and nothing else, so somebody who reads the
+ * site in Swiss German to practise it had no way to have a meaning in
+ * Russian: that interface has no glosses, and they were given German. The
+ * learner may now choose it (a row of the profile). What they chose wins
+ * where the course has glosses in it; otherwise the page's language where it
+ * has them; otherwise there is no gloss language and every meaning is the
+ * bridge form, as before.
+ *
+ * `available` is the course's (`glossLocales`): nothing here names a language.
+ */
+export function explainIn(chosen: string | null | undefined, page: string, available: readonly string[]): string | null {
+  if (chosen && available.includes(chosen)) return chosen;
+  return available.includes(page) ? page : null;
+}

@@ -122,7 +122,8 @@ test("a scope offers a test only when it can fill half a run", () => {
   // A scene whose questions are mostly read off German has too few fair ones
   // for a test (the standard, 2026-12-03): it is practised, not tested.
   const untestable = PRACTISABLE.scene.filter((id) => !testable(sittingPool({ kind: "scene", id })));
-  assert.deepEqual(untestable, ["school-parents", "at-the-door", "coffee-break"]);
+  // The 144 call is one of them: most of what the dispatcher says reads like German.
+  assert.deepEqual(untestable, ["school-parents", "emergency-call", "at-the-door", "coffee-break"]);
 });
 
 test("my situations: a sitting draws only from the chosen scenes, plus the words said in them", async () => {

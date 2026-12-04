@@ -32,6 +32,8 @@ import { partialField } from "./partial.ts";
 import { declined, isCode, outOfScope } from "./scope.ts";
 import { getDictionary } from "../../i18n/index.ts";
 import { withReply } from "./moves.ts";
+import { learnerNote, offerable, readLearner, suggestedSituation } from "./learner.ts";
+import { REASONS } from "../profile/reasons.ts";
 import { HEIDI_ID } from "./types.ts";
 import { RICH_ANSWERS_INSTRUCTION, REPLIES_INSTRUCTION } from "@bitbaum/chatkit";
 
@@ -333,6 +335,11 @@ export async function respondInThread(args: {
   /** The free model the reader picked; tried first, the rest behind it (`preferred`). */
   prefer?: unknown;
   /**
+   * A few lines of the learner's profile, sent only by a learner who switched
+   * that on (`learner.ts`). Untrusted; absent, the prompt is what it was.
+   */
+  learner?: unknown;
+  /**
    * Course lines (by their variety text) the turn may NOT be told the meaning
    * of. Only the understanding test sets it (`bench/understand.ts`): asked
    * about a line of the course, the chat would otherwise be handed the answer.
@@ -399,6 +406,11 @@ export async function respondInThread(args: {
    */
   const explainIn = EXPLANATION_LANGUAGE[args.locale];
   const known = groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", EXPLANATION_LANGUAGE[args.locale]);
+  const sceneIds = SCENES.map((scene) => scene.id);
+  const learner = readLearner(args.learner, { reasons: REASONS, scenes: sceneIds });
+  const aboutLearner = learner ? learnerNote(learner, bridge?.name ?? "") : "";
+  // The situations a suggestion may name: in the answer format itself, or no model fills the field.
+  const onOffer = learner ? offerable(learner, sceneIds) : [];
   const explainInVariety = VARIETY.tag.split("-")[0] === args.locale;
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
@@ -451,8 +463,9 @@ export async function respondInThread(args: {
       // (`translatePrompt`): a quarter of the tokens, so the free tier's
       // per-minute window holds two or three of them where it held one.
       systemPrompt: translating
-        ? [translatePrompt(VARIETY, explainIn), known, translating, extra].filter(Boolean).join("\n\n")
-        : [systemPrompt(VARIETY, explainIn), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+        ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
+        
+        : [systemPrompt(VARIETY, explainIn, onOffer), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
       ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
@@ -696,6 +709,13 @@ export async function respondInThread(args: {
   // from it: an answer that did programming work is replaced by the decline
   // sentence in the reader's language (`scope.ts`).
   if (outOfScope(answer)) return { status: "answered", answer: declined(getDictionary(args.locale).chat.outOfScope) };
+
+  // A situation is suggested only from the ids this turn offered (`learner.ts`): anything else is dropped.
+  {
+    const { situation: named, ...rest } = answer;
+    const situation = suggestedSituation(named, learner, sceneIds);
+    answer = situation ? { ...rest, situation } : rest;
+  }
 
   const latest = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
   answer = withoutEchoedGlosses(answer, latest);

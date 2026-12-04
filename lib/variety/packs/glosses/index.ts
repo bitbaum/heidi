@@ -35,3 +35,19 @@ export async function loadGlosses(course: CourseId, locale: string): Promise<Glo
   const load = LOADERS[course]?.[locale];
   return load ? (await load()).GLOSSES : null;
 }
+
+/**
+ * The languages a learner may pick up ALONG THE WAY (`lib/domain/meaning/
+ * side.ts`): shown as one extra line beside a meaning, on a word that already
+ * holds. A subset of the course's gloss languages, and a decision about the
+ * course, so it is written here: for Zurich German the other national
+ * languages that have a set. Romansh joins when it has one; any other
+ * language is added by naming its set here.
+ */
+const SIDE: Readonly<Record<CourseId, readonly string[]>> = {
+  "gsw-zh": ["fr", "it"],
+};
+
+export function sideLocales(course: CourseId): readonly string[] {
+  return (SIDE[course] ?? []).filter((locale) => hasGlosses(course, locale));
+}
