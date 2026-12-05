@@ -44,6 +44,8 @@ export type Words = {
   notConfigured: string;
   dailyLimit: string;
   cannotSeePicture: string;
+  /** A translation that came back in the wrong language twice (`translate-guard.ts`). */
+  untranslated?: string;
   stopped: string;
 };
 
@@ -101,7 +103,9 @@ export function createTurnRunner({
           ? w.unreachable
           : result.kind === "blind"
             ? w.cannotSeePicture
-            : w.failed;
+            : result.kind === "untranslated"
+              ? (w.untranslated ?? w.failed)
+              : w.failed;
 
   /** The transport's end, whatever it does: a result, never a throw, never a hang. */
   async function settle(

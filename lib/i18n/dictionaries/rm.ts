@@ -344,6 +344,7 @@ export const rm: Dictionary = {
     failed: "Heidi n'ha betg pudì respunder en quest mument. Emprova danovamain en in mument.",
     dailyLimit: "Ti has duvrà las dumondas gratuitas d'oz. Damaun èn ellas puspè qua; cun in pass has ti trais giadas dapli, e cun tia atgna clav na datti nagin limit per di.",
     getPass: "Prenda in pass",
+    untranslated: "Translaziun betg disponibla per il mument. Emprova anc ina giada.",
     cannotSeePicture:
       "Heidi na po betg leger maletgs en quest mument. Trametta il text, u collia in agen model che legia maletgs.",
     retry: "Danovamain",

@@ -99,7 +99,7 @@ describe("respondInThread: the reply language is the variety, whatever was typed
       await turn(q);
       const system = calls[0]!.system;
       assert.ok(system.includes("CHECKED FACTS"), q);
-      assert.ok(system.includes("no procedure by which a canton can leave"), q);
+      assert.ok(system.includes("NO procedure for a canton to secede"), q);
       assert.ok(!/veto/i.test(civicNote(q)), q);
     }
   });
