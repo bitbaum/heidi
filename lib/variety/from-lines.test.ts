@@ -42,9 +42,16 @@ test("a promoted word is in the vocabulary once, and was not a headword before",
   }
 });
 
-test("a promoted word is a bare pair: every further claim would need its own source", () => {
+test("a promoted word is a bare pair: every further claim would need its own source, so an article comes only with the source opened for it", () => {
   for (const entry of FROM_LINES) {
-    assert.deepEqual(Object.keys(entry).sort(), ["bridge", "group", "target"], entry.target);
+    const keys = Object.keys(entry).sort();
+    if (entry.article) {
+      // An article is a further claim: allowed only with the source opened for it (DHE-21).
+      assert.deepEqual(keys, ["article", "bridge", "group", "source", "target"], entry.target);
+      assert.ok(entry.source && /opened \d{4}-\d{2}-\d{2}/.test(entry.source), `${entry.target}: the article names the source opened for it`);
+    } else {
+      assert.deepEqual(keys, ["bridge", "group", "target"], entry.target);
+    }
     assert.notEqual(fold(entry.target), fold(entry.bridge), `${entry.target} is written as in the bridge language: nothing to learn`);
   }
 });
