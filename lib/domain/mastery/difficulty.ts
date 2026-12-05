@@ -98,12 +98,13 @@ export function tierOf(f: Features): Tier {
   return points >= MEDIUM_FROM ? "medium" : "easy";
 }
 
-const count = (text: string): number => text.split(/\s+/u).filter((w) => /\p{L}/u.test(w)).length;
+const count = (text: string | undefined): number => (text ?? "").split(/\s+/u).filter((w) => /\p{L}/u.test(w)).length;
 
 const fold = (text: string): string => text.normalize("NFC").trim().toLocaleLowerCase("de");
 
 /** Whether some wrong option is within two letters of the right one. */
-export function closeOptions(options: readonly string[], answer: number): boolean {
+export function closeOptions(options: readonly string[] | undefined, answer: number): boolean {
+  if (!options) return false;
   const right = options[answer];
   if (right === undefined) return false;
   return options.some((o, i) => i !== answer && distance(fold(o), fold(right)) <= 2);
@@ -148,7 +149,7 @@ export function featuresOf(item: PracticeItem, way: Way): Features {
     case "build":
       return { ...base, words: count(item.answer) };
     case "gaptext":
-      return { ...base, support: true, words: item.lines.reduce((n, l) => n + count(l.prompt), 0) };
+      return { ...base, support: true, words: (item.lines ?? []).reduce((n, l) => n + count(l.prompt), 0) };
     case "form":
       // The verb's own meaning is shown («gehen»), not the form asked for: no support.
       return {
@@ -171,9 +172,9 @@ export function featuresOf(item: PracticeItem, way: Way): Features {
     case "match":
       return { ...base, words: 1 };
     case "pair":
-      return { ...base, words: count(item.options[item.answer]), closeDistractors: closeOptions(item.options, item.answer) };
+      return { ...base, words: count(item.options?.[item.answer]), closeDistractors: closeOptions(item.options, item.answer) };
     case "spot":
-      return { ...base, support: true, words: item.words.length };
+      return { ...base, support: true, words: item.words?.length ?? 0 };
     case "verify":
       return { ...base, words: count(item.said) };
     case "meaning":
@@ -184,7 +185,7 @@ export function featuresOf(item: PracticeItem, way: Way): Features {
       return {
         ...base,
         support: item.optionsIn === "bridge" ? false : Boolean(item.german),
-        words: count(item.said ?? item.options[item.answer] ?? ""),
+        words: count(item.said ?? item.options?.[item.answer]),
         closeDistractors: item.optionsIn === "target" && closeOptions(item.options, item.answer),
       };
   }

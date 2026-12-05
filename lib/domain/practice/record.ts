@@ -57,6 +57,12 @@ import type { PracticeItem } from "./types.ts";
  *    and a re-sit is a real second answer, so «7 Mal gesehen» counts it. What
  *    they do not hear is a requeued question, for rule 2's reason: «richtig» a
  *    minute after being shown the answer is not a right answer.
+ *
+ * 6. THE MASTERY EVIDENCE hears what the stats hear, for the stats' reason
+ *    (DHE-21, `mastery/evidence.ts`): which day had a sitting and whether it
+ *    was clean, and the hardest level answered right. A test answered without
+ *    a hint is the strongest evidence of a level there is, and a re-sit on
+ *    the same day is still one sitting, so it cannot be counted twice.
  */
 
 export type Ledger = { history: History; model: LearnerModel; memory: Memory; stats?: Stats; evidence?: Evidence };

@@ -35,10 +35,10 @@ test("a skip is remembered as asked; the model learns nothing from it", () => {
   assert.equal(r.practised, true);
 });
 
-test("a test answer counts for the day and the answer's record, and touches nothing else", () => {
+test("a test answer counts for the day, the answer's record and the mastery evidence, and touches nothing else", () => {
   for (const outcome of ["right", "wrong", "skipped"] as const) {
     const recorded = recordAnswer(EMPTY, { item, outcome, first: true, kind: "measured" }, NOW);
-    assert.deepEqual(Object.keys(recorded).sort(), ["practised", "stats"]);
+    assert.deepEqual(Object.keys(recorded).sort(), ["evidence", "practised", "stats"]);
     assert.equal(recorded.practised, true);
   }
 });
