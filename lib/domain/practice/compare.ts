@@ -140,6 +140,27 @@ export function selfVerdict(typed: string, target: string, spelling: Spelling): 
 }
 
 /**
+ * THE COURSE'S VERDICT ON A TYPED LINE, for a question asked on Hard
+ * (`courseJudges`). G, 2026-12-05: "the difficult ones should actually be
+ * difficult." On Hard a near miss was set beside the answer and the learner
+ * marked it themselves (QA on 9f8de40: «Compare the marked words and decide
+ * for yourself», I had it / Not yet), so a wrong verb form could be waved
+ * through by the person who got it wrong.
+ *
+ * Right: the same words in the same order, where «the same» is the variety's
+ * own listed variants (`spellingKey`: the pack's respellings, diacritics,
+ * doubled letters, case) and punctuation. Anything else — a missing word, an
+ * extra one, another form («schlof» for «schlaft»), another order — is wrong,
+ * and the screen shows the course's line. `selfVerdict` is unchanged for the
+ * lower levels, where the learner still decides.
+ */
+export function typedVerdict(typed: string, target: string, spelling: Spelling): "right" | "wrong" {
+  const keys = (line: string) => (line.match(WORD) ?? []).map((w) => spellingKey(w, spelling)).join(" ");
+  const mine = keys(typed);
+  return mine !== "" && mine === keys(target) ? "right" : "wrong";
+}
+
+/**
  * The target line cut into pieces, each saying whether it is one of the words
  * the typed answer lacks or has in another form — so only what differs is
  * marked, and the rest of the line stays quiet.
