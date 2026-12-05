@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AccountPanel,
@@ -10,6 +11,8 @@ import {
 } from "@bitbaum/accountkit/auth/react";
 import type { SignInMethods } from "@bitbaum/accountkit/auth";
 import { authClient } from "@/lib/auth/client";
+import { announceCode } from "./announce-code";
+import { SignUpCode } from "./sign-up-code";
 
 /**
  * The fleet's account screens (@bitbaum/accountkit/auth/react) in Heidi's
@@ -76,10 +79,13 @@ export function HeidiSignUp(props: {
   signUpPath: string;
   signInPath: string;
 }) {
+  // The address a code was mailed to, once the link request says there is one.
+  const [codeFor, setCodeFor] = useState<string | null>(null);
+  const client = useMemo(() => announceCode(authClient, setCodeFor), []);
   return (
-    <div data-chrome="account">
+    <div data-chrome="account" className="flex flex-col gap-4">
       <SignUpForm
-        client={authClient}
+        client={client}
         classes={CLASSES}
         labels={props.labels}
         methods={props.methods}
@@ -91,6 +97,10 @@ export function HeidiSignUp(props: {
           </Link>
         }
       />
+      {/* After sending: the same code field as Sign in, under «we sent a link». */}
+      {codeFor && (
+        <SignUpCode client={authClient} email={codeFor} labels={props.labels} classes={CLASSES} next={props.next} signInPath={props.signInPath} />
+      )}
     </div>
   );
 }

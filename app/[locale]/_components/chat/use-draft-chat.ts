@@ -55,6 +55,7 @@ export function useDraftChat({ locale, dict }: { locale: Locale; dict: Dictionar
     t: dict.chat,
     byok: byok.config,
     me: LEARNER_ID,
+    expectReply: true,
   });
 
   const { messages, setMessages } = chat;
