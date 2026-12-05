@@ -83,3 +83,29 @@ test("the drill's own words exist in every interface language and are the langua
     assert.ok(getDictionary(locale).meaning.offer.trim() && getDictionary(locale).meaning.offerOff.trim(), `${locale} meaning offer`);
   }
 });
+
+test("the three ways of answering have one name each, the same on every screen, and none is the old «Antippen/Tippen»", () => {
+  for (const locale of LOCALES) {
+    const t = getDictionary(locale).practice;
+    assert.equal(t.conjugate.choose, t.habit.choose, locale);
+    assert.equal(t.conjugate.tap, t.habit.tap, locale);
+    assert.equal(t.conjugate.type, t.habit.type, locale);
+    assert.equal(t.answerHow.tap, t.habit.tap, locale);
+    assert.equal(t.answerHow.type, t.habit.type, locale);
+    assert.equal(new Set([t.habit.choose, t.habit.tap, t.habit.type]).size, 3, `${locale}: two ways share a name`);
+  }
+  assert.deepEqual(
+    ["choose", "tap", "type"].map((k) => getDictionary("de").practice.habit[k as "choose"]),
+    ["Wählen", "Zusammensetzen", "Schreiben"],
+  );
+  assert.deepEqual(
+    ["choose", "tap", "type"].map((k) => getDictionary("en").practice.habit[k as "choose"]),
+    ["Choose", "Build it", "Write"],
+  );
+});
+
+test("the chosen way is remembered: a stored habit reads back, anything else does not", async () => {
+  const { decodeHabit } = await import("./habit.ts");
+  for (const way of ["choose", "tap", "type"]) assert.equal(decodeHabit(JSON.stringify(way)), way);
+  for (const raw of ["", "tipp", "null", "3"]) assert.equal(decodeHabit(raw), null);
+});

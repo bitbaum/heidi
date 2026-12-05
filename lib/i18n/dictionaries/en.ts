@@ -811,6 +811,7 @@ export const en: Dictionary = {
       ownKey: "Your own API key",
       theme: "Light or dark appearance",
       bridgeLevel: "How good you said your German is",
+      germanBridge: "Whether you want Standard German shown beside your own language (your choice)",
       difficulty: "How hard you want practice to be (your choice)",
       habit: "Whether you prefer to choose, tap or type (your choice)",
       moveOn: "Whether the next question comes by itself after a right answer (your choice)",
@@ -2061,8 +2062,8 @@ export const en: Dictionary = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "Answer by",
-      tap: "Tap the words",
-      type: "Type",
+      tap: "Build it",
+      type: "Write",
     },
     inARow: {"one": "{n} in a row", "few": "{n} in a row", "many": "{n} in a row", "other": "{n} in a row"},
     buildCheck: "Check",
@@ -2179,7 +2180,7 @@ export const en: Dictionary = {
     modeTitle: "What do you want to practise?",
     modeMixed: "Mixed",
     modeMixedNote: "All of it, shuffled — the ordinary way.",
-    modeTap: "Tapping",
+    modeTap: "Choose only",
     modeTapNote: "Choosing only. No keyboard, one hand is enough.",
     modeWrite: "Writing",
     modeWriteNote: "Build sentences and translate.",
@@ -2236,7 +2237,7 @@ export const en: Dictionary = {
       past: "past",
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
-    conjugate: { modes: "Answer by", choose: "Choose", tap: "Tap", type: "Type", tapAsk: "Tap the pronoun, then the form", typeAsk: "Type the form", typeLabel: "Your answer" },
+    conjugate: { modes: "Answer by", choose: "Choose", tap: "Build it", type: "Write", tapAsk: "Tap the pronoun, then the form", typeAsk: "Type the form", typeLabel: "Your answer" },
     articleType: { ask: "Now write it with its article", label: "Article and word" },
     grammarLink: "The grammar behind this",
     wordLink: "This word in the vocabulary",
@@ -2259,9 +2260,9 @@ export const en: Dictionary = {
     habit: {
       label: "Answer by",
       choose: "Choose",
-      tap: "Tap",
-      type: "Type",
-      typeHint: "Writing it yourself sticks better. Tap and Type ask you for the word in its sentence.",
+      tap: "Build it",
+      type: "Write",
+      typeHint: "Writing it yourself sticks better. “Build it” and “Write” ask you for the word in its sentence.",
     },
     fresh: {
       difficultyTitle: "How hard?",

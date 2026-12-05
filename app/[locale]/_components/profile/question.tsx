@@ -18,7 +18,7 @@ import { SituationTiles, type SituationDomain } from "../situations/my-situation
 import { DifficultyControl } from "../session/difficulty";
 import { setWeekGoal } from "@/lib/browser/streak-store";
 import { syncSettingStore } from "../sync/sync-stores";
-import { bridgeLevelStore } from "../shared/use-meaning";
+import { setBridgeLevel } from "../shared/use-meaning";
 import { InterestTiles } from "./interest-tiles";
 import { WeekGoalChoice } from "./week-goal-choice";
 import { profileStore } from "./profile-store";
@@ -91,7 +91,7 @@ export function ProfileQuestion({
                 type="button"
                 aria-pressed={profile.bridge === level}
                 onClick={() => {
-                  bridgeLevelStore.write(level);
+                  setBridgeLevel(level);
                   onAnswered?.();
                 }}
                 className={TILE}

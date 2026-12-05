@@ -32,6 +32,20 @@ import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 export const bridgeLevelStore = createCourseStore("bridge", decodeBridgeLevel);
 
 /**
+ * Whether Standard German is shown beside the reader's own language, on a page
+ * that has glosses. Off until the reader turns it on (DHE-21: the drill showed
+ * «Fahrrad · велосипед» to a reader who never asked for German).
+ */
+export const germanBridgeStore = createCourseStore("germanBridge", (raw: string) => {
+  try {
+    const value: unknown = JSON.parse(raw);
+    return typeof value === "boolean" ? value : null;
+  } catch {
+    return null;
+  }
+});
+
+/**
  * The sets fetched so far, by language. More than one may be in use at once:
  * the language meanings are shown in, and a side language (`use-side.ts`).
  */
@@ -101,9 +115,23 @@ export function useBridgeLevel(): {
   set: (level: BridgeLevel) => void;
 } {
   const stored = useBrowserStore(bridgeLevelStore);
+  const german = useBrowserStore(germanBridgeStore);
   const language = useExplainLanguage();
-  const set = useCallback((level: BridgeLevel) => bridgeLevelStore.write(level), []);
-  return { level: effectiveBridgeLevel(stored, language), answered: stored !== null, offered: language !== null, set };
+  const set = useCallback((level: BridgeLevel) => setBridgeLevel(level), []);
+  // On a page with glosses only the explicit switch puts German beside the reader's language; a stored level
+  // (once written as «some» by choosing a gloss language) says nothing about it.
+  return {
+    level: language === null ? effectiveBridgeLevel(stored, null) : german === true ? (stored === "good" ? "good" : "some") : "none",
+    answered: stored !== null || german !== null,
+    offered: language !== null,
+    set,
+  };
+}
+
+/** The answer to «how good is your German», and with it whether Standard German is shown beside the reader's own language. */
+export function setBridgeLevel(level: BridgeLevel): void {
+  bridgeLevelStore.write(level);
+  germanBridgeStore.write(level !== "none");
 }
 
 /** How to show a bridge form to this learner, plus the language a gloss is in. */

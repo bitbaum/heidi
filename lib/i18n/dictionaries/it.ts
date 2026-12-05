@@ -812,6 +812,7 @@ export const it: Dictionary = {
       ownKey: "La tua chiave API",
       theme: "Aspetto chiaro o scuro",
       bridgeLevel: "Quanto è buono il tuo tedesco (secondo te)",
+      germanBridge: "Se il tedesco standard compare accanto alla tua lingua (la tua scelta)",
       difficulty: "La difficoltà che hai scelto per gli esercizi",
       habit: "Se preferisci scegliere, toccare le parole o scrivere (la tua scelta)",
       moveOn: "Se la domanda successiva arriva da sola dopo una risposta giusta (la tua scelta)",
@@ -2066,8 +2067,8 @@ export const it: Dictionary = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "Rispondi",
-      tap: "Tocca le parole",
-      type: "Scrivere",
+      tap: "Componi",
+      type: "Scrivi",
     },
     inARow: {"one": "{n} di fila", "few": "{n} di fila", "many": "{n} di fila", "other": "{n} di fila"},
     buildCheck: "Verificare",
@@ -2182,7 +2183,7 @@ export const it: Dictionary = {
     modeTitle: "Che cosa vuoi esercitare?",
     modeMixed: "Misto",
     modeMixedNote: "Un po’ di tutto, mescolato — la via normale.",
-    modeTap: "Toccare",
+    modeTap: "Solo scegliere",
     modeTapNote: "Solo scegliere. Niente tastiera, basta una mano.",
     modeWrite: "Scrivere",
     modeWriteNote: "Costruire frasi e tradurre.",
@@ -2239,7 +2240,7 @@ export const it: Dictionary = {
       past: "passato",
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
-    conjugate: { modes: "Rispondi con", choose: "Scegli", tap: "Tocca", type: "Scrivi", tapAsk: "Tocca il pronome, poi la forma", typeAsk: "Scrivi la forma", typeLabel: "La tua risposta" },
+    conjugate: { modes: "Rispondi con", choose: "Scegli", tap: "Componi", type: "Scrivi", tapAsk: "Tocca il pronome, poi la forma", typeAsk: "Scrivi la forma", typeLabel: "La tua risposta" },
     articleType: { ask: "Ora scrivilo con l’articolo", label: "Articolo e parola" },
     grammarLink: "La grammatica dietro a questo",
     wordLink: "Questa parola nel vocabolario",
@@ -2261,10 +2262,10 @@ export const it: Dictionary = {
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     habit: {
       label: "Rispondi",
-      choose: "Scegliere",
-      tap: "Toccare",
-      type: "Scrivere",
-      typeHint: "Quello che scrivi da te resta meglio. Toccare e Scrivere ti chiedono la parola nella sua frase.",
+      choose: "Scegli",
+      tap: "Componi",
+      type: "Scrivi",
+      typeHint: "Quello che scrivi da te resta meglio. «Componi» e «Scrivi» ti chiedono la parola nella sua frase.",
     },
     fresh: {
       difficultyTitle: "Quanto difficile?",

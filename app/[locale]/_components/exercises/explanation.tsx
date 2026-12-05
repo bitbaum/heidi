@@ -14,7 +14,6 @@ import { useExerciseWords } from "./words";
 import { Meaning } from "../shared/meaning";
 import { useMeaning } from "../shared/use-meaning";
 import { shownText } from "@/lib/domain/meaning/meaning";
-import { SideLine } from "../shared/side-line";
 
 /**
  * What a learner sees after answering: why, where it lives, and what next.
@@ -176,8 +175,7 @@ export function Explanation({
               {fill(vocabularyT.mistakenForLabel, { assumed: e.word.mistakenFor })}
             </p>
           )}
-          {/* One more language along the way, on a word that already holds (`SideLine`). */}
-          <SideLine itemId={item.id} bridge={e.word.bridge} template={vocabularyT.sideLine} missed={missed} className="mt-1 text-sm text-fg-muted" />
+          {/* No side language on a drill screen: Zurich German and the reader's own, nothing else (DHE-21). */}
           {/* Said once: with a lesson above it is under the lesson's sentence. */}
           {e.word.forms && e.word.forms.length > 0 && (
             <p lang={DISPLAY.tag} className="mt-1 text-sm text-fg-secondary">

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { FormItem } from "@/lib/domain/practice/types";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
+import { habitStore } from "@/lib/browser/practice-stores";
 import { acceptsForm, tapTiles } from "@/lib/domain/practice/conjugate";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -39,7 +40,12 @@ export function FormView(props: ExerciseViewProps) {
 
 function Conjugation({ item, reveal, onAnswer, onRecall }: ExerciseViewProps & { item: FormItem }) {
   const { t } = useExerciseWords();
-  const [way, setWay] = useState<AnswerMode>("choose");
+  // The learner's remembered way (`habitStore`, the same one the practice switch writes).
+  const [way, setWayState] = useState<AnswerMode>(() => habitStore.read() ?? "choose");
+  const setWay = (next: AnswerMode) => {
+    setWayState(next);
+    habitStore.write(next);
+  };
 
   return (
     <>

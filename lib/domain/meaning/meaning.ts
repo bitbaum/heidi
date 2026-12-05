@@ -118,3 +118,20 @@ export function effectiveBridgeLevel(stored: BridgeLevel | null | undefined, lan
   if (stored) return stored;
   return language === null ? DEFAULT_BRIDGE_LEVEL : "none";
 }
+
+/**
+ * THE ONE LANGUAGE OF A DRILL: the profile's, else the page's.
+ *
+ * A learner who said they read their meanings in Russian and opened
+ * `/en/practice/session` got English buttons and Russian glosses: two
+ * languages around the Zurich German, for no reason they chose. The drill
+ * follows the profile: when the profile's language is one the course has
+ * glosses in (`available`) and is not the page's, the drill is shown on that
+ * language's route, so the buttons, the help and the meanings come from ONE
+ * dictionary. Nothing is translated on the fly: the route IS the language.
+ * Null when the page already is it, or the profile names none the course can
+ * serve.
+ */
+export function drillRedirect(page: string, chosen: string | null | undefined, available: readonly string[]): string | null {
+  return chosen && chosen !== page && available.includes(chosen) ? chosen : null;
+}

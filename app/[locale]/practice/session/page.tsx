@@ -8,6 +8,7 @@ import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, parseGoal, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
 import { parseOrder } from "@/lib/domain/practice/order";
+import { DrillLanguage } from "../../_components/practice/drill-language";
 import { PracticeSession } from "../../_components/practice/practice-session";
 import { MeaningGate } from "../../_components/shared/meaning";
 import { TestSession } from "../../_components/practice/test-session";
@@ -104,6 +105,8 @@ export default async function PracticeSessionPage({
         }}
         className=""
       />
+      {/* What writing is for, said once here instead of above every question. */}
+      <p className="mb-0 mt-5 max-w-measure text-sm leading-relaxed text-fg-muted">{t.habit.typeHint}</p>
     </SessionSettings>
   );
 
@@ -133,7 +136,7 @@ export default async function PracticeSessionPage({
   const key = `${sittingKey({ scope, mode, goal, order })}|${flow}`;
   const kit = situationKit(locale);
 
-  return <MeaningGate t={dict.meaning}>{flow === "test" ? (
+  return <DrillLanguage locale={locale}><MeaningGate t={dict.meaning}>{flow === "test" ? (
     <TestSession
       key={key}
       items={items}
@@ -168,7 +171,7 @@ export default async function PracticeSessionPage({
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
       kit={kit}
     />
-  )}</MeaningGate>;
+  )}</MeaningGate></DrillLanguage>;
 }
 
 /** "Im Spital", "Im Spital · Karten", "Alles gemischt · Test" — the sitting in a few words. */

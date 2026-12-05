@@ -820,6 +820,7 @@ export const ru: Dictionary = {
       ownKey: "Твой собственный API-ключ",
       theme: "Светлое или тёмное оформление",
       bridgeLevel: "Насколько хорошо ты знаешь немецкий (с твоих слов)",
+      germanBridge: "Показывать ли стандартный немецкий рядом с твоим языком (твой выбор)",
       difficulty: "Выбранная тобой трудность упражнений",
       habit: "Выбирать, нажимать на слова или печатать ответы (твой выбор)",
       moveOn: "Переходить ли к следующему вопросу самому после верного ответа (твой выбор)",
@@ -2074,8 +2075,8 @@ export const ru: Dictionary = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "Отвечать",
-      tap: "Нажимать слова",
-      type: "Печатать",
+      tap: "Собрать",
+      type: "Написать",
     },
     inARow: {"one": "{n} подряд", "few": "{n} подряд", "many": "{n} подряд", "other": "{n} подряд"},
     buildCheck: "Проверить",
@@ -2191,7 +2192,7 @@ export const ru: Dictionary = {
     modeTitle: "Что тренировать?",
     modeMixed: "Вперемешку",
     modeMixedNote: "Всего понемногу — обычный путь.",
-    modeTap: "Нажимать",
+    modeTap: "Только выбирать",
     modeTapNote: "Только выбирать. Без клавиатуры, хватит одной руки.",
     modeWrite: "Писать",
     modeWriteNote: "Собирать фразы и переводить.",
@@ -2248,7 +2249,7 @@ export const ru: Dictionary = {
       past: "прошедшее",
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
-    conjugate: { modes: "Ответить", choose: "Выбрать", tap: "Нажать", type: "Написать", tapAsk: "Нажми на местоимение, потом на форму", typeAsk: "Напиши форму", typeLabel: "Твой ответ" },
+    conjugate: { modes: "Ответить", choose: "Выбрать", tap: "Собрать", type: "Написать", tapAsk: "Нажми на местоимение, потом на форму", typeAsk: "Напиши форму", typeLabel: "Твой ответ" },
     articleType: { ask: "Теперь напиши с артиклем", label: "Артикль и слово" },
     grammarLink: "Грамматика за этим",
     wordLink: "Это слово в словаре",
@@ -2270,10 +2271,10 @@ export const ru: Dictionary = {
     /** The sitting's plan, the difficulty control and the end of a round (`session.ts`, `difficulty.ts`). */
     habit: {
       label: "Отвечать",
-      choose: "Выбирать",
-      tap: "Нажимать",
-      type: "Печатать",
-      typeHint: "Написанное самостоятельно запоминается лучше. В режимах «Нажимать» и «Печатать» ты собираешь слово в его предложении.",
+      choose: "Выбрать",
+      tap: "Собрать",
+      type: "Написать",
+      typeHint: "Написанное самостоятельно запоминается лучше. «Собрать» и «Написать» спрашивают слово в его предложении.",
     },
     fresh: {
       difficultyTitle: "Насколько трудно?",

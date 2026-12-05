@@ -39,7 +39,24 @@ import type { PracticeItem } from "./types.ts";
  * off its German is not asked on its own (`askedAlone`).
  */
 export function sittingPool(scope: Scope, items: readonly PracticeItem[] = ASKED_ITEMS): PracticeItem[] {
-  return poolOf(scope, items).filter(askedAlone);
+  return poolOf(scope, items).filter(askedAlone).filter(notAClaim);
+}
+
+/**
+ * NO «STIMMT DAS?» IN A SITTING, A TEST OR A GAME (owner, 2026-12-05, «Am
+ * Sunntig wird nöd gwäsche.» = «Am Sonntag wird gewaschen.»: "this question is
+ * useless"). Audited: every false claim differs from its line in ONE word
+ * (291 of them; 179 turn on a function word — nöd, törf, dört, scho — and the
+ * rest on a day, a number or a person), and a true one exists only where no
+ * false one could be made, so "true" was the answer whenever the cognates
+ * agreed. Each heard line is practised by producing it instead: the fill-the-
+ * gap, write and build kinds ask the same line and show it whole with its
+ * grammar point afterwards (`true-false-audit.test.ts` holds that for every
+ * line). The claim stays in the bank as the line's ledger item, and a
+ * situation run still follows the line, which it asks another way.
+ */
+export function notAClaim(item: PracticeItem): boolean {
+  return item.kind !== "verify";
 }
 
 function poolOf(scope: Scope, items: readonly PracticeItem[]): PracticeItem[] {

@@ -1541,7 +1541,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       example: { target: "Es hät vill Lüüt.", bridge: "Es hat viele Leute." },
       source: "idiotikon",
     },
-    { target: "Velo", bridge: "Fahrrad", group: "helvetisms" },
+    { target: "Velo", bridge: "Fahrrad", group: "helvetisms", article: "s", bridgeArticle: "das", source: "wiktionary-de" },
     { target: "Znüni", bridge: "zweites Frühstück", group: "everyday" },
     { target: "Zvieri", bridge: "Zwischenmahlzeit am Nachmittag", group: "everyday", article: "s", bridgeArticle: "die", source: "idiotikon" },
     { target: "Güetzi", bridge: "Keks", group: "everyday", article: "s", bridgeArticle: "der", source: "idiotikon" },

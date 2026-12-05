@@ -875,6 +875,7 @@ export const de = {
       ownKey: "Dein eigener API-Schlüssel",
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
+      germanBridge: "Ob Standarddeutsch neben deiner Sprache gezeigt wird (deine Wahl)",
       difficulty: "Wie schwer du üben willst (deine Wahl)",
       habit: "Ob du lieber wählst, antippst oder tippst (deine Wahl)",
       moveOn: "Ob die nächste Frage nach einer richtigen Antwort von selbst kommt (deine Wahl)",
@@ -2199,8 +2200,8 @@ export const de = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "So antworten",
-      tap: "Wörter antippen",
-      type: "Tippen",
+      tap: "Zusammensetzen",
+      type: "Schreiben",
     },
     inARow: {"one": "{n} in Folge", "few": "{n} in Folge", "many": "{n} in Folge", "other": "{n} in Folge"},
     buildCheck: "Prüfen",
@@ -2330,7 +2331,7 @@ export const de = {
     modeTitle: "Was üben?",
     modeMixed: "Gemischt",
     modeMixedNote: "Alles durcheinander — der normale Weg.",
-    modeTap: "Antippen",
+    modeTap: "Nur wählen",
     modeTapNote: "Nur auswählen. Keine Tastatur, eine Hand reicht.",
     modeWrite: "Schreiben",
     modeWriteNote: "Sätze bauen und übersetzen.",
@@ -2412,7 +2413,7 @@ export const de = {
       past: "Vergangenheit",
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
-    conjugate: { modes: "Antworten durch", choose: "Wählen", tap: "Tippen", type: "Schreiben", tapAsk: "Tippe das Pronomen, dann die Form", typeAsk: "Schreib die Form", typeLabel: "Deine Antwort" },
+    conjugate: { modes: "Antworten durch", choose: "Wählen", tap: "Zusammensetzen", type: "Schreiben", tapAsk: "Tippe das Pronomen, dann die Form", typeAsk: "Schreib die Form", typeLabel: "Deine Antwort" },
     articleType: { ask: "Schreib es jetzt mit Artikel", label: "Artikel und Wort" },
     grammarLink: "Dazu in der Grammatik",
     wordLink: "Dazu im Wortschatz",
@@ -2435,9 +2436,9 @@ export const de = {
     habit: {
       label: "Antworten",
       choose: "Wählen",
-      tap: "Antippen",
-      type: "Tippen",
-      typeHint: "Selbst schreiben bleibt besser hängen. Antippen und Tippen fragen dich das Wort in seinem Satz.",
+      tap: "Zusammensetzen",
+      type: "Schreiben",
+      typeHint: "Selbst schreiben bleibt besser hängen. «Zusammensetzen» und «Schreiben» fragen dich das Wort in seinem Satz.",
     },
     fresh: {
       difficultyTitle: "Wie schwer?",

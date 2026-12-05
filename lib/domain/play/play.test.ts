@@ -179,7 +179,8 @@ describe("the questions", () => {
 
   test("what a test view reports maps back to the option index", () => {
     const words = { yes: "Stimmt", no: "Stimmt nicht" };
-    const verify = playablePool(EVERYTHING).find((i) => i.kind === "verify")!;
+    // «Stimmt das?» is no longer asked in a game (`notAClaim`); the view still maps its two buttons, for the ledger items a run asks.
+    const verify = PACK_ITEMS.find((i): i is Extract<typeof i, { kind: "verify" }> => i.kind === "verify")! as never;
     assert.equal(chosenIndex(verify, "Stimmt", words), 0);
     assert.equal(chosenIndex(verify, "Stimmt nicht", words), 1);
     assert.equal(chosenIndex(verify, "?", words), -1);
