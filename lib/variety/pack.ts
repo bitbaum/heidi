@@ -1169,6 +1169,12 @@ export type VarietyPack = {
    * the pack's.
    */
   toneExample?: { wrong: string; right: string };
+  /**
+   * Short lines in the taught variety the CHAT prompt quotes, so no engine file
+   * has to write the language itself: how Heidi says she is unsure, a
+   * conversational follow-up question, and what a suggested reply looks like.
+   */
+  chatExamples?: { unsure: string; question: string; replies: readonly string[] };
   rules: readonly VarietyRule[];
   /**
    * Bridge words that never occur in the target: «ist», «nicht», «Übung» in

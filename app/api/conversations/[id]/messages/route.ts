@@ -63,8 +63,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Could not read that request." }, { status: 400 });
   }
 
-  const { text, byok, images, locale: asked, intent, prefer, learner, retry } = (body ?? {}) as {
+  const { text, byok, images, locale: asked, intent, prefer, learner, level, retry } = (body ?? {}) as {
     retry?: unknown;
+    level?: unknown;
     learner?: unknown;
     intent?: unknown;
     prefer?: unknown;
@@ -155,6 +156,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       intent,
       prefer,
       learner,
+      // The learner's level, so every reply is pitched at it (`level.ts`).
+      level,
       signal: request.signal,
     });
 

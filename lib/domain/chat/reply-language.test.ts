@@ -1,11 +1,11 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { readLanguage, replyLanguage } from "./reply-language.ts";
+import { learnerLanguage, readLanguage, replyLanguage } from "./reply-language.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { LOCALES, type Locale } from "../../i18n/locales.ts";
 
-const pick = (messages: string[], locale: Locale) => replyLanguage({ learnerMessages: messages, locale });
+const pick = (messages: string[], locale: Locale) => learnerLanguage({ learnerMessages: messages, locale });
 const code = (messages: string[], locale: Locale) => pick(messages, locale).code;
 
 describe("the language of the latest message wins", () => {
@@ -136,25 +136,54 @@ describe("readLanguage", () => {
   });
 });
 
-describe("the prompt names exactly one explanation language", () => {
-  const names = ["English", "German", "French", "Italian", "Russian", "Spanish", "Zurich German (Züridütsch)"];
-  for (const [text, locale, expected] of [
-    ["What does Znüni mean?", "de", "English"],
-    ["Was bedeutet Znüni? Kannst du es erklären?", "en", "German"],
-    ["Cosa significa questa parola? Puoi aiutarmi?", "fr", "Italian"],
-    ["Wie frage ich höflich nach der Rechnung?", "en", "German"],
-    ["Und wie sage ich das höflicher?", "en", "German"],
-  ] as const) {
-    test(`${expected} for «${text}» on /${locale}`, () => {
+describe("Heidi's reply language is ALWAYS the taught variety (product decision 2026-12-05)", () => {
+  const typed = [
+    "What does Znüni mean?",
+    "Was bedeutet Znüni? Kannst du es erklären?",
+    "Comment dit-on merci en dialecte, s'il te plaît ?",
+    "Cosa significa questa parola? Puoi aiutarmi?",
+    "Что значит Знюни?",
+    "¿Qué significa esto? Puedo pedir ayuda, gracias",
+    "What does «Chönd er bitte d Unterlage dürelese» bedeuten, bitte?",
+    "Znüni",
+    "ok",
+    "👍",
+    "Müller",
+    "Chunnsch au no verbi?",
+  ];
+  test("whatever was typed, on every interface language, with any history", () => {
+    const tag = VARIETY.tag.split("-")[0];
+    for (const text of typed) {
+      for (const locale of LOCALES) {
+        void locale;
+        const language = replyLanguage();
+        assert.equal(language.code, tag, text);
+        assert.ok(language.name.includes(VARIETY.name), language.name);
+      }
+    }
+  });
+  test("the system prompt for a chat turn names the variety for every field and none of the typed languages", () => {
+    const prompt = systemPrompt(VARIETY, replyLanguage().name);
+    assert.ok(prompt.includes(`ALWAYS answer in ${VARIETY.name}`));
+    assert.ok(prompt.includes(`in ${replyLanguage().name}: the meaning or your answer`));
+    for (const other of ["in English", "in French", "in Italian", "in Russian", "in Spanish", "Write every explanation"]) {
+      assert.ok(!prompt.includes(other), `the chat prompt names ${other}`);
+    }
+    assert.ok(!prompt.includes('"english": "what it means'), "no learner-language gloss is asked for");
+  });
+  test("the translate path names the learner's own language", () => {
+    for (const [text, locale, expected] of [
+      ["What does Znüni mean?", "de", "English"],
+      ["Was bedeutet Znüni? Kannst du es erklären?", "en", "German"],
+      ["Cosa significa questa parola? Puoi aiutarmi?", "fr", "Italian"],
+    ] as const) {
       const language = pick([text], locale);
       assert.equal(language.name, expected);
-      for (const prompt of [systemPrompt(VARIETY, language.name), translatePrompt(VARIETY, language.name)]) {
-        // The chosen language is named; no other site language is told to the model as the reader's.
-        assert.ok(prompt.includes(`in ${expected}`));
-        for (const other of names.filter((n) => n !== expected && n !== "English" && n !== "German")) {
-          assert.ok(!prompt.includes(`in ${other}`), `prompt tells the reader's language is also ${other}`);
-        }
-      }
-    });
-  }
+      assert.ok(translatePrompt(VARIETY, language.name).includes(`in ${expected}`));
+    }
+  });
+  test("the level block is short and per level", () => {
+    for (const level of ["beginner", "middle", "advanced"] as const) assert.ok(systemPrompt(VARIETY, replyLanguage().name, [], level).includes(`LEVEL ${level}`));
+    assert.ok(systemPrompt(VARIETY, replyLanguage().name).includes("LEVEL beginner"), "unset is the beginner");
+  });
 });

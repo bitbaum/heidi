@@ -1,16 +1,20 @@
 /**
- * Which language Heidi explains in, decided before any model is asked.
+ * Two different questions, kept apart on purpose.
  *
- * It used to be the interface language only, so an English question on /de
- * came back in German. The rule now: the taught variety stays as it is, and
- * everything else is written in the language of the learner's LATEST message.
- * When that message cannot say (ok, a name, a number, an emoji, one word that
- * is itself the thing asked about, a line of the variety they want decoded),
- * the earlier learner turns do, then the interface language.
+ * `replyLanguage`: what Heidi WRITES in. Always the taught variety, whatever
+ * the learner typed, whatever the interface language, whatever the history
+ * (product decision 2026-12-05: you talk to her in any language and she
+ * answers in the variety, in a way that helps you learn; answering in the
+ * learner's language is what #466 and #469 did, and was wrong). No model call.
+ *
+ * `learnerLanguage`: which language is the learner's OWN. Used only for what
+ * they ask for by name: Translate, the meaning check, a refusal or a hint.
+ * The latest message says it; when it cannot (ok, a name, a number, an emoji,
+ * one word, a line of the variety), the earlier learner turns do, then the
+ * interface language.
  *
  * Deterministic on purpose: stopword and script counts, no model call and no
- * dependency. A wrong guess is cheap (the learner writes again and the next
- * message wins); a model call per turn is not.
+ * dependency. A wrong guess is cheap (the next message wins).
  */
 import { EXPLANATION_LANGUAGE, LOCALES, type Locale } from "../../i18n/locales.ts";
 import { STOP, GERMAN_ASKING } from "../../config/reply-language-words.ts";
@@ -115,12 +119,17 @@ function requested(text: string, locale: Locale): string | null {
   return r.code;
 }
 
+/** What Heidi writes in: the taught variety, from the pack's own tag and names. */
+export function replyLanguage(): ReplyLanguage {
+  return { code: VARIETY_CODE, name: `${VARIETY.name} (${VARIETY.endonym})`, why: "locale" };
+}
+
 /**
- * The explanation language for a turn. `learnerMessages` is every message the
- * learner wrote, oldest first, the latest last. Heidi's own turns are never
- * passed: what she wrote says nothing about what the learner reads.
+ * The learner's own language, for the on-demand paths. `learnerMessages` is
+ * every message the learner wrote, oldest first, the latest last. Heidi's own
+ * turns are never passed: what she wrote says nothing about what the learner reads.
  */
-export function replyLanguage(args: { learnerMessages: readonly string[]; locale: Locale }): ReplyLanguage {
+export function learnerLanguage(args: { learnerMessages: readonly string[]; locale: Locale }): ReplyLanguage {
   const { learnerMessages, locale } = args;
   const latest = learnerMessages[learnerMessages.length - 1] ?? "";
   const now = requested(latest, locale);

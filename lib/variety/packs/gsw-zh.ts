@@ -437,6 +437,12 @@ export const ZURICH_GERMAN: VarietyPack = {
     right: "Sorry, ich chum es bitzeli spööter — bis glii!",
   },
 
+  chatExamples: {
+    unsure: "Das weiss i nöd sicher.",
+    question: "Und du, was machsch du gern?",
+    replies: ["Ja, gärn.", "Chasch das nomal säge?", "Merci vilmal!"],
+  },
+
   correspondences: [
     { bridge: "Kind", target: "Chind", rule: "k → ch", cue: "Listen for a scrape at the front where German has a hard k." },
     { bridge: "ist", target: "isch", rule: "st → sch", cue: "Listen for sch where German ends in st." },

@@ -95,7 +95,7 @@ test("the prompt says what Heidi is for, and forbids the unkept promise", () => 
   assert.match(prompt, /what you can do instead — say it in Zurich German, explain a message/);
   assert.match(prompt, /NO PARTIAL COMPLIANCE/);
   assert.match(prompt, /none of it is produced/);
-  assert.match(prompt, /harmless factual aside[^.]*: it may get ONE short sentence, never more/);
+  assert.match(prompt, /civic or factual question[^.]*: answer it accurately in two or three short/);
   assert.match(prompt, /never contains program code or a code block/);
   // The decline is written in the reader's language, whichever that is.
   assert.match(systemPrompt(ZURICH_GERMAN, "French"), /one friendly sentence, in\s+French/);

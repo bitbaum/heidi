@@ -15,6 +15,8 @@
  *     person least able to spot it.
  */
 
+import { withoutMeta } from "./meta.ts";
+import { polishProse } from "../../variety/repair.ts";
 import { check, checkAgainst } from "../../variety/check.ts";
 import { bridgeRules, canWriteBridge } from "../../variety/bridge.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
@@ -284,19 +286,20 @@ export function parseAnswer(
   const verdict = dialect ? check(dialect, pack) : null;
   // …except on the variety's own site, where `text` IS the variety. See
   // `checkExplanation`.
-  const explained = opts.explainInVariety && text ? checkExplanation(text, pack) : null;
+  const proseText = opts.explainInVariety && text ? polishProse(text, pack) : text;
+  const explained = opts.explainInVariety && text ? checkExplanation(proseText, pack) : null;
 
   // On the variety's own site the reader's voice IS the variety, so a reply
   // the model wrote for them faces the same gate as the explanation. One that
   // fails is dropped, not marked: a button is something they would send, and
   // a learner cannot tell a flagged button from a good one.
   const replies = opts.explainInVariety
-    ? split.replies.filter((r) => checkExplanation(r, pack).ok)
+    ? [...new Set(split.replies.map((r) => polishProse(r, pack)))].filter((r) => checkExplanation(r, pack).ok)
     : split.replies;
 
-  return {
+  return withoutMeta({
     mode,
-    text: explanation ?? (text || dialect),
+    text: explanation ?? (proseText || dialect),
     ...(dialect ? { dialect } : {}),
     ...(verdict
       ? {
@@ -320,5 +323,5 @@ export function parseAnswer(
     ...(str(data.note) ? { note: str(data.note) } : {}),
     ...(replies.length ? { replies } : {}),
     model,
-  };
+  });
 }

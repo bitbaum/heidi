@@ -96,3 +96,39 @@ function swap(line: string, findings: readonly { form: string; suggest?: string;
   }
   return out;
 }
+
+const QUOTED = /(«[^»]*»|„[^“”]*[“”]|“[^”]*”|"[^"]*"|‹[^›]*›)/;
+
+/**
+ * Prose Heidi wrote IN the variety (her chat reply), in the house forms: the
+ * same house-form swaps as `polishLine`, applied to each
+ * stretch OUTSIDE quotation marks, because a quoted form is the subject of the
+ * sentence, not Heidi's own spelling. Without it «wenn» or «hesch» in an
+ * ordinary reply was refused, and a refusal costs a second model call.
+ */
+export function polishProse(text: string, pack: VarietyPack): string {
+  return text
+    .split(QUOTED)
+    .map((part, i) => {
+      // House forms only here: a form the gate refuses is `repairProse`'s, after the gate has spoken.
+      return i % 2 === 1 || !check(part, pack).ok ? part : polishLine(part, pack);
+    })
+    .join("");
+}
+
+/**
+ * The refused forms of prose in the variety, put right where the pack names the
+ * one-word form, outside quotation marks: the same repair a dialect line gets
+ * (`repairLine`) before a second model call is spent. Kept only when every
+ * stretch comes out clean, exactly like `repairLine`.
+ */
+export function repairProse(text: string, pack: VarietyPack): { line: string; repaired: boolean } {
+  let repaired = false;
+  const parts = text.split(QUOTED).map((part, i) => {
+    if (i % 2 === 1) return part;
+    const fixed = repairLine(part, pack);
+    if (fixed.repaired) repaired = true;
+    return fixed.line;
+  });
+  return { line: parts.join(""), repaired };
+}

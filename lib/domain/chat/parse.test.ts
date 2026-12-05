@@ -82,8 +82,8 @@ test("an unknown mode degrades to answer rather than reaching the UI", () => {
 });
 
 test("an unknown tone is dropped rather than shown", () => {
-  assert.equal(parse({ text: "x", tone: "ecstatic" }).tone, undefined);
-  assert.equal(parse({ text: "x", tone: "warm" }).tone, "warm");
+  assert.equal(parse({ mode: "understand", text: "x", tone: "ecstatic" }).tone, undefined);
+  assert.equal(parse({ mode: "understand", text: "x", tone: "warm" }).tone, "warm");
 });
 
 test("an answer with nothing to show is a failure, not an empty card", () => {
