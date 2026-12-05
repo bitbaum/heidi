@@ -11,6 +11,7 @@ import {
   meaningOf,
   meaningText,
   shownBridgeLevel,
+  shownLine,
   shownMeaning,
   type BridgeLevel,
   type Glossary,
@@ -137,6 +138,8 @@ export function useMeaning(): {
   show: (bridge: string) => ShownMeaning;
   /** The same rule as one string, for a meaning that is set inside a sentence. */
   text: (bridge: string) => string;
+  /** For a line that can go without a meaning (`shownLine`): the gloss, or null rather than Standard German. */
+  line: (bridge: string) => ShownMeaning | null;
   locale: string;
 } {
   const page = useLocale();
@@ -149,5 +152,6 @@ export function useMeaning(): {
   const glossary = useGlossary(wanted ? locale : null);
   const show = useCallback((bridge: string) => shownMeaning(meaningOf(bridge, glossary), level), [glossary, level]);
   const text = useCallback((bridge: string) => meaningText(meaningOf(bridge, glossary), level), [glossary, level]);
-  return { show, text, locale };
+  const line = useCallback((bridge: string) => shownLine(meaningOf(bridge, glossary), level, language), [glossary, level, language]);
+  return { show, text, line, locale };
 }

@@ -2475,6 +2475,7 @@ export const de = {
       sameAsHeidi: "Genau so steht es bei Heidi.",
       spellingOnly: "Nur anders geschrieben — das zählt. Züridütsch hat keine feste Rechtschreibung.",
       youDecide: "Vergleich die markierten Wörter und entscheide selbst, ob es zählt.",
+      hardMiss: "Auf «Schwer» zählt nur die genaue Form, also zählt das noch nicht. Die richtige steht oben.",
     },
     whyTitle: "Warum die Übungen so gebaut sind",
     whyLead:

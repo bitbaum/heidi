@@ -2302,6 +2302,7 @@ export const fr: Dictionary = {
       sameAsHeidi: "Exactement comme chez Heidi.",
       spellingOnly: "Seulement écrit autrement — ça compte. Le zurichois n’a pas d’orthographe fixe.",
       youDecide: "Compare les mots marqués et décide toi-même si ça compte.",
+      hardMiss: "En «Difficile», seule la forme exacte compte : celle-ci ne compte donc pas encore. La bonne est au-dessus.",
     },
     whyTitle: "Pourquoi les exercices sont faits ainsi",
     whyLead:

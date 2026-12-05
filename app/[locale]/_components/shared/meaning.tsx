@@ -1,6 +1,6 @@
 "use client";
 
-import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
+import { BRIDGE_LEVELS, bridgeOnScreen } from "@/lib/domain/meaning/meaning";
 import type { Dictionary } from "@/lib/i18n";
 import { useStorageReady } from "@/lib/browser/store";
 import { useBridgeLevel, useMeaning } from "./use-meaning";
@@ -17,13 +17,21 @@ import { useBridgeLevel, useMeaning } from "./use-meaning";
 export function Meaning({
   text,
   bridge = text,
+  optional = false,
 }: {
   text: string;
   /** How the bridge form is drawn where it is shown, when it is more than the text (a search highlight). */
   bridge?: React.ReactNode;
+  /**
+   * A line that can go without a meaning (an example, a verb form): where the
+   * reader's language has no gloss for it, nothing rather than Standard German
+   * (`shownLine`).
+   */
+  optional?: boolean;
 }) {
-  const { show, locale } = useMeaning();
-  const shown = show(text);
+  const { show, line, locale } = useMeaning();
+  const shown = optional ? line(text) : show(text);
+  if (shown === null) return null;
   if (shown.gloss === undefined) return bridge;
   return (
     <>
@@ -36,6 +44,17 @@ export function Meaning({
       <span lang={locale}>{shown.gloss}</span>
     </>
   );
+}
+
+/**
+ * Something written in Standard German for Standard German readers (the false
+ * friend «Not: Fussbodenbelag»): drawn only where German is on the screen
+ * (`bridgeOnScreen`). On a page with glosses that is off until the reader
+ * turns it on, also on the server, so it never flashes up first.
+ */
+export function ForBridgeReaders({ children }: { children: React.ReactNode }) {
+  const { level, offered } = useBridgeLevel();
+  return bridgeOnScreen(level, offered ? "glossed" : null) ? <>{children}</> : null;
 }
 
 /**

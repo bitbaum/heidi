@@ -55,6 +55,11 @@ export const FROM_LINES: readonly VocabularyEntry[] = [
   f("chalt", "kalt"),
   f("chrank", "krank"),
   na("Dokter", "Arzt", "de", "Idiotikon Bd. 12, Sp. 1285 «Tokter» (digital.idiotikon.ch/p/lem/230705): «Tokter bzw. D- … — m., Pl. unver.» (opened 2026-12-05)"),
+  // No article, on purpose (QA on 9f8de40 asked for «d Charte»). The pack's own
+  // lines say «e Charte», but an article here needs a cited entry for this
+  // word, and the two opened on 2026-12-05 are other words: en.wiktionary
+  // «Charte», Alemannic German, is a wool-carding comb (Uri); de.wiktionary
+  // «Charte» is the pre-1901 spelling of «Karte».
   n("Charte", "Karte"),
   n("Uuswiis", "Ausweis"),
   n("Kindsgi", "Kindergarten"),

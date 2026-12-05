@@ -307,7 +307,7 @@ export function Verdict({
               «{whole.target}»
             </p>
             <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-relaxed text-fg-secondary">
-              <Meaning text={whole.bridge} />
+              <Meaning text={whole.bridge} optional />
             </p>
           </div>
         )}

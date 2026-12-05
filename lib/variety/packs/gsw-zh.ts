@@ -878,7 +878,9 @@ export const ZURICH_GERMAN: VarietyPack = {
       group: "helvetisms",
       mistakenFor: "eine scharfe Schote",
       example: { target: "Ich nime no en rote Peperoni.", bridge: "Ich nehme noch eine rote Paprika." },
-      source: "idiotikon",
+      article: "de",
+      source:
+        "idiotikon; article: this pack's own line «Ich nime no en rote Peperoni.» («en» is the masculine indefinite; f would be «e»), and de.wiktionary «Peperoni» gives Genus f or m, sense [2] Schweiz «Gemüsepaprika» (opened 2026-12-05)",
     },
     {
       target: "Finke",
@@ -946,7 +948,9 @@ export const ZURICH_GERMAN: VarietyPack = {
       bridge: "Bahnsteig",
       group: "helvetisms",
       example: { target: "Mir träffed eus uf em Perron.", bridge: "Wir treffen uns auf dem Bahnsteig." },
-      source: "idiotikon",
+      article: "de",
+      source:
+        "idiotikon; article: de.wiktionary «Perron», Genus m, and en.wiktionary «Perron», German, m, «dated outside Austria and Switzerland» (both opened 2026-12-05); this pack's «uf em Perron» agrees (not f)",
     },
     {
       target: "Glace",
@@ -962,7 +966,9 @@ export const ZURICH_GERMAN: VarietyPack = {
       bridge: "Friseur",
       group: "helvetisms",
       example: { target: "Ich ha morn en Termin bim Coiffeur.", bridge: "Ich habe morgen einen Termin beim Friseur." },
-      source: "idiotikon",
+      article: "de",
+      source:
+        "idiotikon; article: de.wiktionary «Coiffeur», Genus m, «schweizerisch» (opened 2026-12-05), and en.wiktionary «Coiffeur», German, m, labelled Swiss (opened 2026-12-05); this pack's «bim Coiffeur» agrees (not f)",
     },
     { target: "Güsel", bridge: "Abfall", group: "helvetisms", article: "de", source: "en.wiktionary «Güsel», section Alemannic German, headword gender m (opened 2026-12-05), labelled Zürich" },
     {
@@ -977,7 +983,9 @@ export const ZURICH_GERMAN: VarietyPack = {
       bridge: "Taschentuch",
       group: "helvetisms",
       example: { target: "Häsch mer es Nastuech?", bridge: "Hast du mir ein Taschentuch?" },
-      source: "idiotikon",
+      article: "s",
+      source:
+        "idiotikon; article: Idiotikon «Nastuech», Bd. 12, Sp. 307 (digital.idiotikon.ch/p/lem/223451, full text opened 2026-12-05): «Der Nazi hed 's N.», «ins N.», «mittelst des N-es» — neuter; this pack's «Häsch mer es Nastuech?» agrees",
     },
     {
       target: "parkiere",
@@ -1387,7 +1395,14 @@ export const ZURICH_GERMAN: VarietyPack = {
      * guessed. From the pack's own line «Wo isch min Strähl?» — Wo ist mein
      * Kamm?
      */
-    { target: "Strähl", bridge: "Kamm", group: "everyday" },
+    {
+      target: "Strähl",
+      bridge: "Kamm",
+      group: "everyday",
+      article: "de",
+      source:
+        "article: Idiotikon «Strǟl» (the comb), Bd. 11, Sp. 2215 (digital.idiotikon.ch/p/lem/194251, full text opened 2026-12-05): «wie zwen sträl ineinanderen gesteckt» (1561, Z), «zwen» being the masculine of «two»; this pack's «Wo isch min Strähl?» agrees («min» m; n «mis», f «mini»)",
+    },
     /**
      * Three nouns, one per gender, and every string here already appears in
      * this file's own grammar examples — `De Maa, wo dört staht`,

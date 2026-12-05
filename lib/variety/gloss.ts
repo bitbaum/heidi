@@ -38,9 +38,16 @@ export type GlossSet = {
   phrases: Glossary;
   /** A meaning text of a hand-written question → gloss. */
   authored: Glossary;
+  /**
+   * Bridge form of a vocabulary entry's example sentence → gloss. Without it
+   * the example under an answer and on a word page fell back to Standard
+   * German on `/en` (QA on 9f8de40: «S Tram fahrt hüt nöd.» Das Tram fährt
+   * heute nicht.), a third language beside the reader's own.
+   */
+  examples: Glossary;
 };
 
 /** Everything a set glosses, as the one lookup the display rule reads. */
 export function glossaryOf(set: GlossSet): Glossary {
-  return { ...set.authored, ...set.phrases, ...set.vocabulary };
+  return { ...set.examples, ...set.authored, ...set.phrases, ...set.vocabulary };
 }

@@ -10,7 +10,8 @@ import { PROMPT_TEXT, Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
 import { fill } from "@/lib/i18n/fill";
-import { compareWords, markDiffering, selfVerdict } from "@/lib/domain/practice/compare";
+import { compareWords, markDiffering, selfVerdict, typedVerdict } from "@/lib/domain/practice/compare";
+import { courseJudges } from "@/lib/domain/mastery/difficulty";
 import { Meaning } from "../shared/meaning";
 import { tilesFor } from "@/lib/domain/practice/tiles";
 import { AnswerHow, HowToggle, type SentenceHow } from "./answer-how";
@@ -37,6 +38,12 @@ import { TileAnswer } from "./tiles";
  * missing or typed as a different form are named (`compare.ts`), respellings
  * never. The comparison is easy and
  * it is theirs; a machine placed between them would add only false authority.
+ *
+ * EXCEPT ON HARD (`courseJudges`). G: "the difficult ones should actually be
+ * difficult." A Hard question that the learner marks themselves is as hard as
+ * their mercy, so there the course judges (`typedVerdict`): the exact line or
+ * a listed spelling variant passes, a near miss is a miss, comes back in the
+ * sitting, and the course's line stands above with what differs marked.
  */
 export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
   const { t } = useExerciseWords();
@@ -95,7 +102,7 @@ export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
 
 /**
  * The sentence typed into a field, then set beside the course's — and marked
- * by the learner, never by the machine (§6).
+ * by the learner (§6), except on Hard, where the course judges.
  */
 function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswer: ExerciseViewProps["onAnswer"]; onShown: () => void }) {
   const { t } = useExerciseWords();
@@ -104,6 +111,9 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
   const [wrote, setWrote] = useState("");
   const fieldId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
+  // On Hard the course judges, not the learner (`courseJudges`).
+  const hard = courseJudges(translate, "type");
+  const judged = typedVerdict(wrote, translate.answer, DISPLAY.spelling);
 
   /**
    * FOCUS ON ARRIVAL, and it is not a flourish.
@@ -125,6 +135,13 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
       if (ignoreKey(event)) return;
       const digit = Number.parseInt(event.key, 10);
       if (!shown) return;
+      if (hard) {
+        if (event.key === "Enter" || digit === 1) {
+          event.preventDefault();
+          onAnswer(judged, wrote, "type");
+        }
+        return;
+      }
       if (event.key === "Enter" || digit === 1) {
         event.preventDefault();
         onAnswer("right", wrote, "type");
@@ -193,7 +210,11 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
               same; only spelled differently, which counts; or — a word is
               missing or different — theirs to decide, with the words marked. */}
           <p className="mt-3 max-w-measure text-base font-medium leading-relaxed text-fg-primary">
-            {verdict === "same" ? f.sameAsHeidi : verdict === "spelling" ? f.spellingOnly : verdict === "differs" ? f.youDecide : t.spellingNote}
+            {hard
+              ? judged === "right"
+                ? verdict === "same" ? f.sameAsHeidi : f.spellingOnly
+                : f.hardMiss
+              : verdict === "same" ? f.sameAsHeidi : verdict === "spelling" ? f.spellingOnly : verdict === "differs" ? f.youDecide : t.spellingNote}
           </p>
 
           {/* Words of the pack's line that were not in the answer AT ALL —
@@ -236,12 +257,20 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
           <Trace item={item} />
           <Explanation item={item} mine={wrote.trim() || undefined} />
           <Actions>
-            <button type="button" onClick={() => onAnswer("right", wrote, "type")} className={PRIMARY}>
-              {t.knew}
-            </button>
-            <button type="button" onClick={() => onAnswer("wrong", wrote, "type")} className={SECONDARY}>
-              {t.missed}
-            </button>
+            {hard ? (
+              <button type="button" onClick={() => onAnswer(judged, wrote, "type")} className={PRIMARY} data-course-judged={judged}>
+                {t.next}
+              </button>
+            ) : (
+              <>
+                <button type="button" onClick={() => onAnswer("right", wrote, "type")} className={PRIMARY}>
+                  {t.knew}
+                </button>
+                <button type="button" onClick={() => onAnswer("wrong", wrote, "type")} className={SECONDARY}>
+                  {t.missed}
+                </button>
+              </>
+            )}
           </Actions>
         </div>
       ) : (
