@@ -120,6 +120,25 @@ export function effectiveBridgeLevel(stored: BridgeLevel | null | undefined, lan
 }
 
 /**
+ * The level a screen shows, from both stored answers and the page's gloss
+ * language. Where the page has no glosses (`language` null) the stored level
+ * rules, as before. On a page WITH glosses only the explicit «Show Standard
+ * German» switch (`german`) puts German beside the reader's language: a stored
+ * level was once written as «some» by choosing a gloss language and says
+ * nothing about it. Every surface that prints Standard German asks this:
+ * drills, the word list and the chat's gloss cards.
+ */
+export function shownBridgeLevel(
+  stored: BridgeLevel | null | undefined,
+  german: boolean | null | undefined,
+  language: string | null,
+): BridgeLevel {
+  if (language === null) return effectiveBridgeLevel(stored, null);
+  if (german !== true) return "none";
+  return stored === "good" ? "good" : "some";
+}
+
+/**
  * THE ONE LANGUAGE OF A DRILL: the profile's, else the page's.
  *
  * A learner who said they read their meanings in Russian and opened
