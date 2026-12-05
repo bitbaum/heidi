@@ -11,7 +11,7 @@ import {
 } from "@bitbaum/accountkit/auth/react";
 import type { SignInMethods } from "@bitbaum/accountkit/auth";
 import { authClient } from "@/lib/auth/client";
-import { announceCode } from "./announce-code";
+import { signUpClient } from "./sign-up-client";
 import { SignUpCode } from "./sign-up-code";
 
 /**
@@ -81,7 +81,7 @@ export function HeidiSignUp(props: {
 }) {
   // The address a code was mailed to, once the link request says there is one.
   const [codeFor, setCodeFor] = useState<string | null>(null);
-  const client = useMemo(() => announceCode(authClient, setCodeFor), []);
+  const client = useMemo(() => signUpClient(authClient, setCodeFor), []);
   return (
     <div data-chrome="account" className="flex flex-col gap-4">
       <SignUpForm

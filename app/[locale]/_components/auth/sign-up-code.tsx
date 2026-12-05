@@ -13,10 +13,17 @@ import { authErrorText, DEFAULT_AUTH_LABELS, type AuthClasses, type AuthLabels }
  * This puts the field `SignInForm` shows (same id, same labels, same
  * `signIn.emailOtp` call, so the same server-side limits) under that notice.
  * It is a stop-gap for the package's own gap: when accountkit's `SignUpForm`
- * shows the field itself, this file and `announce-code.ts` go.
+ * shows the field itself, this file and `sign-up-client.ts` go.
  */
 
-import type { CodeClient } from "./announce-code";
+type Result = { data?: unknown; error?: { status?: number; code?: string; message?: string } | null };
+
+/** The slice of the auth client the field needs; the real one satisfies it. */
+export type CodeClient = {
+  signIn: {
+    emailOtp?: (args: { email: string; otp: string }) => Promise<Result>;
+  };
+};
 
 export function SignUpCode({
   client,

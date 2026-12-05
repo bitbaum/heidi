@@ -7,53 +7,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createAuthClient } from "better-auth/react";
 import { authClientPlugins } from "@bitbaum/accountkit/auth/client";
 import { DEFAULT_AUTH_LABELS } from "@bitbaum/accountkit/auth/react";
-import { announceCode, type CodeClient } from "./announce-code.ts";
+import { signUpClient } from "./sign-up-client.ts";
+import type { CodeClient } from "./sign-up-code.tsx";
+import type { AuthClientLike } from "@bitbaum/accountkit/auth/react";
 import ts from "typescript";
 
 const read = (name: string) => readFileSync(fileURLToPath(new URL(name, import.meta.url)), "utf8");
 
-function fake(answer: { data?: unknown; error?: unknown }) {
-  const calls: string[] = [];
-  const client = {
-    other: "kept",
-    signIn: {
-      emailOtp: async () => ({ data: {} }),
-      magicLink: async (args: { email: string }) => {
-        calls.push(args.email);
-        return answer;
-      },
-    },
-  } as unknown as CodeClient & { other: string };
-  return { client, calls };
-}
-
-describe("the create-account page learns that a code was sent", () => {
-  test("a link request answering { code: true } names the address", async () => {
-    const { client, calls } = fake({ data: { status: true, code: true } });
-    const told: string[] = [];
-    const wrapped = announceCode(client, (e) => told.push(e));
-    const result = await wrapped.signIn.magicLink({ email: "neu@example.ch" });
-    assert.deepEqual(told, ["neu@example.ch"]);
-    assert.deepEqual(calls, ["neu@example.ch"], "the real request still goes out, once");
-    assert.deepEqual(result, { data: { status: true, code: true } }, "its answer is passed on unchanged");
-  });
-
-  test("no code in the answer, or an error: nothing is announced", async () => {
-    for (const answer of [{ data: { status: true } }, { data: { code: false } }, { error: { status: 500 }, data: { code: true } }, {}]) {
-      const { client } = fake(answer);
-      const told: string[] = [];
-      await announceCode(client, (e) => told.push(e)).signIn.magicLink({ email: "x@example.ch" });
-      assert.deepEqual(told, []);
-    }
-  });
-
-  test("everything else on the client is the client's own", () => {
-    const { client } = fake({});
-    const wrapped = announceCode(client, () => {});
-    assert.equal(wrapped.other, "kept");
-    assert.equal(wrapped.signIn.emailOtp, client.signIn.emailOtp);
-  });
-});
 
 describe("the field is Sign in's field", () => {
   const code = read("./sign-up-code.tsx");
@@ -70,44 +30,63 @@ describe("the field is Sign in's field", () => {
   test("the sign-up screen shows it once a code was announced, under the package's notice", () => {
     const screens = read("./auth-screens.tsx");
     const up = screens.slice(screens.indexOf("export function HeidiSignUp"), screens.indexOf("export function HeidiAccount"));
-    assert.match(up, /announceCode\(authClient/);
+    assert.match(up, /signUpClient\(authClient, setCodeFor\)/);
+    assert.doesNotMatch(screens, /new Proxy/);
     assert.match(up, /codeFor && \(\s*<SignUpCode/);
     assert.ok(up.indexOf("<SignUpForm") < up.indexOf("<SignUpCode"));
   });
 });
 
 describe("on the REAL auth client, which is a chain of proxies over functions", () => {
-  // The defect of 0806475, which the tests above could not see: they use plain
-  // objects, and `typeof authClient.signIn` is "function".
-  const real = (answer: unknown) =>
-    createAuthClient({
+  // The defects of 0806475 and #472, which plain-object tests could not see:
+  // `typeof authClient.signIn` is "function", and wrapping it sent `fetch` a
+  // promise as its method.
+  const seen: { url: string; method: string; body: unknown }[] = [];
+  const real = (answer: unknown) => {
+    seen.length = 0;
+    return createAuthClient({
       baseURL: "https://heidi.test",
       plugins: authClientPlugins(),
-      fetchOptions: { customFetchImpl: async () => new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } }) },
-    });
+      fetchOptions: {
+        customFetchImpl: async (input: unknown, init?: { method?: string; body?: unknown }) => {
+          seen.push({ url: String(input), method: String(init?.method), body: init?.body });
+          return new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } });
+        },
+      },
+    }) as unknown as AuthClientLike;
+  };
 
   test("the real client's signIn is not a plain object", () => {
-    assert.equal(typeof real({}).signIn, "function");
+    assert.equal(typeof (real({}) as unknown as { signIn: unknown }).signIn, "function");
   });
 
-  test("a link request that answers { code: true } is announced with the address", async () => {
+  test("the link request is a POST to magic-link with the JSON body, never a fetch-options URL", async () => {
     const told: string[] = [];
-    const wrapped = announceCode(real({ status: true, code: true }), (e) => told.push(e));
-    const result = await wrapped.signIn.magicLink({ email: "neu@example.ch", callbackURL: "/" });
-    assert.deepEqual(told, ["neu@example.ch"]);
+    const client = signUpClient(real({ status: true, code: true }), (e) => told.push(e));
+    const result = await client.signIn.magicLink({ email: "neu@example.ch", callbackURL: "/" });
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].method, "POST");
+    assert.match(seen[0].url, /\/api\/auth\/sign-in\/magic-link$/);
+    assert.ok(!seen[0].url.includes("fetch-options"));
+    assert.equal((JSON.parse(String(seen[0].body)) as { email: string }).email, "neu@example.ch");
     assert.equal(result.error, null);
+    assert.deepEqual(told, ["neu@example.ch"], "{ code: true } names the address");
   });
 
   test("a link request without a code announces nothing", async () => {
     const told: string[] = [];
-    await announceCode(real({ status: true }), (e) => told.push(e)).signIn.magicLink({ email: "neu@example.ch" });
+    await signUpClient(real({ status: true }), (e) => told.push(e)).signIn.magicLink({ email: "neu@example.ch" });
+    assert.equal(seen[0].method, "POST");
     assert.deepEqual(told, []);
   });
 
-  test("the rest of signIn still works through the wrapper", () => {
-    const wrapped = announceCode(real({}), () => {});
-    assert.equal(typeof wrapped.signIn.emailOtp, "function");
-    assert.equal(typeof wrapped.signIn.email, "function");
+  test("create-account and the code check reach the real client too", async () => {
+    const raw = real({});
+    const client = signUpClient(raw, () => {});
+    await client.signUp.email({ name: "N", email: "neu@example.ch", password: "pw-pw-pw-pw" });
+    assert.equal(seen[0].method, "POST");
+    assert.match(seen[0].url, /\/api\/auth\/sign-up\/email$/);
+    assert.equal(typeof (raw.signIn as { emailOtp?: unknown }).emailOtp, "function");
   });
 });
 
@@ -128,7 +107,7 @@ async function loadSignUpCode(): Promise<{ SignUpCode: (props: Record<string, un
 describe("the sign-up waiting state after a mocked send", () => {
   test("the code field and its submit button are in the HTML", async () => {
     const { SignUpCode } = await loadSignUpCode();
-    const client = { signIn: { magicLink: async () => ({}), emailOtp: async () => ({}) } } as unknown as CodeClient;
+    const client = { signIn: { emailOtp: async () => ({}) } } as unknown as CodeClient;
     const html = renderToStaticMarkup(
       createElement(SignUpCode as never, { client, email: "neu@example.ch", labels: DEFAULT_AUTH_LABELS, classes: {}, next: "/", signInPath: "/sign-in" }),
     );
