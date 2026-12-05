@@ -78,6 +78,19 @@ async function redirects() {
       destination: "/:locale/method",
       permanent: true,
     },
+    // A menu heading's word typed as a URL (`GROUP_LANDING` in routes.ts):
+    // the headings are not pages, so their URL lands on the group's centre
+    // rather than a 404. Temporary: an index page may take the URL one day.
+    {
+      source: "/:locale(de|gsw|fr|it|rm|en|ru)/learn",
+      destination: "/:locale/situations",
+      permanent: false,
+    },
+    {
+      source: "/:locale(de|gsw|fr|it|rm|en|ru)/practise",
+      destination: "/:locale/practice",
+      permanent: false,
+    },
   ];
 }
 
