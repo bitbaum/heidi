@@ -12,7 +12,9 @@ import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import type { Locale } from "../../i18n/locales.ts";
-import { replyLanguage, siteLocaleOf } from "./reply-language.ts";
+import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.ts";
+import { civicNote } from "./civic.ts";
+import { readLevel } from "./level.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
@@ -77,7 +79,7 @@ export const REPLIES_PROMPT = [
   REPLIES_INSTRUCTION,
   "Here the block comes AFTER the closing brace of the JSON object — the one thing allowed outside it.",
   'Never restate a move already offered in "next" (shorter, warmer, write a reply…) as a reply.',
-  "The replies are written in the same language as your explanations, whatever language the message you explain is in.",
+  `The replies are short ${VARIETY.name} the person could say back (2-6 words, at their level${VARIETY.chatExamples ? `, like: ${VARIETY.chatExamples.replies.map((r) => `"${r}"`).join(", ")}` : ""}). Never in the language they typed in, never in the written standard.`,
 ].join("\n");
 
 /** A brought key's link: its owner chose the model, so it keeps the long per-link wait. */
@@ -359,6 +361,11 @@ export async function respondInThread(args: {
    */
   learner?: unknown;
   /**
+   * The learner's level (`level.ts`): beginner, middle or advanced. Untrusted;
+   * absent or unknown is the beginner. Group threads send none.
+   */
+  level?: unknown;
+  /**
    * Course lines (by their variety text) the turn may NOT be told the meaning
    * of. Only the understanding test sets it (`bench/understand.ts`): asked
    * about a line of the course, the chat would otherwise be handed the answer.
@@ -425,15 +432,28 @@ export async function respondInThread(args: {
    */
   // ONE place decides the language of everything that is not the variety: the
   // learner's latest message, else their earlier ones, else the interface.
-  const language = replyLanguage({ learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID).map((m) => m.body), locale: args.locale });
-  const explainIn = language.name;
-  const known = groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", explainIn);
+  // Heidi's own writing is always the taught variety (`reply-language.ts`); the
+  // learner's language is read only for what they ask for by name: Translate,
+  // the meaning check, a refusal.
+  const language = replyLanguage();
+  const learnerLang = learnerLanguage({ learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID).map((m) => m.body), locale: args.locale });
+  const level = readLevel(args.level);
+  const onDemand = intent === "translate";
+  /** What this turn's free text is written in: the learner's language on Translate, else the variety. */
+  const explainIn = onDemand ? learnerLang.name : language.name;
+  const writtenIn = onDemand ? learnerLang.code : language.code;
+  const known = [
+    groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", explainIn),
+    onDemand ? "" : civicNote(latestBody),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const sceneIds = SCENES.map((scene) => scene.id);
   const learner = readLearner(args.learner, { reasons: REASONS, scenes: sceneIds });
   const aboutLearner = learner ? learnerNote(learner, bridge?.name ?? "") : "";
   // The situations a suggestion may name: in the answer format itself, or no model fills the field.
   const onOffer = learner ? offerable(learner, sceneIds) : [];
-  const explainInVariety = VARIETY.tag.split("-")[0] === language.code;
+  const explainInVariety = VARIETY.tag.split("-")[0] === writtenIn;
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
    * the FIRST link, whoever served — so a screenshot read by a vision model
@@ -492,7 +512,7 @@ export async function respondInThread(args: {
       systemPrompt: translating
         ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
         
-        : [systemPrompt(VARIETY, explainIn, onOffer), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+        : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
       ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
@@ -632,8 +652,8 @@ export async function respondInThread(args: {
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
   const parse = (raw: string, model: string) => {
-    const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), language.code);
-    const stamped: Answer = { ...read, sentIn: chosen, explainedIn: language.code, ...(translating ? { intent: "translate" as const } : {}) };
+    const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), writtenIn);
+    const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(translating ? { intent: "translate" as const } : {}) };
     if (!elsewhere) return stamped;
     // Carried into another language: the whole text is the answer, and there
     // is no dialect line to gate. A model that put it in the dialect field
@@ -764,7 +784,7 @@ export async function respondInThread(args: {
   // Held to its scope by code, after the gate and before anything is offered
   // from it: an answer that did programming work is replaced by the decline
   // sentence in the reader's language (`scope.ts`).
-  if (outOfScope(answer)) return { status: "answered", answer: declined(getDictionary(siteLocaleOf(language, args.locale)).chat.outOfScope) };
+  if (outOfScope(answer)) return { status: "answered", answer: declined(getDictionary(siteLocaleOf(learnerLang, args.locale)).chat.outOfScope) };
 
   // A situation is suggested only from the ids this turn offered (`learner.ts`): anything else is dropped.
   {

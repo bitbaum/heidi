@@ -1,3 +1,4 @@
+import { withoutMeta } from "./meta.ts";
 import type { Answer, Gloss, Mode, Suggestion, Tone } from "./types.ts";
 import { MODES, TONES } from "./types.ts";
 import { decodeMoves } from "./moves.ts";
@@ -64,6 +65,11 @@ function suggestion(value: unknown): Suggestion | null {
 }
 
 export function decodeAnswer(value: unknown): Answer | null {
+  const decoded = decodeStored(value);
+  return decoded ? withoutMeta(decoded) : null;
+}
+
+function decodeStored(value: unknown): Answer | null {
   if (!value || typeof value !== "object") return null;
   const a = value as Record<string, unknown>;
 

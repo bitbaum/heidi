@@ -96,3 +96,23 @@ function swap(line: string, findings: readonly { form: string; suggest?: string;
   }
   return out;
 }
+
+const QUOTED = /(«[^»]*»|„[^“”]*[“”]|“[^”]*”|"[^"]*"|‹[^›]*›)/;
+
+/**
+ * Prose Heidi wrote IN the variety (her chat reply), in the house forms: the
+ * same word-for-word swaps as `polishLine` and `repairLine`, applied to each
+ * stretch OUTSIDE quotation marks, because a quoted form is the subject of the
+ * sentence, not Heidi's own spelling. Without it «wenn» or «hesch» in an
+ * ordinary reply was refused, and a refusal costs a second model call.
+ */
+export function polishProse(text: string, pack: VarietyPack): string {
+  return text
+    .split(QUOTED)
+    .map((part, i) => {
+      if (i % 2 === 1) return part;
+      const fixed = repairLine(part, pack);
+      return polishLine(fixed.line, pack);
+    })
+    .join("");
+}

@@ -6,6 +6,8 @@ import { readIntent, type Intent } from "@/lib/domain/chat/intent";
 import { focusStore } from "@/lib/browser/focus-store";
 import { profileStore } from "../profile/profile-store";
 import { bridgeLevelStore } from "../shared/use-meaning";
+import { difficultyStore } from "@/lib/browser/practice-stores";
+import { levelOfDifficulty } from "@/lib/domain/chat/level";
 
 /**
  * Translate or talk, and which free model answers — the two choices the chat
@@ -68,6 +70,15 @@ export function learnerPayload(): { learner?: { reasons: string[]; situations: s
   const record = profileStore.read();
   if (record?.chat !== true) return {};
   return { learner: { reasons: record.reasons ?? [], situations: focusStore.read()?.scenes ?? [], bridge: bridgeLevelStore.read() } };
+}
+
+/**
+ * The learner's level for Heidi's sentences, from the practice «how hard»
+ * setting. It is a style setting, not profile data, so it goes with every
+ * message whether or not «Im Chat» is on. Nothing set yet: beginner.
+ */
+export function levelPayload(): { level: string } {
+  return { level: levelOfDifficulty(difficultyStore.read()) };
 }
 
 /**

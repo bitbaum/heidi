@@ -14,12 +14,12 @@ const add = (name, parts) => {
   rows.push({ turn: name, chars: text.length, tokens: tok(text) });
 };
 const note = "KNOWN FROM HEIDI'S CHECKED MATERIAL — 2 lines".padEnd(300, "x");
-add("answer (question, replies on)", [systemPrompt(VARIETY, "English"), REPLIES_PROMPT]);
-add("answer, group (no replies)", [systemPrompt(VARIETY, "English")]);
-add("answer + known-line note", [systemPrompt(VARIETY, "English"), note, REPLIES_PROMPT]);
-add("answer, visuals asked", [systemPrompt(VARIETY, "English"), RICH_ANSWERS_INSTRUCTION, REPLIES_PROMPT]);
+add("answer (question, replies on)", [systemPrompt(VARIETY, `${VARIETY.name} (${VARIETY.endonym})`), REPLIES_PROMPT]);
+add("answer, group (no replies)", [systemPrompt(VARIETY, `${VARIETY.name} (${VARIETY.endonym})`)]);
+add("answer + known-line note", [systemPrompt(VARIETY, `${VARIETY.name} (${VARIETY.endonym})`), note, REPLIES_PROMPT]);
+add("answer, visuals asked", [systemPrompt(VARIETY, `${VARIETY.name} (${VARIETY.endonym})`), RICH_ANSWERS_INSTRUCTION, REPLIES_PROMPT]);
 add("translate (pasted email)", [translatePrompt(VARIETY, "English"), note]);
-add("answer with translated texts in history", [systemPrompt(VARIETY, "English"), TEXTS_IN_HISTORY, REPLIES_PROMPT]);
+add("answer with translated texts in history", [systemPrompt(VARIETY, `${VARIETY.name} (${VARIETY.endonym})`), TEXTS_IN_HISTORY, REPLIES_PROMPT]);
 // History: a 30-message session (15 exchanges, Heidi's answers ~900 chars + a sendable line).
 const messages = Array.from({ length: 30 }, (_, i) => ({
   id: `m${i}`,
