@@ -23,7 +23,12 @@ export type PanelView = {
   complete: string | null;
   rows: { id: "words" | "sentences" | "clean" | "accuracy" | "hardest"; text: string }[];
   topics: { id: string; title: string; state: string; holds: boolean }[];
-  weak: { words: string[]; more: string | null; kinds: string | null } | null;
+  /**
+   * `words` are the first `WEAK_SHOWN`, `all` every one: «and n more» is a
+   * button that shows `all` in place and `less` folds them back (walk on
+   * 9f8de40, 2026-12-05: it was plain text and the 16 were out of reach).
+   */
+  weak: { words: string[]; all: string[]; more: string | null; less: string; kinds: string | null } | null;
 };
 
 /** How many weak words the panel names before it says «and n more». */
@@ -51,14 +56,17 @@ export function panelOf(m: Mastery, t: PanelText, topicTitle: (id: string) => st
     return title ? [{ id, title, state: t.states[state], holds: state === "holds" }] : [];
   });
 
-  const words = m.weak.words.slice(0, WEAK_SHOWN).map((w) => (w.article ? `${w.article} ${w.target}` : w.target));
-  const rest = m.weak.words.length - words.length;
+  const all = m.weak.words.map((w) => (w.article ? `${w.article} ${w.target}` : w.target));
+  const words = all.slice(0, WEAK_SHOWN);
+  const rest = all.length - words.length;
   const weak =
     m.percent === 100
       ? null
       : {
           words,
+          all,
           more: rest > 0 ? fill(t.more, { n: String(rest) }) : null,
+          less: t.less,
           kinds: m.weak.kinds.length > 0 ? fill(t.weakKinds, { n: String(m.weak.kinds.length) }) : null,
         };
 
@@ -70,4 +78,9 @@ export function panelOf(m: Mastery, t: PanelText, topicTitle: (id: string) => st
     topics,
     weak,
   };
+}
+
+/** The weak words the panel draws: the first few, or every one once «and n more» is open. */
+export function weakWordsShown(weak: NonNullable<PanelView["weak"]>, open: boolean): string[] {
+  return open && weak.more ? weak.all : weak.words;
 }

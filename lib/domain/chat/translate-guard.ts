@@ -84,3 +84,27 @@ const SCRIPT_NAME: Partial<Record<WrongLanguage, string>> = {
   "mixed-script": ": every word in one alphabet",
   "wrong-script": ": in that language's own alphabet",
 };
+
+/**
+ * IS THE EXPLANATION IN THE READER'S LANGUAGE? The other half of a translation
+ * INTO the variety: the line itself is the variety, and the one short line
+ * about it («text») is for the reader. Measured live on 9f8de40 (2026-12-05):
+ * an English learner's «Guten Morgen, wie geht es dir?» came back with the
+ * right line and «Ein kurzer Gruß, höflich und informell.», the written
+ * standard; a Russian learner's with «Übersetzung ins …», the same. The same
+ * checks as a translation, minus «unchanged»: an explanation has no source to
+ * hand back. Quoted forms («Guete Morge») are the subject and never count.
+ */
+export function wrongExplanation(text: string, target: string): WrongLanguage | null {
+  if (!text.trim()) return null;
+  return wrongLanguage(text, target);
+}
+
+/** The stricter instruction for the one second look at an explanation. */
+export function strictExplanationInstruction(language: string, variety: string, why: WrongLanguage): string {
+  return [
+    `YOUR PREVIOUS EXPLANATION WAS REFUSED (${why}): "text" was not written in ${language}.`,
+    `Keep "dialect" exactly as it was, in ${variety}. Write "text" ONLY in ${language}: one short line, no ${SIBLING?.name ?? "source"} words, no mixed scripts${SCRIPT_NAME[why] ?? ""}. Forms of ${variety} you name go in «».`,
+    "Same JSON as before.",
+  ].join("\n");
+}

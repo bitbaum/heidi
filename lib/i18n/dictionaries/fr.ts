@@ -329,6 +329,7 @@ export const fr: Dictionary = {
     dailyLimit: "Tu as utilisé tes questions gratuites d'aujourd'hui. Elles reviennent demain ; avec un pass tu en as trois fois plus, et avec ta propre clé il n'y a pas de limite par jour.",
     getPass: "Prends un pass",
     untranslated: "Traduction indisponible pour le moment. Réessaie.",
+    translatedLead: "Voici comment le dire en zurichois.",
     cannotSeePicture:
       "Heidi ne peut pas lire d'image en ce moment. Envoie le texte, ou connecte ton propre modèle capable de lire les images.",
     retry: "Réessayer",
@@ -3474,6 +3475,7 @@ export const fr: Dictionary = {
     weak: "Pas encore sûr",
     weakKinds: "{n} types de question pas encore au niveau le plus difficile",
     more: "et {n} de plus",
+    less: "Afficher moins",
     overall: "Tout ensemble : {n} %",
   },
   situationRun: {

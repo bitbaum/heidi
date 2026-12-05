@@ -329,6 +329,7 @@ export const en: Dictionary = {
     dailyLimit: "You have used today's free questions. They come back tomorrow; with a pass you get three times as many, and with your own key there is no daily limit.",
     getPass: "Get a pass",
     untranslated: "Translation not available right now. Try again.",
+    translatedLead: "Here is how to say it in Zurich German.",
     cannotSeePicture:
       "Heidi cannot read pictures right now. Send the text instead, or connect a model of your own that reads images.",
     retry: "Again",
@@ -3471,6 +3472,7 @@ export const en: Dictionary = {
     weak: "Not sure yet",
     weakKinds: "{n} kinds of question not yet at the hardest level",
     more: "and {n} more",
+    less: "Show fewer",
     overall: "Everything together: {n}%",
   },
   situationRun: {
