@@ -70,11 +70,14 @@ test("the loader names the nearest rendered width in the bucket, and leaves ever
 
 test("the custom loader is on only with a base, so the box's optimiser keeps working without one", () => {
   for (const base of [undefined, "", "  ", "not a url"]) {
-    const c = imagesConfig(base) as { loader?: string; deviceSizes?: number[] };
+    const c = imagesConfig(base) as { loader?: string; deviceSizes?: number[]; formats: string[] };
     assert.equal(c.loader, undefined, String(base));
     assert.equal(c.deviceSizes, undefined, String(base));
+    // The box encodes WebP only: AVIF in sharp was the native memory growth behind the 2026-12-05 freeze.
+    assert.deepEqual(c.formats, ["image/webp"], String(base));
   }
-  const on = imagesConfig("https://media.example.test") as { loader?: string; loaderFile?: string; deviceSizes: number[] };
+  const on = imagesConfig("https://media.example.test") as { loader?: string; loaderFile?: string; deviceSizes: number[]; formats: string[] };
+  assert.deepEqual(on.formats, ["image/avif", "image/webp"], "build-time variants keep AVIF first");
   assert.equal(on.loader, "custom");
   assert.equal(on.loaderFile, "./lib/media/loader.mjs");
   assert.deepEqual(on.deviceSizes, [...WIDTHS]);

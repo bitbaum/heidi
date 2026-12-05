@@ -4,6 +4,7 @@ import { schemaProblems, type SchemaProblem } from "../../../lib/db/usable.ts";
 import { openRouterKeyStatus } from "../../../lib/domain/model/openrouter-key.ts";
 import { turnOutcomes } from "../../../lib/domain/model/stats.ts";
 import { ownerConfigured } from "../../../lib/domain/owner/gate.ts";
+import { memorySnapshot } from "../../../lib/server/memory.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -104,5 +105,9 @@ export async function GET() {
     // process started. Counts only; the chat's reliability as a number.
     ai: { openrouter: await openRouterWord(), turns: turnOutcomes() },
     owner: { configured: ownerConfigured() },
+    // RSS, heap and native (`external`) memory in MB, and uptime in minutes.
+    // A heap that stays flat while RSS climbs is native growth (sharp), the
+    // shape of the freeze of 2026-12-05. See `lib/server/memory.ts`.
+    memory: memorySnapshot(),
   });
 }
