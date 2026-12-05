@@ -1,6 +1,25 @@
 import type { Instrumentation } from "next";
 
 /**
+ * Runs once when the server process starts. Node runtime only: sharp and
+ * `process.memoryUsage()` do not exist on the edge.
+ *
+ * - `limitNativeMemory()`: sharp's operation cache off, one libvips thread
+ *   (`lib/server/native-memory.ts`). The box's image optimiser was the
+ *   native growth behind the freeze of 2026-12-05.
+ * - `startMemoryLog()`: one `[heidi/mem]` line every five minutes in the
+ *   journal (`lib/server/memory.ts`), so the next climb is seen before it
+ *   freezes the box.
+ */
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { limitNativeMemory } = await import("./lib/server/native-memory.ts");
+  const { startMemoryLog } = await import("./lib/server/memory.ts");
+  await limitNativeMemory();
+  startMemoryLog();
+}
+
+/**
  * Next's hook for an error that reached the server's boundary: thrown while
  * rendering a page, or out of a route handler, and not caught by anybody.
  *

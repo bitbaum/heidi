@@ -34,15 +34,22 @@ function siteUrl(values = process.env) {
  * (in `.env.production.local`) once the bucket is known to serve every variant.
  */
 export function imagesConfig(base = process.env.NEXT_PUBLIC_MEDIA_BASE) {
-  const shared = {
-    // 75 is the default; 85 is what a scene photograph is asked for at
-    // (`SCENE_QUALITY` in shared/scene.tsx). Next 16 refuses any quality
-    // not listed here. AVIF first: about half the bytes of WebP.
-    qualities: [75, 85],
-    formats: ["image/avif", "image/webp"],
-  };
-  // The widths the variants are rendered at, so each srcset entry names the width its file has.
-  return mediaBase(base) ? { ...shared, loader: "custom", loaderFile: "./lib/media/loader.mjs", deviceSizes: [...WIDTHS] } : shared;
+  // 75 is the default; 85 is what a scene photograph is asked for at
+  // (`SCENE_QUALITY` in shared/scene.tsx). Next 16 refuses any quality
+  // not listed here.
+  const qualities = [75, 85];
+  if (mediaBase(base)) {
+    // Variants rendered at build time, AVIF first: about half the bytes of
+    // WebP, and the encoding cost was paid once, off the box. The widths are
+    // the ones the variants are rendered at, so each srcset entry names the
+    // width its file has.
+    return { qualities, formats: ["image/avif", "image/webp"], loader: "custom", loaderFile: "./lib/media/loader.mjs", deviceSizes: [...WIDTHS] };
+  }
+  // The box's own optimiser: WebP only. AVIF encoding in sharp is several
+  // times slower than WebP and holds far more native memory per image; at
+  // 1920 and 3840 px it was the native growth (RSS 217 -> 345 MB in five
+  // minutes, heap flat) behind the freeze of 2026-12-05 17:12.
+  return { qualities, formats: ["image/webp"] };
 }
 
 /** @type {import('next').NextConfig} */
