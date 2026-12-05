@@ -510,6 +510,15 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // Whether Standard German is shown beside the reader's own language on a
+  // page that has glosses (DHE-21): on or off, nothing else.
+  {
+    id: "germanBridge",
+    place: "device",
+    where: "localStorage · heidi.bridge.shown.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
   // Easier, as the model has it, or harder: the learner's own setting for
   // practice. With an account it travels inside `progressSync`.
   {

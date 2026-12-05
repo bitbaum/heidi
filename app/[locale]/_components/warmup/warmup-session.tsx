@@ -176,7 +176,7 @@ export function WarmupSession({
         {ready && (
           <ExerciseWordsProvider {...words}>
             <QuestionCard key={item.id} item={item} reveal="now" onAnswer={answer} onRecall={() => {}} />
-            <GlossOffer label={meaningT.offer} labelIn={meaningT.offerIn} offLabel={meaningT.offerOff} />
+            <GlossOffer label={meaningT.offer} offLabel={meaningT.offerOff} />
           </ExerciseWordsProvider>
         )}
       </SessionFrame>

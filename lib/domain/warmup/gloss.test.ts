@@ -47,16 +47,14 @@ test("the offer answers «some»: the German stays and the reader's language is 
 
 test("every interface language says the offer, and the warm-up shows it under the line", () => {
   for (const locale of LOCALES) assert.ok(getDictionary(locale).meaning.offer.trim(), `${locale} has no gloss offer`);
-  assert.match(getDictionary("en").meaning.offer, /English/);
+  assert.match(getDictionary("en").meaning.offer, /Standard German/);
 
   const meaning = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/shared/meaning.tsx", import.meta.url)), "utf8");
   assert.match(meaning, /export function GlossOffer/);
-  assert.match(meaning, /set\(on \? DEFAULT_BRIDGE_LEVEL : "some"\)/, "the offer must answer «some», never replace the German");
+  assert.match(meaning, /set\(on \? "none" : "some"\)/, "the offer adds Standard German beside the reader's language («some») and takes it away again");
 
   const session = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/warmup/warmup-session.tsx", import.meta.url)), "utf8");
-  assert.match(session, /<QuestionCard key=\{item\.id\}.*\/>\s*<GlossOffer label=\{meaningT\.offer\} labelIn=\{meaningT\.offerIn\} offLabel=\{meaningT\.offerOff\} \/>/);
-  // A learner whose meanings are in another language than the page is offered THAT language by name.
-  for (const locale of LOCALES) assert.match(getDictionary(locale).meaning.offerIn, /\{language\}/, `${locale}: the offer cannot name the chosen language`);
+  assert.match(session, /<QuestionCard key=\{item\.id\}.*\/>\s*<GlossOffer label=\{meaningT\.offer\} offLabel=\{meaningT\.offerOff\} \/>/);
 });
 
 test("the offer switches both ways: with the gloss on it says so and turns it off", () => {
@@ -64,8 +62,8 @@ test("the offer switches both ways: with the gloss on it says so and turns it of
   const meaning = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/shared/meaning.tsx", import.meta.url)), "utf8");
   const offer = meaning.slice(meaning.indexOf("export function GlossOffer"));
   assert.doesNotMatch(offer, /answered\) return null/, "the offer must not disappear once the gloss is on");
-  assert.match(offer, /set\(on \? DEFAULT_BRIDGE_LEVEL : "some"\)/);
-  assert.match(offer, /on \? offLabel : offer/);
+  assert.match(offer, /set\(on \? "none" : "some"\)/);
+  assert.match(offer, /on \? offLabel : label/);
 });
 
 test("the opener asks in «du», as the line it plays does", () => {

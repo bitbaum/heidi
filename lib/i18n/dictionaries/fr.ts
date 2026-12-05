@@ -812,6 +812,7 @@ export const fr: Dictionary = {
       ownKey: "Ta propre clé API",
       theme: "Apparence claire ou sombre",
       bridgeLevel: "Ton niveau d’allemand (selon toi)",
+      germanBridge: "Si l’allemand standard s’affiche à côté de ta langue (ton choix)",
       difficulty: "La difficulté que tu as choisie pour les exercices",
       habit: "Si tu préfères choisir, toucher les mots ou taper (ton choix)",
       moveOn: "Si la question suivante arrive d’elle-même après une bonne réponse (ton choix)",
@@ -1042,9 +1043,8 @@ export const fr: Dictionary = {
     help: "Cela détermine comment Heidi te montre les significations : en allemand, en allemand et dans ta langue, ou seulement dans ta langue.",
     levels: { good: "Bon", some: "Un peu", none: "Aucun" },
     change: "Tu peux le modifier dans ton profil.",
-    offer: "Afficher aussi les réponses en français",
-    offerOff: "Afficher seulement l’allemand",
-    offerIn: "Afficher aussi les réponses en : {language}",
+    offer: "Afficher aussi l’allemand standard",
+    offerOff: "Masquer l’allemand standard",
   },
   voice: {
     speak: "Lire à voix haute",
@@ -2067,8 +2067,8 @@ export const fr: Dictionary = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "Répondre en",
-      tap: "Toucher les mots",
-      type: "Taper",
+      tap: "Assembler",
+      type: "Écrire",
     },
     inARow: {"one": "{n} d'affilée", "few": "{n} d'affilée", "many": "{n} d'affilée", "other": "{n} d'affilée"},
     buildCheck: "Vérifier",
@@ -2183,7 +2183,7 @@ export const fr: Dictionary = {
     modeTitle: "Que veux-tu travailler ?",
     modeMixed: "Mélangé",
     modeMixedNote: "De tout, dans le désordre — la voie normale.",
-    modeTap: "Toucher",
+    modeTap: "Choisir seulement",
     modeTapNote: "Uniquement choisir. Pas de clavier, une main suffit.",
     modeWrite: "Écrire",
     modeWriteNote: "Construire des phrases et traduire.",
@@ -2239,6 +2239,9 @@ export const fr: Dictionary = {
       plural: "pluriel",
       past: "passé",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Répondre en", choose: "Choisir", tap: "Assembler", type: "Écrire", tapAsk: "Touche le pronom, puis la forme", typeAsk: "Écris la forme", typeLabel: "Ta réponse" },
+    articleType: { ask: "Écris-le maintenant avec son article", label: "Article et mot" },
     grammarLink: "La grammaire derrière",
     wordLink: "Ce mot dans le vocabulaire",
     ruleLink: "La règle derrière",
@@ -2260,9 +2263,9 @@ export const fr: Dictionary = {
     habit: {
       label: "Répondre en",
       choose: "Choisir",
-      tap: "Toucher",
-      type: "Taper",
-      typeHint: "Ce qu'on écrit soi-même reste mieux en tête. Toucher et Taper te demandent le mot dans sa phrase.",
+      tap: "Assembler",
+      type: "Écrire",
+      typeHint: "Ce qu'on écrit soi-même reste mieux en tête. « Assembler » et « Écrire » te demandent le mot dans sa phrase.",
     },
     fresh: {
       difficultyTitle: "Quelle difficulté ?",

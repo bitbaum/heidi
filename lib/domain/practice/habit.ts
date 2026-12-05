@@ -57,6 +57,29 @@ export function decodeHabit(raw: string): Habit | null {
   }
 }
 
+/**
+ * Whether the way of answering changes the TASK, so the switch is worth showing.
+ *
+ * Only where it does: a word's meaning (choose it) or its sentence (build or
+ * write it), a gap to fill, an article to write out. NEVER on a true/false
+ * item, a spotting item, a listening item or a reply — there the three ways
+ * are the same tap, and a switch is noise (owner, 2026-12-05: "what Antippen
+ * Tippen doing there. why. in this question?"). The conjugation drill draws
+ * its own switch (`conjugation.tsx`), so it is not listed here.
+ */
+export function modeMatters(item: Pick<PracticeItem, "id" | "kind">): boolean {
+  switch (item.kind) {
+    case "translate":
+    case "cloze":
+    case "article":
+      return true;
+    case "meaning":
+      return counterpartId(item.id) !== null;
+    default:
+      return false;
+  }
+}
+
 const MEANING = "meaning:";
 const WRITE = "translate:word:";
 

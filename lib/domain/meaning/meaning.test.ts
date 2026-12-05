@@ -54,13 +54,21 @@ describe("which language a meaning is shown in", () => {
   });
 });
 
-test("the language a gloss is shown in: the learner's choice, else the page's, else none", async () => {
-  const { explainIn } = await import("./meaning.ts");
-  const available = ["en", "ru"];
-  assert.equal(explainIn("ru", "gsw", available), "ru", "chosen, on a page that has no glosses of its own");
-  assert.equal(explainIn("ru", "en", available), "ru", "chosen wins over the page's");
-  assert.equal(explainIn(undefined, "en", available), "en", "nothing chosen: the page's, as before");
-  assert.equal(explainIn(undefined, "gsw", available), null, "nothing chosen and no glosses for the page: none, as before");
-  assert.equal(explainIn("fr", "en", available), "en", "a choice the course has no glosses in falls back to the page's");
-  assert.equal(explainIn("fr", "gsw", available), null);
+test("the language meanings are read in is the page's, or none (DHE-21)", async () => {
+  const { learnerLanguage } = await import("./meaning.ts");
+  const available = ["en", "ru", "fr", "it"];
+  for (const page of available) assert.equal(learnerLanguage(page, available), page);
+  for (const page of ["de", "gsw", "rm"]) assert.equal(learnerLanguage(page, available), null, `${page} reads the bridge form itself`);
+});
+
+test("a page with glosses shows the reader's language alone until Standard German is asked for (DHE-21)", async () => {
+  const { effectiveBridgeLevel } = await import("./meaning.ts");
+  // German, Swiss German, Romansh: no gloss language, the bridge form as before.
+  assert.equal(effectiveBridgeLevel(null, null), "good");
+  // English, French, Italian, Russian: the reader's language, no German, until they say otherwise.
+  assert.equal(effectiveBridgeLevel(null, "en"), "none");
+  assert.equal(effectiveBridgeLevel(undefined, "ru"), "none");
+  // The explicit answers are kept, whatever the page: they are the switch.
+  for (const level of BRIDGE_LEVELS) assert.equal(effectiveBridgeLevel(level, "en"), level);
+  for (const level of BRIDGE_LEVELS) assert.equal(effectiveBridgeLevel(level, null), level);
 });

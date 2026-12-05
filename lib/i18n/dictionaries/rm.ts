@@ -828,6 +828,7 @@ export const rm: Dictionary = {
       ownKey: "Tia atgna clav API",
       theme: "Apparientscha clera u stgira",
       bridgeLevel: "Quant bain che ti sas tudestg (tenor tai)",
+      germanBridge: "Sch’il tudestg standard vegn mussà ordaifer tia lingua (tia tscherna)",
       difficulty: "Quant grev che ti vuls exercitar (tia tscherna)",
       habit: "Sche ti preferas da tscherner, da tutgar ils pleds u da tippar (tia tscherna)",
       moveOn: "Sche la proxima dumonda vegn da sasez suenter ina resposta dretga (tia tscherna)",
@@ -1058,9 +1059,8 @@ export const rm: Dictionary = {
     help: "Da quai dependa co che Heidi ta mussa las significaziuns: per tudestg, per tudestg ed en tia lingua, u mo en tia lingua.",
     levels: { good: "Bain", some: "In pau", none: "Nagut" },
     change: "Quai pos ti midar en tes profil.",
-    offer: "Mussar las respostas er en mia lingua",
-    offerOff: "Mussar mo tudestg",
-    offerIn: "Mussar las respostas er en: {language}",
+    offer: "Mussar er il tudestg standard",
+    offerOff: "Zuppentar il tudestg standard",
   },
   voice: {
     speak: "Leger ad auta vusch",
@@ -2083,8 +2083,8 @@ export const rm: Dictionary = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "Respunder",
-      tap: "Tutgar ils pleds",
-      type: "Tippar",
+      tap: "Cumponer",
+      type: "Scriver",
     },
     inARow: {"one": "{n} in suandor", "few": "{n} in suandor", "many": "{n} in suandor", "other": "{n} in suandor"},
     buildCheck: "Controllar",
@@ -2199,7 +2199,7 @@ export const rm: Dictionary = {
     modeTitle: "Tge vuls ti exercitar?",
     modeMixed: "Maschadà",
     modeMixedNote: "Da tut in pau, maschadà — la via normala.",
-    modeTap: "Tutgar",
+    modeTap: "Mo tscherner",
     modeTapNote: "Mo tscherner. Nagin clavazzin, ina maun basta.",
     modeWrite: "Scriver",
     modeWriteNote: "Construir frasas e translatar.",
@@ -2255,6 +2255,9 @@ export const rm: Dictionary = {
       plural: "plural",
       past: "passà",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Respunder cun", choose: "Tscherner", tap: "Cumponer", type: "Scriver", tapAsk: "Tutga il pronom, lura la forma", typeAsk: "Scriva la forma", typeLabel: "Tia resposta" },
+    articleType: { ask: "Scriva ussa cun l’artitgel", label: "Artitgel e pled" },
     grammarLink: "La grammatica davos quai",
     wordLink: "Quest pled en il vocabulari",
     ruleLink: "La regla davos",
@@ -2276,9 +2279,9 @@ export const rm: Dictionary = {
     habit: {
       label: "Respunder",
       choose: "Tscherner",
-      tap: "Tutgar",
-      type: "Tippar",
-      typeHint: "Quai che ti scrivas sez resta meglier. Tutgar e Tippar ta dumondan il pled en sia frasa.",
+      tap: "Cumponer",
+      type: "Scriver",
+      typeHint: "Quai che ti scrivas sez resta meglier. «Cumponer» e «Scriver» ta dumondan il pled en sia frasa.",
     },
     fresh: {
       difficultyTitle: "Quant grev?",

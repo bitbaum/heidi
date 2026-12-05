@@ -265,6 +265,7 @@ export function meaningItems(
       marking: "objective",
       said: inSentence ?? target,
       focus: target,
+      ...(entry.article && !inSentence ? { focusArticle: entry.article } : {}),
       ...place(id, means, chosen),
       optionsIn: "bridge",
       ...lessonFor(entry, pack, trap),

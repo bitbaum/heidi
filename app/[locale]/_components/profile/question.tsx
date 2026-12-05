@@ -7,7 +7,7 @@ import { fill } from "@/lib/i18n/fill";
 import { LOCALE_NAMES, MENU_ORDER, languageName } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { plural } from "@/lib/i18n/plural";
-import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
+import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
 import { withChat, withExplain, withKnown, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
@@ -18,7 +18,7 @@ import { SituationTiles, type SituationDomain } from "../situations/my-situation
 import { DifficultyControl } from "../session/difficulty";
 import { setWeekGoal } from "@/lib/browser/streak-store";
 import { syncSettingStore } from "../sync/sync-stores";
-import { bridgeLevelStore } from "../shared/use-meaning";
+import { setBridgeLevel } from "../shared/use-meaning";
 import { InterestTiles } from "./interest-tiles";
 import { WeekGoalChoice } from "./week-goal-choice";
 import { profileStore } from "./profile-store";
@@ -91,7 +91,7 @@ export function ProfileQuestion({
                 type="button"
                 aria-pressed={profile.bridge === level}
                 onClick={() => {
-                  bridgeLevelStore.write(level);
+                  setBridgeLevel(level);
                   onAnswered?.();
                 }}
                 className={TILE}
@@ -128,9 +128,6 @@ export function ProfileQuestion({
       const chosen = profile.explain && kit.glossLanguages.includes(profile.explain) ? profile.explain : null;
       const choose = (language: string | null) => {
         profileStore.write(withExplain(profileStore.read(), language));
-        // A chosen language with «German: good» would show nothing of it: the
-        // level moves to «some», German and the gloss, which takes nothing away.
-        if (language && (bridgeLevelStore.read() ?? DEFAULT_BRIDGE_LEVEL) === DEFAULT_BRIDGE_LEVEL) bridgeLevelStore.write("some");
         onAnswered?.();
       };
       return (

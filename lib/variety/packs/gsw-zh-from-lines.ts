@@ -24,11 +24,15 @@ import type { VocabularyEntry } from "../pack.ts";
  * clock words («zähni»), which the clock exercises ask.
  *
  * Bare pairs: no article, no forms, no example. Each of those is a further
- * claim that needs its own source, and an absent article is honest.
+ * claim that needs its own source, and an absent article is honest. The one
+ * exception is an article a dictionary of the variety was opened for: then
+ * the row names it (`na`, DHE-21).
  */
 const f = (target: string, bridge: string): VocabularyEntry => ({ target, bridge, group: "function" });
 const n = (target: string, bridge: string): VocabularyEntry => ({ target, bridge, group: "everyday" });
 const v = (target: string, bridge: string): VocabularyEntry => ({ target, bridge, group: "verbs" });
+/** A noun with an article, and the source that was opened for it. */
+const na = (target: string, bridge: string, article: "de" | "d" | "s", source: string): VocabularyEntry => ({ target, bridge, group: "everyday", article, source });
 
 export const FROM_LINES: readonly VocabularyEntry[] = [
   f("mini", "meine"),
@@ -50,14 +54,14 @@ export const FROM_LINES: readonly VocabularyEntry[] = [
   f("zwänzg", "zwanzig"),
   f("chalt", "kalt"),
   f("chrank", "krank"),
-  n("Dokter", "Arzt"),
+  na("Dokter", "Arzt", "de", "Idiotikon Bd. 12, Sp. 1285 «Tokter» (digital.idiotikon.ch/p/lem/230705): «Tokter bzw. D- … — m., Pl. unver.» (opened 2026-12-05)"),
   n("Charte", "Karte"),
   n("Uuswiis", "Ausweis"),
   n("Kindsgi", "Kindergarten"),
-  n("Rugge", "Rücken"),
+  na("Rugge", "Rücken", "de", "en.wiktionary «Rugge», section Alemannic German, headword gender m (opened 2026-12-05)"),
   n("Täg", "Tage"),
   n("Heizig", "Heizung"),
-  n("Fänschter", "Fenster"),
+  na("Fänschter", "Fenster", "s", "en.wiktionary «Fänschter», section Alemannic German, headword gender n (opened 2026-12-05)"),
   n("Ufzgi", "Hausaufgaben"),
   n("Sitzig", "Sitzung"),
   v("gömmer", "gehen wir"),

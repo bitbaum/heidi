@@ -900,6 +900,7 @@ export const gsw: Dictionary = {
       ownKey: "Din eigne API-Schlüssel",
       theme: "Helli oder dunkli Darstellig",
       bridgeLevel: "Wie guet du Dütsch chasch (dini Aagab)",
+      germanBridge: "Öb Standarddütsch näbed dinere Sprach zeigt wird (dini Wahl)",
       difficulty: "Wie schwär du wotsch üebe (dini Wahl)",
       habit: "Öb du lieber wählsch, aatippsch oder tippsch (dini Wahl)",
       moveOn: "Öb di nächscht Frag nach ere richtige Antwort vo sälber chunnt (dini Wahl)",
@@ -1066,9 +1067,8 @@ export const gsw: Dictionary = {
     help: "Devo hanget ab, wie Heidi dir Bedüütige zeigt: uf Dütsch, uf Dütsch und i dinere Sprach, oder nur i dinere Sprach.",
     levels: { good: "Guet", some: "Echli", none: "Gar nöd" },
     change: "Das chasch du i dim Profil ändere.",
-    offer: "Antworte au i minere Sprach zeige",
-    offerOff: "Nume Dütsch zeige",
-    offerIn: "Antworte au i dere Sprach zeige: {language}",
+    offer: "Au Standarddütsch zeige",
+    offerOff: "Standarddütsch usblände",
   },
   voice: {
     speak: "Vorläse",
@@ -2087,8 +2087,8 @@ export const gsw: Dictionary = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "So antworte",
-      tap: "Wörter aatippe",
-      type: "Tippe",
+      tap: "Zämesetze",
+      type: "Schribe",
     },
     inARow: {"one": "{n} hintereinand", "few": "{n} hintereinand", "many": "{n} hintereinand", "other": "{n} hintereinand"},
     buildCheck: "Prüefe",
@@ -2203,7 +2203,7 @@ export const gsw: Dictionary = {
     modeTitle: "Was üebe?",
     modeMixed: "Gmischt",
     modeMixedNote: "Vo allem öppis — de normal Wäg.",
-    modeTap: "Aatippe",
+    modeTap: "Nu wähle",
     modeTapNote: "Nu uswähle. Kei Taschtatur, ei Hand längt.",
     modeWrite: "Schriibe",
     modeWriteNote: "Sätz boue und übersetze.",
@@ -2259,6 +2259,9 @@ export const gsw: Dictionary = {
       plural: "Mehrzahl",
       past: "Vergangeheit",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Antworte mit", choose: "Wähle", tap: "Zämesetze", type: "Schribe", tapAsk: "Tipp s Pronome, dänn d Form", typeAsk: "Schrib d Form", typeLabel: "Dini Antwort" },
+    articleType: { ask: "Schrib s jetz mit em Artikel", label: "Artikel und Wort" },
     grammarLink: "Dezue i de Grammatik",
     wordLink: "Das Wort im Wortschatz",
     ruleLink: "D Regel dehinter",
@@ -2280,9 +2283,9 @@ export const gsw: Dictionary = {
     habit: {
       label: "Antworte",
       choose: "Wähle",
-      tap: "Aatippe",
-      type: "Tippe",
-      typeHint: "Sälber schriibe bliibt besser hange. Aatippe und Tippe frööged dich s Wort i sim Satz.",
+      tap: "Zämesetze",
+      type: "Schribe",
+      typeHint: "Sälber schriibe bliibt besser hange. «Zämesetze» und «Schribe» frööged dich s Wort i sim Satz.",
     },
     fresh: {
       difficultyTitle: "Wie schwär?",

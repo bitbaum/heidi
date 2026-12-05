@@ -337,13 +337,14 @@ describe("article and form items", () => {
     // objectively in a variety nobody here can adjudicate.
     for (const item of formItems(VARIETY)) {
       const entry = VARIETY.vocabulary?.find((w) => w.target === item.word);
-      const real = new Set((entry?.forms ?? []).map((f) => f.target));
+      const paradigm = VARIETY.paradigms?.find((p) => p.verb === item.word);
+      const real = new Set([...(entry?.forms ?? []).map((f) => f.target), ...Object.values(paradigm?.forms ?? {})]);
       for (const option of item.options) {
         assert.ok(real.has(option), `${item.id} offers "${option}", which is not a form of ${item.word}`);
       }
       assert.equal(
         item.options[item.answer],
-        entry?.forms?.find((f) => f.label === item.label)?.target,
+        paradigm ? paradigm.forms[item.label] : entry?.forms?.find((f) => f.label === item.label)?.target,
       );
     }
   });

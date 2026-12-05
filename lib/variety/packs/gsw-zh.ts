@@ -12,6 +12,7 @@
 
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
+import { GSW_ZH_PARADIGMS } from "./gsw-zh-paradigms.ts";
 import { ZURICH_KIN } from "./gsw-zh-kin.ts";
 import { FROM_LINES } from "./gsw-zh-from-lines.ts";
 import { HOUSE_MARKS } from "./gsw-zh-house.ts";
@@ -547,6 +548,8 @@ export const ZURICH_GERMAN: VarietyPack = {
     si: "si",
   },
   persons: ["ich", "du", "er", "mir", "ihr", "si"],
+  subjectVariants: { ich: ["i"] },
+  paradigms: GSW_ZH_PARADIGMS,
   personOf: { ich: "first", du: "second", er: "third", mir: "plural", ihr: "plural", si: "plural" },
 
   /**
@@ -863,7 +866,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       group: "helvetisms",
       mistakenFor: "Fussbodenbelag",
       example: { target: "Di alte Sache sind im Eschtrich.", bridge: "Die alten Sachen sind auf dem Dachboden." },
-      source: "idiotikon",
+      article: "de",
+      source: "idiotikon; article: Idiotikon Bd. 1, Sp. 579 «Estrich» (digital.idiotikon.ch/p/lem/109197): «… Z … — m.» (opened 2026-12-05)",
     },
     {
       target: "Peperoni",
@@ -957,7 +961,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       example: { target: "Ich ha morn en Termin bim Coiffeur.", bridge: "Ich habe morgen einen Termin beim Friseur." },
       source: "idiotikon",
     },
-    { target: "Güsel", bridge: "Abfall", group: "helvetisms" },
+    { target: "Güsel", bridge: "Abfall", group: "helvetisms", article: "de", source: "en.wiktionary «Güsel», section Alemannic German, headword gender m (opened 2026-12-05), labelled Zürich" },
     {
       target: "Spital",
       bridge: "Krankenhaus",
@@ -1524,13 +1528,13 @@ export const ZURICH_GERMAN: VarietyPack = {
     // The weekdays, spelled as the situations spell them. Missing until
     // 2026-11-29, when the chat read «am Ziischtig» (a repair appointment) as
     // Thursday: nothing in the material said which day it is.
-    { target: "Mäntig", bridge: "Montag", group: "everyday", source: "idiotikon" },
-    { target: "Zischtig", bridge: "Dienstag", group: "everyday", source: "idiotikon" },
-    { target: "Mittwuch", bridge: "Mittwoch", group: "everyday", source: "idiotikon" },
+    { target: "Mäntig", bridge: "Montag", group: "everyday", article: "de", source: "idiotikon; article: en.wiktionary «Mäntig», section Alemannic German, headword gender m (opened 2026-12-05)" },
+    { target: "Zischtig", bridge: "Dienstag", group: "everyday", article: "de", source: "idiotikon; article: en.wiktionary «Zischtig», section Alemannic German, headword gender m (opened 2026-12-05)" },
+    { target: "Mittwuch", bridge: "Mittwoch", group: "everyday", article: "de", source: "idiotikon; article: en.wiktionary «Mittwuch», section Alemannic German, headword gender m (opened 2026-12-05)" },
     { target: "Donnschtig", bridge: "Donnerstag", group: "everyday", source: "idiotikon" },
-    { target: "Friitig", bridge: "Freitag", group: "everyday", source: "idiotikon" },
-    { target: "Samschtig", bridge: "Samstag", group: "everyday", source: "idiotikon" },
-    { target: "Sunntig", bridge: "Sonntag", group: "everyday", source: "idiotikon" },
+    { target: "Friitig", bridge: "Freitag", group: "everyday", article: "de", source: "idiotikon; article: en.wiktionary «Friitig», section Alemannic German, headword gender m (opened 2026-12-05)" },
+    { target: "Samschtig", bridge: "Samstag", group: "everyday", article: "de", source: "idiotikon; article: en.wiktionary «Samschtig», section Alemannic German, headword gender m (opened 2026-12-05)" },
+    { target: "Sunntig", bridge: "Sonntag", group: "everyday", article: "de", source: "idiotikon; article: en.wiktionary «Sunntig», section Alemannic German, headword gender m (opened 2026-12-05)" },
     {
       target: "Lüüt",
       bridge: "Leute",
@@ -1538,7 +1542,7 @@ export const ZURICH_GERMAN: VarietyPack = {
       example: { target: "Es hät vill Lüüt.", bridge: "Es hat viele Leute." },
       source: "idiotikon",
     },
-    { target: "Velo", bridge: "Fahrrad", group: "helvetisms" },
+    { target: "Velo", bridge: "Fahrrad", group: "helvetisms", article: "s", bridgeArticle: "das", source: "wiktionary-de" },
     { target: "Znüni", bridge: "zweites Frühstück", group: "everyday" },
     { target: "Zvieri", bridge: "Zwischenmahlzeit am Nachmittag", group: "everyday", article: "s", bridgeArticle: "die", source: "idiotikon" },
     { target: "Güetzi", bridge: "Keks", group: "everyday", article: "s", bridgeArticle: "der", source: "idiotikon" },
@@ -1608,7 +1612,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       bridge: "Schokolade",
       group: "everyday",
       example: { target: "Wotsch es Stück Schoggi?", bridge: "Willst du ein Stück Schokolade?" },
-      source: "idiotikon",
+      article: "d",
+      source: "idiotikon; article: en.wiktionary «Schoggi», section Alemannic German, headword gender f (opened 2026-12-05)",
     },
     {
       target: "Zibele",
@@ -1623,7 +1628,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       bridge: "Kneipe",
       group: "everyday",
       example: { target: "Mir gönd no i d Beiz.", bridge: "Wir gehen noch in die Kneipe." },
-      source: "idiotikon",
+      article: "d",
+      source: "idiotikon; article: en.wiktionary «Beiz», section Alemannic German, headword gender f (opened 2026-12-05)",
     },
     {
       target: "Stange",
@@ -1787,7 +1793,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       group: "slang",
       register: "rude",
       example: { target: "Du bisch en Löli.", bridge: "Du bist ein Dummkopf." },
-      source: "idiotikon",
+      article: "de",
+      source: "idiotikon; article: en.wiktionary «Löli», section Alemannic German, headword gender m (opened 2026-12-05)",
     },
     {
       target: "huere",
@@ -1803,7 +1810,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       group: "slang",
       register: "rude",
       example: { target: "D Gofe schlafed scho.", bridge: "Die Kinder schlafen schon." },
-      source: "idiotikon",
+      article: "de",
+      source: "idiotikon; article: en.wiktionary «Gof», section Alemannic German, headword gender m (opened 2026-12-05)",
     },
     /**
      * THE LUNCH-TABLE BATCH (2026-09-26). Asked for: "there is a little bit
@@ -2784,7 +2792,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       group: "slang",
       register: "rude",
       example: { target: "So en Tubel!", bridge: "So ein Idiot!" },
-      source: "idiotikon",
+      article: "de",
+      source: "idiotikon; article: en.wiktionary «Tubel», section Alemannic German, headword gender m (opened 2026-12-05)",
     },
     // The most used words of the situation lines that were not headwords,
     // with the meaning those lines give them: `gsw-zh-from-lines.ts`.
