@@ -142,7 +142,7 @@ export const FUNCTION_WORDS: ReadonlySet<string> = new Set([
 
 /** The words in which two German sentences differ, each side (case-folded). */
 export function differingWords(a: string, b: string): { left: string[]; right: string[] } {
-  const words = (text: string) => text.toLocaleLowerCase("de").match(/[\p{L}]+/gu) ?? [];
+  const words = (text: string): string[] => text.toLocaleLowerCase("de").match(/[\p{L}]+/gu) ?? [];
   const [x, y] = [words(a), words(b)];
   return { left: x.filter((w) => !y.includes(w)), right: y.filter((w) => !x.includes(w)) };
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PACK_ITEMS } from "./published.ts";
-import { differingWords, FUNCTION_WORDS, hingesOnFunctionWord } from "../situations/near-miss.ts";
+import { hingesOnFunctionWord } from "../situations/near-miss.ts";
 import { verifyItems } from "./kinds/build.ts";
 import { SITUATIONS as SITUATION_PACKS } from "../../situations/active.ts";
 import { modeMatters } from "./habit.ts";
