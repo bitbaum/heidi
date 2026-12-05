@@ -1,0 +1,62 @@
+# How hard a question is
+
+Every practice question has a level for each way it can be answered: **Easy**, **Medium** or **Hard**. The level is not chosen by whoever wrote the question. It is computed from what the screen asks of the learner, by one pure function: `lib/domain/mastery/difficulty.ts` (`featuresOf` → `tierOf`). This page and that file use the same numbers, and `difficulty.test.ts` fails when they differ.
+
+Two other things in the code are also called «difficulty». They are unrelated to these levels:
+
+- `lib/domain/practice/difficulty.ts`: the **learner's** setting (easier / fit / harder).
+- `lib/domain/vocabulary/distance.ts`: how far a **word** is from its German (levels 1, 2, 3). Level 3 («different») is the *dialect-only* feature below.
+
+## The features
+
+| Feature | What it means | Read from |
+|---|---|---|
+| way | how the answer is given: `choose` an option, turn a `card` and mark yourself, `tap` tiles that are on the screen, `type` it with nothing to pick from | the views (`waysOf`) |
+| support | the meaning of the answer is on the screen while answering | the kind's view |
+| length | words in what has to be understood or produced | the question's text |
+| dialect-only | nothing in German leads to the Zurich word (distance level 3) | `source.level` |
+| forms required | only the right verb form or article counts | the kind; a typed sentence |
+| close distractors | a wrong option is one or two letters from the right one (de / d / s, gaht / gaat) | the options |
+
+## The points
+
+- way: choose 0 · card 0 · tap 2 · type 4
+- support: −1 when the meaning is shown
+- length: +1 from 4 words, +2 from 8
+- dialect-only: +1
+- forms required: +1
+- close distractors: +1
+
+## The levels
+
+- Hard: typed and 5 points or more
+- Medium: 2 points or more
+- Easy: the rest
+
+**Hard needs typing.** A question that can be answered by picking cannot be Hard, however close its options: choosing tops out at 0 + 2 + 1 + 1 + 1 = 5 points and is still Medium. Typing alone is not Hard either: a common word with its meaning shown is 4 − 1 = 3, Medium. It takes one more real demand on top of writing it yourself: a sentence, a dialect-only word, or a verb form or article that must be right.
+
+So, in the words of the brief:
+
+| Level | What it is |
+|---|---|
+| Easy | recognition with a choice, the meaning (Standard German or the learner's language) shown, short, frequent words |
+| Medium | a choice among close variants, tiles, short sentences built from tiles, some dialect-only words |
+| Hard | typed with no options and no gloss, full sentences, conjugation and articles must be right, dialect-only words |
+
+Speaking is marked like typing. No practice question records speech yet, and listening has one speed (the recording), so «listening at natural speed» is not a feature here yet.
+
+## Ways per question
+
+| Kind | Ways |
+|---|---|
+| translate (sentence, or a word's example sentence) | tap, type |
+| form (conjugation drill: gah, si, ha, cho, müesse, chönne, wele, tue, gseh) | choose, tap, type |
+| form (other verbs) | choose |
+| build, gaptext | tap |
+| card, recall, cloze | card |
+| article (step 2 writes the article just chosen, so the choice decides it) | choose |
+| everything else | choose |
+
+## The audit
+
+`difficulty.test.ts` tags every generated question (`tagged`) in every way it can be answered and checks that each kind × way falls in its expected range: typed sentences and typed verb forms are Hard; tiles are Medium; choosing and cards are Easy or Medium, never Hard. It prints the counts per kind × way. Mastery (`docs/mastery.md`) reads the same levels: 100 % needs the hardest level of every kind a topic has.

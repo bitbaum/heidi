@@ -4,6 +4,7 @@ import { observe, type LearnerModel } from "./model.ts";
 import type { Outcome } from "./resume.ts";
 import { tally, NO_STATS, type AnswerMode, type Stats } from "./stats.ts";
 import { subjectOf } from "./subject.ts";
+import { noteAnswer, NO_EVIDENCE, type Evidence } from "../mastery/evidence.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -58,7 +59,7 @@ import type { PracticeItem } from "./types.ts";
  *    minute after being shown the answer is not a right answer.
  */
 
-export type Ledger = { history: History; model: LearnerModel; memory: Memory; stats?: Stats };
+export type Ledger = { history: History; model: LearnerModel; memory: Memory; stats?: Stats; evidence?: Evidence };
 
 export type Answer = {
   item: PracticeItem;
@@ -111,7 +112,10 @@ export function recordAnswer(
           now,
         )
       : undefined;
-  if (kind === "measured") return { stats, practised: first };
+  // What mastery needs and nothing else keeps: the day's sitting, and the hardest level answered right
+  // (`mastery/evidence.ts`). First answers only, taught or measured: both are the learner answering.
+  const evidence = first ? noteAnswer(ledger.evidence ?? NO_EVIDENCE, item, outcome, answer.how?.mode ?? modeOf(item), now) : undefined;
+  if (kind === "measured") return { stats, evidence, practised: first };
   const history = remember(ledger.history, [item.id]);
   if (!first) return { history, practised: false };
   /**
@@ -131,6 +135,7 @@ export function recordAnswer(
   return {
     history,
     stats,
+    evidence,
     model: observe(ledger.model, item, outcome),
     // A right answer the learner TYPED is FSRS's «easy»: recalled, not
     // recognised. Tiles are not typing: the words were on the screen.

@@ -528,6 +528,16 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // Per situation, topic and word group: which days were practised, how many
+  // answers and misses, the hardest level answered right. What the mastery
+  // percentage is computed from, in this browser.
+  {
+    id: "evidence",
+    place: "device",
+    where: "localStorage · heidi.practice.evidence.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
   {
     id: "habit",
     place: "device",

@@ -144,6 +144,11 @@ export const COURSE_STORES = {
   // Choose or type (`lib/domain/practice/habit.ts`). Per course, like the
   // difficulty beside it. Newer than courses.
   habit: { key: "heidi.practice.habit.v2" },
+  // Per area: the days practised with how many first answers and misses, and
+  // the hardest level answered right per question kind
+  // (`lib/domain/mastery/evidence.ts`). What the mastery percentage reads
+  // beside the model and the memory. Per course. Newer than courses.
+  evidence: { key: "heidi.practice.evidence.v2" },
 } as const satisfies Record<string, { key: string; legacy?: string }>;
 
 export type CourseStoreName = keyof typeof COURSE_STORES;

@@ -13,6 +13,9 @@ import { Meaning } from "../../_components/shared/meaning";
 import { SessionLink } from "../../_components/session/links";
 import { AskButton } from "../../_components/chat/ask-button";
 import { pageMetadata } from "@/lib/config/seo";
+import { MasteryPanel } from "../../_components/mastery/mastery-panel";
+import { planFor } from "@/lib/domain/mastery/subjects";
+import { topicTitles } from "@/lib/domain/mastery/titles";
 
 /** Every topic, in every language, at build time. Eight of them, rarely changed. */
 export function generateStaticParams() {
@@ -130,6 +133,20 @@ export default async function GrammarTopicPage({
         <p className="mt-1 max-w-measure text-base leading-relaxed text-fg-primary">{words.watch}</p>
       </div>
 
+      {/* How well this topic holds, by the same measure as a situation page (`docs/mastery.md`). */}
+      {askable && planFor(`topics:${topic.id}`) && (
+        <div className="mt-8 max-w-measure">
+          <MasteryPanel
+            plan={planFor(`topics:${topic.id}`)!}
+            t={dict.mastery}
+            topics={topicTitles(dict, [topic.id])}
+            locale={locale}
+            whole={{ kind: "topic", id: topic.id }}
+            practise={dict.practice.nail.entry}
+          />
+        </div>
+      )}
+
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         {askable && (
           <SessionLink
@@ -140,17 +157,7 @@ export default async function GrammarTopicPage({
             {t.practiseTopic}
           </SessionLink>
         )}
-        {/* «Bis es sitzt»: this topic until every question in it is known (`nail.ts`). */}
-        {askable && (
-          <SessionLink
-            locale={locale}
-            scope={{ kind: "topic", id: topic.id }}
-            goal="nail"
-            className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
-          >
-            {dict.practice.nail.entry}
-          </SessionLink>
-        )}
+        {/* «Bis es sitzt» is the mastery panel's button, above. */}
         {/* The other way of using a topic, and the one that predates the
             practice link: two sentences on demand, from the assistant, without
             leaving the page or composing the request. */}
