@@ -19,7 +19,7 @@ import { useSaved } from "./use-saved";
 import { useByok } from "../byok/use-byok";
 import { useDismiss } from "../shared/use-dismiss";
 import type { VocabRow } from "./vocabulary-browser";
-import { Meaning } from "../shared/meaning";
+import { ForBridgeReaders, Meaning } from "../shared/meaning";
 import { PICKED } from "../shared/picked";
 
 /** Scene links shown before "+ n more": enough to picture it, not a wall. */
@@ -119,7 +119,9 @@ export function WordRow({
               </span>
             )}
             {row.mistakenFor && (
-              <span className="mt-0.5 block text-sm text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</span>
+              <ForBridgeReaders>
+                <span className="mt-0.5 block text-sm text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</span>
+              </ForBridgeReaders>
             )}
             <KnownLine target={row.target} t={t.known} as="span" className="mt-0.5 block text-sm text-fg-muted" />
           </span>
@@ -184,7 +186,7 @@ export function WordDetail({
             «{row.example.target}»
           </span>
           <span lang={DISPLAY.bridgeTag} className="mt-0.5 block text-sm text-fg-secondary">
-            <Meaning text={row.example.bridge} />
+            <Meaning text={row.example.bridge} optional />
             {row.example.scene && (
               <>
                 {" · "}
@@ -206,7 +208,7 @@ export function WordDetail({
                 {form.target}
               </dd>
               <dd lang={DISPLAY.bridgeTag} className="text-fg-secondary">
-                <Meaning text={form.bridge} />
+                <Meaning text={form.bridge} optional />
               </dd>
             </div>
           ))}

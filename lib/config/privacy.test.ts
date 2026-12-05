@@ -106,6 +106,8 @@ describe("the claims that must stay true", () => {
       "heidi.pay-settings": "a process-wide symbol for the cached payment settings (prices, keys) of «Zahlungen»",
       "heidi.mail.sender": "a process-wide symbol for the mail sender",
       "heidi.investors": "a cookie, declared with the investor page's gate",
+      "heidi.memory-log": "a process-wide symbol for the in-process memory gauge log",
+      "heidi.native-memory": "a process-wide symbol for the process resident-memory readout",
     };
     const declared = new Set(declaredKeys().map((d) => d.key));
     const legacy = new Set(

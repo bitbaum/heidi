@@ -2319,6 +2319,7 @@ export const rm: Dictionary = {
       sameAsHeidi: "Gist uschia stat quai tar Heidi.",
       spellingOnly: "Mo scrit auter — quai quinta. Il tudestg da Turitg n'ha nagina ortografia fixa.",
       youDecide: "Cumpareglia ils pleds marcads e decida ti sche quai quinta.",
+      hardMiss: "Sin «Grev» quinta mo la furma exacta, perquai na quinta quai anc betg. La dretga stat survart.",
     },
     whyTitle: "Pertge ch'ils exercizis èn fatgs uschia",
     whyLead:

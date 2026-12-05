@@ -15,6 +15,7 @@ import { Shell } from "../../_components/shell/page-shell";
 import { WordDetail } from "../../_components/vocabulary/word-list";
 import { WordRecord } from "../../_components/vocabulary/word-record";
 import { CountView } from "../../_components/shared/count-view";
+import { ForBridgeReaders } from "../../_components/shared/meaning";
 import { vocabRows } from "../rows";
 
 /**
@@ -81,17 +82,25 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
           {row.target}
         </h1>
         <p className="mt-3 text-xl leading-snug text-fg-primary">
+          {/* The reader's own language; Standard German beside it only for a reader
+              who has it on (QA on 9f8de40: «müesse» on /en read «to have to · müssen»). */}
           {gloss ? (
             <>
               <span lang={locale}>{gloss}</span>
-              <span className="text-fg-muted"> · </span>
-              <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">{row.bridge}</span>
+              <ForBridgeReaders>
+                <span className="text-fg-muted"> · </span>
+                <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">{row.bridge}</span>
+              </ForBridgeReaders>
             </>
           ) : (
             <span lang={DISPLAY.bridgeTag}>{row.bridge}</span>
           )}
         </p>
-        {row.mistakenFor && <p className="mt-2 text-base text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</p>}
+        {row.mistakenFor && (
+          <ForBridgeReaders>
+            <p className="mt-2 text-base text-fg-muted">{fill(t.mistakenForLabel, { assumed: row.mistakenFor })}</p>
+          </ForBridgeReaders>
+        )}
         <WordRecord target={row.target} t={t.history} locale={locale} />
         <WordDetail row={row} t={t} persons={dict.practice.persons} locale={locale} className="mt-6 border-t border-border-subtle pt-6" />
         <p className="mt-10 text-sm">

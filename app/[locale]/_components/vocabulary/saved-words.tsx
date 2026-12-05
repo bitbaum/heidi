@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { useSaved } from "./use-saved";
 import { CowMark } from "../shell/cow-mark";
-import { DISPLAY } from "@/lib/variety/display";
+import { DISPLAY, withArticle } from "@/lib/variety/display";
 import { Meaning } from "../shared/meaning";
 
 /**
@@ -96,7 +96,7 @@ export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Loca
               {/* The near-identical `word-list.tsx` marks both sides; this
                   file rendered the same pair with neither. */}
               <p lang={DISPLAY.tag} className="font-heading text-xl leading-tight tracking-display text-dialect">
-                {w.target}
+                {withArticle(w.target)}
               </p>
               <p lang={DISPLAY.bridgeTag} className="mt-0.5 text-base leading-snug text-fg-secondary">
                 <Meaning text={w.bridge} />

@@ -140,7 +140,7 @@ export function CardView({ item, onRecall }: ExerciseViewProps) {
           </span>
           <br />
           <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-fg-muted">
-            <Meaning text={card.example.bridge} />
+            <Meaning text={card.example.bridge} optional />
           </span>
         </p>
       )}

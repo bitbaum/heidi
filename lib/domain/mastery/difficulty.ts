@@ -195,6 +195,20 @@ export function difficultyOf(item: PracticeItem, way: Way): Tier {
   return tierOf(featuresOf(item, way));
 }
 
+/**
+ * WHO DECIDES WHETHER A TYPED ANSWER COUNTS: the course, on Hard.
+ *
+ * Below Hard a typed sentence is set beside the course's and the learner
+ * marks it (§6: no settled spelling, so a machine would call a respelling
+ * wrong). On Hard that let a near miss pass on the learner's word; there the
+ * course judges (`typedVerdict`): the exact line, or one of its listed
+ * spelling variants, passes; a near miss is a miss and comes back in the
+ * sitting like any other.
+ */
+export function courseJudges(item: PracticeItem, way: Way): boolean {
+  return way === "type" && difficultyOf(item, way) === "hard";
+}
+
 /** Every way the question can be answered, with its level. */
 export function tiersOf(item: PracticeItem): { way: Way; tier: Tier }[] {
   return waysOf(item).map((way) => ({ way, tier: difficultyOf(item, way) }));

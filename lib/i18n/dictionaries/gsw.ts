@@ -2323,6 +2323,7 @@ export const gsw: Dictionary = {
       sameAsHeidi: "Genau so staht s bi de Heidi.",
       spellingOnly: "Nur anders gschribe — das zellt. Züridütsch hät kei feschti Rächtschriibig.",
       youDecide: "Verglich di markierte Wörter und entscheid sälber, öb s zellt.",
+      hardMiss: "Uf «Schwär» zellt nur di gnaui Form, drum zellt das no nöd. Di richtig staht obe.",
     },
     whyTitle: "Worum d Übige so bout sind",
     whyLead:

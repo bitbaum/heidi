@@ -2300,6 +2300,7 @@ export const en: Dictionary = {
       sameAsHeidi: "Exactly as Heidi has it.",
       spellingOnly: "Only spelled differently — that counts. Zurich German has no fixed spelling.",
       youDecide: "Compare the marked words and decide for yourself whether it counts.",
+      hardMiss: "On Hard only the exact form counts, so this one does not count yet. The right one is above.",
     },
     whyTitle: "Why the exercises are built this way",
     whyLead:

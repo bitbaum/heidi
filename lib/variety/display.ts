@@ -420,6 +420,22 @@ export const DISPLAY: DisplayVariety = {
   reviewInvitations: VARIETY.reviewInvitations ?? [],
 };
 
+
+/**
+ * A word of the course with its Zurich article, the way a German dictionary
+ * prints `der` beside a noun: «s Velo», «de Strähl». Only the pack's own
+ * articles (`vocabulary[].article`, each with its source); anything else —
+ * a verb, a phrase, a noun with no checked article, a word saved from a chat
+ * — comes back as it was. QA on 9f8de40: the word list, the saved words and
+ * the review cards printed the bare noun where the pack had its article.
+ */
+const ARTICLE_OF = new Map(DISPLAY.vocabulary.flatMap((w) => (w.article ? [[w.target, w.article] as const] : [])));
+
+export function withArticle(target: string): string {
+  const article = ARTICLE_OF.get(target.trim());
+  return article ? `${article} ${target.trim()}` : target;
+}
+
 /**
  * The words of a learner's sentence the pack would say differently here —
  * «nid» where the house form is «nöd» — each with the form it uses. Form and

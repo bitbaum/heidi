@@ -2303,6 +2303,7 @@ export const it: Dictionary = {
       sameAsHeidi: "Proprio come da Heidi.",
       spellingOnly: "Solo scritto in un altro modo — vale. Lo zurighese non ha un'ortografia fissa.",
       youDecide: "Confronta le parole segnate e decidi tu se vale.",
+      hardMiss: "A livello «Difficile» conta solo la forma esatta, quindi questa non vale ancora. Quella giusta è sopra.",
     },
     whyTitle: "Perché gli esercizi sono fatti così",
     whyLead:
