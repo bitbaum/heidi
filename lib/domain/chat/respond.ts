@@ -16,7 +16,7 @@ import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.t
 import { civicNote } from "./civic.ts";
 import { readLevel } from "./level.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
-import { parseAnswer } from "./parse.ts";
+import { checkExplanation, parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
@@ -29,7 +29,7 @@ import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn }
 import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
 import { SCENES } from "../../situations/display.ts";
-import { polishLine, repairLine } from "../../variety/repair.ts";
+import { polishLine, repairLine, repairProse } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
 import { repairBridge } from "../../variety/bridge.ts";
@@ -223,6 +223,15 @@ export function repaired(answer: Answer, pack: VarietyPack = VARIETY): Answer {
     const fixed = repairLine(s.text, pack);
     return fixed.repaired ? { ...s, text: fixed.line, clean: true, flags: [] } : s;
   });
+  // Heidi's own reply in the variety: the same one-word repair, kept only if the gate then passes it.
+  if (out.textClean === false && out.text) {
+    const fixed = repairProse(out.text, pack);
+    if (fixed.repaired && checkExplanation(fixed.line, pack).ok) {
+      const { textFlags: _flags, ...rest } = out;
+      void _flags;
+      out = { ...rest, text: fixed.line, textClean: true };
+    }
+  }
   return { ...out, suggestions };
 }
 

@@ -294,7 +294,7 @@ export function parseAnswer(
   // fails is dropped, not marked: a button is something they would send, and
   // a learner cannot tell a flagged button from a good one.
   const replies = opts.explainInVariety
-    ? split.replies.map((r) => polishProse(r, pack)).filter((r) => checkExplanation(r, pack).ok)
+    ? [...new Set(split.replies.map((r) => polishProse(r, pack)))].filter((r) => checkExplanation(r, pack).ok)
     : split.replies;
 
   return withoutMeta({

@@ -198,14 +198,18 @@ describe("the dialect gate accepts ordinary correct Züridütsch replies", () =>
     ["Es chunnt druf a, wo du wohnsch. Meischtens gaht das ohni Problem.", "advanced"],
   ] as const;
   for (const [text, level] of replies) {
-    test(`${level}: «${text.slice(0, 40)}…»`, () => {
+    test(`${level}: «${text.slice(0, 40)}…»`, async () => {
+      // Loaded here, after the suite above mocked ai-kit: a static import would bypass that mock.
+      const { repaired } = await import("./respond.ts");
       const a = parseAnswer(
         JSON.stringify({ mode: "answer", text }) + '\n```quick_replies\n["Ja, gärn.", "Chasch das nomal säge?"]\n```',
         ZURICH_GERMAN,
         "m",
         { explainInVariety: true },
       );
-      assert.equal(a.textClean, true, (a.textFlags ?? []).join(", "));
+      // What the reader gets: parsed, then the one-word repair every turn runs before a second call.
+      const served = repaired(a, ZURICH_GERMAN);
+      assert.equal(served.textClean, true, (served.textFlags ?? []).join(", "));
     });
   }
 });

@@ -41,6 +41,20 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-05",
+      tag: "fix",
+      title: "Heidi antwortet immer auf Züridütsch",
+      summary:
+        "Du schreibst Heidi in irgendeiner Sprache, sie antwortet auf Züridütsch, in kurzen Sätzen auf deiner Stufe, als Gespräch. Deine eigene Sprache gibt es auf Wunsch: «Übersetzen».",
+      items: [
+        "Das ersetzt die Regel vom 4. Dezember («Heidi erklärt in der Sprache, in der du schreibst»): die war falsch, denn der Chat soll Züridütsch üben.",
+        "Wie lang und schwer die Sätze sind, folgt der Einstellung «Schwierigkeit» beim Üben; ohne Einstellung: Anfänger.",
+        "Fragen zur Schweiz (Abstimmungen, Ständemehr, Kantone) bekommen eine kurze, geprüfte Antwort; weiss Heidi etwas nicht sicher, sagt sie es. Am 5. Dezember hatte sie ein Vetorecht der Kantone bei einem Austritt erfunden, das es nicht gibt.",
+        "Unter einer Antwort steht keine Selbstbeschreibung des Modells mehr («neutral — Provides factual information without bias.»).",
+        "Die vorgeschlagenen Antworten zum Antippen sind Züridütsch.",
+      ],
+    },
+    {
       date: "2026-12-04",
       tag: "fix",
       title: "Deutsche Fragen werden deutsch beantwortet; Stammtisch: gefilterte Zeilen, Aufstehen, Layout",
@@ -1415,6 +1429,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-05",
+      tag: "fix",
+      title: "Heidi always answers in Zurich German",
+      summary:
+        "Write to Heidi in any language and she answers in Zurich German, in short sentences at your level, as a conversation. Your own language is there when you ask for it: «Translate».",
+      items: [
+        "This replaces the rule of 4 December («Heidi explains in the language you write in»): it was wrong, because the chat is for practising Zurich German.",
+        "How long and hard the sentences are follows the practice «difficulty» setting; with none set, beginner.",
+        "Questions about Switzerland (votes, the majority of cantons, cantons) get a short, checked answer; when Heidi is not sure, she says so. On 5 December she had invented a cantonal veto on leaving Switzerland that does not exist.",
+        "No more model self-description under an answer («neutral — Provides factual information without bias.»).",
+        "The suggested replies to tap are Zurich German.",
+      ],
+    },
     {
       date: "2026-12-04",
       tag: "fix",
