@@ -9,15 +9,16 @@ import type { PracticeItem, QuestionItem, QuestionKind } from "../practice/types
  * Three kinds of bridge form reach a learner as a meaning: the gloss of a
  * word, the translation of a scene line, and the meaning texts of the
  * hand-written questions (an answer option that is a meaning, the sentence a
- * transformation starts from, what a heard phrase means). A gloss set has one
- * section for each, keyed by the bridge form.
+ * transformation starts from, what a heard phrase means), and a fourth: the
+ * example sentence of a word. A gloss set has one section for each, keyed by
+ * the bridge form.
  *
  * Shared by the test that refuses a key nothing refers to and the script
  * that prints coverage, so the two cannot disagree about what "all" is.
  */
-export type GlossSection = "vocabulary" | "phrases" | "authored";
+export type GlossSection = "vocabulary" | "phrases" | "authored" | "examples";
 
-export const GLOSS_SECTIONS: readonly GlossSection[] = ["vocabulary", "phrases", "authored"];
+export const GLOSS_SECTIONS: readonly GlossSection[] = ["vocabulary", "phrases", "authored", "examples"];
 
 export type Glossable = Readonly<Record<GlossSection, ReadonlySet<string>>>;
 
@@ -39,7 +40,13 @@ export function glossable(
     add(item.german);
     add(item.listen?.means);
   }
-  return { vocabulary, phrases, authored };
+  // A word's example sentence: shown under an answer and on the word's page.
+  const examples = new Set<string>();
+  for (const word of pack.vocabulary ?? []) {
+    const bridge = word.example?.bridge;
+    if (bridge && !vocabulary.has(bridge) && !phrases.has(bridge) && !authored.has(bridge)) examples.add(bridge);
+  }
+  return { vocabulary, phrases, authored, examples };
 }
 
 const QUESTION_KINDS: readonly QuestionKind[] = ["reply", "gist", "transform", "clock", "meaning"];

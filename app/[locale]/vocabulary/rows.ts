@@ -5,6 +5,7 @@ import { href } from "@/lib/i18n/routes";
 import { linesSayingWord } from "@/lib/situations/display";
 import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { rankWords } from "@/lib/domain/vocabulary/rank";
+import { exampleLineOf } from "@/lib/domain/vocabulary/example";
 import type { SceneLink, VocabRow } from "../_components/vocabulary/vocabulary-browser";
 
 /**
@@ -36,21 +37,10 @@ export function vocabRows(locale: Locale, dict: Dictionary): VocabRow[] {
         scenes.push({ id: scene.id, title, href: `${href(locale, "situations")}/${scene.id}` });
       }
     }
-    /**
-     * A sentence for every word that is said anywhere. The pack's own example
-     * when it has one; otherwise the shortest scene line of two words or more
-     * — short because the word has to be findable in it, two words because a
-     * bare «Merci.» shows nothing a gloss does not.
-     */
-    const line = said
-      .filter(({ phrase }) => phrase.target.trim().split(/\s+/).length >= 2)
-      .sort((a, b) => a.phrase.target.length - b.phrase.target.length)[0];
-    const lineScene = line && scenes.find((s) => s.id === line.scene.id);
-    const example = word.example
-      ? { target: word.example.target, bridge: word.example.bridge }
-      : line
-        ? { target: line.phrase.target, bridge: line.phrase.bridge, ...(lineScene ? { scene: lineScene } : {}) }
-        : undefined;
+    /** A sentence for every word that is said anywhere (`exampleLineOf`). */
+    const line = exampleLineOf(word, said);
+    const lineScene = line?.sceneId ? scenes.find((s) => s.id === line.sceneId) : undefined;
+    const example = line ? { target: line.target, bridge: line.bridge, ...(lineScene ? { scene: lineScene } : {}) } : undefined;
 
     return {
       target: word.target,
