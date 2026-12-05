@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { DISPLAY } from "@/lib/variety/display";
+import { DISPLAY, withArticle } from "@/lib/variety/display";
 import { useGrade, useReview } from "./use-review";
 import { sentenceFor } from "@/lib/domain/saved/context";
 import { Meaning } from "../shared/meaning";
@@ -76,7 +76,7 @@ export function ReviewPanel({ t }: { t: Dictionary["review"] }) {
           lang={DISPLAY.tag}
           className="mt-2 font-heading text-2xl font-semibold leading-snug tracking-display text-dialect sm:text-3xl"
         >
-          {current.target}
+          {withArticle(current.target)}
         </p>
 
         {/* A SENTENCE THE WORD LIVES IN, and a different one each time where we
