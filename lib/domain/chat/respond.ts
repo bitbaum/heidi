@@ -3,6 +3,7 @@ import {
   complete,
   completeStream,
   type HealthTracker,
+  type Link,
 } from "@bitbaum/ai-kit";
 import { readDialect } from "../../variety/detect.ts";
 import type { Thread } from "@bitbaum/threadkit";
@@ -16,7 +17,8 @@ import type { Answer, ChatMessage } from "./types.ts";
 import { modelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
-import { briefWait, linkCooldown } from "../model/cooldown.ts";
+import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
+import { learnCap, runsByCap } from "../model/link-caps.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
 import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
@@ -482,20 +484,19 @@ export async function respondInThread(args: {
         const call = {
           // Links that just said "busy" are skipped until their own wait is
           // over (`model/cooldown.ts`); all of them cooling, all are tried.
-          chain: linkCooldown.filter(chain),
           env,
           health: args.health,
           // Every model skipped on the way, and why, for `/models` and the
           // log: without it a 90-second turn says only that it was slow.
           onLinkFailure: (link: { model: string }, error: Error) => {
             linkCooldown.record(link as Parameters<typeof linkCooldown.record>[0], error);
+            learnCap(link as Link, error.message ?? "");
             const kind = failureKind(error as Error & { status?: number; kind?: string });
             linkKinds.push(kind);
             recordFailure(link.model, kind, redact(error.message ?? ""));
             console.warn(`[heidi/chat] skipped ${link.model}: ${kind}`);
           },
           temperature,
-          maxTokens,
           timeoutMs: TIMEOUT_MS,
           // The first live answer took ~15 s, and a reasoning link streams
           // nothing visible while it thinks. ai-kit measured the shortest
@@ -515,9 +516,20 @@ export async function respondInThread(args: {
         };
 
         if (!onText) {
-          const { text: raw, id } = await complete(call);
-          served = id;
-          return raw;
+          // One call per run of links that take the same output ceiling
+          // (`model/link-caps.ts`): a run that fails whole hands over to the next.
+          let lastError: unknown;
+          for (const run of runsByCap(linkCooldown.filter(chain), maxTokens)) {
+            try {
+              const { text: raw, id } = await complete({ ...call, chain: run.chain, maxTokens: run.maxTokens });
+              served = id;
+              return raw;
+            } catch (error) {
+              if (error instanceof NoVisionLinkError || args.signal?.aborted) throw error;
+              lastError = error;
+            }
+          }
+          throw lastError;
         }
 
         /**
@@ -536,21 +548,32 @@ export async function respondInThread(args: {
          * dialect under it is not an answer.
          */
         let raw = "";
-        for await (const delta of completeStream(call)) {
-          if (delta.type === "text") {
-            raw += delta.text;
-            // Nothing that reads as code is shown while it arrives either:
-            // the finished answer will be the decline, and a script must not
-            // flash past on the way to it.
-            const soFar = partialField(raw);
-            if (soFar) shown = true;
-            if (!isCode(soFar)) onText(soFar);
-          } else if (delta.type === "end") {
-            raw = delta.text;
-            served = delta.id;
+        let lastError: unknown;
+        for (const run of runsByCap(linkCooldown.filter(chain), maxTokens)) {
+          try {
+            for await (const delta of completeStream({ ...call, chain: run.chain, maxTokens: run.maxTokens })) {
+              if (delta.type === "text") {
+                raw += delta.text;
+                // Nothing that reads as code is shown while it arrives either:
+                // the finished answer will be the decline, and a script must not
+                // flash past on the way to it.
+                const soFar = partialField(raw);
+                if (soFar) shown = true;
+                if (!isCode(soFar)) onText(soFar);
+              } else if (delta.type === "end") {
+                raw = delta.text;
+                served = delta.id;
+              }
+            }
+            return raw;
+          } catch (error) {
+            // Once text has reached the reader nothing may be replayed from another run.
+            if (shown || error instanceof NoVisionLinkError || args.signal?.aborted) throw error;
+            raw = "";
+            lastError = error;
           }
         }
-        return raw;
+        throw lastError;
       },
     });
 
@@ -571,8 +594,7 @@ export async function respondInThread(args: {
     // and one more pass over the same free chain (first try of a long prompt
     // against the per-minute window, live 2026-12-04). Timeouts are not
     // retried: they already cost 25 s a link.
-    const allBusy = linkKinds.length > 0 && linkKinds.every((k) => k === "busy") && !shown;
-    const wait = briefWait(chain, linkCooldown.cooling()) ?? (allBusy ? BUSY_RETRY_MS : null);
+    const wait = shown ? null : (briefWait(chain, linkCooldown.cooling()) ?? retryWait(chain, linkCooldown.cooling(), linkKinds, BUSY_RETRY_MS));
     if (wait === null || args.signal?.aborted) {
       if (!args.signal?.aborted) recordOutcome(false);
       throw error;

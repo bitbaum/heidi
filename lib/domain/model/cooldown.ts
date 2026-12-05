@@ -33,3 +33,30 @@ export function briefWait(chain: readonly Link[], cooling: { link: string; until
   const soonest = Math.min(...back) - now;
   return soonest > 0 && soonest <= MAX_WAIT_MS ? soonest : null;
 }
+
+/**
+ * How long to sit out before ONE more pass, after a turn whose links all
+ * failed — or null when waiting cannot help.
+ *
+ * `briefWait` only speaks when EVERY link is cooling. The journal showed the
+ * common case is a mix: Groq says «busy» and the free fallbacks say
+ * «error»/«empty», which cool nothing, so `briefWait` was null and the turn
+ * died on the first pass although Groq's own refusal said «try again in 3 s».
+ * The pass is worth it when some link was busy and none timed out (a timeout
+ * already cost 25 s): wait for the soonest busy link, or `fallbackMs` when no
+ * wait was named.
+ */
+export function retryWait(
+  chain: readonly Link[],
+  cooling: { link: string; until: number }[],
+  kinds: readonly string[],
+  fallbackMs: number,
+  now = Date.now(),
+): number | null {
+  if (!kinds.includes("busy") || kinds.includes("timeout")) return null;
+  const ids = new Set(chain.map((l) => linkId(l)));
+  const waits = cooling.filter((c) => ids.has(c.link) && c.until > now).map((c) => c.until - now);
+  if (waits.length === 0) return fallbackMs;
+  const soonest = Math.min(...waits);
+  return soonest <= MAX_WAIT_MS ? soonest : null;
+}

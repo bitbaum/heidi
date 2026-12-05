@@ -1,22 +1,22 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/domain/chat/types";
-import { HEIDI_ID } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { MAX_IMAGES } from "@/lib/domain/chat/image";
-import { localId, type Transport } from "./transports";
-import { mergeStored } from "./turn";
+import type { Transport } from "./transports";
+import { createTurnRunner, type Env, type RunnerState } from "./turn-runner";
 
 /**
  * Sending a message, and everything that can go wrong with it.
  *
- * This is the half of a chat that genuinely is shareable — the markup is not,
- * which is why the pieces around it take a `className` instead of becoming a
- * package. It was written once in `chat.tsx`, correctly, and then the group
- * chat was written again without: no retry, no failure bubble, no distinction
- * between "not configured" and "vendor blipped", no optimistic append.
+ * The rules live in `turn-runner.ts`, which has no React in it so they can be
+ * tested: a turn always ends in an answer or in ONE failure bubble with Try
+ * again, a transport that hangs or throws is that failure, and a reply from a
+ * turn that was abandoned is dropped. This hook only mirrors the runner's
+ * state into React and hands it the render's newest transport, locale and
+ * words. (It used to hold the logic itself, in a callback over `messages`.)
  */
 export function useConversation({
   transport,
@@ -25,6 +25,7 @@ export function useConversation({
   byok,
   initial = [],
   me,
+  expectReply = false,
 }: {
   transport: Transport;
   locale: Locale;
@@ -34,176 +35,58 @@ export function useConversation({
   initial?: ChatMessage[];
   /** The author id to stamp on the reader's own messages. */
   me: string;
+  /** One reader and Heidi: a turn that ends with no reply from her is a failure to show, not silence. */
+  expectReply?: boolean;
 }) {
-  const [messages, setMessages] = useState<ChatMessage[]>(initial);
+  const [state, setState] = useState<RunnerState>({ messages: initial, busy: false, streaming: "" });
   const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  /**
-   * The turn in flight, so it can be stopped.
-   *
-   * THERE WAS NO WAY TO CANCEL A TURN. Every transport accepted a `signal` and
-   * nothing ever passed one, so a slow answer could only be waited out — the
-   * standard's item 4, "a turn you cannot cancel is the thing that makes a
-   * slow answer feel broken" (fleet `SHARED.md`, from loki `Composer.tsx`).
-   */
-  const inFlight = useRef<AbortController | null>(null);
-  /** True from the moment a turn starts until it settles; see `run`. */
-  const turning = useRef(false);
-  /**
-   * The pictures that went with the last question, so Retry re-asks THAT
-   * question. Before, a retried screenshot question went out as words only —
-   * the picture had already been cleared — and came back about nothing.
-   */
-  const lastImages = useRef<string[]>([]);
-  /**
-   * The explanation as it arrives, for the surfaces whose transport streams.
-   *
-   * NOT a message. It is a preview of a turn that has not been checked yet, and
-   * it is replaced wholesale by the real message the moment the answer lands —
-   * so nothing downstream can mistake it for something that passed the gate,
-   * and a failed turn leaves no half-answer behind.
-   */
-  const [streaming, setStreaming] = useState("");
 
-  const run = useCallback(
-    async (text: string, pictures: string[], retry = false) => {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-      // `busy` is a render closure: two taps in one tick both read false. The
-      // ref is written synchronously, so the second call is ignored.
-      if (turning.current) return;
-      turning.current = true;
-
-      // Staged and shrunk by the composer (chatkit); this only carries them.
-      const images = pictures.slice(0, MAX_IMAGES);
-      lastImages.current = images;
-
-      // On a retry the question is already on screen and the failed reply is
-      // dropped, so it replaces that turn rather than stacking under it.
-      const base = retry ? dropTrailingFailure(messages) : messages;
-      const mine: ChatMessage = {
-        id: localId("local"),
-        authorId: me,
-        body: trimmed,
-        createdAt: new Date().toISOString(),
-      };
-      const history = retry ? base.slice(0, -1) : base;
-
-      setMessages(retry ? base : [...base, mine]);
-      // The box is NOT cleared here. chatkit's Composer clears its own draft
-      // after a send — and only what it sent. Clearing it here as well meant a
-      // tapped chip or suggested reply threw away whatever the reader was
-      // halfway through typing.
-      setBusy(true);
-      setStreaming("");
-
-      const controller = new AbortController();
-      inFlight.current = controller;
-
-      const result = await transport({
-        text: trimmed,
-        history,
-        locale,
-        byok,
-        images,
-        signal: controller.signal,
-        onText: setStreaming,
-      });
-
-      inFlight.current = null;
-      turning.current = false;
-      setBusy(false);
-      // Cleared BEFORE the message lands, so there is never a frame showing
-      // the preview and the finished answer at the same time.
-      setStreaming("");
-
-      /*
-       * STOPPED. The partial text is DISCARDED, not kept as an answer, and that
-       * is specific to this product: the streamed preview is the model's text
-       * before the variety gate has read it. Keeping it would make Stop a way
-       * to publish dialect nobody checked — the one thing every answer here is
-       * built to prevent. What stays is the learner's question and a bubble
-       * with Retry, which is the standard's item 5.
-       */
-      if (controller.signal.aborted) {
-        setMessages((prev) => [
-          ...prev,
-          { id: localId("stop"), authorId: HEIDI_ID, body: "", createdAt: new Date().toISOString(), error: t.stopped },
-        ]);
-        return;
-      }
-
-      if (result.status === "ok") {
-        setMessages((prev) => mergeStored(prev, { localId: mine.id, stored: result.messages, me, retry }));
-        return;
-      }
-      // Silence spends no model call and is a normal outcome in a group.
-      if (result.status === "silent") return;
-
-      const message =
-        result.kind === "limit"
-          ? t.dailyLimit
-          : result.kind === "unconfigured"
-          ? t.notConfigured
-          : result.kind === "unreachable"
-            ? t.unreachable
-            : // Its own sentence. `t.failed` says "try again in a moment",
-              // which is advice that cannot work here — nothing in reach has
-              // eyes, and a minute will not change that.
-              result.kind === "blind"
-              ? t.cannotSeePicture
-              : t.failed;
-
-      setMessages((prev) => [
-        ...prev,
-        { id: localId("err"), authorId: HEIDI_ID, body: "", createdAt: new Date().toISOString(), error: message },
-      ]);
+  // The newest props, read by the runner at the moment of a send.
+  const env: Env = {
+    transport,
+    locale,
+    byok,
+    me,
+    words: {
+      failed: t.failed,
+      unreachable: t.unreachable,
+      notConfigured: t.notConfigured,
+      dailyLimit: t.dailyLimit,
+      cannotSeePicture: t.cannotSeePicture,
+      stopped: t.stopped,
     },
-    [byok, locale, me, messages, t.cannotSeePicture, t.dailyLimit, t.failed, t.notConfigured, t.stopped, t.unreachable, transport],
-  );
+  };
 
-  const send = useCallback((text: string, images: string[] = []) => void run(text, images), [run]);
+  // One runner per conversation; `initial` only seeds it. It reads the newest
+  // props at the moment of a send, and is told them after every render.
+  const [runner] = useState(() => createTurnRunner({ env, initial, onChange: setState, expectReply, maxImages: MAX_IMAGES }));
+  useEffect(() => {
+    runner.setEnv(env);
+  });
 
-  const retry = useCallback(() => {
-    const last = lastOwn(messages, me);
-    if (last) void run(last, lastImages.current, true);
-  }, [messages, me, run]);
+  // A runner outliving its component must not write into it.
+  useEffect(() => () => void runner.stop(), [runner]);
 
-  /** Abandon the turn in flight. A no-op when nothing is. */
-  const stop = useCallback(() => {
-    inFlight.current?.abort();
-  }, []);
-
+  const send = useCallback((text: string, images: string[] = []) => void runner.send(text, images), [runner]);
+  const retry = useCallback(() => void runner.retry(), [runner]);
+  const stop = useCallback(() => runner.stop(), [runner]);
   const reset = useCallback(() => {
-    setMessages([]);
+    runner.reset();
     setInput("");
-  }, []);
+  }, [runner]);
+  const setMessages = runner.set;
 
   return {
-    messages,
+    messages: state.messages,
     setMessages,
     input,
     setInput,
-    busy,
+    busy: state.busy,
     /** The unchecked explanation so far. "" whenever nothing is in flight. */
-    streaming,
+    streaming: state.streaming,
     send,
     retry,
     stop,
     reset,
   };
-}
-
-/** The last thing the reader said, so a failed turn can be retried as-is. */
-function lastOwn(messages: ChatMessage[], me: string): string | undefined {
-  for (let i = messages.length - 1; i >= 0; i--) {
-    if (messages[i].authorId === me) return messages[i].body;
-  }
-  return undefined;
-}
-
-/** Drop the failed reply so a retry replaces it rather than stacking under it. */
-function dropTrailingFailure(messages: ChatMessage[]): ChatMessage[] {
-  const last = messages[messages.length - 1];
-  return last?.error ? messages.slice(0, -1) : messages;
 }

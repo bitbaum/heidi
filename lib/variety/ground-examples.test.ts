@@ -74,8 +74,8 @@ test("the note reaches every model path: Talk, Translate, streamed, plain, every
   // Two system messages in the file: the answer's, and `meaningPrompt`'s check of a finished translation (not an answer).
   assert.equal((respond.match(/\{ role: "system" as const, content: system \}/g) ?? []).length, 2);
   assert.match(respond, /const \{ system, user \} = meaningPrompt\(/);
-  assert.match(respond, /await complete\(call\)/);
-  assert.match(respond, /completeStream\(call\)/);
+  assert.match(respond, /await complete\(\{ \.\.\.call, chain: run\.chain/);
+  assert.match(respond, /completeStream\(\{ \.\.\.call, chain: run\.chain/);
   const models = readdirSync(new URL("../domain/model/", import.meta.url)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
   for (const file of models) {
     const source = readFileSync(new URL(`../domain/model/${file}`, import.meta.url), "utf8");
