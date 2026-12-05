@@ -61,3 +61,24 @@ export function mayCreate(count: number): { ok: true } | { ok: false; problem: R
 export function mayAppend(messageCount: number): { ok: true } | { ok: false; problem: RoomProblem } {
   return messageCount >= MAX_MESSAGES ? { ok: false, problem: "conversation-full" } : { ok: true };
 }
+
+/**
+ * What "Try again" means for the end of a thread.
+ *
+ * `own`: the same message of the same reader is the last row, still without an
+ * answer: ask it again as it is. `answered`: Heidi's answer to that very
+ * message is already under it (it landed after the client gave up): hand it
+ * back. `new`: anything else, a message like any other (appended).
+ */
+export function retryTarget<R extends { authorId: string; body: string }>(
+  rows: readonly R[],
+  actorId: string,
+  body: string,
+  heidiId: string,
+): { kind: "own"; row: R } | { kind: "answered"; row: R } | { kind: "new" } {
+  const last = rows[rows.length - 1];
+  const before = rows[rows.length - 2];
+  if (last && last.authorId === actorId && last.body === body) return { kind: "own", row: last };
+  if (last && last.authorId === heidiId && before?.authorId === actorId && before.body === body) return { kind: "answered", row: last };
+  return { kind: "new" };
+}

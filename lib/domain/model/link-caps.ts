@@ -39,19 +39,3 @@ export function learnCap(link: Link, message: string): boolean {
   learned.set(linkId(link), limit);
   return true;
 }
-
-/**
- * The chain cut into runs of consecutive links that take the same ceiling, so
- * each run is one ordinary ai-kit call with one honest `maxTokens`. The order
- * of the chain is untouched.
- */
-export function runsByCap(chain: readonly Link[], requested: number | undefined): { chain: Link[]; maxTokens: number | undefined }[] {
-  const runs: { chain: Link[]; maxTokens: number | undefined }[] = [];
-  for (const link of chain) {
-    const maxTokens = capFor(link, requested);
-    const last = runs[runs.length - 1];
-    if (last && last.maxTokens === maxTokens) last.chain.push(link);
-    else runs.push({ chain: [link], maxTokens });
-  }
-  return runs;
-}

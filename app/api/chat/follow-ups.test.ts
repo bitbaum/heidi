@@ -1,6 +1,7 @@
-import { test, describe, before, after } from "node:test";
+import { test, describe, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "./route.ts";
+import { resetLinkHealth } from "../../../lib/domain/model/link-health.ts";
 
 /**
  * Consecutive follow-ups through the REAL route handler, with only the vendor
@@ -33,6 +34,8 @@ before(() => {
     return behave(body.model, seen.length);
   }) as typeof fetch;
 });
+// What a link did on an earlier test (answered empty, errored) must not decide this one.
+beforeEach(() => resetLinkHealth());
 after(() => {
   globalThis.fetch = realFetch;
   if (realKeys.GROQ === undefined) delete process.env.GROQ_API_KEY;

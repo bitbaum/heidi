@@ -1,5 +1,5 @@
 import { requireActor } from "../../../../../lib/domain/actor.ts";
-import { checkBody, mayAppend, mayWrite } from "../../../../../lib/domain/conversations/rules.ts";
+import { checkBody, mayAppend, mayWrite, retryTarget } from "../../../../../lib/domain/conversations/rules.ts";
 import {
   appendMessage,
   asSoloMessages,
@@ -63,7 +63,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Could not read that request." }, { status: 400 });
   }
 
-  const { text, byok, images, locale: asked, intent, prefer, learner } = (body ?? {}) as {
+  const { text, byok, images, locale: asked, intent, prefer, learner, retry } = (body ?? {}) as {
+    retry?: unknown;
     learner?: unknown;
     intent?: unknown;
     prefer?: unknown;
@@ -92,7 +93,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (image.ok) pictures.push(image.dataUrl);
   }
 
-  const mine = await appendMessage({
+  /**
+   * "Try again" re-runs the turn; it does not say the sentence a second time.
+   *
+   * The failed turn's message is ALREADY stored (this route answers 201 with
+   * `answered: false`). Appending it again filled the model's history with the
+   * question twice, and a late answer that had landed after the client gave up
+   * was thrown away and asked for again. So a retry looks at the end of the
+   * thread first: the same message still unanswered is asked again as it is;
+   * the same message with Heidi's answer already under it hands that answer
+   * back without a model call.
+   */
+  let mine = null;
+  if (retry === true) {
+    const target = retryTarget(await messagesIn(conversation.id), who.actorId, checked.body, HEIDI_ID);
+    if (target.kind === "own") mine = target.row;
+    else if (target.kind === "answered") return Response.json({ messages: asSoloStored([target.row], who.actorId) }, { status: 201 });
+  }
+  mine ??= await appendMessage({
     conversationId: conversation.id,
     authorId: who.actorId,
     body: checked.body,
