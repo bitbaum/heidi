@@ -101,6 +101,7 @@ describe("the claims that must stay true", () => {
       "heidi.db": "a process-wide symbol for the database pool",
       "heidi.model-stats": "a process-wide symbol for the per-model counters on /models",
       "heidi.link-cooldown": "a process-wide symbol for which models just said busy",
+      "heidi.link-health": "a process-wide symbol for how fast each model answered lately and which ones sit out",
       "heidi.link-caps": "a process-wide symbol for how many output tokens each model accepts",
       "heidi.pay-settings": "a process-wide symbol for the cached payment settings (prices, keys) of «Zahlungen»",
       "heidi.mail.sender": "a process-wide symbol for the mail sender",

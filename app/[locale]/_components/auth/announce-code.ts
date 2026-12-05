@@ -19,7 +19,13 @@ export function announceCode<C extends object>(client: C, onCode: (email: string
   return new Proxy(client, {
     get(target, key, receiver) {
       const value = Reflect.get(target, key, receiver);
-      if (key !== "signIn" || typeof value !== "object" || value === null) return value;
+      // `typeof` is "function", not "object", on the real client: better-auth's
+      // client is a chain of proxies over functions (`client.signIn` is callable
+      // so `signIn.email(...)` can be reached). The guard here said "object"
+      // only, so on the real client this wrapper returned `signIn` untouched, no
+      // announcement was ever made, and the sign-up page showed «we sent a
+      // link» alone, in production, while the tests (plain objects) passed.
+      if (key !== "signIn" || (typeof value !== "object" && typeof value !== "function") || value === null) return value;
       return new Proxy(value, {
         get(signIn, name, r) {
           const inner = Reflect.get(signIn, name, r);

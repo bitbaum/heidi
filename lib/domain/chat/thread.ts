@@ -91,11 +91,12 @@ export type TurnResult =
   | { status: "skipped"; reason: string };
 
 /**
- * How many turns the model is shown. Enough for a follow-up about something
+ * How many turns the model is shown (8, was 12: DHE-19, the free tier meters input tokens per minute per model, and a long history is
+ * most of what the system prompt does not already cost). Enough for a follow-up about something
  * a few answers up; beyond it the oldest turns stop earning their tokens and
  * start pulling the answer back towards themselves.
  */
-export const MAX_CONTEXT = 12;
+export const MAX_CONTEXT = 8;
 
 /**
  * What a turn SAID, as the model should remember it.
@@ -114,7 +115,7 @@ export function contextBody(message: ChatMessage): string {
 }
 
 /** How much of one earlier answer of Heidi's goes back to the model. */
-export const EARLIER_ANSWER_CHARS = 600;
+export const EARLIER_ANSWER_CHARS = 400;
 
 function speaker(thread: Thread, authorId: string): string {
   if (authorId === HEIDI_ID) return ASSISTANT_NAME;

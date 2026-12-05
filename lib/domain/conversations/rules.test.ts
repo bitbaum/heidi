@@ -68,3 +68,24 @@ describe("conversation rules", () => {
     assert.equal(long.ok === false && long.problem, "conversation-full");
   });
 });
+
+import { retryTarget } from "./rules.ts";
+
+describe("what Try again means at the end of a thread", () => {
+  const row = (authorId: string, body: string) => ({ authorId, body });
+  test("the same message still unanswered is asked again, not stored again", () => {
+    const rows = [row("me", "hi"), row("heidi", "hello"), row("me", "bye")];
+    assert.equal(retryTarget(rows, "me", "bye", "heidi").kind, "own");
+  });
+  test("an answer that landed late is handed back", () => {
+    const rows = [row("me", "bye"), row("heidi", "ciao")];
+    const t = retryTarget(rows, "me", "bye", "heidi");
+    assert.equal(t.kind, "answered");
+    assert.equal(t.kind === "answered" && t.row.body, "ciao");
+  });
+  test("a different sentence, or an empty thread, is a new message", () => {
+    assert.equal(retryTarget([row("me", "bye")], "me", "something else", "heidi").kind, "new");
+    assert.equal(retryTarget([], "me", "bye", "heidi").kind, "new");
+    assert.equal(retryTarget([row("you", "bye")], "me", "bye", "heidi").kind, "new");
+  });
+});

@@ -1,5 +1,7 @@
 import {
   NoVisionLinkError,
+  linkId,
+  seeingLinks,
   complete,
   completeStream,
   type HealthTracker,
@@ -18,7 +20,9 @@ import { modelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
-import { learnCap, runsByCap } from "../model/link-caps.ts";
+import { capFor, learnCap } from "../model/link-caps.ts";
+import { plan, recordFailed } from "../model/link-health.ts";
+import { LAST_MS, LINK_MS, walkWithBudget } from "../model/turn-walk.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
 import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
@@ -76,8 +80,17 @@ export const REPLIES_PROMPT = [
   "The replies are written in the same language as your explanations, whatever language the message you explain is in.",
 ].join("\n");
 
-/** Per link, not shared — a shared deadline is spent by the first vendor. */
+/** A brought key's link: its owner chose the model, so it keeps the long per-link wait. */
 const TIMEOUT_MS = 25_000;
+/**
+ * What the server spends on ONE turn's model calls, links and the one busy
+ * retry together (`model/turn-walk.ts`). The reader's client waits longer than
+ * this (`TURN_TIMEOUT_MS`, `turn-runner.ts`), so the server's answer, or its
+ * one honest failure, always arrives first.
+ */
+export const TURN_BUDGET_MS = 40_000;
+/** The variety gate's second look at a refused line: a fresh, smaller budget. */
+const SECOND_LOOK_BUDGET_MS = 20_000;
 /** One short wait before one more pass when every link said "busy" with no wait given. */
 const BUSY_RETRY_MS = 3_000;
 /**
@@ -355,7 +368,7 @@ export async function respondInThread(args: {
   // A brought key replaces the free chain rather than extending it; why is
   // in `modelChain`. (`complete()` routes on vision since ai-kit 1.11 and will
   // not hand a picture to a blind link, ours or theirs.)
-  const { chain, env } = modelChain(args.byok, process.env, args.pass ?? false, args.prefer);
+  const { chain, env, own } = modelChain(args.byok, process.env, args.pass ?? false, args.prefer);
   const chosen = readIntent(args.intent);
   if (chain.length === 0) return { status: "unconfigured" };
 
@@ -466,7 +479,9 @@ export async function respondInThread(args: {
   // What went wrong on the links of THIS turn, and whether any text reached the reader.
   let linkKinds: string[] = [];
   let shown = false;
-  const ask = (extra: string, onText?: (soFar: string) => void) =>
+  const turnEnds = Date.now() + TURN_BUDGET_MS;
+  /** `second`: the variety gate looking again at an answer it refused, on a budget of its own. */
+  const ask = (extra: string, onText?: (soFar: string) => void, second = false) =>
     heidiTurn(args.thread, turnMessages, {
       // The pasted-message note is appended HERE rather than by each caller, so
       // every surface that can hold a conversation gets it without having to
@@ -482,8 +497,6 @@ export async function respondInThread(args: {
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
-          // Links that just said "busy" are skipped until their own wait is
-          // over (`model/cooldown.ts`); all of them cooling, all are tried.
           env,
           health: args.health,
           // Every model skipped on the way, and why, for `/models` and the
@@ -493,11 +506,11 @@ export async function respondInThread(args: {
             learnCap(link as Link, error.message ?? "");
             const kind = failureKind(error as Error & { status?: number; kind?: string });
             linkKinds.push(kind);
+            recordFailed(link as Link, kind);
             recordFailure(link.model, kind, redact(error.message ?? ""));
             console.warn(`[heidi/chat] skipped ${link.model}: ${kind}`);
           },
           temperature,
-          timeoutMs: TIMEOUT_MS,
           // The first live answer took ~15 s, and a reasoning link streams
           // nothing visible while it thinks. ai-kit measured the shortest
           // setting at ~200 ms to first content against ~650 ms; what quality
@@ -515,21 +528,28 @@ export async function respondInThread(args: {
           ],
         };
 
+        // The links of this call, best first (`model/link-health.ts`): links that
+        // just said "busy" stay out for their own stated wait, links that
+        // answered empty or timed out sit out a while, the quick ones go first.
+        // A brought key keeps its own chain as it is.
+        const sighted = pictures.length > 0 ? seeingLinks(chain) : chain;
+        if (pictures.length > 0 && sighted.length === 0) throw new NoVisionLinkError(chain.map((l) => linkId(l)));
+        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: typeof args.prefer === "string" ? args.prefer : undefined });
+        const budgetMs = second ? SECOND_LOOK_BUDGET_MS : Math.max(8_000, turnEnds - Date.now());
+        const walk = <T>(attemptOne: (link: Link, timeoutMs: number, maxTokensHere: number | undefined) => Promise<T>, fatalToo: () => boolean = () => false) =>
+          walkWithBudget({
+            links,
+            budgetMs,
+            linkMs: own ? TIMEOUT_MS : LINK_MS,
+            lastMs: own ? TIMEOUT_MS : LAST_MS,
+            fatal: (error) => error instanceof NoVisionLinkError || !!args.signal?.aborted || fatalToo(),
+            attempt: (link, timeoutMs) => attemptOne(link, timeoutMs, capFor(link, maxTokens)),
+          });
+
         if (!onText) {
-          // One call per run of links that take the same output ceiling
-          // (`model/link-caps.ts`): a run that fails whole hands over to the next.
-          let lastError: unknown;
-          for (const run of runsByCap(linkCooldown.filter(chain), maxTokens)) {
-            try {
-              const { text: raw, id } = await complete({ ...call, chain: run.chain, maxTokens: run.maxTokens });
-              served = id;
-              return raw;
-            } catch (error) {
-              if (error instanceof NoVisionLinkError || args.signal?.aborted) throw error;
-              lastError = error;
-            }
-          }
-          throw lastError;
+          const { text: raw, id } = await walk((link, timeoutMs, maxTokensHere) => complete({ ...call, chain: [link], maxTokens: maxTokensHere, timeoutMs }));
+          served = id;
+          return raw;
         }
 
         /**
@@ -547,33 +567,28 @@ export async function respondInThread(args: {
          * discarded rather than kept, since half an explanation with no gated
          * dialect under it is not an answer.
          */
-        let raw = "";
-        let lastError: unknown;
-        for (const run of runsByCap(linkCooldown.filter(chain), maxTokens)) {
-          try {
-            for await (const delta of completeStream({ ...call, chain: run.chain, maxTokens: run.maxTokens })) {
+        return walk(
+          async (link, timeoutMs, maxTokensHere) => {
+            let acc = "";
+            for await (const delta of completeStream({ ...call, chain: [link], maxTokens: maxTokensHere, timeoutMs, firstTokenMs: Math.min(timeoutMs, 8_000) })) {
               if (delta.type === "text") {
-                raw += delta.text;
+                acc += delta.text;
                 // Nothing that reads as code is shown while it arrives either:
                 // the finished answer will be the decline, and a script must not
                 // flash past on the way to it.
-                const soFar = partialField(raw);
+                const soFar = partialField(acc);
                 if (soFar) shown = true;
                 if (!isCode(soFar)) onText(soFar);
               } else if (delta.type === "end") {
-                raw = delta.text;
+                acc = delta.text;
                 served = delta.id;
               }
             }
-            return raw;
-          } catch (error) {
-            // Once text has reached the reader nothing may be replayed from another run.
-            if (shown || error instanceof NoVisionLinkError || args.signal?.aborted) throw error;
-            raw = "";
-            lastError = error;
-          }
-        }
-        throw lastError;
+            return acc;
+          },
+          // Once text has reached the reader nothing may be replayed from another link.
+          () => shown,
+        );
       },
     });
 
@@ -639,7 +654,7 @@ export async function respondInThread(args: {
     answer = parse(turn.raw, turn.model);
   } catch (unreadable) {
     if (args.signal?.aborted) throw unreadable;
-    const again = await ask("");
+    const again = await ask("", undefined, true);
     if (again.status !== "responded") throw unreadable;
     turn = again;
     answer = parse(again.raw, again.model);
@@ -664,7 +679,7 @@ export async function respondInThread(args: {
   else if (problems.length > 0) {
     retried = true;
     try {
-      const again = await ask(correction(problems, explainIn, VARIETY.name));
+      const again = await ask(correction(problems, explainIn, VARIETY.name), undefined, true);
       if (again.status === "responded") {
         const second = parse(again.raw, again.model);
         if (gateProblems(second).length < problems.length) answer = second;
@@ -692,7 +707,7 @@ export async function respondInThread(args: {
   if (doubt?.doubtful && !retried && !elsewhere) {
     retried = true;
     try {
-      const again = await ask(doubtCorrection(doubt, VARIETY.name));
+      const again = await ask(doubtCorrection(doubt, VARIETY.name), undefined, true);
       if (again.status === "responded") {
         const second = purifiedAnswer(polished(repaired(parse(again.raw, again.model))));
         const secondDoubt = second.dialect ? doubtOf(second.dialect, VARIETY, COURSE_LINES) : null;

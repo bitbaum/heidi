@@ -1,6 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { createTurnRunner, type Env, type RunnerState, type Transport } from "./turn-runner.ts";
+import { createTurnRunner, TURN_TIMEOUT_MS, type Env, type RunnerState, type Transport } from "./turn-runner.ts";
+import { TURN_BUDGET_MS } from "../../../../lib/domain/chat/respond.ts";
 import type { ChatMessage } from "../../../../lib/domain/chat/types.ts";
 import type { SendResult } from "./transports.ts";
 
@@ -189,5 +190,44 @@ describe("a turn that never answers", () => {
     await turn;
     assert.deepEqual(bodies(runner), ["q", "STOPPED"]);
     assert.equal(runner.state().streaming, "");
+  });
+});
+
+describe("the client outlasts the server (DHE-19)", () => {
+  test("the client's window is longer than everything the server may spend on a turn", () => {
+    // The server: its budget for the links and the busy retry, then the variety gate's second look (20 s).
+    assert.ok(TURN_TIMEOUT_MS > TURN_BUDGET_MS + 20_000, `${TURN_TIMEOUT_MS} must exceed ${TURN_BUDGET_MS + 20_000}`);
+  });
+
+  test("a slow answer inside the window still lands as the one reply", async () => {
+    const { runner } = make(async () => {
+      await wait(60);
+      return heidi("slow but here");
+    }, { timeoutMs: 200 });
+    await runner.send("q");
+    assert.deepEqual(bodies(runner), ["q", "slow but here"]);
+  });
+
+  test("Try again tells the server it is a retry; a first send does not", async () => {
+    const flags: (boolean | undefined)[] = [];
+    let fail = true;
+    const { runner } = make(async ({ retry }) => {
+      flags.push(retry);
+      return fail ? { status: "error", kind: "failed" } : heidi("here");
+    });
+    await runner.send("q");
+    fail = false;
+    await runner.retry();
+    assert.deepEqual(flags, [false, true]);
+    assert.deepEqual(bodies(runner), ["q", "here"]);
+  });
+
+  test("exactly one error row per failed turn, however many times it fails", async () => {
+    const { runner } = make(async () => ({ status: "error", kind: "failed" }));
+    await runner.send("q");
+    await runner.retry();
+    await runner.retry();
+    assert.equal(errors(runner).length, 1);
+    assert.equal(runner.state().messages.filter((m) => m.authorId === ME).length, 1);
   });
 });

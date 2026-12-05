@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-05
+
+- Chat reliability and speed on the page's own path (DHE-19). Measured live on 0806475 with `scripts/ui-turns-soak.mjs`: turns lost, 65-80 s waits. A turn now walks the chain with a clock (`lib/domain/model/turn-walk.ts`): ~10 s a link, the last link standing gets what is left of a 40 s budget, the client waits 75 s. Links that answered empty, timed out or errored sit out a while, rate-limited links stay out for the window their refusal named, the quickest link goes first (`link-health.ts`); the 404 `nemotron-3-super…:free` link is gone. «Try again» re-runs the stored message on the server instead of storing it twice, and hands back an answer that landed late. The history sent to the model is 8 messages, not 12.
+- Create account: the code field now appears after «send me a link». The wrapper that listens for `{ code: true }` ignored the real auth client (a proxy over functions, `typeof` is "function"), so no code was ever announced; `sign-up-code.test.ts` now runs against the real client, and `scripts/audit/sign-up-code.mjs` checks the page in a browser.
+
 ## 2026-12-04
 
 - Chat: a German question or instruction from the learner («Wie frage ich höflich nach der Rechnung?», «Und wie sage ich das höflicher?», «Was bedeutet Znüni?») is explained in German on every interface language; only a pasted line to decode (the variety, or a bare Standard German statement with no ask) still falls back to the history, then the interface (`GERMAN_ASKING` is now: a question mark, a question word, a request verb or a first-person ask, on top of two German words). The answer carries the language it was explained in (`Answer.explainedIn`, inside the stored answer, no migration) and the chat's footer line reads it, falling back to the interface language on old rows (`lib/i18n/explained-in.ts`). A first try that failed because every free model answered «busy» without saying for how long is retried once after three seconds, before any text was shown; timeouts are not retried.

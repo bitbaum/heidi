@@ -3,6 +3,7 @@ import { byokChain, readByok } from "./byok.ts";
 import { fallbackLinks, maxLinks, passLinks } from "./pass-model.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { isWeakFallback } from "./stats.ts";
+import { isDropped } from "./link-health.ts";
 
 /**
  * Which models answer a request, decided once.
@@ -71,8 +72,9 @@ function passFreeProviders(env: Env) {
 
 /** The named free models, then the paid fallback, then the weak routed one: a capped paid answer beats a wrong free one (`fallbackLinks`). */
 function arranged(free: Link[], env: Env): Link[] {
-  const strong = free.filter((link) => !isWeakFallback(link.model));
-  const weak = free.filter((link) => isWeakFallback(link.model));
+  const live = free.filter((link) => !isDropped(link.model));
+  const strong = live.filter((link) => !isWeakFallback(link.model));
+  const weak = live.filter((link) => isWeakFallback(link.model));
   return [...strong, ...fallbackLinks(env), ...weak];
 }
 

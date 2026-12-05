@@ -27,6 +27,8 @@ export type SendArgs = {
   locale: Locale;
   byok: unknown;
   images: string[];
+  /** The reader pressed Try again: the same message, asked once more (the server does not store it twice). */
+  retry?: boolean;
   signal?: AbortSignal;
   /**
    * The explanation so far, as it arrives. Each call carries the WHOLE of it,
@@ -231,12 +233,12 @@ export function streamingDraftTransport(): Transport {
  * another language switches the language Heidi explains in, in old threads too.
  */
 export function savedConversationTransport(conversationId: string): Transport {
-  return async ({ text, locale, byok, images, signal }) => {
+  return async ({ text, locale, byok, images, retry, signal }) => {
     try {
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, byok, images, locale, ...prefsPayload(), ...learnerPayload() }),
+        body: JSON.stringify({ text, byok, images, locale, ...(retry ? { retry: true } : {}), ...prefsPayload(), ...learnerPayload() }),
         signal,
       });
 

@@ -28,8 +28,15 @@ import type { SendArgs, SendResult } from "./transports.ts";
  *    is dropped.
  */
 
-/** Longer than the server's own budget (25 s a link, one more pass), so the server's answer wins when it can. */
-export const TURN_TIMEOUT_MS = 45_000;
+/**
+ * Longer than everything the server may spend on a turn: its budget
+ * (`TURN_BUDGET_MS`, 40 s for the links and the one busy retry) plus the
+ * variety gate's second look (20 s). 45 s here was SHORTER than the server's
+ * own chain, so a turn the server was still working on was abandoned by the
+ * client and the reader saw "try again" for an answer that landed a moment
+ * later (DHE-19). A test pins that this stays above the server's total.
+ */
+export const TURN_TIMEOUT_MS = 75_000;
 
 export type Words = {
   failed: string;
@@ -152,6 +159,7 @@ export function createTurnRunner({
         locale: e.locale,
         byok: e.byok,
         images,
+        retry,
         onText: (soFar) => {
           if (mineEpoch !== epoch) return;
           streaming = soFar;
