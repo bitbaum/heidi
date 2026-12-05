@@ -13,7 +13,8 @@ import { VARIETY } from "../../variety/active.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import type { Locale } from "../../i18n/locales.ts";
 import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.ts";
-import { civicNote } from "./civic.ts";
+import { civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
+import { strictTranslateInstruction, wrongLanguage } from "./translate-guard.ts";
 import { readLevel } from "./level.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { checkExplanation, parseAnswer } from "./parse.ts";
@@ -322,7 +323,13 @@ export type RespondResult =
    * key — and that is only sayable if this is distinguishable from a vendor
    * blip. ai-kit decides it BEFORE any request, so this costs nothing.
    */
-  | { status: "blind" };
+  | { status: "blind" }
+  /**
+   * A translation into the learner's language came back in the wrong language
+   * twice (`translate-guard.ts`). Nothing was shown and nothing is stored; the
+   * reader is told so and can try again.
+   */
+  | { status: "untranslated" };
 
 export async function respondInThread(args: {
   thread: Thread;
@@ -451,9 +458,12 @@ export async function respondInThread(args: {
   /** What this turn's free text is written in: the learner's language on Translate, else the variety. */
   const explainIn = onDemand ? learnerLang.name : language.name;
   const writtenIn = onDemand ? learnerLang.code : language.code;
+  // The checked civic facts this message touches (`civic.ts`); the answer is held to them below.
+  const civic = onDemand ? "" : civicNote(latestBody);
+  const aboutLeaving = civic !== "" && civicHits(latestBody).some((fact) => fact.id === "leaving");
   const known = [
     groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", explainIn),
-    onDemand ? "" : civicNote(latestBody),
+    civic,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -510,7 +520,23 @@ export async function respondInThread(args: {
   let shown = false;
   const turnEnds = Date.now() + TURN_BUDGET_MS;
   /** `second`: the variety gate looking again at an answer it refused, on a budget of its own. */
-  const ask = (extra: string, onText?: (soFar: string) => void, second = false) =>
+  /**
+   * The deployment's first-listed link: the strongest free model, by the
+   * chain's own order (`HEIDI_*_MODELS`), never a name written here. A second
+   * look (a refused form, a wrong-language translation, an invented civic
+   * rule) is pinned to it; `plan` still skips it while it is cooling, so a
+   * rate-limited strongest link falls through to the next. A brought key
+   * keeps its own order.
+   */
+  const strongest = own ? undefined : chain[0]?.model;
+  /**
+   * A translation into a language other than the bridge or the variety is
+   * checked before anyone sees it (`translate-guard.ts`), so it is not
+   * streamed: a wrong-language text must not flash past on its way to being
+   * refused.
+   */
+  const guarded = onDemand && !elsewhere && learnerLang.code !== VARIETY.tag.split("-")[0] && learnerLang.code !== bridge?.tag.split("-")[0];
+  const ask = (extra: string, onText?: (soFar: string) => void, second = false, pin?: string) =>
     heidiTurn(args.thread, turnMessages, {
       // The pasted-message note is appended HERE rather than by each caller, so
       // every surface that can hold a conversation gets it without having to
@@ -563,7 +589,7 @@ export async function respondInThread(args: {
         // A brought key keeps its own chain as it is.
         const sighted = pictures.length > 0 ? seeingLinks(chain) : chain;
         if (pictures.length > 0 && sighted.length === 0) throw new NoVisionLinkError(chain.map((l) => linkId(l)));
-        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: typeof args.prefer === "string" ? args.prefer : undefined });
+        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined) });
         const budgetMs = second ? SECOND_LOOK_BUDGET_MS : Math.max(8_000, turnEnds - Date.now());
         const walk = <T>(attemptOne: (link: Link, timeoutMs: number, maxTokensHere: number | undefined) => Promise<T>, fatalToo: () => boolean = () => false) =>
           walkWithBudget({
@@ -623,7 +649,7 @@ export async function respondInThread(args: {
 
   let turn;
   try {
-    turn = await ask("", args.onText);
+    turn = await ask("", guarded ? undefined : args.onText);
   } catch (error) {
     if (error instanceof NoVisionLinkError) return { status: "blind" };
     /**
@@ -647,7 +673,7 @@ export async function respondInThread(args: {
     if (args.signal?.aborted) throw error;
     linkKinds = [];
     try {
-      turn = await ask("", args.onText);
+      turn = await ask("", guarded ? undefined : args.onText);
     } catch (again) {
       if (again instanceof NoVisionLinkError) return { status: "blind" };
       if (!args.signal?.aborted) recordOutcome(false);
@@ -708,7 +734,7 @@ export async function respondInThread(args: {
   else if (problems.length > 0) {
     retried = true;
     try {
-      const again = await ask(correction(problems, explainIn, VARIETY.name), undefined, true);
+      const again = await ask(correction(problems, explainIn, VARIETY.name), undefined, true, strongest);
       if (again.status === "responded") {
         const second = parse(again.raw, again.model);
         if (gateProblems(second).length < problems.length) answer = second;
@@ -782,6 +808,58 @@ export async function respondInThread(args: {
       if (slips.length > 0) answer = { ...answer, slips };
     } catch {
       // No verdict on meaning is no claim about it: the unvouched words stay named.
+    }
+  }
+
+  /**
+   * A translation the learner asked for, in the language they asked for
+   * (`translate-guard.ts`). Wrong (the bridge, the variety, a mixed or wrong
+   * script, the source handed back): asked once more, on the strongest link,
+   * with a stricter instruction. Still wrong: nothing is shown or stored, and
+   * the reader is told the translation is not available (`untranslated`).
+   */
+  if (guarded && answer.mode === "understand") {
+    let why = wrongLanguage(answer.text, learnerLang.code, asked);
+    if (why && !args.signal?.aborted) {
+      try {
+        const again = await ask(strictTranslateInstruction(learnerLang.name, why), undefined, true, strongest);
+        if (again.status === "responded") {
+          const second = parse(again.raw, again.model);
+          const still = second.mode === "understand" ? wrongLanguage(second.text, learnerLang.code, asked) : null;
+          if (!still) {
+            answer = second;
+            why = null;
+          }
+        }
+      } catch {
+        // A failed second look is not a translation either.
+      }
+    }
+    if (why) {
+      recordOutcome(true);
+      recordTurn({ model: answer.model, cleanFirstTry: false, retried: true, ms: Date.now() - started });
+      return { status: "untranslated" };
+    }
+  }
+
+  /**
+   * Leaving Switzerland, held to the checked note (`civic.ts`): an answer that
+   * invents a cantonal consent or veto (live: «brucht d'Zustimmig vo de
+   * betroffene Kantone») is asked once more on the strongest link with the note
+   * repeated. Still invented: the pack's own «not sure» line, never the rule.
+   */
+  if (aboutLeaving && inventsCantonConsent(`${answer.text} ${answer.dialect ?? ""}`) && !args.signal?.aborted) {
+    try {
+      const again = await ask(civicCorrection(civic), undefined, true, strongest);
+      if (again.status === "responded") {
+        const second = purifiedAnswer(polished(repaired(parse(again.raw, again.model))));
+        if (!inventsCantonConsent(`${second.text} ${second.dialect ?? ""}`)) answer = second;
+      }
+    } catch {
+      // Handled below: the invented rule is not shown either way.
+    }
+    if (inventsCantonConsent(`${answer.text} ${answer.dialect ?? ""}`)) {
+      answer = { ...answer, text: VARIETY.chatExamples?.unsure ?? answer.text, dialect: "", glosses: [], suggestions: [] };
     }
   }
 

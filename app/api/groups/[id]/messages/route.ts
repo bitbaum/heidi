@@ -145,7 +145,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         answer: turn.answer,
       });
     }
-    // "silent" and "unconfigured" both mean the group carries on without her.
+    // "silent", "unconfigured" and "untranslated" (a wrong-language translation,
+    // refused twice: never posted) all mean the group carries on without her.
     // Neither is an error: the humans' message is already saved, and failing
     // the request would make it look like it was not.
   } catch (error) {

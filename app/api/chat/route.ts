@@ -174,6 +174,8 @@ export async function POST(request: Request) {
 
         if (result.status === "unconfigured") emit({ type: "error", kind: "unconfigured" });
         else if (result.status === "blind") emit({ type: "error", kind: "blind" });
+        // A translation in the wrong language twice (`translate-guard.ts`): nothing was streamed, nothing is shown.
+        else if (result.status === "untranslated") emit({ type: "error", kind: "untranslated" });
         else if (result.status === "silent") emit({ type: "silent" });
         else emit({ type: "answer", answer: result.answer });
       },
@@ -209,6 +211,12 @@ export async function POST(request: Request) {
       // 503 would say "Heidi is unconfigured", which is false — everything
       // except reading pictures works.
       return bad("No model within reach can read a picture right now.", 415, true);
+    }
+
+    if (result.status === "untranslated") {
+      // 422, and the status is the signal (`errorFor` in transports.ts): the
+      // translation came back in the wrong language twice and is not shown.
+      return bad("The translation came back in the wrong language. Try again.", 422, true);
     }
 
     if (result.status === "silent") {

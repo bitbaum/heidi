@@ -100,11 +100,11 @@ export function fromRows(rows: unknown): HeidiMessage[] {
 }
 
 /** Why a turn brought no answer, as the four sentences the reader can act on. */
-export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit";
+export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "untranslated";
 
 export function failureSentence(
   kind: FailureKind,
-  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string },
+  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string },
 ): string {
   // The day's free questions are used up. The thread's footer links the pass.
   if (kind === "limit") return t.dailyLimit;
@@ -113,5 +113,7 @@ export function failureSentence(
   if (kind === "unconfigured") return t.notConfigured;
   if (kind === "unreachable") return t.unreachable;
   if (kind === "blind") return t.cannotSeePicture;
+  // The translation came back in the wrong language twice: said so, never shown.
+  if (kind === "untranslated") return t.untranslated ?? t.failed;
   return t.failed;
 }

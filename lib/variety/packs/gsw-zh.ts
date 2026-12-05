@@ -47,6 +47,9 @@ const STANDARD_ONLY: readonly (readonly [string, string])[] = [
   ["hier", "da"], ["zusammen", "zäme"], ["ohne", "ohni"], ["bei", "bi"], ["auf", "uf"], ["aus", "us"],
   ["warum", "worum"], ["wann", "wänn"], ["wenn", "wänn"], ["dann", "dänn"], ["denn", "dänn"],
   ["heute", "hüt"], ["morgen", "morn"], ["gestern", "geschter"],
+  // A greeting in the written standard passed as the variety on 2026-12-05
+  // («Guten Morn, wie gaht's?»): «morgen» and «geht» were named, «guten» was not.
+  ["guten", "guete"],
   ["gut", "guet"], ["klein", "chli"], ["kalt", "chalt"], ["krank", "chrank"], ["kurz", "churz"],
   ["viel", "vill"], ["viele", "vill"], ["mehr", "meh"], ["gerne", "gärn"],
   ["drei", "drüü"], ["neu", "nöi"],
@@ -3391,6 +3394,20 @@ export const ZURICH_GERMAN: VarietyPack = {
   // «ich nehme», «du gehst»: the Standard German person after the pronoun, from the verb tables.
   conjugationLeaks: { persons: ["ich", "du"], origin: "Standard German", agreement: { origin: "Form of another person", pairs: [["ich", "du"]] } },
   leaks: [
+    {
+      /**
+       * «Morgen» or «Morn» in a morning greeting is «Morge»: «Guete Morge».
+       * «morn» is tomorrow, so «Guete Morn» (written for «Guten Morgen» on
+       * 2026-12-05) greets the day after. Listed before the word rules, so the
+       * repair takes this one-word fix for the greeting.
+       */
+      match: /(?<=(?<!\p{L})[Gg](?:uten|uete)\s+)(?:Morgen|Morn)(?!\p{L})/gu,
+      display: "Morgen / Morn (greeting)",
+      severity: "foreign",
+      origin: "Standard German",
+      reason: "A morning greeting in Zurich German is «Guete Morge»; «morn» means tomorrow.",
+      suggest: "Morge",
+    },
     ...STANDARD_ONLY.map(
       ([standard, zurich]): VarietyRule => ({
         match: standard,

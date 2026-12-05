@@ -47,4 +47,4 @@ export type StreamEvent =
    * cannot be retried into working, because nothing in reach has eyes. It is
    * decided before any request, so it is always cheap and always certain.
    */
-  | { type: "error"; kind: "unconfigured" | "failed" | "blind" };
+  | { type: "error"; kind: "unconfigured" | "failed" | "blind" | "untranslated" };
