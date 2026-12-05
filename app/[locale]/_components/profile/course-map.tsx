@@ -39,6 +39,7 @@ export function CourseMap({
   resume,
   reading,
   locale,
+  overall,
 }: {
   scenes: readonly { id: string; title: string }[];
   askable: Readonly<Record<string, readonly number[]>>;
@@ -48,6 +49,8 @@ export function CourseMap({
   /** The texts on the shelf and the words for «3 Texte gelesen · von 26». */
   reading: { texts: readonly { id: string }[]; t: Pick<Dictionary["reading"], "map" | "mapOf" | "mapStart" | "home"> };
   locale: Locale;
+  /** The whole course in one number (`CourseMastery`), under the title. */
+  overall?: React.ReactNode;
 }) {
   const model = useModelView();
   const videos = useBrowserStore(videoStore);
@@ -108,6 +111,7 @@ export function CourseMap({
       <h2 id="map-heading" className="kicker mb-3 font-normal">
         {t.title}
       </h2>
+      {overall}
       {/* Nothing started: say so, and still offer the shelf, which is the
           one row shown before anything was done. */}
       {rows.every((row) => row.id === "reading" && row.read === 0) && (

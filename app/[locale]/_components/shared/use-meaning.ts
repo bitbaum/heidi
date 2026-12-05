@@ -7,10 +7,10 @@ import { useBrowserStore } from "@/lib/browser/store";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import {
   decodeBridgeLevel,
-  effectiveBridgeLevel,
   learnerLanguage,
   meaningOf,
   meaningText,
+  shownBridgeLevel,
   shownMeaning,
   type BridgeLevel,
   type Glossary,
@@ -118,10 +118,8 @@ export function useBridgeLevel(): {
   const german = useBrowserStore(germanBridgeStore);
   const language = useExplainLanguage();
   const set = useCallback((level: BridgeLevel) => setBridgeLevel(level), []);
-  // On a page with glosses only the explicit switch puts German beside the reader's language; a stored level
-  // (once written as «some» by choosing a gloss language) says nothing about it.
   return {
-    level: language === null ? effectiveBridgeLevel(stored, null) : german === true ? (stored === "good" ? "good" : "some") : "none",
+    level: shownBridgeLevel(stored, german, language),
     answered: stored !== null || german !== null,
     offered: language !== null,
     set,
