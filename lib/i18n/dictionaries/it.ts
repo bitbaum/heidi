@@ -329,6 +329,7 @@ export const it: Dictionary = {
     dailyLimit: "Hai usato le domande gratuite di oggi. Domani tornano; con un pass ne hai tre volte tante, e con la tua chiave non c'è un limite giornaliero.",
     getPass: "Prendi un pass",
     untranslated: "Traduzione non disponibile al momento. Riprova.",
+    translatedLead: "Ecco come si dice in zurighese.",
     cannotSeePicture:
       "Heidi non riesce a leggere immagini in questo momento. Manda il testo, oppure collega un tuo modello che legge le immagini.",
     retry: "Di nuovo",

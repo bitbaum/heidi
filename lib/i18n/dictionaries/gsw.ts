@@ -352,6 +352,7 @@ export const gsw: Dictionary = {
     dailyLimit: "Du häsch d Gratis-Frage für hüt bruucht. Morn sind s wider da; mit emene Pass häsch drüümal so vill, und mit eigetem Schlüssel git s kei Tagesgränze.",
     getPass: "Pass hole",
     untranslated: "Übersetzig grad nöd verfüegbar. Probier's nomal.",
+    translatedLead: "So seit mer das uf Züridütsch.",
     cannotSeePicture:
       "Heidi cha grad kei Bilder läse. Schickid de Text, oder verbindid es eigens Modell, wo Bilder liist.",
     retry: "Nomal",

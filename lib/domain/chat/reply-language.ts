@@ -111,11 +111,15 @@ function named(code: string): string {
  * A message in the variety, or in Standard German pasted at Heidi, is
  * something to explain, not a request in that language: it says nothing here.
  */
-function requested(text: string, locale: Locale): string | null {
+function requested(text: string, locale: Locale, translating: boolean): string | null {
   const r = readLanguage(text);
   if (!r.code) return null;
   if (r.code === VARIETY_CODE) return locale === VARIETY_CODE ? VARIETY_CODE : null;
-  if (r.code === "de") return r.asking || locale === "de" ? "de" : null;
+  // On Translate the message IS the text to carry over: a question in the
+  // bridge («Guten Morgen, wie geht es dir?») is the source, not a request to
+  // be answered in it. Live on 9f8de40 (2026-12-05) it turned an English and a
+  // Russian learner's explanation and footer into the written standard.
+  if (r.code === "de") return (r.asking && !translating) || locale === "de" ? "de" : null;
   return r.code;
 }
 
@@ -129,13 +133,18 @@ export function replyLanguage(): ReplyLanguage {
  * every message the learner wrote, oldest first, the latest last. Heidi's own
  * turns are never passed: what she wrote says nothing about what the learner reads.
  */
-export function learnerLanguage(args: { learnerMessages: readonly string[]; locale: Locale }): ReplyLanguage {
-  const { learnerMessages, locale } = args;
+export function learnerLanguage(args: {
+  learnerMessages: readonly string[];
+  locale: Locale;
+  /** Translate: the messages are texts to carry over, so the bridge in them says nothing about the reader. */
+  translating?: boolean;
+}): ReplyLanguage {
+  const { learnerMessages, locale, translating = false } = args;
   const latest = learnerMessages[learnerMessages.length - 1] ?? "";
-  const now = requested(latest, locale);
+  const now = requested(latest, locale, translating);
   if (now) return { code: now, name: named(now), why: "typed" };
   for (let i = learnerMessages.length - 2; i >= 0; i--) {
-    const before = requested(learnerMessages[i]!, locale);
+    const before = requested(learnerMessages[i]!, locale, translating);
     if (before) return { code: before, name: named(before), why: "history" };
   }
   return { code: locale === "rm" ? "de" : locale, name: EXPLANATION_LANGUAGE[locale], why: "locale" };

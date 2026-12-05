@@ -370,6 +370,7 @@ export const de = {
     dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da; mit einem Pass hast du dreimal so viele, und mit eigenem Schlüssel gibt es keine Tagesgrenze.",
     getPass: "Hol dir einen Pass",
     untranslated: "Übersetzung gerade nicht verfügbar. Versuch es nochmals.",
+    translatedLead: "So sagt man es auf Züridütsch.",
     cannotSeePicture:
       "Heidi kann gerade keine Bilder lesen. Schick den Text, oder verbinde ein eigenes Modell, das Bilder liest.",
     retry: "Nochmals",
