@@ -59,6 +59,7 @@ export const CIVIC_FACTS: readonly CivicFact[] = [
     lines: [
       "The Federal Constitution has NO procedure for a canton to secede or leave Switzerland. Leaving would need an amendment of the Federal Constitution, adopted by the popular vote AND the majority of the cantons (Ständemehr) (Art. 140 para. 1, 142 para. 2 BV).",
       "No rule requires the consent or approval of 'affected cantons' for leaving, and no canton has a right to block it: never say so. (Art. 53 BV is about changing the number or territory of cantons inside Switzerland, as for the Jura; it is not a secession procedure.)",
+      "In the answer, say plainly that the constitution has no secession procedure, and name BOTH: the popular vote (Volksabstimmig) and the Ständemehr. «Ständemehr» is a fixed term: write it as it is, never paraphrase or translate it (not «Meischter vo de Kantone», not «Mehrheit vo de Kantone»).",
     ],
   },
   {
@@ -85,3 +86,21 @@ export const AMENDMENT_WORD = /(verfassig|verfassung|constitution|costituzion|к
 
 /** At most this many entries go into one prompt: a note, not a lecture. */
 export const MAX_CIVIC_ENTRIES = 3;
+
+/**
+ * A fixed civic term the model paraphrased, and the term. Live on 9f8de40
+ * (2026-12-05): «… mit Volksabstimmig und de Meischter vo de Kantone», a
+ * mistranslation of «Mehr» as «Meister». The paraphrases, with their article
+ * when there is one; `civic.ts` puts the term back in the case the sentence needs.
+ */
+export const FIXED_TERMS: ReadonlyArray<{ term: string; nominative: string; dative: string; paraphrase: RegExp }> = [
+  {
+    term: "Ständemehr",
+    nominative: "s Ständemehr",
+    dative: "em Ständemehr",
+    paraphrase:
+      /(?:\b(?:de|d|di|die|der|den|dem|em|s|das)\s+)?(?:\b(?:Meischter|Meister|Mehrheit|Mehrhäit|Mehr)\s+(?:vo|von|vu)\s+(?:de|den|allne|de meischte)\s+(?:Kantön|Kantone|Kanton)\w*|\bKantons?(?:mehrheit|mehr)\b|\bStände-Mehr\b)/gi,
+  },
+];
+/** Before a fixed term in a clause, these ask for the dative («mit em Ständemehr»). */
+export const DATIVE_CUE = /\b(?:mit|vo|von|bi|bei|us|zu|nach|uf|i|ohni)\b/i;

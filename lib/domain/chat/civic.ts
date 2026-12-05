@@ -1,4 +1,4 @@
-import { AMENDMENT_WORD, CANTON_CONSENT, CANTON_WORD, CIVIC_FACTS, MAX_CIVIC_ENTRIES } from "../../config/civic-facts.ts";
+import { AMENDMENT_WORD, CANTON_CONSENT, CANTON_WORD, CIVIC_FACTS, DATIVE_CUE, FIXED_TERMS, MAX_CIVIC_ENTRIES } from "../../config/civic-facts.ts";
 
 /**
  * The checked civic facts a message touches, as a paragraph for the model; ""
@@ -41,4 +41,25 @@ export function civicCorrection(note: string): string {
     "Answer again, same JSON, from these checked facts only:",
     note,
   ].join("\n");
+}
+
+const ARTICLE = /^(?:de|d|di|die|der|den|dem|em|s|das)\s+/i;
+
+/**
+ * A fixed civic term put back where the answer paraphrased it (`FIXED_TERMS`):
+ * «mit Volksabstimmig und de Meischter vo de Kantone» → «… und em Ständemehr».
+ * With an article, the case comes from the clause before it (a dative cue such
+ * as «mit»); without one, the bare term. Deterministic, no model call.
+ */
+export function keepFixedTerms(text: string): string {
+  let out = text;
+  for (const fixed of FIXED_TERMS) {
+    out = out.replace(fixed.paraphrase, (match: string, offset: number, whole: string) => {
+      if (!ARTICLE.test(match)) return fixed.term;
+      const clause = whole.slice(0, offset).split(/[.,;:!?]/).pop() ?? "";
+      const form = DATIVE_CUE.test(clause) ? fixed.dative : fixed.nominative;
+      return /^\p{Lu}/u.test(match) ? form[0]!.toUpperCase() + form.slice(1) : form;
+    });
+  }
+  return out;
 }

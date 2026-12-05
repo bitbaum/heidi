@@ -13,7 +13,7 @@ import { VARIETY } from "../../variety/active.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import type { Locale } from "../../i18n/locales.ts";
 import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.ts";
-import { civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
+import { keepFixedTerms, civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
 import { strictExplanationInstruction, strictTranslateInstruction, wrongExplanation, wrongLanguage } from "./translate-guard.ts";
 import { readLevel } from "./level.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
@@ -895,6 +895,15 @@ export async function respondInThread(args: {
     if (inventsCantonConsent(`${answer.text} ${answer.dialect ?? ""}`)) {
       answer = { ...answer, text: VARIETY.chatExamples?.unsure ?? answer.text, dialect: "", glosses: [], suggestions: [] };
     }
+  }
+
+  /**
+   * A fixed civic term stays fixed (`keepFixedTerms`): live on 9f8de40 the
+   * Ständemehr came back as «de Meischter vo de Kantone». Put back in place,
+   * no model call.
+   */
+  if (civic !== "") {
+    answer = { ...answer, text: keepFixedTerms(answer.text), ...(answer.dialect ? { dialect: keepFixedTerms(answer.dialect) } : {}) };
   }
 
   // What `/models` shows: which model served, whether its dialect passed the

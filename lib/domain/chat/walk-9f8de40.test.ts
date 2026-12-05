@@ -4,6 +4,7 @@ import * as aiKit from "@bitbaum/ai-kit";
 import type { Link } from "@bitbaum/ai-kit";
 import { wrongExplanation } from "./translate-guard.ts";
 import { learnerLanguage } from "./reply-language.ts";
+import { civicNote, keepFixedTerms } from "./civic.ts";
 import { LEARNER_ID, type ChatMessage } from "./types.ts";
 import { getDictionary } from "../../i18n/index.ts";
 import { LOCALES } from "../../i18n/locales.ts";
@@ -18,6 +19,7 @@ import { LOCALES } from "../../i18n/locales.ts";
 const INPUT = "Guten Morgen, wie geht es dir?";
 const LINE = "Guete Morge, wie gaht's der?";
 const GERMAN_LEAD = "Ein kurzer Gruß, höflich und informell.";
+const LIVE_CANTON = "Das brucht e Verfassigsänderig mit Volksabstimmig und de Meischter vo de Kantone.";
 
 describe("Translate into the variety: the explanation is in the learner's language", () => {
   const calls: { system: string; model: string }[] = [];
@@ -101,6 +103,18 @@ describe("Translate into the variety: the explanation is in the learner's langua
     assert.equal(r.answer.explainedIn, "de");
     assert.equal(calls.length, 1);
   });
+  test("Talk, the canton question: «de Meischter vo de Kantone» comes back as the Ständemehr, no second call", async () => {
+    calls.length = 0;
+    replies = [JSON.stringify({ mode: "answer", text: LIVE_CANTON })];
+    const { soloThread } = await import("./thread.ts");
+    const r = await respond.respondInThread({ thread: soloThread(), messages: say("Kann ein Kanton aus der Schweiz austreten?"), locale: "en" });
+    assert.equal(r.status, "answered");
+    if (r.status !== "answered") return;
+    assert.match(r.answer.text, /mit Volksabstimmig und em Ständemehr/);
+    assert.doesNotMatch(r.answer.text, /Meischter/);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0]!.system, /«Ständemehr» is a fixed term/);
+  });
 });
 
 describe("the learner's language on Translate", () => {
@@ -137,5 +151,28 @@ describe("the explanation guard", () => {
     for (const locale of LOCALES) assert.ok(getDictionary(locale).chat.translatedLead.length > 10, locale);
     assert.match(getDictionary("ru").chat.translatedLead, /^\p{Script=Cyrillic}/u);
     for (const locale of ["en", "fr", "it", "ru"] as const) assert.equal(wrongExplanation(getDictionary(locale).chat.translatedLead, locale), null, locale);
+  });
+});
+
+describe("the Ständemehr is a fixed term", () => {
+  test("the live sentence is put right, in the case the clause needs", () => {
+    assert.equal(keepFixedTerms(LIVE_CANTON), "Das brucht e Verfassigsänderig mit Volksabstimmig und em Ständemehr.");
+    assert.equal(keepFixedTerms("Es brucht s Volk, und d Mehrheit vo de Kantone mues Ja säge."), "Es brucht s Volk, und s Ständemehr mues Ja säge.");
+    assert.equal(keepFixedTerms("De Meischter vo de Kantone entscheidet."), "S Ständemehr entscheidet.");
+    assert.equal(keepFixedTerms("Es brucht s Kantonsmehr."), "Es brucht s Ständemehr.");
+  });
+  test("a correct answer is left alone", () => {
+    const good = "Nei, d Verfassig kennt kei Austritt. Es bräucht e Verfassigsänderig mit Volksabstimmig und em Ständemehr.";
+    assert.equal(keepFixedTerms(good), good);
+    assert.equal(keepFixedTerms("De Meischter vo de Wält."), "De Meischter vo de Wält.");
+  });
+  test("the note for the canton question says there is no procedure and names the popular vote and the Ständemehr", () => {
+    for (const q of ["Kann ein Kanton aus der Schweiz austreten?", "Может ли кантон выйти из Швейцарии?", "Can a canton leave Switzerland and become independent?"]) {
+      const note = civicNote(q);
+      assert.match(note, /NO procedure for a canton to secede/, q);
+      assert.match(note, /say plainly that the constitution has no secession procedure/, q);
+      assert.match(note, /popular vote \(Volksabstimmig\) and the Ständemehr/, q);
+      assert.match(note, /never paraphrase/, q);
+    }
   });
 });
