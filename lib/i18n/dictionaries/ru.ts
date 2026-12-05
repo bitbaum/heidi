@@ -3483,6 +3483,7 @@ export const ru: Dictionary = {
     weak: "Пока не уверенно",
     weakKinds: "Типов заданий не на самом трудном уровне: {n}",
     more: "и ещё {n}",
+    less: "Свернуть",
     overall: "Всё вместе: {n} %",
   },
   situationRun: {

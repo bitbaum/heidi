@@ -3494,6 +3494,7 @@ export const gsw: Dictionary = {
     weak: "No nöd sicher",
     weakKinds: "{n} Ufgabearte no nöd uf de schwiirigschte Stuefe",
     more: "und {n} wiiteri",
+    less: "Weniger zeige",
     overall: "Alles zäme: {n} %",
   },
   situationRun: {

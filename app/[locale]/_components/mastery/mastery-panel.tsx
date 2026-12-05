@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { evidenceStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { NO_EVIDENCE } from "@/lib/domain/mastery/evidence";
 import { masteryOf, type Ledger, type Mastery, type Plan } from "@/lib/domain/mastery/mastery";
-import { panelOf, type PanelText } from "@/lib/domain/mastery/panel";
+import { panelOf, weakWordsShown, type PanelText } from "@/lib/domain/mastery/panel";
 import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
 import { DISPLAY } from "@/lib/variety/display";
 import { SessionLink } from "../session/links";
@@ -58,6 +58,8 @@ export function MasteryPanel({
   const m = useMastery(plan);
   const view = m ? panelOf(m, t, (id) => topics[id]) : null;
   const scope = m && m.practise.length > 0 ? subjectsScope(m.practise) : whole;
+  const [allWeak, setAllWeak] = useState(false);
+  const weakId = useId();
 
   return (
     <section aria-labelledby="mastery-title" data-mastery={m?.percent ?? ""} className="min-w-0 rounded-control border border-border-subtle bg-surface-raised p-5">
@@ -110,11 +112,24 @@ export function MasteryPanel({
         <div className="mt-4">
           <p className="mb-1 text-sm text-fg-muted">{t.weak}</p>
           {view.weak.words.length > 0 && (
-            <p className="mb-0 text-base">
-              <span lang={DISPLAY.tag} className="text-dialect">
-                {view.weak.words.join(" · ")}
+            <p className="mb-0 min-w-0 text-base">
+              <span id={weakId} lang={DISPLAY.tag} className="text-dialect">
+                {weakWordsShown(view.weak, allWeak).join(" · ")}
               </span>
-              {view.weak.more && <span className="text-fg-muted"> {view.weak.more}</span>}
+              {view.weak.more && (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    aria-expanded={allWeak}
+                    aria-controls={weakId}
+                    onClick={() => setAllWeak((open) => !open)}
+                    className="inline-flex min-h-11 items-center rounded-control px-1 text-base text-fg-secondary underline underline-offset-2 hover:text-fg-primary"
+                  >
+                    {allWeak ? view.weak.less : view.weak.more}
+                  </button>
+                </>
+              )}
             </p>
           )}
           {view.weak.kinds && <p className="mb-0 mt-1 text-sm text-fg-secondary">{view.weak.kinds}</p>}

@@ -3490,6 +3490,7 @@ export const rm: Dictionary = {
     weak: "Anc betg segir",
     weakKinds: "{n} gener da dumondas anc betg sin il stgalim il pli grev",
     more: "ed anc {n}",
+    less: "Mussar damain",
     overall: "Tut ensemen: {n} %",
   },
   situationRun: {

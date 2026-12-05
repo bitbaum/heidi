@@ -3716,6 +3716,7 @@ export const de = {
     weak: "Noch nicht sicher",
     weakKinds: "{n} Aufgabenarten noch nicht auf der schwierigsten Stufe",
     more: "und {n} weitere",
+    less: "Weniger zeigen",
     overall: "Alles zusammen: {n} %",
   },
   situationRun: {

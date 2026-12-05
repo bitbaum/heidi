@@ -3474,6 +3474,7 @@ export const it: Dictionary = {
     weak: "Non ancora sicuro",
     weakKinds: "{n} tipi di domanda non ancora al livello più difficile",
     more: "e altri {n}",
+    less: "Mostra meno",
     overall: "Tutto insieme: {n}%",
   },
   situationRun: {
