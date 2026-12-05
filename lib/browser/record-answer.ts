@@ -3,7 +3,8 @@ import { NO_MEMORY } from "../domain/practice/memory.ts";
 import { EMPTY_MODEL } from "../domain/practice/model.ts";
 import { recordAnswer, type Answer } from "../domain/practice/record.ts";
 import { NO_STATS } from "../domain/practice/stats.ts";
-import { historyStore, memoryStore, modelStore, statsStore } from "./practice-stores.ts";
+import { evidenceStore, historyStore, memoryStore, modelStore, statsStore } from "./practice-stores.ts";
+import { NO_EVIDENCE } from "../domain/mastery/evidence.ts";
 import { recordPractice } from "./streak-store.ts";
 
 /**
@@ -26,6 +27,7 @@ export function commitAnswer(
       model: modelStore.read() ?? EMPTY_MODEL,
       memory: memoryStore.read() ?? NO_MEMORY,
       stats: statsStore.read() ?? NO_STATS,
+      evidence: evidenceStore.read() ?? NO_EVIDENCE,
     },
     answer,
     now,
@@ -35,5 +37,6 @@ export function commitAnswer(
   if (recorded.model) modelStore.write(recorded.model);
   if (recorded.memory) memoryStore.write(recorded.memory);
   if (recorded.stats) statsStore.write(recorded.stats);
+  if (recorded.evidence) evidenceStore.write(recorded.evidence);
   if (recorded.practised) recordPractice(now);
 }

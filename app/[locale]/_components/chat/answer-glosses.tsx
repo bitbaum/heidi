@@ -4,12 +4,14 @@ import type { Answer } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
 import { sentenceWith } from "@/lib/domain/saved/context";
 import { DISPLAY } from "@/lib/variety/display";
+import { useBridgeLevel } from "../shared/use-meaning";
+import { glossColumns } from "./gloss-columns";
 import { KeepWord } from "./keep-word";
 
 /**
- * The words of an answer worth keeping: each with its form, the bridge form,
- * the reader's-language gloss and the rule it shows, and the control that
- * keeps it. Part of `AnswerView`; drawn only when the answer has glosses.
+ * The words of an answer worth keeping: each with its form, the reader's-
+ * language gloss (the bridge form only where the reader's level shows German,
+ * `glossColumns`), the rule it shows, and the control that keeps it. Part of `AnswerView`; drawn only when the answer has glosses.
  */
 export function AnswerGlosses({
   answer: a,
@@ -24,29 +26,28 @@ export function AnswerGlosses({
   /** The language the explanations are written in, for `lang`. */
   readerLang?: string;
 }) {
+  const { level } = useBridgeLevel();
   if (a.glosses.length === 0) return null;
   return (
     <div className="mt-3 border-t border-border-subtle pt-3">
       <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.glossTitle}</h3>
       <ul className="mt-2 flex flex-col gap-1.5">
-        {a.glosses.map((g) => (
+        {a.glosses.map((g) => {
+          const shown = glossColumns(g, level, DISPLAY.bridgeTag);
+          return (
           <li key={g.form} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <KeepWord gloss={g} t={t} context={sentenceWith(g.form, [context, a.dialect, ...a.suggestions.map((s) => s.text)])} />
-            {/* Three languages on one row — dialect, German, English —
-                and none of them used to say so. */}
             <span lang={DISPLAY.tag} className="font-mono text-sm font-medium text-dialect">
               {g.form}
             </span>
-            {g.standard && (
+            {shown.standard && (
               <span lang={DISPLAY.bridgeTag} className="font-mono text-xs text-fg-muted">
-                {g.standard}
+                {shown.standard}
               </span>
             )}
-            {/* For a German reader the reader's-language gloss IS the
-                German: «hüt Abig · heute Abend · heute Abend». Said once. */}
-            {g.english && g.english.trim().toLocaleLowerCase(DISPLAY.bridgeTag) !== g.standard?.trim().toLocaleLowerCase(DISPLAY.bridgeTag) && (
+            {shown.reader && (
               <span lang={readerLang} className="text-sm text-fg-secondary">
-                {g.english}
+                {shown.reader}
               </span>
             )}
             {g.rule && (
@@ -55,7 +56,8 @@ export function AnswerGlosses({
               </span>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
     </div>
   );

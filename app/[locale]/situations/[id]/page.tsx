@@ -2,7 +2,6 @@ import { sceneById } from "@/lib/situations/display";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
-import { SessionLink } from "../../_components/session/links";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { scenePhotos } from "@/lib/config/photos";
@@ -20,6 +19,9 @@ import { Scene, leadParts } from "../../_components/shared/scene";
 import { Shell } from "../../_components/shell/page-shell";
 import { BriefFigures } from "../../_components/situations/run/brief-figures";
 import { RunStart } from "../../_components/situations/run/run-start";
+import { MasteryPanel } from "../../_components/mastery/mastery-panel";
+import { planFor } from "@/lib/domain/mastery/subjects";
+import { topicTitles } from "@/lib/domain/mastery/titles";
 
 /** Every scene, in every language, at build time. They change when a pack changes. */
 export function generateStaticParams() {
@@ -69,6 +71,8 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
   const photo = scenePhotos(scene.id, scene.domain);
   const base = `${href(locale, "situations")}/${scene.id}`;
   const domain = t.domains[scene.domain as keyof typeof t.domains]?.title;
+  // How well this situation holds, for this learner (`docs/mastery.md`): the plan is the packs', the numbers the browser's.
+  const plan = PRACTISABLE.scene.includes(scene.id) ? planFor(`scenes:${scene.id}`) : null;
 
   return (
     <>
@@ -88,6 +92,16 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
 
       <Shell>
         <div className="flex max-w-measure flex-col gap-5 py-12 sm:py-16">
+          {plan && plan.questions > 0 && (
+            <MasteryPanel
+              plan={plan}
+              t={dict.mastery}
+              topics={topicTitles(dict, plan.topics)}
+              locale={locale}
+              whole={{ kind: "scene", id: scene.id }}
+              practise={dict.practice.nail.entry}
+            />
+          )}
           {domain && <p className="kicker mb-0">{domain}</p>}
           {rest && <p className="mb-0 text-lead leading-relaxed text-fg-secondary">{rest}</p>}
           <p className="mb-0 text-base leading-relaxed text-fg-secondary">{fill(r.brief.parts, { n: String(brief.lines), hear: String(brief.hear), say: String(brief.say) })}</p>
@@ -107,12 +121,7 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
             <Link href={`${base}/lines`} className={QUIET}>
               {r.brief.allLines}
             </Link>
-            {/* «Bis es sitzt»: this situation's lines and words until each is known (`nail.ts`). */}
-            {PRACTISABLE.scene.includes(scene.id) && (
-              <SessionLink locale={locale} scope={{ kind: "scene", id: scene.id }} goal="nail" className={QUIET}>
-                {dict.practice.nail.entry}
-              </SessionLink>
-            )}
+            {/* «Bis es sitzt» is the mastery panel's one button, above: the weakest part first. */}
             <Link href={href(locale, "situations")} className={QUIET}>
               {t.backLabel}
             </Link>

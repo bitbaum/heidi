@@ -311,6 +311,24 @@ export function Verdict({
             </p>
           </div>
         )}
+        {/* The right form WITH its pronoun, or the right article WITH its noun, in the
+            taught variety and then the reader's meaning: «du gaasch · you go». */}
+        {(item.kind === "form" || item.kind === "article") && (
+          <div className="mt-5" data-answer-line>
+            <p lang={DISPLAY.tag} className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+              {answerOf(item)}
+            </p>
+            <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">
+              <Meaning text={item.bridge} />
+              {item.kind === "form" && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span>{person(t, item.label)}</span>
+                </>
+              )}
+            </p>
+          </div>
+        )}
         {item.kind === "pair" && item.origin && (
           <p className="mt-5 text-sm leading-relaxed text-fg-secondary">{fill(t.origin, { origin: item.origin })}</p>
         )}
@@ -480,7 +498,8 @@ export function person(t: Dictionary["practice"], label: string): string {
   return persons[label] ?? label;
 }
 
-export { answerOf } from "@/lib/domain/practice/answer";
+import { answerOf } from "@/lib/domain/practice/answer";
+export { answerOf };
 
 /**
  * The option button's colours, which say three different things.

@@ -1,3 +1,4 @@
+import { decodeEvidence } from "../domain/mastery/evidence.ts";
 import { createCourseStore } from "./course-store.ts";
 import { decodeDifficulty } from "../domain/practice/difficulty.ts";
 import { decodeHabit } from "../domain/practice/habit.ts";
@@ -53,6 +54,9 @@ export const difficultyStore = createCourseStore("difficulty", decodeDifficulty)
 
 /** Choose or type: how the learner likes to answer (`habit.ts`). This device only. */
 export const habitStore = createCourseStore("habit", decodeHabit);
+
+/** What mastery reads beside the model: sittings per day and the hardest level answered right (`mastery/evidence.ts`). */
+export const evidenceStore = createCourseStore("evidence", decodeEvidence);
 
 /**
  * The guided run of a situation in progress (`lib/domain/situations/run.ts`).

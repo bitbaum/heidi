@@ -83,19 +83,74 @@ export function shownText(shown: ShownMeaning): string {
 }
 
 /**
- * THE LANGUAGE A GLOSS IS SHOWN IN, which is not always the page's.
+ * THE ONE LANGUAGE A LEARNER READS MEANINGS IN: the language of the page.
  *
- * It was the interface language and nothing else, so somebody who reads the
- * site in Swiss German to practise it had no way to have a meaning in
- * Russian: that interface has no glosses, and they were given German. The
- * learner may now choose it (a row of the profile). What they chose wins
- * where the course has glosses in it; otherwise the page's language where it
- * has them; otherwise there is no gloss language and every meaning is the
- * bridge form, as before.
+ * WHY NOT THE PROFILE'S CHOICE (DHE-21, 2026-12-05). A drill showed an
+ * English page, answers in Standard German, meanings in Russian and a French
+ * «Like vélo» line: four languages, because four independent settings each
+ * had a say — the route (the page's own words), «how good is your German»
+ * (whose default was «good», so German was shown to everyone), the profile's
+ * «explain in» language (Russian, chosen once) and the languages the learner
+ * knows. A page cannot have its buttons in one language and its meanings in
+ * another without becoming a third, so the glosses follow the page: the
+ * chrome and the meanings are in the same language by construction, and a
+ * learner who wants another language opens the site in it.
  *
+ * Null where the course has no glosses in the page's language — German,
+ * Swiss German and Romansh readers, who read the bridge form itself.
  * `available` is the course's (`glossLocales`): nothing here names a language.
  */
-export function explainIn(chosen: string | null | undefined, page: string, available: readonly string[]): string | null {
-  if (chosen && available.includes(chosen)) return chosen;
+export function learnerLanguage(page: string, available: readonly string[]): string | null {
   return available.includes(page) ? page : null;
+}
+
+/**
+ * The level in force: what the learner answered, else what the page implies.
+ *
+ * A reader of German, Swiss German or Romansh has no gloss (`learnerLanguage`
+ * is null) and the bridge form is the meaning. A reader of a page that HAS
+ * glosses has not said they read German until they say so, so Standard German
+ * is not shown: their own language is. «Good» or «some» is the explicit
+ * setting that puts German on the screen (it is the «Show Standard German»
+ * switch in the warm-up and the answer to the question in the profile).
+ */
+export function effectiveBridgeLevel(stored: BridgeLevel | null | undefined, language: string | null): BridgeLevel {
+  if (stored) return stored;
+  return language === null ? DEFAULT_BRIDGE_LEVEL : "none";
+}
+
+/**
+ * The level a screen shows, from both stored answers and the page's gloss
+ * language. Where the page has no glosses (`language` null) the stored level
+ * rules, as before. On a page WITH glosses only the explicit «Show Standard
+ * German» switch (`german`) puts German beside the reader's language: a stored
+ * level was once written as «some» by choosing a gloss language and says
+ * nothing about it. Every surface that prints Standard German asks this:
+ * drills, the word list and the chat's gloss cards.
+ */
+export function shownBridgeLevel(
+  stored: BridgeLevel | null | undefined,
+  german: boolean | null | undefined,
+  language: string | null,
+): BridgeLevel {
+  if (language === null) return effectiveBridgeLevel(stored, null);
+  if (german !== true) return "none";
+  return stored === "good" ? "good" : "some";
+}
+
+/**
+ * THE ONE LANGUAGE OF A DRILL: the profile's, else the page's.
+ *
+ * A learner who said they read their meanings in Russian and opened
+ * `/en/practice/session` got English buttons and Russian glosses: two
+ * languages around the Zurich German, for no reason they chose. The drill
+ * follows the profile: when the profile's language is one the course has
+ * glosses in (`available`) and is not the page's, the drill is shown on that
+ * language's route, so the buttons, the help and the meanings come from ONE
+ * dictionary. Nothing is translated on the fly: the route IS the language.
+ * Null when the page already is it, or the profile names none the course can
+ * serve.
+ */
+export function drillRedirect(page: string, chosen: string | null | undefined, available: readonly string[]): string | null {
+  return chosen && chosen !== page && available.includes(chosen) ? chosen : null;
 }

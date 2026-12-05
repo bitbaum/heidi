@@ -1,0 +1,134 @@
+"use client";
+
+import { useMemo } from "react";
+import { evidenceStore } from "@/lib/browser/practice-stores";
+import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
+import { NO_EVIDENCE } from "@/lib/domain/mastery/evidence";
+import { masteryOf, type Ledger, type Mastery, type Plan } from "@/lib/domain/mastery/mastery";
+import { panelOf, type PanelText } from "@/lib/domain/mastery/panel";
+import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
+import { DISPLAY } from "@/lib/variety/display";
+import { SessionLink } from "../session/links";
+import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
+
+/** This browser's records, as mastery reads them; null until storage is readable. */
+export function useLedger(): Ledger | null {
+  const ready = useStorageReady();
+  const model = useModelView();
+  const memory = useMemoryView();
+  const stats = useStatsView();
+  const evidence = useBrowserStore(evidenceStore) ?? NO_EVIDENCE;
+  return useMemo(() => (ready ? { model, memory, evidence, stats, now: new Date() } : null), [ready, model, memory, evidence, stats]);
+}
+
+/** One topic's mastery from this browser's records (`docs/mastery.md`). The same call every surface makes. */
+export function useMastery(plan: Plan | null): Mastery | null {
+  const ledger = useLedger();
+  return useMemo(() => (ledger && plan ? masteryOf(plan, ledger) : null), [ledger, plan]);
+}
+
+/**
+ * THE MASTERY PANEL: the top of a situation page.
+ *
+ * One percentage, what it is made of, what is weak, and ONE button that
+ * practises the weakest part («Bis es sitzt», a `nail` sitting over the weak
+ * subjects; the whole situation when there are none). Two languages: the
+ * reader's (the labels) and the Zurich German of the words, with their
+ * articles. Before the browser's records are readable it holds its place
+ * without numbers, so nothing jumps.
+ */
+export function MasteryPanel({
+  plan,
+  t,
+  topics,
+  locale,
+  whole,
+  practise,
+}: {
+  plan: Plan;
+  t: PanelText;
+  /** Grammar topic titles in the reader's language, by id. */
+  topics: Readonly<Record<string, string>>;
+  locale: string;
+  /** The scope «Bis es sitzt» falls back to: the whole topic. */
+  whole: Scope;
+  /** The button's words (`practice.nail.entry`). */
+  practise: string;
+}) {
+  const m = useMastery(plan);
+  const view = m ? panelOf(m, t, (id) => topics[id]) : null;
+  const scope = m && m.practise.length > 0 ? subjectsScope(m.practise) : whole;
+
+  return (
+    <section aria-labelledby="mastery-title" data-mastery={m?.percent ?? ""} className="min-w-0 rounded-control border border-border-subtle bg-surface-raised p-5">
+      <h2 id="mastery-title" className="kicker mb-0">
+        {t.title}
+      </h2>
+      <p className="mb-0 mt-2 text-4xl font-semibold tabular-nums text-fg-primary" aria-live="polite">
+        {view ? view.percent : " "}
+      </p>
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={view?.value ?? 0}
+        aria-labelledby="mastery-title"
+        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-border-subtle"
+      >
+        <div className="h-full bg-fg-primary" style={{ width: `${view?.value ?? 0}%` }} />
+      </div>
+      {view?.complete && <p className="mb-0 mt-3 text-base text-fg-primary">{view.complete}</p>}
+
+      {view && (
+        <ul className="mb-0 mt-4 flex list-none flex-col gap-1 p-0 text-base text-fg-secondary">
+          {view.rows.map((row) => (
+            <li key={row.id} data-row={row.id}>
+              {row.text}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {view && view.topics.length > 0 && (
+        <div className="mt-4">
+          <p className="mb-1 text-sm text-fg-muted">{t.grammar}</p>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {view.topics.map((topic) => (
+              <li
+                key={topic.id}
+                data-holds={topic.holds}
+                className="max-w-full rounded-control border border-border-subtle px-2 py-1 text-sm text-fg-secondary"
+              >
+                {topic.title} · <span className={topic.holds ? "text-fg-primary" : "text-fg-muted"}>{topic.state}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {view?.weak && (view.weak.words.length > 0 || view.weak.kinds) && (
+        <div className="mt-4">
+          <p className="mb-1 text-sm text-fg-muted">{t.weak}</p>
+          {view.weak.words.length > 0 && (
+            <p className="mb-0 text-base">
+              <span lang={DISPLAY.tag} className="text-dialect">
+                {view.weak.words.join(" · ")}
+              </span>
+              {view.weak.more && <span className="text-fg-muted"> {view.weak.more}</span>}
+            </p>
+          )}
+          {view.weak.kinds && <p className="mb-0 mt-1 text-sm text-fg-secondary">{view.weak.kinds}</p>}
+        </div>
+      )}
+
+      <SessionLink
+        locale={locale}
+        scope={scope}
+        goal="nail"
+        className="mt-5 inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 text-base font-medium text-fg-primary hover:bg-surface-sunk"
+      >
+        {practise}
+      </SessionLink>
+    </section>
+  );
+}

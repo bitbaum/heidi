@@ -7,6 +7,7 @@ import type { ExerciseViewProps } from "./view";
 import { useExerciseWords, type ExerciseWords } from "./words";
 import { OptionMark, PROMPT_TEXT, Verdict, ignoreKey, optionClass, person } from "./chrome";
 import { Meaning } from "../shared/meaning";
+import { ArticleStep } from "./article-step";
 
 type ChoiceItem = Extract<PracticeItem, { kind: "pair" | "article" | "form" | "pick" | QuestionKind }>;
 
@@ -30,6 +31,9 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
   const { t } = useExerciseWords();
   const choice = item as ChoiceItem;
   const [chose, setChose] = useState<number | null>(null);
+  // The article drill's second step: the article written out with its noun (`article-step.tsx`).
+  const [wrote, setWrote] = useState<{ right: boolean; text: string } | null>(null);
+  const writing = reveal === "now" && choice.kind === "article";
 
   /**
    * In a test, PRESSING AN OPTION IS THE WHOLE TURN.
@@ -111,12 +115,16 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
         ))}
       </ul>
 
-      {chose !== null && reveal === "now" && (
+      {chose !== null && reveal === "now" && writing && wrote === null && choice.kind === "article" && (
+        <ArticleStep item={choice} onDone={(right, text) => setWrote({ right, text })} />
+      )}
+
+      {chose !== null && reveal === "now" && (!writing || wrote !== null) && (
         <Verdict
-          right={chose === choice.answer}
+          right={chose === choice.answer && (wrote?.right ?? true)}
           item={item}
-          mine={chose === choice.answer ? undefined : choice.options[chose]}
-          onNext={() => onAnswer(chose === choice.answer ? "right" : "wrong", choice.options[chose])}
+          mine={chose === choice.answer && (wrote?.right ?? true) ? undefined : (wrote && !wrote.right ? wrote.text : choice.options[chose])}
+          onNext={() => onAnswer(chose === choice.answer && (wrote?.right ?? true) ? "right" : "wrong", choice.options[chose])}
         />
       )}
     </>
@@ -280,7 +288,7 @@ function QuestionPrompt({ item }: { item: QuestionItem }) {
 
   return (
     <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
-      {item.said === item.focus ? item.said : `«${item.said}»`}
+      {item.said === item.focus ? `${item.focusArticle ? `${item.focusArticle} ` : ""}${item.said}` : `«${item.said}»`}
     </p>
   );
 }

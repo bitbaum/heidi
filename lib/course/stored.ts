@@ -113,6 +113,11 @@ export const COURSE_STORES = {
   // How well the learner knows this course's bridge language. Newer than
   // courses, so there is no older key to read.
   bridge: { key: "heidi.bridge.v2" },
+  // Whether the learner asked for Standard German beside their own language on
+  // a page with glosses (DHE-21). A store of its own, not a level of `bridge`:
+  // that one was once written as «some» by choosing a gloss language, so a
+  // stored «some» cannot be told from an explicit ask. Newer than courses.
+  germanBridge: { key: "heidi.bridge.shown.v2" },
   // How hard the learner asked practice to be (`difficulty.ts`). Per course:
   // "harder" in one language says nothing about another. Newer than courses.
   difficulty: { key: "heidi.practice.difficulty.v2" },
@@ -139,6 +144,11 @@ export const COURSE_STORES = {
   // Choose or type (`lib/domain/practice/habit.ts`). Per course, like the
   // difficulty beside it. Newer than courses.
   habit: { key: "heidi.practice.habit.v2" },
+  // Per area: the days practised with how many first answers and misses, and
+  // the hardest level answered right per question kind
+  // (`lib/domain/mastery/evidence.ts`). What the mastery percentage reads
+  // beside the model and the memory. Per course. Newer than courses.
+  evidence: { key: "heidi.practice.evidence.v2" },
 } as const satisfies Record<string, { key: string; legacy?: string }>;
 
 export type CourseStoreName = keyof typeof COURSE_STORES;

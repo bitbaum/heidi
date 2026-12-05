@@ -8,6 +8,7 @@ import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, parseGoal, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
 import { parseOrder } from "@/lib/domain/practice/order";
+import { DrillLanguage } from "../../_components/practice/drill-language";
 import { PracticeSession } from "../../_components/practice/practice-session";
 import { MeaningGate } from "../../_components/shared/meaning";
 import { TestSession } from "../../_components/practice/test-session";
@@ -22,6 +23,10 @@ import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { counterpartsOf } from "@/lib/domain/practice/habit";
 import { ASKED_ITEMS } from "@/lib/domain/practice/published";
+import { glossedOnly } from "@/lib/domain/practice/glossed";
+import { learnerLanguage } from "@/lib/domain/meaning/meaning";
+import { glossaryOf } from "@/lib/variety/gloss";
+import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -65,7 +70,15 @@ export default async function PracticeSessionPage({
   const goal = parseGoal(query);
   const order = parseOrder(query);
   const pool = sittingPool(scope);
-  const items = itemsFor(pool, mode, flow);
+  /**
+   * TWO LANGUAGES ON A DRILL SCREEN: Zurich German and the page's. On a page
+   * with glosses the meanings are the gloss, so an item with a meaning that
+   * has none is not asked — never shown in German instead (DHE-21).
+   */
+  const language = learnerLanguage(locale, glossLocales(ACTIVE_COURSE.id));
+  const glosses = language ? await loadGlosses(ACTIVE_COURSE.id, language).catch(() => null) : null;
+  const glossary = glosses ? glossaryOf(glosses) : null;
+  const items = glossedOnly(itemsFor(pool, mode, flow), glossary);
 
   const sitting = sittingQuery({ scope, mode, flow, goal, order });
   const hub = sitting ? `${href(locale, "practice")}?${sitting}` : href(locale, "practice");
@@ -92,6 +105,8 @@ export default async function PracticeSessionPage({
         }}
         className=""
       />
+      {/* What writing is for, said once here instead of above every question. */}
+      <p className="mb-0 mt-5 max-w-measure text-sm leading-relaxed text-fg-muted">{t.habit.typeHint}</p>
     </SessionSettings>
   );
 
@@ -121,7 +136,7 @@ export default async function PracticeSessionPage({
   const key = `${sittingKey({ scope, mode, goal, order })}|${flow}`;
   const kit = situationKit(locale);
 
-  return <MeaningGate t={dict.meaning}>{flow === "test" ? (
+  return <DrillLanguage locale={locale}><MeaningGate t={dict.meaning}>{flow === "test" ? (
     <TestSession
       key={key}
       items={items}
@@ -148,15 +163,15 @@ export default async function PracticeSessionPage({
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}
       scope={scope}
-      beyondItems={itemsFor(adjacentPool(scope), mode, flow)}
-      habitItems={counterpartsOf(items, ASKED_ITEMS)}
+      beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary)}
+      habitItems={glossedOnly(counterpartsOf(items, ASKED_ITEMS), glossary)}
       catalog={CATALOG}
       levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
       kit={kit}
     />
-  )}</MeaningGate>;
+  )}</MeaningGate></DrillLanguage>;
 }
 
 /** "Im Spital", "Im Spital · Karten", "Alles gemischt · Test" — the sitting in a few words. */

@@ -26,6 +26,7 @@ import { MoreSection } from "./more-section";
 import { ChannelsPanel } from "../channels/channels-panel";
 import { recentVideosFor } from "@/lib/channels/store";
 import { ProgressBy } from "./progress-by";
+import { CourseMastery } from "../mastery/course-mastery";
 import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { DISPLAY } from "@/lib/variety/display";
 import { CourseMap } from "../profile/course-map";
@@ -131,6 +132,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           resume={dict.shell.resumeOpen}
           reading={{ texts: SHELF.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf, mapStart: dict.reading.mapStart, home: dict.reading.home } }}
           locale={locale}
+          overall={<CourseMastery t={dict.mastery} />}
         />
         {/* «Dein nächster Schritt»: the same step «Was du kannst» opens with, and the whole page one tap away. */}
         <NextStep kit={knowledgeKit(locale)} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} />

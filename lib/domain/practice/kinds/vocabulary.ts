@@ -96,8 +96,11 @@ const UNASKED_FORM = "past";
 export function formItems(pack: VarietyPack): FormItem[] {
   const items: FormItem[] = [];
   const topicOf = new Map((pack.grammar ?? []).flatMap((t) => (t.words ?? []).map((w) => [w, t.id] as const)));
+  const paradigms = new Map((pack.paradigms ?? []).map((p) => [p.verb, p] as const));
 
   for (const entry of pack.vocabulary ?? []) {
+    // A verb with a whole paradigm is asked person by person, all six (`paradigmItems`).
+    if (paradigms.has(entry.target)) continue;
     const explains = topicOf.get(entry.target);
     const forms = (entry.forms ?? []).filter((f) => f.label !== UNASKED_FORM);
     const options = [...new Set(forms.map((f) => f.target))];
@@ -121,6 +124,57 @@ export function formItems(pack: VarietyPack): FormItem[] {
     }
   }
 
+  return [...items, ...paradigmItems(pack)];
+}
+
+/**
+ * The nine verbs a learner has to have by heart, one question per person.
+ *
+ * WHOLE PARADIGMS (`VarietyPack.paradigms`), the six persons of the pack:
+ * ich, du, er, mir, ihr, si. Three of the six are one string in Zurich German
+ * (`mir/ihr/si händ`), so the options are the verb's FOUR distinct forms,
+ * each once — offering `händ` three times would make two of three buttons
+ * identical — and `ihr` and `si` are questions with the same right answer as
+ * `mir`: asking them is the point, since the learner has to know they are the
+ * same.
+ *
+ * Ids keep the word list's shape (`form:gah:du`), so a history of answers
+ * to the old rows still counts. A typed answer takes the form or a listed
+ * variant, with or without the pronoun (`accepts` in the view).
+ */
+export function paradigmItems(pack: VarietyPack): FormItem[] {
+  const items: FormItem[] = [];
+  const topicOf = new Map((pack.grammar ?? []).flatMap((t) => (t.words ?? []).map((w) => [w, t.id] as const)));
+  const persons = pack.persons ?? [];
+  const entries = new Map((pack.vocabulary ?? []).map((e) => [e.target, e] as const));
+
+  for (const paradigm of pack.paradigms ?? []) {
+    const entry = entries.get(paradigm.verb);
+    if (!entry) continue;
+    const options = [...new Set(persons.map((p) => paradigm.forms[p]).filter((f): f is string => Boolean(f)))];
+    if (options.length < MIN_FORMS_TO_ASK) continue;
+    const pronouns = persons.map((p) => pack.subjects?.[p]).filter((s): s is string => Boolean(s));
+    const explains = topicOf.get(entry.target);
+
+    for (const person of persons) {
+      const form = paradigm.forms[person];
+      if (!form) continue;
+      items.push({
+        id: `form:${entry.target.toLowerCase()}:${person}`,
+        kind: "form",
+        marking: "objective",
+        word: entry.target,
+        bridge: entry.bridge,
+        label: person,
+        subject: pack.subjects?.[person],
+        ...(explains ? { explains } : {}),
+        options,
+        answer: options.indexOf(form),
+        drill: { accepted: [form, ...(paradigm.also?.[person] ?? [])], pronouns: [...new Set(pronouns)], ...(pack.subjectVariants?.[person] ? { subjectAlso: pack.subjectVariants[person] } : {}) },
+        source: { kind: "word", word: entry.target, group: entry.group },
+      });
+    }
+  }
   return items;
 }
 
@@ -156,7 +210,8 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
     if (!target || !bridge || target.toLowerCase() === bridge.toLowerCase()) continue;
     if (/\s/.test(target)) continue;
     const bucket = groups.get(entry.group) ?? [];
-    bucket.push({ target, bridge, guessable: levelOf(closenessOf(entry, yardstickOf(pack))) === 1 });
+    // A noun is shown with its article («s Velo»): the pack's own, and none where nobody has checked one.
+    bucket.push({ target, shown: entry.article ? `${entry.article} ${target}` : target, bridge, guessable: levelOf(closenessOf(entry, yardstickOf(pack))) === 1 });
     groups.set(entry.group, bucket);
   }
 
@@ -170,7 +225,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
       // «Hoi» and «Salü» both «Hallo»: two meanings that are one string make
       // half the grid a coin toss, whichever way it is marked.
       if (new Set(four.map((e) => e.bridge.toLocaleLowerCase(bridgeLocale))).size < MATCH_SIZE) continue;
-      const targets = four.map((e) => e.target);
+      const targets = four.map((e) => e.shown);
       const meanings = four.map((e) => e.bridge);
 
       // 1, 2 or 3 — never 0, which would put every answer on the diagonal.
@@ -185,7 +240,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
         targets,
         bridges,
         answer,
-        source: { kind: "word", word: targets[0], group },
+        source: { kind: "word", word: four[0].target, group },
       });
     }
   }
@@ -193,7 +248,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
   return items;
 }
 
-type Entry = { target: string; bridge: string; guessable: boolean };
+type Entry = { target: string; shown: string; bridge: string; guessable: boolean };
 
 /** Words in a grid that nothing in the German gives away. */
 const MATCH_HARD = 2;

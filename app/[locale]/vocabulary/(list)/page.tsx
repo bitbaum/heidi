@@ -9,6 +9,9 @@ import { VocabularyBrowser } from "../../_components/vocabulary/vocabulary-brows
 import { vocabRows } from "../rows";
 import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
+import { MasteryList } from "../../_components/mastery/mastery-list";
+import { leanPlan } from "@/lib/domain/mastery/mastery";
+import { planFor } from "@/lib/domain/mastery/subjects";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -63,6 +66,17 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
   return (
     <Shell>
       <BandHeader tone="sky" title={t.title} lead={t.lead} note={t.note} />
+
+      {/* How well each group holds, by the same measure as a situation page (`docs/mastery.md`). */}
+      <div className="mt-8">
+        <MasteryList
+          t={dict.mastery}
+          rows={GROUPS.flatMap((group) => {
+            const plan = planFor(`groups:${group}`);
+            return plan ? [{ key: `groups:${group}`, title: (t.groups as Record<string, string>)[group] ?? group, plan: leanPlan(plan) }] : [];
+          })}
+        />
+      </div>
 
       <VocabularyBrowser
         rows={rows}

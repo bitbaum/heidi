@@ -3,6 +3,7 @@
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseView } from "./view";
 import { ChoiceView } from "./choice";
+import { FormView } from "./conjugation";
 import { RevealView } from "./reveal";
 import { MatchView } from "./match";
 import { AuxiliaryView } from "./auxiliary";
@@ -37,7 +38,7 @@ export const VIEWS: Record<PracticeItem["kind"], ExerciseView> = {
   pair: ChoiceView,
   pick: ChoiceView,
   article: ChoiceView,
-  form: ChoiceView,
+  form: FormView,
   cloze: RevealView,
   recall: RevealView,
   match: MatchView,

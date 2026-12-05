@@ -55,10 +55,10 @@ export const CIVIC_FACTS: readonly CivicFact[] = [
   },
   {
     id: "leaving",
-    cues: /sezession|secession|secede|leave (switzerland|the confederation)|independen|unabh[äa]ngig|austritt|abspalt|kanton\w* verlass|quitter la suisse|ind[ée]pendance|s[ée]cession|выйти из швейцарии|отдел|независим|сецесси/i,
+    cues: /sezession|secession|secede|seceding|leave (switzerland|the confederation)|leaving switzerland|independen|unabh[äa]ngig|austritt|austreten|abspalt|kanton\w* verlass|quitter la suisse|ind[ée]pendan|s[ée]cession|faire s[ée]cession|lasciare la svizzera|indipenden|secessione|выйти из швейцарии|выход из|отдел|независим|сецесси|constitutional (change|amendment)|verfassungs(änderung|aenderung|revision)|change the constitution|r[ée]vision de la constitution|modifica (della )?costituzion|изменени\w* конституц|поправк\w* к конституц/i,
     lines: [
-      "The Federal Constitution has no procedure by which a canton can leave Switzerland, and says nothing about secession. Do not invent one, and do not invent a right of cantons to approve or refuse it.",
-      "What it does regulate: any change in the NUMBER of cantons needs the consent of the citizens and cantons concerned together with the People and the Cantons (Art. 53 para. 2 BV); a change in territory between cantons needs the consent of the cantons concerned and their citizens plus a federal decree (Art. 53 para. 3).",
+      "The Federal Constitution has NO procedure for a canton to secede or leave Switzerland. Leaving would need an amendment of the Federal Constitution, adopted by the popular vote AND the majority of the cantons (Ständemehr) (Art. 140 para. 1, 142 para. 2 BV).",
+      "No rule requires the consent or approval of 'affected cantons' for leaving, and no canton has a right to block it: never say so. (Art. 53 BV is about changing the number or territory of cantons inside Switzerland, as for the Jura; it is not a secession procedure.)",
     ],
   },
   {
@@ -72,6 +72,16 @@ export const CIVIC_FACTS: readonly CivicFact[] = [
     lines: ["Switzerland has 26 cantons (Art. 1 BV), six of them half-cantons."],
   },
 ];
+
+/**
+ * A reply that claims the cantons (or the affected cantons) must consent to,
+ * approve or can veto leaving, in the languages a reply or its explanation is
+ * written in. Used only after the `leaving` entry was in the prompt.
+ */
+export const CANTON_CONSENT = /(zustimm\w*|einverständnis|einwilligung|consent\w*|approv\w*|veto|zuestimm\w*|accord|consentement|approbation|consenso|approvazion\w*|согласи\w*|одобрени\w*|вето)/i;
+export const CANTON_WORD = /(kanton|chanton|chantön|canton|cantone|кантон)/i;
+/** What a correct answer about leaving names: the amendment, the double majority. */
+export const AMENDMENT_WORD = /(verfassig|verfassung|constitution|costituzion|конституц|ständemehr|staendemehr|volksabstimmig|volksabstimmung|double majorit|doppelmehr|stimmvolk)/i;
 
 /** At most this many entries go into one prompt: a note, not a lecture. */
 export const MAX_CIVIC_ENTRIES = 3;

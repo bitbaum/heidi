@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { HABITS, counterpartId, sentenceHow, type Habit } from "@/lib/domain/practice/habit";
+import { HABITS, counterpartId, modeMatters, sentenceHow, type Habit } from "@/lib/domain/practice/habit";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { sessionSize, type Mode } from "@/lib/domain/practice/mode";
@@ -227,7 +227,7 @@ function Sitting({
           {/* Keyed on the item so every answer starts a genuinely new card:
               without it, React keeps the previous question's revealed state and
               the next one arrives already answered. */}
-          <HabitSwitch habit={sitting.habit} item={item} onChange={sitting.setHabit} t={t.habit} />
+          {modeMatters(item) && <HabitSwitch habit={sitting.habit} item={item} onChange={sitting.setHabit} t={t.habit} />}
 
           <Momentum.Provider value={rightRun(outcomes)}>
             <AnswerHow.Provider value={{ how: sentenceHow(sitting.habit), set: sitting.setHabit, above: true }}>
@@ -251,8 +251,9 @@ function Sitting({
 
 /**
  * Choose, tap or type, on the question (`habit.ts`): remembered, and the
- * questions ahead follow it. Three buttons, the current one pressed; the line
- * under it says what writing is for, once, while typing is not on.
+ * questions ahead follow it. Three buttons, the current one pressed, shown only
+ * where the way changes the task (`modeMatters`). The line saying what writing
+ * is for lives in the sitting's settings sheet, not on every screen.
  *
  * ON A TYPED QUESTION IT IS THAT QUESTION'S SWITCH. «Antippen» and «Tippen»
  * answer the same sentence with tiles or a field (`AnswerHow`), so the
@@ -282,7 +283,6 @@ function HabitSwitch({ habit, item, onChange, t }: { habit: Habit; item: Practic
           </button>
         ))}
       </div>
-      {shown !== "type" && <p className="m-0 min-w-0 text-sm text-fg-muted">{t.typeHint}</p>}
     </div>
   );
 }

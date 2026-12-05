@@ -258,6 +258,19 @@ export type FormItem = {
   /** The verb's own distinct forms, in pack order. */
   options: readonly string[];
   answer: number;
+  /**
+   * Present only for a verb with a whole paradigm (`VarietyPack.paradigms`):
+   * what the Tap and Type ways of answering need, all of it the pack's.
+   * `accepted` are the spellings a typed answer may take (the form itself and
+   * its listed variants); `pronouns` every subject of the paradigm, for the
+   * tiles; `source` the cells' citations, shown nowhere but kept with the item.
+   */
+  drill?: {
+    accepted: readonly string[];
+    pronouns: readonly string[];
+    /** Other ways the pack writes this person's pronoun (`VarietyPack.subjectVariants`). */
+    subjectAlso?: readonly string[];
+  };
   source: ItemSource;
 };
 
@@ -517,6 +530,12 @@ export type QuestionItem = {
   said?: string;
   /** Standard German shown AS the question (`transform`): say exactly this. */
   german?: string;
+  /**
+   * The Zurich article of the word asked about, for a `meaning` item whose
+   * word is a noun with a checked article: shown with the word when it stands
+   * alone («s Velo»), because a noun is learnt with its article.
+   */
+  focusArticle?: string;
   /** Which word of `said` is being asked about, for a `meaning` item. */
   focus?: string;
   options: readonly string[];

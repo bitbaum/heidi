@@ -143,6 +143,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
    * nothing would leave someone re-sending the same screenshot.
    */
   let blind = false;
+  /** A translation in the wrong language twice (`translate-guard.ts`): not stored, and the reader is told. */
+  let untranslated = false;
   try {
     const turn = await respondInThread({
       thread: soloThread(new Date(conversation.createdAt)),
@@ -162,6 +164,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
 
     if (turn.status === "blind") blind = true;
+    if (turn.status === "untranslated") untranslated = true;
 
     if (turn.status === "answered") {
       reply = await appendMessage({
@@ -198,5 +201,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // 201 either way: the reader's OWN message was stored, which is what this
   // status is about. `blind` rides alongside so the client can say the one
   // useful sentence instead of leaving the turn unanswered in silence.
-  return Response.json({ messages: sent, ...(blind ? { blind: true } : {}), ...(reply ? {} : { answered: false }) }, { status: 201 });
+  return Response.json({ messages: sent, ...(blind ? { blind: true } : {}), ...(untranslated ? { untranslated: true } : {}), ...(reply ? {} : { answered: false }) }, { status: 201 });
 }

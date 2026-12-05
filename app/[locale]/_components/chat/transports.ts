@@ -45,7 +45,7 @@ export type SendResult =
   | { status: "ok"; messages: ChatMessage[] }
   /** Heidi declined to speak. Normal in a group; not an error anywhere. */
   | { status: "silent" }
-  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" };
+  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "untranslated" };
 
 export type Transport = (args: SendArgs) => Promise<SendResult>;
 
@@ -110,6 +110,8 @@ function errorFor(res: Response): SendResult {
   // The day's free questions are used up: "try again in a moment" would be
   // false too. Told apart from the five-minute window by the route's header.
   if (status === 429 && res.headers.get("x-heidi-limit") === "daily") return { status: "error", kind: "limit" };
+  // A translation came back in the wrong language twice (`translate-guard.ts`): not shown, not stored.
+  if (status === 422) return { status: "error", kind: "untranslated" };
   return { status: "error", kind: status === 503 ? "unconfigured" : "failed" };
 }
 
@@ -245,12 +247,13 @@ export function savedConversationTransport(conversationId: string): Transport {
 
       if (!res.ok) return errorFor(res);
 
-      const data = (await readJson(res)) as { messages?: unknown; blind?: boolean; answered?: boolean } | null;
+      const data = (await readJson(res)) as { messages?: unknown; blind?: boolean; answered?: boolean; untranslated?: boolean } | null;
       // The reader's own message WAS stored (201), so this is not an error
       // status — but no answer is coming, and the picture is why. Read from
       // the body rather than the status here precisely because the status is
       // about the stored message, which succeeded.
       if (data?.blind) return { status: "error", kind: "blind" };
+      if (data?.untranslated) return { status: "error", kind: "untranslated" };
       // Stored, but Heidi made no reply (blocked, refused, vendor blip). A
       // private conversation has no "silence": the reader asked her, so the
       // turn ends in the failure bubble with Retry.

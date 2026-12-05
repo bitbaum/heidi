@@ -369,6 +369,7 @@ export const de = {
     failed: "Heidi konnte das gerade nicht beantworten. Bitte gleich nochmals versuchen.",
     dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da; mit einem Pass hast du dreimal so viele, und mit eigenem Schlüssel gibt es keine Tagesgrenze.",
     getPass: "Hol dir einen Pass",
+    untranslated: "Übersetzung gerade nicht verfügbar. Versuch es nochmals.",
     cannotSeePicture:
       "Heidi kann gerade keine Bilder lesen. Schick den Text, oder verbinde ein eigenes Modell, das Bilder liest.",
     retry: "Nochmals",
@@ -875,8 +876,10 @@ export const de = {
       ownKey: "Dein eigener API-Schlüssel",
       theme: "Helle oder dunkle Darstellung",
       bridgeLevel: "Wie gut dein Deutsch ist (deine Angabe)",
+      germanBridge: "Ob Standarddeutsch neben deiner Sprache gezeigt wird (deine Wahl)",
       difficulty: "Wie schwer du üben willst (deine Wahl)",
       habit: "Ob du lieber wählst, antippst oder tippst (deine Wahl)",
+      evidence: "An welchen Tagen du jede Situation, jedes Thema und jede Wortgruppe geübt hast, mit deinen Antworten und der schwierigsten Stufe, die du richtig hattest",
       moveOn: "Ob die nächste Frage nach einer richtigen Antwort von selbst kommt (deine Wahl)",
       profile: "Dein Profil: wofür du lernst, was dich interessiert, welche Sprachen du sonst noch kannst, in welcher Sprache du Bedeutungen liest und welche du nebenbei mitnimmst und ob es eingerichtet ist",
       dictationVerdict: "Ob das Diktat in diesem Browser geht",
@@ -1133,9 +1136,8 @@ export const de = {
      * so the German stays and the gloss is added. Shown only where the
      * interface language has glosses.
      */
-    offer: "Antworten auch in meiner Sprache zeigen",
-    offerOff: "Nur Deutsch zeigen",
-    offerIn: "Antworten auch in dieser Sprache zeigen: {language}",
+    offer: "Auch Standarddeutsch zeigen",
+    offerOff: "Standarddeutsch ausblenden",
   },
   voice: {
     speak: "Vorlesen",
@@ -2200,8 +2202,8 @@ export const de = {
     /** A typed question answered with tiles or a field (`exercises/translate.tsx`). */
     answerHow: {
       label: "So antworten",
-      tap: "Wörter antippen",
-      type: "Tippen",
+      tap: "Zusammensetzen",
+      type: "Schreiben",
     },
     inARow: {"one": "{n} in Folge", "few": "{n} in Folge", "many": "{n} in Folge", "other": "{n} in Folge"},
     buildCheck: "Prüfen",
@@ -2331,7 +2333,7 @@ export const de = {
     modeTitle: "Was üben?",
     modeMixed: "Gemischt",
     modeMixedNote: "Alles durcheinander — der normale Weg.",
-    modeTap: "Antippen",
+    modeTap: "Nur wählen",
     modeTapNote: "Nur auswählen. Keine Tastatur, eine Hand reicht.",
     modeWrite: "Schreiben",
     modeWriteNote: "Sätze bauen und übersetzen.",
@@ -2412,6 +2414,9 @@ export const de = {
       plural: "Mehrzahl",
       past: "Vergangenheit",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Antworten durch", choose: "Wählen", tap: "Zusammensetzen", type: "Schreiben", tapAsk: "Tippe das Pronomen, dann die Form", typeAsk: "Schreib die Form", typeLabel: "Deine Antwort" },
+    articleType: { ask: "Schreib es jetzt mit Artikel", label: "Artikel und Wort" },
     grammarLink: "Dazu in der Grammatik",
     wordLink: "Dazu im Wortschatz",
     ruleLink: "Die Regel dahinter",
@@ -2433,9 +2438,9 @@ export const de = {
     habit: {
       label: "Antworten",
       choose: "Wählen",
-      tap: "Antippen",
-      type: "Tippen",
-      typeHint: "Selbst schreiben bleibt besser hängen. Antippen und Tippen fragen dich das Wort in seinem Satz.",
+      tap: "Zusammensetzen",
+      type: "Schreiben",
+      typeHint: "Selbst schreiben bleibt besser hängen. «Zusammensetzen» und «Schreiben» fragen dich das Wort in seinem Satz.",
     },
     fresh: {
       difficultyTitle: "Wie schwer?",
@@ -3683,6 +3688,34 @@ export const de = {
       unsupported: "Dieser Browser kann hier nicht aufnehmen.",
       short: "Das war zu kurz. Sag den ganzen Satz.",
     },
+  },
+  /** The mastery panel (`mastery-panel.tsx`, `docs/mastery.md`). */
+  mastery: {
+    title: "Wie gut sitzt es?",
+    percent: "{n} %",
+    complete: "Alles sitzt: Wörter, Sätze, jede Stufe, ohne Fehler an mehreren Tagen.",
+    words: "Wörter: {known} von {total}",
+    sentences: "Sätze verstanden: {understood} von {total}",
+    grammar: "Grammatik",
+    states: {
+      new: "neu",
+      learning: "am Lernen",
+      holds: "sitzt",
+    },
+    accuracy: "Zuletzt richtig: {right} von {asked}",
+    accuracyNone: "In den letzten 14 Tagen noch keine Antworten.",
+    clean: "Fehlerfreie Runden an verschiedenen Tagen: {n} von {of}",
+    hardest: "Schwierigste Stufe geschafft: {passed} (hier bis {offered})",
+    hardestNone: "Noch keine Stufe geschafft (hier bis {offered})",
+    tiers: {
+      easy: "Leicht",
+      medium: "Mittel",
+      hard: "Schwer",
+    },
+    weak: "Noch nicht sicher",
+    weakKinds: "{n} Aufgabenarten noch nicht auf der schwierigsten Stufe",
+    more: "und {n} weitere",
+    overall: "Alles zusammen: {n} %",
   },
   situationRun: {
     safety: "Diese Sätze hat noch keine Person gelesen, die Zürichdeutsch als Muttersprache spricht. Hier zählt jedes Wort: Im Ernstfall ruf an und sprich in der Sprache, die du am besten kannst.",
