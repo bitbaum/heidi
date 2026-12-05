@@ -22,6 +22,10 @@ import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { counterpartsOf } from "@/lib/domain/practice/habit";
 import { ASKED_ITEMS } from "@/lib/domain/practice/published";
+import { glossedOnly } from "@/lib/domain/practice/glossed";
+import { learnerLanguage } from "@/lib/domain/meaning/meaning";
+import { glossaryOf } from "@/lib/variety/gloss";
+import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -65,7 +69,15 @@ export default async function PracticeSessionPage({
   const goal = parseGoal(query);
   const order = parseOrder(query);
   const pool = sittingPool(scope);
-  const items = itemsFor(pool, mode, flow);
+  /**
+   * TWO LANGUAGES ON A DRILL SCREEN: Zurich German and the page's. On a page
+   * with glosses the meanings are the gloss, so an item with a meaning that
+   * has none is not asked — never shown in German instead (DHE-21).
+   */
+  const language = learnerLanguage(locale, glossLocales(ACTIVE_COURSE.id));
+  const glosses = language ? await loadGlosses(ACTIVE_COURSE.id, language).catch(() => null) : null;
+  const glossary = glosses ? glossaryOf(glosses) : null;
+  const items = glossedOnly(itemsFor(pool, mode, flow), glossary);
 
   const sitting = sittingQuery({ scope, mode, flow, goal, order });
   const hub = sitting ? `${href(locale, "practice")}?${sitting}` : href(locale, "practice");
@@ -148,8 +160,8 @@ export default async function PracticeSessionPage({
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}
       scope={scope}
-      beyondItems={itemsFor(adjacentPool(scope), mode, flow)}
-      habitItems={counterpartsOf(items, ASKED_ITEMS)}
+      beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary)}
+      habitItems={glossedOnly(counterpartsOf(items, ASKED_ITEMS), glossary)}
       catalog={CATALOG}
       levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}

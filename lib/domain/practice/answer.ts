@@ -11,8 +11,13 @@ import type { PracticeItem } from "./types.ts";
 export function answerOf(item: PracticeItem): string {
   switch (item.kind) {
     case "pair":
-    case "article":
+      return item.options[item.answer] ?? "";
+    // The form WITH its pronoun, the way it is said: «du gaasch», never «gaasch» alone.
     case "form":
+      return `${item.subject ? `${item.subject} ` : ""}${item.options[item.answer] ?? ""}`.trim();
+    // The article WITH its noun, as it is said: «s Velo», not «s».
+    case "article":
+      return `${item.options[item.answer] ?? ""} ${item.noun}`.trim();
     case "pick":
     case "reply":
     case "gist":

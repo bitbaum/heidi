@@ -325,6 +325,24 @@ export function formLabelsOf(pack: Pick<VarietyPack, "persons">): readonly FormL
   return [...(pack.persons ?? []), ...FORM_CATEGORIES];
 }
 
+/** A source a paradigm cell was checked against; `read` is false where it is only the word list itself. */
+export type ParadigmCite = { source: string; locator: string; read: boolean };
+
+/**
+ * One verb's whole present paradigm, every person of `VarietyPack.persons`.
+ *
+ * Kept apart from `VocabularyEntry.forms`, which has one plural row on
+ * purpose (see `gsw-zh-paradigms.ts`). `verb` is the headword of a vocabulary
+ * entry; its `forms` rows must agree with this table wherever both have a
+ * person. `also` are spellings accepted when typed, never printed.
+ */
+export type Paradigm = {
+  verb: string;
+  forms: Readonly<Record<FormLabel, string>>;
+  also?: Readonly<Partial<Record<FormLabel, readonly string[]>>>;
+  sources: readonly ParadigmCite[];
+};
+
 export type WordForm = {
   label: FormLabel;
   /** The form in the taught variety. */
@@ -1035,10 +1053,14 @@ export type VarietyPack = {
    * and nothing else; a test over every pack holds it to that.
    */
   persons?: readonly FormLabel[];
+  /** Other spellings of a person's pronoun, accepted when typed: the unstressed first person. */
+  subjectVariants?: Readonly<Partial<Record<FormLabel, readonly string[]>>>;
   /** The grammatical person behind each of `persons`. See `GrammaticalPerson`. */
   personOf?: Partial<Record<FormLabel, GrammaticalPerson>>;
   /** The articles, for a variety that has them. See `Articles`. */
   articles?: Articles;
+  /** Whole present paradigms of the verbs worth drilling person by person. See `Paradigm`. */
+  paradigms?: readonly Paradigm[];
   /**
    * The vocabulary groups, in the order the word list shows them. Every
    * entry's `group` is one of these.

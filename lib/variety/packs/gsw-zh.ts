@@ -12,6 +12,7 @@
 
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
+import { GSW_ZH_PARADIGMS } from "./gsw-zh-paradigms.ts";
 import { ZURICH_KIN } from "./gsw-zh-kin.ts";
 import { FROM_LINES } from "./gsw-zh-from-lines.ts";
 import { HOUSE_MARKS } from "./gsw-zh-house.ts";
@@ -547,6 +548,8 @@ export const ZURICH_GERMAN: VarietyPack = {
     si: "si",
   },
   persons: ["ich", "du", "er", "mir", "ihr", "si"],
+  subjectVariants: { ich: ["i"] },
+  paradigms: GSW_ZH_PARADIGMS,
   personOf: { ich: "first", du: "second", er: "third", mir: "plural", ihr: "plural", si: "plural" },
 
   /**

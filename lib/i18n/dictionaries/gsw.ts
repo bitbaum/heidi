@@ -1066,9 +1066,8 @@ export const gsw: Dictionary = {
     help: "Devo hanget ab, wie Heidi dir Bedüütige zeigt: uf Dütsch, uf Dütsch und i dinere Sprach, oder nur i dinere Sprach.",
     levels: { good: "Guet", some: "Echli", none: "Gar nöd" },
     change: "Das chasch du i dim Profil ändere.",
-    offer: "Antworte au i minere Sprach zeige",
-    offerOff: "Nume Dütsch zeige",
-    offerIn: "Antworte au i dere Sprach zeige: {language}",
+    offer: "Au Standarddütsch zeige",
+    offerOff: "Standarddütsch usblände",
   },
   voice: {
     speak: "Vorläse",
@@ -2259,6 +2258,9 @@ export const gsw: Dictionary = {
       plural: "Mehrzahl",
       past: "Vergangeheit",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Antworte mit", choose: "Wähle", tap: "Tippe", type: "Schribe", tapAsk: "Tipp s Pronome, dänn d Form", typeAsk: "Schrib d Form", typeLabel: "Dini Antwort" },
+    articleType: { ask: "Schrib s jetz mit em Artikel", label: "Artikel und Wort" },
     grammarLink: "Dezue i de Grammatik",
     wordLink: "Das Wort im Wortschatz",
     ruleLink: "D Regel dehinter",

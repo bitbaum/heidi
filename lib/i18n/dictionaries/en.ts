@@ -1041,9 +1041,8 @@ export const en: Dictionary = {
     help: "It decides how Heidi shows you meanings: in German, in German and in your language, or in your language only.",
     levels: { good: "Good", some: "Some", none: "None" },
     change: "You can change this in your profile.",
-    offer: "Also show the answers in English",
-    offerOff: "Show German only",
-    offerIn: "Also show the answers in: {language}",
+    offer: "Also show Standard German",
+    offerOff: "Hide Standard German",
   },
   voice: {
     speak: "Read aloud",
@@ -2236,6 +2235,9 @@ export const en: Dictionary = {
       plural: "plural",
       past: "past",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Answer by", choose: "Choose", tap: "Tap", type: "Type", tapAsk: "Tap the pronoun, then the form", typeAsk: "Type the form", typeLabel: "Your answer" },
+    articleType: { ask: "Now write it with its article", label: "Article and word" },
     grammarLink: "The grammar behind this",
     wordLink: "This word in the vocabulary",
     ruleLink: "The rule behind it",

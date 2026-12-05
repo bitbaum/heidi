@@ -1058,9 +1058,8 @@ export const rm: Dictionary = {
     help: "Da quai dependa co che Heidi ta mussa las significaziuns: per tudestg, per tudestg ed en tia lingua, u mo en tia lingua.",
     levels: { good: "Bain", some: "In pau", none: "Nagut" },
     change: "Quai pos ti midar en tes profil.",
-    offer: "Mussar las respostas er en mia lingua",
-    offerOff: "Mussar mo tudestg",
-    offerIn: "Mussar las respostas er en: {language}",
+    offer: "Mussar er il tudestg standard",
+    offerOff: "Zuppentar il tudestg standard",
   },
   voice: {
     speak: "Leger ad auta vusch",
@@ -2255,6 +2254,9 @@ export const rm: Dictionary = {
       plural: "plural",
       past: "passà",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Respunder cun", choose: "Tscherner", tap: "Tutgar", type: "Scriver", tapAsk: "Tutga il pronom, lura la forma", typeAsk: "Scriva la forma", typeLabel: "Tia resposta" },
+    articleType: { ask: "Scriva ussa cun l’artitgel", label: "Artitgel e pled" },
     grammarLink: "La grammatica davos quai",
     wordLink: "Quest pled en il vocabulari",
     ruleLink: "La regla davos",

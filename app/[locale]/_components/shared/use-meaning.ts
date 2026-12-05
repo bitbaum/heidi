@@ -6,9 +6,9 @@ import { createCourseStore } from "@/lib/browser/course-store";
 import { useBrowserStore } from "@/lib/browser/store";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import {
-  DEFAULT_BRIDGE_LEVEL,
   decodeBridgeLevel,
-  explainIn,
+  effectiveBridgeLevel,
+  learnerLanguage,
   meaningOf,
   meaningText,
   shownMeaning,
@@ -18,7 +18,6 @@ import {
 } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
-import { profileStore } from "../profile/profile-store";
 
 /**
  * The learner's answer to "how good is your German?", and the glosses it may
@@ -84,14 +83,13 @@ function useLocale(): string {
 }
 
 /**
- * The language a gloss is shown in for this learner: the one they chose in
- * the profile, else the page's, and null where the course has glosses in
- * neither (`explainIn`). Null on the server pass for a chosen language, since
- * the choice lives in the browser.
+ * The language a gloss is shown in: the page's, and null where the course has
+ * no glosses in it (`learnerLanguage`). The profile's «explain in» choice no
+ * longer overrides it: it put a second language on a page whose buttons were
+ * in the first.
  */
 export function useExplainLanguage(): string | null {
-  const chosen = useBrowserStore(profileStore)?.explain;
-  return explainIn(chosen, useLocale(), glossLocales(ACTIVE_COURSE.id));
+  return learnerLanguage(useLocale(), glossLocales(ACTIVE_COURSE.id));
 }
 
 export function useBridgeLevel(): {
@@ -103,9 +101,9 @@ export function useBridgeLevel(): {
   set: (level: BridgeLevel) => void;
 } {
   const stored = useBrowserStore(bridgeLevelStore);
-  const offered = useExplainLanguage() !== null;
+  const language = useExplainLanguage();
   const set = useCallback((level: BridgeLevel) => bridgeLevelStore.write(level), []);
-  return { level: stored ?? DEFAULT_BRIDGE_LEVEL, answered: stored !== null, offered, set };
+  return { level: effectiveBridgeLevel(stored, language), answered: stored !== null, offered: language !== null, set };
 }
 
 /** How to show a bridge form to this learner, plus the language a gloss is in. */
@@ -120,7 +118,7 @@ export function useMeaning(): {
   // The language the gloss is IN, for its `lang`: not the page's when the learner chose another.
   const locale = language ?? page;
   const { level } = useBridgeLevel();
-  const wanted = language !== null && level !== DEFAULT_BRIDGE_LEVEL;
+  const wanted = language !== null && level !== "good";
 
   const glossary = useGlossary(wanted ? locale : null);
   const show = useCallback((bridge: string) => shownMeaning(meaningOf(bridge, glossary), level), [glossary, level]);

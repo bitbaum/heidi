@@ -1050,9 +1050,8 @@ export const ru: Dictionary = {
     help: "От этого зависит, как Heidi показывает значения: по-немецки, по-немецки и на твоём языке или только на твоём языке.",
     levels: { good: "Хорошо", some: "Немного", none: "Совсем нет" },
     change: "Это можно изменить в профиле.",
-    offer: "Показывать ответы и по-русски",
-    offerOff: "Показывать только немецкий",
-    offerIn: "Показывать ответы и на языке: {language}",
+    offer: "Показывать также стандартный немецкий",
+    offerOff: "Скрыть стандартный немецкий",
   },
   voice: {
     speak: "Прочитать вслух",
@@ -2248,6 +2247,9 @@ export const ru: Dictionary = {
       plural: "множественное число",
       past: "прошедшее",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Ответить", choose: "Выбрать", tap: "Нажать", type: "Написать", tapAsk: "Нажми на местоимение, потом на форму", typeAsk: "Напиши форму", typeLabel: "Твой ответ" },
+    articleType: { ask: "Теперь напиши с артиклем", label: "Артикль и слово" },
     grammarLink: "Грамматика за этим",
     wordLink: "Это слово в словаре",
     ruleLink: "Правило за этим",

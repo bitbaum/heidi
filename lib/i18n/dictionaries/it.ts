@@ -1042,9 +1042,8 @@ export const it: Dictionary = {
     help: "Da questo dipende come Heidi ti mostra i significati: in tedesco, in tedesco e nella tua lingua, o solo nella tua lingua.",
     levels: { good: "Buono", some: "Un po’", none: "Nessuno" },
     change: "Puoi cambiarlo nel tuo profilo.",
-    offer: "Mostra le risposte anche in italiano",
-    offerOff: "Mostra solo il tedesco",
-    offerIn: "Mostra le risposte anche in: {language}",
+    offer: "Mostra anche il tedesco standard",
+    offerOff: "Nascondi il tedesco standard",
   },
   voice: {
     speak: "Leggi ad alta voce",
@@ -2239,6 +2238,9 @@ export const it: Dictionary = {
       plural: "plurale",
       past: "passato",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Rispondi con", choose: "Scegli", tap: "Tocca", type: "Scrivi", tapAsk: "Tocca il pronome, poi la forma", typeAsk: "Scrivi la forma", typeLabel: "La tua risposta" },
+    articleType: { ask: "Ora scrivilo con l’articolo", label: "Articolo e parola" },
     grammarLink: "La grammatica dietro a questo",
     wordLink: "Questa parola nel vocabolario",
     ruleLink: "La regola dietro",

@@ -1133,9 +1133,8 @@ export const de = {
      * so the German stays and the gloss is added. Shown only where the
      * interface language has glosses.
      */
-    offer: "Antworten auch in meiner Sprache zeigen",
-    offerOff: "Nur Deutsch zeigen",
-    offerIn: "Antworten auch in dieser Sprache zeigen: {language}",
+    offer: "Auch Standarddeutsch zeigen",
+    offerOff: "Standarddeutsch ausblenden",
   },
   voice: {
     speak: "Vorlesen",
@@ -2412,6 +2411,9 @@ export const de = {
       plural: "Mehrzahl",
       past: "Vergangenheit",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Antworten durch", choose: "Wählen", tap: "Tippen", type: "Schreiben", tapAsk: "Tippe das Pronomen, dann die Form", typeAsk: "Schreib die Form", typeLabel: "Deine Antwort" },
+    articleType: { ask: "Schreib es jetzt mit Artikel", label: "Artikel und Wort" },
     grammarLink: "Dazu in der Grammatik",
     wordLink: "Dazu im Wortschatz",
     ruleLink: "Die Regel dahinter",

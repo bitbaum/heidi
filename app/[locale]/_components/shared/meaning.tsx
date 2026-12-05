@@ -1,12 +1,9 @@
 "use client";
 
-import { BRIDGE_LEVELS, DEFAULT_BRIDGE_LEVEL } from "@/lib/domain/meaning/meaning";
+import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import type { Dictionary } from "@/lib/i18n";
 import { useStorageReady } from "@/lib/browser/store";
-import { useParams } from "next/navigation";
-import { fill } from "@/lib/i18n/fill";
-import { languageName } from "@/lib/i18n/locales";
-import { useBridgeLevel, useExplainLanguage, useMeaning } from "./use-meaning";
+import { useBridgeLevel, useMeaning } from "./use-meaning";
 
 /**
  * A meaning, in the language this learner reads it in.
@@ -122,36 +119,29 @@ export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; childre
  * the warm-up, a newcomer's first eight lines, which `MeaningGate` does not
  * hold up.
  *
- * An English reader was handed a Zurich line and four German readings with
- * nothing in their own language, though every one of those readings has an
- * English gloss. The method keeps the German unless the learner says their
- * German is less than good (`lib/domain/meaning/meaning.ts`), and this is
- * that saying: it answers «etwas», so the German stays and the gloss is added
- * beside it. The Zurich line is never glossed: it is the question.
+ * ON A PAGE WITH GLOSSES THE MEANINGS ARE IN THE PAGE'S LANGUAGE ALONE until
+ * the learner says otherwise (`effectiveBridgeLevel`): target language plus
+ * their own, two languages on the screen. This is the one explicit switch
+ * that adds Standard German beside them («some»: the German and the gloss),
+ * and it turns itself off again from the same place, so it never vanishes
+ * under a finger. The Zurich line is never glossed: it is the question.
  *
  * A text link, not a button that looks like an answer, under the options.
- * It switches both ways: once on it offers to turn itself off.
  */
-export function GlossOffer({ label, labelIn, offLabel }: { label: string; /** With `{language}`: for a learner whose meanings are in another language than the page. */ labelIn: string; offLabel: string }) {
+export function GlossOffer({ label, offLabel }: { label: string; offLabel: string }) {
   const ready = useStorageReady();
   const { level, offered, set } = useBridgeLevel();
-  const { locale: page } = useParams<{ locale?: string }>();
-  const language = useExplainLanguage();
   if (!ready || !offered) return null;
-  // `label` names the page's language («… in English»), which is wrong for one who chose another.
-  const offer = language && language !== page ? fill(labelIn, { language: languageName(language) }) : label;
-  // A switch, not a one-way door: with the gloss on, the same place turns it
-  // off again (back to the German alone), so it never vanishes under a finger.
-  const on = level !== DEFAULT_BRIDGE_LEVEL;
+  const on = level !== "none";
   return (
     <button
       type="button"
       data-gloss-offer
       aria-pressed={on}
-      onClick={() => set(on ? DEFAULT_BRIDGE_LEVEL : "some")}
+      onClick={() => set(on ? "none" : "some")}
       className="mt-4 inline-flex min-h-11 items-center text-left text-sm text-fg-secondary underline decoration-border-strong underline-offset-4 hover:text-fg-primary"
     >
-      {on ? offLabel : offer}
+      {on ? offLabel : label}
     </button>
   );
 }

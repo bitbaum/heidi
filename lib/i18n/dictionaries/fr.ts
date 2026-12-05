@@ -1042,9 +1042,8 @@ export const fr: Dictionary = {
     help: "Cela détermine comment Heidi te montre les significations : en allemand, en allemand et dans ta langue, ou seulement dans ta langue.",
     levels: { good: "Bon", some: "Un peu", none: "Aucun" },
     change: "Tu peux le modifier dans ton profil.",
-    offer: "Afficher aussi les réponses en français",
-    offerOff: "Afficher seulement l’allemand",
-    offerIn: "Afficher aussi les réponses en : {language}",
+    offer: "Afficher aussi l’allemand standard",
+    offerOff: "Masquer l’allemand standard",
   },
   voice: {
     speak: "Lire à voix haute",
@@ -2239,6 +2238,9 @@ export const fr: Dictionary = {
       plural: "pluriel",
       past: "passé",
     },
+    /** The conjugation drill's three ways to answer, and the article drill's second step. */
+    conjugate: { modes: "Répondre en", choose: "Choisir", tap: "Toucher", type: "Écrire", tapAsk: "Touche le pronom, puis la forme", typeAsk: "Écris la forme", typeLabel: "Ta réponse" },
+    articleType: { ask: "Écris-le maintenant avec son article", label: "Article et mot" },
     grammarLink: "La grammaire derrière",
     wordLink: "Ce mot dans le vocabulaire",
     ruleLink: "La règle derrière",
