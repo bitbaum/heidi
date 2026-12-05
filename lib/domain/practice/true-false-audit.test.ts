@@ -1,11 +1,45 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PACK_ITEMS } from "./published.ts";
-import { hingesOnFunctionWord } from "../situations/near-miss.ts";
 import { verifyItems } from "./kinds/build.ts";
 import { SITUATIONS as SITUATION_PACKS } from "../../situations/active.ts";
 import { modeMatters } from "./habit.ts";
 import { sittingPool } from "./pool.ts";
+
+// The audit's own list (kept in the test: the leak check keeps Standard German words out of the app code).
+/**
+ * The German function words a true/false claim must not hinge on.
+ *
+ * «Am Sunntig wird nöd gwäsche.» as «Am Sonntag wird gewaschen.»: «Stimmt?»
+ * turns on one little word, and the owner's verdict was "this question is
+ * useless" (2026-12-05). Negation, the modals, here/there, the question words
+ * and the like are taught by producing them (build the sentence, fill the
+ * gap), and a claim that differs from the line in nothing else tests whether
+ * the reader noticed one word, not whether they understood the line.
+ * Content words — a day, a number, a colour, a person — are what a heard
+ * line is for, and stay.
+ */
+const FUNCTION_WORDS: ReadonlySet<string> = new Set([
+  "nicht", "nichts", "kein", "keine", "keinen", "keinem", "keiner", "nie", "niemand", "nein", "ja", "doch",
+  "noch", "schon", "mehr", "immer", "etwas", "hier", "dort", "da", "wann", "wo", "wer", "was", "wie", "wohin", "woher",
+  "kann", "kannst", "können", "könnt", "könnte", "könntest", "könnten", "muss", "musst", "müssen", "müsst", "müsste", "müssten",
+  "darf", "darfst", "dürfen", "dürft", "dürfte", "soll", "sollst", "sollen", "sollte", "will", "willst", "wollen", "wollt", "wollte",
+  "und", "oder", "aber", "auch", "nur", "gar", "sehr", "zu", "ob", "dass", "wenn", "weil",
+]);
+
+/** The words in which two German sentences differ, each side (case-folded). */
+function differingWords(a: string, b: string): { left: string[]; right: string[] } {
+  const words = (text: string): string[] => text.toLocaleLowerCase("de").match(/[\p{L}]+/gu) ?? [];
+  const [x, y] = [words(a), words(b)];
+  return { left: x.filter((w) => !y.includes(w)), right: y.filter((w) => !x.includes(w)) };
+}
+
+/** Whether a claim and its sentence differ ONLY in function words (`FUNCTION_WORDS`). */
+function hingesOnFunctionWord(truth: string, miss: string): boolean {
+  const { left, right } = differingWords(truth, miss);
+  const all = [...left, ...right];
+  return all.length > 0 && all.every((w) => FUNCTION_WORDS.has(w));
+}
 
 /**
  * DHE-21 addendum 1: no true/false item hinges on one function word.

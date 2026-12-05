@@ -117,7 +117,7 @@ export const COURSE_STORES = {
   // a page with glosses (DHE-21). A store of its own, not a level of `bridge`:
   // that one was once written as «some» by choosing a gloss language, so a
   // stored «some» cannot be told from an explicit ask. Newer than courses.
-  germanBridge: { key: "heidi.bridge.german.v2" },
+  germanBridge: { key: "heidi.bridge.shown.v2" },
   // How hard the learner asked practice to be (`difficulty.ts`). Per course:
   // "harder" in one language says nothing about another. Newer than courses.
   difficulty: { key: "heidi.practice.difficulty.v2" },

@@ -515,7 +515,7 @@ export const FLOWS: readonly Flow[] = [
   {
     id: "germanBridge",
     place: "device",
-    where: "localStorage · heidi.bridge.german.v2",
+    where: "localStorage · heidi.bridge.shown.v2",
     leavesDevice: false,
     recipients: [],
   },
