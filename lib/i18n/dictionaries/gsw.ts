@@ -3475,7 +3475,7 @@ export const gsw: Dictionary = {
     sentences: "Sätz verstande: {understood} vo {total}",
     grammar: "Grammatik",
     states: {
-      new: "neu",
+      new: "nöi",
       learning: "am Lerne",
       holds: "sitzt",
     },
