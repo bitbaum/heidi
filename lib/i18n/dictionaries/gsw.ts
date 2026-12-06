@@ -3955,11 +3955,15 @@ export const gsw: Dictionary = {
     keep: "Zum Üebe bhalte",
     kept: "Bhalte",
     article: {
+      ownWords: "D Heidi verzellt das mit eigete Wörter, nach emene Bricht i {source}.",
+      ownWordsNote: "Nöd de Originaltext: de ganz Bricht lisisch bi de Quelle.",
       origin: "Naacherzellt us {source}",
       retold: "Vo de Heidi uf Züridütsch naacherzellt, us em Artikel «{title}» i {source}.",
       changed: "Gägenüber em Original veränderet: gchürzt und i eifache Sätz naacherzellt, under de gliiche Lizänz.",
     },
     forYou: {
+      all: "Alli",
+      noneFor: "Zu «{topic}» hät's no kei Gschicht.",
       title: "Für dich",
       noInterests: "Säg de Heidi, was dich intressiert, dänn stönd dini Theme i dere Liste zerscht.",
       setup: "Intresse uussueche",

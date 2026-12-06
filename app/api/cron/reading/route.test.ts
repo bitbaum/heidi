@@ -18,8 +18,9 @@ test("refuses without the cron secret, before anything is read", async () => {
   assert.equal(touched, false);
 });
 
-test("the daily retelling budget is off unless the owner sets it, and capped", () => {
-  assert.equal(perDay({}), 0);
+test("the daily batch is 6 stories unless the owner sets another number; 0 turns it off; capped at 12", () => {
+  assert.equal(perDay({}), 6);
+  assert.equal(perDay({ READING_RETELL_PER_DAY: "0" }), 0);
   assert.equal(perDay({ READING_RETELL_PER_DAY: "x" }), 0);
   assert.equal(perDay({ READING_RETELL_PER_DAY: "3" }), 3);
   assert.equal(perDay({ READING_RETELL_PER_DAY: "500" }), 12);

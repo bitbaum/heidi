@@ -3994,11 +3994,15 @@ export const en: Dictionary = {
     keep: "Keep for review",
     kept: "Kept for review",
     article: {
+      ownWords: "Heidi tells this in her own words, from a report in {source}.",
+      ownWordsNote: "Not the original text: read the full report at the source.",
       origin: "Retold from {source}",
       retold: "Retold by Heidi in Zurich German from the {source} article “{title}”.",
       changed: "Changed from the original: shortened and retold in simple sentences, under the same licence.",
     },
     forYou: {
+      all: "All",
+      noneFor: "Nothing about “{topic}” yet.",
       title: "For you",
       noInterests: "Tell Heidi what you like, and this list puts your topics first.",
       setup: "Choose your interests",

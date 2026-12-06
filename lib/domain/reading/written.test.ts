@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_SENTENCES, firstItem, readWritten, writeText, writtenKey, writtenPrompt, type Ask } from "./written.ts";
+import { MAX_SENTENCES, firstItem, gatedQuestions, readWritten, writeText, writtenKey, writtenPrompt, type Ask } from "./written.ts";
 import { PUBLISHED } from "./shelf.ts";
 import { VARIETY } from "../../variety/active.ts";
 
@@ -124,4 +124,35 @@ test("a cached retelling asks every reader language at once, by code", async () 
   const raw = JSON.stringify({ title: "", sentences: GOOD.map((target) => ({ target, bridge: "Satz.", meanings: { en: "A sentence.", ru: "Предложение.", xx: "no" } })) });
   const draft = readWritten(raw, readers)!;
   assert.deepEqual(draft.sentences[0]!.meanings, { en: "A sentence.", ru: "Предложение." });
+});
+
+test("a story asks for its questions in the same answer; the licensed news retelling does not", () => {
+  const item = { headline: "Fondue auf dem Gipfel", link: "https://example.org/x", teaser: "Ein Koch serviert Fondue." };
+  const story = writtenPrompt(VARIETY, { kind: "story", item, level: 1 });
+  const news = writtenPrompt(VARIETY, { kind: "news", item, level: 1 });
+  assert.match(story.system, /"questions"/);
+  assert.match(story.system, /playful title/);
+  assert.match(story.user, /own words/);
+  assert.doesNotMatch(news.system, /"questions"/);
+  assert.match(news.user, /Retell this news report/, "the news button's prompt is unchanged");
+});
+
+test("story questions: whole ones are read, broken ones dropped, and the gate keeps only clean ones", () => {
+  const sentences = GOOD.map((target) => ({ target, bridge: "Satz." }));
+  const raw = JSON.stringify({
+    title: "",
+    sentences,
+    questions: [
+      { q: GOOD[0], options: GOOD.slice(0, 4) },
+      { q: GOOD[1], options: GOOD.slice(0, 3) },
+      { q: GOOD[2], options: [GOOD[0], GOOD[0], GOOD[1], GOOD[2]] },
+      { q: GOOD[3], options: GOOD.slice(1, 5) },
+      { q: GOOD[4], options: GOOD.slice(0, 4) },
+    ],
+  });
+  const read = readWritten(raw)!;
+  assert.equal(read.questions?.length, 3, "three options or a repeated answer: not a question");
+  assert.equal(gatedQuestions(read.questions, VARIETY, PUBLISHED).length, 3);
+  const doubtful = read.questions!.map((q, i) => (i === 0 ? { ...q, q: "Blorfi wumpli trazzli quobbi?" } : q));
+  assert.deepEqual(gatedQuestions(doubtful, VARIETY, PUBLISHED), [], "fewer than three left clean: none, the screen makes its own");
 });
