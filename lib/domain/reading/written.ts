@@ -37,10 +37,22 @@ export const MAX_SENTENCES = 8;
 /** One news item, as the feed gives it. */
 export type NewsItem = { headline: string; link: string; teaser: string };
 
+/**
+ * The reader's own language, when it is not the bridge: every sentence then
+ * also carries its meaning in it (`ReadingSentence.meanings`), so a reader
+ * without German is never shown German. `tag` is the locale, `name` its
+ * English name for the prompt.
+ */
+export type Reader = { tag: string; name: string };
+
 /** What the learner asked for. */
-export type WrittenAsk =
+export type WrittenAsk = (
   | { kind: "interest"; topic: string; words: readonly string[]; level: Level }
-  | { kind: "news"; item: NewsItem; level: Level };
+  | { kind: "news"; item: NewsItem; level: Level }
+) & {
+  /** One reader on a request; for a cached retelling every reader language at once. */
+  readers?: readonly Reader[];
+};
 
 /** One model call: the messages in, the raw answer out. */
 export type Ask = (messages: { role: "system" | "user" | "assistant"; content: string }[]) => Promise<string>;
@@ -92,6 +104,18 @@ const LEVEL_WORDS: Record<Level, string> = {
   3: "Ordinary sentences (at most sixteen words) of everyday speech.",
 };
 
+function meaningsAsked(readers: readonly Reader[] | undefined): string {
+  if (!readers?.length) return "";
+  if (readers.length === 1) return `Also give each sentence's meaning in ${readers[0]!.name} as "meaning".`;
+  return `Also give each sentence's meaning in ${readers.map((r) => `${r.name} ("${r.tag}")`).join(", ")} as "meanings", by those codes.`;
+}
+
+function meaningsShape(readers: readonly Reader[] | undefined): string {
+  if (!readers?.length) return "";
+  if (readers.length === 1) return ',"meaning":"…"';
+  return `,"meanings":{${readers.map((r) => `"${r.tag}":"…"`).join(",")}}`;
+}
+
 /** The request, in the pack's own terms: no language is named but the pack's. */
 export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: string; user: string } {
   const roof = pack.bridges.find((b) => b.relation === "roof") ?? pack.bridges[0]!;
@@ -103,8 +127,11 @@ export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: str
     `Write ${pack.name} as it is spoken in daily life and written in chat messages: one spelling, no ${roof.name} words`,
     "where the dialect has its own. Plain words are better than rare ones.",
     "Invent no facts about real people, places or events beyond what you are given.",
-    `Answer as JSON and nothing else: {"title":"a title of at most five words, in ${pack.name}","sentences":[{"target":"…","bridge":"…"}]}`,
-  ].join("\n");
+    meaningsAsked(ask.readers),
+    `Answer as JSON and nothing else: {"title":"a title of at most five words, in ${pack.name}","sentences":[{"target":"…","bridge":"…"${meaningsShape(ask.readers)}}]}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
   const user =
     ask.kind === "interest"
       ? [
@@ -127,7 +154,7 @@ export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: str
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** The model's answer as a title and sentences, or null when it is not a text. */
-export function readWritten(raw: string): { title: string; sentences: ReadingSentence[] } | null {
+export function readWritten(raw: string, readers: readonly Reader[] = []): { title: string; sentences: ReadingSentence[] } | null {
   let parsed: unknown;
   try {
     parsed = extractJson(raw);
@@ -137,12 +164,32 @@ export function readWritten(raw: string): { title: string; sentences: ReadingSen
   const v = (parsed ?? {}) as { title?: unknown; sentences?: unknown };
   if (!Array.isArray(v.sentences)) return null;
   const sentences = v.sentences
-    .map((s) => ({ target: str((s as ReadingSentence)?.target, 240), bridge: str((s as ReadingSentence)?.bridge, 240) }))
+    .map((s) => ({
+      target: str((s as ReadingSentence)?.target, 240),
+      bridge: str((s as ReadingSentence)?.bridge, 240),
+      meanings: meaningsOf(s, readers),
+    }))
     .filter((s) => s.target)
     .slice(0, MAX_SENTENCES)
-    .map((s) => (s.bridge ? s : { target: s.target }));
+    .map(({ target, bridge, meanings }): ReadingSentence => ({
+      target,
+      ...(bridge ? { bridge } : {}),
+      ...(Object.keys(meanings).length ? { meanings } : {}),
+    }));
   if (sentences.length < MIN_SENTENCES) return null;
   return { title: str(v.title, 80), sentences };
+}
+
+/** The meanings a sentence was given in the languages asked for: `meaning` for one reader, `meanings` by tag for several. */
+function meaningsOf(sentence: unknown, readers: readonly Reader[]): Record<string, string> {
+  const v = (sentence ?? {}) as { meaning?: unknown; meanings?: unknown };
+  const by = v.meanings && typeof v.meanings === "object" ? (v.meanings as Record<string, unknown>) : {};
+  const out: Record<string, string> = {};
+  for (const reader of readers) {
+    const line = str(by[reader.tag] ?? (readers.length === 1 ? v.meaning : undefined), 240);
+    if (line) out[reader.tag] = line;
+  }
+  return out;
 }
 
 /** Every line put right where it can be, and what is still in doubt. */
@@ -193,7 +240,7 @@ export async function writeText(opts: { ask: WrittenAsk; model: Ask; pack: Varie
   let last: Doubt[] | undefined;
   for (const tries of [1, 2] as const) {
     const raw = await opts.model(messages);
-    const draft = readWritten(raw);
+    const draft = readWritten(raw, opts.ask.readers);
     if (!draft) {
       if (tries === 2) return { ok: false, reason: last ? "gate" : "unreadable", tries, ...(last ? { doubt: last } : {}) };
       messages.push({ role: "assistant", content: raw }, { role: "user", content: `That was not the JSON asked for, with ${MIN_SENTENCES} to ${MAX_SENTENCES} sentences. Write it again.` });

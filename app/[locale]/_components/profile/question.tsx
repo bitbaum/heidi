@@ -10,7 +10,7 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { withChat, withExplain, withKnown, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { HEARS, NAME_MAX, withChat, withExplain, withHears, withKnown, withMeet, withName, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -20,6 +20,8 @@ import { setWeekGoal } from "@/lib/browser/streak-store";
 import { syncSettingStore } from "../sync/sync-stores";
 import { setBridgeLevel } from "../shared/use-meaning";
 import { InterestTiles } from "./interest-tiles";
+import { TextField } from "../shared/text-field";
+import { shareFromProfile } from "@/lib/domain/stammtisch/match";
 import { WeekGoalChoice } from "./week-goal-choice";
 import { profileStore } from "./profile-store";
 import { useReminders, type ProfileKit } from "./use-profile";
@@ -66,6 +68,31 @@ export function ProfileQuestion({
   );
 
   switch (step) {
+    case "hears":
+      return (
+        <div>
+          {head(t.hears.question, t.hears.help)}
+          <div role="group" aria-label={t.hears.question} className="mt-5 grid grid-cols-safe gap-2">
+            {HEARS.map((hears) => (
+              <button
+                key={hears}
+                type="button"
+                aria-pressed={profile.hears === hears}
+                onClick={() => {
+                  profileStore.write(withHears(profileStore.read(), hears));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span className={TITLE}>{t.hears.options[hears].title}</span>
+                <span className="text-sm text-fg-secondary">{t.hears.options[hears].hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    case "about":
+      return <AboutQuestion kit={kit} profile={profile} head={head} />;
     case "reason":
       return (
         <div>
@@ -423,6 +450,60 @@ function RemindersQuestion({
           {t.failed}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * «Und am Stammtisch?»: a name if they want one, and one switch.
+ *
+ * NOTHING IS SHARED UNTIL THE SWITCH IS ON, and it starts off. With it on,
+ * the Stammtisch may suggest tables and people by shared interests and
+ * level, showing this name (or, without one, nothing but «someone»). Never an
+ * address or a picture. Turning it off takes it all back.
+ */
+function AboutQuestion({ kit, profile, head }: { kit: ProfileKit; profile: Profile; head: (question: string, help?: string) => React.ReactNode }) {
+  const { t } = kit;
+  const [draft, setDraft] = useState(profile.name ?? "");
+  const keep = (value: string) => profileStore.write(withName(profileStore.read(), value));
+  return (
+    <div>
+      {head(t.about.question, t.about.help)}
+      <div className="mt-5 max-w-md">
+        <TextField
+          micT={kit.micT}
+          locale={kit.locale}
+          label={t.about.name}
+          placeholder={t.about.namePlaceholder}
+          multiline={false}
+          maxLength={NAME_MAX}
+          value={draft}
+          onValueChange={(next) => {
+            setDraft(next);
+            keep(next);
+          }}
+        />
+        <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-muted">{t.about.nameHelp}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={profile.meet}
+        onClick={() => {
+          profileStore.write(withMeet(profileStore.read(), !profile.meet));
+          // Signed in: the server learns at once, so «off» empties what was shared now, not at the next visit.
+          if (kit.signedIn) void fetch("/api/stammtisch/me", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(shareFromProfile(profileStore.read())) }).catch(() => undefined);
+        }}
+        className={`${TILE} mt-5 max-w-md`}
+      >
+        <span className="flex items-center justify-between gap-3">
+          <span className={`${TITLE} min-w-0`}>{t.about.meet}</span>
+          <span aria-hidden="true" className={`inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-border-strong px-0.5 transition-colors ${profile.meet ? "justify-end bg-accent" : "justify-start bg-surface-raised"}`}>
+            <span className="h-5 w-5 rounded-full bg-surface-base shadow" />
+          </span>
+        </span>
+        <span className="text-sm text-fg-secondary">{profile.meet ? t.about.meetOn : t.about.meetHelp}</span>
+      </button>
     </div>
   );
 }

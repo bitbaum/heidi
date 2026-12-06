@@ -16,6 +16,11 @@ import {
   withSetup,
   withInterests,
   withStep,
+  withHears,
+  withName,
+  withMeet,
+  cleanName,
+  readingLevel,
   type ProfileSources,
 } from "./profile.ts";
 import { REASONS, isReason, scenesFor, situationsAfter } from "./reasons.ts";
@@ -91,44 +96,65 @@ describe("the profile's own record", () => {
 });
 
 describe("the setup", () => {
-  test("asks only the questions that can change something for this learner", () => {
-    assert.deepEqual(stepsFor({ bridge: true }), ["reason", "situations", "bridge", "warmup"]);
-    // German interface: no meanings to choose a language for.
-    assert.deepEqual(stepsFor({ bridge: false }), ["reason", "situations", "warmup"]);
+  test("is four quick questions: how much they follow, what they like, what for, and the Stammtisch", () => {
+    assert.deepEqual(stepsFor(), ["hears", "interests", "reason", "about"]);
+    assert.ok(stepsFor().length <= 4);
   });
 
-  test("the situations follow the reasons directly: they are that question's follow-up", () => {
-    for (const can of [{ bridge: true }, { bridge: false }]) assert.equal(stepAfter("reason", stepsFor(can)), "situations");
-  });
-
-  test("what changes no question of a sitting is a row of the profile, not a screen of the setup", () => {
-    for (const step of ["rhythm", "reminders", "interests", "difficulty", "language"] as const) {
+  test("what changes no first screen is a row of the profile, not a screen of the setup", () => {
+    for (const step of ["situations", "bridge", "warmup", "rhythm", "reminders", "difficulty", "language"] as const) {
       assert.ok(isStep(step), `${step} can still be opened`);
-      assert.ok(!stepsFor({ bridge: true }).includes(step), `${step} is asked up front`);
-    }
-  });
-
-  test("the warm-up is offered last, and the reason first", () => {
-    for (const can of [{ bridge: true }, { bridge: false }]) {
-      const steps = stepsFor(can);
-      assert.equal(steps[0], "reason");
-      assert.equal(steps.at(-1), "warmup");
+      assert.ok(!stepsFor().includes(step), `${step} is asked up front`);
     }
   });
 
   test("resumes where it was left, and at the start when that step is no longer asked", () => {
-    const short = stepsFor({ bridge: false });
-    assert.equal(resumeAt(null, short), "reason");
-    assert.equal(resumeAt(withStep(null, "situations", NOW), short), "situations");
-    assert.equal(resumeAt(withStep(null, "reminders", NOW), short), "reason");
+    const steps = stepsFor();
+    assert.equal(resumeAt(null, steps), "hears");
+    assert.equal(resumeAt(withStep(null, "reason", NOW), steps), "reason");
+    // A step saved by the older setup still decodes, and the setup starts over.
+    assert.equal(resumeAt(withStep(null, "situations", NOW), steps), "hears");
+    assert.equal(resumeAt(decodeProfile(JSON.stringify({ step: "warmup", at: NOW.toISOString() })), steps), "hears");
   });
 
   test("walks forward to the summary and back to the first question", () => {
-    const steps = stepsFor({ bridge: false });
-    assert.equal(stepAfter("reason", steps), "situations");
-    assert.equal(stepAfter("warmup", steps), null, "after the last question comes the summary");
-    assert.equal(stepBefore("situations", steps), "reason");
-    assert.equal(stepBefore("reason", steps), null);
+    const steps = stepsFor();
+    assert.equal(stepAfter("hears", steps), "interests");
+    assert.equal(stepAfter("about", steps), null, "after the last question comes the summary");
+    assert.equal(stepBefore("interests", steps), "hears");
+    assert.equal(stepBefore("hears", steps), null);
+  });
+
+  test("the level, the name and the Stammtisch switch round-trip, and off is the default", () => {
+    const record = withMeet(withName(withHears(null, "some", NOW), "  Sam  Muster ", NOW), true, NOW);
+    const back = decodeProfile(JSON.stringify(record))!;
+    assert.equal(back.hears, "some");
+    assert.equal(back.name, "Sam Muster");
+    assert.equal(back.meet, true);
+    assert.equal(withMeet(back, false, NOW).meet, undefined, "off is stored as absent");
+    assert.equal(decodeProfile(JSON.stringify({ at: NOW.toISOString() }))!.meet, undefined);
+    assert.equal(readingLevel("most"), 3);
+    assert.equal(readingLevel("some"), 2);
+    assert.equal(readingLevel(null), 1);
+  });
+
+  test("a name is a name: no address, no link, nothing long", () => {
+    assert.equal(cleanName("Zoë"), "Zoë");
+    assert.equal(cleanName("Иван"), "Иван");
+    assert.equal(cleanName("sam@example.com"), null);
+    assert.equal(cleanName("https://x.y"), null);
+    assert.equal(cleanName("x".repeat(25)), null);
+    assert.equal(withName(withName(null, "Sam", NOW), "", NOW).name, undefined);
+    assert.equal(decodeProfile(JSON.stringify({ name: "a@b.c", hears: "fluent", at: NOW.toISOString() }))!.name, undefined);
+  });
+
+  test("an old saved profile still decodes", () => {
+    const old = { reason: "work", interests: ["sport"], step: "bridge", setup: { state: "done", at: NOW.toISOString() }, at: NOW.toISOString() };
+    const back = decodeProfile(JSON.stringify(old))!;
+    assert.deepEqual(back.reasons, ["work"]);
+    assert.deepEqual(back.interests, ["sport"]);
+    assert.equal(back.step, "bridge");
+    assert.equal(back.setup?.state, "done");
   });
 
   test("opens by itself once, and never again after it was opened, finished or skipped", () => {
@@ -163,6 +189,9 @@ describe("the profile is a view over the stores that already hold each answer", 
       course: DEFAULT_COURSE.id,
       reasons: [],
       interests: [],
+      hears: null,
+      name: null,
+      meet: false,
       known: null,
       bridge: null,
       ownLanguage: "ru",

@@ -6,6 +6,7 @@ import { pieces } from "@/lib/domain/reading/gloss";
 import { DISPLAY } from "@/lib/variety/display";
 import { Actions, PRIMARY } from "../exercises/actions";
 import { Meaning } from "../shared/meaning";
+import { useSaved } from "../vocabulary/use-saved";
 import type { ShownText } from "./reading-kit";
 
 type Picked = { sentence: number; piece: number; word: string };
@@ -28,6 +29,7 @@ type Picked = { sentence: number; piece: number; word: string };
 export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["reading"]; onDone: () => void }) {
   const [picked, setPicked] = useState<Picked | null>(null);
   const [whole, setWhole] = useState(false);
+  const saved = useSaved();
 
   const groups: number[][] = [];
   text.sentences.forEach((_, i) => {
@@ -124,12 +126,29 @@ export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["
                     <span className="text-base text-fg-muted">{t.noMeaning}</span>
                   )}
                   {meaning && <span className="kicker">{t.vocabulary}</span>}
+                  {/* Into the review queue (the kept words), with the sentence it was met in. */}
+                  {meaning && saved.ready && (
+                    <button
+                      type="button"
+                      aria-pressed={saved.isSaved(picked.word)}
+                      onClick={() =>
+                        saved.isSaved(picked.word) ? saved.forget(picked.word) : saved.save({ target: picked.word, bridge: meaning, ...(sentence ? { context: sentence.target } : {}) })
+                      }
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent"
+                    >
+                      {saved.isSaved(picked.word) ? `✓ ${t.kept}` : `+ ${t.keep}`}
+                    </button>
+                  )}
                 </p>
-                {sentence?.bridge &&
+                {(sentence?.meaning || sentence?.bridge) &&
                   (whole ? (
-                    <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 max-w-measure text-base leading-snug text-fg-secondary">
-                      <Meaning text={sentence.bridge} />
-                    </p>
+                    sentence.meaning ? (
+                      <p className="mb-0 mt-1 max-w-measure text-base leading-snug text-fg-secondary">{sentence.meaning}</p>
+                    ) : (
+                      <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 max-w-measure text-base leading-snug text-fg-secondary">
+                        <Meaning text={sentence.bridge!} />
+                      </p>
+                    )
                   ) : (
                     <button type="button" onClick={() => setWhole(true)} className="-mb-2 inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
                       {t.wholeLine}

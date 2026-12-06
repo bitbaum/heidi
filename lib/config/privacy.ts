@@ -226,6 +226,16 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // The last twelve texts Heidi wrote on request («Zu deinen Themen»), with
+    // their word meanings and questions, so they can be read again from the
+    // feed. Only what the model wrote and the topic asked for; nothing typed.
+    id: "readingMine",
+    place: "device",
+    where: "localStorage · heidi.reading.mine.v2",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     id: "practiceModel",
     place: "device",
     where: "localStorage · heidi.practice.model.v2",

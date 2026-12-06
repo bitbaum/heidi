@@ -12,6 +12,7 @@ import { OWN_TOPIC_MAX } from "@/lib/domain/stammtisch/limits";
 import type { Lobby as LobbyState } from "@/lib/domain/stammtisch/service";
 import { refusal, send } from "./api";
 import { useLearned } from "./use-learned";
+import { PeopleLikeYou } from "./people-like-you";
 
 type Words = Dictionary["stammtisch"];
 type TopicChoice = "random" | "scene" | "own";
@@ -30,7 +31,19 @@ const chip = (on: boolean) => `${CHIP} ${on ? "border-accent bg-accent-tint text
  * situation) and the link there: the screen is where "the more you learn, the
  * more you can play" is read.
  */
-export function Lobby({ t, locale, outlines, titles }: { t: Words; locale: Locale; outlines: readonly SceneOutline[]; titles: Readonly<Record<string, string>> }) {
+export function Lobby({
+  t,
+  locale,
+  outlines,
+  titles,
+  interestNames,
+}: {
+  t: Words;
+  locale: Locale;
+  outlines: readonly SceneOutline[];
+  titles: Readonly<Record<string, string>>;
+  interestNames: Dictionary["profile"]["interests"]["options"];
+}) {
   const router = useRouter();
   const { ready, learned } = useLearned(outlines);
   const [lobby, setLobby] = useState<LobbyState | null>(null);
@@ -131,6 +144,8 @@ export function Lobby({ t, locale, outlines, titles }: { t: Words; locale: Local
         )}
         <Link href={situations} className="mt-2 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{t.learnCta}</Link>
       </section>
+
+      <PeopleLikeYou t={t.meet} locale={locale} names={interestNames} />
 
       <form
         className="flex flex-col gap-6"
