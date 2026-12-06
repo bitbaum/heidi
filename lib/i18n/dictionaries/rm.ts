@@ -774,7 +774,7 @@ export const rm: Dictionary = {
     flowsLead: "Mintga lingia numna il lieu da memorisaziun, per che ti al possias controllar.",
     detail: {
       playTogether: "Visibel per tuts en la medema sfida u runda, e per nagin auter. Nagin conto, nagina adressa. Ina sfida vegn stizzada suenter 30 dis, ina runda live 2 uras suenter l'ultim pass.",
-      stammtisch: "Legì da las persunas a tia maisa e, sin via, dal model che filtrescha e gida a scriver tudestg da Turitg. Ina maisa vegn stizzada cun tut ils messadis, cur ch'ella è daventada quieta. Pli ditg restan: che ti has confermà d'esser creschì, tes dumbraders (maisas, frasas, messadis filtrads, ina bloccada), tgi che ti has bloccà e, tar in annunzia, las ultimas frasas da la persuna annunziada, fin ch'ella è decidida. Per la statistica dumbrain nus 90 dis eveniments senza text.",
+      stammtisch: "Legì da las persunas a tia maisa e, sin via, dal model che filtrescha e gida a scriver tudestg da Turitg. Ina maisa vegn stizzada cun tut ils messadis, cur ch'ella è daventada quieta. Pli ditg restan: che ti has confermà d'esser creschì, tes dumbraders (maisas, frasas, messadis filtrads, ina bloccada), tgi che ti has bloccà e, tar in annunzia, las ultimas frasas da la persuna annunziada, fin ch'ella è decidida. Per la statistica dumbrain nus 90 dis eveniments senza text. Mo sche ti activeschas las propostas en il profil: il num tschernì, tes interess e tes nivel, mussads ad auters che las han era activà; deactivar las stizza.",
       usageTotals: "Heidi dumbra quant savens ch'ina situaziun vegn cumenzada e terminada e quant savens ch'ina dumonda vegn respundida endretg u fallà, per meglierar ils exercizis. Memorisads vegnan in di, quai ch'è vegnì dumbrà ed in dumber. Nagin conto, nagina identificaziun, nagina adressa: duas persunas na sa laschan betg distinguer en quai. Medemamain, quantas visitas arrivan d'in pass al proxim (pagina da partenza averta, chat empruvà, resposta survegnida, pilot dumandà), sco simplas cifras.",
       orgRequests: "Tgi che dumonda in pilot sin ina pagina per organisaziuns, trametta num, organisaziun, adressa d'e-mail e, sche giavischà, la rolla, il dumber approximativ da persunas ed in messadi. Quai vegn memorisà sin noss server e tramess a nus per e-mail, a nagin auter.",
       lineReviews: "Tgi che discurra tudestg da Turitg po controllar las frasas da las situaziuns. Memorisà vegn per frasa la resposta (correct, betg correct, betg segir), in'atgna formulaziun sch'ella è vegnida scritta, danunder ch'il dialect vegn sch'i è inditgà, ed in identificatur casual dal navigatur. Nagin conto, nagin num, nagina adressa. Sch'insatgi è vegnì sur ina colliaziun d'invit, vegn memorisà er ses code curt, per savair da tge invit ch'ina resposta deriva.",
@@ -2777,6 +2777,20 @@ export const rm: Dictionary = {
   },
 
   stammtisch: {
+    meet: {
+      title: "Persunas che han gugent il medem sco ti",
+      off: "Activescha las propostas en tes profil, e Heidi ta mussa qua persunas cun tes interess. Fin lura na vesa nagin ils tes.",
+      turnOn: "Activar en il profil",
+      noInterests: "Tscherna in pèr interess en tes profil, e Heidi chatta persunas che als partan.",
+      choose: "Tscherner interess",
+      none: "Anc nagin cun tes interess n’ha activà las propostas. Sesa tuttina: Heidi ta fa cumpagnia.",
+      count: { one: "{n} persuna che ha era gugent {topic} è al Stammtisch.", few: "{n} persunas che han era gugent {topic} èn al Stammtisch.", many: "{n} persunas che han era gugent {topic} èn al Stammtisch.", other: "{n} persunas che han era gugent {topic} èn al Stammtisch." },
+      atTables: { one: "{n} sesa ussa vi d’ina maisa.", few: "{n} sesan ussa vi d’ina maisa.", many: "{n} sesan ussa vi d’ina maisa.", other: "{n} sesan ussa vi d’ina maisa." },
+      someone: "Insatgi",
+      shares: "ha era gugent {topics}",
+      join: "Vi da la maisa: {topics}",
+      privacy: "I vegnan mussads mo nums tschernids sez ed interess communabels. Mai ina adressa d’e-mail u ina fotografia.",
+    },
     title: "Stammtisch",
     lead: "Discurra cun auters che emprendan tudestg da Turitg: en dus u en gruppa, davart ina situaziun u in agen tema. Pli che ti emprendas, pli che ti pos giugar.",
     door: "Sesa a la Stammtisch",

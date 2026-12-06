@@ -21,6 +21,7 @@ import { syncSettingStore } from "../sync/sync-stores";
 import { setBridgeLevel } from "../shared/use-meaning";
 import { InterestTiles } from "./interest-tiles";
 import { TextField } from "../shared/text-field";
+import { shareFromProfile } from "@/lib/domain/stammtisch/match";
 import { WeekGoalChoice } from "./week-goal-choice";
 import { profileStore } from "./profile-store";
 import { useReminders, type ProfileKit } from "./use-profile";
@@ -488,7 +489,11 @@ function AboutQuestion({ kit, profile, head }: { kit: ProfileKit; profile: Profi
         type="button"
         role="switch"
         aria-checked={profile.meet}
-        onClick={() => profileStore.write(withMeet(profileStore.read(), !profile.meet))}
+        onClick={() => {
+          profileStore.write(withMeet(profileStore.read(), !profile.meet));
+          // Signed in: the server learns at once, so «off» empties what was shared now, not at the next visit.
+          if (kit.signedIn) void fetch("/api/stammtisch/me", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(shareFromProfile(profileStore.read())) }).catch(() => undefined);
+        }}
         className={`${TILE} mt-5 max-w-md`}
       >
         <span className="flex items-center justify-between gap-3">

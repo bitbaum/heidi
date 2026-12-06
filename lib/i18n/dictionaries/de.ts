@@ -821,7 +821,7 @@ export const de = {
     flowsLead: "Jede Zeile nennt den Speicherort, damit du es selbst nachprüfen kannst.",
     detail: {
       playTogether: "Sichtbar für alle in derselben Herausforderung oder Runde, sonst für niemanden. Kein Konto, keine Adresse. Eine Herausforderung wird nach 30 Tagen gelöscht, eine Live-Runde 2 Stunden nach dem letzten Zug.",
-      stammtisch: "Lesen die Leute an deinem Tisch und unterwegs das Modell, das filtert und ins Züridütsch hilft. Ein Tisch wird mit allen Nachrichten gelöscht, wenn er still geworden ist. Länger bleiben: dass du bestätigt hast, erwachsen zu sein, deine Zähler (Tische, Sätze, gefilterte Nachrichten, eine Sperre), wen du blockiert hast, und bei einer Meldung die letzten Sätze der gemeldeten Person, bis sie entschieden ist. Für die Statistik zählen wir 90 Tage lang Ereignisse ohne Text.",
+      stammtisch: "Lesen die Leute an deinem Tisch und unterwegs das Modell, das filtert und ins Züridütsch hilft. Ein Tisch wird mit allen Nachrichten gelöscht, wenn er still geworden ist. Länger bleiben: dass du bestätigt hast, erwachsen zu sein, deine Zähler (Tische, Sätze, gefilterte Nachrichten, eine Sperre), wen du blockiert hast, und bei einer Meldung die letzten Sätze der gemeldeten Person, bis sie entschieden ist. Für die Statistik zählen wir 90 Tage lang Ereignisse ohne Text. Nur wenn du im Profil die Vorschläge einschaltest: dein gewählter Name, deine Interessen und dein Niveau, gezeigt anderen, die sie auch eingeschaltet haben; Ausschalten löscht sie.",
       usageTotals: "Heidi zählt, wie oft eine Situation begonnen und beendet wird und wie oft eine Frage richtig oder falsch beantwortet wird, damit die Übungen besser werden. Gespeichert wird ein Tag, was gezählt wurde und eine Zahl. Kein Konto, keine Kennung, keine Adresse: Zwei Personen lassen sich darin nicht unterscheiden. Ebenso, wie viele Besuche von einer Seite zur nächsten kommen (Startseite geöffnet, Chat ausprobiert, Antwort erhalten, Pilot angefragt), als blosse Zahlen.",
       orgRequests: "Wer auf einer Seite für Organisationen einen Pilot anfragt, schickt Name, Organisation, E-Mail-Adresse und, wenn gewünscht, Rolle, ungefähre Anzahl Leute und eine Nachricht. Das wird auf unserem Server gespeichert und uns per E-Mail zugestellt, sonst niemandem.",
       lineReviews: "Wer Zürichdeutsch spricht, kann die Sätze der Situationen gegenlesen. Gespeichert wird pro Satz die Antwort (stimmt, stimmt nicht, nicht sicher), ein eigener Vorschlag, falls einer geschrieben wurde, die freiwillige Angabe, woher der Dialekt kommt, und eine zufällige Kennung aus dem Browser. Kein Konto, kein Name, keine Adresse. Kam jemand über einen Einladungslink, wird dessen Kürzel mitgespeichert, damit wir wissen, aus welcher Einladung eine Antwort stammt.",
@@ -2955,6 +2955,20 @@ export const de = {
   },
 
   stammtisch: {
+    meet: {
+      title: "Leute, die mögen, was du magst",
+      off: "Schalte in deinem Profil die Vorschläge ein, dann zeigt dir Heidi hier Leute mit deinen Interessen. Bis dahin sieht niemand deine.",
+      turnOn: "Im Profil einschalten",
+      noInterests: "Wähl in deinem Profil ein paar Interessen, dann findet Heidi Leute, die sie teilen.",
+      choose: "Interessen wählen",
+      none: "Noch hat niemand mit deinen Interessen die Vorschläge eingeschaltet. Setz dich trotzdem: Heidi leistet dir Gesellschaft.",
+      count: { one: "{n} Person, die auch {topic} mag, ist am Stammtisch.", few: "{n} Leute, die auch {topic} mögen, sind am Stammtisch.", many: "{n} Leute, die auch {topic} mögen, sind am Stammtisch.", other: "{n} Leute, die auch {topic} mögen, sind am Stammtisch." },
+      atTables: { one: "{n} sitzt gerade an einem Tisch.", few: "{n} sitzen gerade an einem Tisch.", many: "{n} sitzen gerade an einem Tisch.", other: "{n} sitzen gerade an einem Tisch." },
+      someone: "Jemand",
+      shares: "mag auch {topics}",
+      join: "An den Tisch: {topics}",
+      privacy: "Gezeigt werden nur selbst gewählte Namen und gemeinsame Interessen. Nie eine E-Mail-Adresse oder ein Foto.",
+    },
     title: "Stammtisch",
     lead: "Red mit anderen, die Züridütsch lernen: zu zweit oder in der Gruppe, über eine Situation oder ein eigenes Thema. Je mehr du lernst, desto mehr kannst du spielen.",
     door: "Setz dich an den Stammtisch",
