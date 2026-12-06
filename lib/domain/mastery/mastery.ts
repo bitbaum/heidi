@@ -90,7 +90,8 @@ export type Ledger = {
 export type Plan = {
   key: string;
   keys: string[];
-  words: { target: string; article?: string; ids: string[] }[];
+  /** `top`: the hardest level any question about the word can be asked at (absent in a plan written before 2026-12-06: Hard). */
+  words: { target: string; article?: string; ids: string[]; top?: Tier }[];
   lines: { key: string; ids: string[] }[];
   kinds: { kind: PracticeItem["kind"]; top: Tier; subjects: string[] }[];
   topics: string[];
@@ -118,7 +119,14 @@ export function planOf(subject: Subject): Plan {
   return {
     key: subject.key,
     keys: [...subject.keys],
-    words: subject.words.map((w) => ({ ...w, ids: byWord.get(w.target) ?? [] })),
+    words: subject.words.map((w) => {
+      const ids = byWord.get(w.target) ?? [];
+      const top = subject.items.filter((i) => i.source.kind === "word" && i.source.word === w.target).reduce<Tier>((a, i) => {
+        const t = topTierOf(i);
+        return tierRank(t) > tierRank(a) ? t : a;
+      }, "easy");
+      return { ...w, ids, top };
+    }),
     lines: [...byLine].map(([key, ids]) => ({ key, ids })),
     kinds: [...kinds].map(([kind, k]) => ({ kind, top: k.top, subjects: [...k.subjects] })),
     topics: [...subject.topics],
@@ -192,6 +200,11 @@ export function recentSessions(area: AreaEvidence | undefined, now: Date): { day
     .map(([day, asked, missed]) => ({ day, asked, missed }));
 }
 
+/** The hardest level answered right in an area, any kind; −1 with none. */
+function levelPassed(area: AreaEvidence | undefined): number {
+  return Math.max(-1, ...Object.values(area?.top ?? {}).filter((r): r is 0 | 1 | 2 => r !== undefined));
+}
+
 export function masteryOf(plan: Plan, ledger: Ledger): Mastery {
   const now = ledger.now.getTime();
   const { model, memory } = ledger;
@@ -201,12 +214,21 @@ export function masteryOf(plan: Plan, ledger: Ledger): Mastery {
   let known = 0;
   let stable = 0;
   const weakWords: { target: string; article?: string }[] = [];
-  for (const { ids, ...word } of plan.words) {
+  for (const { ids, top, ...word } of plan.words) {
     const trace = model.words[word.target];
-    const isKnown = !!trace && wordHolds(trace) && !overdue(memory, ids, now);
+    /**
+     * EASY COUNTS TOWARDS EASY ONLY (G, 2026-12-06). A word recognised among
+     * four options a hundred times is a word recognised; it is «known» from
+     * its first right answer at Medium (built from tiles, chosen among close
+     * forms), and «steady» only once it was also answered right at the
+     * hardest level its questions have, which for most words is Hard (typed).
+     */
+    const need = tierRank(top ?? "hard");
+    const passed = levelPassed(ledger.evidence[`words:${word.target}`]);
+    const isKnown = !!trace && wordHolds(trace) && !overdue(memory, ids, now) && passed >= Math.min(1, need);
     if (isKnown) {
       known += 1;
-      if (stability(memory, ids) >= STABLE_DAYS) stable += 1;
+      if (stability(memory, ids) >= STABLE_DAYS && passed >= need) stable += 1;
     } else weakWords.push(word);
   }
   const wordTotal = plan.words.length;

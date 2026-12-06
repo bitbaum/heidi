@@ -25,7 +25,11 @@ function learner(): Mastery {
   return masteryOf(PLAN, {
     model: { ...EMPTY_MODEL, words, lines, topics },
     memory: NO_MEMORY,
-    evidence: { "scenes:apero": { top: { cloze: 0, reply: 0 }, days: [[day, 12, 2]] } },
+    evidence: {
+      "scenes:apero": { top: { cloze: 0, reply: 0 }, days: [[day, 12, 2]] },
+      // The five words were answered right at Medium (tiles): an Easy right answer alone does not make a word known.
+      ...Object.fromEntries(PLAN.words.slice(0, 5).map((w) => [`words:${w.target}`, { top: { translate: 1 as const }, days: [] }])),
+    },
     now: new Date(Date.UTC(2026, 11, 5, 18)),
   });
 }

@@ -1,11 +1,13 @@
 // experience-exempt: the answer is graded as written Zurich German against the pack's closed table; dictation would write it in Standard German and grade the recogniser, not the learner (HEIDI.md §6)
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { DISPLAY } from "@/lib/variety/display";
 import type { FormItem } from "@/lib/domain/practice/types";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
-import { habitStore } from "@/lib/browser/practice-stores";
+import { wayFor } from "@/lib/domain/practice/ladder";
+import { readStatsView } from "../sync/sync-stores";
+import { AskedWay } from "./asked-way";
 import { acceptsForm, tapTiles } from "@/lib/domain/practice/conjugate";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -15,8 +17,6 @@ import { TileAnswer } from "./tiles";
 import { Actions, PRIMARY, QUIET } from "./actions";
 import { Meaning } from "../shared/meaning";
 
-const WAYS: readonly AnswerMode[] = ["choose", "tap", "type"];
-
 /**
  * A verb form, answered by choosing, tapping or typing.
  *
@@ -25,10 +25,9 @@ const WAYS: readonly AnswerMode[] = ["choose", "tap", "type"];
  * nine paradigm verbs — offers the three ways. In a test run only the first is
  * offered, the same as every other kind that can be tested (`mode.ts`).
  *
- * THE WAY IS THE LEARNER'S, and it is a row of three buttons above the
- * question rather than a setting, because «choose» is the way somebody on a
- * tram answers and «type» the way somebody who wants to be sure they know it
- * does. A miss comes back later in the sitting and sooner next time through
+ * THE WAY IS HEIDI'S (`ladder.ts`): a verb not yet answered right is chosen,
+ * then built from tiles, then typed once it holds. It was a row of three
+ * buttons, and nobody knew what they were for (G, 2026-12-06). A miss comes back later in the sitting and sooner next time through
  * the same machinery as every other kind (`requeue`, the learner model); the
  * way is recorded with the answer (`AnswerMode`).
  */
@@ -39,30 +38,17 @@ export function FormView(props: ExerciseViewProps) {
 }
 
 function Conjugation({ item, reveal, onAnswer, onRecall }: ExerciseViewProps & { item: FormItem }) {
-  const { t } = useExerciseWords();
-  // The learner's remembered way (`habitStore`, the same one the practice switch writes).
-  const [way, setWayState] = useState<AnswerMode>(() => habitStore.read() ?? "choose");
-  const setWay = (next: AnswerMode) => {
-    setWayState(next);
-    habitStore.write(next);
-  };
+  // Heidi's way, not a row of buttons (G, 2026-12-06): the sitting's
+  // (`AskedWay`), else the verb's rung in the learner's record (`ladder.ts`):
+  // choose it, then build it, then type it.
+  const asked = useContext(AskedWay);
+  const [way] = useState<AnswerMode>(() => {
+    const picked = asked ?? wayFor(item, readStatsView());
+    return picked === "tap" || picked === "type" ? picked : "choose";
+  });
 
   return (
     <>
-      <div role="group" aria-label={t.conjugate.modes} className="mt-1 grid max-w-sm grid-cols-3 gap-2">
-        {WAYS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={way === option}
-            onClick={() => setWay(option)}
-            className="choice flex min-h-11 min-w-0 items-center justify-center px-2 text-center text-sm"
-          >
-            {t.conjugate[option]}
-          </button>
-        ))}
-      </div>
-
       {way === "choose" && <ChoiceView key="choose" item={item} reveal={reveal} onAnswer={onAnswer} onRecall={onRecall} />}
       {way === "tap" && <Tap key="tap" item={item} reveal={reveal} onAnswer={onAnswer} />}
       {way === "type" && <Type key="type" item={item} onAnswer={onAnswer} />}
@@ -70,7 +56,6 @@ function Conjugation({ item, reveal, onAnswer, onRecall }: ExerciseViewProps & {
   );
 }
 
-/** What is asked in the tapping and typing ways: the person in the reader's words, and the verb with its meaning. */
 function Ask({ item, how }: { item: FormItem; how: string }) {
   const { t } = useExerciseWords();
   return (

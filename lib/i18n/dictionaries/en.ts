@@ -2312,6 +2312,10 @@ export const en: Dictionary = {
       type: "Write",
       typeHint: "Writing it yourself sticks better. “Build it” and “Write” ask you for the word in its sentence.",
     },
+    /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
+    levelBadge: { label: "Difficulty", easy: "Easy", medium: "Medium", hard: "Hard" },
+    /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
+    ladderHint: "Heidi picks how you answer each question: first you recognise it, then you build it from word tiles, then you write it yourself. Each question shows how hard it is; a topic is complete only once you answer it at Hard.",
     fresh: {
       difficultyTitle: "How hard?",
       easier: "Easier",

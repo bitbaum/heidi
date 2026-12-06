@@ -7,7 +7,7 @@ import { authoredFor } from "../../../variety/authored.ts";
 import { words } from "./text.ts";
 import { closenessOf, ruleBehind, yardstickOf } from "../../vocabulary/distance.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
-import { provesMeaning } from "../../questions/standard.ts";
+import { failures, provesMeaning } from "../../questions/standard.ts";
 import { decoysOf, fieldOf } from "./field.ts";
 
 /**
@@ -275,6 +275,27 @@ export function meaningItems(
       if (!inSentence) continue;
     }
 
+    /**
+     * THE STANDARD, BEFORE GIVING UP ON THE WORD (2026-12-06). The bank keeps
+     * a question only if no blind solver beats it (`questions/standard.ts`:
+     * the odd one out, the longest, the filler…). Three options from one
+     * tight field are fewer to choose from, and the first three can fail
+     * where another three from the SAME field pass («Dokter»: Friseur /
+     * Hauswart / Polizist has an odd one out; another job does not). So
+     * other sets of the field's options are tried, in a fixed order, before
+     * the bank drops the word, and with it the word's ask in every situation
+     * run (`situations/scene.ts`). Never a set that gives the answer away by
+     * its spelling.
+     */
+    const allowed = trap ? [trap] : [];
+    const fair = (wrong: readonly string[]) => failures({ prompt: target, ...place(id, means, wrong), word: target }, { filler: true, allowed }).length === 0;
+    const givesAway = (wrong: readonly string[]) => !trap && wrong.every((gloss) => answerLooks - resembles(target, gloss) > GIVEAWAY_MARGIN);
+    const wrong = fair(chosen)
+      ? chosen
+      : (otherSets(trap ? [trap] : [], pool.map((p) => p.gloss).filter((g) => !g.includes(",") && !glossesOverlap(g, means) && g !== trap)).find(
+          (set) => fair(set) && !givesAway(set),
+        ) ?? chosen);
+
     items.push({
       id,
       kind: "meaning",
@@ -282,13 +303,40 @@ export function meaningItems(
       said: inSentence ?? target,
       focus: target,
       ...(entry.article && !inSentence ? { focusArticle: entry.article } : {}),
-      ...place(id, means, chosen),
+      ...place(id, means, wrong),
       optionsIn: "bridge",
       ...lessonFor(entry, pack, trap),
       source: { kind: "word", word: entry.target, group: entry.group },
     });
   }
   return items;
+}
+
+/** How many of a field's options, in their order, other sets are drawn from. */
+const OTHER_SET_WINDOW = 9;
+
+/**
+ * Every set of three wrong options that starts with `fixed` (the named
+ * confusion, if any) and takes the rest from the first `OTHER_SET_WINDOW`
+ * candidates, in order, no two of them overlapping. Deterministic.
+ */
+function otherSets(fixed: readonly string[], candidates: readonly string[]): string[][] {
+  const need = QUESTION_OPTIONS - 1 - fixed.length;
+  const window = candidates.slice(0, OTHER_SET_WINDOW);
+  const out: string[][] = [];
+  const walk = (from: number, set: string[]) => {
+    if (set.length === need) {
+      out.push([...fixed, ...set]);
+      return;
+    }
+    for (let i = from; i < window.length; i++) {
+      const gloss = window[i]!;
+      if ([...fixed, ...set].some((c) => glossesOverlap(c, gloss))) continue;
+      walk(i + 1, [...set, gloss]);
+    }
+  };
+  walk(0, []);
+  return out;
 }
 
 /**
@@ -338,6 +386,55 @@ function reverseOf(entry: VocabularyEntry, eligible: readonly VocabularyEntry[],
     chosen.push(word);
   }
   return chosen.length === QUESTION_OPTIONS - 1 ? chosen : undefined;
+}
+
+/**
+ * «Which is the Zurich German word for "Tüte"?» — the PRODUCTIVE choice for
+ * every word whose meaning question asks the other way round (G, 2026-12-06:
+ * "which direction is more useful"). Not in the published bank: a sitting
+ * seats one when the word's rung asks for it (`ladder.ts`, rung 1), in place
+ * of the word's meaning or sentence question, so the bank's counts and a
+ * test run's questions stay as they are.
+ *
+ * The wrong options are other course words of the same field of meaning that
+ * look like the German word about as much as the right one does
+ * (`reverseOf`): never a word found by its spelling. A word with no such
+ * three has no productive choice; its ladder goes from recognising to tiles.
+ */
+export function sayItems(pack: VarietyPack, lines: readonly { target: string; bridge: string }[] = []): QuestionItem[] {
+  const asked = new Map(meaningItems(pack, { lines }).map((item) => [item.id, item]));
+  const vocabulary = pack.vocabulary ?? [];
+  const eligible = vocabulary.filter((entry) => {
+    if (entry.group === "greetings") return false;
+    const target = entry.target.trim();
+    const bridge = entry.bridge.trim();
+    return target && bridge && !/\s/.test(target) && target.toLowerCase() !== bridge.toLowerCase();
+  });
+  const out: QuestionItem[] = [];
+  for (const [index, entry] of eligible.entries()) {
+    const target = entry.target.trim();
+    const meaning = asked.get(`meaning:${target.toLowerCase()}`);
+    // Only beside a meaning question asked from Zurich German: a cognate is already asked this way.
+    if (!meaning || meaning.optionsIn !== "bridge") continue;
+    const field = fieldOf(pack, target);
+    if (!field) continue;
+    const reverse = reverseOf(entry, eligible, index, (word) => fieldOf(pack, word) === field);
+    if (!reverse) continue;
+    const id = `say:${target.toLowerCase()}`;
+    const trap = entry.mistakenFor?.trim() ?? pack.homographOther?.[target.toLowerCase()]?.means;
+    out.push({
+      id,
+      kind: "meaning",
+      marking: "objective",
+      german: entry.bridge.trim(),
+      focus: target,
+      ...place(id, target, reverse),
+      optionsIn: "target",
+      ...lessonFor(entry, pack, trap),
+      source: { kind: "word", word: entry.target, group: entry.group },
+    });
+  }
+  return out;
 }
 
 export const MEANING_KIND: ExerciseKind = {

@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { presentedIn } from "@/lib/domain/practice/present";
 import { VIEWS } from "./registry";
 import { ASK_TEXT } from "./chrome";
 import { useExerciseWords } from "./words";
-import { readModelView } from "../sync/sync-stores";
+import { readModelView, readStatsView } from "../sync/sync-stores";
+import { AskedWay } from "./asked-way";
+import { AnswerHow } from "./answer-how";
+import { wayFor } from "@/lib/domain/practice/ladder";
+import { difficultyOf } from "@/lib/domain/mastery/difficulty";
 
 /**
  * One question, framed — whichever kind it is and whichever sitting it is in.
@@ -59,6 +63,19 @@ export function QuestionCard({
       (readModelView().words[item.source.word]?.asked ?? 0) === 0,
   );
 
+  /**
+   * HOW HARD THIS QUESTION IS, answered the way it is asked (G, 2026-12-06:
+   * "It would also be nice if it showed the difficulty of each question").
+   * The level is computed, never authored (`difficulty.ts`, `docs/difficulty.md`):
+   * the sitting's way (`AskedWay`), a run's (`AnswerHow`), else Heidi's from
+   * the record, read once as the card mounts.
+   */
+  const asked = useContext(AskedWay);
+  const around = useContext(AnswerHow);
+  const [ownWay] = useState(() => wayFor(item, readStatsView()));
+  const way = asked ?? (item.kind === "translate" && around ? around.how : ownWay);
+  const tier = difficultyOf(item, way);
+
   const ask =
     item.kind === "pair"
       ? item.variety === "target"
@@ -81,7 +98,19 @@ export function QuestionCard({
           is one small line — a sentence in sentence case, which fits a phone
           where the wide capitals of a label ran to two lines — and the words
           asked about are the one large thing. */}
-      <p className={ASK_TEXT}>{ask}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <p className={`${ASK_TEXT} min-w-0`}>{ask}</p>
+        {/* One quiet chip, translated; the one primary button stays the answer's. */}
+        <span
+          data-difficulty={tier}
+          aria-label={`${t.levelBadge.label}: ${t.levelBadge[tier]}`}
+          className={`shrink-0 rounded-control border px-2 py-0.5 font-mono text-caption uppercase tracking-caps ${
+            tier === "hard" ? "border-fg-primary text-fg-primary" : tier === "medium" ? "border-border-strong text-fg-secondary" : "border-border-subtle text-fg-muted"
+          }`}
+        >
+          {t.levelBadge[tier]}
+        </span>
+      </div>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
           it, React reuses the instance when two consecutive items share a
