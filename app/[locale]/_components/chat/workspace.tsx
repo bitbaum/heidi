@@ -12,7 +12,7 @@ import { href } from "@/lib/i18n/routes";
 import { explainedInLabel } from "@/lib/i18n/explained-in";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../byok/use-byok";
-import { useChatPrefs } from "./chat-prefs";
+import { setConversing, useChatPrefs } from "./chat-prefs";
 import type { Intent } from "@/lib/domain/chat/intent";
 import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
@@ -83,7 +83,10 @@ export function ChatWorkspace({
   signedIn,
   signInSlot,
   conversationId: opened = null,
+  converse = false,
 }: {
+  /** «Talk with Heidi» (`/chat?talk=1`): every message asks for a conversation (`setConversing`). */
+  converse?: boolean;
   locale: Locale;
   dict: Dictionary;
   signedIn: boolean;
@@ -158,7 +161,16 @@ export function ChatWorkspace({
   /** The word pick asks, in one tap, like a move chip. */
   const ask = useCallback((say: string) => void chatRef.current?.send(say), []);
 
-  const starters = useMemo(() => chatStarters(t.examples, DISPLAY.showcase?.line, DISPLAY.tag), [t.examples]);
+  const defaultStarters = useMemo(() => chatStarters(t.examples, DISPLAY.showcase?.line, DISPLAY.tag), [t.examples]);
+  // «Talk with Heidi»: openers for a conversation, in the reader's language; Heidi answers in Züridütsch.
+  const starters = useMemo(
+    () => (converse ? [...t.talk.starters] : defaultStarters),
+    [converse, t.talk.starters, defaultStarters],
+  );
+  useEffect(() => {
+    setConversing(converse);
+    return () => setConversing(false);
+  }, [converse]);
 
   const labels = useMemo(() => chatAppLabels(t), [t]);
 
@@ -208,7 +220,8 @@ export function ChatWorkspace({
         starters={starters}
         startersTitle={
           <div className="flex flex-col gap-3 text-left">
-            <h1 className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{t.emptyTitle}</h1>
+            <h1 className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{converse ? t.talk.title : t.emptyTitle}</h1>
+            {converse && <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary" data-talk-lead>{t.talk.lead}</p>}
             {earlier && (
               <EarlierRow t={t.earlier} locale={locale} line={earlier.line} when={earlier.when} onResume={earlier.resume} />
             )}

@@ -16,6 +16,7 @@ import { Copy } from "./copy-button";
 import { Speak } from "./speak-button";
 import { ChatMarkdown } from "./chat-markdown";
 import { AnswerGlosses } from "./answer-glosses";
+import { AnswerCorrections } from "./answer-corrections";
 import { SituationOffer } from "./situation-offer";
 import { AnswerRow } from "./answer-row";
 import { AnswerSuggestions } from "./answer-suggestions";
@@ -204,6 +205,8 @@ export function AnswerView({
           {a.toneNote}
         </p>
       )}
+
+      <AnswerCorrections answer={a} t={t} />
 
       <AnswerGlosses answer={a} t={t} context={context} readerLang={readerLang} />
 

@@ -216,6 +216,16 @@ export const ru: Dictionary = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Поговорить с Heidi",
+      lead: "Разговор на цюрихском немецком на твоём уровне. Heidi поддерживает его вопросом, мягко поправляет и добавляет твои ошибки в повторение.",
+      home: "Поговорить с Heidi",
+      homeNote: "Разговор на цюрихском немецком на твоём уровне, с мягкими исправлениями.",
+      better: "Лучше:",
+      filed: "В твоём повторении",
+      starters: ["Спроси, как прошёл мой день", "Давай поговорим о выходных", "Давай потренируемся заказывать кофе"],
+    },
     learn: {
       breakdownLabel: "Слово за словом",
       breakdown: "Объясни мне «{text}» слово за словом.",

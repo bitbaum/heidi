@@ -231,6 +231,16 @@ export const gsw: Dictionary = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Mit Heidi rede",
+      lead: "Es Gspröch uf Züridütsch, uf dim Niveau. Heidi hebt s mit ere Frag am Laufe, korrigiert dich sanft und leit dini Fähler i dini Repetition.",
+      home: "Mit Heidi rede",
+      homeNote: "Es Gspröch uf Züridütsch uf dim Niveau, mit sanfte Korrekture.",
+      better: "Besser:",
+      filed: "I dinere Repetition",
+      starters: ["Frag mich, wie min Tag gsi isch", "Mir chönd übers Wuchenend rede", "Mir üebed, en Kafi z bstelle"],
+    },
     learn: {
       breakdownLabel: "Wort für Wort",
       breakdown: "Erklär mer «{text}» Wort für Wort.",

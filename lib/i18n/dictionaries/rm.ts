@@ -224,6 +224,16 @@ export const rm: Dictionary = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Discurrer cun Heidi",
+      lead: "In discurs en Züridütsch, sin tes nivel. Heidi al tegna en moviment cun ina dumonda, ta curregia cun precauziun e metta tes sbagls en tia repetiziun.",
+      home: "Discurrer cun Heidi",
+      homeNote: "In discurs en Züridütsch sin tes nivel, cun correcturas delicatas.",
+      better: "Meglier:",
+      filed: "En tia repetiziun",
+      starters: ["Dumonda co che mes di è stà", "Discurrin dal weekend", "Exercitain da empustar in caffè"],
+    },
     learn: {
       breakdownLabel: "Pled per pled",
       breakdown: "Explitgescha a mai «{text}» pled per pled.",
