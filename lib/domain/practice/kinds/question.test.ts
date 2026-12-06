@@ -27,7 +27,8 @@ function solved(scores: readonly number[], answer: number): number {
  */
 test("a reader who knows no Zurich German does no better than chance by picking the look-alike, or the odd one out", () => {
   // 2026-12-03: a word with fewer than three wrong meanings of its own kind, or a homograph with no line that shows its sense, is not asked.
-  assert.ok(forward.length >= 100, `only ${forward.length} meaning questions asked from Zurich German`);
+  // 2026-12-06: and only wrong meanings of the same field (`semanticFields`); 93 then.
+  assert.ok(forward.length >= 85, `only ${forward.length} meaning questions asked from Zurich German`);
   let like = 0;
   let unlike = 0;
   for (const item of forward) {

@@ -60,3 +60,9 @@ Speaking is marked like typing. No practice question records speech yet, and lis
 ## The audit
 
 `difficulty.test.ts` tags every generated question (`tagged`) in every way it can be answered and checks that each kind × way falls in its expected range: typed sentences and typed verb forms are Hard; tiles are Medium; choosing and cards are Easy or Medium, never Hard. It prints the counts per kind × way. Mastery (`docs/mastery.md`) reads the same levels: 100 % needs the hardest level of every kind a topic has.
+
+## Wrong options
+
+A choice is only as hard as its wrong options. Since 2026-12-06 every wrong option of a word question (`meaning`, `pick`) is a word of the same small field of meaning: meals with meals, weekdays with weekdays, ways of moving with ways of moving (`lib/variety/packs/gsw-zh-semantic.ts`, read through `kinds/field.ts`). The one exception is the confusion the pack names on purpose: a false friend's assumed meaning, a homograph's other sense. A word in no field, or whose field leaves fewer than three fair wrong options, gets no meaning question; it is still asked as a card, in its sentence and in the grid. `kinds/distractors.test.ts` checks every generated question against its field.
+
+Audit of the bank on 2026-12-06: 124 of 135 meaning questions had at least one wrong option from outside the word's field (311 options), and all 143 gap questions offered the same few small words whatever the gap. After: 101 meaning questions and 125 gap questions, every wrong option in the word's field (the four «outside» options left are the named homograph or false-friend traps).

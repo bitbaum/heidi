@@ -1215,6 +1215,15 @@ export type VarietyPack = {
    */
   leaks?: readonly VarietyRule[];
   /**
+   * Small fields of meaning over the vocabulary's headwords (meals, weekdays,
+   * ways of moving, the small words of time): what a word question's wrong
+   * options are drawn from, so each one is something the word could plausibly
+   * mean (G, 2026-12-06: «Säckli» was offered «Mann» and «Schwester»). A word
+   * in no field is not asked as a meaning question. See
+   * `packs/gsw-zh-semantic.ts`.
+   */
+  semanticFields?: Readonly<Record<string, readonly string[]>>;
+  /**
    * Bridge words the target uses too, in the same sense: «immer», «sehr».
    *
    * The purity gate (`purity.ts`) reads the vocabulary as "the target form of
