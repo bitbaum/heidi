@@ -1,3 +1,4 @@
+import { logFailure } from "../exchange/error-name.ts";
 import type { Limit } from "../limits.ts";
 import type { Rulebook } from "./rulebook.ts";
 import type { Deps, Who } from "./service.ts";
@@ -42,6 +43,6 @@ export async function body(request: Request): Promise<Record<string, unknown>> {
 
 /** A failure nobody planned for: logged by name, answered `unavailable`. */
 export function failed(where: string, error: unknown): Response {
-  console.error(`[stammtisch/${where}] failed`, error instanceof Error ? error.name : "unknown");
+  logFailure("stammtisch", where, error);
   return refuse("unavailable", 503);
 }

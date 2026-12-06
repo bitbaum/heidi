@@ -70,7 +70,7 @@ export function replyPrompt(pack: VarietyPack, lines: readonly { mine: boolean; 
 export type AssistDeps = {
   run: Run;
   pack: VarietyPack;
-  /** The FREE chain: no paid link. */
+  /** Groq's own API and nothing else: free, no OpenRouter, no Grok (`wired.groqOnlyChain`). */
   chain: ModelChain;
   cap: number;
   complete: Complete;

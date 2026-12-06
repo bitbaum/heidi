@@ -111,8 +111,15 @@ export function meetsAlone(item: PracticeItem): boolean {
   return failures(q, { filler: word, allowed: declared(item) }).length === 0;
 }
 
-/** The kind a question is balanced within: a word asked from German is its own. */
+/**
+ * The kind a question is balanced within: a word asked from German is its
+ * own, and so is a grammar topic's authored choice (`kinds/drill.ts`): its
+ * wrong options are forms of the same verb, written by hand, and weighing
+ * them with the function-word picks would let one shelf's lean decide which
+ * of the other's questions are asked.
+ */
 export function bankKind(item: PracticeItem): string {
+  if (item.kind === "pick" && item.source.kind === "grammar") return "pick:drill";
   return item.kind === "meaning" && item.optionsIn === "target" ? "meaning:reverse" : item.kind;
 }
 

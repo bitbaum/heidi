@@ -11,6 +11,14 @@ import type { Run } from "../../db/run.ts";
  * RETENTION: `MODERATION_RETENTION_MS`, two years. Rows older than that are
  * deleted by the next write (`logModeration`), the way the Stammtisch sweeps
  * its tables: no timer, no job, no outside service.
+ *
+ * THE EXCHANGE'S REPORTS GO THE SAME WAY (`purgeReports`), by the same write:
+ * the privacy text says «reports and the moderation log are kept for up to 2
+ * years», and until 2026-12-06 only the log was. Two kinds stay past the two
+ * years, because they are still needed: a report nobody has decided yet (an
+ * open case), and every report about somebody removed for good
+ * (`exchange_bans`), which is the record of why. Deleting is enough: a ban is
+ * its own row and points at no report, so nothing is left dangling.
  */
 export const MODERATION_RETENTION_DAYS = 730;
 export const MODERATION_RETENTION_MS = MODERATION_RETENTION_DAYS * 24 * 60 * 60_000;
@@ -26,6 +34,7 @@ export const MODERATION_ACTIONS = [
   "profile_shown",
   "profile_deleted",
   // Heidi made a rude line friendlier before it was sent (`tone.ts`): the code only, never either line.
+  // Its detail is null, or a harm code when the softened line was a threat or self-harm (`harm.ts`, `HARM_CODES`).
   "tone_rewritten",
   // The owner confirmed a report: removed from the exchange for good (`service.removeForGood`).
   "removed",
@@ -39,9 +48,22 @@ export type ModerationEntry = { action: ModerationAction; actorId: string; targe
 
 const iso = (now: number) => new Date(now).toISOString();
 
-/** Write one entry, and delete every entry past the retention period. */
+/**
+ * Delete the exchange's decided reports made before `before`, excerpt and all
+ * (`table_id` `exchange` or `exchange:<conversation>`; a table's reports are
+ * the Stammtisch's). Kept: an open one, and any about a removed account.
+ */
+export async function purgeReports(run: Run, before: number): Promise<void> {
+  await run(
+    `DELETE FROM stammtisch_reports r WHERE r.created_at < $1 AND r.resolved_at IS NOT NULL AND (r.table_id = 'exchange' OR r.table_id LIKE 'exchange:%') AND NOT EXISTS (SELECT 1 FROM exchange_bans x WHERE x.actor_id = r.reported_id)`,
+    [iso(before)],
+  );
+}
+
+/** Write one entry, and delete every entry, and every decided exchange report, past the retention period. */
 export async function logModeration(run: Run, entry: ModerationEntry, now: number): Promise<void> {
   await run(`DELETE FROM exchange_moderation_log WHERE at < $1`, [iso(now - MODERATION_RETENTION_MS)]);
+  await purgeReports(run, now - MODERATION_RETENTION_MS);
   await run(`INSERT INTO exchange_moderation_log (at, action, actor_id, target_id, detail) VALUES ($1, $2, $3, $4, $5)`, [
     iso(now),
     entry.action,

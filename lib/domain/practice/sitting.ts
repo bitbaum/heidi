@@ -6,13 +6,18 @@ import type { Order } from "./order.ts";
 /**
  * What the sitting is FOR: a round of questions (the default), or «Nail it»
  * (`?goal=nail`, `nail.ts`): the scope until every question in it is known.
+ *
+ * `mix` (`?goal=mix`) is the drill a grammar page opens: a fresh sample of
+ * the topic's questions each time, each asked ONCE, a miss coming back
+ * (`nail.ts`, «A FRESH MIX»). `nail` keeps its meaning, so every `goal=nail`
+ * link given out before, with or without named subjects, opens what it did.
  */
-export type Goal = "round" | "nail";
+export type Goal = "round" | "nail" | "mix";
 
 export function parseGoal(params: Record<string, string | string[] | undefined>): Goal {
   const raw = params.goal;
   const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
-  return value === "nail" ? "nail" : "round";
+  return value === "nail" || value === "mix" ? value : "round";
 }
 
 /**
@@ -29,7 +34,7 @@ export function sittingQuery({ scope, mode, flow, goal = "round", order = "shuff
   if (m !== "mixed") params.set("mode", m);
   if (flow !== "practice") params.set("flow", flow);
   // A test asks what it asks, in its own order, once.
-  if (flow === "practice" && goal === "nail") params.set("goal", "nail");
+  if (flow === "practice" && goal !== "round") params.set("goal", goal);
   if (flow === "practice" && order === "hard") params.set("order", "hard");
   return params.toString();
 }
@@ -40,7 +45,7 @@ export function sittingQuery({ scope, mode, flow, goal = "round", order = "shuff
  */
 export function sittingKey({ scope, mode, goal = "round", order = "shuffled" }: { scope: Scope; mode: Mode; goal?: Goal; order?: Order }): string {
   const base = `${mode}|${scope.kind === "all" ? "all" : `${scope.kind}:${scope.id}`}`;
-  return `${base}${goal === "nail" ? "|nail" : ""}${order === "hard" ? "|hard" : ""}`;
+  return `${base}${goal === "round" ? "" : `|${goal}`}${order === "hard" ? "|hard" : ""}`;
 }
 
 /** The query parameter naming the page a session screen closes to. */

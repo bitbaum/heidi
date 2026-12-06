@@ -1,4 +1,5 @@
 import type { Limit } from "../limits.ts";
+import { logFailure } from "./error-name.ts";
 
 /**
  * What every language-exchange route does first: who is asking, and are they
@@ -49,7 +50,8 @@ export async function body(request: Request): Promise<Record<string, unknown>> {
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
 }
 
+/** A failure nobody planned for: logged by NAME only (no message, no stack: either can quote a private line), answered `unavailable`. */
 export function failed(where: string, error: unknown): Response {
-  console.error(`[exchange/${where}] failed`, error instanceof Error ? error.name : "unknown");
+  logFailure("exchange", where, error);
   return refuse("unavailable", 503);
 }

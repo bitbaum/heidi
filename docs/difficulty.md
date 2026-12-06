@@ -29,7 +29,7 @@ Two other things in the code are also called «difficulty». They are unrelated 
 - close distractors: +1
 - decoys: +2 when a matching board has meanings left over, +3 from four
 
-A matching board is shown with 0, 2 or 4 extra meanings by the learner's own setting (easier, just right, harder). The extra meanings are chosen when the board is generated, hardest first: the same field of meaning, a word that sounds alike, a meaning that looks alike, the wrong form of a right meaning. A board is still chosen, so it is never Hard.
+A matching board is shown with 0, 2 or 4 extra meanings by the learner's own setting (easier, just right, harder). The extra meanings are chosen when the board is generated, hardest first: the same field of meaning, a word that sounds alike, a meaning that looks alike, the wrong form of a right meaning. In the points a board is still chosen, so `tierOf` never calls it Hard, and that is what an answer on it counts for in mastery. Its **badge** says the level the board was built at instead (`lib/domain/mastery/badge.ts`, `badgeTier`): no extra meanings Easy, two Medium, four Hard. So on «harder» a board is badged Hard, the same word the board's own levels use, and the badge's panel lists the extra meanings as the reason.
 
 The badge on a question opens a short list of why it has its level (`reasonsOf`): the same inputs as the points, plus what the learner's record says about the question (new to them, or missed last time), which is why it is asked the way it is.
 
@@ -53,7 +53,7 @@ Speaking is marked like typing. No practice question records speech yet, and lis
 
 ## Which way is asked
 
-No screen offers a choice of way any more (G, 2026-12-06). Heidi picks it per question from the learner's record (`ladder.ts`, `docs/method/direction.md`): recognise, choose the Zurich word, build from tiles, type. Every question card carries a translated chip with its level for the way it is asked (`question-card.tsx`, `data-difficulty`).
+No screen offers a choice of way any more (G, 2026-12-06). Heidi picks it per question from the learner's record (`ladder.ts`, `docs/method/direction.md`): recognise, choose the Zurich word, build from tiles, type. Every question card carries a translated chip with its level for the way it is asked (`question-card.tsx`, `data-difficulty`): `badgeTier` of the question as shown.
 
 ## Ways per question
 

@@ -89,7 +89,7 @@ export function Tutors({ t, locale, dialect }: { t: Words; locale: Locale; diale
       </section>
 
       {data.mine ? (
-        <Mine t={t} mine={data.mine} name={name} when={when} busy={busy} locale={locale} act={act} />
+        <MyTutorCard t={t} mine={data.mine} name={name} when={when} busy={busy} locale={locale} act={act} />
       ) : (
         <Become t={t} busy={busy} onSend={(about) => act("/api/stammtisch/exchange/tutors", { adult: true, conduct: true, about })} />
       )}
@@ -157,7 +157,7 @@ function Become({ t, busy, onSend }: { t: Words; busy: boolean; onSend: (about: 
   );
 }
 
-function Mine({
+function MyTutorCard({
   t,
   mine,
   name,

@@ -126,13 +126,17 @@ export function compareRows(env: Env, on: Deployment): CompareRow[] {
 }
 
 /**
- * What a year saves against twelve months, in whole percent, rounded to the
- * nearest: 79 against 12 × 9 is 26.85 %, said as 27. (`subscriptionPricing`
- * in paykit rounds DOWN, 26; the owner's label is the rounded one.) Null
- * when there is no saving to name.
+ * What a year saves against twelve months, in whole percent, rounded DOWN:
+ * 79 against 12 × 9 is 26.85 %, said as 26. A tag that says «save 27 %» of a
+ * saving that is 26.85 % promises more than the price gives; rounded down it
+ * never does, and it is the number `subscriptionPricing` in paykit prints in
+ * the line under the price. Counted in whole Rappen, so a saving that is
+ * exactly 30 % is not 29 by a rounding of the division. Null when there is
+ * no saving to name.
  */
 export function yearSaving(monthRappen: number | undefined, yearRappen: number | undefined): number | null {
   if (!monthRappen || !yearRappen) return null;
-  const percent = Math.round((1 - yearRappen / (12 * monthRappen)) * 100);
+  const twelve = 12 * monthRappen;
+  const percent = Math.floor(((twelve - yearRappen) * 100) / twelve);
   return percent > 0 ? percent : null;
 }

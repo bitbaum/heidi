@@ -775,14 +775,9 @@ export const FLOWS: readonly Flow[] = [
      */
     id: "stammtisch",
     place: "server",
-    // TODO(Causius): language exchange and unpaid tutors (`lib/domain/exchange/`) store the tables after
-    // `stammtisch_events` below. Their nDSG/GDPR wording is Causius's to write; until then the exchange
-    // page shows a marked placeholder (`stammtisch.exchange.privacyPending`) and this entry's text is unchanged.
-    // Two lines the placeholder carries until then, for Causius to finalise and G to approve:
-    //   «AI writing help may process the conversation, using free models only, with no-retention providers
-    //    where available (Causius finalises the text; G approves).»
-    //   «Outgoing messages that look rude may be rewritten into a friendlier version by a free AI model before
-    //    they are delivered; the original is not kept.»
+    // Language exchange and unpaid tutors (`lib/domain/exchange/`) store the tables after `stammtisch_events`
+    // below. What is collected in them, why, on what basis and for how long is the legal adviser's text
+    // (`stammtisch-legal.ts`, `PRIVACY_ADDITIONS`), which the page prints as its own section under this list.
     where:
       "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events · exchange_profiles · exchange_conversations · exchange_messages · exchange_hides · exchange_starts · exchange_bans · exchange_moderation_log · tutor_profiles · tutor_tables · tutor_seats · tutor_reviews",
     leavesDevice: true,

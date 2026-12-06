@@ -164,7 +164,8 @@ export default async function PracticeSessionPage({
       cover={coveredWords(scope)}
       scope={scope}
       beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary)}
-      ladderItems={glossedOnly(ladderItemsOf(items, [...ASKED_ITEMS, ...SAY_ITEMS]), glossary)}
+      // A card run seats cards only (`use-sitting.ts`): nothing to send for the ladder.
+      ladderItems={mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...ASKED_ITEMS, ...SAY_ITEMS]), glossary)}
       catalog={CATALOG}
       levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}

@@ -50,6 +50,16 @@ export function glossable(
     const bridge = word.example?.bridge;
     if (bridge && !vocabulary.has(bridge) && !phrases.has(bridge) && !authored.has(bridge)) examples.add(bridge);
   }
+  // A grammar topic's choice drill prints its sentence's meaning under the
+  // gap (`kinds/drill.ts`), and a question whose meaning has no gloss is not
+  // asked in that language (`glossed.ts`): without these a reader of the
+  // English site would get none of a topic's choices.
+  for (const topic of pack.grammar ?? []) {
+    for (const drill of topic.drills ?? []) {
+      const bridge = drill.bridge;
+      if (drill.ask === "choose" && !vocabulary.has(bridge) && !phrases.has(bridge) && !authored.has(bridge)) examples.add(bridge);
+    }
+  }
   return { vocabulary, phrases, authored, examples };
 }
 

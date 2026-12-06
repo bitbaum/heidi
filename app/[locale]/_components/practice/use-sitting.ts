@@ -15,7 +15,7 @@ import { answeredBefore, firstCount, nudgeAfter, swapLevel, swappableAhead, with
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { focusStore } from "@/lib/browser/focus-store";
 import { difficultyStore, sessionStore } from "@/lib/browser/practice-stores";
-import { withLadder } from "@/lib/domain/practice/ladder";
+import { seatedWith } from "@/lib/domain/practice/ladder";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { commitAnswer } from "@/lib/browser/record-answer";
 import { readHistoryView, readMemoryView, readModelView, readStatsView } from "../sync/sync-stores";
@@ -78,7 +78,9 @@ export type SittingInput = {
  * a sitting holds is `session.ts`. This holds the state and calls them.
  */
 export function useSitting({ saved, packItems, beyondItems, ladderItems = [], sessionKey, mode, includeSaved, cover, scope, goal = "round", order = "shuffled", t, levels }: SittingInput) {
-  const nail = goal === "nail";
+  const nail = goal !== "round";
+  // The grammar page's drill: a fresh sample each run, each question once (`nail.ts`).
+  const mix = goal === "mix";
   const grade = useGrade();
 
   /**
@@ -138,8 +140,9 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
     const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...pools().pack, ...pools().beyond, ...ladderItems, ...planned.own], new Date());
     return {
-      // Each word is asked the way its rung wants (`ladder.ts`): recognise, choose the Zurich word, tiles, type.
-      session: back?.session ?? withLadder(planned.plan.items, 0, readStatsView(), pool(), new Date()),
+      // Each word is asked the way its rung wants (`ladder.ts`): its card, choose the Zurich word, tiles, type.
+      // A card run stays cards: the learner asked for them (`sessionSize`).
+      session: back?.session ?? seatedWith(planned.plan.items, mode === "card", readStatsView(), pool(), new Date()),
       at: back?.at ?? 0,
       outcomes: back?.outcomes ?? [],
       // Why each question is here: which were new, and what the scope has left (`Plan`).
@@ -159,12 +162,12 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     if (back?.plan.nail) {
       return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting };
     }
-    const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()) });
+    const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()), mix });
     return {
       session: picked.targets,
       at: 0,
       outcomes: [] as SavedSession["outcomes"],
-      plan: { fresh: [], beyond: [], left: 0, nail: picked.targets.map((item) => item.id), unknown: picked.unknown },
+      plan: { fresh: [], beyond: [], left: 0, nail: picked.targets.map((item) => item.id), unknown: picked.unknown, ...(mix ? { once: true } : {}) },
       dueSeats: 0,
       difficulty: setting,
     };
@@ -312,7 +315,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       // two to four others, until each is right twice in a row (`nailNext`).
       const byId = pool();
       const targets = (plan.nail ?? []).map((id) => byId.get(id)).filter((item): item is PracticeItem => item !== undefined);
-      setSession((previous) => nailNext({ queue: previous, at, outcomes: [...outcomes, { id, outcome }], targets, pool: byId }));
+      setSession((previous) => nailNext({ queue: previous, at, outcomes: [...outcomes, { id, outcome }], targets, pool: byId, once: plan.once === true }));
     } else if (outcome === "wrong") setSession((previous) => withMissed(previous, at, outcomes.map((o) => o.id)));
 
     setAt((previous) => previous + 1);

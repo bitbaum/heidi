@@ -2,6 +2,7 @@ import type { SituationPack } from "../../../situations/pack.ts";
 import type { VarietyPack } from "../../../variety/pack.ts";
 import type { TranslateItem } from "../types.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
+import { drillWrites } from "./drill.ts";
 
 /**
  * Say it in Zurich German. Type it, then look.
@@ -168,5 +169,6 @@ export const TRANSLATE: ExerciseKind = {
   decisions: "one",
   marking: "self",
   fromPack: true,
-  generate: (material: Material) => translateItems(material.pack, material.situations),
+  // The grammar topics' drill sentences come after (`drill.ts`), each asked this way only.
+  generate: (material: Material) => [...translateItems(material.pack, material.situations), ...drillWrites(material.pack)],
 };
