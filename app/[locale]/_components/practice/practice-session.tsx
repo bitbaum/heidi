@@ -205,6 +205,7 @@ function Sitting({
           size={sessionSize(mode)}
           catalog={catalog}
           groupNames={words.vocabularyT.groups}
+          scope={scope}
           scopeLabel={scopeLabel}
           widenHref={widenHref}
           locale={locale}

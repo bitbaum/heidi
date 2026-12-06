@@ -3,7 +3,8 @@
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useStorageReady } from "@/lib/browser/store";
-import { topicProgress, type Catalog } from "@/lib/domain/practice/round";
+import { leadTopics, topicProgress, type Catalog } from "@/lib/domain/practice/round";
+import type { Scope } from "@/lib/domain/practice/scope";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { useModelView } from "../sync/sync-stores";
 
@@ -13,9 +14,9 @@ import { useModelView } from "../sync/sync-stores";
  *
  * G, 2026-12-06: "still doesn't show how much of this topic I have left to
  * do." The course-wide counts were the only numbers at the end of a sitting,
- * and 21 of 299 says nothing about the situation just practised. The topics
- * are the ones the sitting asked most, then the situation the ending hands
- * over to; "mastered" is what the app already calls holding (`round.ts`
+ * and 21 of 299 says nothing about the situation just practised. The topic
+ * the sitting was opened on comes first (`leadTopics`), then the ones it
+ * asked most, then the situation the ending hands over to; "mastered" is what the app already calls holding (`round.ts`
  * `topicProgress`), so this agrees with the situation pages.
  *
  * The same thin bar and one line as the course rows: one shape per kind.
@@ -25,6 +26,7 @@ export function TopicProgress({
   t,
   catalog,
   session,
+  scope,
   also,
   sceneNames,
   groupNames,
@@ -33,6 +35,8 @@ export function TopicProgress({
   catalog: Catalog;
   /** The questions just asked. */
   session: readonly PracticeItem[];
+  /** What the sitting was opened on: its topic is named first. */
+  scope?: Scope;
   /** Situations to name as well: the one the ending hands over to. */
   also?: readonly string[];
   sceneNames: Readonly<Record<string, string>>;
@@ -40,7 +44,7 @@ export function TopicProgress({
 }) {
   const ready = useStorageReady();
   const model = useModelView();
-  const rows = topicProgress(model, catalog, session, also);
+  const rows = topicProgress(model, catalog, session, also, scope ? leadTopics(scope) : []);
   if (rows.length === 0) return null;
 
   return (

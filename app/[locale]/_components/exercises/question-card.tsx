@@ -11,7 +11,8 @@ import { readModelView, readStatsView } from "../sync/sync-stores";
 import { AskedWay } from "./asked-way";
 import { AnswerHow } from "./answer-how";
 import { wayFor } from "@/lib/domain/practice/ladder";
-import { featuresOf, reasonsOf, recordFacts, tierOf, type Reason, type Tier } from "@/lib/domain/mastery/difficulty";
+import { featuresOf, reasonsOf, recordFacts, type Reason, type Tier } from "@/lib/domain/mastery/difficulty";
+import { badgeTier } from "@/lib/domain/mastery/badge";
 import { DEFAULT_DIFFICULTY } from "@/lib/domain/practice/difficulty";
 import { decoyCount, matchLevelOf, withDecoys } from "@/lib/domain/practice/match-decoys";
 import { subjectOf } from "@/lib/domain/practice/subject";
@@ -84,9 +85,10 @@ export function QuestionCard({
   const around = useContext(AnswerHow);
   const [ownWay] = useState(() => wayFor(item, readStatsView()));
   const way = asked ?? (item.kind === "translate" && around ? around.how : ownWay);
-  // Of the question AS SHOWN: a board's extra meanings are part of how hard it is.
+  // Of the question AS SHOWN: a board's extra meanings are part of how hard it is,
+  // and a board says the level it was built at (`badge.ts`): «harder» is the Hard board.
   const features = featuresOf(shown, way);
-  const tier = tierOf(features);
+  const tier = badgeTier(shown, way);
   // What the record said when the card arrived: why it is asked this way (`ladder.ts`).
   const [record] = useState(() => recordFacts(readStatsView()[subjectOf(item)]));
   const reasons = reasonsOf(features, record);
@@ -113,9 +115,10 @@ export function QuestionCard({
           is one small line — a sentence in sentence case, which fits a phone
           where the wide capitals of a label ran to two lines — and the words
           asked about are the one large thing. */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      {/* `relative`: the badge's panel hangs from this row, not from the badge (see `LevelBadge`). */}
+      <div data-question-head className="relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className={`${ASK_TEXT} min-w-0`}>{ask}</p>
-        <LevelBadge tier={tier} reasons={reasons} decoys={shown.kind === "match" ? decoyCount(shown) : 0} />
+        <LevelBadge tier={tier} reasons={reasons} decoys={shown.kind === "match" ? decoyCount(shown) : 0} board={shown.kind === "match"} />
       </div>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
@@ -143,12 +146,19 @@ export function QuestionCard({
  * to the button, a tap outside closes it. The reasons are the inputs the
  * level was computed from (`reasonsOf`), in the learner's language.
  *
- * The panel hangs from the badge's own box and opens to the LEFT of its right
- * edge: the badge is the last thing in its row, at the screen's right edge on
- * a phone, so a panel growing rightwards would leave the screen. Its width is
- * capped by the viewport, never fixed.
+ * THE PANEL HANGS FROM THE ROW, NOT FROM THE BADGE (AGENTS.md, Layout §4).
+ * It hung from the badge's own box, `right-0`, 20rem wide: correct only while
+ * the badge is the last thing on the row's first line. With a longer «ask»
+ * line the badge wraps to a line of its own and, alone on it, sits at the
+ * START of the row; a 20rem panel ending at the right edge of a 7rem badge
+ * then begins 13rem left of the screen (QA at 390 px, 2026-12-06: clipped at
+ * the left edge). The badge's box is therefore unpositioned and the row is
+ * the anchor (`data-question-head`, `relative`): the panel ends at the row's
+ * inline end and is never wider than the row, so it is inside the row, and
+ * the row is inside the screen, wherever the badge wrapped to. Logical
+ * properties (`end-0`, `text-start`), so a right-to-left page mirrors it.
  */
-function LevelBadge({ tier, reasons, decoys }: { tier: Tier; reasons: readonly Reason[]; decoys: number }) {
+function LevelBadge({ tier, reasons, decoys, board = false }: { tier: Tier; reasons: readonly Reason[]; decoys: number; board?: boolean }) {
   const { t } = useExerciseWords();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -160,7 +170,7 @@ function LevelBadge({ tier, reasons, decoys }: { tier: Tier; reasons: readonly R
   const w = t.levelWhy;
 
   return (
-    <div ref={box} className="relative shrink-0">
+    <div ref={box} className="shrink-0">
       <button
         ref={button}
         type="button"
@@ -190,22 +200,24 @@ function LevelBadge({ tier, reasons, decoys }: { tier: Tier; reasons: readonly R
           role="region"
           aria-label={w.title}
           data-difficulty-why
-          className="absolute right-0 top-full z-20 mt-1 w-[min(20rem,calc(100vw-2.5rem))] rounded-control border border-border-strong bg-surface-page p-4 text-left shadow-lg"
+          className="absolute end-0 top-full z-20 mt-1 w-[min(20rem,100%)] rounded-control border border-border-strong bg-surface-page p-4 text-start shadow-lg"
         >
           <p className="m-0 font-heading text-base font-semibold leading-snug text-fg-primary">
             {w.title} {t.levelBadge[tier]}
           </p>
-          {/* First what the three levels ARE, this one marked; then why this question is this one. */}
-          <dl className="m-0 mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm leading-snug" data-difficulty-levels>
+          {/* First what the three levels ARE, this one marked; then why this question is this one.
+              Not on a matching board: its level is how many extra meanings it has (`badge.ts`),
+              which the reasons below say, and «Hard: you type the answer» would be untrue of it. */}
+          {!board && <dl className="m-0 mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm leading-snug" data-difficulty-levels>
             {(["easy", "medium", "hard"] as const).map((level) => (
               <div key={level} className={`contents ${level === tier ? "font-semibold text-fg-primary" : "text-fg-muted"}`}>
                 <dt>{t.levelBadge[level]}</dt>
                 <dd className="m-0">{w.levels[level]}</dd>
               </div>
             ))}
-          </dl>
+          </dl>}
           <p className="m-0 mt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{w.here}</p>
-          <ul className="m-0 mt-1 flex list-disc flex-col gap-1 pl-5 text-sm leading-snug text-fg-secondary">
+          <ul className="m-0 mt-1 flex list-disc flex-col gap-1 ps-5 text-sm leading-snug text-fg-secondary">
             {reasons.map((reason) => (
               <li key={reason}>{w.reasons[reason].replace("{n}", String(decoys))}</li>
             ))}

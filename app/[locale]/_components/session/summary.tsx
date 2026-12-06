@@ -13,6 +13,7 @@ import { comingBack } from "@/lib/domain/practice/memory";
 import type { Difficulty } from "@/lib/domain/practice/difficulty";
 import type { SavedSession, SittingPlan } from "@/lib/domain/practice/resume";
 import { NEW_SHOWN, newlyMet, takeaway, type Catalog } from "@/lib/domain/practice/round";
+import type { Scope } from "@/lib/domain/practice/scope";
 import { summarise } from "@/lib/domain/practice/session";
 import { shownText } from "@/lib/domain/meaning/meaning";
 import type { PracticeItem } from "@/lib/domain/practice/types";
@@ -60,6 +61,7 @@ export function Summary({
   size,
   catalog,
   groupNames,
+  scope,
   scopeLabel,
   widenHref,
   locale,
@@ -81,6 +83,8 @@ export function Summary({
   catalog: Catalog;
   /** The vocabulary groups' names, for «how much of this topic is left». */
   groupNames: Readonly<Record<string, string>>;
+  /** What the sitting was opened on: its topic leads «This topic». */
+  scope?: Scope;
   /** The scope's name, when the sitting has one; and where "everything" is. */
   scopeLabel?: string;
   widenHref?: string;
@@ -217,7 +221,7 @@ export function Summary({
 
       <div className="flex flex-col gap-6">
         {/* This topic first, then the whole course: the nearer number is the one asked for. */}
-        <TopicProgress t={f} catalog={catalog} session={session} also={onward ? [onward.next.scene] : []} sceneNames={kit.titles} groupNames={groupNames} />
+        <TopicProgress t={f} catalog={catalog} session={session} scope={scope} also={onward ? [onward.next.scene] : []} sceneNames={kit.titles} groupNames={groupNames} />
         <CourseProgress t={f} catalog={catalog} />
         <DifficultyControl t={f} levels={levels} onChange={onDifficulty} />
         <ComeBack tomorrow={tomorrow} t={t} streakT={streakT} locale={locale} />
