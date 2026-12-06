@@ -8,6 +8,8 @@ import { LOCALES } from "../i18n/locales.ts";
 import { AVATARS, avatarOf } from "../domain/exchange/languages.ts";
 import { exchangeEnabled } from "../domain/exchange/enabled.ts";
 import { tutorsEnabled } from "../domain/exchange/tutors.ts";
+import { MODERATION_RETENTION_MS } from "../domain/exchange/moderation.ts";
+import { EXCHANGE_MESSAGE_RETENTION_MS } from "../domain/exchange/service.ts";
 import { CONTACT_EMAIL } from "./site.ts";
 import {
   LEARNER_TERMS,
@@ -154,8 +156,8 @@ describe("A1: the writing buttons run only when they are tapped", () => {
 
   test("the text says so, in both languages and in all three documents", () => {
     for (const [name, doc] of DOCS) {
-      assert.match(textOf(doc.en), /run only when you tap them/, name);
-      assert.match(textOf(doc.de), /laufen nur, wenn du sie antippt/, name);
+      assert.match(textOf(doc.en), /run only when you tap them\./, name);
+      assert.match(textOf(doc.de), /laufen nur, wenn du sie antippst\./, name);
     }
   });
 
@@ -235,11 +237,11 @@ describe("A3: nowhere does the site say a model company keeps or learns nothing"
 
   test("what the text says instead: no processing agreement, inputs may be logged, free models may learn from them", () => {
     const en = textOf(PRIVACY_ADDITIONS.en);
-    assert.match(en, /We have no data-processing agreement with them\./);
+    assert.match(en, /We have no data-processing agreement with OpenRouter\./);
     assert.match(en, /it may log inputs for up to 30 days/);
     assert.match(en, /may be run by providers that log inputs or use them to improve their models/);
     const de = textOf(PRIVACY_ADDITIONS.de);
-    assert.match(de, /Wir haben mit ihnen keinen Auftragsverarbeitungsvertrag\./);
+    assert.match(de, /Mit OpenRouter haben wir keinen Auftragsverarbeitungsvertrag\./);
     assert.match(de, /kann Eingaben aber bis zu 30 Tage protokollieren/);
     assert.match(de, /die Eingaben protokollieren oder sie zur Verbesserung ihrer Modelle verwenden/);
   });
@@ -406,5 +408,56 @@ describe("the two switches: the environment decides, when the page is asked for"
     }
     assert.match(read("app/[locale]/stammtisch/tutors/page.tsx"), /if \(!tutorsEnabled\(\)[^\n]*\) notFound\(\);/);
     assert.match(read("app/[locale]/stammtisch/terms/page.tsx"), /const tutor = tutorsEnabled\(\) \? TUTOR_TERMS\[lang\] : null;/);
+  });
+});
+
+describe("the second final text (v2): what changed is what is published", () => {
+  const ALL = ALL_LEGAL;
+
+  test("the address is fragheidi.ch, and the old host is nowhere in it", () => {
+    for (const doc of [TUTOR_TERMS, LEARNER_TERMS]) {
+      assert.match(textOf(doc.en), /at fragheidi\.ch/);
+      assert.match(textOf(doc.de), /fragheidi\.ch/);
+    }
+    assert.doesNotMatch(ALL, /heidi\.orangecat\.ch/);
+  });
+
+  test("the check at send time: automatic, Groq in the United States, standard contractual clauses, in every document", () => {
+    for (const [name, doc] of DOCS) {
+      assert.match(textOf(doc.en), /When you send a message, it is also checked automatically for safety and kindness\./, name);
+      assert.match(textOf(doc.en), /Groq(?: LLC)? in the United States/, name);
+      assert.match(textOf(doc.en), /safeguarded by standard contractual clauses/, name);
+      assert.match(textOf(doc.de), /Wenn du eine Nachricht sendest, wird sie ausserdem automatisch auf Sicherheit und einen respektvollen Ton geprüft\./, name);
+      assert.match(textOf(doc.de), /Groq(?: LLC)? in den Vereinigten Staaten/, name);
+      assert.match(textOf(doc.de), /durch Standardvertragsklauseln abgesichert/, name);
+    }
+    // The first text called it an offer made on a tap; it is not one.
+    assert.doesNotMatch(ALL, /If Heidi offers a kinder wording|Wenn Heidi eine freundlichere Fassung/);
+  });
+
+  test("a suggested reply is disclosed to both sides, in every document", () => {
+    for (const [name, doc] of DOCS) {
+      assert.match(textOf(doc.en), /including messages written by the other person\. If someone in a conversation with you taps “suggest a reply”, your recent messages in that conversation are sent too\./, name);
+      assert.match(textOf(doc.de), /auch die der anderen Person\. Wenn jemand in einem Gespräch mit dir «Antwort vorschlagen» antippt, werden auch deine letzten Nachrichten in diesem Gespräch geschickt\./, name);
+    }
+  });
+
+  test("retention as the code keeps it: 365 idle days for conversations, two years for reports and the log, no twelve-month profile deletion", () => {
+    const en = textOf(PRIVACY_ADDITIONS.en);
+    const de = textOf(PRIVACY_ADDITIONS.de);
+    assert.match(en, /Private exchange conversations are deleted after 365 days of inactivity\./);
+    assert.match(de, /Private Austauschgespräche werden nach 365 Tagen ohne Nutzung gelöscht\./);
+    assert.match(en, /Reports and the moderation log are kept for up to 2 years, for safety\./);
+    assert.match(de, /Meldungen und das Moderationsprotokoll bewahren wir zum Schutz der Nutzerinnen und Nutzer bis zu 2 Jahre auf\./);
+    assert.match(en, /Your profile stays until you hide or delete it, or delete your account\./);
+    assert.doesNotMatch(ALL, /12 months of inactivity|12 Monaten ohne Nutzung/);
+    assert.equal(EXCHANGE_MESSAGE_RETENTION_MS, 365 * 86_400_000);
+    assert.equal(MODERATION_RETENTION_MS, 730 * 86_400_000);
+  });
+
+  test("date of birth and city: stored, and said to be stored and not shown", () => {
+    assert.match(textOf(PRIVACY_ADDITIONS.en), /Your date of birth is stored only to confirm that you are 18 or older, and your city is stored for matching and nearby tables; neither is shown on your profile\./);
+    assert.match(textOf(PRIVACY_ADDITIONS.de), /Dein Geburtsdatum speichern wir nur, um zu prüfen, dass du 18 Jahre oder älter bist, und deine Stadt für das Zusammenführen und für Tische in der Nähe; beides erscheint nicht auf deinem Profil\./);
+    assert.match(textOf(PRIVACY_ADDITIONS.en), /Date of birth and city are not shown on the profile\./);
   });
 });
