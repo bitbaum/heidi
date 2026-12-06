@@ -37,10 +37,19 @@ export const MAX_SENTENCES = 8;
 /** One news item, as the feed gives it. */
 export type NewsItem = { headline: string; link: string; teaser: string };
 
+/**
+ * The reader's own language, when it is not the bridge: every sentence then
+ * also carries its meaning in it (`ReadingSentence.meanings`), so a reader
+ * without German is never shown German. `tag` is the locale, `name` its
+ * English name for the prompt.
+ */
+export type Reader = { tag: string; name: string };
+
 /** What the learner asked for. */
-export type WrittenAsk =
+export type WrittenAsk = (
   | { kind: "interest"; topic: string; words: readonly string[]; level: Level }
-  | { kind: "news"; item: NewsItem; level: Level };
+  | { kind: "news"; item: NewsItem; level: Level }
+) & { reader?: Reader };
 
 /** One model call: the messages in, the raw answer out. */
 export type Ask = (messages: { role: "system" | "user" | "assistant"; content: string }[]) => Promise<string>;
@@ -103,8 +112,11 @@ export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: str
     `Write ${pack.name} as it is spoken in daily life and written in chat messages: one spelling, no ${roof.name} words`,
     "where the dialect has its own. Plain words are better than rare ones.",
     "Invent no facts about real people, places or events beyond what you are given.",
-    `Answer as JSON and nothing else: {"title":"a title of at most five words, in ${pack.name}","sentences":[{"target":"…","bridge":"…"}]}`,
-  ].join("\n");
+    ask.reader ? `Also give each sentence's meaning in ${ask.reader.name} as "meaning".` : "",
+    `Answer as JSON and nothing else: {"title":"a title of at most five words, in ${pack.name}","sentences":[{"target":"…","bridge":"…"${ask.reader ? ',"meaning":"…"' : ""}}]}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
   const user =
     ask.kind === "interest"
       ? [
@@ -127,7 +139,7 @@ export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: str
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** The model's answer as a title and sentences, or null when it is not a text. */
-export function readWritten(raw: string): { title: string; sentences: ReadingSentence[] } | null {
+export function readWritten(raw: string, reader?: Reader): { title: string; sentences: ReadingSentence[] } | null {
   let parsed: unknown;
   try {
     parsed = extractJson(raw);
@@ -137,10 +149,18 @@ export function readWritten(raw: string): { title: string; sentences: ReadingSen
   const v = (parsed ?? {}) as { title?: unknown; sentences?: unknown };
   if (!Array.isArray(v.sentences)) return null;
   const sentences = v.sentences
-    .map((s) => ({ target: str((s as ReadingSentence)?.target, 240), bridge: str((s as ReadingSentence)?.bridge, 240) }))
+    .map((s) => ({
+      target: str((s as ReadingSentence)?.target, 240),
+      bridge: str((s as ReadingSentence)?.bridge, 240),
+      meaning: reader ? str((s as { meaning?: unknown })?.meaning, 240) : "",
+    }))
     .filter((s) => s.target)
     .slice(0, MAX_SENTENCES)
-    .map((s) => (s.bridge ? s : { target: s.target }));
+    .map(({ target, bridge, meaning }): ReadingSentence => ({
+      target,
+      ...(bridge ? { bridge } : {}),
+      ...(reader && meaning ? { meanings: { [reader.tag]: meaning } } : {}),
+    }));
   if (sentences.length < MIN_SENTENCES) return null;
   return { title: str(v.title, 80), sentences };
 }
@@ -193,7 +213,7 @@ export async function writeText(opts: { ask: WrittenAsk; model: Ask; pack: Varie
   let last: Doubt[] | undefined;
   for (const tries of [1, 2] as const) {
     const raw = await opts.model(messages);
-    const draft = readWritten(raw);
+    const draft = readWritten(raw, opts.ask.reader);
     if (!draft) {
       if (tries === 2) return { ok: false, reason: last ? "gate" : "unreadable", tries, ...(last ? { doubt: last } : {}) };
       messages.push({ role: "assistant", content: raw }, { role: "user", content: `That was not the JSON asked for, with ${MIN_SENTENCES} to ${MAX_SENTENCES} sentences. Write it again.` });

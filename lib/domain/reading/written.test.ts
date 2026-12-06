@@ -100,3 +100,17 @@ test("each outcome is counted under its own key", () => {
   assert.equal(writtenKey("news", true), "go:written:news:passed");
   assert.equal(writtenKey("interest", false), "go:written:interest:refused");
 });
+
+test("a reader without German gets every sentence's meaning in their own language, asked for by name", async () => {
+  const reader = { tag: "ru", name: "Russian" };
+  const prompt = writtenPrompt(VARIETY, { ...ask, reader });
+  assert.match(prompt.system, /meaning in Russian/);
+  assert.doesNotMatch(writtenPrompt(VARIETY, ask).system, /"meaning"/, "a German reader is not asked for a third language");
+  const raw = JSON.stringify({ title: "", sentences: GOOD.map((target) => ({ target, bridge: "Satz.", meaning: "Предложение." })) });
+  const { model } = scripted(raw);
+  const out = await writeText({ ask: { ...ask, reader }, model, pack: VARIETY, published: PUBLISHED, id: "w-ru" });
+  assert.equal(out.ok, true);
+  if (!out.ok) return;
+  assert.deepEqual(out.text.sentences[0]!.meanings, { ru: "Предложение." });
+  assert.equal(readWritten(raw)!.sentences[0]!.meanings, undefined, "without a reader no meaning is kept");
+});

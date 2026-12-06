@@ -141,6 +141,10 @@ export const COURSE_STORES = {
   // right and when it is worth reading again (`lib/domain/reading/progress.ts`).
   // Per course: a text is in the language it teaches. Newer than courses.
   reading: { key: "heidi.reading.v2" },
+  // The last texts Heidi wrote for this learner on request, with their word
+  // meanings and questions, so the feed can offer them again
+  // (`lib/domain/reading/mine.ts`). The newest twelve.
+  readingMine: { key: "heidi.reading.mine.v2" },
   // Choose or type (`lib/domain/practice/habit.ts`). Per course, like the
   // difficulty beside it. Newer than courses.
   habit: { key: "heidi.practice.habit.v2" },

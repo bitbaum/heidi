@@ -24,6 +24,11 @@ export type ReadingSentence = {
   target: string;
   /** The line in the bridge language, where the course has it. */
   bridge?: string;
+  /**
+   * The line in a reader's own language, by language tag, for a text Heidi
+   * wrote: what a reader who has no German is shown instead of the bridge.
+   */
+  meanings?: Readonly<Record<string, string>>;
   /** Who says it, in an exchange. */
   speaker?: Role;
   /** The line of the scene it is, for the ledger. */

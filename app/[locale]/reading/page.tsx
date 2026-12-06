@@ -8,7 +8,8 @@ import { href } from "@/lib/i18n/routes";
 import { HARVEST } from "@/lib/domain/reading/shelf";
 import { ReadingList } from "../_components/reading/reading-list";
 import { Written } from "../_components/reading/written";
-import { shelfRows } from "../_components/reading/reading-kit";
+import { feedRows, shelfRows } from "../_components/reading/reading-kit";
+import { ForYou } from "../_components/reading/for-you";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { Shell } from "../_components/shell/page-shell";
 
@@ -53,7 +54,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
         lead={first}
         position="50% 50%"
       >
-        <a href="#list" className={SCENE_ACTION}>
+        <a href="#for-you" className={SCENE_ACTION}>
           {t.ending.toList}
           <span aria-hidden="true">↓</span>
         </a>
@@ -63,6 +64,12 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
           {rest && <p className="mb-0 font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{rest}</p>}
           <p className="mb-0 mt-5 text-lead leading-relaxed text-fg-secondary">{t.note}</p>
         </div>
+        <section id="for-you" aria-labelledby="reading-for-you" className="scroll-mt-anchor pt-12 sm:pt-16">
+          <h2 id="reading-for-you" className="kicker mb-3 font-normal">
+            {t.forYou.title}
+          </h2>
+          <ForYou rows={feedRows(locale)} base={href(locale, "reading")} setupHref={href(locale, "profile")} t={t} options={dict.profile.interests.options} />
+        </section>
         <section id="list" aria-labelledby="reading-list" className="scroll-mt-anchor pt-12 sm:pt-16">
           <h2 id="reading-list" className="kicker mb-3 font-normal">
             {t.listTitle}

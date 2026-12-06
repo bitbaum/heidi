@@ -8,6 +8,9 @@ import { MEANING_ITEMS, SHELF, WORD_MEANINGS } from "@/lib/domain/reading/shelf"
 import type { ReadingText } from "@/lib/domain/reading/text";
 import { RUN_SCENES } from "@/lib/domain/situations/scenes";
 import { DISPLAY } from "@/lib/variety/display";
+import { FIELDS } from "@/lib/domain/interests/fields";
+import { interestsOfText } from "@/lib/domain/reading/feed";
+import type { Interest } from "@/lib/listening/interests";
 
 /**
  * What the reading pages hand the browser: a text as it is shown, with its
@@ -48,6 +51,14 @@ export function shelfRows(locale: Locale): ShelfRow[] {
   }));
 }
 
+/** A shelf row with what the feed orders it by: its level and the interests its words belong to. */
+export type FeedRow = ShelfRow & { level: 1 | 2 | 3; interests: Interest[] };
+
+export function feedRows(locale: Locale): FeedRow[] {
+  const rows = shelfRows(locale);
+  return SHELF.map((text, i) => ({ ...rows[i]!, level: text.level, interests: interestsOfText(text.sentences, FIELDS) }));
+}
+
 export type ShownQuestion = {
   id: string;
   /** The small line above: what is asked. */
@@ -61,10 +72,13 @@ export type ShownQuestion = {
   meanings: boolean;
   answer: number;
   item?: PracticeItem;
+  /** A word to keep for review when this question was missed. */
+  keep?: { target: string; bridge: string; context: string };
 };
 
 export type ShownText = ShelfRow & {
-  sentences: readonly { target: string; bridge?: string; mine: boolean }[];
+  /** `meaning`: the line in the reader's own language, for a text Heidi wrote (shown as it is, never through `<Meaning>`). */
+  sentences: readonly { target: string; bridge?: string; meaning?: string; mine: boolean }[];
   paragraphs: readonly number[];
   /** An exchange between two people, set line by line. */
   exchange: boolean;
