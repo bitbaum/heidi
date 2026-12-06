@@ -21,8 +21,8 @@ import { modeLabels } from "../mode-label";
 import { pageMetadata } from "@/lib/config/seo";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
-import { counterpartsOf } from "@/lib/domain/practice/habit";
-import { ASKED_ITEMS } from "@/lib/domain/practice/published";
+import { ladderItemsOf } from "@/lib/domain/practice/ladder";
+import { ASKED_ITEMS, SAY_ITEMS } from "@/lib/domain/practice/published";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
@@ -105,8 +105,8 @@ export default async function PracticeSessionPage({
         }}
         className=""
       />
-      {/* What writing is for, said once here instead of above every question. */}
-      <p className="mb-0 mt-5 max-w-measure text-sm leading-relaxed text-fg-muted">{t.habit.typeHint}</p>
+      {/* How Heidi picks the way to answer, said once here instead of a switch above every question. */}
+      <p className="mb-0 mt-5 max-w-measure text-sm leading-relaxed text-fg-muted">{t.ladderHint}</p>
     </SessionSettings>
   );
 
@@ -164,7 +164,7 @@ export default async function PracticeSessionPage({
       cover={coveredWords(scope)}
       scope={scope}
       beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary)}
-      habitItems={glossedOnly(counterpartsOf(items, ASKED_ITEMS), glossary)}
+      ladderItems={glossedOnly(ladderItemsOf(items, [...ASKED_ITEMS, ...SAY_ITEMS]), glossary)}
       catalog={CATALOG}
       levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}

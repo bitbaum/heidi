@@ -2,7 +2,7 @@
 
 import { count } from "@/lib/browser/count";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { commitAnswer } from "@/lib/browser/record-answer";
 import { modeOf } from "@/lib/domain/practice/record";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
@@ -15,7 +15,8 @@ import { answerRun, beginRun, endRun, ledgerItem, openRun, planRun, runOver, typ
 import { outlineOf, type RunScene } from "@/lib/domain/situations/scene";
 import { DISPLAY } from "@/lib/variety/display";
 import { QuestionCard } from "../../exercises/question-card";
-import { AnswerHow, HowToggle } from "../../exercises/answer-how";
+import { AnswerHow } from "../../exercises/answer-how";
+import { wayFor } from "@/lib/domain/practice/ladder";
 import { SessionSettings } from "../../session/settings";
 import { ExerciseWordsProvider, type ExerciseWords } from "../../exercises/words";
 import { SessionFrame } from "../../session/frame";
@@ -98,8 +99,14 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
 
   const step = plan.steps[run.at];
 
-  // Tap the words or write the line: chosen once, kept while this run is open.
-  const [writing, setWriting] = useState(false);
+  // Tap the words or write the line: Heidi's choice, from the line's rung in
+  // the learner's record (`ladder.ts`), read when the step arrives. No switch.
+  const writing = useMemo(
+    () => step?.kind === "build" && step.write !== undefined && wayFor(step.write, readStatsView()) === "type",
+    // Once per step: answering writes the record, and the way must not change under the answer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [step?.id],
+  );
   function done(outcome: RunOutcome, how?: { given?: string; ms?: number; mode?: AnswerMode; close?: boolean }) {
     if (!step) return;
     const item = ledgerItem(step);
@@ -149,17 +156,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
               <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{conventionText(t, step.convention)}</p>
             </div>
           )}
-          {/* Tap or write: the learner's choice, kept for the rest of this run
-              (`BuildStep.write`). The same switch, in the same place, as a
-              typed question in a sitting (`HowToggle`): «Wörter antippen»
-              builds the line from the scene's tiles, «Tippen» writes it.
-              Keyed, so switching starts the other way clean. */}
-          {step.write && (
-            <div className="mb-4" data-run-effort={writing ? "write" : "tap"}>
-              <HowToggle how={writing ? "type" : "tap"} onChange={(how) => setWriting(how === "type")} t={words.t.answerHow} />
-            </div>
-          )}
-          <AnswerHow.Provider value={{ how: writing ? "type" : "tap", set: (how) => setWriting(how === "type"), above: true }}>
+          <AnswerHow.Provider value={{ how: writing ? "type" : "tap", set: () => {}, above: true }}>
             <QuestionCard
               key={writing && step.write ? "write" : "tap"}
               item={writing && step.write ? step.write : step.item}

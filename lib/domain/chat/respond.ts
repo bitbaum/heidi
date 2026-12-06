@@ -10,7 +10,7 @@ import {
 import { readDialect } from "../../variety/detect.ts";
 import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
-import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
+import { conversePrompt, systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import type { Locale } from "../../i18n/locales.ts";
 import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.ts";
 import { keepFixedTerms, civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
@@ -102,6 +102,9 @@ const BUSY_RETRY_MS = 3_000;
  * room for a reasoning model's short hidden thinking (`reasoning: "light"`).
  */
 export const TRANSLATE_MAX_TOKENS = 1400;
+
+/** A conversation turn is two or three short sentences and two fixes: a small reply budget, on the shared free tier. */
+export const CONVERSE_MAX_TOKENS = 600;
 
 /**
  * If the reader's latest turn was a pasted message, say so — in structure.
@@ -382,6 +385,13 @@ export async function respondInThread(args: {
    */
   level?: unknown;
   /**
+   * «Talk with Heidi» (`conversePrompt`): a conversation at the learner's
+   * level, kept going with a question, with gentle corrections. Only `true`
+   * counts, and only on a talk turn; a translation or a follow-up about the
+   * previous text keeps its own prompt.
+   */
+  converse?: unknown;
+  /**
    * Course lines (by their variety text) the turn may NOT be told the meaning
    * of. Only the understanding test sets it (`bench/understand.ts`): asked
    * about a line of the course, the chat would otherwise be handed the answer.
@@ -458,6 +468,8 @@ export async function respondInThread(args: {
     translating: intent === "translate",
   });
   const level = readLevel(args.level);
+  /** Conversation practice: the small prompt, no visual blocks, no suggested replies (`conversePrompt`). */
+  const conversing = args.converse === true && intent === "talk" && !redo && !knownPhrase;
   const onDemand = intent === "translate";
   /** What this turn's free text is written in: the learner's language on Translate, else the variety. */
   const explainIn = onDemand ? learnerLang.name : language.name;
@@ -551,8 +563,10 @@ export async function respondInThread(args: {
       systemPrompt: translating
         ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
         
-        : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
-      ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : {}),
+        : conversing
+          ? [conversePrompt(VARIETY, level), known, extra].filter(Boolean).join("\n\n")
+          : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+      ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
@@ -903,7 +917,13 @@ export async function respondInThread(args: {
    * no model call.
    */
   if (civic !== "") {
-    answer = { ...answer, text: keepFixedTerms(answer.text), ...(answer.dialect ? { dialect: keepFixedTerms(answer.dialect) } : {}) };
+    answer = {
+      ...answer,
+      text: keepFixedTerms(answer.text),
+      ...(answer.dialect ? { dialect: keepFixedTerms(answer.dialect) } : {}),
+      // The rewordings too («More formal», «Shorter»): a variant is the same answer said again.
+      suggestions: answer.suggestions.map((s) => ({ ...s, text: keepFixedTerms(s.text) })),
+    };
   }
 
   // What `/models` shows: which model served, whether its dialect passed the

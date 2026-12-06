@@ -125,7 +125,9 @@ test("a scope offers a test only when it can fill half a run", () => {
   // («at-the-door» left the list when the nine paradigm verbs gained ihr/si questions, and «buenzli»
   // joined it when the «Stimmt das?» claims left the sittings, DHE-21.)
   // The 144 call is one of them: most of what the dispatcher says reads like German.
-  assert.deepEqual(untestable, ["buenzli", "school-parents", "emergency-call", "coffee-break"]);
+  // («medication-round», «evening-unrest» and «at-the-door» joined it on 2026-12-06: a word
+  // question whose only wrong options were unrelated words is no longer asked, `semanticFields`.)
+  assert.deepEqual(untestable, ["buenzli", "school-parents", "emergency-call", "evening-unrest", "coffee-break"]);
 });
 
 test("my situations: a sitting draws only from the chosen scenes, plus the words said in them", async () => {

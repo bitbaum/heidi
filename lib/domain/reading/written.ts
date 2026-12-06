@@ -37,16 +37,39 @@ export const MAX_SENTENCES = 8;
 /** One news item, as the feed gives it. */
 export type NewsItem = { headline: string; link: string; teaser: string };
 
+/**
+ * The reader's own language, when it is not the bridge: every sentence then
+ * also carries its meaning in it (`ReadingSentence.meanings`), so a reader
+ * without German is never shown German. `tag` is the locale, `name` its
+ * English name for the prompt.
+ */
+export type Reader = { tag: string; name: string };
+
 /** What the learner asked for. */
-export type WrittenAsk =
+export type WrittenAsk = (
   | { kind: "interest"; topic: string; words: readonly string[]; level: Level }
-  | { kind: "news"; item: NewsItem; level: Level };
+  | { kind: "news"; item: NewsItem; level: Level }
+  /** A story of the day from an outlet's headline and teaser, told in Heidi's own words for the daily batch (`ingest.ts`). */
+  | { kind: "story"; item: NewsItem; level: Level }
+) & {
+  /** One reader on a request; for a cached retelling every reader language at once. */
+  readers?: readonly Reader[];
+};
 
 /** One model call: the messages in, the raw answer out. */
 export type Ask = (messages: { role: "system" | "user" | "assistant"; content: string }[]) => Promise<string>;
 
+/**
+ * A question the model wrote with a story (`kind: "story"`), in the variety:
+ * the right answer first, as the shelf's authored questions are; where it
+ * stands is decided when it is shown. Asked in the same call as the story, so
+ * questions cost no second request.
+ */
+export type StoryQuestion = { q: string; options: string[] };
+export const STORY_QUESTIONS = { min: 3, max: 5, options: 4 } as const;
+
 export type Written =
-  | { ok: true; text: ReadingText; tries: 1 | 2 }
+  | { ok: true; text: ReadingText; tries: 1 | 2; questions?: StoryQuestion[] }
   | { ok: false; reason: "gate" | "unreadable"; tries: 1 | 2; doubt?: Doubt[] };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
@@ -92,6 +115,18 @@ const LEVEL_WORDS: Record<Level, string> = {
   3: "Ordinary sentences (at most sixteen words) of everyday speech.",
 };
 
+function meaningsAsked(readers: readonly Reader[] | undefined): string {
+  if (!readers?.length) return "";
+  if (readers.length === 1) return `Also give each sentence's meaning in ${readers[0]!.name} as "meaning".`;
+  return `Also give each sentence's meaning in ${readers.map((r) => `${r.name} ("${r.tag}")`).join(", ")} as "meanings", by those codes.`;
+}
+
+function meaningsShape(readers: readonly Reader[] | undefined): string {
+  if (!readers?.length) return "";
+  if (readers.length === 1) return ',"meaning":"…"';
+  return `,"meanings":{${readers.map((r) => `"${r.tag}":"…"`).join(",")}}`;
+}
+
 /** The request, in the pack's own terms: no language is named but the pack's. */
 export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: string; user: string } {
   const roof = pack.bridges.find((b) => b.relation === "roof") ?? pack.bridges[0]!;
@@ -103,8 +138,14 @@ export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: str
     `Write ${pack.name} as it is spoken in daily life and written in chat messages: one spelling, no ${roof.name} words`,
     "where the dialect has its own. Plain words are better than rare ones.",
     "Invent no facts about real people, places or events beyond what you are given.",
-    `Answer as JSON and nothing else: {"title":"a title of at most five words, in ${pack.name}","sentences":[{"target":"…","bridge":"…"}]}`,
-  ].join("\n");
+    meaningsAsked(ask.readers),
+    ask.kind === "story"
+      ? `Then write ${STORY_QUESTIONS.min} to ${STORY_QUESTIONS.max} questions about what happens in your text, in ${pack.name}, each with ${STORY_QUESTIONS.options} short answers: the right one first, then three that sound close but are wrong.`
+      : "",
+    `Answer as JSON and nothing else: {"title":"${ask.kind === "story" ? "a playful title" : "a title"} of at most five words, in ${pack.name}","sentences":[{"target":"…","bridge":"…"${meaningsShape(ask.readers)}}]${ask.kind === "story" ? ',"questions":[{"q":"…","options":["right","wrong","wrong","wrong"]}]' : ""}}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
   const user =
     ask.kind === "interest"
       ? [
@@ -114,35 +155,91 @@ export function writtenPrompt(pack: VarietyPack, ask: WrittenAsk): { system: str
         ]
           .filter(Boolean)
           .join("\n")
-      : [
-          "Retell this news report in your own simple sentences. Keep to what it says; add nothing.",
-          `Headline: ${ask.item.headline}`,
-          ask.item.teaser ? `Summary: ${ask.item.teaser}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n");
+      : ask.kind === "story"
+        ? [
+            "Tell this story in your own words, lively and a little playful, as you would to a friend. Do not copy its sentences. Keep to the facts given; add none.",
+            `Headline: ${ask.item.headline}`,
+            ask.item.teaser ? `Teaser: ${ask.item.teaser}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : [
+            "Retell this news report in your own simple sentences. Keep to what it says; add nothing.",
+            `Headline: ${ask.item.headline}`,
+            ask.item.teaser ? `Summary: ${ask.item.teaser}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n");
   return { system, user };
 }
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** The model's answer as a title and sentences, or null when it is not a text. */
-export function readWritten(raw: string): { title: string; sentences: ReadingSentence[] } | null {
+export function readWritten(raw: string, readers: readonly Reader[] = []): { title: string; sentences: ReadingSentence[]; questions?: StoryQuestion[] } | null {
   let parsed: unknown;
   try {
     parsed = extractJson(raw);
   } catch {
     return null;
   }
-  const v = (parsed ?? {}) as { title?: unknown; sentences?: unknown };
+  const v = (parsed ?? {}) as { title?: unknown; sentences?: unknown; questions?: unknown };
   if (!Array.isArray(v.sentences)) return null;
   const sentences = v.sentences
-    .map((s) => ({ target: str((s as ReadingSentence)?.target, 240), bridge: str((s as ReadingSentence)?.bridge, 240) }))
+    .map((s) => ({
+      target: str((s as ReadingSentence)?.target, 240),
+      bridge: str((s as ReadingSentence)?.bridge, 240),
+      meanings: meaningsOf(s, readers),
+    }))
     .filter((s) => s.target)
     .slice(0, MAX_SENTENCES)
-    .map((s) => (s.bridge ? s : { target: s.target }));
+    .map(({ target, bridge, meanings }): ReadingSentence => ({
+      target,
+      ...(bridge ? { bridge } : {}),
+      ...(Object.keys(meanings).length ? { meanings } : {}),
+    }));
   if (sentences.length < MIN_SENTENCES) return null;
-  return { title: str(v.title, 80), sentences };
+  const questions = storyQuestions(v.questions);
+  return { title: str(v.title, 80), sentences, ...(questions.length ? { questions } : {}) };
+}
+
+/** The questions that are whole: a question and four different answers. */
+function storyQuestions(value: unknown): StoryQuestion[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((x) => {
+      const v = (x ?? {}) as { q?: unknown; options?: unknown };
+      const options = Array.isArray(v.options) ? v.options.map((o) => str(o, 120)).filter(Boolean) : [];
+      return { q: str(v.q, 200), options: options.slice(0, STORY_QUESTIONS.options) };
+    })
+    .filter((x) => x.q && x.options.length === STORY_QUESTIONS.options && new Set(x.options.map((o) => o.toLocaleLowerCase())).size === STORY_QUESTIONS.options)
+    .slice(0, STORY_QUESTIONS.max);
+}
+
+/**
+ * The story's questions through the same gate as its lines: each put right
+ * where it can be, and a question with any line still in doubt dropped. Too
+ * few left: none (the reading screen then makes its own from the words). No
+ * second request for them.
+ */
+export function gatedQuestions(questions: readonly StoryQuestion[] | undefined, pack: VarietyPack, published: readonly string[]): StoryQuestion[] {
+  const kept = (questions ?? [])
+    .map((x) => ({ q: purified(x.q, pack, published), options: x.options.map((o) => purified(o, pack, published)) }))
+    .filter((x) => [x.q, ...x.options].every((line) => !doubtOf(line, pack, published).doubtful))
+    .filter((x) => new Set(x.options.map((o) => o.toLocaleLowerCase())).size === STORY_QUESTIONS.options);
+  return kept.length >= STORY_QUESTIONS.min ? kept : [];
+}
+
+/** The meanings a sentence was given in the languages asked for: `meaning` for one reader, `meanings` by tag for several. */
+function meaningsOf(sentence: unknown, readers: readonly Reader[]): Record<string, string> {
+  const v = (sentence ?? {}) as { meaning?: unknown; meanings?: unknown };
+  const by = v.meanings && typeof v.meanings === "object" ? (v.meanings as Record<string, unknown>) : {};
+  const out: Record<string, string> = {};
+  for (const reader of readers) {
+    const line = str(by[reader.tag] ?? (readers.length === 1 ? v.meaning : undefined), 240);
+    if (line) out[reader.tag] = line;
+  }
+  return out;
 }
 
 /** Every line put right where it can be, and what is still in doubt. */
@@ -193,14 +290,17 @@ export async function writeText(opts: { ask: WrittenAsk; model: Ask; pack: Varie
   let last: Doubt[] | undefined;
   for (const tries of [1, 2] as const) {
     const raw = await opts.model(messages);
-    const draft = readWritten(raw);
+    const draft = readWritten(raw, opts.ask.readers);
     if (!draft) {
       if (tries === 2) return { ok: false, reason: last ? "gate" : "unreadable", tries, ...(last ? { doubt: last } : {}) };
       messages.push({ role: "assistant", content: raw }, { role: "user", content: `That was not the JSON asked for, with ${MIN_SENTENCES} to ${MAX_SENTENCES} sentences. Write it again.` });
       continue;
     }
     const checked = gated(draft, opts.pack, opts.published);
-    if (checked.doubts.length === 0) return { ok: true, text: textOf(opts.id, checked, opts.pack), tries };
+    if (checked.doubts.length === 0) {
+      const questions = opts.ask.kind === "story" ? gatedQuestions(draft.questions, opts.pack, opts.published) : [];
+      return { ok: true, text: textOf(opts.id, checked, opts.pack), tries, ...(questions.length ? { questions } : {}) };
+    }
     last = checked.doubts;
     if (tries === 2) break;
     messages.push({ role: "assistant", content: raw }, { role: "user", content: doubtCorrection(merged(checked.doubts), opts.pack.name) });

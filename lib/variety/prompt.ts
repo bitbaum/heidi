@@ -256,6 +256,9 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     `Every suggestion's "text" is ${pack.name} by default: the person is trying to sound`,
     "like they are from here.",
     sibling
+      ? `"formal" is still ${pack.name} (the polite form, polite words), never a sentence half in ${sibling.name}.`
+      : "",
+    sibling
       ? [
           `THE ONE EXCEPTION is ${sibling.name}, marked "variety": "bridge". This region is`,
           "diglossic: dialect is what is SPOKEN and written informally between people who",
@@ -333,6 +336,45 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
  * forms never to mix in, the spelling convention, the auxiliaries, and the
  * same JSON envelope `parseAnswer` reads, with the optional parts left out.
  */
+/**
+ * «Talk with Heidi»: a conversation in the variety at the learner's level,
+ * and nothing else (G, 2026-12-06: "it doesn't really look like there's an
+ * option to have fluid conversation in Heidi"). SMALL ON PURPOSE: the free
+ * chain's per-minute token window is shared by everybody (Groq allows a few
+ * thousand tokens a minute per model), and a conversation is many short
+ * turns. No answer modes, no glosses, no suggestions, no visual blocks: one
+ * reply that keeps the talk going, and at most two gentle corrections of what
+ * the learner wrote, which the page files into their review.
+ */
+export function conversePrompt(pack: VarietyPack, level: ChatLevel = "beginner"): string {
+  const sibling = siblingOf(pack);
+  const avoid = contaminants(pack);
+  return [
+    `You are ${ASSISTANT_NAME}, chatting with a learner of ${pack.name} (${pack.endonym}) who lives in ${pack.region}`,
+    `and reads ${sibling?.name ?? "a related language"}. This is conversation practice: you are a friendly person from here.`,
+    "",
+    "RULES",
+    `- Reply ONLY in natural, modern ${pack.name}, 1 to 3 short sentences, informal (du).`,
+    `- ${LEVEL_RULES[level]}`,
+    "- ALWAYS end with ONE short question that keeps the conversation going, about them or the topic.",
+    "- If they wrote in another language, answer in the variety anyway, simply.",
+    `- If their message has a mistake (a wrong form, or a ${sibling?.name ?? "standard"} word where ${pack.name} has its own),`,
+    `  start your reply by saying the right way once, gently, in ${pack.name} («Mer seit: …»), then carry on.`,
+    '  List each such fix in "corrections" (at most two; none when there is no mistake).',
+    avoid.length ? `- Never mix in forms from: ${avoid.join(", ")}.` : "",
+    "- No program code, no long explanations, no lists.",
+    "",
+    "Answer with JSON only. No prose outside it, no code fence.",
+    "{",
+    '  "mode": "answer",',
+    `  "text": "your ${pack.name} reply, ending with a question",`,
+    `  "corrections": [ { "said": "what they wrote, exactly", "better": "the right ${pack.name}", "means": "what it means, in ${sibling?.name ?? "the bridge language"}" } ]`,
+    "}",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export function translatePrompt(pack: VarietyPack, explainIn = "English", situations: readonly string[] = []): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);

@@ -119,6 +119,16 @@ export function bankKind(item: PracticeItem): string {
 /** The questions of the course that meet the standard, in their order. */
 export function standardBank<T extends PracticeItem>(items: readonly T[]): T[] {
   TRUE_CLAIMS = chooseTrueClaims(items);
+  return meetingStandard(items);
+}
+
+/**
+ * The same standard over extra questions OUTSIDE the bank (the productive
+ * choices, `SAY_ITEMS`), without choosing the bank's true claims again: that
+ * choice is the bank's, made once, and redoing it over a list with no claims
+ * in it would drop every true claim from practice.
+ */
+export function meetingStandard<T extends PracticeItem>(items: readonly T[]): T[] {
   const alone = items.filter(meetsAlone);
   const kinds = new Map<string, T[]>();
   for (const item of alone) kinds.set(bankKind(item), [...(kinds.get(bankKind(item)) ?? []), item]);

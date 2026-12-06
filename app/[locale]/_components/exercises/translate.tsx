@@ -14,7 +14,10 @@ import { compareWords, markDiffering, selfVerdict, typedVerdict } from "@/lib/do
 import { courseJudges } from "@/lib/domain/mastery/difficulty";
 import { Meaning } from "../shared/meaning";
 import { tilesFor } from "@/lib/domain/practice/tiles";
-import { AnswerHow, HowToggle, type SentenceHow } from "./answer-how";
+import { AnswerHow, type SentenceHow } from "./answer-how";
+import { AskedWay } from "./asked-way";
+import { wayFor } from "@/lib/domain/practice/ladder";
+import { readStatsView } from "../sync/sync-stores";
 import { TileAnswer } from "./tiles";
 
 /**
@@ -46,20 +49,20 @@ import { TileAnswer } from "./tiles";
  * sitting, and the course's line stands above with what differs marked.
  */
 export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
-  const { t } = useExerciseWords();
   const translate = item as TranslateItem;
   /**
-   * TAP OR TYPE, and tapping first (the owner, 2026-12-03: "If they don't
-   * feel like typing, can they just click and then some words appear …?").
-   * The screen around may decide (`AnswerHow`: the sitting's habit, the
-   * run's turn); otherwise the question keeps its own choice. Once answered,
-   * the way it was answered is kept: a flip then is for the next question.
+   * TILES, THEN TYPING, and never a switch (G, 2026-12-06). A sentence is
+   * built from its words and a few close decoys until the learner has it,
+   * then written (`ladder.ts`). The sitting decides (`AskedWay`), a run's
+   * turn decides (`AnswerHow`), otherwise the record does, read once.
    */
   const around = useContext(AnswerHow);
-  const [own, setOwn] = useState<SentenceHow>("tap");
+  const asked = useContext(AskedWay);
+  // No switch (G, 2026-12-06): the way is Heidi's, from the learner's record
+  // (`ladder.ts`): tiles until the sentence is known, then typed.
+  const [own] = useState<SentenceHow>(() => (wayFor(translate, readStatsView()) === "type" ? "type" : "tap"));
   const [locked, setLocked] = useState<SentenceHow | null>(null);
-  const how = locked ?? around?.how ?? own;
-  const setHow = around?.set ?? setOwn;
+  const how = locked ?? around?.how ?? (asked === "type" ? "type" : asked === "tap" ? "tap" : own);
   const [tiles] = useState(() => tilesFor(translate));
 
   return (
@@ -76,8 +79,6 @@ export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
       <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
         <Meaning text={translate.prompt} />
       </p>
-
-      {!around?.above && !locked && <HowToggle how={how} onChange={setHow} t={t.answerHow} className="mt-4" />}
 
       <div data-translate-how={how}>
         {how === "tap" ? (

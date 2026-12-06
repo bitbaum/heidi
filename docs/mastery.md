@@ -10,12 +10,16 @@ Each part runs from 0 to 1.
 
 | Part | Weight | Complete when |
 |---|---|---|
-| **words** | 0.3 | every word of the topic is **known** (asked at least 4 times, at most a fifth missed: `mastered.ts`) **and steady**: its review schedule has reached 21 days of stability (`STABLE_DAYS`, FSRS). Known counts half, steady the other half. |
+| **words** | 0.3 | every word of the topic is **known** (asked at least 4 times, at most a fifth missed: `mastered.ts`, **and** answered right at least once at Medium or harder) **and steady**: its review schedule has reached 21 days of stability (`STABLE_DAYS`, FSRS) **and** it was answered right at the hardest level its questions have, Hard for most words. Known counts half, steady the other half. |
 | **sentences** | 0.3 | every sentence the topic's questions are about is **understood** (asked at least twice, at most a third missed) **and has come back and held** (three times). Half each. |
 | **clean** | 0.2 | the last **3** sittings (`CLEAN_SESSIONS`), on **different days**, had **no mistake**. A sitting is a day with at least 5 first answers in the topic (`SESSION_MIN`). |
 | **levels** | 0.2 | the **hardest level** of every kind of question the topic has (`docs/difficulty.md`) has been answered right. For most topics that means typed sentences and typed verb forms, at Hard. |
 
 The percentage is the weighted mean of the parts the topic has (a grammar topic with no vocabulary leaves the words part out), rounded down. **100 needs all of them complete.** Anything short of that is at most 99.
+
+## Easy counts towards Easy
+
+G, 2026-12-06. A right answer counts at the level it was asked at (`evidence.ts` keeps the hardest level answered right per kind, per topic and per word). A word recognised among four options any number of times is recognised, not known: «known» needs a right answer at Medium (tiles, close forms), «steady» the word's hardest level (typed, for most words), and the levels part needs the hardest level of every kind. So 100 % needs Hard.
 
 ## Not one lucky run
 

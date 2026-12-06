@@ -2,7 +2,8 @@ import { COURSE, VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { inCourse, packItems } from "./generate.ts";
 import type { PracticeItem } from "./types.ts";
-import { standardBank } from "../questions/bank.ts";
+import { meetingStandard, standardBank } from "../questions/bank.ts";
+import { sayItems } from "./kinds/question.ts";
 
 /**
  * The questions the pack can ask, frozen at module load — and the ONLY thing
@@ -48,3 +49,12 @@ export const PACK_ITEMS: readonly PracticeItem[] = inCourse(COURSE, packItems(VA
  * run, a reading, a game — draws from this.
  */
 export const ASKED_ITEMS: readonly PracticeItem[] = standardBank(PACK_ITEMS);
+
+/**
+ * The productive choices («Which is the Zurich German word for "Tüte"?»),
+ * outside the bank: a sitting seats one only when a word's rung asks for it
+ * (`ladder.ts`). Held to the same standard as every asked question.
+ */
+export const SAY_ITEMS: readonly PracticeItem[] = meetingStandard(
+  inCourse(COURSE, sayItems(VARIETY, SITUATIONS.flatMap((d) => d.situations.flatMap((scene) => scene.phrases)))),
+);

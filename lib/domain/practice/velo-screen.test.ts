@@ -9,7 +9,6 @@ import { glossLocales, loadGlosses } from "../../variety/packs/glosses/index.ts"
 import { ACTIVE_COURSE } from "../../course/registry.ts";
 import { ZURICH_GERMAN as PACK } from "../../variety/packs/gsw-zh.ts";
 import { getDictionary } from "../../i18n/index.ts";
-import { modeMatters } from "./habit.ts";
 
 /**
  * G's screenshot, 2026-12-05: vocab drill 6/8, «Velo». Route `/en`, profile
@@ -76,7 +75,7 @@ test("no French kin line and no side language on a drill screen; the writing hin
   }
   const session = readFileSync(fileURLToPath(new URL("../../../app/[locale]/_components/practice/practice-session.tsx", import.meta.url)), "utf8");
   assert.doesNotMatch(session, /\{t\.typeHint\}/, "the hint belongs in settings, not on every question");
-  assert.match(session, /modeMatters\(item\)/);
-  // The word-meaning question is one where the way of answering changes the task, so it keeps its switch.
-  assert.equal(modeMatters({ id: "meaning:velo", kind: "meaning" }), true);
+  // No switch on the question at all since 2026-12-06: Heidi picks the way (`ladder.ts`).
+  assert.doesNotMatch(session, /HabitSwitch|modeMatters\(item\)/);
+  assert.match(session, /wayFor\(item, readStatsView\(\)\)/);
 });

@@ -67,6 +67,13 @@ export type Suggestion = {
 import type { NextMove } from "./moves.ts";
 
 /** One turn from Heidi. */
+/**
+ * One gentle fix in «Talk with Heidi» (`conversePrompt`): what the learner
+ * wrote, the right Zurich German, and what it means in the bridge language.
+ * `better` has passed the dialect gate; the page files it into the review.
+ */
+export type Correction = { said: string; better: string; means: string };
+
 export type Answer = {
   mode: Mode;
   /** The main body: the meaning, the sentence to send, or the answer. */
@@ -113,6 +120,8 @@ export type Answer = {
    * when no reply is likely, and on every old row.
    */
   replies?: string[];
+  /** «Talk with Heidi» only: up to two gentle fixes of what the learner wrote. Absent elsewhere and on old rows. */
+  corrections?: Correction[];
   /** Which model answered. An answer with no provenance is a rumour. */
   model: string;
   /**

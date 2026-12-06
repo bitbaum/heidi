@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { fieldOf } from "../practice/kinds/field.ts";
 import {
   BEATS_CHANCE_AT_MOST,
   balance,
@@ -348,7 +349,7 @@ describe("the samples, read as a learner", () => {
     }
   });
 
-  test("asked from German: never a rude word, never another group, never an answer that alone looks like the German", () => {
+  test("asked from German: never a rude word, never another field of meaning, never an answer that alone looks like the German", () => {
     const vocabulary = VARIETY.vocabulary ?? [];
     const entryOf = (word: string) => vocabulary.find((e) => e.target === word || (e.forms ?? []).some((f) => f.target === word));
     for (const item of PACK_ITEMS) {
@@ -358,7 +359,8 @@ describe("the samples, read as a learner", () => {
         if (i === item.answer) continue;
         const entry = entryOf(option);
         assert.ok(entry, `${item.id}: «${option}» is a course word`);
-        assert.equal(entry.group, answer.group, `${item.id}: «${option}»`);
+        // The same field of meaning (`semanticFields`, 2026-12-06), which is narrower than the group.
+        assert.equal(fieldOf(VARIETY, entry.target), fieldOf(VARIETY, answer.target), `${item.id}: «${option}»`);
         assert.notEqual(entry.register, "rude", `${item.id}: «${option}»`);
       }
     }
