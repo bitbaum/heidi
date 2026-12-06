@@ -90,7 +90,11 @@ test("the sitting is sent every word's other questions, the productive choices i
 });
 
 test("every productive choice offers Zurich words of the same field of meaning, never one found by its spelling alone", () => {
-  assert.ok(SAY_ITEMS.length >= 50, `${SAY_ITEMS.length} productive choices`);
+  // 40 since the fields were split into tight sub-fields (2026-12-06): from
+  // German the options are Zurich words, and a sub-field with fewer than four
+  // course words («Säckli», the only container) has no fair productive
+  // choice. Its word goes on to tiles and typing instead.
+  assert.ok(SAY_ITEMS.length >= 35, `${SAY_ITEMS.length} productive choices`);
   const formsOf = new Map((VARIETY.vocabulary ?? []).flatMap((v) => [[v.target, v.target] as const, ...(v.forms ?? []).map((f) => [f.target, v.target] as const)]));
   for (const item of SAY_ITEMS as PracticeItem[]) {
     if (item.kind !== "meaning") continue;
