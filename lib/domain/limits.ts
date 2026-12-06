@@ -472,5 +472,14 @@ export const stammtischEnter = limit({ limit: 20, windowMs: 10 * 60_000 });
  */
 export const stammtischSay = limit({ limit: 40, windowMs: 60_000 });
 
+/**
+ * Reading the language exchange: the partner list and an open conversation,
+ * which asks for new lines every four seconds (15 a minute a tab). Far above
+ * that, so somebody with a few tabs open never meets it, and far below a
+ * script walking the list: each read of the list runs the reach rules over
+ * its candidates (`exchange/store.ts`, `CANDIDATES_MAX`).
+ */
+export const exchangeRead = limit({ limit: 240, windowMs: 60_000 });
+
 /** Switching a filter, leaving, reporting, blocking, saying one is an adult. */
 export const stammtischWrite = limit({ limit: 60, windowMs: 10 * 60_000 });

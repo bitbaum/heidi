@@ -42,11 +42,16 @@ export default async function StammtischManage({ params }: { params: Promise<{ l
         const { operatorWords } = await import("@/lib/i18n/dictionaries/operator");
         const w = operatorWords(locale).stammtisch;
         const db = dbConfigured();
-        const [stored, weeks, reports] = await Promise.all([
+        const { recentModeration } = await import("@/lib/domain/exchange/moderation");
+        const [stored, weeks, reports, log] = await Promise.all([
           db ? store.readRules(run, ACTIVE_COURSE.id).catch(() => null) : null,
           db ? weekly(run, new Date().getTime()).catch(() => null) : null,
           db ? store.openReports(run).catch(() => []) : [],
+          // Empty where the exchange's tables are not there yet.
+          db ? recentModeration(run, 100).catch(() => []) : [],
         ]);
+        const sourceOf = (tableId: string) => (tableId === "exchange" ? "exchange" : tableId.startsWith("exchange:") ? "exchange-conversation" : "table");
+        const short = (id: string | null) => (id ? id.slice(0, 8) : "–");
         const rules = parseRulebook(stored);
         const fieldName = (path: string) => (w.fields as Record<string, readonly string[]>)[path]?.[0] ?? path;
         const counts = weeks?.current.counts;
@@ -114,8 +119,30 @@ export default async function StammtischManage({ params }: { params: Promise<{ l
             <Reports
               w={w.reports}
               hours={rules.safety.suspendHours}
-              reports={reports.map((r) => ({ id: r.id, name: r.reportedName, reason: r.reason, excerpt: r.excerpt.map((e) => ({ body: e.body, flag: e.flag })) }))}
+              reports={reports.map((r) => ({ id: r.id, name: r.reportedName, reason: r.reason, source: sourceOf(r.tableId), excerpt: r.excerpt.map((e) => ({ body: e.body, flag: e.flag })) }))}
             />
+
+            {/* The exchange's moderation log, read only: when, what (a code), who to whom (the start of an account id), a code. Never text. */}
+            <section aria-labelledby="st-moderation" data-exchange-moderation>
+              <h2 id="st-moderation" className="mb-1 font-heading text-2xl font-semibold text-fg-primary">{w.moderation.title}</h2>
+              <p className="mb-0 max-w-measure text-sm text-fg-secondary">{w.moderation.lead}</p>
+              {log.length === 0 ? (
+                <p className="mb-0 mt-2 text-fg-secondary">{w.moderation.none}</p>
+              ) : (
+                <ul className="m-0 mt-4 flex max-w-measure list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                  {log.map((row) => (
+                    <li key={row.id} className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 py-2 text-sm">
+                      <time dateTime={new Date(row.at).toISOString()} className="text-fg-muted">{new Date(row.at).toISOString().slice(0, 16).replace("T", " ")}</time>
+                      <span className="font-medium text-fg-primary">{row.action}</span>
+                      <span className="min-w-0 font-mono text-fg-secondary wrap-anywhere">
+                        {short(row.actorId)} → {short(row.targetId)}
+                      </span>
+                      {row.detail && <span className="min-w-0 text-fg-secondary wrap-anywhere">{row.detail}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
         );
       }}

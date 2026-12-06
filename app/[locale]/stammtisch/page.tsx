@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
@@ -43,7 +44,7 @@ export default async function StammtischPage({ params }: { params: Promise<{ loc
         {!dbConfigured() ? (
           <p className="text-base text-fg-secondary">{t.unavailable}</p>
         ) : signedIn ? (
-          <Lobby t={t} locale={locale} outlines={kit.outlines} titles={kit.titles} interestNames={dict.profile.interests.options} />
+          <Lobby t={t} locale={locale} outlines={kit.outlines} titles={kit.titles} interestNames={dict.profile.interests.options} exchange={exchangeEnabled()} />
         ) : (
           <SignInGate dict={dict} back={href(locale, "stammtisch")} />
         )}
