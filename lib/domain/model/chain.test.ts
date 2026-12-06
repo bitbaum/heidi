@@ -67,7 +67,7 @@ test("a preferred model is tried first, and an unknown one changes nothing", asy
   assert.deepEqual(preferred(chain, ""), chain);
 });
 
-test("the paid fallback sits before the weak routed model, is never pickable and never preferred", async () => {
+test("the paid fallback sits behind the named free models, is never pickable and never preferred", async () => {
   const { chainFor, pickable, preferred } = await import("./chain.ts");
   const env = {
     GROQ_API_KEY: "g",
@@ -81,8 +81,10 @@ test("the paid fallback sits before the weak routed model, is never pickable and
   const paid = models.indexOf("vendor/paid-model");
   assert.ok(paid > 0, "the fallback is in the chain");
   assert.equal(chain[paid].provider.id, "openrouter-paid");
-  assert.equal(models.at(-1), "openrouter/free");
-  assert.equal(paid, models.length - 2);
+  // The weak routed model (`openrouter/free`) used to stand behind it. No auto-router is in any chain now
+  // (`withoutBanned`, `never.test.ts`), so the capped paid fallback is the last link.
+  assert.equal(models.includes("openrouter/free"), false);
+  assert.equal(paid, models.length - 1);
   assert.ok(!pickable(env).includes("vendor/paid-model"));
   assert.equal(preferred(chain, "vendor/paid-model")[0].model, models[0]);
   // Off without the opt-in: the chain is the free one.

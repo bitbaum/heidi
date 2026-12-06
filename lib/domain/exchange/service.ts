@@ -7,6 +7,7 @@ import { flagsOf, kindsOf, scanContact, type ContactKind } from "./contact.ts";
 import { avatarOf, cleanCity, parseLearned, parseSpoken, type Avatar, type Learned, type Spoken } from "./languages.ts";
 import { impersonates } from "./handle.ts";
 import { partnersFor, type Partner } from "./match.ts";
+import { harmDetail } from "./harm.ts";
 import { logModeration } from "./moderation.ts";
 import * as store from "./store.ts";
 import type { Rewriter } from "./tone.ts";
@@ -241,8 +242,9 @@ export async function send(run: Run, actorId: string, id: unknown, raw: unknown,
     return { ok: false, error: "contact", kinds };
   }
   if (kinds.length > 0) await logModeration(run, { action: "contact_flagged", actorId, targetId: s.otherId, detail: flagsOf(kinds) }, now);
-  // A code, never the line: neither the one that was written nor the one that is sent.
-  if (nicer) await logModeration(run, { action: "tone_rewritten", actorId, targetId: s.otherId }, now);
+  // A code, never the line: neither the one that was written nor the one that is sent. When what was softened
+  // was a threat or told the reader to hurt themselves, the detail says which (`harm.ts`): a code too.
+  if (nicer) await logModeration(run, { action: "tone_rewritten", actorId, targetId: s.otherId, detail: harmDetail(written) }, now);
   await store.purgeIdle(run, now - EXCHANGE_MESSAGE_RETENTION_MS);
   const seq = await store.append(run, s.c.id, actorId, text, [...kinds, ...(nicer ? [TONE_FLAG] : [])].join(","), now);
   return seq === null ? { ok: false, error: "gone" } : { ok: true, seq, flags: kinds, nicer };

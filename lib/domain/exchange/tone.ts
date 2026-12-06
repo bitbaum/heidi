@@ -5,13 +5,16 @@ import { gatedRendering, type Complete } from "../stammtisch/mediate.ts";
 import { readMessage } from "../stammtisch/reading.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
 import { add, take } from "../usage-meter.ts";
+import { harmCodes } from "./harm.ts";
 
 /**
  * NASTY TO NICE, at send time: a private message that looks rude is rewritten
  * into a kind, playful one before the other person sees it, and both read the
  * friendly line with a small tag («Heidi made it a bit nicer»). Nobody can
  * read the original afterwards, because it is kept nowhere: not on the
- * message, not in a log. The moderation log gets the code `tone_rewritten`.
+ * message, not in a log. The moderation log gets the code `tone_rewritten`,
+ * and with it `threat` or `self-harm` when that is what was softened
+ * (`harm.ts`): a code as well, never a word of the line.
  *
  * THE ONE PLACE a model reads a private message without a tap. Everything
  * else stays as it was: reading never calls a model, and the writing buttons
@@ -71,8 +74,9 @@ const RUDE = new RegExp(
   "iu",
 );
 
+/** Rude words, or a threat or self-harm line (`harm.ts`): those are asked about too, whatever words they use. */
 export function looksRude(text: string): boolean {
-  return RUDE.test(text.normalize("NFKC"));
+  return RUDE.test(text.normalize("NFKC")) || harmCodes(text).length > 0;
 }
 
 export function tonePrompt(pack: VarietyPack, text: string): string {
