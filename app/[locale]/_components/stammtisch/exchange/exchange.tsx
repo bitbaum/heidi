@@ -40,7 +40,8 @@ export function Exchange({ t, locale, dialect, tutors }: { t: Words; locale: Loc
   const load = useCallback(async () => {
     try {
       const response = await fetch("/api/stammtisch/exchange", { cache: "no-store" });
-      const parsed = (await response.json().catch(() => null)) as (Home & { error?: string }) | null;
+      // `error` here is a dictionary code (see errorOf), never a sentence to show.
+      const parsed = (await response.json().catch(() => null)) as (Home & Partial<Record<"error", string>>) | null;
       if (response.ok && parsed) {
         setHome(parsed);
         setError(null);
