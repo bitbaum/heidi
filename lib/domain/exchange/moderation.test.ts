@@ -5,7 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { COURSE_LANG } from "./languages.ts";
 import { logModeration, moderationOf, MODERATION_RETENTION_DAYS, MODERATION_RETENTION_MS } from "./moderation.ts";
-import { optIn, remove, report, send, setVisible, start } from "./service.ts";
+import { optIn, remove, removeForGood, report, send, setVisible, start } from "./service.ts";
 
 /** The moderation log: what is written, never a message's text, and gone after the retention period. */
 describe("the moderation log", () => {
@@ -68,5 +68,68 @@ describe("the moderation log", () => {
     await logModeration(run, { action: "block", actorId: "new-1", targetId: "new-2" }, NOW);
     assert.equal((await moderationOf(run, "old-2")).length, 0);
     assert.equal((await moderationOf(run, "new-2")).length, 1);
+  });
+  describe("the exchange's reports are kept two years too, and purged by the same write", () => {
+    const OLD = NOW - MODERATION_RETENTION_MS - 86_400_000;
+    const reports = async (reportedId: string) => run(`SELECT id, resolved_at, excerpt FROM stammtisch_reports WHERE reported_id = $1`, [reportedId]);
+    const decide = (reportedId: string, at: number) =>
+      run(`UPDATE stammtisch_reports SET resolved_at = $2, resolution = 'dismissed' WHERE reported_id = $1`, [reportedId, new Date(at).toISOString()]);
+    /** Any later write of the log: here somebody else blocks somebody else. */
+    async function laterWrite() {
+      const x = await person(false);
+      const y = await person(true);
+      await report(run, x.actorId, { profile: y.publicId, block: true }, NOW);
+    }
+
+    test("an old report that was decided is gone, with its excerpt", async () => {
+      const bad = await person(false);
+      const by = await person(true);
+      await report(run, by.actorId, { profile: bad.publicId, reason: "insult" }, OLD);
+      await decide(bad.actorId, OLD + 1000);
+      assert.equal((await reports(bad.actorId)).length, 1);
+      await laterWrite();
+      assert.deepEqual(await reports(bad.actorId), []);
+    });
+
+    test("an old report nobody has decided is an open case, and stays", async () => {
+      const bad = await person(false);
+      const by = await person(true);
+      await report(run, by.actorId, { profile: bad.publicId, reason: "insult" }, OLD);
+      await laterWrite();
+      const left = await reports(bad.actorId);
+      assert.equal(left.length, 1);
+      assert.equal(left[0]!.resolved_at, null);
+    });
+
+    test("an old report about somebody removed for good stays: it is the record of why", async () => {
+      const bad = await person(false);
+      const by = await person(true);
+      await report(run, by.actorId, { profile: bad.publicId, reason: "insult" }, OLD);
+      const [open] = await reports(bad.actorId);
+      assert.equal(await removeForGood(run, String(open!.id), "owner", OLD + 1000), true);
+      await laterWrite();
+      const left = await reports(bad.actorId);
+      assert.equal(left.length, 1);
+      assert.notEqual(left[0]!.resolved_at, null);
+      assert.equal((await run(`SELECT 1 FROM exchange_bans WHERE actor_id = $1`, [bad.actorId])).length, 1);
+    });
+
+    test("a young report stays, decided or not", async () => {
+      const bad = await person(false);
+      const by = await person(true);
+      await report(run, by.actorId, { profile: bad.publicId, reason: "insult" }, NOW - MODERATION_RETENTION_MS + 86_400_000);
+      await decide(bad.actorId, NOW - 1000);
+      await laterWrite();
+      assert.equal((await reports(bad.actorId)).length, 1);
+    });
+
+    test("a Stammtisch table's report is not the exchange's to delete", async () => {
+      await run(
+        `INSERT INTO stammtisch_reports (table_id, reporter_id, reported_id, reported_name, reason, excerpt, created_at, resolved_at, resolution) VALUES ('t-old', 'r-x', 't-bad', 'T', 'insult', '[]'::jsonb, $1, $1, 'dismissed')`,
+        [new Date(OLD).toISOString()],
+      );
+      await laterWrite();
+      assert.equal((await reports("t-bad")).length, 1);
+    });
   });
 });
