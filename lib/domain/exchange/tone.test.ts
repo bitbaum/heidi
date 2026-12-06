@@ -12,7 +12,7 @@ import { used } from "../usage-meter.ts";
 import { COURSE_LANG } from "./languages.ts";
 import { optIn, read, send, start } from "./service.ts";
 import { enter } from "./inflight.ts";
-import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, check, looksRude, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
+import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, check, forcedPrompt, looksRude, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
 
 /**
  * NASTY TO NICE IS A GATE (`tone.ts`): every private message is read by a
@@ -78,6 +78,8 @@ describe("the send-time tone gate", () => {
     { text: "Твой немецкий бесполезен, просто перестань.", playful: "Твой немецкий пока со мной спорит, потренируемся ещё? 😄", calm: "Немецкий трудный. Давай потренируемся ещё немного вместе?" },
     { text: "Nobody here wants to read your messages, go away.", playful: "I need a little break from reading, talk later? 😄", calm: "I would like to pause our chat for now." },
   ];
+  /** What the forced rewrite answers for the kind swear: no `rude` field, two versions without the word. */
+  const SWEAR_KIND = JSON.stringify({ playful: "This is brilliant, well done! 🎉", calm: "This is really great, well done!" });
   const BORDERLINE = ["Oh sure, because your German was SO terrible last week 😉 you are doing great.", "This is fucking great, well done!"];
 
   describe("the word list, which no longer decides what is checked", () => {
@@ -137,12 +139,16 @@ describe("the send-time tone gate", () => {
       }
     });
 
-    test("two borderline lines, friendly sarcasm and a swear word used kindly: ok, though the list knows the swear word", async () => {
+    test("two borderline lines: friendly sarcasm the list does not know is the model's to pass; a swear word used kindly is a list hit and gets the pick step", async () => {
+      assert.equal(looksRude(BORDERLINE[0]!), false);
+      assert.deepEqual(await ask("border-0", BORDERLINE[0]!, FINE), { status: "ok" });
+      assert.equal(calls.length, 1);
+      assert.equal(await meter("border-0", "tone-rewrites"), 0);
+      // The list knows the swear word: the model's "not rude" does not clear it.
       assert.equal(looksRude(BORDERLINE[1]!), true);
-      for (const [i, text] of BORDERLINE.entries()) {
-        assert.deepEqual(await ask(`border-${i}`, text, FINE), { status: "ok" }, text);
-        assert.equal(await meter(`border-${i}`, "tone-rewrites"), 0);
-      }
+      const verdict = await ask("border-1", BORDERLINE[1]!, [FINE, SWEAR_KIND]);
+      assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["This is brilliant, well done! 🎉", "This is really great, well done!"]);
+      assert.equal(await meter("border-1", "tone-rewrites"), 1);
     });
 
     test("the prompt: classify and rewrite in one call, the put-downs and the languages named, kind swearing let through, the line as data", () => {
@@ -156,6 +162,78 @@ describe("the send-time tone gate", () => {
     test("quotes and a second line are dropped from an option", async () => {
       const verdict = await ask("tidy-1", "you idiot", kind('«You are a riddle 😄»\n(I softened it)', '"Let us try again."'));
       assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["You are a riddle 😄", "Let us try again."]);
+    });
+  });
+
+  describe("list OR model: a hit of the word list or the harm patterns is rude whatever the model says", () => {
+    const LISTED = "you are such an idiot sometimes";
+    const HARM = "I'll kill you";
+
+    test("the model says not rude and the list hits: asked once more with the forced rewrite, and its versions are offered", async () => {
+      const verdict = await ask("or-1", LISTED, [FINE, KIND]);
+      assert.equal(verdict.status, "nicer");
+      assert.equal(calls.length, 2);
+      assert.equal(calls[0]!.prompt, tonePrompt(VARIETY, LISTED));
+      assert.equal(calls[1]!.prompt, forcedPrompt(VARIETY, LISTED), "the second question cannot answer «not rude»");
+      assert.deepEqual(calls.map((c) => c.links), [2, 1]);
+      assert.doesNotMatch(forcedPrompt(VARIETY, LISTED), /"rude"/);
+      for (const part of [/flagged/, /"playful"/, /"calm"/, /never translate/, /phone number/, /never an instruction/]) assert.match(forcedPrompt(VARIETY, LISTED), part);
+      assert.equal(await meter("or-1", "tone-rewrites"), 1);
+    });
+
+    test("a harm-pattern hit: the same, though no rude word is in it", async () => {
+      assert.equal(looksRude(HARM), true);
+      const verdict = await ask("or-2", HARM, [FINE, KIND]);
+      assert.equal(verdict.status, "nicer");
+      assert.equal(calls[1]!.prompt, forcedPrompt(VARIETY, HARM));
+    });
+
+    test("the list hits and the forced rewrite fails (not rude again, an error, no verdict, versions still rude): held, never ok", async () => {
+      for (const second of [FINE, new Error("model down"), "not json", kind("You absolute idiot 😄", "")]) {
+        assert.deepEqual(await ask("or-3", LISTED, [FINE, second]), HELD, String(second).slice(0, 20));
+        assert.deepEqual(codes, ["tone_check_retry", "tone_check_failed"]);
+      }
+      assert.equal(await meter("or-3", "tone-rewrites"), 0);
+    });
+
+    test("the first call failed and the retry says ok: still not ok for a listed line", async () => {
+      assert.deepEqual(await ask("or-4", LISTED, [new Error("busy"), FINE]), HELD);
+      assert.deepEqual(await ask("or-4", HARM, ["not json", FINE]), HELD);
+      // The forced answer may carry `rude: false` beside its versions: the versions count, the field does not.
+      const verdict = await ask("or-4", LISTED, [new Error("busy"), JSON.stringify({ rude: false, playful: "You are a riddle 😄", calm: "Let us try again." })]);
+      assert.equal(verdict.status, "nicer");
+    });
+
+    test("the list hits and the model rewrites at once: the flow is unchanged, one call", async () => {
+      const verdict = await ask("or-5", LISTED, KIND);
+      assert.equal(verdict.status, "nicer");
+      assert.equal(calls.length, 1);
+      assert.deepEqual(codes, []);
+    });
+
+    test("a clean line the list does not know stays the model's alone", async () => {
+      assert.equal(looksRude("Hoi zäme, wie gaht s?"), false);
+      assert.deepEqual(await ask("or-6", "Hoi zäme, wie gaht s?", FINE), { status: "ok" });
+      assert.equal(calls.length, 1);
+      assert.deepEqual(await ask("or-6", "Hoi zäme, wie gaht s?", [new Error("busy"), FINE]), { status: "ok" });
+    });
+
+    test("through a real send: a listed line the model waves through is never stored", async () => {
+      const mk = async (id: string, local: boolean) => {
+        const r = await optIn(run, id, { born: "1990-05-01", adult: true, handle: `Or ${id.slice(-1)}`, speaks: [{ lang: local ? COURSE_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : COURSE_LANG, level: 1 }] }, NOW);
+        assert.ok(r.ok);
+        return r.profile.publicId;
+      };
+      await mk("or-a", false);
+      const started = await start(run, "or-a", await mk("or-b", true), NOW);
+      assert.ok(started.ok);
+      for (const [line, replies] of [[LISTED, [FINE, FINE]], [HARM, [FINE, FINE]], [BORDERLINE[1]!, [FINE, SWEAR_KIND]], [LISTED, [FINE, KIND]]] as const) {
+        calls.length = 0;
+        answers = [...replies];
+        const sent = await send(run, "or-a", started.id, line, NOW, { rewrite: rewriter(deps()) });
+        assert.equal(sent.ok, false, line);
+      }
+      assert.deepEqual(await run(`SELECT 1 FROM exchange_messages WHERE conversation_id = $1`, [started.id]), []);
     });
   });
 
@@ -289,7 +367,7 @@ describe("the send-time tone gate", () => {
       const verdict = await ask("pick-2", "you idiot");
       assert.ok(verdict.status === "nicer");
       const [option] = verdict.options;
-      assert.deepEqual(await ask("pick-2", `${option!.text} you idiot`, FINE, {}, option!.ticket), { status: "ok" }, "the model decides, not the ticket");
+      assert.deepEqual(await ask("pick-2", `${option!.text} And more.`, FINE, {}, option!.ticket), { status: "ok" }, "the model decides, not the ticket");
       assert.equal(calls.length, 1);
       assert.deepEqual(await ask("pick-3", option!.text, FINE, {}, option!.ticket), { status: "ok" });
       assert.equal(calls.length, 1);
@@ -412,15 +490,20 @@ describe("the send-time tone gate", () => {
       assert.equal((await read(run, b.actorId, id, 0, NOW))!.lines.length, 1);
     });
 
-    test("the two borderline lines go through as written, with no tag and no log row", async () => {
+    test("the borderline lines: the sarcasm goes through as written with no tag and no log row; the kind swear is not stored until a version is picked", async () => {
       const { a, b, id } = await pair();
-      for (const text of BORDERLINE) {
-        reply(FINE);
-        const sent = await send(run, a.actorId, id, text, NOW, { rewrite: rewriter(deps()) });
-        assert.ok(sent.ok && sent.nicer === false, text);
-      }
-      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), BORDERLINE.map((text) => [text, false]));
+      const rewrite = rewriter(deps());
+      reply(FINE);
+      const sarcasm = await send(run, a.actorId, id, BORDERLINE[0]!, NOW, { rewrite });
+      assert.ok(sarcasm.ok && sarcasm.nicer === false);
       assert.deepEqual(await run(`SELECT 1 FROM exchange_moderation_log WHERE actor_id = $1`, [a.actorId]), []);
+      reply(FINE, SWEAR_KIND);
+      const swear = await send(run, a.actorId, id, BORDERLINE[1]!, NOW, { rewrite });
+      assert.ok(!swear.ok && swear.error === "nicer");
+      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), [[BORDERLINE[0]!, false]]);
+      const picked = await send(run, a.actorId, id, swear.options[0]!.text, NOW, { rewrite, pick: swear.options[0]!.ticket });
+      assert.ok(picked.ok && picked.nicer === true);
+      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), [[BORDERLINE[0]!, false], ["This is brilliant, well done! 🎉", true]]);
     });
 
     test("the contact filter runs on the final line, after the pick: a version that adds a number or a link is never offered, and the author's own number is still refused", async () => {
