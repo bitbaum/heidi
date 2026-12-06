@@ -884,7 +884,7 @@ export const gsw: Dictionary = {
     flowsLead: "Jedi Ziile nennt de Speicherort, damit du s sälber chasch nachepüefe.",
     detail: {
       playTogether: "Gsehnd ali i de gliiche Herusforderig oder Rundi, susch niemert. Kei Konto, kei Adrässe. E Herusforderig wird nach 30 Täg glöscht, e Live-Rundi 2 Stund nach em letschte Zug.",
-      stammtisch: "Läsed d Lüüt a dim Tisch und underwägs s Modäll, wo filteret und is Züridütsch hilft. En Tisch wird mit allne Nachrichte glöscht, wänn er still worde isch. Länger bliibed: dass du bestätiget häsch, erwachse z sii, dini Zähler (Tisch, Sätz, gfiltereti Nachrichte, e Sperri), wen du blockiert häsch, und bi ere Mäldig di letschte Sätz vo de gmäldete Person, bis si entschide isch. Für d Statistik zelled mir 90 Täg lang Ereigniss ohni Text. Nur wänn du im Profil d Vorschläg iischaltisch: din gwählte Name, dini Intresse und dis Niveau, zeigt andere, wo s au iigschalte händ; Uusschalte löscht s.",
+      stammtisch: "Läsed d Lüüt a dim Tisch und underwägs s Modäll, wo filteret und is Züridütsch hilft. En Tisch wird mit allne Nachrichte glöscht, wänn er still worde isch. Länger bliibed: dass du bestätiget häsch, erwachse z sii, dini Zähler (Tisch, Sätz, gfiltereti Nachrichte, e Sperri), wen du blockiert häsch, und bi ere Mäldig di letschte Sätz vo de gmäldete Person bis zu 2 Jahr. Für d Statistik zelled mir 90 Täg lang Ereigniss ohni Text. Nur wänn du im Profil d Vorschläg iischaltisch: din gwählte Name, dini Intresse und dis Niveau, zeigt andere, wo s au iigschalte händ; Uusschalte löscht s. Sprachuustusch- und Tutorprofil, Buechige und d Schriibhilf stönd im Abschnitt wiiter une.",
       usageTotals: "D Heidi zellt, wie oft e Situation aagfange und fertig gmacht wird und wie oft e Frag richtig oder falsch beantwortet wird, damit d Üebige besser werded. Gspeicheret wird en Tag, was zellt worde isch und e Zahl. Kei Konto, kei Kännig, kei Adrässe: Zwei Persone laat sich drin nöd underscheide. Gliich, wie vil Bsüech vo eim Schritt zum nächschte chömed (Startsiite uufgmacht, Chat uusprobiert, Antwort übercho, Pilot aagfroget), als blossi Zahle.",
       orgRequests: "Wer uf ere Siite für Organisatione en Pilot aafraget, schickt Name, Organisation, E-Mail-Adrässe und, wänn gwünscht, Rolle, ungfähri Aazahl Lüüt und e Nachricht. Das wird uf eusem Server gspeicheret und eus per E-Mail gschickt, susch niemertem.",
       lineReviews: "Wer Züridütsch redt, cha d Sätz vo de Situatione gägeläse. Gspeicheret wird pro Satz d Antwort (stimmt, stimmt nöd, nöd sicher), en eigene Vorschlag, wänn eine gschribe worde isch, vo wo de Dialäkt chunnt, wänn s aaggä isch, und e zuefälligi Kännig us em Browser. Kes Konto, kei Name, kei Adrässe. Isch öpper über en Iiladigslink cho, wird au sis Chürzel gspeicheret, demit mir wüssed, us welere Iiladig en Antwort chunnt.",
@@ -2967,7 +2967,6 @@ export const gsw: Dictionary = {
       cancel: "Abbräche",
       reported: "Merci. S Team lueget s aa.",
       tutorsLink: "Unbezahlti Tutorinne und Tutore",
-      privacyPending: "[Platzhalter: De Dateschutzhiiwiis zum Sprachuustusch schriibt eusi Rächtsberatig, er chunt dänn da here. D KI-Schriibhilf cha d Underhaltig verarbeite: nur mit Gratis-Modäll und, wo s gaht, bi Aabüüter, wo nüt speichered. Nachrichte, wo unhöflich würked, cha es Gratis-KI-Modäll vor em Zuestelle fründlicher umschriibe; s Original wird nöd ufbhalte.]",
       errors: {
         dob: "Gib dis Geburtsdatum ii.",
         minor: "De Sprachuustusch isch nur für Lüüt ab 18.",
@@ -3022,7 +3021,7 @@ export const gsw: Dictionary = {
       becomeTitle: "Tutorin oder Tutor wärde",
       becomeLead: "Unbezahlt. Du bruuchsch es Uustusch-Profil und e bestätigti E-Mail-Adrässe.",
       adult: "Ich bi 18 oder elter.",
-      conduct: "Ich akzeptiere de Verhaltenskodex: Ich hilf gratis, ich bliib mit de Gspröch i de App, ich bhandle ali mit Respekt, und ich fröög nie nach Gäld oder Kontaktdate.",
+      conduct: "Ich akzeptiere de Verhaltenskodex: Ich hilf gratis, ich triff mich i de App oder persönlich nur amene öffentliche Ort, ich bhandle ali mit Respekt, und ich fröög nie nach Gäld oder Kontaktdate.",
       about: "Über dich (freiwillig)",
       become: "Tutorin oder Tutor wärde",
       stop: "Kei Tutoring meh",
@@ -3128,7 +3127,7 @@ export const gsw: Dictionary = {
       "D Hilf vo de Heidi und de Filter chasch jederziit abschalte. Ungfilteret lisisch nur, wer das au so gwählt hät.",
       "En stille Tisch wird glöscht, mit allem, wo gseit worde isch.",
     ],
-    stored: "Gspeicheret wird, was am Tisch gseit wird, bis de Tisch glöscht isch. E Mäldig bhaltet di letschte Sätz vo de gmäldete Person, bis si entschide isch.",
+    stored: "Gspeicheret wird, was am Tisch gseit wird, bis de Tisch glöscht isch. E Mäldig bhaltet di letschte Sätz vo de gmäldete Person bis zu 2 Jahr.",
     privacyLink: "Dateschutz",
     topicIs: "Thema: {topic}",
     alone: "Du bisch als Erschts da. Grad chunt öpper, oder d Heidi sitzt zu dir.",
@@ -3343,7 +3342,7 @@ export const gsw: Dictionary = {
     varietyLabel: "I welere Sprach üebsch du?",
     varietyBridge: "Schwiizer Hochdütsch",
     varietyMeasuresOnly: "D Heidi mässt d Ufnahm uf dim Grät. De Satz tippsch du sälber — kes System schribt Züridütsch zuverlässig uf.",
-    varietyTranscribes: "D Heidi schribt mit und cha über dini Wörter rede. Drum gaat d Ufnahm eimal a en Dienscht, und wird det nöd gspeicheret.",
+    varietyTranscribes: "D Heidi schribt mit und cha über dini Wörter rede. Drum gaat d Ufnahm eimal a en Dienscht.",
 
     recordedFor: "Ufnahm",
 
@@ -3411,7 +3410,7 @@ export const gsw: Dictionary = {
     progressMinutes: "Min.",
     progressNote: "Zellt, nöd bewertet. Die Zahl gaat nie abe — zwei Wuche Pause choschtet nüt.",
     privacy: "De Ton verlaat dis Grät nie. Gspeicheret wird nu was gmässe worde isch und din eigen Text — i dem Browser, nöd bii öis.",
-    privacyTranscribed: "I dere Sprach gaat d Ufnahm eimal a en Dienscht, wo si i Text verwandlet, und wird det nöd gspeicheret. Bi öis bliibed nur d Mässwert und de Text — i dem Browser.",
+    privacyTranscribed: "I dere Sprach gaat d Ufnahm eimal a en Dienscht, wo si i Text verwandlet. Bi öis bliibed nur d Mässwert und de Text — i dem Browser.",
     checkLimit: "Das sind vill Prüefige i churzer Ziit gsi. Wart es paar Minute, dänn gaht s wider. Dini Mässig obe bliibt.",
     checkFailed: "D Heidi hät din Satz grad nöd chöne prüefe. Das liit a eus, nöd a dim Satz. Probier s grad nomal; d Mässig obe gilt trotzdem.",
   },

@@ -784,7 +784,7 @@ export const it: Dictionary = {
     flowsLead: "Ogni riga indica il luogo di memorizzazione, così puoi verificarlo da te.",
     detail: {
       playTogether: "Visibile a tutti nella stessa sfida o partita, e a nessun altro. Nessun account, nessun indirizzo. Una sfida viene cancellata dopo 30 giorni, una partita dal vivo 2 ore dopo l’ultima mossa.",
-      stammtisch: "Lo leggono le persone al tuo tavolo e, lungo il percorso, il modello che filtra e aiuta a passare allo zurighese. Un tavolo viene cancellato con tutti i messaggi quando è diventato silenzioso. Restano più a lungo: la tua conferma di essere adulto, i tuoi contatori (tavoli, frasi, messaggi filtrati, una sospensione), chi hai bloccato e, per una segnalazione, le ultime frasi della persona segnalata finché viene decisa. Per le statistiche contiamo per 90 giorni eventi senza testo. Solo se attivi i suggerimenti nel profilo: il nome scelto, i tuoi interessi e il tuo livello, mostrati ad altri che li hanno attivati; spegnerli li cancella.",
+      stammtisch: "Lo leggono le persone al tuo tavolo e, lungo il percorso, il modello che filtra e aiuta a passare allo zurighese. Un tavolo viene cancellato con tutti i messaggi quando è diventato silenzioso. Restano più a lungo: la tua conferma di essere adulto, i tuoi contatori (tavoli, frasi, messaggi filtrati, una sospensione), chi hai bloccato e, per una segnalazione, le ultime frasi della persona segnalata per un massimo di 2 anni. Per le statistiche contiamo per 90 giorni eventi senza testo. Solo se attivi i suggerimenti nel profilo: il nome scelto, i tuoi interessi e il tuo livello, mostrati ad altri che li hanno attivati; spegnerli li cancella. I profili di scambio linguistico e di tutor, le prenotazioni e l'aiuto alla scrittura sono nella sezione più sotto.",
       usageTotals: "Heidi conta quante volte una situazione viene iniziata e conclusa e quante volte una domanda riceve una risposta giusta o sbagliata, per migliorare gli esercizi. Vengono salvati un giorno, che cosa è stato contato e un numero. Nessun account, nessun identificativo, nessun indirizzo: due persone non vi si distinguono. Allo stesso modo, quante visite passano da un passo al successivo (pagina iniziale aperta, chat provata, risposta ricevuta, pilota richiesto), come semplici numeri.",
       orgRequests: "Chi chiede un progetto pilota su una pagina per le organizzazioni invia un nome, l'organizzazione, un indirizzo e-mail e, se vuole, il ruolo, un numero indicativo di persone e un messaggio. Viene salvato sul nostro server e ci viene inviato per e-mail, a nessun altro.",
       lineReviews: "Chi parla lo zurighese può rileggere le frasi delle situazioni. Per ogni frase viene salvata la risposta (giusto, non giusto, non sicuro), una formulazione propria se è stata scritta, la provenienza del dialetto se è stata indicata, e un identificativo casuale del browser. Nessun account, nessun nome, nessun indirizzo. Se qualcuno è arrivato tramite un link d'invito, viene salvato anche il suo codice breve, per sapere da quale invito proviene una risposta.",
@@ -2947,7 +2947,6 @@ export const it: Dictionary = {
       cancel: "Annulla",
       reported: "Grazie. Il team darà un’occhiata.",
       tutorsLink: "Tutor volontari",
-      privacyPending: "[Segnaposto: l’informativa sulla privacy dello scambio linguistico è in preparazione da parte della nostra consulenza legale e comparirà qui. L’aiuto alla scrittura con IA può elaborare la conversazione, solo con modelli gratuiti e, dove possibile, presso fornitori che non conservano nulla. I messaggi in uscita che sembrano scortesi possono essere riscritti in modo più gentile da un modello di IA gratuito prima della consegna; l’originale non viene conservato.]",
       errors: {
         dob: "Inserisci la tua data di nascita.",
         minor: "Lo scambio linguistico è solo per chi ha 18 anni o più.",
@@ -3002,7 +3001,7 @@ export const it: Dictionary = {
       becomeTitle: "Diventa tutor",
       becomeLead: "Gratuito. Ti servono un profilo di scambio e un indirizzo e-mail confermato.",
       adult: "Ho 18 anni o più.",
-      conduct: "Accetto il codice di condotta: aiuto gratis, tengo le conversazioni nell’app, tratto tutti con rispetto, e non chiedo mai soldi o dati di contatto.",
+      conduct: "Accetto il codice di condotta: aiuto gratis, incontro le persone nell’app o, di persona, solo in un luogo pubblico, tratto tutti con rispetto, e non chiedo mai soldi o dati di contatto.",
       about: "Su di te (facoltativo)",
       become: "Diventa tutor",
       stop: "Smetti di fare il tutor",
@@ -3108,7 +3107,7 @@ export const it: Dictionary = {
       "Puoi spegnere l'aiuto di Heidi e il filtro in ogni momento. Leggi senza filtro solo ciò che anche l'altra persona ha scelto di inviare così.",
       "Un tavolo silenzioso viene cancellato, con tutto ciò che è stato detto.",
     ],
-    stored: "Ciò che si dice a un tavolo resta salvato finché il tavolo viene cancellato. Una segnalazione conserva le ultime frasi della persona segnalata finché viene decisa.",
+    stored: "Ciò che si dice a un tavolo resta salvato finché il tavolo viene cancellato. Una segnalazione conserva le ultime frasi della persona segnalata per un massimo di 2 anni.",
     privacyLink: "Protezione dei dati",
     topicIs: "Argomento: {topic}",
     alone: "Qui non c'è ancora nessun altro. Tra poco arriva qualcuno, oppure Heidi si siede con te.",
@@ -3323,7 +3322,7 @@ export const it: Dictionary = {
     varietyLabel: "In quale lingua ti eserciti?",
     varietyBridge: "Tedesco standard svizzero",
     varietyMeasuresOnly: "Heidi misura la registrazione sul tuo dispositivo. La frase la scrivi tu — nessun sistema trascrive lo zurighese in modo affidabile.",
-    varietyTranscribes: "Heidi trascrive e può parlare delle tue parole. Per questo la registrazione va una volta a un servizio, che non la conserva.",
+    varietyTranscribes: "Heidi trascrive e può parlare delle tue parole. Per questo la registrazione va una volta a un servizio.",
 
     recordedFor: "registrazione",
 
@@ -3391,7 +3390,7 @@ export const it: Dictionary = {
     progressMinutes: "min",
     progressNote: "Contato, non valutato. Questo numero non cala mai — due settimane di pausa non costano nulla.",
     privacy: "L’audio non lascia mai il tuo dispositivo. Restano solo le misure e il tuo testo — in questo browser, non da noi.",
-    privacyTranscribed: "In questa lingua la registrazione va una volta a un servizio che la trasforma in testo, e lì non viene conservata. Da noi restano solo le misure e il testo — in questo browser.",
+    privacyTranscribed: "In questa lingua la registrazione va una volta a un servizio che la trasforma in testo. Da noi restano solo le misure e il testo — in questo browser.",
     checkLimit: "Sono state molte verifiche in poco tempo. Aspetta qualche minuto e funzionerà di nuovo. Le tue misure qui sopra restano.",
     checkFailed: "Heidi non è riuscita a controllare la tua frase in questo momento. Dipende da noi, non dalla tua frase. Riprova tra un attimo; le misure qui sopra restano valide.",
   },

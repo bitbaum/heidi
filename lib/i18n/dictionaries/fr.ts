@@ -784,7 +784,7 @@ export const fr: Dictionary = {
     flowsLead: "Chaque ligne nomme l'emplacement, pour que tu puisses le vérifier toi-même.",
     detail: {
       playTogether: "Visible par toutes les personnes du même défi ou de la même partie, et par personne d’autre. Pas de compte, pas d’adresse. Un défi est effacé après 30 jours, une partie en direct 2 heures après le dernier coup.",
-      stammtisch: "Lu par les personnes à ta table et, en chemin, par le modèle qui filtre et aide à passer au zurichois. Une table est supprimée avec tous ses messages une fois silencieuse. Conservés plus longtemps : ta confirmation d'être adulte, tes compteurs (tables, phrases, messages filtrés, une suspension), les personnes que tu as bloquées et, pour un signalement, les dernières phrases de la personne signalée jusqu'à ce qu'il soit traité. Pour les statistiques, nous comptons pendant 90 jours des événements sans texte. Seulement si tu actives les suggestions dans ton profil : le nom choisi, tes intérêts et ton niveau, montrés aux autres qui les ont activées aussi ; les désactiver les supprime.",
+      stammtisch: "Lu par les personnes à ta table et, en chemin, par le modèle qui filtre et aide à passer au zurichois. Une table est supprimée avec tous ses messages une fois silencieuse. Conservés plus longtemps : ta confirmation d'être adulte, tes compteurs (tables, phrases, messages filtrés, une suspension), les personnes que tu as bloquées et, pour un signalement, les dernières phrases de la personne signalée pendant 2 ans au plus. Pour les statistiques, nous comptons pendant 90 jours des événements sans texte. Seulement si tu actives les suggestions dans ton profil : le nom choisi, tes intérêts et ton niveau, montrés aux autres qui les ont activées aussi ; les désactiver les supprime. Les profils d'échange linguistique et de tuteur, les réservations et l'aide à l'écriture figurent dans la section plus bas.",
       usageTotals: "Heidi compte combien de fois une situation est commencée et terminée et combien de fois une question reçoit une bonne ou une mauvaise réponse, pour améliorer les exercices. Sont enregistrés un jour, ce qui a été compté et un nombre. Ni compte, ni identifiant, ni adresse : deux personnes ne s'y distinguent pas. De même, combien de visites passent d'une étape à la suivante (page d'accueil ouverte, chat essayé, réponse reçue, pilote demandé), en simples nombres.",
       orgRequests: "Qui demande un pilote sur une page pour les organisations envoie un nom, l'organisation, une adresse e-mail et, s'il le souhaite, son rôle, un nombre approximatif de personnes et un message. Ces données sont enregistrées sur notre serveur et nous sont envoyées par e-mail, à personne d'autre.",
       lineReviews: "Toute personne qui parle le zurichois peut relire les phrases des situations. Sont enregistrés par phrase : la réponse (juste, pas juste, pas sûr), une formulation personnelle si elle a été écrite, l'origine du dialecte si elle a été indiquée, et un identifiant aléatoire du navigateur. Pas de compte, pas de nom, pas d'adresse. Si quelqu'un est venu par un lien d'invitation, son code court est aussi enregistré, pour savoir de quelle invitation vient une réponse.",
@@ -2947,7 +2947,6 @@ export const fr: Dictionary = {
       cancel: "Annuler",
       reported: "Merci. L’équipe va regarder.",
       tutorsLink: "Tuteurs bénévoles",
-      privacyPending: "[Espace réservé : la notice de confidentialité de l’échange linguistique est en cours de rédaction par notre conseil juridique et apparaîtra ici. L’aide à l’écriture par IA peut traiter la conversation, uniquement avec des modèles gratuits et, lorsque c’est possible, chez des fournisseurs qui ne conservent rien. Les messages sortants qui semblent impolis peuvent être reformulés de façon plus aimable par un modèle d’IA gratuit avant d’être remis ; l’original n’est pas conservé.]",
       errors: {
         dob: "Indique ta date de naissance.",
         minor: "L’échange linguistique est réservé aux personnes de 18 ans et plus.",
@@ -3002,7 +3001,7 @@ export const fr: Dictionary = {
       becomeTitle: "Devenir tuteur",
       becomeLead: "Bénévole. Il te faut un profil d’échange et une adresse e-mail confirmée.",
       adult: "J’ai 18 ans ou plus.",
-      conduct: "J’accepte le code de conduite : j’aide gratuitement, je garde les conversations dans l’app, je traite chacun avec respect, et je ne demande jamais d’argent ni de coordonnées.",
+      conduct: "J’accepte le code de conduite : j’aide gratuitement, je rencontre les gens dans l’app ou, en personne, uniquement dans un lieu public, je traite chacun avec respect, et je ne demande jamais d’argent ni de coordonnées.",
       about: "À propos de toi (facultatif)",
       become: "Devenir tuteur",
       stop: "Arrêter le tutorat",
@@ -3108,7 +3107,7 @@ export const fr: Dictionary = {
       "Tu peux désactiver l'aide de Heidi et le filtre à tout moment. Tu ne lis sans filtre que ce que l'autre a aussi choisi d'envoyer ainsi.",
       "Une table silencieuse est supprimée, avec tout ce qui s'y est dit.",
     ],
-    stored: "Ce qui se dit à une table est conservé jusqu'à la suppression de la table. Un signalement garde les dernières phrases de la personne signalée jusqu'à ce qu'il soit traité.",
+    stored: "Ce qui se dit à une table est conservé jusqu'à la suppression de la table. Un signalement garde les dernières phrases de la personne signalée pendant 2 ans au plus.",
     privacyLink: "Protection des données",
     topicIs: "Sujet : {topic}",
     alone: "Tu es la première personne ici. Quelqu'un arrive bientôt, ou Heidi s'assied avec toi.",
@@ -3323,7 +3322,7 @@ export const fr: Dictionary = {
     varietyLabel: "Dans quelle langue t’exerces-tu ?",
     varietyBridge: "Allemand standard suisse",
     varietyMeasuresOnly: "Heidi mesure l’enregistrement sur ton appareil. La phrase, tu la tapes toi-même — aucun système ne transcrit fiablement le zurichois.",
-    varietyTranscribes: "Heidi transcrit et peut parler de tes mots. Pour cela l’enregistrement part une fois vers un service, qui ne le conserve pas.",
+    varietyTranscribes: "Heidi transcrit et peut parler de tes mots. Pour cela l’enregistrement part une fois vers un service.",
 
     recordedFor: "enregistrement",
 
@@ -3391,7 +3390,7 @@ export const fr: Dictionary = {
     progressMinutes: "min",
     progressNote: "Compté, pas noté. Ce nombre ne baisse jamais — quinze jours d'absence ne coûtent rien.",
     privacy: "Le son ne quitte jamais ton appareil. Seules les mesures et ton propre texte sont conservés — dans ce navigateur, pas chez nous.",
-    privacyTranscribed: "Dans cette langue, l’enregistrement part une fois vers un service qui le transforme en texte, et n’y est pas conservé. Chez nous il ne reste que les mesures et le texte — dans ce navigateur.",
+    privacyTranscribed: "Dans cette langue, l’enregistrement part une fois vers un service qui le transforme en texte. Chez nous il ne reste que les mesures et le texte — dans ce navigateur.",
     checkLimit: "Cela fait beaucoup de vérifications en peu de temps. Attends quelques minutes et cela fonctionnera de nouveau. Tes mesures ci-dessus restent.",
     checkFailed: "Heidi n’a pas pu vérifier ta phrase à l’instant. Cela vient de nous, pas de ta phrase. Réessaie dans un instant ; les mesures ci-dessus restent valables.",
   },

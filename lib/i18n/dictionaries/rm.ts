@@ -800,7 +800,7 @@ export const rm: Dictionary = {
     flowsLead: "Mintga lingia numna il lieu da memorisaziun, per che ti al possias controllar.",
     detail: {
       playTogether: "Visibel per tuts en la medema sfida u runda, e per nagin auter. Nagin conto, nagina adressa. Ina sfida vegn stizzada suenter 30 dis, ina runda live 2 uras suenter l'ultim pass.",
-      stammtisch: "Legì da las persunas a tia maisa e, sin via, dal model che filtrescha e gida a scriver tudestg da Turitg. Ina maisa vegn stizzada cun tut ils messadis, cur ch'ella è daventada quieta. Pli ditg restan: che ti has confermà d'esser creschì, tes dumbraders (maisas, frasas, messadis filtrads, ina bloccada), tgi che ti has bloccà e, tar in annunzia, las ultimas frasas da la persuna annunziada, fin ch'ella è decidida. Per la statistica dumbrain nus 90 dis eveniments senza text. Mo sche ti activeschas las propostas en il profil: il num tschernì, tes interess e tes nivel, mussads ad auters che las han era activà; deactivar las stizza.",
+      stammtisch: "Legì da las persunas a tia maisa e, sin via, dal model che filtrescha e gida a scriver tudestg da Turitg. Ina maisa vegn stizzada cun tut ils messadis, cur ch'ella è daventada quieta. Pli ditg restan: che ti has confermà d'esser creschì, tes dumbraders (maisas, frasas, messadis filtrads, ina bloccada), tgi che ti has bloccà e, tar in annunzia, las ultimas frasas da la persuna annunziada, fin a 2 onns. Per la statistica dumbrain nus 90 dis eveniments senza text. Mo sche ti activeschas las propostas en il profil: il num tschernì, tes interess e tes nivel, mussads ad auters che las han era activà; deactivar las stizza. Ils profils da barat da linguas e da tutor, las reservaziuns e l'agid da scriver stattan en la secziun pli giu.",
       usageTotals: "Heidi dumbra quant savens ch'ina situaziun vegn cumenzada e terminada e quant savens ch'ina dumonda vegn respundida endretg u fallà, per meglierar ils exercizis. Memorisads vegnan in di, quai ch'è vegnì dumbrà ed in dumber. Nagin conto, nagina identificaziun, nagina adressa: duas persunas na sa laschan betg distinguer en quai. Medemamain, quantas visitas arrivan d'in pass al proxim (pagina da partenza averta, chat empruvà, resposta survegnida, pilot dumandà), sco simplas cifras.",
       orgRequests: "Tgi che dumonda in pilot sin ina pagina per organisaziuns, trametta num, organisaziun, adressa d'e-mail e, sche giavischà, la rolla, il dumber approximativ da persunas ed in messadi. Quai vegn memorisà sin noss server e tramess a nus per e-mail, a nagin auter.",
       lineReviews: "Tgi che discurra tudestg da Turitg po controllar las frasas da las situaziuns. Memorisà vegn per frasa la resposta (correct, betg correct, betg segir), in'atgna formulaziun sch'ella è vegnida scritta, danunder ch'il dialect vegn sch'i è inditgà, ed in identificatur casual dal navigatur. Nagin conto, nagin num, nagina adressa. Sch'insatgi è vegnì sur ina colliaziun d'invit, vegn memorisà er ses code curt, per savair da tge invit ch'ina resposta deriva.",
@@ -2963,7 +2963,6 @@ export const rm: Dictionary = {
       cancel: "Interrumper",
       reported: "Grazia. Il team guarda quai.",
       tutorsLink: "Tutors betg pajads",
-      privacyPending: "[Placeholder: l’infurmaziun davart la protecziun da datas per il barat da linguas vegn scritta da nossa cussegliaziun giuridica e cumpara qua. L’agid da scriver cun IA po elavurar la conversaziun, mo cun models gratuits e, nua che pussaivel, tar purschiders che na conservan nagut. Messadis che paran malcurtaschaivels pon vegnir reformulads en moda pli gentila d’in model d’IA gratuit avant ch’els vegnan consegnads; l’original na vegn betg conservà.]",
       errors: {
         dob: "Endatescha tia data da naschientscha.",
         minor: "Il barat da linguas è mo per persunas da 18 onns u dapli.",
@@ -3018,7 +3017,7 @@ export const rm: Dictionary = {
       becomeTitle: "Daventar tutor",
       becomeLead: "Betg pajà. Ti dovras in profil da barat ed ina adressa d’e-mail confermada.",
       adult: "Jau hai 18 onns u dapli.",
-      conduct: "Jau accept il codex da cumportament: jau gid gratuitamain, jau tegn las conversaziuns en l’app, jau tractel tuts cun respect, e jau na dumond mai daners u datas da contact.",
+      conduct: "Jau accept il codex da cumportament: jau gid gratuitamain, jau entaup la glieud en l’app u, en persuna, mo en in lieu public, jau tractel tuts cun respect, e jau na dumond mai daners u datas da contact.",
       about: "Davart tai (facultativ)",
       become: "Daventar tutor",
       stop: "Chalar cun il tutorat",
@@ -3124,7 +3123,7 @@ export const rm: Dictionary = {
       "L'agid da Heidi ed il filter pos ti serrar da tut temp. Senza filter legias ti mo quai che l'autra persuna ha er tschernì da trametter uschia.",
       "Ina maisa quieta vegn stizzada, cun tut quai ch'è vegnì ditg.",
     ],
-    stored: "Memorisà vegn quai che vegn ditg a la maisa, fin che la maisa è stizzada. In annunzia salva las ultimas frasas da la persuna annunziada, fin ch'ella è decidida.",
+    stored: "Memorisà vegn quai che vegn ditg a la maisa, fin che la maisa è stizzada. In annunzia salva las ultimas frasas da la persuna annunziada, fin a 2 onns.",
     privacyLink: "Protecziun da datas",
     topicIs: "Tema: {topic}",
     alone: "Ti es l'emprima persuna qua. Bainprest vegn insatgi, u Heidi sesa tar tai.",
@@ -3339,7 +3338,7 @@ export const rm: Dictionary = {
     varietyLabel: "En tge lingua exerciteschas ti?",
     varietyBridge: "Tudestg standard svizzer",
     varietyMeasuresOnly: "Heidi mesira la registraziun sin tes apparat. La frasa tippas ti — nagin sistem scriva il tudestg da Turitg a moda fidada.",
-    varietyTranscribes: "Heidi scriva cun e po discurrer davart tes pleds. Per quai va la registraziun ina giada tar in servetsch, che na la tegna betg.",
+    varietyTranscribes: "Heidi scriva cun e po discurrer davart tes pleds. Per quai va la registraziun ina giada tar in servetsch.",
 
     recordedFor: "registraziun",
 
@@ -3407,7 +3406,7 @@ export const rm: Dictionary = {
     progressMinutes: "min",
     progressNote: "Dumbrà, betg giuditgà. Quest dumber na sbassa mai — duas emnas da pausa na custan nagut.",
     privacy: "Il tun na bandunescha mai tes apparat. Vegnan tegnidas mo las mesiraziuns e tes agen text — en quest navigatur, betg tar nus.",
-    privacyTranscribed: "En questa lingua va la registraziun ina giada tar in servetsch che la mida en text, e là na vegn ella betg tegnida. Tar nus restan mo las mesiras ed il text — en quest navigatur.",
+    privacyTranscribed: "En questa lingua va la registraziun ina giada tar in servetsch che la mida en text. Tar nus restan mo las mesiras ed il text — en quest navigatur.",
     checkLimit: "Quai èn stadas bleras controllas en curt temp. Spetga in pèr minutas, lura funcziuni puspè. Tias mesiraziuns survart restan.",
     checkFailed: "Heidi n’ha betg pudì controllar tia frasa gist ussa. Quai è nossa culpa, betg quella da tia frasa. Emprova anc ina giada; las mesiraziuns survart valan tuttina.",
   },
