@@ -8,6 +8,7 @@ import { LOCALES } from "../../../i18n/locales.ts";
 import { KIND_BY_ID } from "../kinds/registry.ts";
 import { glossesOverlap, meaningItems } from "../kinds/question.ts";
 import { PACK_ITEMS } from "../published.ts";
+import { MEANING_ITEMS as SHELF_QUESTIONS } from "../../reading/shelf.ts";
 import { LESSON_IDS, QUESTION_OPTIONS, type QuestionItem } from "../types.ts";
 import { NO_AUTHORED, authoredFor } from "../../../variety/authored.ts";
 import { UKRAINIAN } from "../../../variety/packs/uk.ts";
@@ -147,8 +148,16 @@ describe("the exercise templates", () => {
 
 describe("the lessons", () => {
   test("every lesson is used by some question, and every question's lesson exists", () => {
-    const used = new Set(QUESTIONS.map((item) => item.lesson));
+    // Every question the product asks: practice, and the word question each
+    // reading text ends on. Since word questions draw only from one tight
+    // field (2026-12-06), a word that looks like its German («au», «scho») is
+    // no longer asked in practice (a giveaway from Zurich German, nothing
+    // as German-looking from German); a sourced text that names it still asks
+    // it in its sentence (`reading/shelf.ts`), and that verdict is «word-close».
+    const asked = [...QUESTIONS, ...SHELF_QUESTIONS];
+    const used = new Set(asked.map((item) => item.lesson));
     for (const id of LESSON_IDS) assert.ok(used.has(id), `lesson "${id}" is translated seven times and asked by nothing`);
+    for (const item of asked) assert.ok((LESSON_IDS as readonly string[]).includes(item.lesson), `${item.id}: lesson "${item.lesson}" does not exist`);
   });
 
   test("every dictionary has every lesson and nothing else, and fills its placeholders", () => {

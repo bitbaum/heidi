@@ -4,6 +4,7 @@ import { PICK_OPTIONS, PICK_PER_WORD, type PickItem } from "../types.ts";
 import { blank } from "./text.ts";
 import { saysWord } from "../../../text/words.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
+import { fieldOf } from "./field.ts";
 
 /**
  * Which word is missing — asked with four real words and a German line that
@@ -99,7 +100,19 @@ export function pickItems(pack: VarietyPack, situations: readonly SituationPack[
        */
       if (!sentence.bridge.toLowerCase().includes(gloss)) continue;
 
-      const distractors = pool
+      /**
+       * THE SAME FIELD OF MEANING (`VarietyPack.semanticFields`): «hüt»
+       * among «morn», «geschter», «spööter», not among «nöd» and «au». The
+       * first three words of the list were offered for every gap before
+       * (2026-12-06), so most gaps were answered by elimination. The German
+       * under the line still decides which one fits (`safeDistractor`), so
+       * the key stays honest. Turned by the gap, so neighbours differ.
+       */
+      const field = fieldOf(pack, word);
+      if (!field) break;
+      const kin = pool.filter((other) => fieldOf(pack, other.target) === field);
+      const turn = (made + sentence.target.length) % Math.max(1, kin.length);
+      const distractors = [...kin.slice(turn), ...kin.slice(0, turn)]
         .filter((other) => other.target !== entry.target)
         .filter((other) => !saysWord(sentence.target, other.target))
         .filter((other) => safeDistractor(other, sentence.bridge))
