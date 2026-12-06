@@ -17,6 +17,12 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { freeBenefits, NATIVE_RECORDINGS_EXIST, paidBenefits, type Benefit, type PaidBenefit } from "@/lib/pay/plan-cards";
+import { compareRows, yearSaving, type Cell } from "@/lib/pay/plan-compare";
+import { resolvePlan } from "@/lib/pay/plan-badge";
+import { planFactsOf } from "@/lib/pay/plan-standing";
+import { DEFAULT_RULEBOOK } from "@/lib/domain/stammtisch/rulebook";
+import { currentRules } from "@/lib/domain/stammtisch/wired";
+import { dbConfigured } from "@/lib/db";
 import { plansOffer, type Price } from "@/lib/pay/plans";
 import { passesEnabled } from "@/lib/pay/service";
 import { overlapFor, subscriptionOffer, type TierOffer } from "@/lib/pay/plus";
@@ -28,7 +34,7 @@ import { CountView } from "../_components/shared/count-view";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { RedeemCode } from "../pass/redeem-code";
 import { BuyPass } from "../pass/buy-pass";
-import { PlansView, type SubscriptionView, type TierWords } from "./plans-view";
+import { PlansView, type CompareCell, type PlanId, type SubscriptionView, type TierWords } from "./plans-view";
 import { PlusReview } from "./plus-review";
 
 // Prices, switches and the person's pass are read at request time.
@@ -54,27 +60,31 @@ const planParam = (value: string | undefined): SubscriptionPlanId | null =>
 
 
 /**
- * The plans: Free, Heidi Plus, Heidi Max, your own AI key, Organisations;
- * the one-time Bitcoin pass under them; and the review step before Stripe.
+ * The plans: Free, Heidi Plus and Heidi Max side by side, the table that
+ * compares them, and under it the other ways to use Heidi (your own AI key,
+ * organisations, the one-time pass); then the review step before Stripe.
  *
- * The screen is `@bitbaum/paykit/react` (`PlanPicker`, `PlanReview`), the
- * shape people know from subscription pages: a switch for the tier, two
- * period cards with the yearly saving, one button, the renewal terms right
- * under it. This page only decides what is true and says it in words.
+ * The three columns and the table are `plans-view.tsx`; the review step is
+ * `@bitbaum/paykit/react`'s `PlanReview`. This page only decides what is
+ * true and says it in words.
  *
- * WHAT IS TRUE IS READ, NOT WRITTEN. The questions a day come from
- * `lib/config/caps.ts`, the prices from the owner's settings over the
- * environment (`payEnv`, `subscriptionOffer`, `plansOffer`), the saving is
- * computed from them (paykit's `subscriptionPricing`), and the voice and
- * model lines appear only where those are configured; what Max promises and
- * does not have yet says «bald». While a tier is not priced, it shows «Coming
- * soon» and the notify form, and no price at all. Priced while payments are
- * not switched on, it shows its prices and says that payment is not on.
+ * WHAT IS TRUE IS READ, NOT WRITTEN. The counts come from
+ * `lib/config/caps.ts` and the table's rows from `lib/pay/plan-compare.ts`;
+ * the prices from the owner's settings over the environment over the
+ * defaults (`payEnv`, `subscriptionOffer`, `SUBSCRIPTION_PRICE_DEFAULTS`);
+ * the yearly saving is computed from them (`yearSaving`). What a plan is
+ * meant to have and does not have yet says «bald».
  *
- * THE WAY TO A SUBSCRIPTION is: this page; sign-up on this page if needed
- * (the panel under the picker, then back with `?review=<plan>`); the review
- * step (`?review=plus-month|max-year|…`), whose button opens Stripe's page.
- * With a Stripe TEST key, the picker and the review say «Testmodus».
+ * A PRICE IS SHOWN WHETHER OR NOT IT CAN BE PAID. While payments are not
+ * switched on (`subs.payable`), each paid column shows its price and the
+ * button is «Coming soon» with the notify form: nothing opens a checkout.
+ * The yearly price is shown first; the switch above the columns changes both.
+ *
+ * THE WAY TO A SUBSCRIPTION, once payments are on: this page; sign-up on
+ * this page if needed (the panel under the plans, then back with
+ * `?review=<plan>`); the review step (`?review=plus-month|max-year|…`),
+ * whose button opens Stripe's page. With a Stripe TEST key, the page and the
+ * review say «Testmodus».
  *
  * `/pass` redirects here. A code is redeemed from «Have a code?».
  */
@@ -151,6 +161,19 @@ export default async function PlansPage({ params, searchParams }: Props) {
     if (!offered) return { on: false, soonPrice: p.soonPrice };
     const { month, year, yearPerMonth, savePercent, intro } = offered.pricing;
     const periods = [];
+    // Yearly first: it is the price the page opens on (owner, 2026-12-06).
+    if (year && yearPerMonth) {
+      const saving = yearSaving(month?.amount, year.amount) ?? savePercent;
+      periods.push({
+        id: "year",
+        label: p.yearly,
+        // The monthly equivalent large, the year's total under it (owner, 2026-12-06).
+        price: chf(yearPerMonth.amount),
+        per: p.perMonth,
+        detail: fill(t.yearTotal, { price: chf(year.amount) }),
+        ...(saving !== null ? { badge: fill(t.save, { percent: String(saving) }) } : {}),
+      });
+    }
     if (month) {
       periods.push({
         id: "month",
@@ -165,22 +188,9 @@ export default async function PlansPage({ params, searchParams }: Props) {
           : {}),
       });
     }
-    if (year && yearPerMonth) {
-      periods.push({
-        id: "year",
-        label: p.yearly,
-        price: chf(year.amount),
-        per: p.perYear,
-        detail: fill(p.yearDetail, { price: chf(yearPerMonth.amount) }),
-        ...(savePercent !== null ? { badge: fill(t.save, { percent: String(savePercent) }) } : {}),
-      });
-    }
     const fine = [p.fineRenew, cancel, p.finePrice];
     if (intro && month) fine.splice(1, 0, fill(p.fineIntro, { months: String(intro.months), price: chf(month.amount) }));
-    // Said first, where it is true: a price shown is not yet a price that can be paid.
-    if (payOff) fine.unshift(t.payOffLine);
-    // Monthly first, as the owner asked: the intro is the offer.
-    return { on: true, periods, defaultPeriod: periods[0]?.id ?? "month", fine };
+    return { on: true, periods, defaultPeriod: periods[0]?.id ?? "month", fine, buyable: subs.payable };
   }
   const plusView = viewOf(subs.tiers.plus, p.fineCancel);
   const maxView = viewOf(subs.tiers.max, m.fineCancel);
@@ -262,6 +272,50 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const codes = passesEnabled() && authEnabled;
   const vendors = BYOK_VENDORS.map((v) => v.label).join(", ");
 
+  // ── The plan this person holds, and the table that compares the three ──
+  const held = actorId ? resolvePlan({ ...(await planFactsOf(actorId)), ownKey: false }).kind : null;
+  const current: PlanId | null = held === "free" || held === "plus" || held === "max" ? held : null;
+  const rules = dbConfigured() ? await currentRules().catch(() => DEFAULT_RULEBOOK) : DEFAULT_RULEBOOK;
+  const c = t.compare;
+  const cellWords = (cell: Cell): CompareCell => {
+    const n = (value: number) => number.format(value);
+    switch (cell.kind) {
+      case "yes":
+        return { text: c.yes, tone: "yes" };
+      case "no":
+        return { text: c.no, tone: "no" };
+      case "soon":
+        return { text: c.soon, tone: "soon" };
+      case "perDay":
+        return { text: fill(c.perDay, { n: n(cell.n) }), tone: "value" };
+      case "perBlock":
+        return { text: fill(c.perBlock, { n: n(cell.n) }), tone: "value" };
+      case "minutes":
+        return { text: fill(c.minutes, { n: n(cell.n) }), tone: "value" };
+      case "everyDays":
+        return { text: cell.days === 7 ? c.weekly : fill(c.everyDays, { n: n(cell.days) }), tone: "value" };
+      case "browserVoice":
+        return { text: c.browserVoice, tone: "value" };
+      case "dailyAllowance":
+        return { text: c.dailyAllowance, tone: "value" };
+      case "times":
+        return { text: fill(c.times, { n: n(cell.factor) }), tone: "value" };
+      case "uncounted":
+        return { text: c.uncounted, tone: "value" };
+    }
+  };
+  const rows = compareRows(process.env, {
+    plusModel: passModelConfigured(env),
+    maxModel: maxModelConfigured(env),
+    recordings: NATIVE_RECORDINGS_EXIST,
+    freeDictationDaily: limits.freeDictationDaily,
+    stammtischFactor: rules.unlock.paidFactor,
+  }).map((row) => ({
+    id: row.id,
+    label: c.rows[row.id],
+    cells: [cellWords(row.cells.free), cellWords(row.cells.plus), cellWords(row.cells.max)] as [CompareCell, CompareCell, CompareCell],
+  }));
+
   const plusWords: TierWords = {
     name: p.name,
     tagline: p.tagline,
@@ -332,7 +386,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
 
           <PlansView
             locale={locale}
-            label={t.switchLabel}
+            label={p.periodsLabel}
             plus={plusView}
             plusWords={plusWords}
             max={maxView}
@@ -354,28 +408,51 @@ export default async function PlansPage({ params, searchParams }: Props) {
               href: actorId ? href(locale, "chat") : `${planPath}?join=free#join`,
               label: actorId ? t.freeCtaIn : t.freeCtaOut,
             }}
-            ownKey={{
-              name: t.keyTitle,
-              tagline: t.keyTagline,
-              price: chf(0),
-              per: t.keyPer,
-              benefits: [t.keyNoLimit, fill(t.keyVendors, { vendors }), t.keyBrowser],
-              href: `${href(locale, "settings")}#model`,
-              label: t.keyLink,
-            }}
-            organisations={{
-              name: t.orgName,
-              tagline: t.orgTagline,
-              price: t.orgPrice,
-              benefits: [t.orgPasses, t.orgPilot],
-              href: `${href(locale, "organisations")}#start`,
-              label: t.orgCta,
-            }}
             paths={{ plus: nextFor("plus"), max: nextFor("max") }}
-          />
-
+            current={current}
+            yourPlan={dict.auth.plan.caption}
+            vibes={t.vibes}
+            cancelAnytime={t.cancelAnytime}
+            every={{ title: t.everyTitle, items: t.every }}
+            compare={{ title: c.title, lead: c.lead, feature: c.feature, note: c.note, plans: [t.freeName, p.name, m.name], rows }}
+            otherTitle={t.otherTitle}
+            otherLead={t.otherLead}
+            other={[
+              {
+                id: "key",
+                tier: {
+                  name: t.keyTitle,
+                  tagline: t.keyTagline,
+                  price: chf(0),
+                  per: t.keyPer,
+                  benefits: [t.keyNoLimit, fill(t.keyVendors, { vendors }), t.keyBrowser],
+                  href: `${href(locale, "settings")}#model`,
+                  label: t.keyLink,
+                },
+              },
+              {
+                id: "organisations",
+                tier: {
+                  name: t.orgName,
+                  tagline: t.orgTagline,
+                  price: t.orgPrice,
+                  benefits: [t.orgPasses, t.orgPilot],
+                  href: `${href(locale, "organisations")}#start`,
+                  label: t.orgCta,
+                },
+              },
+              ...(offer.on
+                ? [
+                    {
+                      id: "pass" as const,
+                      tier: { name: t.passName, tagline: t.onceLead, price: t.onceTitle, benefits: [t.passFree], href: "#once", label: t.passBuy },
+                    },
+                  ]
+                : []),
+            ]}
+          >
           {offer.on && (
-            <div className="mx-auto mt-12 max-w-[34rem] border-t border-border-subtle pt-6" data-plans="once">
+            <div id="once" className="mt-10 max-w-[34rem] scroll-mt-anchor border-t border-border-subtle pt-6" data-plans="once">
               <h2 className="m-0 font-heading text-lg font-semibold text-fg-primary">{t.onceTitle}</h2>
               <p className="mb-0 mt-2 leading-relaxed text-fg-secondary">{t.onceLead}</p>
               <ul className="m-0 mt-4 grid list-none grid-cols-safe gap-3 p-0 sm:grid-cols-2">
@@ -409,6 +486,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
               </ul>
             </div>
           )}
+
+          </PlansView>
 
           {codes && (
             <details id="code" open={query.code === "1" || undefined} className="mx-auto mt-6 max-w-[34rem]" data-pass="code">

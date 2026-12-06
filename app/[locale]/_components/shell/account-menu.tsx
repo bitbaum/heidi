@@ -51,6 +51,12 @@ export function AccountMenu({
    * control that has to work on a bad connection on a tram.
    */
   signOutSlot,
+  /**
+   * Which plan this is, and Upgrade (`PlanBadgeLive`), rendered by the
+   * caller. Under the name, because "whose account" and "on which plan" are
+   * the two things a person opens this menu to see.
+   */
+  planSlot,
 }: {
   name?: string | null;
   email?: string | null;
@@ -60,6 +66,7 @@ export function AccountMenu({
   /** Appearance wording, from `settings.theme` — the same strings the settings page uses. */
   themeT: { label: string; system: string; light: string; dark: string };
   signOutSlot: React.ReactNode;
+  planSlot?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -134,6 +141,8 @@ export function AccountMenu({
                 the email, and printing it twice is noise. */}
             {email && email !== label && <p className="truncate text-xs text-fg-muted">{email}</p>}
           </div>
+
+          {planSlot && <div className="border-b border-border-subtle px-4 py-3">{planSlot}</div>}
 
           {!name?.trim() && <NamePrompt t={{ ask: t.nameAsk, save: t.nameSave }} />}
 

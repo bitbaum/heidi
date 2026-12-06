@@ -144,6 +144,11 @@ const ANSWERED = {
   path: "/practice/session?scene=apero",
   key: "mixed|scene:apero",
   ids: ["translate:scene:apero:3", "cloze:apero:0:cho"],
+  // The first question's subject in the learner's record (`subjectOf`: a
+  // situation's line), and how many right answers, one of them built from
+  // tiles, make the ladder ask for it typed (`rungOf` in `lib/domain/practice/ladder.ts`).
+  subject: "line:apero:3",
+  typedAfter: 4,
   // A word missing and a word respelled: every line of the comparison shows.
   typed: "Für mich lieber öpis Alkohol, aber ohni Donaudampfschifffahrtsgesellschaftskapitän",
 };
@@ -487,30 +492,46 @@ for (const theme of THEMES) {
         // And the answered states of a sitting: a typed answer compared with
         // the line it should be, then a gap revealed.
         if (path === ANSWERED.path) {
-          // A typed question opens on its tiles (a learner is never made to
-          // type): measured with two placed, then switched to the field.
+          // There is no switch between the ways to answer (#491): Heidi picks
+          // one per question from the learner's record (`ladder.ts`). A line
+          // not yet known is built from TILES, so that is what a fresh browser
+          // gets: measured with two placed. The same line is TYPED once it has
+          // been answered right `RUNG_FROM.type` times and built once, so that record is
+          // written (`ANSWERED.typedAfter`) and the sitting opened again.
           // In a language with glosses the exercise first asks how good the
           // learner's German is (`MeaningGate`); that screen was measured
           // above, so answer it and go on to the question behind it.
-          const gate = page.locator("[data-meaning-gate] button");
-          // A click before hydration lands on a button with no handler yet
-          // (a cold dev server compiles for a minute): wait, then try until
-          // the gate is gone.
-          await page.waitForLoadState("networkidle", { timeout: 90_000 }).catch(() => {});
-          for (let tries = 0; tries < 5 && (await gate.count()) > 0; tries++) {
-            await gate.first().click({ timeout: 5_000 }).catch(() => {});
-            await page.locator("[data-meaning-gate]").waitFor({ state: "detached", timeout: 2_000 }).catch(() => {});
-          }
-          const heap = page.locator("[data-tiles] ul button:not([disabled])");
+          const passGate = async () => {
+            const gate = page.locator("[data-meaning-gate] button");
+            // A click before hydration lands on a button with no handler yet
+            // (a cold dev server compiles for a minute): wait, then try until
+            // the gate is gone.
+            await page.waitForLoadState("networkidle", { timeout: 90_000 }).catch(() => {});
+            for (let tries = 0; tries < 5 && (await gate.count()) > 0; tries++) {
+              await gate.first().click({ timeout: 5_000 }).catch(() => {});
+              await page.locator("[data-meaning-gate]").waitFor({ state: "detached", timeout: 2_000 }).catch(() => {});
+            }
+          };
+          await passGate();
+          const heap = page.locator("[data-translate-how=tap] [data-tiles] ul button:not([disabled])");
           if ((await heap.count()) > 0) {
             await heap.first().click({ timeout: 5_000 }).catch(() => {});
             await heap.first().click({ timeout: 5_000 }).catch(() => {});
             await page.waitForTimeout(150);
             states.push({ name: " [typed question, as tiles]", ...(await measure()) });
           }
-          await page.locator("[data-habit-option=type]").click({ timeout: 5_000 }).catch(() => {});
+          await page.evaluate(
+            ([subject, right]) => {
+              const stat = { seen: right, right, typed: 0, ms: 0, at: Date.now(), built: 1 };
+              localStorage.setItem("heidi.practice.stats.v2", JSON.stringify({ v: 2, courses: { "gsw-zh": { [subject]: stat } } }));
+            },
+            [ANSWERED.subject, ANSWERED.typedAfter],
+          );
+          await page.reload({ waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => {});
+          await passGate();
+          await page.locator("[data-translate-how=type] textarea").waitFor({ timeout: 10_000 }).catch(() => {});
           await page.waitForTimeout(250);
-          const field = page.locator("textarea");
+          const field = page.locator("[data-translate-how=type] textarea");
           if ((await field.count()) === 0) {
             console.log(`ERR  ${locale}${path} @${width} ${theme}: the typed question did not open (see ANSWERED)`);
             unreachable += 1;

@@ -23,6 +23,7 @@ import { useMeaning } from "../shared/use-meaning";
 import { SittingCelebration } from "../practice/sitting-celebration";
 import { useMemoryView } from "../sync/sync-stores";
 import { CourseProgress } from "./course-progress";
+import { TopicProgress } from "./topic-progress";
 import { ComeBack } from "./come-back";
 import { DifficultyControl } from "./difficulty";
 import { CloseLink } from "./links";
@@ -58,6 +59,7 @@ export function Summary({
   plan,
   size,
   catalog,
+  groupNames,
   scopeLabel,
   widenHref,
   locale,
@@ -77,6 +79,8 @@ export function Summary({
   /** A full sitting's length: fewer new questions left than this is "almost all seen". */
   size: number;
   catalog: Catalog;
+  /** The vocabulary groups' names, for «how much of this topic is left». */
+  groupNames: Readonly<Record<string, string>>;
   /** The scope's name, when the sitting has one; and where "everything" is. */
   scopeLabel?: string;
   widenHref?: string;
@@ -114,8 +118,8 @@ export function Summary({
     .filter((item): item is PracticeItem => Boolean(item));
 
   const count = [
-    `${summary.asked} ${plural(t.doneAsked, summary.asked, locale)}`,
-    `${summary.right} ${t.doneRight}`,
+    // «8/10 correct»: the round's score first, as one number (owner, 2026-12-06).
+    fill(t.doneScore, { right: String(summary.right), total: String(summary.asked) }),
     summary.again > 0 && `${summary.again} ${plural(t.doneAgain, summary.again, locale)}`,
   ]
     .filter(Boolean)
@@ -212,6 +216,8 @@ export function Summary({
       <ChallengeLink locale={locale} label={sessionT.challenge} />
 
       <div className="flex flex-col gap-6">
+        {/* This topic first, then the whole course: the nearer number is the one asked for. */}
+        <TopicProgress t={f} catalog={catalog} session={session} also={onward ? [onward.next.scene] : []} sceneNames={kit.titles} groupNames={groupNames} />
         <CourseProgress t={f} catalog={catalog} />
         <DifficultyControl t={f} levels={levels} onChange={onDifficulty} />
         <ComeBack tomorrow={tomorrow} t={t} streakT={streakT} locale={locale} />

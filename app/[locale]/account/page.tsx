@@ -12,6 +12,9 @@ import { href } from "@/lib/i18n/routes";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { HeidiAccount } from "../_components/auth/auth-screens";
 import { pageMetadata } from "@/lib/config/seo";
+import { planWordsOf } from "@/lib/pay/plan-badge";
+import { planFactsOf } from "@/lib/pay/plan-standing";
+import { PlanBadgeLive } from "../_components/plan-badge/plan-badge-live";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -31,12 +34,18 @@ export default async function AccountPage({ params }: Props) {
     .api.listUserAccounts({ headers: await headers() })
     .catch(() => [] as { providerId: string }[]);
   const user = session.user;
+  const planFacts = await planFactsOf(user.actorId);
   return (
     <Shell>
       <PageHeader title={dict.auth.account} />
       <div className="max-w-xl py-10 sm:py-14">
+        <section data-account="plan" className="mb-8 border-b border-border-subtle pb-6">
+          <PlanBadgeLive facts={planFacts} words={planWordsOf(dict)} locale={locale} upgradeHref={href(locale, "plans")} />
+        </section>
         <HeidiAccount
-          labels={authLabels(locale)}
+          // One sentence, not two: the panel's own line for an old session is
+          // the page's «sign in again to confirm», and the button is under it.
+          labels={{ ...authLabels(locale), errors: { ...authLabels(locale).errors, SESSION_EXPIRED: dict.auth.reauth.again } }}
           methods={signInMethods(process.env, mailConfigured())}
           user={{
             name: user.name ?? "",
@@ -48,6 +57,7 @@ export default async function AccountPage({ params }: Props) {
           linked={(accounts as { providerId: string }[]).map(
             (a) => a.providerId,
           )}
+          reauth={dict.auth.reauth}
           accountPath={href(locale, "account")}
           homePath={href(locale, "")}
         />

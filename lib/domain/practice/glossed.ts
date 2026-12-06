@@ -41,5 +41,11 @@ export function isGlossed(item: PracticeItem, glossary: Glossary): boolean {
 
 /** The items a reader of this glossary can be asked without a German fallback. Null glossary: nothing to filter by. */
 export function glossedOnly<T extends PracticeItem>(items: readonly T[], glossary: Glossary | null): T[] {
-  return glossary ? items.filter((item) => isGlossed(item, glossary)) : [...items];
+  if (!glossary) return [...items];
+  const has = (text: string) => Object.hasOwn(glossary, text) && glossary[text]!.trim() !== "";
+  return items
+    .filter((item) => isGlossed(item, glossary))
+    // A matching board's extra meanings are shown in the same language as the
+    // rest: one without a gloss is left out, the board itself stays.
+    .map((item) => (item.kind === "match" && item.decoys ? { ...item, decoys: item.decoys.filter(has) } : item));
 }

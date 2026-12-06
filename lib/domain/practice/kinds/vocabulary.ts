@@ -10,6 +10,9 @@ import {
 } from "../types.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 import { closenessOf, levelOf, yardstickOf } from "../../vocabulary/distance.ts";
+import { pickDecoys, rankDecoys, type Candidate } from "../match-decoys.ts";
+import { decoysOf, fieldOf } from "./field.ts";
+import { glossesOverlap } from "./question.ts";
 
 /**
  * The four kinds the word list can ask, in one module.
@@ -211,10 +214,20 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
     if (/\s/.test(target)) continue;
     const bucket = groups.get(entry.group) ?? [];
     // A noun is shown with its article («s Velo»): the pack's own, and none where nobody has checked one.
-    bucket.push({ target, shown: entry.article ? `${entry.article} ${target}` : target, bridge, guessable: levelOf(closenessOf(entry, yardstickOf(pack))) === 1 });
+    bucket.push({
+      target,
+      shown: entry.article ? `${entry.article} ${target}` : target,
+      bridge,
+      guessable: levelOf(closenessOf(entry, yardstickOf(pack))) === 1,
+      field: fieldOf(pack, target),
+      group: entry.group,
+      // The same word in its other forms, in the bridge language: the wrong form of the right meaning.
+      forms: (entry.forms ?? []).map((f) => f.bridge.trim()).filter((f) => f && !/\s/.test(f) && f.toLowerCase() !== bridge.toLowerCase()),
+    });
     groups.set(entry.group, bucket);
   }
 
+  const every = [...groups.values()].flat();
   for (const [group, all] of groups) {
     const entries = mixed(all);
     for (let start = 0; start + MATCH_SIZE <= entries.length; start += MATCH_SIZE) {
@@ -228,6 +241,22 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
       const targets = four.map((e) => e.shown);
       const meanings = four.map((e) => e.bridge);
 
+      /**
+       * WHAT A HARDER BOARD ADDS (`match-decoys.ts`): meanings that fit none
+       * of the four, ranked hardest first. From the course's other words
+       * (their field, how alike they sound), the fields' own decoys, and the
+       * wrong form of a right meaning. Never one that could be right.
+       */
+      const own = new Set(four.map((e) => e.target));
+      const fields = [...new Set(four.map((e) => e.field).filter((f): f is string => Boolean(f)))];
+      const candidates: Candidate[] = [
+        ...every.filter((e) => !own.has(e.target)).map((e) => ({ gloss: e.bridge, target: e.target, field: e.field, group: e.group })),
+        ...fields.flatMap((field) => decoysOf(pack, field).map((gloss) => ({ gloss, field }))),
+        ...four.flatMap((e) => e.forms.map((gloss) => ({ gloss, form: true }))),
+      ].filter((c) => !/[,(]/.test(c.gloss));
+      const same = (a: string, b: string) => a.toLocaleLowerCase(bridgeLocale) === b.toLocaleLowerCase(bridgeLocale) || glossesOverlap(a, b);
+      const decoys = pickDecoys(rankDecoys(four, candidates), meanings, same);
+
       // 1, 2 or 3 — never 0, which would put every answer on the diagonal.
       const shift = 1 + (targets.join("").length % (MATCH_SIZE - 1));
       const bridges = meanings.map((_, j) => meanings[(j + shift) % MATCH_SIZE]);
@@ -240,6 +269,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
         targets,
         bridges,
         answer,
+        ...(decoys.length > 0 ? { decoys } : {}),
         source: { kind: "word", word: four[0].target, group },
       });
     }
@@ -248,7 +278,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
   return items;
 }
 
-type Entry = { target: string; shown: string; bridge: string; guessable: boolean };
+type Entry = { target: string; shown: string; bridge: string; guessable: boolean; field: string | undefined; group: string; forms: string[] };
 
 /** Words in a grid that nothing in the German gives away. */
 const MATCH_HARD = 2;

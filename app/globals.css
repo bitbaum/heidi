@@ -295,6 +295,30 @@
   --acct-font: var(--font-sans);
 }
 
+/* Heidi's own row under an answer (`answer-row.tsx`): replies, then what to
+   do with the answer, then what to learn from it. chatkit draws its reply row
+   as ONE line that scrolls sideways on a phone; with six or seven chips the
+   rewordings («More formal», «Simpler») were off the right edge at 390 px. Here
+   every chip is on screen: the row wraps, and a chip is as wide as its words,
+   never wider than the row. Two classes, so it holds whatever the order of
+   the two stylesheets. */
+@media (max-width: 40rem) {
+  .ck-replies.answer-moves {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-inline-end: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ck-replies.answer-moves .ck-reply {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
 /* The chat is @bitbaum/chatkit; it takes its look from these. Each points at
    a token above, so dark mode flips it with nothing else to keep in sync.
    The send button is the action colour (black), like every button here. */
@@ -339,24 +363,6 @@
   --pk-radius: var(--radius-control);
   --pk-font: var(--font-sans);
   --pk-display: var(--font-heading);
-}
-
-/* Five tiers (Free, Plus, Max, own key, Organisations) do not fit a phone as
-   equal slivers: «Organisationen» alone is wider than a fifth of it. One row
-   that scrolls sideways, each tab as wide as its name (fleet "One shape per
-   kind": many choices are one line that scrolls). paykit 0.7 lays out two
-   rows only for four tabs; this belongs in its styles.css, and goes when it
-   is there. */
-@media (max-width: 40rem) {
-  .pk-switch[data-count="5"] {
-    grid-auto-columns: max-content;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .pk-switch[data-count="5"] .pk-switch-tab {
-    white-space: nowrap;
-    padding-inline: 0.75rem;
-  }
 }
 
 /* Dark: the same cow, the other way round. Only the role of the two values

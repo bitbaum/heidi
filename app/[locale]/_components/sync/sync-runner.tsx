@@ -163,11 +163,22 @@ export function SyncRunner() {
       if (plan.profile) profileStore.write(plan.profile);
     };
 
+    // A word ADDED (kept, or a mistake Heidi corrected) is pushed at once: the
+    // few seconds' wait was lost whenever the learner went straight on to
+    // their review, and the account's copy then lacked the word until some
+    // later change. A grade or a removal keeps the wait.
+    let kept = savedStore.read()?.words.length ?? 0;
     const onSavedChange = () => {
+      const count = savedStore.read()?.words.length ?? 0;
+      const added = count > kept;
+      kept = count;
       if (adopting) return;
       const current = syncSettingStore.read();
       if (current) syncSettingStore.write({ ...current, savedChangedAt: new Date().toISOString() });
-      schedulePush();
+      if (added) {
+        clearTimeout(timer);
+        void push();
+      } else schedulePush();
     };
 
     const unsubscribe = [

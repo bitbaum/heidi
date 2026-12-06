@@ -5,6 +5,9 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { accountMenu, href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
+import { planWordsOf } from "@/lib/pay/plan-badge";
+import { planFactsOf } from "@/lib/pay/plan-standing";
+import { PlanBadgeLive } from "../plan-badge/plan-badge-live";
 import { AccountMenu } from "./account-menu";
 
 /**
@@ -56,7 +59,7 @@ export async function AccountControl({
   if (!session?.actorId) return <SignInCorner locale={locale} dict={dict} />;
 
   const { caller } = await import("@/lib/domain/admin/access");
-  const manager = await caller().catch(() => null);
+  const [manager, planFacts] = await Promise.all([caller().catch(() => null), planFactsOf(session.actorId)]);
 
   return (
     <AccountMenu
@@ -77,6 +80,7 @@ export async function AccountControl({
         ...(manager ? [{ key: "manage", href: `/${locale}/manage`, label: dict.auth.manage, description: dict.auth.manageHint }] : []),
       ]}
       signOutSlot={<SignOutButton locale={locale} dict={dict} />}
+      planSlot={<PlanBadgeLive facts={planFacts} words={planWordsOf(dict)} locale={locale} upgradeHref={href(locale, "plans")} layout="stack" />}
     />
   );
 }

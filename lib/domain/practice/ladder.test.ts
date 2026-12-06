@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { RECEPTIVE_IN_TEN, idsOfWord, ladderItemsOf, receptiveToday, rungOf, wantedFor, wayFor, withLadder } from "./ladder.ts";
 import { ASKED_ITEMS, SAY_ITEMS } from "./published.ts";
 import { subjectOf } from "./subject.ts";
-import type { ItemStat, Stats } from "./stats.ts";
+import { combineStats, decodeStats, tally, type ItemStat, type Stats } from "./stats.ts";
 import type { PracticeItem } from "./types.ts";
 import { fieldOf } from "./kinds/field.ts";
 import { VARIETY } from "../../variety/active.ts";
@@ -23,7 +23,7 @@ import { NO_MEMORY } from "./memory.ts";
  * draws a switch.
  */
 
-const stat = (right: number, lastWrong = false): ItemStat => ({ seen: right + (lastWrong ? 1 : 0), right, typed: 0, ms: 0, at: 100, ...(lastWrong ? { wrong: 100 } : {}) });
+const stat = (right: number, lastWrong = false, built = 0): ItemStat => ({ seen: right + (lastWrong ? 1 : 0), right, typed: 0, ms: 0, at: 100, ...(lastWrong ? { wrong: 100 } : {}), ...(built ? { built } : {}) });
 const ALL = [...ASKED_ITEMS, ...SAY_ITEMS];
 const BY_ID = new Map(ALL.map((i) => [i.id, i]));
 
@@ -35,8 +35,12 @@ test("the rungs: one right answer to produce, two to build, four to write; a mis
   assert.equal(rungOf(stat(1)), 1);
   assert.equal(rungOf(stat(2)), 2);
   assert.equal(rungOf(stat(3)), 2);
-  assert.equal(rungOf(stat(4)), 3);
-  assert.equal(rungOf(stat(4, true)), 2);
+  // Four right is not enough: the sentence has to have been built once (or typed before).
+  assert.equal(rungOf(stat(4)), 2);
+  assert.equal(rungOf(stat(9)), 2);
+  assert.equal(rungOf(stat(4, false, 1)), 3);
+  assert.equal(rungOf({ ...stat(4), typed: 1 }), 3, "a learner already writing is not sent back to tiles");
+  assert.equal(rungOf(stat(4, true, 1)), 2);
   assert.equal(rungOf(stat(0, true)), 0);
 });
 
@@ -51,7 +55,73 @@ test("a new word starts receptive, then moves to producing it: choose the Zurich
   assert.equal(wantedFor(WORD, 2, BY_ID, day), ids.write);
   const write = BY_ID.get(ids.write)!;
   assert.equal(wayFor(write, { [subjectOf(write)]: stat(2) }), "tap", "built from tiles");
-  assert.equal(wayFor(write, { [subjectOf(write)]: stat(4) }), "type", "then typed");
+  assert.equal(wayFor(write, { [subjectOf(write)]: stat(4) }), "tap", "four right by choosing: still tiles");
+  assert.equal(wayFor(write, { [subjectOf(write)]: stat(4, false, 1) }), "type", "then typed");
+});
+
+/**
+ * QA, 2026-12-06, on «Gipfeli»: recognise, choose, then the sentence typed
+ * (Hard) with the tiles never shown. One word walked through right answers,
+ * the way a sitting does it: the ladder names the question (`wantedFor`) and
+ * the way (`wayFor`), the answer is recorded with its way (`tally`).
+ */
+test("a word walked through right answers: recognise, choose, tiles, type, and the tiles are never skipped", () => {
+  const ids = idsOfWord(WORD);
+  // A day on which the known word is asked productively (three days in ten it is its meaning again).
+  const day = Array.from({ length: 30 }, (_, d) => 20000 + d).find((d) => !receptiveToday(WORD, d))!;
+  const now = new Date("2026-12-06T08:00:00.000Z");
+  const subject = subjectOf(BY_ID.get(ids.write)!);
+  const step = (stats: Stats) => {
+    const id = wantedFor(WORD, rungOf(stats[subject]), BY_ID, day)!;
+    const item = BY_ID.get(id)!;
+    const way = wayFor(item, stats);
+    const mode = id === ids.meaning ? "recognise" : id === ids.say ? "choose" : way === "tap" ? "tiles" : "type";
+    const answered = way === "tap" || way === "type" ? way : "choose";
+    return { mode, next: tally(stats, subject, { outcome: "right", mode: answered }, now) };
+  };
+
+  let stats: Stats = {};
+  const order: string[] = [];
+  for (let i = 0; i < 6 && order.at(-1) !== "type"; i++) {
+    const { mode, next } = step(stats);
+    order.push(mode);
+    stats = next;
+  }
+  assert.deepEqual([...new Set(order)], ["recognise", "choose", "tiles", "type"]);
+  assert.ok(order.indexOf("tiles") < order.indexOf("type"));
+
+  // The way QA got there: every right answer given by CHOOSING (the word's
+  // other questions share its record). However many, the sentence is tiles.
+  let chosen: Stats = {};
+  for (let i = 0; i < 8; i++) chosen = tally(chosen, subject, { outcome: "right", mode: "choose" }, now);
+  assert.equal(chosen[subject]!.right, 8);
+  assert.equal(step(chosen).mode, "tiles");
+  // Built right once: now it is typed.
+  assert.equal(step(step(chosen).next).mode, "type");
+  // Built wrong does not count as built.
+  const missed = tally(chosen, subject, { outcome: "wrong", mode: "tap" }, now);
+  assert.equal(step(tally(missed, subject, { outcome: "right", mode: "choose" }, new Date(now.getTime() + 60_000))).mode, "tiles");
+});
+
+test("a sentence of a situation is built from tiles before it is typed, whatever else earned its right answers", () => {
+  const line = ALL.find((i) => i.kind === "translate" && i.source.kind === "situation" && i.source.line !== undefined)!;
+  assert.ok(line, "a situation's sentence");
+  const subject = subjectOf(line);
+  const now = new Date("2026-12-06T08:00:00.000Z");
+  let stats: Stats = {};
+  for (let i = 0; i < 5; i++) stats = tally(stats, subject, { outcome: "right", mode: "choose" }, now);
+  assert.equal(wayFor(line, stats), "tap");
+  stats = tally(stats, subject, { outcome: "right", mode: "tap" }, now);
+  assert.equal(stats[subject]!.built, 1);
+  assert.equal(wayFor(line, stats), "type");
+});
+
+test("the built count survives storage and the merge of two devices", () => {
+  const now = new Date("2026-12-06T08:00:00.000Z");
+  const one = tally({}, "word:x", { outcome: "right", mode: "tap" }, now);
+  assert.deepEqual(decodeStats(JSON.stringify(one)), one);
+  assert.equal(combineStats([one, one])["word:x"]!.built, 2);
+  assert.equal(decodeStats(JSON.stringify({ "word:x": { seen: 1, right: 1, typed: 0, ms: 0, at: 1 } }))!["word:x"]!.built, undefined);
 });
 
 test("once known, about 70 in 100 questions are productive and 30 receptive, stable per word and day", () => {

@@ -8,7 +8,8 @@ import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationList } from "../situations/situation-list";
 import { situationKit } from "../situations/situation-kit";
 import { type Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
+import { href, WELCOME } from "@/lib/i18n/routes";
+import { RowLink, RowList } from "../shared/rows";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { Shell } from "../shell/page-shell";
 import { Scene } from "../shared/scene";
@@ -120,22 +121,24 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
         <div>
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
-        </div>
         {/* «Talk with Heidi» — G, 2026-12-06: "it doesn't really look like
             there's an option to have fluid conversation in Heidi". A main
             entry, right under the day's button: a conversation in Züridütsch
-            at the learner's level, with gentle corrections filed into review. */}
+            at the learner's level, with gentle corrections filed into review.
+            In the day's own block, a short step under its button, so it is on
+            the first screen of a phone: at the blocks' own gap it sat below it. */}
         <Link
           href={`${href(locale, "chat")}?talk=1`}
           prefetch={false}
           data-home-talk
-          className="group block min-w-0 rounded-control border border-border-subtle px-5 py-4 hover:border-border-strong"
+          className="group mt-6 block min-w-0 rounded-control border border-border-subtle px-5 py-3 hover:border-border-strong"
         >
           <span className="block font-heading text-xl font-semibold leading-snug text-fg-primary group-hover:text-accent">
             {dict.chat.talk.home} <span aria-hidden="true">→</span>
           </span>
           <span className="mt-1 block max-w-measure text-sm leading-relaxed text-fg-secondary">{dict.chat.talk.homeNote}</span>
         </Link>
+        </div>
         {/* «Was willst du üben?» — the owner, 2026-12-03, from this page:
             "There are no ways for me to choose what I want to exercise." */}
         <div id="builder" className="scroll-mt-anchor">
@@ -174,6 +177,23 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           skills={dict.progressBy.skills}
         />
         <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled })} />
+
+        {/* TOGETHER, and the way back to the public home page: the two things
+            a signed-in person could not reach from here (G, 2026-12-06). */}
+        <section aria-labelledby="together-heading" data-dashboard-together>
+          <h2 id="together-heading" className="subhead">
+            {dict.nav.groupTogether}
+          </h2>
+          <RowList className="mt-3 max-w-measure">
+            <RowLink href={href(locale, "play")} title={dict.nav.play} body={dict.nav.blurbs.play} />
+            <RowLink href={href(locale, "stammtisch")} title={dict.nav.stammtisch} body={dict.nav.blurbs.stammtisch} />
+          </RowList>
+          <p className="mb-0 mt-3">
+            <Link href={href(locale, WELCOME)} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent" data-dashboard-welcome>
+              {dict.nav.welcome} →
+            </Link>
+          </p>
+        </section>
 
         <MoreSection label={dict.shell.more} lead={dict.shell.moreLead}>
           {/* Progress: each renders nothing until it has something true to say. */}

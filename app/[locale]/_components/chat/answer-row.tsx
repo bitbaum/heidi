@@ -65,7 +65,11 @@ export function AnswerRow({
   if (row.length === 0) return null;
 
   return (
-    <div className="ck-replies" role="group" aria-label={t.moves.title}>
+    // `answer-moves`: on a phone this row WRAPS (globals.css). chatkit's reply
+    // row is one line that scrolls sideways there, and «More formal», a later
+    // chip, was off the right edge at 390 px with nothing to say so (QA,
+    // 2026-12-06): a rewording nobody can see is not offered.
+    <div className="ck-replies answer-moves" role="group" aria-label={t.moves.title}>
       {row.map((item, i) =>
         item.kind === "link" ? (
           <Link key={`link:${item.href}`} href={item.href} className="ck-reply inline-flex items-center no-underline">
