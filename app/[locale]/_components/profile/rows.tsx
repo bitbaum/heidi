@@ -24,7 +24,10 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
   const scene = profile.startAt ? (kit.sceneTitles[profile.startAt] ?? profile.startAt) : null;
   const row = (step: StepId, value: string | null): ProfileRow => ({ step, label: t.rows[step], value: value ?? t.notSet, open: value === null });
   return [
+    row("hears", profile.hears ? t.hears.options[profile.hears].title : null),
+    row("interests", interestsValue(profile, kit)),
     row("reason", reasonsValue(profile, kit)),
+    row("about", profile.meet ? (profile.name ? fill(t.about.shownAs, { name: profile.name }) : t.about.shownAnon) : t.about.off),
     ...(bridgeOffered ? [row("bridge", profile.bridge ? kit.meaningT.levels[profile.bridge] : null)] : []),
     // Only where the course has meanings in some language to choose from.
     ...(kit.glossLanguages.length > 0 ? [row("explain", profile.explain && kit.glossLanguages.includes(profile.explain) ? languageName(profile.explain) : t.explain.auto)] : []),
@@ -37,7 +40,6 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     row("rhythm", plural(kit.streakT.goalDays, profile.weekGoal, kit.locale)),
     ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
     row("situations", profile.situations.length > 0 ? plural(t.situations.picked, profile.situations.length, kit.locale) : t.situations.all),
-    row("interests", interestsValue(profile, kit)),
     row("difficulty", kit.freshT[profile.difficulty]),
     row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null),
     row("language", LOCALE_NAMES[kit.locale]),
