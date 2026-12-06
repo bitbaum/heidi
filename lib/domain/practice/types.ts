@@ -311,6 +311,14 @@ export type MatchItem = {
   bridges: readonly string[];
   /** `answer[i]` is the index in `bridges` that `targets[i]` belongs to. */
   answer: readonly number[];
+  /**
+   * Meanings that belong to NONE of the words, hardest first: what a harder
+   * board adds to the other column (`match-decoys.ts`). Chosen at generation
+   * from the pack (the same field of meaning, words that sound alike, the
+   * wrong form of a right meaning), never at random. Not shown until a board
+   * asks for them (`withDecoys`).
+   */
+  decoys?: readonly string[];
   source: ItemSource;
 };
 

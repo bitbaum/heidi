@@ -12,6 +12,8 @@ import {
   MEDIUM_FROM,
   POINTS,
   pointsOf,
+  reasonsOf,
+  recordFacts,
   tagged,
   tierOf,
   tiersOf,
@@ -135,4 +137,30 @@ test("one way, one level: the same question answered differently is a different 
   assert.equal(difficultyOf(form, "type"), "hard");
   assert.equal(topTierOf(form), "hard");
   assert.ok(pointsOf(featuresOf(form, "type")) >= HARD_FROM);
+});
+
+test("the badge's reasons are the inputs of the level, in the order a learner would name them", () => {
+  // A typed sentence, far from German, every form counting: Hard, and it says why.
+  const typed: Features = { way: "type", support: false, words: 5, dialectOnly: true, formRequired: true, closeDistractors: false };
+  assert.equal(tierOf(typed), "hard");
+  assert.deepEqual(reasonsOf(typed), ["type", "long", "dialectOnly", "formRequired"]);
+  // The record comes first: it is why the question is asked this way.
+  assert.deepEqual(reasonsOf({ ...base, support: true }, { seen: false, missedLast: false }), ["newToYou", "choose", "support"]);
+  assert.deepEqual(reasonsOf({ ...base, closeDistractors: true }, { seen: true, missedLast: true }), ["missedLast", "choose", "closeDistractors"]);
+  assert.deepEqual(reasonsOf({ ...base, way: "tap", words: 9 }), ["tap", "veryLong"]);
+  // Every feature that scores a point has a reason, and none is listed without its feature.
+  assert.deepEqual(reasonsOf(base), ["choose"]);
+  // The record is read the way the ladder reads it.
+  assert.deepEqual(recordFacts(undefined), { seen: false, missedLast: false });
+  assert.deepEqual(recordFacts({ seen: 3, at: 50, wrong: 50 }), { seen: true, missedLast: true });
+  assert.deepEqual(recordFacts({ seen: 3, at: 60, wrong: 50 }), { seen: true, missedLast: false });
+});
+
+test("a matching board with meanings left over is harder, and still not Hard: nothing chosen is", () => {
+  assert.equal(tierOf({ ...base, decoys: 0 }), "easy");
+  assert.equal(tierOf({ ...base, decoys: 2 }), "medium");
+  assert.equal(tierOf({ ...base, decoys: 4, dialectOnly: true, closeDistractors: true }), "medium");
+  assert.ok(pointsOf({ ...base, decoys: 4 }) > pointsOf({ ...base, decoys: 2 }));
+  assert.deepEqual(reasonsOf({ ...base, decoys: 2 }), ["choose", "decoys"]);
+  assert.deepEqual(reasonsOf({ ...base, decoys: 4 }), ["choose", "manyDecoys"]);
 });
