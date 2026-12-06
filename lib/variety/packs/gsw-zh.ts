@@ -16,7 +16,7 @@ import { GSW_ZH_PARADIGMS } from "./gsw-zh-paradigms.ts";
 import { ZURICH_KIN } from "./gsw-zh-kin.ts";
 import { FROM_LINES } from "./gsw-zh-from-lines.ts";
 import { HOUSE_MARKS } from "./gsw-zh-house.ts";
-import { ZURICH_SEMANTIC_FIELDS } from "./gsw-zh-semantic.ts";
+import { ZURICH_FIELD_DECOYS, ZURICH_SEMANTIC_FIELDS } from "./gsw-zh-semantic.ts";
 
 /**
  * Standard German words that never occur in a Zurich German sentence, with
@@ -428,6 +428,7 @@ export const ZURICH_GERMAN: VarietyPack = {
   // not.
   swissOrigins: ["Basel", "Bern", "Glarus", "Graubünden", "Innerschweiz", "Ostschweiz", "Sense", "Wallis"],
   semanticFields: ZURICH_SEMANTIC_FIELDS,
+  fieldDecoys: ZURICH_FIELD_DECOYS,
   homographOther: {
     si: { means: "sie", cues: ["sie"], lesson: "homograph-modal" },
     wo: { means: "wo", cues: ["wo"] },

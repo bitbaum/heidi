@@ -23,3 +23,11 @@ export function fieldsOf(pack: Pick<VarietyPack, "semanticFields">): ReadonlyMap
 export function fieldOf(pack: Pick<VarietyPack, "semanticFields">, word: string): string | undefined {
   return fieldsOf(pack).get(word.trim().toLowerCase());
 }
+
+/**
+ * The field's extra wrong meanings, in the bridge language (`VarietyPack.fieldDecoys`):
+ * offered only as a wrong option of a gsw → reader meaning question.
+ */
+export function decoysOf(pack: Pick<VarietyPack, "fieldDecoys">, field: string): readonly string[] {
+  return pack.fieldDecoys?.[field] ?? [];
+}

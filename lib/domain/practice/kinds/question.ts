@@ -8,7 +8,7 @@ import { words } from "./text.ts";
 import { closenessOf, ruleBehind, yardstickOf } from "../../vocabulary/distance.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 import { provesMeaning } from "../../questions/standard.ts";
-import { fieldOf } from "./field.ts";
+import { decoysOf, fieldOf } from "./field.ts";
 
 /**
  * The five kinds built on `QuestionItem` — four authored through the template
@@ -195,12 +195,21 @@ export function meaningItems(
      */
     const field = fieldOf(pack, target);
     if (!field) continue;
-    const pool = eligible
-      .filter((other) => other !== entry && fieldOf(pack, other.target) === field)
-      .map((other, i) => ({
-        gloss: other.bridge.trim(),
-        score: -Math.abs(resembles(target, other.bridge.trim()) - answerLooks) + (other.group === entry.group ? SAME_GROUP_BONUS : 0),
-        turn: (i + index * 7) % eligible.length,
+    /**
+     * The field's course words first, then its decoys (`fieldDecoys`): the
+     * same kind of thing the course has no Zurich word for — a basket or a box
+     * beside «Säckli», the course's only container. A decoy is a meaning in
+     * the bridge language, never a Zurich word, so it needs no source.
+     */
+    const others = eligible.filter((other) => other !== entry && fieldOf(pack, other.target) === field);
+    const pool = [
+      ...others.map((other) => ({ gloss: other.bridge.trim(), bonus: other.group === entry.group ? SAME_GROUP_BONUS : 0 })),
+      ...decoysOf(pack, field).map((gloss) => ({ gloss, bonus: -SAME_GROUP_BONUS })),
+    ]
+      .map(({ gloss, bonus }, i, all) => ({
+        gloss,
+        score: -Math.abs(resembles(target, gloss) - answerLooks) + bonus,
+        turn: (i + index * 7) % all.length,
       }))
       .sort((a, b) => b.score - a.score || a.turn - b.turn);
     for (const { gloss } of pool) {

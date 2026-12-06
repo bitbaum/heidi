@@ -40,6 +40,10 @@ export function glossable(
     add(item.german);
     add(item.listen?.means);
   }
+  // Every wrong meaning a tight field may offer (`VarietyPack.fieldDecoys`),
+  // used or not today: which ones a question picks moves with the fields, and
+  // a decoy without its gloss would drop that question for the reader.
+  for (const decoy of Object.values(pack.fieldDecoys ?? {}).flat()) add(decoy);
   // A word's example sentence: shown under an answer and on the word's page.
   const examples = new Set<string>();
   for (const word of pack.vocabulary ?? []) {
