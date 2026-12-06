@@ -31,6 +31,21 @@ export function cutMeta(text: string, starts: readonly RegExp[] = META_SENTENCE_
 }
 
 /**
+ * The same for a reply in «Talk with Heidi» (`talk.ts`), sentence by sentence:
+ * there every sentence is Heidi speaking, so one that opens with a tone label
+ * («neutral — …») is an annotation wherever it stands and goes whole, and so
+ * does one that describes the learner or the message.
+ */
+export function cutTalkMeta(text: string, starts: readonly RegExp[]): string {
+  const kept = sentences(text.trim()).filter((s) => {
+    const label = ANNOTATION.exec(s);
+    if (label && LABELS.has(label[1]!.toLowerCase())) return false;
+    return !starts.some((re) => re.test(s.trim()));
+  });
+  return kept.join("").trim();
+}
+
+/**
  * The answer as a learner may see it. `tone`, `toneNote` and `note` survive only
  * on mode "understand", and even there only what is not classifier output.
  */

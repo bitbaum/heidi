@@ -7,6 +7,8 @@ import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { failureSentence, fromWire, toAnswer, toThread } from "./chat-app";
 import { savedConversationTransport, streamingDraftTransport } from "./transports";
+import { fileInto } from "@/lib/domain/saved/corrections";
+import { savedStore } from "../vocabulary/use-saved";
 
 /**
  * How the full chat sends a turn: chatkit's `ChatTransport`, over Heidi's two
@@ -26,7 +28,10 @@ export function useWorkspaceTransport({
   byok,
   t,
   onAnswer,
+  converse = false,
 }: {
+  /** «Talk with Heidi»: every turn from this page asks for a conversation (`SendArgs.converse`). */
+  converse?: boolean;
   signedIn: boolean;
   locale: Locale;
   byok: ByokConfig | null;
@@ -44,6 +49,7 @@ export function useWorkspaceTransport({
         locale,
         byok,
         images,
+        converse,
         signal: turn.signal,
         onText: (soFar) => turn.update({ text: soFar }),
       });
@@ -51,6 +57,9 @@ export function useWorkspaceTransport({
       if (result.status === "ok") {
         const answer = result.messages.find((m) => m.authorId === HEIDI_ID)?.answer;
         if (answer) {
+          // «Talk with Heidi»: the mistakes Heidi fixed go into the review NOW,
+          // as the answer arrives, whatever the page then draws (`corrections.ts`).
+          if (answer.corrections?.length) fileInto(savedStore, answer.corrections, new Date().toISOString());
           onAnswer(answer.text);
           return toAnswer(answer, turn.text);
         }
@@ -65,6 +74,6 @@ export function useWorkspaceTransport({
         kind === "limit" ? { kind, action: { label: t.getPass, href: href(locale, "plans") }, retry: false } : { kind },
       );
     },
-    [byok, locale, signedIn, onAnswer, t],
+    [byok, locale, signedIn, onAnswer, t, converse],
   );
 }

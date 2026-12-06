@@ -12,7 +12,7 @@ import { href } from "@/lib/i18n/routes";
 import { explainedInLabel } from "@/lib/i18n/explained-in";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../byok/use-byok";
-import { setConversing, useChatPrefs } from "./chat-prefs";
+import { useChatPrefs } from "./chat-prefs";
 import type { Intent } from "@/lib/domain/chat/intent";
 import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
@@ -85,7 +85,7 @@ export function ChatWorkspace({
   conversationId: opened = null,
   converse = false,
 }: {
-  /** «Talk with Heidi» (`/chat?talk=1`): every message asks for a conversation (`setConversing`). */
+  /** «Talk with Heidi» (`/chat?talk=1`): every message asks for a conversation (`useWorkspaceTransport`). */
   converse?: boolean;
   locale: Locale;
   dict: Dictionary;
@@ -125,9 +125,11 @@ export function ChatWorkspace({
   const onConversationChange = useCallback(
     (id: string | null) => {
       setOpenId(id);
-      if (signedIn) window.history.replaceState(null, "", id ? `${href(locale, "chat")}/${id}` : href(locale, "chat"));
+      // «Talk with Heidi» stays in the address, so a reload of the conversation is still one.
+      const talk = converse ? "?talk=1" : "";
+      if (signedIn) window.history.replaceState(null, "", `${id ? `${href(locale, "chat")}/${id}` : href(locale, "chat")}${talk}`);
     },
-    [locale, signedIn],
+    [locale, signedIn, converse],
   );
 
   const openAdopted = useCallback((id: string) => {
@@ -156,7 +158,7 @@ export function ChatWorkspace({
     });
   }, [keepOnArrival, adoption, locale, router]);
 
-  const transport = useWorkspaceTransport({ signedIn, locale, byok: byok.config, t, onAnswer: speakArrival });
+  const transport = useWorkspaceTransport({ signedIn, locale, byok: byok.config, t, onAnswer: speakArrival, converse });
 
   /** The word pick asks, in one tap, like a move chip. */
   const ask = useCallback((say: string) => void chatRef.current?.send(say), []);
@@ -167,10 +169,6 @@ export function ChatWorkspace({
     () => (converse ? [...t.talk.starters] : defaultStarters),
     [converse, t.talk.starters, defaultStarters],
   );
-  useEffect(() => {
-    setConversing(converse);
-    return () => setConversing(false);
-  }, [converse]);
 
   const labels = useMemo(() => chatAppLabels(t), [t]);
 

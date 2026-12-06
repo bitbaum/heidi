@@ -5,7 +5,7 @@ import { HEIDI_ID } from "@/lib/domain/chat/types";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Locale } from "@/lib/i18n/locales";
 import { wasUnanswered } from "./turn";
-import { conversePayload, learnerPayload, levelPayload, noteServed, prefsPayload } from "./chat-prefs";
+import { learnerPayload, levelPayload, noteServed, prefsPayload } from "./chat-prefs";
 
 /**
  * Where a message goes, and what comes back.
@@ -29,6 +29,15 @@ export type SendArgs = {
   images: string[];
   /** The reader pressed Try again: the same message, asked once more (the server does not store it twice). */
   retry?: boolean;
+  /**
+   * «Talk with Heidi» (`/chat?talk=1`): this message asks for a conversation
+   * at the learner's level (`conversePrompt`) and is sent as Talk, whatever
+   * the Translate/Talk switch says. Carried by the send itself, from the page
+   * that holds the conversation: it used to be a module flag an effect set
+   * after mount, so whether a message was a conversation depended on when it
+   * was sent rather than on where.
+   */
+  converse?: boolean;
   signal?: AbortSignal;
   /**
    * The explanation so far, as it arrives. Each call carries the WHOLE of it,
@@ -40,6 +49,11 @@ export type SendArgs = {
    */
   onText?: (soFar: string) => void;
 };
+
+/** What a conversation turn adds to the request; after `prefsPayload`, so it is Talk whatever the switch says. */
+export function conversePayload(converse: boolean | undefined): { converse?: true; intent?: "talk" } {
+  return converse ? { converse: true, intent: "talk" } : {};
+}
 
 export type SendResult =
   | { status: "ok"; messages: ChatMessage[] }
@@ -152,7 +166,7 @@ function historyPayload(history: ChatMessage[]) {
  * end up not knowing whether the feature works.
  */
 export function streamingDraftTransport(): Transport {
-  return async ({ text, history, locale, byok, images, signal, onText }) => {
+  return async ({ text, history, locale, byok, images, signal, onText, converse }) => {
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -169,7 +183,7 @@ export function streamingDraftTransport(): Transport {
           ...prefsPayload(),
           ...learnerPayload(),
           ...levelPayload(),
-          ...conversePayload(),
+          ...conversePayload(converse),
         }),
         signal,
       });
@@ -237,12 +251,12 @@ export function streamingDraftTransport(): Transport {
  * another language switches the language Heidi explains in, in old threads too.
  */
 export function savedConversationTransport(conversationId: string): Transport {
-  return async ({ text, locale, byok, images, retry, signal }) => {
+  return async ({ text, locale, byok, images, retry, signal, converse }) => {
     try {
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, byok, images, locale, ...(retry ? { retry: true } : {}), ...prefsPayload(), ...learnerPayload(), ...levelPayload(), ...conversePayload() }),
+        body: JSON.stringify({ text, byok, images, locale, ...(retry ? { retry: true } : {}), ...prefsPayload(), ...learnerPayload(), ...levelPayload(), ...conversePayload(converse) }),
         signal,
       });
 

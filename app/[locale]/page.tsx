@@ -153,6 +153,15 @@ export default async function Home({
         position="35% 50%"
       >
         <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
+        {/* «Talk with Heidi» for somebody who has been here before: their next
+            step is the button above, and the conversation is the line under
+            it. Drawn only beside `WelcomeBack` (the first-visit block below
+            carries its own), so it is on the first screen either way. */}
+        <p className="mb-0 mt-3 hidden text-base font-semibold [[data-home]:has([data-welcome-back])_&]:block">
+          <Link href={`${href(locale, "chat")}?talk=1`} prefetch={false} className="inline-flex min-h-11 items-center text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-talk="returning">
+            {dict.chat.talk.home} <span aria-hidden="true" className="ml-1">→</span>
+          </Link>
+        </p>
         {/* ONE BUTTON, AND IT IS THE CHAT. Until 2026-11-28 it was the warm-up
             quiz; the plan for launch put the thing people come for first —
             "paste the message you got, understand it, answer it" — and the
@@ -176,7 +185,15 @@ export default async function Home({
           <Link href={href(locale, "plans")} className={SCENE_ACTION} data-hero-plans>
             {t.ctaPlans}
           </Link>
-          <p className="mb-0 mt-3 text-sm font-medium">
+          {/* «Talk with Heidi», on the FIRST screen (QA, 2026-12-06: it sat one
+              screen down, in the rows). Directly under the one filled button,
+              as a link: the button stays the only primary. */}
+          <p className="mb-0 mt-2 text-base font-semibold">
+            <Link href={`${href(locale, "chat")}?talk=1`} prefetch={false} className="inline-flex min-h-11 items-center text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-talk>
+              {dict.chat.talk.home} <span aria-hidden="true" className="ml-1">→</span>
+            </Link>
+          </p>
+          <p className="mb-0 mt-1 text-sm font-medium">
             <a href="#try" className="text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-try>
               {t.ctaTry} <span aria-hidden="true">↓</span>
             </a>
@@ -218,8 +235,6 @@ export default async function Home({
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.then}</p>
             <RowList className="mt-8 max-w-measure">
               {/* The other ways in, quietly: the scene above has the one button. */}
-              {/* «Talk with Heidi» first: a conversation at your level (G, 2026-12-06). */}
-              <RowLink href={`${href(locale, "chat")}?talk=1`} title={dict.chat.talk.home} />
               <RowLink href={href(locale, "situations")} title={t.ctaSituations} />
               <RowLink href={href(locale, "reading")} title={dict.reading.home} />
               <RowLink href={href(locale, "listen")} title={dict.nav.listen} />

@@ -31,3 +31,16 @@ export const META_TEXT_STARTS: readonly RegExp[] = [
   /^(fournit|biais)(?!\p{L})/iu,
   /^(предоставляет|классификация)(?!\p{L})/iu,
 ];
+
+/**
+ * In «Talk with Heidi» the reply is Heidi speaking TO the learner («du»). A
+ * sentence about them in the third person is a description of their message:
+ * live 2026-12-06, «Der Lernende fragt, ob sein Satz … korrekt isch. neutral —
+ * Der Lernende ist höflich und fragt um Bestätigung.» Used on top of
+ * `META_SENTENCE_STARTS`, and only there (`domain/chat/talk.ts`).
+ */
+export const META_TALK_STARTS: readonly RegExp[] = [
+  /^(the (learner|student|speaker|person|sender|writer)|they (ask|are asking|want|wrote))(?!\p{L})/iu,
+  /^(der|die|de|d) (lernende[rn]?|lerner(in)?|schüler(in)?|sprecher(in)?|fragende[rn]?|person|absender(in)?|user(in)?)(?!\p{L})/iu,
+  /^(l['’]apprenant(e)?|l['’]élève|la personne|lo studente|la studentessa|l['’]utente|ученик|учащийся|собеседник)(?!\p{L})/iu,
+];

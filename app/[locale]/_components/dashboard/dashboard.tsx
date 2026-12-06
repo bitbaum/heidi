@@ -120,22 +120,24 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
         <div>
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
-        </div>
         {/* «Talk with Heidi» — G, 2026-12-06: "it doesn't really look like
             there's an option to have fluid conversation in Heidi". A main
             entry, right under the day's button: a conversation in Züridütsch
-            at the learner's level, with gentle corrections filed into review. */}
+            at the learner's level, with gentle corrections filed into review.
+            In the day's own block, a short step under its button, so it is on
+            the first screen of a phone: at the blocks' own gap it sat below it. */}
         <Link
           href={`${href(locale, "chat")}?talk=1`}
           prefetch={false}
           data-home-talk
-          className="group block min-w-0 rounded-control border border-border-subtle px-5 py-4 hover:border-border-strong"
+          className="group mt-6 block min-w-0 rounded-control border border-border-subtle px-5 py-3 hover:border-border-strong"
         >
           <span className="block font-heading text-xl font-semibold leading-snug text-fg-primary group-hover:text-accent">
             {dict.chat.talk.home} <span aria-hidden="true">→</span>
           </span>
           <span className="mt-1 block max-w-measure text-sm leading-relaxed text-fg-secondary">{dict.chat.talk.homeNote}</span>
         </Link>
+        </div>
         {/* «Was willst du üben?» — the owner, 2026-12-03, from this page:
             "There are no ways for me to choose what I want to exercise." */}
         <div id="builder" className="scroll-mt-anchor">
