@@ -43,7 +43,9 @@ export default async function AccountPage({ params }: Props) {
           <PlanBadgeLive facts={planFacts} words={planWordsOf(dict)} locale={locale} upgradeHref={href(locale, "plans")} />
         </section>
         <HeidiAccount
-          labels={authLabels(locale)}
+          // One sentence, not two: the panel's own line for an old session is
+          // the page's «sign in again to confirm», and the button is under it.
+          labels={{ ...authLabels(locale), errors: { ...authLabels(locale).errors, SESSION_EXPIRED: dict.auth.reauth.again } }}
           methods={signInMethods(process.env, mailConfigured())}
           user={{
             name: user.name ?? "",
@@ -55,6 +57,7 @@ export default async function AccountPage({ params }: Props) {
           linked={(accounts as { providerId: string }[]).map(
             (a) => a.providerId,
           )}
+          reauth={dict.auth.reauth}
           accountPath={href(locale, "account")}
           homePath={href(locale, "")}
         />

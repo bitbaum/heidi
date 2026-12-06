@@ -145,8 +145,8 @@ const ANSWERED = {
   key: "mixed|scene:apero",
   ids: ["translate:scene:apero:3", "cloze:apero:0:cho"],
   // The first question's subject in the learner's record (`subjectOf`: a
-  // situation's line), and how many right answers make the ladder ask for it
-  // typed (`RUNG_FROM.type` in `lib/domain/practice/ladder.ts`).
+  // situation's line), and how many right answers, one of them built from
+  // tiles, make the ladder ask for it typed (`rungOf` in `lib/domain/practice/ladder.ts`).
   subject: "line:apero:3",
   typedAfter: 4,
   // A word missing and a word respelled: every line of the comparison shows.
@@ -496,7 +496,7 @@ for (const theme of THEMES) {
           // one per question from the learner's record (`ladder.ts`). A line
           // not yet known is built from TILES, so that is what a fresh browser
           // gets: measured with two placed. The same line is TYPED once it has
-          // been answered right `RUNG_FROM.type` times, so that record is
+          // been answered right `RUNG_FROM.type` times and built once, so that record is
           // written (`ANSWERED.typedAfter`) and the sitting opened again.
           // In a language with glosses the exercise first asks how good the
           // learner's German is (`MeaningGate`); that screen was measured
@@ -522,7 +522,7 @@ for (const theme of THEMES) {
           }
           await page.evaluate(
             ([subject, right]) => {
-              const stat = { seen: right, right, typed: 0, ms: 0, at: Date.now() };
+              const stat = { seen: right, right, typed: 0, ms: 0, at: Date.now(), built: 1 };
               localStorage.setItem("heidi.practice.stats.v2", JSON.stringify({ v: 2, courses: { "gsw-zh": { [subject]: stat } } }));
             },
             [ANSWERED.subject, ANSWERED.typedAfter],

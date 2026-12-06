@@ -1008,6 +1008,15 @@ export const en: Dictionary = {
     signOut: "Sign out",
     signInWith: "Sign in or create an account",
     account: "Account",
+    /**
+     * Deleting the account with a session too old to confirm it (`lib/auth/reauth.ts`):
+     * what is said, the button that signs in again, and the line on the way back.
+     */
+    reauth: {
+      again: "Please sign in again to confirm.",
+      action: "Sign in again",
+      back: "You are signed in again. You can now delete your account above.",
+    },
     portalTitle: "My space",
     signedInAs: "Signed in as",
     nameAsk: "What should Heidi call you? (optional)",

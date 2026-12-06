@@ -1088,6 +1088,11 @@ export const de = {
     signOut: "Abmelden",
     signInWith: "Anmelden oder Konto erstellen",
     account: "Konto",
+    reauth: {
+      again: "Bitte melde dich zur Bestätigung noch einmal an.",
+      action: "Erneut anmelden",
+      back: "Du bist wieder angemeldet. Du kannst dein Konto jetzt oben löschen.",
+    },
     portalTitle: "Mein Bereich",
     signedInAs: "Angemeldet als",
     nameAsk: "Wie soll Heidi dich nennen? (freiwillig)",
