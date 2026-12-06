@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assistDeps, safeFreeChain } from "../exchange/wired.ts";
+import { assistDeps, groqOnlyChain, safeFreeChain } from "../exchange/wired.ts";
 import { tableChain } from "../stammtisch/wired.ts";
 import { NEVER_MODEL, bannedLink, chainFor, modelChain, pickable, withoutBanned } from "./chain.ts";
 
@@ -88,16 +88,30 @@ describe("no chain reaches Grok or an auto-router", () => {
     for (const env of ENVS) for (const tier of TIERS) clean(tableChain(tier, env).chain, `tableChain ${tier}`);
   });
 
-  test("the exchange's writing help and its tone rewrite (`safeFreeChain`): every override", () => {
+  test("the exchange's writing help and its tone rewrite (`groqOnlyChain`, cut from `safeFreeChain`): every override", () => {
     for (const env of ENVS) {
       clean(safeFreeChain(env).chain, "safeFreeChain");
+      clean(groqOnlyChain(env).chain, "groqOnlyChain");
       clean(assistDeps(undefined, env).chain.chain, "assistDeps");
       assert.ok(safeFreeChain(env).chain.every((link) => !link.provider.paid));
+      // The exchange asks Groq, the company, and nobody else: no OpenRouter link in what it is handed.
+      for (const link of [...groqOnlyChain(env).chain, ...assistDeps(undefined, env).chain.chain]) {
+        assert.equal(link.provider.id, "groq", link.model);
+        assert.doesNotMatch(String(link.provider.baseUrl), /openrouter/i, link.model);
+      }
     }
     // Both read that chain and no other (the tone rewriter's is not reachable from outside it).
     const source = readFileSync(new URL("../exchange/wired.ts", import.meta.url), "utf8");
-    assert.equal(source.match(/chain: safeFreeChain\(env\)/g)?.length, 1, "assistDeps");
-    assert.equal(source.match(/chain: groqOnlyChain\(env\)/g)?.length, 1, "toneRewriter");
+    assert.equal(source.match(/chain: groqOnlyChain\(env\)/g)?.length, 2, "assistDeps and toneRewriter");
+    assert.equal(source.match(/chain: safeFreeChain\(env\)/g), null);
+  });
+
+  test("the Stammtisch's filter and the chat and Talk keep their chain, OpenRouter's free models included: only the exchange is Groq-only", () => {
+    const openrouter = (chain: readonly AnyLink[]) => chain.some((link) => link.provider.id === "openrouter");
+    assert.ok(openrouter(tableChain("free", KEYS).chain), "the table chain");
+    assert.ok(openrouter(chainFor("free", KEYS)), "chat and Talk");
+    assert.ok(openrouter(modelChain(null, KEYS, "free").chain), "the model chain");
+    assert.equal(openrouter(groqOnlyChain(KEYS).chain), false, "the exchange");
   });
 
   test("what is left is still a chain: the rule removes those links, not the override or the deployment", () => {

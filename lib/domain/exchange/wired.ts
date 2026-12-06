@@ -36,14 +36,17 @@ export function safeFreeChain(env: Record<string, string | undefined> = process.
 }
 
 /**
- * GROQ AND NOTHING ELSE (`groqOnlyChain`): the chain of the send-time tone
- * rewrite, the one model call here that nobody taps for.
+ * GROQ AND NOTHING ELSE (`groqOnlyChain`): the chain of every model call
+ * the exchange makes: the send-time tone rewrite, which nobody taps for, and
+ * the two writing buttons.
  *
- * The privacy text names one company for that check, Groq in the United
- * States, under standard contractual clauses. So no link of this chain may
- * leave for anybody else: not OpenRouter (no processing agreement, and it
+ * The privacy text names one company for the check at send time, Groq in the
+ * United States, under standard contractual clauses. So no link of this chain
+ * may leave for anybody else: not OpenRouter (no processing agreement, and it
  * hands the line to whichever provider answers), not any other vendor a later
- * change adds to the free chain. A link is Groq's when its provider is the
+ * change adds to the free chain. The writing buttons take the same chain: a
+ * private conversation's lines, the other person's included, go to the one
+ * company too. A link is Groq's when its provider is the
  * free chain's `groq` AND its address is Groq's own API; both, so a renamed
  * provider or a redirected address is out rather than in.
  *
@@ -77,9 +80,15 @@ export const exchangeOnError = (where: string) => (error: unknown) => {
   void reportServerError(`/api/stammtisch/${where}`, nameOnly(error));
 };
 
-/** Help writing (`assist.ts`): only from the route the two buttons call. */
+/**
+ * Help writing (`assist.ts`): only from the route the two buttons call.
+ * Both buttons, «fix my text» and «suggest a reply», ask Groq and nobody else
+ * (`groqOnlyChain`). Without a Groq key, or with Groq failing, the tap gets
+ * the ordinary «could not check» answer and its unit back; it is never
+ * retried at OpenRouter.
+ */
 export function assistDeps(signal?: AbortSignal, env: Record<string, string | undefined> = process.env): AssistDeps {
-  return { run, pack: VARIETY, chain: safeFreeChain(env), cap: writingCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("assist") };
+  return { run, pack: VARIETY, chain: groqOnlyChain(env), cap: writingCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("assist") };
 }
 
 /**
