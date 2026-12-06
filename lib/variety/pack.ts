@@ -1224,6 +1224,13 @@ export type VarietyPack = {
    */
   semanticFields?: Readonly<Record<string, readonly string[]>>;
   /**
+   * More wrong meanings for a field, in the bridge language, for the
+   * gsw → reader meaning question only: the same kind of thing as the field,
+   * never a meaning of a word in it, never shown as a Zurich word. See
+   * `ZURICH_FIELD_DECOYS`.
+   */
+  fieldDecoys?: Readonly<Record<string, readonly string[]>>;
+  /**
    * Bridge words the target uses too, in the same sense: «immer», «sehr».
    *
    * The purity gate (`purity.ts`) reads the vocabulary as "the target form of

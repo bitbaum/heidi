@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { meaningItems } from "./question.ts";
+import { glossesOverlap, meaningItems } from "./question.ts";
 import { pickItems } from "./pick.ts";
 import { fieldOf } from "./field.ts";
 import { ZURICH_GERMAN } from "../../../variety/packs/gsw-zh.ts";
@@ -43,7 +43,15 @@ test("every word in a field is a headword of the vocabulary, and in one field on
   assert.ok(seen.size >= 250, `${seen.size} words in a field`);
 });
 
-test("every meaning question's wrong options share the word's field, or are its named confusion", () => {
+/** The field a gsw → reader option belongs to: a course word's gloss, or one of a field's decoys. */
+const decoyField = new Map(Object.entries(pack.fieldDecoys ?? {}).flatMap(([field, decoys]) => decoys.map((d) => [d, field] as const)));
+function optionField(item: (typeof items)[number], option: string): string | undefined {
+  if (item.optionsIn === "target") return fieldOf(pack, headwordOfForm.get(option) ?? "");
+  const headword = headwordOfGloss.get(option);
+  return headword ? fieldOf(pack, headword) : decoyField.get(option);
+}
+
+test("every meaning question's options come from ONE tight sub-field, or are its named confusion", () => {
   assert.ok(items.length >= 90, `${items.length} meaning questions`);
   for (const item of items) {
     const word = item.source.kind === "word" ? item.source.word : "";
@@ -52,19 +60,41 @@ test("every meaning question's wrong options share the word's field, or are its 
     const trap = trapOf(word);
     item.options.forEach((option, i) => {
       if (i === item.answer || option === trap) return;
-      const headword = item.optionsIn === "target" ? headwordOfForm.get(option) : headwordOfGloss.get(option);
-      assert.ok(headword, `${item.id}: «${option}» is not a course word or gloss`);
-      assert.equal(fieldOf(pack, headword), field, `${item.id}: «${option}» (${headword}) is not ${field}`);
+      assert.equal(optionField(item, option), field, `${item.id}: «${option}» is not ${field}`);
     });
   }
 });
 
-test("Säckli: other things you carry or keep at home, never a man or a sister", () => {
+test("the sub-fields are tight: one kind of word each, small, and a decoy is never a meaning of the field", () => {
+  const glossOf = new Map(vocabulary.map((v) => [v.target.trim(), v.bridge.trim()]));
+  const courseGlosses = new Set(vocabulary.map((v) => v.bridge.trim()));
+  for (const [field, words] of Object.entries(pack.semanticFields ?? {})) {
+    const nouns = words.filter((w) => /^\p{Lu}/u.test(w));
+    assert.ok(nouns.length === 0 || nouns.length === words.length, `${field} mixes nouns and other words`);
+    if (nouns.length) assert.ok(words.length <= 8, `${field}: ${words.length} nouns is not one kind of thing`);
+    for (const decoy of pack.fieldDecoys?.[field] ?? []) {
+      assert.ok(!courseGlosses.has(decoy), `${field}: «${decoy}» is a course meaning, not a decoy`);
+      for (const word of words) assert.ok(!glossesOverlap(decoy, glossOf.get(word) ?? ""), `${field}: «${decoy}» overlaps «${word}»`);
+      if (nouns.length) assert.match(decoy, /^\p{Lu}/u, `${field}: «${decoy}» is not a noun`);
+    }
+  }
+  for (const field of Object.keys(pack.fieldDecoys ?? {})) assert.ok(pack.semanticFields?.[field], `decoys for a field that does not exist: ${field}`);
+  // The broad fields that put a comb beside a bag are gone.
+  for (const broad of ["things", "home", "places", "spans"]) assert.equal(pack.semanticFields?.[broad], undefined, broad);
+});
+
+const CONTAINERS = new Set(["Tüte", ...(pack.fieldDecoys?.containers ?? [])]);
+
+test("Säckli, both directions: only containers, never a comb, slippers, a man or a sister", () => {
   const item = items.find((i) => i.id === "meaning:säckli");
   assert.ok(item);
+  assert.equal(item.optionsIn, "bridge");
   assert.equal(item.options[item.answer], "Tüte");
-  for (const option of item.options) assert.ok(!["Mann", "Schwester"].includes(option), option);
-  for (const option of item.options) assert.equal(fieldOf(pack, headwordOfGloss.get(option) ?? ""), "things", option);
+  for (const option of item.options) assert.ok(CONTAINERS.has(option), `«${option}» is not a container`);
+  // From German the options would be Zurich words, and the course has no
+  // other container: no question rather than a comb among them.
+  const reverse = items.filter((i) => i.optionsIn === "target" && i.options.includes("Säckli"));
+  for (const r of reverse) for (const option of r.options) assert.equal(fieldOf(pack, option), "containers", `${r.id}: «${option}»`);
 });
 
 test("every gap's wrong words share the field of the word in the gap", () => {
