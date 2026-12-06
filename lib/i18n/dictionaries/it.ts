@@ -208,6 +208,16 @@ export const it: Dictionary = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Parla con Heidi",
+      lead: "Una conversazione in Züridütsch, al tuo livello. Heidi la tiene viva con una domanda, ti corregge con garbo e mette i tuoi errori nel ripasso.",
+      home: "Parla con Heidi",
+      homeNote: "Una conversazione in Züridütsch al tuo livello, con correzioni gentili.",
+      better: "Meglio:",
+      filed: "Nel tuo ripasso",
+      starters: ["Chiedimi com’è andata la giornata", "Parliamo del fine settimana", "Esercitiamoci a ordinare un caffè"],
+    },
     learn: {
       breakdownLabel: "Parola per parola",
       breakdown: "Spiegami «{text}» parola per parola.",

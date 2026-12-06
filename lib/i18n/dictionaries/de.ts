@@ -239,6 +239,16 @@ export const de = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Mit Heidi reden",
+      lead: "Ein Gespräch auf Züridütsch, auf deinem Niveau. Heidi hält es mit einer Frage am Laufen, korrigiert dich sanft und legt deine Fehler in deine Wiederholung.",
+      home: "Mit Heidi reden",
+      homeNote: "Ein Gespräch auf Züridütsch auf deinem Niveau, mit sanften Korrekturen.",
+      better: "Besser:",
+      filed: "In deiner Wiederholung",
+      starters: ["Frag mich, wie mein Tag war", "Lass uns übers Wochenende reden", "Lass uns üben, einen Kaffee zu bestellen"],
+    },
     learn: {
       breakdownLabel: "Wort für Wort",
       breakdown: "Erklär mir «{text}» Wort für Wort.",

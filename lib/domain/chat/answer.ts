@@ -117,6 +117,17 @@ function decodeStored(value: unknown): Answer | null {
     // Stored data a reader can edit (the draft lives in localStorage), so it
     // is re-bounded exactly like a model's output rather than trusted.
     ...(storedReplies(a.replies).length ? { replies: storedReplies(a.replies) } : {}),
+    // «Talk with Heidi»'s fixes, re-bounded like everything a reader can edit.
+    ...(Array.isArray(a.corrections)
+      ? (() => {
+          const corrections = a.corrections
+            .map((x) => x as Record<string, unknown>)
+            .filter((x) => typeof x?.said === "string" && typeof x.better === "string" && typeof x.means === "string")
+            .map((x) => ({ said: (x.said as string).slice(0, 200), better: (x.better as string).slice(0, 200), means: (x.means as string).slice(0, 200) }))
+            .slice(0, 2);
+          return corrections.length ? { corrections } : {};
+        })()
+      : {}),
     // Provenance. An answer with no model attached is a rumour, so an old row
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",

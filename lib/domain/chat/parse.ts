@@ -21,7 +21,7 @@ import { check, checkAgainst } from "../../variety/check.ts";
 import { bridgeRules, canWriteBridge } from "../../variety/bridge.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { personsDisagree } from "../../variety/person.ts";
-import { type Answer, type Gloss, type Mode, MODES, type Suggestion, TONES, type Tone } from "./types.ts";
+import { type Answer, type Correction, type Gloss, type Mode, MODES, type Suggestion, TONES, type Tone } from "./types.ts";
 import { decodeMoves } from "./moves.ts";
 import { storedSituation } from "./learner.ts";
 import { extractReplies } from "@bitbaum/chatkit";
@@ -322,6 +322,31 @@ export function parseAnswer(
     ...(storedSituation(data.situation) ? { situation: storedSituation(data.situation) } : {}),
     ...(str(data.note) ? { note: str(data.note) } : {}),
     ...(replies.length ? { replies } : {}),
+    ...(corrections(data.corrections, pack).length ? { corrections: corrections(data.corrections, pack) } : {}),
     model,
   });
+}
+
+/**
+ * «Talk with Heidi»'s gentle fixes (`conversePrompt`), at most two. Each
+ * `better` faces the dialect gate like any line Heidi writes in the variety,
+ * and one that fails is dropped: it is filed into the learner's review, and a
+ * wrong form learned on purpose is the worst outcome there is. A fix that
+ * changes nothing is not a fix.
+ */
+export function corrections(value: unknown, pack: VarietyPack): Correction[] {
+  const out: Correction[] = [];
+  for (const raw of arr(value)) {
+    if (!raw || typeof raw !== "object") continue;
+    const c = raw as Record<string, unknown>;
+    const said = str(c.said).slice(0, 200);
+    const better = str(c.better).slice(0, 200);
+    const means = str(c.means).slice(0, 200);
+    if (!said || !better || !means) continue;
+    if (said.toLowerCase().replace(/[\s.!?,]+/g, " ").trim() === better.toLowerCase().replace(/[\s.!?,]+/g, " ").trim()) continue;
+    if (!check(better, pack).ok) continue;
+    out.push({ said, better, means });
+    if (out.length === 2) break;
+  }
+  return out;
 }
