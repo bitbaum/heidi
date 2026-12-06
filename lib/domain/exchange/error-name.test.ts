@@ -12,7 +12,7 @@ import { tableOnError } from "../stammtisch/wired.ts";
 import { assist, type AssistDeps } from "./assist.ts";
 import { errorName, logFailure, nameOnly } from "./error-name.ts";
 import { failed } from "./http.ts";
-import { nicer, type ToneDeps } from "./tone.ts";
+import { check, type ToneDeps } from "./tone.ts";
 import { exchangeOnError } from "./wired.ts";
 
 /**
@@ -95,10 +95,12 @@ describe("exchange and tone failures are logged by name only", () => {
       seen.push(error);
       exchangeOnError("tone")(error);
     };
-    const line = await nicer({ pack: VARIETY, chain, cap: 30, complete, onError }, run, "tone-err-1", SECRET, Date.UTC(2026, 11, 6, 12)).catch(() => null);
-    assert.equal(line, null, "fails open");
-    if (seen.length > 0) onlyTheName("[exchange/tone] failed");
-    else assert.equal(journal().includes("zzqprivate"), false);
+    const verdict = await check({ pack: VARIETY, chain, cap: 30, checkCap: 300, secret: "", complete, onError }, run, "tone-err-1", SECRET, Date.UTC(2026, 11, 6, 12), { conversation: "c1" });
+    assert.deepEqual(verdict, { status: "held", code: "unchecked" }, "fails closed");
+    // The first try and its one retry: two lines, each the name and nothing else.
+    assert.equal(seen.length, 2);
+    assert.deepEqual(logged, [["[exchange/tone] failed", "TypeError"], ["[exchange/tone] failed", "TypeError"]]);
+    for (const part of ["zzqprivate", "stupid", "kit.js", "vendor"]) assert.equal(journal().includes(part), false, part);
   });
 
   test("through the real writing help: the same", async () => {

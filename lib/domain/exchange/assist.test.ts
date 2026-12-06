@@ -8,6 +8,7 @@ import { used } from "../usage-meter.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
 import { assist, fixPrompt, replyPrompt, writingCap, type AssistDeps } from "./assist.ts";
 import type { Complete } from "../stammtisch/mediate.ts";
+import type { ToneVerdict } from "./tone.ts";
 
 /**
  * The two writing buttons: they run only when tapped (a call to `assist`,
@@ -70,6 +71,58 @@ describe("help writing (the AI buttons)", () => {
     const r = await assist(deps(), "writer-4", { mode: "reply", context: [{ mine: false, text: "Was machsch hüt?" }] }, NOW);
     assert.ok(r.ok);
     assert.ok(calls[0]!.includes("Partner: Was machsch hüt?"));
+  });
+
+  describe("what Heidi writes is read by the tone gate before it reaches the box", () => {
+    const seen: string[] = [];
+    const gated = (verdict: ToneVerdict | Error): AssistDeps => ({
+      ...deps(5),
+      tone: async (_run, _actor, text, _now, context) => {
+        seen.push(`${context.conversation}:${text}`);
+        if (verdict instanceof Error) throw verdict;
+        return verdict;
+      },
+    });
+    const RUDE_FIX = "Dis Dütsch isch nüt wert, hör doch uf.";
+
+    test("«fix» of a rude draft comes back as the kind version in the variety, never the rude one", async () => {
+      seen.length = 0;
+      answer = RUDE_FIX;
+      const r = await assist(gated({ status: "nicer", options: [{ text: "Ich gang hüt go poschte.", ticket: "" }] }), "kind-1", { mode: "fix", draft: "Dein Deutsch ist nutzlos, hör einfach auf." }, NOW);
+      answer = "Ich gang hüt go poschte.";
+      assert.deepEqual(r, { ok: true, text: "Ich gang hüt go poschte.", left: 4 });
+      assert.equal(seen.length, 1, "the gate read what the model wrote, once");
+      assert.ok(seen[0]!.startsWith("assist:"));
+    });
+
+    test("a kind version that is not the variety, a gate that holds or throws: nothing reaches the box, and the tap is given back", async () => {
+      answer = RUDE_FIX;
+      for (const verdict of [
+        { status: "nicer", options: [{ text: "Ich gehe heute nicht, weil ich keine Zeit habe und das Wetter schlecht ist.", ticket: "" }] },
+        { status: "nicer", options: [] },
+        { status: "held", code: "unchecked" },
+        { status: "held", code: "cap" },
+        new Error("gate down"),
+      ] as (ToneVerdict | Error)[]) {
+        assert.deepEqual(await assist(gated(verdict), "kind-2", { mode: "fix", draft: "Dein Deutsch ist nutzlos." }, NOW), { ok: false, error: "unchecked" });
+      }
+      answer = "Ich gang hüt go poschte.";
+      assert.equal(await used(run, "kind-2", "writing-assists", dayOf(NOW)), 0);
+    });
+
+    test("«suggest a reply» is read the same way, and a kind line passes untouched", async () => {
+      seen.length = 0;
+      const r = await assist(gated({ status: "ok" }), "kind-3", { mode: "reply", context: [{ mine: false, text: "Was machsch hüt?" }] }, NOW);
+      assert.deepEqual(r, { ok: true, text: "Ich gang hüt go poschte.", left: 4 });
+      assert.deepEqual(seen, ["assist:Ich gang hüt go poschte."]);
+    });
+
+    test("both prompts ask for a kind line, and the wiring always hands the gate over", () => {
+      assert.match(fixPrompt(VARIETY, "x"), /insults, puts down or dismisses[^\n]*kind version/);
+      assert.match(replyPrompt(VARIETY, [{ mine: false, text: "x" }]), /Always kind: never an insult, a put-down or a dismissal/);
+      const wired = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
+      assert.match(wired.slice(wired.indexOf("export function assistDeps"), wired.indexOf("export function toneRewriter")), /tone: toneGate\(signal, env\)/);
+    });
   });
 
   test("an empty or long draft is refused before the meter", async () => {

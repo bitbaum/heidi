@@ -3133,6 +3133,17 @@ export const de = {
       flagged: "Diese Nachricht enthält Kontaktdaten. Bleib in der App, bis du der Person vertraust, und schick nie Geld.",
       // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
       nicer: "Heidi hat’s ein bisschen netter gemacht 😇",
+      // The gate at send time (`exchange/tone.ts`): the line being read, and the sheet with the kind versions to pick from.
+      tone: {
+        checking: "Heidi prüft deine Nachricht …",
+        title: "Netter gesagt",
+        lead: "Das könnte verletzen. Heidi hat zwei nettere Fassungen geschrieben. Schick eine davon oder ändere deine Nachricht.",
+        yours: "Du hast geschrieben",
+        playful: "Verspielt",
+        calm: "Ruhig",
+        sendThis: "Diese senden",
+        change: "Selbst ändern",
+      },
       empty: "Noch keine Nachrichten. Sag Hallo.",
       report: "{name} melden oder blockieren",
       reportLead: "Deine Meldung geht ans Team, mit den letzten Nachrichten von {name}. {name} verschwindet sofort aus deinen Listen.",
@@ -3160,6 +3171,9 @@ export const de = {
         empty: "Schreib zuerst etwas.",
         tooLong: "Das ist zu lang für eine Nachricht.",
         network: "Keine Verbindung. Versuch es nochmal.",
+        heldUnchecked: "Heidi konnte das gerade nicht prüfen. Versuch es gleich nochmal.",
+        heldCap: "Heidi hat für heute genug Nachrichten netter gemacht. Schreib es freundlicher oder versuch es morgen wieder.",
+        busy: "Deine letzte Nachricht wird noch gesendet. Einen Moment.",
       },
     },
     assist: {

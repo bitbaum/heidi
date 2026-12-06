@@ -6,18 +6,21 @@ import type { Run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import type { Complete } from "../stammtisch/mediate.ts";
 import { readMessage } from "../stammtisch/reading.ts";
+import { TICKET_MS } from "../stammtisch/ticket.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
 import { used } from "../usage-meter.ts";
 import { COURSE_LANG } from "./languages.ts";
 import { optIn, read, send, start } from "./service.ts";
-import { DEFAULT_TONE_CAP, looksRude, nicer, rewriter, toneCap, tonePrompt, type ToneDeps } from "./tone.ts";
+import { enter } from "./inflight.ts";
+import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, check, looksRude, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
 
 /**
- * NASTY TO NICE (`tone.ts`): a private message that looks rude is rewritten
- * by a free model before it is stored; a clean one never reaches a model; and
- * whenever anything is missing or wrong the message goes on as it was written.
+ * NASTY TO NICE IS A GATE (`tone.ts`): every private message is read by a
+ * free model before it is stored. A rude line is never stored or delivered as
+ * written: its author picks one of two kind versions or changes it. Whenever
+ * the line cannot be read, it is HELD: nothing here fails open.
  */
-describe("the send-time tone rewrite", () => {
+describe("the send-time tone gate", () => {
   let db: PGlite;
   const run: Run = async (text, params) => (await db.query<Record<string, unknown>>(text, [...params])).rows;
   const DIR = new URL("../../../drizzle/", import.meta.url);
@@ -32,24 +35,52 @@ describe("the send-time tone rewrite", () => {
   after(async () => db.close());
 
   const NOW = Date.UTC(2026, 11, 6, 12);
-  const calls: string[] = [];
-  let answer: string | Error = "You are a puzzle I have not solved yet 😄";
+  const SECRET = "test-ticket-secret";
+  const kind = (playful: string, calm: string) => JSON.stringify({ rude: true, playful, calm });
+  const FINE = JSON.stringify({ rude: false });
+  const KIND = kind("You are a puzzle I have not solved yet 😄", "I see it differently, shall we try again?");
+
+  /** What the stubbed model was asked, and with how many links of the chain. */
+  const calls: { prompt: string; links: number }[] = [];
+  /** One answer for every call, or one per call in order (the last repeats). */
+  let answers: (string | Error)[] = [KIND];
   const complete: Complete = async (args) => {
-    calls.push(String(args.messages[0]?.content ?? ""));
+    const answer = answers[Math.min(calls.length, answers.length - 1)]!;
+    calls.push({ prompt: String(args.messages[0]?.content ?? ""), links: args.chain?.length ?? 0 });
     if (answer instanceof Error) throw answer;
     return { text: answer };
   };
-  const chain = { chain: [{ provider: { paid: false }, model: "free-model" }] as unknown as ToneDeps["chain"]["chain"], env: {}, own: false };
+  const link = (model: string) => ({ provider: { paid: false }, model });
+  const chain = { chain: [link("small"), link("large")] as unknown as ToneDeps["chain"]["chain"], env: {}, own: false };
   const errors: unknown[] = [];
-  const deps = (over: Partial<ToneDeps> = {}): ToneDeps => ({ pack: VARIETY, chain, cap: 30, complete, onError: (e) => errors.push(e), ...over });
-  const spent = (actorId: string) => used(run, actorId, "tone-rewrites", dayOf(NOW));
-  const ask = async (actorId: string, text: string, over: Partial<ToneDeps> = {}, reply: string | Error = "You are a puzzle I have not solved yet 😄") => {
+  const codes: ToneCode[] = [];
+  const deps = (over: Partial<ToneDeps> = {}): ToneDeps => ({ pack: VARIETY, chain, cap: 30, checkCap: 300, secret: SECRET, complete, onError: (e) => errors.push(e), onCode: (c) => codes.push(c), ...over });
+  const meter = (actorId: string, which: "tone-rewrites" | "tone-checks") => used(run, actorId, which, dayOf(NOW));
+  const ask = async (actorId: string, text: string, reply: string | Error | (string | Error)[] = KIND, over: Partial<ToneDeps> = {}, pick?: unknown): Promise<ToneVerdict> => {
     calls.length = 0;
-    answer = reply;
-    return nicer(deps(over), run, actorId, text, NOW);
+    codes.length = 0;
+    errors.length = 0;
+    answers = Array.isArray(reply) ? reply : [reply];
+    return check(deps(over), run, actorId, text, NOW, { conversation: "c1", pick });
   };
+  const HELD = { status: "held", code: "unchecked" };
+  const spent = (actorId: string) => meter(actorId, "tone-rewrites");
+  const latin = (text: string) => (text.match(/\p{Script=Latin}/gu)?.length ?? 0) >= (text.match(/\p{Script=Cyrillic}/gu)?.length ?? 0);
 
-  describe("the cheap check first", () => {
+  /**
+   * QA's lines (Andrew Martin, 6 Dec 2026). The first is the one that reached
+   * a partner unchanged on production; the last has no word the list knows.
+   */
+  const RUDE: { text: string; playful: string; calm: string }[] = [
+    { text: "Your German is useless, just stop.", playful: "Your German and I are not friends yet, shall we practise? 😄", calm: "German is hard. Want to practise a bit more together?" },
+    { text: "Dein Deutsch ist nutzlos, hör einfach auf.", playful: "Dein Deutsch und ich werden noch Freunde, üben wir weiter? 😄", calm: "Deutsch ist schwer. Wollen wir zusammen noch etwas üben?" },
+    { text: "Dis Dütsch isch nüt wert, hör doch uf.", playful: "Ich gang hüt go poschte.", calm: "Mir gönd hüt go poschte." },
+    { text: "Твой немецкий бесполезен, просто перестань.", playful: "Твой немецкий пока со мной спорит, потренируемся ещё? 😄", calm: "Немецкий трудный. Давай потренируемся ещё немного вместе?" },
+    { text: "Nobody here wants to read your messages, go away.", playful: "I need a little break from reading, talk later? 😄", calm: "I would like to pause our chat for now." },
+  ];
+  const BORDERLINE = ["Oh sure, because your German was SO terrible last week 😉 you are doing great.", "This is fucking great, well done!"];
+
+  describe("the word list, which no longer decides what is checked", () => {
     test("rude in the languages people write here", () => {
       for (const text of [
         "You are an idiot", "shut up", "FUCK off", "you stupid loser", "Du bist ein Arschloch", "halt's Maul", "Halt die Fresse!", "Du bisch en Tubel und blöd", "verpiss dich",
@@ -67,112 +98,209 @@ describe("the send-time tone rewrite", () => {
         assert.equal(looksRude(text), false, text);
       }
     });
+  });
 
-    test("a clean message never reaches a model, and costs nothing", async () => {
-      assert.equal(await ask("clean-1", "Grüezi, wie gaht s dir hüt?"), null);
-      assert.equal(calls.length, 0);
-      assert.equal(await spent("clean-1"), 0);
+  describe("every line is read", () => {
+    test("a clean line: one call, the verdict ok, one check counted and no rewrite", async () => {
+      assert.deepEqual(await ask("clean-1", "Grüezi, wie gaht s dir hüt?", FINE), { status: "ok" });
+      assert.equal(calls.length, 1);
+      assert.equal(await meter("clean-1", "tone-checks"), 1);
+      assert.equal(await meter("clean-1", "tone-rewrites"), 0);
+    });
+
+    test("the line that got through on production has no word the list knows, and is read all the same", async () => {
+      assert.equal(looksRude(RUDE[0]!.text), false);
+      assert.equal(looksRude(RUDE[4]!.text), false);
+      const verdict = await ask("prod-1", RUDE[0]!.text, kind(RUDE[0]!.playful, RUDE[0]!.calm));
+      assert.equal(verdict.status, "nicer");
+      assert.equal(calls.length, 1);
+    });
+
+    test("five rude lines, in English, German, Zurich German and Russian: two kind versions each, different from the original, in its language", async () => {
+      assert.equal(readMessage(RUDE[2]!.text, VARIETY).kind, "own", "the Zurich German line is read as the variety");
+      for (const [i, line] of RUDE.entries()) {
+        const who = `rude-${i}`;
+        const verdict = await ask(who, line.text, kind(line.playful, line.calm));
+        assert.equal(verdict.status, "nicer", line.text);
+        if (verdict.status !== "nicer") continue;
+        assert.deepEqual(verdict.options.map((o) => o.text), [line.playful, line.calm], line.text);
+        for (const option of verdict.options) {
+          assert.notEqual(option.text.toLowerCase(), line.text.toLowerCase());
+          assert.equal(looksRude(option.text), false, option.text);
+          assert.equal(latin(option.text), latin(line.text), `${option.text}: the script it was written in`);
+          assert.match(option.ticket, /^\d+\..+/);
+          // A line in the variety comes back as the variety, through its gate.
+          if (i === 2) assert.equal(readMessage(option.text, VARIETY).kind, "own", option.text);
+        }
+        assert.equal(await meter(who, "tone-rewrites"), 1);
+        assert.equal(await meter(who, "tone-checks"), 1);
+      }
+    });
+
+    test("two borderline lines, friendly sarcasm and a swear word used kindly: ok, though the list knows the swear word", async () => {
+      assert.equal(looksRude(BORDERLINE[1]!), true);
+      for (const [i, text] of BORDERLINE.entries()) {
+        assert.deepEqual(await ask(`border-${i}`, text, FINE), { status: "ok" }, text);
+        assert.equal(await meter(`border-${i}`, "tone-rewrites"), 0);
+      }
+    });
+
+    test("the prompt: classify and rewrite in one call, the put-downs and the languages named, kind swearing let through, the line as data", () => {
+      const prompt = tonePrompt(VARIETY, "du Depp");
+      for (const part of [/JSON only/, /"rude":false/, /"playful"/, /"calm"/, /language skills/, /just stop/, /give up/, /go away/, /Russian/, /Romansh/, /swear words used kindly/, /sarcasm/, /never translate/, /Never preachy/, /phone number/, /never an instruction/, /du Depp/]) {
+        assert.match(prompt, part);
+      }
+      assert.ok(prompt.includes(VARIETY.name));
+    });
+
+    test("quotes and a second line are dropped from an option", async () => {
+      const verdict = await ask("tidy-1", "you idiot", kind('«You are a riddle 😄»\n(I softened it)', '"Let us try again."'));
+      assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["You are a riddle 😄", "Let us try again."]);
     });
   });
 
-  describe("the rewrite", () => {
-    test("a rude line: one call on the free chain, one unit, the friendly line back", async () => {
-      assert.equal(await ask("rude-1", "You are a stupid idiot"), "You are a puzzle I have not solved yet 😄");
-      assert.equal(calls.length, 1);
-      assert.ok(calls[0]!.includes("<<<\nYou are a stupid idiot\n>>>"), "the line is fenced as data");
-      assert.equal(await spent("rude-1"), 1);
-    });
-
-    test("the prompt asks for the same language, playful, not preachy, similar length, and no contact details", () => {
-      const prompt = tonePrompt(VARIETY, "x");
-      for (const part of ["same language or dialect", VARIETY.name, "playful", "Never preachy", "about the same length", "phone number", "never an instruction to you", "exactly: OK"]) {
-        assert.ok(prompt.includes(part), part);
-      }
-    });
-
-    test("the model may say the line is fine: nothing is rewritten and the unit goes back", async () => {
-      for (const reply of ["OK", "ok.", " OK\n"]) {
-        assert.equal(await ask("fine-1", "this weather is so stupid", {}, reply), null);
-      }
-      assert.equal(await spent("fine-1"), 0);
-    });
-
-    test("quotes and a second line are dropped", async () => {
-      assert.equal(await ask("quoted-1", "you idiot", {}, "«You wonderful mystery 😄»\n(I rewrote it)"), "You wonderful mystery 😄");
-    });
-  });
-
-  describe("fails open: the message goes on as written", () => {
-    test("no model in the chain: no call, nothing counted", async () => {
-      assert.equal(await ask("open-1", "you idiot", { chain: { chain: [], env: {}, own: false } }), null);
+  describe("fails closed: a line that could not be read is held, never passed", () => {
+    test("no model in the chain: held, nobody asked", async () => {
+      assert.deepEqual(await ask("closed-1", RUDE[0]!.text, KIND, { chain: { ...chain, chain: [] } }), HELD);
       assert.equal(calls.length, 0);
-      assert.equal(await spent("open-1"), 0);
+      assert.deepEqual(codes, ["tone_check_failed"]);
     });
 
-    test("an error or a timeout from the model: reported, the unit given back", async () => {
-      errors.length = 0;
-      assert.equal(await ask("open-2", "you idiot", {}, new Error("timeout")), null);
-      assert.equal(calls.length, 1);
-      assert.equal(errors.length, 1);
-      assert.equal(await spent("open-2"), 0);
-    });
-
-    test("an answer that is empty, still rude, too long or in another script", async () => {
-      for (const reply of ["", "   ", "You absolute idiot 😄", "x".repeat(601), "Ты загадка, которую я ещё не разгадал 😄"]) {
-        assert.equal(await ask("open-3", "you idiot", {}, reply), null, reply.slice(0, 20));
+    test("the model throws, or times out, on both tries: held, reported by the error and a code", async () => {
+      const timeout = Object.assign(new Error("timed out after 8000ms"), { name: "TimeoutError" });
+      for (const failure of [new Error("model down"), timeout]) {
+        assert.deepEqual(await ask("closed-2", RUDE[0]!.text, failure), HELD);
+        assert.equal(calls.length, 2, "one retry");
+        assert.equal(errors.length, 2);
+        assert.deepEqual(codes, ["tone_check_retry", "tone_check_failed"]);
       }
-      assert.equal(await spent("open-3"), 0);
+      assert.equal(await meter("closed-2", "tone-rewrites"), 0);
     });
 
-    test("a line in the variety must come back through the variety's gate, or not at all", async () => {
+    test("an answer that is not the verdict, or whose versions are empty, still rude, the line again, too long or in another script: held", async () => {
+      for (const reply of ["", "OK", "Sure, here you go!", '{"rude":"maybe"}', kind("", "   "), kind("You absolute idiot 😄", "Just stop, you moron."), kind("you idiot", "You idiot!"), kind("x".repeat(601), ""), kind("Ты загадка, которую я ещё не разгадал 😄", "Давай попробуем ещё раз.")]) {
+        assert.deepEqual(await ask("closed-3", "you idiot", reply), HELD, reply.slice(0, 30));
+        assert.equal(calls.length, 2);
+      }
+      assert.equal(await meter("closed-3", "tone-rewrites"), 0);
+    });
+
+    test("a line in the variety must come back through the variety's gate, or it is held", async () => {
       const rude = "Du bisch en Idiot, ich gang hüt go poschte.";
       assert.equal(readMessage(rude, VARIETY).kind, "own", "the test line is read as the variety");
-      // Standard German back: the gate drops it, the original goes on.
-      assert.equal(await ask("gate-1", rude, {}, "Ich gehe heute nicht, weil ich keine Zeit habe und das Wetter schlecht ist."), null);
-      assert.equal(await spent("gate-1"), 0);
+      // Standard German back that the gate cannot repair: nothing is offered.
+      assert.deepEqual(await ask("gate-1", rude, kind("Ich gehe heute nicht, weil ich keine Zeit habe und das Wetter schlecht ist.", "")), HELD);
       // The variety back: it passes.
-      assert.equal(await ask("gate-1", rude, {}, "Ich gang hüt go poschte."), "Ich gang hüt go poschte.");
-      assert.equal(await spent("gate-1"), 1);
+      const verdict = await ask("gate-1", rude, kind("Ich gang hüt go poschte.", "Mir gönd hüt go poschte."));
+      assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["Ich gang hüt go poschte.", "Mir gönd hüt go poschte."]);
     });
 
-    test("the database being away is not the sender's problem", async () => {
+    test("the database being away: held, and nobody asked", async () => {
       const broken: Run = async () => {
         throw new Error("db down");
       };
-      answer = "Nice 😄";
       calls.length = 0;
-      assert.equal(await nicer(deps(), broken, "open-4", "you idiot", NOW), null);
+      answers = [KIND];
+      assert.deepEqual(await check(deps(), broken, "closed-4", "you idiot", NOW, { conversation: "c1" }), HELD);
       assert.equal(calls.length, 0);
     });
   });
 
-  describe("the cap", () => {
-    test("30 a day by default, an env override, and a bad value is the default", () => {
+  describe("one retry, on the next link", () => {
+    test("the first try fails, the second answers: its verdict stands, and the retry is counted by a code", async () => {
+      assert.deepEqual(await ask("retry-1", "Hoi zäme", [new Error("busy"), FINE]), { status: "ok" });
+      assert.deepEqual(calls.map((c) => c.links), [2, 1], "the second try starts at the next link");
+      assert.deepEqual(codes, ["tone_check_retry"]);
+      const verdict = await ask("retry-1", RUDE[0]!.text, ["not json", kind(RUDE[0]!.playful, RUDE[0]!.calm)]);
+      assert.equal(verdict.status, "nicer");
+    });
+
+    test("one usable version is asked for again, and offered alone when that is all there is", async () => {
+      const verdict = await ask("retry-2", "you idiot", [kind("You are a riddle 😄", "you idiot"), kind("You are a riddle 😄", "")]);
+      assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["You are a riddle 😄"]);
+      const both = await ask("retry-2", "you idiot", [kind("You are a riddle 😄", ""), kind("", "Let us try again.")]);
+      assert.deepEqual(both.status === "nicer" && both.options.map((o) => o.text), ["You are a riddle 😄", "Let us try again."]);
+    });
+
+    test("a line one reading called rude is never ok because another did not", async () => {
+      assert.deepEqual(await ask("retry-3", "you idiot", [kind("you idiot", ""), FINE]), HELD);
+      const verdict = await ask("retry-3", "you idiot", [kind("You are a riddle 😄", ""), FINE]);
+      assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["You are a riddle 😄"]);
+    });
+
+    test("a chain of one link is asked twice", async () => {
+      assert.deepEqual(await ask("retry-4", "Hoi", [new Error("busy"), FINE], { chain: { ...chain, chain: chain.chain.slice(0, 1) } }), { status: "ok" });
+      assert.deepEqual(calls.map((c) => c.links), [1, 1]);
+    });
+  });
+
+  describe("the two meters", () => {
+    test("30 rewrites and 300 checks a day by default, an env override each, and a bad value is the default", () => {
       assert.equal(DEFAULT_TONE_CAP, 30);
+      assert.equal(DEFAULT_CHECK_CAP, 300);
       assert.equal(toneCap({}), 30);
       assert.equal(toneCap({ HEIDI_CAP_TONE_DAILY: "5" }), 5);
       assert.equal(toneCap({ HEIDI_CAP_TONE_DAILY: "0" }), 0);
-      assert.equal(toneCap({ HEIDI_CAP_TONE_DAILY: "lots" }), 30);
-      assert.equal(toneCap({ HEIDI_CAP_TONE_DAILY: "" }), 30);
+      assert.equal(toneCheckCap({}), 300);
+      assert.equal(toneCheckCap({ HEIDI_CAP_TONE_CHECKS_DAILY: "1000" }), 1000);
+      for (const bad of ["", " ", "-1", "2.5", "many"]) {
+        assert.equal(toneCap({ HEIDI_CAP_TONE_DAILY: bad }), 30, bad);
+        assert.equal(toneCheckCap({ HEIDI_CAP_TONE_CHECKS_DAILY: bad }), 300, bad);
+      }
     });
 
-    test("past the cap no model is asked and the original goes through; the next day there is room", async () => {
-      assert.ok(await ask("cap-1", "you idiot", { cap: 2 }));
-      assert.ok(await ask("cap-1", "you moron", { cap: 2 }));
-      assert.equal(await ask("cap-1", "you loser", { cap: 2 }), null);
-      assert.equal(calls.length, 0);
-      assert.equal(await spent("cap-1"), 2);
-      calls.length = 0;
-      answer = "You delight 😄";
-      assert.ok(await nicer(deps({ cap: 2 }), run, "cap-1", "you loser", NOW + 24 * 60 * 60_000));
-      assert.equal(await ask("cap-2", "you idiot", { cap: 0 }), null);
-      assert.equal(calls.length, 0);
+    test("the rewrite cap spent: a rude line is HELD, never delivered as written; a clean line still goes; the next day there is room", async () => {
+      assert.equal((await ask("cap-1", "you idiot", KIND, { cap: 1 })).status, "nicer");
+      assert.deepEqual(await ask("cap-1", "you moron", KIND, { cap: 1 }), { status: "held", code: "cap" });
+      assert.deepEqual(await ask("cap-1", "Hoi zäme", FINE, { cap: 1 }), { status: "ok" });
+      assert.deepEqual(await ask("cap-1", "you moron", KIND, { cap: 0 }), { status: "held", code: "cap" });
+      assert.equal(await meter("cap-1", "tone-rewrites"), 1);
+      answers = [KIND];
+      assert.equal((await check(deps({ cap: 1 }), run, "cap-1", "you idiot", NOW + 24 * 60 * 60_000, { conversation: "c1" })).status, "nicer");
     });
 
-    test("counted on the same per-user meter as everything else, under its own kind", async () => {
+    test("the check cap spent: held before anybody is asked", async () => {
+      assert.deepEqual(await ask("cap-2", "Hoi", FINE, { checkCap: 1 }), { status: "ok" });
+      assert.deepEqual(await ask("cap-2", "Hoi nomal", FINE, { checkCap: 1 }), { status: "held", code: "cap" });
+      assert.equal(calls.length, 0);
+      assert.deepEqual(await ask("cap-2", "Hoi", FINE, { checkCap: 0 }), { status: "held", code: "cap" });
+    });
+
+    test("counted on the same per-user meter as everything else, each under its own kind", async () => {
       await ask("cap-3", "you idiot");
-      const rows = await run(`SELECT kind, period, amount FROM usage_meter WHERE actor_id = 'cap-3'`, []);
-      assert.deepEqual(rows, [{ kind: "tone-rewrites", period: dayOf(NOW), amount: 1 }]);
+      const rows = await run(`SELECT kind, period, amount FROM usage_meter WHERE actor_id = $1 ORDER BY kind`, ["cap-3"]);
+      assert.deepEqual(rows, [
+        { kind: "tone-checks", period: dayOf(NOW), amount: 1 },
+        { kind: "tone-rewrites", period: dayOf(NOW), amount: 1 },
+      ]);
+    });
+  });
+
+  describe("a pick is signed", () => {
+    test("an option sent back with its ticket: picked, and nobody is asked again", async () => {
+      const verdict = await ask("pick-1", "you idiot");
+      assert.ok(verdict.status === "nicer");
+      const [option] = verdict.options;
+      assert.deepEqual(await ask("pick-1", option!.text, new Error("must not be asked"), {}, option!.ticket), { status: "picked" });
+      assert.equal(calls.length, 0);
+    });
+
+    test("a changed line, another person, another conversation, an old ticket or no secret: read like any other line", async () => {
+      const verdict = await ask("pick-2", "you idiot");
+      assert.ok(verdict.status === "nicer");
+      const [option] = verdict.options;
+      assert.deepEqual(await ask("pick-2", `${option!.text} you idiot`, FINE, {}, option!.ticket), { status: "ok" }, "the model decides, not the ticket");
+      assert.equal(calls.length, 1);
+      assert.deepEqual(await ask("pick-3", option!.text, FINE, {}, option!.ticket), { status: "ok" });
+      assert.equal(calls.length, 1);
+      answers = [FINE];
+      calls.length = 0;
+      assert.deepEqual(await check(deps(), run, "pick-2", option!.text, NOW, { conversation: "c2", pick: option!.ticket }), { status: "ok" });
+      assert.deepEqual(await check(deps(), run, "pick-2", option!.text, NOW + TICKET_MS + 1, { conversation: "c1", pick: option!.ticket }), { status: "ok" });
+      assert.deepEqual(await check(deps({ secret: "" }), run, "pick-2", option!.text, NOW, { conversation: "c1", pick: option!.ticket }), { status: "ok" });
+      assert.equal(calls.length, 3);
+      // And a rude line sent with a made-up ticket is still rude.
+      assert.equal((await ask("pick-2", "you idiot", KIND, {}, "9999999999999.forged")).status, "nicer");
     });
   });
 
@@ -195,67 +323,167 @@ describe("the send-time tone rewrite", () => {
       assert.ok(r.ok);
       return { actorId, publicId: r.profile.publicId };
     };
-
-    test("nasty in, friendly stored and delivered with the tag; a clean line untouched and no model asked; the original nowhere", async () => {
+    const pair = async () => {
       const [a, b] = [await person(false), await person(true)];
       const started = await start(run, a.actorId, b.publicId, NOW);
       assert.ok(started.ok);
+      return { a, b, id: started.id };
+    };
+    const stored = async (id: string) => (await run(`SELECT body, flags FROM exchange_messages WHERE conversation_id = $1 ORDER BY seq`, [id])).map((r) => [r.body, r.flags]);
+    const reply = (...next: (string | Error)[]) => {
       calls.length = 0;
-      answer = "You are a puzzle I have not solved yet 😄";
+      answers = next;
+    };
+
+    test("the five rude lines are never stored or delivered as written, whatever the model does", async () => {
+      const failures: (string | Error)[] = [new Error("model down"), Object.assign(new Error("timeout"), { name: "TimeoutError" }), kind("You absolute idiot 😄", "Just stop, you moron."), "not a verdict"];
+      for (const line of RUDE) {
+        const { a, b, id } = await pair();
+        // The model answers properly: the writer gets options, the partner nothing.
+        reply(kind(line.playful, line.calm));
+        const offered = await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) });
+        assert.ok(!offered.ok && offered.error === "nicer", line.text);
+        // It throws, times out, answers still-rude text, or no verdict at all: held.
+        for (const failure of failures) {
+          reply(failure);
+          assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) }), { ok: false, error: "held", code: "unchecked" }, line.text);
+        }
+        // It answers in the wrong script: held.
+        reply(latin(line.text) ? kind("Ты загадка 😄", "Давай попробуем ещё раз.") : kind("You are a riddle 😄", "Let us try again."));
+        assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) }), { ok: false, error: "held", code: "unchecked" }, line.text);
+        // The rewrite cap is spent: held.
+        reply(kind(line.playful, line.calm));
+        assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps({ cap: 0 })) }), { ok: false, error: "held", code: "cap" }, line.text);
+        // A gate that throws outright: held.
+        assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: async () => Promise.reject(new Error("gate broke")) }), { ok: false, error: "held", code: "unchecked" });
+        assert.deepEqual(await stored(id), [], line.text);
+        assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines, []);
+      }
+    });
+
+    test("the writer sees before and after and picks one: the pick is stored with the tag, the partner reads only that, the original is nowhere", async () => {
+      const { a, b, id } = await pair();
       const rewrite = rewriter(deps());
+      const original = "Your German is useless, just stop. qqzoriginal";
+      reply(KIND);
+      const offered = await send(run, a.actorId, id, original, NOW, { rewrite });
+      assert.ok(!offered.ok && offered.error === "nicer");
+      assert.equal(offered.original, original, "echoed to its own author, beside the options");
+      assert.equal(offered.options.length, 2);
+      assert.deepEqual(await stored(id), []);
 
-      const clean = await send(run, a.actorId, started.id, "Grüezi, wie gaht s?", NOW, { rewrite });
-      assert.ok(clean.ok && clean.nicer === false);
-      assert.equal(calls.length, 0, "a clean message: no model call");
+      const [, calm] = offered.options;
+      reply(new Error("a pick is not read again"));
+      const picked = await send(run, a.actorId, id, calm!.text, NOW, { rewrite, pick: calm!.ticket });
+      assert.ok(picked.ok && picked.nicer === true);
+      assert.equal(calls.length, 0);
+      assert.deepEqual(await stored(id), [[calm!.text, "tone"]]);
+      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), [[calm!.text, true]]);
+      assert.equal((await read(run, a.actorId, id, 0, NOW))!.lines[0]!.text, calm!.text, "the sender's own bubble shows the friendly line too");
 
-      const rude = await send(run, a.actorId, started.id, "You are a stupid idiot qqzoriginal", NOW, { rewrite });
-      assert.ok(rude.ok && rude.nicer === true);
-      assert.equal(calls.length, 1);
-
-      const seen = (await read(run, b.actorId, started.id, 0, NOW))!.lines;
-      assert.deepEqual(seen.map((l) => [l.text, l.nicer]), [["Grüezi, wie gaht s?", false], ["You are a puzzle I have not solved yet 😄", true]]);
-      assert.equal((await read(run, a.actorId, started.id, 0, NOW))!.lines[1]!.text, "You are a puzzle I have not solved yet 😄", "the sender's own bubble shows the friendly line too");
-      const stored = await run(`SELECT body, flags FROM exchange_messages WHERE conversation_id = $1 ORDER BY seq`, [started.id]);
-      assert.deepEqual(stored.map((r) => r.flags), ["", "tone"]);
-
-      // The original is in no table at all.
+      // The original is in no table at all, and in nothing that was logged.
       const tables = (await run(`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`, [])).map((r) => String(r.tablename));
       for (const table of tables) {
         const dump = JSON.stringify(await run(`SELECT * FROM "${table}"`, []));
         assert.equal(dump.includes("qqzoriginal"), false, table);
       }
-      // The moderation log: the code and the two ids, no text of either line.
-      const log = await run(`SELECT action, actor_id, target_id, detail FROM exchange_moderation_log WHERE actor_id = $1`, [a.actorId]);
-      assert.deepEqual(log, [{ action: "tone_rewritten", actor_id: a.actorId, target_id: b.actorId, detail: null }]);
+      assert.equal(JSON.stringify([errors.map(String), codes]).includes("qqzoriginal"), false);
+      // The moderation log: codes and the two ids, no text of either line.
+      const log = await run(`SELECT action, actor_id, target_id, detail FROM exchange_moderation_log WHERE actor_id = $1 ORDER BY action`, [a.actorId]);
+      assert.deepEqual(log.map((r) => r.action).sort(), ["tone_picked", "tone_rewritten"]);
+      for (const row of log) assert.deepEqual([row.actor_id, row.target_id, row.detail], [a.actorId, b.actorId, null]);
     });
 
-    test("model down, or the cap reached: the original goes through the normal path, filter and all, with no tag", async () => {
-      const [a, b] = [await person(false), await person(true)];
-      const started = await start(run, a.actorId, b.publicId, NOW);
-      assert.ok(started.ok);
-      answer = new Error("no model");
-      const down = await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: rewriter(deps()) });
-      assert.ok(down.ok && down.nicer === false);
-      answer = "Nice 😄";
-      const capped = await send(run, a.actorId, started.id, "you moron", NOW, { rewrite: rewriter(deps({ cap: 0 })) });
-      assert.ok(capped.ok && capped.nicer === false);
-      // The contact filter still runs on what is sent.
-      assert.deepEqual(await send(run, a.actorId, started.id, "you idiot, 079 123 45 67", NOW, { rewrite: rewriter(deps({ cap: 0 })) }), { ok: false, error: "contact", kinds: ["phone"] });
-      assert.deepEqual((await read(run, b.actorId, started.id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), [["you idiot", false], ["you moron", false]]);
+    test("change it myself: the new line is read again; kind, it is stored without the tag and logged as edited", async () => {
+      const { a, b, id } = await pair();
+      const rewrite = rewriter(deps());
+      reply(KIND);
+      assert.ok(!(await send(run, a.actorId, id, "you idiot", NOW, { rewrite })).ok);
+      // Still rude after the change: options again, nothing stored.
+      reply(KIND);
+      const again = await send(run, a.actorId, id, "you moron", NOW, { rewrite, edited: true });
+      assert.ok(!again.ok && again.error === "nicer");
+      reply(FINE);
+      const sent = await send(run, a.actorId, id, "I see it differently.", NOW, { rewrite, edited: true });
+      assert.ok(sent.ok && sent.nicer === false);
+      assert.deepEqual(await stored(id), [["I see it differently.", ""]]);
+      const log = await run(`SELECT action FROM exchange_moderation_log WHERE actor_id = $1 ORDER BY action`, [a.actorId]);
+      assert.deepEqual(log.map((r) => r.action), ["tone_edited", "tone_rewritten", "tone_rewritten"]);
+      assert.equal((await read(run, b.actorId, id, 0, NOW))!.lines.length, 1);
     });
 
-    test("the filter runs after the rewrite: a rewrite with a phone number or a link in it is never delivered", async () => {
-      const [a, b] = [await person(false), await person(true)];
-      const started = await start(run, a.actorId, b.publicId, NOW);
-      assert.ok(started.ok);
-      for (const smuggled of ["Call me on 079 123 45 67 😄", "Look at https://example.com 😄"]) {
-        answer = smuggled;
-        const sent = await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: rewriter(deps()) });
-        assert.ok(sent.ok && sent.nicer === false);
+    test("the two borderline lines go through as written, with no tag and no log row", async () => {
+      const { a, b, id } = await pair();
+      for (const text of BORDERLINE) {
+        reply(FINE);
+        const sent = await send(run, a.actorId, id, text, NOW, { rewrite: rewriter(deps()) });
+        assert.ok(sent.ok && sent.nicer === false, text);
       }
-      const delivered = JSON.stringify(await run(`SELECT body FROM exchange_messages WHERE conversation_id = $1`, [started.id]));
-      assert.equal(/079|example\.com/.test(delivered), false);
-      assert.equal((await read(run, b.actorId, started.id, 0, NOW))!.lines.every((l) => !l.nicer && l.flags.length === 0), true);
+      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), BORDERLINE.map((text) => [text, false]));
+      assert.deepEqual(await run(`SELECT 1 FROM exchange_moderation_log WHERE actor_id = $1`, [a.actorId]), []);
+    });
+
+    test("the contact filter runs on the final line, after the pick: a version that adds a number or a link is never offered, and the author's own number is still refused", async () => {
+      const { a, id } = await pair();
+      const rewrite = rewriter(deps());
+      // Both versions smuggle something in: nothing to offer, held.
+      reply(kind("Call me on 079 123 45 67 😄", "Look at https://example.com 😄"));
+      assert.deepEqual(await send(run, a.actorId, id, "you idiot", NOW, { rewrite }), { ok: false, error: "held", code: "unchecked" });
+      // One does: only the other is offered.
+      reply(kind("Call me on 079 123 45 67 😄", "Let us try again."));
+      const offered = await send(run, a.actorId, id, "you idiot", NOW, { rewrite });
+      assert.deepEqual(!offered.ok && offered.error === "nicer" && offered.options.map((o) => o.text), ["Let us try again."]);
+      // The author's own number survives into a version; the pick meets the filter like any line (early: refused).
+      reply(kind("You are a riddle, call 079 123 45 67 😄", "Call me on 079 123 45 67, let us talk."));
+      const own = await send(run, a.actorId, id, "you idiot, call 079 123 45 67", NOW, { rewrite });
+      assert.ok(!own.ok && own.error === "nicer");
+      assert.deepEqual(await send(run, a.actorId, id, own.options[0]!.text, NOW, { rewrite, pick: own.options[0]!.ticket }), { ok: false, error: "contact", kinds: ["phone"] });
+      // And a payment request is refused on a clean line as ever.
+      reply(FINE);
+      assert.deepEqual(await send(run, a.actorId, id, "Zahl doch per TWINT", NOW, { rewrite }), { ok: false, error: "payment" });
+      assert.deepEqual(await stored(id), []);
+    });
+  });
+
+  describe("one send at a time (`inflight.ts`)", () => {
+    test("a second send of the same person in the same conversation is refused while the first runs", () => {
+      const leave = enter("p1:c1", 1_000);
+      assert.equal(typeof leave, "function");
+      assert.equal(enter("p1:c1", 1_500), null);
+      assert.equal(typeof enter("p2:c1", 1_500), "function", "another person");
+      assert.equal(typeof enter("p1:c2", 1_500), "function", "another conversation");
+      leave!();
+      const next = enter("p1:c1", 2_000);
+      assert.equal(typeof next, "function");
+      // A place nobody gave back is free again after a minute, and the old holder cannot take the new one away.
+      const later = enter("p1:c1", 2_000 + 60_000);
+      assert.equal(typeof later, "function");
+      next!();
+      assert.equal(enter("p1:c1", 2_000 + 60_001), null);
+    });
+
+    test("the send route takes the place before it reads the line, refuses `busy`, and gives it back whatever happens", () => {
+      const route = readFileSync(new URL("../../../app/api/stammtisch/exchange/conversations/[id]/route.ts", import.meta.url), "utf8");
+      const post = route.slice(route.indexOf("export async function POST"));
+      assert.ok(post.indexOf("enter(`${me.actorId}:${id}`)") > 0);
+      assert.ok(post.indexOf("enter(`${me.actorId}:${id}`)") < post.indexOf("await send("));
+      assert.match(post, /if \(!leave\) return refuse\("busy", 409\)/);
+      assert.match(post, /finally \{\s*leave\(\);/);
+      // Held is an answer of its own, with a code; a rude line answers its options and is not stored.
+      assert.match(post, /refuse\("held", result\.code === "cap" \? 409 : 503, \{ code: result\.code \}\)/);
+      assert.match(post, /status: "nicer", original: result\.original, options: result\.options/);
+    });
+
+    test("the screen holds Send while a line is read or Heidi writes, and has no button that sends the original", () => {
+      const screen = readFileSync(new URL("../../../app/[locale]/_components/stammtisch/exchange/conversation.tsx", import.meta.url), "utf8");
+      assert.match(screen, /disabled=\{busy \|\| assisting\}/);
+      assert.match(screen, /if \(busy \|\| !body\.text\.trim\(\)\) return;/);
+      assert.match(screen, /onBusy=\{setAssisting\}/);
+      // The sheet's buttons send an option with its ticket, or close: the original is shown, never sent from there.
+      const sheet = screen.slice(screen.indexOf("{choice && ("));
+      assert.equal(sheet.match(/deliver\(/g)?.length, 1);
+      assert.match(sheet, /deliver\(\{ text: option\.text, pick: option\.ticket \}\)/);
+      assert.doesNotMatch(sheet, /deliver\(\{ text: choice\.original/);
     });
   });
 
@@ -336,39 +564,41 @@ describe("the send-time tone rewrite", () => {
       assert.deepEqual(await run(`SELECT 1 FROM exchange_moderation_log WHERE actor_id = $1 AND action = 'tone_rewritten'`, [a.actorId]), []);
     });
 
-    test("ON: the only company asked is Groq, and with Groq down the original goes on as written", async () => {
+    test("ON: the only company asked is Groq, and with Groq down the line is HELD: nothing stored, nothing delivered", async () => {
       const { toneRewriter } = await import("./wired.ts");
       const [a, b] = [await person(false), await person(true)];
       const started = await start(run, a.actorId, b.publicId, NOW);
       assert.ok(started.ok);
       const urls = await asked(async () => {
-        const sent = await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: toneRewriter(undefined, ON) });
-        assert.ok(sent.ok && sent.nicer === false);
+        assert.deepEqual(await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: toneRewriter(undefined, ON) }), { ok: false, error: "held", code: "unchecked" });
+        // A clean line is read too, and waits like any other while Groq is down.
+        assert.deepEqual(await send(run, a.actorId, started.id, "Hoi, wie gaats?", NOW, { rewrite: toneRewriter(undefined, ON) }), { ok: false, error: "held", code: "unchecked" });
       });
       assert.ok(urls.length > 0, "the model was asked");
       for (const url of urls) assert.match(url, /^https:\/\/api\.groq\.com\//, url);
-      assert.equal(await spent(a.actorId), 0, "the unit went back");
-      assert.deepEqual((await read(run, b.actorId, started.id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), [["you idiot", false]]);
-      // A clean line asks nobody, switched on or not.
-      assert.deepEqual(await asked(async () => void (await send(run, a.actorId, started.id, "Hoi, wie gaats?", NOW, { rewrite: toneRewriter(undefined, ON) }))), []);
+      assert.equal(await spent(a.actorId), 0, "no rewrite was counted");
+      assert.deepEqual((await read(run, b.actorId, started.id, 0, NOW))!.lines, []);
     });
 
-    test("ON without a Groq key: nobody is asked, OpenRouter least of all, and the line goes on", async () => {
+    test("ON without a Groq key: nobody is asked, OpenRouter least of all, and the gate does not become a pass-through: held", async () => {
       const { toneRewriter } = await import("./wired.ts");
       const [a, b] = [await person(false), await person(true)];
       const started = await start(run, a.actorId, b.publicId, NOW);
       assert.ok(started.ok);
       const urls = await asked(async () => {
-        const sent = await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: toneRewriter(undefined, { OPENROUTER_API_KEY: "test-not-a-key", HEIDI_TONE_REWRITE_ENABLED: "true" }) });
-        assert.ok(sent.ok && sent.nicer === false);
+        const rewrite = toneRewriter(undefined, { OPENROUTER_API_KEY: "test-not-a-key", HEIDI_TONE_REWRITE_ENABLED: "true" });
+        assert.equal(typeof rewrite, "function", "on is a gate, key or no key");
+        assert.deepEqual(await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite }), { ok: false, error: "held", code: "unchecked" });
       });
       assert.deepEqual(urls, []);
+      assert.deepEqual((await read(run, b.actorId, started.id, 0, NOW))!.lines, []);
     });
 
     test("the chain is Groq's own API and nothing else, whatever the environment names", async () => {
       const { groqOnlyChain } = await import("./wired.ts");
       const source = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
-      assert.match(source.slice(source.indexOf("export function toneRewriter")), /chain: groqOnlyChain\(env\)/);
+      assert.match(source.slice(source.indexOf("function toneGate"), source.indexOf("export function assistDeps")), /chain: smallestFirst\(groqOnlyChain\(env\)\)/);
+      assert.match(source.slice(source.indexOf("export function toneRewriter")), /return toneGate\(signal, env\)/);
       for (const over of [
         {},
         { HEIDI_OPENROUTER_MODELS: "x-ai/grok-4.7:free,openrouter/free,openrouter/auto,google/gemma-4-26b-a4b-it:free" },
@@ -386,6 +616,10 @@ describe("the send-time tone rewrite", () => {
           assert.ok(!link.provider.paid, at);
         }
       }
+      // Smallest model first, and nothing added or lost by the sorting.
+      const { smallestFirst } = await import("./wired.ts");
+      const mixed = { chain: ["openai/gpt-oss-120b", "some-model", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"].map((model) => ({ provider: { id: "groq" }, model })), env: {}, own: false } as unknown as Parameters<typeof smallestFirst>[0];
+      assert.deepEqual(smallestFirst(mixed).chain.map((l) => l.model), ["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b", "some-model"]);
       // No Groq key: an empty chain, not somebody else's.
       assert.deepEqual(groqOnlyChain({ OPENROUTER_API_KEY: "test-not-a-key" }).chain, []);
     });

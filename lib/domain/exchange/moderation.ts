@@ -33,9 +33,12 @@ export const MODERATION_ACTIONS = [
   "profile_hidden",
   "profile_shown",
   "profile_deleted",
-  // Heidi made a rude line friendlier before it was sent (`tone.ts`): the code only, never either line.
+  // Heidi read a rude line and offered kind versions instead of delivering it (`tone.ts`): the code only, never either line.
   // Its detail is null, or a harm code when the softened line was a threat or self-harm (`harm.ts`, `HARM_CODES`).
   "tone_rewritten",
+  // The writer sent one of Heidi's kind versions (`tone_picked`), or went back and wrote the line again (`tone_edited`). Codes only.
+  "tone_picked",
+  "tone_edited",
   // The owner confirmed a report: removed from the exchange for good (`service.removeForGood`).
   "removed",
   "tutor_joined",

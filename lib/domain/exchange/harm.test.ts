@@ -92,8 +92,9 @@ describe("the harm code on a softened line", () => {
       const [a, b] = [await person(false), await person(true)];
       const started = await start(run, a.actorId, b.publicId, NOW);
       assert.ok(started.ok);
-      const sent = await send(run, a.actorId, started.id, original, NOW, { rewrite: async () => FRIENDLY });
-      assert.ok(sent.ok && sent.nicer === true);
+      // The gate calls the line rude and offers a kind version: nothing is stored, and the log gets its row.
+      const sent = await send(run, a.actorId, started.id, original, NOW, { rewrite: async () => ({ status: "nicer", options: [{ text: FRIENDLY, ticket: "" }] }) });
+      assert.ok(!sent.ok && sent.error === "nicer");
       const rows = await run(`SELECT action, actor_id, target_id, detail FROM exchange_moderation_log WHERE actor_id = $1`, [a.actorId]);
       return { a, b, rows };
     };
@@ -131,12 +132,12 @@ describe("the harm code on a softened line", () => {
       await nowhere("zzqplain", "stupid idiot");
     });
 
-    test("a threat that was NOT softened (no rewrite came back) leaves no row: the code belongs to the rewrite", async () => {
+    test("a threat the gate could not read is held, and leaves no row: the code belongs to the rewrite", async () => {
       const [a, b] = [await person(false), await person(true)];
       const started = await start(run, a.actorId, b.publicId, NOW);
       assert.ok(started.ok);
-      const sent = await send(run, a.actorId, started.id, "i'll kill you", NOW, { rewrite: async () => null });
-      assert.ok(sent.ok && sent.nicer === false);
+      assert.deepEqual(await send(run, a.actorId, started.id, "i'll kill you", NOW, { rewrite: async () => ({ status: "held", code: "unchecked" }) }), { ok: false, error: "held", code: "unchecked" });
+      assert.deepEqual(await run(`SELECT 1 FROM exchange_messages WHERE conversation_id = $1`, [started.id]), []);
       assert.deepEqual(await run(`SELECT action FROM exchange_moderation_log WHERE actor_id = $1`, [a.actorId]), []);
     });
   });

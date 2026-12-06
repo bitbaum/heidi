@@ -10,7 +10,7 @@ import { partnersFor, type Partner } from "./match.ts";
 import { harmDetail } from "./harm.ts";
 import { logModeration } from "./moderation.ts";
 import * as store from "./store.ts";
-import type { Rewriter } from "./tone.ts";
+import type { Rewriter, ToneOption, ToneVerdict } from "./tone.ts";
 import { tutorMayContact } from "./tutors.ts";
 
 /**
@@ -33,8 +33,8 @@ import { tutorMayContact } from "./tutors.ts";
  *   removal             `removeForGood`: the owner confirmed a report
  *   on-platform         `send`: the contact filter; MAX_NEW_PER_DAY in `start`
  *   AI                  nothing here calls a model. `send` is HANDED the tone
- *                       rewrite by its route (`tone.ts`, a rude line made
- *                       friendly before it is stored); reading is never handed
+ *                       gate by its route (`tone.ts`: a rude line is never
+ *                       stored as written); reading is never handed
  *                       one, and help writing is `assist.ts`, on a tap
  */
 
@@ -185,7 +185,11 @@ async function sides(run: Run, id: unknown, actorId: string): Promise<{ c: store
 export type SendResult =
   | { ok: true; seq: number; flags: ContactKind[]; nicer: boolean }
   | { ok: false; error: "gone" | "empty" | "too-long" | "suspended" | "payment" }
-  | { ok: false; error: "contact"; kinds: ContactKind[] };
+  | { ok: false; error: "contact"; kinds: ContactKind[] }
+  /** Rude as written: nothing was stored. The writer's own line, and the kind versions to pick from. */
+  | { ok: false; error: "nicer"; original: string; options: ToneOption[] }
+  /** Nothing was stored: a meter is spent (`cap`), or the line could not be read (`unchecked`). */
+  | { ok: false; error: "held"; code: "cap" | "unchecked" };
 
 /** The two people of a conversation as they stand now: whether each may take part, and whether they are cut off. */
 async function both(run: Run, actorId: string, otherId: string, now: number) {
@@ -199,18 +203,22 @@ async function both(run: Run, actorId: string, otherId: string, now: number) {
  * suspended, not held by open reports), and neither blocked or reported the
  * other.
  *
- * TONE (`tone.ts`): when the route hands in `rewrite` and the line looks
- * rude, the friendlier line is what goes on from here; the original is not
- * stored, logged or returned. When there is none (no model, an error, the
- * day's cap), the line goes on as written. A rewrite that carries a contact
- * detail the author did not write is thrown away.
+ * TONE (`tone.ts`), A GATE: when the route hands in `rewrite`, every line is
+ * read before it is stored. A rude line is NOT stored: the answer is `nicer`,
+ * with the writer's own line and the kind versions to pick from (each signed;
+ * one that would add a contact detail the author did not write is thrown
+ * away). The picked version comes back through here with its ticket and is
+ * stored with the tag. When the line cannot be read (no model, an error, a
+ * spent meter, no usable version) the answer is `held` and nothing is stored
+ * or delivered: there is no path on which a line goes on unread. The original
+ * is not stored, logged or kept; it is only echoed to its own author.
  *
  * THE CONTACT FILTER (`contact.ts`), on the line that is about to be stored:
  * a payment request is always refused; a phone number, address or link is
  * refused until the other person has written EARLY_REPLIES lines, and sent
  * with a flag after (the reader is shown a safety tip).
  */
-export async function send(run: Run, actorId: string, id: unknown, raw: unknown, now: number, opts: { rewrite?: Rewriter } = {}): Promise<SendResult> {
+export async function send(run: Run, actorId: string, id: unknown, raw: unknown, now: number, opts: { rewrite?: Rewriter; pick?: unknown; edited?: boolean } = {}): Promise<SendResult> {
   const s = await sides(run, id, actorId);
   if (!s) return { ok: false, error: "gone" };
   const written = cleanPrivate(raw);
@@ -221,15 +229,22 @@ export async function send(run: Run, actorId: string, id: unknown, raw: unknown,
   if (!store.inGoodStanding(mine)) return { ok: false, error: "suspended" };
   if (!store.inGoodStanding(theirs) || apart) return { ok: false, error: "gone" };
 
-  let text = written;
+  const text = written;
   let nicer = false;
   if (opts.rewrite) {
-    const friendly = cleanPrivate(await opts.rewrite(run, actorId, written, now).catch(() => null));
-    const before = scanContact(written);
-    if (friendly && Array.from(friendly).length <= MAX_PRIVATE && scanContact(friendly).every((k) => before.includes(k))) {
-      text = friendly;
-      nicer = true;
+    // A gate that throws has not read the line: held, like any other failure.
+    const verdict = await opts.rewrite(run, actorId, written, now, { conversation: s.c.id, pick: opts.pick }).catch((): ToneVerdict => ({ status: "held", code: "unchecked" }));
+    if (verdict.status === "held") return { ok: false, error: "held", code: verdict.code };
+    if (verdict.status === "nicer") {
+      const before = scanContact(written);
+      const options = verdict.options.filter((o) => cleanPrivate(o.text) === o.text && Array.from(o.text).length <= MAX_PRIVATE && scanContact(o.text).every((k) => before.includes(k)));
+      if (options.length === 0) return { ok: false, error: "held", code: "unchecked" };
+      // A code, never the line. When what was softened was a threat or told the reader to hurt themselves,
+      // the detail says which (`harm.ts`): a code too.
+      await logModeration(run, { action: "tone_rewritten", actorId, targetId: s.otherId, detail: harmDetail(written) }, now);
+      return { ok: false, error: "nicer", original: written, options };
     }
+    nicer = verdict.status === "picked";
   }
 
   const kinds = scanContact(text);
@@ -242,12 +257,13 @@ export async function send(run: Run, actorId: string, id: unknown, raw: unknown,
     return { ok: false, error: "contact", kinds };
   }
   if (kinds.length > 0) await logModeration(run, { action: "contact_flagged", actorId, targetId: s.otherId, detail: flagsOf(kinds) }, now);
-  // A code, never the line: neither the one that was written nor the one that is sent. When what was softened
-  // was a threat or told the reader to hurt themselves, the detail says which (`harm.ts`): a code too.
-  if (nicer) await logModeration(run, { action: "tone_rewritten", actorId, targetId: s.otherId, detail: harmDetail(written) }, now);
   await store.purgeIdle(run, now - EXCHANGE_MESSAGE_RETENTION_MS);
   const seq = await store.append(run, s.c.id, actorId, text, [...kinds, ...(nicer ? [TONE_FLAG] : [])].join(","), now);
-  return seq === null ? { ok: false, error: "gone" } : { ok: true, seq, flags: kinds, nicer };
+  if (seq === null) return { ok: false, error: "gone" };
+  // Codes only: which of the two ways out of the options the writer took.
+  if (nicer) await logModeration(run, { action: "tone_picked", actorId, targetId: s.otherId }, now);
+  else if (opts.rewrite && opts.edited === true) await logModeration(run, { action: "tone_edited", actorId, targetId: s.otherId }, now);
+  return { ok: true, seq, flags: kinds, nicer };
 }
 
 export type PrivateLine = { seq: number; mine: boolean; text: string; flags: ContactKind[]; /** Heidi made it friendlier before it was sent. */ nicer: boolean; at: number };
