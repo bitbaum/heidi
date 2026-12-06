@@ -8,7 +8,8 @@ import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationList } from "../situations/situation-list";
 import { situationKit } from "../situations/situation-kit";
 import { type Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
+import { href, WELCOME } from "@/lib/i18n/routes";
+import { RowLink, RowList } from "../shared/rows";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { Shell } from "../shell/page-shell";
 import { Scene } from "../shared/scene";
@@ -176,6 +177,23 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           skills={dict.progressBy.skills}
         />
         <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled })} />
+
+        {/* TOGETHER, and the way back to the public home page: the two things
+            a signed-in person could not reach from here (G, 2026-12-06). */}
+        <section aria-labelledby="together-heading" data-dashboard-together>
+          <h2 id="together-heading" className="subhead">
+            {dict.nav.groupTogether}
+          </h2>
+          <RowList className="mt-3 max-w-measure">
+            <RowLink href={href(locale, "play")} title={dict.nav.play} body={dict.nav.blurbs.play} />
+            <RowLink href={href(locale, "stammtisch")} title={dict.nav.stammtisch} body={dict.nav.blurbs.stammtisch} />
+          </RowList>
+          <p className="mb-0 mt-3">
+            <Link href={href(locale, WELCOME)} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent" data-dashboard-welcome>
+              {dict.nav.welcome} →
+            </Link>
+          </p>
+        </section>
 
         <MoreSection label={dict.shell.more} lead={dict.shell.moreLead}>
           {/* Progress: each renders nothing until it has something true to say. */}

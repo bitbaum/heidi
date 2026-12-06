@@ -79,7 +79,9 @@ export function SiteHeader({
         ? dict.nav.groupLearn
         : group === "practise"
           ? dict.nav.groupPractise
-          : dict.nav.groupAbout;
+          : group === "together"
+            ? dict.nav.groupTogether
+            : dict.nav.groupAbout;
 
   const isCurrent = (segment: string) => {
     const target = href(locale, segment);

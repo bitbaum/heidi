@@ -34,10 +34,11 @@ function normalise(label: string): string {
   return label.trim().toLocaleLowerCase().replace(/\s+/g, " ");
 }
 
-const GROUP_LABEL: Record<NavGroup, "groupUse" | "groupLearn" | "groupPractise" | "groupAbout"> = {
+const GROUP_LABEL: Record<NavGroup, "groupUse" | "groupLearn" | "groupPractise" | "groupTogether" | "groupAbout"> = {
   use: "groupUse",
   learn: "groupLearn",
   practise: "groupPractise",
+  together: "groupTogether",
   about: "groupAbout",
 };
 

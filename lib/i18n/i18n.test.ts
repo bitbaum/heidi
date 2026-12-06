@@ -259,6 +259,11 @@ test("route segments are the same in every language", () => {
       // English like every other segment.
       "warmup",
       "listen",
+      // `stammtisch` and `play`: the two pages for learning with other
+      // people, in the menu under «Together» since 2026-12-06. Both existed;
+      // nothing in the navigation led to them.
+      "stammtisch",
+      "play",
       // `channels` is personal — the YouTube channels one learner follows —
       // and out of the menu like the dashboard; reached from `listen`.
       "channels",
