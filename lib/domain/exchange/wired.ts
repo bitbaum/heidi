@@ -6,12 +6,12 @@ import { NEVER_MODEL, bannedLink, llmHealth, type ModelChain } from "../model/ch
 import { tableChain } from "../stammtisch/wired.ts";
 import { writingCap, type AssistDeps } from "./assist.ts";
 import { logFailure, nameOnly } from "./error-name.ts";
-import { rewriter, toneCap, type Rewriter } from "./tone.ts";
+import { rewriter, toneCap, toneRewriteEnabled, type Rewriter } from "./tone.ts";
 
 /**
  * The exchange's model calls, wired to this deployment: the database, the
- * variety, and ONE chain for both of them (the writing buttons and the
- * send-time tone rewrite): `safeFreeChain`.
+ * variety, and the chains: `safeFreeChain` (free, no Grok, no auto-router)
+ * and, cut from it, `groqOnlyChain`.
  *
  * FREE: the Stammtisch's free table chain removes every paid link, whatever the person
  * pays for. The paid route is never asked from here.
@@ -36,6 +36,38 @@ export function safeFreeChain(env: Record<string, string | undefined> = process.
 }
 
 /**
+ * GROQ AND NOTHING ELSE (`groqOnlyChain`): the chain of the send-time tone
+ * rewrite, the one model call here that nobody taps for.
+ *
+ * The privacy text names one company for that check, Groq in the United
+ * States, under standard contractual clauses. So no link of this chain may
+ * leave for anybody else: not OpenRouter (no processing agreement, and it
+ * hands the line to whichever provider answers), not any other vendor a later
+ * change adds to the free chain. A link is Groq's when its provider is the
+ * free chain's `groq` AND its address is Groq's own API; both, so a renamed
+ * provider or a redirected address is out rather than in.
+ *
+ * Groq is the company that hosts open models. It is not Grok, xAI's model,
+ * which stays banned in every chain (`bannedLink`): `allowedLink` runs first,
+ * so a Grok name set in `HEIDI_GROQ_MODELS` is still removed.
+ *
+ * NO FALLBACK: without a Groq key, or with Groq down, this chain is empty or
+ * fails, and the caller does what it does with no model. Nothing here ever
+ * reaches for another company instead.
+ */
+const GROQ_API = /^https:\/\/api\.groq\.com\//i;
+
+export function groqLink(link: ChainLink): boolean {
+  const provider = link.provider as { id?: unknown; baseUrl?: unknown };
+  return provider.id === "groq" && typeof provider.baseUrl === "string" && GROQ_API.test(provider.baseUrl);
+}
+
+export function groqOnlyChain(env: Record<string, string | undefined> = process.env): ModelChain {
+  const free = safeFreeChain(env);
+  return { ...free, chain: free.chain.filter(groqLink) };
+}
+
+/**
  * A failed model call on either path: the error's NAME to the console and to
  * the error sink, never its message or stack, which can quote the private
  * message that was sent (`error-name.ts`).
@@ -50,7 +82,15 @@ export function assistDeps(signal?: AbortSignal, env: Record<string, string | un
   return { run, pack: VARIETY, chain: safeFreeChain(env), cap: writingCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("assist") };
 }
 
-/** The send-time tone rewrite (`tone.ts`): only from the route that sends a private message. */
-export function toneRewriter(signal?: AbortSignal, env: Record<string, string | undefined> = process.env): Rewriter {
-  return rewriter({ pack: VARIETY, chain: safeFreeChain(env), cap: toneCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("tone") });
+/**
+ * The send-time tone rewrite (`tone.ts`): only from the route that sends a
+ * private message, and only while `HEIDI_TONE_REWRITE_ENABLED` says so
+ * (`toneRewriteEnabled`). OFF, which is the default, there is no rewriter at
+ * all: `service.send` is handed nothing, so no model is asked, the line goes
+ * through the contact and payment filter as it was written, and nothing is
+ * tagged or logged for tone. The environment is read on every call.
+ */
+export function toneRewriter(signal?: AbortSignal, env: Record<string, string | undefined> = process.env): Rewriter | undefined {
+  if (!toneRewriteEnabled(env)) return undefined;
+  return rewriter({ pack: VARIETY, chain: groqOnlyChain(env), cap: toneCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("tone") });
 }

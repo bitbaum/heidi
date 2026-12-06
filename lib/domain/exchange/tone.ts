@@ -22,8 +22,11 @@ import { harmCodes } from "./harm.ts";
  *
  *   cheap first   `looksRude`: a word list, local and deterministic. A
  *                 message it does not catch is never sent to a model.
- *   free only     the caller hands in the free chain with no paid link and no
- *                 Grok (`wired.ts`, `safeFreeChain`).
+ *   switched      off unless `HEIDI_TONE_REWRITE_ENABLED` is on
+ *                 (`toneRewriteEnabled`).
+ *   Groq only     the caller hands in a chain whose every link is Groq's own
+ *                 API: free, no OpenRouter, no Grok (`wired.ts`,
+ *                 `groqOnlyChain`).
  *   capped        `tone-rewrites` on the person's meter, per UTC day
  *                 (`DEFAULT_TONE_CAP`, `HEIDI_CAP_TONE_DAILY`).
  *   same language a line in the variety must come back in the variety and
@@ -36,6 +39,22 @@ import { harmCodes } from "./harm.ts";
  * What comes back is a message like any other: `service.send` runs the
  * contact filter on it AFTER this.
  */
+/**
+ * THE REWRITE'S OWN SWITCH: `HEIDI_TONE_REWRITE_ENABLED`. Anything but `1` or
+ * `true` is off, and off is the default: the rewrite sends a private line to
+ * Groq without a tap, and it stays off until the agreement that covers that
+ * transfer is signed. Read from the environment by the route on every send
+ * (`wired.toneRewriter`), never at build time.
+ *
+ * OFF IS AS IF THIS FILE DID NOT EXIST: no model call, no meter unit, no tag,
+ * no log row, nothing a person sees or has to choose. The message goes
+ * through `service.send`'s contact and payment filter exactly as written.
+ */
+export function toneRewriteEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  const value = (env.HEIDI_TONE_REWRITE_ENABLED ?? "").trim().toLowerCase();
+  return value === "1" || value === "true";
+}
+
 export const DEFAULT_TONE_CAP = 30;
 const TIMEOUT_MS = 8_000;
 /** The longest line that may come back (`service.MAX_PRIVATE`). */
@@ -95,7 +114,7 @@ export function tonePrompt(pack: VarietyPack, text: string): string {
 
 export type ToneDeps = {
   pack: VarietyPack;
-  /** The FREE chain: no paid link, no Grok. */
+  /** Groq's own API and nothing else: free, no OpenRouter, no Grok (`wired.groqOnlyChain`). */
   chain: ModelChain;
   cap: number;
   complete: Complete;

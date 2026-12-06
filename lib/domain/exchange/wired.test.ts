@@ -67,7 +67,8 @@ describe("the exchange's model chain: free, and never Grok", () => {
 
   test("both features take that chain, and no other", () => {
     const source = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
-    assert.equal(source.match(/chain: safeFreeChain\(env\)/g)?.length, 2, "assistDeps and toneRewriter");
+    assert.equal(source.match(/chain: safeFreeChain\(env\)/g)?.length, 1, "assistDeps");
+    assert.equal(source.match(/chain: groqOnlyChain\(env\)/g)?.length, 1, "toneRewriter");
     assert.equal(source.match(/tableChain\(/g)?.length, 1, "the only place the unfiltered chain is read is inside safeFreeChain");
   });
 });

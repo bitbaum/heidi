@@ -96,7 +96,8 @@ describe("no chain reaches Grok or an auto-router", () => {
     }
     // Both read that chain and no other (the tone rewriter's is not reachable from outside it).
     const source = readFileSync(new URL("../exchange/wired.ts", import.meta.url), "utf8");
-    assert.equal(source.match(/chain: safeFreeChain\(env\)/g)?.length, 2, "assistDeps and toneRewriter");
+    assert.equal(source.match(/chain: safeFreeChain\(env\)/g)?.length, 1, "assistDeps");
+    assert.equal(source.match(/chain: groqOnlyChain\(env\)/g)?.length, 1, "toneRewriter");
   });
 
   test("what is left is still a chain: the rule removes those links, not the override or the deployment", () => {
