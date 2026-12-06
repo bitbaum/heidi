@@ -37,6 +37,27 @@ describe("the formal variant is held to the dialect gate", () => {
   });
 });
 
+describe("the formal variant of the canton answer has no Standard-only forms", () => {
+  // QA, 2026-12-06: «Verfahrens» in the «More formal» rewording, shown as Zurich German.
+  const VERFAHRENS = "D Änderig vo de Verfassig isch Teil vom ordentliche Verfahrens.";
+  const ZURICH = "En Austritt vo me Kanton isch nöd vorgseh. S Verfahre wär e Verfassigsänderig mit Volksabstimmig und em Ständemehr.";
+
+  test("«Verfahrens» and «Verfahren» are named, with the Zurich form", () => {
+    const findings = check(`${VERFAHRENS} Das Verfahren isch lang.`, VARIETY).findings;
+    assert.deepEqual(findings.map((f) => `${f.form} → ${f.suggest}`).sort(), ["Verfahren → Verfahre", "Verfahrens → vom Verfahre"]);
+  });
+
+  test("the Zurich rewording with «s Verfahre» passes, and so does every Standard-only word's own Zurich form", () => {
+    assert.equal(check(ZURICH, VARIETY).ok, true, check(ZURICH, VARIETY).findings.map((f) => f.form).join(", "));
+    for (const form of ["Verfahre", "vom Verfahre", "vo me", "vorgseh"]) assert.equal(check(form, VARIETY).ok, true, form);
+  });
+
+  test("no course line uses the Standard form", () => {
+    const lines = (VARIETY.vocabulary ?? []).flatMap((v) => [v.target, v.example?.target ?? ""]).filter(Boolean);
+    for (const line of lines) assert.doesNotMatch(line, /(?<!\p{L})Verfahrens?(?!\p{L})/u, line);
+  });
+});
+
 describe("Talk: a leaked «More formal» is asked again, and the Ständemehr stays fixed", () => {
   const calls: { system: string }[] = [];
   let replies: string[] = [];
@@ -85,6 +106,25 @@ describe("Talk: a leaked «More formal» is asked again, and the Ständemehr sta
     assert.doesNotMatch(formal.text, /\b(?:eines|vorgesehen)\b/);
     assert.match(formal.text, /Ständemehr/);
     assert.doesNotMatch(formal.text, /Meischter/);
+  });
+
+  test("a formal variant with «Verfahrens» is refused and asked for again; what is shown has no Standard-only form", async () => {
+    calls.length = 0;
+    replies = [
+      answer("En Austritt vo me Kanton isch nöd Teil vom ordentliche Verfahrens."),
+      answer("En Austritt vo me Kanton isch nöd vorgseh; s Verfahre wär e Verfassigsänderig mit em Ständemehr."),
+    ];
+    const { soloThread } = await import("./thread.ts");
+    const r = await respond.respondInThread({ thread: soloThread(), messages: say("Kann ein Kanton aus der Schweiz austreten?"), locale: "en" });
+    assert.equal(r.status, "answered");
+    if (r.status !== "answered") return;
+    assert.ok(calls.length >= 2, "the refused variant is asked for again");
+    assert.match(calls[1]!.system, /Verfahrens/);
+    const formal = r.answer.suggestions.find((s) => s.label === "formal");
+    assert.ok(formal, "the formal variant is kept");
+    assert.equal(formal.clean, true);
+    assert.equal(check(formal.text, VARIETY).ok, true);
+    assert.doesNotMatch(formal.text, /Verfahrens?(?!\p{L})/u);
   });
 
   test("the prompt says «formal» is still Zurich German", async () => {

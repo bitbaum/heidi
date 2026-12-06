@@ -16,6 +16,7 @@ import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.t
 import { keepFixedTerms, civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
 import { strictExplanationInstruction, strictTranslateInstruction, wrongExplanation, wrongLanguage } from "./translate-guard.ts";
 import { readLevel } from "./level.ts";
+import { talkShape, withFollowUp } from "./talk.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { checkExplanation, parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
@@ -422,7 +423,14 @@ export async function respondInThread(args: {
    * A chip's own message («Wie antworte ich darauf?») is a question to Heidi
    * in either mode, so in Translate it is answered as Talk would.
    */
-  const followUp = readFollowUp(latestBody);
+  /**
+   * «Talk with Heidi» was asked for, on a talk turn: the whole turn is a
+   * conversation. Nothing the learner types there is read as an instruction
+   * about a previous text or as a phrase to translate, so no turn of it can
+   * leave the conversation for a translation card (`talk.ts`).
+   */
+  const conversing = args.converse === true && chosen === "talk";
+  const followUp = conversing ? null : readFollowUp(latestBody);
   const redoSource =
     followUp && (followUp.kind === "retarget" || (followUp.kind === "axis" && chosen === "translate"))
       ? followUpSource(args.messages, chosen === "talk")
@@ -436,7 +444,7 @@ export async function respondInThread(args: {
    * «what does X mean» stays a conversation.
    */
   const groundLines = args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES;
-  const phrase = !followUp && !redo ? askedPhrase(latestBody) : null;
+  const phrase = !conversing && !followUp && !redo ? askedPhrase(latestBody) : null;
   const knownPhrase = phrase && knownWhole(grounding(phrase, VARIETY, groundLines), phrase) ? phrase : null;
   const intent = redo || knownPhrase ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
   const into = redo?.followUp.kind === "retarget" ? redo.followUp.into : "variety";
@@ -468,8 +476,6 @@ export async function respondInThread(args: {
     translating: intent === "translate",
   });
   const level = readLevel(args.level);
-  /** Conversation practice: the small prompt, no visual blocks, no suggested replies (`conversePrompt`). */
-  const conversing = args.converse === true && intent === "talk" && !redo && !knownPhrase;
   const onDemand = intent === "translate";
   /** What this turn's free text is written in: the learner's language on Translate, else the variety. */
   const explainIn = onDemand ? learnerLang.name : language.name;
@@ -665,9 +671,12 @@ export async function respondInThread(args: {
       },
     });
 
+  // A Talk reply is not shown while it arrives either: what the page may draw
+  // is decided once it is whole (`talkShape`), and it is three sentences long.
+  const live = guarded || conversing ? undefined : args.onText;
   let turn;
   try {
-    turn = await ask("", guarded ? undefined : args.onText);
+    turn = await ask("", live);
   } catch (error) {
     if (error instanceof NoVisionLinkError) return { status: "blind" };
     /**
@@ -691,7 +700,7 @@ export async function respondInThread(args: {
     if (args.signal?.aborted) throw error;
     linkKinds = [];
     try {
-      turn = await ask("", guarded ? undefined : args.onText);
+      turn = await ask("", live);
     } catch (again) {
       if (again instanceof NoVisionLinkError) return { status: "blind" };
       if (!args.signal?.aborted) recordOutcome(false);
@@ -707,6 +716,8 @@ export async function respondInThread(args: {
   const parse = (raw: string, model: string) => {
     const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), writtenIn);
     const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(translating ? { intent: "translate" as const } : {}) };
+    // Conversation practice has one shape, whatever format the model answered in (`talkShape`).
+    if (conversing) return talkShape(stamped, VARIETY, latestBody);
     if (!elsewhere) return stamped;
     // Carried into another language: the whole text is the answer, and there
     // is no dialect line to gate. A model that put it in the dialect field
@@ -948,6 +959,10 @@ export async function respondInThread(args: {
   answer = withoutRepeatedLine(answer);
   answer = withoutMachineryNote(answer);
   if (isWeakFallback(answer.model)) answer = { ...answer, fallback: true };
+
+  // «Talk with Heidi»: the shape once more, after everything above could add
+  // to it, and a question at the end of every reply (`withFollowUp`). No model call.
+  if (conversing) return { status: "answered", answer: withFollowUp(talkShape(answer, VARIETY, latestBody), { pack: VARIETY, level, messages: args.messages }) };
 
   // The one follow-up we can be sure about without asking a model. See
   // `withReply` for why an instruction in the prompt is not enough.

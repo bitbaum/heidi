@@ -110,20 +110,3 @@ export function useLastServed(): string {
 export function shortModel(id: string): string {
   return id.split("/").pop()?.replace(/:free$/, "") ?? id;
 }
-
-/**
- * «Talk with Heidi» (`/chat?talk=1`): set while that page is open, so every
- * message from it asks for a conversation at the learner's level
- * (`conversePrompt`) and is sent as Talk, whatever the Translate/Talk switch
- * says elsewhere. A module flag, not a stored preference: leaving the page
- * ends it.
- */
-let conversing = false;
-
-export function setConversing(on: boolean): void {
-  conversing = on;
-}
-
-export function conversePayload(): { converse?: true; intent?: Intent } {
-  return conversing ? { converse: true, intent: "talk" } : {};
-}

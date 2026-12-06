@@ -39,10 +39,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  */
 export default async function ConversationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ talk?: string }>;
 }) {
   const { locale: raw, id } = await params;
+  const { talk } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
@@ -64,6 +67,8 @@ export default async function ConversationPage({
       signedIn
       signInSlot={authEnabled ? <SignInToKeep locale={locale} label={dict.chat.full.signInToKeep} /> : null}
       conversationId={id}
+      // A «Talk with Heidi» conversation, reopened at its own address (`?talk=1`).
+      converse={talk === "1"}
     />
   );
 }

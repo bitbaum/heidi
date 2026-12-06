@@ -1025,6 +1025,11 @@ export const rm: Dictionary = {
     signOut: "Sa deconnectar",
     signInWith: "S'annunziar u crear in conto",
     account: "Conto",
+    reauth: {
+      again: "Per plaschair s'annunziar danovamain per confermar.",
+      action: "S'annunziar danovamain",
+      back: "Annunzià danovamain. Ussa pos ti stizzar tes conto qua survart.",
+    },
     portalTitle: "Mes intschess",
     signedInAs: "Annunzià sco",
     nameAsk: "Co duai Heidi t’ numnar? (facultativ)",

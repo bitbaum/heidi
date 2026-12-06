@@ -28,6 +28,13 @@ import type { Way } from "../mastery/difficulty.ts";
  * ladder spends one rung on recognition and three on production. Why, with
  * sources: `docs/method/direction.md`.
  *
+ * NO RUNG IS SKIPPED. The record counts right answers, whichever question
+ * earned them, and four choices in a row used to open the typed sentence with
+ * the tiles never seen (QA, 2026-12-06, on «Gipfeli»: recognise, choose, type).
+ * Rung 3 now also needs the sentence to have been BUILT right once
+ * (`ItemStat.built`), or typed before (a learner already writing is not sent
+ * back). Until then the word stays on the tiles, however many it has right.
+ *
  * A MISS STEPS DOWN ONE RUNG, so a word that slipped is built from tiles
  * before it is typed again.
  *
@@ -47,7 +54,9 @@ export const RECEPTIVE_IN_TEN = 3;
 
 export function rungOf(stat: ItemStat | undefined): Rung {
   const right = stat?.right ?? 0;
-  const base: Rung = right >= RUNG_FROM.type ? 3 : right >= RUNG_FROM.tiles ? 2 : right >= RUNG_FROM.choose ? 1 : 0;
+  // Typed only after it was built from tiles once (or typed before): see NO RUNG IS SKIPPED.
+  const built = (stat?.built ?? 0) > 0 || (stat?.typed ?? 0) > 0;
+  const base: Rung = right >= RUNG_FROM.type && built ? 3 : right >= RUNG_FROM.tiles ? 2 : right >= RUNG_FROM.choose ? 1 : 0;
   // The last answer was the wrong one: one rung down.
   const missedLast = stat?.wrong !== undefined && stat.wrong === stat.at;
   return missedLast && base > 0 ? ((base - 1) as Rung) : base;

@@ -591,6 +591,11 @@ export const gsw: Dictionary = {
     signOut: "Abmälde",
     signInWith: "Aamälde oder Konto mache",
     account: "Konto",
+    reauth: {
+      again: "Bitte mäld di zum Bestätige nomal aa.",
+      action: "Nomal aamälde",
+      back: "Du bisch wider aagmäldet. Du chasch dis Konto jetzt obe lösche.",
+    },
     portalTitle: "Min Bereich",
     signedInAs: "Aagmäldet als",
     nameAsk: "Wie söll Heidi dich nänne? (fräiwillig)",

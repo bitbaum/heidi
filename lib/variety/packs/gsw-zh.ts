@@ -68,6 +68,10 @@ const STANDARD_ONLY: readonly (readonly [string, string])[] = [
   // participle without «-e-» (vorgseh). Not «der» (Zurich «dir»: «Ich lüüt der
   // aa») and not «ein» (the numeral: «ein Tipp pro Satz»).
   ["eines", "vo me"], ["vorgesehen", "vorgseh"],
+  // The same formal rewording, QA on 2026-12-06: «Verfahrens» was shown as
+  // Zurich German. Zurich German drops the final «-n» of the noun (s Verfahre)
+  // and has no genitive «-s»: «vom Verfahre».
+  ["Verfahren", "Verfahre"], ["Verfahrens", "vom Verfahre"],
   // Nouns whose Zurich shape is fixed.
   ["Zeit", "Ziit"], ["Haus", "Huus"], ["Hause", "deheim"], ["Leute", "Lüüt"], ["Kind", "Chind"],
   ["Kinder", "Chind"], ["Kopf", "Chopf"], ["Küche", "Chuchi"], ["Käse", "Chäs"], ["Geld", "Gäld"],
@@ -455,6 +459,35 @@ export const ZURICH_GERMAN: VarietyPack = {
     unsure: "Das weiss i nöd sicher.",
     question: "Und du, was machsch du gern?",
     replies: ["Ja, gärn.", "Chasch das nomal säge?", "Merci vilmal!"],
+  },
+
+  talk: {
+    fix: "Mer seit: «{line}»",
+    heard: "Ich ha dich verstande.",
+    followUps: {
+      beginner: [
+        "Und du, was machsch hüt?",
+        "Was machsch du gern?",
+        "Wie gaht's dir hüt?",
+        "Was machsch am Wuchenend?",
+        "Was issisch du gern?",
+        "Wo wohnsch du?",
+      ],
+      middle: [
+        "Was häsch hüt no vor?",
+        "Wie isch din Tag gsi?",
+        "Wie isch dis Wuchenend gsi?",
+        "Und was meinsch du dezue?",
+        "Verzellsch mer meh devo?",
+      ],
+      advanced: [
+        "Und wie gsehsch du das?",
+        "Wie bisch du eigetli uf das cho?",
+        "Was würdsch du a minere Stell mache?",
+        "Und suscht, was lauft bi dir so?",
+        "Was hät dich i letschter Ziit am meischte gfreut?",
+      ],
+    },
   },
 
   correspondences: [

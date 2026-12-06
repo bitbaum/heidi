@@ -1197,6 +1197,19 @@ export type VarietyPack = {
    * conversational follow-up question, and what a suggested reply looks like.
    */
   chatExamples?: { unsure: string; question: string; replies: readonly string[] };
+  /**
+   * «Talk with Heidi» in the taught variety, for what is written without a
+   * model (`domain/chat/talk.ts`): `fix` introduces the right form of a line
+   * the learner got wrong (`{line}` is the line), `heard` is said when there
+   * is nothing else to say, and `followUps` are the short questions one of
+   * which ends a reply that asked nothing, by the learner's level. Every line
+   * passes this pack's own gate (`talk.test.ts`).
+   */
+  talk?: {
+    fix: string;
+    heard: string;
+    followUps: { beginner: readonly string[]; middle: readonly string[]; advanced: readonly string[] };
+  };
   rules: readonly VarietyRule[];
   /**
    * Bridge words that never occur in the target: «ist», «nicht», «Übung» in

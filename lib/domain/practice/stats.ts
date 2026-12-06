@@ -61,6 +61,13 @@ export type ItemStat = {
    * none. Absent on a record written before 2026-12-03.
    */
   wrong?: number;
+  /**
+   * Right answers BUILT FROM TILES. The ladder asks for a sentence typed only
+   * once it has been built (`ladder.ts`): right answers alone do not say how
+   * they were given, and four choices in a row used to skip the tiles. Absent
+   * means none, so a record written before this reads as it did.
+   */
+  built?: number;
 };
 
 export type Stats = Readonly<Record<string, ItemStat>>;
@@ -103,6 +110,7 @@ export function tally(stats: Stats, subject: string, answer: Tally, now: Date): 
   const gave = answer.given?.trim().slice(0, GAVE_MAX);
   const miss = answer.outcome === "wrong" && gave ? { gave, at } : cur?.miss;
   const wrong = answer.outcome === "wrong" ? at : cur?.wrong;
+  const built = (cur?.built ?? 0) + (answer.mode === "tap" && answer.outcome === "right" ? 1 : 0);
   const next: ItemStat = {
     seen: (cur?.seen ?? 0) + 1,
     right: (cur?.right ?? 0) + (answer.outcome === "right" ? 1 : 0),
@@ -111,6 +119,7 @@ export function tally(stats: Stats, subject: string, answer: Tally, now: Date): 
     at,
     ...(miss ? { miss } : {}),
     ...(wrong !== undefined ? { wrong } : {}),
+    ...(built > 0 ? { built } : {}),
   };
   return bounded({ ...stats, [subject]: next });
 }
@@ -136,6 +145,7 @@ export function combineStats(records: readonly Stats[]): Stats {
         typed: cur.typed + s.typed,
         ms: cur.ms + s.ms,
         at: Math.max(cur.at, s.at),
+        ...((cur.built ?? 0) + (s.built ?? 0) > 0 ? { built: (cur.built ?? 0) + (s.built ?? 0) } : {}),
         ...(miss ? { miss } : {}),
         ...(wrong !== undefined ? { wrong } : {}),
       };
@@ -167,7 +177,8 @@ export function decodeStats(raw: string): Stats | null {
       const miss =
         m && typeof m.gave === "string" && m.gave.trim() && missAt !== null ? { gave: m.gave.trim().slice(0, GAVE_MAX), at: missAt } : undefined;
       const wrong = count(o.wrong);
-      out[k] = { seen, right, typed, ms, at, ...(miss ? { miss } : {}), ...(wrong !== null ? { wrong } : {}) };
+      const built = count(o.built);
+      out[k] = { seen, right, typed, ms, at, ...(miss ? { miss } : {}), ...(wrong !== null ? { wrong } : {}), ...(built !== null && built > 0 && built <= right ? { built } : {}) };
     }
     return bounded(out);
   } catch {

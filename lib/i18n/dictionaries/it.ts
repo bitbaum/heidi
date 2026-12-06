@@ -1009,6 +1009,11 @@ export const it: Dictionary = {
     signOut: "Esci",
     signInWith: "Accedi o crea un account",
     account: "Account",
+    reauth: {
+      again: "Accedi di nuovo per confermare, per favore.",
+      action: "Accedi di nuovo",
+      back: "Hai effettuato di nuovo l'accesso. Ora puoi eliminare il tuo account qui sopra.",
+    },
     portalTitle: "Il mio spazio",
     signedInAs: "Connesso come",
     nameAsk: "Come deve chiamarti Heidi? (facoltativo)",

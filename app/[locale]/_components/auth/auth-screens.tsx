@@ -12,6 +12,8 @@ import {
 import type { SignInMethods } from "@bitbaum/accountkit/auth";
 import { authClient } from "@/lib/auth/client";
 import { signUpClient } from "./sign-up-client";
+import { ReauthNotice } from "./reauth-notice";
+import type { Dictionary } from "@/lib/i18n";
 import { SignUpCode } from "./sign-up-code";
 
 /**
@@ -112,10 +114,14 @@ export function HeidiAccount(props: {
   linked: string[];
   accountPath: string;
   homePath: string;
+  /** The words for «sign in again to confirm» under the delete control (`ReauthNotice`). */
+  reauth: Dictionary["auth"]["reauth"];
 }) {
+  const { reauth, ...panel } = props;
   return (
     <div data-chrome="account">
-        <AccountPanel client={authClient} classes={CLASSES} {...props} />
+        <AccountPanel client={authClient} classes={CLASSES} {...panel} />
+        <ReauthNotice t={reauth} accountPath={props.accountPath} />
     </div>
   );
 }

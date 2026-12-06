@@ -1,36 +1,30 @@
 "use client";
 
-import { useEffect } from "react";
 import type { Answer } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
+import { isFiled } from "@/lib/domain/saved/corrections";
+import { EMPTY } from "@/lib/domain/saved/types";
+import { useBrowserStore } from "@/lib/browser/store";
 import { DISPLAY } from "@/lib/variety/display";
-import { useSaved } from "../vocabulary/use-saved";
+import { savedStore } from "../vocabulary/use-saved";
 
 /**
  * «Talk with Heidi»'s gentle fixes, under her reply: what the learner wrote,
  * struck through, and the Zurich German beside it (`conversePrompt`; each
  * `better` has passed the dialect gate in `parse.ts`).
  *
- * FILED INTO THE REVIEW, without a tap. A mistake made in conversation is the
- * one the learner most needs to meet again, and asking them to keep it would
- * be asking them to notice it twice. Each fix becomes a kept word (the right
- * form, its meaning, what they wrote as its sentence), so it comes back in
- * their reviews and sittings (`recallItems`). Saving twice is a no-op, and no
- * model is called for it: examples are only generated on a brought key, and
- * none is passed here.
+ * FILED INTO THE REVIEW, without a tap, and not here. A mistake made in
+ * conversation is the one the learner most needs to meet again, so it is
+ * written when the answer arrives (`use-workspace-transport.ts`,
+ * `domain/saved/corrections.ts`): each fix becomes a kept word (the right
+ * form, its meaning, what they wrote as its sentence) and is due at once in
+ * their reviews and sittings (`recallItems`). This component only draws, and
+ * says «in your review» for a fix that IS in the list it reads: one too long
+ * to keep, or one the learner has since removed, carries no such label.
  */
 export function AnswerCorrections({ answer, t }: { answer: Answer; t: Dictionary["chat"] }) {
-  const saved = useSaved();
+  const saved = useBrowserStore(savedStore) ?? EMPTY;
   const fixes = answer.corrections ?? [];
-  const ready = saved.ready;
-  const { save, isSaved } = saved;
-
-  useEffect(() => {
-    if (!ready) return;
-    for (const fix of fixes) if (!isSaved(fix.better)) save({ target: fix.better, bridge: fix.means, context: fix.said });
-    // Once per answer, when storage is readable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, answer]);
 
   if (fixes.length === 0) return null;
   return (
@@ -43,7 +37,11 @@ export function AnswerCorrections({ answer, t }: { answer: Answer; t: Dictionary
           <span lang={DISPLAY.tag} className="wrap-anywhere font-medium text-dialect">
             «{fix.better}»
           </span>
-          <span className="ml-2 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.talk.filed}</span>
+          {isFiled(saved, fix) && (
+            <span data-correction-filed className="ml-2 font-mono text-caption uppercase tracking-caps text-fg-muted">
+              {t.talk.filed}
+            </span>
+          )}
         </li>
       ))}
     </ul>
