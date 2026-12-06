@@ -2180,6 +2180,7 @@ export const gsw: Dictionary = {
       nailed: "sitzed",
       rule: "Jedi Frag, bis du sie zweimal hinderenand richtig häsch. Du chasch jederziit ufhöre und spöter wiitermache.",
       capped: "Di {n} schwierigschte vo {total}, wo na nöd sitzed. De Rescht chunnt i de nächschte Rundi.",
+      mix: "{n} Frage zu dem Thema, jedes Mal nöi gmischt. Jedi chunt eimal; was du nöd triffsch, chunt nomal. Du chasch jederziit ufhöre.",
       doneTitle: "{n} vo {total} sitzed",
       answers: "{answers} Antworte · uf Aahieb gsässe: {straight}",
       hardest: "Am mäischte verpasst",

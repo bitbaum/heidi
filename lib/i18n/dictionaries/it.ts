@@ -2160,6 +2160,7 @@ export const it: Dictionary = {
       nailed: "acquisite",
       rule: "Ogni domanda finché non rispondi giusto due volte di fila. Puoi fermarti quando vuoi e riprendere più tardi.",
       capped: "Le {n} più difficili delle {total} che non sai ancora; le altre al prossimo giro.",
+      mix: "{n} domande su questo tema, mescolate di nuovo ogni volta. Ognuna arriva una volta; quello che sbagli ritorna. Puoi fermarti quando vuoi.",
       doneTitle: "{n} su {total} acquisite",
       answers: "{answers} risposte · giuste al primo colpo: {straight}",
       hardest: "Sbagliate più spesso",

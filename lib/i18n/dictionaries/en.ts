@@ -2160,6 +2160,7 @@ export const en: Dictionary = {
       nailed: "nailed",
       rule: "Each question until you get it right twice in a row. Stop any time; it picks up where you left off.",
       capped: "The {n} hardest of the {total} you don't know yet; the rest come in the next drill.",
+      mix: "{n} questions on this topic, a new mix every time. Each one comes once; what you miss comes back. Stop any time.",
       doneTitle: "{n} of {total} nailed",
       answers: "{answers} answers · right from the start: {straight}",
       hardest: "Missed most",

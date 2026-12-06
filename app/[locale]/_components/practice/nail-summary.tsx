@@ -22,6 +22,7 @@ export function NailSummary({
   sessionT,
   targets,
   outcomes,
+  once = false,
   pool,
   closeHref,
   onRestart,
@@ -30,12 +31,14 @@ export function NailSummary({
   sessionT: Dictionary["session"];
   targets: readonly string[];
   outcomes: SavedSession["outcomes"];
+  /** A fresh mix: each question was asked once (`nail.ts`). */
+  once?: boolean;
   /** Every question of the drill, by id, to name the ones missed most. */
   pool: ReadonlyMap<string, PracticeItem>;
   closeHref: string;
   onRestart: () => void;
 }) {
-  const summary = nailSummary(targets, outcomes);
+  const summary = nailSummary(targets, outcomes, once);
   const hardest = summary.hardest.map((id) => pool.get(id)).filter((item): item is PracticeItem => Boolean(item));
   return (
     <Ending

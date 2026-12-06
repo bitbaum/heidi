@@ -78,7 +78,9 @@ export type SittingInput = {
  * a sitting holds is `session.ts`. This holds the state and calls them.
  */
 export function useSitting({ saved, packItems, beyondItems, ladderItems = [], sessionKey, mode, includeSaved, cover, scope, goal = "round", order = "shuffled", t, levels }: SittingInput) {
-  const nail = goal === "nail";
+  const nail = goal !== "round";
+  // The grammar page's drill: a fresh sample each run, each question once (`nail.ts`).
+  const mix = goal === "mix";
   const grade = useGrade();
 
   /**
@@ -160,12 +162,12 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     if (back?.plan.nail) {
       return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting };
     }
-    const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()) });
+    const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()), mix });
     return {
       session: picked.targets,
       at: 0,
       outcomes: [] as SavedSession["outcomes"],
-      plan: { fresh: [], beyond: [], left: 0, nail: picked.targets.map((item) => item.id), unknown: picked.unknown },
+      plan: { fresh: [], beyond: [], left: 0, nail: picked.targets.map((item) => item.id), unknown: picked.unknown, ...(mix ? { once: true } : {}) },
       dueSeats: 0,
       difficulty: setting,
     };
@@ -313,7 +315,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       // two to four others, until each is right twice in a row (`nailNext`).
       const byId = pool();
       const targets = (plan.nail ?? []).map((id) => byId.get(id)).filter((item): item is PracticeItem => item !== undefined);
-      setSession((previous) => nailNext({ queue: previous, at, outcomes: [...outcomes, { id, outcome }], targets, pool: byId }));
+      setSession((previous) => nailNext({ queue: previous, at, outcomes: [...outcomes, { id, outcome }], targets, pool: byId, once: plan.once === true }));
     } else if (outcome === "wrong") setSession((previous) => withMissed(previous, at, outcomes.map((o) => o.id)));
 
     setAt((previous) => previous + 1);

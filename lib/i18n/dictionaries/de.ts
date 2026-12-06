@@ -2294,6 +2294,7 @@ export const de = {
       nailed: "sitzen",
       rule: "Jede Frage, bis du sie zweimal nacheinander richtig hast. Du kannst jederzeit aufhören und später weitermachen.",
       capped: "Die {n} schwersten von {total}, die noch nicht sitzen. Der Rest kommt in der nächsten Runde.",
+      mix: "{n} Fragen zu diesem Thema, jedes Mal neu gemischt. Jede kommt einmal; was du verfehlst, kommt nochmals. Du kannst jederzeit aufhören.",
       doneTitle: "{n} von {total} sitzen",
       answers: "{answers} Antworten · auf Anhieb gesessen: {straight}",
       hardest: "Am häufigsten verfehlt",

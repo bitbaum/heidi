@@ -45,6 +45,7 @@ export function MasteryPanel({
   locale,
   whole,
   practise,
+  mix = false,
 }: {
   plan: Plan;
   t: PanelText;
@@ -55,10 +56,17 @@ export function MasteryPanel({
   whole: Scope;
   /** The button's words (`practice.nail.entry`). */
   practise: string;
+  /**
+   * The button opens a fresh mix of the WHOLE topic (`?goal=mix`) instead of
+   * a drill on the named weak subjects. For a grammar topic: its weak list was
+   * the same handful of sentences every time, and the mix weighs what was
+   * missed and what was never asked by itself (`nail.ts`).
+   */
+  mix?: boolean;
 }) {
   const m = useMastery(plan);
   const view = m ? panelOf(m, t, (id) => topics[id]) : null;
-  const scope = m && m.practise.length > 0 ? subjectsScope(m.practise) : whole;
+  const scope = !mix && m && m.practise.length > 0 ? subjectsScope(m.practise) : whole;
   const [allWeak, setAllWeak] = useState(false);
   const weakId = useId();
   const sectionRef = useRef<HTMLElement>(null);
@@ -145,7 +153,7 @@ export function MasteryPanel({
       <SessionLink
         locale={locale}
         scope={scope}
-        goal="nail"
+        goal={mix ? "mix" : "nail"}
         className="mt-5 inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 text-base font-medium text-fg-primary hover:bg-surface-sunk"
       >
         {practise}

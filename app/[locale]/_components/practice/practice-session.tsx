@@ -167,7 +167,7 @@ function Sitting({
   const progress = item ? fill(t.progress, { n: String(stand.n), total: String(stand.total) }) : undefined;
   const repeats = stand.repeats > 0 ? plural(t.repeats, stand.repeats, locale) : undefined;
   // «Nail it» counts what is known, not where the queue is: «12 von 20 sitzen».
-  const drill = plan.nail ? nailProgress(plan.nail, outcomes) : null;
+  const drill = plan.nail ? nailProgress(plan.nail, outcomes, plan.once === true) : null;
   const bar = drill
     ? { n: drill.nailed, done: drill.nailed, total: drill.total, label: fill(t.nail.progress, { n: String(drill.nailed), total: String(drill.total) }), note: t.nail.nailed }
     : { n: stand.n, done: stand.done, total: stand.total, label: [progress, repeats].filter(Boolean).join(", "), note: repeats };
@@ -189,6 +189,7 @@ function Sitting({
           sessionT={sessionT}
           targets={plan.nail}
           outcomes={outcomes}
+          once={plan.once === true}
           pool={new Map([...packItems, ...ladderItems].map((i) => [i.id, i]))}
           closeHref={closeHref}
           onRestart={() => sitting.build()}
@@ -222,7 +223,9 @@ function Sitting({
           {sitting.isRepeat && !drill && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.secondTry}</p>}
           {drill && at === 0 && (
             <p className="mb-4 max-w-measure text-sm leading-relaxed text-fg-muted" data-nail-rule>
-              {plan.unknown !== undefined && plan.unknown > drill.total
+              {plan.once
+                ? fill(t.nail.mix, { n: String(drill.total) })
+                : plan.unknown !== undefined && plan.unknown > drill.total
                 ? `${fill(t.nail.capped, { n: String(drill.total), total: String(plan.unknown) })} ${t.nail.rule}`
                 : t.nail.rule}
             </p>

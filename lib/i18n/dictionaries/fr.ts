@@ -2160,6 +2160,7 @@ export const fr: Dictionary = {
       nailed: "acquis",
       rule: "Chaque question jusqu'à deux bonnes réponses de suite. Tu peux arrêter à tout moment et reprendre plus tard.",
       capped: "Les {n} plus difficiles des {total} que tu ne sais pas encore ; le reste viendra à la prochaine série.",
+      mix: "{n} questions sur ce thème, mélangées à nouveau chaque fois. Chacune vient une fois ; ce que tu rates revient. Tu peux arrêter à tout moment.",
       doneTitle: "{n} sur {total} acquis",
       answers: "{answers} réponses · justes du premier coup : {straight}",
       hardest: "Les plus manqués",

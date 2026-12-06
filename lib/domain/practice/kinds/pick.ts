@@ -5,6 +5,7 @@ import { blank } from "./text.ts";
 import { saysWord } from "../../../text/words.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 import { fieldOf } from "./field.ts";
+import { drillPicks } from "./drill.ts";
 
 /**
  * Which word is missing — asked with four real words and a German line that
@@ -152,5 +153,6 @@ export const PICK: ExerciseKind = {
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (material: Material) => pickItems(material.pack, material.situations),
+  // The grammar topics' own choices come after: the same kind, another shelf (`drill.ts`).
+  generate: (material: Material) => [...pickItems(material.pack, material.situations), ...drillPicks(material.pack)],
 };

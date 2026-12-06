@@ -2176,6 +2176,7 @@ export const rm: Dictionary = {
       nailed: "restan",
       rule: "Mintga dumonda fin che ti respundas duas giadas en fila endretg. Ti pos smetter cura che ti vuls e cuntinuar pli tard.",
       capped: "Las {n} pli grevas da las {total} che ti na sas anc betg; il rest vegn en la proxima runda.",
+      mix: "{n} dumondas davart quest tema, mintga giada maschadadas da nov. Mintgina vegn ina giada; quai che ti sbaglias turna. Ti pos smetter cura che ti vuls.",
       doneTitle: "{n} da {total} restan",
       answers: "{answers} respostas · endretg da l'emprima giada: {straight}",
       hardest: "Il pli savens fallà",
