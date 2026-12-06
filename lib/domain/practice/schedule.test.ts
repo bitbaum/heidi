@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DEFAULT_DIFFICULTY, fadedOut, targetLevel } from "./difficulty.ts";
 import { planSession } from "./session.ts";
 import { NO_MEMORY, REVIEWS_PER_DAY, dueCount, scheduleAnswer, todayCount, type Memory } from "./memory.ts";
 import { PACK_ITEMS } from "./published.ts";
@@ -24,12 +25,25 @@ import { seeded } from "./random.ts";
  * at most 69, with 438 questions learned (1,007 on the ladder: the ladder
  * kept adding questions it never got back to).
  *
+ * WHAT COUNTS AS THE PILE: the cards that are due and that a sitting will
+ * still ask. A «like German» question never missed stops being reviewed once
+ * the learner is past level 1 (`fadedOut`), but its card keeps its date, so
+ * `dueCount` goes on counting it. Found on 2026-12-06 when 151 grammar drills
+ * changed which questions this learner met: they spent three weeks on level 1
+ * and then rose, and `dueCount` read 137 while the planner owed 52. The same
+ * run on the code before the drills does it too (answers seeded 6, level 1
+ * until week 12: 51, then 93, 113, 123, 127, 150, 172 in weeks 13–18). So the
+ * pile here leaves the faded cards out, which is what the scheduler promises;
+ * the count a learner is shown (`todayCount`) still includes them, and that
+ * is a defect of its own, not this test's subject.
+ *
  * The bound asserted is the shape, not the decimals: the pile in the last
  * four weeks is never more than four days' cap and not higher than in weeks
  * 3–4 by more than one day's cap, so it does not grow.
  */
 test("the due pile stays bounded over twelve simulated weeks", () => {
   const DAY = 86_400_000;
+  const BY_ID = new Map(PACK_ITEMS.map((item) => [item.id, item]));
   const start = new Date("2026-11-02T07:00:00Z");
   const answers = seeded(7);
   let memory: Memory = NO_MEMORY;
@@ -38,7 +52,9 @@ test("the due pile stays bounded over twelve simulated weeks", () => {
   const piles: number[] = [];
   for (let day = 0; day < 84; day++) {
     const morning = new Date(start.getTime() + day * DAY);
-    piles.push(dueCount(memory, morning));
+    const target = targetLevel(model, DEFAULT_DIFFICULTY);
+    const asked = Object.keys(memory).filter((id) => !fadedOut(BY_ID.get(id)!, memory[id], target));
+    piles.push(dueCount(memory, morning, asked));
     assert.ok(todayCount(memory, morning) <= REVIEWS_PER_DAY);
     for (let sitting = 0; sitting < 3; sitting++) {
       const now = new Date(morning.getTime() + sitting * 3_600_000);
