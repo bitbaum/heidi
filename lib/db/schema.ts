@@ -1337,3 +1337,48 @@ export const stammtischRules = pgTable("stammtisch_rules", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   updatedBy: text("updated_by"),
 });
+
+/**
+ * Articles from free, openly licensed sources, retold for reading
+ * (`lib/domain/reading/ingest.ts`). A row is stored only when its source's
+ * licence is on the allow-list (`lib/domain/reading/sources.ts`); the row
+ * keeps what attribution needs: title, link, source, licence and its URL,
+ * when it was read, and a hash of what was read.
+ *
+ * `excerpt` is the source's own text the retelling is made from, kept only
+ * because the licence allows it (CC BY-SA); it is the model's input and is
+ * never shown as the reading text.
+ */
+export const readingArticles = pgTable(
+  "reading_articles",
+  {
+    id: text("id").primaryKey(),
+    source: text("source").notNull(),
+    title: text("title").notNull(),
+    link: text("link").notNull(),
+    licence: text("licence").notNull(),
+    licenceUrl: text("licence_url").notNull(),
+    retrievedAt: timestamp("retrieved_at", { withTimezone: true }).notNull(),
+    contentHash: text("content_hash").notNull(),
+    excerpt: text("excerpt").notNull(),
+    /** The interests it is about, as `INTERESTS` ids (`interestsOfText`), filled when it is retold. */
+    interests: jsonb("interests").notNull().default([]),
+  },
+  (t) => [uniqueIndex("reading_articles_hash_idx").on(t.contentHash), index("reading_articles_retrieved_idx").on(t.retrievedAt)],
+);
+
+/** One retelling of an article at one reading level, cached: an article is retold once per level, never per request. */
+export const readingRetellings = pgTable(
+  "reading_retellings",
+  {
+    articleId: text("article_id")
+      .notNull()
+      .references(() => readingArticles.id, { onDelete: "cascade" }),
+    level: integer("level").notNull(),
+    title: text("title").notNull(),
+    /** `ReadingSentence[]`: target, bridge, and meanings by reader language. */
+    sentences: jsonb("sentences").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.articleId, t.level] })],
+);

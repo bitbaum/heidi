@@ -3979,6 +3979,11 @@ export const en: Dictionary = {
     },
     keep: "Keep for review",
     kept: "Kept for review",
+    article: {
+      origin: "Retold from {source}",
+      retold: "Retold by Heidi in Zurich German from the {source} article “{title}”.",
+      changed: "Changed from the original: shortened and retold in simple sentences, under the same licence.",
+    },
     forYou: {
       title: "For you",
       noInterests: "Tell Heidi what you like, and this list puts your topics first.",

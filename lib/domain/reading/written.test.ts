@@ -103,14 +103,25 @@ test("each outcome is counted under its own key", () => {
 
 test("a reader without German gets every sentence's meaning in their own language, asked for by name", async () => {
   const reader = { tag: "ru", name: "Russian" };
-  const prompt = writtenPrompt(VARIETY, { ...ask, reader });
+  const prompt = writtenPrompt(VARIETY, { ...ask, readers: [reader] });
   assert.match(prompt.system, /meaning in Russian/);
   assert.doesNotMatch(writtenPrompt(VARIETY, ask).system, /"meaning"/, "a German reader is not asked for a third language");
   const raw = JSON.stringify({ title: "", sentences: GOOD.map((target) => ({ target, bridge: "Satz.", meaning: "Предложение." })) });
   const { model } = scripted(raw);
-  const out = await writeText({ ask: { ...ask, reader }, model, pack: VARIETY, published: PUBLISHED, id: "w-ru" });
+  const out = await writeText({ ask: { ...ask, readers: [reader] }, model, pack: VARIETY, published: PUBLISHED, id: "w-ru" });
   assert.equal(out.ok, true);
   if (!out.ok) return;
   assert.deepEqual(out.text.sentences[0]!.meanings, { ru: "Предложение." });
   assert.equal(readWritten(raw)!.sentences[0]!.meanings, undefined, "without a reader no meaning is kept");
+});
+
+test("a cached retelling asks every reader language at once, by code", async () => {
+  const readers = [
+    { tag: "en", name: "English" },
+    { tag: "ru", name: "Russian" },
+  ];
+  assert.match(writtenPrompt(VARIETY, { ...ask, readers }).system, /English \("en"\), Russian \("ru"\)/);
+  const raw = JSON.stringify({ title: "", sentences: GOOD.map((target) => ({ target, bridge: "Satz.", meanings: { en: "A sentence.", ru: "Предложение.", xx: "no" } })) });
+  const draft = readWritten(raw, readers)!;
+  assert.deepEqual(draft.sentences[0]!.meanings, { en: "A sentence.", ru: "Предложение." });
 });

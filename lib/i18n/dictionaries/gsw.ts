@@ -3940,6 +3940,11 @@ export const gsw: Dictionary = {
     },
     keep: "Zum Üebe bhalte",
     kept: "Bhalte",
+    article: {
+      origin: "Naacherzellt us {source}",
+      retold: "Vo de Heidi uf Züridütsch naacherzellt, us em Artikel «{title}» i {source}.",
+      changed: "Gägenüber em Original veränderet: gchürzt und i eifache Sätz naacherzellt, under de gliiche Lizänz.",
+    },
     forYou: {
       title: "Für dich",
       noInterests: "Säg de Heidi, was dich intressiert, dänn stönd dini Theme i dere Liste zerscht.",

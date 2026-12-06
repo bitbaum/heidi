@@ -4243,6 +4243,11 @@ export const de = {
     },
     keep: "Zum Wiederholen behalten",
     kept: "Zum Wiederholen behalten",
+    article: {
+      origin: "Nacherzählt aus {source}",
+      retold: "Von Heidi auf Züridütsch nacherzählt, aus dem Artikel „{title}“ in {source}.",
+      changed: "Gegenüber dem Original verändert: gekürzt und in einfachen Sätzen nacherzählt, unter derselben Lizenz.",
+    },
     forYou: {
       title: "Für dich",
       noInterests: "Sag Heidi, was dich interessiert, dann stehen deine Themen in dieser Liste zuerst.",

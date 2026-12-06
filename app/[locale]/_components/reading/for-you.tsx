@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Interest } from "@/lib/listening/interests";
 import { mineStore, readingStore } from "@/lib/browser/reading-store";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import type { Dictionary } from "@/lib/i18n";
@@ -17,12 +18,17 @@ import type { FeedRow } from "./reading-kit";
 /** How many texts the feed shows: a screen, not the shelf. */
 export const FEED_SIZE = 6;
 
+/** A retold article as `/api/reading/articles` lists it. */
+type Article = { id: string; title: string; level: 1 | 2 | 3; interests: Interest[]; source: string; words: number; minutes: number };
+
 type Entry = FeedEntry & { href: string; title: string; lang?: string; body: string; facts: string };
 
 /**
  * «Für dich»: the texts for this learner's interests and level, best first
- * (`forYou` in `lib/domain/reading/feed.ts`): the shelf's texts, and the
- * texts Heidi already wrote for them on request (`mineStore`).
+ * (`forYou` in `lib/domain/reading/feed.ts`): the shelf's texts, the texts
+ * Heidi already wrote for them on request (`mineStore`), and the articles
+ * from openly licensed sources Heidi retold (`/api/reading/articles`, at the
+ * level nearest theirs).
  *
  * Read in the browser, because the interests and the level are the
  * profile's, which lives here. Until storage is read it shows the shelf's
@@ -40,6 +46,16 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
   const [now] = useState(() => new Date());
   const interests = ready ? (profile?.interests ?? []) : [];
   const level = readingLevel(ready ? profile?.hears : null);
+  const [articles, setArticles] = useState<readonly Article[]>([]);
+  useEffect(() => {
+    if (!ready) return;
+    const abort = new AbortController();
+    fetch(`/api/reading/articles?level=${level}`, { signal: abort.signal })
+      .then((r) => (r.ok ? r.json() : { articles: [] }))
+      .then((body: { articles?: Article[] }) => setArticles(Array.isArray(body.articles) ? body.articles : []))
+      .catch(() => undefined);
+    return () => abort.abort();
+  }, [ready, level]);
 
   const entries: Entry[] = [
     ...mine.map((m) => ({
@@ -51,6 +67,16 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
       ...(m.title ? { lang: DISPLAY.tag } : {}),
       body: t.origin.machine,
       facts: fill(t.facts, { words: String(m.words), minutes: String(m.minutes) }),
+    })),
+    ...articles.map((a) => ({
+      id: a.id,
+      level: a.level,
+      interests: a.interests,
+      href: `${base}/article/${a.id}?level=${a.level}`,
+      title: a.title,
+      lang: DISPLAY.tag,
+      body: fill(t.article.origin, { source: a.source }),
+      facts: fill(t.facts, { words: String(a.words), minutes: String(a.minutes) }),
     })),
     ...rows.map((r) => ({ ...r, href: `${base}/${r.id}`, body: r.origin })),
   ];
