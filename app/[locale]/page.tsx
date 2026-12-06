@@ -19,6 +19,7 @@ import { auth, authEnabled } from "@/lib/auth";
 import { ASSISTANT_NAME, CONTACT_EMAIL } from "@/lib/config/site";
 import { DOMAINS } from "@/lib/situations/display";
 import { TrustSection } from "./_components/home/trust-section";
+import { TogetherSection } from "./_components/home/together-section";
 import { CountView } from "./_components/shared/count-view";
 import { SECTORS, sectorLocale } from "@/lib/config/sectors";
 
@@ -90,9 +91,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Home({
   params,
   searchParams,
+  tour = false,
 }: {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ via?: string | string[] }>;
+  /** Show the public page to a signed-in person too: set by `/welcome`, never by a request. */
+  tour?: boolean;
 }) {
   // Arrived from an answer somebody shared (`chat/share-target.ts`): counted, so sharing is measured.
   const shared = (await searchParams).via === "share";
@@ -108,7 +112,7 @@ export default async function Home({
   // the dashboard reads their words and their conversations. A forged cookie
   // must get the public page, not somebody else's page shaped like theirs.
   const session = authEnabled ? await auth() : null;
-  if (session?.actorId) return <Dashboard locale={locale} />;
+  if (session?.actorId && !tour) return <Dashboard locale={locale} />;
 
   // The care scenes, counted from the pack: the figure on the page is the figure in the product.
   const care = DOMAINS.find((domain) => domain.id === "care");
@@ -252,6 +256,10 @@ export default async function Home({
             where the numbers are. This is the difference from asking a
             general chatbot, and it was nowhere on this page. */}
         <TrustSection locale={locale} t={t.trust} />
+
+        {/* WITH OTHER PEOPLE: a round against somebody and the Stammtisch,
+            which nothing on this page named (`together-section.tsx`). */}
+        <TogetherSection locale={locale} dict={dict} />
 
         {/* What it is FOR: concrete moments a reader recognises, each answered
             by a page that exists today. */}

@@ -28,6 +28,10 @@ const PATHS: Record<string, string> = {
   about: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20a7 7 0 0 1 14 0",
   settings: "M4 6h10M18 6h2M14 4v4M4 12h4M12 12h8M8 10v4M4 18h12M20 18h0M16 16v4",
   plans: "M4 6h16v12H4zM4 10h16M8 15h3",
+  // Two people at a table; two speech bubbles facing each other; the page a visitor sees.
+  stammtisch: "M8 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM16 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 20v-2a4 4 0 0 1 4-4h2M21 20v-2a4 4 0 0 0-4-4h-2M9 17h6M12 17v3",
+  play: "M4 5h9v7H8l-4 3zM20 10h-4v5h-5v2h5l4 3z",
+  welcome: "M12 3 4 9v11h5v-6h6v6h5V9zM12 3v3",
   organisations: "M4 20V8l6-4v16M10 20V10l10 3v7M4 20h16M7 10h0M7 14h0M14 15h3",
 };
 
