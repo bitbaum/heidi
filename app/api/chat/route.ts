@@ -72,8 +72,9 @@ export async function POST(request: Request) {
     return bad("Could not read that request.", 400);
   }
 
-  const { input, history, locale, byok, images, stream, intent, prefer, learner, level } = (body ?? {}) as {
+  const { input, history, locale, byok, images, stream, intent, prefer, learner, level, converse } = (body ?? {}) as {
     level?: unknown;
+    converse?: unknown;
     learner?: unknown;
     intent?: unknown;
     prefer?: unknown;
@@ -142,6 +143,8 @@ export async function POST(request: Request) {
     learner,
     // The learner's level, checked downstream (`level.ts`): replies are pitched at it.
     level,
+    // «Talk with Heidi»: only `true` counts, and only on a talk turn (`respond.ts`).
+    converse,
     health: llmHealth,
     signal: request.signal,
   };

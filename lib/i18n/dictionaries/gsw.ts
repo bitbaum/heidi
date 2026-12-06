@@ -231,6 +231,16 @@ export const gsw: Dictionary = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Mit Heidi rede",
+      lead: "Es Gspröch uf Züridütsch, uf dim Niveau. Heidi hebt s mit ere Frag am Laufe, korrigiert dich sanft und leit dini Fähler i dini Repetition.",
+      home: "Mit Heidi rede",
+      homeNote: "Es Gspröch uf Züridütsch uf dim Niveau, mit sanfte Korrekture.",
+      better: "Besser:",
+      filed: "I dinere Repetition",
+      starters: ["Frag mich, wie min Tag gsi isch", "Mir chönd übers Wuchenend rede", "Mir üebed, en Kafi z bstelle"],
+    },
     learn: {
       breakdownLabel: "Wort für Wort",
       breakdown: "Erklär mer «{text}» Wort für Wort.",
@@ -3959,11 +3969,15 @@ export const gsw: Dictionary = {
     keep: "Zum Üebe bhalte",
     kept: "Bhalte",
     article: {
+      ownWords: "D Heidi verzellt das mit eigete Wörter, nach emene Bricht i {source}.",
+      ownWordsNote: "Nöd de Originaltext: de ganz Bricht lisisch bi de Quelle.",
       origin: "Naacherzellt us {source}",
       retold: "Vo de Heidi uf Züridütsch naacherzellt, us em Artikel «{title}» i {source}.",
       changed: "Gägenüber em Original veränderet: gchürzt und i eifache Sätz naacherzellt, under de gliiche Lizänz.",
     },
     forYou: {
+      all: "Alli",
+      noneFor: "Zu «{topic}» hät's no kei Gschicht.",
       title: "Für dich",
       noInterests: "Säg de Heidi, was dich intressiert, dänn stönd dini Theme i dere Liste zerscht.",
       setup: "Intresse uussueche",

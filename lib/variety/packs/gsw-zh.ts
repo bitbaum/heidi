@@ -61,6 +61,13 @@ const STANDARD_ONLY: readonly (readonly [string, string])[] = [
   ["welche", "weli"], ["welcher", "wele"], ["welches", "weles"], ["vermeiden", "vermiide"],
   ["machen", "mache"], ["gemacht", "gmacht"], ["zwischen", "zwüsche"],
   ["keine", "kei / keini"], ["keinen", "kei"],
+  // The «more formal» rewording of the canton answer, live 2026-12-06: «Ein
+  // Austritt eines Kantons isch nach der Bundesverfassig nöd vorgesehen.»
+  // passed as Zurich German because none of its Standard German words was
+  // named. Zurich German has no genitive «eines» (vo me) and writes the
+  // participle without «-e-» (vorgseh). Not «der» (Zurich «dir»: «Ich lüüt der
+  // aa») and not «ein» (the numeral: «ein Tipp pro Satz»).
+  ["eines", "vo me"], ["vorgesehen", "vorgseh"],
   // Nouns whose Zurich shape is fixed.
   ["Zeit", "Ziit"], ["Haus", "Huus"], ["Hause", "deheim"], ["Leute", "Lüüt"], ["Kind", "Chind"],
   ["Kinder", "Chind"], ["Kopf", "Chopf"], ["Küche", "Chuchi"], ["Käse", "Chäs"], ["Geld", "Gäld"],

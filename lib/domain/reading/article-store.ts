@@ -4,8 +4,9 @@ import { readingArticles, readingRetellings } from "../../db/schema.ts";
 import { decodeInterests, type Interest } from "../../listening/interests.ts";
 import type { ArticleCandidate, ArticleStore, Retelling, StoredArticle } from "./ingest.ts";
 import { LEVELS } from "./ingest.ts";
-import { isLicence } from "./sources.ts";
+import { isLicence } from "../../server/news/index.ts";
 import type { ReadingSentence } from "./text.ts";
+import { STORY_QUESTIONS, type StoryQuestion } from "./written.ts";
 
 /**
  * The retold articles in Postgres (`reading_articles`, `reading_retellings`).
@@ -20,7 +21,8 @@ function article(row: typeof readingArticles.$inferSelect): StoredArticle {
     source: row.source,
     title: row.title,
     link: row.link,
-    licence: isLicence(row.licence) ? row.licence : "CC-BY-SA-4.0",
+    // Anything not a licence on the list is read as own words: never as a licence it does not have.
+    licence: isLicence(row.licence) ? row.licence : "retell-own-words",
     licenceUrl: row.licenceUrl,
     retrievedAt: iso(row.retrievedAt),
     contentHash: row.contentHash,
@@ -70,7 +72,7 @@ export const articleStore: ArticleStore = {
     }));
   },
   async saveRetelling(r: Retelling, interests: Interest[]) {
-    await db.insert(readingRetellings).values({ articleId: r.articleId, level: r.level, title: r.title, sentences: r.sentences }).onConflictDoNothing();
+    await db.insert(readingRetellings).values({ articleId: r.articleId, level: r.level, title: r.title, sentences: r.sentences, questions: r.questions ?? [] }).onConflictDoNothing();
     await db.update(readingArticles).set({ interests }).where(eq(readingArticles.id, r.articleId));
   },
 };
@@ -81,7 +83,17 @@ export async function retoldSince(since: Date): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
-export type RetoldArticle = StoredArticle & { level: 1 | 2 | 3; retoldTitle: string; sentences: ReadingSentence[] };
+export type RetoldArticle = StoredArticle & { level: 1 | 2 | 3; retoldTitle: string; sentences: ReadingSentence[]; questions: StoryQuestion[] };
+
+/** Stored questions as written; anything not whole is left out. */
+function questions(value: unknown): StoryQuestion[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((x): StoryQuestion[] => {
+    const v = (x ?? {}) as { q?: unknown; options?: unknown };
+    const options = Array.isArray(v.options) ? v.options.filter((o): o is string => typeof o === "string" && o.length > 0) : [];
+    return typeof v.q === "string" && v.q && options.length === STORY_QUESTIONS.options ? [{ q: v.q, options }] : [];
+  });
+}
 
 /** The newest retold articles, each at the level nearest `wanted` (the easier on a tie). */
 export async function retoldArticles(wanted: 1 | 2 | 3, limit = 20): Promise<RetoldArticle[]> {
@@ -93,7 +105,7 @@ export async function retoldArticles(wanted: 1 | 2 | 3, limit = 20): Promise<Ret
     .limit(limit * LEVELS.length);
   const best = new Map<string, RetoldArticle>();
   for (const { a, r } of rows) {
-    const candidate: RetoldArticle = { ...article(a), level: level(r.level), retoldTitle: r.title, sentences: sentences(r.sentences) };
+    const candidate: RetoldArticle = { ...article(a), level: level(r.level), retoldTitle: r.title, sentences: sentences(r.sentences), questions: questions(r.questions) };
     const held = best.get(a.id);
     const far = (x: RetoldArticle) => Math.abs(x.level - wanted) * 2 + (x.level > wanted ? 1 : 0);
     if (!held || far(candidate) < far(held)) best.set(a.id, candidate);
@@ -110,7 +122,7 @@ export async function retoldArticle(id: string, wanted: 1 | 2 | 3): Promise<Reto
     .where(and(eq(readingArticles.id, id)));
   let best: RetoldArticle | null = null;
   for (const { a, r } of rows) {
-    const candidate: RetoldArticle = { ...article(a), level: level(r.level), retoldTitle: r.title, sentences: sentences(r.sentences) };
+    const candidate: RetoldArticle = { ...article(a), level: level(r.level), retoldTitle: r.title, sentences: sentences(r.sentences), questions: questions(r.questions) };
     const far = (x: RetoldArticle) => Math.abs(x.level - wanted) * 2 + (x.level > wanted ? 1 : 0);
     if (!best || far(candidate) < far(best)) best = candidate;
   }

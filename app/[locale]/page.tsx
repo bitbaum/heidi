@@ -218,6 +218,8 @@ export default async function Home({
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.then}</p>
             <RowList className="mt-8 max-w-measure">
               {/* The other ways in, quietly: the scene above has the one button. */}
+              {/* «Talk with Heidi» first: a conversation at your level (G, 2026-12-06). */}
+              <RowLink href={`${href(locale, "chat")}?talk=1`} title={dict.chat.talk.home} />
               <RowLink href={href(locale, "situations")} title={t.ctaSituations} />
               <RowLink href={href(locale, "reading")} title={dict.reading.home} />
               <RowLink href={href(locale, "listen")} title={dict.nav.listen} />

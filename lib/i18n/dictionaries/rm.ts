@@ -224,6 +224,16 @@ export const rm: Dictionary = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Discurrer cun Heidi",
+      lead: "In discurs en Züridütsch, sin tes nivel. Heidi al tegna en moviment cun ina dumonda, ta curregia cun precauziun e metta tes sbagls en tia repetiziun.",
+      home: "Discurrer cun Heidi",
+      homeNote: "In discurs en Züridütsch sin tes nivel, cun correcturas delicatas.",
+      better: "Meglier:",
+      filed: "En tia repetiziun",
+      starters: ["Dumonda co che mes di è stà", "Discurrin dal weekend", "Exercitain da empustar in caffè"],
+    },
     learn: {
       breakdownLabel: "Pled per pled",
       breakdown: "Explitgescha a mai «{text}» pled per pled.",
@@ -4017,11 +4027,15 @@ export const rm: Dictionary = {
     keep: "Tegnair per repeter",
     kept: "Tegnì per repeter",
     article: {
+      ownWords: "Heidi raquinta quai cun agens pleds, tenor in artitgel da {source}.",
+      ownWordsNote: "Betg il text original: legia l’entir artitgel tar la funtauna.",
       origin: "Raquintà tenor {source}",
       retold: "Raquintà da Heidi en tudestg da Turitg tenor l’artitgel «{title}» da {source}.",
       changed: "Midà cumpareglià cun l’original: scursanì e raquintà cun frasas simplas, sut la medema licenza.",
     },
     forYou: {
+      all: "Tuts",
+      noneFor: "Anc nagut davart «{topic}».",
       title: "Per tai",
       noInterests: "Di a Heidi tge che t’interessescha, e tes temas vegnan l’emprim en questa glista.",
       setup: "Tscherner tes interess",

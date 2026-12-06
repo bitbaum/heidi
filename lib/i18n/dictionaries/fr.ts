@@ -208,6 +208,16 @@ export const fr: Dictionary = {
   },
 
   chat: {
+    /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
+    talk: {
+      title: "Parler avec Heidi",
+      lead: "Une conversation en Züridütsch, à ton niveau. Heidi la relance par une question, te corrige en douceur et range tes erreurs dans tes révisions.",
+      home: "Parler avec Heidi",
+      homeNote: "Une conversation en Züridütsch à ton niveau, avec des corrections en douceur.",
+      better: "Mieux :",
+      filed: "Dans tes révisions",
+      starters: ["Demande-moi comment s’est passée ma journée", "Parlons du week-end", "Entraînons-nous à commander un café"],
+    },
     learn: {
       breakdownLabel: "Mot à mot",
       breakdown: "Explique-moi «{text}» mot à mot.",
@@ -4001,11 +4011,15 @@ export const fr: Dictionary = {
     keep: "Garder pour réviser",
     kept: "Gardé pour réviser",
     article: {
+      ownWords: "Heidi raconte cela avec ses propres mots, d’après un article de {source}.",
+      ownWordsNote: "Ce n’est pas le texte original : lis l’article complet à la source.",
       origin: "Raconté d’après {source}",
       retold: "Raconté par Heidi en zurichois d’après l’article « {title} » de {source}.",
       changed: "Modifié par rapport à l’original : raccourci et raconté en phrases simples, sous la même licence.",
     },
     forYou: {
+      all: "Tout",
+      noneFor: "Rien encore sur « {topic} ».",
       title: "Pour toi",
       noInterests: "Dis à Heidi ce qui t’intéresse, et tes sujets passeront en premier dans cette liste.",
       setup: "Choisir tes intérêts",

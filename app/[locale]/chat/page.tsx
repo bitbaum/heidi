@@ -29,9 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * query at all, because there is nothing to query — the conversation is in the
  * visitor's own browser.
  */
-export default async function ChatPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ pass?: string }> }) {
+export default async function ChatPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ pass?: string; talk?: string }> }) {
   const { locale: raw } = await params;
-  const { pass: arrived } = await searchParams;
+  const { pass: arrived, talk } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
@@ -60,6 +60,8 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
       locale={locale}
       dict={dict}
       signedIn={signedIn}
+      // «Talk with Heidi», the entry on Home: a conversation at the learner's level (`conversePrompt`).
+      converse={talk === "1"}
       signInSlot={authEnabled ? <SignInToKeep locale={locale} label={dict.chat.full.signInToKeep} /> : null}
     />
     </>

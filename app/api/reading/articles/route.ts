@@ -1,5 +1,5 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
-import { sourceOf } from "../../../../lib/domain/reading/sources.ts";
+import { NEWS } from "../../../../lib/server/news/index.ts";
 import { minutesFor, wordCount } from "../../../../lib/domain/reading/text.ts";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const { retoldArticles } = await import("../../../../lib/domain/reading/article-store.ts");
   const articles = (await retoldArticles(level)).map((a) => {
     const words = wordCount(a.sentences);
-    return { id: a.id, title: a.retoldTitle, level: a.level, interests: a.interests, source: sourceOf(a.source)?.name ?? a.source, words, minutes: minutesFor(words) };
+    return { id: a.id, title: a.retoldTitle, level: a.level, interests: a.interests, source: NEWS.sourceOf(a.source)?.name ?? a.source, words, minutes: minutesFor(words) };
   });
   return Response.json({ articles }, { headers: { "cache-control": "public, max-age=600" } });
 }
