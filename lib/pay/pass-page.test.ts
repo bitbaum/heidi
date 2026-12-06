@@ -64,31 +64,28 @@ test("a code is redeemed under the cards, whether or not passes are sold", () =>
   assert.ok(page.indexOf("{codes && (") > page.indexOf("<PlansView"));
 });
 
-test("the plan screens are paykit's: Heidi draws no cards of its own and sets no fixed width", () => {
+test("three plans side by side, the other ways under them; the review step stays paykit's; no fixed width", () => {
   const view = read("../../app/[locale]/plans/plans-view.tsx");
   const review = read("../../app/[locale]/plans/plus-review.tsx");
-  assert.match(view, /from "@bitbaum\/paykit\/react"/);
-  assert.match(view, /<PlanPicker\b/);
   assert.match(review, /<PlanReview\b/);
-  // Free | Plus | Max | Own key | Organisations, Plus chosen first.
-  assert.match(view, /defaultTier="plus"/);
-  assert.match(
-    view,
-    /simple\("free", free\),\s*subscription\("plus", plus, plusWords, paths\.plus\),\s*subscription\("max", max, maxWords, paths\.max\),\s*simple\("key", ownKey\),\s*simple\("organisations", organisations\)/,
-  );
+  // Free | Plus | Max as columns, in that order, on a grid that is one column on a phone.
+  assert.match(view, /grid-cols-safe[^"]*lg:grid-cols-3" data-plans="columns"/);
+  assert.match(view, /<Column id="free"[\s\S]*\{paid\("plus", plus, plusWords, paths\.plus\)\}\s*\{paid\("max", max, maxWords, paths\.max\)\}/);
+  // Own key, organisations and the pass are NOT plans: they come after the comparison.
+  const order = ['data-plans="columns"', 'data-plans="every"', 'data-plans="compare"', 'data-plans="other"'].map((mark) => view.indexOf(mark));
+  assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]!)), "columns, what every plan has, the table, the other ways");
   for (const file of [view, review]) assert.ok(!/\bw-\[\d+px\]|min-w-\[\d+px\]/.test(file), "a fixed pixel width");
   const css = read("../../app/globals.css");
   assert.match(css, /@import "@bitbaum\/paykit\/styles\.css";/);
-  // Five tabs on a phone: one row that scrolls, never a wrapped box.
-  assert.match(css, /\.pk-switch\[data-count="5"\]/);
 });
 
-test("Plus and Max show periods and a button only while they are on sale; otherwise «coming soon» and the notify form", () => {
+test("a paid column shows its price whenever it has one, and a buy button only while a checkout can open; otherwise «coming soon»", () => {
   const view = read("../../app/[locale]/plans/plans-view.tsx");
-  const on = view.indexOf("...(view.on");
-  assert.ok(on > 0);
-  const [onBranch, offBranch] = view.slice(on).split(/\n\s*: \{ price: view\.soonPrice/);
-  assert.match(onBranch, /periods: view\.periods/);
-  assert.ok(offBranch !== undefined && offBranch.includes("<Notify"), "no «coming soon» while a tier is off");
-  assert.ok(!offBranch.split("\n")[0]!.includes("periods"), "periods drawn while nothing is on sale");
+  assert.match(view, /view\.on && view\.buyable && shown \? \(\s*<button type="button" data-plan-action=\{tier\}/);
+  assert.match(view, /\) : \(\s*<Notify locale=\{locale\} words=\{notifyWords\} \/>/);
+  const page = read("../../app/[locale]/plans/page.tsx");
+  // Buyable is the sales switch's answer, never the price's.
+  assert.match(page, /buyable: subs\.payable/);
+  // Yearly first: the page opens on it.
+  assert.ok(page.indexOf('id: "year"') < page.indexOf('id: "month"'));
 });
