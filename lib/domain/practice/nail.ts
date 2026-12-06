@@ -39,11 +39,27 @@ import type { PracticeItem } from "./types.ts";
  * (`resume.ts`): the ids in order, the place and the answers, plus the drill's
  * subjects. Everything else here is computed from those.
  *
+ * A FRESH MIX (`?goal=mix`, the grammar page's drill). G, 2026-12-06, from a
+ * drill on the modal verbs: "all the questions there are the same, there are
+ * very few of them." The page handed the drill a fixed list of the topic's
+ * six subjects, hardest first, and the drill asked each of them twice. A mix
+ * is drawn instead (`pickNail` with `mix`): `NAIL_MIX` subjects sampled from
+ * the whole topic, a subject never asked three times as likely as one that
+ * was, one missed last time four times; a new seed each run, so two runs are
+ * two different sets. And each question is asked ONCE (`once`): the second
+ * right answer that «known» needs comes in a later run, from the record,
+ * which is the wider spacing anyway. A miss still comes back after two to
+ * four others. The drill ends when every question was answered right.
+ *
  * Pure.
  */
 
 /** Subjects in one drill, at most. */
 export const NAIL_MAX = 30;
+/** Subjects in one fresh mix. */
+export const NAIL_MIX = 12;
+/** How much likelier a mix takes a subject: never asked, or missed the last time it was. */
+export const MIX_WEIGHT = { unseen: 3, missed: 4, seen: 1 } as const;
 
 /** The confirming answer comes at least this many questions after the first right one. */
 export const NAIL_GAP = 3;
@@ -89,6 +105,7 @@ export function pickNail({
   now,
   random,
   max = NAIL_MAX,
+  mix = false,
 }: {
   items: readonly PracticeItem[];
   stats: Stats;
@@ -96,6 +113,8 @@ export function pickNail({
   now: Date;
   random?: Random;
   max?: number;
+  /** A fresh mix: `NAIL_MIX` subjects sampled by what the record says, not the hardest `max`. */
+  mix?: boolean;
 }): NailPick {
   const bySubject = new Map<string, PracticeItem[]>();
   for (const item of random ? shuffle(items, random) : items) {
@@ -119,12 +138,38 @@ export function pickNail({
   }));
   const unknown = all.filter((entry) => !entry.known);
   const from = unknown.length > 0 ? unknown : all;
+  if (mix) {
+    const weight = (subject: string) => {
+      const stat = stats[subject];
+      if (!stat || stat.seen === 0) return MIX_WEIGHT.unseen;
+      return stat.wrong !== undefined && stat.wrong >= stat.at ? MIX_WEIGHT.missed : MIX_WEIGHT.seen;
+    };
+    const drawn = sample(from, (entry) => weight(entry.subject), Math.min(max, NAIL_MIX), random ?? Math.random);
+    return { targets: spread(drawn.map((entry) => entry.item)), unknown: unknown.length, subjects: all.length };
+  }
   const targets = from
     .map((entry, at) => ({ ...entry, at }))
     .sort((a, b) => hardness(b.item) - hardness(a.item) || a.at - b.at)
     .slice(0, max)
     .map((entry) => entry.item);
   return { targets: spread(targets), unknown: unknown.length, subjects: all.length };
+}
+
+/** `count` of these without repeats, each drawn with a chance in proportion to its weight. */
+export function sample<T>(items: readonly T[], weight: (item: T) => number, count: number, random: Random): T[] {
+  const left = items.map((item) => ({ item, w: Math.max(0, weight(item)) }));
+  const out: T[] = [];
+  while (out.length < count && left.length > 0) {
+    const total = left.reduce((sum, x) => sum + x.w, 0);
+    let at = left.length - 1;
+    if (total > 0) {
+      let roll = random() * total;
+      at = left.findIndex((x) => (roll -= x.w) < 0);
+      if (at === -1) at = left.length - 1;
+    }
+    out.push(left.splice(at, 1)[0]!.item);
+  }
+  return out;
 }
 
 /** Which target an answered id belongs to: itself, or the word whose other form it is. */
@@ -145,7 +190,7 @@ export function gapFor(targets: number): number {
  * Where each target stands after these answers, in order. `streak` 2 is
  * known. A wrong answer starts it again; a skip changes nothing.
  */
-export function nailMarks(targets: readonly string[], outcomes: readonly { id: string; outcome: Outcome }[]): Map<string, NailMark> {
+export function nailMarks(targets: readonly string[], outcomes: readonly { id: string; outcome: Outcome }[], once = false): Map<string, NailMark> {
   const set = new Set(targets);
   const gap = gapFor(targets.length);
   const marks = new Map<string, NailMark>(targets.map((t) => [t, { streak: 0, firstRight: -1, misses: 0, answers: 0 }]));
@@ -159,7 +204,8 @@ export function nailMarks(targets: readonly string[], outcomes: readonly { id: s
       mark.misses += 1;
     } else if (outcome === "right") {
       if (mark.streak === 0) {
-        mark.streak = 1;
+        // A fresh mix asks each question once: right is done.
+        mark.streak = once ? 2 : 1;
         mark.firstRight = at;
       } else if (mark.streak === 1 && at - mark.firstRight >= gap) {
         mark.streak = 2;
@@ -170,8 +216,8 @@ export function nailMarks(targets: readonly string[], outcomes: readonly { id: s
 }
 
 /** «12 of 20 nailed». */
-export function nailProgress(targets: readonly string[], outcomes: readonly { id: string; outcome: Outcome }[]): { nailed: number; total: number } {
-  const marks = nailMarks(targets, outcomes);
+export function nailProgress(targets: readonly string[], outcomes: readonly { id: string; outcome: Outcome }[], once = false): { nailed: number; total: number } {
+  const marks = nailMarks(targets, outcomes, once);
   return { nailed: [...marks.values()].filter((m) => m.streak === 2).length, total: targets.length };
 }
 
@@ -194,7 +240,10 @@ export function nailNext({
   targets,
   pool,
   random = Math.random,
+  once = false,
 }: {
+  /** A fresh mix: one right answer is enough, and nothing known is asked again to fill a gap. */
+  once?: boolean;
   queue: readonly PracticeItem[];
   at: number;
   outcomes: readonly { id: string; outcome: Outcome }[];
@@ -210,7 +259,7 @@ export function nailNext({
   const target = targetOf(answered.id, set);
   const base = targets.find((t) => t.id === target);
   if (!base) return [...queue];
-  const marks = nailMarks(ids, outcomes);
+  const marks = nailMarks(ids, outcomes, once);
   const mark = marks.get(target)!;
   const last = outcomes[outcomes.length - 1]?.outcome ?? "skipped";
 
@@ -219,7 +268,7 @@ export function nailNext({
   if (mark.streak === 2) return [...head, ...rest];
 
   const pad = (need: number) => {
-    if (rest.length >= need) return;
+    if (once || rest.length >= need) return;
     // Known targets, least recently answered first, never the one just asked.
     const lastAt = new Map<string, number>();
     outcomes.forEach(({ id }, i) => lastAt.set(targetOf(id, set), i));
@@ -260,8 +309,8 @@ export type NailSummary = {
   hardest: string[];
 };
 
-export function nailSummary(targets: readonly string[], outcomes: readonly { id: string; outcome: Outcome }[]): NailSummary {
-  const marks = nailMarks(targets, outcomes);
+export function nailSummary(targets: readonly string[], outcomes: readonly { id: string; outcome: Outcome }[], once = false): NailSummary {
+  const marks = nailMarks(targets, outcomes, once);
   const list = [...marks.entries()];
   return {
     nailed: list.filter(([, m]) => m.streak === 2).length,

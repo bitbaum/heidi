@@ -85,13 +85,62 @@ describe("help writing (the AI buttons)", () => {
     assert.equal(writingCap({ HEIDI_CAP_WRITING_DAILY: "5" }), 5);
   });
 
-  test("the wiring hands in the free chain only, whatever paid fallback the deployment has", async () => {
+  test("the wiring hands in Groq's free chain only, whatever paid fallback or OpenRouter key the deployment has", async () => {
     // (No Grok and no auto-router either: `wired.test.ts`.)
     const { assistDeps } = await import("./wired.ts");
     const env = { GROQ_API_KEY: "test-not-a-key", OPENROUTER_API_KEY: "test-not-a-key", HEIDI_FALLBACK_MODELS: "vendor/paid-model", AI_PAID_DISABLED: "0", HEIDI_AI_PAID_OK: "1" };
     const wired = assistDeps(undefined, env);
     assert.ok(wired.chain.chain.length > 0);
     assert.ok(wired.chain.chain.every((link) => !link.provider.paid));
+    assert.ok(wired.chain.chain.every((link) => link.provider.id === "groq"));
+  });
+
+  describe("through the real wiring: both buttons reach Groq or nobody", () => {
+    const KEYS = { GROQ_API_KEY: "test-not-a-key", OPENROUTER_API_KEY: "test-not-a-key" };
+    /** Every address asked while `work` runs; each call fails, as a provider that is down would. */
+    async function asked(work: () => Promise<void>): Promise<string[]> {
+      const real = globalThis.fetch;
+      const urls: string[] = [];
+      globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+        urls.push(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+        throw new TypeError("no network in a test");
+      }) as typeof fetch;
+      try {
+        await work();
+      } finally {
+        globalThis.fetch = real;
+      }
+      return urls;
+    }
+    const ASKS = [
+      { mode: "fix", draft: "Ich gehe heute einkaufen." },
+      { mode: "reply", context: [{ mine: false, text: "Hoi, wie gaats?" }] },
+    ] as const;
+
+    test("Groq failing: every request went to api.groq.com, the answer is the ordinary «unchecked», the tap is given back", async () => {
+      const { assistDeps } = await import("./wired.ts");
+      for (const [i, ask] of ASKS.entries()) {
+        const who = `groq-down-${i}`;
+        const urls = await asked(async () => {
+          assert.deepEqual(await assist({ ...assistDeps(undefined, KEYS), run, onError: () => undefined }, who, ask, NOW), { ok: false, error: "unchecked" });
+        });
+        assert.ok(urls.length > 0, ask.mode);
+        for (const url of urls) assert.match(url, /^https:\/\/api\.groq\.com\//, `${ask.mode}: ${url}`);
+        assert.equal(await used(run, who, "writing-assists", dayOf(NOW)), 0);
+      }
+    });
+
+    test("no Groq key: «unchecked» at once, and nobody is asked, with an OpenRouter key sitting there", async () => {
+      const { assistDeps } = await import("./wired.ts");
+      for (const [i, ask] of ASKS.entries()) {
+        const who = `no-groq-${i}`;
+        const urls = await asked(async () => {
+          assert.deepEqual(await assist({ ...assistDeps(undefined, { OPENROUTER_API_KEY: "test-not-a-key" }), run }, who, ask, NOW), { ok: false, error: "unchecked" });
+        });
+        assert.deepEqual(urls, [], ask.mode);
+        assert.equal(await used(run, who, "writing-assists", dayOf(NOW)), 0);
+      }
+    });
   });
 
   test("a model is reached two ways only: the tapped writing route, and the send-time tone rewrite; reading never, and nothing else", () => {

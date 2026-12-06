@@ -33,9 +33,13 @@ test("a cap of 0 is said in words; the table never prints a count of nothing", (
   assert.deepEqual(row(compareRows({ HEIDI_CAP_FREE_DAILY: "0" }, OFF), "questions").free, { kind: "uncounted" });
 });
 
-test("a year against twelve months: 79 against 9 a month saves 27 %, 129 against 15 saves 28 %", () => {
-  assert.equal(yearSaving(900, 7900), 27);
+test("a year against twelve months, rounded down: 79 against 9 a month saves 26 % (26.85), 129 against 15 saves 28 % (28.33)", () => {
+  assert.equal(yearSaving(900, 7900), 26, "never a percent more than the price gives");
   assert.equal(yearSaving(1500, 12900), 28);
+  // Down, not to the nearest: 29.9 % is 29. And a whole percent stays whole.
+  assert.equal(yearSaving(1000, 8412), 29);
+  assert.equal(yearSaving(1000, 8400), 30);
+  assert.equal(yearSaving(900, 10799), null, "a saving under one percent is not named");
   assert.equal(yearSaving(900, 10800), null);
   assert.equal(yearSaving(undefined, 7900), null);
 });

@@ -70,6 +70,41 @@ function passFreeProviders(env: Env) {
   });
 }
 
+/**
+ * NEVER IN ANY CHAIN, whoever asks and whatever the environment names:
+ *
+ *   Grok / xAI      a link whose model, provider id or provider address
+ *                   names one.
+ *   an auto-router  `openrouter/free`, `openrouter/auto`: it picks a model
+ *                   per call from whatever is in the catalogue that day, so
+ *                   it cannot be said not to be one of the above.
+ *
+ * The rule runs on the FINISHED chain (`chainFor`), after the environment has
+ * had its say, so naming one in `HEIDI_OPENROUTER_MODELS`, `HEIDI_GROQ_MODELS`,
+ * `HEIDI_FALLBACK_MODELS`, `HEIDI_PASS_MODELS`, `HEIDI_MAX_MODELS` or a
+ * `HEIDI_PASS_<VENDOR>_MODELS` does not bring it back. Every consumer reads
+ * its chain through `chainFor` (the chat and Talk, the Stammtisch's
+ * `tableChain`, the exchange's `safeFreeChain`, and the rest of
+ * `modelChain`'s callers), so the rule is theirs without their asking.
+ *
+ * A learner's OWN key (`byokChain`) is not our chain and is not filtered: it
+ * is their account with their vendor, and it never serves anybody else.
+ */
+export const NEVER_MODEL = /grok|x[-.\s]?ai/i;
+const AUTO_ROUTER = /^openrouter\/(?:free|auto)$/i;
+
+/** Is this link one that may never be asked (`NEVER_MODEL`, an auto-router)? */
+export function bannedLink(link: { model: string; provider: object }): boolean {
+  const provider = link.provider as { id?: unknown; baseUrl?: unknown };
+  if (AUTO_ROUTER.test(link.model.trim())) return true;
+  return [link.model, provider.id, provider.baseUrl].some((part) => typeof part === "string" && NEVER_MODEL.test(part));
+}
+
+/** The chain without the links that may never be asked. Idempotent. */
+export function withoutBanned<L extends { model: string; provider: object }>(chain: readonly L[]): L[] {
+  return chain.filter((link) => !bannedLink(link));
+}
+
 /** The named free models, then the paid fallback, then the weak routed one: a capped paid answer beats a wrong free one (`fallbackLinks`). */
 function arranged(free: Link[], env: Env): Link[] {
   const live = free.filter((link) => !isDropped(link.model));
@@ -82,15 +117,17 @@ function arranged(free: Link[], env: Env): Link[] {
  * The chain for one turn without a brought key, by tier (`lib/pay/tier.ts`):
  * the free chain for free; the pass route for Plus (the pass model first);
  * for Max the Max model first (`HEIDI_MAX_MODELS`) and then exactly Plus's
- * route, so an unset Max model is Plus's route link for link.
+ * route, so an unset Max model is Plus's route link for link. No tier's chain
+ * holds Grok or an auto-router (`withoutBanned`).
  *
  * `true`/`false` are read as Plus/free, for callers that only know "pass".
  */
 export function chainFor(tier: Tier | boolean, env: Env = process.env): Link[] {
   const t: Tier = tier === true ? "plus" : tier === false ? "free" : tier;
-  if (t === "free") return arranged(usableChain(freeChain("HEIDI"), env), env);
+  // `withoutBanned` last, on the whole chain: no Grok, no auto-router, for any tier and whatever the environment names.
+  if (t === "free") return withoutBanned(arranged(usableChain(freeChain("HEIDI"), env), env));
   const plus = [...passLinks(env), ...arranged(usableChain(passFreeProviders(env), env), env)];
-  return t === "max" ? [...maxLinks(env), ...plus] : plus;
+  return withoutBanned(t === "max" ? [...maxLinks(env), ...plus] : plus);
 }
 
 /** The models a reader may pick first: the free ones. A paid row is never a pick. */

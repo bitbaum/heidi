@@ -6,8 +6,8 @@ import { SCENES } from "../../situations/display.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { tierOf, type Tier } from "../../pay/tier.ts";
 import { reportServerError } from "../errors/report.ts";
-import { redact } from "../model/byok.ts";
-import { llmHealth, modelChain } from "../model/chain.ts";
+import { logFailure, nameOnly } from "../exchange/error-name.ts";
+import { llmHealth, modelChain, withoutBanned } from "../model/chain.ts";
 import { heidiLine, mediate } from "./mediate.ts";
 import { DEFAULT_RULEBOOK, parseRulebook, type Rulebook } from "./rulebook.ts";
 import type { Deps } from "./service.ts";
@@ -52,18 +52,27 @@ export function forgetRules(): void {
   cached = null;
 }
 
-const onError = (where: string) => (error: unknown) => {
-  // redact(): a vendor error can echo the request.
-  console.error(`[stammtisch/${where}]`, redact(error instanceof Error ? error.message : String(error)));
-  void reportServerError(`/api/stammtisch#${where}`, error);
+/** A failed model call at a table: the error's NAME only, to the console and the sink (`exchange/error-name.ts`): a vendor error can echo the line. */
+export const tableOnError = (where: string) => (error: unknown) => {
+  logFailure("stammtisch", where, error);
+  void reportServerError(`/api/stammtisch#${where}`, nameOnly(error));
 };
 
-/** What a request needs, for somebody of this tier. Heidi's calls take the route their tier buys (`chainFor`). */
+/**
+ * What a request needs, for somebody of this tier. Heidi's calls take the route their tier buys (`chainFor`).
+ *
+ * THE SHARED TABLE CHAIN: the Stammtisch's filter and Heidi's line read it
+ * here, and the exchange's writing help and tone rewrite read it through
+ * `safeFreeChain`. No Grok and no auto-router in it for any tier, whatever the
+ * environment names: `chainFor` already removes them for every caller, and it
+ * is said again here so this chain does not depend on how it was built.
+ */
 export function tableChain(tier: Tier, env: Record<string, string | undefined> = process.env) {
   const routed = modelChain(null, env, tier);
+  const chain = withoutBanned(routed.chain);
   // A free person's table talk is paid for by the free pool and never by the capped paid fallback the free
   // chain keeps for chat turns: a screen of one line is not worth the day's paid calls (`mediate.ts`).
-  return tier === "free" ? { ...routed, chain: routed.chain.filter((link) => !link.provider.paid) } : routed;
+  return { ...routed, chain: tier === "free" ? chain.filter((link) => !link.provider.paid) : chain };
 }
 
 export function depsFor(tier: Tier, signal?: AbortSignal): Deps {
@@ -75,8 +84,8 @@ export function depsFor(tier: Tier, signal?: AbortSignal): Deps {
     scenes: TOPIC_SCENES,
     fallbackScene: FALLBACK_SCENE,
     secret: sessionSecret(),
-    mediate: (text, ask) => mediate(text, ask, { pack: VARIETY, chain, health: llmHealth, signal, onError: onError("mediate") }),
-    heidi: (topic, lines) => heidiLine(topic, lines, { pack: VARIETY, chain, health: llmHealth, signal, onError: onError("heidi") }),
+    mediate: (text, ask) => mediate(text, ask, { pack: VARIETY, chain, health: llmHealth, signal, onError: tableOnError("mediate") }),
+    heidi: (topic, lines) => heidiLine(topic, lines, { pack: VARIETY, chain, health: llmHealth, signal, onError: tableOnError("heidi") }),
     paid: async () => tier !== "free",
     seed: () => randomInt(0, 2 ** 31 - 1),
   };

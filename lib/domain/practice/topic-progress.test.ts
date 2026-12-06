@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { closedDifficulties, difficultiesFor, levelProgress } from "./difficulty.ts";
 import { EMPTY_MODEL, LEVEL_HOLDS, lineKey, type LearnerModel } from "./model.ts";
 import { PACK_ITEMS } from "./published.ts";
-import { catalogOf, topicProgress, TOPICS_SHOWN } from "./round.ts";
+import { catalogOf, leadTopics, topicProgress, TOPICS_SHOWN } from "./round.ts";
 import type { PracticeItem } from "./types.ts";
 
 const model = (patch: Partial<LearnerModel>): LearnerModel => ({ ...EMPTY_MODEL, ...patch });
@@ -51,6 +51,29 @@ test("the topics named are the ones the sitting asked most, then the one it hand
   assert.ok(rows.every((r) => r.mastered === 0 && r.left === r.total));
   // Nothing to count, nothing said.
   assert.deepEqual(topicProgress(EMPTY_MODEL, { words: [], scenes: [] }, SESSION), []);
+});
+
+test("the topic just practised is named first, then the others, whatever the sitting asked most", () => {
+  // A sitting opened on «tram»: one of its lines, and four words its lines use, all from one big group.
+  const sitting = [word("Rüebli", "food"), word("Anke", "food"), word("Chäs", "food"), line("apero", 0), line("apero", 1), line("tram", 0)];
+  const key = (rows: ReturnType<typeof topicProgress>) => rows.map((r) => `${r.kind}:${r.id}`);
+  // Counted by questions alone, the situation it was opened on is not even on the list.
+  assert.deepEqual(key(topicProgress(EMPTY_MODEL, CATALOG, sitting)), ["group:food", "scene:apero"]);
+  // Opened on it, it leads; then the most asked of the others; the hand-over stays last.
+  assert.deepEqual(key(topicProgress(EMPTY_MODEL, CATALOG, sitting, [], leadTopics({ kind: "scene", id: "tram" }))), ["scene:tram", "group:food"]);
+  assert.deepEqual(key(topicProgress(EMPTY_MODEL, CATALOG, sitting, ["apero"], leadTopics({ kind: "scene", id: "tram" }))), ["scene:tram", "group:food", "scene:apero"]);
+  // A vocabulary group practised leads the same way, and is named once.
+  assert.deepEqual(key(topicProgress(EMPTY_MODEL, CATALOG, [line("apero", 0), line("apero", 1), word("Anke", "food")], [], leadTopics({ kind: "group", id: "food" }))), ["group:food", "scene:apero"]);
+  // The learner's own situations: the ones this sitting asked most, before anything else.
+  assert.deepEqual(leadTopics({ kind: "scenes", id: "tram,apero" }), ["scene:tram", "scene:apero"]);
+  assert.deepEqual(key(topicProgress(EMPTY_MODEL, CATALOG, sitting, [], leadTopics({ kind: "scenes", id: "tram,apero" }))), ["scene:apero", "scene:tram"]);
+  // No topic of its own (everything, a grammar topic, named words): as before, the most asked.
+  for (const scope of [{ kind: "all" }, { kind: "topic", id: "modals" }, { kind: "words", id: "Anke,Chäs" }] as const) {
+    assert.deepEqual(leadTopics(scope), []);
+    assert.deepEqual(key(topicProgress(EMPTY_MODEL, CATALOG, sitting, [], leadTopics(scope))), ["group:food", "scene:apero"]);
+  }
+  // A topic with nothing to count is not named, first or not.
+  assert.deepEqual(key(topicProgress(EMPTY_MODEL, CATALOG, sitting, [], ["scene:nowhere"])), ["group:food"]);
 });
 
 test("a greyed setting has a reason, and it is never a plan: the first level has nothing easier, the last nothing harder", () => {

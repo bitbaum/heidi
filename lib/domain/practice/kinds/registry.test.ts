@@ -1,5 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { fromDrillSet } from "./drill.ts";
 import { KINDS, KIND_BY_ID, PACK_KINDS, generateAll } from "./registry.ts";
 import { ZURICH_GERMAN } from "../../../variety/packs/gsw-zh.ts";
 import { CARE } from "../../../situations/packs/gsw-zh-care.ts";
@@ -74,7 +75,9 @@ describe("the exercise registry", () => {
 });
 
 describe("the missing-word pick", () => {
-  const picks = KIND_BY_ID.get("pick")!.generate(MATERIAL);
+  // The word picks only: a grammar topic's authored choices are the same kind
+  // with a different source and their own tests (`grammar-drills.test.ts`).
+  const picks = KIND_BY_ID.get("pick")!.generate(MATERIAL).filter((item) => !fromDrillSet(item));
 
   test("reaches the words that nothing else could ask about", () => {
     /**

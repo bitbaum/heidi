@@ -259,13 +259,135 @@ describe("the send-time tone rewrite", () => {
     });
   });
 
-  test("the tone path's chain is the guarded one: free, no Grok, no auto-router, whatever the environment names", async () => {
-    const { safeFreeChain } = await import("./wired.ts");
-    const source = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
-    assert.match(source.slice(source.indexOf("export function toneRewriter")), /chain: safeFreeChain\(env\)/);
-    const env = { GROQ_API_KEY: "test-not-a-key", OPENROUTER_API_KEY: "test-not-a-key", HEIDI_OPENROUTER_MODELS: "x-ai/grok-4.7:free,openrouter/free,google/gemma-4-26b-a4b-it:free", HEIDI_GROQ_MODELS: "grok-4.7,openai/gpt-oss-120b" };
-    const models = safeFreeChain(env).chain.map((l) => l.model);
-    assert.ok(models.length > 0);
-    assert.equal(models.some((m) => /grok|x-?ai|^openrouter\/(free|auto)$/i.test(m)), false, models.join(", "));
+  describe("the switch, HEIDI_TONE_REWRITE_ENABLED, and the chain behind it", () => {
+    const KEYS = { GROQ_API_KEY: "test-not-a-key", OPENROUTER_API_KEY: "test-not-a-key" };
+    const ON = { ...KEYS, HEIDI_TONE_REWRITE_ENABLED: "1" };
+    let n = 0;
+    const person = async (local: boolean) => {
+      const actorId = `switch-${++n}`;
+      const r = await optIn(
+        run,
+        actorId,
+        { born: "1990-05-01", adult: true, handle: `Switch ${n}`, speaks: [{ lang: local ? COURSE_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : COURSE_LANG, level: 1 }] },
+        NOW,
+      );
+      assert.ok(r.ok);
+      return { actorId, publicId: r.profile.publicId };
+    };
+    /** Every address this process asks while `work` runs. Each call fails, as a provider that is down would. */
+    async function asked(work: () => Promise<void>): Promise<string[]> {
+      const real = globalThis.fetch;
+      const urls: string[] = [];
+      globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+        urls.push(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+        throw new TypeError("no network in a test");
+      }) as typeof fetch;
+      try {
+        await work();
+      } finally {
+        globalThis.fetch = real;
+      }
+      return urls;
+    }
+
+    test("off unless the environment says 1 or true, and read on every call", async () => {
+      const { toneRewriteEnabled } = await import("./tone.ts");
+      const { toneRewriter } = await import("./wired.ts");
+      for (const value of [undefined, "", "0", "false", "no", "off", "yes", "on", "enabled", "2", "truthy"]) {
+        const env = value === undefined ? KEYS : { ...KEYS, HEIDI_TONE_REWRITE_ENABLED: value };
+        assert.equal(toneRewriteEnabled(env), false, String(value));
+        assert.equal(toneRewriter(undefined, env), undefined, String(value));
+      }
+      for (const value of ["1", "true", "TRUE", " true "]) {
+        assert.equal(toneRewriteEnabled({ HEIDI_TONE_REWRITE_ENABLED: value }), true, value);
+        assert.equal(typeof toneRewriter(undefined, { ...KEYS, HEIDI_TONE_REWRITE_ENABLED: value }), "function", value);
+      }
+      // Nothing is remembered between calls: the same process, the other answer.
+      const env: Record<string, string> = { ...KEYS };
+      assert.equal(toneRewriter(undefined, env), undefined);
+      env.HEIDI_TONE_REWRITE_ENABLED = "1";
+      assert.equal(typeof toneRewriter(undefined, env), "function");
+      delete env.HEIDI_TONE_REWRITE_ENABLED;
+      assert.equal(toneRewriter(undefined, env), undefined);
+      // Not baked in: no public variable, no value kept in a module, and the route asks per request.
+      const wired = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
+      const tone = readFileSync(new URL("./tone.ts", import.meta.url), "utf8");
+      assert.doesNotMatch(wired + tone, /NEXT_PUBLIC_[A-Z_]*TONE|const [A-Z_]+ = toneRewriteEnabled\(/);
+      const route = readFileSync(new URL("../../../app/api/stammtisch/exchange/conversations/[id]/route.ts", import.meta.url), "utf8");
+      assert.match(route.slice(route.indexOf("export async function POST")), /rewrite: toneRewriter\(request\.signal\)/);
+    });
+
+    test("OFF: a rude line is sent as written through the filter, with no model call, no unit, no tag and no log row", async () => {
+      const { toneRewriter } = await import("./wired.ts");
+      const [a, b] = [await person(false), await person(true)];
+      const started = await start(run, a.actorId, b.publicId, NOW);
+      assert.ok(started.ok);
+      const urls = await asked(async () => {
+        for (const env of [KEYS, { ...KEYS, HEIDI_TONE_REWRITE_ENABLED: "0" }, { ...KEYS, HEIDI_TONE_REWRITE_ENABLED: "yes" }]) {
+          const sent = await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: toneRewriter(undefined, env) });
+          assert.ok(sent.ok && sent.nicer === false);
+        }
+        // The contact and payment filter is the same as ever.
+        assert.deepEqual(await send(run, a.actorId, started.id, "you idiot, 079 123 45 67", NOW, { rewrite: toneRewriter(undefined, KEYS) }), { ok: false, error: "contact", kinds: ["phone"] });
+      });
+      assert.deepEqual(urls, [], "no request left the process");
+      assert.equal(await spent(a.actorId), 0);
+      assert.deepEqual((await read(run, b.actorId, started.id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), [["you idiot", false], ["you idiot", false], ["you idiot", false]]);
+      assert.deepEqual(await run(`SELECT 1 FROM exchange_moderation_log WHERE actor_id = $1 AND action = 'tone_rewritten'`, [a.actorId]), []);
+    });
+
+    test("ON: the only company asked is Groq, and with Groq down the original goes on as written", async () => {
+      const { toneRewriter } = await import("./wired.ts");
+      const [a, b] = [await person(false), await person(true)];
+      const started = await start(run, a.actorId, b.publicId, NOW);
+      assert.ok(started.ok);
+      const urls = await asked(async () => {
+        const sent = await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: toneRewriter(undefined, ON) });
+        assert.ok(sent.ok && sent.nicer === false);
+      });
+      assert.ok(urls.length > 0, "the model was asked");
+      for (const url of urls) assert.match(url, /^https:\/\/api\.groq\.com\//, url);
+      assert.equal(await spent(a.actorId), 0, "the unit went back");
+      assert.deepEqual((await read(run, b.actorId, started.id, 0, NOW))!.lines.map((l) => [l.text, l.nicer]), [["you idiot", false]]);
+      // A clean line asks nobody, switched on or not.
+      assert.deepEqual(await asked(async () => void (await send(run, a.actorId, started.id, "Hoi, wie gaats?", NOW, { rewrite: toneRewriter(undefined, ON) }))), []);
+    });
+
+    test("ON without a Groq key: nobody is asked, OpenRouter least of all, and the line goes on", async () => {
+      const { toneRewriter } = await import("./wired.ts");
+      const [a, b] = [await person(false), await person(true)];
+      const started = await start(run, a.actorId, b.publicId, NOW);
+      assert.ok(started.ok);
+      const urls = await asked(async () => {
+        const sent = await send(run, a.actorId, started.id, "you idiot", NOW, { rewrite: toneRewriter(undefined, { OPENROUTER_API_KEY: "test-not-a-key", HEIDI_TONE_REWRITE_ENABLED: "true" }) });
+        assert.ok(sent.ok && sent.nicer === false);
+      });
+      assert.deepEqual(urls, []);
+    });
+
+    test("the chain is Groq's own API and nothing else, whatever the environment names", async () => {
+      const { groqOnlyChain } = await import("./wired.ts");
+      const source = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
+      assert.match(source.slice(source.indexOf("export function toneRewriter")), /chain: groqOnlyChain\(env\)/);
+      for (const over of [
+        {},
+        { HEIDI_OPENROUTER_MODELS: "x-ai/grok-4.7:free,openrouter/free,openrouter/auto,google/gemma-4-26b-a4b-it:free" },
+        { HEIDI_GROQ_MODELS: "grok-4.7,openai/gpt-oss-120b" },
+        { HEIDI_FALLBACK_MODELS: "google/gemma-4-26b-a4b-it", HEIDI_PASS_MODELS: "openrouter/auto", AI_PAID_DISABLED: "0", HEIDI_AI_PAID_OK: "1" },
+      ]) {
+        const chain = groqOnlyChain({ ...KEYS, ...over }).chain;
+        assert.ok(chain.length > 0, JSON.stringify(over));
+        for (const link of chain) {
+          const at = `${String(link.provider.id)}:${link.model}`;
+          assert.equal(link.provider.id, "groq", at);
+          assert.match(String(link.provider.baseUrl), /^https:\/\/api\.groq\.com\//, at);
+          assert.doesNotMatch(`${at} ${String(link.provider.baseUrl)}`, /openrouter/i, at);
+          assert.doesNotMatch(link.model, /grok|x-?ai|:free$/i, at);
+          assert.ok(!link.provider.paid, at);
+        }
+      }
+      // No Groq key: an empty chain, not somebody else's.
+      assert.deepEqual(groqOnlyChain({ OPENROUTER_API_KEY: "test-not-a-key" }).chain, []);
+    });
   });
 });

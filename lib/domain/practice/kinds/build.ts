@@ -3,6 +3,7 @@ import { bridgeLanguageTag } from "../../../variety/pack.ts";
 import type { BuildItem, VerifyItem } from "../types.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 import { nearMisses } from "../../situations/near-miss.ts";
+import { drillBuilds } from "./drill.ts";
 
 /** A line's words as tiles: split on spaces, the sentence's punctuation kept on its word. */
 export function tilesOf(line: string): string[] {
@@ -122,7 +123,8 @@ export const BUILD: ExerciseKind = {
   decisions: "several",
   marking: "objective",
   fromPack: true,
-  generate: (material: Material) => buildItems(material.situations, material.pack.orthography.locale),
+  // The grammar topics' word-order drills come after (`drill.ts`): the same tiles, another shelf.
+  generate: (material: Material) => [...buildItems(material.situations, material.pack.orthography.locale), ...drillBuilds(material.pack, tilesOf)],
 };
 
 export const VERIFY: ExerciseKind = {
