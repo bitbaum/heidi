@@ -3982,6 +3982,11 @@ export const it: Dictionary = {
     },
     keep: "Tieni per ripassare",
     kept: "Tenuta per ripassare",
+    article: {
+      origin: "Raccontato da {source}",
+      retold: "Raccontato da Heidi in zurighese dall’articolo «{title}» di {source}.",
+      changed: "Modificato rispetto all’originale: accorciato e raccontato con frasi semplici, con la stessa licenza.",
+    },
     forYou: {
       title: "Per te",
       noInterests: "Di’ a Heidi che cosa ti interessa, e i tuoi argomenti verranno per primi in questa lista.",

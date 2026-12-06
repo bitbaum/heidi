@@ -97,9 +97,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   let interest: Interest | undefined;
   if (v.kind === "interest" && typeof v.interest === "string" && (INTERESTS as readonly string[]).includes(v.interest)) {
     interest = v.interest as Interest;
-    ask = { kind: "interest", topic: getDictionary("en").profile.interests.options[interest], words: FIELDS[interest].words, level: level(v.level), ...(reader ? { reader } : {}) };
+    ask = { kind: "interest", topic: getDictionary("en").profile.interests.options[interest], words: FIELDS[interest].words, level: level(v.level), ...(reader ? { readers: [reader] } : {}) };
   } else if (v.kind === "news") {
-    ask = { kind: "news", item: { headline: "", link: "", teaser: "" }, level: level(v.level), ...(reader ? { reader } : {}) };
+    ask = { kind: "news", item: { headline: "", link: "", teaser: "" }, level: level(v.level), ...(reader ? { readers: [reader] } : {}) };
   } else {
     return Response.json({ ok: false, reason: "bad" }, { status: 400 });
   }

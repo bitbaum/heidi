@@ -3982,6 +3982,11 @@ export const fr: Dictionary = {
     },
     keep: "Garder pour réviser",
     kept: "Gardé pour réviser",
+    article: {
+      origin: "Raconté d’après {source}",
+      retold: "Raconté par Heidi en zurichois d’après l’article « {title} » de {source}.",
+      changed: "Modifié par rapport à l’original : raccourci et raconté en phrases simples, sous la même licence.",
+    },
     forYou: {
       title: "Pour toi",
       noInterests: "Dis à Heidi ce qui t’intéresse, et tes sujets passeront en premier dans cette liste.",

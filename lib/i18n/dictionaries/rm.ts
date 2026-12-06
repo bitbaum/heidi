@@ -3998,6 +3998,11 @@ export const rm: Dictionary = {
     },
     keep: "Tegnair per repeter",
     kept: "Tegnì per repeter",
+    article: {
+      origin: "Raquintà tenor {source}",
+      retold: "Raquintà da Heidi en tudestg da Turitg tenor l’artitgel «{title}» da {source}.",
+      changed: "Midà cumpareglià cun l’original: scursanì e raquintà cun frasas simplas, sut la medema licenza.",
+    },
     forYou: {
       title: "Per tai",
       noInterests: "Di a Heidi tge che t’interessescha, e tes temas vegnan l’emprim en questa glista.",

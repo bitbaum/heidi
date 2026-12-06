@@ -394,6 +394,9 @@ describe("every stored record type names its course", () => {
     "stammtisch_events",
     // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
     "stammtisch_rules",
+    // Articles from openly licensed sources and their retellings: about the site, like the reading
+    // shelf; a retelling is in the deployment's one variety (`VARIETY`), as the shelf's texts are.
+    "reading_articles", "reading_retellings",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

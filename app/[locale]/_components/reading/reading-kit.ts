@@ -11,6 +11,11 @@ import { DISPLAY } from "@/lib/variety/display";
 import { FIELDS } from "@/lib/domain/interests/fields";
 import { interestsOfText } from "@/lib/domain/reading/feed";
 import type { Interest } from "@/lib/listening/interests";
+import type { RetoldArticle } from "@/lib/domain/reading/article-store";
+import { lineFor, machineView } from "@/lib/domain/reading/machine";
+import { LICENCE_NAMES, sourceOf } from "@/lib/domain/reading/sources";
+import { minutesFor, wordCount } from "@/lib/domain/reading/text";
+import { shownQuestion } from "./mine-kit";
 
 /**
  * What the reading pages hand the browser: a text as it is shown, with its
@@ -139,5 +144,43 @@ export function shownText(text: ReadingText, locale: Locale): ShownText {
     provenance: provenanceOf(text, row.title, dict.reading),
     meanings: meaningsIn(text.sentences, WORD_MEANINGS),
     questions: questionsOf(text, dict),
+  };
+}
+
+/**
+ * A retold article as the reading screen shows it: the retelling in the
+ * dialect, each line's meaning in this reader's language (`lineFor`), the
+ * words the vocabulary knows and three to five questions (`machineView`), and
+ * under it what the licence asks for: the source, a link to the original,
+ * that it was changed, and the licence with its link.
+ */
+export function articleShown(article: RetoldArticle, locale: Locale): ShownText {
+  const t = getDictionary(locale).reading;
+  const words = wordCount(article.sentences);
+  const view = machineView({ id: `${article.id}-${article.level}`, sentences: article.sentences }, locale, article.interests[0]);
+  const source = sourceOf(article.source)?.name ?? article.source;
+  return {
+    id: article.id,
+    title: article.retoldTitle,
+    lang: DISPLAY.tag,
+    origin: fill(t.article.origin, { source }),
+    facts: fill(t.facts, { words: String(words), minutes: String(minutesFor(words)) }),
+    sentences: article.sentences.map((s) => {
+      const meaning = lineFor(s, locale);
+      return { target: s.target, ...(meaning ? { meaning } : {}), mine: false };
+    }),
+    paragraphs: [],
+    exchange: false,
+    words,
+    provenance: {
+      line: fill(t.article.retold, { source, title: article.title }),
+      note: t.article.changed,
+      links: [
+        { label: `${source}: ${article.title}`, href: article.link },
+        { label: fill(t.provenance.licence, { licence: LICENCE_NAMES[article.licence] }), href: article.licenceUrl },
+      ],
+    },
+    meanings: view.meanings,
+    questions: view.questions.map((q) => shownQuestion(q, t)),
   };
 }
