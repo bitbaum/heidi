@@ -2986,12 +2986,17 @@ export const it: Dictionary = {
       reply: "Suggerisci una risposta",
       notice: "Solo quando tocchi: la tua bozza (correggi) o gli ultimi messaggi di questa conversazione (suggerisci) vanno a un modello di IA gratuito. Puoi cambiare il risultato prima di inviarlo.",
       working: "Heidi sta scrivendo …",
-      left: "Aiuto alla scrittura rimasto oggi: {n}",
+      // The meter under the box, always shown (`writing-meter.tsx`); `more` and `see` lead to the plans.
+      meter: "Aiuto alla scrittura: ancora {left} su {cap} oggi",
+      more: "Di più con {plan}",
+      see: "Scopri {plan}",
+      spentUntil: "L’aiuto alla scrittura di oggi è esaurito. Di nuovo dalle {time}.",
       errors: {
         spent: "L’aiuto alla scrittura di oggi è esaurito.",
         unchecked: "Heidi non è riuscita a scriverlo in modo affidabile. Riprova fra un attimo.",
         empty: "Scrivi prima qualcosa.",
         context: "Non c’è ancora niente a cui rispondere.",
+        ownLast: "Aspetta prima una risposta. Poi Heidi può suggerirne una.",
         network: "Nessuna connessione. Riprova.",
       },
     },

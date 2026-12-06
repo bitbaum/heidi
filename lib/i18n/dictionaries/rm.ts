@@ -3002,12 +3002,17 @@ export const rm: Dictionary = {
       reply: "Proponer ina resposta",
       notice: "Mo cura che ti tutgas: tes sboz (curreger) u ils ultims messadis da questa conversaziun (proponer) van ad in model d’IA gratuit. Ti pos midar il resultat avant che trametter.",
       working: "Heidi scriva …",
-      left: "Agid da scriver oz anc: {n}",
+      // The meter under the box, always shown (`writing-meter.tsx`); `more` and `see` lead to the plans.
+      meter: "Agid da scriver: oz anc {left} da {cap}",
+      more: "Dapli cun {plan}",
+      see: "Guardar {plan}",
+      spentUntil: "L’agid da scriver per oz è duvrà. Danovamain a las {time}.",
       errors: {
         spent: "L’agid da scriver per oz è duvrà.",
         unchecked: "Heidi n’ha betg pudì scriver quai a moda fidabla. Emprova bainprest anc ina giada.",
         empty: "Scriva l’emprim insatge.",
         context: "I na dat anc nagut da respunder.",
+        ownLast: "Spetga l’emprim ina resposta. Lura po Heidi proponer ina resposta.",
         network: "Nagina colliaziun. Emprova anc ina giada.",
       },
     },

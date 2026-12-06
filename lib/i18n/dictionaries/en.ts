@@ -2988,12 +2988,17 @@ export const en: Dictionary = {
       reply: "Suggest a reply",
       notice: "Only when you tap: your draft (fix) or the last messages of this conversation (suggest) go to a free AI model. You can change the result before you send it.",
       working: "Heidi is writing …",
-      left: "Writing help left today: {n}",
+      // The meter under the box, always shown (`writing-meter.tsx`); `more` and `see` lead to the plans.
+      meter: "Writing help: {left} of {cap} left today",
+      more: "More with {plan}",
+      see: "See {plan}",
+      spentUntil: "Today's writing help is used up. New at {time}.",
       errors: {
         spent: "Today's writing help is used up.",
         unchecked: "Heidi could not write that reliably just now. Try again in a moment.",
         empty: "Write something first.",
         context: "There is nothing to answer yet.",
+        ownLast: "Wait for an answer first. Then Heidi can suggest a reply.",
         network: "No connection. Try again.",
       },
     },

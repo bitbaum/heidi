@@ -3181,12 +3181,17 @@ export const de = {
       reply: "Antwort vorschlagen",
       notice: "Nur wenn du tippst: dein Entwurf (verbessern) oder die letzten Nachrichten dieses Gesprächs (vorschlagen) gehen an ein kostenloses KI-Modell. Du kannst das Ergebnis vor dem Senden ändern.",
       working: "Heidi schreibt …",
-      left: "Schreibhilfe heute noch: {n}",
+      // The meter under the box, always shown (`writing-meter.tsx`); `more` and `see` lead to the plans.
+      meter: "Schreibhilfe: heute noch {left} von {cap}",
+      more: "Mehr mit {plan}",
+      see: "{plan} ansehen",
+      spentUntil: "Die Schreibhilfe für heute ist aufgebraucht. Neu ab {time} Uhr.",
       errors: {
         spent: "Die Schreibhilfe für heute ist aufgebraucht.",
         unchecked: "Heidi konnte das gerade nicht zuverlässig schreiben. Versuch es gleich nochmal.",
         empty: "Schreib zuerst etwas.",
         context: "Es gibt noch nichts zu beantworten.",
+        ownLast: "Warte zuerst auf eine Antwort. Dann kann Heidi eine Antwort vorschlagen.",
         network: "Keine Verbindung. Versuch es nochmal.",
       },
     },

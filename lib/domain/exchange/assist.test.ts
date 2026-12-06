@@ -6,7 +6,7 @@ import type { Run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { used } from "../usage-meter.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
-import { assist, fixPrompt, replyPrompt, writingCap, type AssistDeps } from "./assist.ts";
+import { assist, fixPrompt, replyPrompt, writingCap, writingMeter, writingNudge, writingUpgrade, WRITING_NUDGE_AT, type AssistDeps } from "./assist.ts";
 import type { Complete } from "../stammtisch/mediate.ts";
 import type { ToneVerdict } from "./tone.ts";
 
@@ -71,6 +71,114 @@ describe("help writing (the AI buttons)", () => {
     const r = await assist(deps(), "writer-4", { mode: "reply", context: [{ mine: false, text: "Was machsch hüt?" }] }, NOW);
     assert.ok(r.ok);
     assert.ok(calls[0]!.includes("Partner: Was machsch hüt?"));
+  });
+
+  describe("the meter is a soft nudge to the plans, never a block", () => {
+    test("visible without a tap: what is left, of how many, and when it starts again; reading it takes nothing", async () => {
+      calls.length = 0;
+      assert.deepEqual(await writingMeter(run, "meter-1", 20, "free", NOW), { left: 20, cap: 20, resetsAt: Date.UTC(2026, 11, 7), upgrade: "plus" });
+      assert.equal(await used(run, "meter-1", "writing-assists", dayOf(NOW)), 0);
+      // The count is right after each use.
+      for (const left of [19, 18, 17]) {
+        const r = await assist(deps(20), "meter-1", { mode: "fix", draft: "Hallo" }, NOW);
+        assert.ok(r.ok && r.left === left);
+        assert.equal((await writingMeter(run, "meter-1", 20, "free", NOW)).left, left);
+      }
+      assert.equal(calls.length, 3, "only the taps asked a model");
+      // The next UTC day starts again; never below zero when a cap was lowered.
+      assert.equal((await writingMeter(run, "meter-1", 20, "free", NOW + 24 * 60 * 60_000)).left, 20);
+      assert.equal((await writingMeter(run, "meter-1", 2, "free", NOW)).left, 0);
+      // The route reads it on GET, from the same function, and the pill is drawn from it without a tap.
+      const root = new URL("../../../", import.meta.url);
+      const route = readFileSync(new URL("app/api/stammtisch/assist/route.ts", root), "utf8");
+      const get = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
+      assert.match(get, /writingMeter\(run, me\.actorId, writingCap\(process\.env, tier\), tier, Date\.now\(\)\)/);
+      assert.doesNotMatch(get, /assist\(|wired|take\(/);
+      const buttons = readFileSync(new URL("app/[locale]/_components/stammtisch/assist-buttons.tsx", root), "utf8");
+      assert.match(buttons, /\n      <WritingMeter t=\{t\} meter=\{meter\} plansHref=\{plansHref\} \/>/);
+    });
+
+    test("the nudge: nothing above five left, the link to the plans at five and fewer, one «See Plus» button at none", () => {
+      assert.equal(WRITING_NUDGE_AT, 5);
+      assert.deepEqual([20, 14, 6].map(writingNudge), ["none", "none", "none"]);
+      assert.deepEqual([5, 4, 1].map(writingNudge), ["low", "low", "low"]);
+      assert.deepEqual([0, -1].map(writingNudge), ["spent", "spent"]);
+      assert.deepEqual((["free", "plus", "max"] as const).map(writingUpgrade), ["plus", "max", null]);
+      const root = new URL("../../../", import.meta.url);
+      const pill = readFileSync(new URL("app/[locale]/_components/stammtisch/writing-meter.tsx", root), "utf8");
+      // A link to the plans page, never a dialog.
+      assert.match(pill, /nudge === "low" && meter\.upgrade && \(\s*<Link href=\{plansHref\}/);
+      assert.doesNotMatch(pill, /ModalSheet|<dialog|Sheet\b|window\.confirm|alert\(/);
+      const buttons = readFileSync(new URL("app/[locale]/_components/stammtisch/assist-buttons.tsx", root), "utf8");
+      assert.match(buttons, /\{spent \? \(\s*<SeePlan /);
+      // The message box beside the buttons is not told about the meter: sending is never blocked by it.
+      for (const screen of ["exchange/conversation.tsx", "table.tsx"]) {
+        const code = readFileSync(new URL(`app/[locale]/_components/stammtisch/${screen}`, root), "utf8");
+        assert.match(code, /plansHref=\{href\(locale, "plans"\)\}/, screen);
+        assert.doesNotMatch(code, /useWritingMeter|writingNudge|meter\.left/, screen);
+      }
+    });
+
+    test("more taps with a plan: free 20, Plus five times free, Max three times Plus, each with its own setting and never fewer than the tier below", () => {
+      assert.deepEqual((["free", "plus", "max"] as const).map((tier) => writingCap({}, tier)), [20, 100, 300]);
+      assert.equal(writingCap({}), 20, "no tier is free");
+      const env = { HEIDI_CAP_WRITING_DAILY: "10" };
+      assert.deepEqual((["free", "plus", "max"] as const).map((tier) => writingCap(env, tier)), [10, 50, 150]);
+      assert.equal(writingCap({ HEIDI_CAP_WRITING_PLUS_DAILY: "60" }, "plus"), 60);
+      assert.equal(writingCap({ HEIDI_CAP_WRITING_PLUS_DAILY: "60" }, "max"), 180);
+      assert.equal(writingCap({ HEIDI_CAP_WRITING_MAX_DAILY: "500" }, "max"), 500);
+      // A paid tier is never given fewer than the one below, and a typo does not remove a ceiling.
+      assert.equal(writingCap({ HEIDI_CAP_WRITING_PLUS_DAILY: "5" }, "plus"), 20);
+      assert.equal(writingCap({ HEIDI_CAP_WRITING_MAX_DAILY: "1" }, "max"), 100);
+      for (const bad of ["", " ", "-1", "2.5", "many"]) assert.equal(writingCap({ HEIDI_CAP_WRITING_PLUS_DAILY: bad }, "plus"), 100, bad);
+      // The plan changes the number, never the chain.
+      const wired = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
+      assert.match(wired, /chain: groqOnlyChain\(env\), cap: writingCap\(env, tier\)/);
+    });
+
+    test("at none left the tone gate is untouched: it has its own meters, and a rude line is still rewritten", async () => {
+      const { check } = await import("./tone.ts");
+      await assist(deps(1), "meter-2", { mode: "fix", draft: "Hallo" }, NOW);
+      assert.deepEqual(await assist(deps(1), "meter-2", { mode: "fix", draft: "Hallo" }, NOW), { ok: false, error: "spent" });
+      const kind = JSON.stringify({ rude: true, playful: "You are a riddle 😄", calm: "Let us try again." });
+      const verdict = await check({ pack: VARIETY, chain: chain as never, cap: 30, checkCap: 300, secret: "", complete: async () => ({ text: kind }) }, run, "meter-2", "you idiot", NOW, { conversation: "c1" });
+      assert.equal(verdict.status, "nicer");
+      assert.equal(await used(run, "meter-2", "writing-assists", dayOf(NOW)), 1, "the gate took nothing from the writing meter");
+      assert.equal(await used(run, "meter-2", "tone-rewrites", dayOf(NOW)), 1);
+    });
+  });
+
+  describe("«suggest a reply» answers somebody else, never the asker's own last line", () => {
+    test("my own line last: refused as `own-last`, with no model call and no unit; the partner's line last: as ever", async () => {
+      calls.length = 0;
+      for (const context of [
+        [{ mine: true, text: "Hoi, wie gaht s?" }],
+        [{ mine: false, text: "Was machsch hüt?" }, { mine: true, text: "Ich gang go poschte." }],
+        [{ mine: false, text: "Was machsch hüt?" }, { mine: true, text: "Ich gang go poschte." }, { mine: true, text: "Und du?" }],
+      ]) {
+        assert.deepEqual(await assist(deps(), "own-1", { mode: "reply", context }, NOW), { ok: false, error: "own-last" });
+      }
+      assert.equal(calls.length, 0);
+      assert.equal(await used(run, "own-1", "writing-assists", dayOf(NOW)), 0);
+      // A blank line at the end is no line: what counts is the last one with words in it.
+      assert.deepEqual(await assist(deps(), "own-1", { mode: "reply", context: [{ mine: true, text: "Hoi" }, { mine: false, text: "  " }] }, NOW), { ok: false, error: "own-last" });
+      const r = await assist(deps(), "own-1", { mode: "reply", context: [{ mine: true, text: "Hoi" }, { mine: false, text: "Was machsch hüt?" }] }, NOW);
+      assert.ok(r.ok);
+      assert.equal(calls.length, 1);
+      assert.equal(await used(run, "own-1", "writing-assists", dayOf(NOW)), 1);
+    });
+
+    test("the route answers it 409, and the screens do not draw the button unless the last line is somebody else's", () => {
+      const root = new URL("../../../", import.meta.url);
+      const source = (file: string) => readFileSync(new URL(file, root), "utf8");
+      assert.match(source("app/api/stammtisch/assist/route.ts"), /result\.error === "spent" \|\| result\.error === "own-last" \? 409/);
+      const buttons = source("app/[locale]/_components/stammtisch/assist-buttons.tsx");
+      // Not rendered, rather than disabled.
+      assert.match(buttons, /\{canReply && \(\s*<button[^>]*onClick=\{\(\) => tap\("reply"\)\}/);
+      assert.equal(buttons.match(/tap\("reply"\)/g)?.length, 1);
+      // A table: the last line is not mine (Heidi's or another guest's counts as somebody to answer).
+      assert.match(source("app/[locale]/_components/stammtisch/table.tsx"), /canReply=\{lines\.length > 0 && !lines\[lines\.length - 1\]!\.mine\}/);
+    });
   });
 
   describe("what Heidi writes is read by the tone gate before it reaches the box", () => {

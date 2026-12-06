@@ -160,7 +160,7 @@ export function Conversation({ id, t, chatT, modelT, locale, dialect }: { id: st
       <div ref={end} />
 
       <div className="sticky bottom-[var(--dock-room)] z-10 -mx-1 flex min-w-0 flex-col gap-2 bg-surface-page px-1 pb-1">
-        <AssistButtons t={t.assist} dialect={dialect} draft={draft} onDraft={setDraft} context={{ conversation: id }} onBusy={setAssisting} />
+        <AssistButtons t={t.assist} dialect={dialect} draft={draft} onDraft={setDraft} context={{ conversation: id }} canReply={lines.length > 0 && !lines[lines.length - 1]!.mine} plansHref={href(locale, "plans")} onBusy={setAssisting} />
         <Composer value={draft} onChange={setDraft} onSend={(text) => void deliver({ text })} busy={busy} disabled={busy || assisting} t={chatT} modelT={modelT} placeholder={x.placeholder} locale={locale} />
         {busy && <p role="status" className="mb-0 text-sm text-fg-secondary" data-exchange-checking>{x.tone.checking}</p>}
         {error && <p role="alert" className="mb-0 text-sm font-medium text-danger">{error}</p>}

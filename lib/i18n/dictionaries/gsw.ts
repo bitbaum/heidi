@@ -3006,12 +3006,17 @@ export const gsw: Dictionary = {
       reply: "Antwort vorschlah",
       notice: "Nur wänn du tippsch: din Entwurf (verbessere) oder di letschte Nachrichte vo dem Gspröch (vorschlah) gönd anes gratis KI-Modell. Du chasch s Resultat vor em Schicke ändere.",
       working: "D Heidi schriibt …",
-      left: "Schriibhilf hüt no: {n}",
+      // The meter under the box, always shown (`writing-meter.tsx`); `more` and `see` lead to the plans.
+      meter: "Schriibhilf: hüt no {left} vo {cap}",
+      more: "Meh mit {plan}",
+      see: "{plan} aaluege",
+      spentUntil: "D Schriibhilf für hüt isch bruucht. Wider ab {time}.",
       errors: {
         spent: "D Schriibhilf für hüt isch bruucht.",
         unchecked: "D Heidi hät das grad nöd zueverlässig chöne schriibe. Probier s grad nomal.",
         empty: "Schriib zerscht öppis.",
         context: "Es git na nüt zum Antworte.",
+        ownLast: "Wart zerscht uf en Antwort. Dänn cha d Heidi en Antwort vorschlah.",
         network: "Kei Verbindig. Probier s nomal.",
       },
     },

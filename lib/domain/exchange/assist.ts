@@ -5,14 +5,18 @@ import type { ModelChain } from "../model/chain.ts";
 import { gatedRendering, type Complete } from "../stammtisch/mediate.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
 import * as stammtisch from "../stammtisch/store.ts";
-import { add, take } from "../usage-meter.ts";
+import { add, take, used } from "../usage-meter.ts";
 import type { Rewriter } from "./tone.ts";
+import { writingUpgrade, type WritingMeter, type WritingTier } from "./writing-meter.ts";
+
+export { WRITING_NUDGE_AT, writingNudge, writingUpgrade, type WritingMeter, type WritingTier } from "./writing-meter.ts";
 
 /**
  * Help writing a message, two buttons and nothing else:
  *
  *   fix    «fix my <variety>»: the person's own draft, rewritten in the variety
- *   reply  «suggest a reply»: a draft from the last few lines of THIS conversation
+ *   reply  «suggest a reply»: a draft from the last few lines of THIS conversation,
+ *          only when the last of them is somebody else's (`own-last` otherwise)
  *
  * ONLY WHEN TAPPED. This runs from one route the buttons call
  * (`/api/stammtisch/assist`); no message is ever sent here on its way
@@ -23,7 +27,7 @@ import type { Rewriter } from "./tone.ts";
  * removed (`tableChain("free")`), whatever the person pays for.
  *
  * METERED: one tap is one `writing-assists` unit on the person's meter
- * (`usage_meter`, per UTC day, `HEIDI_CAP_WRITING_DAILY`), taken BEFORE the
+ * (`usage_meter`, per UTC day, by plan: `writingCap`), taken BEFORE the
  * call, so two taps at once cannot both take the last one, and given back
  * when nothing usable came back.
  *
@@ -41,14 +45,48 @@ export const ASSIST_MODES = ["fix", "reply"] as const;
 export type AssistMode = (typeof ASSIST_MODES)[number];
 export const isAssistMode = (value: unknown): value is AssistMode => value === "fix" || value === "reply";
 
-/** Taps a day when nothing else is set. */
+/** Taps a day without a plan, when nothing else is set. */
 export const DEFAULT_WRITING_CAP = 20;
+/** Plus against free, and Max against Plus, for a tier that has not been given a number of its own. */
+export const WRITING_PLUS_MULTIPLIER = 5;
+export const WRITING_MAX_MULTIPLIER = 3;
 export const DRAFT_MAX = 600;
 const TIMEOUT_MS = 12_000;
 
-export function writingCap(env: Record<string, string | undefined> = process.env): number {
-  const n = Number(env.HEIDI_CAP_WRITING_DAILY);
-  return Number.isInteger(n) && n >= 0 ? n : DEFAULT_WRITING_CAP;
+
+/**
+ * TAPS A DAY, BY PLAN (the pattern of `config/caps.ts`): free 20, Plus five
+ * times free, Max three times Plus, each with its own setting, and never
+ * fewer than the tier below whatever the environment says:
+ *
+ *   HEIDI_CAP_WRITING_DAILY        without a plan (default 20)
+ *   HEIDI_CAP_WRITING_PLUS_DAILY   Plus (default: free x 5)
+ *   HEIDI_CAP_WRITING_MAX_DAILY    Max (default: Plus x 3)
+ *
+ * A value that is not a whole number is ignored and the default stands. The
+ * chain is the same free Groq chain for every tier: a plan buys more taps,
+ * not another model. The send-time tone gate has its own meters (`tone.ts`)
+ * and is never counted here.
+ */
+export function writingCap(env: Record<string, string | undefined> = process.env, tier: WritingTier = "free"): number {
+  const whole = (raw: string | undefined) => {
+    const n = Number(raw);
+    return raw !== undefined && raw.trim() !== "" && Number.isInteger(n) && n >= 0 ? n : null;
+  };
+  const free = whole(env.HEIDI_CAP_WRITING_DAILY) ?? DEFAULT_WRITING_CAP;
+  if (tier === "free") return free;
+  const plus = Math.max(whole(env.HEIDI_CAP_WRITING_PLUS_DAILY) ?? free * WRITING_PLUS_MULTIPLIER, free);
+  if (tier === "plus") return plus;
+  return Math.max(whole(env.HEIDI_CAP_WRITING_MAX_DAILY) ?? plus * WRITING_MAX_MULTIPLIER, plus);
+}
+
+/**
+ * The meter as the screen shows it WITHOUT A TAP: what is left today, of how
+ * many, and when it starts again. Reads the count and takes nothing.
+ */
+export async function writingMeter(run: Run, actorId: string, cap: number, tier: WritingTier, now: number): Promise<WritingMeter> {
+  const spent = await used(run, actorId, "writing-assists", dayOf(now));
+  return { left: Math.max(0, cap - spent), cap, resetsAt: Date.parse(`${dayOf(now)}T00:00:00.000Z`) + 24 * 60 * 60_000, upgrade: writingUpgrade(tier) };
 }
 
 export function fixPrompt(pack: VarietyPack, draft: string): string {
@@ -91,7 +129,7 @@ export type AssistDeps = {
 
 export type AssistAsk = { mode: AssistMode; draft?: unknown; context?: readonly { mine: boolean; text: string }[] };
 
-export type AssistResult = { ok: true; text: string; left: number } | { ok: false; error: "empty" | "too-long" | "spent" | "unchecked" | "context" };
+export type AssistResult = { ok: true; text: string; left: number } | { ok: false; error: "empty" | "too-long" | "spent" | "unchecked" | "context" | "own-last" };
 
 export async function assist(deps: AssistDeps, actorId: string, ask: AssistAsk, now: number): Promise<AssistResult> {
   let prompt: string;
@@ -103,6 +141,10 @@ export async function assist(deps: AssistDeps, actorId: string, ask: AssistAsk, 
   } else {
     const lines = (ask.context ?? []).filter((l) => l.text.trim());
     if (lines.length === 0) return { ok: false, error: "context" };
+    // A REPLY ANSWERS SOMEBODY. When the last line is the asker's own there is nobody to answer yet: no model is
+    // asked to write their next line after their own line, and no unit is taken. The screen does not offer the
+    // button then (`assist-buttons.tsx`, `canReply`); this is the server's half.
+    if (lines[lines.length - 1]!.mine) return { ok: false, error: "own-last" };
     prompt = replyPrompt(deps.pack, lines);
   }
   if (deps.chain.chain.length === 0) return { ok: false, error: "unchecked" };

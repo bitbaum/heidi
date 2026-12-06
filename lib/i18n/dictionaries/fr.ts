@@ -2986,12 +2986,17 @@ export const fr: Dictionary = {
       reply: "Proposer une réponse",
       notice: "Seulement quand tu appuies : ton brouillon (corriger) ou les derniers messages de cette conversation (proposer) sont envoyés à un modèle d’IA gratuit. Tu peux modifier le résultat avant de l’envoyer.",
       working: "Heidi écrit …",
-      left: "Aide à l’écriture restante aujourd’hui : {n}",
+      // The meter under the box, always shown (`writing-meter.tsx`); `more` and `see` lead to the plans.
+      meter: "Aide à l’écriture : encore {left} sur {cap} aujourd’hui",
+      more: "Davantage avec {plan}",
+      see: "Voir {plan}",
+      spentUntil: "L’aide à l’écriture du jour est épuisée. De nouveau à {time}.",
       errors: {
         spent: "L’aide à l’écriture du jour est épuisée.",
         unchecked: "Heidi n’a pas pu l’écrire de façon fiable. Réessaie dans un instant.",
         empty: "Écris d’abord quelque chose.",
         context: "Il n’y a encore rien à quoi répondre.",
+        ownLast: "Attends d’abord une réponse. Ensuite, Heidi peut en proposer une.",
         network: "Pas de connexion. Réessaie.",
       },
     },
