@@ -4,11 +4,17 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
+import { plural } from "@/lib/i18n/plural";
+import { DISPLAY } from "@/lib/variety/display";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { wordsScope } from "@/lib/domain/practice/scope";
 import { FIELDS, isThin, practiceWords } from "@/lib/domain/interests/fields";
-import type { ReadingText } from "@/lib/domain/reading/text";
+import { mineText, withMine, type MineText } from "@/lib/domain/reading/mine";
+import { readingLevel } from "@/lib/domain/profile/profile";
+import { mineStore } from "@/lib/browser/reading-store";
+import { href } from "@/lib/i18n/routes";
 import { INTERESTS, type Interest } from "@/lib/listening/interests";
+import Link from "next/link";
 import { profileStore } from "../profile/profile-store";
 import { useByok } from "../byok/use-byok";
 import { SessionLink } from "../session/links";
@@ -19,7 +25,7 @@ const QUIET =
 type Result =
   | { state: "idle" }
   | { state: "writing"; kind: "interest" | "news" }
-  | { state: "shown"; text: ReadingText; label: string; source?: { headline: string; link: string } }
+  | { state: "shown"; text: MineText }
   | { state: "error"; message: string };
 
 /**
@@ -34,11 +40,11 @@ type Result =
  */
 export function Written({ t, options, locale }: { t: Dictionary["reading"]["written"]; options: Dictionary["profile"]["interests"]["options"]; locale: Locale }) {
   const ready = useStorageReady();
-  const chosen = useBrowserStore(profileStore)?.interests ?? [];
+  const profile = useBrowserStore(profileStore);
+  const chosen = profile?.interests ?? [];
   const { config: byok } = useByok();
   const [picked, setPicked] = useState<Interest | null>(null);
   const [result, setResult] = useState<Result>({ state: "idle" });
-  const [meaning, setMeaning] = useState(false);
 
   if (!ready) return <div aria-hidden="true" className="min-h-24" />;
 
@@ -51,16 +57,21 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
   async function ask(kind: "interest" | "news") {
     if (!topic && kind === "interest") return;
     setResult({ state: "writing", kind });
-    setMeaning(false);
     try {
       const response = await fetch("/api/reading/write", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind, interest: topic, locale, byok }),
+        // At the level the learner said they follow (`hears`), in their language.
+        body: JSON.stringify({ kind, interest: topic, locale, byok, level: readingLevel(profile?.hears) }),
       });
       if (response.status === 429) return setResult({ state: "error", message: t.limit });
-      const body = (await response.json()) as { ok: boolean; reason?: string; text?: ReadingText; label?: string; source?: { headline: string; link: string } };
-      if (body.ok && body.text && body.label) return setResult({ state: "shown", text: body.text, label: body.label, ...(body.source ? { source: body.source } : {}) });
+      const body = (await response.json()) as { ok: boolean; reason?: string };
+      const text = body.ok ? mineText(body, new Date().toISOString()) : null;
+      if (text) {
+        // Kept in this browser, so the feed offers it again and it is read with its questions.
+        mineStore.write(withMine(mineStore.read(), text));
+        return setResult({ state: "shown", text });
+      }
       setResult({ state: "error", message: body.reason === "refused" ? t.refused : t.failed });
     } catch {
       setResult({ state: "error", message: t.failed });
@@ -110,24 +121,26 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
         {result.state === "error" && <p className="mb-0 text-sm text-fg-secondary">{result.message}</p>}
         {result.state === "shown" && (
           <article className="rounded-control border border-border-subtle bg-surface-base p-4 sm:p-5">
-            <p className="kicker mb-3 font-normal">{result.label}</p>
-            {result.text.title && <h3 className="mb-3 font-heading text-xl font-semibold text-fg-primary">{result.text.title}</h3>}
-            <div className="space-y-2">
-              {result.text.sentences.map((s, i) => (
-                <p key={i} className="mb-0 text-base leading-relaxed text-fg-primary">
-                  {s.target}
-                  {meaning && s.bridge && <span className="block text-sm text-fg-muted">{s.bridge}</span>}
-                </p>
-              ))}
-            </div>
-            <button type="button" aria-pressed={meaning} onClick={() => setMeaning((m) => !m)} className={`${QUIET} mt-4`}>
-              {t.meaning}
-            </button>
-            {result.source && (
+            <p className="kicker mb-3 font-normal">{result.text.label}</p>
+            {result.text.title && (
+              <h3 lang={DISPLAY.tag} className="mb-2 font-heading text-xl font-semibold text-dialect">
+                {result.text.title}
+              </h3>
+            )}
+            <p lang={DISPLAY.tag} className="mb-0 text-base leading-relaxed text-dialect">
+              {result.text.sentences[0]?.target} …
+            </p>
+            <Link
+              href={`${href(locale, "reading")}/mine?id=${encodeURIComponent(result.text.id)}`}
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-control bg-action px-4 text-sm font-medium text-on-action hover:opacity-90"
+            >
+              {plural(t.readIt, result.text.questions.length, locale)} →
+            </Link>
+            {result.text.source && (
               <p className="mb-0 mt-4 text-sm text-fg-muted">
                 {t.retold}{" "}
-                <a href={result.source.link} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-4 hover:text-accent">
-                  {result.source.headline}
+                <a href={result.text.source.link} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-4 hover:text-accent">
+                  {result.text.source.headline}
                 </a>
               </p>
             )}

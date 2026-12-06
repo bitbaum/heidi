@@ -17,6 +17,9 @@ import { Ending, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
 import { QuestionView } from "./question-view";
 import type { ShelfRow, ShownText } from "./reading-kit";
 import { TextView } from "./text-view";
+import { savedStore } from "../vocabulary/use-saved";
+import { add as addSaved } from "@/lib/domain/saved/collection";
+import { EMPTY as NO_SAVED } from "@/lib/domain/saved/types";
 
 type Props = {
   text: ShownText;
@@ -70,6 +73,8 @@ function Run({ text, shelf, t, sessionT, locale, listHref, situationsHref }: Pro
   function answered(isRight: boolean) {
     const question = text.questions[at - 1];
     if (question?.item) commitAnswer({ item: question.item, outcome: isRight ? "right" : "wrong", first: true, kind: "taught" });
+    // A word missed in a text Heidi wrote goes into the review queue (the kept words), with its sentence.
+    if (!isRight && question?.keep) savedStore.write(addSaved(savedStore.read() ?? NO_SAVED, { ...question.keep, savedAt: new Date().toISOString() }));
     const score = right + (isRight ? 1 : 0);
     setRight(score);
     if (at >= text.questions.length) finish(score);

@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { sweepAll } from "../../../../lib/channels/service.ts";
 import { sweepDigest } from "../../../../lib/mail/digest-sweep.ts";
 import { sweepReminders } from "../../../../lib/mail/reminder-sweep.ts";
+import { authorised } from "../../../../lib/domain/cron/authorised.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +18,7 @@ export const dynamic = "force-dynamic";
  *
  * Nothing here calls a model. See `lib/channels/sweep.ts`.
  */
-export function authorised(request: Request, secret: string | undefined = process.env.CRON_SECRET): boolean {
-  const expected = (secret ?? "").trim();
-  if (!expected) return false;
-  const given = request.headers.get("authorization") ?? "";
-  return given === `Bearer ${expected}`;
-}
+export { authorised };
 
 export async function POST(request: Request) {
   if (!authorised(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });

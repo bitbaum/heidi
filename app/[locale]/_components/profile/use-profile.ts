@@ -45,6 +45,11 @@ export type ProfileKit = {
   canMail: boolean;
   /** Where an account is made; null where there are no accounts. */
   signUpHref: string | null;
+  /** The microphone's words, for the one field the setup has (the Stammtisch name). */
+  micT: Dictionary["chat"];
+  /** Where the end of the setup sends the learner: their reading feed and the Stammtisch. */
+  readingHref: string;
+  stammtischHref: string;
 };
 
 // The reminder switch lives on the server (`mail_preferences`). One fetch per

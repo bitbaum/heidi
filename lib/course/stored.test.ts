@@ -32,7 +32,7 @@ import { PgTable } from "drizzle-orm/pg-core";
  */
 const TRACE = { asked: 4, missed: 1 };
 /** The stores that existed before courses. `bridge`, `difficulty`, `profile`, `test`, `run`, `reading` and `stats` are newer and have no old key. */
-type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run" | "reading" | "stats" | "habit" | "germanBridge" | "evidence">;
+type LegacyStore = Exclude<CourseStoreName, "bridge" | "difficulty" | "profile" | "test" | "run" | "reading" | "readingMine" | "stats" | "habit" | "germanBridge" | "evidence">;
 const LEGACY: Record<LegacyStore, string> = {
   model: JSON.stringify({
     topics: { "no-preterite": TRACE },
@@ -394,6 +394,9 @@ describe("every stored record type names its course", () => {
     "stammtisch_events",
     // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
     "stammtisch_rules",
+    // Articles from openly licensed sources and their retellings: about the site, like the reading
+    // shelf; a retelling is in the deployment's one variety (`VARIETY`), as the shelf's texts are.
+    "reading_articles", "reading_retellings",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 
