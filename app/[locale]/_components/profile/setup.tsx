@@ -30,11 +30,12 @@ import { useProfile, type ProfileKit } from "./use-profile";
 const SEEN_MS = 280;
 
 /**
- * «Dein Profil einrichten»: one question per screen, every one skippable,
- * and only the questions that decide the material (`STEP_ORDER`).
+ * «Dein Profil einrichten»: four questions, one per screen, every one
+ * skippable (`STEP_ORDER`): how much they follow, what they like, what for,
+ * and a name for the Stammtisch if they want one.
  *
- * THE SAME SCREEN AS A SITTING (`SessionFrame`): a cross to leave, a bar that
- * says how far, the question, and the way on at the foot. A learner already
+ * THE SAME SCREEN AS A SITTING (`SessionFrame`): a cross to leave, a few dots
+ * that say how far, the question, and the way on at the foot. A learner already
  * knows how that screen works from their first exercise.
  *
  * NEVER A WALL. It opens by itself once, after a first sitting went well, and
@@ -42,20 +43,16 @@ const SEEN_MS = 280;
  * the moment it is tapped, and the step reached is kept so a second visit
  * resumes there. Leaving without an answer is as valid as finishing.
  *
- * THE WARM-UP IS THE LAST STEP AND IS NOT COPIED. Its button opens the real
- * warm-up screen with this page as the place to come back to; the result is
- * read from the warm-up's own record.
- *
- * IT ENDS ON ONE CARD AND ONE BUTTON, which starts the first sitting that
- * fits: the scene the warm-up pointed at, else a chosen situation. The card
- * is the profile itself: every row on it opens its question in place, so an
- * answer is corrected there and not by walking back through the screens.
+ * IT ENDS ON WHAT IT UNLOCKED AND ONE BUTTON (`Summary`), which starts the
+ * first sitting that fits: the scene the warm-up pointed at, else a chosen
+ * situation. The profile's rows are one tap below it, and every row opens
+ * its question in place.
  */
 export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; sessionT: Dictionary["session"]; closeHref: string }) {
   const { t } = kit;
   const { profile, ready, bridgeOffered } = useProfile(kit);
   const record = useBrowserStore(profileStore);
-  const steps = stepsFor({ bridge: bridgeOffered });
+  const steps = stepsFor();
   /** Where the learner has moved to on this visit; null until they move. */
   const [moved, setMoved] = useState<StepId | "summary" | null>(null);
   // Until then: a finished setup opens on its summary, an unfinished one
@@ -90,17 +87,14 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
   const n = at + 1;
   const before = stepBefore(view, steps);
   const forward = () => show(stepAfter(view, steps) ?? "summary");
-  const answered = view === "bridge" && profile.bridge !== null;
+  const answered = view === "hears" && profile.hears !== null;
   // A single tap answers this one, and the tap itself moves on. The others take several.
-  const oneTap = view === "bridge";
+  const oneTap = view === "hears";
+  const last = stepAfter(view, steps) === null;
 
   return (
-    <SessionFrame
-      t={sessionT}
-      closeHref={closeHref}
-      progress={{ n, done: at, total: steps.length, label: fill(t.progress, { n: String(n), total: String(steps.length) }) }}
-      scrollKey={view}
-    >
+    <SessionFrame t={sessionT} closeHref={closeHref} scrollKey={view}>
+      <Dots at={at} total={steps.length} label={fill(t.progress, { n: String(n), total: String(steps.length) })} />
       <p className="mb-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.setupTitle}</p>
       <ProfileQuestion key={view} step={view} kit={kit} profile={profile} heading="h1" onAnswered={oneTap ? () => window.setTimeout(forward, SEEN_MS) : undefined} />
       <Actions>
@@ -112,25 +106,71 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
         {/* The filled button only where pressing it is the way on. Where a
             tile is the answer, skipping is the quieter outline. */}
         <button type="button" onClick={forward} className={oneTap && !answered ? SECONDARY : PRIMARY}>
-          {oneTap && !answered ? t.skip : t.next}
+          {oneTap && !answered ? t.skip : last ? t.about.finish : t.next}
         </button>
       </Actions>
     </SessionFrame>
   );
 }
 
+/**
+ * Where the learner stands, as a few dots: four questions are not a journey
+ * that needs a bar. The one being answered is the long one.
+ */
+function Dots({ at, total, label }: { at: number; total: number; label: string }) {
+  return (
+    <div role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={at + 1} aria-label={label} className="mb-6 flex items-center gap-2">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className={`h-2.5 rounded-full transition-all duration-300 ${i === at ? "w-8 bg-accent" : i < at ? "w-2.5 bg-fg-primary" : "w-2.5 bg-border-strong"}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The end of the setup: what the four answers just unlocked, and one button.
+ *
+ * TWO DOORS, NAMED BY WHAT IS BEHIND THEM: the reading feed, now chosen by
+ * the learner's interests and level, and the people at the Stammtisch, who
+ * can be suggested only when the switch was turned on. The filled button
+ * starts the first sitting that fits, as before; every answer stays one tap
+ * away under «Antworten ändern».
+ */
 function Summary({ kit, profile, bridgeOffered, onBack }: { kit: ProfileKit; profile: Profile; bridgeOffered: boolean; onBack: () => void }) {
   const t = kit.t.summary;
   const first = firstSession(profile);
   const scene = first.kind === "scene" ? (kit.sceneTitles[first.id] ?? first.id) : null;
+  const topics = profile.interests.slice(0, 3).map((interest) => kit.t.interests.options[interest]);
 
   return (
     <div>
-      <h1 className="font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{t.title}</h1>
-      <div className="card mt-5 px-5 py-2 sm:px-6">
-        <EditableProfileRows kit={kit} profile={profile} bridgeOffered={bridgeOffered} />
-      </div>
-      <p className="mb-0 mt-3 text-sm leading-relaxed text-fg-muted">{t.lead}</p>
+      <h1 className="font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{profile.name ? fill(t.titleNamed, { name: profile.name }) : t.title}</h1>
+      <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.unlocked}</p>
+      <ul className="mt-5 grid grid-cols-safe gap-3 sm:grid-cols-2">
+        <li className="min-w-0">
+          <Link href={kit.readingHref} prefetch={false} className="card flex h-full min-w-0 flex-col gap-1 px-5 py-4 transition-colors hover:bg-surface-raised">
+            <span className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">{t.feed} →</span>
+            <span className="text-sm leading-relaxed text-fg-secondary">{topics.length > 0 ? fill(t.feedLine, { topics: topics.join(", ") }) : t.feedNone}</span>
+          </Link>
+        </li>
+        <li className="min-w-0">
+          <Link href={kit.stammtischHref} prefetch={false} className="card flex h-full min-w-0 flex-col gap-1 px-5 py-4 transition-colors hover:bg-surface-raised">
+            <span className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">{t.people} →</span>
+            <span className="text-sm leading-relaxed text-fg-secondary">{profile.meet ? t.peopleOn : t.peopleOff}</span>
+          </Link>
+        </li>
+      </ul>
+      <details className="mt-5">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-fg-primary underline underline-offset-4">{t.change}</summary>
+        <div className="card mt-2 px-5 py-2 sm:px-6">
+          <EditableProfileRows kit={kit} profile={profile} bridgeOffered={bridgeOffered} />
+        </div>
+        <p className="mb-0 mt-3 text-sm leading-relaxed text-fg-muted">{t.lead}</p>
+      </details>
       {/* Quiet, and last: an account is worth having and is not what this screen is for. */}
       {kit.signUpHref && (
         <p className="mb-0 mt-4 flex flex-wrap items-center gap-x-3 text-sm leading-relaxed text-fg-secondary">

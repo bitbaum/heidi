@@ -43,7 +43,7 @@ export default async function StammtischPage({ params }: { params: Promise<{ loc
         {!dbConfigured() ? (
           <p className="text-base text-fg-secondary">{t.unavailable}</p>
         ) : signedIn ? (
-          <Lobby t={t} locale={locale} outlines={kit.outlines} titles={kit.titles} />
+          <Lobby t={t} locale={locale} outlines={kit.outlines} titles={kit.titles} interestNames={dict.profile.interests.options} />
         ) : (
           <SignInGate dict={dict} back={href(locale, "stammtisch")} />
         )}
