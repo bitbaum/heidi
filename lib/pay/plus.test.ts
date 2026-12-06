@@ -100,7 +100,7 @@ test("the default prices are in one place (payments.ts), set values replace them
     tierPlans("max", {}).map((p) => [p.id, p.price.amount]),
     [["max-month", 1500], ["max-year", 12900]],
   );
-  // paykit rounds the saving down (26); the page says the nearest whole percent (`yearSaving`, 27).
+  // The saving is rounded down, by paykit and by the page's tag alike (`yearSaving`): 26, never 27.
   assert.equal(plusPlans({ HEIDI_PLUS_MONTH_CHF: "12" })[0]?.price.amount, 1200, "a set price replaces the default");
   assert.equal(subscriptionConfig({ ...KEYS })?.plans.length, 4);
   assert.equal(subscriptionConfig({}), null, "no key, nothing to sell");
