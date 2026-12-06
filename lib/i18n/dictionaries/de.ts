@@ -370,6 +370,7 @@ export const de = {
     dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da; mit einem Pass hast du dreimal so viele, und mit eigenem Schlüssel gibt es keine Tagesgrenze.",
     getPass: "Hol dir einen Pass",
     untranslated: "Übersetzung gerade nicht verfügbar. Versuch es nochmals.",
+    translatedLead: "So sagt man es auf Züridütsch.",
     cannotSeePicture:
       "Heidi kann gerade keine Bilder lesen. Schick den Text, oder verbinde ein eigenes Modell, das Bilder liest.",
     retry: "Nochmals",
@@ -2475,6 +2476,7 @@ export const de = {
       sameAsHeidi: "Genau so steht es bei Heidi.",
       spellingOnly: "Nur anders geschrieben — das zählt. Züridütsch hat keine feste Rechtschreibung.",
       youDecide: "Vergleich die markierten Wörter und entscheide selbst, ob es zählt.",
+      hardMiss: "Auf «Schwer» zählt nur die genaue Form, also zählt das noch nicht. Die richtige steht oben.",
     },
     whyTitle: "Warum die Übungen so gebaut sind",
     whyLead:
@@ -3715,6 +3717,7 @@ export const de = {
     weak: "Noch nicht sicher",
     weakKinds: "{n} Aufgabenarten noch nicht auf der schwierigsten Stufe",
     more: "und {n} weitere",
+    less: "Weniger zeigen",
     overall: "Alles zusammen: {n} %",
   },
   situationRun: {

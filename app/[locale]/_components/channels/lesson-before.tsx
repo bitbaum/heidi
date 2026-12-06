@@ -6,7 +6,7 @@ import type { TranscriptState } from "@/lib/channels/store";
 import { PRIMARY } from "../exercises/actions";
 import { PastePanel } from "./video-transcript";
 import { Meaning } from "../shared/meaning";
-import { DISPLAY } from "@/lib/variety/display";
+import { DISPLAY, withArticle } from "@/lib/variety/display";
 
 type T = Dictionary["channels"]["lesson"];
 
@@ -74,7 +74,7 @@ export function KeyWords({ t, words, lang }: { t: T; words: readonly KeyWord[]; 
         {words.map((word) => (
           <li key={word.target} className="rounded-control border border-border-subtle bg-surface-raised px-3 py-2 text-base text-fg-primary">
             <span lang={lang} className="font-semibold">
-              {word.target}
+              {withArticle(word.target)}
             </span>
             <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
               {" · "}

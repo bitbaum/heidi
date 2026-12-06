@@ -81,3 +81,28 @@ test("every dictionary has every panel string, with the same placeholders", () =
     assert.ok(getDictionary(locale).practice.nail.entry.length > 0, "the one button's words");
   }
 });
+
+test("«and n more» opens the whole weak list and folds it back, in the reader's words (walk on 9f8de40)", async () => {
+  const { weakWordsShown, WEAK_SHOWN } = await import("./panel.ts");
+  const shopping = planFor("scenes:shopping")!;
+  const m = masteryOf(shopping, { model: EMPTY_MODEL, memory: NO_MEMORY, evidence: {}, now: new Date() });
+  for (const locale of ["en", "ru"] as const) {
+    const t = getDictionary(locale).mastery;
+    const view = panelOf(m, t, () => undefined);
+    assert.ok(view.weak && view.weak.all.length > WEAK_SHOWN, `${view.weak?.all.length} weak words`);
+    const rest = view.weak.all.length - WEAK_SHOWN;
+    assert.equal(view.weak.more, t.more.replace("{n}", String(rest)));
+    assert.equal(view.weak.less, t.less);
+    assert.deepEqual(weakWordsShown(view.weak, false), view.weak.words);
+    assert.equal(weakWordsShown(view.weak, false).length, WEAK_SHOWN);
+    assert.deepEqual(weakWordsShown(view.weak, true), view.weak.all);
+    assert.deepEqual(view.weak.all.slice(0, WEAK_SHOWN), view.weak.words, "the open list starts with the words already shown");
+  }
+  assert.match(getDictionary("ru").mastery.less, /\p{Script=Cyrillic}/u);
+});
+
+test("a short weak list has no «more» and nothing to open", async () => {
+  const { weakWordsShown } = await import("./panel.ts");
+  const weak = { words: ["s Säckli", "mir"], all: ["s Säckli", "mir"], more: null, less: "Show fewer", kinds: null };
+  assert.deepEqual(weakWordsShown(weak, true), weak.words);
+});

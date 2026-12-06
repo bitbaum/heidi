@@ -11,7 +11,7 @@ import { answerOf, questionOf } from "@/lib/domain/practice/answer";
 import type { DisplayPhrase } from "@/lib/situations/display";
 import { SessionLink } from "../session/links";
 import { useExerciseWords } from "./words";
-import { Meaning } from "../shared/meaning";
+import { ForBridgeReaders, Meaning } from "../shared/meaning";
 import { useMeaning } from "../shared/use-meaning";
 import { shownText } from "@/lib/domain/meaning/meaning";
 
@@ -119,7 +119,7 @@ export function Explanation({
                       <li key={line.target} className="text-sm leading-snug">
                         <span lang={DISPLAY.tag} className="text-dialect">«{line.target}»</span>{" "}
                         <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
-                          — <Meaning text={line.bridge} />
+                          — <Meaning text={line.bridge} optional />
                         </span>
                       </li>
                     ))}
@@ -170,10 +170,13 @@ export function Explanation({
               <Meaning text={e.word.bridge} />
             </span>
           </p>
+          {/* A false friend of Standard German: only for a reader with German on the screen. */}
           {e.word.mistakenFor && (
-            <p lang={DISPLAY.bridgeTag} className="mt-1 text-sm text-fg-muted">
-              {fill(vocabularyT.mistakenForLabel, { assumed: e.word.mistakenFor })}
-            </p>
+            <ForBridgeReaders>
+              <p lang={DISPLAY.bridgeTag} className="mt-1 text-sm text-fg-muted">
+                {fill(vocabularyT.mistakenForLabel, { assumed: e.word.mistakenFor })}
+              </p>
+            </ForBridgeReaders>
           )}
           {/* No side language on a drill screen: Zurich German and the reader's own, nothing else (DHE-21). */}
           {/* Said once: with a lesson above it is under the lesson's sentence. */}
@@ -186,7 +189,7 @@ export function Explanation({
             <p className="mt-1 text-sm leading-relaxed">
               <span lang={DISPLAY.tag} className="text-dialect">«{e.word.example.target}»</span>{" "}
               <span lang={DISPLAY.bridgeTag} className="text-fg-muted">
-                <Meaning text={e.word.example.bridge} />
+                <Meaning text={e.word.example.bridge} optional />
               </span>
             </p>
           )}
@@ -331,7 +334,7 @@ function Line({ phrase, quiet = false }: { phrase: DisplayPhrase; quiet?: boolea
         {phrase.target}
       </p>
       <p lang={DISPLAY.bridgeTag} className="text-sm leading-snug text-fg-muted">
-        <Meaning text={phrase.bridge} />
+        <Meaning text={phrase.bridge} optional />
       </p>
     </li>
   );

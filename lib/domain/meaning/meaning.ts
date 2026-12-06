@@ -71,6 +71,35 @@ export function shownMeaning(meaning: Meaning, level: BridgeLevel): ShownMeaning
   return level === "some" ? { bridge: meaning.bridge, gloss } : { gloss };
 }
 
+/**
+ * THE SAME RULE FOR A LINE THAT CAN GO WITHOUT A MEANING: an example
+ * sentence, a verb form beside its person, a quoted line under an answer.
+ *
+ * `shownMeaning` never returns nothing, which is right for a word (a word with
+ * no meaning teaches nothing) and wrong for these. On a page with glosses
+ * (`language` not null), at «none», a line with no gloss — or one whose
+ * glossary is still loading — fell back to Standard German: «S Tram fahrt hüt
+ * nöd.» Das Tram fährt heute nicht. on `/en`, a third language beside the
+ * reader's own (QA on 9f8de40). Here it is the gloss or nothing; the Zurich
+ * line above it stands alone. German comes back with the reader's own switch
+ * («some», «good») and on a page with no glosses, where German IS the
+ * reader's language.
+ */
+export function shownLine(meaning: Meaning, level: BridgeLevel, language: string | null): ShownMeaning | null {
+  if (language !== null && level === "none" && !meaning.gloss?.trim()) return null;
+  return shownMeaning(meaning, level);
+}
+
+/**
+ * Whether an aid written in Standard German for Standard German readers (the
+ * false friend «Not: Fussbodenbelag») belongs on the screen: only where German
+ * is — a page with no glosses, or a reader who switched it on. A reader with
+ * no German holds none of the assumptions it corrects.
+ */
+export function bridgeOnScreen(level: BridgeLevel, language: string | null): boolean {
+  return language === null || level !== "none";
+}
+
 /** The same rule as one line of text, for places that can only hold a string. */
 export function meaningText(meaning: Meaning, level: BridgeLevel): string {
   return shownText(shownMeaning(meaning, level));

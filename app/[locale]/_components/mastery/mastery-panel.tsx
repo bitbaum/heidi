@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { evidenceStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { NO_EVIDENCE } from "@/lib/domain/mastery/evidence";
 import { masteryOf, type Ledger, type Mastery, type Plan } from "@/lib/domain/mastery/mastery";
-import { panelOf, type PanelText } from "@/lib/domain/mastery/panel";
+import { panelOf, weakWordsShown, type PanelText } from "@/lib/domain/mastery/panel";
 import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
 import { DISPLAY } from "@/lib/variety/display";
+import { useDismiss } from "../shared/use-dismiss";
 import { SessionLink } from "../session/links";
 import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
 
@@ -58,9 +59,15 @@ export function MasteryPanel({
   const m = useMastery(plan);
   const view = m ? panelOf(m, t, (id) => topics[id]) : null;
   const scope = m && m.practise.length > 0 ? subjectsScope(m.practise) : whole;
+  const [allWeak, setAllWeak] = useState(false);
+  const weakId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  // The full weak-word list is a disclosure: Escape folds it back and returns focus to the button.
+  useDismiss({ open: allWeak, onDismiss: () => setAllWeak(false), containerRef: sectionRef, focusRef: moreRef, onPointerOutside: false, onNavigate: false });
 
   return (
-    <section aria-labelledby="mastery-title" data-mastery={m?.percent ?? ""} className="min-w-0 rounded-control border border-border-subtle bg-surface-raised p-5">
+    <section ref={sectionRef} aria-labelledby="mastery-title" data-mastery={m?.percent ?? ""} className="min-w-0 rounded-control border border-border-subtle bg-surface-raised p-5">
       <h2 id="mastery-title" className="kicker mb-0">
         {t.title}
       </h2>
@@ -110,11 +117,25 @@ export function MasteryPanel({
         <div className="mt-4">
           <p className="mb-1 text-sm text-fg-muted">{t.weak}</p>
           {view.weak.words.length > 0 && (
-            <p className="mb-0 text-base">
-              <span lang={DISPLAY.tag} className="text-dialect">
-                {view.weak.words.join(" · ")}
+            <p className="mb-0 min-w-0 text-base">
+              <span id={weakId} lang={DISPLAY.tag} className="text-dialect">
+                {weakWordsShown(view.weak, allWeak).join(" · ")}
               </span>
-              {view.weak.more && <span className="text-fg-muted"> {view.weak.more}</span>}
+              {view.weak.more && (
+                <>
+                  {" "}
+                  <button
+                    ref={moreRef}
+                    type="button"
+                    aria-expanded={allWeak}
+                    aria-controls={weakId}
+                    onClick={() => setAllWeak((open) => !open)}
+                    className="inline-flex min-h-11 items-center rounded-control px-1 text-base text-fg-secondary underline underline-offset-2 hover:text-fg-primary"
+                  >
+                    {allWeak ? view.weak.less : view.weak.more}
+                  </button>
+                </>
+              )}
             </p>
           )}
           {view.weak.kinds && <p className="mb-0 mt-1 text-sm text-fg-secondary">{view.weak.kinds}</p>}

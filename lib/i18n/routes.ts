@@ -356,6 +356,15 @@ export function label(dict: Dictionary, key: RouteKey): string {
 export type MenuGroup = Extract<NavGroup, "learn" | "practise">;
 export const MENU_GROUPS: readonly MenuGroup[] = ["learn", "practise"];
 
+/**
+ * Where a menu heading's own URL lands. The headings are buttons, never links
+ * (`header-nav.tsx`, `menu-sheet.tsx`, `site-footer.tsx`), but `/en/practise`
+ * and `/en/learn` were typed from the heading's word on the walk of 9f8de40
+ * (2026-12-05) and answered 404. They redirect (`next.config.mjs`) to the page
+ * at the centre of their group; `nav-parents.test.ts` holds the two together.
+ */
+export const GROUP_LANDING: Readonly<Record<MenuGroup, string>> = { learn: "situations", practise: "practice" };
+
 /** The page that lists every page about the project. */
 export const ABOUT_HUB = "about";
 

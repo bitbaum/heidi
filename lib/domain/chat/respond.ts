@@ -13,8 +13,8 @@ import { VARIETY } from "../../variety/active.ts";
 import { systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import type { Locale } from "../../i18n/locales.ts";
 import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.ts";
-import { civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
-import { strictTranslateInstruction, wrongLanguage } from "./translate-guard.ts";
+import { keepFixedTerms, civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
+import { strictExplanationInstruction, strictTranslateInstruction, wrongExplanation, wrongLanguage } from "./translate-guard.ts";
 import { readLevel } from "./level.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { checkExplanation, parseAnswer } from "./parse.ts";
@@ -452,7 +452,11 @@ export async function respondInThread(args: {
   // learner's language is read only for what they ask for by name: Translate,
   // the meaning check, a refusal.
   const language = replyLanguage();
-  const learnerLang = learnerLanguage({ learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID).map((m) => m.body), locale: args.locale });
+  const learnerLang = learnerLanguage({
+    learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID).map((m) => m.body),
+    locale: args.locale,
+    translating: intent === "translate",
+  });
   const level = readLevel(args.level);
   const onDemand = intent === "translate";
   /** What this turn's free text is written in: the learner's language on Translate, else the variety. */
@@ -843,6 +847,36 @@ export async function respondInThread(args: {
   }
 
   /**
+   * A translation INTO the variety: the line is the variety, and the one line
+   * about it is for the reader, in their language (`wrongExplanation`). Wrong
+   * (the bridge, the variety, the wrong script): asked once more on the
+   * strongest link, and only the explanation is taken from the second answer;
+   * the line already passed the gate. Still wrong: the dictionary's own lead in
+   * the reader's language, never the written standard.
+   */
+  if (guarded && answer.mode === "produce" && answer.dialect) {
+    let why = wrongExplanation(answer.text, learnerLang.code);
+    if (why && !args.signal?.aborted) {
+      try {
+        const again = await ask(strictExplanationInstruction(learnerLang.name, VARIETY.name, why), undefined, true, strongest);
+        if (again.status === "responded") {
+          const second = parse(again.raw, again.model);
+          if (second.text.trim() && !wrongExplanation(second.text, learnerLang.code)) {
+            answer = { ...answer, text: second.text };
+            why = null;
+          }
+        }
+      } catch {
+        // A failed second look leaves the deterministic lead below.
+      }
+    }
+    if (why) {
+      const site = siteLocaleOf(learnerLang, args.locale);
+      answer = { ...answer, text: getDictionary(site).chat.translatedLead, explainedIn: site };
+    }
+  }
+
+  /**
    * Leaving Switzerland, held to the checked note (`civic.ts`): an answer that
    * invents a cantonal consent or veto (live: «brucht d'Zustimmig vo de
    * betroffene Kantone») is asked once more on the strongest link with the note
@@ -861,6 +895,15 @@ export async function respondInThread(args: {
     if (inventsCantonConsent(`${answer.text} ${answer.dialect ?? ""}`)) {
       answer = { ...answer, text: VARIETY.chatExamples?.unsure ?? answer.text, dialect: "", glosses: [], suggestions: [] };
     }
+  }
+
+  /**
+   * A fixed civic term stays fixed (`keepFixedTerms`): live on 9f8de40 the
+   * Ständemehr came back as «de Meischter vo de Kantone». Put back in place,
+   * no model call.
+   */
+  if (civic !== "") {
+    answer = { ...answer, text: keepFixedTerms(answer.text), ...(answer.dialect ? { dialect: keepFixedTerms(answer.dialect) } : {}) };
   }
 
   // What `/models` shows: which model served, whether its dialect passed the

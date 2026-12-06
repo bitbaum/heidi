@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { DISPLAY } from "@/lib/variety/display";
+import { DISPLAY, withArticle } from "@/lib/variety/display";
 import { useReview } from "./use-review";
 import { Meaning } from "../shared/meaning";
 
@@ -83,7 +83,7 @@ export function PatternsPanel({ t }: { t: Dictionary["review"] }) {
               {words.map((w) => (
                 <li key={w.target} className="text-sm text-fg-secondary">
                   <span lang={DISPLAY.tag} className="font-medium text-dialect">
-                    {w.target}
+                    {withArticle(w.target)}
                   </span>
                   <span aria-hidden="true" className="px-1.5 text-fg-muted">
                     ·

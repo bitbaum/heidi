@@ -345,6 +345,7 @@ export const rm: Dictionary = {
     dailyLimit: "Ti has duvrà las dumondas gratuitas d'oz. Damaun èn ellas puspè qua; cun in pass has ti trais giadas dapli, e cun tia atgna clav na datti nagin limit per di.",
     getPass: "Prenda in pass",
     untranslated: "Translaziun betg disponibla per il mument. Emprova anc ina giada.",
+    translatedLead: "Uschia di ins quai en tudestg da Turitg.",
     cannotSeePicture:
       "Heidi na po betg leger maletgs en quest mument. Trametta il text, u collia in agen model che legia maletgs.",
     retry: "Danovamain",
@@ -2318,6 +2319,7 @@ export const rm: Dictionary = {
       sameAsHeidi: "Gist uschia stat quai tar Heidi.",
       spellingOnly: "Mo scrit auter — quai quinta. Il tudestg da Turitg n'ha nagina ortografia fixa.",
       youDecide: "Cumpareglia ils pleds marcads e decida ti sche quai quinta.",
+      hardMiss: "Sin «Grev» quinta mo la furma exacta, perquai na quinta quai anc betg. La dretga stat survart.",
     },
     whyTitle: "Pertge ch'ils exercizis èn fatgs uschia",
     whyLead:
@@ -3489,6 +3491,7 @@ export const rm: Dictionary = {
     weak: "Anc betg segir",
     weakKinds: "{n} gener da dumondas anc betg sin il stgalim il pli grev",
     more: "ed anc {n}",
+    less: "Mussar damain",
     overall: "Tut ensemen: {n} %",
   },
   situationRun: {
