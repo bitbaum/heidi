@@ -4258,11 +4258,15 @@ export const de = {
     keep: "Zum Wiederholen behalten",
     kept: "Zum Wiederholen behalten",
     article: {
+      ownWords: "Heidi erzählt das in eigenen Worten, nach einem Bericht in {source}.",
+      ownWordsNote: "Nicht der Originaltext: den ganzen Bericht liest du bei der Quelle.",
       origin: "Nacherzählt aus {source}",
       retold: "Von Heidi auf Züridütsch nacherzählt, aus dem Artikel „{title}“ in {source}.",
       changed: "Gegenüber dem Original verändert: gekürzt und in einfachen Sätzen nacherzählt, unter derselben Lizenz.",
     },
     forYou: {
+      all: "Alle",
+      noneFor: "Noch nichts zu «{topic}».",
       title: "Für dich",
       noInterests: "Sag Heidi, was dich interessiert, dann stehen deine Themen in dieser Liste zuerst.",
       setup: "Interessen wählen",

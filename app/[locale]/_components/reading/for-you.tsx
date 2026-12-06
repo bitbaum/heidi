@@ -47,6 +47,8 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
   const interests = ready ? (profile?.interests ?? []) : [];
   const level = readingLevel(ready ? profile?.hears : null);
   const [articles, setArticles] = useState<readonly Article[]>([]);
+  // One of the learner's own interests to narrow the feed to, or all of them.
+  const [only, setOnly] = useState<Interest | null>(null);
   useEffect(() => {
     if (!ready) return;
     const abort = new AbortController();
@@ -80,7 +82,11 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
     })),
     ...rows.map((r) => ({ ...r, href: `${base}/${r.id}`, body: r.origin })),
   ];
-  const feed = forYou(entries, { interests, level }, (id) => (ready ? stateOf(log, id, now) : "new")).slice(0, FEED_SIZE);
+  const picked = only && interests.includes(only) ? only : null;
+  const shown = picked ? entries.filter((e) => e.interests.includes(picked)) : entries;
+  const feed = forYou(shown, { interests: picked ? [picked] : interests, level }, (id) => (ready ? stateOf(log, id, now) : "new")).slice(0, FEED_SIZE);
+  const chip = (on: boolean) =>
+    `inline-flex min-h-11 items-center rounded-full border px-4 text-base font-medium ${on ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-strong text-fg-primary hover:bg-surface-raised"}`;
 
   return (
     <div>
@@ -92,6 +98,19 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
           </Link>
         </p>
       )}
+      {interests.length > 1 && (
+        <div role="group" aria-label={t.forYou.title} className="mb-4 flex flex-wrap gap-2" data-for-you-chips>
+          <button type="button" aria-pressed={picked === null} className={chip(picked === null)} onClick={() => setOnly(null)}>
+            {t.forYou.all}
+          </button>
+          {interests.map((i) => (
+            <button key={i} type="button" aria-pressed={picked === i} className={chip(picked === i)} onClick={() => setOnly(picked === i ? null : i)}>
+              {options[i]}
+            </button>
+          ))}
+        </div>
+      )}
+      {picked && feed.length === 0 && <p className="mb-4 max-w-measure text-base leading-relaxed text-fg-secondary">{fill(t.forYou.noneFor, { topic: options[picked] })}</p>}
       <RowList ordered>
         {feed.map((entry) => {
           const because = sharedInterests(entry, { interests })[0];

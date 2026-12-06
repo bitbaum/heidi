@@ -4013,11 +4013,15 @@ export const rm: Dictionary = {
     keep: "Tegnair per repeter",
     kept: "Tegnì per repeter",
     article: {
+      ownWords: "Heidi raquinta quai cun agens pleds, tenor in artitgel da {source}.",
+      ownWordsNote: "Betg il text original: legia l’entir artitgel tar la funtauna.",
       origin: "Raquintà tenor {source}",
       retold: "Raquintà da Heidi en tudestg da Turitg tenor l’artitgel «{title}» da {source}.",
       changed: "Midà cumpareglià cun l’original: scursanì e raquintà cun frasas simplas, sut la medema licenza.",
     },
     forYou: {
+      all: "Tuts",
+      noneFor: "Anc nagut davart «{topic}».",
       title: "Per tai",
       noInterests: "Di a Heidi tge che t’interessescha, e tes temas vegnan l’emprim en questa glista.",
       setup: "Tscherner tes interess",

@@ -13,7 +13,7 @@ import { interestsOfText } from "@/lib/domain/reading/feed";
 import type { Interest } from "@/lib/listening/interests";
 import type { RetoldArticle } from "@/lib/domain/reading/article-store";
 import { lineFor, machineView } from "@/lib/domain/reading/machine";
-import { LICENCE_NAMES, sourceOf } from "@/lib/domain/reading/sources";
+import { LICENCE_NAMES, NEWS } from "@/lib/server/news";
 import { minutesFor, wordCount } from "@/lib/domain/reading/text";
 import { shownQuestion } from "./mine-kit";
 
@@ -158,7 +158,7 @@ export function articleShown(article: RetoldArticle, locale: Locale): ShownText 
   const t = getDictionary(locale).reading;
   const words = wordCount(article.sentences);
   const view = machineView({ id: `${article.id}-${article.level}`, sentences: article.sentences }, locale, article.interests[0]);
-  const source = sourceOf(article.source)?.name ?? article.source;
+  const source = NEWS.sourceOf(article.source)?.name ?? article.source;
   return {
     id: article.id,
     title: article.retoldTitle,
@@ -172,15 +172,26 @@ export function articleShown(article: RetoldArticle, locale: Locale): ShownText 
     paragraphs: [],
     exchange: false,
     words,
-    provenance: {
-      line: fill(t.article.retold, { source, title: article.title }),
-      note: t.article.changed,
-      links: [
-        { label: `${source}: ${article.title}`, href: article.link },
-        { label: fill(t.provenance.licence, { licence: LICENCE_NAMES[article.licence] }), href: article.licenceUrl },
-      ],
-    },
+    // Own words: the outlet named and linked, and no licence, because none is claimed. Licensed: the licence and its link.
+    provenance:
+      article.licence === "retell-own-words"
+        ? { line: fill(t.article.ownWords, { source }), note: t.article.ownWordsNote, links: [{ label: `${source}: ${article.title}`, href: article.link }] }
+        : {
+            line: fill(t.article.retold, { source, title: article.title }),
+            note: t.article.changed,
+            links: [
+              { label: `${source}: ${article.title}`, href: article.link },
+              { label: fill(t.provenance.licence, { licence: LICENCE_NAMES[article.licence] }), href: article.licenceUrl },
+            ],
+          },
     meanings: view.meanings,
-    questions: view.questions.map((q) => shownQuestion(q, t)),
+    // The questions written with the story, about what happens in it; without them, the ones made from its words.
+    questions: article.questions.length
+      ? article.questions.map((q, i): ShownQuestion => {
+          const id = `${article.id}-${article.level}-q${i}`;
+          const options = placed(q.options, id, (o) => o);
+          return { id, ask: q.q, authored: true, options, meanings: false, answer: options.indexOf(q.options[0]!) };
+        })
+      : view.questions.map((q) => shownQuestion(q, t)),
   };
 }

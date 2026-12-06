@@ -3997,11 +3997,15 @@ export const fr: Dictionary = {
     keep: "Garder pour réviser",
     kept: "Gardé pour réviser",
     article: {
+      ownWords: "Heidi raconte cela avec ses propres mots, d’après un article de {source}.",
+      ownWordsNote: "Ce n’est pas le texte original : lis l’article complet à la source.",
       origin: "Raconté d’après {source}",
       retold: "Raconté par Heidi en zurichois d’après l’article « {title} » de {source}.",
       changed: "Modifié par rapport à l’original : raccourci et raconté en phrases simples, sous la même licence.",
     },
     forYou: {
+      all: "Tout",
+      noneFor: "Rien encore sur « {topic} ».",
       title: "Pour toi",
       noInterests: "Dis à Heidi ce qui t’intéresse, et tes sujets passeront en premier dans cette liste.",
       setup: "Choisir tes intérêts",

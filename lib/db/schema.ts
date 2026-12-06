@@ -1353,7 +1353,7 @@ export const stammtischRules = pgTable("stammtisch_rules", {
 /**
  * Articles from free, openly licensed sources, retold for reading
  * (`lib/domain/reading/ingest.ts`). A row is stored only when its source's
- * licence is on the allow-list (`lib/domain/reading/sources.ts`); the row
+ * licence is on the allow-list or it is retold in own words (`lib/server/news/sources.ts`); the row
  * keeps what attribution needs: title, link, source, licence and its URL,
  * when it was read, and a hash of what was read.
  *
@@ -1390,6 +1390,8 @@ export const readingRetellings = pgTable(
     title: text("title").notNull(),
     /** `ReadingSentence[]`: target, bridge, and meanings by reader language. */
     sentences: jsonb("sentences").notNull(),
+    /** `StoryQuestion[]` the model wrote in the same call, gated; empty: the screen makes its own from the words. */
+    questions: jsonb("questions").notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.articleId, t.level] })],
