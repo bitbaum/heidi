@@ -1013,6 +1013,13 @@ export const fr: Dictionary = {
     signedInAs: "Connecté en tant que",
     nameAsk: "Comment Heidi doit-elle t’appeler ? (facultatif)",
     nameSave: "Enregistrer",
+    plan: {
+      caption: "Ton offre",
+      ownKey: "Gratuit · ta propre clé",
+      org: "Organisation",
+      until: "jusqu’au {date}",
+      upgrade: "Passer à plus",
+    },
     manage: "Gérer",
     manageHint: "Chiffres, demandes et qui aide à gérer",
     notSignedInBody:

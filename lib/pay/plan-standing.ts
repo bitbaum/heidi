@@ -1,0 +1,21 @@
+import { dbConfigured } from "../db/index.ts";
+import type { PlanFacts } from "./plan-badge.ts";
+import { plusStanding } from "./plus.ts";
+import { entitlementOf } from "./store.ts";
+
+/**
+ * What the server knows of a person's plan: their `entitlements` row and
+ * whether their subscription renews. Everything but the own key, which only
+ * the browser holds (`plan-badge.ts` adds it). Never throws: a database that
+ * cannot be read is a Free badge, not a broken menu.
+ */
+export async function planFactsOf(actorId: string | null | undefined): Promise<Omit<PlanFacts, "ownKey">> {
+  const none = { planId: null, expiresAt: null, renews: false };
+  if (!actorId || !dbConfigured()) return none;
+  const [entitlement, standing] = await Promise.all([
+    entitlementOf(actorId).catch(() => null),
+    plusStanding(actorId).catch(() => null),
+  ]);
+  if (!entitlement) return none;
+  return { planId: entitlement.planId, expiresAt: entitlement.expiresAt, renews: standing?.standing.state === "renews" };
+}

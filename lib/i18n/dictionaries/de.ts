@@ -1092,6 +1092,14 @@ export const de = {
     signedInAs: "Angemeldet als",
     nameAsk: "Wie soll Heidi dich nennen? (freiwillig)",
     nameSave: "Speichern",
+    /** The plan badge in the account menu and on the account page (`lib/pay/plan-badge.ts`). */
+    plan: {
+      caption: "Dein Plan",
+      ownKey: "Gratis · eigener Schlüssel",
+      org: "Organisation",
+      until: "bis {date}",
+      upgrade: "Upgrade",
+    },
     manage: "Verwalten",
     manageHint: "Zahlen, Anfragen und wer mitverwaltet",
     notSignedInBody:

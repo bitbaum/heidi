@@ -1029,6 +1029,13 @@ export const rm: Dictionary = {
     signedInAs: "Annunzià sco",
     nameAsk: "Co duai Heidi t’ numnar? (facultativ)",
     nameSave: "Memorisar",
+    plan: {
+      caption: "Tes plan",
+      ownKey: "Gratuit · tia atgna clav",
+      org: "Organisaziun",
+      until: "fin ils {date}",
+      upgrade: "Midar plan",
+    },
     manage: "Administrar",
     manageHint: "Cifras, dumondas e tgi che gida ad administrar",
     notSignedInBody:
