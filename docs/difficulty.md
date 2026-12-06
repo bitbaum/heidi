@@ -45,6 +45,10 @@ So, in the words of the brief:
 
 Speaking is marked like typing. No practice question records speech yet, and listening has one speed (the recording), so «listening at natural speed» is not a feature here yet.
 
+## Which way is asked
+
+No screen offers a choice of way any more (G, 2026-12-06). Heidi picks it per question from the learner's record (`ladder.ts`, `docs/method/direction.md`): recognise, choose the Zurich word, build from tiles, type. Every question card carries a translated chip with its level for the way it is asked (`question-card.tsx`, `data-difficulty`).
+
 ## Ways per question
 
 | Kind | Ways |

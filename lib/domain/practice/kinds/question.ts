@@ -331,6 +331,55 @@ function reverseOf(entry: VocabularyEntry, eligible: readonly VocabularyEntry[],
   return chosen.length === QUESTION_OPTIONS - 1 ? chosen : undefined;
 }
 
+/**
+ * «Which is the Zurich German word for "Tüte"?» — the PRODUCTIVE choice for
+ * every word whose meaning question asks the other way round (G, 2026-12-06:
+ * "which direction is more useful"). Not in the published bank: a sitting
+ * seats one when the word's rung asks for it (`ladder.ts`, rung 1), in place
+ * of the word's meaning or sentence question, so the bank's counts and a
+ * test run's questions stay as they are.
+ *
+ * The wrong options are other course words of the same field of meaning that
+ * look like the German word about as much as the right one does
+ * (`reverseOf`): never a word found by its spelling. A word with no such
+ * three has no productive choice; its ladder goes from recognising to tiles.
+ */
+export function sayItems(pack: VarietyPack, lines: readonly { target: string; bridge: string }[] = []): QuestionItem[] {
+  const asked = new Map(meaningItems(pack, { lines }).map((item) => [item.id, item]));
+  const vocabulary = pack.vocabulary ?? [];
+  const eligible = vocabulary.filter((entry) => {
+    if (entry.group === "greetings") return false;
+    const target = entry.target.trim();
+    const bridge = entry.bridge.trim();
+    return target && bridge && !/\s/.test(target) && target.toLowerCase() !== bridge.toLowerCase();
+  });
+  const out: QuestionItem[] = [];
+  for (const [index, entry] of eligible.entries()) {
+    const target = entry.target.trim();
+    const meaning = asked.get(`meaning:${target.toLowerCase()}`);
+    // Only beside a meaning question asked from Zurich German: a cognate is already asked this way.
+    if (!meaning || meaning.optionsIn !== "bridge") continue;
+    const field = fieldOf(pack, target);
+    if (!field) continue;
+    const reverse = reverseOf(entry, eligible, index, (word) => fieldOf(pack, word) === field);
+    if (!reverse) continue;
+    const id = `say:${target.toLowerCase()}`;
+    const trap = entry.mistakenFor?.trim() ?? pack.homographOther?.[target.toLowerCase()]?.means;
+    out.push({
+      id,
+      kind: "meaning",
+      marking: "objective",
+      german: entry.bridge.trim(),
+      focus: target,
+      ...place(id, target, reverse),
+      optionsIn: "target",
+      ...lessonFor(entry, pack, trap),
+      source: { kind: "word", word: entry.target, group: entry.group },
+    });
+  }
+  return out;
+}
+
 export const MEANING_KIND: ExerciseKind = {
   id: "meaning",
   answering: "tap",

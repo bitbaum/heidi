@@ -2443,6 +2443,10 @@ export const de = {
       type: "Schreiben",
       typeHint: "Selbst schreiben bleibt besser hängen. «Zusammensetzen» und «Schreiben» fragen dich das Wort in seinem Satz.",
     },
+    /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
+    levelBadge: { label: "Schwierigkeit", easy: "Leicht", medium: "Mittel", hard: "Schwer" },
+    /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
+    ladderHint: "Heidi wählt, wie du jede Frage beantwortest: zuerst erkennen, dann aus Wortkacheln bauen, dann selbst schreiben. Jede Frage zeigt, wie schwer sie ist; ein Thema sitzt erst, wenn du es auf «Schwer» kannst.",
     fresh: {
       difficultyTitle: "Wie schwer?",
       easier: "Leichter",

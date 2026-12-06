@@ -2286,6 +2286,10 @@ export const rm: Dictionary = {
       type: "Scriver",
       typeHint: "Quai che ti scrivas sez resta meglier. «Cumponer» e «Scriver» ta dumondan il pled en sia frasa.",
     },
+    /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
+    levelBadge: { label: "Difficultad", easy: "Lev", medium: "Mez", hard: "Grev" },
+    /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
+    ladderHint: "Heidi tscherna co ti respundas a mintga dumonda: l’emprim la renconuschas, lura la construeschas cun tessellas da pleds, lura la scrivas sez. Mintga dumonda mussa quant grev ch’ella è; in tema è enconuschent pir cur che ti al sas sin «Grev».",
     fresh: {
       difficultyTitle: "Quant grev?",
       easier: "Pli lev",

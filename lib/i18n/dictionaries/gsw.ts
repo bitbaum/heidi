@@ -2290,6 +2290,10 @@ export const gsw: Dictionary = {
       type: "Schribe",
       typeHint: "Sälber schriibe bliibt besser hange. «Zämesetze» und «Schribe» frööged dich s Wort i sim Satz.",
     },
+    /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
+    levelBadge: { label: "Schwierigkeit", easy: "Liecht", medium: "Mittel", hard: "Schwär" },
+    /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
+    ladderHint: "Heidi wählt, wie du e Frag beantwortisch: zerscht erkänne, dänn us Wortchärtli boue, dänn sälber schriibe. Jedi Frag zeigt, wie schwär si isch; es Thema sitzt erscht, wänn du s uf «Schwär» chasch.",
     fresh: {
       difficultyTitle: "Wie schwär?",
       easier: "Liechter",

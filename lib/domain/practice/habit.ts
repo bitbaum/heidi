@@ -37,6 +37,13 @@ import type { PracticeItem } from "./types.ts";
  * because they can only rebuild the course's own spelling; typing stays the
  * learner's to mark (§6).
  */
+/*
+ * NO SCREEN DRAWS THIS SWITCH ANY MORE (G, 2026-12-06: "what is that thing on
+ * top that says choose, build it, write? I don't understand"). Heidi picks the
+ * way per question from the learner's record (`ladder.ts`). The stored habit
+ * is still read back by its store, so a browser that wrote one keeps a valid
+ * record; nothing decides anything from it.
+ */
 export type Habit = "choose" | "tap" | "type";
 
 /** Every habit, in the order the switch shows them. */

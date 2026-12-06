@@ -1,7 +1,9 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { HABITS, counterpartId, modeMatters, sentenceHow, type Habit } from "@/lib/domain/practice/habit";
+import { useState } from "react";
+import { wayFor } from "@/lib/domain/practice/ladder";
+import { readStatsView } from "../sync/sync-stores";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { sessionSize, type Mode } from "@/lib/domain/practice/mode";
@@ -12,7 +14,7 @@ import { rightRun } from "@/lib/domain/practice/sitting-run";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Momentum } from "../exercises/chrome";
 import { QuestionCard } from "../exercises/question-card";
-import { AnswerHow } from "../exercises/answer-how";
+import { AskedWay } from "../exercises/asked-way";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { SessionFrame } from "../session/frame";
 import { LevelRow } from "../session/level-row";
@@ -102,8 +104,8 @@ type SittingProps = {
    * sitting opened from one scene's page promised that scene.
    */
   beyondItems?: readonly PracticeItem[];
-  /** Each word's other form — chosen or typed — for the switch on the question (`habit.ts`). */
-  habitItems?: readonly PracticeItem[];
+  /** Each word's other questions, for the ladder (`ladder.ts`). */
+  ladderItems?: readonly PracticeItem[];
   /** What the course holds, for "how far through" at the end. */
   catalog: Catalog;
   /** The three level names. */
@@ -147,7 +149,7 @@ function Sitting({
   cover = NOTHING,
   scope,
   beyondItems = NO_ITEMS,
-  habitItems = NO_ITEMS,
+  ladderItems = NO_ITEMS,
   catalog,
   levels,
   scopeLabel,
@@ -157,7 +159,7 @@ function Sitting({
   order = "shuffled",
 }: SittingProps) {
   const { t, locale } = words;
-  const sitting = useSitting({ saved, packItems, beyondItems, habitItems, sessionKey, mode, includeSaved, cover, scope, goal, order, t: t.fresh, levels });
+  const sitting = useSitting({ saved, packItems, beyondItems, ladderItems, sessionKey, mode, includeSaved, cover, scope, goal, order, t: t.fresh, levels });
   const { session, at, outcomes, plan, item } = sitting;
 
   // The planned total stays put; a requeued miss is counted beside it.
@@ -187,7 +189,7 @@ function Sitting({
           sessionT={sessionT}
           targets={plan.nail}
           outcomes={outcomes}
-          pool={new Map([...packItems, ...habitItems].map((i) => [i.id, i]))}
+          pool={new Map([...packItems, ...ladderItems].map((i) => [i.id, i]))}
           closeHref={closeHref}
           onRestart={() => sitting.build()}
         />
@@ -227,12 +229,13 @@ function Sitting({
           {/* Keyed on the item so every answer starts a genuinely new card:
               without it, React keeps the previous question's revealed state and
               the next one arrives already answered. */}
-          {modeMatters(item) && <HabitSwitch habit={sitting.habit} item={item} onChange={sitting.setHabit} t={t.habit} />}
-
+          {/* No switch above the question (G, 2026-12-06): Heidi picks the
+              way from the learner's record (`ladder.ts`), keyed on the seat so
+              it is read once, when the question arrives. */}
           <Momentum.Provider value={rightRun(outcomes)}>
-            <AnswerHow.Provider value={{ how: sentenceHow(sitting.habit), set: sitting.setHabit, above: true }}>
+            <Asked key={`${at}:${item.id}`} item={item}>
               <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
-            </AnswerHow.Provider>
+            </Asked>
           </Momentum.Provider>
 
           {!drill && <LevelRow
@@ -250,39 +253,11 @@ function Sitting({
 }
 
 /**
- * Choose, tap or type, on the question (`habit.ts`): remembered, and the
- * questions ahead follow it. Three buttons, the current one pressed, shown only
- * where the way changes the task (`modeMatters`). The line saying what writing
- * is for lives in the sitting's settings sheet, not on every screen.
- *
- * ON A TYPED QUESTION IT IS THAT QUESTION'S SWITCH. «Antippen» and «Tippen»
- * answer the same sentence with tiles or a field (`AnswerHow`), so the
- * question does not draw a second switch under this one. A sentence that is
- * not a word's (a scene's line, a grammar example) has no meaning question to
- * choose instead: there «Wählen» is not offered, and the pressed button is
- * the way the question is actually answered.
+ * The way this question is answered, read once from the learner's record as
+ * it arrives (`wayFor`): answering writes the record, and the way must not
+ * change under the answer.
  */
-function HabitSwitch({ habit, item, onChange, t }: { habit: Habit; item: PracticeItem; onChange: (next: Habit) => void; t: Dictionary["practice"]["habit"] }) {
-  const sentence = item.kind === "translate";
-  const chooseless = sentence && counterpartId(item.id) === null;
-  const shown: Habit = sentence ? sentenceHow(habit) : habit;
-  const labels: Record<Habit, string> = { choose: t.choose, tap: t.tap, type: t.type };
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1" data-habit={habit}>
-      <div role="group" aria-label={t.label} className="inline-flex max-w-full rounded-control border border-border-subtle p-0.5">
-        {HABITS.filter((value) => !(chooseless && value === "choose")).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={shown === value}
-            data-habit-option={value}
-            onClick={() => shown !== value && onChange(value)}
-            className={`min-h-9 min-w-0 rounded-control px-3 text-sm font-medium ${shown === value ? "bg-action text-on-action" : "text-fg-secondary hover:text-fg-primary"}`}
-          >
-            {labels[value]}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+function Asked({ item, children }: { item: PracticeItem; children: React.ReactNode }) {
+  const [way] = useState(() => wayFor(item, readStatsView()));
+  return <AskedWay.Provider value={way}>{children}</AskedWay.Provider>;
 }
