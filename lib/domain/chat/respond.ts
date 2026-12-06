@@ -903,7 +903,13 @@ export async function respondInThread(args: {
    * no model call.
    */
   if (civic !== "") {
-    answer = { ...answer, text: keepFixedTerms(answer.text), ...(answer.dialect ? { dialect: keepFixedTerms(answer.dialect) } : {}) };
+    answer = {
+      ...answer,
+      text: keepFixedTerms(answer.text),
+      ...(answer.dialect ? { dialect: keepFixedTerms(answer.dialect) } : {}),
+      // The rewordings too («More formal», «Shorter»): a variant is the same answer said again.
+      suggestions: answer.suggestions.map((s) => ({ ...s, text: keepFixedTerms(s.text) })),
+    };
   }
 
   // What `/models` shows: which model served, whether its dialect passed the
