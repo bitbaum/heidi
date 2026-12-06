@@ -1,4 +1,4 @@
-import { eq, inArray, or } from "drizzle-orm";
+import { eq, inArray, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
   exchangeBans,
@@ -29,9 +29,17 @@ import {
  *
  * Reports they made or that are about them go with the Stammtisch's
  * (`stammtisch_reports`).
+ *
+ * BEFORE THE MIGRATION: this runs for every deleted account, whether or not
+ * the exchange is switched on. Where its tables do not exist yet there is
+ * nothing of anybody's to erase, and a statement against a missing table
+ * would abort the whole account deletion; so it asks first and does nothing.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the app's transaction and a test database differ only in their schema type
 export async function eraseExchange(tx: PgDatabase<PgQueryResultHKT, any>, actorId: string): Promise<void> {
+  const asked = (await tx.execute(sql`SELECT to_regclass('public.exchange_profiles') IS NOT NULL AS there`)) as unknown;
+  const [row] = (Array.isArray(asked) ? asked : ((asked as { rows?: unknown[] }).rows ?? [])) as { there?: unknown }[];
+  if (row?.there !== true) return;
   // Messages first by hand as well as by cascade: a line of theirs must not survive a conversation row that is somehow gone.
   await tx.delete(exchangeConversations).where(or(eq(exchangeConversations.a, actorId), eq(exchangeConversations.b, actorId)));
   await tx.delete(exchangeMessages).where(eq(exchangeMessages.authorId, actorId));

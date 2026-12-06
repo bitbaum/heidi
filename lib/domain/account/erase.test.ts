@@ -104,3 +104,10 @@ test("the account's erasure runs the exchange's, inside its own transaction", ()
   const transaction = source.slice(source.indexOf("db.transaction("));
   assert.match(transaction, /await eraseExchange\(tx, actorId\)/);
 });
+
+test("where the exchange's tables do not exist yet, erasing an account does nothing and does not fail", async () => {
+  // A database from before migration 0041: the deploy and the migration are two steps.
+  const db = new PGlite();
+  await eraseExchange(drizzle(db) as never, "anybody");
+  await db.close();
+});
