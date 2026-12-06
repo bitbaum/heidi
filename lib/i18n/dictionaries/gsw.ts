@@ -2958,6 +2958,17 @@ export const gsw: Dictionary = {
       flagged: "I dere Nachricht hät s Kontaktdate. Bliib i de App, bis du dere Person vertrausch, und schick nie Gäld.",
       // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
       nicer: "Heidi hät’s chli netter gmacht 😇",
+      // The gate at send time (`exchange/tone.ts`): the line being read, and the sheet with the kind versions to pick from.
+      tone: {
+        checking: "D Heidi prüeft dini Nachricht …",
+        title: "Netter gseit",
+        lead: "Das cha weh tue. D Heidi hät zwei netteri Versione gschribe. Schick eini, oder änder dini Nachricht.",
+        yours: "Du häsch gschribe",
+        playful: "Mit Humor",
+        calm: "Fründlich",
+        sendThis: "Die schicke",
+        change: "Nachricht ändere",
+      },
       empty: "Na kei Nachrichte. Säg Hoi.",
       report: "{name} mälde oder blockiere",
       reportLead: "Dini Mäldig gaht as Team, mit de letschte Nachrichte vo {name}. {name} verschwindet sofort us dine Lischte.",
@@ -2985,6 +2996,9 @@ export const gsw: Dictionary = {
         empty: "Schriib zerscht öppis.",
         tooLong: "Das isch z lang für ei Nachricht.",
         network: "Kei Verbindig. Probier s nomal.",
+        heldUnchecked: "D Heidi hät das grad nöd chöne prüefe. Probier s grad nomal.",
+        heldCap: "D Heidi hät für hüt gnueg Nachrichte netter gmacht. Schriib s fründlicher oder probier s morn nomal.",
+        busy: "Dini Nachricht wird na gschickt. En Moment …",
       },
     },
     assist: {

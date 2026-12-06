@@ -49,6 +49,7 @@ export function Composer({
   onChange,
   onSend,
   busy,
+  disabled = false,
   onStop,
   t,
   modelT,
@@ -68,6 +69,8 @@ export function Composer({
   /** What was written, and the pictures with it as data URLs. */
   onSend: (text: string, images: string[]) => void;
   busy: boolean;
+  /** Nothing can be typed or sent for this moment: a line is being read before it goes (`exchange/tone.ts`). */
+  disabled?: boolean;
   /** Given, the send slot becomes Stop while `busy`. */
   onStop?: () => void;
   t: Dictionary["chat"];
@@ -102,6 +105,7 @@ export function Composer({
         onSend={(text, attachments) => onSend(...fromWire(text, attachments))}
         placeholder={placeholder}
         sending={busy}
+        disabled={disabled}
         onStop={onStop}
         {...composerOptions({ t, modelT, locale, images, dictation, intent: intents ? prefs.intent : undefined })}
         // The commonest first move there is: paste the line you were sent.

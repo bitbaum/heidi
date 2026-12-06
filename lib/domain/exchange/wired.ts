@@ -5,8 +5,9 @@ import { reportServerError } from "../errors/report.ts";
 import { NEVER_MODEL, bannedLink, llmHealth, type ModelChain } from "../model/chain.ts";
 import { tableChain } from "../stammtisch/wired.ts";
 import { writingCap, type AssistDeps } from "./assist.ts";
-import { logFailure, nameOnly } from "./error-name.ts";
-import { rewriter, toneCap, toneRewriteEnabled, type Rewriter } from "./tone.ts";
+import { logCode, logFailure, nameOnly } from "./error-name.ts";
+import { sessionSecret } from "../../auth/secret.ts";
+import { rewriter, toneCap, toneCheckCap, toneRewriteEnabled, type Rewriter, type ToneCode } from "./tone.ts";
 
 /**
  * The exchange's model calls, wired to this deployment: the database, the
@@ -81,25 +82,77 @@ export const exchangeOnError = (where: string) => (error: unknown) => {
 };
 
 /**
+ * SMALLEST MODEL FIRST, for the gate: reading one line and writing two short
+ * ones is a small job, and the small models are the ones the free tier has
+ * most of. The size is the `<n>b` in a model's name (`gpt-oss-20b` before
+ * `gpt-oss-120b`); a name without one keeps its place after those with one.
+ * The order within a size is the chain's own.
+ */
+const sizeOf = (model: string) => {
+  const found = /(?:^|[-_/.:])(\d+(?:\.\d+)?)b(?:$|[-_/.:])/i.exec(model);
+  return found ? Number(found[1]) : Number.POSITIVE_INFINITY;
+};
+
+export function smallestFirst(chain: ModelChain): ModelChain {
+  return { ...chain, chain: chain.chain.map((link, i) => ({ link, i })).sort((a, b) => sizeOf(a.link.model) - sizeOf(b.link.model) || a.i - b.i).map(({ link }) => link) };
+}
+
+/** The gate's coded events on the console, to be counted: a code and nothing else (`tone.ts`, `ToneCode`). */
+const toneCode = (code: ToneCode) => logCode("exchange", "tone", code);
+
+/** Signs the gate's options. Without a secret no ticket is valid, and a picked option is simply read again. */
+const ticketSecret = () => {
+  try {
+    return sessionSecret();
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * THE GATE ITSELF (`tone.ts`, `check`), wired: Groq only, smallest model
+ * first, both meters, the ticket secret. Handed to the send route while the
+ * switch is on (`toneRewriter`), and to the writing buttons always
+ * (`assistDeps`): what Heidi writes on a tap is read by the same gate.
+ */
+function toneGate(signal: AbortSignal | undefined, env: Record<string, string | undefined>): Rewriter {
+  return rewriter({
+    pack: VARIETY,
+    chain: smallestFirst(groqOnlyChain(env)),
+    cap: toneCap(env),
+    checkCap: toneCheckCap(env),
+    secret: ticketSecret(),
+    complete,
+    health: llmHealth,
+    signal,
+    onError: exchangeOnError("tone"),
+    onCode: toneCode,
+  });
+}
+
+/**
  * Help writing (`assist.ts`): only from the route the two buttons call.
  * Both buttons, «fix my text» and «suggest a reply», ask Groq and nobody else
  * (`groqOnlyChain`). Without a Groq key, or with Groq failing, the tap gets
  * the ordinary «could not check» answer and its unit back; it is never
- * retried at OpenRouter.
+ * retried at OpenRouter. What comes back is read by the tone gate before it
+ * reaches the box (`tone`): a rude draft is fixed into its kind version.
  */
 export function assistDeps(signal?: AbortSignal, env: Record<string, string | undefined> = process.env): AssistDeps {
-  return { run, pack: VARIETY, chain: groqOnlyChain(env), cap: writingCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("assist") };
+  return { run, pack: VARIETY, chain: groqOnlyChain(env), cap: writingCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("assist"), tone: toneGate(signal, env) };
 }
 
 /**
- * The send-time tone rewrite (`tone.ts`): only from the route that sends a
+ * The send-time tone gate (`tone.ts`): only from the route that sends a
  * private message, and only while `HEIDI_TONE_REWRITE_ENABLED` says so
- * (`toneRewriteEnabled`). OFF, which is the default, there is no rewriter at
+ * (`toneRewriteEnabled`). OFF, which is the default, there is no gate at
  * all: `service.send` is handed nothing, so no model is asked, the line goes
  * through the contact and payment filter as it was written, and nothing is
- * tagged or logged for tone. The environment is read on every call.
+ * tagged or logged for tone. ON, the gate is always handed over, key or no
+ * key: without Groq it HOLDS every line, it never lets one through unread.
+ * The environment is read on every call.
  */
 export function toneRewriter(signal?: AbortSignal, env: Record<string, string | undefined> = process.env): Rewriter | undefined {
   if (!toneRewriteEnabled(env)) return undefined;
-  return rewriter({ pack: VARIETY, chain: groqOnlyChain(env), cap: toneCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("tone") });
+  return toneGate(signal, env);
 }

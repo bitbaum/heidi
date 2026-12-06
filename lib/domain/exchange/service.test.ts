@@ -22,6 +22,7 @@ import {
   setVisible,
   start,
 } from "./service.ts";
+import type { Rewriter, ToneVerdict } from "./tone.ts";
 import * as store from "./store.ts";
 
 /**
@@ -464,14 +465,28 @@ describe("language exchange, in the database", () => {
       return { a, b, id: started.id };
     };
 
-    test("the friendly line is what is stored and delivered, with the tag; the original is kept nowhere", async () => {
+    const KIND = "You are a puzzle I have not solved yet 😄";
+    /** A gate as `tone.ts` hands it over, with its verdict fixed: what `send` does with each is what is under test here. */
+    const gate = (verdict: ToneVerdict | Error): Rewriter => async () => {
+      if (verdict instanceof Error) throw verdict;
+      return verdict;
+    };
+    const offer = (...texts: string[]): ToneVerdict => ({ status: "nicer", options: texts.map((text) => ({ text, ticket: `t:${text}` })) });
+    /** The gate of a real exchange: rude until one of its own options comes back with its ticket. */
+    const picking = (...texts: string[]): Rewriter => async (_run, _actor, text, _now, context) => (context.pick === `t:${text}` ? { status: "picked" } : offer(...texts));
+
+    test("a rude line is not stored: its author gets it back beside the kind versions; the picked one is stored and delivered with the tag; the original is kept nowhere", async () => {
       const { a, b, id } = await talking();
       const original = "You are a stupid idiot zzqoriginal";
-      const sent = await send(run, a.actorId, id, original, NOW, { rewrite: async () => "You are a puzzle I have not solved yet 😄" });
+      const rewrite = picking(KIND, "Let us try again.");
+      const offered = await send(run, a.actorId, id, original, NOW, { rewrite });
+      assert.deepEqual(offered, { ok: false, error: "nicer", original, options: [{ text: KIND, ticket: `t:${KIND}` }, { text: "Let us try again.", ticket: "t:Let us try again." }] });
+      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines, [], "nothing reached the partner");
+      const sent = await send(run, a.actorId, id, KIND, NOW, { rewrite, pick: `t:${KIND}` });
       assert.deepEqual(sent, { ok: true, seq: 1, flags: [], nicer: true });
       for (const reader of [a, b]) {
         const line = (await read(run, reader.actorId, id, 0, NOW))!.lines[0]!;
-        assert.equal(line.text, "You are a puzzle I have not solved yet 😄");
+        assert.equal(line.text, KIND);
         assert.equal(line.nicer, true, "both sides get the tag");
       }
       // Nowhere: not the message, not the log, not a report's excerpt.
@@ -483,37 +498,64 @@ describe("language exchange, in the database", () => {
       ]);
       assert.equal(everything.includes("zzqoriginal"), false);
       assert.equal(everything.includes("stupid idiot"), false);
-      // The log has the code, the two ids, and nothing else.
-      const [row] = await run(`SELECT action, actor_id, target_id, detail FROM exchange_moderation_log WHERE action = 'tone_rewritten' AND actor_id = $1`, [a.actorId]);
-      assert.deepEqual(row, { action: "tone_rewritten", actor_id: a.actorId, target_id: b.actorId, detail: null });
+      // The log has the codes, the two ids, and nothing else.
+      const rows = await run(`SELECT action, actor_id, target_id, detail FROM exchange_moderation_log WHERE action LIKE 'tone_%' AND actor_id = $1 ORDER BY action`, [a.actorId]);
+      assert.deepEqual(rows, [
+        { action: "tone_picked", actor_id: a.actorId, target_id: b.actorId, detail: null },
+        { action: "tone_rewritten", actor_id: a.actorId, target_id: b.actorId, detail: null },
+      ]);
     });
 
-    test("fails open: no rewrite (no model, an error, the cap, a failed gate) sends the line as written, without the tag", async () => {
+    // Until 6 Dec 2026 this test was «fails open»: a gate that had nothing to say sent the line as written.
+    // That is how a rude line reached a partner on production; it now asserts the opposite.
+    test("fails closed: a gate that could not read the line (an error, a spent meter, no verdict) holds it; nothing is stored", async () => {
       const { a, b, id } = await talking();
-      for (const rewrite of [undefined, async () => null, async () => Promise.reject(new Error("model down")), async () => "   "]) {
-        const sent = await send(run, a.actorId, id, "You idiot", NOW, rewrite ? { rewrite } : {});
-        assert.ok(sent.ok && sent.nicer === false);
+      for (const [rewrite, code] of [
+        [gate({ status: "held", code: "unchecked" }), "unchecked"],
+        [gate({ status: "held", code: "cap" }), "cap"],
+        [gate(new Error("model down")), "unchecked"],
+        [gate(offer()), "unchecked"],
+        [gate(offer("   ", "two\nlines")), "unchecked"],
+      ] as const) {
+        assert.deepEqual(await send(run, a.actorId, id, "You idiot", NOW, { rewrite }), { ok: false, error: "held", code });
       }
-      const lines = (await read(run, b.actorId, id, 0, NOW))!.lines;
-      assert.deepEqual(lines.map((l) => [l.text, l.nicer]), Array.from({ length: 4 }, () => ["You idiot", false]));
+      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines, []);
+      // With no gate handed in (the switch is off) the line goes on as written: that is the switch, not a failure.
+      const off = await send(run, a.actorId, id, "You idiot", NOW);
+      assert.ok(off.ok && off.nicer === false);
+      // And a line the gate calls fine is stored without the tag.
+      const fine = await send(run, a.actorId, id, "Hoi zäme", NOW, { rewrite: gate({ status: "ok" }) });
+      assert.ok(fine.ok && fine.nicer === false);
     });
 
-    test("the contact filter runs on the line that is stored: a rewrite cannot smuggle in a number, a link or a payment", async () => {
+    test("the contact filter runs on the line that is stored: a kind version cannot smuggle in a number, a link or a payment", async () => {
       const { a, b, id } = await talking();
       for (const smuggled of ["Call me on 079 123 45 67 😄", "See https://example.com/nice 😄", "Send it by TWINT, friend 😄"]) {
-        const sent = await send(run, a.actorId, id, "You idiot", NOW, { rewrite: async () => smuggled });
-        assert.ok(sent.ok && sent.nicer === false, "the rewrite is thrown away");
+        assert.deepEqual(await send(run, a.actorId, id, "You idiot", NOW, { rewrite: gate(offer(smuggled)) }), { ok: false, error: "held", code: "unchecked" }, "the version is thrown away, and the line is not sent instead");
+        const one = await send(run, a.actorId, id, "You idiot", NOW, { rewrite: gate(offer(smuggled, KIND)) });
+        assert.deepEqual(!one.ok && one.error === "nicer" && one.options.map((o) => o.text), [KIND]);
       }
-      assert.equal(JSON.stringify((await read(run, b.actorId, id, 0, NOW))!.lines).match(/079|example\.com|TWINT/), null);
-      // And the author's own contact detail is refused after a rewrite exactly as before one.
-      assert.deepEqual(await send(run, a.actorId, id, "You idiot, call 079 123 45 67", NOW, { rewrite: async () => "Call me maybe: 079 123 45 67 😄" }), { ok: false, error: "contact", kinds: ["phone"] });
-      assert.deepEqual(await send(run, a.actorId, id, "Idiot, zahl per TWINT", NOW, { rewrite: async () => "Zahl doch per TWINT 😄" }), { ok: false, error: "payment" });
+      assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines, []);
+      // And the author's own contact detail is refused after a pick exactly as before one.
+      const phone = "Call me maybe: 079 123 45 67 😄";
+      assert.deepEqual(await send(run, a.actorId, id, phone, NOW, { rewrite: picking(phone), pick: `t:${phone}` }), { ok: false, error: "contact", kinds: ["phone"] });
+      const twint = "Zahl doch per TWINT 😄";
+      assert.deepEqual(await send(run, a.actorId, id, twint, NOW, { rewrite: picking(twint), pick: `t:${twint}` }), { ok: false, error: "payment" });
     });
 
-    test("a rewrite that is too long is not sent", async () => {
+    test("a kind version that is too long is not offered", async () => {
       const { a, id } = await talking();
-      const sent = await send(run, a.actorId, id, "You idiot", NOW, { rewrite: async () => "x".repeat(601) });
+      assert.deepEqual(await send(run, a.actorId, id, "You idiot", NOW, { rewrite: gate(offer("x".repeat(601))) }), { ok: false, error: "held", code: "unchecked" });
+    });
+
+    test("the line written again after the options is logged as edited, by code", async () => {
+      const { a, b, id } = await talking();
+      const sent = await send(run, a.actorId, id, "I see it differently.", NOW, { rewrite: gate({ status: "ok" }), edited: true });
       assert.ok(sent.ok && sent.nicer === false);
+      assert.deepEqual(await run(`SELECT action, target_id, detail FROM exchange_moderation_log WHERE actor_id = $1`, [a.actorId]), [{ action: "tone_edited", target_id: b.actorId, detail: null }]);
+      // Without a gate there is nothing to have edited.
+      await send(run, a.actorId, id, "Hoi", NOW, { edited: true });
+      assert.equal((await run(`SELECT 1 FROM exchange_moderation_log WHERE actor_id = $1`, [a.actorId])).length, 1);
     });
   });
 });

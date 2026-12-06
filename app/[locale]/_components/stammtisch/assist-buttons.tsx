@@ -22,6 +22,7 @@ export function AssistButtons({
   draft,
   onDraft,
   context,
+  onBusy,
 }: {
   t: Words;
   /** The variety's existing name in the reader's language (`dialectName`). */
@@ -29,15 +30,19 @@ export function AssistButtons({
   draft: string;
   onDraft: (text: string) => void;
   context: { conversation: string } | { table: string };
+  /** Told while Heidi is writing, so the box beside it can hold Send for that moment. */
+  onBusy?: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState<"fix" | "reply" | null>(null);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
 
   async function tap(mode: "fix" | "reply") {
     setBusy(mode);
+    onBusy?.(true);
     setNote(null);
     const got = await send<{ text: string; left: number }>("/api/stammtisch/assist", mode === "fix" ? { mode, draft } : { mode, ...context });
     setBusy(null);
+    onBusy?.(false);
     if (got.ok) {
       onDraft(got.body.text);
       setNote({ text: fill(t.left, { n: String(got.body.left) }), bad: false });

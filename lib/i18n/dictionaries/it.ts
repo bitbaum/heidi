@@ -2938,6 +2938,17 @@ export const it: Dictionary = {
       flagged: "Questo messaggio contiene dati di contatto. Resta nell’app finché non ti fidi della persona, e non mandare mai soldi.",
       // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
       nicer: "Heidi l’ha reso un po’ più gentile 😇",
+      // The gate at send time (`exchange/tone.ts`): the line being read, and the sheet with the kind versions to pick from.
+      tone: {
+        checking: "Heidi sta controllando il tuo messaggio …",
+        title: "Detto in modo più gentile",
+        lead: "Così può ferire. Heidi ha scritto due versioni più gentili. Inviane una, o modifica il tuo messaggio.",
+        yours: "Hai scritto",
+        playful: "Con umorismo",
+        calm: "Pacato",
+        sendThis: "Invia questa",
+        change: "Lo cambio io",
+      },
       empty: "Ancora nessun messaggio. Saluta.",
       report: "Segnala o blocca {name}",
       reportLead: "La tua segnalazione va al team, con gli ultimi messaggi di {name}. {name} sparisce subito dalle tue liste.",
@@ -2965,6 +2976,9 @@ export const it: Dictionary = {
         empty: "Scrivi prima qualcosa.",
         tooLong: "È troppo lungo per un messaggio.",
         network: "Nessuna connessione. Riprova.",
+        heldUnchecked: "Heidi non è riuscita a controllarlo. Riprova fra un attimo.",
+        heldCap: "Per oggi Heidi ha reso più gentili abbastanza messaggi. Scrivilo in modo più gentile, o riprova domani.",
+        busy: "Il tuo ultimo messaggio è ancora in invio. Un attimo.",
       },
     },
     assist: {
