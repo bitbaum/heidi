@@ -15,6 +15,7 @@ import { countUsage } from "../../../../lib/domain/usage/count.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 import type { Level } from "../../../../lib/domain/vocabulary/distance.ts";
+import { machineView, readerOf } from "../../../../lib/domain/reading/machine.ts";
 
 // Relative `.ts` imports, not the `@/*` alias, so node's test runner can call
 // this handler with a model written in the test (`route.test.ts`).
@@ -87,15 +88,18 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     return Response.json({ ok: false, reason: "bad" }, { status: 400 });
   }
   const v = (body ?? {}) as { kind?: unknown; interest?: unknown; locale?: unknown; byok?: unknown; level?: unknown };
-  const reader: Locale = typeof v.locale === "string" && isLocale(v.locale) ? v.locale : DEFAULT_LOCALE;
-  const label = getDictionary(reader).reading.written.label;
+  const locale: Locale = typeof v.locale === "string" && isLocale(v.locale) ? v.locale : DEFAULT_LOCALE;
+  const label = getDictionary(locale).reading.written.label;
 
+  // Every sentence's meaning in the reader's own language too, where that is not the bridge.
+  const reader = readerOf(locale);
   let ask: WrittenAsk;
+  let interest: Interest | undefined;
   if (v.kind === "interest" && typeof v.interest === "string" && (INTERESTS as readonly string[]).includes(v.interest)) {
-    const interest = v.interest as Interest;
-    ask = { kind: "interest", topic: getDictionary("en").profile.interests.options[interest], words: FIELDS[interest].words, level: level(v.level) };
+    interest = v.interest as Interest;
+    ask = { kind: "interest", topic: getDictionary("en").profile.interests.options[interest], words: FIELDS[interest].words, level: level(v.level), ...(reader ? { reader } : {}) };
   } else if (v.kind === "news") {
-    ask = { kind: "news", item: { headline: "", link: "", teaser: "" }, level: level(v.level) };
+    ask = { kind: "news", item: { headline: "", link: "", teaser: "" }, level: level(v.level), ...(reader ? { reader } : {}) };
   } else {
     return Response.json({ ok: false, reason: "bad" }, { status: 400 });
   }
@@ -117,7 +121,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     await deps.count(writtenKey(ask.kind, out.ok)).catch(() => undefined);
     const source = ask.kind === "news" ? { headline: ask.item.headline, link: ask.item.link } : undefined;
     if (!out.ok) return Response.json({ ok: false, reason: out.reason === "gate" ? "refused" : "failed", ...(source ? { source } : {}) });
-    return Response.json({ ok: true, text: out.text, label, ...(source ? { source } : {}) });
+    // The words the vocabulary knows (tap to translate) and three to five questions, worked out here: the vocabulary stays on the server.
+    const view = machineView(out.text, locale, interest);
+    return Response.json({ ok: true, text: out.text, label, ...view, ...(interest ? { interest } : {}), ...(source ? { source } : {}) });
   } catch (error) {
     console.error("[heidi/written]", redact(error instanceof Error ? error.message : String(error)));
     void reportServerError("/api/reading/write", error);
