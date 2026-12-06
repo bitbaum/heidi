@@ -37,5 +37,8 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
     signedIn: session.signedIn,
     canMail: session.canMail,
     signUpHref: session.accounts && !session.signedIn ? href(locale, "sign-up") : null,
+    micT: dict.chat,
+    readingHref: `${href(locale, "reading")}#for-you`,
+    stammtischHref: href(locale, "stammtisch"),
   };
 }

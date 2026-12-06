@@ -32,6 +32,12 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  *   known    the other languages they know: a word they have from one of
  *            them counts as easy and is named (`knowing` in
  *            `lib/domain/vocabulary/distance.ts`)
+ *   hears    how much Zurich German they say they follow already (`HEARS`):
+ *            the level reading texts are chosen and written at
+ *   name     a first name or handle, only for the Stammtisch, only shown
+ *            there when `meet` is on
+ *   meet     whether people at the Stammtisch may be suggested to them, and
+ *            they to others, by shared interests (off until switched on)
  *   setup    whether the setup was finished or skipped, and when
  *   step     where an unfinished setup stands, so it resumes there
  *   offered  that the setup was opened by itself once, so it is not again
@@ -84,6 +90,12 @@ export type ProfileRecord = {
    * (`lib/domain/chat/learner.ts`). Absent or false: nothing is sent.
    */
   chat?: boolean;
+  /** How much Zurich German they say they follow. Absent: never answered. */
+  hears?: Hears;
+  /** A first name or handle for the Stammtisch (`cleanName`). Absent: none. */
+  name?: string;
+  /** Stammtisch suggestions by shared interests. Absent or false: off, and nothing is shared. */
+  meet?: boolean;
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
@@ -98,23 +110,19 @@ export type ProfileRecord = {
  * The single-question screens, by name. `STEP_ORDER` is the order the setup
  * asks them in.
  *
- * THE SETUP ASKS ONLY WHAT DECIDES THE MATERIAL (2026-12-03). It was seven
- * questions in a line. Each was held to one test: does what the learner is
- * shown or asked differ by the answer? What they need it for and the
- * situations that follow from it: yes, every sitting draws from them. How
- * much German they have: yes, it is the language a meaning is shown in. The
- * warm-up: yes, it is where the course starts. How many days a week, an
- * evening mail and what they like to listen to change no question of a first
- * sitting, so they are no longer asked up front. They are rows of the same
- * profile, open until answered and answered where they stand.
- *
- * THE ORDER IS A TREE, NOT A LINE: the situations come straight after the
- * reasons because they are that question's follow-up, and the screen shows
- * the situations of the reasons just given (`question.tsx`).
+ * FOUR TAPS, NOT A FORM (2026-12-06). The setup asks what the learner would
+ * tell a friend in a minute: how much they follow already, what they like,
+ * what they need it for, and (only if they want) a name for the Stammtisch.
+ * Each answer decides something they see straight away: the level of their
+ * reading feed, its topics, the situations they practise, and who they may
+ * meet. Everything else (the situations in detail, the German level, the
+ * warm-up, the rhythm) is a row of the same profile, open until answered and
+ * answered where it stands. A step saved by an older setup («situations»,
+ * «bridge», «warmup») is still a step: the setup just resumes at its start.
  */
-export const STEP_ORDER = ["reason", "situations", "bridge", "warmup"] as const;
+export const STEP_ORDER = ["hears", "interests", "reason", "about"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["known", "explain", "side", "rude", "chat", "rhythm", "reminders", "interests", "difficulty", "language"] as const;
+export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -132,7 +140,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, setup, step, offered, review, asked, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
@@ -143,6 +151,9 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(typeof side === "string" && TAG.test(side) ? { side } : {}),
     ...(rude === true ? { rude: true } : {}),
     ...(chat === true ? { chat: true } : {}),
+    ...(isHears(hears) ? { hears } : {}),
+    ...(cleanName(name) ? { name: cleanName(name)! } : {}),
+    ...(meet === true ? { meet: true } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
@@ -221,6 +232,61 @@ export function withChat(record: ProfileRecord | null, on: boolean, now: Date = 
   return next;
 }
 
+/**
+ * How much Zurich German a learner says they follow, in three steps a person
+ * can answer about themselves. It is what they said, not a mark (HEIDI.md §8),
+ * and it is read as the level a reading text is chosen and written at
+ * (`readingLevel`).
+ */
+export const HEARS = ["little", "some", "most"] as const;
+export type Hears = (typeof HEARS)[number];
+
+export function isHears(value: unknown): value is Hears {
+  return typeof value === "string" && (HEARS as readonly string[]).includes(value);
+}
+
+/** The reading level (1 easiest, 3 ordinary speech) a self-description stands for; unanswered reads as the easiest. */
+export function readingLevel(hears: Hears | null | undefined): 1 | 2 | 3 {
+  return hears === "most" ? 3 : hears === "some" ? 2 : 1;
+}
+
+export function withHears(record: ProfileRecord | null, hears: Hears, now: Date = new Date()): ProfileRecord {
+  return { ...record, hears, at: stamp(now) };
+}
+
+/** Longest name kept: a first name or a handle, not a full name with titles. */
+export const NAME_MAX = 24;
+
+/**
+ * A name as it may be stored and shown: trimmed, inner spaces folded, at most
+ * `NAME_MAX` characters, letters (any script), digits, spaces, «.», «-», «_»
+ * and «'». Anything else (an address, a link, a number to call) is not a
+ * name, and null is returned: an at sign or a slash is refused outright.
+ */
+export function cleanName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.replace(/\s+/g, " ").trim();
+  if (!name || name.length > NAME_MAX) return null;
+  return /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} ._'’-]*$/u.test(name) ? name : null;
+}
+
+/** The Stammtisch name; empty or unusable removes it. */
+export function withName(record: ProfileRecord | null, name: string, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  const clean = cleanName(name);
+  if (clean) next.name = clean;
+  else delete next.name;
+  return next;
+}
+
+/** Stammtisch suggestions. Off is stored as absent: the default and the refusal are the same record. */
+export function withMeet(record: ProfileRecord | null, on: boolean, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  if (on) next.meet = true;
+  else delete next.meet;
+  return next;
+}
+
 export function withStep(record: ProfileRecord | null, step: StepId, now: Date = new Date()): ProfileRecord {
   return { ...record, step, at: stamp(now) };
 }
@@ -278,14 +344,11 @@ function decodeAsked(value: unknown): Partial<Record<SittingAsk, string>> | unde
 }
 
 /**
- * The questions the setup asks THIS learner, in order.
- *
- * A step that cannot change anything for them is left out rather than shown
- * disabled: the German question where the interface language has no meanings
- * to show.
+ * The questions the setup asks, in order. All four for everyone: each is one
+ * tap or none, and each changes what the learner sees next.
  */
-export function stepsFor(can: { bridge: boolean }): StepId[] {
-  return STEP_ORDER.filter((step) => (step === "bridge" ? can.bridge : true));
+export function stepsFor(): StepId[] {
+  return [...STEP_ORDER];
 }
 
 /** Where a setup opens: the step it was left at when that is still asked, otherwise the first. */
@@ -331,6 +394,12 @@ export type Profile = {
   reasons: Reason[];
   /** What they said interests them; empty until chosen. */
   interests: Interest[];
+  /** How much Zurich German they say they follow; null until answered. */
+  hears: Hears | null;
+  /** Their Stammtisch name; null for none. */
+  name: string | null;
+  /** Whether Stammtisch suggestions are on. Off until they say so. */
+  meet: boolean;
   /** The other languages they said they know; null until answered. */
   known: string[] | null;
   /** How good their German is, as they said; null until answered. */
@@ -378,6 +447,9 @@ export function profileOf(s: ProfileSources): Profile {
     course: s.course,
     reasons: s.record?.reasons ?? [],
     interests: s.record?.interests ?? [],
+    hears: s.record?.hears ?? null,
+    name: s.record?.name ?? null,
+    meet: s.record?.meet === true,
     known: s.record?.known ?? null,
     bridge: s.bridge,
     ownLanguage: s.locale,

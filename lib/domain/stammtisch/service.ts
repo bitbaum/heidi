@@ -8,6 +8,7 @@ import type { Rulebook } from "./rulebook.ts";
 import * as store from "./store.ts";
 import { AWAY_MS, HEIDI, heidiSitsDown, here, idleMs, SEEN_EVERY_MS, seatsFor, tableId, type Kind } from "./table.ts";
 import { ticketFor, ticketValid } from "./ticket.ts";
+import { NO_SUGGESTIONS, shareOf, suggestionsFor, type Share, type Suggestions } from "./match.ts";
 import { heardLine, parseTopic, randomTopic, replacement, starters, storedTopic, type Topic, type TopicScene } from "./topics.ts";
 import { dayOf, messagesFor, messagesLeft, unlocked, type Unlocked } from "./unlock.ts";
 
@@ -85,6 +86,22 @@ export async function lobby(deps: Deps, rules: Rulebook, actorId: string, learne
     current,
     totals: { tables: p.tables, goals: p.goals, own: p.own, helped: p.helped },
   };
+}
+
+// ---------------------------------------------------------------- suggestions
+
+/** The switch and what goes with it, as the profile sends them: on with interests, level and handle, or off and emptied. */
+export async function share(deps: Deps, actorId: string, from: Record<string, unknown>, now: number): Promise<Share> {
+  const next = shareOf(from.meet === true, from);
+  await store.setShare(deps.run, actorId, next, now);
+  return next;
+}
+
+/** Tables and people to suggest to this person (`match.ts`); nothing while their own switch is off. */
+export async function suggest(deps: Deps, actorId: string, now: number): Promise<Suggestions> {
+  const me = await store.shareOfPerson(deps.run, actorId);
+  if (!me.meet) return NO_SUGGESTIONS;
+  return suggestionsFor(me, await store.meetPeople(deps.run, { actorId, course: deps.course, now, awayMs: AWAY_MS }));
 }
 
 // ---------------------------------------------------------------------- enter
