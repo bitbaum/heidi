@@ -1,3 +1,8 @@
+CREATE TABLE "exchange_bans" (
+	"actor_id" text PRIMARY KEY NOT NULL,
+	"at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "exchange_conversations" (
 	"id" text PRIMARY KEY NOT NULL,
 	"a" text NOT NULL,
@@ -49,6 +54,13 @@ CREATE TABLE "exchange_profiles" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "exchange_starts" (
+	"actor_id" text NOT NULL,
+	"slot" integer NOT NULL,
+	"at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "exchange_starts_actor_id_slot_pk" PRIMARY KEY("actor_id","slot")
+);
+--> statement-breakpoint
 CREATE TABLE "tutor_profiles" (
 	"actor_id" text PRIMARY KEY NOT NULL,
 	"conduct_at" timestamp with time zone NOT NULL,
@@ -82,6 +94,7 @@ CREATE TABLE "tutor_tables" (
 	"lang" text NOT NULL,
 	"starts_at" timestamp with time zone NOT NULL,
 	"seats" integer NOT NULL,
+	"accepted" integer DEFAULT 0 NOT NULL,
 	"stammtisch_id" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -90,6 +103,7 @@ ALTER TABLE "exchange_messages" ADD CONSTRAINT "exchange_messages_conversation_i
 ALTER TABLE "tutor_seats" ADD CONSTRAINT "tutor_seats_table_id_tutor_tables_id_fk" FOREIGN KEY ("table_id") REFERENCES "public"."tutor_tables"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "exchange_conversations_pair_idx" ON "exchange_conversations" USING btree ("a","b");--> statement-breakpoint
 CREATE INDEX "exchange_conversations_started_idx" ON "exchange_conversations" USING btree ("started_by","created_at");--> statement-breakpoint
+CREATE INDEX "exchange_conversations_last_idx" ON "exchange_conversations" USING btree ("last_at");--> statement-breakpoint
 CREATE INDEX "exchange_moderation_log_at_idx" ON "exchange_moderation_log" USING btree ("at");--> statement-breakpoint
 CREATE INDEX "exchange_moderation_log_target_idx" ON "exchange_moderation_log" USING btree ("target_id","at");--> statement-breakpoint
 CREATE UNIQUE INDEX "exchange_profiles_public_idx" ON "exchange_profiles" USING btree ("public_id");--> statement-breakpoint
