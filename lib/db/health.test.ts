@@ -16,10 +16,12 @@ describe("health", { skip: dbConfigured() ? false : "DATABASE_URL unset" }, () =
     const res = await GET();
     assert.equal(res.status, 200, "the process is alive; a GRANT is not fixed by restarting it");
 
-    const body = (await res.json()) as { ok: boolean; commit: string; schema: { state: string } };
+    const body = (await res.json()) as { ok: boolean; commit: string; schema: { state: string }; memory: { rssMb: number; heapUsedMb: number } };
     assert.equal(body.ok, true);
     assert.ok(body.commit, "the deploy check reads this to confirm which build is serving");
     assert.equal(body.schema.state, "ok", "the test database should be fully usable by the test role");
+    assert.ok(Number.isInteger(body.memory.rssMb) && body.memory.rssMb > 0, "the memory gauge, in whole MB");
+    assert.ok(Number.isInteger(body.memory.heapUsedMb));
   });
 
   test("answers 200 even when it has bad news, because the news is in the body", async () => {

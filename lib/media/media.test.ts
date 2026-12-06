@@ -5,7 +5,7 @@ import { PHOTOS, PHOTO_IDS } from "../config/photos.ts";
 import { hashOf, keysOf, sourceFiles } from "../../scripts/media/build-photos.mjs";
 import { decide, servedRight, withBase } from "../../scripts/media/ensure.mjs";
 import { variantKeys } from "../../scripts/media/upload-photos.mjs";
-import { imagesConfig } from "../../next.config.mjs";
+import { IMAGE_OPTIMISER_LIMITS, imagesConfig } from "../../next.config.mjs";
 import manifest from "./manifest.json" with { type: "json" };
 import blurs from "./blurs.json" with { type: "json" };
 import { FORMATS, WIDTHS, createPhotoLoader, mediaBase, pickWidth, stemOf, variantKey, widthsFor } from "./variants.mjs";
@@ -78,6 +78,13 @@ test("the custom loader is on only with a base, so the box's optimiser keeps wor
   assert.equal(on.loader, "custom");
   assert.equal(on.loaderFile, "./lib/media/loader.mjs");
   assert.deepEqual(on.deviceSizes, [...WIDTHS]);
+});
+
+test("the box's own optimiser encodes WebP only, one image at a time, with no sharp cache", () => {
+  for (const base of [undefined, "https://media.example.test"]) {
+    assert.deepEqual((imagesConfig(base) as { formats: string[] }).formats, ["image/webp"], String(base));
+  }
+  assert.deepEqual({ ...IMAGE_OPTIMISER_LIMITS }, { imgOptConcurrency: 1, imgOptOperationCache: false, imgOptSequentialRead: true });
 });
 
 const S3 = { PHOTOS_S3_ENDPOINT: "https://x.r2.cloudflarestorage.com", PHOTOS_S3_BUCKET: "b", PHOTOS_S3_ACCESS_KEY_ID: "k", PHOTOS_S3_SECRET_ACCESS_KEY: "s" };

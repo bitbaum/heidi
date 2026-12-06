@@ -1,6 +1,16 @@
 import type { Instrumentation } from "next";
 
 /**
+ * Once per server process: start the `[heidi/mem]` line (`lib/server/memory.ts`),
+ * so the journal holds this process's memory every five minutes.
+ */
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { startMemoryLog } = await import("./lib/server/memory.ts");
+  startMemoryLog();
+}
+
+/**
  * Next's hook for an error that reached the server's boundary: thrown while
  * rendering a page, or out of a route handler, and not caught by anybody.
  *

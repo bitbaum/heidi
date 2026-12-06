@@ -37,15 +37,34 @@ export function imagesConfig(base = process.env.NEXT_PUBLIC_MEDIA_BASE) {
   const shared = {
     // 75 is the default; 85 is what a scene photograph is asked for at
     // (`SCENE_QUALITY` in shared/scene.tsx). Next 16 refuses any quality
-    // not listed here. AVIF first: about half the bytes of WebP.
+    // not listed here.
     qualities: [75, 85],
-    formats: ["image/avif", "image/webp"],
+    // WebP only. This list is what the box's OWN optimiser encodes, on the
+    // box, per width and per format, the first time a reader asks: AVIF is
+    // several times the CPU and peak memory of WebP to encode, and every
+    // browser draws WebP. The bucket's variants (rendered at build time,
+    // `lib/media/variants.mjs`) still carry AVIF; that costs the box nothing.
+    formats: ["image/webp"],
   };
   // The widths the variants are rendered at, so each srcset entry names the width its file has.
   return mediaBase(base) ? { ...shared, loader: "custom", loaderFile: "./lib/media/loader.mjs", deviceSizes: [...WIDTHS] } : shared;
 }
 
-/** @type {import('next').NextConfig} */
+/**
+ * How hard the box's own optimiser may work at once (Next's `imgOpt*`
+ * settings, which it hands to sharp). By default Next keeps sharp's operation
+ * cache on (libvips holds recent pixels in memory, up to 50 MB) and runs
+ * half the box's cores in parallel — a burst of first visits then decodes
+ * several full-size photographs side by side. One at a time, no cache, read
+ * sequentially: an image is slower the first time, then on disk in
+ * `.next/cache/images` like before.
+ */
+export const IMAGE_OPTIMISER_LIMITS = Object.freeze({
+  imgOptConcurrency: 1,
+  imgOptOperationCache: false,
+  imgOptSequentialRead: true,
+});
+
 /** @type {import('next').NextConfig['redirects']} */
 async function redirects() {
   return [
@@ -74,6 +93,7 @@ async function redirects() {
   ];
 }
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   redirects,
   // The box's launch.sh looks for a server.js — see sync-infra.sh.
@@ -83,7 +103,7 @@ const nextConfig = {
   // to get Next's bare English «404 This page could not be found.» with no
   // header and no way home, because the root layout lives under `[locale]`.
   // See `app/global-not-found.tsx`.
-  experimental: { globalNotFound: true },
+  experimental: { globalNotFound: true, ...IMAGE_OPTIMISER_LIMITS },
   images: imagesConfig(),
   // The site address is read from the env by lib/config/site.ts on the server;
   // the browser build only sees NEXT_PUBLIC_*, so the resolved value goes there.

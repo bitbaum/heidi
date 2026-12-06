@@ -4,6 +4,7 @@ import { schemaProblems, type SchemaProblem } from "../../../lib/db/usable.ts";
 import { openRouterKeyStatus } from "../../../lib/domain/model/openrouter-key.ts";
 import { turnOutcomes } from "../../../lib/domain/model/stats.ts";
 import { ownerConfigured } from "../../../lib/domain/owner/gate.ts";
+import { memoryGauge } from "../../../lib/server/memory.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -104,5 +105,8 @@ export async function GET() {
     // process started. Counts only; the chat's reliability as a number.
     ai: { openrouter: await openRouterWord(), turns: turnOutcomes() },
     owner: { configured: ownerConfigured() },
+    // This process's memory in whole MB (`lib/server/memory.ts`); the same
+    // figures the `[heidi/mem]` log line writes every five minutes.
+    memory: memoryGauge(),
   });
 }
