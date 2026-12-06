@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { RECEPTIVE_IN_TEN, idsOfWord, ladderItemsOf, receptiveToday, rungOf, wantedFor, wayFor, withLadder } from "./ladder.ts";
+import { RECEPTIVE_IN_TEN, cardWordOfId, idsOfWord, ladderItemsOf, receptiveToday, rungOf, seatedWith, wantedFor, wayFor, withLadder } from "./ladder.ts";
 import { ASKED_ITEMS, SAY_ITEMS } from "./published.ts";
 import { subjectOf } from "./subject.ts";
 import { combineStats, decodeStats, tally, type ItemStat, type Stats } from "./stats.ts";
@@ -13,6 +13,14 @@ import { masteryOf, planOf } from "../mastery/mastery.ts";
 import { sceneSubject } from "../mastery/subjects.ts";
 import { EMPTY_MODEL } from "./model.ts";
 import { NO_MEMORY } from "./memory.ts";
+import { itemsFor } from "./mode.ts";
+import { sittingPool } from "./pool.ts";
+import { seeded } from "./random.ts";
+import { recordAnswer, type Ledger } from "./record.ts";
+import { ALL as EVERYTHING } from "./scope.ts";
+import { planSession } from "./session.ts";
+import { withMissed } from "./sitting-run.ts";
+import { knownToday } from "./today.ts";
 
 /**
  * G, 2026-12-06: "what is that thing on top that says choose, build it,
@@ -206,4 +214,179 @@ test("mastery: an Easy right answer counts towards Easy only; a word is known fr
   assert.equal(easy.words.known, 0, "recognised six times among four options is not known");
   assert.equal(medium.words.known, 1);
   assert.equal(medium.words.stable, 0, "steady needs the word's hardest level too");
+});
+
+/**
+ * THE LIVE SITTING, WITHOUT A BROWSER (QA, 2026-12-06, after the fix above
+ * was live: "the ladder never reaches tiles"). The walk above asks the ladder
+ * which question it wants; a sitting does not. A sitting asks the PLANNER
+ * (`planSession`), and the planner seats whichever of a word's questions has
+ * its day, which is nearly always one of its two flash cards. The ladder
+ * looked at `meaning:`, `say:` and `translate:word:` ids only, so the card
+ * stayed a card at every rung.
+ *
+ * So these sit real sittings the way `use-sitting.ts` does, with a fixed
+ * clock and a seeded draw: the page's pool (`sittingPool`, `itemsFor`,
+ * `ladderItemsOf`), the planner, `seatedWith`, the way read as each question
+ * arrives (`wayFor`, as `practice-session.tsx` `Asked` does), the answer
+ * written by the one writer (`recordAnswer`), a miss requeued (`withMissed`).
+ */
+const SITTING_ITEMS = itemsFor(sittingPool(EVERYTHING), "mixed", "practice");
+const SITTING_POOL = new Map([...SITTING_ITEMS, ...ladderItemsOf(SITTING_ITEMS, ALL)].map((i) => [i.id, i]));
+const START = new Date("2026-12-07T07:00:00.000Z");
+const DAY = 86_400_000;
+
+/** How the ladder would name what is on the screen. */
+function shownAs(item: PracticeItem, stats: Stats): string {
+  if (item.kind === "card") return "flash";
+  if (item.kind === "translate") return wayFor(item, stats) === "type" ? "type" : "tiles";
+  if (item.kind === "meaning") return item.optionsIn === "target" ? "choose" : "recognise";
+  return item.kind;
+}
+
+type Seat = { day: number; item: PracticeItem; shown: string; rung: number };
+
+/**
+ * `days` sittings, one a day, every answer right except where `miss` says
+ * otherwise. `cover` is what a sitting on named words passes (`?words=`).
+ */
+function sit({ days, cover = [], miss, until }: { days: number; cover?: readonly string[]; miss?: (seat: Seat) => boolean; until?: (seats: readonly Seat[]) => boolean }): Seat[] {
+  let ledger: Ledger = { history: [], model: EMPTY_MODEL, memory: NO_MEMORY, stats: {}, evidence: {} };
+  const seats: Seat[] = [];
+  for (let day = 0; day < days; day++) {
+    let now = new Date(START.getTime() + day * DAY);
+    const stats = () => ledger.stats ?? {};
+    const plan = planSession({ model: ledger.model, memory: ledger.memory, items: SITTING_ITEMS, saved: [], now, seen: ledger.history, cover, random: seeded(day + 1), knownToday: knownToday(stats(), now) });
+    let session = seatedWith(plan.items, false, stats(), SITTING_POOL, now);
+    const answered: string[] = [];
+    for (let at = 0; at < session.length; at++) {
+      const item = session[at]!;
+      const subject = subjectOf(item);
+      const way = wayFor(item, stats());
+      const seat: Seat = { day, item, shown: shownAs(item, stats()), rung: rungOf(stats()[subject]) };
+      seats.push(seat);
+      const outcome = miss?.(seat) ? "wrong" : "right";
+      const siblings = subject.startsWith("item:") ? [] : SITTING_ITEMS.filter((i) => subjectOf(i) === subject);
+      const mode = way === "tap" || way === "type" ? way : "choose";
+      const written = recordAnswer(ledger, { item, outcome, first: !answered.includes(item.id), kind: "taught", how: { mode } }, now, siblings);
+      ledger = { history: written.history ?? ledger.history, model: written.model ?? ledger.model, memory: written.memory ?? ledger.memory, stats: written.stats ?? ledger.stats, evidence: written.evidence ?? ledger.evidence };
+      if (outcome === "wrong") session = withMissed(session, at, answered);
+      answered.push(item.id);
+      now = new Date(now.getTime() + 20_000);
+    }
+    if (until?.(seats)) break;
+  }
+  return seats;
+}
+
+/** A word the course asks every way, and no other way: its two cards, its meaning, the productive choice, its sentence. */
+const CLIMBER = (() => {
+  const forms = new Map<string, PracticeItem[]>();
+  for (const item of SITTING_ITEMS) if (item.source.kind === "word") forms.set(item.source.word, [...(forms.get(item.source.word) ?? []), item]);
+  for (const [word, list] of forms) {
+    const key = list.map((i) => cardWordOfId(i.id)).find((k) => k !== null);
+    if (!key) continue;
+    const ids = idsOfWord(key);
+    const ladder = new Set([ids.meaning, ids.write, `card:see:${key}`, `card:say:${key}`]);
+    if (list.length === ladder.size && list.every((i) => ladder.has(i.id)) && SITTING_POOL.has(ids.say)) return { word, key, ids };
+  }
+  return null;
+})();
+
+test("live: a word's flash card gives its seat to the question its rung wants, and stays where there is none", () => {
+  assert.ok(CLIMBER, "a word with cards, a meaning, a productive choice and a sentence");
+  const { ids, key } = CLIMBER;
+  const card = SITTING_POOL.get(`card:see:${key}`)!;
+  const subject = subjectOf(card);
+  const now = new Date(START);
+  const seated = (right: number, built = 0) => seatedWith([card], false, { [subject]: stat(right, false, built) }, SITTING_POOL, now)[0]!;
+  // Never answered right: the card IS the first rung.
+  assert.equal(seated(0).id, card.id);
+  // One right answer: choose the Zurich word. Two: its sentence, from tiles. It was the card again, at every rung.
+  assert.equal(seated(1).id, ids.say);
+  assert.equal(seated(2).id, ids.write);
+  assert.equal(wayFor(seated(2), { [subject]: stat(2) }), "tap");
+  assert.equal(seated(9).id, ids.write, "nine right by cards and choices: still its tiles, not the card and not typed");
+  assert.equal(wayFor(seated(9), { [subject]: stat(9) }), "tap");
+  // A card run stays cards: the learner asked for them.
+  assert.equal(seatedWith([card], true, { [subject]: stat(2) }, SITTING_POOL, now)[0]!.id, card.id);
+  // A word with no productive question keeps its card: there is nothing higher to ask.
+  const alone = SITTING_ITEMS.find((i) => {
+    const word = cardWordOfId(i.id);
+    return word !== null && !SITTING_POOL.has(idsOfWord(word).say) && !SITTING_POOL.has(idsOfWord(word).write);
+  })!;
+  assert.ok(alone, "a word asked by card only");
+  assert.equal(seatedWith([alone], false, { [subjectOf(alone)]: stat(3) }, SITTING_POOL, now)[0]!.id, alone.id);
+});
+
+test("live: one word through real sittings goes flash, choose, tiles, type, and no rung is skipped", () => {
+  assert.ok(CLIMBER);
+  const subject = `word:${CLIMBER.word}`;
+  const mine = (seats: readonly Seat[]) => seats.filter((s) => subjectOf(s.item) === subject);
+  const seats = mine(sit({ days: 12, cover: [CLIMBER.word], until: (all) => mine(all).some((s) => s.shown === "type") }));
+  const walk = seats.map((s) => `${s.shown}@${s.rung}`);
+  // Rung 0 is the word shown: on its card, or with four meanings. Then each rung in turn.
+  assert.match(walk[0]!, /^(flash|recognise)@0$/);
+  assert.deepEqual(walk.slice(1), ["choose@1", "tiles@2", "tiles@2", "type@3"], walk.join(" > "));
+  assert.equal(seats.at(-1)!.item.id, CLIMBER.ids.write);
+  assert.equal(difficultyOf(seats.at(-1)!.item, "type"), "hard", "and the typed sentence is the Hard one");
+});
+
+test("live: a miss on the tiles brings the tiles back, steps the word down a rung, and it is typed only after it was built", () => {
+  assert.ok(CLIMBER);
+  const subject = `word:${CLIMBER.word}`;
+  const mine = (seats: readonly Seat[]) => seats.filter((s) => subjectOf(s.item) === subject);
+  let missed = false;
+  const seats = mine(
+    sit({
+      days: 14,
+      cover: [CLIMBER.word],
+      // The first time the tiles come: wrong.
+      miss: (seat) => {
+        if (missed || subjectOf(seat.item) !== subject || seat.shown !== "tiles") return false;
+        missed = true;
+        return true;
+      },
+      until: (all) => mine(all).some((s) => s.shown === "type"),
+    }),
+  );
+  const walk = seats.map((s) => `${s.shown}@${s.rung}`);
+  assert.deepEqual(
+    walk.slice(1),
+    [
+      "choose@1",
+      "tiles@2", // missed
+      "tiles@1", // back in the same sitting, as tiles again: never typed, never left out
+      "choose@1", // the next day, one rung down
+      "tiles@2",
+      "type@3",
+    ],
+    walk.join(" > "),
+  );
+  assert.equal(seats[2]!.day, seats[3]!.day, "the missed tiles come back before the sitting ends");
+  assert.ok(seats.findIndex((s) => s.shown === "type") > seats.findLastIndex((s) => s.shown === "tiles"));
+});
+
+test("live: over thirty sittings of the whole course, no word that can be produced is asked by its card again once it was right", () => {
+  const seats = sit({ days: 30 });
+  assert.ok(seats.length >= 30 * 8);
+  const day = (seat: Seat) => Math.floor((START.getTime() + seat.day * DAY) / DAY);
+  const stuck = seats.filter((seat) => {
+    const word = cardWordOfId(seat.item.id);
+    if (word === null || seat.rung === 0) return false;
+    const ids = idsOfWord(word);
+    // Known, on a day its meaning is asked: the card asks that.
+    const meaning = SITTING_POOL.get(ids.meaning);
+    if (seat.rung === 3 && receptiveToday(word, day(seat)) && meaning?.kind === "meaning" && meaning.optionsIn !== "target") return false;
+    const sameDay = seats.filter((other) => other.day === seat.day).map((other) => other.item.id);
+    return [ids.say, ids.write].some((id) => SITTING_POOL.has(id) && !sameDay.includes(id));
+  });
+  assert.deepEqual(stuck.map((s) => `${s.item.id}@${s.rung}`), []);
+  // And the tiles are met in ordinary use, not only on a sitting aimed at one word.
+  const shown = new Set(seats.map((s) => s.shown));
+  assert.ok(shown.has("flash") && shown.has("tiles"), [...shown].join(", "));
+  // Nothing is typed that was not built first.
+  for (const seat of seats.filter((s) => s.shown === "type")) {
+    assert.ok(seats.some((s) => s.shown === "tiles" && subjectOf(s.item) === subjectOf(seat.item) && seats.indexOf(s) < seats.indexOf(seat)), seat.item.id);
+  }
 });

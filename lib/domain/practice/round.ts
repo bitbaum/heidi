@@ -2,6 +2,7 @@ import { recapOf } from "./answer.ts";
 import { holds } from "./mastered.ts";
 import type { LearnerModel } from "./model.ts";
 import { strengthOf } from "./situation-strength.ts";
+import type { Scope } from "./scope.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -87,6 +88,14 @@ export function courseProgress(
  * WHICH TOPICS: the ones this sitting asked most (`TOPICS_SHOWN`), then any
  * the caller names (the situation the ending hands over to), each once. A
  * topic with nothing to count is left out.
+ *
+ * THE TOPIC JUST PRACTISED COMES FIRST (QA, 2026-12-06). A sitting opened on
+ * one situation asks that situation's lines AND the words they use, and the
+ * words share a few big groups: counted by questions alone, «Everyday words»
+ * stood above the situation the learner had just sat down to practise, or
+ * pushed it off the list. So the sitting's own topic (`leadTopics`: its
+ * situation, its vocabulary group, or the situations it was opened on) leads,
+ * whatever the counts say, and the rest follow in the order above.
  */
 export type TopicProgress = { kind: "scene" | "group"; id: string; mastered: number; total: number; left: number };
 
@@ -100,11 +109,27 @@ function topicOf(item: PracticeItem): string | null {
   return null;
 }
 
+/**
+ * The topics a sitting was opened on, as `topicProgress` keys them: one
+ * situation, one vocabulary group, or the learner's chosen situations. Every
+ * other scope (everything, a grammar topic, named words) has no topic this
+ * list can count, and the sitting's most asked ones stand in.
+ */
+export function leadTopics(scope: Scope): string[] {
+  const id = "id" in scope ? scope.id : "";
+  if (scope.kind === "scene" && id) return [`scene:${id}`];
+  if (scope.kind === "group" && id) return [`group:${id}`];
+  if (scope.kind === "scenes") return id.split(",").map((scene) => scene.trim()).filter(Boolean).map((scene) => `scene:${scene}`);
+  return [];
+}
+
 export function topicProgress(
   model: LearnerModel,
   catalog: Catalog,
   session: readonly PracticeItem[],
   also: readonly string[] = [],
+  /** The sitting's own topics (`leadTopics`): named first. */
+  lead: readonly string[] = [],
 ): TopicProgress[] {
   const asked = new Map<string, number>();
   for (const item of session) {
@@ -112,7 +137,11 @@ export function topicProgress(
     if (key) asked.set(key, (asked.get(key) ?? 0) + 1);
   }
   // Most asked first; the first met wins a tie (a Map keeps the order of first insertion).
-  const own = [...asked].sort((a, b) => b[1] - a[1]).map(([key]) => key).slice(0, TOPICS_SHOWN);
+  const byAsked = (keys: readonly string[]) =>
+    keys.map((key, at) => ({ key, at })).sort((a, b) => (asked.get(b.key) ?? 0) - (asked.get(a.key) ?? 0) || a.at - b.at).map(({ key }) => key);
+  // The sitting's own topic leads; with several (the chosen situations), the ones it asked most.
+  const led = byAsked([...new Set(lead)]);
+  const own = [...new Set([...led, ...byAsked([...asked.keys()])])].slice(0, TOPICS_SHOWN);
   const keys = [...new Set([...own, ...also.map((scene) => `scene:${scene}`)])];
   const out: TopicProgress[] = [];
   for (const key of keys) {

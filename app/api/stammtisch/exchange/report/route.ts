@@ -1,0 +1,25 @@
+import { stammtischWrite } from "../../../../../lib/domain/limits.ts";
+import { body, exchangeGate, failed, PRIVATE, refuse, who } from "../../../../../lib/domain/exchange/http.ts";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * POST `{ profile, conversation?, reason?, block? }`: report a profile (and
+ * the messages of that conversation), block it, or both. A report hides the
+ * profile from the reporter and goes to the owner's Stammtisch reports.
+ *   200 `{ ok }` · 400 `bad` · 404 `gone`
+ */
+export async function POST(request: Request) {
+  const off = await exchangeGate();
+  if (off) return off;
+  const me = await who(request, stammtischWrite, "stammtisch-write");
+  if (me instanceof Response) return me;
+  const { profile, conversation, reason, block } = await body(request);
+  try {
+    const [{ run }, { report }] = await Promise.all([import("../../../../../lib/db/run.ts"), import("../../../../../lib/domain/exchange/service.ts")]);
+    const result = await report(run, me.actorId, { profile, conversation, reason, block }, Date.now());
+    return result.ok ? Response.json({ ok: true }, { headers: PRIVATE }) : refuse(result.error, result.error === "gone" ? 404 : 400);
+  } catch (error) {
+    return failed("report", error);
+  }
+}

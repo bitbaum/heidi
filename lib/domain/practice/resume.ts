@@ -47,13 +47,15 @@ export type SittingPlan = {
   nail?: string[];
   /** Of a drill: how many subjects of the scope were not known yet when it began (more than `nail` when capped). */
   unknown?: number;
+  /** Of a drill: a fresh mix (`nail.ts`), each question asked once. */
+  once?: boolean;
 };
 
 export const NO_PLAN: SittingPlan = { fresh: [], beyond: [], left: 0 };
 
 function decodePlan(value: unknown): SittingPlan | undefined {
   if (!value || typeof value !== "object") return undefined;
-  const { fresh, beyond, left, nail, unknown } = value as Record<string, unknown>;
+  const { fresh, beyond, left, nail, unknown, once } = value as Record<string, unknown>;
   const ids = (list: unknown) =>
     Array.isArray(list) && list.length <= MAX_ITEMS && list.every((id) => typeof id === "string") ? (list as string[]) : null;
   const a = ids(fresh);
@@ -62,7 +64,7 @@ function decodePlan(value: unknown): SittingPlan | undefined {
   const drill = nail === undefined ? undefined : ids(nail);
   if (drill === null) return undefined;
   const open = typeof unknown === "number" && Number.isInteger(unknown) && unknown >= 0 ? unknown : undefined;
-  return { fresh: a, beyond: b, left, ...(drill ? { nail: drill } : {}), ...(drill && open !== undefined ? { unknown: open } : {}) };
+  return { fresh: a, beyond: b, left, ...(drill ? { nail: drill } : {}), ...(drill && open !== undefined ? { unknown: open } : {}), ...(drill && once === true ? { once: true } : {}) };
 }
 
 /** A sitting older than this is yesterday's, and starts fresh. */

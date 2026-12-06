@@ -46,7 +46,8 @@ export const authEnabled = authStatus().ready;
  */
 type Signed = {
   actorId: string;
-  user: { name: string | null; email: string | null; image: string | null };
+  /** `verified`: the address is deliverable and was confirmed (a tutor needs it, `exchange/tutors.ts`). */
+  user: { name: string | null; email: string | null; image: string | null; verified: boolean };
 };
 
 /**
@@ -79,6 +80,7 @@ async function readSession(): Promise<Signed | null> {
       name: user.name || null,
       email: isDeliverable(user.email) ? user.email : null,
       image: user.image ?? null,
+      verified: isDeliverable(user.email) && (user as { emailVerified?: unknown }).emailVerified === true,
     },
   };
 }

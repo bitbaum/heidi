@@ -143,6 +143,7 @@ export default async function GrammarTopicPage({
             locale={locale}
             whole={{ kind: "topic", id: topic.id }}
             practise={dict.practice.nail.entry}
+            mix
           />
         </div>
       )}

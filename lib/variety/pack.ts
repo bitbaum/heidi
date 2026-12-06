@@ -188,6 +188,41 @@ export type Correspondence = {
  */
 export type GrammarBand = "blocks" | "marks";
 
+/**
+ * One sentence written to be PRACTISED, not shown: a topic's drill set.
+ *
+ * WHY THIS IS NOT `examples`. The page's two or three examples are the
+ * contrast a reader looks at; five of them is already a drill (see below).
+ * Practice needs the opposite: G, 2026-12-06, on the modal verbs: "all the
+ * questions there are the same, there are very few of them … zero thought put
+ * into them." Three examples make six questions, and a sitting on the topic
+ * asked those six every time. A drill set is forty sentences nobody reads on
+ * the page, each asked ONE way, chosen by the author for what it is about:
+ *
+ *   `choose`  the sentence with `gap` cut out and four forms to pick from:
+ *             the right one and `decoys`, which are never random words but
+ *             the mistakes a learner makes — another person's form, the
+ *             neighbouring word, the bridge language's form.
+ *   `build`   the sentence from its tiles, for word order; `decoys` are one
+ *             or two extra tiles that do not belong.
+ *   `write`   the whole sentence from its meaning. Typed, it is Hard and the
+ *             course judges it (`mastery/difficulty.ts`).
+ *
+ * The level (Easy, Medium, Hard) is not written here: it is computed from
+ * what the screen asks, like every other question's.
+ */
+export type GrammarDrill = {
+  /** Stable within its topic, lowercase, hyphenated: part of the question's id, which keys a learner's history. */
+  id: string;
+  target: string;
+  bridge: string;
+  ask: "choose" | "build" | "write";
+  /** `choose`: the word of `target` that is cut out, spelled as it stands there. */
+  gap?: string;
+  /** `choose`: three wrong fills. `build`: one or two tiles that do not belong. */
+  decoys?: readonly string[];
+};
+
 export type GrammarTopic = {
   /**
    * Stable, lowercase, hyphenated. It is a URL fragment and the argument of a
@@ -229,6 +264,12 @@ export type GrammarTopic = {
   words?: readonly string[];
   /** The level of this topic, for a course that declares levels. See `DeclaredLevel`. */
   level?: DeclaredLevel;
+  /**
+   * The sentences this topic is practised with, beyond its examples. Never
+   * shown on the page; `practice/kinds/drill.ts` turns each into one question.
+   * See `GrammarDrill`.
+   */
+  drills?: readonly GrammarDrill[];
 };
 
 /**

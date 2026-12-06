@@ -13,7 +13,8 @@ import type { Way } from "../mastery/difficulty.ts";
  * ladder instead, from its own record (`stats.ts`, one record per subject:
  * the word, or the line, whichever question asked it):
  *
- *   0  recognise    the Zurich word is shown; choose what it means
+ *   0  recognise    the Zurich word is shown, on its flash card or with
+ *                   four meanings to choose from
  *                   (receptive: Zurich German → the learner's language)
  *   1  choose       the meaning is shown; choose the Zurich word, where the
  *                   course has a fair question for it (productive), else tiles
@@ -65,11 +66,31 @@ export function rungOf(stat: ItemStat | undefined): Rung {
 const MEANING = "meaning:";
 const SAY = "say:";
 const WRITE = "translate:word:";
+/** A word's flash cards (`kinds/card.ts`): the word shown, or its meaning shown. */
+const CARDS = ["card:see:", "card:say:"] as const;
 
-/** The word an id asks about, for the three questions a word can have; null for any other id. */
+/**
+ * The word a flash card is about; null for any other id.
+ *
+ * THE CARD IS THE FIRST RUNG, AND IT USED TO BE THE ONLY ONE (QA, live,
+ * 2026-12-06: "the ladder never reaches tiles"). A word has two cards and at
+ * most three other questions, so the question whose day comes is nearly
+ * always a card, and the ladder looked at `meaning:`, `say:` and
+ * `translate:word:` ids only: a word with two right answers came back as its
+ * card, sitting after sitting, with its tiles in the pool and never seated.
+ * A card is now the flash rung of the same ladder: once the word has a right
+ * answer, its card gives its seat to the productive question the rung wants
+ * (`withLadder`).
+ */
+export function cardWordOfId(id: string): string | null {
+  for (const prefix of CARDS) if (id.startsWith(prefix)) return id.slice(prefix.length);
+  return null;
+}
+
+/** The word an id asks about, for the three questions a word can have and its cards; null for any other id. */
 export function wordOfId(id: string): string | null {
   for (const prefix of [MEANING, SAY, WRITE]) if (id.startsWith(prefix)) return id.slice(prefix.length);
-  return null;
+  return cardWordOfId(id);
 }
 
 /** The questions a word can be asked as, by id. */
@@ -143,6 +164,12 @@ export function wayFor(item: PracticeItem, stats: Stats): Way {
  * The questions from `from` on, each word's question swapped for the one its
  * rung wants (`wantedFor`), when the pool has it and it is not seated yet.
  * Questions before `from` are left as they are; nothing is added or dropped.
+ *
+ * A FLASH CARD stays while the word has no right answer (it is the flash
+ * rung), and gives its seat only to a PRODUCTIVE question: choosing the
+ * Zurich word, or the sentence (tiles, then typed). A word the course has no
+ * such question for keeps its card, and so does a known word on a day its
+ * meaning is asked: the card already asks that.
  */
 export function withLadder(
   session: readonly PracticeItem[],
@@ -156,13 +183,35 @@ export function withLadder(
   return session.map((item, index) => {
     const word = index < from ? null : wordOfId(item.id);
     if (word === null) return item;
-    const want = wantedFor(word, rungOf(stats[subjectOf(item)]), new Map([...pool, [item.id, item]]), day);
+    const rung = rungOf(stats[subjectOf(item)]);
+    const card = cardWordOfId(item.id) !== null;
+    if (card && rung === 0) return item;
+    const want = wantedFor(word, rung, new Map([...pool, [item.id, item]]), day);
     if (!want || want === item.id || seated.has(want)) return item;
     const swap = pool.get(want);
     if (!swap) return item;
+    // A card is not traded for the word's meaning chosen from four: that is recognising it again.
+    if (card && swap.kind === "meaning" && !productive(swap)) return item;
     seated.add(want);
     return swap;
   });
+}
+
+/**
+ * A sitting's questions as they are seated when it starts: what the planner
+ * picked (`planSession`), each word asked the way its rung wants. A CARD RUN
+ * stays cards: the learner asked for cards, and twenty of them (`mode.ts`
+ * `sessionSize`). The one call the sitting makes (`use-sitting.ts`), so a
+ * test can sit the same sitting.
+ */
+export function seatedWith(
+  planned: readonly PracticeItem[],
+  cardRun: boolean,
+  stats: Stats,
+  pool: ReadonlyMap<string, PracticeItem>,
+  now: Date,
+): PracticeItem[] {
+  return cardRun ? [...planned] : withLadder(planned, 0, stats, pool, now);
 }
 
 /**

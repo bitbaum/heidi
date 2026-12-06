@@ -10,7 +10,10 @@ import {
   NOT_DONE,
   type Flow,
 } from "@/lib/config/privacy";
+import { PRIVACY_ADDITIONS, PRIVACY_SECTION_ID, legalLang } from "@/lib/config/stammtisch-legal";
 import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
+import { LegalParts } from "../_components/shared/legal-doc";
+import { OtherLanguage } from "../_components/shared/other-language";
 import { pageMetadata } from "@/lib/config/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -45,6 +48,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.privacy;
+  // The Stammtisch section is legal text in German and English only (`stammtisch-legal.ts`).
+  const legal = legalLang(locale);
 
   /**
    * The translated qualification for a flow, where it has one.
@@ -124,6 +129,20 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
           ))}
         </ul>
       </Section>
+
+      {/* Stammtisch profiles, language exchange, unpaid tutors and the writing
+          buttons: the legal adviser's text, word for word, in the language it
+          was written in. The row `stammtisch` above says where it sits; this
+          says what is collected, why, on what basis and for how long. */}
+      <section id={PRIVACY_SECTION_ID} aria-labelledby={`${PRIVACY_SECTION_ID}-heading`} className="scroll-mt-anchor border-t border-border-subtle py-12 sm:py-20">
+        <h2 id={`${PRIVACY_SECTION_ID}-heading`} lang={legal} className="subhead">
+          {PRIVACY_ADDITIONS[legal].title}
+        </h2>
+        <div className="mt-5 flex flex-col gap-4">
+          <OtherLanguage asked={locale} got={legal} reason="byDesign" t={dict.language} />
+          <LegalParts parts={PRIVACY_ADDITIONS[legal].parts} lang={legal} />
+        </div>
+      </section>
 
       <Section border="top" title={t.vendorsTitle}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.vendorsNote}</p>

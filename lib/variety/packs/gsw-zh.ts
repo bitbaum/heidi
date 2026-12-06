@@ -13,6 +13,7 @@
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
 import { GSW_ZH_PARADIGMS } from "./gsw-zh-paradigms.ts";
+import { withDrills } from "./gsw-zh-drills.ts";
 import { ZURICH_KIN } from "./gsw-zh-kin.ts";
 import { FROM_LINES } from "./gsw-zh-from-lines.ts";
 import { HOUSE_MARKS } from "./gsw-zh-house.ts";
@@ -2866,7 +2867,8 @@ export const ZURICH_GERMAN: VarietyPack = {
   // What a speaker of French, Italian or English already has: `gsw-zh-kin.ts`.
   kin: ZURICH_KIN,
 
-  grammar: [
+  // Each topic with its drill set (`gsw-zh-drills.ts`): the examples stay the page's, the drills are practice's.
+  grammar: withDrills([
     {
       // The single biggest one. There is no simple past in speech at all, so
       // a German reader waiting for "ging" or "war" waits forever.
@@ -3287,7 +3289,7 @@ export const ZURICH_GERMAN: VarietyPack = {
         { target: "Chunnsch am vieri?", bridge: "Kommst du um vier?" },
       ],
     },
-  ],
+  ]),
 
   rules: [
     /**

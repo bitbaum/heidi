@@ -15,6 +15,8 @@ Every word and every sentence has one record (`stats.ts`, keyed by `subjectOf`: 
 | 2 tiles | 2 right | build the Zurich sentence from its words and a few close decoys (`tiles.ts`) | productive | Medium |
 | 3 type | 4 right | write the Zurich sentence | productive | Hard |
 
+A word's flash card is the same rung 0: the planner seats whichever of a word's questions has its day, which is usually a card, and once the word has a right answer the card gives its seat to the productive question the rung wants (`withLadder`). A word with no productive question keeps its card, and a card run (`?mode=card`) stays cards.
+
 A miss steps the subject down one rung, so a word that slipped is built from tiles before it is typed again. Where the course has no question for a rung (a cognate has no fair «what does it mean?», some words have no example sentence), the next rung that exists is asked. A verb of the conjugation drill climbs the same way: choose the form, build it, type it. A scene's line in a situation run is built from tiles until it is known, then written.
 
 Once a word is known (rung 3), about 70 in 100 of its questions are productive (typed) and 30 receptive (its meaning). Which one is decided by a stable hash of the word and the day, so a sitting does not flip under the learner.
