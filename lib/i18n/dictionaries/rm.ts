@@ -2954,6 +2954,17 @@ export const rm: Dictionary = {
       flagged: "Quest messadi cuntegna datas da contact. Resta en l’app fin che ti has fidanza en la persuna, e na trametta mai daners.",
       // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
       nicer: "Heidi ha fatg quai in pau pli gentil 😇",
+      // The gate at send time (`exchange/tone.ts`): the line being read, and the sheet with the kind versions to pick from.
+      tone: {
+        checking: "Heidi controllescha tes messadi …",
+        title: "Ditg pli gentil",
+        lead: "Quai po far mal. Heidi ha scrit duas versiuns pli gentilas. Tramett ina, u mida tes messadi.",
+        yours: "Ti has scrit",
+        playful: "Cun umor",
+        calm: "Gentil",
+        sendThis: "Trametter quella",
+        change: "Midar il messadi",
+      },
       empty: "Anc nagins messadis. Di allegra.",
       report: "Annunziar u bloccar {name}",
       reportLead: "Tia annunzia va al team, cun ils ultims messadis da {name}. {name} svanescha immediat da tias glistas.",
@@ -2981,6 +2992,9 @@ export const rm: Dictionary = {
         empty: "Scriva l’emprim insatge.",
         tooLong: "Quai è memia lung per in messadi.",
         network: "Nagina colliaziun. Emprova anc ina giada.",
+        heldUnchecked: "Heidi n’ha betg pudì controllar quai. Emprova bainprest anc ina giada.",
+        heldCap: "Heidi ha fatg oz avunda messadis pli gentils. Scriva quai pli gentil u emprova damaun anc ina giada.",
+        busy: "Tes messadi vegn anc tramess. In mument …",
       },
     },
     assist: {

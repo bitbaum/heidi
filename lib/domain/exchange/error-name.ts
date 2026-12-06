@@ -30,3 +30,12 @@ export function nameOnly(error: unknown): Error {
 export function logFailure(scope: string, where: string, error: unknown): void {
   console.error(`[${scope}/${where}] failed`, errorName(error));
 }
+
+/**
+ * A coded event on these paths, for counting (`tone_check_retry`,
+ * `tone_check_failed`): where, and the code. The code is one of a closed
+ * list its caller's type names, never text from a message or an error.
+ */
+export function logCode(scope: string, where: string, code: string): void {
+  console.warn(`[${scope}/${where}] ${code}`);
+}
