@@ -595,6 +595,13 @@ export const gsw: Dictionary = {
     signedInAs: "Aagmäldet als",
     nameAsk: "Wie söll Heidi dich nänne? (fräiwillig)",
     nameSave: "Speichere",
+    plan: {
+      caption: "Din Plan",
+      ownKey: "Gratis · eigete Schlüssel",
+      org: "Organisation",
+      until: "bis {date}",
+      upgrade: "Upgrade",
+    },
     manage: "Verwalte",
     manageHint: "Zahle, Aafrage und wer mitverwaltet",
     notSignedInBody:

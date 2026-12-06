@@ -1012,6 +1012,14 @@ export const en: Dictionary = {
     signedInAs: "Signed in as",
     nameAsk: "What should Heidi call you? (optional)",
     nameSave: "Save",
+    /** The plan badge in the account menu and on the account page (`lib/pay/plan-badge.ts`). */
+    plan: {
+      caption: "Your plan",
+      ownKey: "Free · own key",
+      org: "Organisation",
+      until: "until {date}",
+      upgrade: "Upgrade",
+    },
     manage: "Manage",
     manageHint: "Numbers, requests and who helps run it",
     notSignedInBody:

@@ -1021,6 +1021,13 @@ export const ru: Dictionary = {
     signedInAs: "Вход выполнен как",
     nameAsk: "Как Heidi называть тебя? (по желанию)",
     nameSave: "Сохранить",
+    plan: {
+      caption: "Твой тариф",
+      ownKey: "Бесплатно · свой ключ",
+      org: "Организация",
+      until: "до {date}",
+      upgrade: "Улучшить",
+    },
     manage: "Управление",
     manageHint: "Цифры, запросы и кто помогает управлять",
     notSignedInBody:
