@@ -127,7 +127,7 @@ test("a scope offers a test only when it can fill half a run", () => {
   // The 144 call is one of them: most of what the dispatcher says reads like German.
   // («medication-round», «evening-unrest» and «at-the-door» joined it on 2026-12-06: a word
   // question whose only wrong options were unrelated words is no longer asked, `semanticFields`.)
-  assert.deepEqual(untestable, ["buenzli", "school-parents", "emergency-call", "medication-round", "evening-unrest", "coffee-break"]);
+  assert.deepEqual(untestable, ["buenzli", "school-parents", "emergency-call", "evening-unrest", "coffee-break"]);
 });
 
 test("my situations: a sitting draws only from the chosen scenes, plus the words said in them", async () => {
