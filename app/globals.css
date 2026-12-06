@@ -1263,3 +1263,24 @@ body:has([data-focus="open"]) #loki-feedback-host {
     display: none !important;
   }
 }
+
+/**
+ * The language exchange's messenger (`exchange/messenger.tsx`).
+ *
+ * A line that is still being read by the tone gate is not drawn: what its
+ * writer finally sees is the STORED line the server returned (their own, or
+ * the kind version they picked), never the typed one. The box above says
+ * that Heidi is reading it.
+ */
+[data-exchange-messenger] .ck-msgr-msg.ck-msgr-sending {
+  display: none;
+}
+/* The kit's caption above a bubble says "Heidi made it a little nicer" here; its forward arrow would say otherwise. */
+[data-exchange-messenger] .ck-msgr-forwarded svg {
+  display: none;
+}
+/* The site header stays above the messenger; the messenger fills what is left of the screen and scrolls inside itself. */
+[data-exchange-messenger] > .ck-msgr {
+  flex: 1;
+  min-height: 0;
+}

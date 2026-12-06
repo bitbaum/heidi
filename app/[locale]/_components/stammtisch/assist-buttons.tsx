@@ -32,6 +32,7 @@ export function AssistButtons({
   canReply,
   plansHref,
   onBusy,
+  notice = true,
 }: {
   t: Words;
   /** The variety's existing name in the reader's language (`dialectName`). */
@@ -49,6 +50,8 @@ export function AssistButtons({
   plansHref: string;
   /** Told while Heidi is writing, so the box beside it can hold Send for that moment. */
   onBusy?: (busy: boolean) => void;
+  /** Say under the buttons what a tap sends. False where the screen says it elsewhere (the messenger's "about" sheet). */
+  notice?: boolean;
 }) {
   const [busy, setBusy] = useState<"fix" | "reply" | null>(null);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
@@ -94,7 +97,7 @@ export function AssistButtons({
         )}
       </div>
       <WritingMeter t={t} meter={meter} plansHref={plansHref} />
-      <p className="mb-0 max-w-measure text-xs leading-relaxed text-fg-muted">{t.notice}</p>
+      {notice && <p className="mb-0 max-w-measure text-xs leading-relaxed text-fg-muted">{t.notice}</p>}
       {note && <p role={note.bad ? "alert" : "status"} className={`mb-0 text-sm ${note.bad ? "font-medium text-danger" : "text-fg-secondary"}`}>{note.text}</p>}
     </div>
   );

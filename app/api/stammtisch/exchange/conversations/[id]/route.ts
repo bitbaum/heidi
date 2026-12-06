@@ -28,10 +28,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!isConversationId(id)) return refuse("gone", 404);
   const me = await who(request, exchangeRead, "exchange-read");
   if (me instanceof Response) return me;
-  const after = Number(new URL(request.url).searchParams.get("after") ?? 0);
+  const query = new URL(request.url).searchParams;
+  const after = Number(query.get("after") ?? 0);
+  // `page`: the newest page, or with `before` the page below that line (the messenger's "Earlier messages").
+  const before = Number(query.get("before"));
+  const page = query.has("page") || query.has("before") ? { before: Number.isInteger(before) && before > 0 ? before : null } : undefined;
   try {
     const [{ run }, { read }] = await Promise.all([import("../../../../../../lib/db/run.ts"), import("../../../../../../lib/domain/exchange/service.ts")]);
-    const view = await read(run, me.actorId, id, Number.isFinite(after) ? after : 0, Date.now());
+    const view = await read(run, me.actorId, id, Number.isFinite(after) ? after : 0, Date.now(), page);
     return view ? Response.json(view, { headers: PRIVATE }) : refuse("gone", 404);
   } catch (error) {
     return failed("read", error);
@@ -45,7 +49,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!isConversationId(id)) return refuse("gone", 404);
   const me = await who(request, stammtischSay, "stammtisch-say");
   if (me instanceof Response) return me;
-  const { text, pick, edited } = await body(request);
+  const { text, pick, edited, clientId, replyTo } = await body(request);
   const { enter } = await import("../../../../../../lib/domain/exchange/inflight.ts");
   // A second tap while the first is still being read is refused, not queued: nothing overtakes the gate.
   const leave = enter(`${me.actorId}:${id}`);
@@ -57,7 +61,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       import("../../../../../../lib/domain/exchange/wired.ts"),
     ]);
     // The one model call a private message meets without a tap: the tone gate (`exchange/tone.ts`).
-    const result = await send(run, me.actorId, id, text, Date.now(), { rewrite: toneRewriter(request.signal), pick, edited: edited === true });
+    const result = await send(run, me.actorId, id, text, Date.now(), { rewrite: toneRewriter(request.signal), pick, edited: edited === true, clientId, replyTo });
     if (result.ok) return Response.json({ status: "sent", ...result }, { headers: PRIVATE });
     if (result.error === "nicer") return Response.json({ status: "nicer", original: result.original, options: result.options }, { headers: PRIVATE });
     if (result.error === "held") return refuse("held", result.code === "cap" ? 409 : 503, { code: result.code });
@@ -67,5 +71,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return failed("send", error);
   } finally {
     leave();
+  }
+}
+
+/**
+ * What one reader does with the conversation: read up to a line, pin, mute,
+ * take a line off their own screen, clear it (`service.ts`, `mark`). Their own
+ * marks only; nothing here reaches the other person or a report.
+ */
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const off = await exchangeGate();
+  if (off) return off;
+  const { id } = await params;
+  if (!isConversationId(id)) return refuse("gone", 404);
+  const me = await who(request, exchangeRead, "exchange-read");
+  if (me instanceof Response) return me;
+  const { read, readAt, pinned, muted, hide, clear } = await body(request);
+  try {
+    const [{ run }, { mark }] = await Promise.all([import("../../../../../../lib/db/run.ts"), import("../../../../../../lib/domain/exchange/service.ts")]);
+    const done = await mark(run, me.actorId, id, { read, readAt, pinned, muted, hide, clear }, Date.now());
+    return done ? Response.json({ ok: true }, { headers: PRIVATE }) : refuse("gone", 404);
+  } catch (error) {
+    return failed("mark", error);
   }
 }

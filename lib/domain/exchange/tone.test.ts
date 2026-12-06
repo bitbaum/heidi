@@ -558,15 +558,24 @@ describe("the send-time tone gate", () => {
     });
 
     test("the screen holds Send while a line is read or Heidi writes, and has no button that sends the original", () => {
-      const screen = readFileSync(new URL("../../../app/[locale]/_components/stammtisch/exchange/conversation.tsx", import.meta.url), "utf8");
-      assert.match(screen, /disabled=\{busy \|\| assisting\}/);
-      assert.match(screen, /if \(busy \|\| !body\.text\.trim\(\)\) return;/);
+      const root = new URL("../../../", import.meta.url);
+      const screen = readFileSync(new URL("app/[locale]/_components/stammtisch/exchange/messenger.tsx", root), "utf8");
+      // The box is closed (nothing typed, nothing sent) while a line is read or Heidi writes one.
+      assert.match(screen, /const closed = checking \|\| assisting;/);
+      assert.match(screen, /<div inert=\{closed\}/);
+      assert.match(screen, /checking: setChecking/);
       assert.match(screen, /onBusy=\{setAssisting\}/);
-      // The sheet's buttons send an option with its ticket, or close: the original is shown, never sent from there.
-      const sheet = screen.slice(screen.indexOf("{choice && ("));
-      assert.equal(sheet.match(/deliver\(/g)?.length, 1);
-      assert.match(sheet, /deliver\(\{ text: option\.text, pick: option\.ticket \}\)/);
-      assert.doesNotMatch(sheet, /deliver\(\{ text: choice\.original/);
+      // The sheet's buttons answer with an option, or with nothing: the original is shown, never sent from there.
+      const sheet = screen.slice(screen.indexOf("{choice && ("), screen.indexOf("{reporting && ("));
+      assert.deepEqual([...sheet.matchAll(/answer\(([a-z]+)\)/g)].map((m) => m[1]).sort(), ["null", "null", "option"]);
+      assert.match(sheet, /data-exchange-tone-original>\{choice\.original\}/);
+      // And the typed line is not drawn while it is read: what appears is the stored line the server returned.
+      const css = readFileSync(new URL("app/globals.css", root), "utf8");
+      assert.match(css, /\[data-exchange-messenger\] \.ck-msgr-msg\.ck-msgr-sending \{\s*display: none;/);
+      // The shim sends the typed line once; after `nicer` only a picked version with its ticket goes out.
+      const shim = readFileSync(new URL("lib/exchange/messenger-transport.ts", root), "utf8");
+      assert.match(shim, /body = \{ text: picked\.text, pick: picked\.ticket, clientId: draft\.clientId/);
+      assert.doesNotMatch(shim, /text: got\.original/);
     });
   });
 

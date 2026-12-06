@@ -112,7 +112,7 @@ describe("help writing (the AI buttons)", () => {
       const buttons = readFileSync(new URL("app/[locale]/_components/stammtisch/assist-buttons.tsx", root), "utf8");
       assert.match(buttons, /\{spent \? \(\s*<SeePlan /);
       // The message box beside the buttons is not told about the meter: sending is never blocked by it.
-      for (const screen of ["exchange/conversation.tsx", "table.tsx"]) {
+      for (const screen of ["exchange/messenger.tsx", "table.tsx"]) {
         const code = readFileSync(new URL(`app/[locale]/_components/stammtisch/${screen}`, root), "utf8");
         assert.match(code, /plansHref=\{href\(locale, "plans"\)\}/, screen);
         assert.doesNotMatch(code, /useWritingMeter|writingNudge|meter\.left/, screen);
@@ -355,7 +355,7 @@ describe("help writing (the AI buttons)", () => {
     const buttons = readFileSync(new URL("app/[locale]/_components/stammtisch/assist-buttons.tsx", root), "utf8");
     assert.match(buttons, /tap\("fix"\)/);
     assert.match(buttons, /tap\("reply"\)/);
-    for (const file of ["app/[locale]/_components/stammtisch/exchange/conversation.tsx", "app/[locale]/_components/stammtisch/table.tsx"]) {
+    for (const file of ["app/[locale]/_components/stammtisch/exchange/messenger.tsx", "app/[locale]/_components/stammtisch/table.tsx"]) {
       assert.match(readFileSync(new URL(file, root), "utf8"), /<AssistButtons /, file);
     }
   });

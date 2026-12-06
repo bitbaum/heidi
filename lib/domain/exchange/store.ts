@@ -43,15 +43,16 @@ const held = (id: string) => `(SELECT count(DISTINCT r.reporter_id) FROM stammti
 const GOOD = (id: string, now: string) => `NOT ${banned(id)} AND NOT ${suspendedNow(id, now)} AND NOT ${held(id)}`;
 
 /** Accounts `x` and `y` (SQL expressions) are cut off from each other: a block or a report, either way round. */
-const CUT = (x: string, y: string) => `(
-  EXISTS (SELECT 1 FROM stammtisch_blocks b WHERE (b.actor_id = ${x} AND b.blocked_id = ${y}) OR (b.actor_id = ${y} AND b.blocked_id = ${x}))
-  OR EXISTS (SELECT 1 FROM exchange_hides h WHERE (h.actor_id = ${x} AND h.hidden_id = ${y}) OR (h.actor_id = ${y} AND h.hidden_id = ${x})))`;
-
 /**
- * Whether profile row `p` may be reached by `$1` (the asker): `$2` is the
- * latest date of birth that is 18 today, `$3` now. Exported for the tutors'
- * list, which is the same rule over a join.
+ * Whether `other` is off `reader`'s screen: a block, either way round, or a
+ * report BY THE READER (`exchange_hides`). A report alone works one way: the
+ * person who reported sees nothing more of the other; the reported person is
+ * not blocked by it. Blocking is the reporter's own, separate choice.
  */
+const CUT = (reader: string, other: string) => `(
+  EXISTS (SELECT 1 FROM stammtisch_blocks b WHERE (b.actor_id = ${reader} AND b.blocked_id = ${other}) OR (b.actor_id = ${other} AND b.blocked_id = ${reader}))
+  OR EXISTS (SELECT 1 FROM exchange_hides h WHERE h.actor_id = ${reader} AND h.hidden_id = ${other}))`;
+
 export const REACHABLE = `
   p.visible AND p.actor_id <> $1 AND p.born <= $2::date
   AND ${GOOD("p.actor_id", "$3")}
@@ -184,8 +185,8 @@ export async function standing(run: Run, actorId: string, now: number): Promise<
 export const inGoodStanding = (s: Standing | null): s is Standing => s !== null && s.adult && !s.banned && !s.suspended && !s.held;
 
 /** Whether the two are cut off from each other: a block or a report, either way round. */
-export async function cut(run: Run, x: string, y: string): Promise<boolean> {
-  const [row] = await run(`SELECT ${CUT("$1", "$2")} AS cut`, [x, y]);
+export async function cut(run: Run, reader: string, other: string): Promise<boolean> {
+  const [row] = await run(`SELECT ${CUT("$1", "$2")} AS cut`, [reader, other]);
   return row?.cut === true;
 }
 
@@ -317,25 +318,58 @@ export async function linesBy(run: Run, id: string, authorId: string, upTo: numb
   return Number(row?.c ?? 0);
 }
 
-export type ConversationListItem = { id: string; other: { publicId: string; handle: string; avatar: Avatar }; lastAt: number; lastSeq: number };
+export type ConversationListItem = {
+  id: string;
+  other: { publicId: string; handle: string; avatar: Avatar };
+  lastAt: number;
+  lastSeq: number;
+  createdAt: number;
+  /** The newest line this reader can still see; null when there is none. */
+  last: { seq: number; mine: boolean; body: string; at: number } | null;
+  /** The other person's lines after this reader's read mark. */
+  unread: number;
+  pinned: boolean;
+  muted: boolean;
+  /** How far the other person has read. */
+  otherRead: number;
+  /** When the line each has read up to was written: what a messenger draws "read" from. Null before a first read. */
+  readAt: number | null;
+  otherReadAt: number | null;
+};
 
 /**
  * The person's conversations, newest first. The same rules as a message:
  * nothing for a reader who is not an adult in good standing, and never a
  * conversation with somebody who is not one, whose profile is gone, or who is
- * cut off from the reader (a block or a report, either way round).
+ * cut off from the reader (a block or a report, either way round). A
+ * conversation the reader cleared stays off the list until a newer line
+ * arrives; a line they took off their screen is not the preview.
  */
 export async function conversationsFor(run: Run, actorId: string, now: number, limit = 50): Promise<ConversationListItem[]> {
   const rows = await run(
-    `SELECT c.id, c.last_at, c.last_seq, p.public_id, p.handle, p.avatar
+    `SELECT c.id, c.last_at, c.last_seq, c.created_at, p.public_id, p.handle, p.avatar,
+            COALESCE(r.pinned, false) AS pinned, COALESCE(r.muted, false) AS muted, COALESCE(o.read_seq, 0) AS other_read,
+            (SELECT x.created_at FROM exchange_messages x WHERE x.conversation_id = c.id AND x.seq = r.read_seq) AS read_at,
+            (SELECT x.created_at FROM exchange_messages x WHERE x.conversation_id = c.id AND x.seq = o.read_seq) AS other_read_at,
+            l.seq AS l_seq, l.author_id AS l_author, l.body AS l_body, l.created_at AS l_at,
+            (SELECT count(*) FROM exchange_messages u WHERE u.conversation_id = c.id AND u.author_id <> $1
+               AND u.seq > GREATEST(COALESCE(r.read_seq, 0), COALESCE(r.cleared_seq, 0))) AS unread
      FROM exchange_conversations c
      JOIN exchange_profiles p ON p.actor_id = CASE WHEN c.a = $1 THEN c.b ELSE c.a END
      JOIN exchange_profiles me ON me.actor_id = $1
+     LEFT JOIN exchange_reads r ON r.conversation_id = c.id AND r.actor_id = $1
+     LEFT JOIN exchange_reads o ON o.conversation_id = c.id AND o.actor_id = p.actor_id
+     LEFT JOIN LATERAL (
+       SELECT m.seq, m.author_id, m.body, m.created_at FROM exchange_messages m
+       WHERE m.conversation_id = c.id AND m.seq > COALESCE(r.cleared_seq, 0)
+         AND NOT (COALESCE(r.hidden, '[]'::jsonb) @> to_jsonb(m.seq))
+       ORDER BY m.seq DESC LIMIT 1) l ON true
      WHERE (c.a = $1 OR c.b = $1)
+       AND (COALESCE(r.cleared_seq, 0) = 0 OR c.last_seq > r.cleared_seq)
        AND me.born <= $2::date AND ${GOOD("me.actor_id", "$3")}
        AND p.born <= $2::date AND ${GOOD("p.actor_id", "$3")}
        AND NOT ${CUT("$1", "p.actor_id")}
-     ORDER BY c.last_at DESC LIMIT $4`,
+     ORDER BY COALESCE(r.pinned, false) DESC, c.last_at DESC LIMIT $4`,
     [actorId, latestAdultBorn(now), iso(now), limit],
   );
   return rows.map((row) => ({
@@ -343,12 +377,20 @@ export async function conversationsFor(run: Run, actorId: string, now: number, l
     other: { publicId: String(row.public_id), handle: String(row.handle), avatar: avatarOf(row.avatar) },
     lastAt: ms(row.last_at),
     lastSeq: Number(row.last_seq),
+    createdAt: ms(row.created_at),
+    last: row.l_seq == null ? null : { seq: Number(row.l_seq), mine: String(row.l_author) === actorId, body: String(row.l_body), at: ms(row.l_at) },
+    unread: Number(row.unread ?? 0),
+    pinned: row.pinned === true,
+    muted: row.muted === true,
+    otherRead: Number(row.other_read ?? 0),
+    readAt: row.read_at == null ? null : ms(row.read_at),
+    otherReadAt: row.other_read_at == null ? null : ms(row.other_read_at),
   }));
 }
 
 // ------------------------------------------------------------------ messages
 
-export type Message = { seq: number; authorId: string; body: string; flags: string; createdAt: number };
+export type Message = { seq: number; authorId: string; body: string; flags: string; createdAt: number; clientId: string | null };
 
 const messageOfRow = (row: Record<string, unknown>): Message => ({
   seq: Number(row.seq),
@@ -356,21 +398,120 @@ const messageOfRow = (row: Record<string, unknown>): Message => ({
   body: String(row.body),
   flags: String(row.flags ?? ""),
   createdAt: ms(row.created_at),
+  clientId: row.client_id == null ? null : String(row.client_id),
 });
 
-/** Add a message; the conversation's row numbers it in the same statement. */
-export async function append(run: Run, id: string, authorId: string, body: string, flags: string, now: number): Promise<number | null> {
-  const [row] = await run(
-    `WITH c AS (UPDATE exchange_conversations SET last_seq = last_seq + 1, last_at = $5 WHERE id = $1 RETURNING last_seq),
-     m AS (INSERT INTO exchange_messages (conversation_id, seq, author_id, body, flags, created_at) SELECT $1, c.last_seq, $2, $3, $4, $5 FROM c)
-     SELECT last_seq FROM c`,
-    [id, authorId, body, flags, iso(now)],
-  );
-  return row ? Number(row.last_seq) : null;
+/**
+ * Add a message; the conversation's row numbers it in the same statement.
+ * With a `clientId` a second send of the same message stores nothing: the
+ * unique index refuses it, the whole statement is undone (the number too),
+ * and the answer is null. The caller looks the first one up (`byClientId`).
+ */
+export async function append(run: Run, id: string, authorId: string, body: string, flags: string, now: number, clientId: string | null = null): Promise<number | null> {
+  try {
+    const [row] = await run(
+      `WITH c AS (UPDATE exchange_conversations SET last_seq = last_seq + 1, last_at = $5 WHERE id = $1 RETURNING last_seq),
+       m AS (INSERT INTO exchange_messages (conversation_id, seq, author_id, body, flags, created_at, client_id) SELECT $1, c.last_seq, $2, $3, $4, $5, $6 FROM c)
+       SELECT last_seq FROM c`,
+      [id, authorId, body, flags, iso(now), clientId],
+    );
+    return row ? Number(row.last_seq) : null;
+  } catch (error) {
+    if (clientId !== null && (await byClientId(run, id, clientId))) return null;
+    throw error;
+  }
+}
+
+/** The message a browser already sent under this client id, if it did. */
+export async function byClientId(run: Run, id: string, clientId: string): Promise<Message | null> {
+  const [row] = await run(`SELECT * FROM exchange_messages WHERE conversation_id = $1 AND client_id = $2`, [id, clientId]);
+  return row ? messageOfRow(row) : null;
+}
+
+export async function messageAt(run: Run, id: string, seq: number): Promise<Message | null> {
+  const [row] = await run(`SELECT * FROM exchange_messages WHERE conversation_id = $1 AND seq = $2`, [id, seq]);
+  return row ? messageOfRow(row) : null;
 }
 
 export async function messagesAfter(run: Run, id: string, after: number, limit = 200): Promise<Message[]> {
   return (await run(`SELECT * FROM exchange_messages WHERE conversation_id = $1 AND seq > $2 ORDER BY seq LIMIT $3`, [id, after, limit])).map(messageOfRow);
+}
+
+/** One page of a conversation, oldest first: the newest `limit` lines numbered below `before` and above `floor`. */
+export async function messagesBefore(run: Run, id: string, before: number, floor: number, limit: number): Promise<Message[]> {
+  return (await run(`SELECT * FROM exchange_messages WHERE conversation_id = $1 AND seq < $2 AND seq > $3 ORDER BY seq DESC LIMIT $4`, [id, before, floor, limit])).map(messageOfRow).reverse();
+}
+
+/** Chosen lines by number (what a reply quotes). */
+export async function messagesAt(run: Run, id: string, seqs: number[]): Promise<Message[]> {
+  if (seqs.length === 0) return [];
+  return (await run(`SELECT * FROM exchange_messages WHERE conversation_id = $1 AND seq = ANY($2::int[])`, [id, seqs])).map(messageOfRow);
+}
+
+/** The newest line written at or before `at`: what "read up to now" means in numbers. */
+export async function seqAt(run: Run, id: string, at: number): Promise<number> {
+  const [row] = await run(`SELECT COALESCE(max(seq), 0) AS s FROM exchange_messages WHERE conversation_id = $1 AND created_at <= $2`, [id, iso(at)]);
+  return Number(row?.s ?? 0);
+}
+
+// ------------------------------------------------------------------ one reader's marks
+
+export type ReadState = { readSeq: number; pinned: boolean; muted: boolean; hidden: number[]; clearedSeq: number };
+export const NO_MARKS: ReadState = { readSeq: 0, pinned: false, muted: false, hidden: [], clearedSeq: 0 };
+/** No more lines than this are kept off one reader's screen in one conversation; the oldest fall off the list. */
+export const HIDDEN_MAX = 500;
+
+const stateOfRow = (row: Record<string, unknown>): ReadState => {
+  const raw = typeof row.hidden === "string" ? (JSON.parse(row.hidden) as unknown) : row.hidden;
+  return {
+    readSeq: Number(row.read_seq ?? 0),
+    pinned: row.pinned === true,
+    muted: row.muted === true,
+    hidden: Array.isArray(raw) ? raw.map(Number).filter(Number.isInteger) : [],
+    clearedSeq: Number(row.cleared_seq ?? 0),
+  };
+};
+
+export async function readState(run: Run, id: string, actorId: string): Promise<ReadState> {
+  const [row] = await run(`SELECT * FROM exchange_reads WHERE conversation_id = $1 AND actor_id = $2`, [id, actorId]);
+  return row ? stateOfRow(row) : NO_MARKS;
+}
+
+const SEAT = `INSERT INTO exchange_reads (conversation_id, actor_id, updated_at) VALUES ($1, $2, $3) ON CONFLICT (conversation_id, actor_id) DO NOTHING`;
+
+/** Read up to `seq`; a mark never moves back. */
+export async function markRead(run: Run, id: string, actorId: string, seq: number, now: number): Promise<void> {
+  await run(SEAT, [id, actorId, iso(now)]);
+  await run(`UPDATE exchange_reads SET read_seq = GREATEST(read_seq, $3), updated_at = $4 WHERE conversation_id = $1 AND actor_id = $2`, [id, actorId, seq, iso(now)]);
+}
+
+export async function setPinned(run: Run, id: string, actorId: string, pinned: boolean, now: number): Promise<void> {
+  await run(SEAT, [id, actorId, iso(now)]);
+  await run(`UPDATE exchange_reads SET pinned = $3, updated_at = $4 WHERE conversation_id = $1 AND actor_id = $2`, [id, actorId, pinned, iso(now)]);
+}
+
+export async function setMuted(run: Run, id: string, actorId: string, muted: boolean, now: number): Promise<void> {
+  await run(SEAT, [id, actorId, iso(now)]);
+  await run(`UPDATE exchange_reads SET muted = $3, updated_at = $4 WHERE conversation_id = $1 AND actor_id = $2`, [id, actorId, muted, iso(now)]);
+}
+
+/** Take one line off this reader's screen. The line itself stays, for the other person and for a report. */
+export async function hideLine(run: Run, id: string, actorId: string, seq: number, now: number): Promise<void> {
+  const state = await readState(run, id, actorId);
+  if (state.hidden.includes(seq)) return;
+  const hidden = [...state.hidden, seq].slice(-HIDDEN_MAX);
+  await run(SEAT, [id, actorId, iso(now)]);
+  await run(`UPDATE exchange_reads SET hidden = $3::jsonb, updated_at = $4 WHERE conversation_id = $1 AND actor_id = $2`, [id, actorId, JSON.stringify(hidden), iso(now)]);
+}
+
+/** Clear the conversation for this reader: everything so far is off their screen, and it leaves their list until a newer line arrives. */
+export async function clearFor(run: Run, id: string, actorId: string, now: number): Promise<void> {
+  await run(SEAT, [id, actorId, iso(now)]);
+  await run(
+    `UPDATE exchange_reads r SET cleared_seq = c.last_seq, read_seq = GREATEST(r.read_seq, c.last_seq), hidden = '[]'::jsonb, pinned = false, updated_at = $3
+     FROM exchange_conversations c WHERE c.id = r.conversation_id AND r.conversation_id = $1 AND r.actor_id = $2`,
+    [id, actorId, iso(now)],
+  );
 }
 
 /** The newest messages, oldest first; only one author's when `authorId` is given (what a report keeps). */

@@ -49,12 +49,12 @@ test("every exchange route, and the writing route, asks the switch before anythi
 test("reading the exchange is limited, far above what an open conversation asks", async () => {
   const { exchangeRead } = await import("../limits.ts");
   const root = new URL("../../../", import.meta.url);
-  const conversation = readFileSync(new URL("app/[locale]/_components/stammtisch/exchange/conversation.tsx", root), "utf8");
-  const pollMs = Number(/const POLL_MS = ([\d_]+);/.exec(conversation)![1]!.replaceAll("_", ""));
-  const perWindow = exchangeRead.rule.windowMs / pollMs;
+  // What one open tab asks: the open conversation and the list, each on its own beat (`exchange/messenger-transport.ts`).
+  const { OPEN_EVERY_MS, LIST_EVERY_MS } = await import("../../exchange/messenger-transport.ts");
+  const perWindow = exchangeRead.rule.windowMs / OPEN_EVERY_MS + exchangeRead.rule.windowMs / LIST_EVERY_MS;
   assert.ok(exchangeRead.rule.limit >= perWindow * 10, `ten tabs polling at once stay under it (${exchangeRead.rule.limit} vs ${perWindow} a tab)`);
   assert.ok(exchangeRead.rule.limit <= 600);
-  for (const file of ["app/api/stammtisch/exchange/route.ts", "app/api/stammtisch/exchange/conversations/[id]/route.ts", "app/api/stammtisch/exchange/tutors/route.ts"]) {
+  for (const file of ["app/api/stammtisch/exchange/route.ts", "app/api/stammtisch/exchange/conversations/route.ts", "app/api/stammtisch/exchange/conversations/[id]/route.ts", "app/api/stammtisch/exchange/tutors/route.ts"]) {
     const source = readFileSync(new URL(file, root), "utf8");
     assert.match(source, /who\(request, exchangeRead, "exchange-read"\)/, file);
     assert.doesNotMatch(source, /who\(request, null/, file);

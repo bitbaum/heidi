@@ -126,11 +126,15 @@ describe("the legal text as it is published", () => {
     const terms = read("app/[locale]/stammtisch/terms/page.tsx");
     assert.match(terms, /<LegalText doc=\{learner\}/);
     assert.match(terms, /<LegalText doc=\{tutor\}/);
-    const exchange = read("app/[locale]/stammtisch/exchange/page.tsx");
+    // The exchange's legal lines are one component, under the opt-in form and in the messenger's profile sheet.
+    for (const page of ["app/[locale]/stammtisch/exchange/page.tsx", "app/[locale]/stammtisch/exchange/[id]/page.tsx"]) assert.match(read(page), /<ExchangeLegal locale=\{locale\}/, page);
+    assert.match(read("app/[locale]/_components/stammtisch/exchange/exchange.tsx"), /\{body\}\s*\{legal\}/);
+    assert.match(read("app/[locale]/_components/stammtisch/exchange/messenger.tsx"), /\{legal\}/);
+    const exchange = read("app/[locale]/_components/stammtisch/exchange/legal.tsx");
     assert.match(exchange, /href\(locale, TERMS_SEGMENT\)\}#\$\{TERMS_IDS\.learner\}/);
     assert.match(exchange, /href\(locale, "privacy"\)\}#\$\{PRIVACY_SECTION_ID\}/);
     assert.match(exchange, /partAt\(PRIVACY_ADDITIONS\[lang\], SENSITIVE_PART\)/);
-    for (const file of ["app/[locale]/_components/shared/legal-doc.tsx", "app/[locale]/stammtisch/exchange/page.tsx", "app/[locale]/stammtisch/tutors/page.tsx"]) {
+    for (const file of ["app/[locale]/_components/shared/legal-doc.tsx", "app/[locale]/_components/stammtisch/exchange/legal.tsx", "app/[locale]/stammtisch/tutors/page.tsx"]) {
       assert.match(read(file), /\bsaid\(/, `${file} prints a paragraph without putting the address back`);
     }
     const tutors = read("app/[locale]/stammtisch/tutors/page.tsx");
@@ -163,7 +167,13 @@ describe("A1: the writing buttons run only when they are tapped", () => {
 
   test("one component calls the writing route, from a click and from nothing else: no effect, no timer, no call on typing", () => {
     const callers = sources("app").filter((file) => !file.startsWith("app/api/") && read(file).includes(WRITING_ROUTE));
-    assert.deepEqual(callers, ["app/[locale]/_components/stammtisch/assist-buttons.tsx"]);
+    // Two files name the route. The buttons ask Heidi to write (a POST, on a tap). The meter beside them only reads
+    // how many taps are left today (a GET that reaches no model, below): it sends no draft and no message.
+    assert.deepEqual(callers, ["app/[locale]/_components/stammtisch/assist-buttons.tsx", "app/[locale]/_components/stammtisch/writing-meter.tsx"]);
+    const meter = read(callers[1]!);
+    assert.equal(meter.split(WRITING_ROUTE).length - 1, 1);
+    assert.match(meter, /fetch\("\/api\/stammtisch\/assist", \{ cache: "no-store" \}\)/);
+    assert.doesNotMatch(meter, /method:|body:|\bsend\(|draft/);
     const buttons = read(callers[0]!);
     assert.doesNotMatch(buttons, /useEffect|useLayoutEffect|useMemo|setTimeout|setInterval|requestAnimationFrame|IntersectionObserver|onChange|onFocus|onBlur|onKey|onInput|onMouse|onPointer/);
     // The request is made in `tap`, and `tap` is called by the two buttons' clicks only.
@@ -176,16 +186,21 @@ describe("A1: the writing buttons run only when they are tapped", () => {
   });
 
   test("the screens that show the buttons hand them the draft and call no model themselves", () => {
-    for (const file of ["app/[locale]/_components/stammtisch/exchange/conversation.tsx", "app/[locale]/_components/stammtisch/table.tsx"]) {
+    for (const file of ["app/[locale]/_components/stammtisch/exchange/messenger.tsx", "app/[locale]/_components/stammtisch/table.tsx"]) {
       const screen = read(file);
       assert.match(screen, /<AssistButtons /, file);
       assert.doesNotMatch(screen, /\/api\/stammtisch\/assist|\/api\/chat|\/api\/check/, file);
     }
   });
 
-  test("the writing route answers a POST only: opening or reading a page cannot reach it", () => {
+  test("Heidi writes on a POST only: the route's GET reads today's count and reaches no model, so opening or reading a page cannot start one", () => {
     const route = read("app/api/stammtisch/assist/route.ts");
-    assert.deepEqual([...route.matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\b/g)].map((m) => m[1]), ["POST"]);
+    assert.deepEqual([...route.matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\b/g)].map((m) => m[1]), ["GET", "POST"]);
+    const get = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
+    // The count, and nothing that writes: no draft is read, no model is asked, no unit is taken.
+    assert.match(get, /writingMeter\(run, me\.actorId/);
+    assert.doesNotMatch(get, /\bassist\(|assistDeps|wired\.ts|body\(request\)|complete|\btake\(/);
+    assert.match(route.slice(route.indexOf("export async function POST")), /\bassist\(/);
   });
 });
 
@@ -204,7 +219,10 @@ describe("A2: a kinder wording leaves a code, never a line", () => {
       return [...body.matchAll(/^ {4}\w+: \w+\("(\w+)"/gm)].map((m) => m[1]);
     };
     assert.deepEqual(columns("exchange_moderation_log"), ["id", "at", "action", "actor_id", "target_id", "detail"]);
-    assert.deepEqual(columns("exchange_messages"), ["conversation_id", "seq", "author_id", "body", "flags", "created_at"]);
+    // `client_id` is the id the sender's browser gave the message (letters, digits, at most 64: `isClientId`), so a
+    // retry stores nothing twice. It holds no words: a message still has one body.
+    assert.deepEqual(columns("exchange_messages"), ["conversation_id", "seq", "author_id", "body", "flags", "created_at", "client_id"]);
+    assert.match(read("lib/domain/exchange/service.ts"), /isClientId = \(value: unknown\): value is string => typeof value === "string" && \/\^\[A-Za-z0-9_-\]\{8,64\}\$\/\.test\(value\)/);
   });
 
   test("the send path logs the code and stores the line that is sent, not the one that was written", () => {
