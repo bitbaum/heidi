@@ -6,6 +6,7 @@ import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
 import { dbConfigured } from "@/lib/db";
 import { currentName } from "@/lib/domain/play/who";
+import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { isTableId } from "@/lib/domain/stammtisch/table";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { situationKit } from "../../_components/situations/situation-kit";
@@ -38,7 +39,7 @@ export default async function TablePage({ params }: { params: Promise<{ locale: 
       <PageHeader eyebrow={dict.play.title} title={dict.stammtisch.title} />
       <div className="pb-12">
         {signedIn ? (
-          <Table id={id} t={dict.stammtisch} chatT={dict.chat} modelT={dict.model} locale={locale} titles={situationKit(locale).titles} dialect={dialectName(dict)} />
+          <Table id={id} t={dict.stammtisch} chatT={dict.chat} modelT={dict.model} locale={locale} titles={situationKit(locale).titles} dialect={dialectName(dict)} assist={exchangeEnabled()} />
         ) : (
           <SignInGate dict={dict} back={href(locale, `stammtisch/${id}`)} />
         )}

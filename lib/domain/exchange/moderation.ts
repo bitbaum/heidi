@@ -25,6 +25,10 @@ export const MODERATION_ACTIONS = [
   "profile_hidden",
   "profile_shown",
   "profile_deleted",
+  // Heidi made a rude line friendlier before it was sent (`tone.ts`): the code only, never either line.
+  "tone_rewritten",
+  // The owner confirmed a report: removed from the exchange for good (`service.removeForGood`).
+  "removed",
   "tutor_joined",
   "tutor_stopped",
   "tutor_text_refused",
@@ -54,6 +58,21 @@ export async function moderationOf(run: Run, targetId: string, limit = 100): Pro
     at: row.at instanceof Date ? row.at.getTime() : new Date(String(row.at)).getTime(),
     action: String(row.action),
     actorId: String(row.actor_id),
+    detail: row.detail === null || row.detail === undefined ? null : String(row.detail),
+  }));
+}
+
+export type ModerationRow = { id: number; at: number; action: string; actorId: string; targetId: string | null; detail: string | null };
+
+/** The newest entries, for the owner's screen: ids and codes, nothing else is in the table. */
+export async function recentModeration(run: Run, limit = 100): Promise<ModerationRow[]> {
+  const rows = await run(`SELECT id, at, action, actor_id, target_id, detail FROM exchange_moderation_log ORDER BY at DESC, id DESC LIMIT $1`, [Math.max(1, Math.min(500, limit))]);
+  return rows.map((row) => ({
+    id: Number(row.id),
+    at: row.at instanceof Date ? row.at.getTime() : new Date(String(row.at)).getTime(),
+    action: String(row.action),
+    actorId: String(row.actor_id),
+    targetId: row.target_id === null || row.target_id === undefined ? null : String(row.target_id),
     detail: row.detail === null || row.detail === undefined ? null : String(row.detail),
   }));
 }

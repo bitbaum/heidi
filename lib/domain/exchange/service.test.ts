@@ -5,7 +5,23 @@ import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import * as stammtisch from "../stammtisch/store.ts";
 import { COURSE_LANG } from "./languages.ts";
-import { DAY_MS, EARLY_MESSAGES, MAX_NEW_PER_DAY, home, optIn, read, remove, report, send, setVisible, start } from "./service.ts";
+import { moderationOf } from "./moderation.ts";
+import {
+  DAY_MS,
+  EARLY_REPLIES,
+  EXCHANGE_MESSAGE_RETENTION_DAYS,
+  EXCHANGE_MESSAGE_RETENTION_MS,
+  MAX_NEW_PER_DAY,
+  home,
+  optIn,
+  read,
+  remove,
+  removeForGood,
+  report,
+  send,
+  setVisible,
+  start,
+} from "./service.ts";
 import * as store from "./store.ts";
 
 /**
@@ -209,7 +225,7 @@ describe("language exchange, in the database", () => {
   });
 
   describe("the contact filter, in a conversation", () => {
-    test("early messages: phone, email and link refused; payment always refused; later: sent with a flag", async () => {
+    test("early messages: phone, email and link refused; payment always refused; once the partner has answered: sent with a flag", async () => {
       const a = await person();
       const b = await local();
       const started = await start(run, a.actorId, b.publicId, NOW);
@@ -217,13 +233,35 @@ describe("language exchange, in the database", () => {
       assert.deepEqual(await send(run, a.actorId, started.id, "Ruef mi a: 0 7 9 1 2 3 4 5 6 7", NOW), { ok: false, error: "contact", kinds: ["phone"] });
       assert.deepEqual(await send(run, a.actorId, started.id, "anna at gmail dot com", NOW), { ok: false, error: "contact", kinds: ["email"] });
       assert.deepEqual(await send(run, a.actorId, started.id, "TWINT mir 20.-", NOW), { ok: false, error: "payment" });
-      for (let i = 0; i < EARLY_MESSAGES; i++) assert.ok((await send(run, i % 2 ? a.actorId : b.actorId, started.id, `Satz ${i}`, NOW)).ok);
+      assert.equal((await read(run, a.actorId, started.id, 0, NOW))?.early, true);
+      // A short window: the partner answers EARLY_REPLIES times, in a normal back-and-forth.
+      for (let i = 0; i < EARLY_REPLIES; i++) {
+        assert.ok((await send(run, a.actorId, started.id, `Frag ${i}`, NOW)).ok);
+        assert.ok((await send(run, b.actorId, started.id, `Antwort ${i}`, NOW)).ok);
+      }
       const later = await send(run, a.actorId, started.id, "079 123 45 67", NOW);
       assert.ok(later.ok && later.flags.includes("phone"));
       assert.deepEqual(await send(run, a.actorId, started.id, "IBAN CH93 0076 2011 6238 5295 7", NOW), { ok: false, error: "payment" });
       const seen = await read(run, b.actorId, started.id, 0, NOW);
       assert.deepEqual(seen?.lines.at(-1)?.flags, ["phone"]);
-      assert.equal(seen?.early, false);
+      assert.equal((await read(run, a.actorId, started.id, 0, NOW))?.early, false);
+    });
+
+    test("20 unanswered messages do not unlock phone, email or links", async () => {
+      const a = await person();
+      const b = await local();
+      const started = await start(run, a.actorId, b.publicId, NOW);
+      assert.ok(started.ok);
+      for (let i = 0; i < 20; i++) assert.ok((await send(run, a.actorId, started.id, `Hallo ${i}?`, NOW)).ok);
+      assert.deepEqual(await send(run, a.actorId, started.id, "079 123 45 67", NOW), { ok: false, error: "contact", kinds: ["phone"] });
+      assert.deepEqual(await send(run, a.actorId, started.id, "anna@example.com", NOW), { ok: false, error: "contact", kinds: ["email"] });
+      assert.deepEqual(await send(run, a.actorId, started.id, "lueg uf https://example.com/x", NOW), { ok: false, error: "contact", kinds: ["link"] });
+      // Two answers are not three.
+      for (let i = 0; i < EARLY_REPLIES - 1; i++) assert.ok((await send(run, b.actorId, started.id, `Ja ${i}`, NOW)).ok);
+      assert.deepEqual(await send(run, a.actorId, started.id, "079 123 45 67", NOW), { ok: false, error: "contact", kinds: ["phone"] });
+      // The window is each person's own: the one who was written to twenty times has a partner who wrote, and may.
+      const theirs = await send(run, b.actorId, started.id, "079 123 45 67", NOW);
+      assert.ok(theirs.ok && theirs.flags.includes("phone"));
     });
   });
 
@@ -237,6 +275,245 @@ describe("language exchange, in the database", () => {
       assert.ok((await start(run, busy.actorId, targets[0]!.publicId, NOW + 101)).ok, "opening one they already have costs nothing");
       assert.equal((await home(run, busy.actorId, NOW + 102)).left, 0);
       assert.ok((await start(run, busy.actorId, targets[MAX_NEW_PER_DAY]!.publicId, NOW + DAY_MS + 1000)).ok);
+    });
+  });
+
+  describe("the daily cap cannot be got around", () => {
+    test("fifteen starts at once: exactly ten open", async () => {
+      const busy = await person();
+      const targets = [];
+      for (let i = 0; i < 15; i++) targets.push(await local());
+      const results = await Promise.all(targets.map((t) => start(run, busy.actorId, t.publicId, NOW)));
+      assert.equal(results.filter((r) => r.ok).length, MAX_NEW_PER_DAY);
+      assert.equal(results.filter((r) => !r.ok && r.error === "limit").length, 15 - MAX_NEW_PER_DAY);
+      assert.equal((await run(`SELECT 1 FROM exchange_conversations WHERE started_by = $1`, [busy.actorId])).length, MAX_NEW_PER_DAY);
+    });
+
+    test("deleting the profile and making it again does not give the day back", async () => {
+      const busy = await person();
+      const targets = [];
+      for (let i = 0; i < MAX_NEW_PER_DAY + 1; i++) targets.push(await local());
+      for (let i = 0; i < MAX_NEW_PER_DAY; i++) assert.ok((await start(run, busy.actorId, targets[i]!.publicId, NOW)).ok);
+      await remove(run, busy.actorId, NOW);
+      assert.equal(await store.profileOf(run, busy.actorId), null);
+      const again = await optIn(run, busy.actorId, { born: "1990-05-01", adult: true, handle: "Again", speaks: [{ lang: "en", level: "native" }], learns: [{ lang: COURSE_LANG, level: 1 }] }, NOW + 1000);
+      assert.ok(again.ok);
+      assert.equal((await home(run, busy.actorId, NOW + 1000)).left, 0);
+      assert.deepEqual(await start(run, busy.actorId, targets[MAX_NEW_PER_DAY]!.publicId, NOW + 2000), { ok: false, error: "limit" });
+      assert.ok((await start(run, busy.actorId, targets[MAX_NEW_PER_DAY]!.publicId, NOW + DAY_MS + 3000)).ok, "a day later there is room");
+    });
+
+    test("opening a pair that already has a conversation takes no slot, whoever opens it", async () => {
+      const a = await person();
+      const b = await local();
+      assert.ok((await start(run, a.actorId, b.publicId, NOW)).ok);
+      assert.ok((await start(run, b.actorId, a.publicId, NOW)).ok);
+      assert.equal((await home(run, b.actorId, NOW)).left, MAX_NEW_PER_DAY);
+      assert.equal((await home(run, a.actorId, NOW)).left, MAX_NEW_PER_DAY - 1);
+    });
+  });
+
+  describe("held, cut off, suspended, removed: no writing, no reading, in nobody's list", () => {
+    const talking = async () => {
+      const a = await person();
+      const b = await local();
+      const started = await start(run, a.actorId, b.publicId, NOW);
+      assert.ok(started.ok);
+      assert.ok((await send(run, a.actorId, started.id, "Hoi", NOW)).ok);
+      assert.ok((await send(run, b.actorId, started.id, "Hoi zäme", NOW)).ok);
+      return { a, b, id: started.id };
+    };
+    const inList = async (viewer: string, id: string) => (await home(run, viewer, NOW)).conversations.some((c) => c.id === id);
+    const silenced = async (who: { actorId: string }, partner: { actorId: string }, id: string) => {
+      assert.deepEqual(await send(run, who.actorId, id, "No öppis", NOW), { ok: false, error: "suspended" }, "cannot write to a partner they already have");
+      assert.equal(await read(run, who.actorId, id, 0, NOW), null, "cannot read");
+      assert.equal((await home(run, who.actorId, NOW)).conversations.length, 0, "has no conversation list");
+      assert.equal((await home(run, who.actorId, NOW)).partners.length, 0, "finds nobody");
+      assert.equal(await inList(partner.actorId, id), false, "is in nobody's list");
+      assert.equal(await read(run, partner.actorId, id, 0, NOW), null, "their lines are off the partner's screen");
+      assert.deepEqual(await send(run, partner.actorId, id, "Bisch no da?", NOW), { ok: false, error: "gone" });
+    };
+
+    test("three distinct reporters: held until reviewed, then back", async () => {
+      const { a, b, id } = await talking();
+      for (const r of [await person(), await person(), await person()]) await report(run, r.actorId, { profile: b.publicId, reason: "insult" }, NOW);
+      await silenced(b, a, id);
+      for (const r of (await stammtisch.openReports(run)).filter((x) => x.reportedId === b.actorId)) await stammtisch.resolveReport(run, r.id, "dismissed", NOW);
+      assert.ok((await send(run, b.actorId, id, "Wider da", NOW)).ok);
+      assert.equal(await inList(a.actorId, id), true);
+    });
+
+    test("suspended by the owner or by the Stammtisch", async () => {
+      const { a, b, id } = await talking();
+      await stammtisch.suspend(run, b.actorId, NOW + DAY_MS, NOW);
+      await silenced(b, a, id);
+    });
+
+    test("a report takes the reported lines off the reporter's screen at once, with no second tap, and ends the writing both ways", async () => {
+      const { a, b, id } = await talking();
+      const c = await person();
+      const other = await start(run, c.actorId, b.publicId, NOW);
+      assert.ok(other.ok);
+      assert.deepEqual(await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "insult" }, NOW), { ok: true });
+      assert.equal(await read(run, a.actorId, id, 0, NOW), null, "the reporter no longer sees the reported messages");
+      assert.equal(await inList(a.actorId, id), false);
+      assert.deepEqual(await send(run, b.actorId, id, "Was isch?", NOW), { ok: false, error: "gone" }, "the reported person cannot write to the reporter");
+      assert.equal(await read(run, b.actorId, id, 0, NOW), null);
+      assert.equal(await listed(b.actorId, a.publicId), false, "nor find them again");
+      // One report is not a verdict: everybody else still talks to them.
+      assert.ok((await send(run, b.actorId, other.id, "Hoi", NOW)).ok);
+    });
+
+    test("a row that says under 18 never shows in an adult's conversation list, and reads nothing itself", async () => {
+      const adult = await person();
+      await run(
+        `INSERT INTO exchange_profiles (actor_id, public_id, handle, avatar, born, adult_at, speaks, learns) VALUES ('minor-2', 'MINORMINOR02', 'Minor', '🦊', '2012-01-01', now(), '[]'::jsonb, '[]'::jsonb)`,
+        [],
+      );
+      await run(`INSERT INTO exchange_conversations (id, a, b, started_by) VALUES ('MINORCONVERSA02', $1, 'minor-2', $1)`, [adult.actorId]);
+      assert.equal(JSON.stringify(await home(run, adult.actorId, NOW)).includes("MINORMINOR02"), false);
+      assert.equal((await store.conversationsFor(run, adult.actorId, NOW)).length, 0);
+      assert.equal((await store.conversationsFor(run, "minor-2", NOW)).length, 0);
+      assert.equal((await home(run, "minor-2", NOW)).conversations.length, 0);
+      assert.equal(await read(run, "minor-2", "MINORCONVERSA02", 0, NOW), null);
+    });
+
+    test("a confirmed report removes for good: the profile, its conversations, any way back in", async () => {
+      const { a, b, id } = await talking();
+      await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "threat" }, NOW);
+      const c = await person();
+      await report(run, c.actorId, { profile: b.publicId, reason: "threat" }, NOW);
+      const mine = (await stammtisch.openReports(run)).filter((x) => x.reportedId === b.actorId);
+      assert.equal(mine.length, 2);
+      assert.equal(await removeForGood(run, mine[0]!.id, "the-owner", NOW), true);
+      assert.equal(await store.profileOf(run, b.actorId), null);
+      assert.equal(await store.conversationOf(run, id), null);
+      assert.equal((await run(`SELECT 1 FROM exchange_messages WHERE conversation_id = $1`, [id])).length, 0);
+      assert.equal((await stammtisch.openReports(run)).filter((x) => x.reportedId === b.actorId).length, 0, "every open report about them is closed");
+      assert.equal((await run(`SELECT 1 FROM stammtisch_reports WHERE reported_id = $1 AND resolution = 'removed'`, [b.actorId])).length, 2);
+      // No way back: not the next minute, not after any suspension would have run out.
+      const again = { born: "1990-05-01", adult: true, handle: "Back again", speaks: [{ lang: COURSE_LANG, level: "native" }], learns: [{ lang: "en", level: 2 }] };
+      assert.deepEqual(await optIn(run, b.actorId, again, NOW + 1000), { ok: false, error: "suspended" });
+      assert.deepEqual(await optIn(run, b.actorId, again, NOW + 400 * DAY_MS), { ok: false, error: "suspended" });
+      assert.equal(await store.isBanned(run, b.actorId), true);
+      assert.deepEqual(await send(run, b.actorId, id, "Hallo", NOW), { ok: false, error: "gone" });
+      assert.ok((await moderationOf(run, b.actorId)).some((row) => row.action === "removed" && row.actorId === "the-owner"));
+      // Even a profile row that came back by some other road is neither reachable nor usable.
+      await run(`INSERT INTO exchange_profiles (actor_id, public_id, handle, avatar, born, adult_at) VALUES ($1, 'BANNEDBANNED', 'Back', '🦊', '1990-01-01', now())`, [b.actorId]);
+      assert.equal(await store.reachable(run, a.actorId, b.actorId, NOW), false);
+      assert.equal(store.inGoodStanding(await store.standing(run, b.actorId, NOW)), false);
+      assert.deepEqual(await start(run, b.actorId, c.publicId, NOW), { ok: false, error: "suspended" });
+    });
+
+    test("only an open report from the exchange can be confirmed that way", async () => {
+      const target = await local();
+      await stammtisch.addReport(run, { tableId: "some-table", reporterId: "r-x", reportedId: target.actorId, reportedName: "x", reason: "other", excerpt: [] }, NOW);
+      const [r] = (await stammtisch.openReports(run)).filter((x) => x.reportedId === target.actorId);
+      assert.equal(await removeForGood(run, r!.id, "the-owner", NOW), false);
+      assert.notEqual(await store.profileOf(run, target.actorId), null);
+    });
+  });
+
+  describe("retention", () => {
+    test(`a conversation idle for more than ${EXCHANGE_MESSAGE_RETENTION_DAYS} days goes with its messages at the next message anybody sends`, async () => {
+      assert.equal(EXCHANGE_MESSAGE_RETENTION_DAYS, 365);
+      const [a, b, c, d] = [await person(), await local(), await person(), await local()];
+      const old = await start(run, a.actorId, b.publicId, NOW);
+      const fresh = await start(run, c.actorId, d.publicId, NOW);
+      assert.ok(old.ok && fresh.ok);
+      assert.ok((await send(run, a.actorId, old.id, "Lang isch es her", NOW)).ok);
+      const later = NOW + EXCHANGE_MESSAGE_RETENTION_MS + 60_000;
+      // A line in ANOTHER conversation is what sweeps.
+      assert.ok((await send(run, c.actorId, fresh.id, "Hoi", later - 120_000)).ok);
+      assert.notEqual(await store.conversationOf(run, old.id), null, "still inside the period");
+      assert.ok((await send(run, c.actorId, fresh.id, "Hoi nomal", later)).ok);
+      assert.equal(await store.conversationOf(run, old.id), null);
+      assert.equal((await run(`SELECT 1 FROM exchange_messages WHERE conversation_id = $1`, [old.id])).length, 0);
+      assert.notEqual(await store.conversationOf(run, fresh.id), null);
+    });
+  });
+
+  describe("names and reads", () => {
+    test("a handle that passes for Heidi, the team or support is not available", async () => {
+      const base = { born: "1990-01-01", adult: true, speaks: [{ lang: "en" }], learns: [{ lang: COURSE_LANG }] };
+      for (const handle of ["Heidi", "HEIDI Support", "Adm1n", "Moderator", "bitbaum team"]) {
+        assert.deepEqual(await optIn(run, "imp-1", { ...base, handle }, NOW), { ok: false, error: "handle" }, handle);
+      }
+      assert.ok((await optIn(run, "imp-1", { ...base, handle: "Heidrun" }, NOW)).ok);
+    });
+
+    test("one read of the list never looks at more than CANDIDATES_MAX profiles, whatever is asked", async () => {
+      const asked: unknown[][] = [];
+      const spy: Run = async (text, params) => {
+        asked.push([...params]);
+        return run(text, params);
+      };
+      const viewer = await person();
+      await store.candidates(spy, viewer.actorId, NOW, 1_000_000);
+      assert.equal(asked[0]!.at(-1), store.CANDIDATES_MAX);
+      assert.ok(store.CANDIDATES_MAX <= 150);
+    });
+  });
+
+  describe("nasty to nice, at send time", () => {
+    const talking = async () => {
+      const a = await person();
+      const b = await local();
+      const started = await start(run, a.actorId, b.publicId, NOW);
+      assert.ok(started.ok);
+      return { a, b, id: started.id };
+    };
+
+    test("the friendly line is what is stored and delivered, with the tag; the original is kept nowhere", async () => {
+      const { a, b, id } = await talking();
+      const original = "You are a stupid idiot zzqoriginal";
+      const sent = await send(run, a.actorId, id, original, NOW, { rewrite: async () => "You are a puzzle I have not solved yet 😄" });
+      assert.deepEqual(sent, { ok: true, seq: 1, flags: [], nicer: true });
+      for (const reader of [a, b]) {
+        const line = (await read(run, reader.actorId, id, 0, NOW))!.lines[0]!;
+        assert.equal(line.text, "You are a puzzle I have not solved yet 😄");
+        assert.equal(line.nicer, true, "both sides get the tag");
+      }
+      // Nowhere: not the message, not the log, not a report's excerpt.
+      const everything = JSON.stringify([
+        await run(`SELECT * FROM exchange_messages WHERE conversation_id = $1`, [id]),
+        await run(`SELECT * FROM exchange_moderation_log`, []),
+        await run(`SELECT * FROM stammtisch_reports`, []),
+        await run(`SELECT * FROM exchange_conversations WHERE id = $1`, [id]),
+      ]);
+      assert.equal(everything.includes("zzqoriginal"), false);
+      assert.equal(everything.includes("stupid idiot"), false);
+      // The log has the code, the two ids, and nothing else.
+      const [row] = await run(`SELECT action, actor_id, target_id, detail FROM exchange_moderation_log WHERE action = 'tone_rewritten' AND actor_id = $1`, [a.actorId]);
+      assert.deepEqual(row, { action: "tone_rewritten", actor_id: a.actorId, target_id: b.actorId, detail: null });
+    });
+
+    test("fails open: no rewrite (no model, an error, the cap, a failed gate) sends the line as written, without the tag", async () => {
+      const { a, b, id } = await talking();
+      for (const rewrite of [undefined, async () => null, async () => Promise.reject(new Error("model down")), async () => "   "]) {
+        const sent = await send(run, a.actorId, id, "You idiot", NOW, rewrite ? { rewrite } : {});
+        assert.ok(sent.ok && sent.nicer === false);
+      }
+      const lines = (await read(run, b.actorId, id, 0, NOW))!.lines;
+      assert.deepEqual(lines.map((l) => [l.text, l.nicer]), Array.from({ length: 4 }, () => ["You idiot", false]));
+    });
+
+    test("the contact filter runs on the line that is stored: a rewrite cannot smuggle in a number, a link or a payment", async () => {
+      const { a, b, id } = await talking();
+      for (const smuggled of ["Call me on 079 123 45 67 😄", "See https://example.com/nice 😄", "Send it by TWINT, friend 😄"]) {
+        const sent = await send(run, a.actorId, id, "You idiot", NOW, { rewrite: async () => smuggled });
+        assert.ok(sent.ok && sent.nicer === false, "the rewrite is thrown away");
+      }
+      assert.equal(JSON.stringify((await read(run, b.actorId, id, 0, NOW))!.lines).match(/079|example\.com|TWINT/), null);
+      // And the author's own contact detail is refused after a rewrite exactly as before one.
+      assert.deepEqual(await send(run, a.actorId, id, "You idiot, call 079 123 45 67", NOW, { rewrite: async () => "Call me maybe: 079 123 45 67 😄" }), { ok: false, error: "contact", kinds: ["phone"] });
+      assert.deepEqual(await send(run, a.actorId, id, "Idiot, zahl per TWINT", NOW, { rewrite: async () => "Zahl doch per TWINT 😄" }), { ok: false, error: "payment" });
+    });
+
+    test("a rewrite that is too long is not sent", async () => {
+      const { a, id } = await talking();
+      const sent = await send(run, a.actorId, id, "You idiot", NOW, { rewrite: async () => "x".repeat(601) });
+      assert.ok(sent.ok && sent.nicer === false);
     });
   });
 });

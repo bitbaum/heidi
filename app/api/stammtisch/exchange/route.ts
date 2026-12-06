@@ -1,4 +1,5 @@
-import { failed, PRIVATE, who } from "../../../../lib/domain/exchange/http.ts";
+import { exchangeRead } from "../../../../lib/domain/limits.ts";
+import { exchangeGate, failed, PRIVATE, who } from "../../../../lib/domain/exchange/http.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,9 @@ export const dynamic = "force-dynamic";
  * today. Nothing of anybody else but a handle, an emoji, a city and languages.
  */
 export async function GET(request: Request) {
-  const me = await who(request, null, "exchange-read");
+  const off = await exchangeGate();
+  if (off) return off;
+  const me = await who(request, exchangeRead, "exchange-read");
   if (me instanceof Response) return me;
   try {
     const [{ run }, { home }] = await Promise.all([import("../../../../lib/db/run.ts"), import("../../../../lib/domain/exchange/service.ts")]);

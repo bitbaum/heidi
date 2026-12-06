@@ -2935,6 +2935,8 @@ export const fr: Dictionary = {
       placeholder: "Écrire un message …",
       early: "Pour ta sécurité, les numéros de téléphone, adresses e-mail et liens sont retenus dans les premiers messages. N’envoie jamais d’argent à quelqu’un rencontré ici.",
       flagged: "Ce message contient des coordonnées. Reste dans l’app tant que tu ne fais pas confiance à la personne, et n’envoie jamais d’argent.",
+      // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
+      nicer: "Heidi l’a rendu un peu plus gentil 😇",
       empty: "Pas encore de messages. Dis bonjour.",
       report: "Signaler ou bloquer {name}",
       reportLead: "Ton signalement part à l’équipe, avec les derniers messages de {name}. {name} disparaît aussitôt de tes listes.",
@@ -2945,7 +2947,7 @@ export const fr: Dictionary = {
       cancel: "Annuler",
       reported: "Merci. L’équipe va regarder.",
       tutorsLink: "Tuteurs bénévoles",
-      privacyPending: "[Espace réservé : la notice de confidentialité de l’échange linguistique est en cours de rédaction par notre conseil juridique et apparaîtra ici.]",
+      privacyPending: "[Espace réservé : la notice de confidentialité de l’échange linguistique est en cours de rédaction par notre conseil juridique et apparaîtra ici. L’aide à l’écriture par IA peut traiter la conversation, uniquement avec des modèles gratuits et, lorsque c’est possible, chez des fournisseurs qui ne conservent rien. Les messages sortants qui semblent impolis peuvent être reformulés de façon plus aimable par un modèle d’IA gratuit avant d’être remis ; l’original n’est pas conservé.]",
       errors: {
         dob: "Indique ta date de naissance.",
         minor: "L’échange linguistique est réservé aux personnes de 18 ans et plus.",

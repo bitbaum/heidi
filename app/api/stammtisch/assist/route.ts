@@ -1,5 +1,5 @@
 import { stammtischSay } from "../../../../lib/domain/limits.ts";
-import { body, failed, PRIVATE, refuse, who } from "../../../../lib/domain/exchange/http.ts";
+import { body, exchangeGate, failed, PRIVATE, refuse, who } from "../../../../lib/domain/exchange/http.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +11,8 @@ export const dynamic = "force-dynamic";
  *   200 `{ text, left }` · 400 `empty` | `too-long` | `bad` · 404 `context` · 409 `spent` · 503 `unchecked`
  */
 export async function POST(request: Request) {
+  const off = await exchangeGate();
+  if (off) return off;
   const me = await who(request, stammtischSay, "stammtisch-assist");
   if (me instanceof Response) return me;
   const given = await body(request);

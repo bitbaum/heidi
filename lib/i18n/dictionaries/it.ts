@@ -2935,6 +2935,8 @@ export const it: Dictionary = {
       placeholder: "Scrivi un messaggio …",
       early: "Per la tua sicurezza, numeri di telefono, indirizzi e-mail e link vengono trattenuti nei primi messaggi. Non mandare mai soldi a qualcuno conosciuto qui.",
       flagged: "Questo messaggio contiene dati di contatto. Resta nell’app finché non ti fidi della persona, e non mandare mai soldi.",
+      // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
+      nicer: "Heidi l’ha reso un po’ più gentile 😇",
       empty: "Ancora nessun messaggio. Saluta.",
       report: "Segnala o blocca {name}",
       reportLead: "La tua segnalazione va al team, con gli ultimi messaggi di {name}. {name} sparisce subito dalle tue liste.",
@@ -2945,7 +2947,7 @@ export const it: Dictionary = {
       cancel: "Annulla",
       reported: "Grazie. Il team darà un’occhiata.",
       tutorsLink: "Tutor volontari",
-      privacyPending: "[Segnaposto: l’informativa sulla privacy dello scambio linguistico è in preparazione da parte della nostra consulenza legale e comparirà qui.]",
+      privacyPending: "[Segnaposto: l’informativa sulla privacy dello scambio linguistico è in preparazione da parte della nostra consulenza legale e comparirà qui. L’aiuto alla scrittura con IA può elaborare la conversazione, solo con modelli gratuiti e, dove possibile, presso fornitori che non conservano nulla. I messaggi in uscita che sembrano scortesi possono essere riscritti in modo più gentile da un modello di IA gratuito prima della consegna; l’originale non viene conservato.]",
       errors: {
         dob: "Inserisci la tua data di nascita.",
         minor: "Lo scambio linguistico è solo per chi ha 18 anni o più.",

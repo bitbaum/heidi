@@ -1,4 +1,4 @@
-import { stammtischWrite } from "../../../../../lib/domain/limits.ts";
+import { exchangeRead, stammtischWrite } from "../../../../../lib/domain/limits.ts";
 import { body, failed, PRIVATE, refuse, tutorsGate, who } from "../../../../../lib/domain/exchange/http.ts";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const off = await tutorsGate();
   if (off) return off;
-  const me = await who(request, null, "exchange-read");
+  const me = await who(request, exchangeRead, "exchange-read");
   if (me instanceof Response) return me;
   try {
     const [{ run }, { tutorsFor }] = await Promise.all([import("../../../../../lib/db/run.ts"), import("../../../../../lib/domain/exchange/tutors.ts")]);

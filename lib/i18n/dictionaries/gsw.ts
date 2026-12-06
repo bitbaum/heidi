@@ -2955,6 +2955,8 @@ export const gsw: Dictionary = {
       placeholder: "Nachricht schriibe …",
       early: "Für dini Sicherheit wärded Telefonnummere, E-Mail-Adrässe und Links i de erschte Nachrichte zruggbhalte. Schick nie Gäld a öpper, wo du da kännelernsch.",
       flagged: "I dere Nachricht hät s Kontaktdate. Bliib i de App, bis du dere Person vertrausch, und schick nie Gäld.",
+      // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
+      nicer: "Heidi hät’s chli netter gmacht 😇",
       empty: "Na kei Nachrichte. Säg Hoi.",
       report: "{name} mälde oder blockiere",
       reportLead: "Dini Mäldig gaht as Team, mit de letschte Nachrichte vo {name}. {name} verschwindet sofort us dine Lischte.",
@@ -2965,7 +2967,7 @@ export const gsw: Dictionary = {
       cancel: "Abbräche",
       reported: "Merci. S Team lueget s aa.",
       tutorsLink: "Unbezahlti Tutorinne und Tutore",
-      privacyPending: "[Platzhalter: De Dateschutzhiiwiis zum Sprachuustusch schriibt eusi Rächtsberatig, er chunt dänn da here.]",
+      privacyPending: "[Platzhalter: De Dateschutzhiiwiis zum Sprachuustusch schriibt eusi Rächtsberatig, er chunt dänn da here. D KI-Schriibhilf cha d Underhaltig verarbeite: nur mit Gratis-Modäll und, wo s gaht, bi Aabüüter, wo nüt speichered. Nachrichte, wo unhöflich würked, cha es Gratis-KI-Modäll vor em Zuestelle fründlicher umschriibe; s Original wird nöd ufbhalte.]",
       errors: {
         dob: "Gib dis Geburtsdatum ii.",
         minor: "De Sprachuustusch isch nur für Lüüt ab 18.",

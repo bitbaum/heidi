@@ -2937,6 +2937,8 @@ export const en: Dictionary = {
       placeholder: "Write a message …",
       early: "For your safety, phone numbers, email addresses and links are held back in the first messages. Never send money to anyone you meet here.",
       flagged: "This message contains contact details. Stay in the app until you trust the person, and never send money.",
+      // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
+      nicer: "Heidi made it a little nicer 😇",
       empty: "No messages yet. Say hello.",
       report: "Report or block {name}",
       reportLead: "Your report goes to the team, with the last messages of {name}. {name} disappears from your lists at once.",
@@ -2947,7 +2949,7 @@ export const en: Dictionary = {
       cancel: "Cancel",
       reported: "Thank you. The team will look at it.",
       tutorsLink: "Unpaid tutors",
-      privacyPending: "[Placeholder: the privacy notice for language exchange is being written by our legal adviser and will appear here.]",
+      privacyPending: "[Placeholder: the privacy notice for language exchange is being written by our legal adviser and will appear here. AI writing help may process the conversation, using free models only, with no-retention providers where available. Outgoing messages that look rude may be rewritten into a friendlier version by a free AI model before they are delivered; the original is not kept.]",
       errors: {
         dob: "Enter your date of birth.",
         minor: "Language exchange is only for people 18 or older.",

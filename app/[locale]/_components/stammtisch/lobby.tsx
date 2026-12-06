@@ -37,12 +37,15 @@ export function Lobby({
   outlines,
   titles,
   interestNames,
+  exchange,
 }: {
   t: Words;
   locale: Locale;
   outlines: readonly SceneOutline[];
   titles: Readonly<Record<string, string>>;
   interestNames: Dictionary["profile"]["interests"]["options"];
+  /** Whether language exchange is switched on (`exchange/enabled.ts`): off, there is no way in from here. */
+  exchange: boolean;
 }) {
   const router = useRouter();
   const { ready, learned } = useLearned(outlines);
@@ -146,7 +149,9 @@ export function Lobby({
       </section>
 
       <PeopleLikeYou t={t.meet} locale={locale} names={interestNames} />
-      <Link href={href(locale, "stammtisch/exchange")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent" data-stammtisch-exchange>{t.exchange.entry}</Link>
+      {exchange && (
+        <Link href={href(locale, "stammtisch/exchange")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent" data-stammtisch-exchange>{t.exchange.entry}</Link>
+      )}
 
       <form
         className="flex flex-col gap-6"

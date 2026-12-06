@@ -2951,6 +2951,8 @@ export const rm: Dictionary = {
       placeholder: "Scriver in messadi …",
       early: "Per tia segirezza vegnan numers da telefon, adressas d’e-mail e links retegnids en ils emprims messadis. Na trametta mai daners ad insatgi che ti has enconuschì qua.",
       flagged: "Quest messadi cuntegna datas da contact. Resta en l’app fin che ti has fidanza en la persuna, e na trametta mai daners.",
+      // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
+      nicer: "Heidi ha fatg quai in pau pli gentil 😇",
       empty: "Anc nagins messadis. Di allegra.",
       report: "Annunziar u bloccar {name}",
       reportLead: "Tia annunzia va al team, cun ils ultims messadis da {name}. {name} svanescha immediat da tias glistas.",
@@ -2961,7 +2963,7 @@ export const rm: Dictionary = {
       cancel: "Interrumper",
       reported: "Grazia. Il team guarda quai.",
       tutorsLink: "Tutors betg pajads",
-      privacyPending: "[Placeholder: l’infurmaziun davart la protecziun da datas per il barat da linguas vegn scritta da nossa cussegliaziun giuridica e cumpara qua.]",
+      privacyPending: "[Placeholder: l’infurmaziun davart la protecziun da datas per il barat da linguas vegn scritta da nossa cussegliaziun giuridica e cumpara qua. L’agid da scriver cun IA po elavurar la conversaziun, mo cun models gratuits e, nua che pussaivel, tar purschiders che na conservan nagut. Messadis che paran malcurtaschaivels pon vegnir reformulads en moda pli gentila d’in model d’IA gratuit avant ch’els vegnan consegnads; l’original na vegn betg conservà.]",
       errors: {
         dob: "Endatescha tia data da naschientscha.",
         minor: "Il barat da linguas è mo per persunas da 18 onns u dapli.",

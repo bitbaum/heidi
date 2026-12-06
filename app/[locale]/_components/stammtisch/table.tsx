@@ -40,6 +40,7 @@ export function Table({
   locale,
   titles,
   dialect,
+  assist,
 }: {
   id: string;
   t: Words;
@@ -49,6 +50,8 @@ export function Table({
   titles: Readonly<Record<string, string>>;
   /** The variety's existing name in the reader's language, for «fix my …» (`exchange/names.ts`). */
   dialect: string;
+  /** Whether the writing buttons are shown: their route is the exchange's, and answers 404 while that is off. */
+  assist: boolean;
 }) {
   const router = useRouter();
   const { view, lines, gone, offline, refresh, reset } = useTable(id);
@@ -254,7 +257,7 @@ export function Table({
 
       {/* In the flow, above the dock: sticky at the dock's edge, never under it. */}
       <div ref={composerBox} data-stammtisch-composer className="sticky bottom-[var(--dock-room)] z-10 -mx-1 flex min-w-0 flex-col gap-2 bg-surface-page px-1">
-        <AssistButtons t={t.assist} dialect={dialect} draft={draft} onDraft={setDraft} context={{ table: id }} />
+        {assist && <AssistButtons t={t.assist} dialect={dialect} draft={draft} onDraft={setDraft} context={{ table: id }} />}
         <Composer value={draft} onChange={setDraft} onSend={(text) => void say(text)} busy={busy} t={chatT} modelT={modelT} placeholder={t.placeholder} locale={locale} />
       </div>
 

@@ -86,6 +86,7 @@ describe("help writing (the AI buttons)", () => {
   });
 
   test("the wiring hands in the free chain only, whatever paid fallback the deployment has", async () => {
+    // (No Grok and no auto-router either: `wired.test.ts`.)
     const { assistDeps } = await import("./wired.ts");
     const env = { GROQ_API_KEY: "test-not-a-key", OPENROUTER_API_KEY: "test-not-a-key", HEIDI_FALLBACK_MODELS: "vendor/paid-model", AI_PAID_DISABLED: "0", HEIDI_AI_PAID_OK: "1" };
     const wired = assistDeps(undefined, env);
@@ -93,17 +94,59 @@ describe("help writing (the AI buttons)", () => {
     assert.ok(wired.chain.chain.every((link) => !link.provider.paid));
   });
 
-  test("nothing but the assist route calls the assist: sending and reading a private message never reaches a model", () => {
+  test("a model is reached two ways only: the tapped writing route, and the send-time tone rewrite; reading never, and nothing else", () => {
     const root = new URL("../../../", import.meta.url);
-    for (const file of ["lib/domain/exchange/service.ts", "lib/domain/exchange/store.ts", "lib/domain/exchange/contact.ts", "lib/domain/exchange/tutors.ts"]) {
-      const source = readFileSync(new URL(file, root), "utf8");
-      assert.doesNotMatch(source, /ai-kit|from "\.\/assist|from "\.\.\/stammtisch\/mediate|wired\.ts/, file);
+    const source = (file: string) => readFileSync(new URL(file, root), "utf8");
+    const MODEL = /@bitbaum\/ai-kit|from "\.\.\/model\/|stammtisch\/wired/;
+
+    // Only the wiring imports a model client or a chain; the two features are handed theirs.
+    const domain = readdirSync(new URL("lib/domain/exchange/", root)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+    assert.deepEqual(domain.filter((f) => MODEL.test(source(`lib/domain/exchange/${f}`).replace(/import type [^;]+;/g, ""))).sort(), ["wired.ts"]);
+    // Who imports the wiring, the assist or the tone path, in the whole exchange domain: nobody but these.
+    const reaches = (pattern: RegExp) => domain.filter((f) => pattern.test(source(`lib/domain/exchange/${f}`).replace(/import type [^;]+;/g, ""))).sort();
+    assert.deepEqual(reaches(/from "\.\/wired\.ts"/), []);
+    assert.deepEqual(reaches(/from "\.\/assist\.ts"/), ["wired.ts"]);
+    assert.deepEqual(reaches(/from "\.\/tone\.ts"/), ["wired.ts"]);
+    // The service, the store, the filter and the tutors call no model themselves: `send` is HANDED a rewriter.
+    for (const file of ["service.ts", "store.ts", "contact.ts", "tutors.ts", "moderation.ts", "handle.ts", "match.ts", "erase.ts"]) {
+      assert.doesNotMatch(source(`lib/domain/exchange/${file}`).replace(/import type [^;]+;/g, ""), /ai-kit|\.\/assist|\.\/tone|stammtisch\/mediate|wired/, file);
     }
-    const callers = ["app/api/stammtisch/assist/route.ts"];
-    const grepped = readdirSync(new URL("app/api/stammtisch/exchange/", root), { recursive: true })
+    // In the service, only `send` knows there is such a thing as a rewrite: `read` and every other function do not.
+    const service = source("lib/domain/exchange/service.ts");
+    const functions = service.split(/\n(?=export async function |async function |export function )/).slice(1);
+    const named = (name: string) => functions.find((f) => new RegExp(`^(?:export )?(?:async )?function ${name}\\(`).test(f))!;
+    assert.match(named("send"), /opts\.rewrite/);
+    for (const f of functions) {
+      const name = /function (\w+)/.exec(f)![1]!;
+      if (name !== "send") assert.doesNotMatch(f.replace(/\/\*\*[\s\S]*?\*\//g, ""), /rewrite|Rewriter|complete\(/, `${name} must not reach the tone path`);
+    }
+    assert.doesNotMatch(named("read"), /rewrite/);
+
+    // At the edge: the assist is called by its own route only, the tone rewriter by the route that sends a private message only.
+    const routes = readdirSync(new URL("app/api/", root), { recursive: true })
       .map(String)
-      .filter((f) => f.endsWith("route.ts"))
-      .filter((f) => /exchange\/assist|assist\.ts/.test(readFileSync(new URL(`app/api/stammtisch/exchange/${f}`, root), "utf8")));
-    assert.deepEqual(grepped, [], `only ${callers.join(", ")} may call the assist`);
+      .filter((f) => f.endsWith("route.ts"));
+    const using = (pattern: RegExp) => routes.filter((f) => pattern.test(source(`app/api/${f}`))).sort();
+    assert.deepEqual(using(/exchange\/assist\.ts/), ["stammtisch/assist/route.ts"]);
+    assert.deepEqual(using(/exchange\/wired\.ts/), ["stammtisch/assist/route.ts", "stammtisch/exchange/conversations/[id]/route.ts"]);
+    assert.deepEqual(using(/toneRewriter/), ["stammtisch/exchange/conversations/[id]/route.ts"]);
+    // …and in that route, by POST (a send), never by GET (a read).
+    const one = source("app/api/stammtisch/exchange/conversations/[id]/route.ts");
+    assert.doesNotMatch(one.slice(one.indexOf("export async function GET"), one.indexOf("export async function POST")), /wired|toneRewriter|rewrite/);
+    assert.match(one.slice(one.indexOf("export async function POST")), /rewrite: toneRewriter\(/);
+    // No screen calls a model: the buttons post to the one route, on a tap.
+    const buttons = source("app/[locale]/_components/stammtisch/assist-buttons.tsx");
+    assert.doesNotMatch(buttons, /useEffect|setInterval|setTimeout/);
+    assert.equal(buttons.match(/\/api\/stammtisch\/assist/g)?.length, 1);
+  });
+
+  test("both buttons are still there, in the conversation and at the table: «fix my …» and «suggest a reply»", () => {
+    const root = new URL("../../../", import.meta.url);
+    const buttons = readFileSync(new URL("app/[locale]/_components/stammtisch/assist-buttons.tsx", root), "utf8");
+    assert.match(buttons, /tap\("fix"\)/);
+    assert.match(buttons, /tap\("reply"\)/);
+    for (const file of ["app/[locale]/_components/stammtisch/exchange/conversation.tsx", "app/[locale]/_components/stammtisch/table.tsx"]) {
+      assert.match(readFileSync(new URL(file, root), "utf8"), /<AssistButtons /, file);
+    }
   });
 });

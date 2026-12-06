@@ -28,7 +28,17 @@ export async function who(request: Request, limit: Limit | null, purpose: string
   return { actorId: c.actorId, name: c.displayName };
 }
 
-/** The tutor routes' door: 404 while `HEIDI_TUTORS_ENABLED` is off, before anything else is read. */
+/**
+ * Every exchange route's door, and the writing-help route's: 404 while
+ * `HEIDI_EXCHANGE_ENABLED` is off (`enabled.ts`), before the session, the
+ * body or the database is read.
+ */
+export async function exchangeGate(): Promise<Response | null> {
+  const { exchangeEnabled } = await import("./enabled.ts");
+  return exchangeEnabled() ? null : new Response(null, { status: 404, headers: PRIVATE });
+}
+
+/** The tutor routes' door: 404 while `HEIDI_TUTORS_ENABLED` or the exchange's own switch is off, before anything else is read. */
 export async function tutorsGate(): Promise<Response | null> {
   const { tutorsEnabled } = await import("./tutors.ts");
   return tutorsEnabled() ? null : new Response(null, { status: 404, headers: PRIVATE });

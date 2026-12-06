@@ -3130,6 +3130,8 @@ export const de = {
       placeholder: "Nachricht schreiben …",
       early: "Zu deiner Sicherheit werden Telefonnummern, E-Mail-Adressen und Links in den ersten Nachrichten zurückgehalten. Schick nie Geld an jemanden, den du hier kennenlernst.",
       flagged: "Diese Nachricht enthält Kontaktdaten. Bleib in der App, bis du der Person vertraust, und schick nie Geld.",
+      // The small caption on a line Heidi made friendlier before it was sent (`exchange/tone.ts`).
+      nicer: "Heidi hat’s ein bisschen netter gemacht 😇",
       empty: "Noch keine Nachrichten. Sag Hallo.",
       report: "{name} melden oder blockieren",
       reportLead: "Deine Meldung geht ans Team, mit den letzten Nachrichten von {name}. {name} verschwindet sofort aus deinen Listen.",
@@ -3140,7 +3142,7 @@ export const de = {
       cancel: "Abbrechen",
       reported: "Danke. Das Team schaut es sich an.",
       tutorsLink: "Unbezahlte Tutorinnen und Tutoren",
-      privacyPending: "[Platzhalter: Der Datenschutzhinweis zum Sprachtausch wird von unserer Rechtsberatung geschrieben und erscheint hier.]",
+      privacyPending: "[Platzhalter: Der Datenschutzhinweis zum Sprachtausch wird von unserer Rechtsberatung geschrieben und erscheint hier. KI-Schreibhilfe kann die Unterhaltung verarbeiten: nur mit kostenlosen Modellen und, wo verfügbar, bei Anbietern, die nichts speichern. Ausgehende Nachrichten, die unhöflich wirken, kann ein kostenloses KI-Modell vor dem Zustellen freundlicher umschreiben; das Original wird nicht aufbewahrt.]",
       errors: {
         dob: "Gib dein Geburtsdatum ein.",
         minor: "Der Sprachtausch ist nur für Personen ab 18.",

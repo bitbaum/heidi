@@ -12,10 +12,15 @@ import type { ExchangeCandidate } from "./match.ts";
  *
  *   visible            the owner has not switched the profile off
  *   18 or older        by the date of birth, today, not by a flag set once
- *   not suspended      `stammtisch_people.suspended_until`
- *   not blocked        either way round (`stammtisch_blocks`)
- *   not hidden         by the one asking, after they reported them
- *   not held           fewer than AUTO_HIDE distinct people have open reports on them
+ *   in good standing   not removed for good (`exchange_bans`), not suspended
+ *                      (`stammtisch_people.suspended_until`), not held (fewer
+ *                      than AUTO_HIDE distinct people have open reports on them)
+ *   not cut off        neither blocked the other (`stammtisch_blocks`), neither
+ *                      reported the other (`exchange_hides`)
+ *
+ * The same two fragments (`GOOD`, `CUT`) answer for a conversation that
+ * already exists (`standing`, `cut`, `conversationsFor`): somebody removed,
+ * suspended or held neither writes, reads nor shows up in anybody's list.
  *
  * Every function takes a `Run` and is given `now`, so the tests run these
  * very statements against an in-process Postgres built from the migrations.
@@ -24,19 +29,33 @@ import type { ExchangeCandidate } from "./match.ts";
 const iso = (now: number) => new Date(now).toISOString();
 const ms = (value: unknown): number => (value instanceof Date ? value.getTime() : new Date(String(value)).getTime());
 
-/** Distinct people with an open report on somebody: at this many, the profile is out of every list until reviewed. */
+/** Distinct people with an open report on somebody: at this many, the person is held until reviewed. */
 export const AUTO_HIDE = 3;
+
+/** The most profiles one list read looks at: every row costs the standing checks below. */
+export const CANDIDATES_MAX = 120;
+
+const banned = (id: string) => `EXISTS (SELECT 1 FROM exchange_bans x WHERE x.actor_id = ${id})`;
+const suspendedNow = (id: string, now: string) => `EXISTS (SELECT 1 FROM stammtisch_people sp WHERE sp.actor_id = ${id} AND sp.suspended_until > ${now}::timestamptz)`;
+const held = (id: string) => `(SELECT count(DISTINCT r.reporter_id) FROM stammtisch_reports r WHERE r.reported_id = ${id} AND r.resolved_at IS NULL) >= ${AUTO_HIDE}`;
+
+/** Account `id` (an SQL expression) is in good standing at `now` (a parameter). */
+const GOOD = (id: string, now: string) => `NOT ${banned(id)} AND NOT ${suspendedNow(id, now)} AND NOT ${held(id)}`;
+
+/** Accounts `x` and `y` (SQL expressions) are cut off from each other: a block or a report, either way round. */
+const CUT = (x: string, y: string) => `(
+  EXISTS (SELECT 1 FROM stammtisch_blocks b WHERE (b.actor_id = ${x} AND b.blocked_id = ${y}) OR (b.actor_id = ${y} AND b.blocked_id = ${x}))
+  OR EXISTS (SELECT 1 FROM exchange_hides h WHERE (h.actor_id = ${x} AND h.hidden_id = ${y}) OR (h.actor_id = ${y} AND h.hidden_id = ${x})))`;
 
 /**
  * Whether profile row `p` may be reached by `$1` (the asker): `$2` is the
- * latest date of birth that is 18 today, `$3` now.
+ * latest date of birth that is 18 today, `$3` now. Exported for the tutors'
+ * list, which is the same rule over a join.
  */
-const REACHABLE = `
+export const REACHABLE = `
   p.visible AND p.actor_id <> $1 AND p.born <= $2::date
-  AND NOT EXISTS (SELECT 1 FROM stammtisch_people sp WHERE sp.actor_id = p.actor_id AND sp.suspended_until > $3::timestamptz)
-  AND NOT EXISTS (SELECT 1 FROM stammtisch_blocks b WHERE (b.actor_id = $1 AND b.blocked_id = p.actor_id) OR (b.actor_id = p.actor_id AND b.blocked_id = $1))
-  AND NOT EXISTS (SELECT 1 FROM exchange_hides h WHERE h.actor_id = $1 AND h.hidden_id = p.actor_id)
-  AND (SELECT count(DISTINCT r.reporter_id) FROM stammtisch_reports r WHERE r.reported_id = p.actor_id AND r.resolved_at IS NULL) < ${AUTO_HIDE}`;
+  AND ${GOOD("p.actor_id", "$3")}
+  AND NOT ${CUT("$1", "p.actor_id")}`;
 
 const COLUMNS = `p.actor_id, p.public_id, p.handle, p.avatar, p.city, to_char(p.born, 'YYYY-MM-DD') AS born, p.speaks, p.learns, p.visible`;
 
@@ -94,8 +113,13 @@ export async function reachable(run: Run, askerId: string, targetId: string, now
 }
 
 /** Everybody the asker may reach, newest first: the match function picks and orders. */
-export async function candidates(run: Run, askerId: string, now: number, limit = 300): Promise<ExchangeCandidate[]> {
-  const rows = await run(`SELECT ${COLUMNS} FROM exchange_profiles p WHERE ${REACHABLE} ORDER BY p.updated_at DESC LIMIT $4`, [askerId, latestAdultBorn(now), iso(now), limit]);
+export async function candidates(run: Run, askerId: string, now: number, limit = CANDIDATES_MAX): Promise<ExchangeCandidate[]> {
+  const rows = await run(`SELECT ${COLUMNS} FROM exchange_profiles p WHERE ${REACHABLE} ORDER BY p.updated_at DESC LIMIT $4`, [
+    askerId,
+    latestAdultBorn(now),
+    iso(now),
+    Math.max(1, Math.min(CANDIDATES_MAX, Math.floor(limit) || CANDIDATES_MAX)),
+  ]);
   return rows.map((row) => {
     const p = profileOfRow(row);
     return { publicId: p.publicId, handle: p.handle, avatar: p.avatar, city: p.city, speaks: p.speaks, learns: p.learns };
@@ -125,10 +149,64 @@ export async function setVisible(run: Run, actorId: string, visible: boolean, no
   return rows.length === 1;
 }
 
-/** Delete the profile and every conversation it is in, with their messages. A report keeps its own excerpt. */
+/**
+ * Delete the profile and everything that hangs on it: every conversation it
+ * is in with their messages, and the tutor rows (the tutor profile, their
+ * tables with the seats at them, their own seats elsewhere, reviews by and
+ * about them), so opting in again starts from nothing and a tutor has to tick
+ * 18+ and the code of conduct afresh. A report keeps its own excerpt; the
+ * day's count of new conversations (`exchange_starts`) and a removal
+ * (`exchange_bans`) stay, on purpose.
+ */
 export async function deleteProfile(run: Run, actorId: string): Promise<void> {
   await run(`DELETE FROM exchange_conversations WHERE a = $1 OR b = $1`, [actorId]);
+  await run(`UPDATE tutor_tables t SET accepted = GREATEST(0, t.accepted - 1) FROM tutor_seats s WHERE s.table_id = t.id AND s.learner_id = $1 AND s.status = 'accepted'`, [actorId]);
+  await run(`DELETE FROM tutor_seats WHERE learner_id = $1`, [actorId]);
+  await run(`DELETE FROM tutor_tables WHERE tutor_id = $1`, [actorId]);
+  await run(`DELETE FROM tutor_reviews WHERE tutor_id = $1 OR reviewer_id = $1`, [actorId]);
+  await run(`DELETE FROM tutor_profiles WHERE actor_id = $1`, [actorId]);
   await run(`DELETE FROM exchange_profiles WHERE actor_id = $1`, [actorId]);
+}
+
+export type Standing = { adult: boolean; banned: boolean; suspended: boolean; held: boolean };
+
+/** Where somebody with a profile stands right now. Null: no profile. */
+export async function standing(run: Run, actorId: string, now: number): Promise<Standing | null> {
+  const [row] = await run(
+    `SELECT (p.born <= $2::date) AS adult, ${banned("p.actor_id")} AS banned, ${suspendedNow("p.actor_id", "$3")} AS suspended, ${held("p.actor_id")} AS held
+     FROM exchange_profiles p WHERE p.actor_id = $1`,
+    [actorId, latestAdultBorn(now), iso(now)],
+  );
+  return row ? { adult: row.adult === true, banned: row.banned === true, suspended: row.suspended === true, held: row.held === true } : null;
+}
+
+/** An adult who is not removed, suspended or held: may write, read and be shown in a conversation. */
+export const inGoodStanding = (s: Standing | null): s is Standing => s !== null && s.adult && !s.banned && !s.suspended && !s.held;
+
+/** Whether the two are cut off from each other: a block or a report, either way round. */
+export async function cut(run: Run, x: string, y: string): Promise<boolean> {
+  const [row] = await run(`SELECT ${CUT("$1", "$2")} AS cut`, [x, y]);
+  return row?.cut === true;
+}
+
+/** Removed for good by the owner. Asked at opt-in, where there is no profile left to ask about. */
+export async function isBanned(run: Run, actorId: string): Promise<boolean> {
+  return (await run(`SELECT 1 FROM exchange_bans WHERE actor_id = $1`, [actorId])).length === 1;
+}
+
+export async function ban(run: Run, actorId: string, now: number): Promise<void> {
+  await run(`INSERT INTO exchange_bans (actor_id, at) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [actorId, iso(now)]);
+}
+
+/** An open report from the exchange (`table_id` `exchange` or `exchange:<conversation>`), by its id. */
+export async function openExchangeReport(run: Run, id: string): Promise<{ reportedId: string } | null> {
+  const [row] = await run(`SELECT reported_id FROM stammtisch_reports WHERE id = $1 AND resolved_at IS NULL AND (table_id = 'exchange' OR table_id LIKE 'exchange:%')`, [id]);
+  return row ? { reportedId: String(row.reported_id) } : null;
+}
+
+/** Every open report about somebody is decided as `removed`: there is nothing left to decide once they are gone. */
+export async function resolveReportsAbout(run: Run, reportedId: string, now: number): Promise<void> {
+  await run(`UPDATE stammtisch_reports SET resolved_at = $2, resolution = 'removed' WHERE reported_id = $1 AND resolved_at IS NULL`, [reportedId, iso(now)]);
 }
 
 /** Distinct people with an open report on this account (`AUTO_HIDE`). */
@@ -168,46 +246,97 @@ export async function conversationBetween(run: Run, x: string, y: string): Promi
   return row ? conversationOfRow(row) : null;
 }
 
-/** New conversations this person started since `since`. */
+/** New conversations this person started since `since`: the ledger (`exchange_starts`), which outlives the profile. */
 export async function startedSince(run: Run, actorId: string, since: number): Promise<number> {
-  const [row] = await run(`SELECT count(*) AS c FROM exchange_conversations WHERE started_by = $1 AND created_at >= $2`, [actorId, iso(since)]);
+  const [row] = await run(`SELECT count(*) AS c FROM exchange_starts WHERE actor_id = $1 AND at >= $2`, [actorId, iso(since)]);
   return Number(row?.c ?? 0);
 }
 
 /**
- * Open a conversation, only while the starter has started fewer than `max`
- * since `since`: the count and the insert are one statement. Null when the
- * day is full; the existing conversation when the two already have one.
+ * Take one of the starter's `max` slots for a new conversation, or null when
+ * all of them were taken since `since`. A person never has more than `max`
+ * rows (the primary key is `actor_id, slot`), and a slot is overwritten only
+ * once it is older than `since`, so however many requests arrive at once, at
+ * most `max` of them get one. Two that pick the same free slot collide on the
+ * key; the loser looks again.
+ */
+export async function takeStart(run: Run, starter: string, ask: { now: number; since: number; max: number }): Promise<number | null> {
+  for (let attempt = 0; attempt <= ask.max; attempt++) {
+    const [row] = await run(
+      `INSERT INTO exchange_starts (actor_id, slot, at)
+       SELECT $1, s, $2::timestamptz FROM generate_series(1, $4::int) s
+       WHERE NOT EXISTS (SELECT 1 FROM exchange_starts e WHERE e.actor_id = $1 AND e.slot = s AND e.at >= $3::timestamptz)
+       ORDER BY s LIMIT 1
+       ON CONFLICT (actor_id, slot) DO UPDATE SET at = EXCLUDED.at WHERE exchange_starts.at < $3::timestamptz
+       RETURNING slot`,
+      [starter, iso(ask.now), iso(ask.since), ask.max],
+    );
+    if (row) return Number(row.slot);
+    if ((await startedSince(run, starter, ask.since)) >= ask.max) return null;
+  }
+  return null;
+}
+
+/** Give a slot back: the conversation it was taken for already existed. */
+export async function releaseStart(run: Run, starter: string, slot: number, now: number): Promise<void> {
+  await run(`DELETE FROM exchange_starts WHERE actor_id = $1 AND slot = $2 AND at = $3::timestamptz`, [starter, slot, iso(now)]);
+}
+
+/**
+ * Open a conversation, only while the starter has a slot left today
+ * (`takeStart`). Null when the day is full; the existing conversation when
+ * the two already have one, which costs nothing.
  */
 export async function openConversation(run: Run, starter: string, other: string, ask: { now: number; since: number; max: number }): Promise<Conversation | null> {
   const existing = await conversationBetween(run, starter, other);
   if (existing) return existing;
+  const slot = await takeStart(run, starter, ask);
+  if (slot === null) return null;
   const [a, b] = pair(starter, other);
   const [row] = await run(
     `INSERT INTO exchange_conversations (id, a, b, started_by, created_at, last_at)
-     SELECT $1, $2, $3, $4, $5, $5
-     WHERE (SELECT count(*) FROM exchange_conversations WHERE started_by = $4 AND created_at >= $6) < $7
+     VALUES ($1, $2, $3, $4, $5, $5)
      ON CONFLICT (a, b) DO NOTHING
      RETURNING *`,
-    [conversationId(), a, b, starter, iso(ask.now), iso(ask.since), ask.max],
+    [conversationId(), a, b, starter, iso(ask.now)],
   );
   if (row) return conversationOfRow(row);
-  // Lost a race with the other person opening the same pair, or the day is full.
+  // Lost a race with the other person opening the same pair: theirs is the conversation, and the slot goes back.
+  await releaseStart(run, starter, slot, ask.now);
   return conversationBetween(run, starter, other);
+}
+
+/** Conversations nobody has written in since `before` go, with their messages (the foreign key cascades). */
+export async function purgeIdle(run: Run, before: number): Promise<void> {
+  await run(`DELETE FROM exchange_conversations WHERE last_at < $1`, [iso(before)]);
+}
+
+/** How many lines `authorId` has written in a conversation, counted no further than `upTo`. */
+export async function linesBy(run: Run, id: string, authorId: string, upTo: number): Promise<number> {
+  const [row] = await run(`SELECT count(*) AS c FROM (SELECT 1 FROM exchange_messages WHERE conversation_id = $1 AND author_id = $2 LIMIT $3) m`, [id, authorId, upTo]);
+  return Number(row?.c ?? 0);
 }
 
 export type ConversationListItem = { id: string; other: { publicId: string; handle: string; avatar: Avatar }; lastAt: number; lastSeq: number };
 
-/** The person's conversations, newest first: never one with somebody either of them blocked, or whose profile is gone. */
-export async function conversationsFor(run: Run, actorId: string, limit = 50): Promise<ConversationListItem[]> {
+/**
+ * The person's conversations, newest first. The same rules as a message:
+ * nothing for a reader who is not an adult in good standing, and never a
+ * conversation with somebody who is not one, whose profile is gone, or who is
+ * cut off from the reader (a block or a report, either way round).
+ */
+export async function conversationsFor(run: Run, actorId: string, now: number, limit = 50): Promise<ConversationListItem[]> {
   const rows = await run(
     `SELECT c.id, c.last_at, c.last_seq, p.public_id, p.handle, p.avatar
      FROM exchange_conversations c
      JOIN exchange_profiles p ON p.actor_id = CASE WHEN c.a = $1 THEN c.b ELSE c.a END
+     JOIN exchange_profiles me ON me.actor_id = $1
      WHERE (c.a = $1 OR c.b = $1)
-       AND NOT EXISTS (SELECT 1 FROM stammtisch_blocks b WHERE (b.actor_id = $1 AND b.blocked_id = p.actor_id) OR (b.actor_id = p.actor_id AND b.blocked_id = $1))
-     ORDER BY c.last_at DESC LIMIT $2`,
-    [actorId, limit],
+       AND me.born <= $2::date AND ${GOOD("me.actor_id", "$3")}
+       AND p.born <= $2::date AND ${GOOD("p.actor_id", "$3")}
+       AND NOT ${CUT("$1", "p.actor_id")}
+     ORDER BY c.last_at DESC LIMIT $4`,
+    [actorId, latestAdultBorn(now), iso(now), limit],
   );
   return rows.map((row) => ({
     id: String(row.id),
