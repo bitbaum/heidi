@@ -757,7 +757,7 @@ export const en: Dictionary = {
     flowsLead: "Every row names the storage location, so you can check it yourself.",
     detail: {
       playTogether: "Seen by everyone in the same challenge or round, and by nobody else. No account, no address. A challenge is deleted after 30 days, a live round 2 hours after the last move.",
-      stammtisch: "Read by the people at your table and, on the way, by the model that filters and helps into Zurich German. A table is deleted with all its messages once it has gone quiet. Kept longer: that you confirmed being an adult, your counts (tables, lines, filtered messages, a suspension), who you blocked, and for a report the reported person's last lines until it is decided. For statistics we count events without text for 90 days.",
+      stammtisch: "Read by the people at your table and, on the way, by the model that filters and helps into Zurich German. A table is deleted with all its messages once it has gone quiet. Kept longer: that you confirmed being an adult, your counts (tables, lines, filtered messages, a suspension), who you blocked, and for a report the reported person's last lines until it is decided. For statistics we count events without text for 90 days. Only if you switch on suggestions in your profile: your chosen name, your interests and your level, shown to others who switched them on too; switching off deletes them.",
       usageTotals: "Heidi counts how often a situation is started and finished and how often a question is answered right or wrong, so the exercises can get better. What is stored is a day, what was counted and a number. No account, no identifier, no address: two people cannot be told apart in it. Likewise how many visits get from one step to the next (home page opened, chat tried, answer received, pilot requested), as plain numbers.",
       orgRequests: "Anyone who asks for a pilot on a page for organisations sends a name, the organisation, an email address and, if they wish, their role, a rough number of people and a message. It is stored on our server and mailed to us, and to nobody else.",
       lineReviews: "Anyone who speaks Zurich German can check the lines of the situations. What is stored per line is the answer (right, not right, not sure), a wording of their own if they wrote one, where their dialect is from if they said, and a random id from the browser. No account, no name, no address. If somebody came through an invitation link, its short code is stored too, so we know which invitation an answer came from.",
@@ -2758,6 +2758,20 @@ export const en: Dictionary = {
   },
 
   stammtisch: {
+    meet: {
+      title: "People who like what you like",
+      off: "Switch on suggestions in your profile, and Heidi shows you people here who share your interests. Until then nobody sees yours.",
+      turnOn: "Switch on in your profile",
+      noInterests: "Choose a few interests in your profile, and Heidi can find people who share them.",
+      choose: "Choose interests",
+      none: "Nobody with your interests has switched on suggestions yet. Sit down anyway: Heidi keeps you company.",
+      count: { one: "{n} person who also likes {topic} is at the Stammtisch.", few: "{n} people who also like {topic} are at the Stammtisch.", many: "{n} people who also like {topic} are at the Stammtisch.", other: "{n} people who also like {topic} are at the Stammtisch." },
+      atTables: { one: "{n} is sitting at a table now.", few: "{n} are sitting at a table now.", many: "{n} are sitting at a table now.", other: "{n} are sitting at a table now." },
+      someone: "Someone",
+      shares: "also likes {topics}",
+      join: "Join the table: {topics}",
+      privacy: "Only names people chose and shared interests are shown. Never an email address or a photo.",
+    },
     title: "Stammtisch",
     lead: "Talk with other people learning Zurich German: in a pair or a group, about a situation or a topic of your own. The more you learn, the more you can play.",
     door: "Sit down at the Stammtisch",

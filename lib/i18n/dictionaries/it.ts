@@ -758,7 +758,7 @@ export const it: Dictionary = {
     flowsLead: "Ogni riga indica il luogo di memorizzazione, così puoi verificarlo da te.",
     detail: {
       playTogether: "Visibile a tutti nella stessa sfida o partita, e a nessun altro. Nessun account, nessun indirizzo. Una sfida viene cancellata dopo 30 giorni, una partita dal vivo 2 ore dopo l’ultima mossa.",
-      stammtisch: "Lo leggono le persone al tuo tavolo e, lungo il percorso, il modello che filtra e aiuta a passare allo zurighese. Un tavolo viene cancellato con tutti i messaggi quando è diventato silenzioso. Restano più a lungo: la tua conferma di essere adulto, i tuoi contatori (tavoli, frasi, messaggi filtrati, una sospensione), chi hai bloccato e, per una segnalazione, le ultime frasi della persona segnalata finché viene decisa. Per le statistiche contiamo per 90 giorni eventi senza testo.",
+      stammtisch: "Lo leggono le persone al tuo tavolo e, lungo il percorso, il modello che filtra e aiuta a passare allo zurighese. Un tavolo viene cancellato con tutti i messaggi quando è diventato silenzioso. Restano più a lungo: la tua conferma di essere adulto, i tuoi contatori (tavoli, frasi, messaggi filtrati, una sospensione), chi hai bloccato e, per una segnalazione, le ultime frasi della persona segnalata finché viene decisa. Per le statistiche contiamo per 90 giorni eventi senza testo. Solo se attivi i suggerimenti nel profilo: il nome scelto, i tuoi interessi e il tuo livello, mostrati ad altri che li hanno attivati; spegnerli li cancella.",
       usageTotals: "Heidi conta quante volte una situazione viene iniziata e conclusa e quante volte una domanda riceve una risposta giusta o sbagliata, per migliorare gli esercizi. Vengono salvati un giorno, che cosa è stato contato e un numero. Nessun account, nessun identificativo, nessun indirizzo: due persone non vi si distinguono. Allo stesso modo, quante visite passano da un passo al successivo (pagina iniziale aperta, chat provata, risposta ricevuta, pilota richiesto), come semplici numeri.",
       orgRequests: "Chi chiede un progetto pilota su una pagina per le organizzazioni invia un nome, l'organizzazione, un indirizzo e-mail e, se vuole, il ruolo, un numero indicativo di persone e un messaggio. Viene salvato sul nostro server e ci viene inviato per e-mail, a nessun altro.",
       lineReviews: "Chi parla lo zurighese può rileggere le frasi delle situazioni. Per ogni frase viene salvata la risposta (giusto, non giusto, non sicuro), una formulazione propria se è stata scritta, la provenienza del dialetto se è stata indicata, e un identificativo casuale del browser. Nessun account, nessun nome, nessun indirizzo. Se qualcuno è arrivato tramite un link d'invito, viene salvato anche il suo codice breve, per sapere da quale invito proviene una risposta.",
@@ -2761,6 +2761,20 @@ export const it: Dictionary = {
   },
 
   stammtisch: {
+    meet: {
+      title: "Persone a cui piace ciò che piace a te",
+      off: "Attiva i suggerimenti nel tuo profilo, e Heidi ti mostra qui persone con i tuoi interessi. Fino ad allora nessuno vede i tuoi.",
+      turnOn: "Attiva nel profilo",
+      noInterests: "Scegli qualche interesse nel tuo profilo, e Heidi troverà persone che li condividono.",
+      choose: "Scegli interessi",
+      none: "Nessuno con i tuoi interessi ha ancora attivato i suggerimenti. Siediti lo stesso: Heidi ti fa compagnia.",
+      count: { one: "{n} persona a cui piace anche {topic} è allo Stammtisch.", few: "{n} persone a cui piace anche {topic} sono allo Stammtisch.", many: "{n} persone a cui piace anche {topic} sono allo Stammtisch.", other: "{n} persone a cui piace anche {topic} sono allo Stammtisch." },
+      atTables: { one: "{n} è seduta a un tavolo ora.", few: "{n} sono sedute a un tavolo ora.", many: "{n} sono sedute a un tavolo ora.", other: "{n} sono sedute a un tavolo ora." },
+      someone: "Qualcuno",
+      shares: "ama anche {topics}",
+      join: "Al tavolo: {topics}",
+      privacy: "Vengono mostrati solo nomi scelti e interessi in comune. Mai un indirizzo e-mail o una foto.",
+    },
     title: "Stammtisch",
     lead: "Parla con altre persone che imparano lo zurighese: in due o in gruppo, su una situazione o su un argomento tuo. Più impari, più puoi giocare.",
     door: "Siediti allo Stammtisch",

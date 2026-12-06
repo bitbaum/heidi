@@ -846,7 +846,7 @@ export const gsw: Dictionary = {
     flowsLead: "Jedi Ziile nennt de Speicherort, damit du s sälber chasch nachepüefe.",
     detail: {
       playTogether: "Gsehnd ali i de gliiche Herusforderig oder Rundi, susch niemert. Kei Konto, kei Adrässe. E Herusforderig wird nach 30 Täg glöscht, e Live-Rundi 2 Stund nach em letschte Zug.",
-      stammtisch: "Läsed d Lüüt a dim Tisch und underwägs s Modäll, wo filteret und is Züridütsch hilft. En Tisch wird mit allne Nachrichte glöscht, wänn er still worde isch. Länger bliibed: dass du bestätiget häsch, erwachse z sii, dini Zähler (Tisch, Sätz, gfiltereti Nachrichte, e Sperri), wen du blockiert häsch, und bi ere Mäldig di letschte Sätz vo de gmäldete Person, bis si entschide isch. Für d Statistik zelled mir 90 Täg lang Ereigniss ohni Text.",
+      stammtisch: "Läsed d Lüüt a dim Tisch und underwägs s Modäll, wo filteret und is Züridütsch hilft. En Tisch wird mit allne Nachrichte glöscht, wänn er still worde isch. Länger bliibed: dass du bestätiget häsch, erwachse z sii, dini Zähler (Tisch, Sätz, gfiltereti Nachrichte, e Sperri), wen du blockiert häsch, und bi ere Mäldig di letschte Sätz vo de gmäldete Person, bis si entschide isch. Für d Statistik zelled mir 90 Täg lang Ereigniss ohni Text. Nur wänn du im Profil d Vorschläg iischaltisch: din gwählte Name, dini Intresse und dis Niveau, zeigt andere, wo s au iigschalte händ; Uusschalte löscht s.",
       usageTotals: "D Heidi zellt, wie oft e Situation aagfange und fertig gmacht wird und wie oft e Frag richtig oder falsch beantwortet wird, damit d Üebige besser werded. Gspeicheret wird en Tag, was zellt worde isch und e Zahl. Kei Konto, kei Kännig, kei Adrässe: Zwei Persone laat sich drin nöd underscheide. Gliich, wie vil Bsüech vo eim Schritt zum nächschte chömed (Startsiite uufgmacht, Chat uusprobiert, Antwort übercho, Pilot aagfroget), als blossi Zahle.",
       orgRequests: "Wer uf ere Siite für Organisatione en Pilot aafraget, schickt Name, Organisation, E-Mail-Adrässe und, wänn gwünscht, Rolle, ungfähri Aazahl Lüüt und e Nachricht. Das wird uf eusem Server gspeicheret und eus per E-Mail gschickt, susch niemertem.",
       lineReviews: "Wer Züridütsch redt, cha d Sätz vo de Situatione gägeläse. Gspeicheret wird pro Satz d Antwort (stimmt, stimmt nöd, nöd sicher), en eigene Vorschlag, wänn eine gschribe worde isch, vo wo de Dialäkt chunnt, wänn s aaggä isch, und e zuefälligi Kännig us em Browser. Kes Konto, kei Name, kei Adrässe. Isch öpper über en Iiladigslink cho, wird au sis Chürzel gspeicheret, demit mir wüssed, us welere Iiladig en Antwort chunnt.",
@@ -2781,6 +2781,20 @@ export const gsw: Dictionary = {
   },
 
   stammtisch: {
+    meet: {
+      title: "Lüüt, wo gärn händ, was du gärn häsch",
+      off: "Schalt i dim Profil d Vorschläg ii, dänn zeigt dir d Heidi da Lüüt mit dine Intresse. Bis dänn gseht niemer dini.",
+      turnOn: "Im Profil iischalte",
+      noInterests: "Wähl i dim Profil es paar Intresse, dänn findt d Heidi Lüüt, wo s teiled.",
+      choose: "Intresse wähle",
+      none: "Na hät niemer mit dine Intresse d Vorschläg iigschalte. Hock trotzdem ane: D Heidi leischtet dir Gsellschaft.",
+      count: { one: "{n} Person, wo au {topic} gärn hät, isch am Stammtisch.", few: "{n} Lüüt, wo au {topic} gärn händ, sind am Stammtisch.", many: "{n} Lüüt, wo au {topic} gärn händ, sind am Stammtisch.", other: "{n} Lüüt, wo au {topic} gärn händ, sind am Stammtisch." },
+      atTables: { one: "{n} hockt grad amene Tisch.", few: "{n} hocked grad amene Tisch.", many: "{n} hocked grad amene Tisch.", other: "{n} hocked grad amene Tisch." },
+      someone: "Öpper",
+      shares: "hät au {topics} gärn",
+      join: "An Tisch: {topics}",
+      privacy: "Zeigt werded nur sälber gwählti Näme und gmeinsami Intresse. Nie e E-Mail-Adrässe oder es Foto.",
+    },
     title: "Stammtisch",
     lead: "Red mit andere, wo Züridütsch lerned: z zweite oder i de Gruppe, über e Situation oder es eigets Thema. Je meh du lernsch, desto meh chasch spiele.",
     door: "Sitz an Stammtisch",

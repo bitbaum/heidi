@@ -1278,6 +1278,18 @@ export const stammtischPeople = pgTable("stammtisch_people", {
   goals: integer("goals").notNull().default(0),
   own: integer("own").notNull().default(0),
   helped: integer("helped").notNull().default(0),
+  /**
+   * Suggestions by shared interests (`stammtisch/match.ts`): off until the
+   * person switches them on in their profile. While off, `interests`,
+   * `level` and `handle` are empty, and switching off empties them again.
+   */
+  meet: boolean("meet").notNull().default(false),
+  /** The interests they share, as `INTERESTS` ids; only while `meet` is on. */
+  interests: jsonb("interests").notNull().default([]),
+  /** The reading level they said they follow (1–3); only while `meet` is on. */
+  level: integer("level"),
+  /** The first name or handle they chose to be suggested by; only while `meet` is on. Never an address. */
+  handle: text("handle"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

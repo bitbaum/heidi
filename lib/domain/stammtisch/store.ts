@@ -2,6 +2,7 @@ import type { Run } from "../../db/run.ts";
 import type { Treatment } from "./decide.ts";
 import type { Flag } from "./mediate.ts";
 import type { Kind } from "./table.ts";
+import { NOT_SHARED, shareOf, type Candidate, type Share } from "./match.ts";
 
 /**
  * Where the Stammtisch is kept: every statement, and nothing that decides.
@@ -151,6 +152,54 @@ export async function addTotals(run: Run, actorId: string, add: { tables?: numbe
        own = stammtisch_people.own + $4, helped = stammtisch_people.helped + $5, updated_at = $6`,
     [actorId, add.tables ?? 0, add.goals ?? 0, add.own ?? 0, add.helped ?? 0, iso(now)],
   );
+}
+
+// ------------------------------------------------------------- suggestions
+
+/**
+ * What a person shares for suggestions (`match.ts`), written as given: on
+ * with interests, level and handle, or off with all three emptied. Creates
+ * the row if this person has never opened the Stammtisch.
+ */
+export async function setShare(run: Run, actorId: string, share: Share, now: number): Promise<void> {
+  await run(
+    `INSERT INTO stammtisch_people (actor_id, meet, interests, level, handle, updated_at) VALUES ($1, $2, $3::jsonb, $4, $5, $6)
+     ON CONFLICT (actor_id) DO UPDATE SET meet = $2, interests = $3::jsonb, level = $4, handle = $5, updated_at = $6`,
+    [actorId, share.meet, JSON.stringify(share.meet ? share.interests : []), share.meet ? share.level : null, share.meet ? share.handle : null, iso(now)],
+  );
+}
+
+/** What this person shares now; off for somebody without a row. */
+export async function shareOfPerson(run: Run, actorId: string): Promise<Share> {
+  const [row] = await run(`SELECT meet, interests, level, handle FROM stammtisch_people WHERE actor_id = $1`, [actorId]);
+  return row ? shareOf(row.meet === true, { interests: row.interests, level: row.level === null ? null : Number(row.level), handle: row.handle }) : NOT_SHARED;
+}
+
+/**
+ * The people who switched suggestions on, for this person: never themselves,
+ * never somebody either of them blocked, never somebody suspended or who has
+ * not confirmed they are an adult. With the open table of this course each
+ * sits at now (seen within `awayMs`), if any. Reads nothing else of a person.
+ */
+export async function meetPeople(run: Run, ask: { actorId: string; course: string; now: number; awayMs: number; limit?: number }): Promise<Candidate[]> {
+  const rows = await run(
+    `SELECT p.actor_id, p.interests, p.level, p.handle,
+       (SELECT s.table_id FROM stammtisch_seats s JOIN stammtisch_tables t ON t.id = s.table_id
+         WHERE s.actor_id = p.actor_id AND s.left_at IS NULL AND s.seen_at >= $3 AND t.open AND t.course = $2
+         ORDER BY s.seen_at DESC LIMIT 1) AS table_id
+     FROM stammtisch_people p
+     WHERE p.meet AND p.actor_id <> $1 AND p.adult_at IS NOT NULL
+       AND (p.suspended_until IS NULL OR p.suspended_until <= $4)
+       AND NOT EXISTS (SELECT 1 FROM stammtisch_blocks b WHERE (b.actor_id = $1 AND b.blocked_id = p.actor_id) OR (b.actor_id = p.actor_id AND b.blocked_id = $1))
+     ORDER BY p.updated_at DESC
+     LIMIT $5`,
+    [ask.actorId, ask.course, iso(ask.now - ask.awayMs), iso(ask.now), ask.limit ?? 200],
+  );
+  return rows.map((row) => ({
+    actorId: String(row.actor_id),
+    ...shareOf(true, { interests: row.interests, level: row.level === null ? null : Number(row.level), handle: row.handle }),
+    tableId: row.table_id === null || row.table_id === undefined ? null : String(row.table_id),
+  }));
 }
 
 // -------------------------------------------------------------------- tables

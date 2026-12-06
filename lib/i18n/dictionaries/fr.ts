@@ -758,7 +758,7 @@ export const fr: Dictionary = {
     flowsLead: "Chaque ligne nomme l'emplacement, pour que tu puisses le vérifier toi-même.",
     detail: {
       playTogether: "Visible par toutes les personnes du même défi ou de la même partie, et par personne d’autre. Pas de compte, pas d’adresse. Un défi est effacé après 30 jours, une partie en direct 2 heures après le dernier coup.",
-      stammtisch: "Lu par les personnes à ta table et, en chemin, par le modèle qui filtre et aide à passer au zurichois. Une table est supprimée avec tous ses messages une fois silencieuse. Conservés plus longtemps : ta confirmation d'être adulte, tes compteurs (tables, phrases, messages filtrés, une suspension), les personnes que tu as bloquées et, pour un signalement, les dernières phrases de la personne signalée jusqu'à ce qu'il soit traité. Pour les statistiques, nous comptons pendant 90 jours des événements sans texte.",
+      stammtisch: "Lu par les personnes à ta table et, en chemin, par le modèle qui filtre et aide à passer au zurichois. Une table est supprimée avec tous ses messages une fois silencieuse. Conservés plus longtemps : ta confirmation d'être adulte, tes compteurs (tables, phrases, messages filtrés, une suspension), les personnes que tu as bloquées et, pour un signalement, les dernières phrases de la personne signalée jusqu'à ce qu'il soit traité. Pour les statistiques, nous comptons pendant 90 jours des événements sans texte. Seulement si tu actives les suggestions dans ton profil : le nom choisi, tes intérêts et ton niveau, montrés aux autres qui les ont activées aussi ; les désactiver les supprime.",
       usageTotals: "Heidi compte combien de fois une situation est commencée et terminée et combien de fois une question reçoit une bonne ou une mauvaise réponse, pour améliorer les exercices. Sont enregistrés un jour, ce qui a été compté et un nombre. Ni compte, ni identifiant, ni adresse : deux personnes ne s'y distinguent pas. De même, combien de visites passent d'une étape à la suivante (page d'accueil ouverte, chat essayé, réponse reçue, pilote demandé), en simples nombres.",
       orgRequests: "Qui demande un pilote sur une page pour les organisations envoie un nom, l'organisation, une adresse e-mail et, s'il le souhaite, son rôle, un nombre approximatif de personnes et un message. Ces données sont enregistrées sur notre serveur et nous sont envoyées par e-mail, à personne d'autre.",
       lineReviews: "Toute personne qui parle le zurichois peut relire les phrases des situations. Sont enregistrés par phrase : la réponse (juste, pas juste, pas sûr), une formulation personnelle si elle a été écrite, l'origine du dialecte si elle a été indiquée, et un identifiant aléatoire du navigateur. Pas de compte, pas de nom, pas d'adresse. Si quelqu'un est venu par un lien d'invitation, son code court est aussi enregistré, pour savoir de quelle invitation vient une réponse.",
@@ -2761,6 +2761,20 @@ export const fr: Dictionary = {
   },
 
   stammtisch: {
+    meet: {
+      title: "Des gens qui aiment ce que tu aimes",
+      off: "Active les suggestions dans ton profil, et Heidi te montre ici des gens qui partagent tes intérêts. D’ici là, personne ne voit les tiens.",
+      turnOn: "Activer dans ton profil",
+      noInterests: "Choisis quelques intérêts dans ton profil, et Heidi trouvera des gens qui les partagent.",
+      choose: "Choisir des intérêts",
+      none: "Personne avec tes intérêts n’a encore activé les suggestions. Assieds-toi quand même : Heidi te tient compagnie.",
+      count: { one: "{n} personne qui aime aussi {topic} est au Stammtisch.", few: "{n} personnes qui aiment aussi {topic} sont au Stammtisch.", many: "{n} personnes qui aiment aussi {topic} sont au Stammtisch.", other: "{n} personnes qui aiment aussi {topic} sont au Stammtisch." },
+      atTables: { one: "{n} est assise à une table en ce moment.", few: "{n} sont assises à une table en ce moment.", many: "{n} sont assises à une table en ce moment.", other: "{n} sont assises à une table en ce moment." },
+      someone: "Quelqu’un",
+      shares: "aime aussi {topics}",
+      join: "Rejoindre la table : {topics}",
+      privacy: "Seuls les noms choisis et les intérêts communs sont affichés. Jamais une adresse e-mail ni une photo.",
+    },
     title: "Stammtisch",
     lead: "Parle avec d'autres personnes qui apprennent le zurichois : à deux ou en groupe, sur une situation ou sur un sujet à toi. Plus tu apprends, plus tu peux jouer.",
     door: "Assieds-toi au Stammtisch",
