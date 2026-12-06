@@ -256,6 +256,9 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     `Every suggestion's "text" is ${pack.name} by default: the person is trying to sound`,
     "like they are from here.",
     sibling
+      ? `"formal" is still ${pack.name} (the polite form, polite words), never a sentence half in ${sibling.name}.`
+      : "",
+    sibling
       ? [
           `THE ONE EXCEPTION is ${sibling.name}, marked "variety": "bridge". This region is`,
           "diglossic: dialect is what is SPOKEN and written informally between people who",
