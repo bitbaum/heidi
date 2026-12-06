@@ -1,0 +1,59 @@
+import type { Run } from "../../db/run.ts";
+
+/**
+ * THE MODERATION LOG for language exchange and tutors
+ * (`exchange_moderation_log`): what was done for safety, by whom, to whom.
+ *
+ * MODERATION ONLY. It holds codes, never a message's text: an action, two
+ * account ids, and a detail that is a reason, a list of contact kinds or a
+ * count. A report's excerpt lives with the report (`stammtisch_reports`).
+ *
+ * RETENTION: `MODERATION_RETENTION_MS`, two years. Rows older than that are
+ * deleted by the next write (`logModeration`), the way the Stammtisch sweeps
+ * its tables: no timer, no job, no outside service.
+ */
+export const MODERATION_RETENTION_DAYS = 730;
+export const MODERATION_RETENTION_MS = MODERATION_RETENTION_DAYS * 24 * 60 * 60_000;
+
+export const MODERATION_ACTIONS = [
+  "report",
+  "block",
+  "auto_hide",
+  "contact_refused",
+  "contact_flagged",
+  "payment_refused",
+  "profile_hidden",
+  "profile_shown",
+  "profile_deleted",
+  "tutor_joined",
+  "tutor_stopped",
+  "tutor_text_refused",
+] as const;
+export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
+
+export type ModerationEntry = { action: ModerationAction; actorId: string; targetId?: string | null; detail?: string | null };
+
+const iso = (now: number) => new Date(now).toISOString();
+
+/** Write one entry, and delete every entry past the retention period. */
+export async function logModeration(run: Run, entry: ModerationEntry, now: number): Promise<void> {
+  await run(`DELETE FROM exchange_moderation_log WHERE at < $1`, [iso(now - MODERATION_RETENTION_MS)]);
+  await run(`INSERT INTO exchange_moderation_log (at, action, actor_id, target_id, detail) VALUES ($1, $2, $3, $4, $5)`, [
+    iso(now),
+    entry.action,
+    entry.actorId,
+    entry.targetId ?? null,
+    entry.detail ?? null,
+  ]);
+}
+
+/** The entries about one account, newest first: for whoever decides a report. */
+export async function moderationOf(run: Run, targetId: string, limit = 100): Promise<{ at: number; action: string; actorId: string; detail: string | null }[]> {
+  const rows = await run(`SELECT at, action, actor_id, detail FROM exchange_moderation_log WHERE target_id = $1 OR actor_id = $1 ORDER BY at DESC LIMIT $2`, [targetId, limit]);
+  return rows.map((row) => ({
+    at: row.at instanceof Date ? row.at.getTime() : new Date(String(row.at)).getTime(),
+    action: String(row.action),
+    actorId: String(row.actor_id),
+    detail: row.detail === null || row.detail === undefined ? null : String(row.detail),
+  }));
+}

@@ -1351,6 +1351,166 @@ export const stammtischRules = pgTable("stammtisch_rules", {
 });
 
 /**
+ * Language exchange (`lib/domain/exchange/`): adults who opted in find
+ * partners by language and write to each other in the app. Every statement is
+ * in `exchange/store.ts`; who may see or write to whom is decided there and in
+ * `exchange/service.ts`, never in a screen.
+ *
+ * WHAT IS KEPT. A profile only while its owner keeps it (hide is one tap,
+ * delete removes the row and every conversation it is in). No photo, no
+ * address, no email: a handle, an emoji, a city at most. The date of birth is
+ * kept so the adult rule is checked again on every message, not only once.
+ * Blocks are `stammtisch_blocks`, reports `stammtisch_reports`, a suspension
+ * `stammtisch_people`: one moderation system for the Stammtisch and this.
+ */
+export const exchangeProfiles = pgTable(
+  "exchange_profiles",
+  {
+    actorId: text("actor_id").primaryKey(),
+    /** Random; what a browser names a profile by. Never the account id. */
+    publicId: text("public_id").notNull(),
+    handle: text("handle").notNull(),
+    /** One of `exchange/languages.ts`'s AVATARS: v1 takes no uploads. */
+    avatar: text("avatar").notNull(),
+    /** A city at most, never an address. */
+    city: text("city"),
+    born: date("born").notNull(),
+    /** When they stated they are 18 or older, with the date of birth. */
+    adultAt: timestamp("adult_at", { withTimezone: true }).notNull(),
+    /** `[{ lang, level }]` (`exchange/languages.ts`). */
+    speaks: jsonb("speaks").notNull().default([]),
+    learns: jsonb("learns").notNull().default([]),
+    /** One tap off: out of every list at once, the profile kept. */
+    visible: boolean("visible").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("exchange_profiles_public_idx").on(t.publicId), index("exchange_profiles_visible_idx").on(t.visible, t.updatedAt)],
+);
+
+/** One conversation between two people; `a` < `b`, so a pair has one. */
+export const exchangeConversations = pgTable(
+  "exchange_conversations",
+  {
+    id: text("id").primaryKey(),
+    a: text("a").notNull(),
+    b: text("b").notNull(),
+    /** Who wrote first: counted against their day's new conversations. */
+    startedBy: text("started_by").notNull(),
+    lastSeq: integer("last_seq").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("exchange_conversations_pair_idx").on(t.a, t.b), index("exchange_conversations_started_idx").on(t.startedBy, t.createdAt)],
+);
+
+export const exchangeMessages = pgTable(
+  "exchange_messages",
+  {
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => exchangeConversations.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    authorId: text("author_id").notNull(),
+    body: text("body").notNull(),
+    /** What the contact filter found (`exchange/contact.ts`), comma-separated; empty when nothing. */
+    flags: text("flags").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.conversationId, t.seq] })],
+);
+
+/** A profile somebody reported: hidden from them alone (a block hides both ways). */
+export const exchangeHides = pgTable(
+  "exchange_hides",
+  {
+    actorId: text("actor_id").notNull(),
+    hiddenId: text("hidden_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.actorId, t.hiddenId] })],
+);
+
+/**
+ * THE MODERATION LOG (`exchange/moderation.ts`): what was done for safety, by
+ * whom, to whom: a report, a block, a refused contact detail, a profile hidden
+ * or deleted. Never a message's text (a report keeps its own excerpt). Read
+ * for moderation only, and deleted after `MODERATION_RETENTION_MS` at the
+ * next write, by no timer and no outside service.
+ */
+export const exchangeModerationLog = pgTable(
+  "exchange_moderation_log",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    action: text("action").notNull(),
+    actorId: text("actor_id").notNull(),
+    targetId: text("target_id"),
+    /** A reason, a list of contact kinds, a count: a code, never free text. */
+    detail: text("detail"),
+  },
+  (t) => [index("exchange_moderation_log_at_idx").on(t.at), index("exchange_moderation_log_target_idx").on(t.targetId, t.at)],
+);
+
+/**
+ * Unpaid tutors (`exchange/tutors.ts`), behind `HEIDI_TUTORS_ENABLED`. A
+ * label, not a gate: «self-declared, unverified». No price, no payment.
+ */
+export const tutorProfiles = pgTable("tutor_profiles", {
+  actorId: text("actor_id").primaryKey(),
+  /** When they accepted the code of conduct. */
+  conductAt: timestamp("conduct_at", { withTimezone: true }).notNull(),
+  about: text("about").notNull().default(""),
+  visible: boolean("visible").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A table a tutor hosts: learners ask for a seat, the tutor says yes. */
+export const tutorTables = pgTable(
+  "tutor_tables",
+  {
+    id: text("id").primaryKey(),
+    tutorId: text("tutor_id").notNull(),
+    title: text("title").notNull(),
+    lang: text("lang").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    seats: integer("seats").notNull(),
+    /** The private Stammtisch table, once the tutor opened it. */
+    stammtischId: text("stammtisch_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("tutor_tables_starts_idx").on(t.startsAt)],
+);
+
+export const tutorSeats = pgTable(
+  "tutor_seats",
+  {
+    tableId: text("table_id")
+      .notNull()
+      .references(() => tutorTables.id, { onDelete: "cascade" }),
+    learnerId: text("learner_id").notNull(),
+    /** `requested` | `accepted` | `declined`. */
+    status: text("status").notNull().default("requested"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.tableId, t.learnerId] }), index("tutor_seats_learner_idx").on(t.learnerId)],
+);
+
+/** One review per learner per tutor, only from somebody the tutor seated. */
+export const tutorReviews = pgTable(
+  "tutor_reviews",
+  {
+    tutorId: text("tutor_id").notNull(),
+    reviewerId: text("reviewer_id").notNull(),
+    stars: integer("stars").notNull(),
+    body: text("body").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.tutorId, t.reviewerId] })],
+);
+
+/**
  * Articles from free, openly licensed sources, retold for reading
  * (`lib/domain/reading/ingest.ts`). A row is stored only when its source's
  * licence is on the allow-list or it is retold in own words (`lib/server/news/sources.ts`); the row

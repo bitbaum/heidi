@@ -146,6 +146,7 @@ export function Lobby({
       </section>
 
       <PeopleLikeYou t={t.meet} locale={locale} names={interestNames} />
+      <Link href={href(locale, "stammtisch/exchange")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent" data-stammtisch-exchange>{t.exchange.entry}</Link>
 
       <form
         className="flex flex-col gap-6"

@@ -392,6 +392,10 @@ describe("every stored record type names its course", () => {
     "stammtisch_people", "stammtisch_blocks", "stammtisch_reports",
     // What happened at the Stammtisch, without text: the table names the course.
     "stammtisch_events",
+    // Language exchange and unpaid tutors (`exchange/`): about a person and a conversation between two, not a course;
+    // a tutor's table opens a Stammtisch table, and that one names the course.
+    "exchange_profiles", "exchange_conversations", "exchange_messages", "exchange_hides", "exchange_moderation_log",
+    "tutor_profiles", "tutor_tables", "tutor_seats", "tutor_reviews",
     // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
     "stammtisch_rules",
     // Articles from openly licensed sources and their retellings: about the site, like the reading

@@ -10,6 +10,7 @@ import { isTableId } from "@/lib/domain/stammtisch/table";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { situationKit } from "../../_components/situations/situation-kit";
 import { Table } from "../../_components/stammtisch/table";
+import { dialectName } from "../../_components/stammtisch/exchange/names";
 import { SignInGate } from "../gate";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export default async function TablePage({ params }: { params: Promise<{ locale: 
       <PageHeader eyebrow={dict.play.title} title={dict.stammtisch.title} />
       <div className="pb-12">
         {signedIn ? (
-          <Table id={id} t={dict.stammtisch} chatT={dict.chat} modelT={dict.model} locale={locale} titles={situationKit(locale).titles} />
+          <Table id={id} t={dict.stammtisch} chatT={dict.chat} modelT={dict.model} locale={locale} titles={situationKit(locale).titles} dialect={dialectName(dict)} />
         ) : (
           <SignInGate dict={dict} back={href(locale, `stammtisch/${id}`)} />
         )}

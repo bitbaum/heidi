@@ -11,6 +11,7 @@ import type { LineOut } from "@/lib/domain/stammtisch/service";
 import { DISPLAY } from "@/lib/variety/display";
 import { Composer } from "../chat/composer";
 import { refusal, send } from "./api";
+import { AssistButtons } from "./assist-buttons";
 import { useTable } from "./use-table";
 
 type Words = Dictionary["stammtisch"];
@@ -38,6 +39,7 @@ export function Table({
   modelT,
   locale,
   titles,
+  dialect,
 }: {
   id: string;
   t: Words;
@@ -45,6 +47,8 @@ export function Table({
   modelT: Dictionary["model"];
   locale: Locale;
   titles: Readonly<Record<string, string>>;
+  /** The variety's existing name in the reader's language, for «fix my …» (`exchange/names.ts`). */
+  dialect: string;
 }) {
   const router = useRouter();
   const { view, lines, gone, offline, refresh, reset } = useTable(id);
@@ -249,7 +253,8 @@ export function Table({
       )}
 
       {/* In the flow, above the dock: sticky at the dock's edge, never under it. */}
-      <div ref={composerBox} data-stammtisch-composer className="sticky bottom-[var(--dock-room)] z-10 -mx-1 bg-surface-page px-1">
+      <div ref={composerBox} data-stammtisch-composer className="sticky bottom-[var(--dock-room)] z-10 -mx-1 flex min-w-0 flex-col gap-2 bg-surface-page px-1">
+        <AssistButtons t={t.assist} dialect={dialect} draft={draft} onDraft={setDraft} context={{ table: id }} />
         <Composer value={draft} onChange={setDraft} onSend={(text) => void say(text)} busy={busy} t={chatT} modelT={modelT} placeholder={t.placeholder} locale={locale} />
       </div>
 

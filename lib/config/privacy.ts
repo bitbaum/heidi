@@ -775,7 +775,11 @@ export const FLOWS: readonly Flow[] = [
      */
     id: "stammtisch",
     place: "server",
-    where: "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events",
+    // TODO(Causius): language exchange and unpaid tutors (`lib/domain/exchange/`) store the tables after
+    // `stammtisch_events` below. Their nDSG/GDPR wording is Causius's to write; until then the exchange
+    // page shows a marked placeholder (`stammtisch.exchange.privacyPending`) and this entry's text is unchanged.
+    where:
+      "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events · exchange_profiles · exchange_conversations · exchange_messages · exchange_hides · exchange_moderation_log · tutor_profiles · tutor_tables · tutor_seats · tutor_reviews",
     leavesDevice: true,
     recipients: [...MODEL_VENDORS],
   },
