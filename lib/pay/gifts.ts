@@ -70,7 +70,7 @@ export function redeemBy(paidAt: Date): Date {
 
 export type GiftStatus = "waiting" | "redeemed" | "refunded" | "expired";
 
-export type GiftView = { checkoutId: string; days: number; hint: string; boughtAt: string; redeemBy: string | null; status: GiftStatus; sentTo: string | null };
+export type GiftView = { checkoutId: string; days: number; hint: string; boughtAt: string; redeemBy: string | null; status: GiftStatus; sentTo: string | null; /** The mail to `sentTo` went out. */ delivered: boolean };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -131,6 +131,7 @@ export function giftsOn(database: typeof db) {
         redeemBy: row.redeemBy ? row.redeemBy.toISOString() : null,
         status: statusOf(row, now),
         sentTo: row.recipientEmail,
+        delivered: row.deliveredAt !== null,
       }));
     },
 
@@ -146,6 +147,7 @@ export function giftsOn(database: typeof db) {
         redeemBy: row.redeemBy ? row.redeemBy.toISOString() : null,
         status: statusOf(row, now),
         sentTo: row.recipientEmail,
+        delivered: row.deliveredAt !== null,
         code: formatCode(giftCode(checkoutId, secret)),
       };
     },

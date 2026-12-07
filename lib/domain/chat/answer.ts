@@ -65,6 +65,13 @@ function suggestion(value: unknown): Suggestion | null {
   };
 }
 
+/** The franc meter's note on a stored answer (`spend/note.ts`): kept only in a shape the screen knows. */
+function decodeMeter(value: unknown): Pick<Answer, "meter"> {
+  const m = value && typeof value === "object" ? (value as { state?: unknown; resetsAt?: unknown }) : null;
+  if (!m || (m.state !== "spent" && m.state !== "unavailable")) return {};
+  return { meter: { state: m.state, resetsAt: typeof m.resetsAt === "string" && !Number.isNaN(Date.parse(m.resetsAt)) ? m.resetsAt : null } };
+}
+
 export function decodeAnswer(value: unknown): Answer | null {
   const decoded = decodeStored(value);
   return decoded ? withoutMeta(decoded) : null;
@@ -138,9 +145,7 @@ function decodeStored(value: unknown): Answer | null {
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",
     ...(a.fallback === true ? { fallback: true as const } : {}),
-    ...(a.meter && (a.meter.state === "spent" || a.meter.state === "unavailable")
-      ? { meter: { state: a.meter.state, resetsAt: typeof a.meter.resetsAt === "string" && !Number.isNaN(Date.parse(a.meter.resetsAt)) ? a.meter.resetsAt : null } }
-      : {}),
+    ...decodeMeter(a.meter),
     ...(a.intent === "translate" ? { intent: "translate" as const } : {}),
     ...(a.sentIn === "translate" || a.sentIn === "talk" ? { sentIn: a.sentIn } : {}),
     ...(typeof a.explainedIn === "string" && /^[a-z]{2,3}$/.test(a.explainedIn) ? { explainedIn: a.explainedIn } : {}),

@@ -35,6 +35,19 @@ import { PlanArt, type PlanArtId } from "./plan-art";
  * Every number was decided on the server (`subscriptionOffer`,
  * `plan-compare.ts`, `caps.ts`); this file holds no price and no count.
  *
+ * THE THREE BUTTONS SIT ON ONE LINE (G, 2026-12-06: the Free button stood
+ * higher than the two paid ones, because Free has no «Cancel anytime» and no
+ * second price line). From `lg` the three cards share SIX ROWS: the columns'
+ * grid names them and every card is a `subgrid` over all six, so a row is as
+ * tall as its tallest card and the same part of each card starts on the same
+ * line: picture, name, price, button, the line under the button, the list.
+ * Free fills the line under its button with «Always free», so no row is
+ * empty in one card and full in the next. `plans-layout.test.ts` pins this.
+ *
+ * THE ONE-TIME PASS IS A LINK, NOT A CARD: «Pay once instead», under the
+ * three plans, to the section that sells it. A fourth card read as a fourth
+ * plan.
+ *
  * WIDTHS. One column on a phone, three from `lg`, on `grid-cols-safe` so a
  * long word cannot widen a track (AGENTS.md, layout rule 1). The table is a
  * real table from `md`; below it each row is its own small block with the
@@ -77,7 +90,7 @@ const FILLED =
   "inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-5 text-center font-semibold text-on-action hover:opacity-90 disabled:opacity-60";
 
 /** «Coming soon, get notified»: a button that opens one field, and sends it to our own server. */
-function Notify({ locale, words }: { locale: Locale; words: NotifyWords }) {
+export function Notify({ locale, words }: { locale: Locale; words: NotifyWords }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -164,6 +177,8 @@ export function PlansView({
   yourPlan,
   vibes,
   cancelAnytime,
+  alwaysFree,
+  once,
   every,
   compare,
   otherTitle,
@@ -189,14 +204,18 @@ export function PlansView({
   vibes: Record<PlanId, string>;
   /** Under a paid plan's button. */
   cancelAnytime: string;
+  /** Under Free's button, where the paid plans say «Cancel anytime». */
+  alwaysFree: string;
+  /** The one-time pass, as one line and a link to its section. */
+  once: { line: string; label: string; href: string };
   /** What Free already has, said ONCE for all three plans. */
   every: { title: string; items: readonly string[] };
   compare: CompareView;
   otherTitle: string;
   otherLead: string;
-  /** Not plans: a key of one's own, an organisation, a one-time pass. */
+  /** Not plans: a key of one's own, an organisation. */
   other: { id: PlanArtId; tier: SimpleTier }[];
-  /** Under the other ways: the one-time pass's own buttons, the code field. */
+  /** Under the other ways: the one-time pass's own section, the gift link. */
   children?: React.ReactNode;
 }) {
   const router = useRouter();
@@ -210,43 +229,60 @@ export function PlansView({
   const paid = (tier: "plus" | "max", view: SubscriptionView, w: TierWords, next: Record<string, string>) => {
     const shown = view.on ? (view.periods.find((p) => p.id === period) ?? view.periods[0]) : undefined;
     return (
-      <Column key={tier} id={tier} name={w.name} tagline={w.tagline} vibe={vibes[tier]} badge={w.badge} current={current === tier} yourPlan={yourPlan} benefits={w.benefits} benefitsLabel={w.benefitsLabel}>
-        {shown ? (
+      <Column
+        key={tier}
+        id={tier}
+        name={w.name}
+        tagline={w.tagline}
+        vibe={vibes[tier]}
+        badge={w.badge}
+        current={current === tier}
+        yourPlan={yourPlan}
+        benefits={w.benefits}
+        benefitsLabel={w.benefitsLabel}
+        price={
+        shown ? (
           <div data-plan-price={shown.id}>
             <p className="m-0 flex flex-wrap items-baseline gap-x-2">
               <span className="font-heading text-4xl font-bold tracking-display text-fg-primary">{shown.price}</span>
               <span className="text-base text-fg-secondary">{shown.per}</span>
               {shown.badge && <span className="rounded-full bg-action px-2.5 py-0.5 text-sm font-semibold text-on-action">{shown.badge}</span>}
             </p>
-            {/* Room for one line in every column, so the buttons line up across them. */}
-            <p className="m-0 mt-1 min-h-10 text-sm leading-snug text-fg-secondary">
+            <p className="m-0 mt-1 text-sm leading-snug text-fg-secondary">
               {shown.highlight && <span className="block font-medium text-fg-primary">{shown.highlight}</span>}
               {shown.detail}
             </p>
           </div>
         ) : (
-          <p className="m-0 min-h-[5.25rem] font-heading text-2xl font-semibold text-fg-primary">{view.on ? "" : view.soonPrice}</p>
-        )}
-        {current === tier ? null : view.on && view.buyable && shown ? (
-          <button type="button" data-plan-action={tier} className={FILLED} onClick={() => router.push(next[shown.id] ?? next.year ?? next.month ?? "")}>
-            {w.continue}
-          </button>
-        ) : (
-          <Notify locale={locale} words={notifyWords} />
-        )}
-        <p className="m-0 -mt-2 text-center text-sm text-fg-muted" data-plan-cancel>
-          {cancelAnytime}
-        </p>
-        {view.on && view.buyable && (
-          <div className="flex flex-col gap-1 text-sm leading-relaxed text-fg-muted">
-            {view.fine.map((line) => (
-              <p key={line} className="m-0">
-                {line}
-              </p>
-            ))}
-          </div>
-        )}
-      </Column>
+          <p className="m-0 font-heading text-2xl font-semibold text-fg-primary">{view.on ? "" : view.soonPrice}</p>
+        )
+        }
+        action={
+          current === tier ? null : view.on && view.buyable && shown ? (
+            <button type="button" data-plan-action={tier} className={FILLED} onClick={() => router.push(next[shown.id] ?? next.year ?? next.month ?? "")}>
+              {w.continue}
+            </button>
+          ) : (
+            <Notify locale={locale} words={notifyWords} />
+          )
+        }
+        under={
+          <>
+            <p className="m-0 text-center text-sm text-fg-muted" data-plan-cancel>
+              {cancelAnytime}
+            </p>
+            {view.on && view.buyable && (
+              <div className="mt-3 flex flex-col gap-1 text-sm leading-relaxed text-fg-muted">
+                {view.fine.map((line) => (
+                  <p key={line} className="m-0">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            )}
+          </>
+        }
+      />
     );
   };
 
@@ -269,21 +305,46 @@ export function PlansView({
         </div>
       )}
 
-      <div className="grid grid-cols-safe items-stretch gap-5 lg:grid-cols-3" data-plans="columns">
-        <Column id="free" name={free.name} tagline={free.tagline} vibe={vibes.free} current={current === "free"} yourPlan={yourPlan} benefits={free.benefits} benefitsLabel={plusWords.benefitsLabel}>
-          <div>
-            <p className="m-0 font-heading text-4xl font-bold tracking-display text-fg-primary">{free.price}</p>
-            <p className="m-0 mt-1 min-h-10 text-sm leading-snug text-fg-secondary">{free.per}</p>
-          </div>
-          {current === "free" ? null : (
-            <Link href={free.href} className={OUTLINED} data-plan-action="free">
-              {free.label}
-            </Link>
-          )}
-        </Column>
+      <div className={COLUMNS} data-plans="columns">
+        <Column
+          id="free"
+          name={free.name}
+          tagline={free.tagline}
+          vibe={vibes.free}
+          current={current === "free"}
+          yourPlan={yourPlan}
+          benefits={free.benefits}
+          benefitsLabel={plusWords.benefitsLabel}
+          price={
+            <div>
+              <p className="m-0 font-heading text-4xl font-bold tracking-display text-fg-primary">{free.price}</p>
+              {free.per && <p className="m-0 mt-1 text-sm leading-snug text-fg-secondary">{free.per}</p>}
+            </div>
+          }
+          action={
+            current === "free" ? null : (
+              <Link href={free.href} className={OUTLINED} data-plan-action="free">
+                {free.label}
+              </Link>
+            )
+          }
+          under={
+            <p className="m-0 text-center text-sm text-fg-muted" data-plan-always-free>
+              {alwaysFree}
+            </p>
+          }
+        />
         {paid("plus", plus, plusWords, paths.plus)}
         {paid("max", max, maxWords, paths.max)}
       </div>
+
+      {/* The one-time pass: a link under the plans, never a fourth card. */}
+      <p className="mx-auto mb-0 mt-6 max-w-measure text-center text-base leading-relaxed text-fg-secondary" data-plans="once-link">
+        {once.line}{" "}
+        <a href={once.href} className="font-medium text-link underline underline-offset-4 hover:text-accent">
+          {once.label}
+        </a>
+      </p>
 
       {/* ONE list of what every plan has, so the three columns need not repeat it. */}
       <section aria-labelledby={`${id}-every`} className="mt-10 rounded-card border border-border-subtle p-5 sm:p-6" data-plans="every">
@@ -362,7 +423,7 @@ export function PlansView({
           {otherTitle}
         </h2>
         <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{otherLead}</p>
-        <ul className="m-0 mt-6 grid list-none grid-cols-safe gap-5 p-0 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="m-0 mt-6 grid list-none grid-cols-safe gap-5 p-0 md:grid-cols-2">
           {other.map(({ id: art, tier }) => (
             <li key={art} className="flex min-w-0 flex-col gap-3 rounded-card border border-border-subtle p-5" data-other={art}>
               <div className="flex items-center gap-4">
@@ -400,7 +461,17 @@ export function PlansView({
 
 const PLAN_IDS = ["free", "plus", "max"] as const satisfies readonly PlanId[];
 
-/** One plan: its picture, who it is for, its price and button (`children`), then what is in it. */
+/**
+ * The three cards' shared rows, from `lg`: picture, name, price, button, the
+ * line under the button, then the list, which takes what is left. Below `lg`
+ * the cards stack and each is its own column of parts.
+ */
+export const PLAN_ROWS = 6;
+const COLUMNS = "grid grid-cols-safe items-stretch gap-5 lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)_1fr]";
+/** A card spans all six rows and lays its six parts on them (`subgrid`), in one track that a long word cannot widen. */
+const CARD_ROWS = "lg:row-span-6 lg:grid lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-subgrid";
+
+/** One plan, as SIX PARTS in a fixed order (`PLAN_ROWS`): picture, name, price, button, the line under it, what is in it. */
 function Column({
   id,
   name,
@@ -411,7 +482,9 @@ function Column({
   yourPlan,
   benefits,
   benefitsLabel,
-  children,
+  price,
+  action,
+  under,
 }: {
   id: PlanId;
   name: string;
@@ -422,15 +495,19 @@ function Column({
   yourPlan: string;
   benefits: string[];
   benefitsLabel: string;
-  children: React.ReactNode;
+  price: React.ReactNode;
+  /** The button; nothing for the plan this person holds (the row stays, empty). */
+  action: React.ReactNode;
+  /** One line under the button: «Cancel anytime», or «Always free». */
+  under: React.ReactNode;
 }) {
   return (
     <article
       data-plan={id}
       data-current={current || undefined}
-      className={`relative flex min-w-0 flex-col gap-5 rounded-card border p-5 sm:p-6 ${current ? "border-2 border-fg-primary" : badge ? "border-border-strong" : "border-border-subtle"}`}
+      className={`relative flex min-w-0 flex-col gap-5 rounded-card border p-5 sm:p-6 ${CARD_ROWS} ${current ? "border-2 border-fg-primary" : badge ? "border-border-strong" : "border-border-subtle"}`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3" data-plan-row="art">
         <span className="w-24 shrink-0 text-fg-primary sm:w-28">
           <PlanArt id={id} />
         </span>
@@ -442,14 +519,21 @@ function Column({
           badge && <p className="m-0 rounded-full border border-border-strong px-3 py-1 text-sm font-medium text-fg-primary">{badge}</p>
         )}
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0" data-plan-row="name">
         <p className="kicker m-0">{vibe}</p>
         <h2 className="m-0 mt-1 font-heading text-3xl font-bold tracking-display text-fg-primary">{name}</h2>
-        {/* Two lines kept at `lg`, so prices sit on one line across the three columns. */}
-        <p className="m-0 mt-2 text-base leading-relaxed text-fg-secondary lg:min-h-[4.875rem]">{tagline}</p>
+        <p className="m-0 mt-2 text-base leading-relaxed text-fg-secondary">{tagline}</p>
       </div>
-      {children}
-      <div className="min-w-0">
+      <div className="min-w-0" data-plan-row="price">
+        {price}
+      </div>
+      <div className="min-w-0" data-plan-row="action">
+        {action}
+      </div>
+      <div className="-mt-2 min-w-0" data-plan-row="under">
+        {under}
+      </div>
+      <div className="min-w-0" data-plan-row="list">
         <h3 className="m-0 font-mono text-caption font-normal uppercase tracking-caps text-fg-muted">{benefitsLabel}</h3>
         <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0 text-base leading-snug text-fg-primary">
           {benefits.map((benefit) => (

@@ -413,9 +413,17 @@ export const FLOWS: readonly Flow[] = [
     // (`pay_subscriptions`), and the id of each Stripe event already handled,
     // so none counts twice (`pay_events`). Deleting the account cancels the
     // subscription at Stripe first (`lib/domain/account/erase.ts`).
+    //
+    // A gift (`lib/pay/gifts.ts`) is a pass code bought for somebody else:
+    // its row holds who bought it and, only if the buyer typed them, the
+    // recipient's address and one line for them. The address is removed when
+    // the code is redeemed and when the buyer's account is deleted. An
+    // invitation (`lib/pay/invites.ts`) holds which account invited which
+    // until both got their days; every grant of days is one row
+    // (`entitlement_grants`). All of it goes with the account.
     id: "passPayments",
     place: "server",
-    where: "pay_checkouts · entitlements · pass_codes · pay_subscriptions · pay_events",
+    where: "pay_checkouts · entitlements · pass_codes · pay_subscriptions · pay_events · entitlement_grants · invite_links · invite_attributions",
     leavesDevice: true,
     recipients: ["OrangeCat", "Stripe"],
   },

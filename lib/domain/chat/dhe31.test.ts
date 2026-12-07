@@ -250,7 +250,7 @@ describe("DHE-31: the language chips are the closed vocabulary and the existing 
         const wording = moves[key] as { label?: string; say?: string } | undefined;
         assert.ok(wording?.label?.trim(), `${locale}.${key} has no label`);
         assert.ok(wording?.say?.trim(), `${locale}.${key} has nothing to say`);
-        assert.notEqual(wording.label, wording.say, `${locale}.${key}`);
+        assert.notEqual(wording?.label, wording?.say, `${locale}.${key}`);
       }
     }
   });

@@ -312,7 +312,7 @@ describe("A5: the line that Heidi is not for confidential professional matters i
   test("on the privacy page's vendor note, in every language, and in the new section", () => {
     assert.match(read("app/[locale]/privacy/page.tsx"), /\{t\.vendorsNote\}/);
     const WORD: Record<string, RegExp> = {
-      de: /Schweigepflicht ist Heidi darum heute nicht geeignet/,
+      de: /Schweigepflicht ist Heidi (darum )?heute nicht geeignet/,
       en: /not suitable today for personal data from a profession bound by confidentiality/,
       fr: /secret professionnel/,
       it: /segreto professionale/,

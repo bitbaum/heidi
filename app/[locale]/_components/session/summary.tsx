@@ -33,6 +33,9 @@ import type { SituationKit } from "../situations/situation-kit";
 import { useNextSituation } from "../situations/use-situations";
 import { ChallengeLink } from "../play/challenge-link";
 
+/** What the learner does next alone: a quiet link, under the one filled button (challenge a friend). */
+const ONWARD = "inline-flex min-h-11 items-center text-base text-link underline underline-offset-4 hover:text-accent";
+
 /**
  * The end of a sitting: what happened, what was new, what comes back, one
  * thing to take away, how far through the course — and ONE next step.
@@ -139,21 +142,9 @@ export function Summary({
           {onward && <NextSituationMark title={onward.title} why={onward.next.why} t={kit.t} />}
         </div>
       }
-      primary={
-        onward ? (
-          <Link href={onward.href} className={ENDING_PRIMARY}>
-            {kit.t.brief.start} →
-          </Link>
-        ) : nearlyDone ? (
-          <Link href={widenHref!} replace className={ENDING_PRIMARY}>
-            {f.widen}
-          </Link>
-        ) : (
-          <button type="button" onClick={onRestart} className={ENDING_PRIMARY}>
-            {f.nextRound}
-          </button>
-        )
-      }
+      // ONE filled button after a sitting: challenge a friend, with this sitting's subject already chosen
+      // (`ChallengeLink` carries the scene). What comes next for the learner alone is the row of links below.
+      primary={<ChallengeLink locale={locale} label={sessionT.challenge} className={ENDING_PRIMARY} />}
       secondary={
         <CloseLink href={door} className={ENDING_QUIET}>
           {sessionT.finish}
@@ -211,13 +202,22 @@ export function Summary({
         </EndingPart>
       )}
 
-      {onward && (
-        <button type="button" onClick={onRestart} className="inline-flex min-h-11 items-center self-start text-base text-link underline underline-offset-4 hover:text-accent">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1" data-summary="onward">
+        {onward ? (
+          <Link href={onward.href} className={ONWARD}>
+            {kit.t.brief.start} →
+          </Link>
+        ) : (
+          nearlyDone && (
+            <Link href={widenHref!} replace className={ONWARD}>
+              {f.widen} →
+            </Link>
+          )
+        )}
+        <button type="button" onClick={onRestart} className={ONWARD}>
           {f.nextRound}
         </button>
-      )}
-
-      <ChallengeLink locale={locale} label={sessionT.challenge} />
+      </div>
 
       <div className="flex flex-col gap-6">
         {/* This topic first, then the whole course: the nearer number is the one asked for. */}

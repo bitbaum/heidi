@@ -44,6 +44,7 @@ export type RouteKey =
   | "investors"
   | "pass"
   | "plans"
+  | "gift"
   | "models"
   | "stammtisch"
   | "play";
@@ -285,6 +286,8 @@ export const ROUTES: readonly Route[] = [
   // The plans: Free, Heidi Pass, Organisations, and where a pass is bought.
   // On the bar, one link beside the organisations door.
   { key: "plans", segment: "plans", indexed: true, priority: 0.8 },
+  // Give Heidi: a pass bought for somebody else. Linked from the plans page, under the other ways.
+  { key: "gift", segment: "gift", indexed: true, priority: 0.4 },
   // Which models answer, and how well they do here — reached from the chat's
   // model sheet, where the choice is made. Out of the menu; not indexed, since
   // its numbers belong to this deployment and move every hour.

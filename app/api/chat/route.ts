@@ -10,7 +10,7 @@ import { decodeAnswer } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
 import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../lib/domain/limits.ts";
 import { callerPassHolder } from "../../../lib/pay/service.ts";
-import { metered } from "../../../lib/domain/spend/gate.ts";
+import { metered, type Who } from "../../../lib/domain/spend/gate.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -160,7 +160,7 @@ export async function POST(request: Request) {
    * is room again, and the two ways on (Max, a key of one's own). A turn that
    * bills nothing (free, a brought key, no billed link) is not counted.
    */
-  const who = { actorId: holder?.actorId, tier, ownKey };
+  const who: Who = { actorId: holder?.actorId, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey };
 
   /**
    * The same turn, reported as it happens.

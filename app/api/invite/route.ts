@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { requireActor } from "../../../lib/domain/actor.ts";
 import { allow, passRedeem, tooMany } from "../../../lib/domain/limits.ts";
 import { SITE_URL } from "../../../lib/config/site.ts";
-import { db, schema } from "../../../lib/db/index.ts";
+import { db } from "../../../lib/db/index.ts";
+import { user } from "../../../lib/db/schema.ts";
 import { DEFAULT_LOCALE, isLocale } from "../../../lib/i18n/locales.ts";
 import { invites, invitesEnabled, samePerson, INVITE_CAP_30, INVITE_CAP_LIFETIME, INVITE_DAYS } from "../../../lib/pay/invites.ts";
 
@@ -19,7 +20,7 @@ const PRIVATE = { "cache-control": "private, no-store" };
  * to be the same person.
  */
 async function emailOf(actorId: string): Promise<string | null> {
-  const [row] = await db.select({ email: schema.users.email }).from(schema.users).where(eq(schema.users.id, actorId));
+  const [row] = await db.select({ email: user.email }).from(user).where(eq(user.id, actorId));
   return row?.email ?? null;
 }
 

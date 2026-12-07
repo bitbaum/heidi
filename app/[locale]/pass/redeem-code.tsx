@@ -27,10 +27,10 @@ type Words = {
  * came back, and refreshes the page so the pass line above shows the new
  * date.
  */
-export function RedeemCode({ locale, words }: { locale: Locale; words: Words }) {
+export function RedeemCode({ locale, words, initial = "" }: { locale: Locale; words: Words; /** A code that came in the link (a gift's): the field starts filled. */ initial?: string }) {
   const router = useRouter();
   const id = useId();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);

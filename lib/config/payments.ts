@@ -153,6 +153,14 @@ function rappen(value: string | undefined): number | null {
  * payment: the pass costs this many francs even when the buyer pays it in
  * Bitcoin. Rappen, or null when it is not set.
  */
+/**
+ * What the one-time pass costs, in Rappen: CHF 12 for 30 days, CHF 99 for a
+ * year (owner, 2026-12-06). The page says these while the pass is not on sale
+ * yet; a checkout is still opened only at a price set in the settings
+ * (`HEIDI_PASS_30_CHF`, `HEIDI_PASS_365_CHF`), so nothing sells by default.
+ */
+export const PASS_LIST_PRICE = { month: 1200, year: 9900 } as const;
+
 export function chfPrice(planId: string, env: Env = process.env): number | null {
   const pass = CARD_PASSES.find((p) => p.id === planId);
   return pass ? rappen(env[pass.env]) : null;

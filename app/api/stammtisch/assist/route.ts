@@ -65,7 +65,8 @@ export async function POST(request: Request) {
       if (!context) return refuse("context", 404);
     }
     // The franc meter's kind `writing`: one ledger with the chat and the tone gate (`spend/gate.ts`).
-    const result = await meteredOn(me.actorId, "writing", deps.chain.chain, () => assist(deps, me.actorId, { mode: given.mode, draft: given.draft, context }, now));
+    const ask = { mode: given.mode, draft: given.draft, context };
+    const result = await meteredOn(me.actorId, "writing", deps.chain.chain, () => assist(deps, me.actorId, ask, now));
     if (result.ok) return Response.json({ text: result.text, left: result.left, cap: deps.cap }, { headers: PRIVATE });
     return refuse(result.error, result.error === "spent" || result.error === "own-last" ? 409 : result.error === "unchecked" ? 503 : result.error === "context" ? 404 : 400);
   } catch (error) {
