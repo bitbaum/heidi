@@ -3303,6 +3303,7 @@ export const gsw: Dictionary = {
     ownHint: "Höchschtens {max} Zeiche. D Heidi list s, bevor de Tisch ufgaht.",
     ownLocked: "Es eigets Thema schaltisch frei, wänn du Situatione lernsch.",
     find: "Suech mir en Tisch",
+    open: "Mach en Tisch uf",
     finding: "D Heidi suecht en Tisch …",
     friends: "Mach en Tisch für Fründe uf",
     friendsHint: "A dä Tisch chunt nur, wem du de Link gisch.",

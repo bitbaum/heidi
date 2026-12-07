@@ -3299,6 +3299,7 @@ export const rm: Dictionary = {
     ownHint: "Maximalmain {max} segns. Heidi al legia avant che la maisa s'avra.",
     ownLocked: "In agen tema avras ti cun emprender situaziuns.",
     find: "Tschertga ina maisa per mai",
+    open: "Avra ina maisa",
     finding: "Heidi tschertga ina maisa …",
     friends: "Avra ina maisa per amis",
     friendsHint: "A questa maisa vegn mo tgi che survegn il link da tai.",
