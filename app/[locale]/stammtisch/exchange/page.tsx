@@ -11,7 +11,7 @@ import { tutorsEnabled } from "@/lib/domain/exchange/tutors";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { Exchange } from "../../_components/stammtisch/exchange/exchange";
 import { ExchangeLegal } from "../../_components/stammtisch/exchange/legal";
-import { dialectName } from "../../_components/stammtisch/exchange/names";
+import { DIALECT_LOCALE, dialectName } from "../../_components/stammtisch/exchange/names";
 import { SignInGate } from "../gate";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +45,7 @@ export default async function ExchangePage({ params }: { params: Promise<{ local
   const legal = <ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />;
 
   if (dbConfigured() && signedIn) {
-    return <Exchange t={dict.stammtisch} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} tutors={tutorsEnabled()} header={header} legal={legal} />;
+    return <Exchange t={dict.stammtisch} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} />;
   }
   return (
     <Shell>

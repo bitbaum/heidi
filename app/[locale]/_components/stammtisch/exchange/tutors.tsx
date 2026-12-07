@@ -6,10 +6,12 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { LANGS, type Lang } from "@/lib/domain/exchange/languages";
+import { langEntries, langLabel } from "@/lib/domain/exchange/lang-search";
+import { LEARN_LANGS, type Lang } from "@/lib/domain/exchange/languages";
 import type { MyTutoring, TutorCard, TutorTable } from "@/lib/domain/exchange/tutors";
 import { send } from "../api";
-import { langName } from "./names";
+import { LangPicker } from "./lang-picker";
+import { langName, ownName } from "./names";
 
 type Words = Dictionary["stammtisch"]["tutors"];
 
@@ -23,11 +25,28 @@ const FIELD = "min-h-11 w-full min-w-0 rounded-control border border-border-stro
  * off): every tutor carries the label «self-declared, unverified», there is
  * no price anywhere, and a learner books by asking for a seat.
  */
-export function Tutors({ t, locale, dialect }: { t: Words; locale: Locale; dialect: string }) {
+export function Tutors({
+  t,
+  xt,
+  micT,
+  locale,
+  dialect,
+  dialectOwn,
+}: {
+  t: Words;
+  /** The exchange's words: the language picker's, and the name of Mandarin. */
+  xt: Dictionary["stammtisch"]["exchange"];
+  micT: Dictionary["chat"];
+  locale: Locale;
+  dialect: string;
+  /** The variety's own name for itself (`names.ts`). */
+  dialectOwn: string;
+}) {
   const [data, setData] = useState<{ tutors: TutorCard[]; mine: MyTutoring } | null>(null);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
-  const name = (code: string) => langName(code, locale, dialect);
+  const name = (code: string) => langName(code, locale, dialect, xt.mandarin);
+  const pick = { xt, micT, own: (code: string) => ownName(code, dialectOwn) };
   const when = (at: number) => new Date(at).toLocaleString(LOCALE_TAGS[locale], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   const load = useCallback(async () => {
@@ -89,7 +108,7 @@ export function Tutors({ t, locale, dialect }: { t: Words; locale: Locale; diale
       </section>
 
       {data.mine ? (
-        <MyTutorCard t={t} mine={data.mine} name={name} when={when} busy={busy} locale={locale} act={act} />
+        <MyTutorCard t={t} mine={data.mine} name={name} when={when} busy={busy} locale={locale} act={act} pick={pick} />
       ) : (
         <Become t={t} busy={busy} onSend={(about) => act("/api/stammtisch/exchange/tutors", { adult: true, conduct: true, about })} />
       )}
@@ -165,7 +184,10 @@ function MyTutorCard({
   busy,
   locale,
   act,
+  pick,
 }: {
+  /** What the language picker needs: its words, the microphone's, and a language's own name. */
+  pick: { xt: Dictionary["stammtisch"]["exchange"]; micT: Dictionary["chat"]; own: (code: string) => string };
   t: Words;
   mine: NonNullable<MyTutoring>;
   name: (c: string) => string;
@@ -175,11 +197,43 @@ function MyTutorCard({
   act: (url: string, body: unknown) => Promise<unknown>;
 }) {
   const [title, setTitle] = useState("");
-  const [lang, setLang] = useState<Lang>(LANGS[0]);
+  const [lang, setLang] = useState<Lang>(LEARN_LANGS[0]);
+  const [picking, setPicking] = useState(false);
+  const chosen = langLabel({ code: lang, name: name(lang), own: pick.own(lang) });
   const [at, setAt] = useState("");
   const [seats, setSeats] = useState(4);
+  const [about, setAbout] = useState<string | null>(null);
   return (
     <section aria-labelledby="tu-mine" className="flex min-w-0 flex-col gap-4">
+      {/* My own card, as the others read it: what I wrote about myself, and the way to change it. */}
+      <div className="flex min-w-0 flex-col gap-2 rounded-control border border-border-subtle bg-surface-raised p-3" data-tutor-about>
+        <p className="mb-0 text-sm font-medium text-fg-primary">{t.aboutMine}</p>
+        {about === null ? (
+          <>
+            <p className="mb-0 text-sm text-fg-secondary wrap-anywhere">{mine.about || t.aboutEmpty}</p>
+            <button type="button" className={`${QUIET} self-start`} onClick={() => setAbout(mine.about)}>{t.aboutEdit}</button>
+          </>
+        ) : (
+          <form
+            className="flex min-w-0 flex-col gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              // The same call that made me a tutor: it keeps what I accepted and replaces the text.
+              const got = (await act("/api/stammtisch/exchange/tutors", { adult: true, conduct: true, about })) as { ok?: boolean };
+              if (got.ok) setAbout(null);
+            }}
+          >
+            <label className="flex flex-col gap-1 text-sm text-fg-primary">
+              {t.about}
+              <textarea className={`${FIELD} py-2`} rows={3} maxLength={300} value={about} onChange={(e) => setAbout(e.target.value)} />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" className={QUIET} disabled={busy}>{t.aboutSave}</button>
+              <button type="button" className={LINK} onClick={() => setAbout(null)}>{t.aboutCancel}</button>
+            </div>
+          </form>
+        )}
+      </div>
       <h2 id="tu-mine" className="mb-0 font-heading text-xl font-semibold text-fg-primary">{t.mineTitle}</h2>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {mine.tables.map((table) => (
@@ -225,12 +279,34 @@ function MyTutorCard({
           {t.tableTitle}
           <input className={FIELD} required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-fg-primary">
-          {t.tableLang}
-          <select className={FIELD} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-            {LANGS.map((l) => <option key={l} value={l}>{name(l)}</option>)}
-          </select>
-        </label>
+        {/* Tutors teach what people learn: the same picker as the profile's «I am learning», over the same list. */}
+        <div className="flex min-w-0 flex-col gap-1 text-sm font-medium text-fg-primary">
+          <span id="tu-table-lang">{t.tableLang}</span>
+          <button type="button" aria-labelledby="tu-table-lang tu-table-lang-value" className={`${FIELD} flex items-center gap-2 text-left`} onClick={() => setPicking(true)} data-lang-chosen={lang}>
+            <span id="tu-table-lang-value" className="min-w-0 flex-1 truncate">
+              {chosen.own && <bdi dir="auto" lang={lang}>{chosen.own}</bdi>}
+              {chosen.own && <span aria-hidden="true"> · </span>}
+              {chosen.name}
+            </span>
+            <span aria-hidden="true" className="shrink-0 text-fg-muted">▾</span>
+          </button>
+          {picking && (
+            <LangPicker
+              title={t.tableLang}
+              entries={langEntries(LEARN_LANGS, name, pick.own)}
+              searchLabel={pick.xt.langSearch}
+              noneLabel={pick.xt.langNone}
+              closeLabel={pick.xt.cancel}
+              micT={pick.micT}
+              locale={locale}
+              onClose={() => setPicking(false)}
+              onPick={(code) => {
+                setLang(code as Lang);
+                setPicking(false);
+              }}
+            />
+          )}
+        </div>
         <label className="flex flex-col gap-1 text-sm font-medium text-fg-primary">
           {t.tableWhen}
           <input type="datetime-local" required className={FIELD} value={at} onChange={(e) => setAt(e.target.value)} />

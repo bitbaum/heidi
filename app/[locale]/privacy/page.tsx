@@ -64,7 +64,9 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
 
   return (
     <Shell>
-      <BandHeader title={t.title} lead={t.lead} caption={t.bindingNote} />
+      <div className="legal-headings">
+        <BandHeader title={t.title} lead={t.lead} caption={t.bindingNote} />
+      </div>
 
       <Section border="top" title={t.flowsTitle} lead={t.flowsLead}>
         {/* THE SHAPE OF THE LIST, BEFORE THE LIST: how many of the rows below

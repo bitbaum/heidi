@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
+import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { AVATARS, CITY_MAX, LANGS, MAX_LANGS, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
+import { langEntries, langLabel, speakOrder } from "@/lib/domain/exchange/lang-search";
+import { AVATARS, CITY_MAX, LEARN_LANGS, MAX_LANGS, SPEAK_LANGS, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
 import type { Home } from "@/lib/domain/exchange/service";
 import { Shell } from "../../shell/page-shell";
 import { send } from "../api";
 import { ExchangeMessenger } from "./messenger";
-import { langName } from "./names";
+import { LangPicker } from "./lang-picker";
+import { langName, ownName } from "./names";
 
 type Words = Dictionary["stammtisch"]["exchange"];
 
@@ -32,6 +34,7 @@ export function Exchange({
   chatT,
   locale,
   dialect,
+  dialectOwn,
   tutors,
   conversationId = null,
   header,
@@ -41,6 +44,8 @@ export function Exchange({
   chatT: Dictionary["chat"];
   locale: Locale;
   dialect: string;
+  /** The variety's own name for itself: its existing term in the dialect interface. */
+  dialectOwn: string;
   tutors: boolean;
   /** The conversation the address names, if it names one. */
   conversationId?: string | null;
@@ -53,7 +58,8 @@ export function Exchange({
   const [home, setHome] = useState<Home | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const name = (code: string) => langName(code, locale, dialect);
+  const name = (code: string) => langName(code, locale, dialect, x.mandarin);
+  const own = (code: string) => ownName(code, dialectOwn);
 
   const load = useCallback(async () => {
     try {
@@ -93,7 +99,10 @@ export function Exchange({
     return page(
       <ProfileForm
         t={x}
+        micT={chatT}
+        locale={locale}
         name={name}
+        own={own}
         initial={profile}
         onSaved={() => {
           setEditing(false);
@@ -124,13 +133,20 @@ export function Exchange({
 /** The opt-in, and later the same form to change it. The date of birth and the statement come first. */
 function ProfileForm({
   t,
+  micT,
+  locale,
   name,
+  own,
   initial,
   onSaved,
   onCancel,
 }: {
   t: Words;
+  micT: Dictionary["chat"];
+  locale: Locale;
   name: (code: string) => string;
+  /** A language's own name in its own script (`names.ts`, `ownName`). */
+  own: (code: string) => string;
   initial: Home["profile"];
   onSaved: () => void;
   onCancel?: () => void;
@@ -141,7 +157,7 @@ function ProfileForm({
   const [avatar, setAvatar] = useState<Avatar>(initial?.avatar ?? AVATARS[0]);
   const [city, setCity] = useState(initial?.city ?? "");
   const [speaks, setSpeaks] = useState<Spoken[]>(initial?.speaks ?? [{ lang: "de", level: "fluent" }]);
-  const [learns, setLearns] = useState<Learned[]>(initial?.learns ?? [{ lang: LANGS[0], level: 1 }]);
+  const [learns, setLearns] = useState<Learned[]>(initial?.learns ?? [{ lang: LEARN_LANGS[0], level: 1 }]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -154,8 +170,6 @@ function ProfileForm({
     if (got.ok) onSaved();
     else setError(errorOf(t, got.code));
   }
-
-  const unused = (taken: readonly { lang: Lang }[]) => LANGS.find((l) => !taken.some((x) => x.lang === l));
 
   return (
     <form onSubmit={save} className="flex min-w-0 max-w-2xl flex-col gap-6" data-exchange-form>
@@ -198,29 +212,37 @@ function ProfileForm({
 
       <LangList
         legend={t.speaks}
+        hint={t.speaksHint}
+        pickTitle={t.pickSpeak}
         items={speaks}
+        available={SPEAK_LANGS}
+        order="speak"
         name={name}
+        own={own}
         levels={[["native", t.native], ["fluent", t.fluent]]}
         onChange={(i, item) => setSpeaks(speaks.map((s, j) => (j === i ? { lang: item.lang, level: item.level === "native" ? "native" : "fluent" } : s)))}
         onRemove={(i) => setSpeaks(speaks.filter((_, j) => j !== i))}
-        onAdd={() => {
-          const lang = unused(speaks);
-          if (lang && speaks.length < MAX_LANGS) setSpeaks([...speaks, { lang, level: "fluent" }]);
-        }}
+        onAdd={(lang) => setSpeaks([...speaks, { lang, level: "fluent" }])}
         t={t}
+        micT={micT}
+        locale={locale}
       />
       <LangList
         legend={t.learns}
+        hint={t.learnsHint}
+        pickTitle={t.pickLearn}
         items={learns}
+        available={LEARN_LANGS}
+        order="listed"
         name={name}
+        own={own}
         levels={[["1", t.learn1], ["2", t.learn2], ["3", t.learn3]]}
         onChange={(i, item) => setLearns(learns.map((s, j) => (j === i ? { lang: item.lang, level: (Number(item.level) || 1) as LearnLevel } : s)))}
         onRemove={(i) => setLearns(learns.filter((_, j) => j !== i))}
-        onAdd={() => {
-          const lang = unused(learns);
-          if (lang && learns.length < MAX_LANGS) setLearns([...learns, { lang, level: 1 }]);
-        }}
+        onAdd={(lang) => setLearns([...learns, { lang, level: 1 }])}
         t={t}
+        micT={micT}
+        locale={locale}
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -232,44 +254,96 @@ function ProfileForm({
   );
 }
 
+/**
+ * One list of the profile's languages («I speak», or «I am learning»): each
+ * with its level, and the way to change or remove it. Adding or changing one
+ * opens the picker (`lang-picker.tsx`); `available` is what may be picked.
+ * A language the profile already holds is always shown and can always be
+ * removed, also one that is no longer on the list.
+ */
 function LangList({
   legend,
+  hint,
+  pickTitle,
   items,
+  available,
   name,
+  own,
   levels,
   onChange,
   onRemove,
   onAdd,
   t,
+  micT,
+  locale,
+  order,
 }: {
   legend: string;
+  hint: string;
+  pickTitle: string;
   items: readonly { lang: Lang; level: string | number }[];
+  available: readonly string[];
   name: (code: string) => string;
+  own: (code: string) => string;
   levels: readonly (readonly [string, string])[];
   onChange: (i: number, item: { lang: Lang; level: string }) => void;
   onRemove: (i: number) => void;
-  onAdd: () => void;
+  onAdd: (lang: Lang) => void;
   t: Words;
+  micT: Dictionary["chat"];
+  locale: Locale;
+  /** How the picker's list is ordered: as the list stands, or the most spoken first and the rest by name. */
+  order: "listed" | "speak";
 }) {
+  /** Which row the open picker changes; `-1` adds one; null is closed. */
+  const [picking, setPicking] = useState<number | null>(null);
+  const free = available.filter((code) => !items.some((x) => x.lang === code));
+  const listed = langEntries(free, name, own);
+  const entries = order === "speak" ? speakOrder(listed, LOCALE_TAGS[locale]) : listed;
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-      <legend className="mb-2 p-0 text-sm font-medium text-fg-primary">{legend}</legend>
-      {items.map((item, i) => (
-        <div key={i} className="grid-cols-safe grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-          <select aria-label={legend} className={FIELD} value={item.lang} onChange={(e) => onChange(i, { lang: e.target.value as Lang, level: String(item.level) })}>
-            {LANGS.filter((l) => l === item.lang || !items.some((x) => x.lang === l)).map((l) => (
-              <option key={l} value={l}>{name(l)}</option>
-            ))}
-          </select>
-          <select aria-label={legend} className={FIELD} value={String(item.level)} onChange={(e) => onChange(i, { lang: item.lang, level: e.target.value })}>
-            {levels.map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-          <button type="button" className={QUIET} disabled={items.length <= 1} onClick={() => onRemove(i)}>{t.remove}</button>
-        </div>
-      ))}
-      {items.length < MAX_LANGS && <button type="button" className={`${LINK} self-start`} onClick={onAdd}>{t.add}</button>}
+      <legend className="mb-1 p-0 text-sm font-medium text-fg-primary">{legend}</legend>
+      <p className="mb-1 mt-0 max-w-measure text-sm leading-relaxed text-fg-secondary">{hint}</p>
+      {items.map((item, i) => {
+        const label = langLabel({ code: item.lang, name: name(item.lang), own: own(item.lang) });
+        return (
+          <div key={item.lang} className="grid-cols-safe grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <button type="button" className={`${FIELD} flex items-center gap-2 text-left`} aria-label={`${legend}: ${label.name}. ${t.langChange}`} onClick={() => setPicking(i)} data-lang-chosen={item.lang}>
+              <span className="min-w-0 flex-1 truncate">
+                {label.own && <bdi dir="auto" lang={item.lang}>{label.own}</bdi>}
+                {label.own && <span aria-hidden="true"> · </span>}
+                {label.name}
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-fg-muted">▾</span>
+            </button>
+            <select aria-label={`${legend}: ${label.name}`} className={FIELD} value={String(item.level)} onChange={(e) => onChange(i, { lang: item.lang, level: e.target.value })}>
+              {levels.map(([value, text]) => (
+                <option key={value} value={value}>{text}</option>
+              ))}
+            </select>
+            <button type="button" className={QUIET} disabled={items.length <= 1} onClick={() => onRemove(i)}>{t.remove}</button>
+          </div>
+        );
+      })}
+      {items.length < MAX_LANGS && free.length > 0 && <button type="button" className={`${LINK} self-start`} onClick={() => setPicking(-1)} data-lang-add>{t.add}</button>}
+      {picking !== null && (
+        <LangPicker
+          title={pickTitle}
+          hint={hint}
+          entries={entries}
+          searchLabel={t.langSearch}
+          noneLabel={t.langNone}
+          closeLabel={t.cancel}
+          micT={micT}
+          locale={locale}
+          onClose={() => setPicking(null)}
+          onPick={(code) => {
+            if (picking === -1) onAdd(code as Lang);
+            else onChange(picking, { lang: code as Lang, level: String(items[picking]!.level) });
+            setPicking(null);
+          }}
+        />
+      )}
     </fieldset>
   );
 }

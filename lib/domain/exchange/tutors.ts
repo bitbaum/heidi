@@ -6,7 +6,7 @@ import { tableId as stammtischTableId } from "../stammtisch/table.ts";
 import { isAdult, latestAdultBorn } from "./age.ts";
 import { scanContact } from "./contact.ts";
 import { exchangeEnabled } from "./enabled.ts";
-import { avatarOf, isLang, type Avatar, type Lang } from "./languages.ts";
+import { avatarOf, isLang, isLearnLang, type Avatar, type Lang } from "./languages.ts";
 import { logModeration } from "./moderation.ts";
 import { REACHABLE, inGoodStanding, isPublicId, profileOf, standing } from "./store.ts";
 
@@ -136,7 +136,8 @@ export async function createTable(run: Run, tutorId: string, given: { title?: un
   const title = cleanText(given.title, TITLE_MAX);
   if (title === null) return { ok: false, error: "title" };
   if (title === "contact") return { ok: false, error: "contact" };
-  if (!isLang(given.lang)) return { ok: false, error: "lang" };
+  // Tutors teach what people learn: the curated list (`languages.ts`).
+  if (!isLearnLang(given.lang)) return { ok: false, error: "lang" };
   const startsAt = typeof given.startsAt === "string" || typeof given.startsAt === "number" ? new Date(given.startsAt).getTime() : NaN;
   if (!Number.isFinite(startsAt) || startsAt < now || startsAt > now + AHEAD_MS) return { ok: false, error: "when" };
   const seats = typeof given.seats === "number" && Number.isInteger(given.seats) ? given.seats : 0;

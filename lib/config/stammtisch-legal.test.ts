@@ -142,6 +142,17 @@ describe("the legal text as it is published", () => {
     assert.match(tutors, /href\(locale, "privacy"\)\}#\$\{PRIVACY_SECTION_ID\}/);
   });
 
+  test("a long legal title breaks at a syllable on a phone instead of running off the edge", () => {
+    const css = read("app/globals.css");
+    assert.match(css, /\.legal-headings :is\(h1, h2, h3\) \{\s*hyphens: auto;\s*-webkit-hyphens: auto;\s*overflow-wrap: anywhere;\s*\}/);
+    const terms = read("app/[locale]/stammtisch/terms/page.tsx");
+    // Hyphenation goes by the language of the element: the wrapper names the text's language, not the page's.
+    assert.equal(terms.split('<div lang={lang} className="legal-headings">').length - 1, 2, "the learner terms' title and the tutor terms' title");
+    for (const page of ["app/[locale]/privacy/page.tsx", "app/[locale]/impressum/page.tsx"]) assert.match(read(page), /<div className="legal-headings">\s*<BandHeader /, page);
+    // The longest title there is: one word of 27 letters.
+    assert.ok(LEARNER_TERMS.de.title.split(/\s+/).some((word) => word.length >= 24));
+  });
+
   test("the Stammtisch row of the privacy page points at the section and names the two years a report is kept", () => {
     for (const locale of LOCALES) {
       const row = getDictionary(locale).privacy.detail.stammtisch;

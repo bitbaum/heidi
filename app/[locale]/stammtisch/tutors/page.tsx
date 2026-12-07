@@ -10,7 +10,7 @@ import { dbConfigured } from "@/lib/db";
 import { currentName } from "@/lib/domain/play/who";
 import { tutorsEnabled } from "@/lib/domain/exchange/tutors";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
-import { dialectName } from "../../_components/stammtisch/exchange/names";
+import { DIALECT_LOCALE, dialectName } from "../../_components/stammtisch/exchange/names";
 import { Tutors } from "../../_components/stammtisch/exchange/tutors";
 import { SignInGate } from "../gate";
 
@@ -41,7 +41,7 @@ export default async function TutorsPage({ params }: { params: Promise<{ locale:
     <Shell>
       <PageHeader eyebrow={dict.stammtisch.title} title={t.title} lead={t.lead} />
       <div className="pb-12">
-        {signedIn ? <Tutors t={t} locale={locale} dialect={dialectName(dict)} /> : <SignInGate dict={dict} back={href(locale, "stammtisch/tutors")} />}
+        {signedIn ? <Tutors t={t} xt={dict.stammtisch.exchange} micT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} /> : <SignInGate dict={dict} back={href(locale, "stammtisch/tutors")} />}
         {/* Where a tutor and a learner may meet, in the legal adviser's own
             words (`lib/config/stammtisch-legal.ts`): in the app, or in person
             in a public place only. Then the terms both agree to. */}

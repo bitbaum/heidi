@@ -19,12 +19,37 @@ export const COURSE_LANG = ACTIVE_COURSE.id;
  * Switzerland. A closed list: a free-text field would be a place to write a
  * phone number.
  */
-export const LANGS = [COURSE_LANG, "de", "fr", "it", "rm", "en", "es", "pt", "tr", "sq", "sr", "hr", "uk", "ru", "pl", "ar", "ta", "zh", "nl"] as const;
-export type Lang = (typeof LANGS)[number];
+/**
+ * «I LEARN»: curated, in this order (the picker shows it as it stands). The
+ * course first, then what people here most want to learn. A language joins
+ * this list only when real demand shows up: the owner decides from how many
+ * people list it under «I speak» and from requests. One line, on purpose.
+ */
+export const LEARN_LANGS = [COURSE_LANG, "de", "en", "fr", "it", "es", "pt", "ja", "ko", "zh", "he", "ar", "ru", "tr", "uk", "pl", "rm", "sq", "sr", "hr", "ta", "nl"] as const;
+export type LearnLang = (typeof LEARN_LANGS)[number];
 
-export const isLang = (value: unknown): value is Lang => typeof value === "string" && (LANGS as readonly string[]).includes(value);
+/**
+ * Spoken here, and not (yet) on the «I learn» list: so a newcomer can say
+ * what they speak. Such a language adds no match by itself (`match.ts`
+ * compares codes, and nobody lists it as learned); the person still matches
+ * through their other languages.
+ */
+export const SPEAK_ONLY_LANGS = ["ti", "fa", "hi", "bs", "ro", "el", "cs", "hu", "vi", "th", "ur", "ku", "am"] as const;
 
-/** How well somebody speaks a language they offer. */
+/** «I SPEAK»: broad. Everything one can learn here, and the languages above. */
+export const SPEAK_LANGS = [...LEARN_LANGS, ...SPEAK_ONLY_LANGS] as const;
+export type Lang = (typeof SPEAK_LANGS)[number];
+/** Every code the exchange knows: the «I speak» list. */
+export const LANGS = SPEAK_LANGS;
+
+/** Shown first in the «I speak» picker; the rest follow by name in the reader's language. */
+export const SPEAK_FIRST: readonly Lang[] = [COURSE_LANG, "de", "en", "fr", "it"];
+/** Three entries, one family of names: a search for any of them shows all three. */
+export const SEARCH_TOGETHER: readonly (readonly Lang[])[] = [["sr", "hr", "bs"]];
+
+export const isLang = (value: unknown): value is Lang => typeof value === "string" && (SPEAK_LANGS as readonly string[]).includes(value);
+export const isLearnLang = (value: unknown): value is LearnLang => typeof value === "string" && (LEARN_LANGS as readonly string[]).includes(value);
+
 export const SPEAK_LEVELS = ["native", "fluent"] as const;
 export type SpeakLevel = (typeof SPEAK_LEVELS)[number];
 
@@ -51,19 +76,29 @@ export function parseSpoken(raw: unknown): Spoken[] {
   return out;
 }
 
-export function parseLearned(raw: unknown): Learned[] {
+/**
+ * What somebody is learning, from what they sent: only the curated list.
+ * `kept` is what their profile already holds: a code saved before the list
+ * was curated stays (saved data is never dropped silently); it can be
+ * removed, it cannot be added.
+ */
+export function parseLearned(raw: unknown, kept: readonly string[] = []): Learned[] {
   if (!Array.isArray(raw)) return [];
   const out: Learned[] = [];
   for (const item of raw) {
     const { lang, level } = (item ?? {}) as Record<string, unknown>;
-    if (!isLang(lang) || out.some((s) => s.lang === lang)) continue;
+    if (!(isLearnLang(lang) || (isLang(lang) && kept.includes(lang))) || out.some((s) => s.lang === lang)) continue;
     out.push({ lang, level: level === 2 || level === 3 ? level : 1 });
     if (out.length === MAX_LANGS) break;
   }
   return out;
 }
 
-/** The picture a profile shows: an emoji from this list. v1 takes no uploads. */
+/** What a stored profile says it learns: every code the exchange knows, curated or not. Reading never drops a saved language. */
+export function storedLearned(raw: unknown): Learned[] {
+  return parseLearned(raw, SPEAK_LANGS);
+}
+
 export const AVATARS = ["🦊", "🐻", "🦉", "🐢", "🐝", "🐧", "🦔", "🐳", "🌻", "🍀", "⛰️", "🚋"] as const;
 export type Avatar = (typeof AVATARS)[number];
 

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Run } from "../../db/run.ts";
 import { latestAdultBorn } from "./age.ts";
-import { avatarOf, parseLearned, parseSpoken, type Avatar, type Learned, type Spoken } from "./languages.ts";
+import { avatarOf, parseSpoken, storedLearned, type Avatar, type Learned, type Spoken } from "./languages.ts";
 import type { ExchangeCandidate } from "./match.ts";
 
 /**
@@ -80,7 +80,8 @@ const profileOfRow = (row: Record<string, unknown>): Profile => ({
   city: row.city === null || row.city === undefined ? null : String(row.city),
   born: String(row.born),
   speaks: parseSpoken(row.speaks),
-  learns: parseLearned(row.learns),
+  // Reading never drops a saved language, curated or not (`languages.ts`).
+  learns: storedLearned(row.learns),
   visible: Boolean(row.visible),
 });
 

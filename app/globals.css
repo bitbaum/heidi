@@ -1284,3 +1284,19 @@ body:has([data-focus="open"]) #loki-feedback-host {
   flex: 1;
   min-height: 0;
 }
+
+/**
+ * LEGAL TITLES ARE LONG WORDS. «Heidi-Stammtischbedingungen für Lernende
+ * (unentgeltlich)» is one word wider than a 320 px phone in the title size,
+ * and ran off the edge. Inside `legal-headings` a heading breaks at a
+ * syllable, with a hyphen, by the rules of the language its element names
+ * (`hyphens: auto` needs `lang`), and where the browser has no rules for
+ * that language a word that still does not fit one line is broken rather
+ * than cut off. Only here: everywhere else a heading is words somebody on
+ * this side chose to fit (AGENTS.md, "a known word gets a column wide enough").
+ */
+.legal-headings :is(h1, h2, h3) {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
+}

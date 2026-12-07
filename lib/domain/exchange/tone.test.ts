@@ -354,6 +354,30 @@ describe("the send-time tone gate", () => {
     });
   });
 
+  describe("the languages the lists added: the gate reads the script, not a list", () => {
+    /** One line each in Japanese, Hebrew, Korean, Persian and Hindi; the model is stubbed, so this is the gate's own handling. */
+    const LINES: { lang: string; text: string; playful: string; calm: string; latin: string }[] = [
+      { lang: "ja", text: "あなたの日本語はひどい、もうやめて。", playful: "日本語はむずかしいね、一緒に練習しよう 😄", calm: "日本語はむずかしいですね。もう少し一緒に練習しませんか。", latin: "Japanese is hard, shall we practise?" },
+      { lang: "he", text: "העברית שלך נוראית, פשוט תפסיק.", playful: "עברית זה לא פשוט, נתרגל יחד? 😄", calm: "עברית היא שפה קשה. רוצה לתרגל עוד קצת יחד?", latin: "Hebrew is hard, shall we practise?" },
+      { lang: "ko", text: "네 한국어는 형편없어, 그만해.", playful: "한국어 어렵지, 같이 연습할까? 😄", calm: "한국어는 어려워요. 같이 조금 더 연습할까요?", latin: "Korean is hard, shall we practise?" },
+      { lang: "fa", text: "فارسی تو افتضاح است، بس کن.", playful: "فارسی سخت است، با هم تمرین کنیم؟ 😄", calm: "فارسی زبان سختی است. می‌خواهی کمی بیشتر با هم تمرین کنیم؟", latin: "Persian is hard, shall we practise?" },
+      { lang: "hi", text: "तुम्हारी हिंदी बेकार है, बस करो।", playful: "हिंदी आसान नहीं है, साथ में अभ्यास करें? 😄", calm: "हिंदी कठिन है। क्या हम थोड़ा और साथ में अभ्यास करें?", latin: "Hindi is hard, shall we practise?" },
+    ];
+
+    for (const line of LINES) {
+      test(`${line.lang}: a rude line gets kind options in its own script, a fine one passes, and anything else is held`, async () => {
+        const verdict = await ask(`lang-${line.lang}-1`, line.text, kind(line.playful, line.calm));
+        assert.equal(verdict.status, "nicer", line.lang);
+        assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), [line.playful, line.calm]);
+        assert.deepEqual(await ask(`lang-${line.lang}-2`, line.calm, FINE), { status: "ok" });
+        // A rewrite in another script is not this person's line: held, never sent as written.
+        assert.deepEqual(await ask(`lang-${line.lang}-3`, line.text, kind(line.latin, line.latin + " Again.")), HELD);
+        // The model is down: held (fail closed), in every language.
+        assert.deepEqual(await ask(`lang-${line.lang}-4`, line.text, new Error("model down")), HELD);
+      });
+    }
+  });
+
   describe("a pick is signed", () => {
     test("an option sent back with its ticket: picked, and nobody is asked again", async () => {
       const verdict = await ask("pick-1", "you idiot");

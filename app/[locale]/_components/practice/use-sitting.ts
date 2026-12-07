@@ -22,7 +22,7 @@ import { readHistoryView, readMemoryView, readModelView, readStatsView } from ".
 import { knownToday } from "@/lib/domain/practice/today";
 import type { Order } from "@/lib/domain/practice/order";
 import type { Goal } from "@/lib/domain/practice/sitting";
-import { nailNext, pickNail } from "@/lib/domain/practice/nail";
+import { harderAhead, nailNext, pickNail } from "@/lib/domain/practice/nail";
 import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
@@ -234,6 +234,37 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     changeLevel(next, { text, undo: difficulty }, answered);
   }
 
+  /**
+   * «Too easy?» in a fresh mix (`harderAhead`): the questions still ahead are
+   * asked in their written form. Whether there is anything to change, and the
+   * change itself, with the way back kept beside the line that says it.
+   */
+  const harderMix = () => harderAhead({ queue: session, at, targets: plan.nail ?? [], outcomes, items: packItems });
+  /**
+   * Set by the step: the seat from which questions are asked written, and what the step replaced (by the new
+   * question's id) so one tap takes it back. Kept for this sitting only; a reload asks by the record again.
+   */
+  const [written, setWritten] = useState<{ from: number; back: Map<string, PracticeItem> } | null>(null);
+  const canHarderMix = mix && plan.once === true && written === null && harderMix().writable > 0;
+  function stepMixHarder() {
+    const next = harderMix();
+    if (next.writable === 0) return;
+    setWritten({ from: at + 1, back: new Map(next.queue.flatMap((item, i) => (item.id !== session[i]!.id ? [[item.id, session[i]!] as const] : []))) });
+    setSession(next.queue);
+    setPlan({ ...plan, nail: next.targets });
+    setNotice({ text: t.nowWritten, undo: difficulty });
+  }
+  function undoMixHarder() {
+    if (!written) return;
+    // Only what is still ahead goes back: a question answered since then stays answered.
+    const answered = new Set(outcomes.map((o) => o.id));
+    const back = (id: string) => (answered.has(id) ? undefined : written.back.get(id));
+    setSession(session.map((item, i) => (i > at ? (back(item.id) ?? item) : item)));
+    setPlan({ ...plan, nail: (plan.nail ?? []).map((id) => (session.findIndex((item) => item.id === id) > at ? (back(id)?.id ?? id) : id)) });
+    setWritten(null);
+    setNotice(null);
+  }
+
   /** Whether this learner has a step in that direction at all (nothing is easier than level 1). */
   const canStep = (by: -1 | 1) => {
     const model = readModelView();
@@ -350,6 +381,11 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     build,
     stepLevel: (by: -1 | 1) => stepLevel(by),
     undoLevel,
+    canHarderMix,
+    /** The question at `at` is asked written: the learner stepped up in this mix. */
+    askWritten: written !== null && at >= written.from,
+    stepMixHarder,
+    undoMixHarder,
     canStep,
     setDifficulty,
   };

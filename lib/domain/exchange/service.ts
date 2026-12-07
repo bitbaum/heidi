@@ -104,7 +104,9 @@ export async function optIn(run: Run, actorId: string, given: Record<string, unk
   const city = given.city === null || given.city === undefined || given.city === "" ? null : cleanCity(given.city);
   if (city === null && given.city) return { ok: false, error: "city" };
   const speaks = parseSpoken(given.speaks);
-  const learns = parseLearned(given.learns);
+  // «I learn» is the curated list; a language the profile already holds stays until its owner removes it.
+  const before = await store.profileOf(run, actorId);
+  const learns = parseLearned(given.learns, before?.learns.map((l) => l.lang) ?? []);
   if (speaks.length === 0 || learns.length === 0) return { ok: false, error: "languages" };
   // Removed for good by the owner: there is no way back in (`removeForGood`).
   if ((await suspended(run, actorId, now)) || (await store.isBanned(run, actorId))) return { ok: false, error: "suspended" };
