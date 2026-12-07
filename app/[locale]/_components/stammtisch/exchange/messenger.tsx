@@ -7,7 +7,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { SITE_TIME_ZONE } from "@/lib/config/site-time";
+import { SITE_TIME_ZONE } from "@/lib/config/site";
 import type { Home } from "@/lib/domain/exchange/service";
 import { exchangeTransport, VIEWER, type ToneOption, type WireView } from "@/lib/exchange/messenger-transport";
 import { micLabels, micVoice } from "../../chat/composer";
@@ -117,7 +117,8 @@ export function ExchangeMessenger({
           checking: setChecking,
           choose: (original, options) => new Promise<ToneOption | null>((answer) => setChoice({ original, options, answer })),
           back: (text, code) => {
-            typeInto(box.current, text);
+            // Found on the page, not through the ref: this runs long after render, from the transport.
+            typeInto(document.querySelector<HTMLTextAreaElement>("[data-exchange-box] textarea"), text);
             setHeld(code ? errorOf(code) : null);
           },
         },

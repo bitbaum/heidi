@@ -779,7 +779,7 @@ export const FLOWS: readonly Flow[] = [
     // below. What is collected in them, why, on what basis and for how long is the legal adviser's text
     // (`stammtisch-legal.ts`, `PRIVACY_ADDITIONS`), which the page prints as its own section under this list.
     where:
-      "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events · exchange_profiles · exchange_conversations · exchange_messages · exchange_hides · exchange_starts · exchange_bans · exchange_moderation_log · tutor_profiles · tutor_tables · tutor_seats · tutor_reviews",
+      "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events · exchange_profiles · exchange_conversations · exchange_messages · exchange_reads · exchange_hides · exchange_starts · exchange_bans · exchange_moderation_log · tutor_profiles · tutor_tables · tutor_seats · tutor_reviews",
     leavesDevice: true,
     recipients: [...MODEL_VENDORS],
   },

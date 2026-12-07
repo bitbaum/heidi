@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
 import { langEntries, langLabel, speakOrder } from "@/lib/domain/exchange/lang-search";
 import { AVATARS, CITY_MAX, LEARN_LANGS, MAX_LANGS, SPEAK_LANGS, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
 import type { Home } from "@/lib/domain/exchange/service";
