@@ -137,11 +137,11 @@ describe("help writing (the AI buttons)", () => {
     });
 
     test("at none left the tone gate is untouched: it has its own meters, and a rude line is still rewritten", async () => {
-      const { check } = await import("./tone.ts");
+      const { check, SELF_CHECK } = await import("./tone.ts");
       await assist(deps(1), "meter-2", { mode: "fix", draft: "Hallo" }, NOW);
       assert.deepEqual(await assist(deps(1), "meter-2", { mode: "fix", draft: "Hallo" }, NOW), { ok: false, error: "spent" });
       const kind = JSON.stringify({ rude: true, playful: "You are a riddle 😄", calm: "Let us try again." });
-      const verdict = await check({ pack: VARIETY, chain: chain as never, cap: 30, checkCap: 300, secret: "", complete: async () => ({ text: kind }) }, run, "meter-2", "you idiot", NOW, { conversation: "c1" });
+      const verdict = await check({ pack: VARIETY, chain: chain as never, cap: 30, checkCap: 300, secret: "", complete: async (args) => ({ text: String(args.messages[0]?.content).startsWith(SELF_CHECK) ? JSON.stringify({ lang: "en", ok: [true, true] }) : kind }) }, run, "meter-2", "you idiot", NOW, { conversation: "c1" });
       assert.equal(verdict.status, "nicer");
       assert.equal(await used(run, "meter-2", "writing-assists", dayOf(NOW)), 1, "the gate took nothing from the writing meter");
       assert.equal(await used(run, "meter-2", "tone-rewrites", dayOf(NOW)), 1);

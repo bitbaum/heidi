@@ -12,7 +12,7 @@ import { used } from "../usage-meter.ts";
 import { COURSE_LANG } from "./languages.ts";
 import { optIn, read, send, start } from "./service.ts";
 import { enter } from "./inflight.ts";
-import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, check, forcedPrompt, looksRude, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
+import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, SAFE_TEMPLATES, SELF_CHECK, check, dismisses, forcedPrompt, looksRude, safeTemplates, selfCheckPrompt, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
 
 /**
  * NASTY TO NICE IS A GATE (`tone.ts`): every private message is read by a
@@ -44,9 +44,23 @@ describe("the send-time tone gate", () => {
   const calls: { prompt: string; links: number }[] = [];
   /** One answer for every call, or one per call in order (the last repeats). */
   let answers: (string | Error)[] = [KIND];
+  /**
+   * The second pass (`selfCheckPrompt`) is answered apart from the first: by default every version is affirmed and
+   * the language named is one there is no template for, so a test that is not about the second pass sees the gate
+   * as it was. `second` is what it was asked.
+   */
+  const AFFIRM = (lang = "xx") => (versions: number) => JSON.stringify({ lang, ok: Array.from({ length: versions }, () => true) });
+  let selfAnswer: string | Error | ((versions: number) => string) = AFFIRM();
+  const second: string[] = [];
   const complete: Complete = async (args) => {
+    const prompt = String(args.messages[0]?.content ?? "");
+    if (prompt.startsWith(SELF_CHECK)) {
+      second.push(prompt);
+      if (selfAnswer instanceof Error) throw selfAnswer;
+      return { text: typeof selfAnswer === "function" ? selfAnswer(prompt.match(/^VERSION \d+:$/gm)?.length ?? 0) : selfAnswer };
+    }
     const answer = answers[Math.min(calls.length, answers.length - 1)]!;
-    calls.push({ prompt: String(args.messages[0]?.content ?? ""), links: args.chain?.length ?? 0 });
+    calls.push({ prompt, links: args.chain?.length ?? 0 });
     if (answer instanceof Error) throw answer;
     return { text: answer };
   };
@@ -61,6 +75,7 @@ describe("the send-time tone gate", () => {
     codes.length = 0;
     errors.length = 0;
     answers = Array.isArray(reply) ? reply : [reply];
+    second.length = 0;
     return check(deps(over), run, actorId, text, NOW, { conversation: "c1", pick });
   };
   const HELD = { status: "held", code: "unchecked" };
@@ -351,6 +366,144 @@ describe("the send-time tone gate", () => {
         { kind: "tone-checks", period: dayOf(NOW), amount: 1 },
         { kind: "tone-rewrites", period: dayOf(NOW), amount: 1 },
       ]);
+    });
+  });
+
+  describe("QA, 7 Dec 2026: teasing passes, both options are kind, and they stay in the writer's language", () => {
+    /** The second pass, answered for this one question; back to the default afterwards. */
+    const withSecond = async <T>(answer: typeof selfAnswer, body: () => Promise<T>): Promise<T> => {
+      selfAnswer = answer;
+      try {
+        return await body();
+      } finally {
+        selfAnswer = AFFIRM();
+      }
+    };
+    const TEASE = "Wow, great job, you only made ten mistakes 😅";
+    const PRAISE = "Verdammt, das war richtig gut!";
+
+    test("light teasing with an emoji and a swear word as praise are on no list, and pass untouched when the model says so", async () => {
+      for (const line of [TEASE, PRAISE, "Ha, you again with your articles 😄", "Not bad for a beginner 😉"]) {
+        assert.equal(looksRude(line), false, line);
+        assert.deepEqual(await ask(`tease-${line.length}`, line, FINE), { status: "ok" }, line);
+        assert.equal(calls.length, 1, "one reading, no rewrite, no second pass");
+        assert.equal(second.length, 0);
+      }
+    });
+
+    test("the classifier is told that teasing about mistakes is not an insult, with QA's own lines, and to flag only real put-downs", () => {
+      const prompt = tonePrompt(VARIETY, TEASE);
+      assert.ok(prompt.includes(`"Wow, great job, you only made ten mistakes 😅"`));
+      assert.ok(prompt.includes(`"Verdammt, das war richtig gut!"`));
+      assert.match(prompt, /rude is false for light teasing and light sarcasm/);
+      assert.match(prompt, /Flag only a real insult or put-down\./);
+      assert.match(prompt, /Otherwise answer \{"rude":false\} and leave it untouched\./);
+      // What is rude is still said first, and unchanged.
+      assert.match(prompt, /rude is true when the message insults, puts down, mocks or dismisses/);
+    });
+
+    test("a «kind» version that sends the reader away is never offered: QA's two lines, and their like in every language here", async () => {
+      for (const line of ["Ну, давай-ка лучше проваливай 😄", "Häär uf schriibe, bitte.", "Hör doch lieber auf zu schreiben.", "Maybe just stop writing for today?", "Laisse tomber, ce n’est pas pour toi.", "Lascia perdere, dai.", "Vielleicht gibst du es besser auf."]) {
+        assert.equal(dismisses(line), true, line);
+      }
+      // The same words are not on the list that decides about a line somebody wrote themselves.
+      for (const line of ["Shall we try it again together?", "Hör mal, das war richtig gut!", "Давай попробуем ещё раз вместе?", "On réessaie ensemble ?", "Ci riproviamo insieme?"]) assert.equal(dismisses(line), false, line);
+      // One dismissive, one kind: the retry is asked for a second one, and the dismissive one is in nothing offered.
+      const verdict = await ask("dismiss-1", "Твой немецкий ужасен.", [kind("Ну, давай-ка лучше проваливай 😄", "Немецкий трудный. Попробуем ещё раз вместе?"), kind("Давай-ка лучше проваливай.", "Немецкий трудный, это правда. Потренируемся?")]);
+      assert.equal(verdict.status, "nicer");
+      const offered = verdict.status === "nicer" ? verdict.options.map((o) => o.text) : [];
+      assert.deepEqual(offered, ["Немецкий трудный. Попробуем ещё раз вместе?", "Немецкий трудный, это правда. Потренируемся?"]);
+      for (const text of offered) assert.equal(dismisses(text), false);
+    });
+
+    test("the second pass reads every version: one it does not affirm is not offered, and it is asked the three questions", async () => {
+      const original = "Your writing is hopeless.";
+      const options = kind("Your writing has a lot of Chuchi in it 😄", "Writing is hard. Shall we look at it together?");
+      const verdict = await withSecond(JSON.stringify({ lang: "en", ok: [false, true] }), () => ask("second-1", original, options));
+      assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["Writing is hard. Shall we look at it together?"], "the nonsense word is gone");
+      assert.equal(second.length, 1);
+      assert.equal(second[0], selfCheckPrompt(VARIETY, original, ["Your writing has a lot of Chuchi in it 😄", "Writing is hard. Shall we look at it together?"]));
+      assert.match(second[0]!, /It is kind to the person who will read it\./);
+      assert.match(second[0]!, /No made-up word, no word that does not belong there\./);
+      assert.match(second[0]!, /It is written in the same language or dialect as the MESSAGE\./);
+      assert.match(second[0]!, /When you are not sure, answer false\./);
+    });
+
+    test("both versions fail: the safe template in the writer's language, signed like any option, never the line as written", async () => {
+      for (const [lang, original, bad] of [
+        ["en", "Your writing is hopeless.", kind("Your writing is pure Chuchi 😄", "Go and learn somewhere else, kindly.")],
+        ["de", "Dein Deutsch ist hoffnungslos.", kind("Dein Deutsch ist ein Chuchi 😄", "Lern doch bitte woanders.")],
+        ["fr", "Ton allemand est sans espoir.", kind("Ton allemand, quel Chuchi 😄", "Apprends ailleurs, s’il te plaît.")],
+        ["it", "Il tuo tedesco è senza speranza.", kind("Il tuo tedesco è un Chuchi 😄", "Impara altrove, per favore.")],
+        ["ru", "Твой немецкий безнадёжен.", kind("Твой немецкий просто Чучи 😄", "Учись где-нибудь ещё, пожалуйста.")],
+      ] as const) {
+        const verdict = await withSecond(JSON.stringify({ lang, ok: [false, false] }), () => ask(`template-${lang}`, original, bad));
+        assert.equal(verdict.status, "nicer", lang);
+        assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), [...SAFE_TEMPLATES[lang]!], lang);
+        assert.ok(codes.includes("tone_template"), lang);
+        // A template is one of Heidi's options: its ticket sends it through without another reading.
+        const [first] = verdict.status === "nicer" ? verdict.options : [];
+        assert.deepEqual(await ask(`template-${lang}`, first!.text, FINE, {}, first!.ticket), { status: "picked" });
+      }
+    });
+
+    test("the word lists alone can leave nothing: the template still comes, in the language the second pass names", async () => {
+      // Both versions of both readings are stopped by the lists, so there is nothing to affirm; the language is still asked.
+      const rude = kind("You absolute idiot 😄", "Just stop, you moron.");
+      const verdict = await withSecond(AFFIRM("en"), () => ask("template-lists", "You are useless, honestly.", [rude, rude]));
+      assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), [...SAFE_TEMPLATES.en!]);
+      assert.equal(second.length, 1);
+      assert.match(second[0]!, /there are no versions/);
+    });
+
+    test("no template is a guess: held when the second pass does not answer, names no language, or names one there is no template for", async () => {
+      const original = "Your writing is hopeless.";
+      for (const answer of [new Error("model down"), "not json", JSON.stringify({ ok: [false, false] }), JSON.stringify({ lang: "sv", ok: [false, false] }), JSON.stringify({ lang: "ru", ok: [false, false] })]) {
+        assert.deepEqual(await withSecond(answer, () => ask("template-none", original, KIND)), HELD, String(answer));
+      }
+      // An answer of the wrong shape affirms nothing; with a language named, that is the template, never an unread version.
+      const short = await withSecond(JSON.stringify({ lang: "en", ok: [true] }), () => ask("template-shape", original, KIND));
+      assert.deepEqual(short.status === "nicer" && short.options.map((o) => o.text), [...SAFE_TEMPLATES.en!]);
+    });
+
+    test("a line nothing calls rude is never given a template: with the model down it is held, as before", async () => {
+      assert.deepEqual(await withSecond(AFFIRM("en"), () => ask("template-unread", TEASE, new Error("model down"))), HELD);
+      assert.equal(second.length, 0);
+    });
+
+    test("the templates are kind by the gate's own lists, one line each, playful then calm, and none is made up in the variety", () => {
+      assert.deepEqual(Object.keys(SAFE_TEMPLATES).sort(), ["de", "en", "fr", "it", "ru"]);
+      for (const [lang, pair] of Object.entries(SAFE_TEMPLATES)) {
+        assert.equal(pair.length, 2, lang);
+        for (const line of pair) {
+          assert.equal(looksRude(line), false, line);
+          assert.equal(dismisses(line), false, line);
+          assert.doesNotMatch(line, /\n/);
+          assert.ok(Array.from(line).length <= 120, line);
+        }
+        assert.match(pair[0], /😅/, lang);
+        // German in the familiar form, with no eszett.
+        if (lang === "de") for (const line of pair) assert.doesNotMatch(line, /ß|\bSie\b|\bIhnen\b/);
+      }
+      assert.deepEqual(safeTemplates("Your writing is hopeless.", String(VARIETY.tag).split("-")[0]!, VARIETY), []);
+      assert.deepEqual(safeTemplates("Your writing is hopeless.", null, VARIETY), []);
+      assert.deepEqual(safeTemplates("Твой немецкий безнадёжен.", "en", VARIETY), [], "never a template in another script");
+      assert.deepEqual(safeTemplates("Your writing is hopeless.", "en", VARIETY), SAFE_TEMPLATES.en);
+    });
+
+    test("English in gives English out: both prompts say so, and a version in another language is not offered", async () => {
+      for (const prompt of [tonePrompt(VARIETY, "x"), forcedPrompt(VARIETY, "x")]) {
+        assert.match(prompt, /English in, English out; Russian in, Russian out;/);
+        assert.ok(prompt.includes(`never answer in ${VARIETY.name} when the message is not in it`));
+        assert.match(prompt, /never tell them to stop, to give up, to go away or to leave/);
+        assert.match(prompt, /never a made-up word/);
+      }
+      // The second pass says the first version is not English: only the English one is offered.
+      const mixed = await withSecond(JSON.stringify({ lang: "en", ok: [false, true] }), () => ask("lang-1", "Your German is hopeless.", kind("Dis Tüütsch isch na e chli wacklig 😄", "German is hard. Shall we practise together?")));
+      assert.deepEqual(mixed.status === "nicer" && mixed.options.map((o) => o.text), ["German is hard. Shall we practise together?"]);
+      // Both in another language: the English template.
+      const both = await withSecond(JSON.stringify({ lang: "en", ok: [false, false] }), () => ask("lang-2", "Your German is hopeless.", kind("Dis Tüütsch isch na e chli wacklig 😄", "Tüütsch isch schwer. Wämmer zäme üebe?")));
+      assert.deepEqual(both.status === "nicer" && both.options.map((o) => o.text), [...SAFE_TEMPLATES.en!]);
     });
   });
 
