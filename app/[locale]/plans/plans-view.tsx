@@ -431,7 +431,7 @@ export function PlansView({
                   <PlanArt id={art} />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="m-0 font-heading text-xl font-semibold leading-snug text-fg-primary">{tier.name}</h3>
+                  <h3 className="m-0 min-w-0 font-heading text-lg font-semibold leading-snug text-fg-primary wrap-anywhere sm:text-xl">{tier.name}</h3>
                   <p className="m-0 mt-0.5 text-sm font-medium text-fg-secondary">
                     {tier.price}
                     {tier.per ? ` ${tier.per}` : ""}
