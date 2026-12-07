@@ -8,9 +8,11 @@ import { dbConfigured } from "@/lib/db";
 import { currentName } from "@/lib/domain/play/who";
 import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { isConversationId } from "@/lib/domain/exchange/store";
+import { tutorsEnabled } from "@/lib/domain/exchange/tutors";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
-import { Conversation } from "../../../_components/stammtisch/exchange/conversation";
-import { dialectName } from "../../../_components/stammtisch/exchange/names";
+import { Exchange } from "../../../_components/stammtisch/exchange/exchange";
+import { ExchangeLegal } from "../../../_components/stammtisch/exchange/legal";
+import { DIALECT_LOCALE, dialectName } from "../../../_components/stammtisch/exchange/names";
 import { SignInGate } from "../../gate";
 
 export const dynamic = "force-dynamic";
@@ -29,15 +31,28 @@ export default async function ConversationPage({ params }: { params: Promise<{ l
   const dict = getDictionary(locale);
   const signedIn = await currentName();
 
+  const header = <PageHeader eyebrow={dict.stammtisch.title} title={dict.stammtisch.exchange.title} />;
+
+  if (signedIn) {
+    return (
+      <Exchange
+        t={dict.stammtisch}
+        chatT={dict.chat}
+        locale={locale}
+        dialect={dialectName(dict)}
+        dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))}
+        tutors={tutorsEnabled()}
+        conversationId={id}
+        header={header}
+        legal={<ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />}
+      />
+    );
+  }
   return (
     <Shell>
-      <PageHeader eyebrow={dict.stammtisch.title} title={dict.stammtisch.exchange.title} />
+      {header}
       <div className="pb-12">
-        {signedIn ? (
-          <Conversation id={id} t={dict.stammtisch} chatT={dict.chat} modelT={dict.model} locale={locale} dialect={dialectName(dict)} />
-        ) : (
-          <SignInGate dict={dict} back={href(locale, `stammtisch/exchange/${id}`)} />
-        )}
+        <SignInGate dict={dict} back={href(locale, `stammtisch/exchange/${id}`)} />
       </div>
     </Shell>
   );

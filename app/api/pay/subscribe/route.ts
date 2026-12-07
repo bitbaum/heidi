@@ -6,6 +6,7 @@ import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { fill } from "../../../../lib/i18n/fill.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
 import { setReminders } from "../../../../lib/mail/store.ts";
+import { billingCountryOf, billingRefusal } from "../../../../lib/pay/billing-country.ts";
 import { countPlans } from "../../../../lib/pay/plans-count.ts";
 import { startSubscription, subscriptionOffer } from "../../../../lib/pay/plus.ts";
 import { payEnv } from "../../../../lib/pay/settings.ts";
@@ -54,6 +55,8 @@ export async function POST(request: Request) {
   const plan = planOf(body);
   if (!body || !plan) return Response.json({ error: "unknown-plan" }, { status: 400 });
   if (body.accepted?.renew !== true) return Response.json({ error: "terms" }, { status: 400 });
+  // Switzerland and Liechtenstein only, on every checkout (`lib/pay/billing-country.ts`).
+  if (!billingCountryOf(body)) return billingRefusal();
   const locale: Locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : DEFAULT_LOCALE;
   const words = getDictionary(locale).plans;
   const session = await auth();

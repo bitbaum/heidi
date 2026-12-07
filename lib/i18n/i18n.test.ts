@@ -325,6 +325,8 @@ test("route segments are the same in every language", () => {
       "pass",
       // `plans`: Free, Heidi Pass, Organisations, and where a pass is bought.
       "plans",
+      // `gift`: a pass bought for somebody else, linked from the plans page.
+      "gift",
       // `models`: the chat's model sheet links here to compare before picking.
       "models"
     ],

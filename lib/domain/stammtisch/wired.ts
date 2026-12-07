@@ -9,6 +9,7 @@ import { reportServerError } from "../errors/report.ts";
 import { logFailure, nameOnly } from "../exchange/error-name.ts";
 import { llmHealth, modelChain, withoutBanned } from "../model/chain.ts";
 import { heidiLine, mediate } from "./mediate.ts";
+import { metered } from "../spend/gate.ts";
 import { DEFAULT_RULEBOOK, parseRulebook, type Rulebook } from "./rulebook.ts";
 import type { Deps } from "./service.ts";
 import { readRules } from "./store.ts";
@@ -75,8 +76,12 @@ export function tableChain(tier: Tier, env: Record<string, string | undefined> =
   return { ...routed, chain: tier === "free" ? chain.filter((link) => !link.provider.paid) : chain };
 }
 
-export function depsFor(tier: Tier, signal?: AbortSignal): Deps {
+export function depsFor(tier: Tier, signal?: AbortSignal, actorId?: string): Deps {
   const chain = tableChain(tier);
+  // The plan's franc meter (`spend/gate.ts`): a call on a billed link is held first; at a spent meter the same
+  // call runs on the free table chain. Free, and a tier whose chain bills nothing, are not counted.
+  const onTier = <T>(work: (links: typeof chain) => Promise<T>) =>
+    metered({ actorId, tier }, "table", (served) => work(served === tier ? chain : tableChain("free")), { chain: chain.chain }).then((ran) => ran.result);
   return {
     run,
     course: ACTIVE_COURSE.id,
@@ -84,13 +89,13 @@ export function depsFor(tier: Tier, signal?: AbortSignal): Deps {
     scenes: TOPIC_SCENES,
     fallbackScene: FALLBACK_SCENE,
     secret: sessionSecret(),
-    mediate: (text, ask) => mediate(text, ask, { pack: VARIETY, chain, health: llmHealth, signal, onError: tableOnError("mediate") }),
-    heidi: (topic, lines) => heidiLine(topic, lines, { pack: VARIETY, chain, health: llmHealth, signal, onError: tableOnError("heidi") }),
+    mediate: (text, ask) => onTier((links) => mediate(text, ask, { pack: VARIETY, chain: links, health: llmHealth, signal, onError: tableOnError("mediate") })),
+    heidi: (topic, lines) => onTier((links) => heidiLine(topic, lines, { pack: VARIETY, chain: links, health: llmHealth, signal, onError: tableOnError("heidi") })),
     paid: async () => tier !== "free",
     seed: () => randomInt(0, 2 ** 31 - 1),
   };
 }
 
 export async function depsOf(actorId: string, signal?: AbortSignal): Promise<Deps> {
-  return depsFor(await tierOf(actorId), signal);
+  return depsFor(await tierOf(actorId), signal, actorId);
 }

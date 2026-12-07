@@ -1,8 +1,9 @@
 import { createHash, randomInt } from "node:crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { extendEntitlement, type Entitlement } from "@bitbaum/paykit/checkout";
+import type { Entitlement } from "@bitbaum/paykit/checkout";
 import { db } from "../db/index.ts";
-import { entitlements, passCodes } from "../db/schema.ts";
+import { passCodes } from "../db/schema.ts";
+import { grantDays } from "./grants.ts";
 
 /**
  * Pass codes: a pass somebody paid for where Heidi cannot see the payment.
@@ -12,11 +13,16 @@ import { entitlements, passCodes } from "../db/schema.ts";
  * pays in francs, by bank transfer, to the person who runs Heidi. So the
  * owner issues one code per person, and each person redeems theirs on /pass.
  *
- * WHAT IS THE PACKAGE'S AND WHAT IS HERE. How long a pass runs after one more
- * grant is `extendEntitlement` from `@bitbaum/paykit`, the same function a
- * settled payment goes through, so a code and a payment add up the same way.
- * A code moves no money and asks no provider anything, which is why the rest
- * is here: making a code, keeping its hash, and granting it once.
+ * WHAT A CODE GIVES. Its days, added to the end of whatever the person holds
+ * (`grants.ts`, `grantDays`): the end moves later and the plan is never
+ * lowered, so somebody on Max who redeems a code stays on Max. The same
+ * function grants a gift and an invite reward. A code moves no money and asks
+ * no provider anything, which is why the rest is here: making a code, keeping
+ * its hash, and granting it once.
+ *
+ * A GIFT IS A CODE TOO (`gifts.ts`): `source` `gift`, bought by somebody for
+ * somebody else. It is redeemed here like any other, until its `redeem_by`
+ * day, and not once it was refunded.
  *
  * WHAT A CODE IS. Sixteen characters from an alphabet without the letters
  * that are misread from a phone screen (I, L, O, U): 80 bits, written in four
@@ -33,9 +39,6 @@ const LENGTH = 16;
 export const MAX_CODES = 200;
 export const MAX_DAYS = 366;
 export const MAX_LABEL = 80;
-
-/** The plan id written on a pass that came from a code. */
-const CODE_PLAN = "code";
 
 export function newCode(): string {
   let code = "";
@@ -90,6 +93,7 @@ export type RedeemOutcome =
   | { outcome: "granted"; entitlement: Entitlement }
   /** Not a code, or not one of ours. The same answer for both. */
   | { outcome: "unknown" }
+  /** Redeemed already; or a gift past its last day or refunded, which can no longer be redeemed either. */
   | { outcome: "used" };
 
 export type Batch = { label: string; days: number; issued: number; redeemed: number; createdAt: string };
@@ -126,26 +130,24 @@ export function passCodesOn(database: typeof db) {
       return database.transaction(async (tx) => {
         const [claimed] = await tx
           .update(passCodes)
-          .set({ redeemedBy: actorId, redeemedAt: now })
-          .where(and(eq(passCodes.id, id), isNull(passCodes.redeemedAt)))
-          .returning({ days: passCodes.days });
+          // A gift's recipient address was only for sending it: it goes once the gift is redeemed.
+          .set({ redeemedBy: actorId, redeemedAt: now, recipientEmail: null })
+          .where(
+            and(
+              eq(passCodes.id, id),
+              isNull(passCodes.redeemedAt),
+              isNull(passCodes.refundedAt),
+              sql`(${passCodes.redeemBy} is null or ${passCodes.redeemBy} > ${now.toISOString()}::timestamptz)`,
+            ),
+          )
+          .returning({ days: passCodes.days, source: passCodes.source });
         if (!claimed) {
           const [known] = await tx.select({ id: passCodes.id }).from(passCodes).where(eq(passCodes.id, id));
           return { outcome: known ? "used" : "unknown" } as const;
         }
-        const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, actorId)).for("update");
-        const next = extendEntitlement(
-          current ? { planId: current.planId, expiresAt: current.expiresAt.toISOString() } : null,
-          { id: CODE_PLAN, days: claimed.days },
-          now,
-        );
-        await tx
-          .insert(entitlements)
-          .values({ actorId, planId: next.planId, expiresAt: new Date(next.expiresAt) })
-          .onConflictDoUpdate({
-            target: entitlements.actorId,
-            set: { planId: next.planId, expiresAt: new Date(next.expiresAt), updatedAt: new Date() },
-          });
+        // The end moves later, the plan is never lowered (`grants.ts`): Max stays Max.
+        const next = await grantDays(tx, { actorId, source: claimed.source === "gift" ? "gift" : "code", ref: id, days: claimed.days }, now);
+        if (!next) return { outcome: "used" } as const;
         return { outcome: "granted", entitlement: next } as const;
       });
     },

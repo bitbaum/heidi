@@ -639,6 +639,14 @@ export const payCheckouts = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),
+    /**
+     * `self`: the buyer's own pass or subscription. `gift`: a Heidi Pass for
+     * somebody else (`lib/pay/gifts.ts`): settling it mints a code and gives
+     * the buyer nothing.
+     */
+    kind: text("kind").notNull().default("self"),
+    /** A gift's wishes until it is paid: `{ recipientEmail?, message?, deliverAt? }`. Copied to the code when it is minted; null for `self`. */
+    gift: jsonb("gift").$type<{ recipientEmail?: string; message?: string; deliverAt?: string }>(),
   },
   (t) => [index("pay_checkouts_actor_idx").on(t.actorId, t.createdAt)],
 );
@@ -746,8 +754,25 @@ export const passCodes = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     redeemedBy: text("redeemed_by"),
     redeemedAt: timestamp("redeemed_at", { withTimezone: true }),
+    /**
+     * `owner`: issued in the back office for an organisation. `gift`: bought
+     * by `buyer_id` through `checkout_id` (`lib/pay/gifts.ts`); one code per
+     * checkout, which is what makes minting idempotent.
+     */
+    source: text("source").notNull().default("owner"),
+    buyerId: text("buyer_id"),
+    checkoutId: text("checkout_id"),
+    /** A gift's recipient, only where the buyer asked Heidi to send it; removed once it is redeemed, and with the buyer's account. */
+    recipientEmail: text("recipient_email"),
+    message: text("message"),
+    deliverAt: timestamp("deliver_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    /** A gift can be redeemed until this day: 24 months from the purchase. Null for an owner's code, which has no end. */
+    redeemBy: timestamp("redeem_by", { withTimezone: true }),
+    /** The day an unredeemed gift was refunded (or queued for it): the code no longer redeems. */
+    refundedAt: timestamp("refunded_at", { withTimezone: true }),
   },
-  (t) => [index("pass_codes_label_idx").on(t.label, t.createdAt)],
+  (t) => [index("pass_codes_label_idx").on(t.label, t.createdAt), uniqueIndex("pass_codes_checkout_idx").on(t.checkoutId), index("pass_codes_buyer_idx").on(t.buyerId, t.createdAt)],
 );
 
 /**
@@ -1453,8 +1478,41 @@ export const exchangeMessages = pgTable(
      */
     flags: text("flags").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * The id the sender's browser gave the message before it was stored (the messenger's `clientId`):
+     * one row per conversation and client id, so a send that is tried again never stores a second line.
+     * Null on lines sent before this column existed.
+     */
+    clientId: text("client_id"),
   },
-  (t) => [primaryKey({ columns: [t.conversationId, t.seq] })],
+  (t) => [primaryKey({ columns: [t.conversationId, t.seq] }), uniqueIndex("exchange_messages_client_idx").on(t.conversationId, t.clientId)],
+);
+
+/**
+ * WHAT ONE READER HAS DONE WITH ONE CONVERSATION (`exchange/store.ts`): how
+ * far they have read (`read_seq`: the unread count and the other side's
+ * "read" tick), whether they pinned or muted it, which lines they took off
+ * their own screen (`hidden`, a list of `seq`), and up to where they cleared
+ * it (`cleared_seq`: off their list until a newer line arrives). One row per
+ * reader and conversation, made on first use. Nothing here changes what the
+ * other person sees, and a hidden line stays in `exchange_messages` for a
+ * report. Deleted with the conversation.
+ */
+export const exchangeReads = pgTable(
+  "exchange_reads",
+  {
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => exchangeConversations.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").notNull(),
+    readSeq: integer("read_seq").notNull().default(0),
+    pinned: boolean("pinned").notNull().default(false),
+    muted: boolean("muted").notNull().default(false),
+    hidden: jsonb("hidden").$type<number[]>().notNull().default([]),
+    clearedSeq: integer("cleared_seq").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.conversationId, t.actorId] })],
 );
 
 /** A profile somebody reported: hidden from them alone (a block hides both ways). */
@@ -1594,4 +1652,90 @@ export const readingRetellings = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.articleId, t.level] })],
+);
+
+/**
+ * THE FRANC METER'S LEDGER (`lib/domain/spend/meter.ts`): what one paying
+ * person's model calls have cost Heidi, in millionths of a franc.
+ *
+ * One row per piece of work that could bill (a chat turn, a writing-help
+ * tap, a tone check). It is written BEFORE the work, as a hold of the most
+ * the work can cost (`state` `held`), and settled after to what it did cost
+ * (`committed`), or to nothing when no billed model answered (`released`).
+ * The cap is the sum of a person's rows of the last thirty days, holds
+ * included, so two requests at once cannot both pass it.
+ *
+ * NOT `usage_meter`: that table counts units (clips, seconds, taps) per
+ * period; this one counts money over a sliding window, and a unit there is
+ * never a franc here.
+ *
+ * No prompt, no answer, no model name: an amount, a kind and a time.
+ * Deleted with the account (`eraseActorData`).
+ */
+export const spendLedger = pgTable(
+  "spend_ledger",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: text("actor_id").notNull(),
+    kind: text("kind").notNull(),
+    /** Millionths of a franc: the hold while `held`, the cost once `committed`, 0 once `released`. */
+    micro: bigint("micro", { mode: "number" }).notNull(),
+    state: text("state").notNull().default("held"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    settledAt: timestamp("settled_at", { withTimezone: true }),
+  },
+  (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt)],
+);
+
+/**
+ * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
+ * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
+ * unique key makes each one happen once (`ref` is the code's hash for a code
+ * or a gift, and the invitee's id for an invite reward).
+ *
+ * The pass itself is still the one `entitlements` row; this is the record of
+ * what moved its end, and what the invite caps are counted from.
+ */
+export const entitlementGrants = pgTable(
+  "entitlement_grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: text("actor_id").notNull(),
+    /** `code` | `gift` | `invite`. */
+    source: text("source").notNull(),
+    ref: text("ref").notNull(),
+    days: integer("days").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("entitlement_grants_once_idx").on(t.actorId, t.source, t.ref), index("entitlement_grants_actor_idx").on(t.actorId, t.createdAt)],
+);
+
+/** A person's invite link: one per person, a random code that says nothing about them (`lib/pay/invites.ts`). */
+export const inviteLinks = pgTable(
+  "invite_links",
+  {
+    code: text("code").primaryKey(),
+    inviterId: text("inviter_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("invite_links_inviter_idx").on(t.inviterId)],
+);
+
+/**
+ * Who came through whose invite link: one row per invitee, the first link
+ * they accepted. `pending` until their first real session; then `granted`
+ * (both got their days) or `capped` (the inviter had reached the maximum).
+ * Deleted with either account, so an invitee who leaves while pending earns
+ * the inviter nothing.
+ */
+export const inviteAttributions = pgTable(
+  "invite_attributions",
+  {
+    inviteeId: text("invitee_id").primaryKey(),
+    inviterId: text("inviter_id").notNull(),
+    outcome: text("outcome").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    qualifiedAt: timestamp("qualified_at", { withTimezone: true }),
+  },
+  (t) => [index("invite_attributions_inviter_idx").on(t.inviterId, t.qualifiedAt)],
 );

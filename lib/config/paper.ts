@@ -157,7 +157,7 @@ const EN: Paper = {
       body: [
         "Without an account, the words you keep, their review schedule, your recordings and what those recordings measured live in your browser and nowhere else: the server is never sent them. With an account your progress is saved with it, so a second device has it too, and the sign-up page says so before anything is sent. Recordings stay on the device either way.",
         "A message you paste is sent to a model to be answered, and without an account it is never written down on our side. Where audio leaves the device it is for one named purpose, stated on the same screen rather than in a policy page. A Zurich German recording is sent only when you tap to ask whether a machine understood you: that one recording, once, and it is not kept.",
-        "For an institution the relevant limit is this: there is no data-processing agreement with a model vendor today, so Heidi is not suitable for material covered by professional confidentiality. That is a contract to be signed rather than a problem to be solved, and it is named here because it is the first question a procurement officer asks.",
+        "For an institution the relevant limit is this: chat messages are answered by model vendors under those vendors' own terms, and Heidi has not been reviewed for material covered by professional confidentiality, so it is not suitable for it today. It is named here because it is the first question a procurement officer asks.",
       ],
       check: [{ label: "What is stored, and where", segment: "privacy" }],
     },
@@ -260,7 +260,7 @@ const DE: Paper = {
       body: [
         "Ohne Konto liegen gemerkte Wörter, ihr Wiederholungsplan, deine Aufnahmen und deren Messwerte in deinem Browser und sonst nirgends: Der Server bekommt sie nie. Mit Konto wird dein Lernstand mit dem Konto gespeichert, damit ihn auch ein zweites Gerät hat, und die Anmeldeseite sagt das, bevor etwas gesendet wird. Aufnahmen bleiben in beiden Fällen auf dem Gerät.",
         "Eine Nachricht, die du einfügst, geht an ein Modell, damit sie beantwortet wird, und ohne Konto wird sie bei uns nie gespeichert. Wo Ton das Gerät verlässt, geschieht das zu einem genannten Zweck, gesagt auf demselben Bildschirm statt in einer Datenschutzseite. Eine Aufnahme auf Zürichdeutsch wird nur gesendet, wenn du antippst, ob dich eine Maschine verstanden hat: diese eine Aufnahme, einmal, und sie wird nicht aufbewahrt.",
-        "Für eine Institution ist die entscheidende Grenze diese: Es gibt heute keinen Auftragsverarbeitungsvertrag mit einem Modellanbieter, Heidi eignet sich also nicht für Material unter Berufsgeheimnis. Das ist ein Vertrag, den man unterschreibt, kein Problem, das man löst — und es steht hier, weil es die erste Frage einer Beschaffungsstelle ist.",
+        "Für eine Institution ist die entscheidende Grenze diese: Chat-Nachrichten werden von Modellanbietern nach deren eigenen Bedingungen beantwortet, und Heidi ist nicht für Material unter Berufsgeheimnis geprüft; dafür eignet sie sich heute nicht. Es steht hier, weil es die erste Frage einer Beschaffungsstelle ist.",
       ],
       check: [{ label: "Was gespeichert wird, und wo", segment: "privacy" }],
     },

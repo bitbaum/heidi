@@ -3,8 +3,9 @@ import { run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { reportServerError } from "../errors/report.ts";
 import { NEVER_MODEL, bannedLink, llmHealth, type ModelChain } from "../model/chain.ts";
+import { meteredOn } from "../spend/gate.ts";
 import { tableChain } from "../stammtisch/wired.ts";
-import { writingCap, type AssistDeps } from "./assist.ts";
+import { writingCap, type AssistDeps, type WritingTier } from "./assist.ts";
 import { logCode, logFailure, nameOnly } from "./error-name.ts";
 import { sessionSecret } from "../../auth/secret.ts";
 import { rewriter, toneCap, toneCheckCap, toneRewriteEnabled, type Rewriter, type ToneCode } from "./tone.ts";
@@ -116,7 +117,7 @@ const ticketSecret = () => {
  * (`assistDeps`): what Heidi writes on a tap is read by the same gate.
  */
 function toneGate(signal: AbortSignal | undefined, env: Record<string, string | undefined>): Rewriter {
-  return rewriter({
+  const deps = {
     pack: VARIETY,
     chain: smallestFirst(groqOnlyChain(env)),
     cap: toneCap(env),
@@ -127,7 +128,11 @@ function toneGate(signal: AbortSignal | undefined, env: Record<string, string | 
     signal,
     onError: exchangeOnError("tone"),
     onCode: toneCode,
-  });
+  };
+  const gate = rewriter(deps);
+  // The franc meter's kind `tone` (`spend/gate.ts`, `meteredOn`): counted in the one ledger, and never refused by
+  // it. Reading a line and making a rude one kind stays free at a spent meter and at no writing taps left.
+  return (run, actorId, text, now, context) => meteredOn(actorId, "tone", deps.chain.chain, () => gate(run, actorId, text, now, context), { env });
 }
 
 /**
@@ -137,9 +142,11 @@ function toneGate(signal: AbortSignal | undefined, env: Record<string, string | 
  * the ordinary «could not check» answer and its unit back; it is never
  * retried at OpenRouter. What comes back is read by the tone gate before it
  * reaches the box (`tone`): a rude draft is fixed into its kind version.
+ * The plan (`tier`) changes how many taps a day there are (`writingCap`),
+ * never the chain: Plus and Max ask the same free Groq models.
  */
-export function assistDeps(signal?: AbortSignal, env: Record<string, string | undefined> = process.env): AssistDeps {
-  return { run, pack: VARIETY, chain: groqOnlyChain(env), cap: writingCap(env), complete, health: llmHealth, signal, onError: exchangeOnError("assist"), tone: toneGate(signal, env) };
+export function assistDeps(signal?: AbortSignal, env: Record<string, string | undefined> = process.env, tier: WritingTier = "free"): AssistDeps {
+  return { run, pack: VARIETY, chain: groqOnlyChain(env), cap: writingCap(env, tier), complete, health: llmHealth, signal, onError: exchangeOnError("assist"), tone: toneGate(signal, env) };
 }
 
 /**

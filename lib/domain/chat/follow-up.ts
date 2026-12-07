@@ -24,6 +24,7 @@ import { LOCALES } from "../../i18n/locales.ts";
 import { HEIDI_ID, type ChatMessage } from "./types.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { bridgeAxes } from "../../variety/pack.ts";
+import { LANGUAGE_AXES } from "./moves.ts";
 
 export type Into = "bridge" | "variety" | { language: string };
 
@@ -68,6 +69,9 @@ export function readFollowUp(body: string): FollowUp | null {
   if (key) {
     // The pack names the chip that asks for its written standard (`Bridge.rephraseAs`).
     if (bridgeAxes(VARIETY).includes(key)) return { kind: "retarget", into: "bridge" };
+    // «How is it in French?» (`LANGUAGE_AXES`): the previous text again, in that language.
+    const language = (LANGUAGE_AXES as Readonly<Record<string, string>>)[key];
+    if (language) return { kind: "retarget", into: { language } };
     if (AXIS_KEYS.has(key)) return { kind: "axis", axis: key };
     return { kind: "move", key };
   }

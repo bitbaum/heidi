@@ -69,9 +69,16 @@ describe("the language-exchange routes' guards", () => {
     profile.POST(post({ born: "1990-01-01", adult: true })),
     profile.PATCH(new Request("https://x.invalid/api", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ visible: false }) })),
     profile.DELETE(del()),
+    conversations.GET(get()),
     conversations.POST(post({ to: "AAAAAAAAAAAA" })),
     one.GET(get(), conv),
-    one.POST(post({ text: "Hoi" }), conv),
+    one.GET(new Request("https://x.invalid/api?page=1&before=9"), conv),
+    one.POST(post({ text: "Hoi", clientId: "m-client-0001", replyTo: 1 }), conv),
+    // A reader's own marks (the messenger: read, pin, mute, a line off my screen, the conversation cleared).
+    ...[{ read: 1 }, { pinned: true }, { muted: true }, { hide: 1 }, { clear: true }].map((mark) =>
+      one.PATCH(new Request("https://x.invalid/api", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(mark) }), conv),
+    ),
+    assist.GET(get()),
     report.POST(post({ profile: "AAAAAAAAAAAA", block: true })),
     assist.POST(post({ mode: "fix", draft: "Hallo" })),
     assist.POST(post({ mode: "reply", conversation: "AAAAAAAAAAAAAAAA" })),
@@ -108,6 +115,7 @@ describe("the language-exchange routes' guards", () => {
     const bad = { params: Promise.resolve({ id: "../etc/passwd" }) };
     assert.equal((await one.GET(get(), bad)).status, 404);
     assert.equal((await one.POST(post({ text: "x" }), bad)).status, 404);
+    assert.equal((await one.PATCH(new Request("https://x.invalid/api", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ clear: true }) }), bad)).status, 404);
   });
 
   test("tutors flag OFF (the default): every tutor route is 404, signed in or not, with the exchange on", async () => {

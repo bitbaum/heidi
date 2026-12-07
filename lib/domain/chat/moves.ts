@@ -231,3 +231,62 @@ export function suggestionLabel(raw: string): SuggestionLabel {
   const axis = (LABEL_AXES as readonly string[]).includes(key) ? (key as (typeof LABEL_AXES)[number]) : LABEL_ALIASES[key];
   return axis ? { kind: "axis", axis } : { kind: "raw", text: raw };
 }
+
+/**
+ * «How is it in French?»: the LANGUAGE chips (DHE-31).
+ *
+ * Somebody who writes to Heidi in Russian gets the line in Zurich German,
+ * and very often the next thing they want is the same line in a language
+ * they read better than the dialect: the written standard, French, Italian.
+ * That is a question a person can type, and one they should not have to.
+ *
+ * The same closed vocabulary as the axes above, with two differences. The
+ * MODEL is never asked to pick these: which languages are worth offering
+ * follows from the language the learner wrote in, which is known without a
+ * model (`reply-language.ts`), so the harness decides (`languageChips`) and
+ * the prompt spends no token on it. And they are kept in their own field
+ * (`Answer.languages`), not in `next`: three moves is the cap there, and a
+ * language chip must not push «Write a reply» off the end of it.
+ *
+ * Pressing one sends its `say` from `chat.moves`, which `follow-up.ts`
+ * already reads as "the previous text again, in that language": no new
+ * route and no new protocol. The written standard is the pack's own chip
+ * (`Bridge.rephraseAs`), not a second one for the same thing.
+ */
+export const LANGUAGE_AXES = { french: "French", italian: "Italian" } as const;
+export type LanguageAxis = keyof typeof LANGUAGE_AXES;
+
+/** Two: a suggestion, not a language picker. */
+export const MAX_LANGUAGE_CHIPS = 2;
+
+/** The language a chip stands for, by the code the learner's language is known by. */
+const CHIP_CODE: Readonly<Record<LanguageAxis, string>> = { french: "fr", italian: "it" };
+
+/** Every key a language chip may carry: the pack's written standard, then the two above. */
+export function languageAxes(): string[] {
+  return [...bridgeAxes(VARIETY), ...Object.keys(LANGUAGE_AXES)];
+}
+
+/**
+ * The language chips for an answer, given the language its reader wrote in:
+ * the written standard first (it is the one every learner here ends up
+ * needing), then French, then Italian, never the language they already
+ * wrote in, and never one the model has already offered as a move.
+ */
+export function languageChips(learnerCode: string, offered: readonly NextMove[] = []): string[] {
+  const bridge = VARIETY.bridges.find((b) => b.rephraseAs);
+  const taken = new Set(offered.flatMap((m) => (m.id === "rephrase" ? [m.axis] : [])));
+  const out: string[] = [];
+  if (bridge?.rephraseAs && bridge.tag.split("-")[0] !== learnerCode && !taken.has(bridge.rephraseAs)) out.push(bridge.rephraseAs);
+  for (const axis of Object.keys(LANGUAGE_AXES) as LanguageAxis[]) {
+    if (CHIP_CODE[axis] !== learnerCode) out.push(axis);
+  }
+  return out.slice(0, MAX_LANGUAGE_CHIPS);
+}
+
+/** What a stored or generated answer may carry in `languages`: known keys, once each, at most two. */
+export function decodeLanguages(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const known = languageAxes();
+  return [...new Set(raw.filter((k): k is string => typeof k === "string" && known.includes(k)))].slice(0, MAX_LANGUAGE_CHIPS);
+}

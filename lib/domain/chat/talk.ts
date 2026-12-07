@@ -22,7 +22,7 @@ import { HEIDI_ID, type Answer, type ChatMessage } from "./types.ts";
  * the type requires them). What the model put anywhere else is not hidden, it
  * is not part of the answer.
  */
-export const TALK_FIELDS = ["mode", "text", "textClean", "textFlags", "glosses", "suggestions", "corrections", "model", "fallback", "sentIn", "explainedIn"] as const;
+export const TALK_FIELDS = ["mode", "text", "textClean", "textFlags", "glosses", "suggestions", "corrections", "local", "localIn", "model", "fallback", "sentIn", "explainedIn"] as const;
 
 const STARTS = [...META_SENTENCE_STARTS, ...META_TALK_STARTS];
 const QUOTED = /«[^»]*»|„[^“”]*[“”]|“[^”]*”|"[^"]*"|‹[^›]*›/g;
@@ -71,6 +71,8 @@ function closed(answer: Answer, text: string, pack: VarietyPack): Answer {
     glosses: [],
     suggestions: [],
     ...(answer.corrections?.length ? { corrections: answer.corrections } : {}),
+    // The one line in the learner's own language (`local-line.ts`): Heidi's reply stays the variety.
+    ...(answer.local ? { local: answer.local, ...(answer.localIn ? { localIn: answer.localIn } : {}) } : {}),
     model: answer.model,
     ...(answer.fallback ? { fallback: true as const } : {}),
     ...(answer.sentIn ? { sentIn: answer.sentIn } : {}),

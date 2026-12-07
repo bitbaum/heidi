@@ -7,6 +7,7 @@ import {
   exchangeMessages,
   exchangeModerationLog,
   exchangeProfiles,
+  exchangeReads,
   exchangeStarts,
   tutorProfiles,
   tutorReviews,
@@ -43,6 +44,11 @@ export async function eraseExchange(tx: PgDatabase<PgQueryResultHKT, any>, actor
   // Messages first by hand as well as by cascade: a line of theirs must not survive a conversation row that is somehow gone.
   await tx.delete(exchangeConversations).where(or(eq(exchangeConversations.a, actorId), eq(exchangeConversations.b, actorId)));
   await tx.delete(exchangeMessages).where(eq(exchangeMessages.authorId, actorId));
+  // Their read marks, pins and hidden lines: gone with their conversations (cascade), and by hand for the same reason.
+  // The table came later (0042); a database that does not have it yet has nothing of theirs in it.
+  const marks = (await tx.execute(sql`SELECT to_regclass('public.exchange_reads') IS NOT NULL AS there`)) as unknown;
+  const [has] = (Array.isArray(marks) ? marks : ((marks as { rows?: unknown[] }).rows ?? [])) as { there?: unknown }[];
+  if (has?.there === true) await tx.delete(exchangeReads).where(eq(exchangeReads.actorId, actorId));
   await tx.delete(exchangeHides).where(or(eq(exchangeHides.actorId, actorId), eq(exchangeHides.hiddenId, actorId)));
   await tx.delete(exchangeStarts).where(eq(exchangeStarts.actorId, actorId));
   await tx.delete(exchangeBans).where(eq(exchangeBans.actorId, actorId));

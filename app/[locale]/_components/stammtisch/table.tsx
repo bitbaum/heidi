@@ -257,7 +257,7 @@ export function Table({
 
       {/* In the flow, above the dock: sticky at the dock's edge, never under it. */}
       <div ref={composerBox} data-stammtisch-composer className="sticky bottom-[var(--dock-room)] z-10 -mx-1 flex min-w-0 flex-col gap-2 bg-surface-page px-1">
-        {assist && <AssistButtons t={t.assist} dialect={dialect} draft={draft} onDraft={setDraft} context={{ table: id }} />}
+        {assist && <AssistButtons t={t.assist} dialect={dialect} draft={draft} onDraft={setDraft} context={{ table: id }} canReply={lines.length > 0 && !lines[lines.length - 1]!.mine} plansHref={href(locale, "plans")} />}
         <Composer value={draft} onChange={setDraft} onSend={(text) => void say(text)} busy={busy} t={chatT} modelT={modelT} placeholder={t.placeholder} locale={locale} />
       </div>
 

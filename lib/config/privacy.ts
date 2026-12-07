@@ -413,9 +413,17 @@ export const FLOWS: readonly Flow[] = [
     // (`pay_subscriptions`), and the id of each Stripe event already handled,
     // so none counts twice (`pay_events`). Deleting the account cancels the
     // subscription at Stripe first (`lib/domain/account/erase.ts`).
+    //
+    // A gift (`lib/pay/gifts.ts`) is a pass code bought for somebody else:
+    // its row holds who bought it and, only if the buyer typed them, the
+    // recipient's address and one line for them. The address is removed when
+    // the code is redeemed and when the buyer's account is deleted. An
+    // invitation (`lib/pay/invites.ts`) holds which account invited which
+    // until both got their days; every grant of days is one row
+    // (`entitlement_grants`). All of it goes with the account.
     id: "passPayments",
     place: "server",
-    where: "pay_checkouts · entitlements · pass_codes · pay_subscriptions · pay_events",
+    where: "pay_checkouts · entitlements · pass_codes · pay_subscriptions · pay_events · entitlement_grants · invite_links · invite_attributions",
     leavesDevice: true,
     recipients: ["OrangeCat", "Stripe"],
   },
@@ -779,7 +787,7 @@ export const FLOWS: readonly Flow[] = [
     // below. What is collected in them, why, on what basis and for how long is the legal adviser's text
     // (`stammtisch-legal.ts`, `PRIVACY_ADDITIONS`), which the page prints as its own section under this list.
     where:
-      "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events · exchange_profiles · exchange_conversations · exchange_messages · exchange_hides · exchange_starts · exchange_bans · exchange_moderation_log · tutor_profiles · tutor_tables · tutor_seats · tutor_reviews",
+      "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events · exchange_profiles · exchange_conversations · exchange_messages · exchange_reads · exchange_hides · exchange_starts · exchange_bans · exchange_moderation_log · tutor_profiles · tutor_tables · tutor_seats · tutor_reviews",
     leavesDevice: true,
     recipients: [...MODEL_VENDORS],
   },

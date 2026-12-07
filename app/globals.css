@@ -1263,3 +1263,40 @@ body:has([data-focus="open"]) #loki-feedback-host {
     display: none !important;
   }
 }
+
+/**
+ * The language exchange's messenger (`exchange/messenger.tsx`).
+ *
+ * A line that is still being read by the tone gate is not drawn: what its
+ * writer finally sees is the STORED line the server returned (their own, or
+ * the kind version they picked), never the typed one. The box above says
+ * that Heidi is reading it.
+ */
+[data-exchange-messenger] .ck-msgr-msg.ck-msgr-sending {
+  display: none;
+}
+/* The kit's caption above a bubble says "Heidi made it a little nicer" here; its forward arrow would say otherwise. */
+[data-exchange-messenger] .ck-msgr-forwarded svg {
+  display: none;
+}
+/* The site header stays above the messenger; the messenger fills what is left of the screen and scrolls inside itself. */
+[data-exchange-messenger] > .ck-msgr {
+  flex: 1;
+  min-height: 0;
+}
+
+/**
+ * LEGAL TITLES ARE LONG WORDS. «Heidi-Stammtischbedingungen für Lernende
+ * (unentgeltlich)» is one word wider than a 320 px phone in the title size,
+ * and ran off the edge. Inside `legal-headings` a heading breaks at a
+ * syllable, with a hyphen, by the rules of the language its element names
+ * (`hyphens: auto` needs `lang`), and where the browser has no rules for
+ * that language a word that still does not fit one line is broken rather
+ * than cut off. Only here: everywhere else a heading is words somebody on
+ * this side chose to fit (AGENTS.md, "a known word gets a column wide enough").
+ */
+.legal-headings :is(h1, h2, h3) {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
+}

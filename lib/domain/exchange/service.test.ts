@@ -160,7 +160,7 @@ describe("language exchange, in the database", () => {
       const started = await start(run, a.actorId, b.publicId, NOW);
       assert.ok(started.ok);
       assert.ok((await send(run, b.actorId, started.id, "Hoi!", NOW)).ok);
-      assert.deepEqual(await report(run, b.actorId, { profile: a.publicId, block: true }, NOW), { ok: true });
+      assert.deepEqual(await report(run, b.actorId, { profile: a.publicId, block: true }, NOW), { ok: true, reported: false, blocked: true });
       for (const [viewer, other] of [
         [a, b],
         [b, a],
@@ -180,7 +180,7 @@ describe("language exchange, in the database", () => {
       const reporter = await person();
       const target = await local();
       const other = await person();
-      assert.deepEqual(await report(run, reporter.actorId, { profile: target.publicId, reason: "insult" }, NOW), { ok: true });
+      assert.deepEqual(await report(run, reporter.actorId, { profile: target.publicId, reason: "insult" }, NOW), { ok: true, reported: true, blocked: false });
       assert.equal(await listed(reporter.actorId, target.publicId), false);
       assert.equal(await listed(other.actorId, target.publicId), true, "one report hides for the reporter only");
       const queued = (await stammtisch.openReports(run)).filter((r) => r.reportedId === target.actorId);
@@ -350,19 +350,61 @@ describe("language exchange, in the database", () => {
       await silenced(b, a, id);
     });
 
-    test("a report takes the reported lines off the reporter's screen at once, with no second tap, and ends the writing both ways", async () => {
+    test("a report takes the reported person off the REPORTER's screen at once, with no second tap; it is not a block, so the other side is unchanged", async () => {
       const { a, b, id } = await talking();
       const c = await person();
       const other = await start(run, c.actorId, b.publicId, NOW);
       assert.ok(other.ok);
-      assert.deepEqual(await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "insult" }, NOW), { ok: true });
+      assert.deepEqual(await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "insult" }, NOW), { ok: true, reported: true, blocked: false });
       assert.equal(await read(run, a.actorId, id, 0, NOW), null, "the reporter no longer sees the reported messages");
       assert.equal(await inList(a.actorId, id), false);
-      assert.deepEqual(await send(run, b.actorId, id, "Was isch?", NOW), { ok: false, error: "gone" }, "the reported person cannot write to the reporter");
-      assert.equal(await read(run, b.actorId, id, 0, NOW), null);
-      assert.equal(await listed(b.actorId, a.publicId), false, "nor find them again");
+      assert.equal(await listed(a.actorId, b.publicId), false, "nor the person among their partners");
+      assert.deepEqual(await send(run, a.actorId, id, "Hoi", NOW), { ok: false, error: "gone" }, "and does not write to them");
+      // One way: nobody was blocked. The reported person's side is as it was, and they are not told.
+      assert.deepEqual(await run(`SELECT 1 FROM stammtisch_blocks WHERE actor_id = $1 OR blocked_id = $1`, [a.actorId]), []);
+      assert.ok(await read(run, b.actorId, id, 0, NOW));
+      assert.ok((await send(run, b.actorId, id, "Was isch?", NOW)).ok);
+      assert.equal(await read(run, a.actorId, id, 0, NOW), null, "what they write after it never reaches the reporter");
       // One report is not a verdict: everybody else still talks to them.
       assert.ok((await send(run, b.actorId, other.id, "Hoi", NOW)).ok);
+    });
+
+    test("«also block» is its own choice: ticked, the two are cut both ways; a block alone files no report", async () => {
+      const { a, b, id } = await talking();
+      assert.deepEqual(await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "insult", block: true }, NOW), { ok: true, reported: true, blocked: true });
+      assert.equal(await read(run, b.actorId, id, 0, NOW), null);
+      assert.deepEqual(await send(run, b.actorId, id, "Was isch?", NOW), { ok: false, error: "gone" });
+      assert.equal(await listed(b.actorId, a.publicId), false);
+      const two = await talking();
+      const before = (await run(`SELECT count(*) AS c FROM stammtisch_reports`, []))[0]!.c;
+      assert.deepEqual(await report(run, two.a.actorId, { profile: two.b.publicId, conversation: two.id, block: true }, NOW), { ok: true, reported: false, blocked: true });
+      assert.equal((await run(`SELECT count(*) AS c FROM stammtisch_reports`, []))[0]!.c, before);
+      assert.equal(await read(run, two.b.actorId, two.id, 0, NOW), null);
+    });
+
+    test("a report may carry a short note in the reporter's own words: kept in the excerpt, marked, cut at 300, contact details marked", async () => {
+      const excerptOf = async (reporter: string) => {
+        const [row] = await run(`SELECT excerpt FROM stammtisch_reports WHERE reporter_id = $1`, [reporter]);
+        const raw = row!.excerpt;
+        return (typeof raw === "string" ? JSON.parse(raw) : raw) as { body: string; flag: string }[];
+      };
+      const one = await talking();
+      await send(run, one.b.actorId, one.id, "Du bisch blöd", NOW);
+      await report(run, one.a.actorId, { profile: one.b.publicId, conversation: one.id, reason: "insult", note: "  He keeps asking\nwhere I live.  " }, NOW);
+      const first = await excerptOf(one.a.actorId);
+      assert.deepEqual(first.at(-1), { body: "He keeps asking\nwhere I live.", flag: "note", at: new Date(NOW).toISOString() });
+      assert.ok(first.some((l) => l.body === "Du bisch blöd" && l.flag === "ok"), "the reported person's lines are still there, apart from the note");
+      const two = await talking();
+      await report(run, two.a.actorId, { profile: two.b.publicId, reason: "other", note: `call me on 079 123 45 67 ${"x".repeat(400)}` }, NOW);
+      const second = (await excerptOf(two.a.actorId)).at(-1)!;
+      assert.equal(Array.from(second.body).length, 300);
+      assert.match(second.flag, /^note:contact:/);
+      // No note, an empty one, or something that is not text: no entry.
+      for (const note of [undefined, "   ", 42]) {
+        const three = await talking();
+        await report(run, three.a.actorId, { profile: three.b.publicId, reason: "other", note }, NOW);
+        assert.equal((await excerptOf(three.a.actorId)).some((l) => l.flag.startsWith("note")), false);
+      }
     });
 
     test("a row that says under 18 never shows in an adult's conversation list, and reads nothing itself", async () => {
@@ -483,7 +525,9 @@ describe("language exchange, in the database", () => {
       assert.deepEqual(offered, { ok: false, error: "nicer", original, options: [{ text: KIND, ticket: `t:${KIND}` }, { text: "Let us try again.", ticket: "t:Let us try again." }] });
       assert.deepEqual((await read(run, b.actorId, id, 0, NOW))!.lines, [], "nothing reached the partner");
       const sent = await send(run, a.actorId, id, KIND, NOW, { rewrite, pick: `t:${KIND}` });
-      assert.deepEqual(sent, { ok: true, seq: 1, flags: [], nicer: true });
+      assert.ok(sent.ok);
+      // What the writer gets back is the STORED line: the kind version, tagged.
+      assert.deepEqual({ seq: sent.seq, flags: sent.flags, nicer: sent.nicer, text: sent.line.text, tagged: sent.line.nicer }, { seq: 1, flags: [], nicer: true, text: KIND, tagged: true });
       for (const reader of [a, b]) {
         const line = (await read(run, reader.actorId, id, 0, NOW))!.lines[0]!;
         assert.equal(line.text, KIND);

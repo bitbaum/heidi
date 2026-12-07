@@ -326,3 +326,32 @@ whichever rail has a price.
 - **The way to a pass** is three screens: the plans, sign-up on the same page
   (back to `/plans?buy=<period>`, which starts the checkout), the invoice. A
   paid pass opens the chat with a confirmation.
+
+## The franc meter, gifts and invitations
+
+- **The franc meter** (`lib/domain/spend/`, table `spend_ledger`, migration
+  `0043`): what a paying person's model calls may cost in any 30 days, on the
+  price before VAT: CHF 1.80 on Plus and on a pass, CHF 2.95 on Max
+  (`lib/config/spend.ts`). The most a call can cost is held first and settled
+  to what it did cost. With no room left the work runs on the free models and
+  the answer says so. Rates: `HEIDI_METER_USD_PER_M` (`model=in/out` per
+  million tokens), else the model kit's price list, else the dearest known
+  rate; `HEIDI_USD_CHF` converts (default 1). Voice minutes and dictation
+  clips count in francs only when `HEIDI_VOICE_CHF_PER_MINUTE` and
+  `HEIDI_DICTATION_CHF_PER_CLIP` are set.
+- **One grant for every kind of days** (`lib/pay/grants.ts`, table
+  `entitlement_grants`): a code, a gift and an invitation reward move the end
+  date later and keep the plan a person holds, so Max stays Max.
+- **A gift** (`/gift`, `POST /api/pay/gift`, `lib/pay/gifts.ts`, migration
+  `0044`): a pass bought for somebody else. Paying mints one single-use code,
+  stored as its hash, redeemable for 24 months; the buyer's own pass does not
+  move. Buying is behind `HEIDI_SALES_ENABLED`; redeeming is not.
+- **Invitations** (`/invite`, `lib/pay/invites.ts`): seven days of Plus for
+  both once the invited friend finishes a first sitting; at most five rewards
+  in 30 days and ten in all. Off until `HEIDI_INVITES_ENABLED` is set.
+- **Billing country** (`lib/pay/billing-country.ts`): every checkout takes
+  Switzerland or Liechtenstein only, asked with one control and checked on
+  the server by one helper.
+- **The one-time pass** is said on `/plans` at CHF 12 for 30 days and CHF 99
+  for a year (`PASS_LIST_PRICE`); it is sold only once `HEIDI_PASS_30_CHF`
+  and `HEIDI_PASS_365_CHF` are set and sales are on.

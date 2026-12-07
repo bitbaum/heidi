@@ -142,7 +142,14 @@ test("sales on with a fixture price: the route still validates the plan and crea
     assert.equal((await checkout(JSON.stringify({ plan: "nope" }))).status, 400);
     assert.equal((await checkout(JSON.stringify({ plan: "month", rail: "x" }))).status, 400);
     assert.deepEqual(calls, [], "an invalid request reached the provider");
-    const ok = await checkout(JSON.stringify({ plan: "month" }));
+    // Switzerland and Liechtenstein only (`billing-country.ts`): refused before the provider is asked.
+    for (const body of [{ plan: "month" }, { plan: "month", billingCountry: "DE" }]) {
+      const refused = await checkout(JSON.stringify(body));
+      assert.equal(refused.status, 400);
+      assert.deepEqual(await refused.json(), { error: "billing-country", countries: ["CH", "LI"] });
+    }
+    assert.deepEqual(calls, [], "a payment from another country reached the provider");
+    const ok = await checkout(JSON.stringify({ plan: "month", billingCountry: "LI" }));
     assert.equal(ok.status, 201);
     assert.ok(((await ok.json()) as { id?: string }).id);
     assert.deepEqual(calls, ["POST /api/v1/payments/public"]);

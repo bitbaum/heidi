@@ -12,6 +12,7 @@ import { decodeDifficulty } from "../../../lib/domain/practice/difficulty.ts";
 import { decodeBridgeLevel } from "../../../lib/domain/meaning/meaning.ts";
 import { decodeProfile } from "../../../lib/domain/profile/profile.ts";
 import { allow, progressSync, tooMany } from "../../../lib/domain/limits.ts";
+import { invites, invitesEnabled, isQualifyingHistory } from "../../../lib/pay/invites.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -93,6 +94,9 @@ export async function PUT(request: Request) {
     values[key] = decoded;
   }
   await putRecords(who.actorId, device, course, values);
+  // An invited friend's first whole sitting is what the invite reward waits for (`lib/pay/invites.ts`). Asked only
+  // while the programme is on and only when this sync carries a sitting; never a reason for the sync to fail.
+  if (invitesEnabled() && isQualifyingHistory(values.history)) await invites.qualify(who.actorId).catch(() => undefined);
   return Response.json({ ok: true });
 }
 

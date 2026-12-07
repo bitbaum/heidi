@@ -41,6 +41,7 @@ export function CheckoutStatus({
   backHref,
   chatHref,
   toChat,
+  gift = false,
   children,
 }: {
   id: string;
@@ -53,6 +54,8 @@ export function CheckoutStatus({
   /** Where a paid pass goes next: the chat, with a line that the pass is active. */
   chatHref: string;
   toChat: string;
+  /** A gift: once paid, the page is read again to show the code, and nobody is sent to the chat. */
+  gift?: boolean;
   children?: React.ReactNode;
 }) {
   const [status, setStatus] = useState(initial);
@@ -62,9 +65,10 @@ export function CheckoutStatus({
   // Paid: a moment to read it, then into the chat, where the pass is confirmed once more.
   useEffect(() => {
     if (status.state !== "paid") return;
+    if (gift) return router.refresh();
     const timer = setTimeout(() => router.push(chatHref), 3000);
     return () => clearTimeout(timer);
-  }, [status.state, chatHref, router]);
+  }, [status.state, chatHref, router, gift]);
 
   useEffect(() => {
     if (status.state !== "pending") return;
@@ -86,6 +90,8 @@ export function CheckoutStatus({
     };
   }, [id, status.state]);
 
+  // A paid gift is drawn by the page (its code and link), not here.
+  if (status.state === "paid" && gift) return null;
   if (status.state === "paid") {
     return (
       <div className="mt-6">

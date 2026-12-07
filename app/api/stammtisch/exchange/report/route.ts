@@ -14,10 +14,10 @@ export async function POST(request: Request) {
   if (off) return off;
   const me = await who(request, stammtischWrite, "stammtisch-write");
   if (me instanceof Response) return me;
-  const { profile, conversation, reason, block } = await body(request);
+  const { profile, conversation, reason, block, note } = await body(request);
   try {
     const [{ run }, { report }] = await Promise.all([import("../../../../../lib/db/run.ts"), import("../../../../../lib/domain/exchange/service.ts")]);
-    const result = await report(run, me.actorId, { profile, conversation, reason, block }, Date.now());
+    const result = await report(run, me.actorId, { profile, conversation, reason, block, note }, Date.now());
     return result.ok ? Response.json({ ok: true }, { headers: PRIVATE }) : refuse(result.error, result.error === "gone" ? 404 : 400);
   } catch (error) {
     return failed("report", error);

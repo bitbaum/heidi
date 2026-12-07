@@ -77,5 +77,5 @@ test("no French kin line and no side language on a drill screen; the writing hin
   assert.doesNotMatch(session, /\{t\.typeHint\}/, "the hint belongs in settings, not on every question");
   // No switch on the question at all since 2026-12-06: Heidi picks the way (`ladder.ts`).
   assert.doesNotMatch(session, /HabitSwitch|modeMatters\(item\)/);
-  assert.match(session, /wayFor\(item, readStatsView\(\)\)/);
+  assert.match(session, /wayFor\(item, readStatsView\(\), written\)/);
 });

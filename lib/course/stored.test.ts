@@ -352,6 +352,11 @@ describe("every stored record type names its course", () => {
     // Heidi Plus: a person's subscription at Stripe and the Stripe events
     // already handled. What it grants is an `entitlements` row, which has the course.
     "pay_subscriptions", "pay_events",
+    // The franc meter's ledger (`spend/`): money a person's turns cost over thirty days, on every course alike.
+    "spend_ledger",
+    // Days granted that were not a payment (code, gift, invite), and who invited whom: about a person's
+    // pass, which is one for the whole site, not progress in a course.
+    "entitlement_grants", "invite_links", "invite_attributions",
     // How the site is paid, as the owner set it (prices, switch, Stripe key): about the site.
     "pay_settings",
     // A wish for a language that has no course yet: its `language` names what
@@ -394,7 +399,7 @@ describe("every stored record type names its course", () => {
     "stammtisch_events",
     // Language exchange and unpaid tutors (`exchange/`): about a person and a conversation between two, not a course;
     // a tutor's table opens a Stammtisch table, and that one names the course.
-    "exchange_profiles", "exchange_conversations", "exchange_messages", "exchange_hides", "exchange_starts", "exchange_bans", "exchange_moderation_log",
+    "exchange_profiles", "exchange_conversations", "exchange_messages", "exchange_reads", "exchange_hides", "exchange_starts", "exchange_bans", "exchange_moderation_log",
     "tutor_profiles", "tutor_tables", "tutor_seats", "tutor_reviews",
     // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
     "stammtisch_rules",

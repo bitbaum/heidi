@@ -37,7 +37,9 @@ export default async function ImpressumPage({ params }: { params: Promise<{ loca
 
   return (
     <Shell>
-      <BandHeader title={t.title} />
+      <div className="legal-headings">
+        <BandHeader title={t.title} />
+      </div>
 
       <dl className="flex flex-col gap-6 border-t border-border-subtle py-10">
         <Row label={t.operatorLabel}>{t.operator}</Row>

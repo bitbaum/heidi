@@ -3,6 +3,7 @@ import { allow, payCheckout, tooMany } from "../../../../lib/domain/limits.ts";
 import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { fill } from "../../../../lib/i18n/fill.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
+import { billingCountryOf, billingRefusal } from "../../../../lib/pay/billing-country.ts";
 import { countPlans } from "../../../../lib/pay/plans-count.ts";
 import { paymentsState, startCheckout } from "../../../../lib/pay/service.ts";
 
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
   if (body.rail !== undefined && body.rail !== "bitcoin" && body.rail !== "card") {
     return Response.json({ error: "unknown-rail" }, { status: 400 });
   }
+  // Switzerland and Liechtenstein only, on every checkout (`lib/pay/billing-country.ts`).
+  if (!billingCountryOf(body)) return billingRefusal();
   const locale: Locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : DEFAULT_LOCALE;
   const words = getDictionary(locale).pass.auto;
 

@@ -122,8 +122,28 @@ export type Answer = {
   replies?: string[];
   /** «Talk with Heidi» only: up to two gentle fixes of what the learner wrote. Absent elsewhere and on old rows. */
   corrections?: Correction[];
+  /**
+   * One short line in the language the learner wrote in, saying what the
+   * answer means (`local-line.ts`). Written by the same model call; absent
+   * when their language is the taught variety, on Translate, and on old rows.
+   */
+  local?: string;
+  /** The language `local` is in (`ReplyLanguage.code`), for its `lang` attribute. */
+  localIn?: string;
+  /**
+   * «How is it in French?»: the language chips for this answer, as keys of
+   * `chat.moves` (`moves.ts` `languageChips`). Decided by the harness from
+   * the learner's language, never by the model. Absent on old rows.
+   */
+  languages?: string[];
   /** Which model answered. An answer with no provenance is a rumour. */
   model: string;
+  /**
+   * The franc meter kept this turn off the plan's billed model
+   * (`lib/domain/spend/gate.ts`): it was answered on the free route, and the
+   * screen says so and from when there is room again. Absent otherwise.
+   */
+  meter?: import("../spend/note.ts").MeterNote;
   /**
    * Answered by the last-resort fallback (`WEAK_FALLBACKS`), because every
    * stronger model was busy. The reader is told to check it before sending.

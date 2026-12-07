@@ -140,8 +140,10 @@ export function wantedFor(word: string, rung: Rung, pool: ReadonlyMap<string, Pr
  * verb form is chosen, then built, then typed; everything else is answered
  * the one way its screen has.
  */
-export function wayFor(item: PracticeItem, stats: Stats): Way {
-  const rung = rungOf(stats[subjectOf(item)]);
+export function wayFor(item: PracticeItem, stats: Stats, written = false): Way {
+  // `written`: the learner said «too easy» (a grammar mix, `nail.ts`): what can be written is written now,
+  // whatever the record says. Everything else keeps the one way its screen has.
+  const rung = written ? 3 : rungOf(stats[subjectOf(item)]);
   switch (item.kind) {
     case "translate":
       return rung >= 3 ? "type" : "tap";
@@ -158,6 +160,11 @@ export function wayFor(item: PracticeItem, stats: Stats): Way {
     default:
       return "choose";
   }
+}
+
+/** Whether a question has a written form at all: a sentence to translate, or a verb form of a drill. */
+export function writable(item: PracticeItem): boolean {
+  return item.kind === "translate" || (item.kind === "form" && Boolean(item.drill));
 }
 
 /**

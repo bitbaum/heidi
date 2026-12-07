@@ -1,7 +1,8 @@
 import { withoutMeta } from "./meta.ts";
 import type { Answer, Gloss, Mode, Suggestion, Tone } from "./types.ts";
 import { MODES, TONES } from "./types.ts";
-import { decodeMoves } from "./moves.ts";
+import { decodeLanguages, decodeMoves } from "./moves.ts";
+import { readLocal } from "./local-line.ts";
 import { storedSituation } from "./learner.ts";
 import { REPLIES_FENCE, extractReplies } from "@bitbaum/chatkit";
 
@@ -62,6 +63,13 @@ function suggestion(value: unknown): Suggestion | null {
     clean: s.clean !== false,
     flags: Array.isArray(s.flags) ? s.flags.filter((f): f is string => typeof f === "string") : [],
   };
+}
+
+/** The franc meter's note on a stored answer (`spend/note.ts`): kept only in a shape the screen knows. */
+function decodeMeter(value: unknown): Pick<Answer, "meter"> {
+  const m = value && typeof value === "object" ? (value as { state?: unknown; resetsAt?: unknown }) : null;
+  if (!m || (m.state !== "spent" && m.state !== "unavailable")) return {};
+  return { meter: { state: m.state, resetsAt: typeof m.resetsAt === "string" && !Number.isNaN(Date.parse(m.resetsAt)) ? m.resetsAt : null } };
 }
 
 export function decodeAnswer(value: unknown): Answer | null {
@@ -128,10 +136,16 @@ function decodeStored(value: unknown): Answer | null {
           return corrections.length ? { corrections } : {};
         })()
       : {}),
+    // The line in the learner's own language and the language chips: stored
+    // data a reader can edit, so both are bounded again (`local-line.ts`, `moves.ts`).
+    ...(readLocal(a.local) ? { local: readLocal(a.local) } : {}),
+    ...(readLocal(a.local) && typeof a.localIn === "string" && /^[a-z]{2,3}$/.test(a.localIn) ? { localIn: a.localIn } : {}),
+    ...(decodeLanguages(a.languages).length ? { languages: decodeLanguages(a.languages) } : {}),
     // Provenance. An answer with no model attached is a rumour, so an old row
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",
     ...(a.fallback === true ? { fallback: true as const } : {}),
+    ...decodeMeter(a.meter),
     ...(a.intent === "translate" ? { intent: "translate" as const } : {}),
     ...(a.sentIn === "translate" || a.sentIn === "talk" ? { sentIn: a.sentIn } : {}),
     ...(typeof a.explainedIn === "string" && /^[a-z]{2,3}$/.test(a.explainedIn) ? { explainedIn: a.explainedIn } : {}),

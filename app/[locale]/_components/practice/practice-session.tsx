@@ -238,7 +238,7 @@ function Sitting({
               way from the learner's record (`ladder.ts`), keyed on the seat so
               it is read once, when the question arrives. */}
           <Momentum.Provider value={rightRun(outcomes)}>
-            <Asked key={`${at}:${item.id}`} item={item}>
+            <Asked key={`${at}:${item.id}`} item={item} written={sitting.askWritten}>
               <QuestionCard key={item.id} item={item} reveal="now" onAnswer={sitting.record} onRecall={sitting.recordRecall} />
             </Asked>
           </Momentum.Provider>
@@ -251,6 +251,11 @@ function Sitting({
             onStep={sitting.stepLevel}
             onUndo={sitting.undoLevel}
           />}
+          {/* A fresh mix opens with questions answered by choosing. «Too easy?» asks the ones still ahead in
+              their written form, which is where Hard is (`nail.ts`, `harderAhead`); one tap takes it back. */}
+          {drill && plan.once && (sitting.canHarderMix || sitting.notice) && (
+            <LevelRow t={t.fresh} notice={sitting.notice} canEasier={false} canHarder={sitting.canHarderMix} onStep={sitting.stepMixHarder} onUndo={sitting.undoMixHarder} />
+          )}
         </>
       )}
     </SessionFrame>
@@ -262,7 +267,7 @@ function Sitting({
  * it arrives (`wayFor`): answering writes the record, and the way must not
  * change under the answer.
  */
-function Asked({ item, children }: { item: PracticeItem; children: React.ReactNode }) {
-  const [way] = useState(() => wayFor(item, readStatsView()));
+function Asked({ item, written = false, children }: { item: PracticeItem; /** «Too easy?» in a mix: asked written, whatever the record says. */ written?: boolean; children: React.ReactNode }) {
+  const [way] = useState(() => wayFor(item, readStatsView(), written));
   return <AskedWay.Provider value={way}>{children}</AskedWay.Provider>;
 }
