@@ -36,10 +36,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * turn from the modules the product actually calls, and a test keeps the
  * unusual claims honest. What the dictionary holds is labels.
  *
- * WHAT IT DELIBERATELY DOES NOT CLAIM. No data-processing agreement, no
- * certification, no "compliant" badge. There is no DPA with any model vendor,
- * so the page says that instead — including the consequence, which is that
- * Heidi is not suitable today for data covered by professional confidentiality.
+ * WHAT IT DELIBERATELY DOES NOT CLAIM. No certification and no "compliant"
+ * badge, and nothing about a vendor's contract that was not read: each model
+ * vendor processes a message under its own terms, and the page says the
+ * consequence, which is that Heidi is not suitable today for data covered by
+ * professional confidentiality.
  * An institution finds that out in its first review either way; the only
  * question is whether it hears it from us.
  */

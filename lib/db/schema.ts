@@ -639,6 +639,14 @@ export const payCheckouts = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),
+    /**
+     * `self`: the buyer's own pass or subscription. `gift`: a Heidi Pass for
+     * somebody else (`lib/pay/gifts.ts`): settling it mints a code and gives
+     * the buyer nothing.
+     */
+    kind: text("kind").notNull().default("self"),
+    /** A gift's wishes until it is paid: `{ recipientEmail?, message?, deliverAt? }`. Copied to the code when it is minted; null for `self`. */
+    gift: jsonb("gift").$type<{ recipientEmail?: string; message?: string; deliverAt?: string }>(),
   },
   (t) => [index("pay_checkouts_actor_idx").on(t.actorId, t.createdAt)],
 );
@@ -746,8 +754,25 @@ export const passCodes = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     redeemedBy: text("redeemed_by"),
     redeemedAt: timestamp("redeemed_at", { withTimezone: true }),
+    /**
+     * `owner`: issued in the back office for an organisation. `gift`: bought
+     * by `buyer_id` through `checkout_id` (`lib/pay/gifts.ts`); one code per
+     * checkout, which is what makes minting idempotent.
+     */
+    source: text("source").notNull().default("owner"),
+    buyerId: text("buyer_id"),
+    checkoutId: text("checkout_id"),
+    /** A gift's recipient, only where the buyer asked Heidi to send it; removed once it is redeemed, and with the buyer's account. */
+    recipientEmail: text("recipient_email"),
+    message: text("message"),
+    deliverAt: timestamp("deliver_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    /** A gift can be redeemed until this day: 24 months from the purchase. Null for an owner's code, which has no end. */
+    redeemBy: timestamp("redeem_by", { withTimezone: true }),
+    /** The day an unredeemed gift was refunded (or queued for it): the code no longer redeems. */
+    refundedAt: timestamp("refunded_at", { withTimezone: true }),
   },
-  (t) => [index("pass_codes_label_idx").on(t.label, t.createdAt)],
+  (t) => [index("pass_codes_label_idx").on(t.label, t.createdAt), uniqueIndex("pass_codes_checkout_idx").on(t.checkoutId), index("pass_codes_buyer_idx").on(t.buyerId, t.createdAt)],
 );
 
 /**
@@ -1660,4 +1685,57 @@ export const spendLedger = pgTable(
     settledAt: timestamp("settled_at", { withTimezone: true }),
   },
   (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt)],
+);
+
+/**
+ * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
+ * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
+ * unique key makes each one happen once (`ref` is the code's hash for a code
+ * or a gift, and the invitee's id for an invite reward).
+ *
+ * The pass itself is still the one `entitlements` row; this is the record of
+ * what moved its end, and what the invite caps are counted from.
+ */
+export const entitlementGrants = pgTable(
+  "entitlement_grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: text("actor_id").notNull(),
+    /** `code` | `gift` | `invite`. */
+    source: text("source").notNull(),
+    ref: text("ref").notNull(),
+    days: integer("days").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("entitlement_grants_once_idx").on(t.actorId, t.source, t.ref), index("entitlement_grants_actor_idx").on(t.actorId, t.createdAt)],
+);
+
+/** A person's invite link: one per person, a random code that says nothing about them (`lib/pay/invites.ts`). */
+export const inviteLinks = pgTable(
+  "invite_links",
+  {
+    code: text("code").primaryKey(),
+    inviterId: text("inviter_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("invite_links_inviter_idx").on(t.inviterId)],
+);
+
+/**
+ * Who came through whose invite link: one row per invitee, the first link
+ * they accepted. `pending` until their first real session; then `granted`
+ * (both got their days) or `capped` (the inviter had reached the maximum).
+ * Deleted with either account, so an invitee who leaves while pending earns
+ * the inviter nothing.
+ */
+export const inviteAttributions = pgTable(
+  "invite_attributions",
+  {
+    inviteeId: text("invitee_id").primaryKey(),
+    inviterId: text("inviter_id").notNull(),
+    outcome: text("outcome").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    qualifiedAt: timestamp("qualified_at", { withTimezone: true }),
+  },
+  (t) => [index("invite_attributions_inviter_idx").on(t.inviterId, t.qualifiedAt)],
 );

@@ -375,6 +375,8 @@ async function openCheckout(
     "subscription_data[metadata][plan_id]": plan.id,
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
+    // The billing address is on the payment's own record (`billing-country.ts`: Switzerland and Liechtenstein only).
+    billing_address_collection: "required",
   });
   if (coupon) form.set("discounts[0][coupon]", coupon);
   if (input.customerId) form.set("customer", input.customerId);

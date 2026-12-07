@@ -9,6 +9,8 @@ import { dbConfigured } from "../db/index.ts";
 import { countPlans } from "./plans-count.ts";
 import { entitlementOf, entitlementStore, openCheckout, ownCheckout, saveCheckout, type CheckoutRow } from "./store.ts";
 import { STRIPE_PROVIDER_ID, StripeError, stripeProvider } from "@bitbaum/paykit/stripe";
+import { sessionSecret } from "../auth/secret.ts";
+import { gifts, type GiftView, type GiftWishes } from "./gifts.ts";
 
 /**
  * Selling a pass. Everything that moves or checks money is
@@ -112,7 +114,7 @@ export type StartResult =
 export async function startCheckout(
   actorId: string,
   planId: string,
-  opts: { rail?: RailId; locale?: string; productName?: (plan: Plan) => string } = {},
+  opts: { rail?: RailId; locale?: string; productName?: (plan: Plan) => string; /** A gift: a pass for somebody else (`gifts.ts`). Paying it gives the buyer nothing and mints one code. */ gift?: GiftWishes } = {},
 ): Promise<StartResult> {
   // No invoice is made while sales are off, whatever is configured.
   if (!dbConfigured() || !salesEnabled()) return { ok: false, status: 503, error: "off" };
@@ -125,13 +127,14 @@ export async function startCheckout(
   if (!plan) return { ok: false, status: 400, error: "unknown-plan" };
 
   const providerId = card ? STRIPE_PROVIDER_ID : ORANGECAT_PROVIDER;
-  const open = await openCheckout(actorId, plan.id, providerId);
+  // A gift is always its own checkout: two gifts are two codes, and each carries its own wishes.
+  const open = opts.gift ? null : await openCheckout(actorId, plan.id, providerId);
   if (open && open.amount === plan.price.amount && open.currency === plan.price.currency) return { ok: true, checkout: open };
 
   try {
     const provider = card ? cardProviderFor(card, opts) : providerFor(config as PaymentsConfig);
     const checkout = await provider.createCheckout({ plan, reference: actorId });
-    await saveCheckout(checkout);
+    await saveCheckout(checkout, opts.gift ? { wishes: opts.gift } : undefined);
     const row = await ownCheckout(checkout.id, actorId);
     if (!row) return { ok: false, status: 502, error: "provider" };
     return { ok: true, checkout: row };
@@ -159,6 +162,9 @@ export type CheckoutView = {
   expiresAt: string | null;
   state: "pending" | "paid" | "expired" | "failed";
   entitlement: Entitlement | null;
+  /** A paid gift: its code, for the buyer to pass on, and where it stands. Absent for the buyer's own pass. */
+  gift?: (GiftView & { code: string }) | null;
+  kind: "self" | "gift";
 };
 
 /**
@@ -183,8 +189,14 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
     invoice: row.invoice,
     payUrl: row.payUrl,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
+    kind: (row.kind === "gift" ? "gift" : "self") as "self" | "gift",
   };
-  if (row.settledAt) return { ...base, state: "paid", entitlement: await entitlementOf(actorId) };
+  // A gift never shows the buyer a pass of their own: it shows the code.
+  const paid = async (): Promise<CheckoutView> =>
+    row.kind === "gift"
+      ? { ...base, state: "paid", entitlement: null, gift: await gifts.forCheckout(row.id, actorId, sessionSecret()) }
+      : { ...base, state: "paid", entitlement: await entitlementOf(actorId) };
+  if (row.settledAt) return paid();
 
   // Heidi Plus: Stripe brings the subscriber back here; reading the session
   // starts Plus at once, whichever of this and the webhook comes first.
@@ -219,7 +231,7 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
     // The provider could not be asked. Past its expiry the checkout is dead either way.
     if (row.expiresAt && row.expiresAt.getTime() < Date.now()) state = "expired";
   }
-  return { ...base, state, entitlement: state === "paid" ? await entitlementOf(actorId) : null };
+  return state === "paid" ? paid() : { ...base, state, entitlement: null };
 }
 
 /** Grant what a settled payment bought, once. `plans` are those of the rail the payment came in on. */

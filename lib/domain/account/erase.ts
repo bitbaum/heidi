@@ -5,7 +5,10 @@ import {
   certificates,
   chatFeedback,
   conversations,
+  entitlementGrants,
   entitlements,
+  inviteAttributions,
+  inviteLinks,
   groupMembers,
   groupMessages,
   languageInterest,
@@ -55,7 +58,10 @@ export const ERASED = {
   spend_ledger: "deleted: what their plan's model calls cost, an amount and a time, goes with the pass",
   pay_checkouts: "deleted; the payment itself is OrangeCat's record, which holds no Heidi account",
   pay_subscriptions: "cancelled at Stripe first, so nothing is charged again, then deleted",
-  pass_codes: "kept, so a redeemed code stays used; no longer attributed to whoever redeemed or issued it",
+  pass_codes: "kept, so a redeemed code stays used; no longer attributed to whoever redeemed, issued or bought it; a gift's recipient address and message are removed",
+  entitlement_grants: "deleted: the record of days they were given goes with the pass",
+  invite_links: "deleted: their invite link stops working",
+  invite_attributions: "deleted, as the friend and as the inviter: a pending invitation of theirs earns nobody anything",
   certificates: "deleted",
   channel_follows: "deleted",
   push_subscriptions: "deleted",
@@ -162,6 +168,12 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     // never issued), with nobody's name on it.
     await tx.update(passCodes).set({ redeemedBy: NOBODY }).where(eq(passCodes.redeemedBy, actorId));
     await tx.update(passCodes).set({ createdBy: NOBODY }).where(eq(passCodes.createdBy, actorId));
+    // A gift they bought stays redeemable for whoever holds its code; what named a person on it goes.
+    await tx.update(passCodes).set({ buyerId: NOBODY, recipientEmail: null, message: null }).where(eq(passCodes.buyerId, actorId));
+    await tx.delete(entitlementGrants).where(eq(entitlementGrants.actorId, actorId));
+    await tx.delete(inviteLinks).where(eq(inviteLinks.inviterId, actorId));
+    // As a friend: a pending invitation goes with them, so the inviter is granted nothing for it. As an inviter: theirs go too.
+    await tx.delete(inviteAttributions).where(or(eq(inviteAttributions.inviteeId, actorId), eq(inviteAttributions.inviterId, actorId)));
     // The Stammtisch (`stammtisch/erase.ts`).
     await eraseStammtisch(tx, actorId);
     // Language exchange and the tutors (`exchange/erase.ts`): every row, in this same transaction.

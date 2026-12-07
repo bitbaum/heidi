@@ -2,6 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Checkout, Entitlement, EntitlementStore, StoredCheckout } from "@bitbaum/paykit/checkout";
 import { db } from "../db/index.ts";
 import { entitlements, payCheckouts } from "../db/schema.ts";
+import { mintGift, type GiftWishes } from "./gifts.ts";
 
 /**
  * Where Heidi keeps checkouts and passes: the `EntitlementStore` that
@@ -10,8 +11,9 @@ import { entitlements, payCheckouts } from "../db/schema.ts";
 
 export type CheckoutRow = typeof payCheckouts.$inferSelect;
 
-export async function saveCheckout(checkout: Checkout): Promise<void> {
+export async function saveCheckout(checkout: Checkout, gift?: { wishes: GiftWishes }): Promise<void> {
   await db.insert(payCheckouts).values({
+    ...(gift ? { kind: "gift", gift: gift.wishes } : {}),
     id: checkout.id,
     actorId: checkout.reference,
     provider: checkout.provider,
@@ -40,7 +42,7 @@ export async function ownCheckout(id: string, actorId: string): Promise<Checkout
  * the same plan is sold on more than one rail: somebody who asked for a
  * Bitcoin invoice and then chose francs must not be handed the invoice.
  */
-export async function openCheckout(actorId: string, planId: string, provider: string, now: Date = new Date()): Promise<CheckoutRow | null> {
+export async function openCheckout(actorId: string, planId: string, provider: string, now: Date = new Date(), kind: "self" | "gift" = "self"): Promise<CheckoutRow | null> {
   const rows = await db
     .select()
     .from(payCheckouts)
@@ -49,6 +51,8 @@ export async function openCheckout(actorId: string, planId: string, provider: st
         eq(payCheckouts.actorId, actorId),
         eq(payCheckouts.planId, planId),
         eq(payCheckouts.provider, provider),
+        // A gift's checkout is never handed out for the buyer's own pass, nor the other way round.
+        eq(payCheckouts.kind, kind),
         isNull(payCheckouts.settledAt),
       ),
     )
@@ -64,8 +68,13 @@ export async function entitlementOf(actorId: string): Promise<Entitlement | null
   return row ? { planId: row.planId, expiresAt: row.expiresAt.toISOString() } : null;
 }
 
-/** The store on a given database: the app's own, or a test's. */
-export function entitlementStoreOn(database: typeof db): EntitlementStore {
+/** The secret a gift's code is derived from (`gifts.ts`); read when a gift settles, never at import. */
+async function giftSecret(): Promise<string> {
+  return (await import("../auth/secret.ts")).sessionSecret();
+}
+
+/** The store on a given database: the app's own, or a test's. `secret`: for a test that settles a gift. */
+export function entitlementStoreOn(database: typeof db, secret: () => Promise<string> = giftSecret): EntitlementStore {
   return {
     async findCheckout(externalId: string): Promise<StoredCheckout | null> {
       const [row] = await database.select().from(payCheckouts).where(eq(payCheckouts.id, externalId));
@@ -87,10 +96,17 @@ export function entitlementStoreOn(database: typeof db): EntitlementStore {
           .update(payCheckouts)
           .set({ settledAt: paidAt })
           .where(and(eq(payCheckouts.id, checkout.id), isNull(payCheckouts.settledAt)))
-          .returning({ id: payCheckouts.id });
+          .returning({ id: payCheckouts.id, kind: payCheckouts.kind, actorId: payCheckouts.actorId, planId: payCheckouts.planId, gift: payCheckouts.gift });
         if (!claimed.length) return null;
 
         const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, checkout.reference)).for("update");
+        // A GIFT gives its buyer nothing: the payment becomes one code for somebody else (`gifts.ts`), and the
+        // buyer's own pass is handed back exactly as it was. Where they hold none, the answer is a pass that
+        // ended at the moment of payment: settled, and no access.
+        if (claimed[0]!.kind === "gift") {
+          await mintGift(tx, claimed[0]!, await secret(), paidAt);
+          return current ? { planId: current.planId, expiresAt: current.expiresAt.toISOString() } : { planId: "gift", expiresAt: paidAt.toISOString() };
+        }
         const next = grant(current ? { planId: current.planId, expiresAt: current.expiresAt.toISOString() } : null);
         await tx
           .insert(entitlements)

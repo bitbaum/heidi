@@ -12,7 +12,7 @@ import { ERASED } from "./erase.ts";
 // `email`: `language_interest` holds a person by address, because its form works signed out.
 // `actor`, `target`: the access history (`admin_events`) names who did it and to whom by `users.id`.
 // `started_by`, `tutor_id`, `learner_id`, `reviewer_id`: language exchange and the tutors name a person by these too.
-const PERSON = new Set(["actor_id", "author_id", "created_by", "proposed_by", "invited_by", "email", "actor", "target", "started_by", "tutor_id", "learner_id", "reviewer_id"]);
+const PERSON = new Set(["actor_id", "author_id", "created_by", "proposed_by", "invited_by", "email", "actor", "target", "started_by", "tutor_id", "learner_id", "reviewer_id", "inviter_id", "invitee_id", "buyer_id"]);
 // Tables whose person column is the account service's own, or that hold a person only by design elsewhere.
 const NOT_OURS = new Set(["users", "accounts", "sessions", "verifications", "passkeys", "two_factors"]);
 
