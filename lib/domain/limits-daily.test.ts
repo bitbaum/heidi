@@ -79,7 +79,13 @@ test("both chat routes apply it after reading which key the turn brings, and the
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
   for (const route of ["../../app/api/chat/route.ts", "../../app/api/conversations/[id]/messages/route.ts"]) {
     const src = read(route);
-    assert.match(src, /allowToday\(request, \{ tier, ownKey: readByok\(byok\)\.ok/, `${route} does not apply the day's allowance`);
+    // The key may be read into `ownKey` first (it is also the franc meter's), or read inline: either way the
+    // allowance is applied with the asker's tier and whether the turn brings its own key.
+    assert.match(
+      src,
+      /allowToday\(request, \{ tier, ownKey: readByok\(byok\)\.ok|const ownKey = readByok\(byok\)\.ok;\s*const spent = await allowToday\(request, \{ tier, ownKey \}\)/,
+      `${route} does not apply the day's allowance`,
+    );
     assert.match(src, /if \(spent\) return dailyLimitReached\(spent\);/);
   }
   const transport = read("../../app/[locale]/_components/chat/transports.ts");
@@ -90,7 +96,7 @@ test("both chat routes apply it after reading which key the turn brings, and the
 
 test("the speaking judgement draws on the same daily count as the chat", () => {
   const src = readFileSync(new URL("../../app/api/speaking/take/route.ts", import.meta.url), "utf8");
-  assert.match(src, /allowToday\(request, \{ tier, ownKey: readByok\(take\.byok\)\.ok \}\)/);
+  assert.match(src, /const ownKey = readByok\(take\.byok\)\.ok;[\s\S]{0,120}allowToday\(request, \{ tier, ownKey \}\)/);
   assert.match(src, /dailyLimitReached\(spent\)/);
   // One key for both, so they are one count.
   const limits = readFileSync(new URL("./limits.ts", import.meta.url), "utf8");

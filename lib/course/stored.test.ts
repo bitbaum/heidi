@@ -352,6 +352,11 @@ describe("every stored record type names its course", () => {
     // Heidi Plus: a person's subscription at Stripe and the Stripe events
     // already handled. What it grants is an `entitlements` row, which has the course.
     "pay_subscriptions", "pay_events",
+    // The franc meter's ledger (`spend/`): money a person's turns cost over thirty days, on every course alike.
+    "spend_ledger",
+    // Days granted that were not a payment (code, gift, invite), and who invited whom: about a person's
+    // pass, which is one for the whole site, not progress in a course.
+    "entitlement_grants", "invite_links", "invite_attributions",
     // How the site is paid, as the owner set it (prices, switch, Stripe key): about the site.
     "pay_settings",
     // A wish for a language that has no course yet: its `language` names what

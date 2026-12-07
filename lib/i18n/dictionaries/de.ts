@@ -1483,7 +1483,7 @@ export const de = {
     start: "Jetzt üben",
     outcomes: {
       accepted: "Angenommen. Schliess deine erste Übungsrunde ab, dann bekommt ihr beide {days} Tage Heidi Plus.",
-      granted: "Geschafft: Ihr habt beide {days} Tage Heidi Plus bekommen.",
+      granted: "Geschafft: Du und die Person, die dich eingeladen hat, habt beide {days} Tage Heidi Plus bekommen.",
       capped: "Danke, dass du da bist. Die Person, die dich eingeladen hat, hat die maximale Zahl an Einladungsprämien erreicht; diesmal kommen keine Tage dazu.",
       self: "Das ist dein eigener Link. Schick ihn einer Freundin oder einem Freund.",
       samePerson: "Das sieht nach einem zweiten Konto der Person aus, die den Link geschickt hat; es kommt nichts dazu.",
