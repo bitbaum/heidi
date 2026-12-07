@@ -463,6 +463,9 @@ export const rm: Dictionary = {
       thank: { label: "Engraziar", say: "Scriva quai sco in engraziament." },
       ask: { label: "Dumandar puspè", say: "Formulescha ina dumonda enavos — jau n'hai betg chapì dal tut." },
       swiss: { label: "En tudestg scrit", say: "Scriva quai en tudestg standard svizzer, betg en idiom." },
+      // The language chips (`moves.ts` `LANGUAGE_AXES`): what they send is read by `follow-up.ts` as "the previous text again, in that language".
+      french: { label: "En franzos", say: "Co sa di quai en franzos?" },
+      italian: { label: "En talian", say: "Co sa di quai en talian?" },
     },
     outOfScope: "Per quai na sun jau betg qua. Jau ta gid cun il tudestg da Turitg: di a mai tge che ti vuls dir, mussa a mai in messadi per declerar, u nus exercitain ina situaziun.",
   },

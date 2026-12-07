@@ -470,6 +470,9 @@ export const gsw: Dictionary = {
       thank: { label: "Danke", say: "Schriib das als Dank." },
       ask: { label: "Nachefrage", say: "Formulier e Rückfrag — i ha das nöd ganz verstande." },
       swiss: { label: "Uf Schriftdütsch", say: "Schriibeds das uf Schwiizer Schriftdütsch, nöd uf Mundart." },
+      // The language chips (`moves.ts` `LANGUAGE_AXES`): what they send is read by `follow-up.ts` as "the previous text again, in that language".
+      french: { label: "Uf Französisch", say: "Wie heisst das uf Französisch?" },
+      italian: { label: "Uf Italienisch", say: "Wie heisst das uf Italienisch?" },
     },
     outOfScope: "Für das bin ich nöd da. Ich hilf dir mit Züridütsch: Säg mer, was du wotsch säge, zeig mer e Nachricht zum Erkläre, oder mir üebed e Situation.",
   },

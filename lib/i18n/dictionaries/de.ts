@@ -491,6 +491,9 @@ export const de = {
       thank: { label: "Danken", say: "Schreib das als Dank." },
       ask: { label: "Nachfragen", say: "Formuliere eine Rückfrage — ich habe das nicht ganz verstanden." },
       swiss: { label: "Auf Schriftdeutsch", say: "Schreib das auf Schweizer Schriftdeutsch, nicht auf Mundart." },
+      // The language chips (`moves.ts` `LANGUAGE_AXES`): what they send is read by `follow-up.ts` as "the previous text again, in that language".
+      french: { label: "Auf Französisch", say: "Wie heisst das auf Französisch?" },
+      italian: { label: "Auf Italienisch", say: "Wie heisst das auf Italienisch?" },
     },
     // What a learner reads when an answer was work Heidi is not for (`domain/chat/scope.ts`).
     outOfScope: "Dafür bin ich nicht da. Ich helfe dir mit Züridütsch: Sag mir, was du sagen willst, zeig mir eine Nachricht zum Erklären, oder wir üben eine Situation.",

@@ -447,6 +447,9 @@ export const it: Dictionary = {
       thank: { label: "Ringraziare", say: "Scrivi questo come un ringraziamento." },
       ask: { label: "Chiedere chiarimenti", say: "Formula una domanda di ritorno — non ho capito bene." },
       swiss: { label: "In tedesco scritto", say: "Scrivilo in tedesco standard svizzero, non in dialetto." },
+      // The language chips (`moves.ts` `LANGUAGE_AXES`): what they send is read by `follow-up.ts` as "the previous text again, in that language".
+      french: { label: "In francese", say: "Come si dice in francese?" },
+      italian: { label: "In italiano", say: "Come si dice in italiano?" },
     },
     outOfScope: "Non sono qui per questo. Ti aiuto con lo zurighese: dimmi che cosa desideri dire, mostrami un messaggio da spiegare, oppure esercitiamoci su una situazione.",
   },

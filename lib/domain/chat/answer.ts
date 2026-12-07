@@ -1,7 +1,8 @@
 import { withoutMeta } from "./meta.ts";
 import type { Answer, Gloss, Mode, Suggestion, Tone } from "./types.ts";
 import { MODES, TONES } from "./types.ts";
-import { decodeMoves } from "./moves.ts";
+import { decodeLanguages, decodeMoves } from "./moves.ts";
+import { readLocal } from "./local-line.ts";
 import { storedSituation } from "./learner.ts";
 import { REPLIES_FENCE, extractReplies } from "@bitbaum/chatkit";
 
@@ -128,6 +129,11 @@ function decodeStored(value: unknown): Answer | null {
           return corrections.length ? { corrections } : {};
         })()
       : {}),
+    // The line in the learner's own language and the language chips: stored
+    // data a reader can edit, so both are bounded again (`local-line.ts`, `moves.ts`).
+    ...(readLocal(a.local) ? { local: readLocal(a.local) } : {}),
+    ...(readLocal(a.local) && typeof a.localIn === "string" && /^[a-z]{2,3}$/.test(a.localIn) ? { localIn: a.localIn } : {}),
+    ...(decodeLanguages(a.languages).length ? { languages: decodeLanguages(a.languages) } : {}),
     // Provenance. An answer with no model attached is a rumour, so an old row
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",

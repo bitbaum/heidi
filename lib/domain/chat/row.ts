@@ -26,8 +26,14 @@ import type { LearnMove } from "./learn.ts";
 import { moveKey, type NextMove } from "./moves.ts";
 
 export type RowItem =
-  /** Sends `say` as the reader's own visible message, like the composer. */
-  | { kind: "send"; label: string; say: string }
+  /**
+   * Sends `say` as the reader's own visible message, like the composer.
+   * `keep`: this sentence holds its place in a full row the way an action
+   * does (rule 4). Set on ONE button, the first language chip: «How is it in
+   * French?» is offered under every line of the variety, and behind three
+   * suggested replies and two moves it would never be seen.
+   */
+  | { kind: "send"; label: string; say: string; keep?: true }
   /** Navigates instead of sending. */
   | { kind: "link"; label: string; href: string };
 
@@ -56,12 +62,12 @@ export function answerRow(replies: readonly string[], own: readonly RowItem[], m
   if (unique.length <= max) return unique;
 
   // Actions first claim their slots; sentences fill what is left, in order.
-  const actions = unique.filter((i) => i.kind !== "send").slice(0, max);
+  const actions = unique.filter((i) => i.kind !== "send" || i.keep).slice(0, max);
   let room = max - actions.length;
   const keep = new Set<RowItem>(actions);
   for (const item of unique) {
     if (room === 0) break;
-    if (item.kind === "send") {
+    if (item.kind === "send" && !keep.has(item)) {
       keep.add(item);
       room--;
     }
@@ -100,6 +106,8 @@ export function ownRowItems(
   words: RowWords,
   grammarHref: (topic: string) => string | null,
   fill: (template: string, values: Record<string, string>) => string,
+  /** `Answer.languages`: the language chips, as keys of `chat.moves`. After the moves, before the learn chips. */
+  languages: readonly string[] = [],
 ): RowItem[] {
   const own: RowItem[] = [];
   for (const move of next) {
@@ -114,6 +122,15 @@ export function ownRowItems(
       continue;
     }
     if (typeof say === "string") own.push({ kind: "send", label, say });
+  }
+  let first = true;
+  for (const key of languages) {
+    const wording = words.moves[key];
+    if (!wording || typeof wording !== "object") continue;
+    const { label, say } = wording as { label?: unknown; say?: unknown };
+    if (typeof label !== "string" || typeof say !== "string") continue;
+    own.push(first ? { kind: "send", label, say, keep: true } : { kind: "send", label, say });
+    first = false;
   }
   for (const m of learn) {
     const label = words.learn[`${m.id}Label`];

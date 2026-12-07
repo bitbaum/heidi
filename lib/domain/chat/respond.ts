@@ -42,7 +42,8 @@ import { describeMessage, parseMessage } from "./email.ts";
 import { partialField } from "./partial.ts";
 import { declined, isCode, outOfScope } from "./scope.ts";
 import { getDictionary } from "../../i18n/index.ts";
-import { withReply } from "./moves.ts";
+import { languageChips, withReply } from "./moves.ts";
+import { localInstruction, wantsLocal, withLocal } from "./local-line.ts";
 import { learnerNote, offerable, readLearner, suggestedSituation } from "./learner.ts";
 import { REASONS } from "../profile/reasons.ts";
 import { HEIDI_ID } from "./types.ts";
@@ -495,6 +496,10 @@ export async function respondInThread(args: {
   // The situations a suggestion may name: in the answer format itself, or no model fills the field.
   const onOffer = learner ? offerable(learner, sceneIds) : [];
   const explainInVariety = VARIETY.tag.split("-")[0] === writtenIn;
+  // One short line in the learner's own language, from the same call (`local-line.ts`):
+  // asked for only where their language is not the variety and the turn is not a translation.
+  const localWanted = wantsLocal(learnerLang, onDemand);
+  const localLine = localWanted ? localInstruction(learnerLang.name) : "";
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
    * the FIRST link, whoever served — so a screenshot read by a vision model
@@ -570,8 +575,8 @@ export async function respondInThread(args: {
         ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
         
         : conversing
-          ? [conversePrompt(VARIETY, level), known, extra].filter(Boolean).join("\n\n")
-          : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, extra].filter(Boolean).join("\n\n"),
+          ? [conversePrompt(VARIETY, level), known, localLine, extra].filter(Boolean).join("\n\n")
+          : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, localLine, extra].filter(Boolean).join("\n\n"),
       ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
@@ -714,11 +719,18 @@ export async function respondInThread(args: {
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
   const parse = (raw: string, model: string) => {
-    const read = forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), writtenIn);
+    const read = withLocal(forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), writtenIn), learnerLang, localWanted);
     const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(translating ? { intent: "translate" as const } : {}) };
     // Conversation practice has one shape, whatever format the model answered in (`talkShape`).
+    // No language chip there: a chip's sentence is an instruction about the previous text,
+    // and in a conversation nothing the learner sends is read as one (`conversing`).
     if (conversing) return talkShape(stamped, VARIETY, latestBody);
-    if (!elsewhere) return stamped;
+    if (!elsewhere) {
+      // «How is it in French?»: under a line of the variety, and only there. The chips are
+      // the harness's, from the learner's language (`languageChips`); the model is not asked.
+      const chips = stamped.dialect?.trim() ? languageChips(learnerLang.code, stamped.next) : [];
+      return chips.length ? { ...stamped, languages: chips } : stamped;
+    }
     // Carried into another language: the whole text is the answer, and there
     // is no dialect line to gate. A model that put it in the dialect field
     // anyway has it moved; the bridge's certain fixes are put in (`repairBridge`).
