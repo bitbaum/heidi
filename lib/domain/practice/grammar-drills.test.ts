@@ -1,10 +1,12 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { ZURICH_GERMAN } from "../../variety/packs/gsw-zh.ts";
 import { check } from "../../variety/check.ts";
 import { courseJudges, difficultyOf, tiersOf, topTierOf, TIERS } from "../mastery/difficulty.ts";
 import { askable, fromDrillSet } from "./kinds/drill.ts";
-import { NAIL_MIX, nailMarks, nailNext, nailProgress, pickNail } from "./nail.ts";
+import { wayFor, writable } from "./ladder.ts";
+import { NAIL_MIX, harderAhead, nailMarks, nailNext, nailProgress, pickNail } from "./nail.ts";
 import { sittingPool } from "./pool.ts";
 import { ASKED_ITEMS, PACK_ITEMS } from "./published.ts";
 import { seeded } from "./random.ts";
@@ -235,6 +237,80 @@ describe("a fresh mix each run (`?goal=mix`)", () => {
     assert.equal(one.asked.filter((id) => id === again).length, 2);
     assert.ok(one.asked.lastIndexOf(again!) - one.asked.indexOf(again!) >= 3, "it comes back after at least two others");
     assert.equal(nailProgress(targets.map((t) => t.id), one.outcomes, true).nailed, targets.length);
+  });
+
+  describe("«Too easy?» in a mix: the questions still ahead are asked written, which is where Hard is", () => {
+    /** How hard a question is the way it is asked: by a new learner's empty record, or after the step. */
+    const asked = (item: PracticeItem, written: boolean) => difficultyOf(item, wayFor(item, {}, written));
+
+    test("a new learner's mix has no Hard question until they step up: nothing in it is written", () => {
+      for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+        const { targets } = pick(seed);
+        assert.deepEqual(targets.filter((t) => asked(t, false) === "hard").map((t) => t.id), [], `seed ${seed}`);
+        assert.equal(targets.some((t) => wayFor(t, {}) === "type"), false, `seed ${seed}`);
+      }
+    });
+
+    test("after the step, written Hard questions are ahead; the one on screen and the ones answered stay; no subject is asked twice", () => {
+      for (const seed of [1, 2, 3, 4, 5]) {
+        const { targets } = pick(seed);
+        const ids = targets.map((t) => t.id);
+        // Two answered, the third on screen.
+        const outcomes = [{ id: ids[0]!, outcome: "right" as const }, { id: ids[1]!, outcome: "right" as const }];
+        const next = harderAhead({ queue: targets, at: 2, targets: ids, outcomes, items: pool });
+        assert.deepEqual(next.queue.slice(0, 3).map((t) => t.id), ids.slice(0, 3), "nothing behind or on screen moves");
+        const ahead = next.queue.slice(3);
+        // The topic has written questions enough: every seat ahead is one now, and they are Hard.
+        assert.equal(next.writable, ahead.length, `seed ${seed}`);
+        const hard = ahead.filter((item) => wayFor(item, {}, true) === "type" && asked(item, true) === "hard");
+        assert.ok(hard.length >= ahead.length - 1, `seed ${seed}: ${hard.length} of ${ahead.length} ahead are written and Hard`);
+        // No question and no subject twice in a sitting, and the same number of seats.
+        assert.equal(next.queue.length, targets.length);
+        assert.equal(new Set(next.queue.map((t) => t.id)).size, next.queue.length);
+        assert.equal(new Set(next.queue.map(subjectOf)).size, next.queue.length);
+        // The drill's targets follow the seats, so each is still done when answered right once.
+        assert.deepEqual(next.targets, next.queue.map((t) => t.id));
+        const byId = new Map(pool.map((item) => [item.id, item]));
+        let queue: PracticeItem[] = [...next.queue];
+        const all = [...outcomes];
+        for (let at = 2; at < queue.length && at < 100; at++) {
+          all.push({ id: queue[at]!.id, outcome: "right" });
+          queue = nailNext({ queue, at, outcomes: all, targets: next.queue, pool: byId, random: seeded(3), once: true });
+        }
+        assert.equal(queue.length, targets.length, "asked once each, written or not");
+        assert.deepEqual(nailProgress(next.targets, all, true), { nailed: targets.length, total: targets.length });
+      }
+    });
+
+    test("only what can be written is written: a choice stays a choice, and without the step the record decides as before", () => {
+      for (const item of pool) {
+        const way = wayFor(item, {}, true);
+        if (writable(item)) assert.equal(way, "type", item.id);
+        else assert.equal(way, wayFor(item, {}), item.id);
+      }
+    });
+
+    test("a second step changes nothing, and with nothing ahead there is nothing to step up to", () => {
+      const { targets } = pick(3);
+      const ids = targets.map((t) => t.id);
+      const once = harderAhead({ queue: targets, at: 0, targets: ids, outcomes: [], items: pool });
+      const twice = harderAhead({ queue: once.queue, at: 0, targets: once.targets, outcomes: [], items: pool });
+      assert.equal(twice.swapped, 0);
+      assert.deepEqual(twice.queue.map((t) => t.id), once.queue.map((t) => t.id));
+      const last = harderAhead({ queue: targets, at: targets.length - 1, targets: ids, outcomes: [], items: pool });
+      assert.deepEqual([last.swapped, last.writable], [0, 0]);
+    });
+
+    test("the screen offers it in a mix only, asks the seats after the step written, and has the way back", () => {
+      const session = readFileSync(new URL("../../../app/[locale]/_components/practice/practice-session.tsx", import.meta.url), "utf8");
+      assert.match(session, /\{drill && plan\.once && \(sitting\.canHarderMix \|\| sitting\.notice\) && \(/);
+      assert.match(session, /onStep=\{sitting\.stepMixHarder\} onUndo=\{sitting\.undoMixHarder\}/);
+      assert.match(session, /<Asked key=\{`\$\{at\}:\$\{item\.id\}`\} item=\{item\} written=\{sitting\.askWritten\}>/);
+      assert.match(session, /wayFor\(item, readStatsView\(\), written\)/);
+      const sitting = readFileSync(new URL("../../../app/[locale]/_components/practice/use-sitting.ts", import.meta.url), "utf8");
+      assert.match(sitting, /const canHarderMix = mix && plan\.once === true && written === null && harderMix\(\)\.writable > 0;/);
+      assert.match(sitting, /askWritten: written !== null && at >= written\.from,/);
+    });
   });
 
   test("«Nail it» itself is unchanged: right twice in a row, the hardest first, and its links still open it", () => {

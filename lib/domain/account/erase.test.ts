@@ -55,6 +55,8 @@ test("deleting an account takes every exchange_* and tutor_* row that names the 
       ('CONVGONESTAY0001', 1, 'gone', 'a line of theirs'),
       ('CONVGONESTAY0001', 2, 'stay', 'an answer to them'),
       ('CONVOTHERSTAY001', 1, 'other', 'nothing to do with them');
+    INSERT INTO exchange_reads (conversation_id, actor_id, read_seq) VALUES
+      ('CONVGONESTAY0001', 'gone', 1), ('CONVGONESTAY0001', 'stay', 1), ('CONVOTHERSTAY001', 'stay', 1);
     INSERT INTO exchange_hides (actor_id, hidden_id) VALUES ('gone', 'stay'), ('other', 'gone'), ('other', 'stay');
     INSERT INTO exchange_starts (actor_id, slot) VALUES ('gone', 1), ('gone', 2), ('stay', 1);
     INSERT INTO exchange_bans (actor_id) VALUES ('gone'), ('other');
@@ -74,6 +76,7 @@ test("deleting an account takes every exchange_* and tutor_* row that names the 
     ["exchange_profiles WHERE actor_id = 'gone'", "the profile (handle, city, date of birth)"],
     ["exchange_conversations WHERE a = 'gone' OR b = 'gone' OR started_by = 'gone'", "their conversations"],
     ["exchange_messages WHERE author_id = 'gone' OR conversation_id = 'CONVGONESTAY0001'", "every line of their conversations, both sides"],
+    ["exchange_reads WHERE actor_id = 'gone' OR conversation_id = 'CONVGONESTAY0001'", "read marks, pins and hidden lines of their conversations, both sides"],
     ["exchange_hides WHERE actor_id = 'gone' OR hidden_id = 'gone'", "hides, both ways"],
     ["exchange_starts WHERE actor_id = 'gone'", "the day's count"],
     ["exchange_bans WHERE actor_id = 'gone'", "a removal"],
@@ -88,6 +91,7 @@ test("deleting an account takes every exchange_* and tutor_* row that names the 
   assert.equal(await count("exchange_profiles"), 2);
   assert.equal(await count("exchange_conversations"), 1);
   assert.equal(await count("exchange_messages"), 1);
+  assert.equal(await count("exchange_reads"), 1);
   assert.equal(await count("exchange_hides"), 1);
   assert.equal(await count("exchange_starts"), 1);
   assert.equal(await count("exchange_bans"), 1);

@@ -1453,8 +1453,41 @@ export const exchangeMessages = pgTable(
      */
     flags: text("flags").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * The id the sender's browser gave the message before it was stored (the messenger's `clientId`):
+     * one row per conversation and client id, so a send that is tried again never stores a second line.
+     * Null on lines sent before this column existed.
+     */
+    clientId: text("client_id"),
   },
-  (t) => [primaryKey({ columns: [t.conversationId, t.seq] })],
+  (t) => [primaryKey({ columns: [t.conversationId, t.seq] }), uniqueIndex("exchange_messages_client_idx").on(t.conversationId, t.clientId)],
+);
+
+/**
+ * WHAT ONE READER HAS DONE WITH ONE CONVERSATION (`exchange/store.ts`): how
+ * far they have read (`read_seq`: the unread count and the other side's
+ * "read" tick), whether they pinned or muted it, which lines they took off
+ * their own screen (`hidden`, a list of `seq`), and up to where they cleared
+ * it (`cleared_seq`: off their list until a newer line arrives). One row per
+ * reader and conversation, made on first use. Nothing here changes what the
+ * other person sees, and a hidden line stays in `exchange_messages` for a
+ * report. Deleted with the conversation.
+ */
+export const exchangeReads = pgTable(
+  "exchange_reads",
+  {
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => exchangeConversations.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").notNull(),
+    readSeq: integer("read_seq").notNull().default(0),
+    pinned: boolean("pinned").notNull().default(false),
+    muted: boolean("muted").notNull().default(false),
+    hidden: jsonb("hidden").$type<number[]>().notNull().default([]),
+    clearedSeq: integer("cleared_seq").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.conversationId, t.actorId] })],
 );
 
 /** A profile somebody reported: hidden from them alone (a block hides both ways). */

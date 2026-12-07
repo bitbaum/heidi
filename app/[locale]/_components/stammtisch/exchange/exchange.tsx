@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { fill } from "@/lib/i18n/fill";
-import type { Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
-import { AVATARS, CITY_MAX, LANGS, MAX_LANGS, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
+import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
+import { langEntries, langLabel, speakOrder } from "@/lib/domain/exchange/lang-search";
+import { AVATARS, CITY_MAX, LEARN_LANGS, MAX_LANGS, SPEAK_LANGS, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
 import type { Home } from "@/lib/domain/exchange/service";
+import { Shell } from "../../shell/page-shell";
 import { send } from "../api";
-import { langName } from "./names";
-import { ReportBox } from "./report-box";
+import { ExchangeMessenger } from "./messenger";
+import { LangPicker } from "./lang-picker";
+import { langName, ownName } from "./names";
 
 type Words = Dictionary["stammtisch"]["exchange"];
 
@@ -23,19 +22,43 @@ const FIELD = "min-h-11 w-full min-w-0 rounded-control border border-border-stro
 const errorOf = (t: Words, code: string) => (t.errors as Record<string, string>)[code] ?? t.errors.network;
 
 /**
- * Language exchange: the profile (off until switched on), the partners who
- * suit me, and my conversations. Everything shown of another person is
- * what they chose to show: a handle, an emoji, a city, their languages.
+ * Language exchange. Without a profile: the opt-in form (off until switched
+ * on). With one: the messenger (`messenger.tsx`), which is the list of
+ * conversations, the open conversation, the partners and the profile.
+ * Everything shown of another person is what they chose to show: a handle,
+ * an emoji, a city, their languages.
  */
-export function Exchange({ t, locale, dialect, tutors }: { t: Words; locale: Locale; dialect: string; tutors: boolean }) {
-  const router = useRouter();
+export function Exchange({
+  t,
+  chatT,
+  locale,
+  dialect,
+  dialectOwn,
+  tutors,
+  conversationId = null,
+  header,
+  legal,
+}: {
+  t: Dictionary["stammtisch"];
+  chatT: Dictionary["chat"];
+  locale: Locale;
+  dialect: string;
+  /** The variety's own name for itself: its existing term in the dialect interface. */
+  dialectOwn: string;
+  tutors: boolean;
+  /** The conversation the address names, if it names one. */
+  conversationId?: string | null;
+  /** The page's heading: drawn above the form, not above the messenger (which is the whole screen). */
+  header: ReactNode;
+  /** The legal adviser's lines and links: under the form, and in the profile sheet of the messenger. */
+  legal: ReactNode;
+}) {
+  const x = t.exchange;
   const [home, setHome] = useState<Home | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const [reporting, setReporting] = useState<{ name: string; profile: string } | null>(null);
-  const [reported, setReported] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const name = (code: string) => langName(code, locale, dialect);
+  const name = (code: string) => langName(code, locale, dialect, x.mandarin);
+  const own = (code: string) => ownName(code, dialectOwn);
 
   const load = useCallback(async () => {
     try {
@@ -45,11 +68,11 @@ export function Exchange({ t, locale, dialect, tutors }: { t: Words; locale: Loc
       if (response.ok && parsed) {
         setHome(parsed);
         setError(null);
-      } else setError(errorOf(t, parsed?.error ?? "network"));
+      } else setError(errorOf(x, parsed?.error ?? "network"));
     } catch {
-      setError(t.errors.network);
+      setError(x.errors.network);
     }
-  }, [t]);
+  }, [x]);
 
   useEffect(() => {
     const first = async () => {
@@ -58,140 +81,71 @@ export function Exchange({ t, locale, dialect, tutors }: { t: Words; locale: Loc
     void first();
   }, [load]);
 
-  async function visible(on: boolean) {
-    setBusy(true);
-    await fetch("/api/stammtisch/exchange/profile", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ visible: on }) }).catch(() => null);
-    setBusy(false);
-    void load();
-  }
+  const page = (body: ReactNode) => (
+    <Shell>
+      {header}
+      <div className="pb-12">
+        {body}
+        {legal}
+      </div>
+    </Shell>
+  );
 
-  async function erase() {
-    if (!window.confirm(t.removeConfirm)) return;
-    setBusy(true);
-    await fetch("/api/stammtisch/exchange/profile", { method: "DELETE" }).catch(() => null);
-    setBusy(false);
-    void load();
-  }
-
-  async function write(to: string) {
-    setBusy(true);
-    setError(null);
-    const got = await send<{ id: string }>("/api/stammtisch/exchange/conversations", { to });
-    setBusy(false);
-    if (got.ok) router.push(href(locale, `stammtisch/exchange/${got.body.id}`));
-    else setError(errorOf(t, got.code));
-  }
-
-  if (!home) return <p role={error ? "alert" : "status"} className={error ? "font-medium text-danger" : "text-fg-secondary"}>{error ?? "…"}</p>;
-  if (home.suspendedMs > 0) return <p className="max-w-measure text-base text-fg-primary">{t.errors.suspended}</p>;
-  if (!home.profile || editing) {
-    return (
+  if (!home) return page(<p role={error ? "alert" : "status"} className={error ? "font-medium text-danger" : "text-fg-secondary"}>{error ?? "…"}</p>);
+  if (home.suspendedMs > 0) return page(<p className="max-w-measure text-base text-fg-primary">{x.errors.suspended}</p>);
+  const profile = home.profile;
+  if (!profile || editing) {
+    return page(
       <ProfileForm
-        t={t}
+        t={x}
+        micT={chatT}
+        locale={locale}
         name={name}
-        initial={home.profile}
+        own={own}
+        initial={profile}
         onSaved={() => {
           setEditing(false);
           void load();
         }}
-        onCancel={home.profile ? () => setEditing(false) : undefined}
-      />
+        onCancel={profile ? () => setEditing(false) : undefined}
+      />,
     );
   }
 
-  const p = home.profile;
   return (
-    <div className="flex min-w-0 max-w-2xl flex-col gap-8" data-exchange-home>
-      <section className="flex min-w-0 flex-col gap-3 rounded-control border border-border-subtle bg-surface-raised p-5" data-exchange-me>
-        <p className="mb-0 flex min-w-0 items-center gap-3 font-heading text-xl font-semibold text-fg-primary">
-          <span aria-hidden="true" className="text-3xl">{p.avatar}</span>
-          <span className="min-w-0 wrap-anywhere">{p.handle}</span>
-        </p>
-        <p className="mb-0 text-sm text-fg-secondary">{p.visible ? t.shown : t.hidden}</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={QUIET} onClick={() => setEditing(true)}>{t.edit}</button>
-          <button type="button" className={QUIET} disabled={busy} onClick={() => visible(!p.visible)}>{p.visible ? t.hide : t.show}</button>
-          <button type="button" className={`${QUIET} text-danger`} disabled={busy} onClick={erase}>{t.erase}</button>
-        </div>
-      </section>
-
-      {error && <p role="alert" className="mb-0 font-medium text-danger">{error}</p>}
-      {reported && <p role="status" className="mb-0 text-fg-secondary">{t.reported}</p>}
-      {reporting && (
-        <ReportBox
-          t={t}
-          name={reporting.name}
-          profile={reporting.profile}
-          onCancel={() => setReporting(null)}
-          onDone={() => {
-            setReporting(null);
-            setReported(true);
-            void load();
-          }}
-        />
-      )}
-
-      {p.visible && (
-        <section aria-labelledby="ex-partners" className="flex min-w-0 flex-col gap-3">
-          <h2 id="ex-partners" className="mb-0 font-heading text-xl font-semibold text-fg-primary">{t.partnersTitle}</h2>
-          <p className="mb-0 text-sm text-fg-secondary">{fill(t.left, { n: String(home.left) })}</p>
-          {home.partners.length === 0 ? (
-            <p className="mb-0 text-fg-secondary">{t.partnersNone}</p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-exchange-partners>
-              {home.partners.map((m) => (
-                <li key={m.publicId} className="flex min-w-0 flex-col gap-2 py-4">
-                  <p className="mb-0 flex min-w-0 items-center gap-3 font-medium text-fg-primary">
-                    <span aria-hidden="true" className="text-2xl">{m.avatar}</span>
-                    <span className="min-w-0 wrap-anywhere">{m.handle}{m.city ? ` · ${m.city}` : ""}</span>
-                  </p>
-                  {m.mutual && <p className="mb-0 text-sm font-medium text-accent">{t.mutual}</p>}
-                  <p className="mb-0 text-sm text-fg-secondary">{fill(t.speaksLine, { langs: m.speaks.map((s) => name(s.lang)).join(", ") })}</p>
-                  <p className="mb-0 text-sm text-fg-secondary">{fill(t.learnsLine, { langs: m.learns.map((l) => name(l.lang)).join(", ") })}</p>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <button type="button" className={QUIET} disabled={busy} onClick={() => write(m.publicId)}>{t.write}</button>
-                    <button type="button" className={LINK} onClick={() => { setReported(false); setReporting({ name: m.handle, profile: m.publicId }); }}>{fill(t.report, { name: m.handle })}</button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      <section aria-labelledby="ex-conversations" className="flex min-w-0 flex-col gap-3">
-        <h2 id="ex-conversations" className="mb-0 font-heading text-xl font-semibold text-fg-primary">{t.conversationsTitle}</h2>
-        {home.conversations.length === 0 ? (
-          <p className="mb-0 text-fg-secondary">{t.conversationsNone}</p>
-        ) : (
-          <ul className="m-0 flex list-none flex-col gap-1 p-0" data-exchange-conversations>
-            {home.conversations.map((c) => (
-              <li key={c.id} className="min-w-0">
-                <Link href={href(locale, `stammtisch/exchange/${c.id}`)} className={`${LINK} min-w-0 gap-2`}>
-                  <span aria-hidden="true">{c.other.avatar}</span>
-                  <span className="min-w-0 wrap-anywhere">{c.other.handle}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {tutors && <Link href={href(locale, "stammtisch/tutors")} className={LINK}>{t.tutorsLink}</Link>}
-    </div>
+    <ExchangeMessenger
+      t={t}
+      chatT={chatT}
+      locale={locale}
+      dialect={dialect}
+      tutors={tutors}
+      home={{ ...home, profile }}
+      name={name}
+      conversationId={conversationId}
+      legal={legal}
+      onReload={load}
+      onEdit={() => setEditing(true)}
+    />
   );
 }
 
 /** The opt-in, and later the same form to change it. The date of birth and the statement come first. */
 function ProfileForm({
   t,
+  micT,
+  locale,
   name,
+  own,
   initial,
   onSaved,
   onCancel,
 }: {
   t: Words;
+  micT: Dictionary["chat"];
+  locale: Locale;
   name: (code: string) => string;
+  /** A language's own name in its own script (`names.ts`, `ownName`). */
+  own: (code: string) => string;
   initial: Home["profile"];
   onSaved: () => void;
   onCancel?: () => void;
@@ -202,7 +156,7 @@ function ProfileForm({
   const [avatar, setAvatar] = useState<Avatar>(initial?.avatar ?? AVATARS[0]);
   const [city, setCity] = useState(initial?.city ?? "");
   const [speaks, setSpeaks] = useState<Spoken[]>(initial?.speaks ?? [{ lang: "de", level: "fluent" }]);
-  const [learns, setLearns] = useState<Learned[]>(initial?.learns ?? [{ lang: LANGS[0], level: 1 }]);
+  const [learns, setLearns] = useState<Learned[]>(initial?.learns ?? [{ lang: LEARN_LANGS[0], level: 1 }]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -215,8 +169,6 @@ function ProfileForm({
     if (got.ok) onSaved();
     else setError(errorOf(t, got.code));
   }
-
-  const unused = (taken: readonly { lang: Lang }[]) => LANGS.find((l) => !taken.some((x) => x.lang === l));
 
   return (
     <form onSubmit={save} className="flex min-w-0 max-w-2xl flex-col gap-6" data-exchange-form>
@@ -259,29 +211,37 @@ function ProfileForm({
 
       <LangList
         legend={t.speaks}
+        hint={t.speaksHint}
+        pickTitle={t.pickSpeak}
         items={speaks}
+        available={SPEAK_LANGS}
+        order="speak"
         name={name}
+        own={own}
         levels={[["native", t.native], ["fluent", t.fluent]]}
         onChange={(i, item) => setSpeaks(speaks.map((s, j) => (j === i ? { lang: item.lang, level: item.level === "native" ? "native" : "fluent" } : s)))}
         onRemove={(i) => setSpeaks(speaks.filter((_, j) => j !== i))}
-        onAdd={() => {
-          const lang = unused(speaks);
-          if (lang && speaks.length < MAX_LANGS) setSpeaks([...speaks, { lang, level: "fluent" }]);
-        }}
+        onAdd={(lang) => setSpeaks([...speaks, { lang, level: "fluent" }])}
         t={t}
+        micT={micT}
+        locale={locale}
       />
       <LangList
         legend={t.learns}
+        hint={t.learnsHint}
+        pickTitle={t.pickLearn}
         items={learns}
+        available={LEARN_LANGS}
+        order="listed"
         name={name}
+        own={own}
         levels={[["1", t.learn1], ["2", t.learn2], ["3", t.learn3]]}
         onChange={(i, item) => setLearns(learns.map((s, j) => (j === i ? { lang: item.lang, level: (Number(item.level) || 1) as LearnLevel } : s)))}
         onRemove={(i) => setLearns(learns.filter((_, j) => j !== i))}
-        onAdd={() => {
-          const lang = unused(learns);
-          if (lang && learns.length < MAX_LANGS) setLearns([...learns, { lang, level: 1 }]);
-        }}
+        onAdd={(lang) => setLearns([...learns, { lang, level: 1 }])}
         t={t}
+        micT={micT}
+        locale={locale}
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -293,44 +253,96 @@ function ProfileForm({
   );
 }
 
+/**
+ * One list of the profile's languages («I speak», or «I am learning»): each
+ * with its level, and the way to change or remove it. Adding or changing one
+ * opens the picker (`lang-picker.tsx`); `available` is what may be picked.
+ * A language the profile already holds is always shown and can always be
+ * removed, also one that is no longer on the list.
+ */
 function LangList({
   legend,
+  hint,
+  pickTitle,
   items,
+  available,
   name,
+  own,
   levels,
   onChange,
   onRemove,
   onAdd,
   t,
+  micT,
+  locale,
+  order,
 }: {
   legend: string;
+  hint: string;
+  pickTitle: string;
   items: readonly { lang: Lang; level: string | number }[];
+  available: readonly string[];
   name: (code: string) => string;
+  own: (code: string) => string;
   levels: readonly (readonly [string, string])[];
   onChange: (i: number, item: { lang: Lang; level: string }) => void;
   onRemove: (i: number) => void;
-  onAdd: () => void;
+  onAdd: (lang: Lang) => void;
   t: Words;
+  micT: Dictionary["chat"];
+  locale: Locale;
+  /** How the picker's list is ordered: as the list stands, or the most spoken first and the rest by name. */
+  order: "listed" | "speak";
 }) {
+  /** Which row the open picker changes; `-1` adds one; null is closed. */
+  const [picking, setPicking] = useState<number | null>(null);
+  const free = available.filter((code) => !items.some((x) => x.lang === code));
+  const listed = langEntries(free, name, own);
+  const entries = order === "speak" ? speakOrder(listed, LOCALE_TAGS[locale]) : listed;
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-      <legend className="mb-2 p-0 text-sm font-medium text-fg-primary">{legend}</legend>
-      {items.map((item, i) => (
-        <div key={i} className="grid-cols-safe grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-          <select aria-label={legend} className={FIELD} value={item.lang} onChange={(e) => onChange(i, { lang: e.target.value as Lang, level: String(item.level) })}>
-            {LANGS.filter((l) => l === item.lang || !items.some((x) => x.lang === l)).map((l) => (
-              <option key={l} value={l}>{name(l)}</option>
-            ))}
-          </select>
-          <select aria-label={legend} className={FIELD} value={String(item.level)} onChange={(e) => onChange(i, { lang: item.lang, level: e.target.value })}>
-            {levels.map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-          <button type="button" className={QUIET} disabled={items.length <= 1} onClick={() => onRemove(i)}>{t.remove}</button>
-        </div>
-      ))}
-      {items.length < MAX_LANGS && <button type="button" className={`${LINK} self-start`} onClick={onAdd}>{t.add}</button>}
+      <legend className="mb-1 p-0 text-sm font-medium text-fg-primary">{legend}</legend>
+      <p className="mb-1 mt-0 max-w-measure text-sm leading-relaxed text-fg-secondary">{hint}</p>
+      {items.map((item, i) => {
+        const label = langLabel({ code: item.lang, name: name(item.lang), own: own(item.lang) });
+        return (
+          <div key={item.lang} className="grid-cols-safe grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <button type="button" className={`${FIELD} flex items-center gap-2 text-left`} aria-label={`${legend}: ${label.name}. ${t.langChange}`} onClick={() => setPicking(i)} data-lang-chosen={item.lang}>
+              <span className="min-w-0 flex-1 truncate">
+                {label.own && <bdi dir="auto" lang={item.lang}>{label.own}</bdi>}
+                {label.own && <span aria-hidden="true"> · </span>}
+                {label.name}
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-fg-muted">▾</span>
+            </button>
+            <select aria-label={`${legend}: ${label.name}`} className={FIELD} value={String(item.level)} onChange={(e) => onChange(i, { lang: item.lang, level: e.target.value })}>
+              {levels.map(([value, text]) => (
+                <option key={value} value={value}>{text}</option>
+              ))}
+            </select>
+            <button type="button" className={QUIET} disabled={items.length <= 1} onClick={() => onRemove(i)}>{t.remove}</button>
+          </div>
+        );
+      })}
+      {items.length < MAX_LANGS && free.length > 0 && <button type="button" className={`${LINK} self-start`} onClick={() => setPicking(-1)} data-lang-add>{t.add}</button>}
+      {picking !== null && (
+        <LangPicker
+          title={pickTitle}
+          hint={hint}
+          entries={entries}
+          searchLabel={t.langSearch}
+          noneLabel={t.langNone}
+          closeLabel={t.cancel}
+          micT={micT}
+          locale={locale}
+          onClose={() => setPicking(null)}
+          onPick={(code) => {
+            if (picking === -1) onAdd(code as Lang);
+            else onChange(picking, { lang: code as Lang, level: String(items[picking]!.level) });
+            setPicking(null);
+          }}
+        />
+      )}
     </fieldset>
   );
 }

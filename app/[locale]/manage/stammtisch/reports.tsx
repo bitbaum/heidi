@@ -61,9 +61,11 @@ export function Reports({ w, hours, reports }: { w: Words; hours: number; report
               ) : (
                 <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
                   {r.excerpt.map((line, i) => (
-                    <li key={i} className="text-sm text-fg-primary wrap-anywhere">
+                    <li key={i} className="text-sm text-fg-primary wrap-anywhere" data-report-note={line.flag.startsWith("note") ? "" : undefined}>
+                      {/* The reporter's own words (`exchange/service.ts`, REPORT_NOTE_FLAG), told apart from what the reported person wrote. */}
+                      {line.flag.startsWith("note") && <span className="mr-2 font-medium text-fg-muted">{w.note}</span>}
                       {line.body}
-                      {line.flag !== "ok" && <span className="ml-2 text-fg-muted">({w.filtered})</span>}
+                      {line.flag !== "ok" && line.flag !== "note" && <span className="ml-2 text-fg-muted">({w.filtered})</span>}
                     </li>
                   ))}
                 </ul>

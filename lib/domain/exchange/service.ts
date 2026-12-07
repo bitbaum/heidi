@@ -1,3 +1,4 @@
+import { REPORT_NOTE_MAX } from "./report-note.ts";
 import type { Run } from "../../db/run.ts";
 import { cleanName } from "../profile/profile.ts";
 import * as stammtisch from "../stammtisch/store.ts";
@@ -67,7 +68,12 @@ const INVISIBLE = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g;
 /** A message as it is stored: one line, no invisible characters. Null: nothing left. */
 export function cleanPrivate(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const text = raw.replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
+  // A message may have several lines (the box grows): single line breaks stay, empty lines and runs of spaces go.
+  const text = raw
+    .split(/\r\n?|\n/)
+    .map((line) => line.replace(INVISIBLE, " ").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
   return text || null;
 }
 
@@ -98,7 +104,9 @@ export async function optIn(run: Run, actorId: string, given: Record<string, unk
   const city = given.city === null || given.city === undefined || given.city === "" ? null : cleanCity(given.city);
   if (city === null && given.city) return { ok: false, error: "city" };
   const speaks = parseSpoken(given.speaks);
-  const learns = parseLearned(given.learns);
+  // «I learn» is the curated list; a language the profile already holds stays until its owner removes it.
+  const before = await store.profileOf(run, actorId);
+  const learns = parseLearned(given.learns, before?.learns.map((l) => l.lang) ?? []);
   if (speaks.length === 0 || learns.length === 0) return { ok: false, error: "languages" };
   // Removed for good by the owner: there is no way back in (`removeForGood`).
   if ((await suspended(run, actorId, now)) || (await store.isBanned(run, actorId))) return { ok: false, error: "suspended" };
@@ -183,7 +191,7 @@ async function sides(run: Run, id: unknown, actorId: string): Promise<{ c: store
 }
 
 export type SendResult =
-  | { ok: true; seq: number; flags: ContactKind[]; nicer: boolean }
+  | { ok: true; seq: number; flags: ContactKind[]; nicer: boolean; /** The stored line, as its writer reads it. */ line: PrivateLine }
   | { ok: false; error: "gone" | "empty" | "too-long" | "suspended" | "payment" }
   | { ok: false; error: "contact"; kinds: ContactKind[] }
   /** Rude as written: nothing was stored. The writer's own line, and the kind versions to pick from. */
@@ -218,9 +226,13 @@ async function both(run: Run, actorId: string, otherId: string, now: number) {
  * refused until the other person has written EARLY_REPLIES lines, and sent
  * with a flag after (the reader is shown a safety tip).
  */
-export async function send(run: Run, actorId: string, id: unknown, raw: unknown, now: number, opts: { rewrite?: Rewriter; pick?: unknown; edited?: boolean } = {}): Promise<SendResult> {
+export async function send(run: Run, actorId: string, id: unknown, raw: unknown, now: number, opts: { rewrite?: Rewriter; pick?: unknown; edited?: boolean; clientId?: unknown; replyTo?: unknown } = {}): Promise<SendResult> {
   const s = await sides(run, id, actorId);
   if (!s) return { ok: false, error: "gone" };
+  // The same message again (a retry after a lost answer): the stored one, and nothing is read or stored twice.
+  const clientId = isClientId(opts.clientId) ? opts.clientId : null;
+  const already = clientId ? await store.byClientId(run, s.c.id, clientId) : null;
+  if (already) return already.authorId === actorId ? stored(already, actorId, await quotes(run, s.c.id, [already], actorId)) : { ok: false, error: "gone" };
   const written = cleanPrivate(raw);
   if (!written) return { ok: false, error: "empty" };
   if (Array.from(written).length > MAX_PRIVATE) return { ok: false, error: "too-long" };
@@ -237,7 +249,8 @@ export async function send(run: Run, actorId: string, id: unknown, raw: unknown,
     if (verdict.status === "held") return { ok: false, error: "held", code: verdict.code };
     if (verdict.status === "nicer") {
       const before = scanContact(written);
-      const options = verdict.options.filter((o) => cleanPrivate(o.text) === o.text && Array.from(o.text).length <= MAX_PRIVATE && scanContact(o.text).every((k) => before.includes(k)));
+      // A kind version is one clean line (the prompt asks for one), even now that a message may have several.
+      const options = verdict.options.filter((o) => cleanPrivate(o.text) === o.text && !o.text.includes("\n") && Array.from(o.text).length <= MAX_PRIVATE && scanContact(o.text).every((k) => before.includes(k)));
       if (options.length === 0) return { ok: false, error: "held", code: "unchecked" };
       // A code, never the line. When what was softened was a threat or told the reader to hurt themselves,
       // the detail says which (`harm.ts`): a code too.
@@ -258,15 +271,72 @@ export async function send(run: Run, actorId: string, id: unknown, raw: unknown,
   }
   if (kinds.length > 0) await logModeration(run, { action: "contact_flagged", actorId, targetId: s.otherId, detail: flagsOf(kinds) }, now);
   await store.purgeIdle(run, now - EXCHANGE_MESSAGE_RETENTION_MS);
-  const seq = await store.append(run, s.c.id, actorId, text, [...kinds, ...(nicer ? [TONE_FLAG] : [])].join(","), now);
-  if (seq === null) return { ok: false, error: "gone" };
+  // A reply names the line it answers by number; only a line of this conversation, and none the writer cleared away.
+  const answered = Number.isInteger(opts.replyTo) && (opts.replyTo as number) > 0 ? await store.messageAt(run, s.c.id, opts.replyTo as number) : null;
+  const flags = [...kinds, ...(nicer ? [TONE_FLAG] : []), ...(answered ? [`${REPLY_FLAG}${answered.seq}`] : [])].join(",");
+  const seq = await store.append(run, s.c.id, actorId, text, flags, now, clientId);
+  if (seq === null) {
+    // Lost a race with the same message sent twice: the first one is the message.
+    const first = clientId ? await store.byClientId(run, s.c.id, clientId) : null;
+    return first && first.authorId === actorId ? stored(first, actorId, await quotes(run, s.c.id, [first], actorId)) : { ok: false, error: "gone" };
+  }
   // Codes only: which of the two ways out of the options the writer took.
   if (nicer) await logModeration(run, { action: "tone_picked", actorId, targetId: s.otherId }, now);
   else if (opts.rewrite && opts.edited === true) await logModeration(run, { action: "tone_edited", actorId, targetId: s.otherId }, now);
-  return { ok: true, seq, flags: kinds, nicer };
+  // Writing is reading: whoever answers has seen what they answer.
+  await store.markRead(run, s.c.id, actorId, seq, now);
+  const message: store.Message = { seq, authorId: actorId, body: text, flags, createdAt: now, clientId };
+  return stored(message, actorId, await quotes(run, s.c.id, [message], actorId));
 }
 
-export type PrivateLine = { seq: number; mine: boolean; text: string; flags: ContactKind[]; /** Heidi made it friendlier before it was sent. */ nicer: boolean; at: number };
+/** A reply is marked in `flags` as `re:<seq>`: the line it answers, by number (no column, on purpose). */
+export const REPLY_FLAG = "re:";
+/** What a browser may name a message before it is stored: the messenger's own ids, and nothing longer. */
+export const isClientId = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(value);
+
+const replyOf = (flags: string): number | null => {
+  const mark = flags.split(",").find((f) => f.startsWith(REPLY_FLAG));
+  const seq = mark ? Number(mark.slice(REPLY_FLAG.length)) : NaN;
+  return Number.isInteger(seq) && seq > 0 ? seq : null;
+};
+
+export type Quote = { seq: number; mine: boolean; text: string };
+export type PrivateLine = {
+  seq: number;
+  mine: boolean;
+  text: string;
+  flags: ContactKind[];
+  /** Heidi made it friendlier before it was sent. */
+  nicer: boolean;
+  at: number;
+  /** The line this one answers, when it is a reply and the reader can still see that line. */
+  replyTo: Quote | null;
+  /** The id the writer's browser gave it; only on the writer's own lines. */
+  clientId: string | null;
+};
+
+/** The lines that `messages` answer, by number. */
+async function quotes(run: Run, id: string, messages: store.Message[], actorId: string, unseen: (seq: number) => boolean = () => false): Promise<Map<number, Quote>> {
+  const wanted = [...new Set(messages.map((m) => replyOf(m.flags)).filter((n): n is number => n !== null && !unseen(n)))];
+  const found = await store.messagesAt(run, id, wanted);
+  return new Map(found.map((m) => [m.seq, { seq: m.seq, mine: m.authorId === actorId, text: m.body }]));
+}
+
+const lineOf = (m: store.Message, actorId: string, quoted: Map<number, Quote>): PrivateLine => ({
+  seq: m.seq,
+  mine: m.authorId === actorId,
+  text: m.body,
+  flags: kindsOf(m.flags),
+  nicer: m.flags.split(",").includes(TONE_FLAG),
+  at: m.createdAt,
+  replyTo: quoted.get(replyOf(m.flags) ?? -1) ?? null,
+  clientId: m.authorId === actorId ? m.clientId : null,
+});
+
+const stored = (m: store.Message, actorId: string, quoted: Map<number, Quote>): SendResult => {
+  const line = lineOf(m, actorId, quoted);
+  return { ok: true, seq: m.seq, flags: line.flags, nicer: line.nicer, line };
+};
 
 export type ConversationView = {
   id: string;
@@ -275,7 +345,21 @@ export type ConversationView = {
   last: number;
   /** Still early for the reader: their contact details are refused (`EARLY_REPLIES`). */
   early: boolean;
+  /** How far the reader and the other person have read, and what the reader set for this conversation. */
+  read: number;
+  otherRead: number;
+  /** When the line each has read up to was written; null before a first read. */
+  readAt: number | null;
+  otherReadAt: number | null;
+  pinned: boolean;
+  muted: boolean;
+  createdAt: number;
+  /** With `before`: the number to ask below for the page before this one; null when this is the start. */
+  older: number | null;
 };
+
+/** Lines on one page of a conversation (`read` with `before`). */
+export const PAGE = 40;
 
 /**
  * Read a conversation after line `after`. Gone for somebody not in it; for a
@@ -283,24 +367,93 @@ export type ConversationView = {
  * both once either blocked or reported the other, so what somebody reported
  * is off their screen from that moment.
  */
-export async function read(run: Run, actorId: string, id: unknown, after: number, now: number): Promise<ConversationView | null> {
+export async function read(run: Run, actorId: string, id: unknown, after: number, now: number, page?: { before: number | null }): Promise<ConversationView | null> {
   const s = await sides(run, id, actorId);
   if (!s) return null;
   const { mine, theirs, apart } = await both(run, actorId, s.otherId, now);
   if (!store.inGoodStanding(mine) || !store.inGoodStanding(theirs) || apart) return null;
-  const [partner, messages, replies] = await Promise.all([
+  const marks = await store.readState(run, s.c.id, actorId);
+  // What the reader cleared or took off their own screen is not read back to them.
+  const floor = Math.max(0, after, marks.clearedSeq);
+  const [partner, raw, replies, theirMarks] = await Promise.all([
     store.profileOf(run, s.otherId),
-    store.messagesAfter(run, s.c.id, Math.max(0, after)),
+    page ? store.messagesBefore(run, s.c.id, page.before ?? s.c.lastSeq + 1, floor, PAGE + 1) : store.messagesAfter(run, s.c.id, floor),
     store.linesBy(run, s.c.id, s.otherId, EARLY_REPLIES),
+    store.readState(run, s.c.id, s.otherId),
   ]);
   if (!partner) return null;
+  const more = page !== undefined && raw.length > PAGE;
+  const shown = more ? raw.slice(1) : raw;
+  const unseen = (seq: number) => seq <= marks.clearedSeq || marks.hidden.includes(seq);
+  const messages = shown.filter((m) => !unseen(m.seq));
+  const quoted = await quotes(run, s.c.id, messages, actorId, unseen);
+  const [readLine, otherReadLine] = await Promise.all([
+    marks.readSeq > 0 ? store.messageAt(run, s.c.id, marks.readSeq) : null,
+    theirMarks.readSeq > 0 ? store.messageAt(run, s.c.id, theirMarks.readSeq) : null,
+  ]);
   return {
     id: s.c.id,
     other: { publicId: partner.publicId, handle: partner.handle, avatar: partner.avatar, city: partner.city },
-    lines: messages.map((m) => ({ seq: m.seq, mine: m.authorId === actorId, text: m.body, flags: kindsOf(m.flags), nicer: m.flags.split(",").includes(TONE_FLAG), at: m.createdAt })),
+    lines: messages.map((m) => lineOf(m, actorId, quoted)),
     last: s.c.lastSeq,
     early: replies < EARLY_REPLIES,
+    read: marks.readSeq,
+    otherRead: theirMarks.readSeq,
+    readAt: readLine?.createdAt ?? null,
+    otherReadAt: otherReadLine?.createdAt ?? null,
+    pinned: marks.pinned,
+    muted: marks.muted,
+    createdAt: s.c.createdAt,
+    older: more ? shown[0]!.seq : null,
   };
+}
+
+/** The reader's conversations for the messenger's list: the same people `home` lists, with the last line and what is unread. */
+export async function list(run: Run, actorId: string, now: number): Promise<store.ConversationListItem[]> {
+  const [mine, isSuspended] = await Promise.all([store.standing(run, actorId, now), suspended(run, actorId, now)]);
+  return store.inGoodStanding(mine) && !isSuspended ? store.conversationsFor(run, actorId, now) : [];
+}
+
+export type Mark = { read?: unknown; readAt?: unknown; pinned?: unknown; muted?: unknown; hide?: unknown; clear?: unknown };
+
+/**
+ * What one reader does with a conversation they are in: read it up to a line
+ * (or up to a moment), pin it, mute it, take one line off their own screen,
+ * or clear it. None of it changes what the other person sees, and none of it
+ * removes a line from a report. False for somebody not in the conversation.
+ */
+export async function mark(run: Run, actorId: string, id: unknown, given: Mark, now: number): Promise<boolean> {
+  const s = await sides(run, id, actorId);
+  if (!s) return false;
+  const seq = (value: unknown) => (Number.isInteger(value) && (value as number) > 0 && (value as number) <= s.c.lastSeq ? (value as number) : null);
+  let did = false;
+  const read = seq(given.read);
+  if (read !== null) {
+    await store.markRead(run, s.c.id, actorId, read, now);
+    did = true;
+  } else if (typeof given.readAt === "number" && Number.isFinite(given.readAt)) {
+    const upTo = await store.seqAt(run, s.c.id, Math.min(given.readAt, now));
+    if (upTo > 0) await store.markRead(run, s.c.id, actorId, upTo, now);
+    did = true;
+  }
+  if (typeof given.pinned === "boolean") {
+    await store.setPinned(run, s.c.id, actorId, given.pinned, now);
+    did = true;
+  }
+  if (typeof given.muted === "boolean") {
+    await store.setMuted(run, s.c.id, actorId, given.muted, now);
+    did = true;
+  }
+  const hidden = seq(given.hide);
+  if (hidden !== null) {
+    await store.hideLine(run, s.c.id, actorId, hidden, now);
+    did = true;
+  }
+  if (given.clear === true) {
+    await store.clearFor(run, s.c.id, actorId, now);
+    did = true;
+  }
+  return did;
 }
 
 /** The last lines of a conversation for «suggest a reply», labelled by side. Null when the asker may not read it. */
@@ -312,18 +465,29 @@ export async function contextFor(run: Run, actorId: string, id: unknown, now: nu
 
 // ------------------------------------------------------------ report, block
 
-export type ReportResult = { ok: true } | { ok: false; error: "bad" | "gone" };
+export type ReportResult = { ok: true; reported: boolean; blocked: boolean } | { ok: false; error: "bad" | "gone" };
+
+export { REPORT_NOTE_MAX };
+/** How the reporter's own words are marked in a report's excerpt: an entry beside the lines, never a column. */
+export const REPORT_NOTE_FLAG = "note";
 
 /**
  * Report a profile (and, from a conversation, its messages), block it, or
- * both. A report cuts the two off at once (`exchange_hides`): the reported
- * person is out of the reporter's lists, their conversation and its messages
- * are off both screens, and neither can write to the other. It keeps the
- * reported person's last lines for the owner (`stammtisch_reports`, the same
- * queue as the Stammtisch's), and counts toward AUTO_HIDE. A block is instant
- * and both ways: lists, conversations, messages and profile reads.
+ * both: two separate choices, and each does only what it says.
+ *
+ * A REPORT goes to the owner's queue (`stammtisch_reports`, the same queue as
+ * the Stammtisch's) with the reported person's last lines and, if the
+ * reporter wrote one, a short note in their own words (an entry of the
+ * excerpt marked `note`; contact details in it are marked like in any line).
+ * It takes the reported person off the REPORTER's screen at once
+ * (`exchange_hides`): lists, the conversation, its messages. It does not
+ * block: the reported person's side is unchanged until the team decides. It
+ * counts toward AUTO_HIDE.
+ *
+ * A BLOCK is instant and both ways: lists, conversations, messages and
+ * profile reads. It happens only when the reporter asked for it.
  */
-export async function report(run: Run, actorId: string, given: { profile?: unknown; conversation?: unknown; reason?: unknown; block?: unknown }, now: number): Promise<ReportResult> {
+export async function report(run: Run, actorId: string, given: { profile?: unknown; conversation?: unknown; reason?: unknown; block?: unknown; note?: unknown }, now: number): Promise<ReportResult> {
   if (!store.isPublicId(given.profile)) return { ok: false, error: "bad" };
   const target = await store.profileByPublicId(run, given.profile);
   if (!target || target.actorId === actorId) return { ok: false, error: "gone" };
@@ -332,9 +496,14 @@ export async function report(run: Run, actorId: string, given: { profile?: unkno
   if (reason) {
     const s = given.conversation === undefined ? null : await sides(run, given.conversation, actorId);
     const lines = s && s.otherId === target.actorId ? await store.lastMessages(run, s.c.id, REPORT_LINES, target.actorId) : [];
+    const written = cleanPrivate(given.note);
+    const note = written ? Array.from(written).slice(0, REPORT_NOTE_MAX).join("") : null;
+    const noteKinds = note ? scanContact(note) : [];
+    const at = new Date(now).toISOString();
     const excerpt = [
-      { body: `[profile] ${target.handle}${target.city ? ` · ${target.city}` : ""}`, flag: "ok", at: new Date(now).toISOString() },
-      ...lines.map((m) => ({ body: m.body, flag: m.flags ? `contact:${m.flags}` : "ok", at: new Date(m.createdAt).toISOString() })),
+      { body: `[profile] ${target.handle}${target.city ? ` · ${target.city}` : ""}`, flag: "ok", at },
+      ...lines.map((m) => ({ body: m.body, flag: kindsOf(m.flags).length > 0 ? `contact:${flagsOf(kindsOf(m.flags))}` : "ok", at: new Date(m.createdAt).toISOString() })),
+      ...(note ? [{ body: note, flag: noteKinds.length > 0 ? `${REPORT_NOTE_FLAG}:contact:${flagsOf(noteKinds)}` : REPORT_NOTE_FLAG, at }] : []),
     ];
     await stammtisch.addReport(run, { tableId: s ? `exchange:${s.c.id}` : "exchange", reporterId: actorId, reportedId: target.actorId, reportedName: target.handle, reason, excerpt }, now);
     await store.hide(run, actorId, target.actorId, now);
@@ -346,7 +515,7 @@ export async function report(run: Run, actorId: string, given: { profile?: unkno
     await stammtisch.block(run, actorId, target.actorId, now);
     await logModeration(run, { action: "block", actorId, targetId: target.actorId }, now);
   }
-  return { ok: true };
+  return { ok: true, reported: reason !== null, blocked: given.block === true };
 }
 
 // ------------------------------------------------------------------ the owner

@@ -42,7 +42,9 @@ export default async function StammtischTermsPage({ params }: { params: Promise<
   return (
     <Shell>
       {/* The title is the text's own, so it is in the text's language. */}
-      <div lang={lang}>
+      {/* `legal-headings`: a title like «Heidi-Stammtischbedingungen» is wider than a phone; it breaks at a
+          syllable (the language is on the element), never runs off the edge (globals.css). */}
+      <div lang={lang} className="legal-headings">
         <BandHeader title={learner.title} />
       </div>
       <p className="mb-0 mt-6 font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.privacy.bindingNote}</p>
@@ -55,9 +57,11 @@ export default async function StammtischTermsPage({ params }: { params: Promise<
       </Section>
 
       {tutor && (
-        <Section border="top" id={TERMS_IDS.tutor} title={tutor.title}>
-          <LegalText doc={tutor} lang={lang} />
-        </Section>
+        <div lang={lang} className="legal-headings">
+          <Section border="top" id={TERMS_IDS.tutor} title={tutor.title}>
+            <LegalText doc={tutor} lang={lang} />
+          </Section>
+        </div>
       )}
 
       <p className="mb-0 border-t border-border-subtle py-10">

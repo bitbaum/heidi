@@ -121,7 +121,9 @@ describe("the exchange's three model calls ask Groq and nobody else", () => {
     const assist = readFileSync(new URL("./assist.ts", import.meta.url), "utf8");
     assert.equal(assist.match(/chain: deps\.chain\.chain/g)?.length, 1);
     const tone = readFileSync(new URL("./tone.ts", import.meta.url), "utf8");
+    // The gate's three questions (classify, forced rewrite, second pass) go through one call, with that chain.
     assert.equal(tone.match(/chain: deps\.chain\.chain/g)?.length, 1);
+    assert.equal(tone.match(/deps\.complete\(/g)?.length, 1);
   });
 
   test("no Groq key: an empty chain for all three, never somebody else's", () => {

@@ -1,6 +1,7 @@
 import { counterpartId } from "./habit.ts";
 import { hardness } from "./hardness.ts";
 import { KIND_BY_ID } from "./kinds/registry.ts";
+import { writable } from "./ladder.ts";
 import type { Memory } from "./memory.ts";
 import { spread, shuffle } from "./order.ts";
 import type { Random } from "./random.ts";
@@ -153,6 +154,63 @@ export function pickNail({
     .slice(0, max)
     .map((entry) => entry.item);
   return { targets: spread(targets), unknown: unknown.length, subjects: all.length };
+}
+
+/**
+ * «TOO EASY?» IN A FRESH MIX. Hard is a question WRITTEN (`mastery/
+ * difficulty.ts`), and how a question is answered follows the learner's
+ * record (`ladder.ts`, `wayFor`: tiles until it was right several times).
+ * A mix asks each question once and draws new ones every run, so a learner
+ * who finds the modal verbs easy never got to write one. One tap changes
+ * that for the questions STILL AHEAD: the screen asks them written
+ * (`wayFor(…, written)`), and a seat whose question has no written form is
+ * given to one that has: the same subject's where there is one, otherwise a
+ * written question of the scope that has no seat yet, the hardest first.
+ * Nothing already answered is touched, the question on screen stays, and no
+ * question or subject is seated twice. The drill's targets follow the
+ * seats, so «right once» still ends each of them.
+ */
+export function harderAhead({
+  queue,
+  at,
+  targets,
+  outcomes,
+  items,
+}: {
+  queue: readonly PracticeItem[];
+  /** The question on screen: it stays as it is. */
+  at: number;
+  targets: readonly string[];
+  outcomes: readonly { id: string; outcome: Outcome }[];
+  /** Every question of the scope: where a subject's written form is found. */
+  items: readonly PracticeItem[];
+}): { queue: PracticeItem[]; targets: string[]; /** Seats given to a written question. */ swapped: number; /** Questions ahead that can be written. */ writable: number } {
+  const set = new Set(targets);
+  const answered = new Set(outcomes.map((o) => targetOf(o.id, set)));
+  const seated = new Set(queue.map((item) => item.id));
+  const written = new Map<string, PracticeItem>();
+  for (const item of items) {
+    if (!writable(item) || seated.has(item.id)) continue;
+    const subject = subjectOf(item);
+    const best = written.get(subject);
+    if (!best || hardness(item) > hardness(best)) written.set(subject, item);
+  }
+  // A subject with no written form at all gives its seat to a written question of the scope nobody has a seat
+  // for yet, the hardest first: «too easy» is answered with harder questions, not with the same choices again.
+  const taken = new Set(queue.map(subjectOf));
+  const spare = [...written.entries()]
+    .filter(([subject]) => !taken.has(subject))
+    .map(([, item]) => item)
+    .sort((a, b) => hardness(b) - hardness(a));
+  const renamed = new Map<string, string>();
+  const next = queue.map((item, i) => {
+    if (i <= at || writable(item) || !set.has(item.id) || answered.has(item.id)) return item;
+    const harder = written.get(subjectOf(item)) ?? spare.shift();
+    if (!harder) return item;
+    renamed.set(item.id, harder.id);
+    return harder;
+  });
+  return { queue: next, targets: targets.map((id) => renamed.get(id) ?? id), swapped: renamed.size, writable: next.slice(at + 1).filter(writable).length };
 }
 
 /** `count` of these without repeats, each drawn with a chance in proportion to its weight. */

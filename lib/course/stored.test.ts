@@ -394,7 +394,7 @@ describe("every stored record type names its course", () => {
     "stammtisch_events",
     // Language exchange and unpaid tutors (`exchange/`): about a person and a conversation between two, not a course;
     // a tutor's table opens a Stammtisch table, and that one names the course.
-    "exchange_profiles", "exchange_conversations", "exchange_messages", "exchange_hides", "exchange_starts", "exchange_bans", "exchange_moderation_log",
+    "exchange_profiles", "exchange_conversations", "exchange_messages", "exchange_reads", "exchange_hides", "exchange_starts", "exchange_bans", "exchange_moderation_log",
     "tutor_profiles", "tutor_tables", "tutor_seats", "tutor_reviews",
     // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
     "stammtisch_rules",

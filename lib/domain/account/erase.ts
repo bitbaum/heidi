@@ -79,6 +79,7 @@ export const ERASED = {
   exchange_profiles: "deleted: the handle, the city and the date of birth",
   exchange_conversations: "deleted: every private conversation they are in",
   exchange_messages: "deleted: every line of a conversation they are in (cascade), the other person's too, and any line of theirs",
+  exchange_reads: "deleted: how far they read, what they pinned, muted and hid, and the same marks of the other person in their conversations (cascade)",
   exchange_hides: "deleted, both ways: whom they reported and who reported them",
   exchange_starts: "deleted: the day's count of new conversations",
   exchange_bans: "deleted: a removal from the exchange goes with the account",

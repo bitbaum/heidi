@@ -1,4 +1,4 @@
-import { stammtischSay } from "../../../../lib/domain/limits.ts";
+import { exchangeRead, stammtischSay } from "../../../../lib/domain/limits.ts";
 import { body, exchangeGate, failed, PRIVATE, refuse, who } from "../../../../lib/domain/exchange/http.ts";
 
 export const dynamic = "force-dynamic";
@@ -8,8 +8,28 @@ export const dynamic = "force-dynamic";
  * the two writing buttons, and the ONLY way a model reads anything of a
  * private conversation: when its author taps. Free models only, one unit of
  * the person's daily `writing-assists` meter per tap (`exchange/assist.ts`).
- *   200 `{ text, left }` · 400 `empty` | `too-long` | `bad` · 404 `context` · 409 `spent` · 503 `unchecked`
+ *   200 `{ text, left }` · 400 `empty` | `too-long` | `bad` · 404 `context` · 409 `spent` | `own-last` · 503 `unchecked`
+ * `own-last`: the last line is the asker's own, so there is nothing to reply to yet. No model call, no unit.
  */
+/**
+ * GET: the writing-help meter, shown under the box without a tap:
+ * `{ left, cap, resetsAt, upgrade }`. Reads the count; asks no model and
+ * takes no unit (`exchange/assist.ts`, `writingMeter`).
+ */
+export async function GET(request: Request) {
+  const off = await exchangeGate();
+  if (off) return off;
+  const me = await who(request, exchangeRead, "exchange-read");
+  if (me instanceof Response) return me;
+  try {
+    const [{ writingCap, writingMeter }, { run }, { tierOf }] = await Promise.all([import("../../../../lib/domain/exchange/assist.ts"), import("../../../../lib/db/run.ts"), import("../../../../lib/pay/tier.ts")]);
+    const tier = await tierOf(me.actorId);
+    return Response.json(await writingMeter(run, me.actorId, writingCap(process.env, tier), tier, Date.now()), { headers: PRIVATE });
+  } catch (error) {
+    return failed("assist-meter", error);
+  }
+}
+
 export async function POST(request: Request) {
   const off = await exchangeGate();
   if (off) return off;
@@ -19,8 +39,9 @@ export async function POST(request: Request) {
   try {
     const { assist, isAssistMode, tableContext } = await import("../../../../lib/domain/exchange/assist.ts");
     if (!isAssistMode(given.mode)) return refuse("bad", 400);
-    const { assistDeps } = await import("../../../../lib/domain/exchange/wired.ts");
-    const deps = assistDeps(request.signal);
+    const [{ assistDeps }, { tierOf }] = await Promise.all([import("../../../../lib/domain/exchange/wired.ts"), import("../../../../lib/pay/tier.ts")]);
+    // More taps a day with a plan (`writingCap`); the models are the same free ones.
+    const deps = assistDeps(request.signal, process.env, await tierOf(me.actorId));
     const now = Date.now();
     let context: { mine: boolean; text: string }[] | undefined;
     if (given.mode === "reply") {
@@ -34,8 +55,8 @@ export async function POST(request: Request) {
       if (!context) return refuse("context", 404);
     }
     const result = await assist(deps, me.actorId, { mode: given.mode, draft: given.draft, context }, now);
-    if (result.ok) return Response.json({ text: result.text, left: result.left }, { headers: PRIVATE });
-    return refuse(result.error, result.error === "spent" ? 409 : result.error === "unchecked" ? 503 : result.error === "context" ? 404 : 400);
+    if (result.ok) return Response.json({ text: result.text, left: result.left, cap: deps.cap }, { headers: PRIVATE });
+    return refuse(result.error, result.error === "spent" || result.error === "own-last" ? 409 : result.error === "unchecked" ? 503 : result.error === "context" ? 404 : 400);
   } catch (error) {
     return failed("assist", error);
   }
