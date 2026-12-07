@@ -25,6 +25,7 @@ import { type Answer, type Correction, type Gloss, type Mode, MODES, type Sugges
 import { decodeMoves } from "./moves.ts";
 import { storedSituation } from "./learner.ts";
 import { extractReplies } from "@bitbaum/chatkit";
+import { readLocal } from "./local-line.ts";
 
 /** `k → ch`, `k -> ch` and `K  →  CH` are the same claim. */
 function normaliseRule(rule: string): string {
@@ -323,6 +324,8 @@ export function parseAnswer(
     ...(str(data.note) ? { note: str(data.note) } : {}),
     ...(replies.length ? { replies } : {}),
     ...(corrections(data.corrections, pack).length ? { corrections: corrections(data.corrections, pack) } : {}),
+    // Bounded here; whether it was asked for and is worth showing is `withLocal`'s (`local-line.ts`).
+    ...(readLocal(data.local) ? { local: readLocal(data.local) } : {}),
     model,
   });
 }

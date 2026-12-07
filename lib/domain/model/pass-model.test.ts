@@ -78,8 +78,16 @@ test("the override that names pass models is not the free row's", () => {
 
 test("both chat routes tell the turn which tier its asker holds", () => {
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
-  assert.match(read("../../../app/api/chat/route.ts"), /const tier = await callerTier\(request\)[\s\S]*\n\s+pass: tier,\n/);
-  assert.match(read("../../../app/api/conversations/[id]/messages/route.ts"), /const tier = await tierOf\(who\.actorId\)[\s\S]*\n\s+pass: tier,\n/);
+  // The turn runs through the franc meter (`spend/gate.ts`), which is handed the asker's tier and gives the turn
+  // the tier it is served on (`served`): the asker's, or `free` when the meter has no room.
+  const chat = read("../../../app/api/chat/route.ts");
+  assert.match(chat, /const holder = await callerPassHolder\(request\)[\s\S]*const tier = holder\?\.tier \?\? "free";/);
+  assert.match(chat, /const who: Who = \{ actorId: holder\?\.actorId, tier: tier === "max" \|\| tier === "plus" \? tier : "free", ownKey \};/);
+  assert.equal(chat.split(/metered\(who, "chat", \(served\) =>\s*respondInThread\(\{[\s\S]{0,40}?pass: served/).length, 3, "both chat replies (streamed and not) pass the served tier");
+  assert.match(
+    read("../../../app/api/conversations/[id]/messages/route.ts"),
+    /const tier = await tierOf\(who\.actorId\)[\s\S]*metered\(\{ actorId: who\.actorId, tier, ownKey: readByok\(byok\)\.ok \}, "chat", \(served\) => respondInThread\(\{[\s\S]*?\n\s+pass: served,\n/,
+  );
   assert.match(read("../chat/respond.ts"), /modelChain\(args\.byok, process\.env, args\.pass \?\? false[,)]/);
 });
 

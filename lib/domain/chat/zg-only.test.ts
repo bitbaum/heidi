@@ -1,4 +1,5 @@
 import { test, describe, mock, before } from "node:test";
+import { localInstruction } from "./local-line.ts";
 import assert from "node:assert/strict";
 import * as aiKit from "@bitbaum/ai-kit";
 import type { Link } from "@bitbaum/ai-kit";
@@ -63,8 +64,10 @@ describe("respondInThread: the reply language is the variety, whatever was typed
       const system = calls[0]!.system;
       assert.ok(system.includes("ALWAYS answer in Zurich German"));
       assert.ok(system.includes("in Zurich German (Züridütsch): the meaning or your answer"));
-      // The pack's own notes mention German as the bridge; the reader's language is never named.
-      if (language !== "German") assert.ok(!system.includes(`in ${language}`), `the prompt names ${language}`);
+      // The pack's own notes mention German as the bridge; the reader's language is named in ONE place,
+      // the short `local` line under the answer (DHE-31, `local-line.ts`), and for no other field.
+      assert.ok(system.includes(localInstruction(language)), `the one line in ${language} is asked for`);
+      if (language !== "German") assert.ok(!system.replace(localInstruction(language), "").includes(`in ${language}`), `the prompt names ${language} outside the local line`);
       assert.ok(!system.includes("Write every explanation"));
     });
   }

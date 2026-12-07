@@ -7,7 +7,7 @@ import { signInMethods } from "@bitbaum/accountkit/auth";
 import { auth, authEnabled, authStatus, mailConfigured } from "@/lib/auth";
 import { signInPath } from "@/lib/auth/paths";
 import { caps } from "@/lib/config/caps";
-import { isSubscriptionPlan, type SubscriptionPlanId, type SubscriptionTier } from "@/lib/config/payments";
+import { isSubscriptionPlan, PASS_LIST_PRICE, type SubscriptionPlanId, type SubscriptionTier } from "@/lib/config/payments";
 import { pageMetadata } from "@/lib/config/seo";
 import { maxModelConfigured, passModelConfigured } from "@/lib/domain/model/pass-model";
 import { getDictionary } from "@/lib/i18n";
@@ -34,7 +34,7 @@ import { CountView } from "../_components/shared/count-view";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { RedeemCode } from "../pass/redeem-code";
 import { BuyPass } from "../pass/buy-pass";
-import { PlansView, type CompareCell, type PlanId, type SubscriptionView, type TierWords } from "./plans-view";
+import { Notify, PlansView, type CompareCell, type PlanId, type SubscriptionView, type TierWords } from "./plans-view";
 import { PlusReview } from "./plus-review";
 
 // Prices, switches and the person's pass are read at request time.
@@ -42,7 +42,7 @@ export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ join?: string; buy?: string; code?: string; review?: string }>;
+  searchParams: Promise<{ join?: string; buy?: string; code?: string; review?: string; gift?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -373,6 +373,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
             reminders={reviewData.reminders}
             overlap={reviewData.overlap}
             backHref={planPath}
+            billing={t.billing}
           />
         </Section>
       ) : (
@@ -413,6 +414,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
             yourPlan={dict.auth.plan.caption}
             vibes={t.vibes}
             cancelAnytime={t.cancelAnytime}
+            alwaysFree={t.alwaysFree}
+            once={{ line: fill(t.passLine, { month: chf(PASS_LIST_PRICE.month), year: chf(PASS_LIST_PRICE.year) }), label: t.passLink, href: "#once" }}
             every={{ title: t.everyTitle, items: t.every }}
             compare={{ title: c.title, lead: c.lead, feature: c.feature, note: c.note, plans: [t.freeName, p.name, m.name], rows }}
             otherTitle={t.otherTitle}
@@ -441,22 +444,30 @@ export default async function PlansPage({ params, searchParams }: Props) {
                   label: t.orgCta,
                 },
               },
-              ...(offer.on
-                ? [
-                    {
-                      id: "pass" as const,
-                      tier: { name: t.passName, tagline: t.onceLead, price: t.onceTitle, benefits: [t.passFree], href: "#once", label: t.passBuy },
-                    },
-                  ]
-                : []),
             ]}
           >
-          {offer.on && (
+          {/* The one-time pass: always said, with its price; sold only while a checkout can be opened. */}
             <div id="once" className="mt-10 max-w-[34rem] scroll-mt-anchor border-t border-border-subtle pt-6" data-plans="once">
               <h2 className="m-0 font-heading text-lg font-semibold text-fg-primary">{t.onceTitle}</h2>
               <p className="mb-0 mt-2 leading-relaxed text-fg-secondary">{t.onceLead}</p>
+              {!offer.on && (
+                <div className="mt-4 flex flex-col gap-4" data-once="soon">
+                  <ul className="m-0 grid list-none grid-cols-safe gap-3 p-0 sm:grid-cols-2">
+                    {PERIODS.map((period) => (
+                      <li key={period} className="flex min-w-0 flex-col gap-1 rounded-control border border-border-subtle p-4">
+                        <p className="m-0 text-sm font-medium text-fg-secondary">{period === "year" ? t.year : t.month}</p>
+                        <p className="m-0 font-heading text-2xl font-semibold text-fg-primary">{chf(PASS_LIST_PRICE[period])}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <Notify
+                    locale={locale}
+                    words={{ soonButton: t.soonButton, soonLead: t.soonLead, emailLabel: t.emailLabel, notifyButton: t.notifyButton, notifyDone: t.notifyDone, notifyFailed: t.notifyFailed, soonFine: t.soonFine }}
+                  />
+                </div>
+              )}
               <ul className="m-0 mt-4 grid list-none grid-cols-safe gap-3 p-0 sm:grid-cols-2">
-                {offer.periods.map((o) => (
+                {(offer.on ? offer.periods : []).map((o) => (
                   <li key={o.id} className="flex min-w-0 flex-col gap-2 rounded-control border border-border-subtle p-4" data-once={o.id}>
                     <p className="m-0 text-sm font-medium text-fg-secondary">{o.id === "year" ? t.year : t.month}</p>
                     <p className="m-0 font-heading text-2xl font-semibold text-fg-primary">{money(o.price)}</p>
@@ -471,6 +482,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                         failed={t.passFailed}
                         primary={false}
                         autoStart={buying === o.id}
+                        billing={t.billing}
                       />
                     ) : (
                       <Link
@@ -484,8 +496,12 @@ export default async function PlansPage({ params, searchParams }: Props) {
                   </li>
                 ))}
               </ul>
+              <p className="mb-0 mt-5">
+                <Link href={href(locale, "gift")} prefetch={false} className="inline-flex min-h-11 items-center text-base font-medium text-link underline underline-offset-4 hover:text-accent" data-plans="gift-link">
+                  {t.giftLink} →
+                </Link>
+              </p>
             </div>
-          )}
 
           </PlansView>
 
@@ -499,6 +515,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                 {actorId ? (
                   <RedeemCode
                     locale={locale}
+                    initial={typeof query.gift === "string" ? query.gift.slice(0, 40) : ""}
                     words={{
                       label: a.codeLabel,
                       redeem: a.codeRedeem,
@@ -511,7 +528,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                   />
                 ) : (
                   <Link
-                    href={signInPath(`${planPath}?code=1`)}
+                    href={signInPath(typeof query.gift === "string" ? `${planPath}?code=1&gift=${encodeURIComponent(query.gift.slice(0, 40))}` : `${planPath}?code=1`)}
                     className="mt-4 inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong px-5 text-center font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page"
                   >
                     {a.codeSignIn}

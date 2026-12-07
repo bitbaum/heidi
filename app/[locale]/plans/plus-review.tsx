@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PlanReview, type ReviewNote, type ReviewOverlap } from "@bitbaum/paykit/react";
 import type { Locale } from "@/lib/i18n/locales";
+import { BillingCountrySelect, type BillingChoice, type BillingWords } from "../pass/billing-country";
 
 /**
  * The step between the plan (Plus or Max, monthly or yearly) and Stripe's page, drawn by paykit's
@@ -21,6 +22,7 @@ export function PlusReview({
   reminders,
   overlap,
   backHref,
+  billing,
 }: {
   locale: Locale;
   /** The plan being taken out: `plus-month`, `max-year`, … */
@@ -46,8 +48,11 @@ export function PlusReview({
   reminders: boolean;
   overlap: { title: string; body: string; manageable: boolean } | null;
   backHref: string;
+  /** The billing-country question (Switzerland and Liechtenstein only), asked above the review. */
+  billing: BillingWords;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [country, setCountry] = useState<BillingChoice>("CH");
 
   async function go(path: string, body: unknown, failed: string) {
     setError(null);
@@ -99,6 +104,10 @@ export function PlusReview({
     : null;
 
   return (
+    <div className="flex min-w-0 flex-col gap-6">
+    <div className="mx-auto w-full max-w-[34rem]">
+      <BillingCountrySelect value={country} onChange={setCountry} words={billing} />
+    </div>
     <PlanReview
       step={words.step}
       title={words.title}
@@ -113,22 +122,27 @@ export function PlusReview({
       confirm={{
         label: words.confirm,
         busyLabel: words.starting,
-        onConfirm: (accepted) =>
-          go(
+        onConfirm: async (accepted) => {
+          // Somebody billed elsewhere is told so, and no payment page is opened.
+          if (country === "other") return setError(billing.otherLine);
+          return go(
             "/api/pay/subscribe",
             {
               plan,
               locale,
+              billingCountry: country,
               accepted: { renew: accepted.renew === true },
               reminders: accepted.reminders === true,
               tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
             },
             words.failed,
-          ),
+          );
+        },
       }}
       back={{ label: words.back, href: backHref }}
       overlap={overlapView}
       error={error}
     />
+    </div>
   );
 }

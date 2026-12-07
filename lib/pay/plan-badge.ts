@@ -64,8 +64,13 @@ export type ResolvedPlan = {
   top: boolean;
 };
 
-/** The plan id an organisation's pass code writes (`CODE_PLAN` in `codes.ts`). */
-export const ORG_PLAN_ID = "code";
+/**
+ * The plan id an organisation's pass code writes (`GRANT_PLAN.code` in
+ * `grants.ts`), and `code`, which it wrote until 2026-12-07 and which rows
+ * from before still carry.
+ */
+export const ORG_PLAN_ID = "org-code";
+const isOrgPlan = (planId: string) => planId === ORG_PLAN_ID || planId === "code";
 
 const isSubscription = (planId: string) => /^(plus|max)-(month|year)$/.test(planId);
 
@@ -82,7 +87,7 @@ export function resolvePlan(facts: PlanFacts, now: Date = new Date()): ResolvedP
   // Max is the top of the range, whatever put it there. An organisation's
   // code gives what Plus gives (`tierOfPlan` in tier.ts), so an org seat is
   // not the top and keeps Upgrade.
-  const kind: PlanKind = planId.startsWith("max-") ? "max" : planId === ORG_PLAN_ID ? "org" : isSubscription(planId) ? "plus" : "pass";
+  const kind: PlanKind = planId.startsWith("max-") ? "max" : isOrgPlan(planId) ? "org" : isSubscription(planId) ? "plus" : "pass";
   const renewing = isSubscription(planId) && facts.renews;
   const until = renewing ? null : new Date(end).toISOString();
   const status: PlanBadgeStatus = !renewing && soon ? "expires-soon" : kind === "org" ? "org" : "active";

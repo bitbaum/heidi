@@ -51,7 +51,7 @@ test("buying a pass is the one filled action on the card; the code field is outl
 
 test("the pay button goes where the server says: Stripe's page for francs, the invoice page for Bitcoin", () => {
   const buy = read("../../app/[locale]/pass/buy-pass.tsx");
-  assert.match(buy, /JSON\.stringify\(\{ plan, rail, locale \}\)/);
+  assert.match(buy, /JSON\.stringify\(\{ plan, rail, locale, billingCountry: country \}\)/);
   assert.match(buy, /window\.location\.assign\(body\.redirect\)/);
   assert.ok(buy.indexOf("body?.redirect") < buy.indexOf("router.push"), "a hosted page is not preferred over the invoice page");
 });
@@ -69,8 +69,8 @@ test("three plans side by side, the other ways under them; the review step stays
   const review = read("../../app/[locale]/plans/plus-review.tsx");
   assert.match(review, /<PlanReview\b/);
   // Free | Plus | Max as columns, in that order, on a grid that is one column on a phone.
-  assert.match(view, /grid-cols-safe[^"]*lg:grid-cols-3" data-plans="columns"/);
-  assert.match(view, /<Column id="free"[\s\S]*\{paid\("plus", plus, plusWords, paths\.plus\)\}\s*\{paid\("max", max, maxWords, paths\.max\)\}/);
+  assert.match(view, /const COLUMNS = "grid grid-cols-safe[^"]*lg:grid-cols-3[^"]*";/);
+  assert.match(view, /<Column\s+id="free"[\s\S]*\{paid\("plus", plus, plusWords, paths\.plus\)\}\s*\{paid\("max", max, maxWords, paths\.max\)\}/);
   // Own key, organisations and the pass are NOT plans: they come after the comparison.
   const order = ['data-plans="columns"', 'data-plans="every"', 'data-plans="compare"', 'data-plans="other"'].map((mark) => view.indexOf(mark));
   assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]!)), "columns, what every plan has, the table, the other ways");

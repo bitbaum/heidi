@@ -198,6 +198,16 @@ export function AnswerView({
         </div>
       )}
 
+      {/* What the answer means, in the language the learner wrote in
+          (`local-line.ts`): one quiet line under the Züridütsch, never in its
+          place. Ordinary wrapping in the bubble's own width: it is a sentence
+          nobody here wrote, but it is prose, and prose breaks at its spaces. */}
+      {a.local && (
+        <p data-answer-local lang={a.localIn} className="mb-0 mt-2 min-w-0 text-sm leading-relaxed text-fg-secondary">
+          {a.local}
+        </p>
+      )}
+
       {a.toneNote && (
         <p className="mt-2 text-sm text-fg-secondary">
           {a.tone && <span className="font-medium text-fg-primary">{t.tones[a.tone]}</span>}
@@ -271,6 +281,24 @@ export function AnswerView({
       {a.fallback && (
         <p data-weak-fallback className="mt-3 rounded-control border border-border-strong px-3 py-2 text-sm text-fg-primary">
           {t.weakFallback}
+        </p>
+      )}
+      {/* The plan's franc allowance had no room for this turn (`spend/gate.ts`):
+          it was answered on the free route. Said under the answer it applies
+          to, with when there is room again and the two ways on. */}
+      {a.meter && (
+        <p data-meter={a.meter.state} className="mt-3 min-w-0 rounded-control border border-border-strong px-3 py-2 text-sm leading-relaxed text-fg-primary">
+          {a.meter.state === "spent" && a.meter.resetsAt
+            ? t.meterSpent.replace("{date}", new Date(a.meter.resetsAt).toLocaleDateString(readerLang, { day: "numeric", month: "long" }))
+            : t.meterUnavailable}
+          {locale && (
+            <>
+              {" "}
+              <Link href={href(locale, "plans")} className="font-medium text-link underline underline-offset-4 hover:text-accent">
+                {t.meterPlans}
+              </Link>
+            </>
+          )}
         </p>
       )}
       {/* Words the course could not vouch for, even after asking again

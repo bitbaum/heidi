@@ -389,15 +389,15 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
  * let staff "work with it for a week". Read together that suggests Heidi sits
  * next to the bed. It does not, and its data handling could not carry it
  * there: every chat message is answered by a company in the United States,
- * and no data-processing agreement has been concluded with any of them
+ * each under that company's own terms
  * (`privacy.ts`, the privacy page). So the page says where the line is, in
  * the same place it makes the offer.
  */
 export const DATA_BOUNDARY: { title: Copy; body: Copy; link: Copy } = {
   title: { de: "Wofür Heidi nicht da ist", en: "What Heidi is not for" },
   body: {
-    de: "Heidi ist zum Üben da und zum Verstehen von Mundart, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Geben Sie keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, mit denen wir keinen Vertrag über die Auftragsbearbeitung geschlossen haben.",
-    en: "Heidi is for practising and for understanding dialect, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States with which we have concluded no data-processing agreement.",
+    de: "Heidi ist zum Üben da und zum Verstehen von Mundart, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Geben Sie keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, die sie nach ihren eigenen Nutzungsbedingungen bearbeiten.",
+    en: "Heidi is for practising and for understanding dialect, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States, which process them under their own terms of service.",
   },
   link: { de: "Was mit Ihren Worten geschieht", en: "What happens to your words" },
 };
@@ -426,7 +426,7 @@ export const FORBIDDEN_CLAIMS: readonly string[] = [
  * page cannot promise more than the product does:
  *
  * - hosting: `HOSTING` in privacy.ts (read from the machine: Hetzner fsn1);
- * - the chat's vendors and the missing processing agreement: `VENDOR_PLACES`;
+ * - the chat's vendors and where they are: `VENDOR_PLACES`;
  * - what a manager sees: the team share (`groups.shareBody`): situations,
  *   never sentences or mistakes, and only after the person turns it on;
  * - time: «Etwa fünf Minuten» for a team's first situation (`groups.startLead`);
@@ -458,8 +458,8 @@ export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
   {
     q: { de: "Wo liegen die Daten?", en: "Where is the data?" },
     a: {
-      de: "Unser Server steht bei Hetzner in Falkenstein, in Deutschland — nicht in der Schweiz. Was jemand in den Chat schreibt, beantworten Anbieter in den USA, mit denen wir keinen Vertrag zur Auftragsbearbeitung haben. Deshalb gehören keine Namen und keine Gesundheitsangaben hinein; geübt wird mit unseren Sätzen, nicht mit Ihren Fällen.",
-      en: "Our server is at Hetzner in Falkenstein, Germany — not in Switzerland. What someone types into the chat is answered by vendors in the US with whom we have no data-processing agreement. So no names and no health details go in; practice uses our lines, not your cases.",
+      de: "Unser Server steht bei Hetzner in Falkenstein, in Deutschland — nicht in der Schweiz. Was jemand in den Chat schreibt, beantworten Anbieter in den USA nach ihren eigenen Nutzungsbedingungen. Deshalb gehören keine Namen und keine Gesundheitsangaben hinein; geübt wird mit unseren Sätzen, nicht mit Ihren Fällen.",
+      en: "Our server is at Hetzner in Falkenstein, Germany — not in Switzerland. What someone types into the chat is answered by vendors in the US under their own terms of service. So no names and no health details go in; practice uses our lines, not your cases.",
     },
   },
   {

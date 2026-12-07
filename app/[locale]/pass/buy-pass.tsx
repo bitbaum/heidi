@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n/locales";
+import { BillingCountrySelect, type BillingChoice, type BillingWords } from "./billing-country";
 
 /**
  * The pay button, one per rail.
@@ -25,6 +26,7 @@ export function BuyPass({
   primary = true,
   autoStart = false,
   busyLabel,
+  billing,
 }: {
   plan: string;
   rail: "bitcoin" | "card";
@@ -41,19 +43,23 @@ export function BuyPass({
   autoStart?: boolean;
   /** What the button says while the invoice is being made. */
   busyLabel?: string;
+  /** The billing-country question (Switzerland and Liechtenstein only), asked above the button. */
+  billing: BillingWords;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [country, setCountry] = useState<BillingChoice>("CH");
 
   async function buy() {
+    if (country === "other") return;
     setBusy(true);
     setError(null);
     try {
       const response = await fetch("/api/pay/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ plan, rail, locale }),
+        body: JSON.stringify({ plan, rail, locale, billingCountry: country }),
       });
       const body = (await response.json().catch(() => null)) as { id?: string; redirect?: string; message?: string } | null;
       if (response.ok && body?.redirect) {
@@ -81,12 +87,13 @@ export function BuyPass({
   }, [autoStart]);
 
   return (
-    <div>
+    <div className="flex min-w-0 flex-col gap-3">
+      <BillingCountrySelect value={country} onChange={setCountry} words={billing} />
       <button
         type="button"
         data-buy={rail}
         onClick={buy}
-        disabled={busy}
+        disabled={busy || country === "other"}
         aria-busy={busy}
         className={`inline-flex min-h-11 w-full items-center justify-center rounded-control px-5 font-medium disabled:opacity-60 ${
           primary

@@ -9,7 +9,8 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/loca
 import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
 import { readByok, redact } from "../../../../lib/domain/model/byok.ts";
 import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../../lib/domain/limits.ts";
-import { callerTier } from "../../../../lib/pay/service.ts";
+import { callerPassHolder } from "../../../../lib/pay/service.ts";
+import { metered } from "../../../../lib/domain/spend/gate.ts";
 import type { Tier } from "../../../../lib/pay/tier.ts";
 import { countUsage } from "../../../../lib/domain/usage/count.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
@@ -41,14 +42,22 @@ type Deps = {
   limits: (request: Request, byok: unknown) => Promise<{ refused: Response | null; pass: boolean | Tier }>;
 };
 
+/** Who a request was made by, kept from `limits` for `model`: the franc meter is per person (`spend/gate.ts`). */
+const callers = new WeakMap<Request, string>();
+
 const realDeps: Deps = {
   model: (request, byok, pass) => {
-    const { chain, env } = modelChain(byok, process.env, pass);
-    if (chain.length === 0) return null;
+    if (modelChain(byok, process.env, pass).chain.length === 0) return null;
+    const tier: Tier = pass === true ? "plus" : pass === false ? "free" : pass;
+    // A text on a plan's billed model is held against the plan's franc meter first; at a spent meter it is
+    // written on the free route.
     return async (messages) =>
       (
-        await complete({ chain, env, health: llmHealth, temperature: 0.6, maxTokens: 1200, timeoutMs: TIMEOUT_MS, signal: request.signal, messages })
-      ).text;
+        await metered({ actorId: callers.get(request), tier, ownKey: readByok(byok).ok }, "reading", (served) => {
+          const { chain, env } = modelChain(byok, process.env, served);
+          return complete({ chain, env, health: llmHealth, temperature: 0.6, maxTokens: 1200, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
+        })
+      ).result.text;
   },
   news: async (signal) => {
     const response = await fetch(NEWS_FEED, { signal, cache: "no-store", headers: { accept: "application/rss+xml, text/xml" } });
@@ -67,7 +76,9 @@ const realDeps: Deps = {
   limits: async (request, byok) => {
     // The same ceilings as the chat, and the same daily allowance: a text
     // costs what a turn costs.
-    const tier = await callerTier(request);
+    const holder = await callerPassHolder(request).catch(() => null);
+    if (holder) callers.set(request, holder.actorId);
+    const tier = holder?.tier ?? "free";
     const pass = tier !== "free";
     const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
     if (!allowed.allowed) return { refused: tooMany(allowed), pass: tier };

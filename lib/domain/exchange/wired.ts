@@ -3,6 +3,7 @@ import { run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { reportServerError } from "../errors/report.ts";
 import { NEVER_MODEL, bannedLink, llmHealth, type ModelChain } from "../model/chain.ts";
+import { meteredOn } from "../spend/gate.ts";
 import { tableChain } from "../stammtisch/wired.ts";
 import { writingCap, type AssistDeps, type WritingTier } from "./assist.ts";
 import { logCode, logFailure, nameOnly } from "./error-name.ts";
@@ -116,7 +117,7 @@ const ticketSecret = () => {
  * (`assistDeps`): what Heidi writes on a tap is read by the same gate.
  */
 function toneGate(signal: AbortSignal | undefined, env: Record<string, string | undefined>): Rewriter {
-  return rewriter({
+  const deps = {
     pack: VARIETY,
     chain: smallestFirst(groqOnlyChain(env)),
     cap: toneCap(env),
@@ -127,7 +128,11 @@ function toneGate(signal: AbortSignal | undefined, env: Record<string, string | 
     signal,
     onError: exchangeOnError("tone"),
     onCode: toneCode,
-  });
+  };
+  const gate = rewriter(deps);
+  // The franc meter's kind `tone` (`spend/gate.ts`, `meteredOn`): counted in the one ledger, and never refused by
+  // it. Reading a line and making a rude one kind stays free at a spent meter and at no writing taps left.
+  return (run, actorId, text, now, context) => meteredOn(actorId, "tone", deps.chain.chain, () => gate(run, actorId, text, now, context), { env });
 }
 
 /**

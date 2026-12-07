@@ -10,6 +10,8 @@ import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { formatDate } from "@/lib/i18n/dates";
+import { deliverGift, giftRedeemUrl } from "@/lib/mail/gift-mail";
 import { checkoutView } from "@/lib/pay/service";
 import { Shell } from "../../../_components/shell/page-shell";
 import { CheckoutStatus } from "./checkout-status";
@@ -45,6 +47,14 @@ export default async function CheckoutPage({ params }: { params: Params }) {
   const view = await checkoutView(id, session.actorId).catch(() => null);
   if (!view) notFound();
 
+  // A paid gift: the mail to the recipient goes out now, once, if the buyer asked for one.
+  const g = getDictionary(locale).gift;
+  let gift = view.kind === "gift" && view.state === "paid" ? (view.gift ?? null) : null;
+  if (gift?.status === "waiting" && gift.sentTo && !gift.delivered) {
+    await deliverGift(view.id, locale);
+    gift = (await checkoutView(id, session.actorId).catch(() => null))?.gift ?? gift;
+  }
+
   // Heidi Plus and Max come back here from Stripe too: the same page, the plan's own words.
   const plans = getDictionary(locale).plans;
   const plus = isSubscriptionPlan(view.planId) ? (view.planId.startsWith("max-") ? { ...plans.plus, ...plans.max, review: { ...plans.plus.review, ...plans.max.review } } : plans.plus) : null;
@@ -67,7 +77,7 @@ export default async function CheckoutPage({ params }: { params: Params }) {
     <Shell>
       <div className="mx-auto max-w-md py-10 sm:py-14">
         <h1 className="font-heading text-3xl font-semibold tracking-display text-fg-primary">
-          {title}
+          {gift ? g.paidTitle : title}
         </h1>
         {days !== null && <p className="mt-2 text-fg-secondary">{fill(t.days, { days: String(days) })}</p>}
         {/* The price in francs, beside the invoice in sats, where the owner set one. */}
@@ -77,7 +87,28 @@ export default async function CheckoutPage({ params }: { params: Params }) {
           </p>
         )}
 
+        {gift && (
+          <div className="mt-6 flex min-w-0 flex-col gap-4" data-gift="paid" data-gift-status={gift.status}>
+            <p className="m-0 leading-relaxed text-fg-secondary">{g.paidLead}</p>
+            <div className="rounded-control border border-border-strong p-4">
+              <p className="m-0 text-sm font-medium text-fg-secondary">{g.codeLabel}</p>
+              <p className="m-0 mt-1 select-all font-mono text-xl font-semibold text-fg-primary wrap-anywhere" data-gift="code">
+                {gift.code}
+              </p>
+              <p className="mb-0 mt-4 text-sm font-medium text-fg-secondary">{g.linkLabel}</p>
+              <p className="m-0 mt-1 select-all text-sm text-fg-primary wrap-anywhere" data-gift="link">
+                {giftRedeemUrl(locale, gift.code)}
+              </p>
+            </div>
+            <p role="status" className="m-0 text-sm leading-relaxed text-fg-secondary">
+              {gift.status === "waiting" ? fill(g.status.waiting, { date: gift.redeemBy ? formatDate(gift.redeemBy, locale) : "" }) : g.status[gift.status]}
+              {gift.status === "waiting" && gift.sentTo && gift.delivered ? ` ${fill(g.sent, { email: gift.sentTo })}` : ""}
+            </p>
+            <p className="m-0 text-sm leading-relaxed text-fg-muted">{g.noCash}</p>
+          </div>
+        )}
         <CheckoutStatus
+          gift={view.kind === "gift"}
           id={view.id}
           locale={locale}
           initial={{ state: view.state, expiresAt: view.entitlement?.expiresAt ?? null }}
@@ -95,7 +126,7 @@ export default async function CheckoutPage({ params }: { params: Params }) {
             again: card ? t.cardAgain : t.again,
             qrLabel: t.qrLabel,
           }}
-          backHref={href(locale, "plans")}
+          backHref={href(locale, view.kind === "gift" ? "gift" : "plans")}
           chatHref={`${href(locale, "chat")}?pass=active`}
           toChat={getDictionary(locale).plans.toChat}
         >

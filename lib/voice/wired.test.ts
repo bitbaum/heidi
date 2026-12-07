@@ -31,7 +31,8 @@ const TAKE_ROUTE = "../../app/api/speaking/take/route.ts";
 test("the route judges through judgeTake, with the request it was sent", () => {
   const route = read(TAKE_ROUTE);
   assert.match(route, /readTakeRequest\(body, SCENES\)/, "the take route does not read the request");
-  assert.match(route, /await judgeTake\(take, /, "the take route does not judge the take");
+  // Through the franc meter (`spend/gate.ts`), which hands the judgement the tier it is served on.
+  assert.match(route, /await metered\([^\n]*"speaking", \(served\) =>\s*judgeTake\(take, \{\s*pass: served,/, "the take route does not judge the take");
 });
 
 test("something actually reads the correction level", () => {
