@@ -3,6 +3,7 @@ import type { Treatment } from "./decide.ts";
 import type { Flag } from "./mediate.ts";
 import type { Kind } from "./table.ts";
 import { NOT_SHARED, shareOf, type Candidate, type Share } from "./match.ts";
+import { MODERATION_RETENTION_MS } from "../exchange/moderation.ts";
 
 /**
  * Where the Stammtisch is kept: every statement, and nothing that decides.
@@ -583,6 +584,30 @@ const reportOf = (row: Record<string, unknown>): Report => ({
   resolvedAt: msOrNull(row.resolved_at),
   resolution: row.resolution === null || row.resolution === undefined ? null : String(row.resolution),
 });
+
+/**
+ * RETENTION: a table's reports are kept as long as the exchange's
+ * (`MODERATION_RETENTION_MS` in `exchange/moderation.ts`, two years: one
+ * period for every report), and a decided one older than that is deleted,
+ * excerpt and all. Run when somebody asks for a table (`enter`), as `sweep`
+ * is: no timer, no job.
+ *
+ * Kept past the period: a report nobody has decided yet (an open case), one
+ * about somebody kept out at the moment (`suspended_until` still ahead), and
+ * every one about somebody removed for good (`exchange_bans`), which is the
+ * record of why. The exchange's own reports (`table_id` `exchange…`) are left
+ * to `exchange/moderation.ts`'s `purgeReports`.
+ */
+export async function purgeTableReports(run: Run, now: number): Promise<void> {
+  await run(
+    `DELETE FROM stammtisch_reports r
+      WHERE r.created_at < $1 AND r.resolved_at IS NOT NULL
+        AND r.table_id <> 'exchange' AND r.table_id NOT LIKE 'exchange:%'
+        AND NOT EXISTS (SELECT 1 FROM exchange_bans x WHERE x.actor_id = r.reported_id)
+        AND NOT EXISTS (SELECT 1 FROM stammtisch_people p WHERE p.actor_id = r.reported_id AND p.suspended_until > $2)`,
+    [iso(now - MODERATION_RETENTION_MS), iso(now)],
+  );
+}
 
 /** Reports nobody has decided yet, oldest first. */
 export async function openReports(run: Run, limit = 50): Promise<Report[]> {

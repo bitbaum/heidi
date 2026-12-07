@@ -148,6 +148,7 @@ export async function enter(deps: Deps, rules: Rulebook, who: Who, ask: EnterAsk
 
   await store.sweep(run, now, idleMs(rules));
   await sweepEvents(run, now).catch(() => undefined);
+  await store.purgeTableReports(run, now).catch(() => undefined);
   const before = await store.setLearned(run, who.actorId, u.learned, now);
   if (u.learned > before) await note(run, { name: "learned_more", actorId: who.actorId, n: u.learned - before }, now);
   const sitting = await store.currentTable(run, who.actorId, now, idleMs(rules));
