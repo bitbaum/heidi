@@ -1500,7 +1500,7 @@ export const gsw: Dictionary = {
     everyTitle: "I jedem Plan debii",
     every: [
       "De ganz Kurs, jedi Stufe",
-      "Läse, dezue d Nachrichte nacherzellt",
+      "Läse, dezue d Nachricht vom Tag nacherzellt, wänn du si verlangsch",
       "De Stammtisch",
       "Rede üebe",
       "Vorläse mit de Stimm vo dim Browser",
@@ -1537,7 +1537,7 @@ export const gsw: Dictionary = {
       uncounted: "Wird nöd zellt",
       rows: {
         course: "De ganz Kurs, jedi Stufe",
-        reading: "Läse, dezue d Nachrichte nacherzellt",
+        reading: "Läse, dezue d Nachricht vom Tag nacherzellt, wänn du si verlangsch",
         speaking: "Rede üebe",
         stammtisch: "Nachrichte am Stammtisch",
         questions: "Frage a d Heidi im Chat",

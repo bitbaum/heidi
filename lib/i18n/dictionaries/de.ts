@@ -1572,7 +1572,7 @@ export const de = {
     everyTitle: "In jedem Plan dabei",
     every: [
       "Der ganze Kurs, jede Stufe",
-      "Lesen, dazu die Nachrichten nacherzählt",
+      "Lesen, dazu die Nachricht des Tages nacherzählt, wenn du sie verlangst",
       "Der Stammtisch",
       "Sprechen üben",
       "Vorlesen mit der Stimme deines Browsers",
@@ -1609,7 +1609,7 @@ export const de = {
       uncounted: "Wird nicht gezählt",
       rows: {
         course: "Der ganze Kurs, jede Stufe",
-        reading: "Lesen, dazu die Nachrichten nacherzählt",
+        reading: "Lesen, dazu die Nachricht des Tages nacherzählt, wenn du sie verlangst",
         speaking: "Sprechen üben",
         stammtisch: "Nachrichten am Stammtisch",
         questions: "Fragen an Heidi im Chat",

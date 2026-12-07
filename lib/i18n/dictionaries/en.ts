@@ -1480,7 +1480,7 @@ export const en: Dictionary = {
     everyTitle: "Every plan includes",
     every: [
       "The whole course, every level",
-      "Reading, plus the news retold",
+      "Reading, plus the day’s news retold when you ask for it",
       "The Stammtisch",
       "Speaking practice",
       "Read-aloud in your browser’s voice",
@@ -1517,7 +1517,7 @@ export const en: Dictionary = {
       uncounted: "Not counted",
       rows: {
         course: "The whole course, every level",
-        reading: "Reading, plus the news retold",
+        reading: "Reading, plus the day’s news retold when you ask for it",
         speaking: "Speaking practice",
         stammtisch: "Stammtisch messages",
         questions: "Questions to Heidi in the chat",

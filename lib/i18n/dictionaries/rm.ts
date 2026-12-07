@@ -1496,7 +1496,7 @@ export const rm: Dictionary = {
     everyTitle: "En mintga plan",
     every: [
       "L’entir curs, mintga nivel",
-      "Leger, cun las novitads raquintadas",
+      "Leger, cun la novitad dal di raquintada sin tia dumonda",
       "Il Stammtisch",
       "Exercitar da discurrer",
       "Preleger cun la vusch da tes navigatur",
@@ -1533,7 +1533,7 @@ export const rm: Dictionary = {
       uncounted: "Na vegn betg dumbrà",
       rows: {
         course: "L’entir curs, mintga nivel",
-        reading: "Leger, cun las novitads raquintadas",
+        reading: "Leger, cun la novitad dal di raquintada sin tia dumonda",
         speaking: "Exercitar da discurrer",
         stammtisch: "Messadis al Stammtisch",
         questions: "Dumondas a Heidi en il chat",
