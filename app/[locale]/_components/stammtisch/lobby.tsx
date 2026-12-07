@@ -200,7 +200,8 @@ export function Lobby({
         <div className="flex flex-col gap-3">
           <p className="mb-0 text-base text-fg-secondary" data-stammtisch-waiting>{lobby.waiting > 0 ? fill(t.waiting, { n: String(lobby.waiting) }) : t.waitingNone}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" className={PRIMARY} disabled={busy || (topic === "own" && !own.trim())}>{busy ? t.finding : t.find}</button>
+            {/* Empty queue: "Open a table" matches waitingNone. "Find me a table" is for when somebody is already waiting. The lobby does not list public tables; a waiting table is the queue (service.ts). */}
+            <button type="submit" className={PRIMARY} disabled={busy || (topic === "own" && !own.trim())} data-stammtisch-enter={lobby.waiting === 0 ? "open" : "find"}>{busy ? t.finding : lobby.waiting === 0 ? t.open : t.find}</button>
             <button type="button" className={QUIET} disabled={busy || (topic === "own" && !own.trim())} onClick={() => enter(true)}>{t.friends}</button>
           </div>
           <p className="mb-0 text-sm text-fg-muted">{t.friendsHint}</p>
