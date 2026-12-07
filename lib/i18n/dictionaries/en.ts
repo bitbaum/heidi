@@ -317,6 +317,9 @@ export const en: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» rather means “{means}”; the text says “{meant}”.",
     weakFallback: "Every stronger model was busy, so a weaker fallback model answered. Check it before you send it, or ask again in a moment.",
+    meterSpent: "Your plan’s allowance for the stronger model is used up until {date}. Until then Heidi answers with the free models. Heidi Max has a larger allowance, and with your own AI key nothing is counted.",
+    meterUnavailable: "Heidi could not check your plan’s allowance just now, so this answer came from the free models.",
+    meterPlans: "See the plans",
     checkedFlagged: "Not everything is Zurich German — marked",
     notSendable: "Not safely Zurich German — don't send as is",
     mic: "Dictate",

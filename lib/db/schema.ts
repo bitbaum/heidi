@@ -1628,3 +1628,36 @@ export const readingRetellings = pgTable(
   },
   (t) => [primaryKey({ columns: [t.articleId, t.level] })],
 );
+
+/**
+ * THE FRANC METER'S LEDGER (`lib/domain/spend/meter.ts`): what one paying
+ * person's model calls have cost Heidi, in millionths of a franc.
+ *
+ * One row per piece of work that could bill (a chat turn, a writing-help
+ * tap, a tone check). It is written BEFORE the work, as a hold of the most
+ * the work can cost (`state` `held`), and settled after to what it did cost
+ * (`committed`), or to nothing when no billed model answered (`released`).
+ * The cap is the sum of a person's rows of the last thirty days, holds
+ * included, so two requests at once cannot both pass it.
+ *
+ * NOT `usage_meter`: that table counts units (clips, seconds, taps) per
+ * period; this one counts money over a sliding window, and a unit there is
+ * never a franc here.
+ *
+ * No prompt, no answer, no model name: an amount, a kind and a time.
+ * Deleted with the account (`eraseActorData`).
+ */
+export const spendLedger = pgTable(
+  "spend_ledger",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: text("actor_id").notNull(),
+    kind: text("kind").notNull(),
+    /** Millionths of a franc: the hold while `held`, the cost once `committed`, 0 once `released`. */
+    micro: bigint("micro", { mode: "number" }).notNull(),
+    state: text("state").notNull().default("held"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    settledAt: timestamp("settled_at", { withTimezone: true }),
+  },
+  (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt)],
+);

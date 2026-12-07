@@ -139,6 +139,12 @@ export type Answer = {
   /** Which model answered. An answer with no provenance is a rumour. */
   model: string;
   /**
+   * The franc meter kept this turn off the plan's billed model
+   * (`lib/domain/spend/gate.ts`): it was answered on the free route, and the
+   * screen says so and from when there is room again. Absent otherwise.
+   */
+  meter?: import("../spend/note.ts").MeterNote;
+  /**
    * Answered by the last-resort fallback (`WEAK_FALLBACKS`), because every
    * stronger model was busy. The reader is told to check it before sending.
    * Absent on every other answer and on old rows.

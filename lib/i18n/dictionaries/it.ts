@@ -317,6 +317,9 @@ export const it: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» significa piuttosto «{means}»; il testo dice «{meant}».",
     weakFallback: "Tutti i modelli migliori erano occupati: ha risposto un modello di riserva più debole. Controlla prima di inviare, o richiedi tra poco.",
+    meterSpent: "La quota del tuo piano per il modello più forte è esaurita fino al {date}. Fino ad allora Heidi risponde con i modelli gratuiti. Heidi Max ha una quota più ampia, e con la tua chiave IA non viene contato nulla.",
+    meterUnavailable: "Heidi non ha potuto verificare la quota del tuo piano in questo momento; questa risposta viene quindi dai modelli gratuiti.",
+    meterPlans: "Vedi i piani",
     checkedFlagged: "Non tutto è zurighese — segnalato",
     notSendable: "Non sicuramente zurighese — non inviare così",
     mic: "Dettare",

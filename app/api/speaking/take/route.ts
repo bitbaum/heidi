@@ -1,6 +1,7 @@
 import { readByok, redact } from "@/lib/domain/model/byok";
 import { allow, allowToday, dailyLimitReached, speakingTake, tooMany } from "@/lib/domain/limits";
-import { callerTier } from "../../../../lib/pay/service.ts";
+import { callerPassHolder } from "../../../../lib/pay/service.ts";
+import { metered } from "../../../../lib/domain/spend/gate.ts";
 import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/judge";
 import { SCENES } from "@/lib/situations/display";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
@@ -36,21 +37,27 @@ export async function POST(request: Request) {
   // The day's allowance, shared with the chat (`allowToday`): a judgement is
   // a model call from the same pool. A learner on their own key spends none
   // of ours and is not counted.
-  const tier = await callerTier(request);
+  const holder = await callerPassHolder(request).catch(() => null);
+  const tier = holder?.tier ?? "free";
   // A bridge take with no task asks no model anything (`judgeTake`), so it costs no place.
   const asksModel = take.variety === "target" || take.task !== null;
-  const spent = asksModel ? await allowToday(request, { tier, ownKey: readByok(take.byok).ok }) : null;
+  const ownKey = readByok(take.byok).ok;
+  const spent = asksModel ? await allowToday(request, { tier, ownKey }) : null;
   if (spent) return dailyLimitReached(spent);
 
-  const judgement = await judgeTake(take, {
-    pass: tier,
-    signal: request.signal,
-    onError(error) {
-      // redact(): a vendor error can echo the request, and the request may
-      // have carried somebody's own key.
-      console.error("[heidi/speaking-take]", redact(error instanceof Error ? error.message : String(error)));
-      void reportServerError("/api/speaking/take", error);
-    },
-  });
+  // The plan's franc meter (`spend/gate.ts`): a judgement on a billed model is held first, and at a spent meter the
+  // take is judged on the free route, which every free learner's take is.
+  const { result: judgement } = await metered({ actorId: holder?.actorId, tier, ownKey }, "speaking", (served) =>
+    judgeTake(take, {
+      pass: served,
+      signal: request.signal,
+      onError(error) {
+        // redact(): a vendor error can echo the request, and the request may
+        // have carried somebody's own key.
+        console.error("[heidi/speaking-take]", redact(error instanceof Error ? error.message : String(error)));
+        void reportServerError("/api/speaking/take", error);
+      },
+    }),
+  );
   return Response.json(judgement);
 }

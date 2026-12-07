@@ -9,7 +9,8 @@ import { readByok, redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
 import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../lib/domain/limits.ts";
-import { callerTier } from "../../../lib/pay/service.ts";
+import { callerPassHolder } from "../../../lib/pay/service.ts";
+import { metered } from "../../../lib/domain/spend/gate.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -60,7 +61,8 @@ export async function POST(request: Request) {
   // A pass triples the allowance, and its holder's turn tries the pass model
   // first (`lib/domain/model/pass-model.ts`). Looked up only for a request
   // that carries a session, so nothing is added to an anonymous one.
-  const tier = await callerTier(request);
+  const holder = await callerPassHolder(request).catch(() => null);
+  const tier = holder?.tier ?? "free";
   const pass = tier !== "free";
   const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
   if (!allowed.allowed) return tooMany(allowed);
@@ -94,7 +96,8 @@ export async function POST(request: Request) {
 
   // The day's allowance of free turns (`allowToday`). Here, after the body,
   // because whether a turn draws on it depends on the key it brings.
-  const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok });
+  const ownKey = readByok(byok).ok;
+  const spent = await allowToday(request, { tier, ownKey });
   if (spent) return dailyLimitReached(spent);
 
   /**
@@ -133,7 +136,6 @@ export async function POST(request: Request) {
     messages,
     locale: reader,
     byok,
-    pass: tier,
     pictures,
     // Translate or talk, and the free model the reader picked: both checked
     // downstream (`intent.ts`, `preferred`), so nothing here trusts them.
@@ -148,6 +150,17 @@ export async function POST(request: Request) {
     health: llmHealth,
     signal: request.signal,
   };
+
+  /**
+   * THE FRANC METER (`lib/domain/spend/gate.ts`). A paying person's turn may
+   * walk a billed link (the pass or Max model). The most the turn can cost is
+   * held first; when the last thirty days have no room for it, the turn runs
+   * on the free route instead (`served` is then `free`) and the answer carries
+   * `meter`, which the screen turns into a sentence: used up, from when there
+   * is room again, and the two ways on (Max, a key of one's own). A turn that
+   * bills nothing (free, a brought key, no billed link) is not counted.
+   */
+  const who = { actorId: holder?.actorId, tier, ownKey };
 
   /**
    * The same turn, reported as it happens.
@@ -165,22 +178,25 @@ export async function POST(request: Request) {
   if (stream === true) {
     return sseResponse<StreamEvent>(
       async (emit) => {
-        const result = await respondInThread({
-          ...turn,
-          // Deltas are dropped once empty: the model writes `mode` before
-          // `text`, so the first few events would otherwise be "" and the
-          // reader would see the thinking dots replaced by nothing.
-          onText: (soFar) => {
-            if (soFar) emit({ type: "text", text: soFar });
-          },
-        });
+        const { result, meter } = await metered(who, "chat", (served) =>
+          respondInThread({
+            ...turn,
+            pass: served,
+            // Deltas are dropped once empty: the model writes `mode` before
+            // `text`, so the first few events would otherwise be "" and the
+            // reader would see the thinking dots replaced by nothing.
+            onText: (soFar) => {
+              if (soFar) emit({ type: "text", text: soFar });
+            },
+          }),
+        );
 
         if (result.status === "unconfigured") emit({ type: "error", kind: "unconfigured" });
         else if (result.status === "blind") emit({ type: "error", kind: "blind" });
         // A translation in the wrong language twice (`translate-guard.ts`): nothing was streamed, nothing is shown.
         else if (result.status === "untranslated") emit({ type: "error", kind: "untranslated" });
         else if (result.status === "silent") emit({ type: "silent" });
-        else emit({ type: "answer", answer: result.answer });
+        else emit({ type: "answer", answer: meter ? { ...result.answer, meter } : result.answer });
       },
       {
         signal: request.signal,
@@ -198,7 +214,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await respondInThread(turn);
+    const { result, meter } = await metered(who, "chat", (served) => respondInThread({ ...turn, pass: served }));
 
     if (result.status === "unconfigured") {
       // The honest answer, not a crash and not a fake one. The deterministic
@@ -229,7 +245,7 @@ export async function POST(request: Request) {
       return Response.json({ skipped: true, reason: result.reason });
     }
 
-    return Response.json(result.answer);
+    return Response.json(meter ? { ...result.answer, meter } : result.answer);
   } catch (error) {
     if (request.signal.aborted) return bad("Cancelled.", 499);
     // redact(): a vendor error can echo the request, and the request carried

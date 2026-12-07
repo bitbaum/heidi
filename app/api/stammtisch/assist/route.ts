@@ -22,8 +22,14 @@ export async function GET(request: Request) {
   const me = await who(request, exchangeRead, "exchange-read");
   if (me instanceof Response) return me;
   try {
-    const [{ writingCap, writingMeter }, { run }, { tierOf }] = await Promise.all([import("../../../../lib/domain/exchange/assist.ts"), import("../../../../lib/db/run.ts"), import("../../../../lib/pay/tier.ts")]);
-    const tier = await tierOf(me.actorId);
+    const [{ writingCap, writingMeter }, { run }, { tierOf }, { servedTier }] = await Promise.all([
+      import("../../../../lib/domain/exchange/assist.ts"),
+      import("../../../../lib/db/run.ts"),
+      import("../../../../lib/pay/tier.ts"),
+      import("../../../../lib/domain/spend/gate.ts"),
+    ]);
+    // A plan's extra taps count against its franc meter, not on top of it: once that is spent, the count is Free's.
+    const tier = await servedTier({ actorId: me.actorId, tier: await tierOf(me.actorId) });
     return Response.json(await writingMeter(run, me.actorId, writingCap(process.env, tier), tier, Date.now()), { headers: PRIVATE });
   } catch (error) {
     return failed("assist-meter", error);
@@ -39,9 +45,13 @@ export async function POST(request: Request) {
   try {
     const { assist, isAssistMode, tableContext } = await import("../../../../lib/domain/exchange/assist.ts");
     if (!isAssistMode(given.mode)) return refuse("bad", 400);
-    const [{ assistDeps }, { tierOf }] = await Promise.all([import("../../../../lib/domain/exchange/wired.ts"), import("../../../../lib/pay/tier.ts")]);
-    // More taps a day with a plan (`writingCap`); the models are the same free ones.
-    const deps = assistDeps(request.signal, process.env, await tierOf(me.actorId));
+    const [{ assistDeps }, { tierOf }, { meteredOn, servedTier }] = await Promise.all([
+      import("../../../../lib/domain/exchange/wired.ts"),
+      import("../../../../lib/pay/tier.ts"),
+      import("../../../../lib/domain/spend/gate.ts"),
+    ]);
+    // More taps a day with a plan (`writingCap`), while its franc meter has room (`servedTier`); the models are the same free ones.
+    const deps = assistDeps(request.signal, process.env, await servedTier({ actorId: me.actorId, tier: await tierOf(me.actorId) }));
     const now = Date.now();
     let context: { mine: boolean; text: string }[] | undefined;
     if (given.mode === "reply") {
@@ -54,7 +64,8 @@ export async function POST(request: Request) {
       }
       if (!context) return refuse("context", 404);
     }
-    const result = await assist(deps, me.actorId, { mode: given.mode, draft: given.draft, context }, now);
+    // The franc meter's kind `writing`: one ledger with the chat and the tone gate (`spend/gate.ts`).
+    const result = await meteredOn(me.actorId, "writing", deps.chain.chain, () => assist(deps, me.actorId, { mode: given.mode, draft: given.draft, context }, now));
     if (result.ok) return Response.json({ text: result.text, left: result.left, cap: deps.cap }, { headers: PRIVATE });
     return refuse(result.error, result.error === "spent" || result.error === "own-last" ? 409 : result.error === "unchecked" ? 503 : result.error === "context" ? 404 : 400);
   } catch (error) {

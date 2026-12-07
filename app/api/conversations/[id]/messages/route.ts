@@ -19,6 +19,7 @@ import { allow, allowToday, conversationMessage, conversationMessageWithPass, da
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
 import { tierOf } from "../../../../../lib/pay/tier.ts";
+import { metered } from "../../../../../lib/domain/spend/gate.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -147,13 +148,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   /** A translation in the wrong language twice (`translate-guard.ts`): not stored, and the reader is told. */
   let untranslated = false;
   try {
-    const turn = await respondInThread({
+    // The plan's franc meter, as in `/api/chat`: held first, and on the free route with a note when there is no room.
+    const { result: turn, meter } = await metered({ actorId: who.actorId, tier, ownKey: readByok(byok).ok }, "chat", (served) => respondInThread({
       thread: soloThread(new Date(conversation.createdAt)),
       messages: asSoloMessages(stored, who.actorId),
       locale,
       byok,
       // A pass holder's turn tries the pass model first; see `/api/chat`.
-      pass: tier,
+      pass: served,
       pictures,
       // Translate or talk, and the reader's model pick; checked in respond.
       intent,
@@ -164,7 +166,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       // «Talk with Heidi»: only `true` counts, and only on a talk turn (`respond.ts`).
       converse,
       signal: request.signal,
-    });
+    }));
 
     if (turn.status === "blind") blind = true;
     if (turn.status === "untranslated") untranslated = true;
@@ -174,7 +176,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         conversationId: conversation.id,
         authorId: HEIDI_ID,
         body: turn.answer.text,
-        answer: turn.answer,
+        answer: meter ? { ...turn.answer, meter } : turn.answer,
       });
     }
   } catch (error) {

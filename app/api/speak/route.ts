@@ -1,6 +1,6 @@
 import { serverVoiceConfigured, synthesize } from "../../../lib/voice/server-tts.ts";
 import { allow, speak as speakLimit, tooMany } from "../../../lib/domain/limits.ts";
-import { chargeVoice, voiceAccess } from "../../../lib/voice/voice-cap.ts";
+import { chargeVoice, releaseVoice, voiceAccess } from "../../../lib/voice/voice-cap.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: the node test runner resolves
 // neither, the same reason as `app/api/check/route.ts`.
@@ -37,8 +37,9 @@ export async function POST(request: Request) {
   // Only a pass holder is read to by the server. A line already in the cache
   // costs nothing, so it is served even when the allowance is spent; new
   // audio is made only inside it, and charged by its length.
-  const access = await voiceAccess(request);
   const cached = cache.get(text);
+  // New audio is also held on the plan's franc meter before the voice is asked (`voice-cap.ts`, `reserve`).
+  const access = await voiceAccess(request, { reserve: !cached });
   if (!access.ok && !(cached && access.reason === "spent")) {
     return access.reason === "spent"
       ? Response.json({ error: "this period's server voice is used up", limit: "voice", fallback: "browser" }, { status: 429 })
@@ -48,7 +49,10 @@ export async function POST(request: Request) {
   let wav = cached;
   if (!wav) {
     wav = (await synthesize(text)) ?? undefined;
-    if (!wav) return Response.json({ error: "no voice answered", fallback: "browser" }, { status: 503 });
+    if (!wav) {
+      await releaseVoice(access);
+      return Response.json({ error: "no voice answered", fallback: "browser" }, { status: 503 });
+    }
     if (access.ok) await chargeVoice(access, wav);
     if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
     cache.set(text, wav);

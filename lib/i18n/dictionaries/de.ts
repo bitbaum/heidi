@@ -357,6 +357,9 @@ export const de = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» heisst eher «{means}», gemeint ist «{meant}».",
     weakFallback: "Alle besseren Modelle waren gerade ausgelastet; diese Antwort kommt von einem schwächeren Ersatzmodell. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
+    meterSpent: "Das Kontingent deines Plans für das stärkere Modell ist bis {date} aufgebraucht. Bis dahin antwortet Heidi mit den kostenlosen Modellen. Heidi Max hat ein grösseres Kontingent, und mit deinem eigenen KI-Schlüssel wird nichts gezählt.",
+    meterUnavailable: "Heidi konnte das Kontingent deines Plans gerade nicht prüfen; diese Antwort kommt deshalb von den kostenlosen Modellen.",
+    meterPlans: "Zu den Plänen",
     checkedFlagged: "Nicht alles ist Zürichdeutsch — markiert",
     notSendable: "Nicht sicher Zürichdeutsch — so nicht schicken",
     mic: "Diktieren",

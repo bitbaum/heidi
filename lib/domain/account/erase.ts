@@ -22,6 +22,7 @@ import {
   progressDevices,
   pushSubscriptions,
   rateLimits,
+  spendLedger,
   usageMeter,
   roundAttendance,
   speakingTopics,
@@ -51,6 +52,7 @@ export const ERASED = {
   preferences: "deleted",
   entitlements: "deleted: a pass ends with the account",
   usage_meter: "deleted: what they had used of a pass period goes with the pass",
+  spend_ledger: "deleted: what their plan's model calls cost, an amount and a time, goes with the pass",
   pay_checkouts: "deleted; the payment itself is OrangeCat's record, which holds no Heidi account",
   pay_subscriptions: "cancelled at Stripe first, so nothing is charged again, then deleted",
   pass_codes: "kept, so a redeemed code stays used; no longer attributed to whoever redeemed or issued it",
@@ -153,6 +155,7 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.delete(mailPreferences).where(eq(mailPreferences.actorId, actorId));
     await tx.delete(entitlements).where(eq(entitlements.actorId, actorId));
     await tx.delete(usageMeter).where(eq(usageMeter.actorId, actorId));
+    await tx.delete(spendLedger).where(eq(spendLedger.actorId, actorId));
     await tx.delete(payCheckouts).where(eq(payCheckouts.actorId, actorId));
     await tx.delete(paySubscriptions).where(eq(paySubscriptions.actorId, actorId));
     // A redeemed code stays redeemed (deleting the row would make it look

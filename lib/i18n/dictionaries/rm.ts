@@ -333,6 +333,9 @@ export const rm: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» munta plitost «{means}»; il text di «{meant}».",
     weakFallback: "Tut ils models megliers eran occupads; in model da reserva pli flaivel ha respundì. Controllescha avant che trametter, u dumonda danovamain en in mument.",
+    meterSpent: "Il contingent da tes plan per il model pli ferm è duvrà fin ils {date}. Fin lura respunda Heidi cun ils models gratuits. Heidi Max ha in contingent pli grond, e cun tia atgna clav da IA na vegn dumbrà nagut.",
+    meterUnavailable: "Heidi n’ha betg pudì controllar il contingent da tes plan en quest mument; questa resposta vegn perquai dals models gratuits.",
+    meterPlans: "Guardar ils plans",
     checkedFlagged: "Betg tut è tudestg da Turitg — marcà",
     notSendable: "Betg segir tudestg da Turitg — betg trametter uschia",
     mic: "Dictar",

@@ -1,0 +1,157 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { emitUsage, setUsageSink, type UsageEvent } from "@bitbaum/ai-kit";
+import { spendCapMicro } from "../../config/spend.ts";
+import { dbConfigured } from "../../db/index.ts";
+import type { Tier } from "../../pay/tier.ts";
+import { chainFor } from "../model/chain.ts";
+import { costMicro, holdMicro, type Tokens } from "./price.ts";
+import { spendMeter, type SpendKind, type SpendMeter } from "./meter.ts";
+
+/**
+ * THE GATE IN FRONT OF EVERY BILLED CALL A PAYING PERSON MAKES.
+ *
+ * `metered` is the whole of it for a caller:
+ *
+ *   const { result, meter } = await metered(who, "chat", (tier) => work(tier));
+ *
+ * 1. Somebody on Free, somebody with their own key, a deployment without a
+ *    database: the work runs as it always did, on `who.tier`. Nothing is
+ *    reserved, because nothing of theirs bills Heidi.
+ * 2. A paying person whose route has no billed link today (no pass model is
+ *    named, the pass key is the shared free one): the same. Nothing can cost
+ *    anything, so there is nothing to count.
+ * 3. Otherwise the most this work can cost is held first (`meter.ts`). It
+ *    fits: the work runs on their tier, every billed call it makes is priced
+ *    as it finishes (`price.ts`), and the hold is settled to that sum.
+ * 4. It does not fit, or the meter could not be asked: THE BILLED CALL IS NOT
+ *    MADE. The work runs on `free`, the route every free learner has, and
+ *    the caller is handed `meter` to say so: what happened and from when
+ *    there is room again. Nothing fails silently and nothing is billed.
+ *
+ * HOW A CALL IS PRICED WITHOUT TOUCHING EVERY CALLER. `@bitbaum/ai-kit`
+ * reports each finished call to one sink (`setUsageSink`): provider, model,
+ * whether it was paid, the tokens. The sink here adds the call's cost to the
+ * piece of work it ran inside (an `AsyncLocalStorage` scope opened by
+ * `metered`), then passes the event on to whoever was listening before, the
+ * fleet's own usage log included. A call outside any scope is only passed on.
+ */
+import type { MeterNote } from "./note.ts";
+
+export type { MeterNote };
+
+export type Budget = { tokens: Tokens; calls: number };
+
+/**
+ * The most each kind of work can use: the tokens of ONE call at its largest,
+ * and how many calls one piece of work can make. Upper bounds, on purpose
+ * above what the routes allow (the chat: 21 messages of 2,000 characters,
+ * its instructions, pictures, and up to two more asks when an answer is
+ * rejected), because the hold has to cover the worst turn, not the usual one.
+ */
+export const BUDGETS: Record<SpendKind, Budget> = {
+  chat: { tokens: { input: 30_000, output: 4_000 }, calls: 3 },
+  speaking: { tokens: { input: 8_000, output: 2_000 }, calls: 2 },
+  reading: { tokens: { input: 12_000, output: 4_000 }, calls: 2 },
+  table: { tokens: { input: 8_000, output: 1_000 }, calls: 2 },
+  writing: { tokens: { input: 4_000, output: 400 }, calls: 2 },
+  tone: { tokens: { input: 4_000, output: 400 }, calls: 2 },
+  voice: { tokens: { input: 0, output: 0 }, calls: 0 },
+  dictation: { tokens: { input: 0, output: 0 }, calls: 0 },
+};
+
+type Scope = { micro: number; perCall: Tokens; env: Record<string, string | undefined> };
+const scope = new AsyncLocalStorage<Scope>();
+
+const INSTALLED = Symbol.for("heidi.spend.sink");
+const shared = globalThis as { [INSTALLED]?: boolean };
+
+/** One sink per process, however many bundles import this file (the reason `lib/db/index.ts` gives). */
+function install() {
+  if (shared[INSTALLED]) return;
+  shared[INSTALLED] = true;
+  const sink = (event: UsageEvent) => {
+    const open = scope.getStore();
+    if (open && event.outcome === "served") open.micro += costMicro(event, open.perCall, open.env);
+    // On to whoever listened before: with nobody, ai-kit's own file log.
+    setUsageSink(previous);
+    try {
+      emitUsage(event);
+    } finally {
+      setUsageSink(sink);
+    }
+  };
+  const previous = setUsageSink(sink);
+}
+
+export type Who = { actorId: string | null | undefined; tier: Tier; ownKey?: boolean };
+
+export type MeteredDeps = {
+  meter?: SpendMeter;
+  /** The chain this work walks on the person's tier: what the hold is sized from. Default: the tier's chat chain. */
+  chain?: readonly { model: string; provider: object }[];
+  env?: Record<string, string | undefined>;
+  now?: Date;
+  database?: boolean;
+};
+
+export async function metered<T>(who: Who, kind: SpendKind, work: (tier: Tier) => Promise<T>, deps: MeteredDeps = {}): Promise<{ result: T; meter: MeterNote | null }> {
+  const env = deps.env ?? process.env;
+  if (who.tier === "free" || who.ownKey || !who.actorId || !(deps.database ?? dbConfigured())) return { result: await work(who.tier), meter: null };
+  const budget = BUDGETS[kind];
+  const hold = holdMicro(deps.chain ?? chainFor(who.tier, env), budget, env);
+  if (hold === 0) return { result: await work(who.tier), meter: null };
+
+  const meter = deps.meter ?? spendMeter;
+  const reserved = await meter.reserve(who.actorId, kind, hold, spendCapMicro(who.tier), deps.now).catch(() => null);
+  if (!reserved) return { result: await work("free"), meter: { state: "unavailable", resetsAt: null } };
+  if (!reserved.ok) return { result: await work("free"), meter: { state: "spent", resetsAt: reserved.resetsAt.toISOString() } };
+
+  install();
+  const open: Scope = { micro: 0, perCall: budget.tokens, env };
+  try {
+    return { result: await scope.run(open, () => work(who.tier)), meter: null };
+  } finally {
+    // Whatever happened to the work, the calls that were made are paid for. A settle that fails leaves the full hold counting.
+    await meter.settle(reserved.id, open.micro, deps.now).catch(() => undefined);
+  }
+}
+
+/**
+ * The tier a person is SERVED AS for an allowance that only a paying tier
+ * has more of (writing help: 20 / 100 / 300 taps a day): their own while
+ * the franc meter has room, `free` once the window is spent. The extra taps
+ * count against the same meter, not on top of it.
+ */
+export async function servedTier(who: Who, deps: { meter?: SpendMeter; now?: Date; database?: boolean } = {}): Promise<Tier> {
+  if (who.tier === "free" || !who.actorId || !(deps.database ?? dbConfigured())) return who.tier;
+  const state = await (deps.meter ?? spendMeter).state(who.actorId, deps.now).catch(() => null);
+  return state && state.spent >= spendCapMicro(who.tier) ? "free" : who.tier;
+}
+
+/**
+ * `metered` for work whose chain is fixed whatever the person pays for (the
+ * writing buttons and the tone gate: Groq's free models only, `exchange/
+ * wired.ts`). The work never changes with the tier, so it is NEVER REFUSED
+ * here: at a spent meter it simply runs, as it does for somebody on Free.
+ * The person's tier is read only when a link of that chain could bill, which
+ * on those chains is never; should one ever be put there, its cost lands in
+ * the same ledger under this kind.
+ */
+export async function meteredOn<T>(
+  actorId: string,
+  kind: SpendKind,
+  chain: readonly { model: string; provider: object }[],
+  work: () => Promise<T>,
+  deps: MeteredDeps & { tierOf?: (actorId: string) => Promise<Tier> } = {},
+): Promise<T> {
+  const env = deps.env ?? process.env;
+  if (holdMicro(chain, BUDGETS[kind], env) === 0) return work();
+  const tier = await (deps.tierOf ?? (async (id: string) => (await import("../../pay/tier.ts")).tierOf(id)))(actorId).catch(() => "free" as const);
+  return (await metered({ actorId, tier }, kind, work, { ...deps, chain })).result;
+}
+
+/** For a test: add a call's cost to the scope it runs in, as the sink does. */
+export function recordCallForTest(event: UsageEvent): void {
+  const open = scope.getStore();
+  if (open && event.outcome === "served") open.micro += costMicro(event, open.perCall, open.env);
+}

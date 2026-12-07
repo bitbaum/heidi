@@ -2,6 +2,8 @@ import { capsFor, passBlock } from "../config/caps.ts";
 import { run as appRun, type Run } from "../db/run.ts";
 import { add, used } from "../domain/usage-meter.ts";
 import { callerPassHolder, type PassHolder } from "../pay/service.ts";
+import { holdUnits, settleUnits } from "../domain/spend/units.ts";
+import type { SpendMeter } from "../domain/spend/meter.ts";
 
 /**
  * Who may be read to by the server voice, and how much.
@@ -19,10 +21,20 @@ import { callerPassHolder, type PassHolder } from "../pay/service.ts";
  */
 
 export type VoiceAccess =
-  | { ok: true; holder: PassHolder; block: string; leftSeconds: number }
+  | { ok: true; holder: PassHolder; block: string; leftSeconds: number; /** The franc meter's hold for this clip, when one was taken (`spend/units.ts`). */ hold?: string | null }
   | { ok: false; reason: "no-pass" | "spent" | "unavailable" };
 
-type Deps = { run?: Run; env?: Record<string, string | undefined>; now?: Date };
+/** The longest clip one request can make, in minutes: what the franc meter holds before the voice is asked. */
+const HOLD_MINUTES = 3;
+
+type Deps = {
+  run?: Run;
+  env?: Record<string, string | undefined>;
+  now?: Date;
+  /** NEW audio is about to be made: hold its cost on the franc meter too (`HEIDI_VOICE_CHF_PER_MINUTE`). */
+  reserve?: boolean;
+  meter?: SpendMeter;
+};
 
 /** The pass-holder side of one request: may it have server voice at all, ignoring the cache. */
 export async function voiceAccess(request: Request, deps: Deps = {}): Promise<VoiceAccess> {
@@ -34,7 +46,10 @@ export async function voiceAccess(request: Request, deps: Deps = {}): Promise<Vo
     const cap = capsFor(holder.tier, deps.env).voiceSeconds;
     const spent = await used(deps.run ?? appRun, holder.actorId, "voice-seconds", block);
     const leftSeconds = Math.max(0, cap - spent);
-    return leftSeconds > 0 ? { ok: true, holder, block, leftSeconds } : { ok: false, reason: "spent" };
+    if (leftSeconds <= 0) return { ok: false, reason: "spent" };
+    if (!deps.reserve) return { ok: true, holder, block, leftSeconds };
+    const held = await holdUnits(holder, "voice", Math.min(HOLD_MINUTES, leftSeconds / 60), deps);
+    return held.ok ? { ok: true, holder, block, leftSeconds, hold: held.id } : { ok: false, reason: "spent" };
   } catch (error) {
     // A paid call is never made on a count nobody could read.
     console.error("[voice-cap] the meter could not be read", { error: (error as Error).name });
@@ -51,10 +66,17 @@ export function wavSeconds(wav: Uint8Array): number {
 }
 
 /** Charge a clip that was just synthesised for this holder. Never throws: the audio is already made. */
-export async function chargeVoice(access: Extract<VoiceAccess, { ok: true }>, wav: Uint8Array, run: Run = appRun): Promise<void> {
+export async function chargeVoice(access: Extract<VoiceAccess, { ok: true }>, wav: Uint8Array, run: Run = appRun, deps: Pick<Deps, "meter" | "env" | "now"> = {}): Promise<void> {
+  // The franc hold becomes what the clip's length costs; without a clip (`releaseVoice`) it is given back.
+  await settleUnits(access.hold ?? null, "voice", wavSeconds(wav) / 60, deps);
   try {
     await add(run, access.holder.actorId, "voice-seconds", access.block, wavSeconds(wav));
   } catch (error) {
     console.error("[voice-cap] a clip could not be charged", { error: (error as Error).name });
   }
+}
+
+/** No voice answered: the franc hold taken for the clip is given back. */
+export async function releaseVoice(access: VoiceAccess, deps: Pick<Deps, "meter" | "env" | "now"> = {}): Promise<void> {
+  if (access.ok) await settleUnits(access.hold ?? null, "voice", 0, deps);
 }

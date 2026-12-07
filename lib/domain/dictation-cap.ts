@@ -2,7 +2,9 @@ import { capsFor, passBlock } from "../config/caps.ts";
 import { run as appRun, type Run } from "../db/run.ts";
 import { callerPassHolder } from "../pay/service.ts";
 import { allow, dictationDaily } from "./limits.ts";
-import { take } from "./usage-meter.ts";
+import { add, take } from "./usage-meter.ts";
+import { holdUnits, settleUnits } from "./spend/units.ts";
+import type { SpendMeter } from "./spend/meter.ts";
 
 /**
  * The ceiling on dictation clips that go to Groq's Whisper, for both routes
@@ -34,7 +36,7 @@ function refused(pass: boolean): Response {
 
 export async function dictationGate(
   request: Request,
-  deps: { run?: Run; env?: Record<string, string | undefined>; now?: Date } = {},
+  deps: { run?: Run; env?: Record<string, string | undefined>; now?: Date; meter?: SpendMeter } = {},
 ): Promise<Response | null> {
   const holder = await callerPassHolder(request).catch(() => null);
   const block = holder ? passBlock(holder.expiresAt, deps.now) : null;
@@ -42,7 +44,15 @@ export async function dictationGate(
     try {
       const cap = capsFor(holder.tier, deps.env).dictationBlock ?? 0;
       const taken = await take(deps.run ?? appRun, holder.actorId, "dictation-clips", block, 1, cap);
-      return taken.ok ? null : refused(true);
+      if (!taken.ok) return refused(true);
+      // The clip in francs, on the plan's franc meter, where the owner has set what one costs (`spend/units.ts`).
+      const held = await holdUnits(holder, "dictation", 1, deps);
+      if (!held.ok) {
+        await add(deps.run ?? appRun, holder.actorId, "dictation-clips", block, -1).catch(() => undefined);
+        return refused(true);
+      }
+      await settleUnits(held.id, "dictation", 1, deps);
+      return null;
     } catch (error) {
       // The meter is unreadable: count the clip against the daily allowance instead, never against nothing.
       console.error("[dictation-cap] the meter could not be read; using the daily allowance", { error: (error as Error).name });

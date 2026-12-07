@@ -317,6 +317,9 @@ export const fr: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» signifie plutôt « {means} » ; le texte dit « {meant} ».",
     weakFallback: "Tous les meilleurs modèles étaient occupés ; un modèle de secours plus faible a répondu. Vérifie avant d'envoyer, ou redemande dans un instant.",
+    meterSpent: "Le quota de ton abonnement pour le modèle plus fort est épuisé jusqu’au {date}. D’ici là, Heidi répond avec les modèles gratuits. Heidi Max a un quota plus grand, et avec ta propre clé d’IA rien n’est compté.",
+    meterUnavailable: "Heidi n’a pas pu vérifier le quota de ton abonnement à l’instant ; cette réponse vient donc des modèles gratuits.",
+    meterPlans: "Voir les abonnements",
     checkedFlagged: "Tout n'est pas du zurichois — c'est signalé",
     notSendable: "Pas sûrement du zurichois — ne pas envoyer tel quel",
     mic: "Dicter",

@@ -138,6 +138,9 @@ function decodeStored(value: unknown): Answer | null {
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",
     ...(a.fallback === true ? { fallback: true as const } : {}),
+    ...(a.meter && (a.meter.state === "spent" || a.meter.state === "unavailable")
+      ? { meter: { state: a.meter.state, resetsAt: typeof a.meter.resetsAt === "string" && !Number.isNaN(Date.parse(a.meter.resetsAt)) ? a.meter.resetsAt : null } }
+      : {}),
     ...(a.intent === "translate" ? { intent: "translate" as const } : {}),
     ...(a.sentIn === "translate" || a.sentIn === "talk" ? { sentIn: a.sentIn } : {}),
     ...(typeof a.explainedIn === "string" && /^[a-z]{2,3}$/.test(a.explainedIn) ? { explainedIn: a.explainedIn } : {}),

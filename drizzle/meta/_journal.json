@@ -302,6 +302,13 @@
       "when": 1796594536280,
       "tag": "0042_exchange_messenger",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796610827848,
+      "tag": "0043_spend_ledger",
+      "breakpoints": true
     }
   ]
 }
