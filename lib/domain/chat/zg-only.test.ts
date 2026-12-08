@@ -13,7 +13,7 @@ import { ZURICH_GERMAN } from "../../variety/packs/gsw-zh.ts";
 import { LEARNER_ID, type ChatMessage } from "./types.ts";
 
 /**
- * DHE-22: Heidi answers in the taught variety whatever the learner typed; civic
+ * Heidi uses the taught variety for practice and the learner language for explanations; civic
  * answers are grounded; the model's commentary on itself never reaches the screen.
  * Deterministic: a fake `complete`, no live model.
  */
@@ -21,7 +21,7 @@ import { LEARNER_ID, type ChatMessage } from "./types.ts";
 const LEAK_TONE = "Provides factual information without bias.";
 const LEAK_NOTE = "The question mixes a historical comparison between Appenzell and the Jura with a question about federal rules.";
 
-describe("respondInThread: the reply language is the variety, whatever was typed", () => {
+describe("respondInThread: language follows the communication task", () => {
   const calls: { system: string }[] = [];
   let replies: { text: string; id: string }[] = [];
   const link = (id: string, model: string) => ({ provider: { id, baseUrl: "https://x.invalid", keyEnv: "K", models: [model] }, model }) as unknown as Link;
@@ -57,17 +57,23 @@ describe("respondInThread: the reply language is the variety, whatever was typed
     ["Russian", "Что значит Знюни?"],
     ["French", "Comment dit-on merci, s'il te plaît ?"],
   ] as const) {
-    test(`${language}: the prompt names the variety for every field and not ${language}`, async () => {
+    test(`${language}: practice stays in dialect and explanations use the reader language`, async () => {
       calls.length = 0;
       replies = [{ text: ok, id: ID }];
       await turn(typed);
       const system = calls[0]!.system;
+      if (language === "German" || language === "Russian") {
+        assert.ok(system.includes("TASK: explain"));
+        assert.ok(system.includes(`Write the main answer in ${language}`));
+        assert.ok(!system.includes("ALWAYS answer in Zurich German"));
+        return;
+      }
       assert.ok(system.includes("ALWAYS answer in Zurich German"));
       assert.ok(system.includes("in Zurich German (Züridütsch): the meaning or your answer"));
       // The pack's own notes mention German as the bridge; the reader's language is named in ONE place,
       // the short `local` line under the answer (DHE-31, `local-line.ts`), and for no other field.
       assert.ok(system.includes(localInstruction(language)), `the one line in ${language} is asked for`);
-      if (language !== "German") assert.ok(!system.replace(localInstruction(language), "").includes(`in ${language}`), `the prompt names ${language} outside the local line`);
+      assert.ok(!system.replace(localInstruction(language), "").includes(`in ${language}`), `the prompt names ${language} outside the local line`);
       assert.ok(!system.includes("Write every explanation"));
     });
   }

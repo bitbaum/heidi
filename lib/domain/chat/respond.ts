@@ -47,6 +47,7 @@ import { localInstruction, wantsLocal, withLocal } from "./local-line.ts";
 import { learnerNote, offerable, readLearner, suggestedSituation } from "./learner.ts";
 import { REASONS } from "../profile/reasons.ts";
 import { HEIDI_ID } from "./types.ts";
+import { automaticTranslation, everydayPrompt, everydayTask, isReceivedLetter, needsReplyDetails, replyDetailsQuestion } from "./everyday.ts";
 import { RICH_ANSWERS_INSTRUCTION, REPLIES_INSTRUCTION } from "@bitbaum/chatkit";
 
 /**
@@ -431,6 +432,8 @@ export async function respondInThread(args: {
    * leave the conversation for a translation card (`talk.ts`).
    */
   const conversing = args.converse === true && chosen === "talk";
+  const automatic = !conversing ? automaticTranslation(args.messages) : null;
+  const everyday = !conversing && !automatic && chosen === "talk" ? everydayTask(args.messages) : null;
   const followUp = conversing ? null : readFollowUp(latestBody);
   const redoSource =
     followUp && (followUp.kind === "retarget" || (followUp.kind === "axis" && chosen === "translate"))
@@ -447,14 +450,14 @@ export async function respondInThread(args: {
   const groundLines = args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES;
   const phrase = !conversing && !followUp && !redo ? askedPhrase(latestBody) : null;
   const knownPhrase = phrase && knownWhole(grounding(phrase, VARIETY, groundLines), phrase) ? phrase : null;
-  const intent = redo || knownPhrase ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
-  const into = redo?.followUp.kind === "retarget" ? redo.followUp.into : "variety";
+  const intent = automatic || redo || knownPhrase ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
+  const into = automatic?.into ?? (redo?.followUp.kind === "retarget" ? redo.followUp.into : "variety");
   const axis = redo?.followUp.kind === "retarget" || redo?.followUp.kind === "axis" ? redo.followUp.axis : undefined;
   const bridge = VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0];
   /** The previous text carried somewhere other than the variety: no dialect line to gate. */
-  const elsewhere = redo && into !== "variety" ? intoName(into, { variety: VARIETY.name, bridge: bridge?.name ?? VARIETY.name }) : null;
+  const elsewhere = (automatic || redo) && into !== "variety" ? intoName(into, { variety: VARIETY.name, bridge: bridge?.name ?? VARIETY.name }) : null;
   // What the turn is about: the text itself, never the instruction about it.
-  const asked = redo ? redo.source : (knownPhrase ?? latestBody);
+  const asked = automatic?.source ?? (redo ? redo.source : (knownPhrase ?? latestBody));
 
   /**
    * `heidiTurn` wraps the model call, so the vision refusal surfaces from in
@@ -472,15 +475,19 @@ export async function respondInThread(args: {
   // the meaning check, a refusal.
   const language = replyLanguage();
   const learnerLang = learnerLanguage({
-    learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID).map((m) => m.body),
+    // A sender's language is not evidence of the learner's own language.
+    learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID && !isReceivedLetter(m.body)).map((m) => m.body),
     locale: args.locale,
     translating: intent === "translate",
   });
+  if (everyday && needsReplyDetails(everyday, latestBody)) {
+    return { status: "answered", answer: { mode: "answer", task: "clarify-reply", text: replyDetailsQuestion(learnerLang.code), glosses: [], suggestions: [], sentIn: chosen, explainedIn: learnerLang.code, model: "clarification" } };
+  }
   const level = readLevel(args.level);
   const onDemand = intent === "translate";
-  /** What this turn's free text is written in: the learner's language on Translate, else the variety. */
-  const explainIn = onDemand ? learnerLang.name : language.name;
-  const writtenIn = onDemand ? learnerLang.code : language.code;
+  /** The output language follows this turn's task rather than the mode label alone. */
+  const explainIn = everyday ? (everyday.written && (everyday.task === "draft" || everyday.task === "reply") ? (bridge?.name ?? learnerLang.name) : everyday.task === "explain" || everyday.task === "received" ? learnerLang.name : language.name) : onDemand ? learnerLang.name : language.name;
+  const writtenIn = everyday ? (everyday.written && (everyday.task === "draft" || everyday.task === "reply") ? (bridge?.tag.split("-")[0] ?? learnerLang.code) : everyday.task === "explain" || everyday.task === "received" ? learnerLang.code : language.code) : onDemand ? learnerLang.code : language.code;
   // The checked civic facts this message touches (`civic.ts`); the answer is held to them below.
   const civic = onDemand ? "" : civicNote(latestBody);
   const aboutLeaving = civic !== "" && civicHits(latestBody).some((fact) => fact.id === "leaving");
@@ -498,7 +505,7 @@ export async function respondInThread(args: {
   const explainInVariety = VARIETY.tag.split("-")[0] === writtenIn;
   // One short line in the learner's own language, from the same call (`local-line.ts`):
   // asked for only where their language is not the variety and the turn is not a translation.
-  const localWanted = wantsLocal(learnerLang, onDemand);
+  const localWanted = !everyday && wantsLocal(learnerLang, onDemand);
   const localLine = localWanted ? localInstruction(learnerLang.name) : "";
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
@@ -539,8 +546,8 @@ export async function respondInThread(args: {
    * model per minute.
    */
   const turnMessages = translating
-    ? asTextToTranslate(args.messages, VARIETY.name, redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
-    : args.messages;
+    ? asTextToTranslate(args.messages, VARIETY.name, automatic ? { source: automatic.source, ...(elsewhere ? { into: elsewhere } : {}) } : redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
+    : everyday?.messages ?? args.messages;
 
   // What went wrong on the links of THIS turn, and whether any text reached the reader.
   let linkKinds: string[] = [];
@@ -571,13 +578,15 @@ export async function respondInThread(args: {
       // A translation gets the compact prompt and a smaller reply budget
       // (`translatePrompt`): a quarter of the tokens, so the free tier's
       // per-minute window holds two or three of them where it held one.
-      systemPrompt: translating
+      systemPrompt: everyday && !translating
+        ? [everydayPrompt(everyday, { variety: VARIETY.name, bridge: bridge?.name ?? learnerLang.name, explainIn: learnerLang.name, neutralGreeting: VARIETY.correspondence?.neutralGreeting }), known, extra].filter(Boolean).join("\n\n")
+        : translating
         ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
         
         : conversing
           ? [conversePrompt(VARIETY, level), known, localLine, extra].filter(Boolean).join("\n\n")
           : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, localLine, extra].filter(Boolean).join("\n\n"),
-      ...(translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
+      ...(everyday ? { maxTokens: 1800 } : translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
@@ -720,7 +729,7 @@ export async function respondInThread(args: {
 
   const parse = (raw: string, model: string) => {
     const read = withLocal(forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), writtenIn), learnerLang, localWanted);
-    const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(translating ? { intent: "translate" as const } : {}) };
+    const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(everyday ? { task: everyday.task } : {}), ...(translating ? { intent: "translate" as const } : {}) };
     // Conversation practice has one shape, whatever format the model answered in (`talkShape`).
     // No language chip there: a chip's sentence is an instruction about the previous text,
     // and in a conversation nothing the learner sends is read as one (`conversing`).
@@ -978,7 +987,7 @@ export async function respondInThread(args: {
 
   // The one follow-up we can be sure about without asking a model. See
   // `withReply` for why an instruction in the prompt is not enough.
-  if (pasted) return { status: "answered", answer: { ...answer, next: withReply(answer.next ?? []) } };
+  if (pasted || everyday?.task === "received") return { status: "answered", answer: { ...answer, next: withReply(answer.next ?? []) } };
 
   return { status: "answered", answer };
 }

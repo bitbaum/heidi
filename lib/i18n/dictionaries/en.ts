@@ -299,9 +299,9 @@ export const en: Dictionary = {
     shareAnswer: "Share",
     paste: "Paste",
     intentTranslate: "Translate",
-    intentTalk: "Talk",
+    intentTalk: "Auto",
     intentTranslateHint: "Heidi translates exactly what you write and does not answer it.",
-    intentTalkHint: "Ask Heidi something, or talk with her.",
+    intentTalkHint: "Heidi recognises when to translate, explain or help you reply. You can always say what you want.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "From here: {mode}",
     translateInstead: "Just translate",

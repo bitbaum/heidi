@@ -1,17 +1,16 @@
 /**
  * Two different questions, kept apart on purpose.
  *
- * `replyLanguage`: what Heidi WRITES in. Always the taught variety, whatever
- * the learner typed, whatever the interface language, whatever the history
- * (product decision 2026-12-05: you talk to her in any language and she
- * answers in the variety, in a way that helps you learn; answering in the
- * learner's language is what #466 and #469 did, and was wrong). No model call.
+ * `replyLanguage`: the default for practice and casual language coaching,
+ * always the taught variety. Everyday tasks choose their output separately
+ * in `respond.ts`: received messages/explanations use the learner's language;
+ * written drafts normally use the written standard, unless requested otherwise.
+ * This extends the earlier dialect-only policy for practical communication.
  *
- * `learnerLanguage`: which language is the learner's OWN. Used only for what
- * they ask for by name: Translate, the meaning check, a refusal or a hint.
- * The latest message says it; when it cannot (ok, a name, a number, an emoji,
- * one word, a line of the variety), the earlier learner turns do, then the
- * interface language.
+ * `learnerLanguage`: which language is the learner's OWN. It reads their
+ * instructions and history, then the interface language. Callers exclude
+ * received correspondence: the sender's words are not the learner's language.
+ * A short word, a name or a line in the variety cannot decide it alone.
  *
  * Deterministic on purpose: stopword and script counts, no model call and no
  * dependency. A wrong guess is cheap (the next message wins).

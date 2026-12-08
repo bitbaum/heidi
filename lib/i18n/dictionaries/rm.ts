@@ -315,9 +315,9 @@ export const rm: Dictionary = {
     shareAnswer: "Cundivider",
     paste: "Encollar",
     intentTranslate: "Translatar",
-    intentTalk: "Discurs",
+    intentTalk: "Automatic",
     intentTranslateHint: "Heidi translatescha exactamain quai che ti scrivas e na respunda betg.",
-    intentTalkHint: "Dumonda insatge a Heidi u discurra cun ella.",
+    intentTalkHint: "Heidi distingua tranter translatar, declerar ed ajudar a respunder. Ti pos adina dir tge che ti dovras.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Da qua davent: {mode}",
     translateInstead: "Mo translatar",

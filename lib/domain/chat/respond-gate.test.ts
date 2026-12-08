@@ -82,6 +82,40 @@ describe("respondInThread: second chance, the real model, no echoed glosses", ()
     return respond.respondInThread({ thread: soloThread(), messages: say(body), locale });
   };
 
+  test("the sender's language does not replace the learner's explanation language", async () => {
+    const { soloThread } = await import("./thread.ts");
+    for (const body of ["Bonjour Alex,\nPourriez-vous nous envoyer votre accord pour publier votre entretien ? Merci de signer le formulaire.\nCordialement\nAnna", "От: Анна\nКому: Алекс\nТема: Встреча\n\nМожно перенести встречу?"]) {
+      calls.length = 0;
+      replies = [{ text: JSON.stringify({ mode: "answer", text: "Anna is asking for your decision." }), id: "example" }];
+      const result = await respond.respondInThread({ thread: soloThread(), messages: say(body), locale: "en" });
+      assert.equal(result.status, "answered");
+      if (result.status !== "answered") return;
+      assert.equal(result.answer.explainedIn, "en");
+      assert.match(calls[0].system, /Write the main answer in English/);
+    }
+  });
+
+  test("a received letter offers a reply action without inventing a draft", async () => {
+    replies = [{ text: JSON.stringify({ mode: "answer", text: "Anna asks for your permission. What would you like to say?" }), id: "example" }];
+    const result = await turn("Lieber Alex\nDürfen wir deinen Text publizieren?\nLiebe Grüsse\nAnna");
+    assert.equal(result.status, "answered");
+    if (result.status !== "answered") return;
+    assert.equal(result.answer.task, "received");
+    assert.equal(result.answer.next?.[0]?.id, "reply");
+    assert.match(result.answer.text, /What would you like to say/);
+  });
+
+  test("an unspecified reply asks for the person's decision without calling any model", async () => {
+    calls.length = 0;
+    replies = [];
+    const { soloThread } = await import("./thread.ts");
+    const messages = [...say("Lieber Alex\n\nDürfen wir dein Interview veröffentlichen?\n\nLiebe Grüsse\nAnna"), { ...say("Wie antworte ich darauf?")[0], id: "2" }];
+    const result = await respond.respondInThread({ thread: soloThread(), messages, locale: "de" });
+    assert.equal(result.status, "answered");
+    assert.equal(result.status === "answered" && result.answer.task, "clarify-reply");
+    assert.equal(calls.length, 0);
+  });
+
   test("a refused line the pack can repair word for word is repaired, not asked twice", async () => {
     calls.length = 0;
     replies = [

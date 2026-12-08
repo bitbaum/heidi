@@ -25,23 +25,35 @@
       "bindings": [
         {
           "file": "lib/auth/index.ts",
-          "symbols": ["createAuthRuntime"]
+          "symbols": [
+            "createAuthRuntime"
+          ]
         },
         {
           "file": "lib/auth/mail.ts",
-          "symbols": ["createAuthMailer"]
+          "symbols": [
+            "createAuthMailer"
+          ]
         },
         {
           "file": "lib/domain/admin/people.ts",
-          "symbols": ["createManagers"]
+          "symbols": [
+            "createManagers"
+          ]
         },
         {
           "file": "lib/db/schema.ts",
-          "symbols": ["createManagerTables"]
+          "symbols": [
+            "createManagerTables"
+          ]
         },
         {
           "file": "app/[locale]/_components/auth/auth-screens.tsx",
-          "symbols": ["SignInForm", "SignUpForm", "AccountPanel"]
+          "symbols": [
+            "SignInForm",
+            "SignUpForm",
+            "AccountPanel"
+          ]
         }
       ]
     },
@@ -50,11 +62,15 @@
       "bindings": [
         {
           "file": "app/[locale]/roadmap/page.tsx",
-          "symbols": ["RoadmapDocument"]
+          "symbols": [
+            "RoadmapDocument"
+          ]
         },
         {
           "file": "app/[locale]/changelog/page.tsx",
-          "symbols": ["ChangelogDocument"]
+          "symbols": [
+            "ChangelogDocument"
+          ]
         }
       ]
     },
@@ -63,15 +79,23 @@
       "bindings": [
         {
           "file": "lib/pay/service.ts",
-          "symbols": ["orangeCatProvider", "applySettlement", "isActive"]
+          "symbols": [
+            "orangeCatProvider",
+            "applySettlement",
+            "isActive"
+          ]
         },
         {
           "file": "lib/pay/store.ts",
-          "symbols": ["EntitlementStore"]
+          "symbols": [
+            "EntitlementStore"
+          ]
         },
         {
           "file": "lib/pay/codes.ts",
-          "symbols": ["extendEntitlement"]
+          "symbols": [
+            "extendEntitlement"
+          ]
         }
       ],
       "note": "Passes paid in Bitcoin to Heidi's OrangeCat project. The provider, the webhook signature, the entitlement arithmetic and once-only settlement are the package's; Heidi owns config (lib/config/payments.ts), storage and words. Pass codes (lib/pay/codes.ts) grant through the package's extendEntitlement; issuing and redeeming a code moves no money and asks no provider, so it is Heidi's until a second product needs it. Paying in francs is paykit's stripeProvider, added to the package in bitbaum/paykit#19 (0.4.0); lib/pay/stripe-provider.ts is a byte-for-byte copy of it until 0.4.0 is on the registry, and lib/pay/stripe-provider.test.ts fails the day the package has it, to say the copy must go."
@@ -90,11 +114,17 @@
       "bindings": [
         {
           "file": "lib/domain/chat/respond.ts",
-          "symbols": ["complete", "completeStream"]
+          "symbols": [
+            "complete",
+            "completeStream"
+          ]
         },
         {
           "file": "lib/domain/model/pass-model.ts",
-          "symbols": ["freeChain", "usableChain"]
+          "symbols": [
+            "freeChain",
+            "usableChain"
+          ]
         }
       ]
     },
@@ -103,23 +133,33 @@
       "bindings": [
         {
           "file": "app/[locale]/_components/chat/composer.tsx",
-          "symbols": ["ChatkitComposer"]
+          "symbols": [
+            "ChatkitComposer"
+          ]
         },
         {
           "file": "app/[locale]/_components/chat/workspace.tsx",
-          "symbols": ["ChatApp"]
+          "symbols": [
+            "ChatApp"
+          ]
         },
         {
           "file": "app/[locale]/_components/chat/copy-button.tsx",
-          "symbols": ["useClipboard"]
+          "symbols": [
+            "useClipboard"
+          ]
         },
         {
           "file": "app/[locale]/_components/groups/invite-panel.tsx",
-          "symbols": ["useClipboard"]
+          "symbols": [
+            "useClipboard"
+          ]
         },
         {
           "file": "app/[locale]/_components/voice/use-speech.ts",
-          "symbols": ["useSpeech"]
+          "symbols": [
+            "useSpeech"
+          ]
         }
       ]
     },
@@ -128,7 +168,11 @@
       "bindings": [
         {
           "file": "app/[locale]/_components/speaking/speaking-practice.tsx",
-          "symbols": ["hesitations", "measureSpoken", "usable"]
+          "symbols": [
+            "hesitations",
+            "measureSpoken",
+            "usable"
+          ]
         },
         {
           "file": "app/api/speaking/transcribe/route.ts",
@@ -141,11 +185,16 @@
         },
         {
           "file": "lib/domain/speaking/feedback.ts",
-          "symbols": ["interpretation", "usable"]
+          "symbols": [
+            "interpretation",
+            "usable"
+          ]
         },
         {
           "file": "lib/speech/capability.ts",
-          "symbols": ["evidenceFrom"]
+          "symbols": [
+            "evidenceFrom"
+          ]
         }
       ]
     },
@@ -154,13 +203,37 @@
       "bindings": [
         {
           "file": "lib/i18n/locales.ts",
-          "symbols": ["defineLanguages", "pickLocale"]
+          "symbols": [
+            "defineLanguages",
+            "pickLocale"
+          ]
         },
         {
           "file": "lib/i18n/langkit.test.ts",
-          "symbols": ["checkMessages", "toIcu"]
+          "symbols": [
+            "checkMessages",
+            "toIcu"
+          ]
         }
       ]
+    },
+    "everyday-chat": {
+      "package": "@bitbaum/chatkit",
+      "bindings": [
+        {
+          "file": "app/[locale]/_components/chat/composer.tsx",
+          "symbols": [
+            "ChatkitComposer"
+          ]
+        },
+        {
+          "file": "app/[locale]/_components/byok/model-sheet.tsx",
+          "symbols": [
+            "Sheet"
+          ]
+        }
+      ],
+      "notes": "Domain task inference and prompts belong to Heidi. Reuse the shared mode controls; Auto handles the practical task and Translate remains an explicit override. No new composer, model transport or key store."
     }
   },
   "migration": {
@@ -183,5 +256,6 @@
       "localComments": 0,
       "localArticleEditors": 0
     }
-  }
+  },
+  "scope": "Improve Ask Heidi task recognition, safe reply drafting, translation follow-ups and preservation of the original message. Existing chatkit composer, model sheet, dictation and transport remain the UI runtime."
 }

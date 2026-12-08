@@ -136,7 +136,7 @@ describe("readLanguage", () => {
   });
 });
 
-describe("Heidi's reply language is ALWAYS the taught variety (product decision 2026-12-05)", () => {
+describe("the default practice reply language stays the taught variety", () => {
   const typed = [
     "What does Znüni mean?",
     "Was bedeutet Znüni? Kannst du es erklären?",

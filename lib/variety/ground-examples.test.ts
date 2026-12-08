@@ -67,7 +67,12 @@ test("«au» is «too», «no» is «still», «verbi» is «by»: the whole phr
  */
 test("the note reaches every model path: Talk, Translate, streamed, plain, every link", () => {
   const respond = readFileSync(new URL("../domain/chat/respond.ts", import.meta.url), "utf8");
-  const prompts = respond.slice(respond.indexOf("systemPrompt: translating"), respond.indexOf("...(translating ? { maxTokens"));
+  const start = respond.indexOf("systemPrompt:");
+  const end = respond.indexOf("complete: async", start);
+  assert.ok(start >= 0 && end > start, "the common model-call prompt boundaries exist");
+  const prompts = respond.slice(start, end);
+  assert.match(prompts, /everydayPrompt\([^\n]+, known, extra/, "Everyday prompt lacks the note");
+  assert.match(prompts, /conversePrompt\(VARIETY, level\), known,/, "Practice prompt lacks the note");
   // `onOffer`: the situations a suggestion may name, part of the answer format (`prompt.ts`).
   assert.match(prompts, /translatePrompt\(VARIETY, explainIn, onOffer\), known,/, "Translate prompt lacks the note");
   assert.match(prompts, /pasted, hasTranslatedTexts\(args\.messages\) \? TEXTS_IN_HISTORY : "", known,/, "Talk prompt lacks the note");

@@ -102,7 +102,9 @@ export function readFollowUp(body: string): FollowUp | null {
         ? "variety"
         : null;
   if (into) return axis ? { kind: "retarget", into, axis } : { kind: "retarget", into };
-  return axis ? { kind: "axis", axis } : null;
+  if (axis) return { kind: "axis", axis };
+  // "Just translate" points back to the text; it is not itself the text.
+  return /\b(?:translate|übersetz\w*|tradui\w*|traduc\w*|переведи)\b/i.test(body) ? { kind: "retarget", into: "variety" } : null;
 }
 
 
@@ -116,6 +118,7 @@ export function followUpSource(messages: readonly ChatMessage[], preferHeidiLine
   const earlier = messages.slice(0, -1);
   if (preferHeidiLine) {
     const last = earlier.at(-1);
+    if (last?.authorId === HEIDI_ID && (last.answer?.task === "draft" || last.answer?.task === "reply")) return last.answer.text;
     const line = last?.authorId === HEIDI_ID ? last.answer?.dialect?.trim() : "";
     if (line) return line;
   }
