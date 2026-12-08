@@ -339,9 +339,9 @@ export const de = {
     shareAnswer: "Teilen",
     paste: "Einfügen",
     intentTranslate: "Übersetzen",
-    intentTalk: "Gespräch",
+    intentTalk: "Automatisch",
     intentTranslateHint: "Heidi übersetzt genau, was du schreibst, und beantwortet es nicht.",
-    intentTalkHint: "Frag Heidi etwas oder rede mit ihr.",
+    intentTalkHint: "Heidi erkennt, ob du übersetzen, verstehen oder antworten möchtest. Sag jederzeit, was du brauchst.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Ab hier: {mode}",
     translateInstead: "Nur übersetzen",

@@ -307,9 +307,9 @@ export const ru: Dictionary = {
     shareAnswer: "Поделиться",
     paste: "Вставить",
     intentTranslate: "Перевести",
-    intentTalk: "Разговор",
+    intentTalk: "Авто",
     intentTranslateHint: "Хайди переводит ровно то, что ты пишешь, и не отвечает на это.",
-    intentTalkHint: "Спроси Хайди о чём-нибудь или поговори с ней.",
+    intentTalkHint: "Хайди понимает, когда перевести, объяснить или помочь с ответом. Всегда можно уточнить, что тебе нужно.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Дальше: {mode}",
     translateInstead: "Только перевести",

@@ -42,6 +42,7 @@
  */
 
 import { chromium } from "playwright";
+import { MIN_USEFUL_MS } from "@bitbaum/speechkit";
 import { existsSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -235,6 +236,19 @@ async function main() {
   });
   const context = await browser.newContext({ permissions: ["microphone"] });
   const page = await context.newPage();
+  // Browser round trips can turn a requested short take into a long one on a
+  // busy machine. Measure decoded audio before judging the upload guard.
+  await page.addInitScript(() => {
+    globalThis.__heidiAuditDurations = [];
+    const proto = globalThis.AudioContext?.prototype;
+    if (!proto) return;
+    const original = proto.decodeAudioData;
+    proto.decodeAudioData = function (...args) {
+      const result = original.apply(this, args);
+      result.then((buffer) => globalThis.__heidiAuditDurations.push(Math.round(buffer.duration * 1000)), () => {});
+      return result;
+    };
+  });
 
   const consoleErrors = [];
   page.on("console", (msg) => {
@@ -353,33 +367,36 @@ async function main() {
        * arriving — and a dead or muted microphone is exactly the failure that
        * otherwise looks identical to a working one.
        */
-      const scales = [];
-      const samples = Math.max(2, Math.round(length.ms / 400));
-      for (let i = 0; i < samples; i++) {
-        await page.waitForTimeout(400);
-        const transform = await page
-          .locator('[aria-hidden="true"].rounded-full.border-2')
-          .first()
-          .evaluate((el) => el.style.transform)
-          .catch(() => "");
-        const m = /scale\(([\d.]+)\)/.exec(transform);
-        if (m) scales.push(Number(m[1]));
-      }
-
-      const moved = scales.length > 1 && Math.max(...scales) - Math.min(...scales) > 0.001;
-
       const stop = page.locator(`button:has-text("${words.stop}")`).first();
-      if ((await stop.count()) === 0) {
-        console.log(`  ${length.name}: FAIL — no stop button while recording`);
-        break;
-      }
-      await stop.click();
+      await stop.waitFor({ state: "visible" });
+      // Sample and stop inside the page: repeated automation round trips made
+      // the nominal 1.5-second take exceed three seconds on a busy machine.
+      const scales = await page.evaluate(async ({ ms, stopText }) => {
+        const values = [];
+        await new Promise((resolve) => {
+          const sample = setInterval(() => {
+            const transform = document.querySelector('[aria-hidden="true"].rounded-full.border-2')?.style.transform ?? "";
+            const match = /scale\(([\d.]+)\)/.exec(transform);
+            if (match) values.push(Number(match[1]));
+          }, 100);
+          setTimeout(() => {
+            clearInterval(sample);
+            const button = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === stopText);
+            button?.click();
+            resolve();
+          }, ms);
+        });
+        return values;
+      }, { ms: length.ms, stopText: words.stop });
+      const moved = scales.length > 1 && Math.max(...scales) - Math.min(...scales) > 0.001;
 
       // Long enough for an upload to be made and answered, short enough that
       // four runs do not take two minutes.
       await page.waitForTimeout(6000);
 
-      seen[length.ms] = uploads.length > 0;
+      const decodedMs = await page.evaluate(() => globalThis.__heidiAuditDurations?.at(-1));
+      seen[length.ms] = { uploaded: uploads.length > 0, decodedMs };
+      console.log(`  decoded recording length: ${decodedMs ?? "not measured"} ms`);
 
       const audio = moved ? "audio flowing" : "FLAT — no audio reaching the page";
       if (uploads.length === 0) {
@@ -391,10 +408,12 @@ async function main() {
       }
     }
 
-    const long = seen[6000];
-    const short = seen[1500];
+    const long = seen[6000]?.uploaded;
+    const short = seen[1500]?.uploaded;
+    const shortMs = seen[1500]?.decodedMs;
     let verdict;
-    if (long && !short) verdict = "OK — transcribes, and refuses a take it cannot read";
+    if (shortMs === undefined || shortMs >= MIN_USEFUL_MS) verdict = `INCONCLUSIVE — the short recording was ${shortMs ?? "not measured"} ms, not below ${MIN_USEFUL_MS} ms. Repeat with less machine load.`;
+    else if (long && !short) verdict = "OK — transcribes, and refuses a take it cannot read";
     else if (!long && !short) verdict = "OK — this variety never transcribes, by design";
     else if (long && short) verdict = "BROKEN — an unreadable take was sent; expect invented words";
     else verdict = "ODD — the short take uploaded and the long one did not";

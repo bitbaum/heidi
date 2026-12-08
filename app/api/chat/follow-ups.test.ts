@@ -56,7 +56,7 @@ async function turn(input: string, history: Msg[], extra: Record<string, unknown
 }
 
 describe("consecutive follow-ups all get a reply", () => {
-  test("EN, DE, EN, short, short, EN: six of six answered, every one in the taught variety", async () => {
+  test("EN, DE, EN, short, short, EN: six of six answered, explanation language follows the request", async () => {
     seen = [];
     behave = (_m, n) => ok(`reply ${n}`);
     const asks = ["How do I say good morning?", "Und wie sage ich das höflicher?", "What does that mean in English?", "ok", "danke", "And how do I say thank you?"];
@@ -70,8 +70,12 @@ describe("consecutive follow-ups all get a reply", () => {
       history.push({ authorId: "learner", body: ask }, { authorId: "heidi", body: answer.text ?? "" });
     }
     assert.equal(answered, asks.length, `${asks.length - answered} of ${asks.length} follow-ups dropped`);
-    // Whatever language each follow-up was asked in, Heidi answers in the variety (DHE-22).
-    for (const call of seen) assert.match(call.system, /ALWAYS answer in Zurich German/);
+    const explanation = seen.filter((call) => call.system.includes("TASK: explain"));
+    assert.ok(explanation.length > 0, "the meaning question is recognised as an explanation");
+    for (const call of explanation) assert.match(call.system, /Write the main answer in English/);
+    for (const call of seen.filter((call) => !call.system.includes("TASK: explain"))) {
+      assert.match(call.system, /ALWAYS answer in Zurich German/);
+    }
   });
 });
 

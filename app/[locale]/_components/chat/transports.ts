@@ -141,6 +141,7 @@ function historyPayload(history: ChatMessage[]) {
       body: m.body,
       createdAt: m.createdAt,
       ...(m.answer?.dialect ? { dialect: m.answer.dialect } : {}),
+      ...(m.answer?.task ? { task: m.answer.task } : {}),
       // Which of the reader's messages were texts, not requests (`thread.ts`).
       ...(m.answer?.intent ? { intent: m.answer.intent } : {}),
     }));

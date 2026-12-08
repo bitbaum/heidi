@@ -1,10 +1,15 @@
 import { withoutMeta } from "./meta.ts";
 import type { Answer, Gloss, Mode, Suggestion, Tone } from "./types.ts";
-import { MODES, TONES } from "./types.ts";
+import { ANSWER_TASKS, MODES, TONES } from "./types.ts";
 import { decodeLanguages, decodeMoves } from "./moves.ts";
 import { readLocal } from "./local-line.ts";
 import { storedSituation } from "./learner.ts";
 import { REPLIES_FENCE, extractReplies } from "@bitbaum/chatkit";
+
+/** The same bounded task metadata is read from storage and anonymous history. */
+export function readAnswerTask(value: unknown): Answer["task"] {
+  return typeof value === "string" && ANSWER_TASKS.includes(value as NonNullable<Answer["task"]>) ? value as NonNullable<Answer["task"]> : undefined;
+}
 
 /**
  * An `Answer` read back out of storage, checked rather than asserted.
@@ -88,6 +93,7 @@ function decodeStored(value: unknown): Answer | null {
 
   return {
     text,
+    ...(readAnswerTask(a.task) ? { task: readAnswerTask(a.task) } : {}),
     // Checked against the list: collapsing to two values turned every stored
     // "answer" into "understand" on reload.
     mode: MODES.includes(a.mode as Mode) ? (a.mode as Mode) : "understand",

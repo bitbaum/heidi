@@ -1238,6 +1238,12 @@ export type VarietyPack = {
    * conversational follow-up question, and what a suggested reply looks like.
    */
   chatExamples?: { unsure: string; question: string; replies: readonly string[] };
+  /** Wording and recognisers specific to this variety's correspondence. */
+  correspondence?: {
+    greetings: readonly string[];
+    neutralGreeting: string;
+    replyDecisionQuestion: string;
+  };
   /**
    * «Talk with Heidi» in the taught variety, for what is written without a
    * model (`domain/chat/talk.ts`): `fix` introduces the right form of a line

@@ -1,3 +1,6 @@
+export const ANSWER_TASKS = ["received", "reply", "draft", "explain", "clarify-reply"] as const;
+export type AnswerTask = (typeof ANSWER_TASKS)[number];
+
 /**
  * A conversation with Heidi.
  *
@@ -7,7 +10,7 @@
  * them classify their own problem before we help is the oldest way to make
  * software feel like software.
  *
- * So there is one input, the model decides what was wanted, and the exchange
+ * So there is one input, Heidi recognises what was wanted, and the exchange
  * is a thread rather than a vending machine: a follow-up ("why did they say it
  * like that?") is an ordinary next message instead of a new query with no past.
  */
@@ -76,6 +79,8 @@ export type Correction = { said: string; better: string; means: string };
 
 export type Answer = {
   mode: Mode;
+  /** The completed task, so a follow-up can revise the sendable text rather than its instructions. */
+  task?: AnswerTask;
   /** The main body: the meaning, the sentence to send, or the answer. */
   text: string;
   /**

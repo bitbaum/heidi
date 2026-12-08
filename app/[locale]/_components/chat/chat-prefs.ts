@@ -90,7 +90,8 @@ let lastServed = "";
 const servedListeners = new Set<() => void>();
 
 export function noteServed(model: string): void {
-  if (!model || model === "unknown" || model === lastServed) return;
+  // A local decision question did not call a provider or change the chosen model.
+  if (!model || model === "unknown" || model === "clarification" || model === lastServed) return;
   lastServed = model;
   for (const l of servedListeners) l();
 }
