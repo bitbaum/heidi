@@ -27,7 +27,7 @@ describe("the roadmap has one home", () => {
 
   test("both languages list the same items in the same order", () => {
     // Two documents on purpose (see roadmap.ts); they must still be one plan.
-    const shape = (l: "de" | "en") => ROADMAP[l].buckets.map((b) => b.items.length);
+    const shape = (l: "de" | "en") => ROADMAP[l].buckets.map((b) => b.items.map((item) => item.id));
     assert.deepEqual(shape("de"), shape("en"));
   });
 

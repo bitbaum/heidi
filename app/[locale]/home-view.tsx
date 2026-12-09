@@ -168,6 +168,9 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
               {t.ctaTry} <span aria-hidden="true">↓</span>
             </a>
           </p>
+          <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4">
+            {dict.nav.practice} <span aria-hidden="true" className="ml-1">→</span>
+          </Link>
           <p className="mb-0 mt-3 text-sm text-fg-secondary">{t.trustLine}</p>
           {/* The second door, for whoever buys for a team: one quiet link, so a
               Heimleitung sent here does not have to scroll past the chat. */}
