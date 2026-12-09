@@ -24,6 +24,19 @@ test("a generic reply request cannot invent a decision or spend a model call", (
   assert.equal(needsReplyDetails(task, "Reply and say that I agree, but will send the form tomorrow"), false);
 });
 
+test("a Zürich German decision continues a reply after Heidi asks what to say", () => {
+  const clarification: ChatMessage = {
+    ...said("Was wotsch antworte?", HEIDI_ID),
+    answer: { mode: "answer", task: "clarify-reply", text: "Was wotsch antworte?", glosses: [], suggestions: [], model: "clarification" },
+  };
+  const history = [said(email), said("Wie antworte ich darauf?"), clarification];
+  const task = everydayTask([...history, said("Nei, säg dass Instagram nöd okay isch.")]);
+  assert.equal(task?.task, "reply");
+  assert.match(task!.messages.at(-1)!.body, /Dürfen wir Ausschnitte/);
+  assert.match(task!.messages.at(-1)!.body, /Nei, säg dass Instagram nöd okay isch/);
+  assert.equal(everydayTask([...history, said("Was bedeutet Instagram?")])?.task, "explain");
+});
+
 test("a full mixed-language revision retains the original source beyond eight turns", () => {
   const messages = [said(email), ...Array.from({ length: 10 }, (_, i) => said(`Earlier ${i}`, HEIDI_ID)), said("Wie antworte ich darauf?"), said("The short, incomplete old draft", HEIDI_ID), said("Ich möchte mehr sagen. Mention my IT projects and https://example.org and that I agree.")];
   const task = everydayTask(messages)!;

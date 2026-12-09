@@ -11,6 +11,7 @@ The [Heidi product requirements and delivery plan](https://github.com/bitbaum/he
 | Agent | PRD item | Work and evidence | Remaining acceptance |
 |---|---|---|---|
 | Codex | C04, first slice | Suppress unrequested vocabulary and word-by-word shortcuts on received messages, drafts, replies and clarification turns. Keep the existing task-specific action path and preserve language-learning shortcuts on explanation turns. Focused tests cover these cases. | Verify in a browser that the actual chat row retains useful reply and revision actions, and test the rest of C04 against varied real correspondence. |
+| Codex | C02, reply continuation | Recognise short Zürich German decisions after Heidi explicitly asks what to say. The regression covers retaining the received email and distinguishing a fresh vocabulary question. | Replay the full appointment and revision journey in chat. |
 
 ## Continue here
 
