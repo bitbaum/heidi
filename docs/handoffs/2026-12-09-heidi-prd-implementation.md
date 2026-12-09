@@ -4,7 +4,7 @@ Last verified: 2026-12-09
 
 ## Project record
 
-The [Heidi product requirements and delivery plan](https://github.com/bitbaum/heidi/blob/27f677c2d6083aea70a7b726e43367382233fb6a/docs/product/heidi-product-requirements.md) identifies each requirement and acceptance check. The [product workshop PR](https://github.com/bitbaum/heidi/pull/512) carries the plan and public-page updates. The private transcript and article drafts stay on the owner's machine under the workshop archive.
+The [Heidi product requirements and delivery plan](https://github.com/bitbaum/heidi/blob/eccefa18/docs/product/heidi-product-requirements.md) identifies each requirement and acceptance check. The [product workshop PR](https://github.com/bitbaum/heidi/pull/512) carries the plan and public-page updates. The private transcript and article drafts stay on the owner's machine under the workshop archive.
 
 ## Implementation history
 
@@ -81,6 +81,15 @@ Checked 2026-12-09 against production health (538a467), the product plan and dra
 - [ ] X02 · Align Home, About, Method, Technology, Whitepaper, Roadmap and Organisations with the evidence above. Review remaining translations. Treat Plans, Privacy, Legal and Investors as separate claim owners. — Public copy in draft PR 512.
 - [ ] X03 · Maintain a public OrangeCat explanation, a shareable repository PRD and a private transcript. Keep personal examples and unpublished operational evidence out of the public article. — PRD and private archive available.
 - [ ] X04 · Use one forge verification queue for the exact committed candidate. Reuse a valid receipt only on the matching tree and runner. Validate serving commit and a user action after deploy. — Verification requested for PR 512.
+
+### Learning games
+
+Added 2026-12-09 to the [product plan](https://github.com/bitbaum/heidi/blob/eccefa18/docs/product/heidi-product-requirements.md#10-learn-and-play). The checklist now covers 60 requirements.
+
+- [ ] G01 · Locate and replay the existing quiz, then connect a reviewed Zürich lesson to a relevant round.
+- [ ] G02 · Pilot hosted, asynchronous and cooperative formats with solo practice.
+- [ ] G03 · Verify absolute scores, comparable opt-in rankings, ties and private play.
+- [ ] G04 · Verify per-skill progress trends and delayed retention using comparable independent attempts.
 
 ### Resume this run
 
