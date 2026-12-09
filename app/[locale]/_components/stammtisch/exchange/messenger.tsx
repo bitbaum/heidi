@@ -55,6 +55,7 @@ const Info = () => (
  */
 export function ExchangeMessenger({
   t,
+  challengeLabel,
   chatT,
   locale,
   dialect,
@@ -67,6 +68,7 @@ export function ExchangeMessenger({
   onEdit,
 }: {
   t: Words;
+  challengeLabel: string;
   chatT: Dictionary["chat"];
   locale: Locale;
   dialect: string;
@@ -318,6 +320,7 @@ export function ExchangeMessenger({
           header: openId ? (
             <div className="flex min-w-0 flex-col gap-2 pb-2" data-exchange-composer-header>
               {view?.early && <p className="mb-0 text-xs leading-relaxed text-fg-muted" data-exchange-early>{x.early}</p>}
+              <Link href={href(locale, "play/new")} className={LINK} data-exchange-challenge>{challengeLabel}</Link>
               <AssistButtons t={t.assist}
                 dialect={dialect}
                 draft={draft}

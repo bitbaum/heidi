@@ -58,6 +58,10 @@ export function focusWord(answer: Answer): string | undefined {
 }
 
 export function learnMoves(answer: Answer): LearnMove[] {
+  // A real correspondence task already has its own reply and revision moves.
+  // Keep automatic drills for an explanation or a language-learning turn.
+  if (answer.task && answer.task !== "explain") return [];
+
   const out: LearnMove[] = [];
   const line = answer.dialect?.trim();
   if (line) out.push({ id: "breakdown", text: line });
