@@ -12,6 +12,7 @@ The [Heidi product requirements and delivery plan](https://github.com/bitbaum/he
 |---|---|---|---|
 | Codex | C04, first slice | Suppress unrequested vocabulary and word-by-word shortcuts on received messages, drafts, replies and clarification turns. Keep the existing task-specific action path and preserve language-learning shortcuts on explanation turns. Focused tests cover these cases. | Verify in a browser that the actual chat row retains useful reply and revision actions, and test the rest of C04 against varied real correspondence. |
 | Codex | C02, reply continuation | Recognise short Zürich German decisions after Heidi explicitly asks what to say. The regression covers retaining the received email and distinguishing a fresh vocabulary question. | Replay the full appointment and revision journey in chat. |
+| Codex | C02/C09, appointment regression | Exercise the response pipeline through receipt, clarification, decision and revision with a scripted model. Check the reply action, zero model calls for clarification, and the original time and replacement time reaching the revision prompt. | Inspect the rendering and model behaviour with a browser and a real authorised provider. |
 
 ## Continue here
 

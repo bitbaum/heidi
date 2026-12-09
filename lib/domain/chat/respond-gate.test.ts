@@ -4,7 +4,7 @@ import * as aiKit from "@bitbaum/ai-kit";
 import type { Link } from "@bitbaum/ai-kit";
 import { checkExplanation, parseAnswer } from "./parse.ts";
 import { ZURICH_GERMAN } from "../../variety/packs/gsw-zh.ts";
-import { LEARNER_ID, type ChatMessage } from "./types.ts";
+import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "./types.ts";
 
 /**
  * The fixes for the chats George pasted on 2026-10-06 («Le Bilan», «Pire», the
@@ -55,7 +55,7 @@ describe("the gate's new forms", () => {
 });
 
 describe("respondInThread: second chance, the real model, no echoed glosses", () => {
-  const calls: { system: string }[] = [];
+  const calls: { system: string; latest: string }[] = [];
   let replies: { text: string; id: string }[] = [];
   const link = (id: string, model: string) => ({ provider: { id, baseUrl: "https://x.invalid", keyEnv: "K", models: [model] }, model }) as unknown as Link;
   let respond: typeof import("./respond.ts");
@@ -66,7 +66,7 @@ describe("respondInThread: second chance, the real model, no echoed glosses", ()
         ...aiKit,
         usableChain: () => [link("groq", "openai/gpt-oss-120b"), link("openrouter", "nvidia/nemotron-3-super-120b-a12b:free")],
         complete: async (call: { messages: { role: string; content: string }[] }) => {
-          calls.push({ system: call.messages[0].content });
+          calls.push({ system: call.messages[0].content, latest: call.messages.at(-1)!.content });
           const next = replies.shift();
           if (!next) throw new Error("no reply scripted");
           return { text: next.text, id: next.id, link: link("openrouter", "nvidia/nemotron-3-super-120b-a12b:free"), toolCalls: [], raw: {} };
@@ -114,6 +114,36 @@ describe("respondInThread: second chance, the real model, no echoed glosses", ()
     assert.equal(result.status, "answered");
     assert.equal(result.status === "answered" && result.answer.task, "clarify-reply");
     assert.equal(calls.length, 0);
+  });
+
+  test("an appointment reply and revision preserve the source and the learner's decision", async () => {
+    calls.length = 0;
+    const { soloThread } = await import("./thread.ts");
+    const thread = soloThread();
+    const messages: ChatMessage[] = [];
+    const step = async (body: string) => {
+      const next = { ...say(body)[0], id: String(messages.length + 1) };
+      messages.push(next);
+      const result = await respond.respondInThread({ thread, messages, locale: "de" });
+      assert.equal(result.status, "answered");
+      if (result.status !== "answered") throw new Error("Expected an answer");
+      messages.push({ ...next, id: String(messages.length + 1), authorId: HEIDI_ID, body: result.answer.text, answer: result.answer });
+      return result.answer;
+    };
+    replies = [
+      { text: JSON.stringify({ mode: "answer", text: "Anna schlägt 14 Uhr vor." }), id: "example" },
+      { text: JSON.stringify({ mode: "answer", text: "Hallo Anna, 14 Uhr passt nicht. Geht 16 Uhr? Viele Grüsse, Alex" }), id: "example" },
+      { text: JSON.stringify({ mode: "answer", text: "Hallo Anna, geht 16 Uhr? Alex" }), id: "example" },
+    ];
+    const received = await step("Lieber Alex\n\nKönnen wir den Termin auf 14 Uhr verschieben?\n\nLiebe Grüsse\nAnna");
+    assert.equal(received.next?.[0]?.id, "reply");
+    assert.equal((await step("Wie antworte ich darauf?")).task, "clarify-reply");
+    assert.equal(calls.length, 1);
+    assert.equal((await step("Nei, säg 16 Uhr.")).task, "reply");
+    assert.equal((await step("Bitte kürzer.")).task, "draft");
+    assert.match(calls[2].latest, /auf 14 Uhr verschieben/);
+    assert.match(calls[2].latest, /Nei, säg 16 Uhr/);
+    assert.match(calls[2].latest, /Bitte kürzer/);
   });
 
   test("a refused line the pack can repair word for word is repaired, not asked twice", async () => {
