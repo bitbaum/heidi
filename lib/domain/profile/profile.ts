@@ -54,6 +54,8 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  * Pure. `app/[locale]/_components/profile/` is the part that touches storage.
  */
 export type ProfileRecord = {
+  guidedPath?: string;
+  guidedFeedback?: "practice" | "test";
   /**
    * Absent: never answered. Empty: answered, and nothing chosen. In the
    * packs' order, never the order of the taps, so two devices that chose the
@@ -140,10 +142,12 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFeedback, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
+    ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),
+    ...(guidedFeedback === "practice" || guidedFeedback === "test" ? { guidedFeedback } : {}),
     ...(decodeReasons(reasons, reason) ? { reasons: decodeReasons(reasons, reason) } : {}),
     ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),
     ...(decodeKnown(known) ? { known: decodeKnown(known) } : {}),

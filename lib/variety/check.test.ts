@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { check } from "./check.ts";
-import { frontDoor, siblingOf, type VarietyPack } from "./pack.ts";
+import { frontDoor, siblingOf, wordSeparationOf, writingDirectionOf, type VarietyPack } from "./pack.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
 import { areasOf, isTaught } from "./family.ts";
 import { UKRAINIAN } from "./packs/uk.ts";
@@ -23,10 +23,18 @@ for (const [id, pack] of PACKS) {
     assert.ok(frontDoor(pack), "front door is derived, never assumed");
   });
 
-  test(`${id}: has a sibling bridge to build correspondences from`, () => {
+  test(`${id}: sibling packs carry correspondences; zero-entry packs need none`, () => {
     const sibling = siblingOf(pack);
-    assert.ok(sibling, "a variety with no sibling has nothing to teach from");
-    assert.ok(pack.correspondences.length > 0);
+    if (sibling) {
+      assert.ok(pack.correspondences.length > 0, "a sibling pack must carry correspondences");
+    } else {
+      assert.ok(pack.bridges.length > 0, "a zero-entry pack still names at least one gloss/roof bridge");
+    }
+  });
+
+  test(`${id}: script defaults resolve to valid writing direction and word separation`, () => {
+    assert.ok(writingDirectionOf(pack) === "ltr" || writingDirectionOf(pack) === "rtl");
+    assert.ok(wordSeparationOf(pack) === "space" || wordSeparationOf(pack) === "none");
   });
 
   test(`${id}: every correspondence carries an attentional cue`, () => {

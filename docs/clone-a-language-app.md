@@ -35,9 +35,10 @@ identifier `use`), each with its reason in the test.
 A clone is one way to get a second language. The other is a second
 **course** in this repository: `lib/course/registry.ts` lists courses, every
 stored record names its course, and item ids are unique across courses
-(HEIDI.md §4, "Courses"). Only one course is listed and nothing chooses
-between courses yet, so today a second language still means the steps
-below.
+(HEIDI.md §4, "Courses"). See [plumbing-architecture.md](./plumbing-architecture.md)
+for the multi-course, script-direction, profession, register and audience seams.
+Only one course is listed and nothing chooses between courses yet, so today a
+second language still means the steps below.
 
 ## What stays in packages
 

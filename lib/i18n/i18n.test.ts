@@ -10,8 +10,10 @@ import {
   LOCALE_TAGS,
   MENU_ORDER,
   isLocale,
+  localeDirection,
   localesInGroup,
   negotiate,
+  writingDirectionForTag,
 } from "./locales.ts";
 import { INDEXED_ROUTES, NAV_ROUTES, ROUTES, href } from "./routes.ts";
 import { BYOK_PROVIDERS } from "../domain/model/providers.ts";
@@ -55,11 +57,18 @@ test("Russian is negotiated from an Accept-Language header", () => {
   assert.equal(negotiate("ru-RU,ru;q=0.9"), "ru");
 });
 
-test("every locale has a name and a BCP-47 tag", () => {
+test("every locale has a name, a BCP-47 tag and a writing direction", () => {
   for (const l of LOCALES) {
     assert.ok(LOCALE_NAMES[l], `${l} has no endonym`);
     assert.ok(LOCALE_TAGS[l], `${l} has no tag`);
+    assert.equal(localeDirection(l), "ltr", `${l} is an LTR locale`);
   }
+  assert.equal(writingDirectionForTag("ar"), "rtl");
+  assert.equal(writingDirectionForTag("ar-EG"), "rtl");
+  assert.equal(writingDirectionForTag("he-IL"), "rtl");
+  assert.equal(writingDirectionForTag("de-CH"), "ltr");
+  assert.equal(writingDirectionForTag("da"), "ltr");
+  assert.equal(writingDirectionForTag("ja"), "ltr");
 });
 
 test("every locale's dictionary has the same shape as German", () => {
