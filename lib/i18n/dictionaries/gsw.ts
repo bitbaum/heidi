@@ -2541,6 +2541,7 @@ export const gsw: Dictionary = {
       tooHard: "Z schwär?",
       nowHarder: "Ab jetz schwärer: {level}.",
       // «Too easy?» in a grammar mix: the questions still ahead are asked in their written form (`nail.ts`, `harderAhead`).
+      restarted: "D letscht Üebigsrundi hät nümme chöne wiitergah. Da fangt e neui Rundi aa.",
       nowWritten: "Ab da schwerer: Du schriibsch d Antworte sälber.",
       nowEasier: "Ab jetz liechter: {level}.",
       autoHarder: "{n} uf Aahieb richtig — ab jetz echli schwärer: {level}.",

@@ -1,3 +1,4 @@
+import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { GUIDED_CHECKPOINTS, GUIDED_LESSONS, GUIDED_PATHS, ROLE_PLAYS } from "@/lib/variety/guided";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
@@ -16,7 +17,7 @@ export function GuidedPathSection({ locale, titles, compact }: {
 }) {
   const paths = GUIDED_PATHS.filter((path) => path.course === ACTIVE_COURSE.id);
   if (paths.length === 0) return null;
-  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(titles)} checkpoints={GUIDED_CHECKPOINTS} compact={compact} />;
+  return <GuidedPath exchangeAvailable={exchangeEnabled()} locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(titles)} checkpoints={GUIDED_CHECKPOINTS} compact={compact} />;
 }
 
 function pathScenes(titles: Readonly<Record<string, { title: string }>>) {

@@ -2695,6 +2695,7 @@ export const de = {
       tooHard: "Zu schwer?",
       nowHarder: "Ab jetzt schwerer: {level}.",
       // «Too easy?» in a grammar mix: the questions still ahead are asked in their written form (`nail.ts`, `harderAhead`).
+      restarted: "Die letzte Übungsrunde konnte nicht fortgesetzt werden. Hier beginnt eine neue Runde.",
       nowWritten: "Ab hier schwerer: Du schreibst die Antworten selbst.",
       nowEasier: "Ab jetzt leichter: {level}.",
       autoHarder: "{n} auf Anhieb richtig — ab jetzt etwas schwerer: {level}.",

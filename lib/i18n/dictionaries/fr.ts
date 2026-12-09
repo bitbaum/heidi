@@ -2521,6 +2521,7 @@ export const fr: Dictionary = {
       tooHard: "Trop difficile ?",
       nowHarder: "Plus difficile à partir de maintenant : {level}.",
       // «Too easy?» in a grammar mix: the questions still ahead are asked in their written form (`nail.ts`, `harderAhead`).
+      restarted: "Impossible de reprendre la séance précédente. Une nouvelle séance commence ici.",
       nowWritten: "Plus difficile à partir d’ici : tu écris les réponses toi-même.",
       nowEasier: "Plus facile à partir de maintenant : {level}.",
       autoHarder: "{n} justes du premier coup — un peu plus difficile maintenant : {level}.",
