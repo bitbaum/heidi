@@ -118,7 +118,7 @@ For this milestone, shaping Heidi means shaping the learning path. Each learner 
 |---|---|---|
 | A13 | Pilot an optional paired path for Zürich German and Swiss Standard German. Let the learner pursue both as learning goals. Someone using Standard German only for explanations can keep a single Zürich course. | In one appointment scenario the learner reads a Swiss Standard German confirmation and practises a spoken response in Zürich German. Each activity labels its target and uses that course’s reviewed content, accepted forms and progress record. The learner can see progress in each variety, pause either one and resume it independently. |
 
-Offer one suggested next activity across the pair. Ask pilot learners whether they want to understand both varieties, actively use both, or focus on a particular combination of skills. Use their answer to choose activities. Validate the paired path after the second course has suitable reviewed material.
+Start with one course by default. In learning-path settings, offer “Learn another language alongside this one” once a supported pair is available. Keep the choice out of required onboarding. Turning it on adds the chosen second target to recommendations. Turning it off immediately returns recommendations to the retained course and preserves progress in both. Turning it on again resumes from the saved positions. Test the on–off–on sequence across reloads. Home shows one suggested next activity in either mode. Ask pilot learners whether they want to understand both varieties, actively use both, or focus on a particular combination of skills. Use their answer to choose activities. Validate the paired path after the second course has suitable reviewed material.
 
 ## 7. AI infrastructure, plans and billing
 
