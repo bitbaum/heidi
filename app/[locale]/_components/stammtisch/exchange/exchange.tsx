@@ -30,6 +30,7 @@ const errorOf = (t: Words, code: string) => (t.errors as Record<string, string>)
  */
 export function Exchange({
   t,
+  challengeLabel,
   chatT,
   locale,
   dialect,
@@ -40,6 +41,7 @@ export function Exchange({
   legal,
 }: {
   t: Dictionary["stammtisch"];
+  challengeLabel: string;
   chatT: Dictionary["chat"];
   locale: Locale;
   dialect: string;
@@ -115,6 +117,7 @@ export function Exchange({
   return (
     <ExchangeMessenger
       t={t}
+      challengeLabel={challengeLabel}
       chatT={chatT}
       locale={locale}
       dialect={dialect}

@@ -70,6 +70,7 @@ const LETTER = new RegExp(`(?:^|\\n)\\s*${GREETING}\\s+[^\\n]{1,100}\\n`, "iu");
 const EMAIL = /(?<!\p{L})(e-?mail|mail|brief|letter|courriel|lettre|письм\p{L}*|почт\p{L}*|brev)(?!\p{L})/iu;
 const EXPLAIN = /^(?:what (?:does|is|do)|was (?:heisst|bedeutet)|erklär|explain|pourquoi|que veut dire|cosa significa|что значит)/i;
 const REPLY = /(?<!\p{L})(reply|respond|answer|antwort\p{L}*|répon[ds]\p{L}*|rispond\p{L}*|ответ\p{L}*|respund\p{L}*)(?!\p{L})/iu;
+const REPLY_DECISION = /^(?:yes|no|ja|nei|nein|passt|iigverstande|i|ich|tell|say|sag|säg|je|oui|non|sì|да|нет|я)(?![\p{L}\p{M}])/iu;
 const WRITE = /(?<!\p{L})(write|draft|compose|schreib\p{L}*|schriib\p{L}*|verfass\p{L}*|rédig\p{L}*|scriv\p{L}*|screiv\p{L}*|напиш\p{L}*|напис\p{L}*)(?!\p{L})/iu;
 const REVISE = /\b(longer|shorter|warmer|include|mention|combine|add|länger|kürzer|wärmer|ergänz\w*|mehr sagen|more (?:detail|say)|più lungo|plus long)\b/i;
 const NEW_TOPIC = /^(?:what|why|how|was|warum|wie|comment|pourquoi|что|как)\b/i;
@@ -92,7 +93,9 @@ export function everydayTask(messages: readonly ChatMessage[]): Everyday | null 
   const source = [...humans.slice(composeAt + 1)].reverse().find((m) => isReceivedLetter(m.body));
   const lastAnswer = [...messages].reverse().find((m) => m.authorId === HEIDI_ID)?.answer;
   const composing = isCompose(body);
-  const replying = REPLY.test(body) || lastAnswer?.task === "clarify-reply" && /^(?:yes\b|no\b|ja\b|nein\b|I\b|ich\b|tell\b|say\b|sag\b|je\b|oui\b|non\b|sì\b|да\b|нет\b|я\b)/i.test(body);
+  const replying = REPLY.test(body) || (
+    lastAnswer?.task === "clarify-reply" && REPLY_DECISION.test(body)
+  );
   const revising = REVISE.test(body) && Boolean(source || composeAt >= 0 || lastAnswer?.task === "draft" || lastAnswer?.task === "reply" || lastAnswer?.dialect || lastAnswer?.suggestions.length);
   // Commands inside a letter belong to its sender, not to the person using Heidi.
   const firstLine = body.split("\n", 1)[0];

@@ -37,7 +37,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ l
     return (
       <Exchange
         t={dict.stammtisch}
-        chatT={dict.chat}
+        challengeLabel={dict.play.challengeCreate} chatT={dict.chat}
         locale={locale}
         dialect={dialectName(dict)}
         dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))}
