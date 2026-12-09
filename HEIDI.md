@@ -2563,6 +2563,8 @@ it differed — the learner's own, as their visible message in the dock, which
 opens over the session screen. The test has no per-question feedback, so it has
 none until its results.
 
+The [Heidi learning product workshop](docs/handoffs/2026-12-09-heidi-learning-product-workshop.md) is the implementation handoff for guided learning, everyday assistance, social practice, courses and AI access.
+
 **What comes next lives in one place: the public roadmap, `lib/config/roadmap.ts`,
 rendered at `/roadmap`.** This section used to hold a second, numbered copy of
 it, and that copy went stale twice without anybody noticing — its first item

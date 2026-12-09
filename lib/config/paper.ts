@@ -85,11 +85,12 @@ const EN: Paper = {
     {
       id: "what",
       short: "What it does",
-      title: "One field, and a real message in it",
+      title: "Lessons, real messages and conversation",
       body: [
+        "The same learner can follow a guided path, use chat for a real message, or rehearse a situation with a partner. The path ranks goals before interests, respects an explicit choice, and resumes an unfinished session before advancing. A conversation checkpoint offers feedback without recording mastery.",
         "Paste something a Zurich speaker actually sent you. Heidi explains it — what was said, which words did the work, and why the sentence is shaped the way it is. Then it offers the words worth keeping, and brings them back later on a schedule built from the spacing research rather than from a marketing calendar.",
         `Around that sit the things a learner needs next: a grammar section of ${TOPIC_COUNT} topics, ${WORD_COUNT} words chosen because they block sentences rather than because they are common, ${SCENE_COUNT} scenes of what is actually said — at the Gemeinde, in the laundry room, at the doctor's and during a working shift — and ${QUESTION_COUNT} practice questions built from that same checked material and held to the same gate.`,
-        "Nothing in the product invents language. Every question, every example and every gloss is assembled from material the language file already vouches for, which is the constraint that makes the rest of this document possible.",
+        "Authored course material supplies the exercise bank. Conversational responses and drafts are generated, and the variety checks can catch some errors. They do not establish that every generated claim is correct.",
       ],
       check: [
         { label: "Open the chat and paste something", segment: "chat" },
@@ -114,11 +115,11 @@ const EN: Paper = {
     {
       id: "variety",
       short: "The variety is data",
-      title: "A dialect is data, not code",
+      title: "Course records and variety packs",
       body: [
-        "Everything Zurich-specific in this product lives in one file: the language file for Zurich German. The forms, the rules, the grammar topics, the vocabulary, the articles, the sound correspondences, and what vouches for each of them. No module elsewhere holds a Swiss fact.",
+        "The course registry gives each course a stable identifier and a variety pack. The pack holds language data, including vocabulary, grammar, spelling conventions and speech capabilities. Situation packs hold exchanges used to generate exercises. The builder checks that the variety matches the course and filters situations before assembling the question bank.",
         "That is what makes the product reviewable by the people qualified to review it. A native speaker can read the whole of what Heidi asserts about Zurich German in an afternoon and mark what is wrong, without reading a line of code. A linguist can check a rule against an atlas. Neither has to take our word for anything.",
-        "It is also what makes a second dialect a second file rather than a rewrite. The proof that the seam is real is that a Ukrainian language file sits in the same repository and nothing about it is Swiss.",
+        "A Ukrainian test fixture exercises the same question builder. The deployed app still has one active course. Before learners can switch between full courses, course selection and synced progress need end-to-end isolation. A regional listening lesson is the next test of that boundary.",
       ],
       check: [{ label: "The twenty-one grammar topics", segment: "grammar" }],
     },
@@ -188,11 +189,12 @@ const DE: Paper = {
     {
       id: "what",
       short: "Was es tut",
-      title: "Ein Feld, und eine echte Nachricht darin",
+      title: "Lektionen, echte Nachrichten und Gespräche",
       body: [
+        "Du kannst einem Lernweg folgen, im Chat eine echte Nachricht bearbeiten oder mit jemandem eine Situation üben. Heidi berücksichtigt deine Ziele und deine ausdrückliche Wahl. Eine unterbrochene Übung hat Vorrang. Rückmeldungen aus dem Gespräch werden nicht automatisch als Nachweis für eine Fähigkeit gespeichert.",
         "Füg ein, was dir jemand aus Zürich wirklich geschrieben hat. Heidi erklärt es — was gesagt wurde, welche Wörter die Arbeit tun und warum der Satz so gebaut ist. Danach bietet sie die Wörter an, die zu behalten sich lohnt, und bringt sie später zurück, nach einem Plan aus der Forschung zum verteilten Lernen und nicht aus einem Marketingkalender.",
         `Darum herum steht, was eine Lernende als Nächstes braucht: ${TOPIC_COUNT} Grammatikthemen, ${WORD_COUNT} Wörter — ausgewählt, weil sie Sätze blockieren, nicht weil sie häufig sind —, ${SCENE_COUNT} Szenen aus dem Alltag und aus einer echten Schicht und ${QUESTION_COUNT} Übungsfragen, gebaut aus genau diesem geprüften Material und vom selben Gate geprüft.`,
-        "Nichts in diesem Produkt erfindet Sprache. Jede Frage, jedes Beispiel und jede Bedeutung wird aus Material zusammengesetzt, für das die Zürcher Sprachdatei bereits geradesteht. Diese Einschränkung ist es, die den Rest dieses Dokuments überhaupt möglich macht.",
+        "Die Aufgabenbank entsteht aus erarbeitetem Kursmaterial. Heidi generiert Gesprächsantworten und Entwürfe. Die Sprachprüfung kann bestimmte Fehler erkennen. Sie bestätigt nicht, dass jede generierte Aussage stimmt.",
       ],
       check: [
         { label: "Den Chat öffnen und etwas einfügen", segment: "chat" },
@@ -217,11 +219,11 @@ const DE: Paper = {
     {
       id: "variety",
       short: "Die Varietät ist Daten",
-      title: "Eine Mundart ist Daten, nicht Code",
+      title: "Kursdaten und Sprachpakete",
       body: [
-        "Alles Zürcher an diesem Produkt steht in einer Datei: in der Sprachdatei für Zürichdeutsch. Die Formen, die Regeln, die Grammatikthemen, der Wortschatz, die Artikel, die Lautentsprechungen — und wer für jede Angabe geradesteht. Kein anderes Modul kennt eine Schweizer Tatsache.",
+        "Die Kursregistrierung verbindet eine feste Kurskennung mit einem Sprachpaket. Das Paket enthält Wortschatz, Grammatik, Schreibweisen und Angaben zur Sprachtechnik. Aus den passenden Situationspaketen erzeugt Heidi die Übungen. Beim Aufbau der Aufgabenbank prüft Heidi die Zuordnung von Kurs und Mundart.",
         "Genau das macht das Produkt für die Leute prüfbar, die es prüfen können. Eine Muttersprachlerin liest an einem Nachmittag alles, was Heidi über Zürichdeutsch behauptet, und streicht an, was nicht stimmt — ohne eine Zeile Code zu lesen. Eine Linguistin hält eine Regel gegen einen Atlas. Keine von beiden muss uns etwas glauben.",
-        "Und es macht eine zweite Mundart zu einer zweiten Datei statt zu einem Umbau. Der Beweis, dass die Naht echt ist: Im selben Repository liegt eine ukrainische Sprachdatei, und nichts daran ist schweizerisch.",
+        "Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator. In der laufenden Anwendung gibt es weiterhin einen aktiven Kurs. Vor der Freigabe mehrerer vollständiger Kurse müssen Kurswahl und synchronisierter Lernfortschritt durchgehend getrennt funktionieren.",
       ],
       check: [{ label: "Die einundzwanzig Grammatikthemen", segment: "grammar" }],
     },

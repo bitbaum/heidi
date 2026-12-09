@@ -1,33 +1,44 @@
 # Roadmap
 
-Heidi makes Zurich German understandable — situation by situation, for individuals and for organisations whose people live and work here. This is the order we are building it in, and why. Nothing here is dated: the order carries the argument, and nothing is presented as shipped before it is.
+Start with Zürich German for work and daily life. Improve the lessons, everyday help and practice with other people, then use the same system for more courses.
 
-This file is the copy the fleet map (`loki.orangecat.ch/api/fleet/map`) reads. The bilingual source the site renders from is `lib/config/roadmap.ts`; the two change in the same PR, and a test keeps their items equal.
+The site renders the bilingual roadmap in `lib/config/roadmap.ts`. This English export is checked against it for fleet ingestion.
 
 ## In progress
 
-### People from Zurich check the lines
-Zurich German speakers check the situations line by line, the care ones first. What is wrong we correct, and each situation says openly how much has been checked.
+### Review Zürich German with speakers
+Review the situations and their recordings with speakers, starting with care. Show learners the origin and review state of the material.
 
-### A Zurich lexicon against invented facts
-Heidi checks forms and rules today. Next it also checks individual meanings against a word list.
+### Ground answers in Zürich vocabulary
+Extend the vocabulary Heidi can use to check meanings in chat and exercises.
+
+### Make Zürich practice useful in everyday life
+Deepen the guided paths and test whether learners can understand a real message, write a reply and use the same skill aloud.
 
 ## Next
 
-### Have a say through Solon
-A voice in the roadmap comes through Solon: with the same OrangeCat account Heidi uses, and a seat in Heidi’s organisation there.
-Votes on roadmap items and new proposals — on an auditable record, signed with your own Bitcoin key if you want. Pointing at anything on any page still goes through the feedback widget.
+### More voices and better speaking feedback
+Build listening lessons from sourced recordings. Show what Heidi heard and give one specific next step when the recording supports it.
+
+### Practice activities for partners and tutors
+Build on the Stammtisch, language exchange and challenges with shared activities, a solo option and a choice of what to share. Try voice messages before live audio rooms.
+
+### First regional comparison in Bernese
+Review and record a Bernese listening lesson. Use it to check that content, audio and accepted forms stay tied to their variety.
+
+### A course in Swiss Standard German
+Build a beginner sequence for work and daily life. Keep the course, progress, explanation language and interface language independently selectable.
 
 ## Later
 
-### The same for French
-The same build, another language and another name — for everyone who works in Romandie. Ukrainian after that.
+### French, Italian and Romansh
+Build and review French and Italian paths, then work with Romansh speakers on the choice of idiom, material and recordings.
 
-### The listening lab
-Many different Zurich voices — people who hear several speakers understand the next one better.
+### More languages through the same course system
+Extend to languages such as Danish, English, Spanish, Ukrainian and Russian as reviewed material and learner testing allow.
 
-### More dialects
-Bern, Basel, eastern Switzerland and more — with contrasts that show what changes from place to place.
+### Courses for organisations and younger learners
+Extend organisational access with clear course permissions and usage limits. Design a separate, age-appropriate learning and social experience for children.
 
-### Learning together
-Practising together already works: send a challenge, host a live round, or talk with other learners in Zurich German at the Stammtisch. Next: see how your progress compares.
+### Have a say through Solon
+Explore how learners can propose and discuss roadmap items through Heidi’s organisation. The feedback widget already takes feedback from any page.
