@@ -9,6 +9,8 @@ Last verified: 2026-12-09
 
 Heidi helps someone learn a language from a clear starting point, use it for something that matters today, and try it with another person. The first product is Zürich German for adults. The wider product is one learning system that supports distinct courses, regional varieties and entry levels. A person can start a lesson, bring a message, or practise with a partner. Each route should make sense on its own and lead naturally into the other two.
 
+Our ambition is to make Heidi the most social way to learn a language. Language exchange is a core use of Heidi alongside guided study and everyday assistance. Someone coming specifically for a tandem or Stammtisch should be able to start there. A beginner can first rehearse a line with Heidi and then use it with a person. Both learners should get a turn in the language they came to practise.
+
 The unit of learner value is a capability such as following an instruction, asking for clarification or replying to an appointment change. Lessons and AI turns are means to that outcome. A successful learner leaves with an answer they can use today and, if they choose to practise, a better chance of doing the task themselves next time.
 
 ### Learners we must serve
@@ -81,7 +83,7 @@ Observe two adults with a similar workplace goal but different starting skills. 
 | ID | Required change | Acceptance |
 |---|---|---|
 | T01 | Verify the existing signed-in Stammtisch, tandem, tutor, group and challenge journeys separately from public page availability. | Two approved test actors can join, exchange, leave and regain access where intended. Tutor availability and booking claims match production behaviour. |
-| T02 | Attach authored activities with distinct roles, objectives, stage and optional solo fallback. Support one or two practice languages and explicit switching. | Two learners use the same activity, can switch languages in a tandem and can continue alone if a partner is unavailable. |
+| T02 | Attach authored activities with distinct roles, objectives, stage and optional solo fallback. Support one or two practice languages and explicit switching. | A pair can start an activity directly from exchange or from a lesson, agree which language to use first, swap speaker roles and practise both target languages. A learner can rehearse alone whenever a partner is unavailable. |
 | T03 | Make sharing explicit for invitations, drafts, progress, recordings and transcripts. Support sensible membership, block/report and moderation rules. | A lesson link alone shares the activity. Learner answers and records stay private unless separately chosen. |
 | T04 | Add async voice notes using shared capture and playback, with optional labelled transcription or translation. Define access, retention and deletion before storing audio. | Partner receives the intended audio, can replay it and can tell which text is a machine interpretation. Removing access or deleting a note behaves as described. |
 | T05 | Evaluate private partner calls before public live rooms. Reuse membership, activity and languages. Treat media transport, reconnects, mute and moderation as separate work. | Two participants can join, mute, leave and recover a dropped connection. Recording requires a separate explicit choice from the participants. |
