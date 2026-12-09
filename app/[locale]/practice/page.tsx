@@ -360,6 +360,12 @@ export default async function PracticePage({
 function pathScenes(titles: Readonly<Record<string, { title: string }>>) {
   const lines = askableLines(ASKED_ITEMS);
   return Object.fromEntries(ZURICH_PATHS.flatMap((path) => path.lessons).map((id) => [
-    id, { title: titles[id]?.title ?? id, lines: [...(lines.get(id) ?? [])], playable: playablePool({ kind: "scene", id }).length >= CHALLENGE_SIZE, canTest: itemsFor(sittingPool({ kind: "scene", id }, ASKED_ITEMS), "mixed", "test").length > 0 },
+    id,
+    {
+      title: titles[id]?.title ?? id,
+      lines: [...(lines.get(id) ?? [])],
+      playable: playablePool({ kind: "scene", id }).length >= CHALLENGE_SIZE,
+      canTest: testable(sittingPool({ kind: "scene", id })),
+    },
   ]));
 }
