@@ -44,11 +44,13 @@ Chat includes translation and everyday correspondence routing, image validation 
 | L07 | Support presentation preferences for session length, correction style, structure, and informal, workplace, youth or literary register where reviewed material exists. | A preference visibly changes the lesson or feedback. The appropriate setting for an expression is explained. |
 | L08 | Record independent performance separately from tapping the right answer, assisted production and model feedback. Give concrete progress statements. | A supported exercise cannot create an independent mastery claim. A learner can see why a review is recommended. |
 | L09 | Let learners bring an upcoming event and later reflect on what they understood or needed. Keep notes private by default and extract practice objectives only by choice. | Preparing for a meeting results in an activity; the learner can decline retention and still get help. |
-| L10 | Build complete level bands for full courses with placement and exit checks across relevant skills. Use capability descriptions for Zürich until broader claims are validated. | A new learner can follow a course without improvising prompts. A published A1 or B2 claim has defined content and independently assessed outcomes. |
+| L10 | Build complete level bands for full courses with placement and exit checks across relevant skills. Use capability descriptions for Zürich until broader claims are validated. | A new learner can follow a course without improvising prompts. A1 through C2 is a long-term progression goal for applicable courses, with each band released on its own evidence. A published A1 or B2 claim has defined content and independently assessed outcomes. |
 
 ### First evidence milestone
 
-Observe two adults with a similar workplace goal but different starting skills. Each chooses or accepts a path, studies examples, attempts a guided activity, leaves and resumes, then tries a different exchange. One completes a partner practice and one uses Heidi or speaks both parts alone. Assess whether each can ask for clarification and confirm the answer unaided. Capture where they got stuck, whether they knew what to do next and whether they could explain what changed. A successful browser flow demonstrates operation. Independent performance is separate evidence.
+Two learners follow different three-lesson Zürich paths. Each helps shape their Heidi, sees their progress, leaves a lesson and resumes at the saved point. Each can practise a relevant activity with someone else. Also test the solo fallback when a partner is unavailable. Then run one reviewed lesson in a second Swiss German variety through the same systems. Record the learner’s choices, what changed and what each could do independently. The same-goal workplace comparison is a separate placement test under L02.
+
+The learner should be able to revisit how they have shaped Heidi. Which aspects of Heidi herself the learner can change in this milestone is an open product decision.
 
 ## 3. Everyday AI and useful conversation
 
@@ -120,7 +122,7 @@ Observe two adults with a similar workplace goal but different starting skills. 
 | AI04 | Decide payer per request. Managed use charges Heidi; BYOK uses the learner’s authorised provider. Enforce entitlement and budgets on the server. | A failed BYOK call does not silently charge Heidi. A managed call records its debit and handles insufficient capacity visibly. |
 | AI05 | Extend existing metering to billable retries, images, transcription and synthesis as those services launch. Reserve worst-case cost and reconcile actual provider usage. | Concurrent requests respect the account and global caps. Metering tests cover an abandoned response, retry and failed request. |
 | AI06 | Sell a learning product with included managed usage and sensible fallback. Keep provider names contingent on actual access. Measure plan economics before changing caps or pricing. | Learners understand what Plus and Max include without learning token pricing. Monthly analysis records median and heavy usage, fees, support and contribution after variable costs. |
-| AI07 | Extend organisational entitlements to explicit course lists and usage controls. Keep access, consent and administrative visibility limited to what the pilot needs. | A newly launched course does not silently expand a legacy pass. A pilot can see aggregate activity without gaining inappropriate visibility into personal messages. |
+| AI07 | Extend organisational entitlements to explicit course lists and usage controls. Keep access, consent and administrative visibility limited to what the pilot needs. | A newly launched course does not silently expand a legacy pass. An organisation such as AOZ can offer access to learners or staff. A pilot can see aggregate activity without gaining inappropriate visibility into personal messages. |
 
 ## 8. Children, communications and release operations
 
