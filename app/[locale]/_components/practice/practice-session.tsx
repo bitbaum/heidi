@@ -181,6 +181,7 @@ function Sitting({
       scrollKey={item ? `${at}:${item.id}` : "done"}
       bleed={!item}
     >
+      {sitting.restarted && item && <p role="status" className="mb-4 text-sm text-fg-secondary">{t.fresh.restarted}</p>}
       {!item && session.length === 0 ? (
         <UsedUp t={t} sessionT={sessionT} scopeLabel={scopeLabel} widenHref={widenHref} closeHref={closeHref} onAgain={() => sitting.build("fill")} />
       ) : !item && plan.nail ? (

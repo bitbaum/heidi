@@ -2537,6 +2537,7 @@ export const rm: Dictionary = {
       tooHard: "Memia grev?",
       nowHarder: "Da qua davent pli grev: {level}.",
       // «Too easy?» in a grammar mix: the questions still ahead are asked in their written form (`nail.ts`, `harderAhead`).
+      restarted: "La runda precedenta na po betg vegnir cuntinuada. Qua cumenza ina nova runda.",
       nowWritten: "Pli grev davent da qua: ti scrivas sez las respostas.",
       nowEasier: "Da qua davent pli lev: {level}.",
       autoHarder: "{n} gist l'emprima giada — da qua davent in zic pli grev: {level}.",

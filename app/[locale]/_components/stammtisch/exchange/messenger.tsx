@@ -14,6 +14,7 @@ import { micLabels, micVoice } from "../../chat/composer";
 import { ModalSheet } from "../../shared/modal-sheet";
 import { send } from "../api";
 import { AssistButtons } from "../assist-buttons";
+import { AppointmentActivity } from "./appointment";
 import { ReportBox } from "./report-box";
 
 type Words = Dictionary["stammtisch"];
@@ -331,6 +332,7 @@ export function ExchangeMessenger({
                 onBusy={setAssisting}
                 notice={false}
               />
+              <AppointmentActivity key={openId} locale={locale} onInvite={draft.trim() || closed ? undefined : (invitation) => typeInto(box.current, invitation)} />
               {checking && <p role="status" className="mb-0 text-sm text-fg-secondary" data-exchange-checking>{x.tone.checking}</p>}
               {held && !checking && <p role="status" className="mb-0 text-sm font-medium text-fg-primary" data-exchange-held>{held}</p>}
             </div>

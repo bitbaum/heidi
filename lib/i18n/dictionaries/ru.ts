@@ -2530,6 +2530,7 @@ export const ru: Dictionary = {
       tooHard: "Слишком трудно?",
       nowHarder: "Дальше труднее: {level}.",
       // «Too easy?» in a grammar mix: the questions still ahead are asked in their written form (`nail.ts`, `harderAhead`).
+      restarted: "Продолжить предыдущее занятие не удалось. Здесь начинается новое.",
       nowWritten: "Дальше сложнее: ответы ты пишешь сам.",
       nowEasier: "Дальше легче: {level}.",
       autoHarder: "{n} подряд с первого раза — дальше чуть труднее: {level}.",

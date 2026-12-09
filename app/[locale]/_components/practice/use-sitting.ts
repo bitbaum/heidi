@@ -138,7 +138,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     if (nail) return startNail(fresh, setting);
     // A card run is longer because a card is faster. See `sessionSize`.
     const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
-    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...pools().pack, ...pools().beyond, ...ladderItems, ...planned.own], new Date());
+    const previous = fresh ? null : sessionStore.read();
+    const back = restore(previous, sessionKey, [...pools().pack, ...pools().beyond, ...ladderItems, ...planned.own], new Date());
     return {
       // Each word is asked the way its rung wants (`ladder.ts`): its card, choose the Zurich word, tiles, type.
       // A card run stays cards: the learner asked for them (`sessionSize`).
@@ -150,6 +151,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       // A sitting picked up again does not know its reviews; the line is for a new one.
       dueSeats: back ? 0 : planned.plan.due.length,
       difficulty: setting,
+      restarted: previous?.key === sessionKey && previous.at < previous.ids.length && !back,
     };
   };
 
@@ -158,9 +160,10 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
    * `NAIL_MAX` (`pickNail`); picked up again where it was left.
    */
   function startNail(fresh: boolean, setting: Difficulty) {
-    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...ladderItems], new Date());
+    const previous = fresh ? null : sessionStore.read();
+    const back = restore(previous, sessionKey, [...packItems, ...ladderItems], new Date());
     if (back?.plan.nail) {
-      return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting };
+      return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting, restarted: false };
     }
     const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()), mix });
     return {
@@ -170,6 +173,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       plan: { fresh: [], beyond: [], left: 0, nail: picked.targets.map((item) => item.id), unknown: picked.unknown, ...(mix ? { once: true } : {}) },
       dueSeats: 0,
       difficulty: setting,
+      restarted: previous?.key === sessionKey && previous.at < previous.ids.length,
     };
   }
 
@@ -177,6 +181,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   const pool = () => new Map([...packItems, ...beyondItems, ...ladderItems].map((item) => [item.id, item]));
 
   const [first] = useState(() => start(false));
+  const [restarted, setRestarted] = useState(first.restarted);
   const [session, setSession] = useState<PracticeItem[]>(first.session);
   const [at, setAt] = useState(first.at);
   const [outcomes, setOutcomes] = useState<SavedSession["outcomes"]>(first.outcomes);
@@ -194,6 +199,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     const next = start(true, rest);
     nudgeFrom.current = 0;
     autoOff.current = false;
+    setRestarted(false);
     setSession(next.session);
     setAt(next.at);
     setOutcomes(next.outcomes);
@@ -374,6 +380,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     dueSeats,
     notice,
     item,
+    restarted: restarted && at === 0,
     /** Answered earlier in this sitting, and requeued because it was missed. */
     isRepeat: Boolean(item) && answeredBefore(outcomes, item.id),
     record,

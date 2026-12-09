@@ -14,13 +14,16 @@ import type { Locale } from "@/lib/i18n/locales";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
 import { SCENE_ACTION } from "../shared/scene";
+import { APPOINTMENT_COURSE, APPOINTMENT_SCENES } from "@/lib/variety/guided";
+import { AppointmentActivity } from "../stammtisch/exchange/appointment";
 import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact = false }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, exchangeAvailable, compact = false }: {
   locale: Locale;
   course: string;
   compact?: boolean;
+  exchangeAvailable: boolean;
   checkpoints: Readonly<Record<string, { de: string; en: string }>>;
   paths: readonly LearningPath[];
   scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: { de: string; en: string }; lesson: { focus: LessonFocus; de: string; en: string } }>;
@@ -155,6 +158,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
                 {id === next?.id ? german ? "Hier weiterüben" : "Practise next" : german ? "Üben" : "Practise"}
               </SessionLink>}
             </div>
+            {course === APPOINTMENT_COURSE && APPOINTMENT_SCENES.includes(id) && <AppointmentActivity locale={locale} exchangeAvailable={exchangeAvailable} />}
             {scene.rolePlay && <LessonRolePlay locale={locale} prompt={scene.rolePlay} />}
             <div className="flex flex-wrap gap-x-4">
               {scene.rolePlay && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "chat") + "?lesson=" + encodeURIComponent(id)}>
