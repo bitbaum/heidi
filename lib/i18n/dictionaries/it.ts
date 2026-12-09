@@ -3284,6 +3284,7 @@ export const it: Dictionary = {
     ownHint: "Al massimo {max} caratteri. Heidi lo legge prima che il tavolo si apra.",
     ownLocked: "Sblocchi gli argomenti tuoi imparando le situazioni.",
     find: "Trovami un tavolo",
+    open: "Apri un tavolo",
     finding: "Heidi cerca un tavolo …",
     friends: "Apri un tavolo per gli amici",
     friendsHint: "A questo tavolo si siede solo chi riceve il link da te.",

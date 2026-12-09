@@ -3479,6 +3479,7 @@ export const de = {
     ownHint: "Höchstens {max} Zeichen. Heidi liest es, bevor der Tisch aufgeht.",
     ownLocked: "Ein eigenes Thema schaltest du frei, indem du Situationen lernst.",
     find: "Such mir einen Tisch",
+    open: "Mach einen Tisch auf",
     finding: "Heidi sucht einen Tisch …",
     friends: "Mach einen Tisch für Freunde auf",
     friendsHint: "An diesen Tisch kommt nur, wem du den Link gibst.",
