@@ -7,6 +7,9 @@ import { fill } from "@/lib/i18n/fill";
 import { pageMetadata } from "@/lib/config/seo";
 import { dbConfigured } from "@/lib/db";
 import { run } from "@/lib/db/run";
+import { ROLE_PLAYS } from "@/lib/variety/guided";
+import { parseSubject } from "@/lib/domain/play/subject";
+import { LessonRolePlay } from "../../../_components/profile/lesson-role-play";
 import { isChallengeId } from "@/lib/domain/play/challenge";
 import { challengeBoard, challengeToPlay } from "@/lib/domain/play/service";
 import { currentName } from "@/lib/domain/play/who";
@@ -62,10 +65,13 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
   }
 
   const subject = subjectLabel(dict, challenge.subject);
+  const topic = parseSubject(challenge.subject);
+  const rolePlay = topic?.kind === "scene" ? ROLE_PLAYS[topic.id] : undefined;
   return (
     <Shell>
       <PageHeader eyebrow={t.title} title={fill(t.challengeOn, { subject })} />
       <div className="max-w-2xl pb-12">
+        {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} />}
         <ChallengePlay
           id={challenge.id}
           questions={challenge.questions}

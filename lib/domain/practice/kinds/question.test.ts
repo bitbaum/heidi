@@ -44,6 +44,7 @@ test("a reader who knows no Zurich German does no better than chance by picking 
 test("look-alike: identical is 1, unrelated is 0, case and umlauts folded", () => {
   assert.equal(lookAlike("dort", "Dort"), 1);
   assert.equal(lookAlike("öb", "ob"), 1);
+  assert.equal(lookAlike("aaaa", "aab"), 2 / 5, "a repeated pair only matches as many times as it occurs on both sides");
   assert.equal(lookAlike("Hund", "Katze"), 0);
   assert.ok(lookAlike("Regierig", "Regierung") > lookAlike("Regierig", "Wäsche"));
 });

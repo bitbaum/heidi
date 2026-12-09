@@ -45,9 +45,8 @@ The production practice bank accepts a course, its variety pack and situation
 packs. It rejects a mismatched variety, filters scenes to the taught variety
 and uses course-specific item IDs. The Ukrainian fixture exercises this same
 builder without enrolling anyone in a Ukrainian course. Zürich IDs retain
-their existing format. Question quality filters still use the active Zürich
-course’s reader assumptions and must be parameterized before sharing the
-asked-question bank across languages.
+their existing format. Each question bank uses its own variety rules, bridge vocabulary and claim
+balance. The German class and suffix heuristics apply only to German bridges.
 
 ## 3. Remaining seams before a second course shares one deployment
 
@@ -90,3 +89,22 @@ practice prompt after a lesson, with a solo route available for learners who
 cannot find a partner. Let learners choose what they share. Keep private
 progress private by default. Use the same situations to give partners something
 specific to practise together, then let the learner record what they can now do.
+
+The initial Zürich path uses the learner's saved path choice, reasons and
+interests to choose a setting. Within that path, self-reported comprehension
+and a learner-set priority choose whether understanding or replying comes
+first. Existing scene evidence advances the recommendation, and a matching
+unfinished practice session takes precedence while it is resumable. The
+dashboard and practice page display the same recommendation. Turn-taking
+prompts can be opened as editable drafts in Heidi's existing conversation
+mode. Each path offers an unfamiliar checkpoint as a draft for a conversation with Heidi. Its feedback is conversational and does not set a mastery state.
+
+The first regional review candidate is a Bernese listening lesson on «äuä».
+A public-domain [recording](https://commons.wikimedia.org/?curid=483760)
+demonstrates the sound. [The dialect dictionary](https://www.berndeutsch.ch/words/13194)
+and [the linguistic analysis](https://www.swarthmore.edu/sites/default/files/assets/images/linguistics/MasonHartley.pdf)
+document why the learner needs a situation before choosing a meaning. The
+isolated clip can introduce recognition. Before publication, review two
+original contrasting exchanges with a Bernese speaker and record those
+exchanges with their reuse permission. A single isolated token cannot
+demonstrate how tone and context change the meaning.

@@ -23,6 +23,7 @@ import { RecentConversations } from "./recent-conversations";
 import { dbConfigured } from "@/lib/db";
 import { groupsFor } from "@/lib/domain/groups/store";
 import { conversationsFor } from "@/lib/domain/conversations/store";
+import { GuidedPathSection } from "../profile/guided-path-section";
 import { TodayPanel } from "./today-panel";
 import { MoreSection } from "./more-section";
 import { ChannelsPanel } from "../channels/channels-panel";
@@ -120,6 +121,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       */}
       <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
         <div>
+          <GuidedPathSection locale={locale} titles={dict.situations.scenes} compact />
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
         {/* «Talk with Heidi» — G, 2026-12-06: "it doesn't really look like
             there's an option to have fluid conversation in Heidi". A main

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/config/seo";
-import Home from "../page";
+import { Home, type HomeProps } from "../home-view";
 
 /**
  * The public home page at its own address, for somebody signed in.
@@ -16,13 +16,11 @@ import Home from "../page";
  */
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ via?: string | string[] }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
   const { locale } = await params;
   return pageMetadata(locale, "", { noindex: true });
 }
 
-export default function WelcomePage(props: Props) {
+export default function WelcomePage(props: HomeProps) {
   return <Home {...props} tour />;
 }

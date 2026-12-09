@@ -1,8 +1,4 @@
-import { GuidedPath } from "../_components/profile/guided-path";
-import { ZURICH_PATHS } from "@/lib/domain/paths/gsw-zh";
-import { askableLines } from "@/lib/domain/practice/situation-strength";
-import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
-import { playablePool } from "@/lib/domain/play/subject";
+import { GuidedPathSection } from "../_components/profile/guided-path-section";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -98,8 +94,7 @@ export default async function PracticePage({
    */
   const mode = parseMode(query);
   const flow = parseFlow(query);
-  const showPath = scope.kind === "all" && flow === "practice" && ACTIVE_COURSE.id === "gsw-zh";
-  const guidedScenes = showPath ? pathScenes(dict.situations.scenes) : {};
+  const showPath = scope.kind === "all" && flow === "practice";
 
   const pool = sittingPool(scope);
   // A test of this scope would be two or three taps: offer it as practice.
@@ -164,6 +159,7 @@ export default async function PracticePage({
 
     <Shell>
       <div className="pb-2">
+        {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} />}
         <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
           {/* «Was willst du üben?»: words, a topic, a situation, an area or
               the weak spots — a quick round, until it sticks, or a test. */}
@@ -254,7 +250,6 @@ export default async function PracticePage({
         {/* One thing on end: every verb form, every article, every sound
             rule (`Scope` kind `skill`). Offered here to anybody; the weak
             points below and Heidi's review offer the one this learner needs. */}
-        {showPath && <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={ZURICH_PATHS} scenes={guidedScenes} />}
         {scope.kind === "all" && flow === "practice" && (
           <section aria-labelledby="drills-heading" className="mb-8 border-t border-border-subtle pt-8">
             <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
@@ -355,17 +350,4 @@ export default async function PracticePage({
     </Shell>
     </>
   );
-}
-
-function pathScenes(titles: Readonly<Record<string, { title: string }>>) {
-  const lines = askableLines(ASKED_ITEMS);
-  return Object.fromEntries(ZURICH_PATHS.flatMap((path) => path.lessons).map((id) => [
-    id,
-    {
-      title: titles[id]?.title ?? id,
-      lines: [...(lines.get(id) ?? [])],
-      playable: playablePool({ kind: "scene", id }).length >= CHALLENGE_SIZE,
-      canTest: testable(sittingPool({ kind: "scene", id })),
-    },
-  ]));
 }

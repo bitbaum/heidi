@@ -55,6 +55,7 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  */
 export type ProfileRecord = {
   guidedPath?: string;
+  guidedFocus?: "understand" | "respond";
   guidedFeedback?: "practice" | "test";
   /**
    * Absent: never answered. Empty: answered, and nothing chosen. In the
@@ -142,10 +143,11 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFeedback, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
+    ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
     ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),
     ...(guidedFeedback === "practice" || guidedFeedback === "test" ? { guidedFeedback } : {}),
     ...(decodeReasons(reasons, reason) ? { reasons: decodeReasons(reasons, reason) } : {}),

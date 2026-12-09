@@ -5,7 +5,7 @@ import { COURSE, VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { inCourse, packItems } from "./generate.ts";
 import type { PracticeItem } from "./types.ts";
-import { meetingStandard, standardBank } from "../questions/bank.ts";
+import { createQuestionStandard, meetingStandard, standardBank } from "../questions/bank.ts";
 import { sayItems } from "./kinds/question.ts";
 
 /**
@@ -38,21 +38,25 @@ import { sayItems } from "./kinds/question.ts";
  * test can build a session out of two invented scenes without the deployment's
  * own packs leaking into the assertion.
  */
-export function buildPracticeBank(course: Course, variety: VarietyPack, situations: readonly SituationPack[]) {
+export function buildPracticeBank(
+  course: Course,
+  variety: VarietyPack,
+  situations: readonly SituationPack[],
+  activeStandard?: Pick<ReturnType<typeof createQuestionStandard>, "standardBank" | "meetingStandard">,
+) {
   if (course.pack !== variety.tag) {
     throw new Error(`Course ${course.id} expects ${course.pack}, received ${variety.tag}`);
   }
   const matching = situations.filter((pack) => pack.variety === variety.tag);
   const items: readonly PracticeItem[] = inCourse(course, packItems(variety, matching, course.entry));
-  return {
-    items,
-    say: inCourse(course, sayItems(variety, matching.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases)))),
-  };
+  const say = inCourse(course, sayItems(variety, matching.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases))));
+  const standard = activeStandard ?? createQuestionStandard(variety, matching);
+  return { items, asked: standard.standardBank(items), say: standard.meetingStandard(say) };
 }
 
-const bank = buildPracticeBank(COURSE, VARIETY, SITUATIONS);
+const bank = buildPracticeBank(COURSE, VARIETY, SITUATIONS, { standardBank, meetingStandard });
 
 export const PACK_ITEMS = bank.items;
-// Keep the full set for historical ledgers; only ask questions passing the active course standard.
-export const ASKED_ITEMS = standardBank(PACK_ITEMS);
-export const SAY_ITEMS = meetingStandard(bank.say);
+// Keep the full set for historical ledgers.
+export const ASKED_ITEMS = bank.asked;
+export const SAY_ITEMS = bank.say;

@@ -443,7 +443,7 @@ test("the home page shows one sentence as the title and a button under it", () =
   // not one heading: the first is the title, the second the line under it, and
   // a button sits there because the title used to be the only thing in that
   // column you could not press.
-  const page = readFileSync(new URL("../../app/[locale]/page.tsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../../app/[locale]/home-view.tsx", import.meta.url), "utf8");
   // The split is `leadParts` (`shared/scene.tsx`), the one every scene uses.
   assert.match(page, /\[headline, subheadline\] = leadParts\(t\.headline\)/);
   assert.match(page, /title=\{headline\}/);
