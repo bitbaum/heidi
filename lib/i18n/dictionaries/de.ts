@@ -147,7 +147,7 @@ export const de = {
       cta: "Jemanden herausfordern",
     },
     headline: "Schweizerdeutsch verstehen. Dann schreiben wie jemand von hier.",
-    sub: "Für alle, die Deutsch können und trotzdem nicht verstehen, was bei der Arbeit, beim Arzt oder im Schulchat gesagt wird.",
+    sub: "Folge einem Zürichdeutsch-Lernweg, verstehe eine Nachricht oder übe, was du bei der Arbeit und im Alltag sagen möchtest.",
     forTeams: "Für Pflegeheime, Spitäler und Teams",
     dialectTitle: "Wir beginnen mit Zürich",
     dialectBody:
@@ -339,9 +339,9 @@ export const de = {
     shareAnswer: "Teilen",
     paste: "Einfügen",
     intentTranslate: "Übersetzen",
-    intentTalk: "Gespräch",
+    intentTalk: "Automatisch",
     intentTranslateHint: "Heidi übersetzt genau, was du schreibst, und beantwortet es nicht.",
-    intentTalkHint: "Frag Heidi etwas oder rede mit ihr.",
+    intentTalkHint: "Heidi erkennt, ob du übersetzen, verstehen oder antworten möchtest. Sag jederzeit, was du brauchst.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Ab hier: {mode}",
     translateInstead: "Nur übersetzen",
@@ -596,7 +596,7 @@ export const de = {
   method: {
     contents: "Auf dieser Seite",
     title: "Die Methode",
-    lead: "Heidi ist nach dem gebaut, was die Forschung tatsächlich zeigt — und nicht nach dem, was sich als Sprachkurs gut verkauft. Das führt zu ein paar Entscheidungen, die auf den ersten Blick seltsam wirken.",
+    lead: "Beginne mit Beispielen, übe mit Unterstützung und versuche es in einer neuen Situation. Heidi schlägt den nächsten Schritt vor, passend zu deinem Ziel und zu dem, was du schon geübt hast.",
     sections: [
       {
         title: "Die Falle, aus der Heidi heraushilft",
@@ -742,7 +742,7 @@ export const de = {
    */
   technology: {
     title: "Was ein Computer mit Schweizerdeutsch kann",
-    lead: "Und was er nicht kann. Diese Seite sammelt, was in diesem Feld wirklich gemessen wurde — mit Zahlen und Quellen, damit du unsere Aussagen daran prüfen kannst.",
+    lead: "Wie Heidi geschriebenes und gesprochenes Schweizerdeutsch verarbeitet, mit Quellen und Messwerten. Für ein Transkript, eine Wiedergabe auf Hochdeutsch und Rückmeldungen zur Mundart braucht es unterschiedliche Nachweise.",
     hardTitle: "Warum es schwierig ist",
     hardBody: [
       "Es gibt keine offizielle Rechtschreibung. Es gibt Empfehlungen aus dem Jahr 1938, die in der Dialektforschung benutzt werden — aber selbst geschulte Leute wenden sie unterschiedlich an, und kaum jemand schreibt so, wenn er einer Freundin schreibt.",
@@ -1036,7 +1036,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi wird in Zürich gemacht, von Leuten, die dasselbe Problem hatten. Wir bauen offen — auch die Teile, die nicht funktioniert haben.",
+    lead: "Heidi hilft Menschen in Zürich, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Wir beginnen mit Zürichdeutsch und bauen das System für weitere Kurse aus.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -3810,7 +3810,7 @@ export const de = {
 
   organisations: {
     title: "Heidi für Organisationen",
-    lead: "Wo Mundart nicht Ihr Problem ist, sondern das Ihrer Leute.",
+    lead: "Ihre Mitarbeitenden üben das Zürichdeutsch, das ihnen bei der Arbeit und im Alltag begegnet. Wählen Sie Situationen für Ihr Team und sagen Sie uns, was ein Pilotprojekt ermöglichen soll.",
     stakeLabel: "Was es kostet",
     offerLabel: "Was Heidi tut",
     unknownLabel: "Was wir Sie fragen müssten",

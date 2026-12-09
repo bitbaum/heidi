@@ -84,9 +84,11 @@ export function ChatWorkspace({
   signInSlot,
   conversationId: opened = null,
   converse = false,
+  initialDraft = "",
 }: {
   /** «Talk with Heidi» (`/chat?talk=1`): every message asks for a conversation (`useWorkspaceTransport`). */
   converse?: boolean;
+  initialDraft?: string;
   locale: Locale;
   dict: Dictionary;
   signedIn: boolean;
@@ -116,8 +118,7 @@ export function ChatWorkspace({
   const [explainedIn, setExplainedIn] = useState<string | null>(null);
   // Translate or talk, and the picked model (`chat-prefs.ts`).
   const prefs = useChatPrefs();
-  // The box's text, only so the paste button knows whether it is empty.
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(initialDraft);
   const chatRef = useRef<ChatAppHandle>(null);
   const appRef = useRef<HTMLDivElement>(null);
 

@@ -1,8 +1,11 @@
+import type { Course } from "../../course/registry.ts";
+import type { VarietyPack } from "../../variety/pack.ts";
+import type { SituationPack } from "../../situations/pack.ts";
 import { COURSE, VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { inCourse, packItems } from "./generate.ts";
 import type { PracticeItem } from "./types.ts";
-import { meetingStandard, standardBank } from "../questions/bank.ts";
+import { createQuestionStandard, meetingStandard, standardBank } from "../questions/bank.ts";
 import { sayItems } from "./kinds/question.ts";
 
 /**
@@ -35,26 +38,25 @@ import { sayItems } from "./kinds/question.ts";
  * test can build a session out of two invented scenes without the deployment's
  * own packs leaking into the assertion.
  */
-export const PACK_ITEMS: readonly PracticeItem[] = inCourse(COURSE, packItems(VARIETY, SITUATIONS, COURSE.entry));
+export function buildPracticeBank(
+  course: Course,
+  variety: VarietyPack,
+  situations: readonly SituationPack[],
+  activeStandard?: Pick<ReturnType<typeof createQuestionStandard>, "standardBank" | "meetingStandard">,
+) {
+  if (course.pack !== variety.tag) {
+    throw new Error(`Course ${course.id} expects ${course.pack}, received ${variety.tag}`);
+  }
+  const matching = situations.filter((pack) => pack.variety === variety.tag);
+  const items: readonly PracticeItem[] = inCourse(course, packItems(variety, matching, course.entry));
+  const say = inCourse(course, sayItems(variety, matching.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases))));
+  const standard = activeStandard ?? createQuestionStandard(variety, matching);
+  return { items, asked: standard.standardBank(items), say: standard.meetingStandard(say) };
+}
 
-/**
- * The questions that are ASKED: those of `PACK_ITEMS` that meet the
- * standard (`questions/standard.ts`, 2026-12-03) — each alone, and kind by
- * kind against readers who know no Zurich German (`standardBank`).
- *
- * `PACK_ITEMS` stays the whole set because ids live on in learners' ledgers,
- * the warm-up ladder names its rungs, and the glosses are keyed to what the
- * pack says: a question the standard no longer asks is still a question a
- * learner once answered. Everything that CHOOSES what to ask — a sitting, a
- * run, a reading, a game — draws from this.
- */
-export const ASKED_ITEMS: readonly PracticeItem[] = standardBank(PACK_ITEMS);
+const bank = buildPracticeBank(COURSE, VARIETY, SITUATIONS, { standardBank, meetingStandard });
 
-/**
- * The productive choices («Which is the Zurich German word for "Tüte"?»),
- * outside the bank: a sitting seats one only when a word's rung asks for it
- * (`ladder.ts`). Held to the same standard as every asked question.
- */
-export const SAY_ITEMS: readonly PracticeItem[] = meetingStandard(
-  inCourse(COURSE, sayItems(VARIETY, SITUATIONS.flatMap((d) => d.situations.flatMap((scene) => scene.phrases)))),
-);
+export const PACK_ITEMS = bank.items;
+// Keep the full set for historical ledgers.
+export const ASKED_ITEMS = bank.asked;
+export const SAY_ITEMS = bank.say;

@@ -6,7 +6,7 @@ import { soloThread } from "../../../lib/domain/chat/thread.ts";
 import { respondInThread } from "../../../lib/domain/chat/respond.ts";
 import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "../../../lib/domain/chat/types.ts";
 import { readByok, redact } from "../../../lib/domain/model/byok.ts";
-import { decodeAnswer } from "../../../lib/domain/chat/answer.ts";
+import { decodeAnswer, readAnswerTask } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
 import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../lib/domain/limits.ts";
 import { callerPassHolder } from "../../../lib/pay/service.ts";
@@ -49,7 +49,8 @@ export function sanitise(raw: unknown): ChatMessage[] {
       // Context only: nothing here is shown, stored or trusted as an answer.
       const dialect = authorId === HEIDI_ID && typeof v.dialect === "string" ? v.dialect.slice(0, MAX_INPUT) : "";
       const translated = authorId === HEIDI_ID && v.intent === "translate";
-      const answer = dialect || translated ? decodeAnswer({ text: body, dialect, ...(translated ? { intent: "translate" } : {}) }) : null;
+      const task = authorId === HEIDI_ID ? readAnswerTask(v.task) : undefined;
+      const answer = dialect || translated || task ? decodeAnswer({ text: body, dialect, ...(task ? { task } : {}), ...(translated ? { intent: "translate" } : {}) }) : null;
       return { id: `h${i}`, authorId, body, createdAt, ...(answer ? { answer } : {}) } satisfies ChatMessage;
     })
     .filter((m): m is ChatMessage => m !== null);

@@ -19,3 +19,6 @@ auth-journey-artifacts/
 # Photograph variants rendered by scripts/media/build-photos.mjs: build output,
 # uploaded to the bucket, never committed (the manifest in lib/media/ is).
 .media/
+
+# Local screenshots from the shared design audit.
+.design-look/

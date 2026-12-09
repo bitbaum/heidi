@@ -45,7 +45,7 @@ export default async function ExchangePage({ params }: { params: Promise<{ local
   const legal = <ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />;
 
   if (dbConfigured() && signedIn) {
-    return <Exchange t={dict.stammtisch} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} />;
+    return <Exchange t={dict.stammtisch} challengeLabel={dict.play.challengeCreate} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} />;
   }
   return (
     <Shell>

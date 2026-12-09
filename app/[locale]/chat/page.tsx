@@ -10,6 +10,7 @@ import { isActive } from "@bitbaum/paykit/checkout";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { entitlementOf } from "@/lib/pay/store";
+import { guidedConversationPrompt } from "@/lib/variety/guided";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";
@@ -29,11 +30,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * query at all, because there is nothing to query — the conversation is in the
  * visitor's own browser.
  */
-export default async function ChatPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ pass?: string; talk?: string }> }) {
+export default async function ChatPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ pass?: string; talk?: string; lesson?: string; checkpoint?: string }> }) {
   const { locale: raw } = await params;
-  const { pass: arrived, talk } = await searchParams;
+  const { pass: arrived, talk, lesson, checkpoint } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
+  const initialDraft = guidedConversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
 
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId;
@@ -61,7 +63,8 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
       dict={dict}
       signedIn={signedIn}
       // «Talk with Heidi», the entry on Home: a conversation at the learner's level (`conversePrompt`).
-      converse={talk === "1"}
+      converse={talk === "1" || Boolean(initialDraft)}
+      initialDraft={initialDraft}
       signInSlot={authEnabled ? <SignInToKeep locale={locale} label={dict.chat.full.signInToKeep} /> : null}
     />
     </>

@@ -44,133 +44,163 @@ import type { SectorLocale } from "./sectors.ts";
  */
 export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
-    eyebrow: "Stand 4. Dezember 2026",
+    eyebrow: "Fahrplan",
     title: "Was als Nächstes kommt",
-    lede:
-      "Heidi macht Zürichdeutsch verständlich — Situation für Situation, für Einzelne und für Organisationen, deren Leute hier leben und arbeiten. Hier steht, in welcher Reihenfolge wir das ausbauen, und warum.",
+    lede: "Heidi beginnt mit Zürichdeutsch für Arbeit und Alltag. Wir verbessern Lektionen, Alltagshilfe und gemeinsames Üben und nutzen dasselbe System dann für weitere Kurse.",
     buckets: [
       {
         title: "Jetzt in Arbeit",
-        summary: "Wird gerade gebaut.",
+        summary: "Zürichdeutsch im Alltag und in den Lektionen verbessern.",
         items: [
           {
             id: "native-review",
-            title: "Menschen aus Zürich lesen die Sätze gegen",
-            line: "Wer Zürichdeutsch spricht, prüft die Situationen Satz für Satz, zuerst die aus der Pflege. Was nicht stimmt, korrigieren wir, und jede Situation sagt offen, wie viel gegengelesen ist.",
+            title: "Zürichdeutsch gegenlesen",
+            line: "Situationen und Aufnahmen mit Menschen prüfen, die Zürichdeutsch sprechen. Den Anfang macht die Pflege. Herkunft und Prüfstand bleiben sichtbar."
           },
           {
             id: "zurich-lexicon",
-            title: "Ein Zürcher Lexikon gegen erfundene Fakten",
-            line: "Heidi prüft heute Formen und Regeln. Als Nächstes prüft sie auch einzelne Bedeutungen gegen eine Wortliste.",
+            title: "Antworten mit Zürcher Wortschatz prüfen",
+            line: "Den Wortschatz ausbauen, mit dem Heidi Bedeutungen in Chat und Übungen prüfen kann."
           },
-        ],
+          {
+            id: "zurich-journey",
+            title: "Zürichdeutsch im Alltag anwenden",
+            line: "Die Lernwege vertiefen und prüfen, ob Lernende eine echte Nachricht verstehen, beantworten und dieselbe Fähigkeit im Gespräch einsetzen können."
+          }
+        ]
       },
       {
         title: "Als Nächstes",
-        summary: "Entschieden und geplant.",
+        summary: "Hören, Sprechen und gemeinsames Üben ausbauen.",
         items: [
           {
-            id: "solon-voice",
-            title: "Mitreden über Solon",
-            line: "Wer eine Stimme im Fahrplan will, bekommt sie in Solon: mit dem OrangeCat-Konto, das auch Heidi nutzt, und einem Sitz in Heidis Organisation dort.",
-            details: [
-              "Abstimmen über Punkte des Fahrplans und neue Vorschläge — nachvollziehbar protokolliert, auf Wunsch mit eigener Bitcoin-Signatur.",
-              "Hinweise zu jeder Seite gehen weiterhin über das Rückmelde-Fenster.",
-            ],
+            id: "listening-lab",
+            title: "Mehr Stimmen und bessere Rückmeldung beim Sprechen",
+            line: "Hörlektionen aus belegten Aufnahmen bauen. Zeigen, was Heidi verstanden hat, und einen konkreten nächsten Schritt anbieten, wenn die Aufnahme ihn stützt."
           },
-        ],
+          {
+            id: "learning-together",
+            title: "Mit anderen und mit Lehrpersonen üben",
+            line: "Stammtisch, Sprachaustausch und Herausforderungen um gemeinsame Aufgaben, Übungen für allein und eine Auswahl fürs Teilen ergänzen. Zuerst Sprachnachrichten ausprobieren."
+          },
+          {
+            id: "more-dialects",
+            title: "Erster Mundartvergleich mit Berndeutsch",
+            line: "Eine Berner Hörlektion prüfen und aufnehmen. Damit prüfen, ob Inhalte, Aufnahmen und akzeptierte Formen ihrer Mundart zugeordnet bleiben."
+          },
+          {
+            id: "swiss-standard",
+            title: "Ein Kurs in Schweizer Hochdeutsch",
+            line: "Einen Einstiegskurs für Arbeit und Alltag bauen. Kurs, Lernfortschritt, Erklärungssprache und Oberflächensprache getrennt behandeln."
+          }
+        ]
       },
       {
         title: "Danach",
-        summary: "Die Richtung steht.",
+        summary: "Weitere Kurse und Zielgruppen erschliessen.",
         items: [
           {
             id: "french",
-            title: "Dasselbe für Französisch",
-            line: "Derselbe Bau, eine andere Sprache und ein anderer Name — für alle, die in der Romandie arbeiten. Danach Ukrainisch.",
+            title: "Französisch, Italienisch und Rätoromanisch",
+            line: "Französische und italienische Lernwege bauen und prüfen. Für Rätoromanisch mit Sprachkundigen die Sprachvariante, Inhalte und Aufnahmen auswählen."
           },
           {
-            id: "listening-lab",
-            title: "Das Hörlabor",
-            line: "Viele verschiedene Zürcher Stimmen, denn wer mehrere Sprecher hört, versteht auch den nächsten.",
+            id: "more-languages",
+            title: "Weitere Sprachen im selben Kurssystem",
+            line: "Mit geprüftem Material und Rückmeldungen von Lernenden weitere Sprachen ergänzen, etwa Dänisch, Englisch, Spanisch, Ukrainisch und Russisch."
           },
           {
-            id: "more-dialects",
-            title: "Mehr Mundarten",
-            line: "Bern, Basel, die Ostschweiz und weitere — mit Kontrasten, die zeigen, was sich von Ort zu Ort ändert.",
+            id: "audiences",
+            title: "Kurse für Organisationen und jüngere Lernende",
+            line: "Zugang für Organisationen mit klaren Kursrechten und Nutzungslimiten ausbauen. Lernen und Austausch für Kinder altersgerecht gestalten."
           },
           {
-            id: "learning-together",
-            title: "Gemeinsam lernen",
-            line: "Zusammen üben geht schon: eine Herausforderung verschicken, eine Live-Runde leiten, oder am Stammtisch mit anderen Lernenden auf Zürichdeutsch reden. Als Nächstes: sehen, wie du im Vergleich vorankommst.",
-          },
-        ],
-      },
-    ],
+            id: "solon-voice",
+            title: "Mitreden über Solon",
+            line: "Erproben, wie Lernende Themen über Heidis Organisation vorschlagen und diskutieren können. Rückmeldungen sind schon auf jeder Seite möglich."
+          }
+        ]
+      }
+    ]
   },
   en: {
-    eyebrow: "As of 4 December 2026",
+    eyebrow: "Roadmap",
     title: "What comes next",
-    lede:
-      "Heidi makes Zurich German understandable — situation by situation, for individuals and for organisations whose people live and work here. This is the order we are building it in, and why.",
+    lede: "Start with Zürich German for work and daily life. Improve the lessons, everyday help and practice with other people, then use the same system for more courses.",
     buckets: [
       {
         title: "In progress",
-        summary: "Being built now.",
+        summary: "Improve Zürich German lessons and everyday help.",
         items: [
           {
             id: "native-review",
-            title: "People from Zurich check the lines",
-            line: "Zurich German speakers check the situations line by line, the care ones first. What is wrong we correct, and each situation says openly how much has been checked.",
+            title: "Review Zürich German with speakers",
+            line: "Review the situations and their recordings with speakers, starting with care. Show learners the origin and review state of the material."
           },
           {
             id: "zurich-lexicon",
-            title: "A Zurich lexicon against invented facts",
-            line: "Heidi checks forms and rules today. Next it also checks individual meanings against a word list.",
+            title: "Ground answers in Zürich vocabulary",
+            line: "Extend the vocabulary Heidi can use to check meanings in chat and exercises."
           },
-        ],
+          {
+            id: "zurich-journey",
+            title: "Make Zürich practice useful in everyday life",
+            line: "Deepen the guided paths and test whether learners can understand a real message, write a reply and use the same skill aloud."
+          }
+        ]
       },
       {
         title: "Next",
-        summary: "Decided and planned.",
+        summary: "Build out listening, speaking and practice with other people.",
         items: [
-          {
-            id: "solon-voice",
-            title: "Have a say through Solon",
-            line: "A voice in the roadmap comes through Solon: with the same OrangeCat account Heidi uses, and a seat in Heidi’s organisation there.",
-            details: [
-              "Votes on roadmap items and new proposals — on an auditable record, signed with your own Bitcoin key if you want.",
-              "Pointing at anything on any page still goes through the feedback widget.",
-            ],
-          },
-        ],
-      },
-      {
-        title: "After that",
-        summary: "The direction is set.",
-        items: [
-          {
-            id: "french",
-            title: "The same for French",
-            line: "The same build, another language and another name — for everyone who works in Romandie. Ukrainian after that.",
-          },
           {
             id: "listening-lab",
-            title: "The listening lab",
-            line: "Many different Zurich voices — people who hear several speakers understand the next one better.",
-          },
-          {
-            id: "more-dialects",
-            title: "More dialects",
-            line: "Bern, Basel, eastern Switzerland and more — with contrasts that show what changes from place to place.",
+            title: "More voices and better speaking feedback",
+            line: "Build listening lessons from sourced recordings. Show what Heidi heard and give one specific next step when the recording supports it."
           },
           {
             id: "learning-together",
-            title: "Learning together",
-            line: "Practising together already works: send a challenge, host a live round, or talk with other learners in Zurich German at the Stammtisch. Next: see how your progress compares.",
+            title: "Practice activities for partners and tutors",
+            line: "Build on the Stammtisch, language exchange and challenges with shared activities, a solo option and a choice of what to share. Try voice messages before live audio rooms."
           },
-        ],
+          {
+            id: "more-dialects",
+            title: "First regional comparison in Bernese",
+            line: "Review and record a Bernese listening lesson. Use it to check that content, audio and accepted forms stay tied to their variety."
+          },
+          {
+            id: "swiss-standard",
+            title: "A course in Swiss Standard German",
+            line: "Build a beginner sequence for work and daily life. Keep the course, progress, explanation language and interface language independently selectable."
+          }
+        ]
       },
-    ],
-  },
+      {
+        title: "Later",
+        summary: "Extend the system to more courses and audiences.",
+        items: [
+          {
+            id: "french",
+            title: "French, Italian and Romansh",
+            line: "Build and review French and Italian paths, then work with Romansh speakers on the choice of idiom, material and recordings."
+          },
+          {
+            id: "more-languages",
+            title: "More languages through the same course system",
+            line: "Extend to languages such as Danish, English, Spanish, Ukrainian and Russian as reviewed material and learner testing allow."
+          },
+          {
+            id: "audiences",
+            title: "Courses for organisations and younger learners",
+            line: "Extend organisational access with clear course permissions and usage limits. Design a separate, age-appropriate learning and social experience for children."
+          },
+          {
+            id: "solon-voice",
+            title: "Have a say through Solon",
+            line: "Explore how learners can propose and discuss roadmap items through Heidi’s organisation. The feedback widget already takes feedback from any page."
+          }
+        ]
+      }
+    ]
+  }
 };

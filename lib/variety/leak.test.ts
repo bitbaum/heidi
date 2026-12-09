@@ -53,6 +53,7 @@ const EXEMPT = [
   "variety/reading.ts",
   // And for the interest fields: which pack's word lists are whose.
   "variety/fields.ts",
+  "variety/guided.ts",
   // The list of courses: an id and a pack tag each.
   "course/registry.ts",
 ];
@@ -117,7 +118,7 @@ export const APP_BASELINE: Record<string, number> = {
   // The slug of an essay this page links to.
   "[locale]/dialect/page.tsx": 1,
   // Ids of photographs in the register (`zurichDay`, `zurichNight`).
-  "[locale]/page.tsx": 2,
+  "[locale]/home-view.tsx": 2,
 };
 
 /**

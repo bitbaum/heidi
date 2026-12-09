@@ -8,7 +8,7 @@ import "@bitbaum/design-tokens/composition.css";
 // every device draws the same letters (see the note on --font-sans).
 import { ibmPlexMono, inter } from "../fonts";
 import { getDictionary } from "@/lib/i18n";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, localeDirection, type Locale } from "@/lib/i18n/locales";
 import { ASSISTANT_NAME, SITE_URL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
 import { THEME_SCRIPT } from "@/lib/browser/theme";
@@ -77,6 +77,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={LOCALE_TAGS[locale]}
+      dir={localeDirection(locale)}
       /**
        * The Loki feedback launcher is drawn BY THE PAGE: an entry in the
        * footer and in the menu sheet (`feedback-link.tsx`, the widget's

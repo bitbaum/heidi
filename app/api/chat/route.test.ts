@@ -143,6 +143,17 @@ describe("the two shapes differ only in shape", () => {
 });
 
 describe("the history the model is shown", () => {
+  test("draft and clarification context survives the anonymous transport without trusting other fields", () => {
+    const [draft, question, learner] = sanitise([
+      { authorId: "heidi", body: "A complete letter", task: "draft", apiKey: "not-a-real-key" },
+      { authorId: "heidi", body: "What would you like to say?", task: "clarify-reply" },
+      { authorId: "me", body: "Yes, I agree", task: "draft" },
+    ]);
+    assert.equal(draft.answer?.task, "draft");
+    assert.equal(question.answer?.task, "clarify-reply");
+    assert.equal(learner.answer, undefined);
+    assert.equal("apiKey" in draft, false);
+  });
   test("Heidi's sendable line travels with her turn", () => {
     const [, heidi] = sanitise([
       { authorId: "me", body: "Schreib mir einen Satz mit «Bilanz»." },

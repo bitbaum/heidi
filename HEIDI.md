@@ -2563,6 +2563,8 @@ it differed — the learner's own, as their visible message in the dock, which
 opens over the session screen. The test has no per-question feedback, so it has
 none until its results.
 
+The [Heidi product requirements and delivery plan](docs/product/heidi-product-requirements.md) is the detailed engineering backlog. The [workshop handoff](docs/handoffs/2026-12-09-heidi-learning-product-workshop.md) links to the private transcript and records the release context.
+
 **What comes next lives in one place: the public roadmap, `lib/config/roadmap.ts`,
 rendered at `/roadmap`.** This section used to hold a second, numbered copy of
 it, and that copy went stale twice without anybody noticing — its first item

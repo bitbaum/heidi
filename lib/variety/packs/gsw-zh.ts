@@ -456,6 +456,12 @@ export const ZURICH_GERMAN: VarietyPack = {
     right: "Sorry, ich chum es bitzeli spööter — bis glii!",
   },
 
+  correspondence: {
+    greetings: ["Liebi", "Hoi", "Grüezi"],
+    neutralGreeting: "Hallo",
+    replyDecisionQuestion: "Was wotsch antworte?",
+  },
+
   chatExamples: {
     unsure: "Das weiss i nöd sicher.",
     question: "Und du, was machsch du gern?",

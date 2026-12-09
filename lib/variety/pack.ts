@@ -608,9 +608,27 @@ export type HouseMark = VarietyRule & { kind: "standard" | "spelling" };
  * orthography, so it is error. A checker that cannot express this difference
  * would either nag Swiss users or wave through Ukrainian mistakes.
  */
+/** Writing direction of a script: left-to-right (Latin, Cyrillic, CJK) or right-to-left (Arabic, Hebrew). */
+export type WritingDirection = "ltr" | "rtl";
+
+/** Whether the script separates words with whitespace (`space`) or writes continuously (`none`, e.g. CJK). */
+export type WordSeparation = "space" | "none";
+
 export type Orthography = {
   /** Is there a recognised standard spelling for this variety? */
   standardised: boolean;
+  /**
+   * Writing direction of the script. Defaults to `"ltr"` via `writingDirectionOf`.
+   * Declared on the pack so RTL scripts (`"rtl"`) set `dir` attributes without
+   * hardcoding language codes in components.
+   */
+  direction?: WritingDirection;
+  /**
+   * How words are separated in running text. Defaults to `"space"` via
+   * `wordSeparationOf`. Scripts without inter-word spaces set `"none"` so
+   * tokenisers and matchers do not assume ASCII whitespace boundaries.
+   */
+  wordSeparation?: WordSeparation;
   /**
    * The locale whose rules upper- and lower-case this variety's text.
    *
@@ -1238,6 +1256,12 @@ export type VarietyPack = {
    * conversational follow-up question, and what a suggested reply looks like.
    */
   chatExamples?: { unsure: string; question: string; replies: readonly string[] };
+  /** Wording and recognisers specific to this variety's correspondence. */
+  correspondence?: {
+    greetings: readonly string[];
+    neutralGreeting: string;
+    replyDecisionQuestion: string;
+  };
   /**
    * «Talk with Heidi» in the taught variety, for what is written without a
    * model (`domain/chat/talk.ts`): `fix` introduces the right form of a line
@@ -1367,4 +1391,14 @@ export type Spelling = {
 export function spellingOf(pack: Pick<VarietyPack, "orthography">): Spelling {
   const { standardised, locale, respellings } = pack.orthography;
   return { standardised, locale, respellings: standardised ? [] : (respellings ?? []) };
+}
+
+/** Writing direction of the taught variety's script (`"ltr"` unless declared `"rtl"`). */
+export function writingDirectionOf(pack: Pick<VarietyPack, "orthography">): WritingDirection {
+  return pack.orthography.direction ?? "ltr";
+}
+
+/** How words are separated in the taught variety's script (`"space"` unless declared `"none"`). */
+export function wordSeparationOf(pack: Pick<VarietyPack, "orthography">): WordSeparation {
+  return pack.orthography.wordSeparation ?? "space";
 }

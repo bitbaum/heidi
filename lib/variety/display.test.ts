@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DISPLAY } from "./display.ts";
 import { VARIETY } from "./active.ts";
+import { writingDirectionOf } from "./pack.ts";
 import { PACK_ITEMS } from "../domain/practice/published.ts";
 
 /**
@@ -101,6 +102,7 @@ test("the projection still carries what a page actually needs", () => {
   // The other half of the guarantee: dropping too much would send someone
   // straight back to importing the pack.
   assert.equal(DISPLAY.endonym, VARIETY.endonym);
+  assert.equal(DISPLAY.dir, writingDirectionOf(VARIETY));
   assert.equal(DISPLAY.rules.length, VARIETY.rules.length);
   assert.equal(DISPLAY.correspondences.length, VARIETY.correspondences.length);
   assert.ok(DISPLAY.rules.every((r) => r.label.length > 0), "every rule must be printable");
@@ -137,6 +139,7 @@ test("the projection carries no English name for anything", () => {
       "caught",
       "correspondences",
       "dialectGroups",
+      "dir",
       "endonym",
       "family",
       "fillers",

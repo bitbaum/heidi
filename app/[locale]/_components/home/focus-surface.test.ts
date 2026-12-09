@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
  * Read from the source: the section holding the chat must not be `reveal`.
  */
 test("the section holding the home chat is not animated with a transform", () => {
-  const page = readFileSync(new URL("../../page.tsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../../home-view.tsx", import.meta.url), "utf8");
   const at = page.indexOf("<Chat ");
   assert.ok(at > 0, "the home page no longer renders the chat; update this test");
   const section = page.lastIndexOf("<section", at);

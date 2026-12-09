@@ -122,7 +122,7 @@ export const en: Dictionary = {
       cta: "Challenge someone",
     },
     headline: "Understand Swiss German. Then write like someone from here.",
-    sub: "For people who know German and still cannot follow what is said at work, at the doctor's or in the school chat.",
+    sub: "Follow a Zürich German learning path, understand a message you received, or practise what to say at work and in daily life.",
     forTeams: "For care homes, hospitals and teams",
     dialectTitle: "We start with Zurich",
     dialectBody:
@@ -299,9 +299,9 @@ export const en: Dictionary = {
     shareAnswer: "Share",
     paste: "Paste",
     intentTranslate: "Translate",
-    intentTalk: "Talk",
+    intentTalk: "Auto",
     intentTranslateHint: "Heidi translates exactly what you write and does not answer it.",
-    intentTalkHint: "Ask Heidi something, or talk with her.",
+    intentTalkHint: "Heidi recognises when to translate, explain or help you reply. You can always say what you want.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "From here: {mode}",
     translateInstead: "Just translate",
@@ -551,7 +551,7 @@ export const en: Dictionary = {
   method: {
     contents: "On this page",
     title: "The method",
-    lead: "Heidi is built on what the research actually shows, rather than on what sells well as a language course. That leads to a few decisions that look strange at first.",
+    lead: "Start with examples, practise with support and try the skill in a fresh situation. Heidi adapts the next step to what you want to do and what you’ve already practised.",
     sections: [
       {
         title: "The trap Heidi gets you out of",
@@ -690,7 +690,7 @@ export const en: Dictionary = {
 
   technology: {
     title: "What a computer can do with Swiss German",
-    lead: "And what it cannot. This page collects what has actually been measured in the field — with the numbers and the sources, so you can check our claims against them.",
+    lead: "How Heidi handles written and spoken Swiss German, with sources and measurements. A transcript, a Standard German rendering and feedback about the original speech each require different evidence.",
     hardTitle: "Why it is hard",
     hardBody: [
       "There is no official spelling. There are recommendations from 1938 that dialectology uses — but even trained transcribers apply them differently, and almost nobody writes that way to a friend.",
@@ -971,7 +971,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi is made in Zürich, by people who had the same problem. We build in the open — including the parts that did not work.",
+    lead: "Heidi helps people in Zürich understand the language around them, deal with real messages and learn through guided practice. We’re starting with Zürich German and building the same learning system for more courses.",
     sections: [
       {
         title: "Why it exists",
@@ -3607,7 +3607,7 @@ export const en: Dictionary = {
 
   organisations: {
     title: "Heidi for organisations",
-    lead: "Where dialect is not your problem but your people's.",
+    lead: "Give people a way to practise the Zürich German they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
     stakeLabel: "What it costs",
     offerLabel: "What Heidi does",
     unknownLabel: "What we would have to ask you",

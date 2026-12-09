@@ -322,9 +322,9 @@ export const gsw: Dictionary = {
     shareAnswer: "Teile",
     paste: "Ifüege",
     intentTranslate: "Übersetze",
-    intentTalk: "Gspräch",
+    intentTalk: "Automatisch",
     intentTranslateHint: "Heidi übersetzt genau, was du schriibsch, und beantwortet s nöd.",
-    intentTalkHint: "Frög d Heidi öppis oder red mit ere.",
+    intentTalkHint: "D Heidi merkt, ob du übersetze, verstah oder antworte wotsch. Säg jedeziit, was du bruuchsch.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Ab da: {mode}",
     translateInstead: "Nur übersetze",

@@ -30,6 +30,18 @@ describe("what to learn next, from the answer's structure alone", () => {
     assert.equal(focusWord(a), "Gäld");
   });
 
+  test("correspondence keeps the reply or revision actions without automatic drills", () => {
+    const message = {
+      ...base,
+      dialect: "Mir chömed am Zischtig.",
+      glosses: [{ form: "Zischtig", standard: "Dienstag", english: "", rule: "" }],
+    };
+    for (const task of ["received", "draft", "reply", "clarify-reply"] as const) {
+      assert.deepEqual(learnMoves({ ...message, task }), [], task);
+    }
+    assert.equal(learnMoves({ ...message, task: "explain" })[0]?.id, "breakdown");
+  });
+
   test("a plain explanation gets nothing — no generic toolbar", () => {
     assert.deepEqual(learnMoves(base), []);
     assert.deepEqual(learnMoves({ ...base, dialect: "   " }), []);
