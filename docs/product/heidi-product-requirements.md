@@ -149,3 +149,16 @@ Observe two adults with a similar workplace goal but different starting skills. 
 ### Inputs still needed
 
 Native speakers to review and record the Bernese contrasts; the original creator clips or links; consenting learners for the Zürich and later French pilots; editorial decisions and partners for Romansh; speech evaluation recordings with permission; and measured programme costs before changing allowances. Verify the connected-provider owner and entitlement policy upstream before implementing credential reuse or expanding access. An open item is a concrete dependency, not a reason to delay independent Zürich fixes.
+
+## 10. Learn and play
+
+**The more you learn, the more you play.** Use this as the working motto. “Learn hard, play hard” is an alternative for campaign copy. A learner who practises asking for directions can use those phrases in a game the same day and return a week later to see what stuck.
+
+| ID | Required change | Acceptance |
+|---|---|---|
+| G01 | Connect lessons to games through the same reviewed skills, course, variety and accepted answers. Start by locating and replaying the existing Kahoot-style quiz reported in the workshop. | After a Zürich lesson, a learner can start a relevant round. One course’s distractors and answer rules stay within its own question bank. |
+| G02 | Offer distinct ways to play. Pilot a hosted quiz, an asynchronous listening challenge and a cooperative dialogue game. Provide solo practice when a partner is unavailable. | Two learners can play a comparable challenge at different times. A solo learner can practise the same skill and retry missed items with feedback. |
+| G03 | Show absolute performance and optional relative performance separately. Report independent correct answers out of attempts. Compare players only within a comparable challenge, scoring rule and assistance setting. | A result can show “8 of 10 unaided” alongside a shared rank in an opted-in group. Ties are visible. Untimed practice is available. Private play produces no public ranking. Apply the children’s social rules before offering group comparisons to children. |
+| G04 | Show change over time by skill. Compare first attempts on comparable fresh items across dated sessions, with sample sizes and a separate delayed retention check. | A learner can see that listening accuracy moved from 5/10 to 8/10 over three weeks, inspect the underlying sessions and practise the missed skill. Repeated items, hints and changing difficulty cannot silently inflate the trend. With insufficient comparable evidence, show the recorded results and defer the rate estimate. |
+
+Pilot with the first two Zürich learners. Observe whether each can find a relevant game, understand their score and name one thing to practise next. Record enjoyment alongside later independent performance.
