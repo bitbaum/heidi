@@ -88,6 +88,7 @@ Added 2026-12-09 to the [product plan](https://github.com/bitbaum/heidi/blob/ecc
 
 - [ ] G01 · Locate and replay the existing quiz, then connect a reviewed Zürich lesson to a relevant round.
 - [ ] G02 · Pilot hosted, asynchronous and cooperative formats with solo practice.
+  Implementation: the exchange conversation now opens the existing localised challenge creator. The learner chooses the subject and whether to share the generated link. Signed-in two-person browser acceptance remains open.
 - [ ] G03 · Verify absolute scores, comparable opt-in rankings, ties and private play.
 - [ ] G04 · Verify per-skill progress trends and delayed retention using comparable independent attempts.
 
