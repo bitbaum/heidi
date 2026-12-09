@@ -50,7 +50,7 @@ Chat includes translation and everyday correspondence routing, image validation 
 
 Two learners follow different three-lesson Zürich paths. Each helps shape their Heidi, sees their progress, leaves a lesson and resumes at the saved point. Each can practise a relevant activity with someone else. Also test the solo fallback when a partner is unavailable. Then run one reviewed lesson in a second Swiss German variety through the same systems. Record the learner’s choices, what changed and what each could do independently. The same-goal workplace comparison is a separate placement test under L02.
 
-The learner should be able to revisit how they have shaped Heidi. Which aspects of Heidi herself the learner can change in this milestone is an open product decision.
+For this milestone, shaping Heidi means shaping the learning path. Each learner can revisit their goals and preferences, see how those choices and observed strengths or difficulties affect the next lesson, and override the recommendation.
 
 ## 3. Everyday AI and useful conversation
 
@@ -111,6 +111,14 @@ The learner should be able to revisit how they have shaped Heidi. Which aspects 
 | A10 | **French and Italian** | Reviewed material and voices, independent course progress and learner pilots. French A2 to B2 is an intermediate end-to-end design target. Italian includes use cases and review relevant to Ticino. |
 | A11 | **Romansh** | Decide the idiom or written standard with a teaching/community partner, establish rights and editorial review, and investigate grant eligibility with a concrete pilot. |
 | A12 | **Other languages** | Danish, English, Spanish, Ukrainian, Russian and others follow committed testers and review capacity. Each needs its own progression, media, answers and script support where applicable. |
+
+### Learning two varieties together
+
+| ID | Required change | Acceptance |
+|---|---|---|
+| A13 | Pilot an optional paired path for Zürich German and Swiss Standard German. Let the learner pursue both as learning goals. Someone using Standard German only for explanations can keep a single Zürich course. | In one appointment scenario the learner reads a Swiss Standard German confirmation and practises a spoken response in Zürich German. Each activity labels its target and uses that course’s reviewed content, accepted forms and progress record. The learner can see progress in each variety, pause either one and resume it independently. |
+
+Offer one suggested next activity across the pair. Ask pilot learners whether they want to understand both varieties, actively use both, or focus on a particular combination of skills. Use their answer to choose activities. Validate the paired path after the second course has suitable reviewed material.
 
 ## 7. AI infrastructure, plans and billing
 
