@@ -51,13 +51,13 @@ export function GuidedPath({ locale, course, paths, scenes }: {
         <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "profile")}>{german ? "Lernprofil bearbeiten" : "Edit learning profile"}</Link>
       </div>
       <label className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-        {german ? "Mein Heidi: Rückmeldung" : "My Heidi: feedback"}
+        {german ? "Übungsart" : "Practice format"}
         <select value={profile?.guidedFeedback ?? "practice"} onChange={(event) => {
           const guidedFeedback = event.target.value === "test" ? "test" : "practice";
           profileStore.write({ ...profileStore.read(), guidedFeedback, at: new Date().toISOString() });
         }} className="min-h-11 rounded-control border border-border-strong bg-surface-page px-3">
-          <option value="practice">{german ? "Nach jeder Antwort" : "After each answer"}</option>
-          <option value="test">{german ? "Am Ende der Runde" : "At the end of the round"}</option>
+          <option value="practice">{german ? "Üben mit Rückmeldung" : "Practice with feedback"}</option>
+          <option value="test">{german ? "Test ohne Hinweise" : "Test without hints"}</option>
         </select>
       </label>
       <ol className="mt-3 divide-y divide-border-subtle">
