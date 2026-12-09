@@ -29,7 +29,7 @@ export function GuidedPath({ locale, course, paths, scenes }: {
     const evidence = strengthOf(id, model, new Set(scene.lines));
     return { id, scene, evidence };
   });
-  const next = lessons.find(({ evidence }) => evidence.standing !== "steady" && evidence.standing !== "sure")?.id;
+  const next = lessons.find(({ evidence }) => evidence.askable > 0 && evidence.standing !== "steady" && evidence.standing !== "sure")?.id;
 
   return (
     <section aria-labelledby="guided-path" lang={german ? "de" : "en"} className="mb-8 border-b border-border-subtle pb-8">
@@ -64,11 +64,11 @@ export function GuidedPath({ locale, course, paths, scenes }: {
         {lessons.map(({ id, scene, evidence }, index) => (
           <li key={id} className="py-3">
             <h3 className="font-medium">{german ? "Lektion" : "Lesson"} {index + 1} · {scene.title}</h3>
-            <p className="text-sm text-fg-secondary">{evidence.held}/{evidence.askable} {german ? "Sätze gefestigt" : "lines holding"}</p>
+            <p className="text-sm text-fg-secondary">{evidence.askable > 0 ? `${evidence.held}/${evidence.askable} ${german ? "Sätze gefestigt" : "lines holding"}` : german ? "Noch keine Übungen verfügbar" : "No exercises available yet"}</p>
             <div className="flex flex-wrap gap-x-4">
-              <SessionLink scope={{ kind: "scene", id }} locale={locale} flow={scene.canTest ? profile?.guidedFeedback : "practice"} className="inline-flex min-h-11 items-center underline">
+              {evidence.askable > 0 && <SessionLink scope={{ kind: "scene", id }} locale={locale} flow={scene.canTest ? profile?.guidedFeedback : "practice"} className="inline-flex min-h-11 items-center underline">
                 {id === next ? german ? "Hier weiterüben" : "Practise next" : german ? "Üben" : "Practise"}
-              </SessionLink>
+              </SessionLink>}
               {scene.playable && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "play/new") + "?subject=" + encodeURIComponent("scene:" + id)}>
                 {german ? "Zusammen üben" : "Practise together"}
               </Link>}
