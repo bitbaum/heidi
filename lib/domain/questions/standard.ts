@@ -358,10 +358,10 @@ export function decisivePick(solver: Solver, q: Choice): number {
  * the kind of meaning the answer is (word questions only; `allowed` names
  * the declared confusions, which may be another kind).
  */
-export function failures(q: Choice, { filler = false, allowed = [] }: { filler?: boolean; allowed?: readonly string[] } = {}): string[] {
+export function failures(q: Choice, { filler = false, allowed = [], solvers = SOLVERS }: { filler?: boolean; allowed?: readonly string[]; solvers?: readonly Solver[] } = {}): string[] {
   const out: string[] = [];
   const picked = new Set<number>();
-  for (const solver of SOLVERS) {
+  for (const solver of solvers) {
     const at = decisivePick(solver, q);
     if (at === -1) continue;
     picked.add(at);
@@ -390,8 +390,8 @@ export const BALANCE_AIM = 0.1;
 /** A question as the balancer keeps it: every solver's scores, computed once. */
 export type Scored = { answer: number; options: number; scores: readonly (readonly number[] | null)[] };
 
-export function scoredOf(q: Choice): Scored {
-  return { answer: q.answer, options: q.options.length, scores: SOLVERS.map((s) => s.scores(q)) };
+export function scoredOf(q: Choice, solvers = SOLVERS): Scored {
+  return { answer: q.answer, options: q.options.length, scores: solvers.map((s) => s.scores(q)) };
 }
 
 /**

@@ -2,7 +2,7 @@ import { VARIETY } from "./active.ts";
 import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
-import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, type Severity, type Skill, type Spelling } from "./pack.ts";
+import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, writingDirectionOf, type Severity, type Skill, type Spelling, type WritingDirection } from "./pack.ts";
 import { yardstickOf, type KinOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
@@ -109,6 +109,8 @@ export type DisplayArea = {
 
 export type DisplayVariety = {
   tag: string;
+  /** Writing direction of the taught variety's script, for `dir` attributes. */
+  dir: WritingDirection;
   /**
    * The skill this pack's learners start with (`learner.priority[0]`): one
    * word of a closed list, not prose, so it survives the projection. The
@@ -303,6 +305,7 @@ export type DisplayVariety = {
  */
 export const DISPLAY: DisplayVariety = {
   tag: VARIETY.tag,
+  dir: writingDirectionOf(VARIETY),
   frontDoor: frontDoor(VARIETY),
   endonym: VARIETY.endonym,
   bridgeTag: bridgeLanguageTag(VARIETY),

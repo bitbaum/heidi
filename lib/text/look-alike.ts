@@ -24,7 +24,11 @@ const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
  * «ässe» (essen), «Wuche» (Woche).
  */
 export function skeleton(word: string): string {
-  const bare = fold(word).replace(/ch/g, "k").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
+  return foldedSkeleton(fold(word));
+}
+
+function foldedSkeleton(word: string): string {
+  const bare = word.replace(/ch/g, "k").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
   return bare.length > 1 ? bare.replace(/n$/, "") : bare;
 }
 
@@ -34,26 +38,33 @@ export function skeleton(word: string): string {
  * texts only make sense here; a sentence is measured with `lookAlike`.
  */
 export function resembles(a: string, b: string): number {
-  const x = skeleton(a);
-  const y = skeleton(b);
+  const left = fold(a);
+  const right = fold(b);
+  const x = foldedSkeleton(left);
+  const y = foldedSkeleton(right);
   const bones = x.length === 0 || y.length === 0 ? 0 : x === y ? 1 : x.length < 2 || y.length < 2 ? 0 : lookAlikeRaw(x, y);
-  return Math.max(lookAlike(a, b), bones);
+  return Math.max(lookAlikeRaw(left, right), bones);
 }
 
 /** Dice over letter pairs of two already-folded strings. */
 function lookAlikeRaw(a: string, b: string): number {
-  const pairs = (s: string) => Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2));
-  const left = pairs(a);
-  const right = pairs(b);
-  if (left.length === 0 || right.length === 0) return 0;
-  const total = left.length + right.length;
+  if (a.length < 2 || b.length < 2) return 0;
+  if (a === b) return 1;
+
+  const counts = new Map<string, number>();
+  for (let i = 0; i < b.length - 1; i++) {
+    const pair = b.slice(i, i + 2);
+    counts.set(pair, (counts.get(pair) ?? 0) + 1);
+  }
+
   let shared = 0;
-  for (const pair of left) {
-    const at = right.indexOf(pair);
-    if (at >= 0) {
+  for (let i = 0; i < a.length - 1; i++) {
+    const pair = a.slice(i, i + 2);
+    const count = counts.get(pair) ?? 0;
+    if (count > 0) {
       shared++;
-      right.splice(at, 1);
+      counts.set(pair, count - 1);
     }
   }
-  return (2 * shared) / total;
+  return (2 * shared) / (a.length + b.length - 2);
 }

@@ -101,6 +101,19 @@ export const LOCALE_TAGS = Object.fromEntries(
   LOCALES.map((locale) => [locale, LANGUAGES.formatTag(locale)]),
 ) as Record<Locale, string>;
 
+const RTL_PRIMARY_SUBTAGS = new Set(["ar", "fa", "he", "ps", "sd", "ug", "ur", "yi"]);
+
+/** Writing direction for any BCP-47 language tag (reads its primary subtag). */
+export function writingDirectionForTag(tag: string): "ltr" | "rtl" {
+  const primary = tag.split("-")[0]?.toLowerCase() ?? "";
+  return RTL_PRIMARY_SUBTAGS.has(primary) ? "rtl" : "ltr";
+}
+
+/** Writing direction for an interface locale, stamped on `<html dir>`. */
+export function localeDirection(locale: Locale): "ltr" | "rtl" {
+  return writingDirectionForTag(LOCALE_TAGS[locale]);
+}
+
 /**
  * What the assistant should explain in, named so a model recognises it.
  *

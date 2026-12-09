@@ -1,3 +1,4 @@
+import { GuidedPathSection } from "../_components/profile/guided-path-section";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -93,6 +94,8 @@ export default async function PracticePage({
    */
   const mode = parseMode(query);
   const flow = parseFlow(query);
+  const showPath = scope.kind === "all" && flow === "practice";
+
   const pool = sittingPool(scope);
   // A test of this scope would be two or three taps: offer it as practice.
   if (flow === "test" && !testable(pool)) {
@@ -156,6 +159,7 @@ export default async function PracticePage({
 
     <Shell>
       <div className="pb-2">
+        {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} />}
         <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
           {/* «Was willst du üben?»: words, a topic, a situation, an area or
               the weak spots — a quick round, until it sticks, or a test. */}

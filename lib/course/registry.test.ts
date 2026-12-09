@@ -1,10 +1,12 @@
+import { UKRAINIAN } from "../variety/packs/uk.ts";
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { ACTIVE_COURSE, COURSES, DEFAULT_COURSE, courseById, courseOfStored, parseScopedId, scopedId } from "./registry.ts";
 import { COURSE, SHIPPED_PACKS, VARIETY, packOf } from "../variety/active.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { inCourse, packItems } from "../domain/practice/generate.ts";
-import { PACK_ITEMS } from "../domain/practice/published.ts";
+import { askedAlone, createQuestionStandard } from "../domain/questions/bank.ts";
+import { ASKED_ITEMS, buildPracticeBank, PACK_ITEMS } from "../domain/practice/published.ts";
 
 describe("the course registry", () => {
   test("ids are unique, well-formed and never contain the scope separator", () => {
@@ -75,5 +77,23 @@ describe("ids that are unique across courses", () => {
     }
     assert.equal(courseOfStored("xx"), null);
     assert.equal(courseOfStored(7), null);
+  });
+
+  test("the Ukrainian fixture builds through the production practice pipeline without Zurich situations", () => {
+    const course = { id: "uk", pack: UKRAINIAN.tag, entry: "zero" } as const;
+    const zurichClaims = ASKED_ITEMS.filter((item) => item.kind === "verify");
+    const before = zurichClaims.filter(askedAlone);
+    const bank = buildPracticeBank(course, UKRAINIAN, SITUATIONS);
+    assert.deepEqual(bank, buildPracticeBank(course, UKRAINIAN, []));
+    assert.ok(bank.items.length > 0);
+    assert.ok(bank.asked.length > 0);
+    assert.deepEqual(zurichClaims.filter(askedAlone), before);
+    const spot = { words: ["testen", "слово", "Test"], answer: 0 };
+    const zurich = createQuestionStandard(VARIETY, SITUATIONS);
+    const ukrainian = createQuestionStandard(UKRAINIAN, []);
+    assert.deepEqual(zurich.scoredSpot(spot).scores.at(-1), [1, 0, 0]);
+    assert.deepEqual(ukrainian.scoredSpot(spot).scores.at(-1), [0, 0, 0]);
+    assert.ok(bank.items.every((item) => item.id.startsWith("uk/")));
+    assert.throws(() => buildPracticeBank(course, VARIETY, SITUATIONS), /expects uk/);
   });
 });
