@@ -70,6 +70,7 @@ Checked 2026-12-09 against production health (538a467), the product plan and dra
 - [ ] A10 · **French and Italian** — Acceptance evidence outstanding.
 - [ ] A11 · **Romansh** — Acceptance evidence outstanding.
 - [ ] A12 · **Other languages** — Acceptance evidence outstanding.
+- [ ] A13 · Pilot an optional [paired Zürich and Swiss Standard German path](https://github.com/bitbaum/heidi/blob/a22316ad/docs/product/heidi-product-requirements.md#learning-two-varieties-together) with independent goals, progress and resume. Planned.
 - [ ] AI01 · Use a shared, explicitly authorised provider connection across apps. Keep Heidi’s existing local BYOK path available during migration. — Acceptance evidence outstanding.
 - [ ] AI02 · Keep one learner-facing chat picker with an advanced view for enabled provider, model and payer. Explain why a managed fallback answered. — Acceptance evidence outstanding.
 - [ ] AI03 · Separate automatic task intent from automatic model routing and speech model choices. Route vision and audio only through capable services. — Acceptance evidence outstanding.
@@ -84,7 +85,7 @@ Checked 2026-12-09 against production health (538a467), the product plan and dra
 
 ### Learning games
 
-Added 2026-12-09 to the [product plan](https://github.com/bitbaum/heidi/blob/eccefa18/docs/product/heidi-product-requirements.md#10-learn-and-play). The checklist now covers 60 requirements.
+Added 2026-12-09 to the [product plan](https://github.com/bitbaum/heidi/blob/eccefa18/docs/product/heidi-product-requirements.md#10-learn-and-play). The checklist now covers 61 requirements.
 
 - [ ] G01 · Locate and replay the existing quiz, then connect a reviewed Zürich lesson to a relevant round.
 - [ ] G02 · Pilot hosted, asynchronous and cooperative formats with solo practice.
