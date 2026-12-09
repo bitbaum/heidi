@@ -2,7 +2,7 @@ Last verified: 2026-12-09
 
 # Heidi learning product workshop
 
-The private transcript is archived locally under **2026-12-09 Heidi Learning Product Workshop** at `~/.local/share/heidi/2026-12-09-heidi-learning-product-workshop/transcript.md`. It contains visible user and assistant turns through the archival request. Tool traces and instructions stay out of the archive. Ask the project owner for access if you are working on a different machine. This handoff is the shareable starting point.
+The private transcript is archived locally under **2026-12-09 Heidi Learning Product Workshop** at `~/.local/share/heidi/2026-12-09-heidi-learning-product-workshop/transcript.md`. It contains visible user and assistant turns through the archival request. Tool traces and instructions stay out of the archive. Ask the project owner for access if you are working on a different machine. The [detailed PRD and backlog](../product/heidi-product-requirements.md) is the implementation reference. This handoff preserves the workshop context.
 
 ## What we are building
 
