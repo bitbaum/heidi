@@ -893,6 +893,15 @@ export const SOURCES = {
     venue: "The English Wiktionary; the entry of each English word named, read on 3 December 2026",
     url: "https://en.wiktionary.org/",
   },
+  "wiktionary-de": {
+    kind: "reference",
+    authors: "Wiktionary contributors",
+    year: 2026,
+    title: "Wiktionary (Deutsch)",
+    venue:
+      "The German Wiktionary; the entry of each German word named, read on 10 December 2026. It labels register (derb, umgangssprachlich, familiär, Medizin) and lists synonyms",
+    url: "https://de.wiktionary.org/",
+  },
 } as const satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;
