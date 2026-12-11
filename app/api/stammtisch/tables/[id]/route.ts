@@ -47,10 +47,6 @@ export async function POST(request: Request, { params }: Params) {
   const ctx = await ready(request, stammtischEnter, "stammtisch-enter");
   if (ctx instanceof Response) return ctx;
   try {
-    // A table a tutor opened seats only the tutor and the learners they accepted: its link alone opens nothing
-    // (`exchange/tutors.ts`). Asked only where the exchange runs: its tables do not exist anywhere else.
-    const [{ exchangeEnabled }, { mayJoinTable }] = await Promise.all([import("../../../../../lib/domain/exchange/enabled.ts"), import("../../../../../lib/domain/exchange/tutors.ts")]);
-    if (exchangeEnabled() && !(await mayJoinTable(ctx.deps.run, id, ctx.who.actorId))) return refuse("gone", 404);
     const result = await joinByLink(ctx.deps, ctx.rules, ctx.who, id, Date.now());
     if (result.ok) return Response.json({ id: result.id }, { headers: PRIVATE });
     return refuse(result.error, result.error === "gone" ? 404 : result.error === "full" ? 409 : 403);

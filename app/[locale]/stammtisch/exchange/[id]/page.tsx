@@ -6,7 +6,6 @@ import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
 import { dbConfigured } from "@/lib/db";
 import { currentName } from "@/lib/domain/play/who";
-import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { isConversationId } from "@/lib/domain/exchange/store";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { Conversation } from "../../../_components/stammtisch/exchange/conversation";
@@ -24,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** One private conversation. Whether the reader may see it is the server's to say (`exchange/service.ts`, `read`). */
 export default async function ConversationPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
-  if (!exchangeEnabled() || !isConversationId(id) || !dbConfigured()) notFound();
+  if (!isConversationId(id) || !dbConfigured()) notFound();
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const signedIn = await currentName();

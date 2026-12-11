@@ -69,11 +69,7 @@ export function MatchView({ item, onAnswer }: ExerciseViewProps) {
 
   return (
     <div className="mt-5">
-      <p className="text-sm leading-relaxed text-fg-secondary">
-        {t.matchHint}
-        {/* A harder board has meanings that fit nothing (`match-decoys.ts`); said, so a meaning left over is not a puzzle. */}
-        {match.bridges.length > match.targets.length && <> {t.matchExtra}</>}
-      </p>
+      <p className="text-sm leading-relaxed text-fg-secondary">{t.matchHint}</p>
 
       {/*
         TWO COLUMNS AT EVERY WIDTH, and this was a real defect on a phone.
@@ -118,8 +114,7 @@ export function MatchView({ item, onAnswer }: ExerciseViewProps) {
                   type="button"
                   disabled={isSolved || done || picked === null}
                   onClick={() => choose(index)}
-                  // Once the board is done, a meaning that fitted no word steps back with the solved ones.
-                  className={tileClass(isSolved, false, wrong === index, done && !isSolved)}
+                  className={tileClass(isSolved, false, wrong === index)}
                 >
                   <span lang={DISPLAY.bridgeTag} className="wrap-anywhere">
                     <Meaning text={bridge} />
@@ -146,12 +141,11 @@ export function MatchView({ item, onAnswer }: ExerciseViewProps) {
  * what you got right leaves the hardest pairs alone on an empty page, which
  * looks like a punishment; keeping them dimmed shows the work.
  */
-function tileClass(solved: boolean, picked: boolean, wrong: boolean, spare = false): string {
+function tileClass(solved: boolean, picked: boolean, wrong: boolean): string {
   const base =
     "min-h-11 w-full rounded-control border px-3 py-2 text-left text-sm transition-colors disabled:cursor-default sm:px-4 sm:text-base";
 
   if (solved) return `${base} border-border-subtle bg-surface-page text-fg-muted line-through`;
-  if (spare) return `${base} border-dashed border-border-subtle text-fg-muted`;
   if (wrong) return `${base} border-fg-muted text-fg-muted`;
   if (picked) return `${base} ${PICKED}`;
   return `${base} border-border-strong text-fg-primary hover:bg-surface-page`;

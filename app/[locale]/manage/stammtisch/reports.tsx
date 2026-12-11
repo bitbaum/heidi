@@ -8,22 +8,15 @@ import type { OperatorWords } from "@/lib/i18n/dictionaries/operator";
 const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised disabled:opacity-50";
 
 type Words = OperatorWords["stammtisch"]["reports"];
-/** Where a report came from: a Stammtisch table, an exchange profile, or a private exchange conversation. */
-export type ReportSource = "table" | "exchange" | "exchange-conversation";
-type Row = { id: string; name: string; reason: string; source: ReportSource; excerpt: { body: string; flag: string }[] };
+type Row = { id: string; name: string; reason: string; excerpt: { body: string; flag: string }[] };
 
-/**
- * The reports waiting for a decision: where from, who, why, what they last
- * wrote, and the two answers. A report from the language exchange says so,
- * and its second answer is not the Stammtisch's hours out but removal from
- * the exchange for good.
- */
+/** The reports waiting for a decision: who, why, what they last wrote, and the two answers. */
 export function Reports({ w, hours, reports }: { w: Words; hours: number; reports: Row[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
-  async function decide(id: string, resolution: "dismissed" | "suspended" | "removed") {
+  async function decide(id: string, resolution: "dismissed" | "suspended") {
     setBusy(id);
     setFailed(false);
     try {
@@ -51,7 +44,6 @@ export function Reports({ w, hours, reports }: { w: Words; hours: number; report
         <ul className="m-0 mt-4 flex max-w-measure list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
           {reports.map((r) => (
             <li key={r.id} className="py-4">
-              {r.source !== "table" && <p className="kicker mb-1" data-report-source={r.source}>{w.sources[r.source]}</p>}
               <p className="mb-0 font-medium text-fg-primary wrap-anywhere">
                 {w.about.replace("{name}", r.name)} · {(w.reasons as Record<string, string>)[r.reason] ?? w.reasons.other}
               </p>
@@ -70,11 +62,7 @@ export function Reports({ w, hours, reports }: { w: Words; hours: number; report
               )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className={BUTTON} disabled={busy === r.id} onClick={() => decide(r.id, "dismissed")}>{w.dismiss}</button>
-                {r.source === "table" ? (
-                  <button type="button" className={BUTTON} disabled={busy === r.id} onClick={() => decide(r.id, "suspended")}>{w.suspend.replace("{h}", String(hours))}</button>
-                ) : (
-                  <button type="button" className={BUTTON} disabled={busy === r.id} onClick={() => decide(r.id, "removed")}>{w.remove}</button>
-                )}
+                <button type="button" className={BUTTON} disabled={busy === r.id} onClick={() => decide(r.id, "suspended")}>{w.suspend.replace("{h}", String(hours))}</button>
               </div>
             </li>
           ))}

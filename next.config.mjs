@@ -91,11 +91,6 @@ async function redirects() {
       destination: "/:locale/practice",
       permanent: false,
     },
-    {
-      source: "/:locale(de|gsw|fr|it|rm|en|ru)/together",
-      destination: "/:locale/stammtisch",
-      permanent: false,
-    },
   ];
 }
 

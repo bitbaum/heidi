@@ -240,15 +240,15 @@ test("an endpoint at the address whose secret is not known here is made again, s
   assert.ok(store.values.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_"));
 });
 
-test("with no price stored, the default prices are made (Plus 9 / 79, Max 15 / 129) and the webhook too", async () => {
+test("without a price, the prices are skipped and the portal offers no switching; the webhook is still made", async () => {
   const stripe = fakeStripe();
   const store = memoryStore({});
   const steps = await run(stripe, store);
   assert.deepEqual(
     steps.map((s) => s.state),
-    ["done", "done", "done"],
+    ["skipped", "done", "done"],
   );
-  assert.equal(stripe.calls.filter((c) => c === "POST /v1/prices").length, 4);
+  assert.equal(stripe.forms["POST /v1/billing_portal/configurations"]?.get("features[subscription_update][enabled]"), "false");
 });
 
 test("a failed step says Stripe's own message, and the others still run", async () => {

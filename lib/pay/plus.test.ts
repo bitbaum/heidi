@@ -81,29 +81,16 @@ test("the page's prices come from the environment: the yearly saving and the int
   assert.equal(flat.pricing.savePercent, null);
 });
 
-test("with sales off, or without the webhook secret, or without a database, Plus is not sold", () => {
-  // The default prices are on the page, and sell nothing while sales are off.
-  assert.equal(plus.subscriptionOffer({ ...KEYS }, true).payable, false);
-  assert.ok(plus.subscriptionOffer({ ...KEYS }, true).tiers.plus, "the default price is shown while nothing is sold");
+test("without prices, or with sales off, or without the webhook secret, Plus is not sold", () => {
+  assert.equal(plus.subscriptionOffer({ HEIDI_SALES_ENABLED: "1", ...KEYS }, true).payable, false);
   assert.equal(plus.subscriptionOffer({ ...ENV, HEIDI_SALES_ENABLED: "" }, true).payable, false);
   assert.equal(plus.subscriptionOffer({ ...ENV, STRIPE_WEBHOOK_SECRET: "" }, true).payable, false);
   assert.equal(plus.subscriptionOffer(ENV, false).payable, false, "no database, no subscription record");
 });
 
-test("the default prices are in one place (payments.ts), set values replace them, and no copy names a franc amount", () => {
-  // Decided 2026-12-06: Plus 9 a month or 79 a year, Max 15 or 129, no intro.
-  assert.deepEqual(
-    plusPlans({}).map((p) => [p.id, p.price.amount, p.intro ?? null]),
-    [["plus-month", 900, null], ["plus-year", 7900, null]],
-  );
-  assert.deepEqual(
-    tierPlans("max", {}).map((p) => [p.id, p.price.amount]),
-    [["max-month", 1500], ["max-year", 12900]],
-  );
-  // paykit rounds the saving down (26); the page says the nearest whole percent (`yearSaving`, 27).
-  assert.equal(plusPlans({ HEIDI_PLUS_MONTH_CHF: "12" })[0]?.price.amount, 1200, "a set price replaces the default");
-  assert.equal(subscriptionConfig({ ...KEYS })?.plans.length, 4);
-  assert.equal(subscriptionConfig({}), null, "no key, nothing to sell");
+test("no price is written in code: an empty environment prices nothing, and no copy names a franc amount", () => {
+  assert.deepEqual(plusPlans({}), []);
+  assert.equal(subscriptionConfig({ ...KEYS }), null);
   const files = [
     "../../app/[locale]/plans/page.tsx",
     "../../app/[locale]/plans/plans-view.tsx",
@@ -247,12 +234,9 @@ test("the owner's page lists what Plus and Max need and points at «Stripe einri
 const MAX_PRICES = { HEIDI_MAX_MONTH_CHF: "30", HEIDI_MAX_YEAR_CHF: "240", HEIDI_MAX_INTRO_CHF: "20", HEIDI_MAX_INTRO_MONTHS: "3" };
 const BOTH = { ...ENV, ...MAX_PRICES };
 
-test("Max is offered at its default price, or the owner's, with its own saving and intro", () => {
-  assert.deepEqual(
-    plus.subscriptionOffer(ENV, true).tiers.max?.plans.map((p) => p.price.amount),
-    [1500, 12900],
-  );
-  assert.equal(plus.subscriptionOffer(ENV, true).tiers.max?.pricing.intro ?? null, null, "no intro unless the owner sets one");
+test("Max is offered only when the owner priced it, with its own saving and intro", () => {
+  assert.equal(plus.subscriptionOffer(ENV, true).tiers.max, undefined, "Max shown without a price");
+  assert.deepEqual(tierPlans("max", {}), []);
   const max = plus.subscriptionOffer(BOTH, true).tiers.max;
   assert.ok(max);
   assert.deepEqual(

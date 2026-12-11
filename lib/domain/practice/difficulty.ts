@@ -1,5 +1,5 @@
 import type { Level } from "../vocabulary/distance.ts";
-import { frontierOf, LEVEL_HOLDS, type LearnerModel } from "./model.ts";
+import { frontierOf, type LearnerModel } from "./model.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -61,41 +61,6 @@ export function targetLevel(model: LearnerModel, difficulty: Difficulty = DEFAUL
 export function difficultiesFor(model: LearnerModel): Difficulty[] {
   const fit = targetLevel(model, "fit");
   return DIFFICULTIES.filter((d) => d === "fit" || targetLevel(model, d) !== fit);
-}
-
-/**
- * WHY A SETTING IS SWITCHED OFF, so the row can say it.
- *
- * G, 2026-12-06: "the higher questions are still blocked. Maybe it's because
- * of my plan, but in that case I have to see why … It's just for whatever
- * reason grayed out." It was never the plan: `difficultiesFor` switches off
- * the one setting that would change nothing. A learner whose own level is
- * already 3 has nothing harder to step to; one at level 1 has nothing
- * easier. The button was greyed and nothing said why. `closedDifficulties`
- * names the reason, and `levelProgress` says what moves the learner's own
- * level, which is the thing that opens the next band by itself.
- *
- * No setting is ever closed by a plan: nothing in practice reads one.
- */
-export type ClosedWhy = "highest" | "lowest";
-
-export function closedDifficulties(model: LearnerModel): { setting: Difficulty; why: ClosedWhy }[] {
-  const open = difficultiesFor(model);
-  return DIFFICULTIES.filter((d) => !open.includes(d)).map((setting) => ({ setting, why: setting === "harder" ? "highest" : "lowest" }));
-}
-
-/**
- * How far the learner's own level is from moving up: the answers at it so
- * far against the `LEVEL_HOLDS.asked` it takes, and whether the misses are
- * within `LEVEL_HOLDS.missRate`. Null at level 3: there is no level above.
- */
-export function levelProgress(model: LearnerModel): { level: 1 | 2; next: 2 | 3; asked: number; need: number; missed: number; accurate: boolean } | null {
-  const level = frontierOf(model);
-  if (level === 3) return null;
-  const trace = model.levels[String(level)];
-  const asked = trace?.asked ?? 0;
-  const missed = trace?.missed ?? 0;
-  return { level, next: (level + 1) as 2 | 3, asked, need: LEVEL_HOLDS.asked, missed, accurate: asked === 0 || missed / asked <= LEVEL_HOLDS.missRate };
 }
 
 /** One step easier (-1) or harder (+1); the same value when there is no further step. */

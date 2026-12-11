@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_NAMES, MENU_ORDER, isLocale, type Locale } from "@/lib/i18n/locales";
-import { ABOUT_HUB, href, MENU_GROUPS, navGroups, OWN_MENU, WELCOME, type NavGroup, type Route } from "@/lib/i18n/routes";
+import { ABOUT_HUB, href, MENU_GROUPS, navGroups, OWN_MENU, type NavGroup, type Route } from "@/lib/i18n/routes";
 import { useBrowserStore } from "@/lib/browser/store";
 import { focusScope } from "@/lib/domain/practice/focus";
 import { focusStore } from "@/lib/browser/focus-store";
@@ -96,6 +96,8 @@ export function MenuSheet({
           label={dict.chat.dock.open}
           blurb={blurbs.chat}
         />
+        {/* Plans next to the two things people come for, not after the organisations. */}
+        <SheetRow to={href(locale, "plans")} current={isCurrent("plans")} onPick={onPick} icon="plans" label={dict.nav.plans} />
       </ul>
 
       {MENU_GROUPS.map((group) => (
@@ -104,28 +106,6 @@ export function MenuSheet({
           <ul className="mt-1">{(groups.find((g) => g.group === group)?.routes ?? []).map((r) => row(r))}</ul>
         </section>
       ))}
-
-      {/* ACCOUNT: what is the person's own. The plans sat between the start
-          page and the chat, the settings under the organisations; one heading
-          holds both now (G, 2026-12-06: the menu "could be a little bit messy"). */}
-      <section className="mt-6" data-menu-account>
-        <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.nav.groupAccount}</h2>
-        <ul className="mt-1">
-          <SheetRow to={href(locale, "plans")} current={isCurrent("plans")} onPick={onPick} icon="plans" label={dict.nav.plans} blurb={blurbs.plans} />
-          {row(settings)}
-        </ul>
-      </section>
-
-      {/* ABOUT HEIDI: the page a visitor sees (signed in, `/` is the
-          dashboard, so this is the only way back to it) and the project's
-          own pages behind their hub. */}
-      <section className="mt-6" data-menu-about>
-        <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{groupLabel("about")}</h2>
-        <ul className="mt-1">
-          <SheetRow to={href(locale, WELCOME)} current={isCurrent(WELCOME)} onPick={onPick} icon="welcome" label={dict.nav.welcome} blurb={blurbs.welcome} />
-          <SheetRow to={href(locale, ABOUT_HUB)} current={aboutCurrent} onPick={onPick} icon="about" label={dict.nav.about} blurb={blurbs.aboutHub} />
-        </ul>
-      </section>
 
       {/* Heidi for organisations, with each kind of organisation one tap away. */}
       <section className="mt-6" data-menu-orgs>
@@ -150,6 +130,18 @@ export function MenuSheet({
           ))}
         </ul>
       </section>
+
+      <ul className="mt-6 border-t border-border-subtle">
+        {row(settings)}
+        <SheetRow
+          to={href(locale, ABOUT_HUB)}
+          current={aboutCurrent}
+          onPick={onPick}
+          icon="about"
+          label={groupLabel("about")}
+          blurb={blurbs.aboutHub}
+        />
+      </ul>
 
       {/* SET ONCE, so last: the language and the appearance. Both used to
           hold a box in the bar at every width. The language is a native

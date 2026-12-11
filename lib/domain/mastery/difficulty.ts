@@ -45,11 +45,6 @@ export type Features = {
   formRequired: boolean;
   /** A wrong option is one or two letters from the right one (de / d / s, gaasch / gaht). */
   closeDistractors: boolean;
-  /**
-   * Meanings on a matching board that belong to no word (`match-decoys.ts`):
-   * 0, 2 or 4. With none, the last pairs are found by elimination.
-   */
-  decoys?: number;
 };
 
 /**
@@ -61,7 +56,6 @@ export type Features = {
  *   dialect    +1 when the Zurich German is far from German
  *   forms      +1 when only the right form counts
  *   distractor +1 when a wrong option is one or two letters away
- *   decoys     +2 when a matching board has meanings left over, +3 from four
  *
  *   Hard    typed, and 5 points or more
  *   Medium  2 points or more
@@ -82,9 +76,6 @@ export const POINTS = {
   dialectOnly: 1,
   formRequired: 1,
   closeDistractors: 1,
-  decoys: 2,
-  manyDecoys: 3,
-  manyDecoysFrom: 4,
 } as const;
 
 export const HARD_FROM = 5;
@@ -97,8 +88,7 @@ export function pointsOf(f: Features): number {
     (f.words >= POINTS.longerFrom ? 2 : f.words >= POINTS.longFrom ? 1 : 0) +
     (f.dialectOnly ? POINTS.dialectOnly : 0) +
     (f.formRequired ? POINTS.formRequired : 0) +
-    (f.closeDistractors ? POINTS.closeDistractors : 0) +
-    ((f.decoys ?? 0) >= POINTS.manyDecoysFrom ? POINTS.manyDecoys : (f.decoys ?? 0) > 0 ? POINTS.decoys : 0)
+    (f.closeDistractors ? POINTS.closeDistractors : 0)
   );
 }
 
@@ -180,8 +170,7 @@ export function featuresOf(item: PracticeItem, way: Way): Features {
     case "pick":
       return { ...base, support: true, words: count(item.prompt), closeDistractors: closeOptions(item.options, item.answer) };
     case "match":
-      // As shown: a board with meanings left over (`withDecoys`) cannot be finished by elimination.
-      return { ...base, words: 1, decoys: Math.max(0, item.bridges.length - item.targets.length) };
+      return { ...base, words: 1 };
     case "pair":
       return { ...base, words: count(item.options?.[item.answer]), closeDistractors: closeOptions(item.options, item.answer) };
     case "spot":
@@ -200,59 +189,6 @@ export function featuresOf(item: PracticeItem, way: Way): Features {
         closeDistractors: item.optionsIn === "target" && closeOptions(item.options, item.answer),
       };
   }
-}
-
-/**
- * WHY A QUESTION HAS ITS LEVEL, as a list the badge can say out loud.
- *
- * G, 2026-12-06: "it shouldn't be just the unclickable thing that says it … I
- * should see why it has that difficulty attached." Each reason is one of the
- * inputs `pointsOf` counts, in the order a learner would name them: what
- * Heidi knows about them and this question first (why it is asked THIS way,
- * `ladder.ts`), then how it is answered, then what makes it harder, then
- * what makes it easier. Nothing here is a second opinion: a reason is listed
- * exactly when its feature is set.
- */
-export type Reason =
-  /** Never answered before: the ladder starts at recognising. */
-  | "newToYou"
-  /** The last answer was a miss: the ladder stepped one rung down. */
-  | "missedLast"
-  | "choose"
-  | "card"
-  | "tap"
-  | "type"
-  | "long"
-  | "veryLong"
-  | "dialectOnly"
-  | "formRequired"
-  | "closeDistractors"
-  | "decoys"
-  | "manyDecoys"
-  | "support";
-
-/** What the learner's record says about this question's subject (`stats.ts`), when the way came from it. */
-export type RecordFacts = { seen: boolean; missedLast: boolean };
-
-export function reasonsOf(f: Features, record?: RecordFacts): Reason[] {
-  const out: Reason[] = [];
-  if (record && !record.seen) out.push("newToYou");
-  if (record?.missedLast) out.push("missedLast");
-  out.push(f.way);
-  if (f.words >= POINTS.longerFrom) out.push("veryLong");
-  else if (f.words >= POINTS.longFrom) out.push("long");
-  if (f.dialectOnly) out.push("dialectOnly");
-  if (f.formRequired) out.push("formRequired");
-  if (f.closeDistractors) out.push("closeDistractors");
-  if ((f.decoys ?? 0) >= POINTS.manyDecoysFrom) out.push("manyDecoys");
-  else if ((f.decoys ?? 0) > 0) out.push("decoys");
-  if (f.support) out.push("support");
-  return out;
-}
-
-/** The record's two facts for a subject's stat: the same reading `rungOf` makes (`ladder.ts`). */
-export function recordFacts(stat: { seen: number; at: number; wrong?: number } | undefined): RecordFacts {
-  return { seen: (stat?.seen ?? 0) > 0, missedLast: stat?.wrong !== undefined && stat.wrong === stat.at };
 }
 
 export function difficultyOf(item: PracticeItem, way: Way): Tier {

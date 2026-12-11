@@ -44,9 +44,7 @@ export type RouteKey =
   | "investors"
   | "pass"
   | "plans"
-  | "models"
-  | "stammtisch"
-  | "play";
+  | "models";
 
 /**
  * `use`       the two things always on the bar: your start, and the chat.
@@ -70,7 +68,7 @@ export type RouteKey =
  * merged because the header already drew them as one panel — the split existed
  * only in this file.
  */
-export type NavGroup = "use" | "learn" | "practise" | "together" | "about";
+export type NavGroup = "use" | "learn" | "practise" | "about";
 
 /**
  * The subheadings inside the `about` panel, in the order they render.
@@ -83,7 +81,7 @@ export type NavSectionKey = "how" | "record" | "who";
 
 export const NAV_SECTIONS: readonly NavSectionKey[] = ["how", "record", "who"];
 
-export const NAV_GROUPS: readonly NavGroup[] = ["use", "learn", "practise", "together", "about"];
+export const NAV_GROUPS: readonly NavGroup[] = ["use", "learn", "practise", "about"];
 
 export type Route = {
   key: RouteKey;
@@ -152,14 +150,6 @@ export const ROUTES: readonly Route[] = [
   // mid-sentence. Indexed and high, because "Swiss German podcasts" is a real
   // search whose unanswered half is which programmes are actually dialect.
   { key: "listen", segment: "listen", group: "practise", indexed: true, priority: 0.85 },
-  // TOGETHER: the two ways to use Heidi with other people, in the menu under
-  // their own heading. G, 2026-12-06: "I don't see Stammtisch, I don't see
-  // opportunity to do the multiplayer. Heidi multiplayer is very important."
-  // Both pages existed and nothing in the navigation led to them: the table
-  // was reached from a line under /play, and /play from the end of a sitting.
-  // Indexed: both pages are public and neither sets `noindex`.
-  { key: "stammtisch", segment: "stammtisch", group: "together", indexed: true, priority: 0.6 },
-  { key: "play", segment: "play", group: "together", indexed: true, priority: 0.6 },
   // The channels a person follows — a personal page, so out of the menu like
   // the dashboard and settings, and reached from `/listen`, the dashboard and
   // a notification. Not indexed: it is nobody's page but theirs.
@@ -363,8 +353,8 @@ export function label(dict: Dictionary, key: RouteKey): string {
  * The ten pages about the project are one entry there, which opens the hub
  * (`ABOUT_HUB`); they keep their addresses and their place in the footer.
  */
-export type MenuGroup = Extract<NavGroup, "learn" | "practise" | "together">;
-export const MENU_GROUPS: readonly MenuGroup[] = ["learn", "practise", "together"];
+export type MenuGroup = Extract<NavGroup, "learn" | "practise">;
+export const MENU_GROUPS: readonly MenuGroup[] = ["learn", "practise"];
 
 /**
  * Where a menu heading's own URL lands. The headings are buttons, never links
@@ -373,16 +363,7 @@ export const MENU_GROUPS: readonly MenuGroup[] = ["learn", "practise", "together
  * (2026-12-05) and answered 404. They redirect (`next.config.mjs`) to the page
  * at the centre of their group; `nav-parents.test.ts` holds the two together.
  */
-export const GROUP_LANDING: Readonly<Record<MenuGroup, string>> = { learn: "situations", practise: "practice", together: "stammtisch" };
-
-/**
- * The public home page, for somebody signed in. `/` is their dashboard, so
- * the page a visitor sees had no address they could reach (G, 2026-12-06:
- * "there is no way for me to go to the homepage if I'm logged in"). This is
- * the same page at its own path (`app/[locale]/welcome/page.tsx`), linked
- * from the menu and the footer; the logo still leads to the dashboard.
- */
-export const WELCOME = "welcome";
+export const GROUP_LANDING: Readonly<Record<MenuGroup, string>> = { learn: "situations", practise: "practice" };
 
 /** The page that lists every page about the project. */
 export const ABOUT_HUB = "about";

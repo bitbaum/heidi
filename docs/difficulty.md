@@ -17,7 +17,6 @@ Two other things in the code are also called «difficulty». They are unrelated 
 | dialect-only | nothing in German leads to the Zurich word (distance level 3) | `source.level` |
 | forms required | only the right verb form or article counts | the kind; a typed sentence |
 | close distractors | a wrong option is one or two letters from the right one (de / d / s, gaht / gaat) | the options |
-| decoys | meanings on a matching board that belong to no word: 0, 2 or 4 (`practice/match-decoys.ts`) | the board as shown |
 
 ## The points
 
@@ -27,11 +26,6 @@ Two other things in the code are also called «difficulty». They are unrelated 
 - dialect-only: +1
 - forms required: +1
 - close distractors: +1
-- decoys: +2 when a matching board has meanings left over, +3 from four
-
-A matching board is shown with 0, 2 or 4 extra meanings by the learner's own setting (easier, just right, harder). The extra meanings are chosen when the board is generated, hardest first: the same field of meaning, a word that sounds alike, a meaning that looks alike, the wrong form of a right meaning. A board is still chosen, so it is never Hard.
-
-The badge on a question opens a short list of why it has its level (`reasonsOf`): the same inputs as the points, plus what the learner's record says about the question (new to them, or missed last time), which is why it is asked the way it is.
 
 ## The levels
 

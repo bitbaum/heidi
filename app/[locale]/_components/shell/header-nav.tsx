@@ -105,15 +105,12 @@ export function HeaderNav({
         })}
 
         {/* Heidi for organisations: its own door, beside the project's, so an
-            employer or a care home does not look for it under "about".
-            From `xl` only: «Together» took a place in the bar (2026-12-06),
-            and at 1024 px the bar holds no more than it did (`header.test.ts`).
-            Between `lg` and `xl` the door is in the footer and on the home page. */}
+            employer or a care home does not look for it under "about". */}
         <Link
           href={href(locale, "organisations")}
           prefetch={false}
           aria-current={isCurrent("organisations") ? "page" : undefined}
-          className={`mx-1.5 hidden px-1.5 xl:inline-flex ${LINK.replace("inline-flex ", "")} ${isCurrent("organisations") ? ON : OFF}`}
+          className={`mx-1.5 px-1.5 ${LINK} ${isCurrent("organisations") ? ON : OFF}`}
           data-nav-orgs
         >
           {dict.nav.organisations}

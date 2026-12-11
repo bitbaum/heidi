@@ -212,11 +212,8 @@ export const PASS_CHAT_MULTIPLIER = 3;
  *                              only with a monthly price, and lower than it)
  *   HEIDI_<TIER>_INTRO_MONTHS  how many months the intro lasts, 1 to 12
  *
- * where <TIER> is PLUS or MAX. The monthly and yearly prices have DEFAULTS
- * (`SUBSCRIPTION_PRICE_DEFAULTS`, decided 2026-12-06): Plus CHF 9 a month or
- * CHF 79 a year, Max CHF 15 a month or CHF 129 a year. A value the owner
- * stored, or one in the environment, replaces its default. There is no
- * default intro price: an intro exists only where the owner sets one.
+ * where <TIER> is PLUS or MAX. The owner's prices are NOT in the code and
+ * have to be set to be true.
  *
  * A subscription is SOLD when the key, the webhook secret and at least one
  * price are set, and `HEIDI_SALES_ENABLED` is on, like every rail. Bitcoin
@@ -259,27 +256,11 @@ function introOf(env: Env, tier: SubscriptionTier, month: number | null): Subscr
   return { amount: { amount, currency: "CHF" }, months };
 }
 
-/**
- * What Plus and Max cost when nothing else is set, in francs (the owner's
- * decision of 2026-12-06). A price is a fact of the plan, shown on /plans
- * whether or not anything can be bought; selling still needs the Stripe key,
- * the webhook secret and `HEIDI_SALES_ENABLED`.
- */
-export const SUBSCRIPTION_PRICE_DEFAULTS = {
-  plus: { month: "9", year: "79" },
-  max: { month: "15", year: "129" },
-} as const satisfies Record<SubscriptionTier, Record<Interval, string>>;
-
-/** The price as set (stored or environment), else the tier's default. */
-function priceOf(env: Env, name: string, fallback: string): number | null {
-  return rappen(env[name]?.trim() ? env[name] : fallback);
-}
-
-/** One tier's plans at the owner's prices (or the defaults), without asking whether they can be sold. */
+/** One tier's plans as the owner priced them, without asking whether they can be sold. */
 export function tierPlans(tier: SubscriptionTier, env: Env = process.env): SubscriptionPlan[] {
   const names = priceNames(tier);
-  const month = priceOf(env, names.month, SUBSCRIPTION_PRICE_DEFAULTS[tier].month);
-  const year = priceOf(env, names.year, SUBSCRIPTION_PRICE_DEFAULTS[tier].year);
+  const month = rappen(env[names.month]);
+  const year = rappen(env[names.year]);
   const plans: SubscriptionPlan[] = [];
   if (month !== null) plans.push({ id: `${tier}-month`, interval: "month", price: { amount: month, currency: "CHF" }, intro: introOf(env, tier, month) });
   if (year !== null) plans.push({ id: `${tier}-year`, interval: "year", price: { amount: year, currency: "CHF" } });

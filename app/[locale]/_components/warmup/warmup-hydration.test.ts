@@ -21,7 +21,7 @@ const DIR = join(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(join(DIR, file), "utf8");
 
 test("the card's layout really is random, which is why the guard is needed", () => {
-  assert.match(read("exercises/question-card.tsx"), /useState\(\(\) =>\s*presentedIn\(/);
+  assert.match(read("exercises/question-card.tsx"), /useState\(\(\) => presentedIn\(item\)\)/);
   assert.match(readFileSync(join(DIR, "../../../lib/domain/practice/present.ts"), "utf8"), /Math\.floor\(Math\.random\(\) \* 2 \*\* 32\)/);
 });
 

@@ -111,7 +111,6 @@ export function Conversation({ id, t, chatT, modelT, locale, dialect }: { id: st
         {lines.map((l) => (
           <li key={l.seq} className={`flex min-w-0 flex-col gap-1 ${l.mine ? "items-end" : "items-start"}`}>
             <p className={`mb-0 max-w-[85%] rounded-control px-3 py-2 text-base leading-relaxed wrap-anywhere ${l.mine ? "bg-accent-tint text-fg-primary" : "bg-surface-raised text-fg-primary"}`}>{l.text}</p>
-            {l.nicer && <p className="mb-0 max-w-[85%] text-xs text-fg-muted" data-exchange-nicer>{x.nicer}</p>}
             {l.flags.length > 0 && !l.mine && <p className="mb-0 max-w-[85%] text-xs font-medium text-danger" data-exchange-flagged>{x.flagged}</p>}
           </li>
         ))}

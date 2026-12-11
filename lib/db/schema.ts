@@ -1401,42 +1401,8 @@ export const exchangeConversations = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [
-    uniqueIndex("exchange_conversations_pair_idx").on(t.a, t.b),
-    index("exchange_conversations_started_idx").on(t.startedBy, t.createdAt),
-    // What the retention sweep reads (`EXCHANGE_MESSAGE_RETENTION_DAYS`).
-    index("exchange_conversations_last_idx").on(t.lastAt),
-  ],
+  (t) => [uniqueIndex("exchange_conversations_pair_idx").on(t.a, t.b), index("exchange_conversations_started_idx").on(t.startedBy, t.createdAt)],
 );
-
-/**
- * THE DAY'S NEW CONVERSATIONS, one row per slot (`exchange/store.ts`,
- * `takeStart`): a person has at most MAX_NEW_PER_DAY slots, and a slot is
- * taken again only once it is a day old, so the primary key is the cap and
- * two requests at once cannot both take the last one. Kept apart from the
- * profile and the conversations on purpose: deleting and re-creating a
- * profile does not give the day back.
- */
-export const exchangeStarts = pgTable(
-  "exchange_starts",
-  {
-    actorId: text("actor_id").notNull(),
-    slot: integer("slot").notNull(),
-    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [primaryKey({ columns: [t.actorId, t.slot] })],
-);
-
-/**
- * REMOVED FOR GOOD: the owner confirmed a report (`exchange/service.ts`,
- * `removeForGood`). The profile, its conversations and any tutor rows are
- * deleted with it; this row is what keeps the person from opting in again.
- * It goes when the account itself is deleted.
- */
-export const exchangeBans = pgTable("exchange_bans", {
-  actorId: text("actor_id").primaryKey(),
-  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-});
 
 export const exchangeMessages = pgTable(
   "exchange_messages",
@@ -1447,10 +1413,7 @@ export const exchangeMessages = pgTable(
     seq: integer("seq").notNull(),
     authorId: text("author_id").notNull(),
     body: text("body").notNull(),
-    /**
-     * What the contact filter found (`exchange/contact.ts`), comma-separated; empty when nothing.
-     * `tone`: Heidi rewrote a rude line before it was stored (`exchange/tone.ts`); the original is kept nowhere.
-     */
+    /** What the contact filter found (`exchange/contact.ts`), comma-separated; empty when nothing. */
     flags: text("flags").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -1512,8 +1475,6 @@ export const tutorTables = pgTable(
     lang: text("lang").notNull(),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     seats: integer("seats").notNull(),
-    /** Seats the tutor has given: counted on this row so the limit is exact when two are accepted at once. */
-    accepted: integer("accepted").notNull().default(0),
     /** The private Stammtisch table, once the tutor opened it. */
     stammtischId: text("stammtisch_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

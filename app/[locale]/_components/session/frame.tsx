@@ -92,21 +92,12 @@ export function SessionFrame({
         of 2026-11-25 (Android, after «Prüefe»). Pinch-zoom still works. */}
     <div data-chrome="session" className="relative flex min-h-0 w-full flex-1 touch-manipulation flex-col bg-sky">
       <div className={`mx-auto flex w-full max-w-2xl items-center gap-3 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6 ${bleed ? "scene-ink absolute inset-x-0 top-0 z-10" : ""}`}>
-        {/* On a phone the cross alone, 44 px square. From `sm` it is a button
-            with its word beside the cross: G, 2026-12-06, "the cross looks
-            awkward … on the computer screens at least". A bare cross in the
-            middle of a wide photograph (the ending) read as part of the
-            picture, and nothing said what it closes. The word is the visible
-            label there; the full sentence stays the accessible name. */}
         <CloseLink
           href={closeHref}
           aria-label={t.close}
-          className={`inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-control transition-colors hover:text-fg-primary sm:w-auto sm:px-3.5 ${bleed ? "border border-border-subtle bg-surface-page/80 text-fg-primary backdrop-blur-sm hover:bg-surface-page" : "text-fg-secondary hover:bg-surface-raised"}`}
+          className={`grid size-11 shrink-0 place-items-center rounded-control transition-colors hover:text-fg-primary ${bleed ? "bg-surface-page/70 text-fg-primary backdrop-blur-sm" : "text-fg-secondary hover:bg-surface-raised"}`}
         >
           <CloseIcon />
-          <span aria-hidden="true" className="hidden text-sm font-medium sm:inline">
-            {t.finish}
-          </span>
         </CloseLink>
         {progress && (
           <>

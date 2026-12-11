@@ -1,15 +1,12 @@
 "use client";
 
-import { useId } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import {
-  closedDifficulties,
   DEFAULT_DIFFICULTY,
   DIFFICULTIES,
   difficultiesFor,
-  levelProgress,
   targetLevel,
   type Difficulty,
 } from "@/lib/domain/practice/difficulty";
@@ -32,15 +29,6 @@ export function useDifficulty(): Difficulty {
  * A setting that would change nothing for this learner (nothing is easier
  * than level 1) is shown and switched off rather than hidden: a row whose
  * buttons come and go reads as broken.
- *
- * AND IT SAYS WHY IT IS OFF. G, 2026-12-06: "the higher questions are still
- * blocked. Maybe it's because of my plan, but in that case I have to see
- * why … It's just for whatever reason grayed out." It was «Harder», off
- * because his own level was already the highest; nothing said so. Under the
- * row now: why each switched-off setting is off (`closedDifficulties`), what
- * opens the next level, in his own numbers (`levelProgress`), and that no
- * level belongs to a plan. No Upgrade link, because nothing here is sold.
- * A switched-off button is named by its reason too (`aria-describedby`).
  */
 export function DifficultyControl({
   t,
@@ -62,10 +50,6 @@ export function DifficultyControl({
   // A stored setting that no longer changes anything reads as "just right".
   const current = open.includes(chosen) ? chosen : DEFAULT_DIFFICULTY;
   const label: Record<Difficulty, string> = { easier: t.easier, fit: t.fit, harder: t.harder };
-  const id = useId();
-  const closed = closedDifficulties(model);
-  const moving = levelProgress(model);
-  const name = (level: number) => levels[String(level) as keyof typeof levels];
 
   return (
     <div className={className}>
@@ -77,7 +61,6 @@ export function DifficultyControl({
             type="button"
             disabled={!ready || !open.includes(value)}
             aria-pressed={ready && value === current}
-            aria-describedby={ready && closed.some((c) => c.setting === value) ? `${id}-${value}` : undefined}
             onClick={() => {
               difficultyStore.write(value);
               onChange?.(value);
@@ -92,26 +75,6 @@ export function DifficultyControl({
       <p className="mb-0 mt-2 min-h-5 text-sm text-fg-secondary">
         {ready ? fill(t.levelNow, { level: levels[String(targetLevel(model, current)) as keyof typeof levels] }) : ""}
       </p>
-      {ready && (
-        <div className="mt-2 flex flex-col gap-1 text-sm leading-relaxed text-fg-muted" data-difficulty-why>
-          {closed.map(({ setting, why }) => (
-            <p key={setting} id={`${id}-${setting}`} className="m-0">
-              {fill(why === "highest" ? t.whyHighest : t.whyLowest, { setting: label[setting], level: name(targetLevel(model, "fit")) })}
-            </p>
-          ))}
-          {moving && (
-            <p className="m-0">
-              {fill(moving.asked >= moving.need && !moving.accurate ? t.whyNextAccuracy : t.whyNext, {
-                next: name(moving.next),
-                level: name(moving.level),
-                need: String(moving.need),
-                n: String(Math.min(moving.asked, moving.need)),
-              })}
-            </p>
-          )}
-          <p className="m-0">{t.whyNoPlan}</p>
-        </div>
-      )}
     </div>
   );
 }

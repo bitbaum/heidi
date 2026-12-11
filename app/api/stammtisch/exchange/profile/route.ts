@@ -1,5 +1,5 @@
 import { stammtischWrite } from "../../../../../lib/domain/limits.ts";
-import { body, exchangeGate, failed, PRIVATE, refuse, who } from "../../../../../lib/domain/exchange/http.ts";
+import { body, failed, PRIVATE, refuse, who } from "../../../../../lib/domain/exchange/http.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +11,6 @@ export const dynamic = "force-dynamic";
  * DELETE: the profile and every conversation it is in, gone.
  */
 export async function POST(request: Request) {
-  const off = await exchangeGate();
-  if (off) return off;
   const me = await who(request, stammtischWrite, "stammtisch-write");
   if (me instanceof Response) return me;
   const given = await body(request);
@@ -26,8 +24,6 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const off = await exchangeGate();
-  if (off) return off;
   const me = await who(request, stammtischWrite, "stammtisch-write");
   if (me instanceof Response) return me;
   const { visible } = await body(request);
@@ -41,8 +37,6 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const off = await exchangeGate();
-  if (off) return off;
   const me = await who(request, stammtischWrite, "stammtisch-write");
   if (me instanceof Response) return me;
   try {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useId, useRef, useState } from "react";
+import { useContext, useState } from "react";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { presentedIn } from "@/lib/domain/practice/present";
@@ -11,12 +11,7 @@ import { readModelView, readStatsView } from "../sync/sync-stores";
 import { AskedWay } from "./asked-way";
 import { AnswerHow } from "./answer-how";
 import { wayFor } from "@/lib/domain/practice/ladder";
-import { featuresOf, reasonsOf, recordFacts, tierOf, type Reason, type Tier } from "@/lib/domain/mastery/difficulty";
-import { DEFAULT_DIFFICULTY } from "@/lib/domain/practice/difficulty";
-import { decoyCount, matchLevelOf, withDecoys } from "@/lib/domain/practice/match-decoys";
-import { subjectOf } from "@/lib/domain/practice/subject";
-import { difficultyStore } from "@/lib/browser/practice-stores";
-import { useDismiss } from "../shared/use-dismiss";
+import { difficultyOf } from "@/lib/domain/mastery/difficulty";
 
 /**
  * One question, framed — whichever kind it is and whichever sitting it is in.
@@ -54,12 +49,7 @@ export function QuestionCard({
   // A fresh layout in each sitting (`present.ts`, `presentedIn`): options,
   // banks and matching columns move between sittings, so a returning question is answered by
   // what it says, not where the answer sat last time.
-  // A matching board first takes its level's extra meanings (`match-decoys.ts`:
-  // none on easier, two on just right, four on harder), read once like the
-  // layout, so the board does not change under the learner's hands.
-  const [shown] = useState(() =>
-    presentedIn(item.kind === "match" ? withDecoys(item, matchLevelOf(difficultyStore.read() ?? DEFAULT_DIFFICULTY)) : item),
-  );
+  const [shown] = useState(() => presentedIn(item));
   // When the question appeared, for how long the answer took. Once, on mount:
   // the card is keyed by question, so a new question is a new clock.
   const [shownAt] = useState(() => Date.now());
@@ -84,12 +74,7 @@ export function QuestionCard({
   const around = useContext(AnswerHow);
   const [ownWay] = useState(() => wayFor(item, readStatsView()));
   const way = asked ?? (item.kind === "translate" && around ? around.how : ownWay);
-  // Of the question AS SHOWN: a board's extra meanings are part of how hard it is.
-  const features = featuresOf(shown, way);
-  const tier = tierOf(features);
-  // What the record said when the card arrived: why it is asked this way (`ladder.ts`).
-  const [record] = useState(() => recordFacts(readStatsView()[subjectOf(item)]));
-  const reasons = reasonsOf(features, record);
+  const tier = difficultyOf(item, way);
 
   const ask =
     item.kind === "pair"
@@ -115,7 +100,16 @@ export function QuestionCard({
           asked about are the one large thing. */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className={`${ASK_TEXT} min-w-0`}>{ask}</p>
-        <LevelBadge tier={tier} reasons={reasons} decoys={shown.kind === "match" ? decoyCount(shown) : 0} />
+        {/* One quiet chip, translated; the one primary button stays the answer's. */}
+        <span
+          data-difficulty={tier}
+          aria-label={`${t.levelBadge.label}: ${t.levelBadge[tier]}`}
+          className={`shrink-0 rounded-control border px-2 py-0.5 font-mono text-caption uppercase tracking-caps ${
+            tier === "hard" ? "border-fg-primary text-fg-primary" : tier === "medium" ? "border-border-strong text-fg-secondary" : "border-border-subtle text-fg-muted"
+          }`}
+        >
+          {t.levelBadge[tier]}
+        </span>
       </div>
 
       {/* Keyed by id so a view's state cannot outlive its question: without
@@ -129,89 +123,6 @@ export function QuestionCard({
         onAnswer={(outcome, chose, mode) => onAnswer(item.id, outcome, chose, Date.now() - shownAt, mode)}
         onRecall={(prompt, knew) => onRecall(item.id, prompt, knew)}
       />
-    </div>
-  );
-}
-
-/**
- * The level, as a button that says why (G, 2026-12-06: "it shouldn't be just
- * the unclickable thing that says it. I should see why it has that
- * difficulty attached").
- *
- * A disclosure, like every panel here (`use-dismiss.ts`): one button with
- * `aria-expanded` pointing at its region; Escape closes it and returns focus
- * to the button, a tap outside closes it. The reasons are the inputs the
- * level was computed from (`reasonsOf`), in the learner's language.
- *
- * The panel hangs from the badge's own box and opens to the LEFT of its right
- * edge: the badge is the last thing in its row, at the screen's right edge on
- * a phone, so a panel growing rightwards would leave the screen. Its width is
- * capped by the viewport, never fixed.
- */
-function LevelBadge({ tier, reasons, decoys }: { tier: Tier; reasons: readonly Reason[]; decoys: number }) {
-  const { t } = useExerciseWords();
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  // Inside a session the path does not change between questions; the card is keyed by question instead.
-  useDismiss({ open, onDismiss: close, containerRef: box, focusRef: button });
-  const w = t.levelWhy;
-
-  return (
-    <div ref={box} className="relative shrink-0">
-      <button
-        ref={button}
-        type="button"
-        data-difficulty={tier}
-        aria-expanded={open}
-        aria-controls={`${id}-why`}
-        aria-label={`${t.levelBadge.label}: ${t.levelBadge[tier]}. ${w.open}`}
-        onClick={() => setOpen((v) => !v)}
-        className={`inline-flex min-h-11 items-center gap-1.5 font-mono text-caption uppercase tracking-caps ${
-          tier === "hard" ? "text-fg-primary" : tier === "medium" ? "text-fg-secondary" : "text-fg-muted"
-        }`}
-      >
-        <span
-          className={`rounded-control border px-2 py-0.5 ${
-            tier === "hard" ? "border-fg-primary" : tier === "medium" ? "border-border-strong" : "border-border-subtle"
-          }`}
-        >
-          {t.levelBadge[tier]}
-        </span>
-        <span aria-hidden="true" className="grid size-5 place-items-center rounded-full border border-current text-caption normal-case">
-          ?
-        </span>
-      </button>
-      {open && (
-        <div
-          id={`${id}-why`}
-          role="region"
-          aria-label={w.title}
-          data-difficulty-why
-          className="absolute right-0 top-full z-20 mt-1 w-[min(20rem,calc(100vw-2.5rem))] rounded-control border border-border-strong bg-surface-page p-4 text-left shadow-lg"
-        >
-          <p className="m-0 font-heading text-base font-semibold leading-snug text-fg-primary">
-            {w.title} {t.levelBadge[tier]}
-          </p>
-          {/* First what the three levels ARE, this one marked; then why this question is this one. */}
-          <dl className="m-0 mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm leading-snug" data-difficulty-levels>
-            {(["easy", "medium", "hard"] as const).map((level) => (
-              <div key={level} className={`contents ${level === tier ? "font-semibold text-fg-primary" : "text-fg-muted"}`}>
-                <dt>{t.levelBadge[level]}</dt>
-                <dd className="m-0">{w.levels[level]}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="m-0 mt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{w.here}</p>
-          <ul className="m-0 mt-1 flex list-disc flex-col gap-1 pl-5 text-sm leading-snug text-fg-secondary">
-            {reasons.map((reason) => (
-              <li key={reason}>{w.reasons[reason].replace("{n}", String(decoys))}</li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }

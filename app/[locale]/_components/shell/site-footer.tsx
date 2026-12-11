@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
-import { href, navGroups, WELCOME, type NavGroup, type Route } from "@/lib/i18n/routes";
+import { href, navGroups, type NavGroup, type Route } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { FeedbackLink } from "./feedback-link";
 import { LanguageLink } from "./language-link";
@@ -44,7 +44,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
   return (
     <footer className="border-t border-border-subtle bg-surface-raised">
       <div className="mx-auto w-full max-w-shell px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="col-span-2 min-w-0 lg:col-span-1">
             <Link href={href(locale, "")} prefetch={false} className="inline-flex min-h-11 items-center font-heading text-xl font-semibold tracking-display text-fg-primary">
               Heidi
@@ -58,19 +58,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
             <Column id="footer-learn" title={dict.nav.groupLearn} routes={of("learn")} locale={locale} dict={dict} />
             <Column id="footer-practise" title={dict.nav.groupPractise} routes={practise} locale={locale} dict={dict} />
           </div>
-          {/* Together, and under it the page a visitor sees: signed in, `/`
-              is the dashboard, and this is the way back to the home page. */}
-          <div className="flex min-w-0 flex-col gap-8 lg:contents">
-            <Column id="footer-together" title={dict.nav.groupTogether} routes={of("together")} locale={locale} dict={dict} />
-            <Column
-              id="footer-about"
-              title={dict.nav.groupAbout}
-              routes={of("about")}
-              locale={locale}
-              dict={dict}
-              first={{ href: href(locale, WELCOME), label: dict.nav.welcome }}
-            />
-          </div>
+          <Column id="footer-about" title={dict.nav.groupAbout} routes={of("about")} locale={locale} dict={dict} />
         </div>
 
         <nav aria-labelledby="footer-languages" className="mt-8 border-t border-border-subtle pt-6">
@@ -109,7 +97,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
             {/* `plans` always: the page says what is true, and while nothing is
                 sold it offers to tell people when. `investors` is here because
                 it was reachable from nowhere else. */}
-            {(["plans", "organisations", "settings", "privacy", "impressum", "investors"] as const).map((key) => (
+            {(["plans", "settings", "privacy", "impressum", "investors"] as const).map((key) => (
               <Link key={key} href={href(locale, key)} prefetch={false} className={LINK}>
                 {dict.nav[key]}
               </Link>
@@ -124,35 +112,13 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
   );
 }
 
-function Column({
-  id,
-  title,
-  routes,
-  locale,
-  dict,
-  first,
-}: {
-  id: string;
-  title: string;
-  routes: readonly Route[];
-  locale: Locale;
-  dict: Dictionary;
-  /** A link that is not one of the group's routes, shown before them. */
-  first?: { href: string; label: string };
-}) {
+function Column({ id, title, routes, locale, dict }: { id: string; title: string; routes: readonly Route[]; locale: Locale; dict: Dictionary }) {
   return (
     <nav aria-labelledby={id} className="min-w-0">
       <h2 id={id} className={HEADING}>
         {title}
       </h2>
       <ul className="mt-1 flex flex-col">
-        {first && (
-          <li>
-            <Link href={first.href} prefetch={false} className={LINK} data-footer-welcome>
-              {first.label}
-            </Link>
-          </li>
-        )}
         {routes.map((route) => (
           <li key={route.key}>
             {/* No prefetch down here: the header already has these routes. */}

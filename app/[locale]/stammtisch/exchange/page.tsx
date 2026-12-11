@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
 import { dbConfigured } from "@/lib/db";
 import { currentName } from "@/lib/domain/play/who";
-import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { tutorsEnabled } from "@/lib/domain/exchange/tutors";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { Exchange } from "../../_components/stammtisch/exchange/exchange";
@@ -26,12 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /**
  * Language exchange (`lib/domain/exchange`): adults who opted in find
  * partners by language and write to each other in the app. Next to the
- * Stammtisch, under its gate and its moderation. 404 while
- * `HEIDI_EXCHANGE_ENABLED` is off, which is the default
- * (`lib/domain/exchange/enabled.ts`).
+ * Stammtisch, under its gate and its moderation.
  */
 export default async function ExchangePage({ params }: { params: Promise<{ locale: string }> }) {
-  if (!exchangeEnabled()) notFound();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
