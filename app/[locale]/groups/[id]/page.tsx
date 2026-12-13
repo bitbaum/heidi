@@ -202,6 +202,7 @@ export default async function GroupPage({
         <Section title={dict.team.title}>
           <TeamPanel
             groupId={group.id}
+            locale={locale}
             t={dict.team}
             domains={DOMAINS.map((d) => [d.id, dict.situations.domains[d.id as keyof typeof dict.situations.domains]?.title ?? d.id] as const)}
             scenes={Object.fromEntries(

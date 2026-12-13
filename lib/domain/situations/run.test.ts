@@ -376,13 +376,14 @@ describe("the guided run of one situation", () => {
     const plan = planRun(handover, FRESH);
     assert.deepEqual(
       { ...plan.brief, minutes: 0 },
-      { scene: "handover", part: 0, parts: 2, follow: 9, lines: 20, hear: 17, say: 3, askable: 7, minutes: 0, review: { state: "none", reviewed: 0, total: 20 } },
+      { scene: "handover", part: 0, parts: 2, follow: 9, lines: 20, hear: 17, say: 3, askable: 8, minutes: 0, review: { state: "none", reviewed: 0, total: 20 } },
     );
     // Part 1 of the handover has one line of the learner's own: one built, the same one said.
-    // Six lines asked, three read off their German (`plain`).
-    const seconds = 6 * STEP_SECONDS.follow + 3 * STEP_SECONDS.read + 1 * STEP_SECONDS.build + 1 * STEP_SECONDS.speak + 10 * STEP_SECONDS.replayLine;
+    // Eight lines asked, one read off its German (`plain`): «fascht nüt»
+    // (line 3) is asked since it has a «what is meant?» (2026-12-13).
+    const seconds = 8 * STEP_SECONDS.follow + 1 * STEP_SECONDS.read + 1 * STEP_SECONDS.build + 1 * STEP_SECONDS.speak + 10 * STEP_SECONDS.replayLine;
     assert.equal(plan.brief.minutes, Math.round(seconds / 60));
-    assert.equal(plan.brief.minutes, 4);
+    assert.equal(plan.brief.minutes, 5);
   });
 
   test("the same learner, scene and seed give the same run; the seed chooses among a line's questions", () => {
@@ -502,7 +503,7 @@ describe("the guided run of one situation", () => {
     assert.equal(ledgerItem(first), null);
     assert.deepEqual(outcomesFor(first), ["done", "skipped"]);
     assert.deepEqual(outcomesFor(plan.steps[1]!), ["right", "wrong", "skipped"]);
-    assert.equal(plan.brief.askable, 6);
+    assert.equal(plan.brief.askable, 7);
   });
 });
 
@@ -582,9 +583,10 @@ describe("one ledger: a run's answers are practice answers", () => {
     const after = situationProgress(outline, { model: recorded.model!, memory: recorded.memory! }, NOW);
     assert.equal(after.state, "started");
     assert.equal(after.followed, 1);
-    // Seventeen heard lines; five are read off their German (`plain`). It was
-    // six until a word of one of them joined the vocabulary (2026-12-03).
-    assert.equal(after.total, 12);
+    // Seventeen heard lines; four are read off their German (`plain`). It was
+    // six until a word of one of them joined the vocabulary (2026-12-03), and
+    // five until «fascht nüt» (line 3) got its «what is meant?» (2026-12-13).
+    assert.equal(after.total, 13);
   });
 
   test("the next run goes on with the next part, read from the ledger; a situation gone through is revisited where most is due", () => {
@@ -605,7 +607,7 @@ describe("one ledger: a run's answers are practice answers", () => {
     const two = walk(second, (step) => (step.kind === "follow" && step.line === 14 ? "wrong" : allRight(step)), one.ledger, one.at);
     assert.equal(partAfter(outline, two.ledger, two.at, 1), null);
     const progress = situationProgress(outline, two.ledger, two.at);
-    assert.deepEqual({ followed: progress.followed, total: progress.total, open: progress.open, revisit: progress.revisit }, { followed: 10, total: 12, open: [7], revisit: [14] });
+    assert.deepEqual({ followed: progress.followed, total: progress.total, open: progress.open, revisit: progress.revisit }, { followed: 11, total: 13, open: [7], revisit: [14] });
     // The next run revisits. One line to hear again in each part; part 2 has one more
     // line that is asked about since a word of it joined the vocabulary (2026-12-03),
     // so it is the part with more to hear again.
@@ -623,7 +625,7 @@ describe("one ledger: a run's answers are practice answers", () => {
     assert.equal(partAfter(outlineOf(care), walk(planRun(care, FRESH), allRight).ledger, NOW, 0), null);
   });
 
-  test("both parts run, all followed, read «followed 11 of 11» — where the slower claim still says nothing", () => {
+  test("both parts run, all followed, read «followed 13 of 13» — where the slower claim still says nothing", () => {
     const one = walk(plan, allRight);
     const second = planRun(handover, { model: one.ledger.model, memory: one.ledger.memory, now: one.at });
     const { ledger, at } = walk(second, allRight, one.ledger, one.at);
@@ -632,7 +634,7 @@ describe("one ledger: a run's answers are practice answers", () => {
     const progress = situationProgress(outline, ledger, at);
     assert.deepEqual(
       { state: progress.state, followed: progress.followed, total: progress.total, revisit: progress.revisit, open: progress.open },
-      { state: "followed", followed: 12, total: 12, revisit: [], open: [] },
+      { state: "followed", followed: 13, total: 13, revisit: [], open: [] },
     );
     // `strengthOf` waits for a second asking before a line counts, by design.
     // That is the "does it hold" claim; this is "where am I". Same traces.
@@ -640,8 +642,8 @@ describe("one ledger: a run's answers are practice answers", () => {
     assert.equal(strength.standing, "new");
     assert.equal(strength.held, 0);
     // Nothing was recorded anywhere but the practice model and memory.
-    assert.equal(ledger.model.scenes.handover!.asked, 12 + builds);
-    assert.equal(Object.keys(ledger.memory).length, 12 + builds);
+    assert.equal(ledger.model.scenes.handover!.asked, 13 + builds);
+    assert.equal(Object.keys(ledger.memory).length, 13 + builds);
   });
 
   test("the ending counts this part; while a part is ahead it is the next step, then one next situation", () => {
@@ -654,8 +656,8 @@ describe("one ledger: a run's answers are practice answers", () => {
     const ending = endRun(plan, run, { progress, next, nextPart: partAfter(outline, ledger, at, plan.part), memory: ledger.memory, now: at });
 
     assert.deepEqual({ part: ending.part, parts: ending.parts, nextPart: ending.nextPart }, { part: 0, parts: 2, nextPart: 1 });
-    assert.equal(ending.followed, 5);
-    assert.equal(ending.of, 7);
+    assert.equal(ending.followed, 6);
+    assert.equal(ending.of, 8);
     assert.deepEqual(ending.revisit.map((r) => r.line), [2, 7]);
     assert.deepEqual(ending.revisit[0], { line: 2, said: "Mir händ em Herr Meier s Zmorge scho brocht.", german: "Wir haben Herrn Meier das Frühstück schon gebracht." });
     assert.deepEqual(ending.built, { right: 1, of: 1 });
@@ -677,6 +679,6 @@ describe("one ledger: a run's answers are practice answers", () => {
   test("an unfinished run reports only what was answered, and promises no date before anything is recorded", () => {
     const run = beginRun(plan, NOW);
     const ending = endRun(plan, run, { progress: situationProgress(outline, EMPTY, NOW), next: null, nextPart: null, memory: NO_MEMORY, now: NOW });
-    assert.deepEqual({ followed: ending.followed, of: ending.of, revisit: ending.revisit, comeBack: ending.comeBack }, { followed: 0, of: 7, revisit: [], comeBack: null });
+    assert.deepEqual({ followed: ending.followed, of: ending.of, revisit: ending.revisit, comeBack: ending.comeBack }, { followed: 0, of: 8, revisit: [], comeBack: null });
   });
 });

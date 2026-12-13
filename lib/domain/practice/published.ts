@@ -5,8 +5,9 @@ import { COURSE, VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { inCourse, packItems } from "./generate.ts";
 import type { PracticeItem } from "./types.ts";
-import { createQuestionStandard, meetingStandard, standardBank } from "../questions/bank.ts";
+import { askedAlone, createQuestionStandard, meetingStandard, meetsAlone, standardBank } from "../questions/bank.ts";
 import { sayItems } from "./kinds/question.ts";
+import { checkForms, heldOut, type CheckForms } from "../check/forms.ts";
 
 /**
  * The questions the pack can ask, frozen at module load — and the ONLY thing
@@ -54,9 +55,36 @@ export function buildPracticeBank(
   return { items, asked: standard.standardBank(items), say: standard.meetingStandard(say) };
 }
 
+
 const bank = buildPracticeBank(COURSE, VARIETY, SITUATIONS, { standardBank, meetingStandard });
 
 export const PACK_ITEMS = bank.items;
-// Keep the full set for historical ledgers.
-export const ASKED_ITEMS = bank.asked;
+
+/**
+ * The before-and-after check of each sector that can fill one
+ * (`check/forms.ts`), drawn from the questions that meet the standard. Its
+ * questions are then held out of everything that asks: a question practised
+ * is an answer remembered, and the check would measure the key.
+ */
+// Everything that meets the standard on its own and may be asked alone: more
+// than practice asks (the balance keeps 50 of 825 «find the German word»),
+// so the check can take questions practice never shows (`check/forms.ts`).
+const CHECK_POOL = bank.items.filter((item) => meetsAlone(item) && askedAlone(item));
+const PRACTISED = new Set(bank.asked.map((item) => item.id));
+// A claim on a line with a word of two senses («mir», «si») stays in
+// practice: the guided run asks that word from it, and carries it to a line of
+// the other sense (`questions/standard.test.ts`).
+const HOMOGRAPHS = Object.keys(VARIETY.homographs ?? {}).map((w) => w.toLowerCase());
+const keepsHomograph = (item: PracticeItem): boolean =>
+  item.kind === "verify" && (item.said.toLowerCase().match(/\p{L}+/gu) ?? []).some((w) => HOMOGRAPHS.includes(w));
+export const CHECKS: ReadonlyMap<string, CheckForms> = new Map(
+  SITUATIONS.flatMap((domain) => {
+    const forms = checkForms(CHECK_POOL, new Set(domain.situations.map((s) => s.id)), { practised: PRACTISED, keep: keepsHomograph });
+    return forms ? [[domain.id, forms] as const] : [];
+  }),
+);
+const HELD_OUT = heldOut(CHECKS.values());
+
+// What practice and play ask: the standard bank, less the check's questions.
+export const ASKED_ITEMS = bank.asked.filter((item) => !HELD_OUT.has(item.id));
 export const SAY_ITEMS = bank.say;

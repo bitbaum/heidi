@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDictionary } from "@/lib/i18n";
+import { formatDate } from "@/lib/i18n/dates";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { fill } from "@/lib/i18n/fill";
+import { pageMetadata } from "@/lib/config/seo";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { run } from "@/lib/db/run";
+import { requireActor } from "@/lib/domain/actor";
+import { checksOf, type CheckScore } from "@/lib/domain/check/store";
+import { blind } from "@/lib/domain/play/questions";
+import { CHECKS } from "@/lib/domain/practice/published";
+import { drillPath } from "@/lib/domain/progress/links";
+import { PageHeader, Shell } from "../../_components/shell/page-shell";
+import { exerciseWords } from "../../_components/exercises/words-of";
+import { CheckRun } from "../../_components/check/check-run";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ locale: string; domain: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  // Sent to a team, not a page to find.
+  return pageMetadata(raw, null, { title: dict.progressCheck.eyebrow, description: dict.progressCheck.lead, noindex: true });
+}
+
+/**
+ * A sector's check before and after (`lib/domain/check/forms.ts`). The first
+ * visit sits the «before» form, a later one the «after» form, and once both
+ * are sat the page shows the two numbers and the way on. The link a team lead
+ * sends is this page: `/de/check/care`.
+ */
+export default async function CheckPage({ params }: Params) {
+  const { locale: raw, domain } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const forms = CHECKS.get(domain);
+  if (!forms) notFound();
+  const dict = getDictionary(locale);
+  const t = dict.progressCheck;
+  const sector = dict.situations.domains[domain as keyof typeof dict.situations.domains]?.title ?? domain;
+  const practiseHref = drillPath(locale, { key: "module", id: domain });
+  const header = <PageHeader eyebrow={t.eyebrow} title={fill(t.title, { sector })} lead={t.lead} />;
+
+  const who = await requireActor({ name: "The check", toDo: "to keep your result" });
+  if (!who.ok) {
+    return (
+      <Shell>
+        {header}
+        <div className="max-w-2xl pb-12">
+          <p className="max-w-measure text-base text-fg-secondary">{t.why}</p>
+          {who.status === 401 && (
+            <>
+              <p className="max-w-measure text-base text-fg-primary">{t.signIn}</p>
+              <Link href={`${href(locale, "sign-in")}?next=${encodeURIComponent(href(locale, `check/${domain}`))}`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+                {t.signInDo}
+              </Link>
+            </>
+          )}
+        </div>
+      </Shell>
+    );
+  }
+
+  const mine: CheckScore[] = (await checksOf(run, ACTIVE_COURSE.id, [who.actorId], domain).catch(() => new Map<string, CheckScore[]>())).get(who.actorId) ?? [];
+  const before = mine.find((s) => s.form === "before");
+  const after = mine.find((s) => s.form === "after");
+
+  return (
+    <Shell>
+      {header}
+      <div className="max-w-2xl pb-12">
+        {before && after ? (
+          <div className="flex flex-col gap-4" data-check-both>
+            <p className="mb-0 font-heading text-3xl font-semibold tracking-display text-fg-primary">
+              {fill(t.after, { before: String(before.score), after: String(after.score), total: String(after.total) })}
+            </p>
+            <p className="mb-0 text-base text-fg-secondary">{t.bothDone}</p>
+            <Link href={practiseHref} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
+              {t.practise}
+            </Link>
+          </div>
+        ) : (
+          <>
+            <p className="max-w-measure text-base text-fg-secondary">{t.why}</p>
+            {before && (
+              <p className="max-w-measure text-base text-fg-primary" data-check-before>
+                {fill(t.before, { score: String(before.score), total: String(before.total) })}. {fill(t.afterWait, { date: formatDate(before.takenAt, locale) })}
+              </p>
+            )}
+            <CheckRun
+              domain={domain}
+              form={before ? "after" : "before"}
+              questions={(before ? forms.after : forms.before).map(blind)}
+              before={before ? { score: before.score, total: before.total } : null}
+              practiseHref={practiseHref}
+              words={exerciseWords(dict, locale)}
+              t={t}
+              play={dict.play}
+            />
+          </>
+        )}
+        <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">{t.team}</p>
+      </div>
+    </Shell>
+  );
+}

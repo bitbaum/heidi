@@ -341,7 +341,7 @@ describe("every stored record type names its course", () => {
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
   // `play_challenges`, `play_rooms`: their questions are one course's.
-  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables"];
+  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",

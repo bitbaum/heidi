@@ -417,6 +417,31 @@ export const certificates = pgTable(
 );
 
 /**
+ * The before-and-after check of a sector (`lib/domain/check/forms.ts`): one
+ * row per form sat. Only the score is kept, not which answer was tapped: the
+ * number is what a pilot's end report needs, and a learner's wrong answers
+ * are nobody else's business. A team lead sees a member's scores only while
+ * that member shares progress with the team (`group_members.shares_progress`).
+ */
+export const checks = pgTable(
+  "checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: text("actor_id").notNull(),
+    course: course(),
+    /** The situation domain (a sector): `care`. */
+    domain: text("domain").notNull(),
+    /** `before` or `after`. */
+    form: text("form").notNull(),
+    /** Questions answered right, of `total`. */
+    score: integer("score").notNull(),
+    total: integer("total").notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("checks_actor_idx").on(t.actorId, t.domain, t.takenAt)],
+);
+
+/**
  * What a signed-in learner chose for themselves, so a new device starts from
  * it instead of from German.
  *
