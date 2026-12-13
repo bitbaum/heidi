@@ -59,6 +59,8 @@ const EXEMPT = [
   "variety/guided.ts",
   // The list of courses: an id and a pack tag each.
   "course/registry.ts",
+  // The roadmap around it: the same, plus the courses not yet served.
+  "course/catalogue.ts",
 ];
 
 /**

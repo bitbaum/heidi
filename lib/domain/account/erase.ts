@@ -16,6 +16,7 @@ import {
   passInterest,
   ownerLinks,
   adminEvents,
+  growthEvents,
   adminInvites,
   mailPreferences,
   passCodes,
@@ -79,6 +80,7 @@ export const ERASED = {
   owner_links: "deleted: the account is no longer an owner",
   admin_invites: "deleted where they sent or used it",
   admin_events: "kept: the history of who could manage stays whole, no longer attributed to them",
+  growth_events: "kept: the outreach log is the product's sales record, no longer attributed to whoever clicked",
   stammtisch_messages: "deleted: what they said at a table goes with them",
   stammtisch_seats: "deleted: they leave every table",
   stammtisch_people: "deleted: the adult confirmation, the counts and any suspension",
@@ -126,6 +128,8 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     // is the product's record), with nobody's id on them.
     await tx.update(adminEvents).set({ actor: NOBODY }).where(eq(adminEvents.actor, actorId));
     await tx.update(adminEvents).set({ target: NOBODY }).where(eq(adminEvents.target, actorId));
+    // The outreach log likewise: what was sent and when stays, not who pressed send.
+    await tx.update(growthEvents).set({ actorId: null }).where(eq(growthEvents.actorId, actorId));
 
     // Their conversations take their messages with them (ON DELETE CASCADE);
     // thumbs on those messages are keyed by id with no foreign key, so by hand.

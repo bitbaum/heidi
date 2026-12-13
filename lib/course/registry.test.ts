@@ -1,7 +1,7 @@
 import { UKRAINIAN } from "../variety/packs/uk.ts";
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { ACTIVE_COURSE, COURSES, DEFAULT_COURSE, courseById, courseOfStored, parseScopedId, scopedId } from "./registry.ts";
+import { ACTIVE_COURSE, COURSES, DEFAULT_COURSE, courseById, courseFromEnv, courseOfStored, parseScopedId, scopedId } from "./registry.ts";
 import { COURSE, SHIPPED_PACKS, VARIETY, packOf } from "../variety/active.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { inCourse, packItems } from "../domain/practice/generate.ts";
@@ -96,4 +96,11 @@ describe("ids that are unique across courses", () => {
     assert.ok(bank.items.every((item) => item.id.startsWith("uk/")));
     assert.throws(() => buildPracticeBank(course, VARIETY, SITUATIONS), /expects uk/);
   });
+});
+
+test("a deployment picks its course by id; unset is the default, and a wrong id stops the build", () => {
+  assert.equal(courseFromEnv(undefined), DEFAULT_COURSE);
+  assert.equal(courseFromEnv("  "), DEFAULT_COURSE);
+  for (const course of COURSES) assert.equal(courseFromEnv(course.id), course);
+  assert.throws(() => courseFromEnv("fr-ch-typo"), /NEXT_PUBLIC_HEIDI_COURSE/);
 });

@@ -77,3 +77,15 @@ describe("register questions", () => {
     for (const item of PACK_ITEMS) if (item.kind === "register") assert.ok(item.source.level === 2 || item.source.level === 3, item.id);
   });
 });
+
+test("a regional course asks its language's ladders as its own: Swiss French gets the French ones", () => {
+  const swissFrench = { ...UKRAINIAN, tag: "fr-CH", bridges: [] };
+  const found = laddersFor(swissFrench, LADDER_PACKS);
+  assert.ok(found.length > 0);
+  for (const f of found) {
+    assert.equal(f.pack.variety, "fr");
+    assert.equal(f.optionsIn, "target");
+  }
+  const items = registerItems(swissFrench, LADDER_PACKS);
+  assert.ok(items.length > 0, "checked French rungs become questions");
+});

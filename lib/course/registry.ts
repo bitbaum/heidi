@@ -42,8 +42,32 @@ export const COURSES: readonly Course[] = [{ id: "gsw-zh", pack: "gsw-u-sd-chzh"
  */
 export const DEFAULT_COURSE: Course = COURSES[0]!;
 
-/** The course this build serves. One today; the seam for choosing one later. */
-export const ACTIVE_COURSE: Course = DEFAULT_COURSE;
+/**
+ * The course a deployment serves, from `NEXT_PUBLIC_HEIDI_COURSE`.
+ *
+ * ONE COURSE PER DEPLOYMENT FIRST. The cheapest way to a second course is a
+ * second deployment of the same code with this one variable set: no course
+ * switcher, no shared progress table to re-key, no grant that silently
+ * widens (`docs/plumbing-architecture.md` §3 lists what sharing one
+ * deployment would take). Unset means the default course, so nothing changes
+ * for the deployment that exists. A value that names no course is a broken
+ * deployment, and it fails the build here rather than serving the wrong
+ * language under the right name.
+ */
+export function courseFromEnv(value: string | undefined): Course {
+  const id = value?.trim();
+  if (!id) return DEFAULT_COURSE;
+  const course = courseById(id);
+  if (!course) throw new Error(`NEXT_PUBLIC_HEIDI_COURSE names "${id}", which is not one of: ${COURSES.map((c) => c.id).join(", ")}`);
+  return course;
+}
+
+/**
+ * The course this build serves. Written out in full so Next.js puts the
+ * value into the browser's code too: every stored record names its course,
+ * and server and browser must agree on it.
+ */
+export const ACTIVE_COURSE: Course = courseFromEnv(process.env.NEXT_PUBLIC_HEIDI_COURSE);
 
 export function courseById(id: unknown): Course | undefined {
   return typeof id === "string" ? COURSES.find((c) => c.id === id) : undefined;

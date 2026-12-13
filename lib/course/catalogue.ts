@@ -1,0 +1,73 @@
+import { COURSES, type CourseId, type EntryMode } from "./registry.ts";
+
+/**
+ * Every course Heidi means to teach, including those nobody can enrol in yet.
+ *
+ * `registry.ts` holds only courses a deployment can serve: a course there
+ * must have its variety pack shipped, or the build fails. This file is the
+ * roadmap around it, so a planned course has a permanent id, a pack tag and
+ * an entry mode before any content is written, and the back office can show
+ * how far each one is (`readiness.ts`, counted from the repo, never declared).
+ *
+ * THE ORDER IS THE STRATEGY'S (`docs/plumbing-architecture.md` §2, and
+ * `docs/product/b2b-strategy.md`): the same care and hospital situations,
+ * in every national language, because the same problem is in every language
+ * region. A resident with dementia may keep the first language longest
+ * [the owner's observation; to be sourced before any sales text uses it].
+ */
+
+export type CourseStatus =
+  /** In `COURSES`: a deployment can serve it. */
+  | "live"
+  /** Content is being written. */
+  | "building"
+  /** An id and a plan, no content yet. */
+  | "planned";
+
+export type CatalogueCourse = {
+  /** Permanent once used: the same rules as a `registry.ts` id. */
+  id: CourseId;
+  /** BCP 47 tag of the variety pack it will teach. */
+  pack: string;
+  entry: EntryMode;
+  /** In English, for the owner and the docs; the site reads the pack's own name. */
+  name: string;
+  /** Where it is spoken, as the owner says it. */
+  region: string;
+  status: CourseStatus;
+  /** What must be decided before content is written. Empty when nothing is open. */
+  open: readonly string[];
+};
+
+export const CATALOGUE: readonly CatalogueCourse[] = [
+  { id: "gsw-zh", pack: "gsw-u-sd-chzh", entry: "sibling", name: "Zurich German", region: "Canton of Zurich", status: "live", open: [] },
+  {
+    id: "de-ch",
+    pack: "de-CH",
+    entry: "zero",
+    name: "Swiss Standard German",
+    region: "German-speaking Switzerland",
+    status: "building",
+    open: ["Which CEFR levels the first release covers"],
+  },
+  { id: "fr-ch", pack: "fr-CH", entry: "zero", name: "Swiss French", region: "Romandie", status: "planned", open: ["Which care employers in Romandie to ask first"] },
+  { id: "it-ch", pack: "it-CH", entry: "zero", name: "Swiss Italian", region: "Ticino and Italian-speaking Graubünden", status: "planned", open: ["Standard Italian only, or Ticinese dialect lines too"] },
+  {
+    id: "rm",
+    pack: "rm",
+    entry: "zero",
+    name: "Romansh",
+    region: "Romansh-speaking Graubünden",
+    status: "planned",
+    open: ["Rumantsch Grischun or a regional idiom (Sursilvan, Vallader, …): residents speak an idiom, schools differ by region [to be checked with the Lia Rumantscha]"],
+  },
+];
+
+export function catalogueCourse(id: unknown): CatalogueCourse | undefined {
+  return CATALOGUE.find((c) => c.id === id);
+}
+
+/** Live means a deployment can serve it, which only `COURSES` says. */
+export function statusOf(course: CatalogueCourse): CourseStatus {
+  return COURSES.some((c) => c.id === course.id) ? "live" : course.status === "live" ? "planned" : course.status;
+}

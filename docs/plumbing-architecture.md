@@ -68,6 +68,46 @@ code):
 5. **Course-agnostic shell copy**: avoid adding new Zurich-specific nouns into
    shared dictionary chrome; read `DISPLAY.endonym` or course metadata instead.
 
+## 4. One course per deployment first (decided 2026-12-13)
+
+The owner asked to start the national languages now: Swiss Standard German,
+French, Italian and Romansh, for learners and for organisations. The cheapest
+way there that cannot break the live course is **one deployment per course,
+from the same code**. Every seam in §3 is about two courses sharing one
+deployment, so this path needs none of them yet.
+
+What exists for it:
+
+- `courseFromEnv` in `lib/course/registry.ts`. `NEXT_PUBLIC_HEIDI_COURSE`
+  names the course a deployment serves. Unset means `gsw-zh`, so the live
+  site is unchanged. A wrong id stops the build.
+- `lib/course/catalogue.ts`. Every course Heidi means to teach (`de-ch`,
+  `fr-ch`, `it-ch`, `rm`), each with a permanent id, a pack tag, an entry mode
+  and the questions still open. Only `COURSES` can make one live.
+- `lib/course/readiness.ts`, shown under «Inhalt» in the back office. For each
+  course it counts whether its variety pack ships, how many situation
+  **blueprints** it has lines for, and how many register ladders exist in its
+  language. A situation id (`handover`, `pain`, `night-check`) names a
+  moment, not a language. Titles and pages are keyed by that id, so a French
+  care pack that writes lines for `handover` gets the rest for free.
+- Register ladders per language. `laddersFor` gives a regional course
+  (`fr-CH`, `de-CH`) its language's ladders (`fr`, `de`) unless the variety
+  has its own. `lib/lexicon/packs/fr-body.ts` is the first French pack, with
+  every label checked in the French Wiktionary.
+
+To make the next course serveable (Swiss Standard German first, then
+French, Italian, Romansh):
+
+1. Write its `VarietyPack` (`lib/variety/packs/`, `entry: "zero"`, CEFR levels
+   declared on items) and add it to `SHIPPED_PACKS`.
+2. Write its situation packs with the same ids as the Zurich ones (care and
+   hospital first) and `variety` set to its tag. The readiness list shows the gaps.
+3. Add it to `COURSES` and create a deployment with
+   `NEXT_PUBLIC_HEIDI_COURSE` set to its id.
+4. Decide what stays open in `CATALOGUE.open` (for Romansh: Rumantsch
+   Grischun or a regional idiom) before writing content, with someone from
+   that region.
+
 ## Guided learning and editorial rollout
 
 Start with Zürich German and deepen Swiss German coverage before widening the

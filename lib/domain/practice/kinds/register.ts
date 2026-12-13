@@ -38,7 +38,10 @@ function primary(tag: string): string {
 
 /** The ladder packs a course asks, and whether their forms are its target or its bridge. */
 export function laddersFor(pack: VarietyPack, packs: readonly LadderPack[] = LADDER_PACKS): { pack: LadderPack; optionsIn: "target" | "bridge" }[] {
-  const own = packs.filter((p) => p.variety === pack.tag && p.ladders.length > 0);
+  // A regional course (`fr-CH`, `de-CH`) asks its language's ladders (`fr`,
+  // `de`) as its own; a variety's own pack (`gsw-u-sd-chzh`) wins over them.
+  const exact = packs.filter((p) => p.variety === pack.tag && p.ladders.length > 0);
+  const own = exact.length > 0 ? exact : packs.filter((p) => p.variety === primary(pack.tag) && p.ladders.length > 0);
   if (own.length > 0) return own.map((p) => ({ pack: p, optionsIn: "target" }));
   const bridge = pack.bridges[0]?.tag;
   if (!bridge) return [];
