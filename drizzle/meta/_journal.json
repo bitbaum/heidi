@@ -316,6 +316,13 @@
       "when": 1796611587434,
       "tag": "0044_gifts_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797182311121,
+      "tag": "0045_growth_events",
+      "breakpoints": true
     }
   ]
 }

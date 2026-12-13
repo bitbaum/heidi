@@ -24,6 +24,12 @@ test("what is optional stays optional, everything is cut to size, an unknown lan
   assert.equal(read.role, "Pflegedienstleitung");
 });
 
+test("the campaign a request came with is kept only as the slug the site's links carry", () => {
+  assert.equal(readOrgRequest({ ...ok, campaign: "linkedin/social/care-scenes/abend" }, SECTORS, LOCALES)!.campaign, "linkedin/social/care-scenes/abend");
+  for (const bad of ["<script>", "x".repeat(300), 42, "a b"]) assert.equal(readOrgRequest({ ...ok, campaign: bad }, SECTORS, LOCALES)!.campaign, undefined, String(bad));
+  assert.match(ownerMail(readOrgRequest({ ...ok, campaign: "mail/email/outreach-care/puk-0" }, SECTORS, LOCALES)!, "Heime").text, /Campaign: mail\/email\/outreach-care\/puk-0/);
+});
+
 test("the owner's mail names the sector and every field given", () => {
   const mail = ownerMail(readOrgRequest({ ...ok, people: "12", message: "Hallo" }, SECTORS, LOCALES)!, "Alters- und Pflegeheime");
   assert.match(mail.subject, /Heim am See/);
@@ -53,5 +59,11 @@ describe("the requests", () => {
     assert.equal(all.length, 2);
     assert.deepEqual(new Set(all.map((r) => r.sector)), new Set(["care", "hospitals"]));
     assert.equal(all[0]!.email, "anna@example.org");
+  });
+
+  test("keep their campaign", async () => {
+    await saveOrgRequest(run, readOrgRequest({ ...ok, organisation: "Über LinkedIn", campaign: "linkedin/social/care-scenes" }, SECTORS, LOCALES)!);
+    const found = (await recentOrgRequests(run)).find((r) => r.organisation === "Über LinkedIn");
+    assert.equal(found?.campaign, "linkedin/social/care-scenes");
   });
 });

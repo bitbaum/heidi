@@ -19,6 +19,7 @@ export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] 
   // Heidi's own.
   { id: "quality", title: "Quality" },
   { id: "content", title: "Content" },
+  { id: "growth", title: "Growth", admin: true },
   { id: "stammtisch", title: "Stammtisch", admin: true },
 ];
 

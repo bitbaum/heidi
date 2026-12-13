@@ -32,7 +32,9 @@ export const DE_BODY: LadderPack = {
       area: "body-functions",
       title: { en: "to pee", de: "Wasser lassen", fr: "uriner", it: "urinare", ru: "мочиться" },
       entries: [
+        { form: "pissen", style: "coarse", kind: "verb", gloss: { en: "to piss" }, source: "wiktionary-de", locator: "Wasser lassen: Synonyme: «derb: pissen»", checked: true },
         { form: "pinkeln", style: "casual", kind: "verb", gloss: { en: "to pee" }, source: "wiktionary-de", locator: "pinkeln: [1] umgangssprachlich", checked: true },
+        { form: "Pipi machen", style: "child", kind: "phrase", gloss: { en: "to go wee-wee" }, source: "wiktionary-de", locator: "pinkeln: Synonyme: «kindersprachlich: Pipi machen»", checked: true },
         {
           form: "Wasser lassen",
           style: "euphemism",

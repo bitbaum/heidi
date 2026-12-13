@@ -20,6 +20,8 @@ export type OrgRequest = {
   email: string;
   people?: string;
   message?: string;
+  /** The campaign the page was reached with (`growth/links.ts` `campaignOf`). */
+  campaign?: string;
 };
 
 export const MAX_FIELD = 120;
@@ -43,13 +45,25 @@ export function readOrgRequest(raw: unknown, sectors: readonly string[], locales
   const message = typeof v.message === "string" ? v.message.replace(/\r\n/g, "\n").trim().slice(0, MAX_MESSAGE) : "";
   const role = tidy(v.role, MAX_FIELD);
   const people = tidy(v.people, MAX_FIELD);
-  return { sector: v.sector, locale, name, organisation, email, ...(role ? { role } : {}), ...(people ? { people } : {}), ...(message ? { message } : {}) };
+  // Only the shape `campaignOf` writes: slugs and slashes, nothing typed freely.
+  const campaign = typeof v.campaign === "string" && /^[a-z0-9._/-]{1,250}$/.test(v.campaign) ? v.campaign : "";
+  return {
+    sector: v.sector,
+    locale,
+    name,
+    organisation,
+    email,
+    ...(role ? { role } : {}),
+    ...(people ? { people } : {}),
+    ...(message ? { message } : {}),
+    ...(campaign ? { campaign } : {}),
+  };
 }
 
 export async function saveOrgRequest(run: Run, request: OrgRequest): Promise<void> {
   await run(
-    `insert into org_requests (sector, locale, name, organisation, role, email, people, message) values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [request.sector, request.locale, request.name, request.organisation, request.role ?? null, request.email, request.people ?? null, request.message ?? null],
+    `insert into org_requests (sector, locale, name, organisation, role, email, people, message, campaign) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [request.sector, request.locale, request.name, request.organisation, request.role ?? null, request.email, request.people ?? null, request.message ?? null, request.campaign ?? null],
   );
 }
 
@@ -72,6 +86,7 @@ export async function recentOrgRequests(run: Run, limit = 100): Promise<StoredOr
     ...(r.role ? { role: String(r.role) } : {}),
     ...(r.people ? { people: String(r.people) } : {}),
     ...(r.message ? { message: String(r.message) } : {}),
+    ...(r.campaign ? { campaign: String(r.campaign) } : {}),
   }));
 }
 
@@ -85,6 +100,7 @@ export function ownerMail(request: OrgRequest, sectorName: string): { subject: s
     `Email: ${request.email}`,
     ...(request.people ? [`People: ${request.people}`] : []),
     `Page language: ${request.locale}`,
+    ...(request.campaign ? [`Campaign: ${request.campaign}`] : []),
     ...(request.message ? ["", request.message] : []),
   ];
   return { subject: `Heidi pilot request — ${request.organisation} (${sectorName})`, text: lines.join("\n") };

@@ -2627,7 +2627,7 @@ export const de = {
      */
     focusTitle: "Daran hängst du gerade",
     focusLead: "Das kommt bei dir immer wieder vor. Ein Klick übt nur das.",
-    drills: { title: "Eine Sache am Stück üben", lead: "Nur Verbformen, nur Artikel oder nur die Lautregeln, eine Frage nach der anderen, bis das Muster sitzt." },
+    drills: { title: "Eine Sache am Stück üben", lead: "Nur Verbformen, nur Artikel, nur die Lautregeln oder nur das höfliche Wort, eine Frage nach der anderen, bis das Muster sitzt." },
     /**
      * Eine Übung, die eingegrenzt wurde, sagt das — sonst sieht ein kleiner
      * Fragenpool wie ein kaputtes Produkt aus.

@@ -76,7 +76,7 @@ describe("ladder helpers", () => {
   const urinate = ladderFor(DE_BODY, "urinate")!;
 
   test("styles come out blunt first", () => {
-    assert.deepEqual(stylesOf(urinate), ["casual", "euphemism", "medical"]);
+    assert.deepEqual(stylesOf(urinate), ["coarse", "casual", "child", "euphemism", "medical"]);
   });
 
   test("entriesOfStyle filters", () => {
@@ -101,7 +101,8 @@ describe("the owner's German lesson, as data", () => {
   });
 
   test("the politeness ladder is in the right order", () => {
-    assert.deepEqual(forms("urinate").slice(0, 2), ["pinkeln", "Wasser lassen"]);
+    // Blunt to polite: coarse, casual, child, then what you say to a nurse.
+    assert.deepEqual(forms("urinate").slice(0, 4), ["pissen", "pinkeln", "Pipi machen", "Wasser lassen"]);
     assert.ok(forms("defecate").includes("Stuhlgang haben") && forms("defecate").includes("groß müssen"));
     assert.ok(forms("fart").includes("pupsen") && forms("fart").includes("Blähungen haben"));
     assert.ok(forms("burp").includes("aufstoßen"));

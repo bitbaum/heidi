@@ -81,9 +81,11 @@ export type Scope =
 /**
  * The skills narrow enough to drill: a sitting on "saying it yourself" would
  * be 1,846 questions about everything, which is the mixed sitting under
- * another name. These three are each one pattern asked many times.
+ * another name. These are each one pattern asked many times. `register`
+ * (the polite way to say a blunt word) is also where a post about polite
+ * German lands (`lib/config/growth.ts`).
  */
-export const DRILL_SKILLS = ["forms", "articles", "sounds"] as const satisfies readonly Skill[];
+export const DRILL_SKILLS = ["forms", "articles", "sounds", "register"] as const satisfies readonly Skill[];
 
 export function isDrillSkill(id: string): id is (typeof DRILL_SKILLS)[number] {
   return (DRILL_SKILLS as readonly string[]).includes(id);

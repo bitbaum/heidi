@@ -45,6 +45,10 @@ Heidi is a good product for one person who wants to understand Zurich German. It
   - Respondents call the two-variety situation a hurdle for safe communication in emergencies and resuscitation.
 - **What the cost looks like.** At the Freiburg cantonal hospital, a patient said "Müeh z'blaase" (*blaase* = to breathe) and the team examined the bladder; "Es geht" can hide real pain ([HFR](https://www.h-fr.ch/de/newsroom/medienmitteilungen/das-medizinisch-pflegerische-personal-wird-fuer-senslerdeutsch-sensibilisiert), [SRF 2025](https://www.srf.ch/news/schweiz/dialekt-sprachkurs-haeppere-und-gugge-spital-freiburg-foerdert-seislertuetsch)).
 
+**Why the ads are silent, and why that is not evidence against the need.** Nursing is the most advertised job in the country (§2). An employer that cannot fill its posts does not add a requirement that shrinks the pool further. So a job ad records what an employer can *afford to ask for* in a shortage, not what the job needs. The need shows where the work happens: Späti's respondents, the HFR cases, the medicjobs article. It also shows where training already exists: SRK Zürich's own Swiss German course and the dialect line in its Pflegehelfer admission. The silence in the ads is the opening. Employers hire people who cannot yet follow the Rapport, and somebody has to close that gap after the hire. That somebody is the training lead, and that is whom we sell to (§4).
+
+**The same need is in every language region [judgement, to be checked with each region's first buyer].** Second languages are lost first in dementia (the care sector page; DemCare §2.14 shows a resident negotiating address in his dialect). So a French-speaking resident in Romandie, an Italian-speaking one in Ticino and a Romansh-speaking one in Graubünden want carers who understand *their* language. A carer recruited in another language region needs the region's language for the job, and a carer recruited abroad needs Standard German, French or Italian first. That is why the product is being built as one engine with a course per language (`docs/plumbing-architecture.md`). Swiss Standard German, French and Italian for care work are the next courses, sold to the same buyers through the same pilot.
+
 **So we do not sell "meet the hiring requirement".** We sell three things the buyer already pays for in other ways:
 
 1. **Safety.** Pain, medication and emergencies are misunderstood less. This is the room-level story the care sector page already tells.
@@ -152,6 +156,20 @@ Five items, built in this order while the first pilot runs:
 **How we know it works:** one signed pilot sheet by the end of week 3, and one ward using Heidi in week 4. Until then, every hour spent on features a buyer did not ask for is an hour taken from the meetings.
 
 ---
+
+## 9. The growth engine in the back office
+
+The outreach and posting above run from `/manage/growth`, not from a spreadsheet. The engine (`lib/domain/growth/`) knows no product, so any bitbaum app can fill it; Heidi's filling is `lib/config/growth.ts`. It works like this:
+
+- **Nothing goes out without the owner.** Each touch is a draft. The owner reads it, edits it, enters the address and presses send, one person at a time. Swiss law asks for consent before mass advertising mail ([BAKOM, "When is mass sending allowed?"](https://www.bakom.admin.ch/en/when-is-mass-sending-allowed)), so there is no bulk path.
+- **A positioning record comes first** (audience, pain, promise, what we never write, the offer and the proof link). Every draft reads from it.
+- **A signal counts only if it ties to the pain,** and it carries a source and a date. Old signals count half.
+- **Four touches at most,** on days 0, 4, 9 and 16. The gaps grow, each touch adds something new, and any answer stops the sequence. Subjects are short, text is plain, each mail has one link and no tracking pixel.
+- **Counting happens in one place.** Every link carries the standard `utm_*` parameters, and an organisation's request keeps the campaign it came with (`org_requests.campaign`). Results always show counts beside rates.
+- **Posts come from the product's own sourced content** (register ladders and the care scenes). They are built from templates when the page opens: no model, no timer. The owner copies one, posts it, and marks it posted.
+- **State is an append-only log** (`growth_events`). A wrong click is undone by the next event.
+
+These rules come from practitioners' open playbooks, read on 2026-12-13: [boring-marketing-skills](https://raw.githubusercontent.com/boringmarketer/boring-marketing-skills/main/SYSTEM-GUIDE.md) ("Nothing publishes, sends, or spends without you"; MIT licence) and Corey Haines' [marketingskills](https://raw.githubusercontent.com/coreyhaines31/marketingskills/main/README.md) ([cold email](https://raw.githubusercontent.com/coreyhaines31/marketingskills/main/skills/cold-email/SKILL.md), [prospecting](https://raw.githubusercontent.com/coreyhaines31/marketingskills/main/skills/prospecting/SKILL.md), [attribution](https://raw.githubusercontent.com/coreyhaines31/marketingskills/main/skills/attribution/SKILL.md); MIT licence). Greg Isenberg is widely credited with popularising "vibe marketing" ([an account of his pipeline](https://postiz.com/blog/the-agentic-marketing-stack-how-greg-isenberg-built-a-full-marketing-pipeline-with-claude-code)) [secondary source, not checked against his own posts]. We took the rules, not the tools: their kits draft with a model, and ours drafts from templates the owner has read.
 
 ### Open questions to settle with the first buyers
 

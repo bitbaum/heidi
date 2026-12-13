@@ -7,6 +7,7 @@ import { SECTOR_PAGE, type SectorLocale } from "@/lib/config/sectors";
 import { MAX_FIELD, MAX_MESSAGE } from "@/lib/domain/orgs/request";
 import { TextField } from "../shared/text-field";
 import { count } from "@/lib/browser/count";
+import { campaignOf } from "@/lib/domain/growth/links";
 
 type State = "idle" | "sending" | "sent" | "failed";
 
@@ -28,7 +29,8 @@ export function PilotForm({ sector, lang, locale, micT, contact }: { sector: str
       const response = await fetch("/api/organisations/request", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sector, locale, ...fields }),
+        // Where the visitor came from, if the link said (`growth/links.ts`): counted here, in one place.
+        body: JSON.stringify({ sector, locale, ...fields, campaign: campaignOf(window.location.search) ?? undefined }),
       });
       setState(response.ok ? "sent" : "failed");
       if (response.ok) count("go:org:pilot");

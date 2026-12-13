@@ -1069,7 +1069,28 @@ export const orgRequests = pgTable("org_requests", {
   /** What was answered from the back office, and when; the mail itself went to `email`. */
   replyText: text("reply_text"),
   repliedAt: timestamp("replied_at", { withTimezone: true }),
+  /** The campaign the page was reached with (`lib/domain/growth/links.ts` `campaignOf`), when it had one. */
+  campaign: text("campaign"),
 });
+
+/**
+ * The growth log (`lib/domain/growth/`): one row per thing the back office
+ * did or learned while finding customers (a mail sent, a reply, a meeting,
+ * an address, a post posted). Never updated; where a prospect stands is
+ * computed from its rows. `subject` is `prospect:<id>` or `post:<id>`.
+ */
+export const growthEvents = pgTable(
+  "growth_events",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    subject: text("subject").notNull(),
+    kind: text("kind").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+    actorId: text("actor_id"),
+    data: jsonb("data").notNull().default({}),
+  },
+  (t) => [index("growth_events_subject").on(t.subject, t.at)],
+);
 
 /**
  * The back office's own two tables, defined by the package that owns the
