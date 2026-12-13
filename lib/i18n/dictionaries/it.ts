@@ -1933,7 +1933,7 @@ export const it: Dictionary = {
     lead: "Le tue risposte, per ciò che è stato verificato — e per quanto lo zurighese è lontano dal tedesco.",
     bySkill: "Cosa è stato verificato",
     byLevel: "Quanto lontano dal tedesco",
-    skills: {"understand": "Capire", "words": "Parole", "sounds": "Regole dei suoni", "forms": "Forme verbali", "articles": "Articoli", "produce": "Dirlo da sé"},
+    skills: {"understand": "Capire", "words": "Parole", "sounds": "Regole dei suoni", "forms": "Forme verbali", "articles": "Articoli", "register": "Dirlo con garbo", "produce": "Dirlo da sé"},
     levels: {"1": "Come in tedesco", "2": "Con una regola dei suoni", "3": "Del tutto diverso"},
     counts: "{right} giuste · {missed} sbagliate",
     holds: "acquisito",
@@ -2337,6 +2337,7 @@ export const it: Dictionary = {
       meaningAlone: "Che cosa vuol dire questa parola?",
       meaningFromGerman: "Quale parola lo dice in zurighese?",
       spot: "Quale parola non è zurighese?",
+      register: "Quale dice la stessa cosa in modo educato, a un infermiere o a un medico?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2376,6 +2377,7 @@ export const it: Dictionary = {
       "homograph": "Qui «{word}» vuol dire «{means}». In altre frasi la stessa parola vuol dire «{trap}».",
       "homograph-role": "«mir» con un verbo al plurale è «wir» (noi): «Mir händ …», «mir mached …», «mir gönd …». Quando la frase chiede «a chi?», è «mir» (a me): «Mir isch chalt.»",
       "homograph-modal": "«si» dopo «dörf», «mues», «chönd», «sött» o «wett» è il verbo «sein» (essere): «Was dörf s si?». Quando «si» è la persona di cui si parla, è «sie» (lei): «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
+      "register-polite": "«{word}» è colloquiale o volgare: va bene tra amici, non con un infermiere, un medico o uno sconosciuto. Il modo educato di dire la stessa cosa è «{means}».",
     },
     matchHint: "Tocca una parola, poi il suo significato.",
     matchExtra: "Ci sono più significati che parole: alcuni non appartengono a nessuna.",

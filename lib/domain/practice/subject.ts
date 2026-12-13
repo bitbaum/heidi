@@ -18,6 +18,9 @@ export function subjectOf(item: Pick<PracticeItem, "id" | "source">): string {
       return source.line === undefined ? `item:${item.id}` : `line:${source.scene}:${source.line}`;
     case "rule":
       return `rule:${source.rule}`;
+    // One concept is one subject: «furzen» and «pupsen» both answer «Blähungen haben».
+    case "ladder":
+      return `ladder:${source.ladder}`;
     default:
       return `item:${item.id}`;
   }

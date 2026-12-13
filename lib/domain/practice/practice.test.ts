@@ -1,4 +1,5 @@
 import { test, describe } from "node:test";
+import { LADDER_PACKS } from "../../lexicon/active.ts";
 import assert from "node:assert/strict";
 import { VARIETY } from "../../variety/active.ts";
 import { check, checkAgainst } from "../../variety/check.ts";
@@ -297,6 +298,12 @@ describe("nothing is invented", () => {
           assert.ok(words.has(from.word), `${item.id} cites a word the pack does not have`);
           break;
         case "saved":
+          break;
+        case "ladder":
+          assert.ok(
+            LADDER_PACKS.some((pack) => pack.ladders.some((l) => l.id === from.ladder && l.area === from.area)),
+            `${item.id} cites a ladder no pack has`,
+          );
           break;
         default:
           assert.fail(`${item.id} has no provenance`);

@@ -1,9 +1,10 @@
 import type { LadderPack } from "./ladder.ts";
 import { DE_BODY } from "./packs/de-body.ts";
+import { DE_HEALTH } from "./packs/de-health.ts";
 import { GSW_ZH_BODY } from "./packs/gsw-zh-body.ts";
 
 /** Every ladder pack the repo carries. A new language is one more import here. */
-export const LADDER_PACKS: readonly LadderPack[] = [DE_BODY, GSW_ZH_BODY];
+export const LADDER_PACKS: readonly LadderPack[] = [DE_BODY, DE_HEALTH, GSW_ZH_BODY];
 
 /** The packs written in a variety, e.g. `ladderPacksFor("de")`. */
 export function ladderPacksFor(variety: string): readonly LadderPack[] {

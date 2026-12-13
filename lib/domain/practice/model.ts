@@ -121,6 +121,11 @@ function originsOf(item: PracticeItem): { axis: keyof LearnerModel; id: string }
       ];
     case "rule":
       return [{ axis: "words", id: source.rule }];
+    case "ladder":
+      // Tracked by its skill alone (`register`, added by `areasOf`): a concept
+      // id such as «vomit» is not a Zurich word and must not reach the word
+      // lists that read the `words` axis.
+      return [];
     case "saved":
       // A kept word already has a schedule of its own in `review.ts`, and two
       // mechanisms moving the same word would fight. Deliberately untracked.

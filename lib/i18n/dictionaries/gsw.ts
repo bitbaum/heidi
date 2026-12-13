@@ -1953,7 +1953,7 @@ export const gsw: Dictionary = {
     lead: "Dini Antworte, nach dem, was prüeft worde isch — und wie wiit s Züridütsch vom Dütsch ewäg isch.",
     bySkill: "Was prüeft worde isch",
     byLevel: "Wie wiit vom Dütsch",
-    skills: {"understand": "Verstah", "words": "Wörter", "sounds": "Luutregle", "forms": "Verbforme", "articles": "Artikel", "produce": "Sälber säge"},
+    skills: {"understand": "Verstah", "words": "Wörter", "sounds": "Luutregle", "forms": "Verbforme", "articles": "Artikel", "register": "Höflich säge", "produce": "Sälber säge"},
     levels: {"1": "Wie im Dütsch", "2": "Mit ere Luutregle", "3": "Ganz andersch"},
     counts: "{right} richtig · {missed} dernäbe",
     holds: "sitzt",
@@ -2357,6 +2357,7 @@ export const gsw: Dictionary = {
       meaningAlone: "Was heisst s Wort?",
       meaningFromGerman: "Wele Wort isch das uf Züridütsch?",
       spot: "Wele Wort isch nöd Züridütsch?",
+      register: "Was seit s Gliiche höflich, zum Bischpil bim Dokter?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2396,6 +2397,7 @@ export const gsw: Dictionary = {
       "homograph": "«{word}» heisst da «{means}». I andere Sätz heisst s gliich Wort «{trap}».",
       "homograph-role": "«mir» mit eme Verb i de Mehrzahl isch «wir»: «Mir händ …», «mir mached …», «mir gönd …». Fröget de Satz «wem?», isch es «mir»: «Mir isch chalt.»",
       "homograph-modal": "«si» nach «dörf», «mues», «chönd», «sött» oder «wett» isch s Verb «sein»: «Was dörf s si?». Isch «si» d Person, um die s gaht, isch es «sie»: «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
+      "register-polite": "«{word}» isch derb: under Fründe gaht s, bim Dokter, bi de Pflege oder bi Fremde nöd. Höflich seit mer s so: «{means}».",
     },
     matchHint: "Tipp es Wort aa, dänn si Bedütig.",
     matchExtra: "Es hät meh Bedütige als Wörter: Es paar ghöred zu keim.",

@@ -61,3 +61,17 @@ test("checkpoints use a new situation and reserve feedback until the end", () =>
   assert.match(checkpoint ?? "", /feedback at the end/);
   assert.equal(zurichConversationPrompt("__proto__", "constructor", "en"), undefined);
 });
+
+test("the health path is there to be chosen and never displaces a recommendation", () => {
+  const health = ZURICH_PATHS.find((path) => path.id === "health");
+  assert.ok(health);
+  for (const reasons of [["everyday"], ["moving"], ["family"], ["everyday", "family", "moving"], ["care"], ["care", "everyday"]] as const) {
+    assert.notEqual(recommendPath(ZURICH_PATHS, "gsw-zh", reasons)?.id, "health", reasons.join(","));
+  }
+});
+
+test("every guided lesson is a scene some situation pack has", async () => {
+  const { SITUATIONS } = await import("../../situations/active.ts");
+  const scenes = new Set(SITUATIONS.flatMap((pack) => pack.situations.map((s) => s.id)));
+  for (const id of ZURICH_PATHS.flatMap((path) => path.lessons)) assert.ok(scenes.has(id), id);
+});

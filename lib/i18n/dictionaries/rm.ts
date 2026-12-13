@@ -1949,7 +1949,7 @@ export const rm: Dictionary = {
     lead: "Tias respostas, tenor quai ch'è vegnì controllà — e tenor la distanza tranter il tudestg da Turitg ed il tudestg.",
     bySkill: "Quai ch'è vegnì controllà",
     byLevel: "Distanza dal tudestg",
-    skills: {"understand": "Chapir", "words": "Pleds", "sounds": "Reglas da tuns", "forms": "Furmas verbalas", "articles": "Artitgels", "produce": "Dir sez"},
+    skills: {"understand": "Chapir", "words": "Pleds", "sounds": "Reglas da tuns", "forms": "Furmas verbalas", "articles": "Artitgels", "register": "Dir quai a moda curtaschaivla", "produce": "Dir sez"},
     levels: {"1": "Sco en tudestg", "2": "Cun ina regla da tuns", "3": "Cumplettamain auter"},
     counts: "{right} endretg · {missed} fallà",
     holds: "tegna",
@@ -2353,6 +2353,7 @@ export const rm: Dictionary = {
       meaningAlone: "Tge munta il pled?",
       meaningFromGerman: "Tge pled di quai en tudestg da Turitg?",
       spot: "Tge pled n’è betg tudestg da Turitg?",
+      register: "Tge di il medem a moda curtaschaivla, a la tgirunza u al medi?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2392,6 +2393,7 @@ export const rm: Dictionary = {
       "homograph": "Qua vul «{word}» dir «{means}». En autras frasas vul il medem pled dir «{trap}».",
       "homograph-role": "«mir» cun in verb en il plural è «wir» (nus): «Mir händ …», «mir mached …», «mir gönd …». Sche la frasa dumonda «a tgi?», è quai «mir» (a mai): «Mir isch chalt.»",
       "homograph-modal": "«si» suenter «dörf», «mues», «chönd», «sött» u «wett» è il verb «sein» (esser): «Was dörf s si?». Sche «si» è la persuna da la quala la frasa discurra, è quai «sie» (ella): «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
+      "register-polite": "«{word}» è grob: tranter amis va quai, ma betg cun la tgirunza, il medi u in ester. A moda curtaschaivla di ins il medem uschia: «{means}».",
     },
     matchHint: "Tutga in pled, lura sia significaziun.",
     matchExtra: "I dat dapli significaziuns che pleds: intginas na tutgan tar nagin.",

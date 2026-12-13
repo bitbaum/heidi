@@ -1933,7 +1933,7 @@ export const fr: Dictionary = {
     lead: "Tes réponses, selon ce qui a été testé — et selon l'écart entre le zurichois et l'allemand.",
     bySkill: "Ce qui a été testé",
     byLevel: "Écart avec l'allemand",
-    skills: {"understand": "Comprendre", "words": "Mots", "sounds": "Règles de sons", "forms": "Formes verbales", "articles": "Articles", "produce": "Le dire soi-même"},
+    skills: {"understand": "Comprendre", "words": "Mots", "sounds": "Règles de sons", "forms": "Formes verbales", "articles": "Articles", "register": "Le dire poliment", "produce": "Le dire soi-même"},
     levels: {"1": "Comme en allemand", "2": "Par une règle de sons", "3": "Tout autre"},
     counts: "{right} justes · {missed} manquées",
     holds: "acquis",
@@ -2337,6 +2337,7 @@ export const fr: Dictionary = {
       meaningAlone: "Que veut dire ce mot ?",
       meaningFromGerman: "Quel mot dit cela en zurichois ?",
       spot: "Quel mot n’est pas du zurichois ?",
+      register: "Qu’est-ce qui dit la même chose poliment, à une infirmière ou à un médecin ?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2376,6 +2377,7 @@ export const fr: Dictionary = {
       "homograph": "Ici, «{word}» veut dire «{means}». Dans d'autres phrases, le même mot veut dire «{trap}».",
       "homograph-role": "«mir» avec un verbe au pluriel, c'est «wir» (nous) : «Mir händ …», «mir mached …», «mir gönd …». Quand la phrase demande «à qui ?», c'est «mir» (à moi) : «Mir isch chalt.»",
       "homograph-modal": "«si» après «dörf», «mues», «chönd», «sött» ou «wett», c'est le verbe «sein» (être) : «Was dörf s si?». Quand «si» est la personne dont on parle, c'est «sie» (elle) : «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
+      "register-polite": "«{word}» est familier, voire grossier : ça passe entre amis, pas avec une infirmière, un médecin ou un inconnu. La façon polie de dire la même chose : «{means}».",
     },
     matchHint: "Touche un mot, puis sa signification.",
     matchExtra: "Il y a plus de significations que de mots : certaines ne vont avec aucun.",

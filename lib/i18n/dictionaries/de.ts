@@ -2060,7 +2060,7 @@ export const de = {
     lead: "Deine Antworten, nach dem, was geprüft wurde — und danach, wie weit das Züridütsch vom Deutschen weg ist.",
     bySkill: "Was geprüft wurde",
     byLevel: "Wie weit vom Deutschen",
-    skills: {"understand": "Verstehen", "words": "Wörter", "sounds": "Lautregeln", "forms": "Verbformen", "articles": "Artikel", "produce": "Selber sagen"},
+    skills: {"understand": "Verstehen", "words": "Wörter", "sounds": "Lautregeln", "forms": "Verbformen", "articles": "Artikel", "register": "Höflich sagen", "produce": "Selber sagen"},
     levels: {"1": "Wie im Deutschen", "2": "Mit einer Lautregel", "3": "Ganz anders"},
     counts: "{right} richtig · {missed} daneben",
     holds: "sitzt",
@@ -2471,6 +2471,7 @@ export const de = {
       meaningAlone: "Was heisst dieses Wort?",
       meaningFromGerman: "Welches Wort sagt man dafür auf Züridütsch?",
       spot: "Welches Wort ist nicht Züridütsch?",
+      register: "Was sagt dasselbe höflich, etwa bei der Ärztin oder beim Pflegepersonal?",
     },
     /**
      * Ein Satz pro Lernpunkt der Vorlagen-Fragen (`LESSON_IDS` in
@@ -2511,6 +2512,7 @@ export const de = {
       "homograph": "«{word}» heisst hier «{means}». In anderen Sätzen heisst dasselbe Wort «{trap}».",
       "homograph-role": "«mir» mit einem Verb in der Mehrzahl ist «wir»: «Mir händ …», «mir mached …», «mir gönd …». Fragt der Satz «wem?», ist es «mir»: «Mir isch chalt.»",
       "homograph-modal": "«si» nach «dörf», «mues», «chönd», «sött» oder «wett» ist das Verb «sein»: «Was dörf s si?». Ist «si» die Person, um die es geht, ist es «sie»: «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
+      "register-polite": "«{word}» ist derb oder salopp: unter Freunden in Ordnung, bei Pflegepersonal, Ärztin oder Fremden fehl am Platz. Höflich sagt man dasselbe so: «{means}».",
     },
     matchHint: "Tipp ein Wort an, dann seine Bedeutung.",
     matchExtra: "Es gibt mehr Bedeutungen als Wörter: Einige gehören zu keinem.",

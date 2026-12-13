@@ -35,6 +35,8 @@ const NAMES =
 const EXEMPT = [
   "variety/packs/",
   "situations/packs/",
+  // The register ladders: content packs too, one per variety (`lexicon/ladder.ts`).
+  "lexicon/packs/",
   "listening/sources.ts",
   "i18n/dictionaries/",
   // The locale list and its endonyms are the UI languages of THIS product.
@@ -47,6 +49,7 @@ const EXEMPT = [
   // The seams: the one line each that says which pack this build teaches.
   "variety/active.ts",
   "situations/active.ts",
+  "lexicon/active.ts",
   // The same seam for the hand-written questions: which pack's set is whose.
   "variety/authored.ts",
   // And for the texts to read: which pack's marks and sourced passages are whose.

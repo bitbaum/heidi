@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { SOURCES } from "../research/sources.ts";
 import { STYLES, entriesOfStyle, ladderFor, safeFormFor, stylesOf, unchecked, type LadderPack } from "./ladder.ts";
 import { DE_BODY } from "./packs/de-body.ts";
+import { DE_HEALTH } from "./packs/de-health.ts";
 import { GSW_ZH_BODY, GSW_ZH_BODY_CANDIDATES } from "./packs/gsw-zh-body.ts";
 
 /**
@@ -10,7 +11,7 @@ import { GSW_ZH_BODY, GSW_ZH_BODY_CANDIDATES } from "./packs/gsw-zh-body.ts";
  * held to all of this without writing a new test — which is what lets a French
  * or Italian pack arrive as one file.
  */
-const PACKS: readonly LadderPack[] = [DE_BODY, GSW_ZH_BODY];
+const PACKS: readonly LadderPack[] = [DE_BODY, DE_HEALTH, GSW_ZH_BODY];
 
 describe("every ladder pack", () => {
   for (const pack of PACKS) {
@@ -75,7 +76,7 @@ describe("ladder helpers", () => {
   const urinate = ladderFor(DE_BODY, "urinate")!;
 
   test("styles come out blunt first", () => {
-    assert.deepEqual(stylesOf(urinate), ["casual", "euphemism", "polite", "medical"]);
+    assert.deepEqual(stylesOf(urinate), ["casual", "euphemism", "medical"]);
   });
 
   test("entriesOfStyle filters", () => {
@@ -84,6 +85,7 @@ describe("ladder helpers", () => {
 
   test("the safe form prefers polite", () => {
     assert.equal(safeFormFor(urinate)?.form, "Wasser lassen");
+    assert.equal(safeFormFor(ladderFor(DE_HEALTH, "die")!)?.form, "versterben");
     assert.equal(safeFormFor(ladderFor(DE_BODY, "defecate")!)?.form, "groß müssen");
   });
 });

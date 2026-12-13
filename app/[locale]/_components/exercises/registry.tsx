@@ -37,6 +37,7 @@ import { SpotView } from "./spot";
 export const VIEWS: Record<PracticeItem["kind"], ExerciseView> = {
   pair: ChoiceView,
   pick: ChoiceView,
+  register: ChoiceView,
   article: ChoiceView,
   form: FormView,
   cloze: RevealView,

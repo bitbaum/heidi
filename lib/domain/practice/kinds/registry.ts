@@ -11,6 +11,7 @@ import { CARD } from "./card.ts";
 import { BUILD, VERIFY } from "./build.ts";
 import { SPOT } from "./spot.ts";
 import { CLOCK_KIND, GIST_KIND, MEANING_KIND, REPLY_KIND, TRANSFORM_KIND } from "./question.ts";
+import { REGISTER_KIND } from "./register.ts";
 
 /**
  * Every exercise kind there is. The single source of truth.
@@ -34,6 +35,7 @@ export const KINDS: readonly ExerciseKind[] = [
   GIST_KIND,
   MEANING_KIND,
   TRANSFORM_KIND,
+  REGISTER_KIND,
   CLOCK_KIND,
   VERIFY,
   SPOT,

@@ -10,7 +10,7 @@ import type { LadderPack } from "../ladder.ts";
  * «Medizin», or the synonym list). Where the dictionary was unreachable the
  * form stays `checked: false` and the test lists it as work to do. The
  * dictionary labels coarse words «derb», so «kacken», «furzen» and «kotzen»
- * sit on the `vulgar` step; the lesson called them «casual», and the note on
+ * sit on the `coarse` step; the lesson called them «casual», and the note on
  * each says so rather than choosing silently.
  *
  * NOT CLAIMED: the lesson says people «also say Gesundheit after a cough, but
@@ -32,8 +32,17 @@ export const DE_BODY: LadderPack = {
       area: "body-functions",
       title: { en: "to pee", de: "Wasser lassen", fr: "uriner", it: "urinare", ru: "мочиться" },
       entries: [
-        { form: "pinkeln", style: "casual", kind: "verb", gloss: { en: "to pee" }, source: "wiktionary-de", checked: false },
-        { form: "Wasser lassen", style: "polite", kind: "phrase", gloss: { en: "to pass water" }, source: "wiktionary-de", checked: false },
+        { form: "pinkeln", style: "casual", kind: "verb", gloss: { en: "to pee" }, source: "wiktionary-de", locator: "pinkeln: [1] umgangssprachlich", checked: true },
+        {
+          form: "Wasser lassen",
+          style: "euphemism",
+          kind: "phrase",
+          gloss: { en: "to pass water" },
+          note: { en: "The dictionary calls it «verhüllend» (a euphemism); the lesson called it polite. Either way, it is what you say to a nurse." },
+          source: "wiktionary-de",
+          locator: "Wasser lassen: [1] verhüllend",
+          checked: true,
+        },
         { form: "auf die Toilette gehen", style: "euphemism", kind: "phrase", gloss: { en: "to go to the toilet" }, source: "wiktionary-de", checked: false },
         { form: "urinieren", style: "medical", kind: "verb", gloss: { en: "to urinate" }, source: "wiktionary-de", checked: false },
       ],
@@ -45,7 +54,7 @@ export const DE_BODY: LadderPack = {
       entries: [
         {
           form: "kacken",
-          style: "vulgar",
+          style: "coarse",
           kind: "verb",
           gloss: { en: "to poop" },
           note: { en: "The dictionary says «derb» (coarse); the lesson called it very casual. Fine among close friends, not with a nurse." },
@@ -72,7 +81,7 @@ export const DE_BODY: LadderPack = {
       entries: [
         {
           form: "kotzen",
-          style: "vulgar",
+          style: "coarse",
           kind: "verb",
           gloss: { en: "to puke" },
           note: { en: "The dictionary says «umgangssprachlich, derb»; the lesson called it casual. Avoid it at the doctor's." },
@@ -82,15 +91,17 @@ export const DE_BODY: LadderPack = {
         },
         {
           form: "sich übergeben",
-          style: "polite",
+          style: "neutral",
           kind: "verb",
           gloss: { en: "to vomit" },
           example: {
             target: "Ich habe Durchfall und muss mich übergeben.",
             gloss: { en: "I have diarrhea and I'm vomiting." },
           },
+          note: { en: "The lesson called it polite; the dictionary gives it no label, which makes it the ordinary word: right for a nurse, a doctor and anyone else." },
           source: "wiktionary-de",
-          checked: false,
+          locator: "übergeben: [2] reflexiv: seinen Mageninhalt … entleeren",
+          checked: true,
         },
       ],
       traps: [
@@ -99,7 +110,7 @@ export const DE_BODY: LadderPack = {
           right: "Ich muss mich übergeben.",
           why: { en: "«sich übergeben» is reflexive: it needs mich / dich / sich. (I'm going to be sick.)" },
           source: "wiktionary-de",
-          checked: false,
+          checked: true,
         },
       ],
     },
@@ -109,7 +120,7 @@ export const DE_BODY: LadderPack = {
       title: { en: "to burp", de: "aufstoßen", fr: "roter", it: "ruttare", ru: "рыгать" },
       entries: [
         { form: "rülpsen", style: "casual", kind: "verb", gloss: { en: "to burp" }, source: "wiktionary-de", locator: "rülpsen: Synonyme aufstoßen, ein Bäuerchen machen", checked: false },
-        { form: "aufstoßen", style: "polite", kind: "verb", gloss: { en: "to burp (politely)" }, source: "wiktionary-de", locator: "rülpsen: Synonyme", checked: false },
+        { form: "aufstoßen", style: "neutral", kind: "verb", gloss: { en: "to burp" }, source: "wiktionary-de", locator: "aufstoßen: [2] aus dem Magen aufsteigende Gase durch den Mund entweichen lassen", checked: true },
         { form: "ein Bäuerchen machen", style: "child", kind: "phrase", gloss: { en: "to burp (said to babies)" }, source: "wiktionary-de", locator: "rülpsen: Synonyme", checked: false },
       ],
     },
@@ -120,7 +131,7 @@ export const DE_BODY: LadderPack = {
       entries: [
         {
           form: "furzen",
-          style: "vulgar",
+          style: "coarse",
           kind: "verb",
           gloss: { en: "to fart" },
           note: { en: "The dictionary says «derb» (coarse); the lesson called it casual." },

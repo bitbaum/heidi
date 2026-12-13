@@ -30,8 +30,8 @@ import type { VarietyTag } from "../variety/pack.ts";
 /**
  * Who a form is for, from blunt to clinical.
  *
- *   vulgar     offensive in most company («kacken» is only «derb» in the
- *              dictionary, but nobody says it to a doctor)
+ *   coarse     «derb» in the dictionary: not an insult, but blunt enough that
+ *              nobody says it to a doctor («kacken», «kotzen»)
  *   casual     fine among friends and family, too blunt for strangers
  *   child      what adults say to or about small children (and sometimes
  *              playfully); marked so it is not mistaken for neutral
@@ -40,7 +40,7 @@ import type { VarietyTag } from "../variety/pack.ts";
  *   polite     deliberately courteous or careful
  *   medical    the clinical term, as a doctor or a form would say it
  */
-export const STYLES = ["vulgar", "casual", "child", "neutral", "euphemism", "polite", "medical"] as const;
+export const STYLES = ["coarse", "casual", "child", "neutral", "euphemism", "polite", "medical"] as const;
 export type Style = (typeof STYLES)[number];
 
 export type Gloss = Partial<Record<Locale, string>>;
@@ -84,7 +84,7 @@ export type Trap = {
   checked: boolean;
 };
 
-export const AREAS = ["body-functions", "symptoms", "toilet", "everyday-courtesy"] as const;
+export const AREAS = ["body-functions", "symptoms", "conditions", "toilet", "end-of-life", "everyday-courtesy"] as const;
 export type Area = (typeof AREAS)[number];
 
 export type Ladder = {

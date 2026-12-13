@@ -1933,7 +1933,7 @@ export const en: Dictionary = {
     lead: "Your answers, by what was tested — and by how far the Zurich German is from German.",
     bySkill: "What was tested",
     byLevel: "How far from German",
-    skills: {"understand": "Understanding", "words": "Words", "sounds": "Sound rules", "forms": "Verb forms", "articles": "Articles", "produce": "Saying it yourself"},
+    skills: {"understand": "Understanding", "words": "Words", "sounds": "Sound rules", "forms": "Verb forms", "articles": "Articles", "register": "Saying it politely", "produce": "Saying it yourself"},
     levels: {"1": "Like German", "2": "By a sound rule", "3": "Quite different"},
     counts: "{right} right · {missed} missed",
     holds: "holds",
@@ -2339,6 +2339,7 @@ export const en: Dictionary = {
       meaningAlone: "What does this word mean?",
       meaningFromGerman: "Which word says this in Zurich German?",
       spot: "Which word is not Zurich German?",
+      register: "Which says the same thing politely, to a nurse or a doctor?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2378,6 +2379,7 @@ export const en: Dictionary = {
       "homograph": "«{word}» means «{means}» here. In other sentences the same word means «{trap}».",
       "homograph-role": "«mir» with a plural verb is «wir» (we): «Mir händ …», «mir mached …», «mir gönd …». Where the sentence asks «to whom?», it is «mir» (me): «Mir isch chalt.»",
       "homograph-modal": "«si» after «dörf», «mues», «chönd», «sött» or «wett» is the verb «sein» (to be): «Was dörf s si?». Where «si» is the person the sentence is about, it is «sie» (she, her): «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
+      "register-polite": "«{word}» is blunt: fine with close friends, out of place with a nurse, a doctor or a stranger. The polite way to say the same thing is «{means}».",
     },
     matchHint: "Tap a word, then its meaning.",
     matchExtra: "There are more meanings than words: some belong to none.",

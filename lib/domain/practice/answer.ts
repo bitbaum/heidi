@@ -24,6 +24,7 @@ export function answerOf(item: PracticeItem): string {
     case "transform":
     case "clock":
     case "meaning":
+    case "register":
       return item.options[item.answer] ?? "";
     /**
      * A grid's answer is four answers, so it prints as the pairs themselves.
@@ -114,6 +115,10 @@ export function recapOf(item: PracticeItem): { dialect: string; german?: string 
       return { dialect: answerOf(item), german: item.bridge };
     case "article":
       return { dialect: `${answerOf(item)} ${item.noun}`, german: item.bridge };
+    case "register":
+      // Neither side is dialect for a Zurich course: both are German, the
+      // blunt word and the polite one. The polite one is what to carry away.
+      return { dialect: answerOf(item), german: item.german };
     case "reply":
     case "gist":
     case "transform":

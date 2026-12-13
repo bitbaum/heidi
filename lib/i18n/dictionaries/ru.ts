@@ -1941,7 +1941,7 @@ export const ru: Dictionary = {
     lead: "Твои ответы — по тому, что проверялось, и по тому, насколько цюрихский далёк от немецкого.",
     bySkill: "Что проверялось",
     byLevel: "Насколько далеко от немецкого",
-    skills: {"understand": "Понимание", "words": "Слова", "sounds": "Звуковые правила", "forms": "Формы глаголов", "articles": "Артикли", "produce": "Сказать самому"},
+    skills: {"understand": "Понимание", "words": "Слова", "sounds": "Звуковые правила", "forms": "Формы глаголов", "articles": "Артикли", "register": "Вежливые формулировки", "produce": "Сказать самому"},
     levels: {"1": "Как в немецком", "2": "По звуковому правилу", "3": "Совсем иначе"},
     counts: "верно: {right} · ошибок: {missed}",
     holds: "закрепилось",
@@ -2345,6 +2345,7 @@ export const ru: Dictionary = {
       meaningAlone: "Что значит это слово?",
       meaningFromGerman: "Каким словом это говорят по-цюрихски?",
       spot: "Какое слово здесь не цюрихское?",
+      register: "Что значит то же самое, но вежливо — для медсестры или врача?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2384,6 +2385,7 @@ export const ru: Dictionary = {
       "homograph": "Здесь «{word}» значит «{means}». В других предложениях то же слово значит «{trap}».",
       "homograph-role": "«mir» с глаголом во множественном числе — это «wir» (мы): «Mir händ …», «mir mached …», «mir gönd …». Если предложение отвечает на вопрос «кому?», это «mir» (мне): «Mir isch chalt.»",
       "homograph-modal": "«si» после «dörf», «mues», «chönd», «sött» или «wett» — это глагол «sein» (быть): «Was dörf s si?». Если «si» — человек, о котором идёт речь, это «sie» (она, её): «Trinkt si au gnueg?», «Ich hol si am zwölfi ab.»",
+      "register-polite": "«{word}» — грубое или разговорное слово: с близкими друзьями можно, с медсестрой, врачом или незнакомым человеком — нет. Вежливо то же самое говорят так: «{means}».",
     },
     matchHint: "Нажми слово, потом его значение.",
     matchExtra: "Значений больше, чем слов: некоторые не подходят ни к одному.",
