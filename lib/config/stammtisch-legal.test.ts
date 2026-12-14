@@ -147,8 +147,12 @@ describe("the legal text as it is published", () => {
     assert.match(css, /\.legal-headings :is\(h1, h2, h3\) \{\s*hyphens: auto;\s*-webkit-hyphens: auto;\s*overflow-wrap: anywhere;\s*\}/);
     const terms = read("app/[locale]/stammtisch/terms/page.tsx");
     // Hyphenation goes by the language of the element: the wrapper names the text's language, not the page's.
-    assert.equal(terms.split('<div lang={lang} className="legal-headings">').length - 1, 2, "the learner terms' title and the tutor terms' title");
-    for (const page of ["app/[locale]/privacy/page.tsx", "app/[locale]/impressum/page.tsx"]) assert.match(read(page), /<div className="legal-headings">\s*<BandHeader /, page);
+    assert.equal((terms.match(/<div lang=\{lang\} className="legal-headings( contents)?">/g) ?? []).length, 2, "the learner terms' title and the tutor terms' title");
+    // Around a BandHeader the wrapper must be `contents`: the band bleeds past
+    // the page padding (-mx-5), and a wrapper box clipped it by 40px at 320px
+    // (layout audit, 2026-12-14). Its only job is to scope the rule above.
+    assert.match(terms, /<div lang=\{lang\} className="legal-headings contents">\s*<BandHeader /);
+    for (const page of ["app/[locale]/privacy/page.tsx", "app/[locale]/impressum/page.tsx"]) assert.match(read(page), /<div className="legal-headings contents">\s*<BandHeader /, page);
     // The longest title there is: one word of 27 letters.
     assert.ok(LEARNER_TERMS.de.title.split(/\s+/).some((word) => word.length >= 24));
   });
