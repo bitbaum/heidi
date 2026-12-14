@@ -71,7 +71,7 @@ const DECODE: { [K in LegacyStore]: (raw: string) => unknown } = {
 };
 
 const NAMES = Object.keys(LEGACY) as LegacyStore[];
-const FRENCH: Course = { id: "fr-ch", pack: "fr-CH", entry: "zero" };
+const FRENCH: Course = { id: "fr-ch", pack: "fr-CH", entry: "zero", names: { en: { name: "Swiss French", in: "in Swiss French" } } };
 
 function memoryStorage(initial: Record<string, string> = {}): KeyValue & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));

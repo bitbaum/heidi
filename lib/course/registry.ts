@@ -24,14 +24,49 @@ export type CourseId = string;
 /** How a learner enters a course, which decides where an item's level comes from. */
 export type EntryMode = "sibling" | "zero";
 
+/**
+ * What the interface calls the course, in one interface language.
+ *
+ * `name` as it stands alone («Which one is {variety}?»), `in` as the phrase
+ * for speaking or writing it («Say it {varietyIn}»: «auf Zürichdeutsch»,
+ * «по-цюрихски»). A language whose sentences need more declares the forms
+ * its strings use in `forms`, by token name: Russian cases
+ * (`varietyGen` «цюрихского», `varietyPrep` «цюрихском»), Italian articles
+ * (`theVariety` «lo zurighese», `ofTheVariety` «dello zurighese»). Every
+ * course must give every form its locale's strings use; a test holds that.
+ * Each token also exists capitalised (`{Variety}`, `{VarietyIn}` …).
+ */
+export type CourseNames = { name: string; in: string; forms?: Readonly<Record<string, string>> };
+
 export type Course = {
   id: CourseId;
   /** The `tag` of the variety pack this course teaches. */
   pack: string;
   entry: EntryMode;
+  /** By interface locale. A locale missing here reads the English names. */
+  names: { en: CourseNames } & Partial<Record<string, CourseNames>>;
 };
 
-export const COURSES: readonly Course[] = [{ id: "gsw-zh", pack: "gsw-u-sd-chzh", entry: "sibling" }];
+export const COURSES: readonly Course[] = [
+  {
+    id: "gsw-zh",
+    pack: "gsw-u-sd-chzh",
+    entry: "sibling",
+    names: {
+      en: { name: "Zurich German", in: "in Zurich German" },
+      de: { name: "Zürichdeutsch", in: "auf Zürichdeutsch" },
+      gsw: { name: "Züridütsch", in: "uf Züridütsch" },
+      fr: { name: "zurichois", in: "en zurichois" },
+      it: { name: "zurighese", in: "in zurighese", forms: { theVariety: "lo zurighese", ofTheVariety: "dello zurighese" } },
+      rm: { name: "tudestg da Turitg", in: "en tudestg da Turitg" },
+      ru: {
+        name: "цюрихский",
+        in: "по-цюрихски",
+        forms: { varietyGen: "цюрихского", varietyDat: "цюрихскому", varietyPrep: "цюрихском", varietyIns: "цюрихским" },
+      },
+    },
+  },
+];
 
 /**
  * The course every record stored before courses existed belongs to.

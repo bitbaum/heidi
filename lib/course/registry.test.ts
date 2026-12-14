@@ -19,7 +19,7 @@ describe("the course registry", () => {
     for (const course of COURSES) assert.equal(packOf(course).tag, course.pack);
     assert.equal(COURSE, ACTIVE_COURSE);
     assert.equal(VARIETY, packOf(ACTIVE_COURSE));
-    assert.throws(() => packOf({ id: "x", pack: "not-shipped", entry: "zero" }), /does not ship/);
+    assert.throws(() => packOf({ id: "x", pack: "not-shipped", entry: "zero", names: { en: { name: "X", in: "in X" } } }), /does not ship/);
     assert.ok(SHIPPED_PACKS.length >= 1);
   });
 
@@ -62,7 +62,7 @@ describe("ids that are unique across courses", () => {
 
   test("the same items in a second course share no id with the first", () => {
     const bare = packItems(VARIETY, SITUATIONS).slice(0, 50);
-    const second = inCourse({ id: "fr-ch", pack: "x", entry: "zero" }, bare);
+    const second = inCourse({ id: "fr-ch", pack: "x", entry: "zero", names: { en: { name: "Swiss French", in: "in Swiss French" } } }, bare);
     const first = new Set(inCourse(DEFAULT_COURSE, bare).map((i) => i.id));
     for (const item of second) assert.ok(!first.has(item.id));
     assert.equal(second[0]!.kind, bare[0]!.kind);
@@ -80,7 +80,7 @@ describe("ids that are unique across courses", () => {
   });
 
   test("the Ukrainian fixture builds through the production practice pipeline without Zurich situations", () => {
-    const course = { id: "uk", pack: UKRAINIAN.tag, entry: "zero" } as const;
+    const course = { id: "uk", pack: UKRAINIAN.tag, entry: "zero", names: { en: { name: "Ukrainian", in: "in Ukrainian" } } } as const;
     const zurichClaims = ASKED_ITEMS.filter((item) => item.kind === "verify");
     const before = zurichClaims.filter(askedAlone);
     const bank = buildPracticeBank(course, UKRAINIAN, SITUATIONS);
