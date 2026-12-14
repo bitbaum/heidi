@@ -10,7 +10,9 @@ name: CI
 # Substrata shipped to production that way. So the scaffold emits this file with
 # every new site: the gate has something real to wait for from the first commit.
 #
-# Runs the same bundle as `pnpm run verify` locally — one definition of verified.
+# Runs the same bundle as `pnpm run verify` locally — one definition of verified
+# — split across machines (below): `site` runs its static half, the `unit`
+# shards its tests, and together they are exactly `verify`.
 
 on:
   pull_request:
@@ -39,15 +41,29 @@ concurrency:
   # notice the green run sitting directly underneath the cancelled one.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# FIVE MACHINES AT ONCE, NOT ONE FOR 36 MINUTES (2026-12-14).
+#
+# On one hosted runner the whole check took ~36 min: the unit suite alone
+# 16–24 (4,059 tests, one file at a time), then build, then the audits. The
+# files run one at a time on purpose — they share one database and truncate
+# its tables — so more workers on ONE machine would race. Instead each `unit`
+# shard is its own machine with its own Postgres, running a quarter of the
+# files (`node --test-shard`), while `site` builds and audits beside them.
+# Public repo: hosted minutes cost nothing; the wall clock is what anybody
+# waits on. Branch protection requires `verify`, the job at the bottom that
+# is green only when every job above it is.
+
 jobs:
-  verify:
+  unit:
+    name: unit (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    # 15, then 35, cancelled the first runs after GitHub Actions came back
-    # (2026-12-14). Measured on a hosted runner: unit suite 24 min (4,059
-    # tests, one file at a time; it grew on the laptop while Actions was off),
-    # build 5, layout audit 4, overlay audit ~2. Making the suite faster is the
-    # real fix; until then the ceiling has room above the measured ~36.
-    timeout-minutes: 50
+    timeout-minutes: 20
+    strategy:
+      # One red shard must not cancel the others: a report that names every
+      # failing file is worth more than one that stops at the first.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
 
     # A real Postgres, because the store tests are about things only a database
     # has an opinion about: an upsert that would violate a primary key, a
@@ -88,32 +104,60 @@ jobs:
       # drifts from it is how a dependency silently changes.
       - run: pnpm install --frozen-lockfile
 
-      # MERGE → LIVE: ONE FULL PROOF PER CHANGE, ON THE PULL REQUEST.
-      #
-      # A squash merge onto main has already passed everything below on its PR,
-      # so running it all again only doubles merge→live: 9.6 minutes median from
-      # merge to green main, of which about 7 repeated the PR (tests, layout and
-      # overlay audits). A main tip whose subject names a PR — squash merges end
-      # in `(#N)` — gets the fast gate: type-check, lint, file-input check.
-      # Pull requests and any main push WITHOUT `(#N)` (someone pushing straight
-      # to main) still get everything. Same rule as bitbaum/loki's ci.yml.
-      #
-      # Deploy builds the site on the box, so the build here is a PR-only proof.
-      - name: Choose the gate
-        id: gate
-        env:
-          EVENT: ${{ github.event_name }}
-          REF: ${{ github.ref }}
+      # The same migrations the deploy applies, so the tests run against the
+      # schema that is about to ship rather than one written out by hand here.
+      - name: Apply migrations
         run: |
-          set -euo pipefail
-          subject=$(git log -1 --format=%s)
-          if [ "$EVENT" != "pull_request" ] && [ "$REF" = "refs/heads/main" ] && echo "$subject" | grep -Eq '\(#[0-9]+\)'; then
-            echo "main tip looks like a PR merge ($subject) — fast gate (verify:main)"
-            echo "fast=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "full gate (event=$EVENT, subject: $subject)"
-            echo "fast=false" >> "$GITHUB_OUTPUT"
-          fi
+          for f in drizzle/[0-9]*.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      # The repo's own `test` script — the one `verify` runs — given its quarter.
+      - name: Unit tests
+        run: pnpm run test
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/4
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    # The built site runs with accounts on (below), and accounts read the
+    # database: the same Postgres the unit shards use.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: heidi
+          POSTGRES_PASSWORD: heidi
+          POSTGRES_DB: heidi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://heidi:heidi@localhost:5432/heidi_test
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # `verify` minus its tests (they are the `unit` shards): type-check, lint,
+      # the file-input check. Same script `verify` runs, so the two cannot drift.
+      - name: Static checks
+        run: pnpm run verify:main
 
       # Next keeps its compiler output in .next/cache, and this job BUILDS. With
       # nothing restoring it, every run of every scaffolded site recompiles from
@@ -131,7 +175,6 @@ jobs:
       # restore-key is last on purpose: a stale cache still beats no cache, and
       # Next validates its own entries rather than trusting them.
       - name: Cache Next.js build
-        if: steps.gate.outputs.fast != 'true'
         uses: actions/cache@v6
         with:
           path: .next/cache
@@ -140,50 +183,30 @@ jobs:
             nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             nextjs-${{ runner.os }}-
 
-      # The same migrations the deploy applies, so the tests run against the
-      # schema that is about to ship rather than one written out by hand here.
       - name: Apply migrations
-        if: steps.gate.outputs.fast != 'true'
         run: |
           for f in drizzle/[0-9]*.sql; do
-            echo "applying $f"
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
           done
-
-      # `verify` verbatim — type-check, lint AND test. This job used to run the
-      # first two as separate steps and never ran the third, so the entire unit
-      # suite passed only on the machine of whoever remembered to run it. That
-      # is the one failure mode a CI floor exists to prevent, and it is exactly
-      # why the house rule is that CI calls the repo's own verify script rather
-      # than a hand-maintained copy of what it is thought to contain.
-      - name: Verify
-        run: |
-          if [ "${{ steps.gate.outputs.fast }}" = "true" ]; then
-            pnpm run verify:main
-          else
-            pnpm run verify
-          fi
 
       # The build is the real test for a content site: a broken import or a bad
       # config surfaces here and nowhere earlier.
       - name: Build
-        if: steps.gate.outputs.fast != 'true'
         run: pnpm run build
 
       # THE LAYOUT CHECK RUNS HERE, and it has to be here rather than in
       # `verify`, which deliberately needs neither a server nor a browser.
       #
-      # It earns the two minutes. Horizontal overflow is a layout fact — real
+      # It earns the minutes. Horizontal overflow is a layout fact — real
       # glyphs, real font, real viewport — so no amount of reading the source
       # finds it, and this repository shipped it three separate times: the
       # chat transcript, `/portal`, and the header the day an avatar was added
       # to it. Each was reported from a phone, by a person, after it was live.
       # An opt-in script nobody remembers to run would have caught none of
-      # them.
+      # them. (Its first run after Actions came back found four more.)
       # Shared fleet step: --with-deps, falling back to the browser alone when
       # apt cannot reach Ubuntu's archive (the 2026-11-11 outage).
       - name: Install Chromium for the layout audit
-        if: steps.gate.outputs.fast != 'true'
         uses: bitbaum/fleet/.github/actions/install-chromium@main
 
       # With accounts ON, so the audits below measure the header production
@@ -193,7 +216,6 @@ jobs:
       # production (site-header.tsx). A throwaway secret per run: there are no
       # real accounts in this database.
       - name: Start the built site
-        if: steps.gate.outputs.fast != 'true'
         run: |
           BETTER_AUTH_SECRET="$(openssl rand -base64 48)" pnpm run start &
           npx --yes wait-on -t 60000 http://127.0.0.1:3000/de
@@ -203,7 +225,6 @@ jobs:
       # where the header runs out), and the full matrix is a local command for
       # when something here goes red.
       - name: Layout audit
-        if: steps.gate.outputs.fast != 'true'
         run: pnpm run audit:responsive
         env:
           BASE: http://127.0.0.1:3000
@@ -216,9 +237,24 @@ jobs:
       # check noticed, because every other check looks at pages with
       # everything shut. Dark as well as light: it was reported in dark.
       - name: Overlay audit
-        if: steps.gate.outputs.fast != 'true'
         run: pnpm run audit:overlays
         env:
           BASE: http://127.0.0.1:3000
           WIDTHS: 1440,390
           THEMES: light,dark
+
+  # The one check branch protection requires. Green only when every shard and
+  # the site job are green — a skipped or cancelled job is not a pass.
+  verify:
+    needs: [unit, site]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job above passed
+        env:
+          UNIT: ${{ needs.unit.result }}
+          SITE: ${{ needs.site.result }}
+        run: |
+          echo "unit=$UNIT site=$SITE"
+          [ "$UNIT" = success ] && [ "$SITE" = success ]
