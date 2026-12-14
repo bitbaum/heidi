@@ -37,7 +37,7 @@ export default async function ImpressumPage({ params }: { params: Promise<{ loca
 
   return (
     <Shell>
-      <div className="legal-headings">
+      <div className="legal-headings contents">
         <BandHeader title={t.title} />
       </div>
 

@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { isOwner, ownerConfigured, isOwnerAddress } from "./gate.ts";
 
@@ -26,19 +26,20 @@ test("an address opens it only when it is confirmed", () => {
   assert.equal(isOwner({ actorId: "x", email: "other@example.org", emailVerified: true }, env), false);
 });
 
-test("the route answers 404 to everybody while no owner is configured", async () => {
-  const saved = { ids: process.env.OWNER_ACTOR_IDS, emails: process.env.OWNER_EMAILS };
-  delete process.env.OWNER_ACTOR_IDS;
-  delete process.env.OWNER_EMAILS;
-  try {
-    const { GET } = await import("../../../app/api/owner/numbers/route.ts");
-    const res = await GET();
-    assert.equal(res.status, 404);
-    assert.equal(await res.text(), "", "nothing that says what would have been here");
-  } finally {
-    if (saved.ids !== undefined) process.env.OWNER_ACTOR_IDS = saved.ids;
-    if (saved.emails !== undefined) process.env.OWNER_EMAILS = saved.emails;
-  }
+// The route asks the account's role (`admin/access.ts`), which reads the
+// session through `lib/auth` — and that imports `next/headers`, which plain
+// Node cannot load. Without a database the session is never read, so this
+// passed on the forge (no DATABASE_URL) and failed in GitHub CI (a real
+// Postgres) once Actions ran again on 2026-12-14. The session is stubbed, as
+// in `preferences/routes.test.ts`, so both environments test the same thing.
+test("the route answers a bare 404 to a visitor who is not signed in", async () => {
+  mock.module(new URL("../../auth/index.ts", import.meta.url).href, {
+    namedExports: { authEnabled: true, getSession: async () => null },
+  });
+  const { GET } = await import("../../../app/api/owner/numbers/route.ts");
+  const res = await GET();
+  assert.equal(res.status, 404);
+  assert.equal(await res.text(), "", "nothing that says what would have been here");
 });
 
 test("the confirmation page is for an owner address only, whatever its case", () => {
