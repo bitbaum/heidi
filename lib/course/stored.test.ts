@@ -414,6 +414,7 @@ describe("every stored record type names its course", () => {
     "revenue_ledger",
     // What the company spends and holds (`domain/owner/costs.ts`): the company's books, not a course.
     "cost_entries",
+    "metric_shares",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

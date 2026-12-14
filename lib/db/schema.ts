@@ -1823,8 +1823,35 @@ export const costEntries = pgTable(
     endsAt: timestamp("ends_at", { withTimezone: true }),
     createdBy: text("created_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** For a loan: lender, monthly payment, rate, maturity and covenants (`lib/domain/owner/costs.ts`). */
+    detail: jsonb("detail"),
   },
   (t) => [index("cost_entries_kind_idx").on(t.kind, t.startsAt)],
+);
+
+/**
+ * READ-ONLY KEYS TO THE METRICS FEED (`/api/metrics/v1`), one per outside
+ * reader: an investor, a lender, a funder. The owner makes and revokes them
+ * on `/manage/money/sharing`. Only the key's SHA-256 is stored: the key is
+ * shown once, when it is made. `lens` is what the reader sees
+ * (`lib/kits/metrics/lenses.ts`); `uses` and `last_used_at` say whether and
+ * when they read it.
+ */
+export const metricShares = pgTable(
+  "metric_shares",
+  {
+    id: text("id").primaryKey(),
+    label: text("label").notNull(),
+    lens: text("lens").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    uses: integer("uses").notNull().default(0),
+  },
+  (t) => [uniqueIndex("metric_shares_token_idx").on(t.tokenHash)],
 );
 
 /**

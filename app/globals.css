@@ -381,6 +381,10 @@
   --mk-quiet: #a3a3a3;
   --mk-good-ink: #006c10;
   --mk-bad-ink: var(--color-danger);
+  --mk-warn-ink: #8a5a00;
+  --mk-raised: var(--color-surface-raised);
+  --mk-action: var(--color-action);
+  --mk-on-action: var(--color-on-action);
   --mk-font: var(--font-sans);
 }
 
@@ -393,6 +397,7 @@
     --mk-loss: #eb6263;
     --mk-quiet: #6b6b6b;
     --mk-good-ink: #53c556;
+    --mk-warn-ink: #f0b64b;
     --color-surface-raised: #161616;
     --color-surface-sunk: #202020;
     --color-surface-sky: var(--primitive-grey-900);
@@ -437,6 +442,7 @@
   --mk-loss: #eb6263;
   --mk-quiet: #6b6b6b;
   --mk-good-ink: #53c556;
+  --mk-warn-ink: #f0b64b;
   --color-surface-raised: #161616;
   --color-surface-sunk: #202020;
   --color-surface-sky: var(--primitive-grey-900);

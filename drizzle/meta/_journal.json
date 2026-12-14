@@ -358,6 +358,13 @@
       "when": 1797241835043,
       "tag": "0050_cost_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797248217755,
+      "tag": "0051_metric_shares",
+      "breakpoints": true
     }
   ]
 }

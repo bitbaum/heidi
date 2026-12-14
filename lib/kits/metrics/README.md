@@ -79,7 +79,8 @@ passes its own (`Words`, `labels`; Heidi's German is in
 
 1. Copy `lib/kits/metrics/` to a new repository as `src/`, with React as a peer
    dependency.
-2. Export `types`, `compute`, `format` and `view` (the view as a separate entry,
+2. Export `types`, `compute`, `format`, `catalog`, `lenses`, `readout`, `feed`
+   and the views `view` and `board` (the views as a separate entry,
    `@bitbaum/metricskit/react`, so a server-only user does not pull in React).
 3. In Heidi, replace the relative imports with the package; the adapter and the
    words stay in Heidi.
@@ -95,8 +96,64 @@ yearly plan counts a twelfth a month; a stopped one counts only its part),
 true. Heidi's page is `/manage/money/costs`; its store is
 `lib/domain/owner/costs.ts`.
 
+## The catalog, lenses and readout (`catalog.ts`, `lenses.ts`, `readout.ts`)
+
+`computeReport` is the core. On top of it sits a **catalog of 71 figures** in
+twelve domains: revenue and growth, margin and burn, retention, unit
+economics, marketing and funnel, sales pipeline, engagement, AI economics,
+reliability and engineering, support and satisfaction, team, cash and debt.
+Each `Definition` has a tier (1 is read first, 2 and 3 fold away), which way
+is good, the fact streams it `needs`, a formula in words and why a reader
+looks at it.
+
+`readout(facts, asOf)` computes every one and gives each a status:
+
+| Status | Means |
+|---|---|
+| `measured` | a value on enough cases |
+| `few` | a rate on fewer than 20 cases: shown, marked |
+| `refused` | the data is there, the figure cannot be computed yet; `why` says what is missing |
+| `not-connected` | a stream it needs is not supplied (`undefined`); never shown as zero |
+
+The optional streams (`visits`, `service`, `incidents`, `deploys`,
+`headcount`, `loans`, `deals`, `tickets`, `surveys`, and marketing costs) are
+what turn "not connected" into figures. `undefined` is not connected; `[]` is
+connected with nothing in it.
+
+A **lens** is who reads: `operate` (the founder's week), `seed`, `seriesA`,
+`growth`, `lender` (venture debt and banks: cash, runway, burn, steady MRR,
+debt, covenant headroom), `grantor` (foundations: reach, lasting use, cost per
+person, self-funding) and `everything`. Each picks six headline figures and
+the order of the domains. The choices are the kit's reading of what each
+reader decides on, not benchmarks; the kit prints no "good" or "bad"
+thresholds, because none has been taken from a source yet.
+
+## The board (`board.tsx`, `board-words.ts`)
+
+`Board` shows a readout through a lens, in layers: the lens bar, six headline
+figures, the lens's domains (tier 1 shown, the rest under "N more"; every row
+opens to its formula, cases and why), then **Not measured yet**, grouped by
+the connection that would measure it, the one that unlocks most first, then
+the statements (MRR movements, P&L, cohorts). Server-rendered, `<details>`
+for every fold, no client code. Words: `BoardWords`, English in
+`board-words.ts`; Heidi's German is `lib/i18n/dictionaries/metrics-board.ts`.
+
+## The feed (`feed.ts`)
+
+`toFeed(readout, { company, lens })` is the readout as versioned JSON
+(`metricskit.feed/1`) for outside readers: every figure with its status,
+basis, cases, formula and why, the statements, and the method in words. Heidi
+serves it at `GET /api/metrics/v1` to holders of a read-only key
+(`Authorization: Bearer mk_…`), made and revoked on `/manage/money/sharing`
+(`lib/domain/owner/shares.ts`): only the key's SHA-256 is stored, the key
+decides the lens, an end date is optional, every read is counted, one read
+per key every ten seconds.
+
 ## Not yet built
 
+- Sourced benchmarks per stage (what investors and lenders call good), shown
+  beside a figure only with their source.
+- Heidi does not yet supply web analytics, service health, incidents,
+  releases, a sales pipeline, support requests or surveys: those figures read
+  "not connected" on its board.
 - Payment-provider fees read from the provider itself, instead of entered.
-- An on-demand "explain this month" from a model, held to the report's own
-  numbers.

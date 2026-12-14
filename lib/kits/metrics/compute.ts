@@ -24,12 +24,12 @@ export const AVG_MONTH_DAYS = 30.4375;
 export const MIN = { customersForChurn: 10, monthsForChurn: 3, cohortForConversion: 1 } as const;
 
 export const monthKey = (d: Date) => d.toISOString().slice(0, 7);
-const monthStart = (key: string) => new Date(`${key}-01T00:00:00.000Z`);
+export const monthStart = (key: string) => new Date(`${key}-01T00:00:00.000Z`);
 const nextMonth = (key: string) => {
   const d = monthStart(key);
   return monthKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)));
 };
-const monthEnd = (key: string) => monthStart(nextMonth(key));
+export const monthEnd = (key: string) => monthStart(nextMonth(key));
 
 /** The `count` months up to and including the month of `asOf`, oldest first. */
 export function monthsUpTo(asOf: Date, count: number): string[] {
@@ -184,7 +184,7 @@ export function computeReport(facts: Facts, asOf: Date, count = 12): Report {
   const nul = (id: MetricId, unit: Metric["unit"], formula: string, why: string, basis: Metric["basis"] = "derived"): Metric => metric(id, { unit, value: null, basis, formula, why });
 
   const metrics = {} as Record<MetricId, Metric>;
-  const put = (m: Metric) => (metrics[m.id] = m);
+  const put = (m: Metric) => (metrics[m.id as MetricId] = m);
 
   // ── Revenue ──────────────────────────────────────────────────────────────
   put(

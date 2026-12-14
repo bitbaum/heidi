@@ -115,7 +115,25 @@ export type CostWords = {
   notePlaceholder: string;
   save: string;
   saved: string;
-  errors: Record<"amount" | "preset" | "date", string>;
+  errors: Record<"amount" | "preset" | "date" | "team" | "loan", string>;
+  teamTitle: string;
+  teamLead: string;
+  teamLabel: string;
+  team: string;
+  fte: (n: string) => string;
+  loanTitle: string;
+  loanLead: string;
+  lender: string;
+  balance: string;
+  service: string;
+  rate: string;
+  covenants: string;
+  covenantsLead: string;
+  minCash: string;
+  minRunway: string;
+  minMrr: string;
+  optional: string;
+  loan: string;
   running: (perMonth: string) => string;
   listTitle: string;
   none: string;
@@ -162,7 +180,27 @@ const COSTS_EN: CostWords = {
     amount: "That amount could not be read. Type a number, for example 20 or 1'200.",
     preset: "Choose what the cost is.",
     date: "The date is missing or in the future.",
+    team: "Type the team size in full-time equivalents, for example 1 or 2.5.",
+    loan: "A loan needs the lender's name and a balance; every other amount must be a number, the rate at most 100.",
   },
+  teamTitle: "Team",
+  teamLead: "People working on the company, in full-time equivalents: two people at half time are 1. Enter it again when it changes.",
+  teamLabel: "Full-time equivalents",
+  team: "Team",
+  fte: (n) => `${n} full-time`,
+  loanTitle: "Loans",
+  loanLead: "Each loan once; enter it again with the new balance when it changes. A balance of 0 records it repaid.",
+  lender: "Lender",
+  balance: "Balance owed (CHF)",
+  service: "Paid each month, interest and principal (CHF)",
+  rate: "Interest rate a year (%)",
+  covenants: "The lender's conditions (covenants)",
+  covenantsLead: "Only those in the loan agreement. The board shows how far the company is from each.",
+  minCash: "Minimum cash (CHF)",
+  minRunway: "Minimum runway (months)",
+  minMrr: "Minimum MRR (CHF)",
+  optional: "optional",
+  loan: "Loan",
   running: (x) => `Running costs now: ${x} a month (yearly ones as a twelfth).`,
   listTitle: "Entered",
   none: "Nothing entered yet.",
@@ -209,7 +247,27 @@ const COSTS_DE: CostWords = {
     amount: "Der Betrag liess sich nicht lesen. Eine Zahl eingeben, zum Beispiel 20 oder 1'200.",
     preset: "Wählen, was es ist.",
     date: "Das Datum fehlt oder liegt in der Zukunft.",
+    team: "Die Teamgrösse in Vollzeitstellen eingeben, zum Beispiel 1 oder 2,5.",
+    loan: "Ein Kredit braucht den Namen des Kreditgebers und einen Saldo; alle anderen Beträge müssen Zahlen sein, der Zins höchstens 100.",
   },
+  teamTitle: "Team",
+  teamLead: "Wer an der Firma arbeitet, in Vollzeitstellen: zwei Leute zu 50 % sind 1. Neu eintragen, wenn es sich ändert.",
+  teamLabel: "Vollzeitstellen",
+  team: "Team",
+  fte: (n) => `${n} Vollzeit`,
+  loanTitle: "Kredite",
+  loanLead: "Jeden Kredit einmal; mit dem neuen Saldo neu eintragen, wenn er sich ändert. Ein Saldo von 0 heisst: zurückbezahlt.",
+  lender: "Kreditgeber",
+  balance: "Geschuldeter Saldo (CHF)",
+  service: "Monatlich bezahlt, Zins und Amortisation (CHF)",
+  rate: "Zins pro Jahr (%)",
+  covenants: "Die Auflagen des Kreditgebers (Covenants)",
+  covenantsLead: "Nur die aus dem Kreditvertrag. Die Kennzahlen zeigen, wie weit die Firma von jeder entfernt ist.",
+  minCash: "Mindestbestand Cash (CHF)",
+  minRunway: "Mindest-Runway (Monate)",
+  minMrr: "Mindest-MRR (CHF)",
+  optional: "freiwillig",
+  loan: "Kredit",
   running: (x) => `Laufende Kosten jetzt: ${x} im Monat (jährliche als ein Zwölftel).`,
   listTitle: "Eingetragen",
   none: "Noch nichts eingetragen.",

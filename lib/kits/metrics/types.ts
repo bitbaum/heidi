@@ -21,7 +21,7 @@
 /** How a figure was reached. `measured`: counted from facts. `derived`: computed from measured figures by a stated formula. `assumed`: an input somebody chose. */
 export type Basis = "measured" | "derived" | "assumed";
 
-export type Unit = "money" | "percent" | "count" | "months" | "ratio";
+export type Unit = "money" | "percent" | "count" | "months" | "ratio" | "days" | "hours" | "ms" | "score";
 
 /** A span of time a payment or cost pays for. */
 export type Span = { from: Date; until: Date };
@@ -62,6 +62,8 @@ export type Cost = {
   at: Date;
   covers?: Span;
   note?: string;
+  /** For marketing: the channel it bought ("search", "social", …); matches `Signup.channel`. */
+  channel?: string;
 };
 
 export type Signup = { actor: string; at: Date; channel?: string };
@@ -69,7 +71,46 @@ export type Signup = { actor: string; at: Date; channel?: string };
 export type Activity = { actor: string; at: Date };
 export type Cash = { balance: number; at: Date };
 
-/** Everything the kit needs, for one currency. An app builds this from its own tables (`adapter`). */
+/** A visit to the public site, from web analytics. */
+export type Visit = { at: Date; source?: string };
+/** One day of the running service: requests served, how many failed, and the 95th-percentile response time. */
+export type ServiceDay = { day: string; requests: number; failed: number; p95Ms?: number };
+/** Time the product was down or badly degraded. */
+export type Incident = { start: Date; end?: Date; severity?: "minor" | "major" | "critical" };
+/** A release to production; `failed`: it had to be rolled back or hot-fixed. */
+export type Deploy = { at: Date; failed?: boolean };
+/** People working on the company, in full-time equivalents, from a date on. */
+export type Headcount = { at: Date; fte: number };
+/**
+ * Borrowed money and what the lender asked for. Amounts in minor units.
+ * `service`: what is paid each month (interest and principal).
+ */
+export type Loan = {
+  id: string;
+  lender: string;
+  balance: number;
+  at: Date;
+  service?: number;
+  /** Annual interest rate, percent. */
+  rate?: number;
+  maturity?: Date;
+  covenants?: { minCash?: number; minRunwayMonths?: number; minMrr?: number };
+};
+/** A sales opportunity (B2B). `value` in minor units, per year. */
+export type Deal = { id: string; opened: Date; value: number; closed?: Date; won?: boolean };
+/** A support request. */
+export type Ticket = { opened: Date; firstReply?: Date; solved?: Date };
+/** An answer to "How likely are you to recommend us?", 0–10. */
+export type Survey = { at: Date; score: number };
+
+/**
+ * Everything the kit needs, for one currency. An app builds this from its own tables (`adapter`).
+ *
+ * The first five streams are the core. The rest are OPTIONAL and mean
+ * different things when absent and when empty: `undefined` is "not
+ * connected" (the figures built on it say what to connect), `[]` is
+ * "connected, nothing happened" (the figures read zero or are refused).
+ */
 export type Facts = {
   currency: string;
   payments: readonly Payment[];
@@ -78,7 +119,19 @@ export type Facts = {
   activity: readonly Activity[];
   /** The latest bank balance the owner entered, for runway. */
   cash?: Cash | null;
+  visits?: readonly Visit[];
+  service?: readonly ServiceDay[];
+  incidents?: readonly Incident[];
+  deploys?: readonly Deploy[];
+  headcount?: readonly Headcount[];
+  loans?: readonly Loan[];
+  deals?: readonly Deal[];
+  tickets?: readonly Ticket[];
+  surveys?: readonly Survey[];
 };
+
+/** The fact streams, by name: what a figure needs. */
+export type Stream = "payments" | "costs" | "marketing" | "cash" | "signups" | "activity" | "visits" | "service" | "incidents" | "deploys" | "headcount" | "loans" | "deals" | "tickets" | "surveys";
 
 export type MetricId =
   | "mrr"
@@ -110,7 +163,8 @@ export type MetricId =
   | "ruleOf40";
 
 export type Metric = {
-  id: MetricId;
+  /** A `MetricId` for the core figures, a catalog id (`catalog.ts`) for the rest. */
+  id: string;
   label: string;
   unit: Unit;
   /** null: not computable yet; `why` says what is missing. */
