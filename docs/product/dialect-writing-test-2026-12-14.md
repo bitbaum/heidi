@@ -46,6 +46,36 @@ AI wrote Bernese or general ones («daa» for dort, «embruf» for hinauf,
 «büeze» for flicken, «esie» for jeweils). For Bern it missed «albe» for
 jeweils (and gave «albe» to Valais instead) and «Hebi» for Hefe.
 
+## Every Swiss area, and a smaller model for comparison
+
+The same 59 atlas words for the eight areas this AI had not seen in the
+session (answers: `dialect-writing-test/eight-areas-atlas.json`), and the
+whole test, Zurich lines and all eleven areas, given closed-book to a
+smaller model (Sonnet; no tools, one reply; answers:
+`dialect-writing-test/sonnet-closed-book.json`). Same scoring.
+
+| | This AI | Smaller model |
+|---|---|---|
+| Zurich 40 lines: clean, nothing untranslated | **87.5%** | 82.5% |
+| Zurich 40 lines: chrF | **88.0** | 73.2 |
+| Eastern Switzerland | **76%** | 66% |
+| Central Switzerland | **69%** | 49% |
+| Bern | **68%** (of 53) | 56% |
+| Glarus | **68%** | 46% |
+| Solothurn | **66%** | 58% |
+| Basel | **63%** | 54% |
+| Aargau | 63% | 64% |
+| Sense | **44%** | 36% |
+| Graubünden | **44%** | 34% |
+| Valais | **36%** (of 50) | 19% |
+
+The smaller model is cheaper per token, but the whole closed-book test
+cost it about 75,000 tokens: writing is cheap for either. It is worse on
+ten of eleven measures, often by 10 to 20 points, so content is written
+by the stronger model. Both know the central lowland dialects best and the
+Alpine and border dialects (Sense, Graubünden, Valais) worst; Liechtenstein
+is expected to be in that weak group.
+
 ## Liechtenstein
 
 Not measured: Liechtenstein is not in the SDS, and the only sourced forms
@@ -57,9 +87,12 @@ features).
 
 - Zurich: this AI writes, every line marked as not yet checked by speakers;
   readers and learners correct it («Not right?» everywhere).
-- Bern: drafts only, compared with the atlas wherever it has the word.
-- Valais and Liechtenstein: nothing from memory. Only forms a published
-  source gives, with the source named.
+- Central lowland dialects where this AI scored about two in three or better
+  (Eastern Switzerland, Central Switzerland, Bern, Glarus, Solothurn, Basel,
+  Aargau): drafts, marked as not yet checked, compared with the atlas
+  wherever it has the word.
+- Sense, Graubünden, Valais and Liechtenstein: nothing from memory. Only
+  forms a published source gives, with the source named.
 - The learner-facing page `/dialect/how-we-know` states these numbers.
 
 ## Raw results
