@@ -44,7 +44,7 @@ export default async function StammtischTermsPage({ params }: { params: Promise<
       {/* The title is the text's own, so it is in the text's language. */}
       {/* `legal-headings`: a title like «Heidi-Stammtischbedingungen» is wider than a phone; it breaks at a
           syllable (the language is on the element), never runs off the edge (globals.css). */}
-      <div lang={lang} className="legal-headings">
+      <div lang={lang} className="legal-headings contents">
         <BandHeader title={learner.title} />
       </div>
       <p className="mb-0 mt-6 font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.privacy.bindingNote}</p>

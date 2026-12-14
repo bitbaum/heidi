@@ -426,8 +426,10 @@ export function PlansView({
         <ul className="m-0 mt-6 grid list-none grid-cols-safe gap-5 p-0 md:grid-cols-2">
           {other.map(({ id: art, tier }) => (
             <li key={art} className="flex min-w-0 flex-col gap-3 rounded-card border border-border-subtle p-5" data-other={art}>
+              {/* At 320px an 80px drawing left the title 142px and «Organisationen»
+                  needs 149 (layout audit, 2026-12-14): the drawing gives way on a phone. */}
               <div className="flex items-center gap-4">
-                <span className="w-20 shrink-0 text-fg-primary">
+                <span className="w-14 shrink-0 text-fg-primary sm:w-20">
                   <PlanArt id={art} />
                 </span>
                 <div className="min-w-0">

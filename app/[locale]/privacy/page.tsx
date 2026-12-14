@@ -65,7 +65,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
 
   return (
     <Shell>
-      <div className="legal-headings">
+      <div className="legal-headings contents">
         <BandHeader title={t.title} lead={t.lead} caption={t.bindingNote} />
       </div>
 
