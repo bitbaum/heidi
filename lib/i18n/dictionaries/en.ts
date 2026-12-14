@@ -4076,7 +4076,7 @@ export const en: Dictionary = {
   },
   nativeReview: {
     title: "Is this how you say it?",
-    lead: "You speak {variety}? Then read these lines and tell us whether people really say it like this. One situation takes about ten minutes. Pick one you know from your own life or work.",
+    lead: "You speak {variety}? Then read these lines and tell us whether people really say it like this. Every answer is saved at once; stop whenever you like. Pick one you know from your own life or work.",
     kept: "No account needed. Your answers go to the people who write Heidi; they correct the lines by hand afterwards. What is stored is what you answer, with a random id from this browser and no name.",
     origin: "To finish, if you like: where is your dialect from?",
     originExample: "e.g. Zürcher Oberland",
@@ -4095,7 +4095,7 @@ export const en: Dictionary = {
     all: "All situations to check",
     invite: "You speak {variety}? Check these lines.",
     orgTitle: "Your own people check the lines",
-    orgBody: "Anyone on your staff who speaks {variety} can check each situation line by line: one tap per line, no account, about ten minutes per situation. What is wrong we correct, and the situation then says openly how many of its lines have been checked.",
+    orgBody: "Anyone on your staff who speaks {variety} can check each situation line by line: one tap per line, no account, and they can stop whenever they like. What is wrong we correct, and the situation then says openly how many of its lines have been checked.",
     orgLink: "Check the lines",
     hello: "Good to have you here.",
     intro: "You were sent this link because you speak {variety}. With Heidi, people who are new here learn to understand the dialect, for work in a care home for example. Nobody who grew up with it has checked the lines yet. Only you can: there are no wrong answers, only your ear for the language.",
@@ -4104,7 +4104,13 @@ export const en: Dictionary = {
     originWhy: "The Oberland says some things differently from the city. This is how we understand why two people answer differently.",
     share: "Do you know somebody else who speaks {variety}?",
     shareButton: "Pass the link on",
-    shareText: "Do you speak {variety}? Help for ten minutes: check lines for people who are learning the dialect.",
+    shareText: "Do you speak {variety}? One tap per line: check lines for people who are learning the dialect.",
+    start: {
+      title: "Start here",
+      lines: "{n} sentences, one tap each.",
+      pace: "People who answered so far took about {m} min for this many ({k} answers measured).",
+      button: "Start",
+    },
     copied: "Link copied.",
     record: {
       offer: "Would you say the line once? Then learners hear a real {variety} voice.",

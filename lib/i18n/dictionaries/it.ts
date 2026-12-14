@@ -4074,7 +4074,7 @@ export const it: Dictionary = {
   },
   nativeReview: {
     title: "Si dice così?",
-    lead: "Parli {theVariety}? Allora leggi queste frasi e dicci se si dice davvero così. Una situazione richiede circa dieci minuti. Scegline una che conosci dalla tua vita o dal tuo lavoro.",
+    lead: "Parli {theVariety}? Allora leggi queste frasi e dicci se si dice davvero così. Ogni risposta viene salvata subito; smetti quando vuoi. Scegline una che conosci dalla tua vita o dal tuo lavoro.",
     kept: "Non serve un account. Le tue risposte vanno alle persone che scrivono Heidi; poi correggono le frasi a mano. Viene salvato ciò che rispondi, con un identificativo casuale di questo browser, senza nome.",
     origin: "Per finire, se vuoi: di dov'è il tuo dialetto?",
     originExample: "p. es. Zürcher Oberland",
@@ -4093,7 +4093,7 @@ export const it: Dictionary = {
     all: "Tutte le situazioni da rileggere",
     invite: "Parli {theVariety}? Rileggi queste frasi.",
     orgTitle: "Le tue persone rileggono",
-    orgBody: "Chi nel tuo team parla {theVariety} può controllare ogni situazione frase per frase: un tocco per frase, senza account, circa dieci minuti per situazione. Ciò che è sbagliato lo correggiamo, e la situazione poi dice apertamente quante delle sue frasi sono state rilette.",
+    orgBody: "Chi nel tuo team parla {theVariety} può controllare ogni situazione frase per frase: un tocco per frase, senza account, e si può smettere quando si vuole. Ciò che è sbagliato lo correggiamo, e la situazione poi dice apertamente quante delle sue frasi sono state rilette.",
     orgLink: "Rileggere le frasi",
     hello: "Che bello che sei qui.",
     intro: "Hai ricevuto questo link perché parli {theVariety}. Con Heidi, chi è arrivato da poco impara a capire il dialetto, per esempio per lavorare in una casa di cura. Nessuno che ci è cresciuto ha ancora controllato le frasi. Puoi farlo solo tu: non ci sono risposte sbagliate, solo il tuo orecchio.",
@@ -4102,7 +4102,13 @@ export const it: Dictionary = {
     originWhy: "Nell'Oberland certe cose si dicono diversamente che in città. Così capiamo perché due persone rispondono in modo diverso.",
     share: "Conosci qualcun altro che parla {theVariety}?",
     shareButton: "Inoltra il link",
-    shareText: "Parli {theVariety}? Aiuta per dieci minuti: rileggi le frasi per chi sta imparando il dialetto.",
+    shareText: "Parli {theVariety}? Un tocco per frase: rileggi le frasi per chi sta imparando il dialetto.",
+    start: {
+      title: "Inizia qui",
+      lines: "{n} frasi, un tocco per frase.",
+      pace: "Finora ci sono voluti circa {m} min per altrettante frasi (misurato su {k} risposte).",
+      button: "Inizia",
+    },
     copied: "Link copiato.",
     record: {
       offer: "Ti va di dire la frase una volta? Così chi impara sente una voce vera {varietyIn}.",

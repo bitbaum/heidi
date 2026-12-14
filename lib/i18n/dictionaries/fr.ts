@@ -4074,7 +4074,7 @@ export const fr: Dictionary = {
   },
   nativeReview: {
     title: "On le dit comme ça ?",
-    lead: "Tu parles le {variety} ? Alors lis ces phrases et dis-nous si on le dit vraiment ainsi. Une situation prend environ dix minutes. Choisis-en une que tu connais de ta vie ou de ton travail.",
+    lead: "Tu parles le {variety} ? Alors lis ces phrases et dis-nous si on le dit vraiment ainsi. Chaque réponse est enregistrée aussitôt ; arrête quand tu veux. Choisis-en une que tu connais de ta vie ou de ton travail.",
     kept: "Pas besoin de compte. Tes réponses vont aux personnes qui écrivent Heidi ; elles corrigent ensuite les phrases à la main. Ce qui est enregistré : ce que tu réponds, avec un identifiant aléatoire de ce navigateur, sans nom.",
     origin: "Pour finir, si tu veux : d'où vient ton dialecte ?",
     originExample: "p. ex. Zürcher Oberland",
@@ -4093,7 +4093,7 @@ export const fr: Dictionary = {
     all: "Toutes les situations à relire",
     invite: "Tu parles le {variety} ? Relis ces phrases.",
     orgTitle: "Tes propres collègues relisent",
-    orgBody: "Toute personne de ton équipe qui parle le {variety} peut vérifier chaque situation phrase par phrase : un geste par phrase, sans compte, environ dix minutes par situation. Ce qui est faux, nous le corrigeons, et la situation indique ensuite ouvertement combien de ses phrases ont été relues.",
+    orgBody: "Toute personne de ton équipe qui parle le {variety} peut vérifier chaque situation phrase par phrase : un geste par phrase, sans compte, et on peut s’arrêter quand on veut. Ce qui est faux, nous le corrigeons, et la situation indique ensuite ouvertement combien de ses phrases ont été relues.",
     orgLink: "Relire les phrases",
     hello: "Content que tu sois là.",
     intro: "Tu as reçu ce lien parce que tu parles le {variety}. Avec Heidi, des personnes arrivées ici apprennent à comprendre le dialecte, par exemple pour travailler en EMS. Personne qui a grandi avec n'a encore vérifié les phrases. Toi seul·e peux le faire : il n'y a pas de mauvaise réponse, seulement ton oreille.",
@@ -4102,7 +4102,13 @@ export const fr: Dictionary = {
     originWhy: "Dans l'Oberland, on dit certaines choses autrement qu'en ville. Cela nous aide à comprendre pourquoi deux personnes répondent différemment.",
     share: "Tu connais quelqu'un d'autre qui parle le {variety} ?",
     shareButton: "Transmettre le lien",
-    shareText: "Tu parles le {variety} ? Aide dix minutes : relis des phrases pour des personnes qui apprennent le dialecte.",
+    shareText: "Tu parles le {variety} ? Un geste par phrase : relis des phrases pour des personnes qui apprennent le dialecte.",
+    start: {
+      title: "Commencer ici",
+      lines: "{n} phrases, un geste par phrase.",
+      pace: "Jusqu’ici, il a fallu environ {m} min pour autant de phrases (mesuré sur {k} réponses).",
+      button: "Commencer",
+    },
     copied: "Lien copié.",
     record: {
       offer: "Tu veux bien dire la phrase une fois ? Les apprenants entendront ainsi une vraie voix en {variety}.",

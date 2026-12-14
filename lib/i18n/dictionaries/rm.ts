@@ -4090,7 +4090,7 @@ export const rm: Dictionary = {
   },
   nativeReview: {
     title: "Din ins quai uschia?",
-    lead: "Ti discurras {variety}? Lura legia questas frasas e di a nus, sch'ins di propi uschia. Ina situaziun dura circa diesch minutas. Tscherna ina che ti enconuschas da tia vita u da tia lavur.",
+    lead: "Ti discurras {variety}? Lura legia questas frasas e di a nus, sch'ins di propi uschia. Mintga resposta vegn memorisada immediat; chala cura che ti vuls. Tscherna ina che ti enconuschas da tia vita u da tia lavur.",
     kept: "I na dovra nagin conto. Tias respostas van a las persunas che scrivan Heidi; ellas curregian suenter las frasas a maun. Memorisà vegn quai che ti respundas, cun in identificatur casual da quest navigatur, senza num.",
     origin: "Per finir, sche ti vuls: danunder vegn tes dialect?",
     originExample: "p. ex. Zürcher Oberland",
@@ -4109,7 +4109,7 @@ export const rm: Dictionary = {
     all: "Tut las situaziuns per controllar",
     invite: "Ti discurras {variety}? Controllescha questas frasas.",
     orgTitle: "Tias atgnas persunas controlleschan",
-    orgBody: "Tgi che discurra en tes team {variety} po controllar mintga situaziun frasa per frasa: in tip per frasa, senza conto, circa diesch minutas per situaziun. Quai ch'è fallà curregin nus, e la situaziun di suenter avertamain quantas da sias frasas èn controlladas.",
+    orgBody: "Tgi che discurra en tes team {variety} po controllar mintga situaziun frasa per frasa: in tip per frasa, senza conto, e chalar è adina pussaivel. Quai ch'è fallà curregin nus, e la situaziun di suenter avertamain quantas da sias frasas èn controlladas.",
     orgLink: "Controllar las frasas",
     hello: "Bel che ti es qua.",
     intro: "Ti has survegnì questa colliaziun perquai che ti discurras {variety}. Cun Heidi emprendan persunas ch'èn novas qua da chapir il dialect, per exempel per lavurar en ina chasa da tgira. Nagin ch'è creschì si cun el n'ha anc controllà las frasas. Quai pos be ti: i na dat naginas respostas fallidas, be tes sentiment per la lingua.",
@@ -4118,7 +4118,13 @@ export const rm: Dictionary = {
     originWhy: "En l'Oberland din ins tschertas chaussas auter ch'en la citad. Uschia chapin nus pertge che duas persunas respundan different.",
     share: "Enconuschas ti anc insatgi che discurra {variety}?",
     shareButton: "Trametter vinavant la colliaziun",
-    shareText: "Discurras ti {variety}? Gida diesch minutas: controllescha frasas per persunas che emprendan il dialect.",
+    shareText: "Discurras ti {variety}? In tip per frasa: controllescha frasas per persunas che emprendan il dialect.",
+    start: {
+      title: "Cumenzar qua",
+      lines: "{n} frasas, in tip per frasa.",
+      pace: "Fin ussa han ins duvrà circa {m} min per tantas frasas (mesirà sin {k} respostas).",
+      button: "Cumenzar",
+    },
     copied: "Colliaziun copiada.",
     record: {
       offer: "Vuls ti dir la frasa ina giada? Uschia audan ils emprendents ina vusch vaira en {variety}.",

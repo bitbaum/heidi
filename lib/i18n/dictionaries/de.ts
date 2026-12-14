@@ -4312,7 +4312,7 @@ export const de = {
   },
   nativeReview: {
     title: "Sagt man das so?",
-    lead: "Du sprichst {variety}? Dann lies diese Sätze und sag uns, ob man es wirklich so sagt. Eine Situation dauert etwa zehn Minuten. Nimm eine, die du aus deinem eigenen Alltag oder Beruf kennst.",
+    lead: "Du sprichst {variety}? Dann lies diese Sätze und sag uns, ob man es wirklich so sagt. Jede Antwort wird sofort gespeichert; hör auf, wann du willst. Nimm eine, die du aus deinem eigenen Alltag oder Beruf kennst.",
     kept: "Kein Konto nötig. Deine Antworten gehen an die Menschen, die Heidi schreiben; sie korrigieren die Sätze danach von Hand. Gespeichert wird, was du antwortest, mit einer zufälligen Kennung aus diesem Browser, ohne Namen.",
     origin: "Zum Schluss, wenn du magst: Woher kommt dein Dialekt?",
     originExample: "z. B. Zürcher Oberland",
@@ -4331,7 +4331,7 @@ export const de = {
     all: "Alle Situationen zum Gegenlesen",
     invite: "Du sprichst {variety}? Lies diese Sätze gegen.",
     orgTitle: "Deine eigenen Leute lesen gegen",
-    orgBody: "Wer in deinem Team {variety} spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto, etwa zehn Minuten pro Situation. Was nicht stimmt, korrigieren wir, und die Situation sagt danach offen, wie viele Sätze gegengelesen sind.",
+    orgBody: "Wer in deinem Team {variety} spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto, aufhören jederzeit möglich. Was nicht stimmt, korrigieren wir, und die Situation sagt danach offen, wie viele Sätze gegengelesen sind.",
     orgLink: "Sätze gegenlesen",
     hello: "Schön, dass du da bist.",
     intro: "Du hast diesen Link bekommen, weil du {variety} sprichst. Mit Heidi lernen Menschen, die neu hier sind, den Dialekt zu verstehen, zum Beispiel für die Arbeit im Pflegeheim. Die Sätze dafür hat noch niemand geprüft, der damit aufgewachsen ist. Das kannst nur du: Es gibt keine falschen Antworten, nur dein Sprachgefühl.",
@@ -4340,7 +4340,13 @@ export const de = {
     originWhy: "Im Oberland sagt man manches anders als in der Stadt. So verstehen wir, warum zwei Menschen verschieden antworten.",
     share: "Kennst du noch jemanden, der {variety} spricht?",
     shareButton: "Link weiterschicken",
-    shareText: "Sprichst du {variety}? Hilf zehn Minuten mit: Lies Sätze gegen für Menschen, die den Dialekt lernen.",
+    shareText: "Sprichst du {variety}? Ein Tipp pro Satz: Lies Sätze gegen für Menschen, die den Dialekt lernen.",
+    start: {
+      title: "Hier anfangen",
+      lines: "{n} Sätze, ein Tipp pro Satz.",
+      pace: "Wer bisher geantwortet hat, brauchte dafür etwa {m} Min. (gemessen an {k} Antworten).",
+      button: "Los",
+    },
     copied: "Link kopiert.",
     /**
      * Saying a line aloud for learners (`lib/domain/review/recordings.ts`).

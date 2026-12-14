@@ -4094,7 +4094,7 @@ export const gsw: Dictionary = {
   },
   nativeReview: {
     title: "Seit me das eso?",
-    lead: "Du redsch {variety}? Dänn lies die Sätz und säg ois, öb me das würkli eso seit. Ei Situation gaht öppe zäh Minute. Nimm eini, wo du us dim eigene Alltag oder vo de Arbet kännsch.",
+    lead: "Du redsch {variety}? Dänn lies die Sätz und säg ois, öb me das würkli eso seit. Jedi Antwort wird sofort gspeicheret; hör uf, wänn du wotsch. Nimm eini, wo du us dim eigene Alltag oder vo de Arbet kännsch.",
     kept: "Es bruucht kes Konto. Dini Antworte gönd a d Lüüt, wo Heidi schriibed; si korrigiered d Sätz nachher vo Hand. Gspeicheret wird, was du antwortisch, mit ere zuefällige Kännig us dem Browser, ohni Name.",
     origin: "Zum Schluss, wänn du magsch: Vo wo chunnt din Dialäkt?",
     originExample: "z. B. Zürcher Oberland",
@@ -4113,7 +4113,7 @@ export const gsw: Dictionary = {
     all: "Ali Situatione zum Gägeläse",
     invite: "Du redsch {variety}? Lies die Sätz gäge.",
     orgTitle: "Dini eigene Lüüt läsed gäge",
-    orgBody: "Wer i dim Team {variety} redt, cha jedi Situation Satz für Satz prüefe: ein Tipp pro Satz, ohni Konto, öppe zäh Minute pro Situation. Was nöd stimmt, korrigiered mir, und d Situation seit nachher offe, wie vil Sätz gägegläse sind.",
+    orgBody: "Wer i dim Team {variety} redt, cha jedi Situation Satz für Satz prüefe: ein Tipp pro Satz, ohni Konto, ufhöre jederzit möglich. Was nöd stimmt, korrigiered mir, und d Situation seit nachher offe, wie vil Sätz gägegläse sind.",
     orgLink: "Sätz gägeläse",
     hello: "Schön, dass du da bisch.",
     intro: "Du häsch de Link übercho, will du {variety} redsch. Mit Heidi lerned Lüüt, wo nöi da sind, de Dialäkt z verstah, zum Bispil für d Arbet im Pflegheim. D Sätz defür hät na niemert prüeft, wo demit uufgwachse isch. Das chasch nur du: Es git kei falschi Antworte, nur dis Sprachgfühl.",
@@ -4122,7 +4122,13 @@ export const gsw: Dictionary = {
     originWhy: "Im Oberland seit me mängs andersch als i de Stadt. So verstönd mir, werum zwei Lüüt verschide antworted.",
     share: "Kännsch na öpper, wo {variety} redt?",
     shareButton: "Link wiiterschicke",
-    shareText: "Redsch du {variety}? Hilf zäh Minute mit: Lies Sätz gäge für Lüüt, wo de Dialäkt lerned.",
+    shareText: "Redsch du {variety}? Ein Tipp pro Satz: Lies Sätz gäge für Lüüt, wo de Dialäkt lerned.",
+    start: {
+      title: "Da aafange",
+      lines: "{n} Sätz, ein Tipp pro Satz.",
+      pace: "Wer bis jetzt gantwortet hät, hät defür öppe {m} Min. bruucht (gmässe a {k} Antworte).",
+      button: "Los",
+    },
     copied: "Link kopiert.",
     record: {
       offer: "Magsch de Satz eimal säge? So ghöred Lernendi e richtigi Stimm {varietyIn}.",
