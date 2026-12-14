@@ -120,17 +120,16 @@ describe("DHE-31: the line in the learner's language, from the same call", () =>
     assert.match(calls[0]!.system, /"local"/);
   });
 
-  test("the chips: the written standard and French for a Russian learner, never their own language", async () => {
+  test("the chips: the written standard only, for everybody; French and Italian are not pushed (owner, 2026-12-14)", async () => {
     calls.length = 0;
     replies = [produce("Так спрашивают знакомого.")];
     const r = await turn(say("Как спросить друга, зайдёт ли он сегодня вечером?"), "en");
     assert.equal(r.status, "answered");
     if (r.status !== "answered") return;
-    assert.deepEqual(r.answer.languages, ["swiss", "french"]);
-    assert.deepEqual(languageChips("fr"), ["swiss", "italian"]);
-    assert.deepEqual(languageChips("it"), ["swiss", "french"]);
-    assert.deepEqual(languageChips("de"), ["french", "italian"], "a German speaker is not offered German");
-    assert.deepEqual(languageChips("ru", [{ id: "rephrase", axis: "swiss" }]), ["french", "italian"], "not the one the model already offered");
+    assert.deepEqual(r.answer.languages, ["swiss"]);
+    assert.deepEqual(languageChips(), ["swiss"], "a German speaker too: the line as it is written");
+    assert.deepEqual(languageChips([{ id: "rephrase", axis: "swiss" }]), [], "not the one the model already offered");
+    assert.deepEqual(languageChips([], true), [], "not when the answer already holds a Standard German version");
     assert.equal(MAX_LANGUAGE_CHIPS, 2);
   });
 

@@ -735,9 +735,9 @@ export async function respondInThread(args: {
     // and in a conversation nothing the learner sends is read as one (`conversing`).
     if (conversing) return talkShape(stamped, VARIETY, latestBody);
     if (!elsewhere) {
-      // «How is it in French?»: under a line of the variety, and only there. The chips are
-      // the harness's, from the learner's language (`languageChips`); the model is not asked.
-      const chips = stamped.dialect?.trim() ? languageChips(learnerLang.code, stamped.next) : [];
+      // «In Standard German»: under a line of the variety, and only there, unless the answer
+      // already holds a Standard German version (`languageChips`); the model is not asked.
+      const chips = stamped.dialect?.trim() ? languageChips(stamped.next, stamped.suggestions.some((x) => x.variety === "bridge")) : [];
       return chips.length ? { ...stamped, languages: chips } : stamped;
     }
     // Carried into another language: the whole text is the answer, and there

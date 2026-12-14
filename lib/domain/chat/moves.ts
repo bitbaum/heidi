@@ -259,29 +259,31 @@ export type LanguageAxis = keyof typeof LANGUAGE_AXES;
 /** Two: a suggestion, not a language picker. */
 export const MAX_LANGUAGE_CHIPS = 2;
 
-/** The language a chip stands for, by the code the learner's language is known by. */
-const CHIP_CODE: Readonly<Record<LanguageAxis, string>> = { french: "fr", italian: "it" };
-
 /** Every key a language chip may carry: the pack's written standard, then the two above. */
 export function languageAxes(): string[] {
   return [...bridgeAxes(VARIETY), ...Object.keys(LANGUAGE_AXES)];
 }
 
 /**
- * The language chips for an answer, given the language its reader wrote in:
- * the written standard first (it is the one every learner here ends up
- * needing), then French, then Italian, never the language they already
- * wrote in, and never one the model has already offered as a move.
+ * The language chips for an answer: the written standard, and only that.
+ *
+ * WHY NOT FRENCH AND ITALIAN ANY MORE (owner, 2026-12-14): "sometimes it says
+ * in French, in Italian … those suggestions should be based on what is the
+ * most likely thing that a person would want in this situation." Offered
+ * under every answer to everybody who did not write in them, they were the
+ * same two buttons whatever was going on. The written standard is the one
+ * every learner here ends up needing — written correspondence is mostly
+ * Standard German — so it is offered to everybody, German speakers included
+ * (a German reader still needs the line as it is WRITTEN), unless the model
+ * already offered it or the answer already holds a Standard German version.
+ * «How is it in French?» typed or tapped elsewhere still works
+ * (`follow-up.ts`); it is just not pushed.
  */
-export function languageChips(learnerCode: string, offered: readonly NextMove[] = []): string[] {
+export function languageChips(offered: readonly NextMove[] = [], hasBridgeVersion = false): string[] {
   const bridge = VARIETY.bridges.find((b) => b.rephraseAs);
-  const taken = new Set(offered.flatMap((m) => (m.id === "rephrase" ? [m.axis] : [])));
-  const out: string[] = [];
-  if (bridge?.rephraseAs && bridge.tag.split("-")[0] !== learnerCode && !taken.has(bridge.rephraseAs)) out.push(bridge.rephraseAs);
-  for (const axis of Object.keys(LANGUAGE_AXES) as LanguageAxis[]) {
-    if (CHIP_CODE[axis] !== learnerCode) out.push(axis);
-  }
-  return out.slice(0, MAX_LANGUAGE_CHIPS);
+  if (!bridge?.rephraseAs || hasBridgeVersion) return [];
+  const taken = offered.some((m) => m.id === "rephrase" && m.axis === bridge.rephraseAs);
+  return taken ? [] : [bridge.rephraseAs];
 }
 
 /** What a stored or generated answer may carry in `languages`: known keys, once each, at most two. */
