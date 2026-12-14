@@ -665,6 +665,18 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: true,
     recipients: [],
   },
+  /**
+   * Heidi's own wording, checked by people who speak an interface language
+   * (`ui_reviews`): a verdict per sentence, a wording of their own, the
+   * invitation's code, under the same random id. No account.
+   */
+  {
+    id: "uiReviews",
+    place: "server",
+    where: "ui_reviews · /api/review/interface",
+    leavesDevice: true,
+    recipients: [],
+  },
   /** That random id, and which lines this browser has already answered. */
   {
     id: "reviewReader",
@@ -672,6 +684,14 @@ export const FLOWS: readonly Flow[] = [
     where: "localStorage · heidi.review.reader.v1",
     // The id rides with each verdict; the list of answered lines stays.
     leavesDevice: true,
+    recipients: [],
+  },
+  /** Whether a meaning shows at once or after one tap (`shared/dialect-first.ts`). */
+  {
+    id: "meaningFirst",
+    place: "device",
+    where: "localStorage · heidi.meaning.first.v1",
+    leavesDevice: false,
     recipients: [],
   },
   /**

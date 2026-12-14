@@ -457,6 +457,18 @@ const de = {
         code: "Kürzel für diese Einladung",
         codeNote: "Nur für dich: Oben siehst du, wie viele Leute über dieses Kürzel kamen. Kleinbuchstaben, Ziffern und Bindestriche, kein Name.",
         message: "Die Nachricht",
+        what: "Was prüfen",
+        whatLines: "Sätze des Kurses",
+        whatInterface: "Heidis eigene Texte (Knöpfe, Hilfe, Erklärungen)",
+        topicOnlyLines: "Ein Thema gibt es nur bei den Sätzen des Kurses.",
+      },
+      interface: {
+        title: "Heidis eigene Texte, von Leuten gelesen, die die Sprache sprechen",
+        progress: (readers: number, answered: number, total: number) =>
+          `${readers === 1 ? "1 Person hat" : `${readers} Personen haben`} ${answered} von ${total} Sätzen beurteilt.`,
+        none: "Noch niemand.",
+        findings: "Was nicht «klingt richtig» war, das Neueste zuerst",
+        failed: "Der Stand liess sich gerade nicht lesen. Lade die Seite später noch einmal.",
       },
     },
     recordings: {
@@ -974,6 +986,18 @@ const en: Words = {
         code: "A short code for this invitation",
         codeNote: "Only for you: the table above shows how many people came through this code. Lowercase letters, digits and hyphens, no names.",
         message: "The message",
+        what: "What to check",
+        whatLines: "The course's sentences",
+        whatInterface: "Heidi's own wording (buttons, help, explanations)",
+        topicOnlyLines: "A topic exists only for the course's sentences.",
+      },
+      interface: {
+        title: "Heidi's own wording, read by people who speak the language",
+        progress: (readers: number, answered: number, total: number) =>
+          `${readers === 1 ? "1 person has" : `${readers} people have`} judged ${answered} of ${total} sentences.`,
+        none: "Nobody yet.",
+        findings: "What was not «sounds right», newest first",
+        failed: "The state could not be read just now. Load the page again later.",
       },
     },
     recordings: {

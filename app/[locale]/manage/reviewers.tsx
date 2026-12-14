@@ -110,6 +110,7 @@ function inviteLanguages(): InviteLanguage[] {
       locale,
       name: LOCALE_NAMES[locale],
       template: dict.nativeReview.invitation,
+      interfaceTemplate: dict.interfaceReview.invitation,
       topicLine: dict.nativeReview.topicLine,
       topicNames: Object.fromEntries(DOMAINS.map((domain) => [domain.id, names[domain.id]?.title ?? domain.id])),
     };

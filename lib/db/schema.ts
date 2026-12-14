@@ -998,6 +998,34 @@ export const lineReviews = pgTable(
   (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
 );
 
+/**
+ * What a speaker of an interface language says about one of Heidi's own
+ * sentences in it: the buttons, the help, the explanations
+ * (`lib/domain/review/interface.ts`). Same shape and the same reasons as
+ * `line_reviews`: no account, a random id from the reader's browser, one row
+ * per reader and sentence, and the sentence as shown, so a verdict on wording
+ * that has since changed is not read as a verdict on the new wording.
+ */
+export const uiReviews = pgTable(
+  "ui_reviews",
+  {
+    reader: text("reader").notNull(),
+    /** Interface language: `rm`, `fr`, `it` … */
+    locale: text("locale").notNull(),
+    /** Where the sentence lives in the dictionary: `nativeReview.title`, `home.lead[2]`. */
+    key: text("key").notNull(),
+    /** `ok` | `other` (fine, but I would say it differently) | `wrong` | `unsure`. */
+    verdict: text("verdict").notNull(),
+    /** How the reader would say it; only when not `ok`. */
+    suggestion: text("suggestion"),
+    /** Which invitation brought them (`?via=`): a code the owner chose, never a name. */
+    via: text("via"),
+    shown: text("shown").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.reader, t.locale, t.key] }), index("ui_reviews_locale_idx").on(t.locale, t.key)],
+);
+
 /** Raw bytes. Drizzle has no built-in column for them. */
 const bytea = customType<{ data: Uint8Array }>({ dataType: () => "bytea" });
 
@@ -1823,8 +1851,35 @@ export const costEntries = pgTable(
     endsAt: timestamp("ends_at", { withTimezone: true }),
     createdBy: text("created_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** For a loan: lender, monthly payment, rate, maturity and covenants (`lib/domain/owner/costs.ts`). */
+    detail: jsonb("detail"),
   },
   (t) => [index("cost_entries_kind_idx").on(t.kind, t.startsAt)],
+);
+
+/**
+ * READ-ONLY KEYS TO THE METRICS FEED (`/api/metrics/v1`), one per outside
+ * reader: an investor, a lender, a funder. The owner makes and revokes them
+ * on `/manage/money/sharing`. Only the key's SHA-256 is stored: the key is
+ * shown once, when it is made. `lens` is what the reader sees
+ * (`lib/kits/metrics/lenses.ts`); `uses` and `last_used_at` say whether and
+ * when they read it.
+ */
+export const metricShares = pgTable(
+  "metric_shares",
+  {
+    id: text("id").primaryKey(),
+    label: text("label").notNull(),
+    lens: text("lens").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    uses: integer("uses").notNull().default(0),
+  },
+  (t) => [uniqueIndex("metric_shares_token_idx").on(t.tokenHash)],
 );
 
 /**

@@ -6,6 +6,7 @@ import { Frame } from "../frame";
 import { Path, RunBenchmark, RunUnderstand } from "../parts";
 import { Reviewers } from "../reviewers";
 import { Recordings } from "../recordings";
+import { InterfaceReviews } from "../interface-reviews";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -21,6 +22,7 @@ export default async function Quality({ params }: { params: Promise<{ locale: st
       {() => (
         <>
           <Reviewers locale={locale} />
+          <InterfaceReviews locale={locale} />
           <Recordings locale={locale} />
           <div className="mb-8 max-w-measure" data-owner-tests>
             <h2 className="kicker">{w.tests.title}</h2>

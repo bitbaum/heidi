@@ -191,6 +191,7 @@ describe("every stored record type names its course", () => {
     "heidi.chat.open.v1": "which conversation is open",
     "heidi.chat.prefs.v1": "translate or talk, and the picked model: about the chat, not a course",
     "heidi.review.reader.v1": "a native-speaker reader's id and answered lines, keyed by scene",
+    "heidi.meaning.first.v1": "whether meanings show at once or after a tap: how this person likes to learn, in any course",
     "heidi.play.v1": "a nickname and the secrets of live rooms; the room itself names its course",
     // Owned by the speaking and listening code: one list for every course,
     // each entry naming its course id itself (`course` on a take, `variety`
@@ -414,6 +415,9 @@ describe("every stored record type names its course", () => {
     "revenue_ledger",
     // What the company spends and holds (`domain/owner/costs.ts`): the company's books, not a course.
     "cost_entries",
+    "metric_shares",
+    // Heidi's own wording in an interface language (`domain/review/interface.ts`): the site, not a course.
+    "ui_reviews",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

@@ -19,6 +19,8 @@ export function viaCode(raw: string): string {
 
 export type InvitationInput = {
   site: string;
+  /** Course sentences (the default) or Heidi's own wording. */
+  kind?: "lines" | "interface";
   locale: string;
   via: string;
   /** A situation domain id, or undefined for every topic. */
@@ -32,9 +34,11 @@ export type InvitationInput = {
 };
 
 export function invitation(input: InvitationInput): { url: string; text: string } {
+  const lines = input.kind !== "interface";
   const query = new URLSearchParams({ via: viaCode(input.via) });
-  if (input.topic) query.set("topic", input.topic);
-  const url = `${input.site.replace(/\/+$/, "")}/${input.locale}/situations/review?${query.toString()}`;
-  const topic = input.topic && input.topicName ? input.topicLine.replace("{topic}", input.topicName) : "";
+  if (lines && input.topic) query.set("topic", input.topic);
+  const path = lines ? "situations/review" : "review/interface";
+  const url = `${input.site.replace(/\/+$/, "")}/${input.locale}/${path}?${query.toString()}`;
+  const topic = lines && input.topic && input.topicName ? input.topicLine.replace("{topic}", input.topicName) : "";
   return { url, text: input.template.replace("{topic}", topic).replace("{url}", url) };
 }
