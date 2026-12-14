@@ -16,7 +16,13 @@ import { wordPath } from "@/lib/domain/practice/slug";
  * with four of its six pages uncrawled.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  /*
+   * No `lastModified` except where a real date exists (an essay's publication).
+   * It used to be the build's clock, which told crawlers every page changed on
+   * every deploy, and made two builds of one commit differ: the forge compares
+   * GitHub's build with its own before shipping GitHub's, and this file was
+   * the only difference (deploy-reconciler, heidi @ f3c6f92, 2026-12-14).
+   */
 
   /**
    * Each essay, in each language it can be READ in.
@@ -60,7 +66,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const scenes = LOCALES.flatMap((locale) =>
     SCENES.map((scene) => ({
       url: `${SITE_URL}/${locale}/situations/${scene.id}`,
-      lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.65,
       alternates: {
@@ -84,7 +89,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const topics = LOCALES.flatMap((locale) =>
     DISPLAY.grammar.map((topic) => ({
       url: `${SITE_URL}/${locale}/grammar/${topic.id}`,
-      lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.6,
       alternates: {
@@ -105,7 +109,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const areas = LOCALES.flatMap((locale) =>
     [...DISPLAY.areas.map((a) => `dialect/${a.id}`), ...MAPPED_LANGUAGES.map((id) => `languages/${id}`)].map((path) => ({
       url: `${SITE_URL}/${locale}/${path}`,
-      lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.55,
       alternates: {
@@ -127,7 +130,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const path = `vocabulary/${encodeURIComponent(wordPath(word.target))}`;
       return {
         url: `${SITE_URL}/${locale}/${path}`,
-        lastModified,
         changeFrequency: "monthly" as const,
         priority: 0.5,
         alternates: {
@@ -151,7 +153,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const path = route.segment ? `/${locale}/${route.segment}` : `/${locale}`;
       return {
         url: `${SITE_URL}${path}`,
-        lastModified,
         changeFrequency: "weekly" as const,
         priority: route.priority,
         alternates: {

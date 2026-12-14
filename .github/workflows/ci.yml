@@ -224,24 +224,37 @@ jobs:
       # scripts are what find things (Russian is the longest, and 320px is
       # where the header runs out), and the full matrix is a local command for
       # when something here goes red.
-      - name: Layout audit
-        run: pnpm run audit:responsive
+      #
+      # Every disclosure opened and checked for being on top as well (the
+      # overlay audit): the header's menus were drawn under the chat's
+      # conversation list on desktop and no check noticed, because every other
+      # check looks at pages with everything shut. Dark as well as light: it
+      # was reported in dark.
+      #
+      # The four run side by side against the one built site, on the runner's
+      # four cores: one after another they were 9 of this job's 15 minutes and
+      # the slowest step between a push and a merge. Measured on a 4-core
+      # sandbox: one language alone 150 s, all four at once 228 s, same
+      # findings. Each writes its own log; all logs are printed, and the step
+      # fails if any audit did.
+      - name: Layout and overlay audits (in parallel)
         env:
           BASE: http://127.0.0.1:3000
-          LOCALES: de,fr,ru
-          WIDTHS: 320,360,390
-          THEMES: light
-
-      # Every disclosure opened and checked for being on top. The header's
-      # menus were drawn under the chat's conversation list on desktop and no
-      # check noticed, because every other check looks at pages with
-      # everything shut. Dark as well as light: it was reported in dark.
-      - name: Overlay audit
-        run: pnpm run audit:overlays
-        env:
-          BASE: http://127.0.0.1:3000
-          WIDTHS: 1440,390
-          THEMES: light,dark
+        run: |
+          set -u
+          logs="$RUNNER_TEMP/audits"; mkdir -p "$logs"
+          for l in de fr ru; do
+            LOCALES=$l WIDTHS=320,360,390 THEMES=light pnpm -s run audit:responsive >"$logs/layout-$l.log" 2>&1 &
+            eval "pid_$l=$!"
+          done
+          WIDTHS=1440,390 THEMES=light,dark pnpm -s run audit:overlays >"$logs/overlays.log" 2>&1 &
+          pid_ov=$!
+          failed=""
+          for l in de fr ru; do eval "wait \$pid_$l" || failed="$failed layout-$l"; done
+          wait "$pid_ov" || failed="$failed overlays"
+          for f in "$logs"/*.log; do echo "::group::$(basename "$f" .log)"; cat "$f"; echo "::endgroup::"; done
+          for f in "$logs"/*.log; do echo "$(basename "$f" .log): $(grep -E 'measured|panels' "$f" | tail -1)"; done
+          [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
 
   # The one check branch protection requires. Green only when every shard and
   # the site job are green — a skipped or cancelled job is not a pass.

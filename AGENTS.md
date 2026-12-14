@@ -67,26 +67,39 @@ into this file.
 
 <!-- fleet:rules:end -->
 
-How a change goes live (verified 2026-11-25 via the Gitea API): GitHub Actions
-is off for the bitbaum org since 2026-11-15, so `.github/workflows/*` do not run.
-The forge on git.orangecat.ch does their work, from `bitbaum/forge-ops`:
+How a change goes live (verified 2026-12-14 from `bitbaum/forge-ops` on
+git.orangecat.ch: `tiers.conf`, `README.md`, `reconcile.sh`, `github-hook.py`).
+Since 2026-12-14 heidi is a `github`-tier repo: GitHub checks and merges, the
+forge deploys. Keys to the box stay off GitHub, so `.github/workflows/deploy.yml`
+is switched off on purpose; do not switch it back on.
 
-1. Open a non-draft pull request on GitHub. Gitea's copy of this repo mirrors
-   refs only (branches and tags); it does not pull GitHub pull requests.
-2. The merge bridge (`merge-bridge.yml`, at :05/:25/:45) runs `pnpm run verify`
-   on the pull request's merge ref. heidi is a `light` repo in `tiers.conf`, so
-   the Nürnberg runner may check it; the result is the `forge/verify` status.
-3. Green: the bridge squash-merges it. Red: it waits for a new commit.
-4. The deploy reconciler (every 10 min) sees main ahead of what
-   https://heidi.orangecat.ch/api/health reports and ships it; the build runs
-   on the app box.
+1. Open a non-draft pull request on GitHub. GitHub Actions runs `CI`: four
+   unit shards and the `site` job (build, then the layout and overlay audits
+   side by side). Before the audits ran side by side it took 15 minutes;
+   `verify` is the one required check.
+2. The forge's merge bridge applies the contributor gate and arms GitHub's
+   auto-merge (squash). Green `verify` merges it on GitHub.
+3. The push to main reaches the forge's GitHub hook (`github-hook.py`), which
+   syncs the Gitea mirror and dispatches `deploy-reconciler.yml` with
+   `app=heidi`. The box builds and swaps the release (about 13 minutes;
+   `prebuilt.conf` has heidi on `shadow`, so it also compares GitHub's build).
+4. Live when https://fragheidi.ch/api/health reports the merged commit.
 
-Heidi's main address is https://fragheidi.ch; the site address is one env value (`docs/site-address.md`), and the forge's health check still reads the old host until the move is done.
+`account / lifecycle` (passkey browser test) fails on every branch at the
+moment (ECONNRESET right after the recovery scenario) and is not required.
 
-Expect live within about 15–40 minutes of opening the pull request. If nothing
-moves, check the forge's Actions page for `bitbaum/forge-ops` before anything
-else: on 2026-11-20 the merge bridge was disabled by hand and every light repo
-stopped merging for five days.
+If main is ahead of `/api/health` 20 minutes after a merge, the hook did not
+fire (on 2026-12-14 it missed #520, and no scheduled tick ran either). Look
+at the forge's Actions page for `bitbaum/forge-ops`, then dispatch the deploy
+for heidi alone:
+
+```
+curl -X POST -H "Content-Type: application/json" \
+  https://git.orangecat.ch/api/v1/repos/bitbaum/forge-ops/actions/workflows/deploy-reconciler.yml/dispatches \
+  -d '{"ref":"main","inputs":{"app":"heidi","report_only":"false","redeploy":"false"}}'
+```
+
+Its log says `BEHIND heidi`, then `=== heidi LIVE @ <sha> ===`.
 
 # Layout: the mistake this repo keeps making
 

@@ -401,8 +401,26 @@ for (const theme of THEMES) {
 
         // Every word on one line, as well. chatkit's function is handed over
         // as source text: it runs inside the page, where the glyphs are.
+        // A layout is measured at rest. A finite animation (the right answer's
+        // 4% «pop», a verdict rising in) is waited out first: caught mid-flight
+        // it read as a 324px option in a 320px column — and more often the
+        // busier the machine, so it failed only when the audits ran in parallel.
+        // Endless ones (a spinner) are left alone, and nothing is waited on for
+        // more than 800ms: the countdown bar runs for seconds, the pop 260ms.
+        const settle = () =>
+          page.evaluate(() =>
+            Promise.race([
+              Promise.all(
+                document
+                  .getAnimations()
+                  .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+                  .map((a) => a.finished.catch(() => {})),
+              ),
+              new Promise((done) => setTimeout(done, 800)),
+            ]),
+          );
         const measure = async () => ({
-          found: await page.evaluate(findOverflow, width),
+          found: await settle().then(() => page.evaluate(findOverflow, width)),
           broken: await page.evaluate(`(${BROKEN_WORDS_SOURCE})(document.body)`),
         });
         const states = [{ name: "", ...(await measure()) }];
