@@ -437,8 +437,8 @@ export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
   {
     q: { de: "Was kostet es?", en: "What does it cost?" },
     a: {
-      de: "Der Pilot kostet nichts. Danach vereinbaren wir den Preis pro Platz direkt mit Ihnen; Ihre Leute bleiben über denselben Beitrittslink dabei, und wer geht, gibt seinen Platz frei. Einen Listenpreis nennen wir erst, wenn ihn jemand bezahlt hat.",
-      en: "The pilot costs nothing. After it we agree a price per seat with you directly; your people stay on through the same join link, and whoever leaves frees their seat. We will publish a list price once someone has paid it.",
+      de: "Der Pilot kostet nichts. Danach vereinbaren wir den Preis pro Platz direkt mit Ihnen. Wer geht, gibt seinen Platz frei, und eine neue Person tritt über denselben Link bei. Einen Listenpreis nennen wir erst, wenn ihn jemand bezahlt hat.",
+      en: "The pilot costs nothing. After it we agree a price per seat with you directly. Whoever leaves frees their seat, and a new person joins by the same link. We will publish a list price once someone has paid it.",
     },
   },
   {
