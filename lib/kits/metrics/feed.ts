@@ -1,4 +1,6 @@
-import { CATALOG, DOMAINS } from "./catalog.ts";
+import { CATALOG, DEFINITION_CHANGES, DEFINITIONS_VERSION, DEPARTURES, DOMAINS } from "./catalog.ts";
+import type { CovenantTest } from "./covenants.ts";
+import { ties } from "./ties.ts";
 import { lensOf, type LensId } from "./lenses.ts";
 import type { Readout } from "./readout.ts";
 import { benchmarksFor, placeOf, type Benchmark } from "./benchmarks.ts";
@@ -31,6 +33,8 @@ export type FeedMetric = {
   formula: string;
   why: string | null;
   about: string;
+  /** Where this figure's definition departs from common usage, if it does. */
+  departs: string | null;
   series: { month: string; value: number | null }[] | null;
   /** What published sources call good, for this reader first. `place` is set only where the source measures closely enough. */
   benchmarks: (Benchmark & { forReader: boolean; place: { meets: string | null; short: string | null } | null })[];
@@ -45,7 +49,7 @@ function benchmarksOf(id: string, lens: LensId, value: number | null): FeedMetri
   return [...forReader.map((b) => one(b, true)), ...others.map((b) => one(b, false))];
 }
 
-export function toFeed(r: Readout, opts: { company: string; lens?: LensId; generatedAt?: Date }) {
+export function toFeed(r: Readout, opts: { company: string; lens?: LensId; generatedAt?: Date; covenants?: readonly CovenantTest[] }) {
   const lens = lensOf(opts.lens ?? "everything");
   const shown = new Set(lens.domains);
   const metrics: FeedMetric[] = CATALOG.filter((d) => shown.has(d.domain)).map((d) => {
@@ -63,6 +67,7 @@ export function toFeed(r: Readout, opts: { company: string; lens?: LensId; gener
       formula: x.metric.formula,
       why: x.metric.why ?? null,
       about: d.about,
+      departs: DEPARTURES[d.id] ?? null,
       series: x.metric.series?.map((p) => ({ month: p.month, value: round(p.value) })) ?? null,
       benchmarks: benchmarksOf(d.id, lens.id, x.status === "measured" ? x.metric.value : null),
     };
@@ -76,6 +81,11 @@ export function toFeed(r: Readout, opts: { company: string; lens?: LensId; gener
     generatedAt: (opts.generatedAt ?? new Date()).toISOString(),
     lens: { id: lens.id, title: lens.title, reader: lens.reader, headline: lens.headline },
     domains: lens.domains.map((id) => ({ id, ...DOMAINS[id] })),
+    definitions: { version: DEFINITIONS_VERSION, changes: DEFINITION_CHANGES },
+    /** Every figure stated twice, recomputed the other way and compared (`ties.ts`). */
+    ties: ties(r),
+    /** Every covenant with the working, for the lender and everything lenses; null where not passed or not shown. */
+    covenants: opts.covenants && (lens.id === "lender" || lens.id === "everything") ? opts.covenants : null,
     metrics,
     statements: {
       profitAndLoss: r.report.pnl,

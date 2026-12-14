@@ -175,8 +175,34 @@ Not found in any source we could open: incidents per month, support
 requests per active person, AI cost per active person, a Swiss figure for
 cost per person served or typical foundation grant size.
 
+## The pack, ties, covenants and definitions (`pack.tsx`, `ties.ts`, `covenants.ts`)
+
+Built from what lenders and investors said they hate
+(`docs/product/executive-portal-research-2026-12-14.md`):
+
+- `ties(readout)` recomputes every figure that is stated twice, or that one
+  statement implies from another, from the statements: ARR against MRR,
+  each month's MRR bridge and its carry to the next month, headline revenue,
+  burn and margin against the P&L, P&L cost lines against their totals,
+  runway against cash and burn. A failure names both sides and where.
+- `covenantTests` (via `covenantTestsFor(facts, report, asOf)`) tests every
+  covenant entered with the loans and shows the working: the figure, its
+  inputs and where each came from, the threshold, the headroom, the
+  definition used. One that cannot be tested is listed with why. The
+  headline covenant headroom reads the same tests.
+- `DEPARTURES` in `catalog.ts` says where a figure departs from common
+  usage (ARR as run rate, one-month NRR and GRR, magic number on marketing
+  only…); `DEFINITIONS_VERSION` and `DEFINITION_CHANGES` date every change.
+- `Pack` prints one reader's pack: ties, headline figures with basis and
+  cases, covenants (lender), statements, definitions. `Definitions` alone is
+  the definition sheet. The feed carries `departs`, `definitions`, `ties`
+  and, for a lender, `covenants`.
+
 ## Not yet built
 
+- Plan against actual, the one-step monthly update, Excel export, the
+  foundation report, revenue identity across payment methods, a deadline
+  calendar: the rest of the research doc's build list.
 - Benchmarks keyed by company size (ARR band) so the board picks the right
   band itself; today each band is its own entry and the reader picks.
 - Heidi does not yet supply web analytics, service health, incidents,

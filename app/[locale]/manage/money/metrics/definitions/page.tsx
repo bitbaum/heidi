@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/config/seo";
+import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { Frame } from "../../../frame";
+
+export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+}
+
+/**
+ * Every figure the metrics kit computes: how, and where it departs from
+ * common usage (`lib/kits/metrics/catalog.ts` DEPARTURES), with the dated
+ * changes. Printable; the same text closes every pack. Admins only.
+ */
+export default async function DefinitionsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const w = operatorWords(locale).money;
+  return (
+    <Frame locale={locale} current="money" lead={w.definitionsBody}>
+      {async () => {
+        const { Definitions } = await import("@/lib/kits/metrics/pack");
+        const { boardWords, packWords } = await import("@/lib/i18n/dictionaries/metrics-board");
+        const lang = wordsLocale(locale);
+        return (
+          <div className="mk-pack">
+            <Definitions w={boardWords(lang)} p={packWords(lang)} />
+          </div>
+        );
+      }}
+    </Frame>
+  );
+}

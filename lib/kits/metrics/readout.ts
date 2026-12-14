@@ -1,5 +1,6 @@
 import { CATALOG, type Definition } from "./catalog.ts";
-import { accrued, computeReport, monthEnd, monthStart, mrrByCustomer } from "./compute.ts";
+import { accrued, averageNetBurn, computeReport, monthEnd, monthStart, mrrByCustomer } from "./compute.ts";
+import { covenantTests, currentLoans, tightest, type CovenantTest } from "./covenants.ts";
 import type { Facts, Metric, Report, Stream } from "./types.ts";
 
 /**
@@ -232,9 +233,7 @@ export function extendedMetrics(facts: Facts, report: Report, asOf: Date): Recor
   out.cash = facts.cash ? { value: facts.cash.balance, basis: "assumed", formula: `Bank balance entered for ${dayKey(facts.cash.at)}.` } : no("The latest bank balance entered.", "No bank balance entered.", "assumed");
   const costsLast = pnl ? pnl.cogs + pnl.opex : 0;
   out.selfFunding = pnl && costsLast > 0 ? { value: (pnl.revenue / costsLast) * 100, basis: "derived", formula: `Revenue ÷ all costs, ${last}.`, series: report.pnl.map((p) => ({ month: p.month, value: p.cogs + p.opex > 0 ? (p.revenue / (p.cogs + p.opex)) * 100 : null })) } : no("Revenue ÷ all costs.", last ? `No cost recorded in ${last}.` : noMonth);
-  const latestLoan = new Map<string, NonNullable<Facts["loans"]>[number]>();
-  for (const l of facts.loans ?? []) if (l.at <= asOf && (!latestLoan.has(l.id) || l.at > latestLoan.get(l.id)!.at)) latestLoan.set(l.id, l);
-  const loans = [...latestLoan.values()].filter((l) => l.balance > 0);
+  const loans = currentLoans(facts.loans, asOf);
   const debt = sum(loans.map((l) => l.balance));
   const service = sum(loans.map((l) => l.service ?? 0));
   out.debt = { value: debt, basis: "assumed", n: loans.length, formula: `Latest balances of ${loans.length} loan(s), as entered.` };
@@ -242,20 +241,30 @@ export function extendedMetrics(facts: Facts, report: Report, asOf: Date): Recor
   out.cashToDebt = facts.cash && debt > 0 ? { value: facts.cash.balance / debt, basis: "derived", formula: "Cash ÷ debt outstanding." } : no("Cash ÷ debt outstanding.", !facts.cash ? "No bank balance entered." : "No debt outstanding.");
   out.dscr = pnl && service > 0 ? { value: (pnl.revenue - pnl.cogs - pnl.opex) / service, basis: "derived", formula: `(Revenue − all costs) in ${last} ÷ monthly debt service.` } : no("(Revenue − all costs) ÷ monthly debt service.", !pnl ? noMonth : "No debt service entered.");
 
-  const checks: { what: string; headroom: number }[] = [];
-  const runway = M.runway.value;
-  for (const l of loans) {
-    const c = l.covenants ?? {};
-    if (c.minCash !== undefined && c.minCash > 0 && facts.cash) checks.push({ what: `${l.lender}: cash ≥ minimum`, headroom: (facts.cash.balance - c.minCash) / c.minCash });
-    if (c.minRunwayMonths !== undefined && c.minRunwayMonths > 0 && runway !== null) checks.push({ what: `${l.lender}: runway ≥ ${c.minRunwayMonths} months`, headroom: (runway - c.minRunwayMonths) / c.minRunwayMonths });
-    if (c.minMrr !== undefined && c.minMrr > 0) checks.push({ what: `${l.lender}: MRR ≥ minimum`, headroom: (mrrNow - c.minMrr) / c.minMrr });
-  }
-  const tightest = checks.sort((a, b) => a.headroom - b.headroom)[0];
-  out.covenantHeadroom = tightest
-    ? { value: tightest.headroom * 100, basis: "derived", n: checks.length, formula: `Tightest of ${checks.length} covenant check(s): ${tightest.what}. Others: ${checks.slice(1).map((c) => `${c.what} ${Math.round(c.headroom * 100)}%`).join("; ") || "none"}.` }
+  const tests = covenantTestsFor(facts, report, asOf);
+  const what = (t: CovenantTest) => `${t.lender}: ${t.kind === "minCash" ? "cash ≥ minimum" : t.kind === "minRunwayMonths" ? `runway ≥ ${t.threshold} months` : "MRR ≥ minimum"}`;
+  const checked = tests.filter((t) => t.headroom !== null).sort((a, b) => a.headroom! - b.headroom!);
+  const worst = tightest(tests);
+  out.covenantHeadroom = worst
+    ? { value: worst.headroom! * 100, basis: "derived", n: checked.length, formula: `Tightest of ${checked.length} covenant check(s): ${what(worst)}. Others: ${checked.slice(1).map((c) => `${what(c)} ${Math.round(c.headroom! * 100)}%`).join("; ") || "none"}.` }
     : no("The smallest margin above any lender's minimum, as a share of it.", loans.length ? "No covenant that can be checked with the figures entered." : "No loan entered.");
 
   return out;
+}
+
+/** Every covenant in the loans entered, tested with the working shown (`covenants.ts`). */
+export function covenantTestsFor(facts: Facts, report: Report, asOf: Date): CovenantTest[] {
+  const complete = report.months.filter((m) => monthEnd(m) <= asOf);
+  const burn = averageNetBurn(report.pnl, complete).value;
+  const M = report.metrics;
+  return covenantTests(currentLoans(facts.loans, asOf), {
+    cash: facts.cash,
+    runway: M.runway.value,
+    runwayWhy: M.runway.why,
+    burn3: burn,
+    mrr: M.mrr.value ?? 0,
+    payingCustomers: M.payingCustomers.value ?? 0,
+  });
 }
 
 /** Every catalog figure for `facts` at `asOf`, with its status. */

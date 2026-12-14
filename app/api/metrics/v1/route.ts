@@ -2,7 +2,7 @@ import { run } from "../../../../lib/db/run.ts";
 import { heidiFacts } from "../../../../lib/domain/owner/metrics-source.ts";
 import { readWithKey } from "../../../../lib/domain/owner/shares.ts";
 import { toFeed } from "../../../../lib/kits/metrics/feed.ts";
-import { readout } from "../../../../lib/kits/metrics/readout.ts";
+import { covenantTestsFor, readout } from "../../../../lib/kits/metrics/readout.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,8 @@ export async function GET(request: Request) {
     }
     const now = new Date();
     const facts = await heidiFacts(run, now);
-    return Response.json(toFeed(readout(facts, now, 12), { company: "Heidi", lens: used.share.lens, generatedAt: now }), { headers: NO_STORE });
+    const read = readout(facts, now, 12);
+    return Response.json(toFeed(read, { company: "Heidi", lens: used.share.lens, generatedAt: now, covenants: covenantTestsFor(facts, read.report, now) }), { headers: NO_STORE });
   } catch (error) {
     console.error("[metrics feed] could not be read", error instanceof Error ? error.name : "unknown");
     return Response.json({ error: "unavailable" }, { status: 503, headers: NO_STORE });

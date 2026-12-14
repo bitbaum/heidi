@@ -81,6 +81,14 @@ export default async function Metrics({ params, searchParams }: { params: Promis
                 <span className="block font-medium text-fg-primary">{w.sharing} →</span>
                 <span className="mt-1 block text-sm text-fg-secondary">{w.sharingBody}</span>
               </Link>
+              <Link href={`/${locale}/manage/money/metrics/pack?lens=${lens.id === "operate" ? "lender" : lens.id}`} prefetch={false} className="block rounded border border-border-subtle p-4 hover:border-fg-primary">
+                <span className="block font-medium text-fg-primary">{w.pack} →</span>
+                <span className="mt-1 block text-sm text-fg-secondary">{w.packBody}</span>
+              </Link>
+              <Link href={`/${locale}/manage/money/metrics/definitions`} prefetch={false} className="block rounded border border-border-subtle p-4 hover:border-fg-primary">
+                <span className="block font-medium text-fg-primary">{w.definitions} →</span>
+                <span className="mt-1 block text-sm text-fg-secondary">{w.definitionsBody}</span>
+              </Link>
             </div>
             {t.notes.length ? (
               <ul className="m-0 grid gap-1 pl-5 text-xs text-fg-secondary">

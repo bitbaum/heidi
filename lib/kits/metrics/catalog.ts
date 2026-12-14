@@ -196,3 +196,38 @@ export const STREAMS: Record<Stream, { title: string; connect: string }> = {
   tickets: { title: "Support", connect: "Connect the support inbox: when each request came and was first answered." },
   surveys: { title: "Surveys", connect: "Ask \"How likely are you to recommend us?\" and pass the answers." },
 };
+
+/**
+ * WHERE A FIGURE DEPARTS FROM COMMON USAGE. Investors and lenders name
+ * this as their first diligence problem: the same word, a different
+ * calculation (docs/product/executive-portal-research-2026-12-14.md). Every
+ * definition sheet and pack prints these beside the formula, so a reader
+ * never has to guess.
+ */
+export const DEPARTURES: Record<string, string> = {
+  mrr: "Counts what is paid for today: a yearly plan as a twelfth a month; a contract not yet paid for is not counted.",
+  arr: "Run rate of recurring revenue only (MRR × 12). Not contracted ARR, and one-time revenue is left out; some companies call any revenue × 12 \"ARR\".",
+  revenue: "Accrual: each payment spread over the period it pays for, not cash collected in the month.",
+  grossMargin: "Cost of revenue is AI model calls, payment fees, hosting and other serving costs; people are counted in operating costs.",
+  burnMultiple: "Net burn (costs − revenue, accrued) over three months, not accounting operating loss.",
+  ruleOf40: "Growth plus operating margin; others use EBITDA margin or free-cash-flow margin.",
+  magicNumber: "Divides by marketing cost only; the usual definition divides by sales and marketing, so this reads higher.",
+  logoChurn: "Monthly, averaged over three months. Yearly churn is not twelve times this.",
+  revenueChurn: "Gross: churned and contracted MRR only; expansion is not netted off.",
+  grr: "One month, not the usual twelve. A month at 99% compounds to about 89% a year.",
+  nrr: "One month, not the usual twelve.",
+  ltv: "Gross profit per customer ÷ monthly churn, not discounted and not capped.",
+  conversion: "Paid within 30 days of signing up; many benchmarks count six months.",
+  activation: "This kit's own definition: active on two or more days in the first week.",
+  stickiness: "Average daily active people over 30 days ÷ monthly active people.",
+  runway: "At today's burn, assuming no growth; cash includes any loan drawn.",
+  covenantHeadroom: "Uses this kit's cash, runway and MRR. A loan agreement may define them otherwise: compare the definitions in the pack with the agreement.",
+};
+
+/** The date of the definitions in force. Bumped with every entry in `DEFINITION_CHANGES`. */
+export const DEFINITIONS_VERSION = "2026-12-14";
+
+/** Every change to a published definition, newest first, so a reader is told rather than left to notice. */
+export const DEFINITION_CHANGES: readonly { date: string; ids: readonly string[]; change: string }[] = [
+  { date: "2026-12-14", ids: [], change: "First published definitions." },
+];

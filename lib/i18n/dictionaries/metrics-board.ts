@@ -1,4 +1,5 @@
 import { BOARD_ENGLISH, type BoardWords } from "../../kits/metrics/board-words.ts";
+import { PACK_ENGLISH, type PackWords } from "../../kits/metrics/pack-words.ts";
 
 /**
  * The board's German (`lib/kits/metrics/board.tsx`): lens, domain and stream
@@ -152,6 +153,46 @@ const DE: BoardWords = {
     via: "Gelesen in",
   },
 };
+
+const PACK_DE: PackWords = {
+  preparedFor: (reader) => `Für: ${reader}`,
+  asOf: (date) => `Stand ${date}`,
+  definitionsOf: (version) => `Definitionen vom ${version}`,
+  print: "Drucken oder als PDF sichern",
+  tiesTitle: "Vor dem Versand geprüft",
+  tiesAll: (n) => `Alle ${n} Zahlen, die zweimal vorkommen oder sich aus einer anderen ergeben, gehen auf.`,
+  tiesFail: (failed, n) => `${failed} von ${n} Prüfungen gehen nicht auf. Erst versenden, wenn sie aufgehen.`,
+  tiesLead: "Jede Zahl wird aus den Abschlüssen nachgerechnet und verglichen: ARR gegen MRR, die MRR-Brücke jedes Monats, Umsatz, Burn und Marge gegen die Erfolgsrechnung, Runway gegen Cash und Burn.",
+  headlineTitle: "Die Zahlen, die diese Leserin zuerst ansieht",
+  figure: "Kennzahl",
+  value: "Wert",
+  change: "ggü. Vormonat",
+  basis: "Grundlage",
+  cases: "Fälle",
+  notConnected: "nicht gemessen",
+  covenantsTitle: "Kreditauflagen, mit Rechenweg",
+  covenantsLead: "Jede Auflage aus den erfassten Krediten: die geprüfte Zahl, ihre Grundlagen, die Schwelle und der Abstand. Abstand ist (Ist − Schwelle) ÷ Schwelle; unter null ist die Auflage verletzt.",
+  lender: "Kreditgeber",
+  test: { minCash: "Mindest-Cash", minRunwayMonths: "Mindest-Runway", minMrr: "Mindest-MRR" },
+  threshold: "Schwelle",
+  actual: "Ist",
+  headroom: "Abstand",
+  status: { pass: "Erfüllt", breach: "Verletzt", unknown: "Nicht prüfbar" },
+  inputs: "Grundlagen",
+  definitionUsed: "Verwendete Definition",
+  statementsTitle: "Abschlüsse",
+  definitionsTitle: "Definitionen",
+  definitionsLead: "Wie jede Kennzahl in diesem Bericht gerechnet ist und wo sie vom üblichen Gebrauch abweicht. Änderungen stehen mit Datum darunter.",
+  formula: "So ist es gerechnet",
+  departs: "Weicht ab",
+  changesTitle: "Änderungen an den Definitionen",
+  domainOf: "Bereich",
+};
+
+/** The pack's words. The computed details (formulas, departures, inputs) stay in English: they are the kit's, and lenders read them in English. */
+export function packWords(lang: "de" | "en"): PackWords {
+  return lang === "de" ? PACK_DE : PACK_ENGLISH;
+}
 
 export function boardWords(lang: "de" | "en"): BoardWords {
   return lang === "de" ? DE : BOARD_ENGLISH;
