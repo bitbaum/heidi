@@ -346,3 +346,58 @@ Current law: GewG of 30 Sept 2020, LGBl. 2020 Nr. 415, in force 1.1.2021 (versio
 - https://www.gesetze.li/konso/html/2010243000 (LAKG)
 
 **Attempted but failed:** eliechtensteinensia.li viewer (503 / connection reset); yumpu Banzer digitalisat (empty); www.startup.li (DNS failure); www.impuls-liechtenstein.li (503); www.landesarchiv.li and www.landesbibliothek.li (connection failed); uni.li student blog on dialects (404); theses.cz thesis PDF (not a PDF).
+
+---
+
+## 7. Sources for building content (second pass, 2026-12-14)
+
+Owner decision the same day: Liechtenstein is one area with one reference
+form (Vaduz, Oberland), as Zurich German is the city's; Unterland and
+Triesenberg are notes, not courses. Every form shown needs a source. This
+pass looked for where forms are written down. Pages opened by a research
+agent; quotes as it reported them; UNVERIFIED where it could not open.
+
+**Reusable now**
+- Wikimedia Commons, category "Liechtenstein German pronunciation"
+  (https://commons.wikimedia.org/wiki/Category:Liechtenstein_German_pronunciation):
+  51 files, 16 words × Mauren / Schaan / Triesenberg plus 3 regional samples,
+  the clips of the German Wikipedia word table. Checked file
+  «Mauren 1 - Schtòò.ogg»: "Sprecherin aus Mauren, Liechtenstein", authors
+  Flo Sorg and Plutowiki, 2019, "CC0 1.0 Universal Public Domain Dedication".
+  The table's spellings cite no source beyond "Dieth-Schreibung".
+
+**Readable, licence not stated (cite forms as facts with map or page; do not copy scans)**
+- VALTS at REDE, Marburg (https://regionalsprache.de/valts.aspx): "Alle 1201
+  Karten des VALTS stehen dem REDE-Nutzer als georeferenzierte und
+  rektifizierte Rasterkarten zur Verfügung", survey area "Vorarlberg und
+  Liechtenstein". Whether login is needed: UNVERIFIED.
+- VALTS vol. 4,[2],2 "Wortgeographie I" (1991), full-text PDF, LMU Open Access
+  (https://epub.ub.uni-muenchen.de/5850/, DOI 10.5282/ubm/epub.5850).
+  Which maps carry Liechtenstein points: UNVERIFIED (83 MB, not opened).
+- Liechtensteiner Namenbuch (https://www.namenbuch.li/): "10'000 Orts-, Flur
+  und Personennamen aus Liechtenstein", searchable; "© Copyright HVFL, 2021".
+
+**Print or not found online**
+- Jutz, Vorarlbergisches Wörterbuch mit Einschluss des Fürstentums
+  Liechtenstein (1960–65); Jutz 1925 (HathiTrust, UNVERIFIED full view);
+  Klausmann, Kleiner Sprachatlas von Vorarlberg und Liechtenstein (2012,
+  100 maps); R. Banzer 1998 and T. Banzer 1997 (HVFL Jahrbuch); Rheinberger's
+  1896 manuscript; the 1960 LP set "Liechtensteiner Mundarten" (UNVERIFIED);
+  Arno-Ruoff-Archiv Tübingen, 1950s recordings incl. Liechtenstein, being
+  digitised.
+- Schweizerisches Idiotikon: scope stated as Swiss German incl. Walser areas
+  of northern Italy; Liechtenstein coverage UNVERIFIED.
+
+**Who works on it**
+- University of Liechtenstein, "German Dialects: Document, Preserve and Learn
+  (with the help of AI)" (https://uni.li/en/project/german-dialects-document-preserve-and-learn-help-ai),
+  September 2025 – August 2027, PI Rene Pilz with Prof. Johannes Schneider,
+  partners LMU Munich and the Austrian Research Institute for Artificial
+  Intelligence: "to document and study the dialects of Liechtenstein,
+  western Austria, and South Tyrol". No data licence stated.
+- Historischer Verein für das Fürstentum Liechtenstein (Namenbuch, Jahrbuch);
+  researchers Hubert Klausmann (VALTS), Karina Frick (Leuphana; "Sprachsituation
+  in Liechtenstein" 2022–23).
+
+**None found:** a modern Liechtenstein dialect dictionary, corpus, phrasebook
+or learner material online.
