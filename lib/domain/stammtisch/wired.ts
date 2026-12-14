@@ -64,7 +64,7 @@ export const tableOnError = (where: string) => (error: unknown) => {
  *
  * THE SHARED TABLE CHAIN: the Stammtisch's filter and Heidi's line read it
  * here, and the exchange's writing help and tone rewrite read it through
- * `safeFreeChain`. No Grok and no auto-router in it for any tier, whatever the
+ * `safeFreeChain`. No auto-router in it for any tier, whatever the
  * environment names: `chainFor` already removes them for every caller, and it
  * is said again here so this chain does not depend on how it was built.
  */

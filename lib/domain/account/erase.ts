@@ -9,13 +9,21 @@ import {
   entitlements,
   inviteAttributions,
   inviteLinks,
+  groupChallenges,
   groupMembers,
+  orgMembers,
+  organisations,
   groupMessages,
   languageInterest,
   orgRequests,
   passInterest,
   ownerLinks,
   adminEvents,
+  checks,
+  growthEvents,
+  costEntries,
+  metricShares,
+  revenueLedger,
   adminInvites,
   mailPreferences,
   passCodes,
@@ -56,6 +64,9 @@ export const ERASED = {
   entitlements: "deleted: a pass ends with the account",
   usage_meter: "deleted: what they had used of a pass period goes with the pass",
   spend_ledger: "deleted: what their plan's model calls cost, an amount and a time, goes with the pass",
+  cost_entries: "kept: the company's costs and cash stay in its books, no longer attributed to whoever entered them",
+  metric_shares: "kept: the keys outside readers hold keep working until revoked, no longer attributed to whoever made them",
+  revenue_ledger: "kept: what was paid stays in the business's revenue, no longer attributed to anybody (the payment provider's invoice ids stay, as the provider keeps the invoice itself)",
   pay_checkouts: "deleted; the payment itself is OrangeCat's record, which holds no Heidi account",
   pay_subscriptions: "cancelled at Stripe first, so nothing is charged again, then deleted",
   pass_codes: "kept, so a redeemed code stays used; no longer attributed to whoever redeemed, issued or bought it; a gift's recipient address and message are removed",
@@ -68,6 +79,7 @@ export const ERASED = {
   topic_interest: "deleted",
   round_attendance: "deleted",
   group_members: "deleted: they leave every group",
+  group_challenges: "kept for the group's board, no longer attributed to whoever posted the challenge",
   conversations: "deleted with their messages (cascade) and their message feedback",
   conversation_messages: "deleted with their conversation (cascade)",
   group_messages: "kept for the others in the group, no longer attributed to anybody",
@@ -79,6 +91,10 @@ export const ERASED = {
   owner_links: "deleted: the account is no longer an owner",
   admin_invites: "deleted where they sent or used it",
   admin_events: "kept: the history of who could manage stays whole, no longer attributed to them",
+  checks: "deleted: a learner's before-and-after scores",
+  org_members: "deleted: they leave every organisation, and a seat they held is free again",
+  organisations: "kept for the organisation's people, no longer attributed to whoever set it up",
+  growth_events: "kept: the outreach log is the product's sales record, no longer attributed to whoever clicked",
   stammtisch_messages: "deleted: what they said at a table goes with them",
   stammtisch_seats: "deleted: they leave every table",
   stammtisch_people: "deleted: the adult confirmation, the counts and any suspension",
@@ -126,6 +142,16 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     // is the product's record), with nobody's id on them.
     await tx.update(adminEvents).set({ actor: NOBODY }).where(eq(adminEvents.actor, actorId));
     await tx.update(adminEvents).set({ target: NOBODY }).where(eq(adminEvents.target, actorId));
+    await tx.delete(checks).where(eq(checks.actorId, actorId));
+    await tx.delete(orgMembers).where(eq(orgMembers.actorId, actorId));
+    await tx.update(groupChallenges).set({ createdBy: NOBODY }).where(eq(groupChallenges.createdBy, actorId));
+    await tx.update(organisations).set({ createdBy: NOBODY }).where(eq(organisations.createdBy, actorId));
+    // The outreach log likewise: what was sent and when stays, not who pressed send.
+    await tx.update(growthEvents).set({ actorId: null }).where(eq(growthEvents.actorId, actorId));
+    await tx.update(costEntries).set({ createdBy: NOBODY }).where(eq(costEntries.createdBy, actorId));
+    await tx.update(metricShares).set({ createdBy: NOBODY }).where(eq(metricShares.createdBy, actorId));
+    // Revenue is the business's record of what came in: the amount stays, the person goes.
+    await tx.update(revenueLedger).set({ actorId: null }).where(eq(revenueLedger.actorId, actorId));
 
     // Their conversations take their messages with them (ON DELETE CASCADE);
     // thumbs on those messages are keyed by id with no foreign key, so by hand.

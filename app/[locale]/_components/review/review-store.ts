@@ -92,3 +92,9 @@ export function noteRecorded(scene: string, line: number, sent: boolean): void {
 export function useReviewState(): ReviewState | null {
   return useBrowserStore(store);
 }
+
+/** A verdict on one of Heidi's own sentences (`ui_reviews`), kept beside the line verdicts under `ui:<locale>:<key>`. */
+export function noteUiVerdict(locale: string, key: string, verdict: Verdict): void {
+  const state = readerState();
+  store.write({ ...state, verdicts: { ...state.verdicts, [`ui:${locale}:${key}`]: verdict } });
+}

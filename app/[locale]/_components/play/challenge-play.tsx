@@ -18,6 +18,7 @@ import { Actions, PRIMARY, QUIET } from "../exercises/actions";
 import { NicknameField } from "./nickname-field";
 import { PlayQuestion } from "./play-question";
 import { ShareLink } from "./share-link";
+import { Explanation } from "../exercises/explanation";
 import { Board } from "./board";
 import { clock, refusal, send } from "./api";
 
@@ -195,6 +196,8 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
                   {fill(t.rightWas, { answer: labels[result.key[i]!] ?? "" })}
                   {!right && ` · ${fill(t.youChose, { answer: mine >= 0 ? (labels[mine] ?? "") : t.none })}`}
                 </span>
+                {/* Why, after every answer: open where it was wrong, one tap away where it was right. */}
+                {result.items?.[i] && <Explanation item={result.items[i]!} missed={!right} compact={right} />}
               </li>
             );
           })}

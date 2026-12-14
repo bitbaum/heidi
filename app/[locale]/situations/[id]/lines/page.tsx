@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NotRight } from "../../../_components/review/not-right";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
@@ -120,10 +121,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
       {/* Once, calmly: what has been checked, and what has not. */}
       {domain && !domain.nativeReviewed && (
         <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">
-          {dict.situationRun.review[scene.review.state]} {t.verified}{" "}
-          <Link href={`${href(locale, "situations")}/${scene.id}/review`} className="text-link underline underline-offset-4 hover:text-accent">
-            {dict.nativeReview.invite}
-          </Link>
+          {dict.situationRun.review[scene.review.state]} {t.verified}
         </p>
       )}
 
@@ -171,6 +169,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
                     <Meaning text={phrase.bridge} />
                   </p>
                   <PlayLine line={index} label={t.voice} />
+                  <NotRight target={{ kind: "line", scene: scene.id, line: index }} t={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />
 
                   {habit && (
                     <p data-convention className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">

@@ -29,6 +29,11 @@ export function bridgeTextsOf(item: PracticeItem): string[] {
       return [item.direction === "recognise" ? item.answer : item.prompt];
     case "meaning":
       return [...(item.optionsIn === "bridge" ? item.options : []), ...(item.german ? [item.german] : [])];
+    // Every option and the prompt are German in a Zurich course: a reader
+    // whose page has glosses meets it only once each is glossed (and a
+    // German reader, with no glossary, always).
+    case "register":
+      return [...(item.optionsIn === "bridge" ? item.options : []), ...(item.german && item.optionsIn === "bridge" ? [item.german] : [])];
     default:
       return [];
   }

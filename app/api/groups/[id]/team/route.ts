@@ -1,9 +1,9 @@
 import { caller } from "../../../../../lib/domain/groups/session.ts";
 import { organiserGroup } from "../../../../../lib/domain/groups/store.ts";
 import { setFocus, teamInputs } from "../../../../../lib/domain/teams/store.ts";
-import { teamOverview } from "../../../../../lib/domain/teams/overview.ts";
+import { teamCheck, teamOverview } from "../../../../../lib/domain/teams/overview.ts";
 import { askableLines } from "../../../../../lib/domain/practice/situation-strength.ts";
-import { PACK_ITEMS } from "../../../../../lib/domain/practice/published.ts";
+import { CHECKS, PACK_ITEMS } from "../../../../../lib/domain/practice/published.ts";
 import { DOMAINS } from "../../../../../lib/situations/display.ts";
 import { allow, groupWrite, tooMany } from "../../../../../lib/domain/limits.ts";
 
@@ -26,8 +26,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const domain = DOMAINS.find((d) => d.id === group.focus);
   if (!domain) return Response.json({ focus: null, members: [] });
   const focus = domain.scenes.map((s) => s.id);
-  const members = teamOverview(await teamInputs(group.id, who.actorId), focus, askableLines(PACK_ITEMS));
-  return Response.json({ focus: domain.id, scenes: focus, members });
+  const members = teamOverview(await teamInputs(group.id, who.actorId), focus, askableLines(PACK_ITEMS), domain.id);
+  return Response.json({ focus: domain.id, scenes: focus, members, check: teamCheck(members), hasCheck: CHECKS.has(domain.id) });
 }
 
 /** Make the group a team with a focus, or back into a study group (`null`). */

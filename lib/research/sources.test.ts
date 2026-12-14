@@ -1,3 +1,4 @@
+import { LEXICON } from "../lexicon/all.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SOURCES, citation, shortCitation, type Source, type SourceId } from "./sources.ts";
@@ -9,6 +10,7 @@ import { VARIETY } from "../variety/active.ts";
 import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
 import { mapSources } from "../geo/language-areas.ts";
 import { conventionSources } from "../situations/conventions.ts";
+import { ladderSources } from "../lexicon/active.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
@@ -130,6 +132,8 @@ test("no source is defined but never cited", () => {
   // its data lives outside the dictionaries because a number is not
   // translatable. See `language-tech.ts`.
   for (const id of techSources()) used.add(id);
+  // The shared word list cites a source for every form (`lib/lexicon`).
+  for (const concept of LEXICON) for (const form of concept.forms) for (const e of form.evidence) used.add(e.source);
   // An essay vouches for itself the same way — see `lib/essays/types.ts`. A
   // source cited only by a piece of writing is being used, not orphaned.
   for (const essay of ESSAYS) for (const id of essay.sources) used.add(id);
@@ -150,6 +154,11 @@ test("no source is defined but never cited", () => {
   // A convention on a situation line is a claim about how people put things,
   // and names what it rests on (`lib/situations/conventions.ts`).
   for (const id of conventionSources()) used.add(id);
+  // A register ladder entry names the dictionary its form and register were read in.
+  for (const id of ladderSources()) used.add(id);
+  // A dialect area's facts name their source, and the word atlas names its own.
+  for (const list of Object.values(VARIETY.family?.facts ?? {})) for (const fact of list) used.add(fact.source);
+  if (VARIETY.family?.wordAtlas) used.add(VARIETY.family.wordAtlas.data.source);
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));
   assert.deepEqual(orphans, [], `defined but never cited: ${orphans.join(", ")}`);

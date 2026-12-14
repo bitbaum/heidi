@@ -25,7 +25,12 @@ test("build: the order is judged; case and the punctuation around a word are not
 
 test("verify: about half true, and every false meaning is another line of the same scene", () => {
   assert.ok(verifies.length >= 200);
-  const share = verifies.filter((v) => v.correct).length / verifies.length;
+  // Since 2026-12-14 a TRUE claim is only asked when it carries a near-miss
+  // line to correct against (`near`, the fix-it step); one without is built
+  // but never reaches a learner (`askedAlone`). The share that matters is
+  // over what can be asked: falses, and trues that carry `near`.
+  const askable = verifies.filter((v) => !v.correct || v.near);
+  const share = askable.filter((v) => v.correct).length / askable.length;
   assert.ok(share > 0.35 && share < 0.65, `share true ${share}`);
   for (const v of verifies) {
     if (v.correct) assert.equal(v.meaning, v.truth, v.id);

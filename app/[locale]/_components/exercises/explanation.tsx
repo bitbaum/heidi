@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { href } from "@/lib/i18n/routes";
+import { wordPath } from "@/lib/domain/practice/slug";
 import { fill } from "@/lib/i18n/fill";
 import { askHeidi } from "@/lib/browser/ask";
 import { DISPLAY } from "@/lib/variety/display";
@@ -14,6 +15,10 @@ import { useExerciseWords } from "./words";
 import { ForBridgeReaders, Meaning } from "../shared/meaning";
 import { useMeaning } from "../shared/use-meaning";
 import { shownText } from "@/lib/domain/meaning/meaning";
+import { useState } from "react";
+import { useAlwaysMeaning } from "../shared/dialect-first";
+import { useSaved } from "../vocabulary/use-saved";
+import { NotRight } from "../review/not-right";
 
 /**
  * What a learner sees after answering: why, where it lives, and what next.
@@ -60,7 +65,7 @@ export function Explanation({
   /** In a long review list: folded behind one control instead of expanded. */
   compact?: boolean;
 }) {
-  const { t, grammarT, situationsT, vocabularyT, learnT, locale } = useExerciseWords();
+  const { t, grammarT, situationsT, vocabularyT, learnT, notRightT, locale } = useExerciseWords();
   const e = explanationFor(item);
   const x = t.explain;
   const topic = e.topic ? grammarT.topics[e.topic as keyof typeof grammarT.topics] : undefined;
@@ -71,6 +76,13 @@ export function Explanation({
   // A lesson sentence quotes meanings inside itself («… means «{means}»»), so
   // those slots go through the same rule as every other meaning on the page.
   const { show } = useMeaning();
+  // Swiss German first: meanings of the word, its example and its other lines
+  // wait behind one tap unless the learner asked to always see them.
+  const { always, setAlways } = useAlwaysMeaning();
+  const [opened, setOpened] = useState(false);
+  // The button lives in the word part; with no word part there is nothing to tap, so nothing is hidden.
+  const meanings = always || opened || !e.word;
+  const saved = useSaved();
   const lessonSlots = e.lesson
     ? Object.fromEntries(
         Object.entries(e.lesson.slots).map(([slot, value]) => [
@@ -117,10 +129,13 @@ export function Explanation({
                   <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
                     {group.lines.map((line) => (
                       <li key={line.target} className="text-sm leading-snug">
-                        <span lang={DISPLAY.tag} className="text-dialect">«{line.target}»</span>{" "}
-                        <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
-                          — <Meaning text={line.bridge} optional />
-                        </span>
+                        <span lang={DISPLAY.tag} className="text-dialect">«{line.target}»</span>
+                        {meanings && (
+                          <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                            {" — "}
+                            <Meaning text={line.bridge} optional />
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -165,13 +180,15 @@ export function Explanation({
               {e.word.article ? `${e.word.article} ` : ""}
               {e.word.target}
             </span>
-            <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
-              {" — "}
-              <Meaning text={e.word.bridge} />
-            </span>
+            {meanings && (
+              <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                {" — "}
+                <Meaning text={e.word.bridge} />
+              </span>
+            )}
           </p>
           {/* A false friend of Standard German: only for a reader with German on the screen. */}
-          {e.word.mistakenFor && (
+          {meanings && e.word.mistakenFor && (
             <ForBridgeReaders>
               <p lang={DISPLAY.bridgeTag} className="mt-1 text-sm text-fg-muted">
                 {fill(vocabularyT.mistakenForLabel, { assumed: e.word.mistakenFor })}
@@ -188,9 +205,11 @@ export function Explanation({
           {e.word.example && (
             <p className="mt-1 text-sm leading-relaxed">
               <span lang={DISPLAY.tag} className="text-dialect">«{e.word.example.target}»</span>{" "}
-              <span lang={DISPLAY.bridgeTag} className="text-fg-muted">
-                <Meaning text={e.word.example.bridge} optional />
-              </span>
+              {meanings && (
+                <span lang={DISPLAY.bridgeTag} className="text-fg-muted">
+                  <Meaning text={e.word.example.bridge} optional />
+                </span>
+              )}
             </p>
           )}
           {e.saidIn.length > 0 && (
@@ -206,7 +225,40 @@ export function Explanation({
               ))}
             </p>
           )}
+          {/* The meaning on request, and the choice to always have it. */}
+          {!always && !opened && (
+            <button type="button" onClick={() => setOpened(true)} className="mt-2 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised" data-show-meaning>
+              {x.showMeaning}
+            </button>
+          )}
+          {meanings && (
+            <label className="mt-2 flex min-h-11 items-center gap-2 text-sm text-fg-secondary">
+              <input type="checkbox" checked={always} onChange={(event) => setAlways(event.target.checked)} className="h-5 w-5" />
+              {x.alwaysMeaning}
+            </label>
+          )}
+          {/* Anybody may say Heidi has this word wrong (`content_reviews`). */}
+          <NotRight target={{ kind: "word", key: e.word.target }} t={notRightT} whyHref={`${href(locale, "dialect")}/how-we-know`} />
           <Links>
+            {/* Keep it for later review (`lib/domain/saved`), with its example as context. */}
+            {saved.ready && (
+              <button
+                type="button"
+                aria-pressed={saved.isSaved(e.word.target)}
+                onClick={() =>
+                  saved.isSaved(e.word!.target)
+                    ? saved.forget(e.word!.target)
+                    : saved.save({ target: e.word!.target, bridge: e.word!.bridge, ...(e.word!.example ? { context: e.word!.example.target } : {}) })
+                }
+                className={LINK}
+                data-save-word
+              >
+                {saved.isSaved(e.word.target) ? `✓ ${x.savedWord}` : x.saveWord}
+              </button>
+            )}
+            {/* Somewhere to go deeper: the word's own page (all its forms, every
+                line it is said in, and where it is attested). */}
+            <Link href={`${href(locale, "vocabulary")}/${wordPath(e.word.target)}`} prefetch={false} className={LINK}>{x.wordPage}</Link>
             <SessionLink locale={locale} scope={{ kind: "group", id: e.word.group }} className={LINK}>{x.practiseWord}</SessionLink>
           </Links>
         </Part>

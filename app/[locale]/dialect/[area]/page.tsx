@@ -15,6 +15,7 @@ import { Shell } from "../../_components/shell/page-shell";
 import { SourceList } from "../../_components/shared/source-list";
 import { AreaHeader } from "../../_components/dialect/area-header";
 import { AreaCompared } from "../../_components/dialect/area-compared";
+import { AreaGrid } from "../../_components/dialect/area-grid";
 import { AreaAround } from "../../_components/dialect/area-around";
 import { CELLS, PROFILE_SOURCES } from "@/lib/dialects/register";
 import { isCompared } from "@/lib/dialects/compare";
@@ -43,14 +44,18 @@ export async function generateMetadata({
   return pageMetadata(raw, `dialect/${area.id}`, {
     // The endonym is the page's subject and is not translated, so it leads.
     title: `${area.endonym} — ${dict.dialect.title}`,
-    description: `${area.endonym}: ${area.cantons.join(", ")}`,
+    description: `${area.endonym}: ${area.country ? area.town : area.cantons.join(", ")}`,
   });
 }
 
 /**
  * One dialect area.
  *
- * STILL NO PER-AREA PROSE, and the reason has not changed: eleven areas of
+ * PER-AREA PROSE, NARROWLY (2026-12-14). «Good to know» carries a few short
+ * facts per area, each checked against the source it names and written by
+ * hand (`AreaFact`); the reasoning below still holds for everything else.
+ *
+ * NO OTHER PER-AREA PROSE, and the reason has not changed: eleven areas of
  * translated description would be seventy-seven blocks nobody on this project
  * can check, and a machine-translated claim about where a form is spoken is
  * how a reference page ends up confidently wrong in six languages at once.
@@ -140,11 +145,11 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
       <AreaHeader
         locale={locale}
         back={{ href: href(locale, "dialect"), label: t.backToAll }}
-        kicker={T.map.kindDialect}
+        kicker={area.country ? T.map.kindDialectOther : T.map.kindDialect}
         title={area.endonym}
         titleLang={DISPLAY.tag}
         lead={compared ? T.areas[area.id as keyof typeof T.areas].where : undefined}
-        facts={[`${t.cantons}: ${area.cantons.join(" · ")} · ${area.town}`]}
+        facts={[area.country ? `${t.country}: ${dict.plans.billing.li} · ${area.town}` : `${t.cantons}: ${area.cantons.join(" · ")} · ${area.town}`]}
         selected={onMap}
         map={T.map}
       >
@@ -152,6 +157,8 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
           <p className="mb-0 inline-block rounded-control bg-action px-3 py-1 text-sm font-medium text-on-action">{t.taught}</p>
         )}
       </AreaHeader>
+
+      <AreaGrid area={area.id} locale={locale} t={t.grid} />
 
       {compared && <AreaCompared id={area.id} name={area.endonym} locale={locale} T={T} />}
 

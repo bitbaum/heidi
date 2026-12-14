@@ -287,7 +287,9 @@ describe("difficulty: the learner's own lever", () => {
   });
 
   test("an easy question answered right is not brought back for review; one that was missed is", () => {
-    const easy = PACK_ITEMS.filter((item) => item.source.level === 1).slice(0, 2) as [PracticeItem, PracticeItem];
+    // Two different words: two reviews of one word wait for different sittings (`planSession`).
+    const first = PACK_ITEMS.find((item) => item.source.level === 1)!;
+    const easy = [first, PACK_ITEMS.find((item) => item.source.level === 1 && subjectOf(item) !== subjectOf(first))!] as [PracticeItem, PracticeItem];
     assert.equal(fadedOut(easy[0], { lapses: 0 }, 2), true);
     assert.equal(fadedOut(easy[0], { lapses: 1 }, 2), false);
     assert.equal(fadedOut(easy[0], { lapses: 0 }, 1), false, "on its own level it is reviewed like anything else");

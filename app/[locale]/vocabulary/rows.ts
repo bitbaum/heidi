@@ -49,6 +49,7 @@ export function vocabRows(locale: Locale, dict: Dictionary): VocabRow[] {
       ...(word.article ? { article: word.article } : {}),
       ...(word.mistakenFor ? { mistakenFor: word.mistakenFor } : {}),
       ...(word.register ? { register: word.register } : {}),
+      ...(word.wordClass ? { wordClass: word.wordClass } : {}),
       ...(word.forms ? { forms: word.forms } : {}),
       ...(example ? { example } : {}),
       heard,

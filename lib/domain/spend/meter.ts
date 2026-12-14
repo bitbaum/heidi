@@ -31,21 +31,24 @@ export type Reservation =
 
 export type SpendState = { spent: number; resetsAt: Date | null };
 
+/** Who pays for the rows: Heidi (francs) or the reader's own key (dollars). A window counts one payer only. */
+export type Payer = "heidi" | "own-key";
+
 export function spendMeterOn(database: typeof db) {
   type Tx = Parameters<Parameters<typeof database.transaction>[0]>[0];
 
-  async function windowOf(reader: Tx | typeof database, actorId: string, now: Date): Promise<SpendState> {
+  async function windowOf(reader: Tx | typeof database, actorId: string, now: Date, payer: Payer = "heidi"): Promise<SpendState> {
     const since = new Date(now.getTime() - SPEND_WINDOW_MS);
     const [row] = await reader
       .select({ spent: sql<string | number>`coalesce(sum(${spendLedger.micro}), 0)`, oldest: sql<Date | string | null>`min(${spendLedger.createdAt})` })
       .from(spendLedger)
-      .where(and(eq(spendLedger.actorId, actorId), gt(spendLedger.createdAt, since), ne(spendLedger.state, "released")));
+      .where(and(eq(spendLedger.actorId, actorId), eq(spendLedger.payer, payer), gt(spendLedger.createdAt, since), ne(spendLedger.state, "released")));
     return { spent: Number(row?.spent ?? 0), resetsAt: row?.oldest ? new Date(new Date(row.oldest).getTime() + SPEND_WINDOW_MS) : null };
   }
 
   return {
     /** What this person's last thirty days come to, holds included. */
-    state: (actorId: string, now: Date = new Date()) => windowOf(database, actorId, now),
+    state: (actorId: string, now: Date = new Date(), payer: Payer = "heidi") => windowOf(database, actorId, now, payer),
 
     /**
      * Hold `micro` for this person if the window still has room for it under
@@ -53,13 +56,21 @@ export function spendMeterOn(database: typeof db) {
      * after the lock, so of two requests the second one sees the first one's
      * hold.
      */
-    async reserve(actorId: string, kind: SpendKind, micro: number, cap: number, now: Date = new Date()): Promise<Reservation> {
+    async reserve(
+      actorId: string,
+      kind: SpendKind,
+      micro: number,
+      cap: number,
+      now: Date = new Date(),
+      opts: { payer?: Payer; tier?: string } = {},
+    ): Promise<Reservation> {
       const amount = Math.max(0, Math.ceil(micro));
+      const payer = opts.payer ?? "heidi";
       return database.transaction(async (tx) => {
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`spend:${actorId}`}, 0))`);
-        const window = await windowOf(tx, actorId, now);
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`spend:${payer}:${actorId}`}, 0))`);
+        const window = await windowOf(tx, actorId, now, payer);
         if (window.spent + amount > cap) return { ok: false, spent: window.spent, resetsAt: window.resetsAt ?? new Date(now.getTime() + SPEND_WINDOW_MS) } as const;
-        const [row] = await tx.insert(spendLedger).values({ actorId, kind, micro: amount, state: "held", createdAt: now }).returning({ id: spendLedger.id });
+        const [row] = await tx.insert(spendLedger).values({ actorId, kind, micro: amount, state: "held", payer, tier: opts.tier ?? null, createdAt: now }).returning({ id: spendLedger.id });
         return { ok: true, id: row!.id, spent: window.spent + amount } as const;
       });
     },
@@ -71,11 +82,11 @@ export function spendMeterOn(database: typeof db) {
      * sized so that it is not, `price.ts` `holdMicro`): a ledger that hid an
      * overrun would let the next request through on a wrong total.
      */
-    async settle(id: string, actualMicro: number, now: Date = new Date()): Promise<void> {
+    async settle(id: string, actualMicro: number, now: Date = new Date(), models: readonly string[] = []): Promise<void> {
       const actual = Math.max(0, Math.ceil(actualMicro));
       await database
         .update(spendLedger)
-        .set({ micro: actual, state: actual > 0 ? "committed" : "released", settledAt: now })
+        .set({ micro: actual, state: actual > 0 ? "committed" : "released", settledAt: now, models: models.length ? [...new Set(models)].join(",").slice(0, 500) : null })
         .where(and(eq(spendLedger.id, id), eq(spendLedger.state, "held")));
     },
   };

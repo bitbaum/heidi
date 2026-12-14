@@ -30,7 +30,7 @@ export function TaskPanel({ t, plan, disabled, variety }: { t: T; plan: Plan; di
           the carrots?» was taken for Standard German (QA, 2026-12-02). */}
       {task.kind === "say" && variety && (
         <p data-task-in className="-mt-1 mb-3 max-w-measure text-sm text-fg-muted">
-          {fill(t.taskIn, { variety })}
+          {fill(t.taskIn, { chosen: variety })}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

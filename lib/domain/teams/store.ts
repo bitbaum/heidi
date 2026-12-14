@@ -1,6 +1,6 @@
-import { and, count, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../../db/index.ts";
-import { certificates, groupMembers, progressDevices, studyGroups } from "../../db/schema.ts";
+import { certificates, checks, groupMembers, progressDevices, studyGroups } from "../../db/schema.ts";
 import { decodeModel, type LearnerModel } from "../practice/model.ts";
 import type { MemberInput } from "./overview.ts";
 import { ACTIVE_COURSE } from "../../course/registry.ts";
@@ -30,6 +30,7 @@ export async function teamInputs(groupId: string, organiser: string): Promise<Me
 
   const models = new Map<string, LearnerModel[]>();
   const certs = new Map<string, number>();
+  const scores = new Map<string, NonNullable<MemberInput["checks"]>[number][]>();
   if (sharing.length > 0) {
     const rows = await db
       .select({ actorId: progressDevices.actorId, value: progressDevices.value })
@@ -48,6 +49,17 @@ export async function teamInputs(groupId: string, organiser: string): Promise<Me
       .where(inArray(certificates.actorId, sharing))
       .groupBy(certificates.actorId);
     for (const c of counts) certs.set(c.actorId, c.n);
+    // The check's scores, the FIRST sitting of each form (`check/store.ts`): never the answers.
+    const sat = await db
+      .select({ actorId: checks.actorId, domain: checks.domain, form: checks.form, score: checks.score, total: checks.total })
+      .from(checks)
+      .where(and(inArray(checks.actorId, sharing), eq(checks.course, ACTIVE_COURSE.id)))
+      .orderBy(asc(checks.takenAt));
+    for (const c of sat) {
+      const mine = scores.get(c.actorId) ?? [];
+      if (!mine.some((m) => m.domain === c.domain && m.form === c.form)) mine.push({ domain: c.domain, form: c.form === "after" ? "after" : "before", score: c.score, total: c.total });
+      scores.set(c.actorId, mine);
+    }
   }
 
   return members
@@ -58,6 +70,7 @@ export async function teamInputs(groupId: string, organiser: string): Promise<Me
       shares: m.sharesProgress,
       models: m.sharesProgress ? (models.get(m.actorId) ?? []) : [],
       certificates: m.sharesProgress ? (certs.get(m.actorId) ?? 0) : 0,
+      checks: m.sharesProgress ? (scores.get(m.actorId) ?? []) : [],
     }));
 }
 

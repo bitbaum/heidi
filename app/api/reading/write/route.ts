@@ -53,8 +53,8 @@ const realDeps: Deps = {
     // written on the free route.
     return async (messages) =>
       (
-        await metered({ actorId: callers.get(request), tier, ownKey: readByok(byok).ok }, "reading", (served) => {
-          const { chain, env } = modelChain(byok, process.env, served);
+        await metered({ actorId: callers.get(request), tier, ownKey: readByok(byok).ok, byok }, "reading", (served, own) => {
+          const { chain, env } = modelChain(own, process.env, served);
           return complete({ chain, env, health: llmHealth, temperature: 0.6, maxTokens: 1200, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
         })
       ).result.text;

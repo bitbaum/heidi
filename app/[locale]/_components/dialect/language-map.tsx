@@ -3,7 +3,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { LANGUAGE_MAP, type MapShapeId } from "@/lib/geo/language-map";
-import { MAP_AREAS, SILENT_SHAPES, labelFits, type MapArea } from "@/lib/geo/language-areas";
+import { MAP_AREAS, OTHER_COUNTRIES, SILENT_SHAPES, labelFits, type MapArea } from "@/lib/geo/language-areas";
 import { SWISS_LANGUAGES } from "@/lib/config/languages";
 import { DISPLAY } from "@/lib/variety/display";
 import { MapCaption } from "./map-caption";
@@ -127,6 +127,12 @@ export function LanguageMap({
                 </Link>
               );
             })}
+            {/* Another country: Liechtenstein is drawn with its own national
+                border, dashed and heavier than any Swiss line, so nobody reads
+                it as a canton (`OTHER_COUNTRIES`). */}
+            {OTHER_COUNTRIES.map((id) => (
+              <path key={`border-${id}`} d={LANGUAGE_MAP.shapes[id].d} fillRule="evenodd" className="fill-none stroke-fg-primary" strokeWidth={2.5} strokeDasharray="6 4" pointerEvents="none" />
+            ))}
             {/* The variety taught here: one red dot, above every shape so no
                 hover can cover it, and deaf to the pointer so the link under
                 it still takes the tap. */}

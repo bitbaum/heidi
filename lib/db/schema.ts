@@ -54,6 +54,8 @@ export const studyGroups = pgTable("study_groups", {
    * `lib/domain/teams/overview.ts`.
    */
   focus: text("focus"),
+  /** The organisation a team belongs to (`organisations`), when an organisation's admin made it. */
+  orgId: uuid("org_id"),
 });
 
 export const groupMembers = pgTable(
@@ -414,6 +416,31 @@ export const certificates = pgTable(
     issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("certificates_actor_scene_idx").on(t.actorId, t.sceneId)],
+);
+
+/**
+ * The before-and-after check of a sector (`lib/domain/check/forms.ts`): one
+ * row per form sat. Only the score is kept, not which answer was tapped: the
+ * number is what a pilot's end report needs, and a learner's wrong answers
+ * are nobody else's business. A team lead sees a member's scores only while
+ * that member shares progress with the team (`group_members.shares_progress`).
+ */
+export const checks = pgTable(
+  "checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: text("actor_id").notNull(),
+    course: course(),
+    /** The situation domain (a sector): `care`. */
+    domain: text("domain").notNull(),
+    /** `before` or `after`. */
+    form: text("form").notNull(),
+    /** Questions answered right, of `total`. */
+    score: integer("score").notNull(),
+    total: integer("total").notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("checks_actor_idx").on(t.actorId, t.domain, t.takenAt)],
 );
 
 /**
@@ -971,6 +998,66 @@ export const lineReviews = pgTable(
   (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
 );
 
+/**
+ * What a speaker of an interface language says about one of Heidi's own
+ * sentences in it: the buttons, the help, the explanations
+ * (`lib/domain/review/interface.ts`). Same shape and the same reasons as
+ * `line_reviews`: no account, a random id from the reader's browser, one row
+ * per reader and sentence, and the sentence as shown, so a verdict on wording
+ * that has since changed is not read as a verdict on the new wording.
+ */
+export const uiReviews = pgTable(
+  "ui_reviews",
+  {
+    reader: text("reader").notNull(),
+    /** Interface language: `rm`, `fr`, `it` … */
+    locale: text("locale").notNull(),
+    /** Where the sentence lives in the dictionary: `nativeReview.title`, `home.lead[2]`. */
+    key: text("key").notNull(),
+    /** `ok` | `other` (fine, but I would say it differently) | `wrong` | `unsure`. */
+    verdict: text("verdict").notNull(),
+    /** How the reader would say it; only when not `ok`. */
+    suggestion: text("suggestion"),
+    /** Which invitation brought them (`?via=`): a code the owner chose, never a name. */
+    via: text("via"),
+    shown: text("shown").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.reader, t.locale, t.key] }), index("ui_reviews_locale_idx").on(t.locale, t.key)],
+);
+
+/**
+ * What anybody who uses Heidi says about a word or a dialect form
+ * (`lib/domain/review/content.ts`): «that is not how we say it», with how
+ * they would say it and where their dialect is from, if they like. The same
+ * shape as `line_reviews` (no account, a random id from the browser), for
+ * the content that is not a scene line: a course word, an atlas form.
+ *
+ * `via` is set when the reader came through an invitation; a learner who
+ * taps «not right?» while learning has none. Both count; the owner sees
+ * which is which.
+ */
+export const contentReviews = pgTable(
+  "content_reviews",
+  {
+    reader: text("reader").notNull(),
+    /** The course the word or form was shown in. */
+    course: course(),
+    /** `word` (a course word, key = its headword), `atlas` (key = `<map>:<area>`) or `lexicon` (key = a concept id of `lib/lexicon`). */
+    kind: text("kind").notNull(),
+    key: text("key").notNull(),
+    /** `other` (fine, but we say it differently) | `wrong` | `unsure` | `ok`. */
+    verdict: text("verdict").notNull(),
+    suggestion: text("suggestion"),
+    origin: text("origin"),
+    via: text("via"),
+    /** The word or form as the reader saw it. */
+    shown: text("shown").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.reader, t.course, t.kind, t.key] }), index("content_reviews_key_idx").on(t.course, t.kind, t.key)],
+);
+
 /** Raw bytes. Drizzle has no built-in column for them. */
 const bytea = customType<{ data: Uint8Array }>({ dataType: () => "bytea" });
 
@@ -1069,7 +1156,28 @@ export const orgRequests = pgTable("org_requests", {
   /** What was answered from the back office, and when; the mail itself went to `email`. */
   replyText: text("reply_text"),
   repliedAt: timestamp("replied_at", { withTimezone: true }),
+  /** The campaign the page was reached with (`lib/domain/growth/links.ts` `campaignOf`), when it had one. */
+  campaign: text("campaign"),
 });
+
+/**
+ * The growth log (`lib/domain/growth/`): one row per thing the back office
+ * did or learned while finding customers (a mail sent, a reply, a meeting,
+ * an address, a post posted). Never updated; where a prospect stands is
+ * computed from its rows. `subject` is `prospect:<id>` or `post:<id>`.
+ */
+export const growthEvents = pgTable(
+  "growth_events",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    subject: text("subject").notNull(),
+    kind: text("kind").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+    actorId: text("actor_id"),
+    data: jsonb("data").notNull().default({}),
+  },
+  (t) => [index("growth_events_subject").on(t.subject, t.at)],
+);
 
 /**
  * The back office's own two tables, defined by the package that owns the
@@ -1107,6 +1215,27 @@ export const playChallenges = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("play_challenges_created_idx").on(t.createdAt)],
+);
+
+/**
+ * A challenge made from a group's page and posted in its chat
+ * (`lib/domain/groups/play.ts`): so the group sees its own week of play,
+ * and the board of its latest challenge. Goes when the group or the
+ * challenge goes (a challenge lasts `CHALLENGE_DAYS`).
+ */
+export const groupChallenges = pgTable(
+  "group_challenges",
+  {
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => studyGroups.id, { onDelete: "cascade" }),
+    challengeId: text("challenge_id")
+      .notNull()
+      .references(() => playChallenges.id, { onDelete: "cascade" }),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.groupId, t.challengeId] }), index("group_challenges_group_idx").on(t.groupId, t.createdAt)],
 );
 
 export const playChallengePlayers = pgTable(
@@ -1678,13 +1807,111 @@ export const spendLedger = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     actorId: text("actor_id").notNull(),
     kind: text("kind").notNull(),
-    /** Millionths of a franc: the hold while `held`, the cost once `committed`, 0 once `released`. */
+    /**
+     * Millionths of the payer's currency: the hold while `held`, the cost once
+     * `committed`, 0 once `released`. `heidi` rows are francs Heidi pays; an
+     * `own-key` row is dollars on a reader's own vendor key (`own-key.ts`).
+     */
     micro: bigint("micro", { mode: "number" }).notNull(),
     state: text("state").notNull().default("held"),
+    /** Who pays: `heidi` (francs, the subscriber's cap) or `own-key` (dollars, the reader's own cap; `actor_id` is then `key:<hash>`). */
+    payer: text("payer").notNull().default("heidi"),
+    /** The tier the work was served as, for the owner's money view. */
+    tier: text("tier"),
+    /** The models that answered, comma-separated, written at settle. */
+    models: text("models"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),
   },
   (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt)],
+);
+
+/**
+ * WHAT PEOPLE PAID, one row per payment (`lib/pay/revenue.ts`): a subscription
+ * invoice, a one-time pass, a gift. The franc cap of a paying person is a
+ * share of what they actually paid (`lib/config/spend.ts`), and the owner's
+ * money view sets this against `spend_ledger`. Keyed by the provider's own id,
+ * so a webhook delivered twice writes once. `actor_id` may be unknown when an
+ * invoice arrives before its checkout; it is then read through
+ * `subscription_id` (`pay_subscriptions`).
+ */
+export const revenueLedger = pgTable(
+  "revenue_ledger",
+  {
+    id: text("id").primaryKey(),
+    actorId: text("actor_id"),
+    subscriptionId: text("subscription_id"),
+    /** `stripe-invoice`, `pass`, `gift`. */
+    source: text("source").notNull(),
+    planId: text("plan_id"),
+    /** In the currency's smallest unit (rappen), as the provider reported it. */
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    currency: text("currency").notNull(),
+    /** The time this payment pays for: the cap spreads it over these days. */
+    coversFrom: timestamp("covers_from", { withTimezone: true }).notNull(),
+    coversUntil: timestamp("covers_until", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("revenue_ledger_actor_idx").on(t.actorId, t.coversUntil), index("revenue_ledger_sub_idx").on(t.subscriptionId)],
+);
+
+/**
+ * WHAT THE COMPANY SPENDS AND HOLDS, AS THE OWNER ENTERED IT
+ * (`/manage/money/costs`, `domain/owner/costs.ts`): costs no table records by
+ * itself (hosting, tools, marketing, salaries) and the cash in the bank. The
+ * metrics board reads them (`domain/owner/metrics-source.ts`). Model calls are
+ * not entered here: the meter records them (`spend_ledger`).
+ *
+ * `kind`: `recurring` (an amount every `every_months` months from `starts_at`
+ * until `ends_at`, or still running), `once` (an amount on `starts_at`) or
+ * `cash` (the bank balance on `starts_at`; the latest counts).
+ */
+export const costEntries = pgTable(
+  "cost_entries",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").notNull(),
+    /** The metrics kit's category (`cogs.hosting`, `opex.marketing`, …); null for cash. */
+    category: text("category"),
+    /** What it is, in the owner's words ("Server", "Newsletter ad"). */
+    note: text("note").notNull().default(""),
+    /** In rappen. */
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    currency: text("currency").notNull().default("CHF"),
+    everyMonths: integer("every_months"),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** For a loan: lender, monthly payment, rate, maturity and covenants (`lib/domain/owner/costs.ts`). */
+    detail: jsonb("detail"),
+  },
+  (t) => [index("cost_entries_kind_idx").on(t.kind, t.startsAt)],
+);
+
+/**
+ * READ-ONLY KEYS TO THE METRICS FEED (`/api/metrics/v1`), one per outside
+ * reader: an investor, a lender, a funder. The owner makes and revokes them
+ * on `/manage/money/sharing`. Only the key's SHA-256 is stored: the key is
+ * shown once, when it is made. `lens` is what the reader sees
+ * (`lib/kits/metrics/lenses.ts`); `uses` and `last_used_at` say whether and
+ * when they read it.
+ */
+export const metricShares = pgTable(
+  "metric_shares",
+  {
+    id: text("id").primaryKey(),
+    label: text("label").notNull(),
+    lens: text("lens").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    uses: integer("uses").notNull().default(0),
+  },
+  (t) => [uniqueIndex("metric_shares_token_idx").on(t.tokenHash)],
 );
 
 /**
@@ -1738,4 +1965,53 @@ export const inviteAttributions = pgTable(
     qualifiedAt: timestamp("qualified_at", { withTimezone: true }),
   },
   (t) => [index("invite_attributions_inviter_idx").on(t.inviterId, t.qualifiedAt)],
+);
+
+/**
+ * AN ORGANISATION AS A CUSTOMER (`lib/domain/orgs/store.ts`): a care home, a
+ * hospital's training centre, a language school. It has seats, an admin (the
+ * person who runs the pilot on their side) and teams.
+ *
+ * Two links, both secrets of which only the SHA-256 is stored:
+ *   - `admin_token`: given by the owner to the organisation's contact; the
+ *     first signed-in person to open it becomes the admin, and it is spent;
+ *   - `join_token`: the admin hands it to staff; joining takes a seat and
+ *     grants `pass_days` of the pass, once per person and organisation
+ *     (`entitlement_grants`, source `org`). Rotatable by the admin.
+ *
+ * `sector` is the situation domain the organisation works in (`care`, …): its
+ * teams' focus and its check.
+ */
+export const organisations = pgTable("organisations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  sector: text("sector").notNull(),
+  seats: integer("seats").notNull(),
+  passDays: integer("pass_days").notNull(),
+  course: course(),
+  adminToken: text("admin_token").unique(),
+  joinToken: text("join_token").notNull().unique(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Who is in an organisation. `role` is `admin` or `member`. A person who
+ * leaves keeps the row with `left_at`, and their seat is free again.
+ * `display_name` is what the admin sees, from the person's profile when they
+ * joined.
+ */
+export const orgMembers = pgTable(
+  "org_members",
+  {
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organisations.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").notNull(),
+    role: text("role").notNull().default("member"),
+    displayName: text("display_name").notNull(),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    leftAt: timestamp("left_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("org_members_once_idx").on(t.orgId, t.actorId), index("org_members_actor_idx").on(t.actorId)],
 );

@@ -1,5 +1,5 @@
 import { ACTIVE_COURSE } from "@/lib/course/registry";
-import { GUIDED_CHECKPOINTS, GUIDED_LESSONS, GUIDED_PATHS, ROLE_PLAYS } from "@/lib/variety/guided";
+import { activeGuided, type Guided } from "@/lib/variety/guided";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
 import { testable } from "@/lib/domain/practice/mode";
@@ -14,19 +14,20 @@ export function GuidedPathSection({ locale, titles, compact }: {
   titles: Readonly<Record<string, { title: string }>>;
   compact?: boolean;
 }) {
-  const paths = GUIDED_PATHS.filter((path) => path.course === ACTIVE_COURSE.id);
+  const guided = activeGuided();
+  const paths = guided.paths.filter((path) => path.course === ACTIVE_COURSE.id);
   if (paths.length === 0) return null;
-  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(titles)} checkpoints={GUIDED_CHECKPOINTS} compact={compact} />;
+  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} compact={compact} />;
 }
 
-function pathScenes(titles: Readonly<Record<string, { title: string }>>) {
+function pathScenes(guided: Guided, titles: Readonly<Record<string, { title: string }>>) {
   const lines = askableLines(ASKED_ITEMS);
-  return Object.fromEntries(GUIDED_PATHS.flatMap((path) => path.lessons).map((id) => [
+  return Object.fromEntries(guided.paths.flatMap((path) => path.lessons).map((id) => [
     id,
     {
       title: titles[id]?.title ?? id,
-      rolePlay: ROLE_PLAYS[id],
-      lesson: GUIDED_LESSONS[id],
+      rolePlay: guided.rolePlays[id],
+      lesson: guided.lessons[id],
       lines: [...(lines.get(id) ?? [])],
       playable: playablePool({ kind: "scene", id }).length >= CHALLENGE_SIZE,
       canTest: testable(sittingPool({ kind: "scene", id })),

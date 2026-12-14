@@ -6,11 +6,14 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { pageMetadata } from "@/lib/config/seo";
+import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { DISPLAY } from "@/lib/variety/display";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { wordByPath, wordPath } from "@/lib/domain/practice/slug";
+import { WordDialects } from "../../_components/dialect/word-dialects";
+import { NotRight } from "../../_components/review/not-right";
 import { Shell } from "../../_components/shell/page-shell";
 import { WordDetail } from "../../_components/vocabulary/word-list";
 import { WordRecord } from "../../_components/vocabulary/word-record";
@@ -67,6 +70,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
   const row = wordByPath(vocabRows(locale, dict), path);
   if (!row) notFound();
   const gloss = await glossIn(locale, row.bridge);
+  const source = sourceOf(DISPLAY.vocabulary.find((w) => w.target === row.target)?.source);
 
   return (
     <Shell>
@@ -102,7 +106,25 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
           </ForBridgeReaders>
         )}
         <WordRecord target={row.target} t={t.history} locale={locale} />
+        {source && (
+          <p className="mt-4 text-sm text-fg-muted" data-word-source>
+            {t.sourceLabel}:{" "}
+            <a href={SOURCES[source.id].url} rel="noreferrer" className="text-link underline underline-offset-4 hover:text-accent">
+              {SOURCES[source.id].title.split(":")[0]}
+            </a>
+            {source.entry && (
+              <>
+                {" · "}
+                <a href={source.entry} rel="noreferrer" className="text-link underline underline-offset-4 hover:text-accent">
+                  {t.sourceEntry}
+                </a>
+              </>
+            )}
+          </p>
+        )}
         <WordDetail row={row} t={t} persons={dict.practice.persons} locale={locale} className="mt-6 border-t border-border-subtle pt-6" />
+        <WordDialects target={row.target} t={dict.dialect.grid} />
+        <NotRight target={{ kind: "word", key: row.target }} t={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />
         <p className="mt-10 text-sm">
           <Link href={href(locale, "vocabulary")} className="text-link underline underline-offset-4 hover:text-accent">
             {fill(t.allWords, { count: String(DISPLAY.vocabulary.length) })}
@@ -111,4 +133,17 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
       </div>
     </Shell>
   );
+}
+
+/**
+ * Where a word is attested, for a reader who wants to go further: the source
+ * the entry names first (`idiotikon`, `sds-atlas`, …; a bare entry inherits
+ * the pack's `vocabularySources`, which is the Idiotikon), and the Idiotikon
+ * article itself where the entry quotes its address.
+ */
+function sourceOf(raw: string | undefined): { id: SourceId; entry?: string } | null {
+  const id = (raw ?? "idiotikon").split(/[;:\s]/)[0]!.trim();
+  if (!(id in SOURCES)) return null;
+  const article = raw?.match(/digital\.idiotikon\.ch\/p\/lem\/\d+/)?.[0];
+  return { id: id as SourceId, ...(article ? { entry: `https://${article}` } : {}) };
 }

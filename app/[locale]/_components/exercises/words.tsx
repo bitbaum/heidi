@@ -27,14 +27,16 @@ export type ExerciseWords = {
   vocabularyT: Dictionary["vocabulary"];
   /** The "ask Heidi" sentences: the chat's own, so a tap here and a tap there send the same words. */
   learnT: Dictionary["chat"]["learn"];
+  /** «Not right?» under a word: anybody can say Heidi has it wrong (`review/not-right.tsx`). */
+  notRightT: Dictionary["notRight"];
   locale: Locale;
 };
 
 const Words = createContext<ExerciseWords | null>(null);
 
-export function ExerciseWordsProvider({ t, grammarT, situationsT, vocabularyT, learnT, locale, children }: ExerciseWords & { children: React.ReactNode }) {
+export function ExerciseWordsProvider({ t, grammarT, situationsT, vocabularyT, learnT, notRightT, locale, children }: ExerciseWords & { children: React.ReactNode }) {
   // One object per change of any slice: a fresh one each render would re-render every view under it.
-  const value = useMemo(() => ({ t, grammarT, situationsT, vocabularyT, learnT, locale }), [t, grammarT, situationsT, vocabularyT, learnT, locale]);
+  const value = useMemo(() => ({ t, grammarT, situationsT, vocabularyT, learnT, notRightT, locale }), [t, grammarT, situationsT, vocabularyT, learnT, notRightT, locale]);
   return <Words.Provider value={value}>{children}</Words.Provider>;
 }
 

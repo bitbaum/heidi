@@ -149,11 +149,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   let untranslated = false;
   try {
     // The plan's franc meter, as in `/api/chat`: held first, and on the free route with a note when there is no room.
-    const { result: turn, meter } = await metered({ actorId: who.actorId, tier, ownKey: readByok(byok).ok }, "chat", (served) => respondInThread({
+    const { result: turn, meter } = await metered({ actorId: who.actorId, tier, ownKey: readByok(byok).ok, byok }, "chat", (served, own) => respondInThread({
       thread: soloThread(new Date(conversation.createdAt)),
       messages: asSoloMessages(stored, who.actorId),
       locale,
-      byok,
+      // The key only while it is inside the reader's own limit (`spend/own-key.ts`).
+      byok: own,
       // A pass holder's turn tries the pass model first; see `/api/chat`.
       pass: served,
       pictures,

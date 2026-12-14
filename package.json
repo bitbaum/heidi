@@ -20,7 +20,10 @@
     "audit:recording": "node scripts/audit/recording.mjs",
     "audit:language": "node scripts/audit/language.mjs",
     "inventory": "node --no-warnings --experimental-strip-types scripts/inventory.ts",
-    "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts"
+    "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts",
+    "atlas:grid": "node --no-warnings --experimental-strip-types scripts/atlas-grid.ts",
+    "model:eval": "node --no-warnings --experimental-strip-types scripts/model-eval.ts",
+    "course:scorecard": "node --no-warnings --experimental-strip-types scripts/course-scorecard.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.18",

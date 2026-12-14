@@ -161,7 +161,7 @@ export async function POST(request: Request) {
    * is room again, and the two ways on (Max, a key of one's own). A turn that
    * bills nothing (free, a brought key, no billed link) is not counted.
    */
-  const who: Who = { actorId: holder?.actorId, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey };
+  const who: Who = { actorId: holder?.actorId, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey, byok };
 
   /**
    * The same turn, reported as it happens.
@@ -179,10 +179,12 @@ export async function POST(request: Request) {
   if (stream === true) {
     return sseResponse<StreamEvent>(
       async (emit) => {
-        const { result, meter } = await metered(who, "chat", (served) =>
+        const { result, meter } = await metered(who, "chat", (served, own) =>
           respondInThread({
             ...turn,
             pass: served,
+            // The key only while it is inside the reader's own limit (`spend/own-key.ts`).
+            byok: own,
             // Deltas are dropped once empty: the model writes `mode` before
             // `text`, so the first few events would otherwise be "" and the
             // reader would see the thinking dots replaced by nothing.
@@ -215,7 +217,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { result, meter } = await metered(who, "chat", (served) => respondInThread({ ...turn, pass: served }));
+    const { result, meter } = await metered(who, "chat", (served, own) => respondInThread({ ...turn, pass: served, byok: own }));
 
     if (result.status === "unconfigured") {
       // The honest answer, not a crash and not a fake one. The deterministic

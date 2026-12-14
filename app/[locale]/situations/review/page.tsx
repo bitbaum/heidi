@@ -9,6 +9,9 @@ import { Welcome } from "../../_components/review/welcome";
 import { CountView } from "../../_components/shared/count-view";
 import { ReviewedCount } from "../../_components/review/reviewed-count";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
+import { dbConfigured } from "@/lib/db";
+import { run } from "@/lib/db/run";
+import { minutesFor, reviewActivity, secondsPerLine, startScene } from "@/lib/domain/review/start";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -23,19 +26,45 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Care first. Those are the scenes an organisation's own staff can judge
  * better than anybody, and the ones a mistake costs most in.
  */
-export default async function ReviewIndexPage({ params }: { params: Promise<{ locale: string }> }) {
+export const dynamic = "force-dynamic";
+
+export default async function ReviewIndexPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string | string[] }> }) {
   const { locale: raw } = await params;
+  const { topic } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.nativeReview;
   const base = href(locale, "situations");
-  const domains = [...DOMAINS].sort((a, b) => Number(b.id === "care") - Number(a.id === "care"));
+  // `?topic=care` (from an invitation made in /manage) shows that topic only; anything else shows all.
+  const only = DOMAINS.find((domain) => domain.id === topic);
+  const domains = only ? [only] : [...DOMAINS].sort((a, b) => Number(b.id === "care") - Number(a.id === "care"));
+  // One situation to start with, so the first thing asked is a tap, not a choice.
+  const activity = dbConfigured() ? await reviewActivity(run).catch(() => null) : null;
+  const titled = domains.flatMap((d) => d.scenes).filter((scene) => dict.situations.scenes[scene.id as keyof typeof dict.situations.scenes]);
+  const start = startScene(titled.map((scene) => ({ id: scene.id, lines: scene.phrases.length })), activity?.answeredLines ?? new Map());
+  const pace = activity ? secondsPerLine(activity.answers) : null;
+  const startTitle = start ? dict.situations.scenes[start.id as keyof typeof dict.situations.scenes]?.title : undefined;
 
   return (
     <Shell>
       <CountView step="review:open" />
       <PageHeader title={t.title} />
       <Welcome t={t} />
+      {start && startTitle && (
+        <div className="mt-6 max-w-measure rounded-control border border-accent p-5" data-review-start>
+          <p className="kicker">{t.start.title}</p>
+          <p className="mt-1 font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">{startTitle}</p>
+          <p className="mt-2 text-base leading-relaxed text-fg-secondary">{t.start.lines.replace("{n}", String(start.lines))}</p>
+          {pace && (
+            <p className="mt-1 text-sm leading-relaxed text-fg-muted">
+              {t.start.pace.replace("{m}", String(minutesFor(start.lines, pace.seconds))).replace("{k}", String(pace.gaps))}
+            </p>
+          )}
+          <Link href={`${base}/${start.id}/review`} className="mt-4 inline-flex min-h-11 items-center rounded-control bg-accent px-5 font-semibold text-on-accent hover:opacity-90">
+            {t.start.button}
+          </Link>
+        </div>
+      )}
       {domains.map((domain) => {
         const words = dict.situations.domains[domain.id as keyof typeof dict.situations.domains];
         return (

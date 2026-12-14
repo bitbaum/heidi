@@ -415,6 +415,12 @@ export const lineRecording = limit({ limit: 60, windowMs: 5 * 60_000 });
 export const orgRequest = limit({ limit: 5, windowMs: 60 * 60_000 });
 /** Owner mails and invitations: a handful an hour is plenty, and nobody floods the owner's mailbox. */
 export const accessGrant = limit({ limit: 5, windowMs: 60 * 60_000 });
+/**
+ * One-to-one outreach from the growth screen, each mail read and sent by a
+ * person. Twenty a day is more than anybody writes by hand; more would be
+ * bulk, which Swiss law does not allow without consent (BAKOM).
+ */
+export const outreach = limit({ limit: 20, windowMs: DAY_MS });
 
 /**
  * Heidi listening to a podcast's opening minutes herself. Audio seconds on

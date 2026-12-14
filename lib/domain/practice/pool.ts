@@ -35,28 +35,25 @@ import type { PracticeItem } from "./types.ts";
  * packs must not travel with it.
  */
 /**
+ * «STIMMT DAS?» IS BACK IN A SITTING, CHANGED (owner, 2026-12-14: "if they
+ * can be made challenging and helpful … you can put them back"). It was cut
+ * on 2026-12-05 («Am Sunntig wird nöd gwäsche.» = «Am Sonntag wird
+ * gewaschen.»: "this question is useless") for two faults, both fixed:
+ *   - "True" was predictable: a claim was true exactly where no false one
+ *     could be made. Now a line that can be turned is asked true or false by
+ *     a hash (`verifyItems`), and a true claim is asked alone only on such a
+ *     line (`askedAlone`), so the shape of the line no longer gives the answer.
+ *   - "False" ended at "false". Now the learner then taps the wrong word, and
+ *     sees the true meaning (`VerifyView`): the one word the claim turns on —
+ *     nöd, törf, scho — is the point, not a trick.
+ * `askedAlone` keeps only claims that turn on an opaque word of the line.
+ */
+/**
  * The standard (`questions/standard.ts`): a «Stimmt das?» about a line read
  * off its German is not asked on its own (`askedAlone`).
  */
 export function sittingPool(scope: Scope, items: readonly PracticeItem[] = ASKED_ITEMS): PracticeItem[] {
-  return poolOf(scope, items).filter(askedAlone).filter(notAClaim);
-}
-
-/**
- * NO «STIMMT DAS?» IN A SITTING, A TEST OR A GAME (owner, 2026-12-05, «Am
- * Sunntig wird nöd gwäsche.» = «Am Sonntag wird gewaschen.»: "this question is
- * useless"). Audited: every false claim differs from its line in ONE word
- * (291 of them; 179 turn on a function word — nöd, törf, dört, scho — and the
- * rest on a day, a number or a person), and a true one exists only where no
- * false one could be made, so "true" was the answer whenever the cognates
- * agreed. Each heard line is practised by producing it instead: the fill-the-
- * gap, write and build kinds ask the same line and show it whole with its
- * grammar point afterwards (`true-false-audit.test.ts` holds that for every
- * line). The claim stays in the bank as the line's ledger item, and a
- * situation run still follows the line, which it asks another way.
- */
-export function notAClaim(item: PracticeItem): boolean {
-  return item.kind !== "verify";
+  return poolOf(scope, items).filter(askedAlone);
 }
 
 function poolOf(scope: Scope, items: readonly PracticeItem[]): PracticeItem[] {

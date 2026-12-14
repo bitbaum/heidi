@@ -1,4 +1,4 @@
-import type { VocabularyEntry } from "../pack.ts";
+import type { VocabularyEntry, WordClass } from "../pack.ts";
 
 /**
  * WORDS PROMOTED FROM THE SITUATION LINES.
@@ -28,32 +28,32 @@ import type { VocabularyEntry } from "../pack.ts";
  * exception is an article a dictionary of the variety was opened for: then
  * the row names it (`na`, DHE-21).
  */
-const f = (target: string, bridge: string): VocabularyEntry => ({ target, bridge, group: "function" });
-const n = (target: string, bridge: string): VocabularyEntry => ({ target, bridge, group: "everyday" });
-const v = (target: string, bridge: string): VocabularyEntry => ({ target, bridge, group: "verbs" });
+const f = (target: string, bridge: string, wordClass?: WordClass): VocabularyEntry => ({ target, bridge, group: "function", ...(wordClass ? { wordClass } : {}) });
+const n = (target: string, bridge: string, wordClass?: WordClass): VocabularyEntry => ({ target, bridge, group: "everyday", ...(wordClass ? { wordClass } : {}) });
+const v = (target: string, bridge: string, wordClass?: WordClass): VocabularyEntry => ({ target, bridge, group: "verbs", ...(wordClass ? { wordClass } : {}) });
 /** A noun with an article, and the source that was opened for it. */
 const na = (target: string, bridge: string, article: "de" | "d" | "s", source: string): VocabularyEntry => ({ target, bridge, group: "everyday", article, source });
 
 export const FROM_LINES: readonly VocabularyEntry[] = [
-  f("mini", "meine"),
-  f("debii", "dabei"),
-  f("drüü", "drei"),
-  f("nöi", "neu"),
-  f("sälber", "selbst"),
-  f("emal", "einmal"),
-  f("churz", "kurz"),
-  f("nöchscht", "nächste"),
-  f("eme", "einem"),
-  f("früener", "früher"),
-  f("dra", "an der Reihe"),
-  f("zäh", "zehn"),
-  f("parat", "bereit"),
-  f("verbi", "vorbei"),
-  f("äne", "drüben"),
-  f("erscht", "erst"),
-  f("zwänzg", "zwanzig"),
-  f("chalt", "kalt"),
-  f("chrank", "krank"),
+  f("mini", "meine", "pronoun"),
+  f("debii", "dabei", "adverb"),
+  f("drüü", "drei", "number"),
+  f("nöi", "neu", "adjective"),
+  f("sälber", "selbst", "adverb"),
+  f("emal", "einmal", "adverb"),
+  f("churz", "kurz", "adjective"),
+  f("nöchscht", "nächste", "adjective"),
+  f("eme", "einem", "pronoun"),
+  f("früener", "früher", "adverb"),
+  f("dra", "an der Reihe", "adverb"),
+  f("zäh", "zehn", "number"),
+  f("parat", "bereit", "adjective"),
+  f("verbi", "vorbei", "adverb"),
+  f("äne", "drüben", "adverb"),
+  f("erscht", "erst", "adverb"),
+  f("zwänzg", "zwanzig", "number"),
+  f("chalt", "kalt", "adjective"),
+  f("chrank", "krank", "adjective"),
   na("Dokter", "Arzt", "de", "Idiotikon Bd. 12, Sp. 1285 «Tokter» (digital.idiotikon.ch/p/lem/230705): «Tokter bzw. D- … — m., Pl. unver.» (opened 2026-12-05)"),
   // No article, on purpose (QA on 9f8de40 asked for «d Charte»). The pack's own
   // lines say «e Charte», but an article here needs a cited entry for this
@@ -67,9 +67,9 @@ export const FROM_LINES: readonly VocabularyEntry[] = [
   n("Täg", "Tage"),
   n("Heizig", "Heizung"),
   na("Fänschter", "Fenster", "s", "en.wiktionary «Fänschter», section Alemannic German, headword gender n (opened 2026-12-05)"),
-  n("Ufzgi", "Hausaufgaben"),
+  n("Ufzgi", "Hausaufgaben", "noun"),
   n("Sitzig", "Sitzung"),
-  v("gömmer", "gehen wir"),
-  v("aaluege", "anschauen"),
-  v("überneh", "übernehmen"),
+  v("gömmer", "gehen wir", "phrase"),
+  v("aaluege", "anschauen", "verb"),
+  v("überneh", "übernehmen", "verb"),
 ];

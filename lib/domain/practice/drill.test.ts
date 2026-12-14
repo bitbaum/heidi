@@ -35,7 +35,7 @@ describe("a drill: every question that tests one thing", () => {
   });
 
   test("only the narrow skills are drills", () => {
-    assert.deepEqual([...DRILL_SKILLS], ["forms", "articles", "sounds"]);
+    assert.deepEqual([...DRILL_SKILLS], ["forms", "articles", "sounds", "register"]);
     assert.equal(isDrillSkill("produce"), false);
     for (const skill of DRILL_SKILLS) {
       const share = itemsInScope(PACK_ITEMS, { kind: "skill", id: skill }).length / PACK_ITEMS.length;

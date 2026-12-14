@@ -182,12 +182,6 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
           </Section>
         )}
 
-        <Section id="native" title={t.native.title} lead={t.native.lead} border="top">
-          <Link href={`${situations}/review`} className="inline-flex min-h-11 items-center rounded-control bg-action px-5 text-sm font-semibold text-on-action hover:opacity-90">
-            {t.native.link}
-          </Link>
-        </Section>
-
         <SourceList locale={locale} title={dict.dialect.sourcesTitle} ids={cited} className="mt-4 border-t border-border-subtle pb-16 pt-8" />
       </Shell>
     </>

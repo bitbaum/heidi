@@ -44,7 +44,10 @@ test("a promoted word is in the vocabulary once, and was not a headword before",
 
 test("a promoted word is a bare pair: every further claim would need its own source, so an article comes only with the source opened for it", () => {
   for (const entry of FROM_LINES) {
-    const keys = Object.keys(entry).sort();
+    // The word class (2026-12-14) is the class of the bridge word it glosses
+    // («zäh» → zehn, a number), a closed key for the filters, not a claim about
+    // the dialect that would need its own source; it is set aside here.
+    const keys = Object.keys(entry).filter((k) => k !== "wordClass").sort();
     if (entry.article) {
       // An article is a further claim: allowed only with the source opened for it (DHE-21).
       assert.deepEqual(keys, ["article", "bridge", "group", "source", "target"], entry.target);

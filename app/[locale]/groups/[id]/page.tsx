@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { fill } from "@/lib/i18n/fill";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth, authEnabled, signIn } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -21,6 +21,9 @@ import { isSharing } from "@/lib/domain/teams/store";
 import { ShareToggle } from "../../_components/groups/share-toggle";
 import { TeamPanel } from "../../_components/groups/team-panel";
 import { pageMetadata } from "@/lib/config/seo";
+import { SITE_URL } from "@/lib/config/site";
+import { BOARD_ROWS, groupWeek } from "@/lib/domain/groups/play";
+import { subjectLabel } from "../../play/subjects";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +33,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   // A private room is not a page for a search engine, and a sitemap that
   // advertised it would contradict this.
   return pageMetadata(raw, null, { title: dict.groups.title });
+}
+
+/** The group's week of play and its latest challenge's board, read once at the time of the request. */
+async function playOf(groupId: string) {
+  const now = Date.now();
+  const { groupPlay } = await import("@/lib/domain/groups/play");
+  const week = groupWeek(await groupPlay.plays(groupId).catch(() => []), now);
+  const { run } = await import("@/lib/db/run");
+  const { challengeBoard } = await import("@/lib/domain/play/service");
+  const board = week.latest ? ((await challengeBoard(run, week.latest.challengeId, now).catch(() => null)) ?? []) : [];
+  return { week, board };
 }
 
 /**
@@ -44,10 +58,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  */
 export default async function GroupPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ play?: string }>;
 }) {
   const { locale: raw, id } = await params;
+  const limited = (await searchParams).play === "limit";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.groups;
@@ -154,6 +171,35 @@ export default async function GroupPage({
   const firstTitle = first ? (dict.situations.scenes[first.id as keyof typeof dict.situations.scenes]?.title ?? first.id) : "";
   const focusTitle = group.focus ? dict.situations.domains[group.focus as keyof typeof dict.situations.domains]?.title : undefined;
 
+  // PLAY TOGETHER (`lib/domain/groups/play.ts`): ten questions on the
+  // group's focus, or on everything, posted in the chat by anybody in it.
+  const subject = group.focus ? `area:${group.focus}` : "all";
+  const subjectName = subjectLabel(dict, subject);
+  const here = `${href(locale, "groups")}/${group.id}`;
+
+  async function challenge() {
+    "use server";
+    const { requireActor } = await import("@/lib/domain/actor");
+    const who = await requireActor({ name: "Groups", toDo: "to post a challenge" });
+    if (!who.ok) return;
+    const now = new Date();
+    const fresh = await membersOf(id);
+    if (!mayPost(fresh, who.actorId)) return;
+    const { groupPlay, CHALLENGES_A_DAY } = await import("@/lib/domain/groups/play");
+    if ((await groupPlay.madeSince(id, who.actorId, new Date(now.getTime() - 86_400_000))) >= CHALLENGES_A_DAY) redirect(`${here}?play=limit`);
+    const { run } = await import("@/lib/db/run");
+    const { createChallenge } = await import("@/lib/domain/play/service");
+    const { parseSubject, EVERYTHING } = await import("@/lib/domain/play/subject");
+    const made = (await createChallenge(run, parseSubject(subject) ?? EVERYTHING, now.getTime())) ?? (await createChallenge(run, EVERYTHING, now.getTime()));
+    if (!made) return;
+    await groupPlay.link(id, made.id, who.actorId, now);
+    const { postMessage } = await import("@/lib/domain/groups/store");
+    await postMessage({ groupId: id, authorId: who.actorId, body: fill(t.playPosted, { subject: subjectName, url: `${SITE_URL}/${locale}/play/c/${made.id}` }) });
+    redirect(here);
+  }
+
+  const { week, board } = await playOf(group.id);
+
   return (
     <Shell>
       <PageHeader eyebrow={`${initialMembers.length} ${t.members}`} title={group.name} />
@@ -180,6 +226,45 @@ export default async function GroupPage({
         </Section>
       )}
 
+      <Section title={t.playTitle}>
+        <div className="max-w-measure" data-group-play>
+          <p className="mb-0 text-base text-fg-secondary">{fill(t.playLead, { subject: subjectName })}</p>
+          {limited && (
+            <p role="status" className="mb-0 mt-3 text-sm text-fg-muted">
+              {t.playLimit}
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <form action={challenge}>
+              <button type="submit" className="inline-flex min-h-11 items-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90">
+                {t.playChallenge}
+              </button>
+            </form>
+            <Link href={`${href(locale, "play/host")}?subject=${encodeURIComponent(subject)}`} className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised">
+              {t.playLive}
+            </Link>
+          </div>
+          {week.challenges > 0 && <p className="mb-0 mt-4 text-sm text-fg-muted">{fill(t.playWeek, { challenges: String(week.challenges), plays: String(week.plays) })}</p>}
+          {week.latest && (
+            <div className="mt-4 rounded-control border border-border-subtle p-4" data-group-board>
+              <p className="kicker mb-2">{t.playLatest}</p>
+              {board.length === 0 ? (
+                <p className="mb-0 text-sm text-fg-secondary">{t.playNone}</p>
+              ) : (
+                <ol className="mb-0 space-y-1 text-base text-fg-primary">
+                  {board.slice(0, BOARD_ROWS).map((row) => (
+                    <li key={`${row.rank}-${row.nickname}`}>{fill(t.playRow, { rank: String(row.rank), nickname: row.nickname, right: String(row.right) })}</li>
+                  ))}
+                </ol>
+              )}
+              <Link href={href(locale, `play/c/${week.latest.challengeId}`)} className="mt-3 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+                {t.playOpen} →
+              </Link>
+            </div>
+          )}
+        </div>
+      </Section>
+
       <Section>
         <div>
           <GroupChat
@@ -202,6 +287,7 @@ export default async function GroupPage({
         <Section title={dict.team.title}>
           <TeamPanel
             groupId={group.id}
+            locale={locale}
             t={dict.team}
             domains={DOMAINS.map((d) => [d.id, dict.situations.domains[d.id as keyof typeof dict.situations.domains]?.title ?? d.id] as const)}
             scenes={Object.fromEntries(

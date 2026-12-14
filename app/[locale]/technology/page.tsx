@@ -5,7 +5,7 @@ import { SOURCES, citation } from "@/lib/research/sources";
 import { ASR_RESULTS, CORPORA, SPEAKING, TEXT_MODELS, techSources } from "@/lib/research/language-tech";
 import { MEASURES, sourceUrl } from "@/lib/speech/capability";
 import { DISPLAY } from "@/lib/variety/display";
-import { engineChain } from "@/lib/research/engine";
+import { engineOrder } from "@/lib/research/engine";
 import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
 import { SourceList } from "../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
@@ -309,7 +309,7 @@ export default async function TechnologyPage({ params }: { params: Promise<{ loc
       </section>
 
       {/*
-        WHICH MODEL ANSWERS YOU, read from the chain rather than written down.
+        WHICH MODEL ANSWERS YOU, in the order the chat asks, read from the chain rather than written down.
 
         The page above is about what the FIELD can do. A reader who has just
         been told that machines cannot write this dialect down reasonably asks
@@ -330,26 +330,48 @@ export default async function TechnologyPage({ params }: { params: Promise<{ loc
         <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.engineLead}</p>
 
         <ol className="mt-6 flex flex-col gap-5">
-          {engineChain().map((link, index) => (
-            <li key={link.provider} className="min-w-0 border-l-2 border-border-subtle pl-4">
+          {engineOrder().map((row, index) => (
+            <li key={`${row.provider}:${row.model}`} className="min-w-0 border-l-2 border-border-subtle pl-4">
               <p className="flex flex-wrap items-baseline gap-x-3">
                 <span aria-hidden="true" className="font-mono text-caption text-fg-muted">
                   {index + 1}
                 </span>
-                <span className="font-heading text-lg font-semibold tracking-display text-fg-primary">
-                  {link.provider}
+                <span className="wrap-anywhere font-mono text-base font-semibold text-fg-primary">{row.model}</span>
+                <span className="font-mono text-caption text-fg-muted">
+                  {row.provider} · {row.host}
                 </span>
-                <span className="font-mono text-caption text-fg-muted">{link.host}</span>
               </p>
-              <p className="mt-1 max-w-measure wrap-anywhere font-mono text-caption text-fg-secondary">
-                {link.models.join(" · ")}
-              </p>
+              {/* The course's own measurement, as measured; a model never
+                  measured says so rather than borrowing a reputation. */}
+              {row.measured ? (
+                <>
+                  <dl className="mt-2 grid max-w-measure grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                    <dt className="text-fg-secondary">{t.engineMeasure.clean}</dt>
+                    <dd className="font-mono text-fg-primary">{Math.round(row.measured.writeNoLeak * 100)}%</dd>
+                    <dt className="text-fg-secondary">{t.engineMeasure.write}</dt>
+                    <dd className="font-mono text-fg-primary">{row.measured.writeChrf.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
+                    <dt className="text-fg-secondary">{t.engineMeasure.understand}</dt>
+                    <dd className="font-mono text-fg-primary">{row.measured.understandChrf.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
+                    <dt className="text-fg-secondary">{t.engineMeasure.answered}</dt>
+                    <dd className="font-mono text-fg-primary">{Math.round(row.measured.answered * 100)}%</dd>
+                  </dl>
+                  <p className="mt-1 text-caption text-fg-muted">
+                    {t.engineMeasure.run
+                      .replace("{n}", String(row.measured.lines))
+                      .replace("{date}", new Date(`${row.measured.ranAt}T12:00:00Z`).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }))}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-sm text-fg-muted">{t.engineMeasure.notMeasured}</p>
+              )}
+              {row.belowFloor && <p className="mt-1 text-sm text-fg-secondary">{t.engineMeasure.belowFloor}</p>}
             </li>
           ))}
         </ol>
+        <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">{t.engineMeasure.caveat}</p>
 
-        {/* The two sentences that stop this list from being read as a ranking
-            or as a capability claim. Both are mistakes a reader would make
+        {/* What the order means (our ranking, from our own test) and what it
+            does not (a capability claim): both mistakes a reader would make
             unprompted, and both would be ours for having invited them. */}
         <ul className="mt-6 flex flex-col gap-4">
           {t.engineNotes.map((note) => (

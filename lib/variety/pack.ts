@@ -392,6 +392,10 @@ export type WordForm = {
   bridge: string;
 };
 
+/** The classes a word list can be filtered by. */
+export const WORD_CLASSES = ["noun", "verb", "adjective", "adverb", "pronoun", "preposition", "conjunction", "particle", "number", "phrase"] as const;
+export type WordClass = (typeof WORD_CLASSES)[number];
+
 export type VocabularyEntry = {
   /** The form in the taught variety. */
   target: string;
@@ -475,6 +479,13 @@ export type VocabularyEntry = {
    * A test refuses a `slang` entry without a register.
    */
   register?: "casual" | "rude";
+  /**
+   * The word class, where it cannot be read off the entry itself
+   * (`lib/domain/vocabulary/word-class.ts`: an article makes a noun, person
+   * forms make a verb). Set by the part of speech of the bridge, which is a
+   * checkable fact about the written standard, not a claim about the dialect.
+   */
+  wordClass?: WordClass;
   /** The level of this word, for a course that declares levels. See `DeclaredLevel`. */
   level?: DeclaredLevel;
   /**
@@ -810,6 +821,25 @@ export type SpeechProfile = {
  * is what makes that coherent — and what makes a Bern pack, which will reject
  * Zurich forms, obviously the same kind of object rather than a contradiction.
  */
+import type { AtlasData } from "../dialects/atlas-types.ts";
+import type { PurityException } from "../dialects/purity.ts";
+
+/**
+ * One thing worth knowing about a dialect area.
+ *
+ * The exception to «no per-area prose» on the dialect pages, made on the
+ * owner's request (2026-12-14) and kept narrow: a sentence or two, the
+ * dialect forms it shows quoted from its source, and the source named. The
+ * text exists in the site's languages that were written by hand; a page in
+ * any other falls back to German, never to a machine translation.
+ */
+export type AreaFact = {
+  kind: "fact" | "history";
+  text: { de: string; en: string } & Partial<Record<string, string>>;
+  /** An id from `lib/research/sources.ts`, opened and holding the claim. */
+  source: string;
+};
+
 export type Family = {
   /** English name of the wider variety, e.g. "Swiss German". */
   name: string;
@@ -834,6 +864,21 @@ export type Family = {
    * region should leave this out rather than invent a box for them.
    */
   atlas?: Atlas;
+  /**
+   * A dialect atlas counted per area (`AtlasData`, generated) and the links
+   * from its word maps to this pack's vocabulary: the seed of the lexicon
+   * grid, concept × area (`lib/dialects/grid.ts`).
+   */
+  /**
+   * `purity`: the foreign-looking forms this course's sentences keep, each with
+   * its reason (`lib/dialects/purity.ts`). A hit missing here fails the test.
+   */
+  wordAtlas?: { data: AtlasData; links: Readonly<Record<string, string>>; purity?: readonly PurityException[] };
+  /**
+   * Per area, a few things worth knowing: short, surprising, each from one
+   * source that was opened and holds it word for word (`AreaFact`).
+   */
+  facts?: Readonly<Record<string, readonly AreaFact[]>>;
   /**
    * Every dialect area of the family, whether or not Heidi teaches it or can
    * detect it.
@@ -1029,6 +1074,8 @@ export type DialectArea = {
    * Canton codes this covers. Reach, not a boundary — see above.
    */
   cantons: readonly string[];
+  /** ISO code of the country when it is not Switzerland (`LI`); absent means Switzerland. */
+  country?: string;
   /** The town the dialect is named after in practice, and the map point. */
   town: string;
   place: GeoPlace;
@@ -1054,6 +1101,22 @@ export type Atlas = {
   home: GeoPlace;
 };
 
+/**
+ * One run of `pnpm run model:eval` for one model on this course
+ * (`lib/domain/model/measured.ts` reads it; the report is
+ * docs/product/model-evaluation-2026-12-14.md).
+ */
+export type ModelMeasurement = {
+  ranAt: string;
+  lines: number;
+  /** Of the asked calls, the share answered with any text. */
+  answered: number;
+  /** Write answers with no rule finding, no other dialect's form and nothing left untranslated. */
+  writeNoLeak: number;
+  writeChrf: number;
+  understandChrf: number;
+};
+
 export type VarietyPack = {
   tag: VarietyTag;
   /** English name, e.g. "Zurich German". */
@@ -1064,6 +1127,8 @@ export type VarietyPack = {
   region: string;
   /** The wider variety this is a dialect of, when it is one. */
   family?: Family;
+  /** How each model did on this course, by model id as the chain names it. */
+  measuredModels?: Readonly<Record<string, ModelMeasurement>>;
   /** Ranked: the first `sibling` is the default correspondence source. */
   bridges: readonly Bridge[];
   learner: LearnerProfile;

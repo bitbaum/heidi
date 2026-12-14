@@ -217,14 +217,8 @@ export default async function OrganisationsPage({
           <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
             {dict.nativeReview.orgTitle}
           </h3>
-          <p className="mb-4 mt-2 text-base leading-relaxed text-fg-secondary">{dict.nativeReview.orgBody}</p>
-          <Link
-            href={`${href(locale, "situations")}/review`}
-            data-org="review"
-            className="mt-auto inline-flex min-h-11 items-center self-start border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
-          >
-            {dict.nativeReview.orgLink} →
-          </Link>
+          {/* No link: the owner sends the organisation its own invitation from /manage. */}
+          <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{dict.nativeReview.orgBody}</p>
         </div>
 
         </div>

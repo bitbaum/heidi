@@ -20,7 +20,7 @@ import { talkShape, withFollowUp } from "./talk.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { checkExplanation, parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
-import { modelChain } from "../model/chain.ts";
+import { courseStanding, modelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
@@ -627,7 +627,7 @@ export async function respondInThread(args: {
         // A brought key keeps its own chain as it is.
         const sighted = pictures.length > 0 ? seeingLinks(chain) : chain;
         if (pictures.length > 0 && sighted.length === 0) throw new NoVisionLinkError(chain.map((l) => linkId(l)));
-        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined) });
+        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined), standing: courseStanding });
         const budgetMs = second ? SECOND_LOOK_BUDGET_MS : Math.max(8_000, turnEnds - Date.now());
         const walk = <T>(attemptOne: (link: Link, timeoutMs: number, maxTokensHere: number | undefined) => Promise<T>, fatalToo: () => boolean = () => false) =>
           walkWithBudget({
@@ -735,9 +735,9 @@ export async function respondInThread(args: {
     // and in a conversation nothing the learner sends is read as one (`conversing`).
     if (conversing) return talkShape(stamped, VARIETY, latestBody);
     if (!elsewhere) {
-      // «How is it in French?»: under a line of the variety, and only there. The chips are
-      // the harness's, from the learner's language (`languageChips`); the model is not asked.
-      const chips = stamped.dialect?.trim() ? languageChips(learnerLang.code, stamped.next) : [];
+      // «In Standard German»: under a line of the variety, and only there, unless the answer
+      // already holds a Standard German version (`languageChips`); the model is not asked.
+      const chips = stamped.dialect?.trim() ? languageChips(stamped.next, stamped.suggestions.some((x) => x.variety === "bridge")) : [];
       return chips.length ? { ...stamped, languages: chips } : stamped;
     }
     // Carried into another language: the whole text is the answer, and there

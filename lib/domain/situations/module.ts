@@ -41,6 +41,13 @@ export function moduleOf(
   scenes: readonly DisplayScene[],
   vocabulary: readonly ModuleWord[],
   limits: { sample?: number; words?: number } = {},
+  /**
+   * Words with two meanings (`DISPLAY.senses`): listed with both, «mir: wir ·
+   * mir», because the page's own lines use either («Mir tuet de Chopf weh»
+   * is "mir", not "wir"). One meaning alone was wrong beside such a line
+   * (seen on the care page, 2026-12-14).
+   */
+  senses: Readonly<Record<string, { other: string }>> = {},
 ): Module {
   const lines = scenes.flatMap((scene) => scene.phrases);
   const status: ModuleStatus = {
@@ -73,7 +80,10 @@ export function moduleOf(
     .filter((entry) => /^\p{L}+$/u.test(entry.target) && entry.target.length >= 3 && used.has(entry.target.toLocaleLowerCase()))
     .sort((a, b) => used.get(a.target.toLocaleLowerCase())! - used.get(b.target.toLocaleLowerCase())!)
     .slice(0, wordsMax)
-    .map((entry) => ({ target: entry.target, bridge: entry.bridge }));
+    .map((entry) => {
+      const other = senses[entry.target.toLocaleLowerCase()]?.other;
+      return { target: entry.target, bridge: other && other !== entry.bridge ? `${entry.bridge} · ${other}` : entry.bridge };
+    });
 
   return { status, sample, words };
 }

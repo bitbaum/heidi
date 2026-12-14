@@ -1,0 +1,35 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { CATALOGUE, statusOf } from "./catalogue.ts";
+import { blueprints, readiness } from "./readiness.ts";
+import { COURSES } from "./registry.ts";
+
+test("every course that can be served is in the catalogue, and the catalogue's ids follow the registry's rules", () => {
+  for (const c of COURSES) assert.ok(CATALOGUE.some((k) => k.id === c.id && k.pack === c.pack && k.entry === c.entry), c.id);
+  const ids = CATALOGUE.map((c) => c.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.match(id, /^[a-z][a-z0-9-]*$/, "lowercase, hyphenated, never a `/`");
+  assert.equal(new Set(CATALOGUE.map((c) => c.pack)).size, CATALOGUE.length);
+});
+
+test("live is what the registry says, never what the catalogue claims", () => {
+  for (const c of CATALOGUE) assert.equal(statusOf(c) === "live", COURSES.some((k) => k.id === c.id), c.id);
+  assert.equal(statusOf({ ...CATALOGUE[1]!, status: "live" }), "planned");
+});
+
+test("all four national languages are planned", () => {
+  for (const tag of ["de-CH", "fr-CH", "it-CH", "rm"]) assert.ok(CATALOGUE.some((c) => c.pack === tag), tag);
+});
+
+test("readiness counts what ships: the live course covers every blueprint, a planned one starts from none", () => {
+  const all = readiness();
+  const live = all.find((r) => r.course.id === "gsw-zh")!;
+  assert.equal(live.pack, true);
+  for (const d of live.situations) assert.deepEqual(d.missing, [], d.domain);
+  const care = blueprints().get("care")!;
+  assert.ok(care.has("handover") && care.has("night-check"));
+  const rm = all.find((r) => r.course.id === "rm")!;
+  assert.equal(rm.pack, false);
+  assert.equal(rm.situations.reduce((n, d) => n + d.have, 0), 0);
+  assert.ok(all.find((r) => r.course.id === "de-ch")!.ladders > 0, "the German ladders count for Swiss Standard German");
+});

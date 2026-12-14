@@ -44,6 +44,12 @@ export type ItemOrigin =
   /** A word the learner kept themselves. */
   | { kind: "saved" }
   /**
+   * A rung of a register ladder (`lib/lexicon`): the same thing said bluntly
+   * and politely. Carries the concept id so progress can be kept per concept
+   * («to vomit») across every language that has the ladder.
+   */
+  | { kind: "ladder"; ladder: string; area: string }
+  /**
    * A vocabulary entry in the pack.
    *
    * `group` rides along so a session can be SCOPED to one part of the
@@ -528,7 +534,7 @@ export type CardItem = {
  * wrong answers do not differ from the right one in MEANING (see
  * `templates/validate.ts`). Nuance is taught in the lesson, never tested.
  */
-export type QuestionKind = "reply" | "gist" | "transform" | "clock" | "meaning";
+export type QuestionKind = "reply" | "gist" | "transform" | "clock" | "meaning" | "register";
 
 export type QuestionItem = {
   id: string;
@@ -622,6 +628,13 @@ export type VerifyItem = {
   truth: string;
   /** Whether `meaning` is the right one. */
   correct: boolean;
+  /**
+   * The line's meaning with one thing turned, whenever one can be made —
+   * shown when the claim is false, held back when it is true. A true claim is
+   * asked alone only where it has one: then «true» and «false» are equally
+   * likely on the same kind of line, and only the dialect word decides.
+   */
+  near?: string;
   source: ItemSource;
 };
 
@@ -719,6 +732,10 @@ export const LESSON_IDS = [
   // the case (`role`), or as the verb after a modal (`modal`).
   "homograph-role",
   "homograph-modal",
+  // The blunt word and what to say instead, to a nurse, a doctor or a
+  // stranger (`kinds/register.ts`). `{word}` is the blunt form, `{means}` the
+  // polite one.
+  "register-polite",
 ] as const;
 
 export type LessonId = (typeof LESSON_IDS)[number];

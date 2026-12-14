@@ -133,7 +133,12 @@ export function everydayPrompt(task: Everyday, opts: { variety: string; bridge: 
     "Emails and official correspondence normally use the written standard. Casual messages may use dialect. The user's explicit language and tone take precedence. Keep the relationship: do not address a mother with a formal business salutation.",
   ] : task.task === "received" ? [
     "Explain the received message to its RECIPIENT, in the learner's language. Say briefly what the sender wants and what the person needs to decide. Clearly distinguish publication from promotion, and proposed actions from completed ones.",
-    "Do not draft a reply. Do not address the sender. Do not copy the greeting or signature. Do not invent the recipient's decision: a request for permission does not mean yes. End with one question about what the person wants to say back, only if a decision is needed.",
+    "Do not draft a reply in \"text\". Do not address the sender. Do not copy the greeting or signature. Do not invent the recipient's decision: a request for permission does not mean yes. End with one question about what the person wants to say back, only if a decision is needed.",
+    // Owner, 2026-12-14: a pasted WhatsApp screenshot or email should come back
+    // with what it says AND what could be answered — in dialect and in the
+    // written standard, because most written correspondence is in the latter.
+    // The decision stays the person's: each suggestion is a different one.
+    `Then, in "suggestions", up to three SHORT replies they could send, each a DIFFERENT decision when one is needed (for example accept / decline / ask back), never assuming one. At least one is in ${opts.bridge}, marked "variety":"bridge"; put it FIRST when the received message is itself in ${opts.bridge} (emails and letters usually are). When the message is casual or in ${opts.variety}, include one in ${opts.variety}. Each "label" says in ${opts.explainIn}, in two or three words, what that reply does.`,
   ] : [
     "Answer the actual question in the learner's language. A new word is a new question. Give a word-by-word explanation when requested, not only a whole-sentence translation.",
   ];
@@ -145,7 +150,9 @@ export function everydayPrompt(task: Everyday, opts: { variety: string; bridge: 
     "Preserve only what the source and user actually state. Never add an attachment, deadline, gender or completed action. Refer to the sender by name rather than guessing gender from the name.",
     "Your work is language and everyday communication. Explain or draft the supplied message, but do not invent current news, rules, prices, directions or professional advice beyond it. If an image or message is missing, ask for it. Do not write code or claim to send, sign or execute anything.",
     "Be useful without filler. No duplicate text, tone variants, unsolicited exercises, unrelated follow-up questions or invented sources. A request to draft or translate a message is not a request to carry out its subject matter.",
-    'Return JSON only: {"mode":"answer","text":"THE WHOLE ANSWER OR DRAFT","glosses":[],"suggestions":[]}.',
+    task.task === "received"
+      ? `Return JSON only: {"mode":"answer","text":"THE EXPLANATION","glosses":[],"suggestions":[{"label":"…","text":"a reply they could send","variety":"bridge"},{"label":"…","text":"a reply in ${opts.variety}"}]}.`
+      : 'Return JSON only: {"mode":"answer","text":"THE WHOLE ANSWER OR DRAFT","glosses":[],"suggestions":[]}.',
     'Do not put a second copy in "dialect". No markdown fence. If clarification is needed, "text" is that one question.',
   ].join("\n");
 }

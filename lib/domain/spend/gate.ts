@@ -1,11 +1,13 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { emitUsage, setUsageSink, type UsageEvent } from "@bitbaum/ai-kit";
-import { spendCapMicro } from "../../config/spend.ts";
 import { dbConfigured } from "../../db/index.ts";
 import type { Tier } from "../../pay/tier.ts";
+import { readByok, type ByokConfig } from "../model/byok.ts";
 import { chainFor } from "../model/chain.ts";
+import { capFor, type CapOf } from "./cap.ts";
 import { costMicro, holdMicro, type Tokens } from "./price.ts";
 import { spendMeter, type SpendKind, type SpendMeter } from "./meter.ts";
+import { DEFAULT_OWN_CAP_USD, ownCapMicro, ownCostMicro, ownHoldMicro, ownKeyId } from "./own-key.ts";
 
 /**
  * THE GATE IN FRONT OF EVERY BILLED CALL A PAYING PERSON MAKES.
@@ -14,9 +16,13 @@ import { spendMeter, type SpendKind, type SpendMeter } from "./meter.ts";
  *
  *   const { result, meter } = await metered(who, "chat", (tier) => work(tier));
  *
- * 1. Somebody on Free, somebody with their own key, a deployment without a
- *    database: the work runs as it always did, on `who.tier`. Nothing is
- *    reserved, because nothing of theirs bills Heidi.
+ * 0. Somebody with their OWN KEY (`who.byok`): the key bills them, not
+ *    Heidi, and it is held against THEIR limit (`own-key.ts`) the same way.
+ *    Over it, the key is not used: the work runs as if no key had been
+ *    brought, and `meter` says so.
+ * 1. Somebody on Free: the work runs as it always did. Nothing is reserved,
+ *    because nothing of theirs bills Heidi. A paying tier with no person or
+ *    no database to count on: a billed link is NOT asked (step 4).
  * 2. A paying person whose route has no billed link today (no pass model is
  *    named, the pass key is the shared free one): the same. Nothing can cost
  *    anything, so there is nothing to count.
@@ -59,8 +65,18 @@ export const BUDGETS: Record<SpendKind, Budget> = {
   dictation: { tokens: { input: 0, output: 0 }, calls: 0 },
 };
 
-type Scope = { micro: number; perCall: Tokens; env: Record<string, string | undefined> };
+/** One piece of work being counted: what its calls cost so far, priced by `price`, and which models answered. */
+type Scope = { micro: number; perCall: Tokens; env: Record<string, string | undefined>; models: string[]; price: (event: UsageEvent, scope: Scope) => number };
+const heidiPrice = (event: UsageEvent, open: Scope) => costMicro(event, open.perCall, open.env);
+const ownPrice = (event: UsageEvent, open: Scope) => (event.byok ? ownCostMicro(event, open.perCall, open.env) : 0);
 const scope = new AsyncLocalStorage<Scope>();
+
+/** One served call into the scope it ran in: its cost, and the model if it cost anything. */
+function count(open: Scope, event: UsageEvent): void {
+  const cost = open.price(event, open);
+  open.micro += cost;
+  if (cost > 0) open.models.push(event.model);
+}
 
 const INSTALLED = Symbol.for("heidi.spend.sink");
 const shared = globalThis as { [INSTALLED]?: boolean };
@@ -71,7 +87,7 @@ function install() {
   shared[INSTALLED] = true;
   const sink = (event: UsageEvent) => {
     const open = scope.getStore();
-    if (open && event.outcome === "served") open.micro += costMicro(event, open.perCall, open.env);
+    if (open && event.outcome === "served") count(open, event);
     // On to whoever listened before: with nobody, ai-kit's own file log.
     setUsageSink(previous);
     try {
@@ -83,7 +99,8 @@ function install() {
   const previous = setUsageSink(sink);
 }
 
-export type Who = { actorId: string | null | undefined; tier: Tier; ownKey?: boolean };
+/** `byok`: the reader's own key as it arrived (`readByok` reads it here); `ownKey` alone, for a caller that only knows one was brought. */
+export type Who = { actorId: string | null | undefined; tier: Tier; ownKey?: boolean; byok?: unknown };
 
 export type MeteredDeps = {
   meter?: SpendMeter;
@@ -92,27 +109,75 @@ export type MeteredDeps = {
   env?: Record<string, string | undefined>;
   now?: Date;
   database?: boolean;
+  /** This person's franc cap (`cap.ts`): a share of what they pay. */
+  capOf?: CapOf;
 };
 
-export async function metered<T>(who: Who, kind: SpendKind, work: (tier: Tier) => Promise<T>, deps: MeteredDeps = {}): Promise<{ result: T; meter: MeterNote | null }> {
+export async function metered<T>(
+  who: Who,
+  kind: SpendKind,
+  work: (tier: Tier, byok?: unknown) => Promise<T>,
+  deps: MeteredDeps = {},
+): Promise<{ result: T; meter: MeterNote | null }> {
   const env = deps.env ?? process.env;
-  if (who.tier === "free" || who.ownKey || !who.actorId || !(deps.database ?? dbConfigured())) return { result: await work(who.tier), meter: null };
+  const own = who.byok === undefined || who.byok === null ? null : readByok(who.byok);
+  if (own?.ok) return ownKeyMetered(own.config, who, kind, work, deps);
+  // A caller that knows only that a key was brought, not the key: it is the reader's bill, not Heidi's.
+  if (who.ownKey && who.byok === undefined) return { result: await work(who.tier, undefined), meter: null };
+  if (who.tier === "free") return { result: await work(who.tier, undefined), meter: null };
   const budget = BUDGETS[kind];
   const hold = holdMicro(deps.chain ?? chainFor(who.tier, env), budget, env);
   if (hold === 0) return { result: await work(who.tier), meter: null };
+  // A billed call nobody can count is not made: without a person or a database there is no ledger to hold it on.
+  if (!who.actorId || !(deps.database ?? dbConfigured())) return { result: await work("free"), meter: { state: "unavailable", resetsAt: null } };
 
   const meter = deps.meter ?? spendMeter;
-  const reserved = await meter.reserve(who.actorId, kind, hold, spendCapMicro(who.tier), deps.now).catch(() => null);
+  const cap = await (deps.capOf ?? capFor)(who.actorId, who.tier, deps.now).catch(() => null);
+  const reserved = cap === null ? null : await meter.reserve(who.actorId, kind, hold, cap, deps.now, { tier: who.tier }).catch(() => null);
   if (!reserved) return { result: await work("free"), meter: { state: "unavailable", resetsAt: null } };
   if (!reserved.ok) return { result: await work("free"), meter: { state: "spent", resetsAt: reserved.resetsAt.toISOString() } };
 
   install();
-  const open: Scope = { micro: 0, perCall: budget.tokens, env };
+  const open: Scope = { micro: 0, perCall: budget.tokens, env, models: [], price: heidiPrice };
   try {
     return { result: await scope.run(open, () => work(who.tier)), meter: null };
   } finally {
     // Whatever happened to the work, the calls that were made are paid for. A settle that fails leaves the full hold counting.
-    await meter.settle(reserved.id, open.micro, deps.now).catch(() => undefined);
+    await meter.settle(reserved.id, open.micro, deps.now, open.models).catch(() => undefined);
+  }
+}
+
+/** Step 0 of `metered`: the reader's own key, held against the reader's own limit. */
+async function ownKeyMetered<T>(
+  config: ByokConfig,
+  who: Who,
+  kind: SpendKind,
+  work: (tier: Tier, byok?: unknown) => Promise<T>,
+  deps: MeteredDeps,
+): Promise<{ result: T; meter: MeterNote | null }> {
+  const env = deps.env ?? process.env;
+  const budget = BUDGETS[kind];
+  const without = async (note: MeterNote) => {
+    // As if no key had been brought: their tier, metered as that tier is.
+    const rest = await metered({ actorId: who.actorId, tier: who.tier }, kind, (tier) => work(tier, undefined), deps);
+    return { result: rest.result, meter: rest.meter ?? note };
+  };
+  const capUsd = config.capUsd ?? DEFAULT_OWN_CAP_USD;
+  // Without a database the limit cannot hold across requests, so the key is not used: a promise kept by refusing.
+  if (!(deps.database ?? dbConfigured())) return without({ state: "own-unavailable", resetsAt: null, capUsd });
+  const meter = deps.meter ?? spendMeter;
+  const reserved = await meter
+    .reserve(ownKeyId(config.key), kind, ownHoldMicro(config, budget, env), ownCapMicro(config), deps.now, { payer: "own-key", tier: "own-key" })
+    .catch(() => null);
+  if (!reserved) return without({ state: "own-unavailable", resetsAt: null, capUsd });
+  if (!reserved.ok) return without({ state: "own-spent", resetsAt: reserved.resetsAt.toISOString(), capUsd });
+
+  install();
+  const open: Scope = { micro: 0, perCall: budget.tokens, env, models: [], price: ownPrice };
+  try {
+    return { result: await scope.run(open, () => work(who.tier, who.byok)), meter: null };
+  } finally {
+    await meter.settle(reserved.id, open.micro, deps.now, open.models).catch(() => undefined);
   }
 }
 
@@ -122,10 +187,11 @@ export async function metered<T>(who: Who, kind: SpendKind, work: (tier: Tier) =
  * the franc meter has room, `free` once the window is spent. The extra taps
  * count against the same meter, not on top of it.
  */
-export async function servedTier(who: Who, deps: { meter?: SpendMeter; now?: Date; database?: boolean } = {}): Promise<Tier> {
+export async function servedTier(who: Who, deps: { meter?: SpendMeter; now?: Date; database?: boolean; capOf?: CapOf } = {}): Promise<Tier> {
   if (who.tier === "free" || !who.actorId || !(deps.database ?? dbConfigured())) return who.tier;
   const state = await (deps.meter ?? spendMeter).state(who.actorId, deps.now).catch(() => null);
-  return state && state.spent >= spendCapMicro(who.tier) ? "free" : who.tier;
+  const cap = await (deps.capOf ?? capFor)(who.actorId, who.tier, deps.now).catch(() => 0);
+  return state && state.spent >= cap ? "free" : who.tier;
 }
 
 /**
@@ -147,11 +213,11 @@ export async function meteredOn<T>(
   const env = deps.env ?? process.env;
   if (holdMicro(chain, BUDGETS[kind], env) === 0) return work();
   const tier = await (deps.tierOf ?? (async (id: string) => (await import("../../pay/tier.ts")).tierOf(id)))(actorId).catch(() => "free" as const);
-  return (await metered({ actorId, tier }, kind, work, { ...deps, chain })).result;
+  return (await metered({ actorId, tier }, kind, () => work(), { ...deps, chain })).result;
 }
 
 /** For a test: add a call's cost to the scope it runs in, as the sink does. */
 export function recordCallForTest(event: UsageEvent): void {
   const open = scope.getStore();
-  if (open && event.outcome === "served") open.micro += costMicro(event, open.perCall, open.env);
+  if (open && event.outcome === "served") count(open, event);
 }

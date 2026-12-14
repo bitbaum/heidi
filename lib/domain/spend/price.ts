@@ -90,6 +90,14 @@ export function microOf(rate: Rate, tokens: Tokens, env: Env = process.env): num
   return Math.ceil(usd * usdToChf(env) * MICRO_PER_FRANC);
 }
 
+/**
+ * What these tokens cost at this rate in millionths of a DOLLAR, rounded up:
+ * the currency a reader's own vendor bills them in (`own-key.ts`).
+ */
+export function microUsdOf(rate: Rate, tokens: Tokens): number {
+  return Math.ceil(Math.max(0, tokens.input) * rate.input + Math.max(0, tokens.output) * rate.output);
+}
+
 /** One finished call as the usage log reports it (`@bitbaum/ai-kit` `UsageEvent`), narrowed to what is priced. */
 export type PricedCall = { provider: string; model: string; paid: boolean; byok?: boolean; inputTokens?: number | undefined; outputTokens?: number | undefined };
 

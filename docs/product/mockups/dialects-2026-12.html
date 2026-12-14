@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heidi – Dialekte (Mock-ups, 2026-12-14)</title>
+<style>
+  :root { --ink:#111; --muted:#6b6b6b; --line:#d9d9d9; --dialect:#9b1c22; --ok:#1d6b3a; --warn:#8a5a00; --bg:#f4f4f2; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--ink); }
+  .intro { max-width: 1100px; margin: 24px auto 8px; padding: 0 16px; }
+  .intro h1 { font-size: 22px; margin: 0 0 6px; }
+  .intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .row { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; padding: 20px 12px 40px; }
+  .frame { width: 390px; }
+  .label { font: 12px ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px 4px; }
+  .phone { width:390px; height:844px; background:#fff; border:1px solid #cfcfcf; border-radius: 28px; overflow:hidden; display:flex; flex-direction:column; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+  .bar { display:flex; align-items:center; justify-content:space-between; padding: 18px 20px 12px; border-bottom:1px solid var(--line); }
+  .logo { font-weight:700; font-size:20px; display:flex; gap:8px; align-items:center; }
+  .logo i { width:26px; height:26px; border-radius:50%; background: radial-gradient(circle at 35% 40%, #fff 0 30%, #111 31%); border:2px solid #111; display:inline-block; }
+  .pill { font-size:13px; border:1px solid var(--ink); border-radius: 999px; padding: 4px 10px; }
+  .body { flex:1; overflow:hidden; padding: 20px; }
+  .cap { font: 11px ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing:.1em; color: var(--muted); }
+  h2 { font-size: 26px; margin: 6px 0 4px; line-height:1.15; }
+  h3 { font-size: 17px; margin: 18px 0 8px; }
+  p { font-size: 15px; line-height: 1.5; margin: 6px 0; }
+  .muted { color: var(--muted); }
+  .dia { color: var(--dialect); font-weight: 600; }
+  .choice { display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); padding: 12px 14px; margin: 8px 0; font-size: 15px; }
+  .choice.on { border:2px solid var(--ink); background:#f2f2f2; }
+  .choice small { color: var(--muted); font-size: 12px; }
+  .btn { display:inline-block; background: var(--ink); color:#fff; padding: 13px 18px; font-weight:600; font-size:15px; border-radius: 6px; }
+  .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--ink); }
+  .badge { font: 10.5px ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing:.06em; padding: 2px 6px; border-radius: 4px; border:1px solid; white-space:nowrap; }
+  .b-ok { color: var(--ok); border-color: var(--ok); }
+  .b-src { color: #234e8c; border-color: #234e8c; }
+  .b-unk { color: var(--warn); border-color: var(--warn); }
+  table { width:100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 9px 4px; border-bottom:1px solid var(--line); vertical-align: top; }
+  td.place { color: var(--muted); width: 34%; font-size: 14px; }
+  .you td { background: #faf3f3; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0; }
+  .chip { border:1px solid var(--line); padding: 6px 10px; font-size: 13px; }
+  .chip.on { border:2px solid var(--ink); background:#eee; }
+  .w { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .w .t { font-size: 18px; }
+  .w .also { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .msg { padding: 12px 14px; border-radius: 12px; margin: 10px 0; font-size: 15px; line-height:1.45; }
+  .me { background: #111; color:#fff; margin-left: 40px; }
+  .her { background: #f1f1ef; margin-right: 24px; }
+  .tag { font: 10.5px ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing:.06em; color: var(--muted); }
+  .sugg { display:flex; flex-wrap:wrap; gap:6px; }
+  .sugg span { border:1px solid var(--ink); border-radius: 999px; padding: 6px 11px; font-size: 13px; }
+  .tabbar { display:flex; border-top:1px solid var(--line); }
+  .tabbar div { flex:1; text-align:center; padding: 14px 0 22px; font-size: 14px; font-weight:600; }
+  .tabbar div + div { border-left: 1px solid var(--line); }
+  .note { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; margin-top: 12px; }
+  .q { border:1px solid var(--line); padding: 12px; margin: 10px 0; }
+  .q .row2 { display:flex; gap:8px; margin-top:10px; }
+  .q .row2 span { flex:1; text-align:center; border:1px solid var(--ink); padding: 9px 0; font-size: 14px; font-weight:600; }
+  .meter { height: 8px; background: #eee; border-radius: 4px; overflow:hidden; margin: 6px 0 2px; }
+  .meter i { display:block; height:100%; background: var(--ink); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Heidi für alle Dialekte: fünf Bildschirme, bevor etwas gebaut wird</h1>
+  <p>Mock-ups vom 2026-12-14 zu <code>docs/product/dialects-and-scale-2026-12.md</code>. Alle Dialektformen stammen aus geöffneten Quellen (Abschnitt 3 des Dokuments, meist Sprachatlas SDS, Stand um 1950). Ganze Sätze sind Mock-up-Beispiele und nicht geprüft. Wo eine Form fehlt, zeigt der Entwurf absichtlich «noch nicht erfasst».</p>
+</div>
+
+<div class="row">
+
+<!-- 1. Choose your dialect -->
+<div class="frame">
+  <div class="label">1 · Dialekt wählen (einmal)</div>
+  <div class="phone">
+    <div class="bar"><div class="logo"><i></i>Heidi</div><div class="pill">Konto erstellen</div></div>
+    <div class="body">
+      <div class="cap">Schritt 2 von 2</div>
+      <h2>Welchen Dialekt hörst du am meisten?</h2>
+      <p class="muted">Den lernst du sprechen. Die anderen kannst du später zum Verstehen dazunehmen.</p>
+      <div class="choice on">Bern <small>von deinem Spital vorgeschlagen</small></div>
+      <div class="choice">Zürich <small>verfügbar</small></div>
+      <div class="choice">Basel <small>geplant</small></div>
+      <div class="choice">Luzern, Zug, Schwyz <small>geplant</small></div>
+      <div class="choice">St. Gallen, Thurgau <small>geplant</small></div>
+      <div class="choice">Weiss nicht <small>Zürich, später wechseln</small></div>
+      <p style="margin-top:18px"><span class="btn">Weiter</span></p>
+      <p class="note">Ein Tipp, kein Formular. Die Organisation setzt den Vorschlag; wechseln geht jederzeit im Profil, der Fortschritt pro Dialekt bleibt erhalten.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Word page -->
+<div class="frame">
+  <div class="label">2 · Wortseite: dein Dialekt zuerst</div>
+  <div class="phone">
+    <div class="bar"><div class="logo"><i></i>Heidi</div><div class="pill">Bern</div></div>
+    <div class="body">
+      <div class="cap">Wort · Nomen · d Chilche</div>
+      <h2><span class="dia" id="w-you">Chilche</span></h2>
+      <p class="muted" id="w-de">Kirche · «Chile» in Zürich</p>
+      <p><span class="btn">▶ Anhören</span> &nbsp; <span class="btn ghost">Üben</span></p>
+      <h3>In anderen Dialekten</h3>
+      <table id="w-table"><tr class="you"><td class="place"><b>Bern</b> (du)</td><td><span class="dia">Chilche</span></td><td style="text-align:right"><span class="badge b-src">belegt · SDS 2/110</span></td></tr><tr><td class="place">Zürich</td><td><span class="dia">Chile</span></td><td style="text-align:right"><span class="badge b-src">belegt · SDS 2/110</span></td></tr><tr><td class="place">Aargau, Luzern</td><td><span class="dia">Chile</span></td><td style="text-align:right"><span class="badge b-src">belegt · SDS 2/110</span></td></tr><tr><td class="place">Solothurn</td><td><span class="dia">Chilche</span></td><td style="text-align:right"><span class="badge b-src">belegt · SDS 2/110</span></td></tr><tr><td class="place">Wallis, Graubünden</td><td><span class="dia">Chilche</span></td><td style="text-align:right"><span class="badge b-src">belegt · SDS 2/110</span></td></tr><tr><td class="place">Basel</td><td><span class="dia">—</span></td><td style="text-align:right"><span class="badge b-unk">noch nicht erfasst</span></td></tr></table>
+      <p class="note">«Belegt»: in einem geöffneten Wörterbuch oder Atlas. «Geprüft»: zwei Muttersprachige dieses Dialekts haben zugestimmt. «Noch nicht erfasst» heisst genau das, nie «wie in Zürich».</p>
+    </div>
+    <div class="tabbar"><div>▶ Üben</div><div>Frag Heidi</div></div>
+  </div>
+</div>
+
+<!-- 3. Vocabulary list -->
+<div class="frame">
+  <div class="label">3 · Wortliste mit Dialekten</div>
+  <div class="phone">
+    <div class="bar"><div class="logo"><i></i>Heidi</div><div class="pill">Bern</div></div>
+    <div class="body">
+      <div class="cap">Suche</div>
+      <div class="choice" style="margin-top:6px"><span class="muted">Wort, auf Deutsch oder in einem Dialekt</span></div>
+      <div class="chips"><span class="chip">Alle</span><span class="chip on">Anders als Zürich</span><span class="chip">Nomen</span><span class="chip">Verben</span><span class="chip">Spital</span></div>
+      <p style="margin:10px 0"><span class="btn">Diese 30 Wörter üben</span></p>
+      <div id="list"><div class="w"><div class="t"><span class="dia">nid</span> <span class="muted" style="font-size:14px">nicht</span></div><div class="also">Zürich: nöd</div></div><div class="w"><div class="t"><span class="dia">Grüessech</span> <span class="muted" style="font-size:14px">Guten Tag (höflich)</span></div><div class="also">Zürich: Grüezi</div></div><div class="w"><div class="t"><span class="dia">Dir</span> <span class="muted" style="font-size:14px">Sie (Anrede)</span></div><div class="also">Zürich: Sii</div></div><div class="w"><div class="t"><span class="dia">gäng</span> <span class="muted" style="font-size:14px">immer</span></div><div class="also">Zürich: immer</div></div><div class="w"><div class="t"><span class="dia">albe</span> <span class="muted" style="font-size:14px">jeweils</span></div><div class="also">Zürich: amig</div></div><div class="w"><div class="t"><span class="dia">Chilche</span> <span class="muted" style="font-size:14px">Kirche</span></div><div class="also">Zürich: Chile</div></div><div class="w"><div class="t"><span class="dia">Glugger</span> <span class="muted" style="font-size:14px">Schluckauf</span></div><div class="also">Zürich: Higg</div></div><div class="w"><div class="t"><span class="dia">Ghüder</span> <span class="muted" style="font-size:14px">Abfall</span></div><div class="also">Zürich: Güsel</div></div></div>
+    </div>
+    <div class="tabbar"><div>▶ Üben</div><div>Frag Heidi</div></div>
+  </div>
+</div>
+
+<!-- 4. Chat -->
+<div class="frame">
+  <div class="label">4 · Chat nennt den Dialekt</div>
+  <div class="phone">
+    <div class="bar"><div class="logo"><i></i>Heidi</div><div class="pill">Bern</div></div>
+    <div class="body">
+      <div class="msg me">Wie begrüsse ich Frau Meier am Morgen höflich?</div>
+      <div class="msg her"><div class="tag">Berndeutsch · Wörter belegt</div>
+        <span class="dia" id="c-be">Grüessech, Frau Meier! Heit Dir guet gschlafe?</span><br><span class="muted" style="font-size:13px">Guten Morgen, Frau Meier! Haben Sie gut geschlafen?</span>
+        <p class="note" id="c-why">«Grüessech» statt «Grüezi» und «Dir» statt «Sie»: so grüsst und siezt man in Bern (SDS 5/112, 5/117). <i>Der Satz selbst ist ein Mock-up-Beispiel, nicht geprüft.</i></p>
+      </div>
+      <div class="sugg"><span>Wie sagt man das in Zürich?</span><span>Auf Hochdeutsch</span><span>Anhören</span></div>
+      <p class="note">Jede Form in der Antwort wird gegen das Wörterbuch geprüft. Eine Form, die nur für einen anderen Dialekt belegt ist, wird ersetzt oder markiert, bevor du sie siehst.</p>
+    </div>
+    <div class="tabbar"><div>▶ Üben</div><div>Frag Heidi</div></div>
+  </div>
+</div>
+
+<!-- 5. Reviewer queue -->
+<div class="frame">
+  <div class="label">5 · Prüfen (Muttersprachige, intern)</div>
+  <div class="phone">
+    <div class="bar"><div class="logo"><i></i>Heidi</div><div class="pill">Prüferin · Bern</div></div>
+    <div class="body">
+      <div class="cap">Berndeutsch · Kernwortschatz</div>
+      <div class="meter"><i style="width:38%"></i></div>
+      <p class="muted" style="font-size:13px">Beispielzahlen: 114 von 301 geprüft · 9 umstritten · 178 offen</p>
+      <div class="q"><div class="cap">Würdest du das so sagen?</div>
+        <p style="font-size:20px;margin:8px 0 2px" class="dia" id="r-form">Sprisse</p>
+        <p class="muted" id="r-de">Splitter (im Finger) · Zürich: Spiisse</p>
+        <p style="font-size:12.5px" class="muted" id="r-src">Vorschlag aus dem Sprachatlas SDS 4/029 (Bern, Aargau, Solothurn, Basel), Stand um 1950</p>
+        <div class="row2"><span>Ja</span><span>Anders</span><span>Kenne ich nicht</span></div>
+      </div>
+      <p class="note">«Anders» öffnet ein Feld für die eigene Form und eine Aufnahme. Zwei gleiche Antworten machen eine Form «geprüft»; Widerspruch macht sie «umstritten» und sie wird nicht gezeigt.</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

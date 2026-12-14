@@ -83,6 +83,8 @@ const tierOf = (link: Link): number => (link.provider.paid ? 1 : isWeakFallback(
  *    reason nothing is tried);
  *  - the strong free links first, then a paid fallback if one is opted in, then
  *    the weak router, as the chain arranged them; inside a tier by the
+ *    course's Swiss German rating (`opts.standing`, lower is better: best to
+ *    worst), and only between links the rating cannot tell apart by the
  *    smoothed time a link took to serve (an unproven link ranks behind the
  *    fast ones and ahead of the slow, in its own chain order);
  *  - `pin` keeps the reader's picked model first.
@@ -90,7 +92,7 @@ const tierOf = (link: Link): number => (link.provider.paid ? 1 : isWeakFallback(
 export function plan(
   chain: readonly Link[],
   cooling: readonly { link: string; until: number }[],
-  opts: { now?: number; pin?: string } = {},
+  opts: { now?: number; pin?: string; standing?: (model: string) => number } = {},
 ): Link[] {
   const now = opts.now ?? Date.now();
   const until = new Map(cooling.map((c) => [c.link, c.until]));
@@ -113,7 +115,8 @@ export function plan(
   }
   const rank = new Map(open.map((l, i) => [linkId(l), i]));
   const score = (l: Link) => latencyOf(l) ?? 3000 + (rank.get(linkId(l)) ?? 0) * 500;
-  const sorted = [...open].sort((a, b) => tierOf(a) - tierOf(b) || score(a) - score(b) || (rank.get(linkId(a)) ?? 0) - (rank.get(linkId(b)) ?? 0));
+  const stand = (l: Link) => opts.standing?.(l.model) ?? 0;
+  const sorted = [...open].sort((a, b) => tierOf(a) - tierOf(b) || stand(a) - stand(b) || score(a) - score(b) || (rank.get(linkId(a)) ?? 0) - (rank.get(linkId(b)) ?? 0));
   const pinned = opts.pin ? sorted.find((l) => l.model === opts.pin && tierOf(l) === 0) : undefined;
   return pinned ? [pinned, ...sorted.filter((l) => l !== pinned)] : sorted;
 }

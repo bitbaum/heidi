@@ -7,6 +7,7 @@ import { SECTOR_PAGE, type SectorLocale } from "@/lib/config/sectors";
 import { MAX_FIELD, MAX_MESSAGE } from "@/lib/domain/orgs/request";
 import { TextField } from "../shared/text-field";
 import { count } from "@/lib/browser/count";
+import { campaignOf } from "@/lib/domain/growth/links";
 
 type State = "idle" | "sending" | "sent" | "failed";
 
@@ -28,7 +29,8 @@ export function PilotForm({ sector, lang, locale, micT, contact }: { sector: str
       const response = await fetch("/api/organisations/request", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sector, locale, ...fields }),
+        // Where the visitor came from, if the link said (`growth/links.ts`): counted here, in one place.
+        body: JSON.stringify({ sector, locale, ...fields, campaign: campaignOf(window.location.search) ?? undefined }),
       });
       setState(response.ok ? "sent" : "failed");
       if (response.ok) count("go:org:pilot");
@@ -57,10 +59,6 @@ export function PilotForm({ sector, lang, locale, micT, contact }: { sector: str
         <TextField id="pilot-organisation" multiline={false} required maxLength={MAX_FIELD} value={fields.organisation} onValueChange={set("organisation")} micT={micT} locale={locale} className="mt-1" />
       </div>
       <div>
-        <label htmlFor="pilot-role" className={label}>{t.role[lang]}</label>
-        <TextField id="pilot-role" multiline={false} maxLength={MAX_FIELD} value={fields.role} onValueChange={set("role")} micT={micT} locale={locale} className="mt-1" />
-      </div>
-      <div>
         <label htmlFor="pilot-email" className={label}>{t.email[lang]}</label>
         <input
           id="pilot-email"
@@ -77,10 +75,15 @@ export function PilotForm({ sector, lang, locale, micT, contact }: { sector: str
         <label htmlFor="pilot-people" className={label}>{t.people[lang]}</label>
         <TextField id="pilot-people" multiline={false} maxLength={MAX_FIELD} value={fields.people} onValueChange={set("people")} micT={micT} locale={locale} className="mt-1" />
       </div>
-      <div>
-        <label htmlFor="pilot-message" className={label}>{t.message[lang]}</label>
+      {/* Four fields in sight, the free text folded: every extra field, and a
+          text box most of all, goes with fewer requests sent (HubSpot's
+          analysis of 40,000 landing pages, Zarrella). Role is asked in the
+          reply, not here. */}
+      <details>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4">{t.more[lang]}</summary>
+        <label htmlFor="pilot-message" className={`${label} mt-2 block`}>{t.message[lang]}</label>
         <TextField id="pilot-message" maxLength={MAX_MESSAGE} value={fields.message} onValueChange={set("message")} micT={micT} locale={locale} className="mt-1" />
-      </div>
+      </details>
       <div>
         <button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90 disabled:opacity-60">
           {state === "sending" ? t.sending[lang] : t.send[lang]}

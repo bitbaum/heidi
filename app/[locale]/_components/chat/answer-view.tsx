@@ -288,9 +288,15 @@ export function AnswerView({
           to, with when there is room again and the two ways on. */}
       {a.meter && (
         <p data-meter={a.meter.state} className="mt-3 min-w-0 rounded-control border border-border-strong px-3 py-2 text-sm leading-relaxed text-fg-primary">
-          {a.meter.state === "spent" && a.meter.resetsAt
-            ? t.meterSpent.replace("{date}", new Date(a.meter.resetsAt).toLocaleDateString(readerLang, { day: "numeric", month: "long" }))
-            : t.meterUnavailable}
+          {a.meter.state === "own-spent" && a.meter.resetsAt
+            ? t.meterOwnSpent
+                .replace("{date}", new Date(a.meter.resetsAt).toLocaleDateString(readerLang, { day: "numeric", month: "long" }))
+                .replace("{cap}", new Intl.NumberFormat(readerLang, { style: "currency", currency: "USD" }).format(a.meter.capUsd ?? 0))
+            : a.meter.state === "own-spent" || a.meter.state === "own-unavailable"
+              ? t.meterOwnUnavailable
+              : a.meter.state === "spent" && a.meter.resetsAt
+                ? t.meterSpent.replace("{date}", new Date(a.meter.resetsAt).toLocaleDateString(readerLang, { day: "numeric", month: "long" }))
+                : t.meterUnavailable}
           {locale && (
             <>
               {" "}

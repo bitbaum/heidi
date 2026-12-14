@@ -66,7 +66,8 @@ const MODE_RULE: Record<Exclude<Mode, "mixed">, (kind: { answering: Answering; s
   // Hear or read it and get the meaning.
   understand: (kind) => kind.skill === "understand",
   // Single words: what they mean, which one fits.
-  words: (kind) => kind.skill === "words",
+  // The polite word for the blunt one is a choice of word too.
+  words: (kind) => kind.skill === "words" || kind.skill === "register",
   // Verb forms, articles and the sound rules.
   grammar: (kind) => kind.skill === "forms" || kind.skill === "articles" || kind.skill === "sounds",
   // Saying it yourself: build the sentence, translate it, pick the one that says it.

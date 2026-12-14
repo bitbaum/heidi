@@ -35,6 +35,8 @@ const NAMES =
 const EXEMPT = [
   "variety/packs/",
   "situations/packs/",
+  // The register ladders: content packs too, one per variety (`lexicon/ladder.ts`).
+  "lexicon/packs/",
   "listening/sources.ts",
   "i18n/dictionaries/",
   // The locale list and its endonyms are the UI languages of THIS product.
@@ -47,15 +49,22 @@ const EXEMPT = [
   // The seams: the one line each that says which pack this build teaches.
   "variety/active.ts",
   "situations/active.ts",
-  // The same seam for the hand-written questions: which pack's set is whose.
-  "variety/authored.ts",
-  // And for the texts to read: which pack's marks and sourced passages are whose.
-  "variety/reading.ts",
-  // And for the interest fields: which pack's word lists are whose.
-  "variety/fields.ts",
-  "variety/guided.ts",
+  "lexicon/active.ts",
+  // The same seam for a course's content beyond its pack (guided paths,
+  // hand-written questions, reading, interest fields): which pack's is whose.
+  // `guided`, `authored`, `reading` and `fields` were each exempt for their
+  // own one-entry map until 2026-12-14; they now only ask this registry.
+  "variety/content.ts",
   // The list of courses: an id and a pack tag each.
   "course/registry.ts",
+  // The roadmap around it: the same, plus the courses not yet served.
+  "course/catalogue.ts",
+  // How far each of those courses and dialects is: the roadmap's subjects by name.
+  "course/scorecard.ts",
+  // Published benchmarks cite their sources by name and link, lenders and
+  // foundations in Switzerland among them (SwissFoundations). Cited facts
+  // about financing, not the language taught.
+  "kits/metrics/benchmarks.ts",
 ];
 
 /**

@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import type { MemberRow } from "@/lib/domain/teams/overview";
+import type { MemberRow, TeamCheck } from "@/lib/domain/teams/overview";
 import type { Standing } from "@/lib/domain/practice/situation-strength";
 
-type Overview = { focus: string | null; scenes?: string[]; members: MemberRow[] };
+type Overview = { focus: string | null; scenes?: string[]; members: MemberRow[]; check?: TeamCheck; hasCheck?: boolean };
 
 /**
  * The organiser's side of a team: pick what the team works on, then see how
@@ -17,11 +17,13 @@ type Overview = { focus: string | null; scenes?: string[]; members: MemberRow[] 
  */
 export function TeamPanel({
   groupId,
+  locale,
   t,
   domains,
   scenes,
 }: {
   groupId: string;
+  locale: string;
   t: Dictionary["team"];
   /** `[id, localised title]` for every situation domain. */
   domains: readonly (readonly [string, string])[];
@@ -84,6 +86,30 @@ export function TeamPanel({
         </p>
       )}
 
+      {data?.focus && (
+        <section aria-labelledby="team-check" className="mt-6 rounded-control border border-border-subtle p-4" data-team-check>
+          <h3 id="team-check" className="mb-0 font-heading text-lg font-semibold text-fg-primary">
+            {t.checkTitle}
+          </h3>
+          {data.hasCheck ? (
+            <>
+              <p className="mb-0 mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.checkLead}</p>
+              <p className="mb-0 mt-2 wrap-anywhere">
+                <a href={`/${locale}/check/${data.focus}`} className="text-link underline underline-offset-4 hover:text-accent">
+                  {typeof window === "undefined" ? `/${locale}/check/${data.focus}` : `${window.location.origin}/${locale}/check/${data.focus}`}
+                </a>
+              </p>
+              {data.check && <TeamFigures t={t} check={data.check} />}
+              <a href={`/${locale}/groups/${groupId}/report`} className="mt-3 inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
+                {t.report}
+              </a>
+            </>
+          ) : (
+            <p className="mb-0 mt-2 text-sm text-fg-muted">{t.checkNone}</p>
+          )}
+        </section>
+      )}
+
       {data?.focus && data.members.every((m) => m.state !== "shared") && (
         <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">{t.overviewEmpty}</p>
       )}
@@ -101,6 +127,13 @@ export function TeamPanel({
                     {fill(t.ready, { n: String(m.ready), total: String(m.scenes.length) })} ·{" "}
                     {fill(t.certificates, { n: String(m.certificates) })}
                   </p>
+                  {data.hasCheck && (
+                    <p className="mt-1 text-sm text-fg-secondary" data-member-check>
+                      {m.check.before === null && m.check.after === null
+                        ? t.checkNotYet
+                        : fill(t.checkMember, { before: m.check.before === null ? "–" : String(m.check.before), after: m.check.after === null ? "–" : String(m.check.after), total: String(m.check.total ?? "") })}
+                    </p>
+                  )}
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {m.scenes.map((s) => (
                       <li
@@ -120,5 +153,24 @@ export function TeamPanel({
         </ul>
       )}
     </div>
+  );
+}
+
+/** The team's averages, each with its count; none below three people (`teamCheck`). */
+export function TeamFigures({ t, check }: { t: Dictionary["team"]; check: TeamCheck }) {
+  const total = String(check.total ?? 10);
+  const lines = [
+    check.before && fill(t.checkBefore, { mean: String(check.before.mean), total, n: String(check.before.n) }),
+    check.after && fill(t.checkAfter, { mean: String(check.after.mean), total, n: String(check.after.n) }),
+    check.change && fill(t.checkChange, { change: `${check.change.mean > 0 ? "+" : ""}${check.change.mean}`, n: String(check.change.n) }),
+  ].filter(Boolean);
+  return lines.length === 0 ? (
+    <p className="mb-0 mt-3 text-sm text-fg-muted">{t.checkTooFew}</p>
+  ) : (
+    <ul className="mb-0 mt-3 flex flex-col gap-1 text-sm text-fg-primary">
+      {lines.map((line) => (
+        <li key={line as string}>{line}</li>
+      ))}
+    </ul>
   );
 }

@@ -9,6 +9,8 @@ import { replyDraft } from "./drafts.ts";
 import { heidiProviders } from "./provide.ts";
 import { weekTrends } from "./trends.ts";
 import { recentOrgRequests, recordReply } from "../orgs/request.ts";
+import { PROSPECTS } from "../../config/growth.ts";
+import { record } from "../growth/store.ts";
 
 test("the reply is in the language the request came in, names them, and promises no price", () => {
   const base = { name: "Anna Muster", organisation: "Haus Seeblick", people: "40", email: "anna@example.org" };
@@ -57,7 +59,12 @@ describe("what Heidi prepares", () => {
     assert.match(actions[0]!.act.href, /^inbox#r-/);
     for (const a of actions) assert.ok(a.act.label && a.act.href, a.id);
     // A fresh product: nobody has checked the lines, the test never ran, one admin only.
-    assert.deepEqual(actions.map((a) => a.id.replace(/:[0-9a-f-]{36}$/, "")).sort(), ["people:alone", "quality:no-readers", "quality:no-test", "request"]);
+    assert.deepEqual(actions.filter((a) => !a.id.startsWith("growth:")).map((a) => a.id.replace(/:[0-9a-f-]{36}$/, "")).sort(), ["people:alone", "quality:no-readers", "quality:no-test", "request"]);
+    // Nobody written to yet: every prospect's first message is due, with its draft, and one post.
+    const growth = actions.filter((a) => a.id.startsWith("growth:") && !a.id.startsWith("growth:post:"));
+    assert.deepEqual(growth.map((a) => a.id).sort(), PROSPECTS.map((p) => `growth:${p.id}:0`).sort());
+    for (const a of growth) assert.equal(a.draft?.kind, "mail");
+    assert.equal(actions.filter((a) => a.id.startsWith("growth:post:")).length, 1);
     assert.match(actions.find((a) => a.id === "quality:no-readers")!.draft!.body, /example\.org/);
   });
 
@@ -68,6 +75,18 @@ describe("what Heidi prepares", () => {
     const [after] = await recentOrgRequests(run);
     assert.equal(after!.replyText, "Guten Tag");
     assert.ok(after!.handledAt);
+  });
+
+  test("a message sent leaves the Overview until the next one is due; a post marked posted gives way to the next", async () => {
+    const first = PROSPECTS[0]!;
+    const was = await prepared(providers());
+    const post = was.find((a) => a.id.startsWith("growth:post:"))!;
+    await record(run, { subject: `prospect:${first.id}`, kind: "sent", at: new Date().toISOString(), data: { step: 0 } }, "boss");
+    await record(run, { subject: post.id.replace("growth:post:", "post:"), kind: "posted", at: new Date().toISOString() }, "boss");
+    const now = await prepared(providers());
+    assert.ok(!now.some((a) => a.id.startsWith(`growth:${first.id}:`)));
+    assert.ok(!now.some((a) => a.id === post.id));
+    assert.equal(now.filter((a) => a.id.startsWith("growth:post:")).length, 1);
   });
 
   test("mail that does not work is said, urgently", async () => {

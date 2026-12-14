@@ -1,0 +1,316 @@
+import type { AreaFact } from "../pack.ts";
+
+/**
+ * A few things worth knowing per dialect area (`AreaFact`).
+ *
+ * Every sentence was checked on 2026-12-14 against the source it names: the
+ * dialect forms are spelled as the source spells them, and nothing is said
+ * that the source does not say. Two claims from the research did not survive
+ * that check and are not here: «Bliili» is not Glarus-only (SRF: «Blii» for
+ * lead is common in many Alpine dialects), and a claim about Basel's r, whose
+ * wording on the page could not be pinned down.
+ *
+ * Written by hand in German, English, French, Italian and Russian; Romansh
+ * and Swiss German pages show the German.
+ */
+export const GSW_AREA_FACTS: Readonly<Record<string, readonly AreaFact[]>> = {
+  zueriduetsch: [
+    {
+      kind: "fact",
+      source: "wikipedia-zuerichdeutsch",
+      text: {
+        de: "«Siech» ist heute ein derbes Wort für einen Kerl. Ursprünglich hiess es: ein kranker Mensch.",
+        en: "«Siech» is a rough word for a bloke today. It originally meant a sick person.",
+        fr: "«Siech» désigne aujourd’hui, crûment, un type. À l’origine, le mot voulait dire : un malade.",
+        it: "«Siech» oggi è un modo rude per dire «tizio». In origine significava: un malato.",
+        ru: "«Siech» сегодня — грубое «тип, мужик». Изначально слово означало «больной человек».",
+      },
+    },
+    {
+      kind: "fact",
+      source: "wikipedia-zuerichdeutsch",
+      text: {
+        de: "Wer in Winterthur «Pünt» für den Schrebergarten sagt, verrät sich als Einheimischer. «Chrottepösche» für Löwenzahn gibt es schweizweit nur rund um die Stadt Zürich, den Zürichsee und das mittlere Glatttal.",
+        en: "Say «Pünt» for an allotment garden and Winterthur knows you are local. «Chrottepösche» for dandelion exists only around the city of Zurich, the lake and the middle Glatt valley.",
+        fr: "Dire «Pünt» pour un jardin ouvrier trahit l’habitant de Winterthour. «Chrottepösche» pour le pissenlit n’existe qu’autour de la ville de Zurich, du lac et de la moyenne vallée de la Glatt.",
+        it: "Chi a Winterthur dice «Pünt» per l’orto urbano si tradisce come del posto. «Chrottepösche» per il dente di leone esiste solo attorno alla città di Zurigo, al lago e alla media valle della Glatt.",
+        ru: "Кто называет садовый участок «Pünt», того в Винтертуре узнают как местного. «Chrottepösche» (одуванчик) говорят только вокруг города Цюриха, Цюрихского озера и средней долины Глатта.",
+      },
+    },
+  ],
+  baerndueuetsch: [
+    {
+      kind: "fact",
+      source: "wikipedia-berndeutsch",
+      text: {
+        de: "Aus l wird u: «Milch» heisst «Miuch».",
+        en: "An l turns into u: «Milch» (milk) is «Miuch».",
+        fr: "Le l devient u : «Milch» (lait) se dit «Miuch».",
+        it: "La l diventa u: «Milch» (latte) si dice «Miuch».",
+        ru: "l превращается в u: «Milch» (молоко) звучит как «Miuch».",
+      },
+    },
+    {
+      kind: "fact",
+      source: "wikipedia-berndeutsch",
+      text: {
+        de: "Man siezt wie auf Französisch, mit «Dihr» (Ihr): «Was weit’er trinke?» heisst «Was wollen Sie trinken?».",
+        en: "Politeness works as in French, with «Dihr» (you, plural): «Was weit’er trinke?» is «What would you like to drink?».",
+        fr: "On vouvoie comme en français, avec «Dihr» (vous) : «Was weit’er trinke?», c’est «Que voulez-vous boire ?».",
+        it: "Il «Lei» si fa come in francese, con «Dihr» (voi): «Was weit’er trinke?» vuol dire «Che cosa desidera bere?».",
+        ru: "На «вы» обращаются как во французском — «Dihr» (вы, мн. ч.): «Was weit’er trinke?» — «Что вы будете пить?».",
+      },
+    },
+    {
+      kind: "fact",
+      source: "wikipedia-mattenenglisch",
+      text: {
+        de: "Im Matte-Quartier sprach man früher «Mattenenglisch», eine Geheimsprache: Aus «Bärn» wird «Irnbe».",
+        en: "Bern’s Matte quarter had a secret play language, «Mattenenglisch»: «Bärn» becomes «Irnbe».",
+        fr: "Le quartier de la Matte avait une langue secrète, le «Mattenenglisch» : «Bärn» y devient «Irnbe».",
+        it: "Il quartiere della Matte aveva una lingua segreta, il «Mattenenglisch»: «Bärn» diventa «Irnbe».",
+        ru: "В бернском квартале Матте был тайный язык «Mattenenglisch»: «Bärn» превращается в «Irnbe».",
+      },
+    },
+  ],
+  baseldytsch: [
+    {
+      kind: "fact",
+      source: "wikipedia-baseldeutsch",
+      text: {
+        de: "Baseldeutsch ist der einzige Deutschschweizer Dialekt, der zum Niederalemannischen gezählt werden kann oder zumindest viele seiner Merkmale teilt.",
+        en: "Basel German is the only Swiss German dialect that can be counted as Low Alemannic, or at least shares many of its features.",
+        fr: "Le bâlois est le seul dialecte alémanique de Suisse qu’on peut rattacher à l’alémanique inférieur, ou qui en partage du moins beaucoup de traits.",
+        it: "Il basilese è l’unico dialetto svizzero tedesco che si può ascrivere all’alemanno inferiore, o che ne condivide almeno molti tratti.",
+        ru: "Базельский — единственный швейцарский немецкий диалект, который можно отнести к нижнеалеманнским или который по крайней мере разделяет многие их черты.",
+      },
+    },
+  ],
+  innerschwyzertuetsch: [
+    {
+      kind: "fact",
+      source: "srf-zentralschweiz-mundart",
+      text: {
+        de: "Ein schönes Haus: «es scheens Hüüs» in Uri, «es scheens Huis» in Ob- und Nidwalden, und nur in Engelberg «es schööns Höis».",
+        en: "A nice house: «es scheens Hüüs» in Uri, «es scheens Huis» in Obwalden and Nidwalden, and only in Engelberg «es schööns Höis».",
+        fr: "Une belle maison : «es scheens Hüüs» à Uri, «es scheens Huis» en Obwald et Nidwald, et seulement à Engelberg «es schööns Höis».",
+        it: "Una bella casa: «es scheens Hüüs» a Uri, «es scheens Huis» in Obvaldo e Nidvaldo, e solo a Engelberg «es schööns Höis».",
+        ru: "«Красивый дом»: «es scheens Hüüs» в Ури, «es scheens Huis» в Обвальдене и Нидвальдене и только в Энгельберге — «es schööns Höis».",
+      },
+    },
+  ],
+  ostschwiizertuetsch: [
+    {
+      kind: "fact",
+      source: "srf-appenzell-toggenburg",
+      text: {
+        de: "In Appenzell Innerrhoden fällt das r oft weg: «Moon am Moge gang i z Beg.»",
+        en: "In Appenzell Innerrhoden the r often disappears: «Moon am Moge gang i z Beg.» (Tomorrow morning I go up the mountain.)",
+        fr: "En Appenzell Rhodes-Intérieures, le r tombe souvent : «Moon am Moge gang i z Beg.» (Demain matin, je monte à la montagne.)",
+        it: "In Appenzello Interno la r spesso cade: «Moon am Moge gang i z Beg.» (Domattina salgo in montagna.)",
+        ru: "В Аппенцелль-Иннерродене r часто пропадает: «Moon am Moge gang i z Beg.» (Завтра утром иду в горы.)",
+      },
+    },
+    {
+      kind: "fact",
+      source: "srf-appenzell-toggenburg",
+      text: {
+        de: "Der Schmetterling heisst in Innerrhoden «Flickflaude», in Ausserrhoden traditionell «Fifolter».",
+        en: "A butterfly is «Flickflaude» in Innerrhoden and, traditionally, «Fifolter» in Ausserrhoden.",
+        fr: "Le papillon s’appelle «Flickflaude» en Rhodes-Intérieures et, traditionnellement, «Fifolter» en Rhodes-Extérieures.",
+        it: "La farfalla è «Flickflaude» in Appenzello Interno e, tradizionalmente, «Fifolter» in Appenzello Esterno.",
+        ru: "Бабочка в Иннеррродене — «Flickflaude», а в Ауссерродене по традиции — «Fifolter».",
+      },
+    },
+  ],
+  aargauerdueuetsch: [
+    {
+      kind: "fact",
+      source: "srf-aargauerdeutsch",
+      text: {
+        de: "Ein Bonbon heisst im Freiamt «Zückerli», im Nordostaargau «Zältli», im Fricktal «Gutsi» oder «Chröömli» und im Südwesten «Täfeli», entlang der alten Herrschaftsgrenzen.",
+        en: "A sweet is «Zückerli» in the Freiamt, «Zältli» in the north-east, «Gutsi» or «Chröömli» in the Fricktal and «Täfeli» in the south-west: along the old borders of rule.",
+        fr: "Un bonbon, c’est «Zückerli» dans le Freiamt, «Zältli» au nord-est, «Gutsi» ou «Chröömli» dans le Fricktal et «Täfeli» au sud-ouest : le long des anciennes frontières de seigneurie.",
+        it: "Una caramella è «Zückerli» nel Freiamt, «Zältli» a nord-est, «Gutsi» o «Chröömli» nel Fricktal e «Täfeli» a sud-ovest: lungo gli antichi confini dei domini.",
+        ru: "Конфета во Фрайамте — «Zückerli», на северо-востоке — «Zältli», во Фриктале — «Gutsi» или «Chröömli», на юго-западе — «Täfeli»: по старым границам владений.",
+      },
+    },
+  ],
+  glarnertueuetsch: [
+    {
+      kind: "fact",
+      source: "srf-glarner-mundartwoerter",
+      text: {
+        de: "Im «Zigerbrüüt» steckt nicht das Brot, sondern die Braut. Warum, weiss niemand.",
+        en: "The «Brüüt» in «Zigerbrüüt» (toast with butter mixed with grated Schabziger cheese) is not bread but a bride. Nobody knows why.",
+        fr: "Dans «Zigerbrüüt» (pain grillé à la «Zigerbutter», beurre mêlé de schabziger râpé), «Brüüt» n’est pas le pain mais la mariée. Personne ne sait pourquoi.",
+        it: "In «Zigerbrüüt» (pane tostato con «Zigerbutter», burro misto a schabziger grattugiato) «Brüüt» non è il pane ma la sposa. Nessuno sa perché.",
+        ru: "В «Zigerbrüüt» (тост с маслом, смешанным с тёртым сыром шабцигер) «Brüüt» — не хлеб, а невеста. Почему — никто не знает.",
+      },
+    },
+  ],
+  solothurnerdueuetsch: [
+    {
+      kind: "fact",
+      source: "wikipedia-solothurner-dialekt",
+      text: {
+        de: "Nur im Schwarzbubenland wird o zu u: «gluffe» statt «gloffe» (gelaufen).",
+        en: "Only in the Schwarzbubenland does o become u: «gluffe» instead of «gloffe» (walked).",
+        fr: "Seul le Schwarzbubenland change le o en u : «gluffe» au lieu de «gloffe» (marché).",
+        it: "Solo nello Schwarzbubenland la o diventa u: «gluffe» invece di «gloffe» (camminato).",
+        ru: "Только в Шварцбубенланде o переходит в u: «gluffe» вместо «gloffe» («ходил»).",
+      },
+    },
+    {
+      kind: "fact",
+      source: "wikipedia-solothurner-dialekt",
+      text: {
+        de: "Elf heisst «öuf», auf Berndeutsch dagegen «e-uf».",
+        en: "Eleven is «öuf»; in Bernese it is «e-uf».",
+        fr: "Onze se dit «öuf» ; en bernois, «e-uf».",
+        it: "Undici si dice «öuf»; in bernese «e-uf».",
+        ru: "Одиннадцать — «öuf», а по-бернски — «e-uf».",
+      },
+    },
+  ],
+  seyslerdueuetsch: [
+    {
+      kind: "fact",
+      source: "wikipedia-senslerdeutsch",
+      text: {
+        de: "Der Regenschirm heisst «Pärisou», vom französischen «parasol».",
+        en: "An umbrella is «Pärisou», from French «parasol».",
+        fr: "Le parapluie se dit «Pärisou», du français «parasol».",
+        it: "L’ombrello si dice «Pärisou», dal francese «parasol».",
+        ru: "Зонт — «Pärisou», от французского «parasol».",
+      },
+    },
+    {
+      kind: "history",
+      source: "wikipedia-senslerdeutsch",
+      text: {
+        de: "Bis in die 1960er-Jahre war der Sensebezirk eine Sprachinsel, zwischen französischsprachigen und reformierten Bernern, mit kaum Kontakt. Darum hat das Senslerdeutsche viel Altes bewahrt. Man schätzt mindestens 30 000 Sprecherinnen und Sprecher.",
+        en: "Until the 1960s the Sense district was a language island, wedged between French speakers and Protestant Bernese, with little contact either way. That is why its dialect kept so much that is old. At least 30,000 people are estimated to speak it.",
+        fr: "Jusque dans les années 1960, le district de la Singine était un îlot linguistique, entre francophones et Bernois réformés, sans grand contact. D’où les nombreux archaïsmes du singinois. On estime qu’au moins 30 000 personnes le parlent.",
+        it: "Fino agli anni Sessanta il distretto della Sense fu un’isola linguistica, tra francofoni e bernesi riformati, quasi senza contatti. Per questo il suo dialetto ha conservato molto di antico. Lo parlano almeno 30 000 persone, secondo le stime.",
+        ru: "До 1960-х годов округ Зензе был языковым островом между франкоязычными соседями и бернцами-протестантами, почти без контактов. Поэтому диалект сохранил много старого. По оценкам, на нём говорят не меньше 30 000 человек.",
+      },
+    },
+  ],
+  buendnerdueuetsch: [
+    {
+      kind: "fact",
+      source: "wikipedia-buendnerdeutsch",
+      text: {
+        de: "Im Churer Rheintal heisst das «Chuchichäschtli» «Gghuhigghäschtli».",
+        en: "In the Chur Rhine valley, «Chuchichäschtli» (kitchen cupboard) comes out as «Gghuhigghäschtli».",
+        fr: "Dans la vallée du Rhin autour de Coire, «Chuchichäschtli» (le buffet de cuisine) devient «Gghuhigghäschtli».",
+        it: "Nella valle del Reno attorno a Coira, «Chuchichäschtli» (la credenza) diventa «Gghuhigghäschtli».",
+        ru: "В долине Рейна у Кура «Chuchichäschtli» (кухонный шкафчик) звучит как «Gghuhigghäschtli».",
+      },
+    },
+    {
+      kind: "fact",
+      source: "wikipedia-buendnerdeutsch",
+      text: {
+        de: "In Samnaun spricht man keinen alemannischen, sondern einen tirolischen Dialekt.",
+        en: "Samnaun does not speak an Alemannic dialect at all, but a Tyrolean one.",
+        fr: "À Samnaun, on ne parle pas un dialecte alémanique mais un dialecte tyrolien.",
+        it: "A Samnaun non si parla un dialetto alemanno, ma uno tirolese.",
+        ru: "В Самнауне говорят не на алеманнском, а на тирольском диалекте.",
+      },
+    },
+    {
+      kind: "history",
+      source: "wikipedia-walser",
+      text: {
+        de: "Walser aus dem Wallis siedelten sich in Hochtälern Graubündens an. Ihre Siedlung Juf gilt als höchstgelegener dauernd bewohnter Weiler Europas.",
+        en: "Walser from the Valais settled the high valleys of Graubünden. Their hamlet of Juf is called the highest permanently inhabited one in Europe.",
+        fr: "Des Walser venus du Valais ont peuplé les hautes vallées des Grisons. Leur hameau de Juf passe pour le plus haut habité à l’année en Europe.",
+        it: "I Walser arrivati dal Vallese si insediarono nelle alte valli dei Grigioni. La loro frazione di Juf è considerata la più alta d’Europa abitata tutto l’anno.",
+        ru: "Вальзеры из Вале заселили высокогорные долины Граубюндена. Их хутор Юф считается самым высоким постоянно обитаемым в Европе.",
+      },
+    },
+  ],
+  wallisertitsch: [
+    {
+      kind: "fact",
+      source: "wikipedia-walliserdeutsch",
+      text: {
+        de: "Adjektive werden sogar nach «isch» gebeugt: «dr Maa isch aalte», wörtlich «der Mann ist alter» (Visperterminen).",
+        en: "Adjectives take endings even after «is»: «dr Maa isch aalte», literally «the man is old-er-ending» (Visperterminen).",
+        fr: "L’adjectif s’accorde même après «est» : «dr Maa isch aalte», littéralement «l’homme est vieux» avec une terminaison (Visperterminen).",
+        it: "L’aggettivo si declina anche dopo «è»: «dr Maa isch aalte», letteralmente «l’uomo è vecchio» con desinenza (Visperterminen).",
+        ru: "Прилагательное склоняется даже после «есть»: «dr Maa isch aalte» — дословно «мужчина есть старый» с окончанием (Фиспертерминен).",
+      },
+    },
+    {
+      kind: "fact",
+      source: "wikipedia-walliserdeutsch",
+      text: {
+        de: "Im Lötschental heisst die Maus «Muis», im übrigen Wallis «Müüs».",
+        en: "In the Lötschental a mouse is «Muis»; in the rest of the Valais, «Müüs».",
+        fr: "Dans le Lötschental, la souris est «Muis» ; dans le reste du Valais, «Müüs».",
+        it: "Nel Lötschental il topo è «Muis»; nel resto del Vallese «Müüs».",
+        ru: "В Лёченталь мышь — «Muis», в остальном Вале — «Müüs».",
+      },
+    },
+    {
+      kind: "history",
+      source: "wikipedia-walliserdeutsch",
+      text: {
+        de: "Um das Jahr 1000 wurden in fast allen deutschen Mundarten die unbetonten Endsilben zu einem schwachen «e», im Walliserdeutschen nicht. Und selbst viele andere Deutschschweizer verstehen es nicht immer leicht, vor allem wegen seiner anderen Sprachmelodie.",
+        en: "Around the year 1000, unstressed endings weakened to a faint «e» in almost all German dialects, but not in the Valais. Even many other German-speaking Swiss do not always find it easy to follow, above all because of its different speech melody.",
+        fr: "Vers l’an 1000, les finales atones se sont affaiblies en un «e» presque muet dans presque tous les dialectes allemands, mais pas en Valais. Même bien des Suisses alémaniques ne le comprennent pas toujours facilement, surtout à cause de sa mélodie différente.",
+        it: "Attorno all’anno 1000 le sillabe finali atone si indebolirono in una «e» quasi muta in quasi tutti i dialetti tedeschi, ma non nel Vallese. Anche molti altri svizzeri tedeschi non lo capiscono sempre facilmente, soprattutto per la sua diversa melodia.",
+        ru: "Около 1000 года безударные окончания почти во всех немецких диалектах ослабли до краткого «е», но не в Вале. Даже многим другим немецкоязычным швейцарцам его не всегда легко понять — прежде всего из-за иной мелодики речи.",
+      },
+    },
+  ],
+  liechtensteinerisch: [
+    {
+      kind: "fact",
+      source: "wikipedia-liechtensteinische-mundarten",
+      text: {
+        de: "Liechtenstein hat drei Dialekte, und man hört es schon am Landesnamen: «Füarschtatum Liachtaschtoo» im Unterland, «Förschtatum Liachtaschtaa» im Oberland, «Fürschtatum Liachtaschtei» bei den Walsern in Triesenberg.",
+        en: "Liechtenstein has three dialects, and you can hear it in the country's own name: «Füarschtatum Liachtaschtoo» in the Unterland, «Förschtatum Liachtaschtaa» in the Oberland, «Fürschtatum Liachtaschtei» among the Walser of Triesenberg.",
+        fr: "Le Liechtenstein a trois dialectes, et cela s’entend déjà dans le nom du pays : «Füarschtatum Liachtaschtoo» dans l’Unterland, «Förschtatum Liachtaschtaa» dans l’Oberland, «Fürschtatum Liachtaschtei» chez les Walser de Triesenberg.",
+        it: "Il Liechtenstein ha tre dialetti, e lo si sente già nel nome del paese: «Füarschtatum Liachtaschtoo» nell’Unterland, «Förschtatum Liachtaschtaa» nell’Oberland, «Fürschtatum Liachtaschtei» tra i Walser di Triesenberg.",
+        ru: "В Лихтенштейне три диалекта, и это слышно уже в названии страны: «Füarschtatum Liachtaschtoo» в Унтерланде, «Förschtatum Liachtaschtaa» в Оберланде, «Fürschtatum Liachtaschtei» у вальзеров в Тризенберге.",
+      },
+    },
+    {
+      kind: "fact",
+      source: "hlfl-sprache",
+      text: {
+        de: "In Liechtenstein heisst es «Kind» mit k, wo Schweizerdeutsch «Chind» sagt. Gleich halten es Vorarlberg, Chur und Basel.",
+        en: "Liechtenstein says «Kind» with a k where Swiss German says «Chind». So do Vorarlberg, Chur and Basel.",
+        fr: "Au Liechtenstein, on dit «Kind» avec un k, là où le suisse allemand dit «Chind». Le Vorarlberg, Coire et Bâle font de même.",
+        it: "In Liechtenstein si dice «Kind» con la k, dove lo svizzero tedesco dice «Chind». Lo stesso fanno il Vorarlberg, Coira e Basilea.",
+        ru: "В Лихтенштейне говорят «Kind» с «k», где швейцарский немецкий говорит «Chind». Так же говорят в Форарльберге, Куре и Базеле.",
+      },
+    },
+    {
+      kind: "fact",
+      source: "hlfl-sprache",
+      text: {
+        de: "Im Bergdorf Triesenberg lebt seit der Einwanderung der Walser um 1280 eine eigene Walsermundart: «böösch» für böse, «Öpfelti» für Äpfelchen.",
+        en: "In the mountain village of Triesenberg a Walser dialect has lived on since the Walser arrived around 1280: «böösch» for evil, «Öpfelti» for little apple.",
+        fr: "Dans le village de montagne de Triesenberg survit un dialecte walser depuis l’arrivée des Walser vers 1280 : «böösch» pour méchant, «Öpfelti» pour petite pomme.",
+        it: "Nel villaggio di montagna di Triesenberg vive un dialetto walser dall’arrivo dei Walser verso il 1280: «böösch» per cattivo, «Öpfelti» per piccola mela.",
+        ru: "В горной деревне Тризенберг со времени переселения вальзеров около 1280 года живёт свой вальзерский говор: «böösch» — «злой», «Öpfelti» — «яблочко».",
+      },
+    },
+    {
+      kind: "fact",
+      source: "srf-liechtensteinerisch",
+      text: {
+        de: "Wie in Vorarlberg fährt man in Liechtenstein «Rad», nicht «Velo», und die Gemeinde führt ein «Gemeindevorsteher», kein Gemeindepräsident.",
+        en: "As in Vorarlberg, Liechtenstein rides a «Rad», not a «Velo», and a municipality is led by a «Gemeindevorsteher», not a Gemeindepräsident.",
+        fr: "Comme au Vorarlberg, on roule au Liechtenstein en «Rad», pas en «Velo», et la commune est dirigée par un «Gemeindevorsteher», pas un Gemeindepräsident.",
+        it: "Come nel Vorarlberg, in Liechtenstein si va in «Rad», non in «Velo», e il comune è guidato da un «Gemeindevorsteher», non da un Gemeindepräsident.",
+        ru: "Как и в Форарльберге, в Лихтенштейне ездят на «Rad», а не на «Velo», а общину возглавляет «Gemeindevorsteher», а не Gemeindepräsident.",
+      },
+    },
+  ],
+};

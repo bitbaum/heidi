@@ -13,12 +13,14 @@ import { PageHeader, Shell } from "../_components/shell/page-shell";
 export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] = [
   { id: "", title: "Overview" },
   { id: "inbox", title: "Inbox" },
+  { id: "orgs", title: "Organisations", admin: true },
   { id: "people", title: "People", admin: true },
   { id: "health", title: "Health" },
   { id: "money", title: "Money", admin: true },
   // Heidi's own.
   { id: "quality", title: "Quality" },
   { id: "content", title: "Content" },
+  { id: "growth", title: "Growth", admin: true },
   { id: "stammtisch", title: "Stammtisch", admin: true },
 ];
 

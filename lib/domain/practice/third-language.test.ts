@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PACK_ITEMS } from "./published.ts";
+import { glossedOnly } from "./glossed.ts";
+import type { PracticeItem } from "./types.ts";
 import { explanationFor, wholeLineOf } from "./explanation.ts";
 import {
   bridgeOnScreen,
@@ -52,8 +54,8 @@ const CYRILLIC = /\p{Script=Cyrillic}/u;
 type Printed = { where: string; text: string; must: boolean; empty?: boolean };
 type Screen = { name: string; printed: Printed[]; germanAids: string[] };
 
-function feedbackPanels(): Screen[] {
-  return PACK_ITEMS.map((item) => {
+function feedbackPanels(items: readonly PracticeItem[] = PACK_ITEMS): Screen[] {
+  return items.map((item) => {
     const e = explanationFor(item);
     const printed: Printed[] = [];
     const must = (where: string, text: string | undefined) => text?.trim() && printed.push({ where, text, must: true });
@@ -116,7 +118,12 @@ for (const page of ["en", "ru", "fr", "it"]) {
     const level = shownBridgeLevel(null, null, language);
     assert.equal(level, "none");
     const leaks: string[] = [];
-    for (const [kind, screens] of Object.entries(SCREENS)) {
+    // The panels this page can show: the session deals only what its reader
+    // has a gloss for (`glossedOnly`), so a question whose answer is Standard
+    // German (the polite register) never reaches it.
+    const onPage = { ...SCREENS, "feedback panel": feedbackPanels(glossedOnly(PACK_ITEMS, glossary)) };
+    assert.ok(onPage["feedback panel"].length > 1000, `${onPage["feedback panel"].length} panels on /${page}`);
+    for (const [kind, screens] of Object.entries(onPage)) {
       for (const screen of screens) {
         for (const p of screen.printed) {
           const s = shown(p, glossary, level, language);

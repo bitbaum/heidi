@@ -2,7 +2,7 @@ import { complete } from "@bitbaum/ai-kit";
 import { run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { reportServerError } from "../errors/report.ts";
-import { NEVER_MODEL, bannedLink, llmHealth, type ModelChain } from "../model/chain.ts";
+import { bannedLink, llmHealth, type ModelChain } from "../model/chain.ts";
 import { meteredOn } from "../spend/gate.ts";
 import { tableChain } from "../stammtisch/wired.ts";
 import { writingCap, type AssistDeps, type WritingTier } from "./assist.ts";
@@ -12,20 +12,17 @@ import { rewriter, toneCap, toneCheckCap, toneRewriteEnabled, type Rewriter, typ
 
 /**
  * The exchange's model calls, wired to this deployment: the database, the
- * variety, and the chains: `safeFreeChain` (free, no Grok, no auto-router)
+ * variety, and the chains: `safeFreeChain` (free, no auto-router)
  * and, cut from it, `groqOnlyChain`.
  *
  * FREE: the Stammtisch's free table chain removes every paid link, whatever the person
  * pays for. The paid route is never asked from here.
  *
- * NEVER GROK, and never an auto-router (`openrouter/free`, `openrouter/auto`):
- * that rule now lives in the shared chain (`model/chain.ts`, `bannedLink`,
+ * Never an auto-router (`openrouter/free`, `openrouter/auto`): that rule lives in the shared chain (`model/chain.ts`, `bannedLink`,
  * applied by `chainFor` and again by the table chain), so the Stammtisch and
  * the chat cannot reach one either. It is asked once more here, on the
  * finished chain, so these two calls do not depend on anybody else's filter.
  */
-export { NEVER_MODEL };
-
 type ChainLink = ModelChain["chain"][number];
 
 export function allowedLink(link: ChainLink): boolean {
@@ -52,9 +49,7 @@ export function safeFreeChain(env: Record<string, string | undefined> = process.
  * free chain's `groq` AND its address is Groq's own API; both, so a renamed
  * provider or a redirected address is out rather than in.
  *
- * Groq is the company that hosts open models. It is not Grok, xAI's model,
- * which stays banned in every chain (`bannedLink`): `allowedLink` runs first,
- * so a Grok name set in `HEIDI_GROQ_MODELS` is still removed.
+ * Groq is the company that hosts open models; it is not Grok, xAI's model.
  *
  * NO FALLBACK: without a Groq key, or with Groq down, this chain is empty or
  * fails, and the caller does what it does with no model. Nothing here ever

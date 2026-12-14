@@ -32,3 +32,9 @@ test("care's situations are its own; the others borrow from everyday life until 
 test("nothing is recorded yet, and the page cannot say otherwise", () => {
   for (const sector of SECTORS) assert.equal(moduleOf(sector.id, scenesOf(sector.id), DISPLAY.vocabulary).status.recorded, 0);
 });
+
+test("a word with two meanings is listed with both, so a line beside it is never contradicted", () => {
+  const scene = { id: "s", domain: "care", review: { reviewed: 0 }, phrases: [{ target: "Mir tuet de Chopf weh.", bridge: "Mir tut der Kopf weh.", direction: "hear" }] } as never;
+  const mod = moduleOf("care", [scene], [{ target: "mir", bridge: "wir" }], {}, { mir: { other: "mir" } });
+  assert.deepEqual(mod.words, [{ target: "mir", bridge: "wir · mir" }]);
+});

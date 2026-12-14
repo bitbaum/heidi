@@ -32,7 +32,9 @@ import { WORK } from "./packs/gsw-zh-work.ts";
  * applies to everybody would make the section look like it was built for
  * somebody else.
  */
-const ALL: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING];
+/** Every pack the repo carries, in every variety: what a course catalogue counts. */
+export const ALL_SITUATION_PACKS: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING];
+const ALL = ALL_SITUATION_PACKS;
 
 export const SITUATIONS: readonly SituationPack[] = ALL.filter((pack) => pack.variety === VARIETY.tag);
 

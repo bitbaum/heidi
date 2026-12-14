@@ -88,6 +88,16 @@ export function distanceLevels(pack: VarietyPack, situations: readonly Situation
       }
       case "rule":
         return 2;
+      /**
+       * How far the polite form is from the blunt one the learner already
+       * has, measured the way a word's distance is: 2 when they share a root
+       * («Kopfweh» → «Kopfschmerzen»: one step to learn), 3 when nothing in
+       * the blunt word leads to the polite one («kotzen» → «sich übergeben»).
+       * Never 1: a learner for whom the swap is free does not need the item,
+       * and the session would otherwise keep dealing it to beginners only.
+       */
+      case "ladder":
+        return item.kind === "register" ? registerDistance(item.german ?? "", item.options[item.answer] ?? "") : undefined;
       case "grammar": {
         const pair = sentencesOf(item);
         if (pair) return Math.max(2, sentenceLevel(pair[0], pair[1], rules)) as Level;
@@ -97,6 +107,16 @@ export function distanceLevels(pack: VarietyPack, situations: readonly Situation
         return undefined;
     }
   };
+}
+
+/** The first word's first four letters, lower case: a root, crudely, and the same crude measure both ways. */
+function rootOf(phrase: string): string {
+  const words = phrase.toLocaleLowerCase().split(/\s+/).filter((w) => w !== "sich");
+  return (words[0] ?? "").slice(0, 4);
+}
+
+export function registerDistance(blunt: string, polite: string): Level {
+  return rootOf(blunt) !== "" && rootOf(blunt) === rootOf(polite) ? 2 : 3;
 }
 
 /**
@@ -126,6 +146,8 @@ export function declaredLevels(pack: VarietyPack, situations: readonly Situation
         return source.line === undefined ? undefined : step(scenes.get(source.scene)?.phrases[source.line]?.level);
       case "grammar":
         return topics.get(source.topic);
+      // A ladder entry declares no band yet; nothing is inferred.
+      case "ladder":
       case "rule":
       case "saved":
         return undefined;

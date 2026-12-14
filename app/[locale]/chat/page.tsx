@@ -10,7 +10,7 @@ import { isActive } from "@bitbaum/paykit/checkout";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { entitlementOf } from "@/lib/pay/store";
-import { guidedConversationPrompt } from "@/lib/variety/guided";
+import { activeGuided } from "@/lib/variety/guided";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   const { pass: arrived, talk, lesson, checkpoint } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
-  const initialDraft = guidedConversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
+  const initialDraft = activeGuided().conversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
 
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId;

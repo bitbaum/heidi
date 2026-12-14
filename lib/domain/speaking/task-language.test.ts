@@ -13,13 +13,16 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 
 test("every language says which variety to speak, with the variety's name in it", () => {
   for (const locale of LOCALES) {
-    assert.match(getDictionary(locale).speaking.taskIn, /\{variety\}/, locale);
+    // `{chosen}`, not `{variety}`: the variety picked for this take, which may
+    // be the bridge language, not the course (`lib/i18n/course-words.ts` fills
+    // `{variety}` with the course's name before the panel ever sees it).
+    assert.match(getDictionary(locale).speaking.taskIn, /\{chosen\}/, locale);
   }
 });
 
 test("the task panel prints it under a say-task, and the practice screen names the chosen variety", () => {
   const panel = read("../../../app/[locale]/_components/speaking/task-panel.tsx");
-  assert.match(panel, /task\.kind === "say" && variety[\s\S]*fill\(t\.taskIn, \{ variety \}\)/);
+  assert.match(panel, /task\.kind === "say" && variety[\s\S]*fill\(t\.taskIn, \{ chosen: variety \}\)/);
   const practice = read("../../../app/[locale]/_components/speaking/speaking-practice.tsx");
   assert.match(practice, /variety=\{take\.varieties\.length > 1/);
   assert.match(practice, /take\.varietyId === "bridge" \? t\.varietyBridge/);

@@ -30,6 +30,9 @@ export const MAP_AREAS: readonly MapArea[] = (Object.keys(LANGUAGE_MAP.shapes) a
   )
   .sort((a, b) => Number(a.kind === "language") - Number(b.kind === "language"));
 
+/** Areas in another country than Switzerland: drawn with a national border of their own. */
+export const OTHER_COUNTRIES: readonly MapShapeId[] = ["liechtensteinerisch"];
+
 /** The shapes that are drawn and are not links. */
 export const SILENT_SHAPES = (Object.keys(LANGUAGE_MAP.shapes) as MapShapeId[]).filter((id) => SILENT.includes(id));
 

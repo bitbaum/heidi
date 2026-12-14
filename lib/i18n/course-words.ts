@@ -1,0 +1,52 @@
+import type { Course } from "../course/registry.ts";
+
+/**
+ * The course's name inside the interface's sentences.
+ *
+ * WHY. «Welches davon ist Züridütsch?» was written into seven dictionaries
+ * about eighty times each, so a Bernese course would have asked a Bernese
+ * learner which option was Zurich German. The dictionaries now say
+ * `{variety}` and `{varietyIn}` (and, where a language declines, the forms
+ * its course names declare: `{varietyPrep}`, `{theVariety}` …), each also
+ * capitalised for the start of a sentence (`{Variety}`), and the active
+ * course fills them once per locale, here.
+ */
+export type CourseWords = Readonly<Record<string, string>>;
+
+const capital = (s: string, locale: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
+
+export function courseWords(course: Pick<Course, "names">, locale: string): CourseWords {
+  const names = course.names[locale] ?? course.names.en;
+  const base: Record<string, string> = { variety: names.name, varietyIn: names.in, ...(names.forms ?? {}) };
+  const out: Record<string, string> = { ...base };
+  for (const [k, v] of Object.entries(base)) out[capital(k, "en")] = capital(v, locale);
+  return out;
+}
+
+/** Every token a dictionary string can hold. */
+export const COURSE_TOKEN = /\{([vV]ariety\w*|[tT]heVariety\w*|[oO]fTheVariety\w*)\}/g;
+
+/**
+ * Every string of a dictionary with the course tokens filled; everything else
+ * untouched. A part with no token comes back as the SAME object, so parts two
+ * dictionaries share (Swiss German's mail is the German mail) stay shared.
+ */
+export function withCourse<T>(value: T, words: CourseWords): T {
+  if (typeof value === "string")
+    return (value.includes("{") ? value.replace(COURSE_TOKEN, (whole, k: string) => words[k] ?? whole) : value) as T;
+  if (Array.isArray(value)) {
+    const out = value.map((v) => withCourse(v, words));
+    return (out.every((v, i) => v === value[i]) ? value : out) as T;
+  }
+  if (value && typeof value === "object") {
+    if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+    let changed = false;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = withCourse(v, words);
+      if (out[k] !== v) changed = true;
+    }
+    return (changed ? out : value) as T;
+  }
+  return value;
+}

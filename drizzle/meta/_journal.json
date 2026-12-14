@@ -316,6 +316,69 @@
       "when": 1796611587434,
       "tag": "0044_gifts_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797182311121,
+      "tag": "0045_growth_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797188111178,
+      "tag": "0046_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797222609796,
+      "tag": "0047_orgs",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797223893754,
+      "tag": "0048_group_challenges",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797239712697,
+      "tag": "0049_money_ledgers",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797241835043,
+      "tag": "0050_cost_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797248217755,
+      "tag": "0051_metric_shares",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797264055762,
+      "tag": "0052_ui_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797271520160,
+      "tag": "0053_content_reviews",
+      "breakpoints": true
     }
   ]
 }

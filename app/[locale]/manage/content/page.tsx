@@ -6,6 +6,7 @@ import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { INVENTORY } from "@/lib/domain/inventory/current";
 import { questionsPerWord, thin, THIN_TOPIC, type Count } from "@/lib/domain/inventory/inventory";
 import { Frame } from "../frame";
+import { readiness } from "@/lib/course/readiness";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -88,6 +89,28 @@ export default async function Content({ params }: { params: Promise<{ locale: st
                 <span className="text-sm tabular-nums text-fg-secondary">{w.domain(d.scenes, d.lines)}</span>
               </li>
             ))}
+          </ul>
+
+          <h2 className="mb-0 mt-10 font-heading text-xl font-semibold text-fg-primary">{w.courses}</h2>
+          <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary">{w.coursesLead}</p>
+          <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-courses>
+            {readiness().map((r) => {
+              const have = r.situations.reduce((n, d) => n + d.have, 0);
+              const of = r.situations.reduce((n, d) => n + d.of, 0);
+              return (
+                <li key={r.course.id} className="py-3" data-course={r.course.id}>
+                  <p className="mb-0 flex flex-wrap items-baseline justify-between gap-x-4">
+                    <span className="font-medium text-fg-primary">{r.course.name} <span className="text-sm font-normal text-fg-muted">· {r.course.region}</span></span>
+                    <span className="text-sm text-fg-secondary">{w.status[r.status]}</span>
+                  </p>
+                  <p className="mb-0 mt-1 text-sm tabular-nums text-fg-secondary">
+                    {r.pack ? null : <>{w.noPack} · </>}
+                    {w.coverage(have, of)} · {w.ladders(r.ladders)}
+                  </p>
+                  {r.course.open.length > 0 && <p className="mb-0 mt-1 text-sm text-fg-muted">{w.openQuestions} {r.course.open.join(" · ")}</p>}
+                </li>
+              );
+            })}
           </ul>
 
           <p className="mb-0 mt-8 text-sm leading-relaxed text-fg-muted">{w.command}</p>

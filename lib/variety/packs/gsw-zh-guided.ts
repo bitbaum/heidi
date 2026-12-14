@@ -22,7 +22,44 @@ export const ZURICH_PATHS: readonly LearningPath[] = [
     title: { de: "Im Pflegealltag sprechen", en: "Communicating in care" },
     course: "gsw-zh",
     reasons: ["care"],
-    lessons: ["handover", "first-day", "relative-phone"],
+    /**
+     * Every care situation, in the order of a shift (owner, 2026-12-13: a
+     * pilot ward works through all of them in four weeks, about one every
+     * two days). The path still opens on the first one the learner's focus
+     * calls for (`orderLessons`), not blindly on the first in this list.
+     */
+    lessons: [
+      "handover",
+      "morning-care",
+      "washing-dressing",
+      "meals",
+      "medication-round",
+      "pain",
+      "pain-detail",
+      "doctor-rounds",
+      "visitors",
+      "relative-phone",
+      "first-day",
+      "evening-unrest",
+      "at-the-door",
+      "night-check",
+    ],
+  },
+  {
+    /**
+     * Health, from the patient's side: the call for an appointment, the
+     * reception and the consultation, the pharmacy, the emergency desk.
+     * Owner, 2026-12-13: "go really deep on everything healthcare related".
+     * Its reasons are the conversation path's, and it is listed after it, so
+     * it never displaces a recommendation a learner already had: it is CHOSEN
+     * in the path picker. A care worker keeps the care path, which shares
+     * the doctor's round and pain scenes from the staff side.
+     */
+    id: "health",
+    title: { de: "Beim Arzt, in der Apotheke, im Spital", en: "At the doctor's, the pharmacy and hospital" },
+    course: "gsw-zh",
+    reasons: ["everyday", "moving", "family"],
+    lessons: ["appointment", "doctor", "pharmacy", "emergency"],
   },
 ];
 
@@ -52,12 +89,72 @@ export const ZURICH_ROLE_PLAYS: Record<string, { de: string; en: string }> = {
     en: "Summarise a fictional handover for the next shift. Your partner asks what time a visitor is coming. Then swap roles.",
   },
   "first-day": {
-    de: "Du bist neu im Team. Frag, wo du deine Sachen lassen kannst und wen du bei einer Frage ansprechen kannst. Tauscht danach die Rollen.",
-    en: "You’re new on the team. Ask where to leave your things and who to ask for help. Then swap roles.",
+    de: "Eine neue Bewohnerin kommt an. Begrüsse sie, zeig ihr das Zimmer und frag, was sie braucht. Dein Gegenüber fragt, ob das jetzt ihr Zimmer ist. Tauscht danach die Rollen.",
+    en: "A new resident arrives. Welcome her, show her the room and ask what she needs. Your partner asks whether this is her room now. Then swap roles.",
+  },
+  "morning-care": {
+    de: "Weck eine Bewohnerin am Morgen und frag, ob sie duschen oder sich nur waschen möchte. Dein Gegenüber möchte noch liegen bleiben. Tauscht danach die Rollen.",
+    en: "Wake a resident in the morning and ask whether she wants a shower or just a wash. Your partner wants to stay in bed a little longer. Then swap roles.",
+  },
+  "washing-dressing": {
+    de: "Frag, ob du beim Waschen helfen darfst, und sag, was du als Nächstes machst. Dein Gegenüber sagt, was es noch selbst kann. Tauscht danach die Rollen.",
+    en: "Ask whether you may help with washing and say what you will do next. Your partner says what they can still do themselves. Then swap roles.",
+  },
+  meals: {
+    de: "Sag, was es heute zu essen gibt. Dein Gegenüber hat keinen Hunger; frag, ob es wenigstens ein paar Löffel möchte. Tauscht danach die Rollen.",
+    en: "Say what is for lunch today. Your partner is not hungry; ask whether they would like at least a few spoonfuls. Then swap roles.",
+  },
+  "medication-round": {
+    de: "Bring die Tabletten. Dein Gegenüber fragt, wofür eine davon ist, und mag keine mehr nehmen. Bleib freundlich und erkläre. Tauscht danach die Rollen.",
+    en: "Bring the tablets. Your partner asks what one of them is for and does not want any more. Stay friendly and explain. Then swap roles.",
+  },
+  pain: {
+    de: "Frag, wo es weh tut. Dein Gegenüber beschreibt den Schmerz. Sag, was du jetzt machst. Tauscht danach die Rollen.",
+    en: "Ask where it hurts. Your partner describes the pain. Say what you will do now. Then swap roles.",
+  },
+  "pain-detail": {
+    de: "Lass dir zeigen, wo es weh tut, und frag, seit wann und wie stark. Fasse zusammen, was du der Ärztin weitergibst. Tauscht danach die Rollen.",
+    en: "Have your partner show you where it hurts and ask since when and how badly. Sum up what you will pass on to the doctor. Then swap roles.",
+  },
+  "doctor-rounds": {
+    de: "Bei der Visite fragt die Ärztin, wie die Nacht war. Berichte kurz über eine erfundene Bewohnerin. Dein Gegenüber fragt nach Schmerzen. Tauscht danach die Rollen.",
+    en: "On the round the doctor asks how the night was. Report briefly on a made-up resident. Your partner asks about pain. Then swap roles.",
+  },
+  visitors: {
+    de: "Jemand kommt zu Besuch. Begrüsse die Person, frag, zu wem sie möchte, und zeig ihr den Weg. Tauscht danach die Rollen.",
+    en: "Someone comes to visit. Greet them, ask who they have come to see and show them the way. Then swap roles.",
+  },
+  "evening-unrest": {
+    de: "Am Abend sagt eine Bewohnerin: «Ich will nach Hause.» Beruhige sie, ohne zu widersprechen, und schlag etwas vor. Tauscht danach die Rollen.",
+    en: "In the evening a resident says: «I want to go home.» Calm her without contradicting her, and suggest something. Then swap roles.",
+  },
+  "at-the-door": {
+    de: "Eine Bewohnerin steht an der Tür und will hinaus. Frag, wohin sie möchte, und begleite sie zurück. Tauscht danach die Rollen.",
+    en: "A resident stands at the door and wants to go out. Ask where she wants to go and walk her back. Then swap roles.",
+  },
+  "night-check": {
+    de: "Du machst die Nachtrunde. Jemand wacht auf und fragt, wie spät es ist. Antworte ruhig und frag, ob er etwas braucht. Tauscht danach die Rollen.",
+    en: "You are on the night round. Someone wakes up and asks what time it is. Answer calmly and ask whether they need anything. Then swap roles.",
   },
   "relative-phone": {
     de: "Jemand ruft an und fragt nach den Besuchszeiten. Vereinbart eine Uhrzeit. Verwendet für die Übung erfundene Namen.",
     en: "Someone calls to ask about visitor hours. Agree on a time. Use fictional names for the exercise.",
+  },
+  appointment: {
+    de: "Ruf in einer Praxis an und bitte um einen Termin. Dein Gegenüber fragt, worum es geht und seit wann, und schlägt einen Tag vor. Tauscht danach die Rollen.",
+    en: "Call a practice and ask for an appointment. Your partner asks what it is about and since when, and offers a day. Then swap roles.",
+  },
+  doctor: {
+    de: "Du bist beim Arzt. Sag, was dir fehlt und seit wann. Dein Gegenüber fragt, ob du schon etwas genommen hast und ob du allergisch bist. Tauscht danach die Rollen.",
+    en: "You're at the doctor's. Say what is wrong and since when. Your partner asks whether you've taken anything and whether you have allergies. Then swap roles.",
+  },
+  pharmacy: {
+    de: "Du gibst in der Apotheke ein Rezept ab. Das Mittel ist nicht da. Vereinbart, wann du es abholen kannst. Tauscht danach die Rollen.",
+    en: "You hand in a prescription at the pharmacy. The medicine isn't in stock. Agree when you can collect it. Then swap roles.",
+  },
+  emergency: {
+    de: "Du bist am Empfang des Notfalls. Erkläre, was passiert ist, wo es weh tut und seit wann. Dein Gegenüber fragt nach der Versicherungskarte. Tauscht danach die Rollen.",
+    en: "You're at the emergency desk. Explain what happened, where it hurts and since when. Your partner asks for your insurance card. Then swap roles.",
   },
   "team-meeting": {
     de: "Schlage im Team eine Aufgabe vor. Dein Gegenüber fragt nach der Frist. Einigt euch und tauscht die Rollen.",
@@ -72,8 +169,23 @@ export const ZURICH_LESSONS: Record<string, { focus: LessonFocus; de: string; en
   "at-work": { focus: "understand", de: "Verstehe eine kurze Anweisung bei der Arbeit.", en: "Follow a short instruction at work." },
   "coffee-break": { focus: "respond", de: "Schlage eine Pause vor und antworte auf einen Gegenvorschlag.", en: "Suggest a break and answer a counterproposal." },
   handover: { focus: "understand", de: "Verstehe, was bei einer Übergabe weitergegeben wird.", en: "Follow what a colleague passes on at a handover." },
-  "first-day": { focus: "respond", de: "Stelle am ersten Arbeitstag eine Rückfrage.", en: "Ask a follow-up question on your first day." },
+  "first-day": { focus: "respond", de: "Begrüsse eine neue Bewohnerin und antworte auf ihre ersten Fragen.", en: "Welcome a new resident and answer her first questions." },
+  "morning-care": { focus: "understand", de: "Verstehe am Morgen, was jemand möchte: aufstehen, duschen oder liegen bleiben.", en: "Understand in the morning what someone wants: to get up, shower or stay in bed." },
+  "washing-dressing": { focus: "respond", de: "Frag beim Waschen und Anziehen, bevor du etwas machst, und sag, was als Nächstes kommt.", en: "Ask before you help with washing and dressing, and say what comes next." },
+  meals: { focus: "understand", de: "Verstehe, ob jemand Hunger hat, was er mag und was nicht.", en: "Understand whether someone is hungry, and what they like and do not." },
+  "medication-round": { focus: "respond", de: "Antworte freundlich, wenn jemand bei den Tabletten nachfragt oder nicht mag.", en: "Answer kindly when someone asks about their tablets or does not want them." },
+  pain: { focus: "understand", de: "Verstehe, wo und wie es jemandem weh tut.", en: "Understand where and how someone is in pain." },
+  "pain-detail": { focus: "transfer", de: "Frag Ort, Beginn und Stärke des Schmerzes ab und gib es weiter.", en: "Ask where, since when and how badly it hurts, and pass it on." },
+  "doctor-rounds": { focus: "transfer", de: "Berichte bei der Visite kurz, wie es jemandem geht.", en: "Report briefly on the doctor's round how someone is." },
+  visitors: { focus: "respond", de: "Empfange Besuch und zeig den Weg.", en: "Welcome visitors and show them the way." },
+  "evening-unrest": { focus: "understand", de: "Verstehe, was hinter «Ich will nach Hause» steckt, wenn es abends unruhig wird.", en: "Understand what lies behind «I want to go home» when evenings get restless." },
+  "at-the-door": { focus: "respond", de: "Antworte ruhig, wenn jemand an der Tür hinaus will.", en: "Answer calmly when someone at the door wants to go out." },
+  "night-check": { focus: "understand", de: "Verstehe in der Nacht, was jemand braucht.", en: "Understand at night what someone needs." },
   "relative-phone": { focus: "transfer", de: "Kläre am Telefon, wann jemand zu Besuch kommen kann.", en: "Clarify over the phone when someone can visit." },
+  appointment: { focus: "understand", de: "Verstehe am Telefon, wann dein Termin ist und was die Praxis wissen will.", en: "Understand on the phone when your appointment is and what the practice needs to know." },
+  doctor: { focus: "respond", de: "Sag beim Arzt, was dir fehlt und seit wann, und antworte auf seine Fragen.", en: "Tell the doctor what is wrong and since when, and answer their questions." },
+  pharmacy: { focus: "understand", de: "Verstehe in der Apotheke, ob dein Mittel da ist und wann du es abholen kannst.", en: "Understand at the pharmacy whether your medicine is in stock and when to collect it." },
+  emergency: { focus: "transfer", de: "Erkläre am Notfall, was passiert ist, wo es weh tut und seit wann.", en: "Explain at the emergency desk what happened, where it hurts and since when." },
   "team-meeting": { focus: "transfer", de: "Kläre im Team, was bis wann erledigt werden soll.", en: "Clarify what needs to be done by when at a team meeting." },
 };
 
@@ -85,6 +197,10 @@ export const ZURICH_CHECKPOINTS: Record<string, { de: string; en: string }> = {
   work: {
     de: "Eine Kollegin ändert kurz vor Feierabend zwei Aufgaben. Frag nach, welche zuerst kommt, und fasse die neue Reihenfolge zusammen.",
     en: "A colleague changes two tasks just before the end of the shift. Ask which comes first and repeat back the new order.",
+  },
+  health: {
+    de: "Die Praxis ruft an und verschiebt deinen Termin. Sag, dass du seit gestern Fieber hast, frag nach dem neuen Tag und wiederhole, wann du kommst.",
+    en: "The practice calls to move your appointment. Say you have had a fever since yesterday, ask for the new day and repeat back when you'll come.",
   },
   conversation: {
     de: "Eine Nachbarin lädt dich ein. Du kannst erst später kommen. Schlag eine andere Zeit vor und bestätige, worauf ihr euch geeinigt habt.",

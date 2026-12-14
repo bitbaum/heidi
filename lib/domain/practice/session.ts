@@ -538,11 +538,11 @@ export function planSession({
     return best;
   };
 
-  const deal = (buckets: Buckets, reason: keyof typeof why, upTo: number, onLevel = false, balance = false) => {
+  const deal = (buckets: Buckets, reason: keyof typeof why, upTo: number, onLevel = false, balance = false, relax = true) => {
     const kinds = turnsOf(buckets);
     const stretchAtMost = Math.floor(Math.max(0, upTo - picked.length) / 2);
     let stretched = 0;
-    for (const distinct of [true, false]) {
+    for (const distinct of relax ? [true, false] : [true]) {
       let moved = true;
       while (picked.length < upTo && moved) {
         moved = false;
@@ -599,7 +599,10 @@ export function planSession({
   // once the pile is two days' cap (`newShareFor`): every new one comes back.
   const share = newShareFor(count(reviews), NEW_SHARE);
   const newSeats = Math.min(count(fresh) + count(adjacent), share > 0 ? Math.max(1, Math.round(seats * share)) : 0);
-  deal(reviews, "due", seats - newSeats);
+  // Two reviews of one word (one asked in another form) wait for different
+  // sittings while there is anything else to ask: no relaxing here, only in
+  // the last deal of the held-back reviews below.
+  deal(reviews, "due", seats - newSeats, false, false, false);
 
   // New questions: the scope's own, less the share from next to it; then the
   // neighbours; then whichever of the two still has something.

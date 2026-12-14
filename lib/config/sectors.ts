@@ -155,8 +155,8 @@ export const SECTORS: readonly Sector[] = [
       },
     },
     pilot: {
-      de: "Vier Wochen, eine Abteilung, bis zu zehn Mitarbeitende, kostenlos. Wer bei Ihnen Zürichdeutsch spricht, liest die Pflege-Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende sehen Sie, mit dem Einverständnis jeder Person, welche Situationen sitzen, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
-      en: "Four weeks, one ward, up to ten staff, free. Whoever on your team speaks Zurich German checks the care lines, and we correct what is wrong. At the end you see, with each person's consent, which situations they are sure in, and we ask together whether it helped on the floor.",
+      de: "Vier Wochen, eine Station oder ein Team, zehn bis fünfzehn Mitarbeitende, kostenlos. Ihre Leute treten über einen Link bei und machen am Anfang und am Ende dieselbe kurze Prüfung: zehn Fragen zu den Pflege-Situationen. Wer bei Ihnen Zürichdeutsch spricht, liest die Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende sehen Sie das Ergebnis vorher und nachher als Durchschnitt, nie die Antworten einer einzelnen Person, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
+      en: "Four weeks, one ward or team, ten to fifteen staff, free. Your people join by a link and take the same short check at the start and at the end: ten questions on the care situations. Whoever on your team speaks Zurich German checks the lines, and we correct what is wrong. At the end you see the result before and after as an average, never one person's answers, and we ask together whether it helped on the floor.",
     },
   },
   {
@@ -366,10 +366,10 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
     },
   },
   {
-    step: { de: "Ihre Leute probieren es, kostenlos", en: "Your people try it, at no cost" },
+    step: { de: "Sie bekommen einen Zugang, Ihre Leute einen Link", en: "You get an account, your people a link" },
     detail: {
-      de: "Heidi ist offen zugänglich. Geben Sie den Link fünf Mitarbeitenden und lassen Sie sie eine Woche damit üben, bevor irgendjemand über Geld redet.",
-      en: "Heidi is openly available. Give the link to five of your staff and let them practise with it for a week before anybody talks about money.",
+      de: "Eine Seite für Sie, mit Plätzen, Teams und Teilnahme, und ein Beitrittslink für Ihre Leute: auf dem eigenen Handy, im Browser, ohne Firmen-E-Mail. Vier Wochen, kostenlos, bevor irgendjemand über Geld redet.",
+      en: "A page for you, with seats, teams and who takes part, and a join link for your people: on their own phone, in the browser, no work email needed. Four weeks, free, before anybody talks about money.",
     },
   },
   {
@@ -437,8 +437,8 @@ export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
   {
     q: { de: "Was kostet es?", en: "What does it cost?" },
     a: {
-      de: "Der Pilot kostet nichts. Danach vereinbaren wir den Preis pro Person direkt mit Ihnen, und Ihre Leute bekommen je einen Code. Einen Listenpreis nennen wir erst, wenn ihn jemand bezahlt hat.",
-      en: "The pilot costs nothing. After it we agree a price per person with you directly, and each of your people gets a code. We will publish a list price once someone has paid it.",
+      de: "Der Pilot kostet nichts. Danach vereinbaren wir den Preis pro Platz direkt mit Ihnen. Wer geht, gibt seinen Platz frei, und eine neue Person tritt über denselben Link bei. Einen Listenpreis nennen wir erst, wenn ihn jemand bezahlt hat.",
+      en: "The pilot costs nothing. After it we agree a price per seat with you directly. Whoever leaves frees their seat, and a new person joins by the same link. We will publish a list price once someone has paid it.",
     },
   },
   {
@@ -451,8 +451,8 @@ export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
   {
     q: { de: "Was sehe ich als Leitung?", en: "What do I see as a manager?" },
     a: {
-      de: "Wie weit jede Person in den Situationen Ihres Teams ist — aber nur, wenn sie es selbst freigibt, und nie, welche Sätze sie geübt oder was sie falsch gemacht hat. Wer eine Situation beherrscht, bekommt einen Nachweis, den Sie über einen Link prüfen können.",
-      en: "How far each person has got in your team's situations — but only once they choose to show it, and never which lines they practised or what they got wrong. Whoever masters a situation gets a certificate you can check by its link.",
+      de: "Wer beigetreten ist und wer die Prüfung vorher und nachher gemacht hat. Ergebnisse nur als Durchschnitt, erst ab drei Personen. Wie weit jemand in den Situationen ist, nur wenn die Person es selbst freigibt, und nie, welche Sätze sie geübt oder was sie falsch gemacht hat. Wer eine Situation beherrscht, bekommt einen Nachweis, den Sie über einen Link prüfen können.",
+      en: "Who has joined and who has taken the check before and after. Results only as an average, and only from three people. How far someone has got in the situations only once they choose to show it, and never which lines they practised or what they got wrong. Whoever masters a situation gets a certificate you can check by its link.",
     },
   },
   {
@@ -532,6 +532,11 @@ export const SECTOR_PAGE = {
   tryChat: { de: "Oder fügen Sie eine echte Nachricht in den Chat ein", en: "Or paste a real message into the chat" },
   pilotTitle: { de: "So sieht ein Pilot aus", en: "What a pilot looks like" },
   formTitle: { de: "Pilot anfragen", en: "Ask for a pilot" },
+  /** The low-commitment second door beside the first: see one situation before writing. */
+  tryScene: { de: "Erst eine Situation ansehen", en: "Look at one situation first" },
+  /** The terms in one line, under the call to action, so nobody scrolls to learn them. */
+  terms: { de: "4 Wochen · kostenlos · ohne App aus einem Store", en: "4 weeks · free · no app to install" },
+  more: { de: "Noch etwas, das wir wissen sollten?", en: "Anything else we should know?" },
   formLead: {
     de: "Wir melden uns innert zwei Arbeitstagen, mit Fragen statt mit einem Angebot.",
     en: "We reply within two working days, with questions rather than a quote.",

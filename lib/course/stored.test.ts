@@ -71,7 +71,7 @@ const DECODE: { [K in LegacyStore]: (raw: string) => unknown } = {
 };
 
 const NAMES = Object.keys(LEGACY) as LegacyStore[];
-const FRENCH: Course = { id: "fr-ch", pack: "fr-CH", entry: "zero" };
+const FRENCH: Course = { id: "fr-ch", pack: "fr-CH", entry: "zero", names: { en: { name: "Swiss French", in: "in Swiss French" } } };
 
 function memoryStorage(initial: Record<string, string> = {}): KeyValue & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));
@@ -191,6 +191,7 @@ describe("every stored record type names its course", () => {
     "heidi.chat.open.v1": "which conversation is open",
     "heidi.chat.prefs.v1": "translate or talk, and the picked model: about the chat, not a course",
     "heidi.review.reader.v1": "a native-speaker reader's id and answered lines, keyed by scene",
+    "heidi.meaning.first.v1": "whether meanings show at once or after a tap: how this person likes to learn, in any course",
     "heidi.play.v1": "a nickname and the secrets of live rooms; the room itself names its course",
     // Owned by the speaking and listening code: one list for every course,
     // each entry naming its course id itself (`course` on a take, `variety`
@@ -341,10 +342,10 @@ describe("every stored record type names its course", () => {
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
   // `play_challenges`, `play_rooms`: their questions are one course's.
-  const COURSE_TABLES = ["progress_devices", "certificates", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables"];
+  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations", "content_reviews"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
-    "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",
+    "study_groups", "group_members", "group_messages", "group_challenges", "conversations", "conversation_messages",
     "speaking_topics", "topic_interest", "speaking_rounds", "round_attendance",
     "feedback_stances", "feedback_comments", "feedback_suggestions", "feedback_support",
     "preferences", "mail_preferences", "channels", "channel_videos", "channel_follows",
@@ -354,6 +355,8 @@ describe("every stored record type names its course", () => {
     "pay_subscriptions", "pay_events",
     // The franc meter's ledger (`spend/`): money a person's turns cost over thirty days, on every course alike.
     "spend_ledger",
+    // Who is in an organisation: the organisation's course is on `organisations`.
+    "org_members",
     // Days granted that were not a payment (code, gift, invite), and who invited whom: about a person's
     // pass, which is one for the whole site, not progress in a course.
     "entitlement_grants", "invite_links", "invite_attributions",
@@ -387,6 +390,8 @@ describe("every stored record type names its course", () => {
     "admin_events",
     // A pilot asked for by an organisation: about a person and a sector, not a course.
     "org_requests",
+    // The owner's outreach log (`growth/`): about an organisation the product writes to, not a learner's course.
+    "growth_events",
     // An address that asked to be told when passes are on sale: about a person, not a course.
     "pass_interest",
     // Who played a challenge or a room, and their answers: the challenge or room names the course.
@@ -406,6 +411,13 @@ describe("every stored record type names its course", () => {
     // Articles from openly licensed sources and their retellings: about the site, like the reading
     // shelf; a retelling is in the deployment's one variety (`VARIETY`), as the shelf's texts are.
     "reading_articles", "reading_retellings",
+    // What subscribers paid (`pay/revenue.ts`): money for a plan, not for a course.
+    "revenue_ledger",
+    // What the company spends and holds (`domain/owner/costs.ts`): the company's books, not a course.
+    "cost_entries",
+    "metric_shares",
+    // Heidi's own wording in an interface language (`domain/review/interface.ts`): the site, not a course.
+    "ui_reviews",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

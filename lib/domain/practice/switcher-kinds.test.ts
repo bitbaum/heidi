@@ -18,15 +18,17 @@ test("listening items can be met on purpose: «Understand» is offered and holds
   assert.equal(parseMode({ mode: "understand" }), "understand", "/practice/session?mode=understand");
   const understand = POOL.filter((item) => inMode(item, "understand"));
   assert.ok(understand.length >= 20, `${understand.length} listening items`);
-  for (const item of understand) assert.ok(LISTENING.has(item.kind), `${item.id} in «Understand»`);
+  // «Stimmt das?» is a heard line and its meaning: understanding, so it is here too (back since 2026-12-14).
+  for (const item of understand) assert.ok(LISTENING.has(item.kind) || item.kind === "verify", `${item.id} in «Understand»`);
   // In a mixed sitting they are about 1 in 250 questions, which is why a walk never met one.
   const mixed = POOL.filter((item) => inMode(item, "mixed"));
   assert.ok(mixed.filter((item) => LISTENING.has(item.kind)).length / mixed.length < 0.02);
 });
 
-test("true/false is not asked in a sitting (owner, 2026-12-05), so there is no switcher to see on one", () => {
-  assert.ok(PACK_ITEMS.some((item) => item.kind === "verify"), "the claims stay in the bank");
-  assert.equal(POOL.filter((item) => item.kind === "verify").length, 0);
+test("true/false is asked in a sitting again, only as the fair claims (2026-12-14), and has no switcher", () => {
+  const asked = POOL.filter((item) => item.kind === "verify");
+  assert.ok(asked.length > 0 && asked.length < PACK_ITEMS.filter((item) => item.kind === "verify").length / 4, `${asked.length} claims asked`);
+  for (const item of asked) assert.equal(modeMatters(item), false, item.id);
 });
 
 test("the switcher is never drawn on a true/false, listening or reply item", () => {

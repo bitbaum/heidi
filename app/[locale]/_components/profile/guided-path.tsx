@@ -110,9 +110,9 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
         </Link>
       ) : <>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <label>
+        <label className="min-w-0 max-w-full">
           <span className="sr-only">{german ? "Lernweg wählen" : "Choose a learning path"}</span>
-          <select value={path.id} onChange={(event) => profileStore.write({ ...profileStore.read(), guidedPath: event.target.value, at: new Date().toISOString() })} className="min-h-11 rounded-control border border-border-strong bg-surface-page px-3">
+          <select value={path.id} onChange={(event) => profileStore.write({ ...profileStore.read(), guidedPath: event.target.value, at: new Date().toISOString() })} className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3">
             {paths.filter((entry) => entry.course === course).map((entry) => (
               <option key={entry.id} value={entry.id}>{entry.title[language]}</option>
             ))}

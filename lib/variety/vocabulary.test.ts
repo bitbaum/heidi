@@ -133,13 +133,13 @@ describe("the vocabulary", () => {
      * now an ALLOWLIST rather than an exact set. Every name on it is either
      * the variety's own words (`target`, `example.target`), the bridge
      * language's (`bridge`), or a closed key a dictionary renders (`group`,
-     * `article`, a form's `label`, a `source` id).
+     * `article`, a form's `label`, a `source` id, a `wordClass`).
      *
      * An exact-set assertion would have had to be relaxed every time a field
      * was added, which is how a guard quietly becomes a formality. A named
      * allowlist still fails on a field nobody thought about.
      */
-    const ALLOWED = ["article", "bridge", "example", "forms", "group", "mistakenFor", "register", "source", "target"];
+    const ALLOWED = ["article", "bridge", "example", "forms", "group", "mistakenFor", "register", "source", "target", "wordClass"];
     assert.equal(DISPLAY.vocabulary.length, words.length);
 
     for (const word of DISPLAY.vocabulary) {

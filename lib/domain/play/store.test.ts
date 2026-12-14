@@ -117,7 +117,7 @@ describe("practising together, in the database", () => {
     if (podium.kind !== "view") return;
     assert.equal(podium.view.phase, "podium");
     assert.deepEqual(podium.view.board!.map((b) => b.nickname), ["Anna", "Bo"]);
-    assert.equal(podium.view.board![0]!.score, 3 * 950, "three right answers in 2 s of 20: 950 each");
+    assert.equal(podium.view.board![0]!.score, 3 * 980, "three right answers in 2 s of 20: 800 + 180 each");
     assert.equal(podium.view.me!.rank, 1);
     assert.deepEqual(await joinRoom(run, made.code, "Late", T0 + 300_001), { ok: false, error: "over" });
   });

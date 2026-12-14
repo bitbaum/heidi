@@ -219,8 +219,11 @@ export function measure(items: readonly PracticeItem[] = ASKED_ITEMS): Report {
       if (misses.length >= 1) coverage.meantOne += 1;
       for (const item of entry.items) {
         if (item.kind === "verify") {
-          // A claim the run shows: `claim` false means the line is asked only in other ways.
-          if (entry.claim !== false) {
+          // A claim the run shows: only on a line it can ask no other way
+          // (`run.ts`), and since 2026-12-14 a run reads such a line instead
+          // (`standardRuns`). Counted so the test can hold it at none.
+          const otherWay = !!entry.words || !!entry.which || !!entry.back || !!entry.pick || entry.items.some((i) => i.kind !== "verify");
+          if (entry.claim !== false && !otherWay) {
             runVerify.push(item);
             if (item.correct) coverage.verifyTrue += 1;
             else if (nearMisses(item.truth, item.id, DISPLAY.bridgeTag, 8).includes(item.meaning)) coverage.verifyFalseNear += 1;

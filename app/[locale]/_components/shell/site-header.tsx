@@ -105,7 +105,7 @@ export function SiteHeader({
           href={href(locale, "")}
           /* `min-h-11`: the link back to the start is on every page and was
              the most-missed target on the site. Only the hit area grows. */
-          className="inline-flex min-h-11 min-w-11 items-center gap-2.5 whitespace-nowrap text-fg-primary"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center gap-2.5 whitespace-nowrap text-fg-primary"
         >
           <CowMark size={30} title="Heidi" />
           <span className="font-heading text-xl font-bold tracking-display sm:text-2xl">Heidi</span>
@@ -129,6 +129,17 @@ export function SiteHeader({
             />
           </div>
           <div className="flex items-center gap-1 lg:gap-2">{account}</div>
+          {/* The door for whoever buys for a team, on the first screen of every
+              page on a phone: it sat 825px down the home page, below the fold,
+              and inside the menu everywhere else. Wide screens have it in the
+              row of links. */}
+          <Link
+            href={href(locale, "organisations")}
+            className="hidden min-h-11 min-w-0 items-center px-1 text-sm leading-tight font-medium text-fg-primary underline underline-offset-4 min-[360px]:inline-flex lg:hidden"
+            data-header-orgs
+          >
+            {dict.nav.organisations}
+          </Link>
           <button
             ref={menuButton}
             type="button"

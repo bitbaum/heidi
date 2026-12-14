@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ApartSection, GuessSection } from "../_components/dialect/dialect-apart";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
@@ -109,6 +110,9 @@ export default async function DialectPage({ params }: { params: Promise<{ locale
               ))}
             </div>
           </section>
+
+          <GuessSection t={t.grid} className={`mt-14 ${SECTION}`} />
+          <ApartSection locale={locale} t={t.grid} className={`mt-14 ${SECTION}`} />
 
           <section id="areas" aria-labelledby="areas-heading" className={`mt-14 ${SECTION}`}>
             <p className="kicker mb-0">{T.areasKicker}</p>

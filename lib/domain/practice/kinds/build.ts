@@ -99,7 +99,11 @@ export function verifyItems(packs: readonly SituationPack[], lang = "de"): Verif
       for (const { phrase, index } of heard) {
         const id = `verify:${scene.id}:${index}`;
         const near = nearMisses(phrase.bridge, id, lang, 1, phrase.target);
-        const correct = near.length === 0;
+        // A line that CAN be turned is asked true or false by a coin that
+        // depends on nothing the learner sees (a hash of the id): true on
+        // exactly the lines where no false claim could be made was the flaw
+        // the owner found (2026-12-05) — the shape of the line gave the answer.
+        const correct = near.length === 0 || hash(`${id}:claim`) % 2 === 0;
         const meaning = correct ? phrase.bridge : near[0]!;
         items.push({
           id,
@@ -109,6 +113,7 @@ export function verifyItems(packs: readonly SituationPack[], lang = "de"): Verif
           meaning,
           truth: phrase.bridge,
           correct,
+          ...(near[0] ? { near: near[0] } : {}),
           source: { kind: "situation", scene: scene.id, line: index, ...(phrase.grammar ? { topic: phrase.grammar } : {}) },
         });
       }
