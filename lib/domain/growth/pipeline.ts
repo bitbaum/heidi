@@ -72,6 +72,8 @@ export type Prospect = {
   hook: string;
   /** The question the first mail ends on. */
   ask: string;
+  /** The first mail's subject, where the segment's would not fit (a partner is written to about one specific thing). */
+  subject?: string;
   /** Lower comes first among equals; the strategy's order. */
   order: number;
 };

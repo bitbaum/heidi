@@ -32,7 +32,7 @@ import { shortCitation, type SourceId } from "../research/sources.ts";
  * written without it drifts into whatever sounds good that day.
  */
 export type Positioning = {
-  segment: "care" | "hospitals";
+  segment: "care" | "hospitals" | "partners";
   /** Who reads what we write. */
   audience: string;
   /** Their problem, in their room. */
@@ -69,6 +69,18 @@ export const POSITIONING: readonly Positioning[] = [
     offer: sectorPilot("hospitals"),
     proof: sectorPage("hospitals"),
   },
+  {
+    // Not customers: the people who document the dialects. Asked for by the
+    // owner on 2026-12-14; sources in docs/research/swiss-dialect-landscape-2026-12-14.md
+    // and docs/research/liechtenstein-german-2026-12-14.md §7-8.
+    segment: "partners",
+    audience: "Forschende, Wörterbücher und Projekte, die Schweizer und Liechtensteiner Mundarten dokumentieren",
+    pain: "Ihre Daten erreichen selten die Menschen, die Mundart lernen, und wer Mundart lernt, findet kaum Material mit Quellen.",
+    promise: "Heidi ist eine Web-App, mit der Menschen, die neu hier sind, Mundart verstehen lernen. Jede Mundartform nennt ihre Quelle, und wer sie liest, meldet Fehler mit einem Tipp.",
+    avoid: ["Nutzerzahlen, Kunden oder Partner nennen (es gibt keine)", "Daten verwenden, bevor eine Erlaubnis da ist", "eine Gegenleistung versprechen, die wir nicht halten können"],
+    offer: "Lernende erreichen Ihre Arbeit mit Quellenangabe und Link, und was sie als falsch melden, geben wir Ihnen weiter.",
+    proof: `${SITE_URL}/de/dialect/how-we-know`,
+  },
 ];
 
 export const positioningOf = (segment: string) => POSITIONING.find((p) => p.segment === segment) ?? POSITIONING[0]!;
@@ -79,7 +91,7 @@ const SEEN = "2026-12-13";
  * The organisations, in the strategy's order (§4 of the strategy). Each
  * signal was read on the page it links to on `SEEN`.
  */
-export const PROSPECTS: readonly Prospect[] = [
+const CUSTOMER_PROSPECTS: readonly Prospect[] = [
   {
     id: "puk-zuerich",
     organisation: "Psychiatrische Universitätsklinik Zürich",
@@ -194,13 +206,121 @@ export const PROSPECTS: readonly Prospect[] = [
   },
 ];
 
+/** The partners' signals were read on this day (research of 2026-12-14). */
+const SEEN_PARTNERS = "2026-12-14";
+
+/**
+ * PARTNERS: who documents the dialects Heidi teaches. Written to one at a
+ * time like everyone else, about one specific thing each. The SDS permission
+ * comes first: Heidi already shows those forms.
+ */
+const PARTNER_PROSPECTS: readonly Prospect[] = [
+  {
+    id: "dialektkarten-sds",
+    organisation: "dialektkarten.ch (Sprachatlas der deutschen Schweiz, digitalisiert)",
+    segment: "partners",
+    region: "CH",
+    language: "de",
+    contact: { role: "Digitalisierung des SDS", name: "Yves Scherrer", source: "https://dialektkarten.ch/dmviewer/swg/index.en.html" },
+    signals: [
+      { kind: "published", text: "«Sprachatlas der deutschen Schweiz, © Francke-Verlag Bern, 1962-1997»; keine Lizenz auf der Seite", url: "https://dialektkarten.ch/dmviewer/swg/index.en.html", seen: SEEN_PARTNERS, tiesToPain: true },
+    ],
+    why: "Heidi zeigt bereits SDS-Formen von dialektkarten.ch (Mundartseiten, Wortschatz). Dafür braucht es eine schriftliche Erlaubnis; darum zuerst.",
+    hook: "Heidi zeigt auf den Mundartseiten und im Wortschatz Wortformen aus dem SDS, wie dialektkarten.ch sie bereitstellt, jede mit Kartennummer und Quelle. Eine Lizenz haben wir auf der Seite nicht gefunden, und wir möchten die Formen nicht ohne Einverständnis zeigen.",
+    ask: "Dürfen wir die Formen so zeigen, mit Quellenangabe und Link? Und falls nicht Sie darüber entscheiden: An wen sollten wir uns wenden?",
+    subject: "Erlaubnis für SDS-Formen von dialektkarten.ch",
+    order: 0,
+  },
+  {
+    id: "liechtensteiner-dialektatlas",
+    organisation: "Liechtensteiner Dialektatlas (Universität Bern)",
+    segment: "partners",
+    region: "LI",
+    language: "de",
+    contact: { role: "Autor des Liechtensteiner Dialektatlas", name: "Kevin Negele", source: "https://www.srf.ch/audio/mundartrubrik/gibt-es-bald-einen-dialektatlas-fuer-liechtenstein?id=AUDI20251010_RS_0048" },
+    signals: [
+      { kind: "published", text: "«Er befragt 112 Personen in 14 Liechtensteiner Dörfern… und will daraus einen Dialektatlas erstellen»", url: "https://www.srf.ch/audio/mundartrubrik/gibt-es-bald-einen-dialektatlas-fuer-liechtenstein?id=AUDI20251010_RS_0048", seen: SEEN_PARTNERS, tiesToPain: true },
+      { kind: "published", text: "«Interessierte Probanden und Projektpartner können sich bei ihm melden.»", url: "https://brudiland.li/liechtenstein-kriegt-nen-dialektatlas/", seen: SEEN_PARTNERS, tiesToPain: true },
+    ],
+    why: "Die beste Quelle für Liechtensteiner Formen, Dorf für Dorf; lädt Projektpartner ausdrücklich ein.",
+    hook: "Liechtensteinerisch zeigt Heidi bisher nur aus den wenigen veröffentlichten Quellen, etwa der Wortliste der Wikipedia mit Aufnahmen aus Mauren, Schaan und Triesenberg, jede Form mit Quelle. Ihr Atlas wäre die erste Quelle, die das Land Dorf für Dorf abdeckt.",
+    ask: "Unter welchen Bedingungen dürften wir Formen aus Ihrem Atlas mit Quellenangabe für Lernende zeigen, und wann erscheint er?",
+    subject: "Liechtensteiner Dialektatlas und Mundart-Lernende",
+    order: 1,
+  },
+  {
+    id: "uni-li-dialects",
+    organisation: "Universität Liechtenstein, Projekt «German Dialects: Document, Preserve and Learn»",
+    segment: "partners",
+    region: "LI",
+    language: "de",
+    contact: { role: "Projektleitung", name: "Rene Pilz", source: "https://uni.li/en/project/german-dialects-document-preserve-and-learn-help-ai" },
+    signals: [
+      { kind: "published", text: "«The platform also supports the learning of dialects. In this way, it helps to overcome the language barrier for relocators.»", url: "https://uni.li/en/project/german-dialects-document-preserve-and-learn-help-ai", seen: SEEN_PARTNERS, tiesToPain: true },
+    ],
+    why: "Gleiches Ziel, Lernende, die neu in die Region ziehen, aber noch ohne Lernoberfläche; ein Weg zu Liechtensteiner Institutionen.",
+    hook: "Sie planen eine Plattform, die beim Lernen von Dialekten hilft, für Menschen, die neu in die Region ziehen. Genau das baut Heidi für die Schweizer Mundarten, mit Quelle für jede Form und einer Liechtenstein-Seite, die gerade entsteht.",
+    ask: "Hätten Sie Interesse an einem kurzen Gespräch darüber, wo sich Ihre Arbeit und Heidi ergänzen könnten?",
+    subject: "Dialekte lernen: Ihr Projekt und Heidi",
+    order: 2,
+  },
+  {
+    id: "dialaektatlas-bern",
+    organisation: "Dialäktatlas, Universität Bern",
+    segment: "partners",
+    region: "CH",
+    language: "de",
+    contact: { role: "Team Dialäktatlas", name: "Adrian Leemann", source: "https://www.germanistik.unibe.ch/ueber_uns/personen/prof_dr_leemann_adrian/index_ger.html" },
+    signals: [
+      { kind: "published", text: "«This work is licensed under a creative commons license CC BY-NC-ND»", url: "https://www.dialektatlas.ch", seen: SEEN_PARTNERS, tiesToPain: true },
+    ],
+    why: "Die aktuellsten Daten für alle Regionen; nicht frei weiterverwendbar, darum fragen.",
+    hook: "Heidi zeigt im Wortschatz, wie jede Mundart ein Wort sagt, bisher aus dem SDS von 1939–58. Ihr Atlas zeigt, wie heute gesprochen wird; nach seiner Lizenz (CC BY-NC-ND) dürfen wir ihn ohne Erlaubnis nicht weiterverwenden.",
+    ask: "Gäbe es einen Weg, einzelne Formen mit Quellenangabe und Link für Lernende zu zeigen?",
+    subject: "Formen aus dem Dialäktatlas für Lernende?",
+    order: 3,
+  },
+  {
+    id: "idiotikon",
+    organisation: "Schweizerisches Idiotikon",
+    segment: "partners",
+    region: "CH",
+    language: "de",
+    contact: { role: "Chefredaktion", name: "Christoph Landolt", source: "https://www.sagw.ch/en/funding/national-dictionaries/schweizerisches-idiotikon" },
+    signals: [
+      { kind: "published", text: "«Ein Subkorpus mit urheberrechtlich freien Werken kann hier als Zip-Datei heruntergeladen werden»", url: "https://chmk.ch/de/info_all", seen: SEEN_PARTNERS, tiesToPain: true },
+    ],
+    why: "Jeder Satz in Heidi nennt das Idiotikon als Referenz; Links und Beispielsätze brauchen klare Bedingungen.",
+    hook: "Jeder Satz in Heidi nennt das Schweizerische Idiotikon als Referenz. Wir möchten Lernende direkt auf Ihre Einträge verlinken und Beispielsätze aus dem freien Teil des Mundartkorpus zeigen.",
+    ask: "Unter welchen Bedingungen ist das möglich, und gibt es für digital.idiotikon.ch Nutzungsbedingungen, die wir übersehen haben?",
+    subject: "Links aufs Idiotikon und Beispielsätze",
+    order: 4,
+  },
+  {
+    id: "fhnw-i4ds",
+    organisation: "FHNW, Institut für Data Science",
+    segment: "partners",
+    region: "CH",
+    language: "de",
+    contact: { role: "Spracherkennung Schweizerdeutsch", name: "Daniel Perruchoud", source: "https://www.fhnw.ch/en/computer-science/research-services/research/projects/schweizerdeutsche-spracherkennung-und-ubersetzung-in-standarddeutsch" },
+    signals: [
+      { kind: "published", text: "«to discuss potential collaboration opportunities, please contact us»", url: "https://www.fhnw.ch/en/computer-science/research-services/research/projects/schweizerdeutsche-spracherkennung-und-ubersetzung-in-standarddeutsch", seen: SEEN_PARTNERS, tiesToPain: true },
+    ],
+    why: "Lädt ausdrücklich zur Zusammenarbeit ein; Heidis Aussprache-Teil hat bisher nur veröffentlichte Zahlen.",
+    hook: "In Heidi sprechen Lernende Mundartsätze nach. Wie gut Spracherkennung Schweizerdeutsch dabei versteht, wissen wir bisher nur aus veröffentlichten Zahlen (STT4SG-350).",
+    ask: "Hätten Sie Interesse, darüber zu sprechen, wie Ihre Erkennung Lernenden bei der Aussprache helfen könnte?",
+    subject: "Spracherkennung für Mundart-Lernende",
+    order: 5,
+  },
+];
+
 /**
  * THE SEQUENCE, four touches (`CADENCE`). Every touch adds something new and
  * stands on its own; the first is about them, the second brings a fact with
  * its source, the third the offer, the fourth closes the file. Formal, Swiss
  * spelling (ss), plain text, one link each.
  */
-const SEQUENCE_DE: readonly { subject: Record<Positioning["segment"], string>; body: string }[] = [
+const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals", string>; body: string }[] = [
   {
     subject: { care: "Mundart im Pflegealltag", hospitals: "Mundart auf der Station" },
     body: [
@@ -257,9 +377,34 @@ const SEQUENCE_DE: readonly { subject: Record<Positioning["segment"], string>; b
   },
 ];
 
+/** Everyone the owner writes to: organisations that may become customers, then the partners. */
+export const PROSPECTS: readonly Prospect[] = [...CUSTOMER_PROSPECTS, ...PARTNER_PROSPECTS];
+
+/**
+ * The partners' sequence: the first touch is about the one thing the prospect
+ * is asked (its own subject, hook and question), the second adds how Heidi
+ * checks dialect, the third the offer, the fourth closes the file.
+ */
+const PARTNER_SEQUENCE_DE: readonly { subject?: string; body: string }[] = [
+  {
+    body: ["{greeting}", "", "Ich baue Heidi, eine Web-App, mit der Menschen, die neu in der Schweiz oder in Liechtenstein sind, Mundart verstehen lernen. {hook}", "", "{ask}", "", "Wie wir mit Quellen arbeiten: {link}", "", "Freundliche Grüsse", "{from}"].join("\n"),
+  },
+  {
+    subject: "Nachtrag: wie wir Mundart prüfen",
+    body: ["{greeting}", "", "Eine Ergänzung zu meiner letzten Nachricht: Bevor wir einer KI Mundart anvertrauen, messen wir, wie gut sie es kann, und zeigen die Zahlen offen. Wer Heidi benutzt, meldet eine falsche Form mit einem Tipp. Die Zahlen stehen hier: {link}", "", "Falls Sie dazu Bedenken oder Hinweise haben, freue ich mich über eine kurze Antwort.", "", "Freundliche Grüsse", "{from}"].join("\n"),
+  },
+  {
+    subject: "Was Heidi beitragen kann",
+    body: ["{greeting}", "", "Was wir anbieten können: {offer}", "", "Wie es aussieht: {link}", "", "Freundliche Grüsse", "{from}"].join("\n"),
+  },
+  {
+    subject: "Ich lege es ab",
+    body: ["{greeting}", "", "Ich möchte Ihr Postfach nicht weiter füllen und lege das Thema hiermit ab. Sollte es später passen, finden Sie alles hier: {link}", "", "Freundliche Grüsse", "{from}"].join("\n"),
+  },
+];
+
 /** The draft for one touch, filled and with its tracked link. Checked by `problemsOf` before it is shown. */
 export function draftFor(prospect: Prospect, step: number, who: { from: string; name?: string }): MailDraft {
-  const template = SEQUENCE_DE[Math.min(step, SEQUENCE_DE.length - 1)]!;
   const p = positioningOf(prospect.segment);
   const name = who.name ?? prospect.contact.name;
   const link = tracked(p.proof, { source: "mail", medium: "email", campaign: `outreach-${prospect.segment}`, content: `${prospect.id}-${step}` });
@@ -273,6 +418,11 @@ export function draftFor(prospect: Prospect, step: number, who: { from: string; 
     link,
     from: who.from,
   };
+  if (p.segment === "partners") {
+    const t = PARTNER_SEQUENCE_DE[Math.min(step, PARTNER_SEQUENCE_DE.length - 1)]!;
+    return { subject: t.subject ?? prospect.subject ?? "Heidi", body: fill(t.body, values) };
+  }
+  const template = SEQUENCE_DE[Math.min(step, SEQUENCE_DE.length - 1)]!;
   return { subject: template.subject[p.segment], body: fill(template.body, values) };
 }
 
