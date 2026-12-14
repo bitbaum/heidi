@@ -824,10 +824,20 @@ export const gsw: Dictionary = {
     engineLead:
       "Uselääse us de Chetti, wo d Aafrog würklich nimmt — nöd us eme Satz, wo öpper eimal ufgschriebe hät. Drum cha da kei Modäll stah, wos scho lang nüme git.",
     engineNotes: [
-      "D Reiefolg isch kei Rangliste. D Chetti isch nach Chnappheit gordnet: Wer am wenigste Kapazität hät, wird zletscht belaschtet. De erscht Iitrag isch dä mit Platz, nöd dä bescht.",
+      "D Reiefolg isch e Rangliste, und zwar eusi. D Gratisstufe fragt d Modäll vom beschte zum schwächschte, je nachdem, wie suuber jedes i eusem eigete Test {variety} gschribe hät. Es Modäll, wo mir nöd gmässe händ, chunnt nach de gmässne; eis, wo dütlich hinter em beschte gsii isch, antwortet nur, wänn suscht keis cha.",
       "Keis vo dene Modäll isch d Instanz für Züridütsch. Das sind de Heidi iri prüefte Regle und Bispil. Jedi erzügti Zeile lauft dur e regelbasierti Prüefig, bevor sie öpper gseht — und die Prüefig isch sälber kei Modäll.",
       "Ohni Schlüssel oder ohni Kontingänt antwortet d Route mit 503 und seit das. Sie tuet nöd so, als hät sie e Antwort.",
     ],
+    engineMeasure: {
+      clean: "suuber, nüüt unübersetzt",
+      write: "Schriibe: Übereinstimmig mit eusere Ziile (chrF)",
+      understand: "Verstah: Übereinstimmig (chrF)",
+      answered: "beantwortet",
+      run: "{n} Ziile, gmässe am {date}",
+      notMeasured: "no nöd gmässe",
+      belowFloor: "dütlich hinter em beschte: zletscht gfrogt",
+      caveat: "Gmässe am blutte Modäll, ohni Heidis Aaleitig und Prüefig, gäge Heidis eigeti Ziile — vo dene no keini e Muettersprachlerin oder en Muettersprachler prüeft hät. chrF zellt Übereinstimmig mit eusere Formulierig, nöd Richtigkeit: E gueti Antwort mit andere Wort überchunnt weniger.",
+    },
     directions: {
       "speech-to-standard": "Mundart ghört → Hochdütsch gschriebe",
       "speech-to-dialect": "Mundart ghört → Mundart gschriebe",

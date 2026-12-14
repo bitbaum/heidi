@@ -769,10 +769,20 @@ export const de = {
     engineLead:
       "Gelesen aus der Kette, die die Anfrage tatsächlich nimmt — nicht aus einem Satz, den jemand einmal aufgeschrieben hat. Darum kann hier kein Modell stehen, das es längst nicht mehr gibt.",
     engineNotes: [
-      "Die Reihenfolge ist keine Rangliste. Die Kette ist nach Knappheit geordnet: Wer am wenigsten Kapazität hat, wird zuletzt belastet. Der erste Eintrag ist der mit Platz, nicht der beste.",
+      "Die Reihenfolge ist eine Rangliste, und zwar unsere. Die Gratisstufe fragt die Modelle vom besten zum schwächsten, danach, wie sauber jedes in unserem eigenen Test {variety} geschrieben hat. Ein Modell, das wir nicht gemessen haben, kommt nach den gemessenen; eines, das deutlich hinter dem besten lag, antwortet nur, wenn sonst keines kann.",
       "Keines dieser Modelle ist die Instanz für Zürichdeutsch. Das sind Heidis geprüfte Regeln und Beispiele. Jede erzeugte Zeile läuft durch eine regelbasierte Prüfung, bevor sie jemand sieht — und diese Prüfung ist selbst kein Modell.",
       "Ohne Schlüssel oder ohne Kontingent antwortet die Route mit 503 und sagt das. Sie tut nicht so, als hätte sie eine Antwort.",
     ],
+    engineMeasure: {
+      clean: "sauber, nichts unübersetzt",
+      write: "Schreiben: Übereinstimmung mit unserer Zeile (chrF)",
+      understand: "Verstehen: Übereinstimmung (chrF)",
+      answered: "beantwortet",
+      run: "{n} Zeilen, gemessen am {date}",
+      notMeasured: "noch nicht gemessen",
+      belowFloor: "deutlich hinter dem besten: zuletzt gefragt",
+      caveat: "Gemessen am nackten Modell, ohne Heidis Anleitung und Prüfung, gegen Heidis eigene Zeilen — von denen noch keine eine Muttersprachlerin oder ein Muttersprachler geprüft hat. chrF zählt Übereinstimmung mit unserer Formulierung, nicht Richtigkeit: Eine gute Antwort mit anderen Worten bekommt weniger.",
+    },
     directions: {
       "speech-to-standard": "Mundart gehört → Hochdeutsch geschrieben",
       "speech-to-dialect": "Mundart gehört → Mundart geschrieben",

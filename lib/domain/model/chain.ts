@@ -1,4 +1,4 @@
-import { createHealthTracker, freeChain, usableChain, type Link } from "@bitbaum/ai-kit";
+import { createHealthTracker, freeChain, providerModels, usableChain, type Link } from "@bitbaum/ai-kit";
 import { byokChain, readByok } from "./byok.ts";
 import { fallbackLinks, maxLinks, passLinks } from "./pass-model.ts";
 import type { Tier } from "../../pay/tier.ts";
@@ -126,6 +126,21 @@ function arranged(free: Link[], env: Env, { paid }: { paid: boolean }): Link[] {
   // Best to worst by the course's rating; a stable sort keeps the kit's order between equals (the unmeasured).
   const rated = [...strong].sort((a, b) => courseStanding(a.model) - courseStanding(b.model));
   return [...rated.filter((l) => !belowCourseFloor(l.model)), ...rated.filter((l) => belowCourseFloor(l.model)), ...(paid ? fallbackLinks(env) : []), ...weak];
+}
+
+/**
+ * The order the free tier asks its models in, whether or not this process
+ * holds their keys: the same `arranged` and `withoutBanned` as `chainFor(false)`,
+ * read from the chain's definition rather than from `usableChain`, which skips
+ * a provider with no key. `/technology` publishes this order, so it must be the
+ * chat's order and not a second copy of the rule (`engine.test.ts` checks both
+ * agree when every key is set).
+ */
+export function freeOrder(env: Env = process.env): Link[] {
+  const links = freeChain("HEIDI")
+    .filter((provider) => !provider.paid)
+    .flatMap((provider) => providerModels(provider, env).map((model) => ({ provider, model })));
+  return withoutBanned(arranged(links, env, { paid: false }));
 }
 
 /**

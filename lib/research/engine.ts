@@ -1,57 +1,61 @@
-import { freeChain } from "@bitbaum/ai-kit";
+import { freeOrder } from "../domain/model/chain.ts";
+import { belowFloor } from "../domain/model/measured.ts";
+import { VARIETY } from "../variety/active.ts";
+import type { ModelMeasurement } from "../variety/pack.ts";
 
 /**
- * Which models answer you — read from the chain, not typed into a sentence.
+ * Which models answer you, in the order they are asked, with what we measured.
  *
  * WHY THIS EXISTS. `/technology` publishes what the field can do with Swiss
  * German, with the numbers, so a reader can check our claims against it. The
  * question it never answered is the one a reader actually asks next: and which
- * model is answering ME? A product that asks to be checked and will not say
- * what is behind the curtain has answered the easy half.
+ * model is answering ME, and how good is it at this language?
  *
- * READ FROM `@bitbaum/ai-kit` AT RENDER, not written down here. A list of
- * model names in a dictionary is a list that goes stale the first time the
- * chain changes, and it would go stale silently — the page would keep naming a
- * model that was retired months ago, which is precisely the kind of confident
- * falsehood this whole site is built to avoid. The package owns the chain
- * (`ai-kit` defines it; apps only adapt a link to their client), so the page
- * reads the same object the request does.
+ * READ FROM THE CHAT'S OWN ORDER AT RENDER (`chain.freeOrder`), not written
+ * down here. Since the measured floor (`measured.ts`) the free tier asks its
+ * models best to worst by the course's own rating, so the order IS a ranking,
+ * and the page used to say the opposite while listing the kit's raw order
+ * (two models the chat never asks among them). One function now decides the
+ * order for both, and `engine.test.ts` holds them together.
+ *
+ * THE NUMBERS are the course pack's runs of `pnpm run model:eval`
+ * (`measuredModels`), shown as measured, with their line count and date; a
+ * model never measured says so instead of borrowing a reputation.
  *
  * WHAT IS DELIBERATELY NOT PUBLISHED:
  *
  *   — The environment variable names. They are not secrets and printing them
  *     is still free reconnaissance, and nothing a reader wants is in them.
- *   — Any claim about what a given model CAN do. This repo's standing rule is
- *     that a capability is OBSERVED from real traffic and never declared, and
- *     "Gemini handles dialect well" is exactly the sentence that gets written
- *     once and stays wrong for a year.
- *   — Any suggestion that the ORDER is a ranking. It is not. The chain is
- *     ordered by scarcity — the scarcest capacity is drained LAST — so the
- *     first entry is the one with room today, not the one that is best. Saying
- *     "best first" would be inventing a quality claim out of a rate limit.
+ *   — Any claim about what a model CAN do beyond the measured numbers.
  */
 
-export type EngineLink = {
+export type EngineRow = {
   /** The provider's id in the chain — `groq`, `openrouter`. */
   provider: string;
   /** The host that actually receives the request. A privacy fact, so it ships. */
   host: string;
-  /** The models this provider is asked for, in the order they are tried. */
-  models: readonly string[];
+  model: string;
+  /** The course's own measurement of this model, or null when it was never measured. */
+  measured: ModelMeasurement | null;
+  /** Measured clearly behind the best: asked only after every other free model. */
+  belowFloor: boolean;
 };
 
 /**
- * The chain as a reader may see it.
+ * The free tier's order as a reader may see it.
  *
  * Pure projection, like `lib/variety/display.ts`: it drops everything a page
  * has no business rendering and keeps what a reader has a right to know —
- * who receives the request and what is asked of them.
+ * who receives the request, what is asked of them, and how it measured.
  */
-export function engineChain(): EngineLink[] {
-  return freeChain().map((link) => ({
-    provider: link.id,
-    host: hostOf(link.baseUrl),
-    models: [...(link.models ?? [])],
+export function engineOrder(env: Record<string, string | undefined> = process.env): EngineRow[] {
+  const measured = VARIETY.measuredModels;
+  return freeOrder(env).map((link) => ({
+    provider: link.provider.id,
+    host: hostOf(link.provider.baseUrl),
+    model: link.model,
+    measured: measured?.[link.model] ?? null,
+    belowFloor: belowFloor(link.model, measured),
   }));
 }
 

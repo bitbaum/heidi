@@ -733,10 +733,20 @@ export const rm: Dictionary = {
     engineLead:
       "Legì da la chadaina che prenda propi la dumonda, betg d\u2019ina frasa scritta ina giada. Perquai na po qua betg star in model ch\u2019è gia ditg ora d\u2019adiever.",
     engineNotes: [
-      "L\u2019urden n\u2019è nagina classificaziun. La chadaina è ordinada tenor sparsadad: tgi che ha la pli pitschna capacitad vegn duvrà sco davos. Il emprim è quel che ha plaz oz, betg il meglier.",
+      "L’urden è ina classificaziun, e quai la nostra. Il nivel gratuit dumonda ils models dal meglier al pli flaivel, tenor quant net mintgin ha scrit {variety} en noss agen test. In model che nus n’avain betg mesirà vegn suenter quels mesirads; in che è stà cleramain davos il meglier respunda mo sch’in auter na po betg.",
       "Nagin da quests models è l\u2019autoritad per il turitgais. Quai èn las reglas ed ils exempels controllads da Heidi. Mintga lingia generada passa ina controlla a reglas avant che insatgi la vesa — e quella controlla n\u2019è sezza nagin model.",
       "Senza clav u senza contingent responda la via 503 e di quai. Ella na fa betg sco sch\u2019ella avess ina resposta.",
     ],
+    engineMeasure: {
+      clean: "net, nagut betg translatà",
+      write: "scriver: concordanza cun nossa lingia (chrF)",
+      understand: "chapir: concordanza (chrF)",
+      answered: "respundì",
+      run: "{n} lingias, mesirà ils {date}",
+      notMeasured: "anc betg mesirà",
+      belowFloor: "cleramain davos il meglier: dumandà sco davos",
+      caveat: "Mesirà sin il model nud, senza las instrucziuns e las controllas da Heidi, cunter las atgnas lingias da Heidi — da las qualas nagina n’è anc vegnida controllada d’ina persuna da lingua materna. chrF quinta la concordanza cun nossa formulaziun, betg la correctadad: ina buna resposta formulada auter survegn main.",
+    },
     directions: {
       "speech-to-standard": "dialect udì → standard scrit",
       "speech-to-dialect": "dialect udì → dialect scrit",

@@ -717,10 +717,20 @@ export const en: Dictionary = {
     engineLead:
       "Read from the chain that actually takes the request, not from a sentence somebody wrote down once. Which is why nothing here can be a model that was retired months ago.",
     engineNotes: [
-      "The order is not a ranking. The chain is ordered by scarcity: whoever has the least capacity is drained last. The first entry is the one with room today, not the best one.",
+      "The order is a ranking, and it is ours. The free tier asks the models best to worst by how cleanly each wrote {variety} in our own test. A model we have not measured comes after the measured ones; one that measured clearly behind the best answers only when nothing else can.",
       "None of these models is the authority on Zurich German. Heidi’s checked rules and examples are. Every generated line passes a rule-based check before anybody sees it — and that check is not itself a model.",
       "With no key or no quota the route answers 503 and says so. It does not pretend to have an answer.",
     ],
+    engineMeasure: {
+      clean: "clean, nothing left untranslated",
+      write: "writing: agreement with our line (chrF)",
+      understand: "understanding: agreement (chrF)",
+      answered: "answered",
+      run: "{n} lines, measured {date}",
+      notMeasured: "not measured yet",
+      belowFloor: "clearly behind the best: asked last",
+      caveat: "Measured on the bare model, without Heidi’s instructions or checks, against Heidi’s own lines — none of which a native speaker has reviewed yet. chrF counts agreement with our wording, not correctness: a good answer worded differently scores lower.",
+    },
     directions: {
       "speech-to-standard": "dialect heard → standard written",
       "speech-to-dialect": "dialect heard → dialect written",

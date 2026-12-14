@@ -717,10 +717,20 @@ export const it: Dictionary = {
     engineLead:
       "Letto dalla catena che prende davvero la richiesta, non da una frase scritta una volta. Per questo qui non può comparire un modello ritirato da mesi.",
     engineNotes: [
-      "L\u2019ordine non è una classifica. La catena è ordinata per scarsità: chi ha meno capacità viene usato per ultimo. Il primo è quello che oggi ha spazio, non il migliore.",
+      "L’ordine è una classifica, ed è la nostra. Il livello gratuito interroga i modelli dal migliore al meno buono, secondo quanto pulito ciascuno ha scritto {theVariety} nel nostro test. Un modello che non abbiamo misurato viene dopo quelli misurati; uno nettamente dietro al migliore risponde solo quando nessun altro può.",
       "Nessuno di questi modelli è l\u2019autorità sullo zurighese. Lo sono le regole e gli esempi verificati di Heidi. Ogni riga generata passa un controllo a regole prima di essere mostrata — e quel controllo non è un modello.",
       "Senza chiave o senza quota la rotta risponde 503 e lo dice. Non finge di avere una risposta.",
     ],
+    engineMeasure: {
+      clean: "pulito, niente lasciato non tradotto",
+      write: "scrittura: accordo con la nostra riga (chrF)",
+      understand: "comprensione: accordo (chrF)",
+      answered: "risposte",
+      run: "{n} righe, misurato il {date}",
+      notMeasured: "non ancora misurato",
+      belowFloor: "nettamente dietro al migliore: interrogato per ultimo",
+      caveat: "Misurato sul modello nudo, senza le istruzioni né i controlli di Heidi, rispetto alle righe di Heidi — nessuna delle quali è ancora stata rivista da una persona madrelingua. Il chrF conta l’accordo con la nostra formulazione, non la correttezza: una buona risposta formulata diversamente ottiene meno.",
+    },
     directions: {
       "speech-to-standard": "dialetto ascoltato → standard scritto",
       "speech-to-dialect": "dialetto ascoltato → dialetto scritto",

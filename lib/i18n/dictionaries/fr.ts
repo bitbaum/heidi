@@ -717,10 +717,20 @@ export const fr: Dictionary = {
     engineLead:
       "Lu depuis la chaîne qui prend réellement la requête, et non depuis une phrase écrite une fois pour toutes. C\u2019est pourquoi aucun modèle retiré depuis des mois ne peut figurer ici.",
     engineNotes: [
-      "L\u2019ordre n\u2019est pas un classement. La chaîne est ordonnée par rareté : celui qui a le moins de capacité est sollicité en dernier. Le premier est celui qui a de la place, pas le meilleur.",
+      "L’ordre est un classement, et c’est le nôtre. Le niveau gratuit interroge les modèles du meilleur au moins bon, selon la propreté avec laquelle chacun a écrit le {variety} dans notre propre test. Un modèle que nous n’avons pas mesuré vient après les modèles mesurés ; celui qui est nettement derrière le meilleur ne répond que si aucun autre ne le peut.",
       "Aucun de ces modèles ne fait autorité sur le zurichois. Ce sont les règles et les exemples vérifiés de Heidi. Chaque ligne produite passe un contrôle à base de règles avant d\u2019être montrée — et ce contrôle n\u2019est pas un modèle.",
       "Sans clé ou sans quota, la route répond 503 et le dit. Elle ne fait pas semblant d\u2019avoir une réponse.",
     ],
+    engineMeasure: {
+      clean: "propre, rien laissé non traduit",
+      write: "écriture : accord avec notre ligne (chrF)",
+      understand: "compréhension : accord (chrF)",
+      answered: "réponses",
+      run: "{n} lignes, mesuré le {date}",
+      notMeasured: "pas encore mesuré",
+      belowFloor: "nettement derrière le meilleur : interrogé en dernier",
+      caveat: "Mesuré sur le modèle nu, sans les instructions ni les vérifications de Heidi, par rapport aux lignes de Heidi — dont aucune n’a encore été relue par une personne de langue maternelle. Le chrF compte l’accord avec notre formulation, pas la justesse : une bonne réponse formulée autrement obtient moins.",
+    },
     directions: {
       "speech-to-standard": "dialecte entendu → standard écrit",
       "speech-to-dialect": "dialecte entendu → dialecte écrit",
