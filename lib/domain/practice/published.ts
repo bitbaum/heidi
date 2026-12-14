@@ -71,15 +71,9 @@ export const PACK_ITEMS = bank.items;
 // so the check can take questions practice never shows (`check/forms.ts`).
 const CHECK_POOL = bank.items.filter((item) => meetsAlone(item) && askedAlone(item));
 const PRACTISED = new Set(bank.asked.map((item) => item.id));
-// A claim on a line with a word of two senses («mir», «si») stays in
-// practice: the guided run asks that word from it, and carries it to a line of
-// the other sense (`questions/standard.test.ts`).
-const HOMOGRAPHS = Object.keys(VARIETY.homographs ?? {}).map((w) => w.toLowerCase());
-const keepsHomograph = (item: PracticeItem): boolean =>
-  item.kind === "verify" && (item.said.toLowerCase().match(/\p{L}+/gu) ?? []).some((w) => HOMOGRAPHS.includes(w));
 export const CHECKS: ReadonlyMap<string, CheckForms> = new Map(
   SITUATIONS.flatMap((domain) => {
-    const forms = checkForms(CHECK_POOL, new Set(domain.situations.map((s) => s.id)), { practised: PRACTISED, keep: keepsHomograph });
+    const forms = checkForms(CHECK_POOL, new Set(domain.situations.map((s) => s.id)), { practised: PRACTISED });
     return forms ? [[domain.id, forms] as const] : [];
   }),
 );

@@ -345,4 +345,14 @@ export const REPLY: readonly ReplyTemplate[] = [
     lesson: "request",
     listen: { word: "überneh", means: "übernehmen" },
   },
+  // Care, 2026-12-14: every option is a line the care scenes already say;
+  // each wrong one answers another question (a drink, warm slippers, fever).
+  {
+    id: "best-time-to-call",
+    heard: L("relative-phone", 12),
+    right: L("relative-phone", 13),
+    wrong: [L("doctor-rounds", 11), L("relative-phone", 16), L("doctor-rounds", 9)],
+    lesson: "question-word",
+    listen: { word: "Wänn", means: "Wann" },
+  },
 ];

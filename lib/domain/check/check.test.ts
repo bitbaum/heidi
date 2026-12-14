@@ -9,7 +9,7 @@ import { ASKED_ITEMS, CHECKS, PACK_ITEMS } from "../practice/published.ts";
 import { askedAlone, meetsAlone } from "../questions/bank.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { RUN_SCENES } from "../situations/scenes.ts";
-import { CHECK_SIZE, checkForms, FORMS, MAX_PER_KIND, markCheck } from "./forms.ts";
+import { CHECK_SIZE, checkForms, FORMS, KIND_CAP, markCheck } from "./forms.ts";
 import { checksOf, saveCheck } from "./store.ts";
 
 const care = CHECKS.get("care");
@@ -22,8 +22,9 @@ test("the care sector has a check: two forms of ten, matched kind by kind", () =
   for (const form of FORMS) {
     const kinds = new Map<string, number>();
     for (const item of care[form]) kinds.set(item.kind, (kinds.get(item.kind) ?? 0) + 1);
-    assert.ok([...kinds.values()].every((n) => n <= MAX_PER_KIND), `${form}: no kind more than ${MAX_PER_KIND} times`);
-    assert.ok(kinds.size >= 3, `${form}: words, forms and meaning: all three kinds of question`);
+    for (const [kind, n] of kinds) assert.ok(n <= (KIND_CAP[kind] ?? 0), `${form}: ${kind} ${n} times`);
+    assert.ok(kinds.size >= 3, `${form}: all three kinds of question`);
+    assert.ok(!kinds.has("verify"), "never «Stimmt das?» (owner, 2026-12-05)");
   }
 });
 
@@ -39,17 +40,14 @@ test("no line is asked twice across both forms, and none of the check is asked i
   }
 });
 
-test("holding the check out costs the guided runs nothing: no claim with «mir» or «si», no line's last question", () => {
+test("holding the check out costs the guided runs nothing, and no check asks «Stimmt das?»", () => {
   const held = new Set([...CHECKS.values()].flatMap((f) => [...f.before, ...f.after]).map((i) => i.id));
+  for (const id of held) assert.ok(!id.startsWith("verify:"), id);
   for (const scene of RUN_SCENES)
     for (const entry of scene.follow) {
       assert.ok(entry.items.length > 0, `${scene.id} ${entry.line}: still asked`);
       for (const item of entry.items) assert.ok(!held.has(item.id), `${item.id} is in a guided run`);
     }
-  for (const id of held) if (id.startsWith("verify:")) {
-    const item = PACK_ITEMS.find((i) => i.id === id)!;
-    assert.ok(item.kind === "verify" && !/\b(mir|si)\b/i.test(item.said), `${id} carries a word of two senses`);
-  }
 });
 
 test("the same bank gives the same forms, laid out the same way, in whatever order it arrives", () => {
