@@ -79,38 +79,28 @@ function passFreeProviders(env: Env) {
  *   an auto-router  `openrouter/free`, `openrouter/auto`: it picks a model per
  *                   call from whatever is in the catalogue that day, so nobody
  *                   can say which model answered. Never, in any chain.
- *   Grok / xAI      never on a FREE link and never in the free tier: the
- *                   owner's rule (2026-12-14) is that nothing free runs on it.
- *                   A PAID link in the Plus or Max route may name it, if the
- *                   deployment configures one (`HEIDI_PASS_MODELS`,
- *                   `HEIDI_MAX_MODELS`): somebody is paying for that turn.
  *
- * History: the exchange's review (#498, 2026-12-06) asked for "never Grok" on
- * its free chain, and it was then widened to every chain and every tier. On
- * 2026-12-14 the owner said that was never their rule for paying users; the
- * exchange, the Stammtisch and the free tier keep the strict form.
+ * No vendor is banned. The rule is about money, not about who made the
+ * model (owner, 2026-12-14): the free tier runs on free links only, ordered
+ * by our own Swiss German rating (`measured.ts`); a paid model runs only when
+ * somebody pays for that turn (Plus, Max, or the reader's own key), inside a
+ * cap (`lib/config/spend.ts`). History: a review of the exchange (#498,
+ * 2026-12-06) had added "never Grok" to every chain; the owner never asked
+ * for it, and it is gone.
  *
  * A learner's OWN key (`byokChain`) is not our chain and is not filtered: it
  * is their account with their vendor, and it never serves anybody else.
  */
-export const NEVER_MODEL = /grok|x[-.\s]?ai/i;
 const AUTO_ROUTER = /^openrouter\/(?:free|auto)$/i;
 
-/**
- * Is this link one that may not be asked here? An auto-router never; Grok
- * unless `paidGrok` and the link is a paid one.
- */
-export function bannedLink(link: { model: string; provider: object }, { paidGrok = false } = {}): boolean {
-  const provider = link.provider as { id?: unknown; baseUrl?: unknown; paid?: unknown };
-  if (AUTO_ROUTER.test(link.model.trim())) return true;
-  const grok = [link.model, provider.id, provider.baseUrl].some((part) => typeof part === "string" && NEVER_MODEL.test(part));
-  // «:free» is OpenRouter's free variant of a model, whatever row it sits on.
-  return grok && !(paidGrok && provider.paid === true && !/:free$/i.test(link.model.trim()));
+/** Is this link an auto-router, which no chain may ask (it cannot be rated)? */
+export function bannedLink(link: { model: string; provider: object }): boolean {
+  return AUTO_ROUTER.test(link.model.trim());
 }
 
 /** The chain without the links that may not be asked here. Idempotent. */
-export function withoutBanned<L extends { model: string; provider: object }>(chain: readonly L[], rule: { paidGrok?: boolean } = {}): L[] {
-  return chain.filter((link) => !bannedLink(link, rule));
+export function withoutBanned<L extends { model: string; provider: object }>(chain: readonly L[]): L[] {
+  return chain.filter((link) => !bannedLink(link));
 }
 
 /** Below the course's measured floor (`measured.ts`): it still answers, after the models that cleared it. */
@@ -120,15 +110,15 @@ function belowCourseFloor(model: string): boolean {
 
 /**
  * The named free models that cleared the course's floor, then those below it,
- * then the paid fallback, then the weak routed one. A model below the floor
+ * then the paid fallback (paying tiers only), then the weak routed one. A model below the floor
  * still answers before anything is paid for: the owner is never charged to
  * skip a free model that works.
  */
-function arranged(free: Link[], env: Env): Link[] {
+function arranged(free: Link[], env: Env, { paid }: { paid: boolean }): Link[] {
   const live = free.filter((link) => !isDropped(link.model));
   const strong = live.filter((link) => !isWeakFallback(link.model));
   const weak = live.filter((link) => isWeakFallback(link.model));
-  return [...strong.filter((l) => !belowCourseFloor(l.model)), ...strong.filter((l) => belowCourseFloor(l.model)), ...fallbackLinks(env), ...weak];
+  return [...strong.filter((l) => !belowCourseFloor(l.model)), ...strong.filter((l) => belowCourseFloor(l.model)), ...(paid ? fallbackLinks(env) : []), ...weak];
 }
 
 /**
@@ -136,17 +126,17 @@ function arranged(free: Link[], env: Env): Link[] {
  * the free chain for free; the pass route for Plus (the pass model first);
  * for Max the Max model first (`HEIDI_MAX_MODELS`) and then exactly Plus's
  * route, so an unset Max model is Plus's route link for link. No tier's chain
- * holds an auto-router, and no free link holds Grok (`withoutBanned`).
+ * holds an auto-router (`withoutBanned`), and the free tier holds no paid link.
  *
  * `true`/`false` are read as Plus/free, for callers that only know "pass".
  */
 export function chainFor(tier: Tier | boolean, env: Env = process.env): Link[] {
   const t: Tier = tier === true ? "plus" : tier === false ? "free" : tier;
-  // `withoutBanned` last, on the whole chain: no Grok, no auto-router, for any tier and whatever the environment names.
-  if (t === "free") return withoutBanned(arranged(usableChain(freeChain("HEIDI"), env), env));
-  const plus = [...passLinks(env), ...arranged(usableChain(passFreeProviders(env), env), env)];
-  // A paying tier: a paid link may name Grok; free links in its fallback may not.
-  return withoutBanned(t === "max" ? [...maxLinks(env), ...plus] : plus, { paidGrok: true });
+  // `withoutBanned` last, on the whole chain: no auto-router, for any tier and whatever the environment names.
+  // The free tier runs on free links only: nobody pays for its turns, so nothing is billed for them.
+  if (t === "free") return withoutBanned(arranged(usableChain(freeChain("HEIDI"), env), env, { paid: false }));
+  const plus = [...passLinks(env), ...arranged(usableChain(passFreeProviders(env), env), env, { paid: true })];
+  return withoutBanned(t === "max" ? [...maxLinks(env), ...plus] : plus);
 }
 
 /**

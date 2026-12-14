@@ -5,24 +5,21 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assistDeps, groqOnlyChain, safeFreeChain } from "../exchange/wired.ts";
 import { tableChain } from "../stammtisch/wired.ts";
-import { NEVER_MODEL, bannedLink, chainFor, modelChain, pickable, withoutBanned } from "./chain.ts";
+import { bannedLink, chainFor, modelChain, pickable, withoutBanned } from "./chain.ts";
 
 /**
- * NO AUTO-ROUTER IN ANY CHAIN, AND NO GROK IN ANY FREE ONE (`chain.ts`,
- * `withoutBanned`): not by default, and not when the environment names one.
- * A paying tier (Plus, Max) may reach Grok on a paid link only; the
- * Stammtisch's filter and the exchange stay strict whatever the tier.
- *
- * The rule used to live in the exchange's own chain only, so the Stammtisch's
- * filter and the chat could still reach `openrouter/free` (which picks a
- * model per call) or a Grok model named in an override. It is in the shared
- * chain now, and this is every consumer, asked.
+ * WHAT A CHAIN MAY HOLD (`chain.ts`, owner's rule 2026-12-14): no
+ * auto-router anywhere (it picks a model per call, so nobody can rate what
+ * answered), and no PAID link where nobody pays: the free tier, the
+ * Stammtisch's filter and the exchange run on free links only, whatever the
+ * environment names. No vendor is banned: a model is in or out by what it
+ * costs and how it rates, not by who made it.
  */
-describe("no free chain reaches Grok, and no chain an auto-router", () => {
+describe("no chain reaches an auto-router, and no free chain a paid link", () => {
   const KEYS = { GROQ_API_KEY: "test-not-a-key", OPENROUTER_API_KEY: "test-not-a-key" };
   const PAID_ON = { AI_PAID_DISABLED: "0", HEIDI_AI_PAID_OK: "1" };
   const GROK = "x-ai/grok-4.7:free,xai/grok-4.3,grok-4.7,openrouter/free,openrouter/auto";
-  /** Every way the environment can name a model, each naming Grok and the auto-routers, alone and all at once. */
+  /** Every way the environment can name a model, each naming the auto-routers (and Grok, to show no vendor is special), alone and all at once. */
   const OVERRIDES: Record<string, string>[] = [
     {},
     { HEIDI_OPENROUTER_MODELS: `${GROK},google/gemma-4-26b-a4b-it:free` },
@@ -48,21 +45,14 @@ describe("no free chain reaches Grok, and no chain an auto-router", () => {
   const ENVS = OVERRIDES.flatMap((over) => [{ ...KEYS, ...over }, { ...KEYS, ...PAID_ON, ...over }]);
   const TIERS = ["free", "plus", "max"] as const;
 
-  type AnyLink = { model: string; provider: { id?: unknown; baseUrl?: unknown } };
+  type AnyLink = { model: string; provider: { id?: unknown; baseUrl?: unknown; paid?: unknown } };
   const clean = (chain: readonly AnyLink[], what: string) => {
-    for (const link of chain) {
-      const at = `${what}: ${String(link.provider.id)}:${link.model}`;
-      assert.doesNotMatch(link.model, /grok|x[-.]?ai/i, at);
-      assert.doesNotMatch(String(link.provider.id), /grok|x[-.]?ai/i, at);
-      assert.doesNotMatch(String(link.provider.baseUrl ?? ""), /x\.ai|grok/i, at);
-      assert.doesNotMatch(link.model.trim(), /^openrouter\/(free|auto)$/i, at);
-    }
+    for (const link of chain) assert.doesNotMatch(link.model.trim(), /^openrouter\/(free|auto)$/i, `${what}: ${String(link.provider.id)}:${link.model}`);
   };
-  /** A paying tier: Grok only on a paid link (the deployment's paid key), never on a free one; no auto-router at all. */
-  const cleanPaid = (chain: readonly AnyLink[], what: string) => {
-    const paidLink = (link: AnyLink) => (link.provider as { paid?: unknown }).paid === true && !/:free$/i.test(link.model.trim());
-    clean(chain.filter((link) => !paidLink(link)), `${what} (free links)`);
-    for (const link of chain) assert.doesNotMatch(link.model.trim(), /^openrouter\/(free|auto)$/i, `${what}: ${link.model}`);
+  /** Clean, and not one paid link: nobody pays for these turns. */
+  const free = (chain: readonly AnyLink[], what: string) => {
+    clean(chain, what);
+    for (const link of chain) assert.notEqual(link.provider.paid, true, `${what}: paid link ${link.model}`);
   };
 
   test("the premise: without the rule, these chains would hold them", async () => {
@@ -70,59 +60,50 @@ describe("no free chain reaches Grok, and no chain an auto-router", () => {
     assert.match(readFileSync(new URL("../../../node_modules/@bitbaum/ai-kit/dist/chain.js", import.meta.url), "utf8"), /"openrouter\/free"/);
     const { usableChain, freeChain } = await import("@bitbaum/ai-kit");
     const raw = usableChain(freeChain("HEIDI"), { ...KEYS, HEIDI_OPENROUTER_MODELS: GROK });
-    assert.ok(raw.some((link) => /grok/i.test(link.model)), "an override names Grok and the kit takes it");
     assert.ok(raw.some((link) => link.model === "openrouter/free"));
     const kept = withoutBanned(raw);
-    assert.equal(kept.some((link) => /grok|^openrouter\/(free|auto)$/i.test(link.model)), false, "and the rule removes every one of them");
-    assert.equal(kept.some((link) => link.provider.id === "openrouter"), false, "an override that names nothing else leaves that provider no link");
-    assert.ok(kept.length > 0 && kept.length < raw.length, "the other provider's links stay");
+    assert.equal(kept.some((link) => /^openrouter\/(free|auto)$/i.test(link.model)), false, "and the rule removes every auto-router");
+    assert.ok(kept.some((link) => /grok/i.test(link.model)), "and no vendor: a named Grok model stays");
+    assert.ok(kept.length > 0 && kept.length < raw.length, "the other links stay");
   });
 
   test("chat and Talk (`modelChain`, `chainFor`, the model picker): every tier, every override", () => {
     for (const env of ENVS) {
       for (const tier of TIERS) {
-        const check = tier === "free" ? clean : cleanPaid;
+        const check = tier === "free" ? free : clean;
         check(chainFor(tier, env), `chainFor ${tier}`);
         check(modelChain(null, env, tier).chain, `modelChain ${tier}`);
-        // A reader who names one as their pick does not move it to the front, or in.
-        for (const prefer of ["x-ai/grok-4.7:free", "grok-4.7", "openrouter/free", "openrouter/auto"]) {
-          const chain = modelChain(undefined, env, tier, prefer).chain;
-          check(chain, `modelChain ${tier} prefer ${prefer}`);
-          assert.deepEqual(chain.map((l) => l.model), modelChain(null, env, tier).chain.map((l) => l.model), `naming Grok as a pick changes nothing (${tier})`);
-        }
+        // A reader who names an auto-router as their pick does not bring it in.
+        for (const prefer of ["openrouter/free", "openrouter/auto"]) check(modelChain(undefined, env, tier, prefer).chain, `modelChain ${tier} prefer ${prefer}`);
       }
-      cleanPaid(chainFor(true, env), "chainFor pass");
-      clean(chainFor(false, env), "chainFor no pass");
-      assert.equal(pickable(env).some((model) => NEVER_MODEL.test(model) || /^openrouter\/(free|auto)$/i.test(model)), false, "the picker");
+      clean(chainFor(true, env), "chainFor pass");
+      free(chainFor(false, env), "chainFor no pass");
+      assert.equal(pickable(env).some((model) => /^openrouter\/(free|auto)$/i.test(model)), false, "the picker");
     }
   });
 
-  test("a paying tier may use Grok on a paid link; the free tier may not, even when the deployment names it", () => {
-    const env = { ...KEYS, ...PAID_ON, HEIDI_PASS_MODELS: "x-ai/grok-4.7,vendor/pass-model", HEIDI_MAX_MODELS: "x-ai/grok-4.7", HEIDI_FALLBACK_MODELS: "x-ai/grok-4.7" };
+  test("no vendor is banned: a paying tier may run a paid Grok or Claude model; the free tier runs on free links only", () => {
+    const env = { ...KEYS, ...PAID_ON, HEIDI_PASS_MODELS: "x-ai/grok-4.7,anthropic/claude-sonnet", HEIDI_MAX_MODELS: "x-ai/grok-4.7", HEIDI_FALLBACK_MODELS: "vendor/paid-model" };
     for (const tier of ["plus", "max"] as const) {
-      const grok = chainFor(tier, env).filter((link) => NEVER_MODEL.test(link.model));
-      assert.ok(grok.length > 0, `${tier} keeps the paid Grok link`);
-      for (const link of grok) assert.equal(link.provider.paid, true, `${tier}: ${link.model}`);
+      const models = chainFor(tier, env).map((l) => l.model);
+      assert.ok(models.includes("x-ai/grok-4.7") && models.includes("anthropic/claude-sonnet"), `${tier}: ${models.join(", ")}`);
+      assert.ok(models.includes("vendor/paid-model"), `${tier} keeps the paid fallback`);
     }
-    clean(chainFor("free", env), "free tier");
-    assert.equal(pickable(env).some((model) => NEVER_MODEL.test(model)), false, "never offered in the free picker");
-    // The same Grok model on a free row stays out, for every tier.
-    const freeGrok = { model: "x-ai/grok-4.7:free", provider: { id: "openrouter", paid: true } };
-    assert.equal(bannedLink(freeGrok, { paidGrok: true }), true);
-    assert.equal(bannedLink({ model: "x-ai/grok-4.7", provider: { id: "openrouter", paid: false } }, { paidGrok: true }), true);
-    assert.equal(bannedLink({ model: "x-ai/grok-4.7", provider: { id: "openrouter", paid: true } }, { paidGrok: true }), false);
-    assert.equal(bannedLink({ model: "openrouter/auto", provider: { id: "openrouter", paid: true } }, { paidGrok: true }), true);
+    free(chainFor("free", env), "free tier");
+    assert.equal(chainFor("free", env).some((l) => l.model === "vendor/paid-model"), false, "the free tier has no paid fallback");
+    assert.equal(pickable(env).some((model) => model === "x-ai/grok-4.7"), false, "a paid model is never in the free picker");
   });
 
   test("the Stammtisch's filter and Heidi's line (`tableChain`): every tier, every override", () => {
     for (const env of ENVS) for (const tier of TIERS) clean(tableChain(tier, env).chain, `tableChain ${tier}`);
+    for (const env of ENVS) free(safeFreeChain(env).chain, "the Stammtisch filter (safeFreeChain)");
   });
 
   test("the exchange's writing help and its tone rewrite (`groqOnlyChain`, cut from `safeFreeChain`): every override", () => {
     for (const env of ENVS) {
-      clean(safeFreeChain(env).chain, "safeFreeChain");
-      clean(groqOnlyChain(env).chain, "groqOnlyChain");
-      clean(assistDeps(undefined, env).chain.chain, "assistDeps");
+      free(safeFreeChain(env).chain, "safeFreeChain");
+      free(groqOnlyChain(env).chain, "groqOnlyChain");
+      free(assistDeps(undefined, env).chain.chain, "assistDeps");
       assert.ok(safeFreeChain(env).chain.every((link) => !link.provider.paid));
       // The exchange asks Groq, the company, and nobody else: no OpenRouter link in what it is handed.
       for (const link of [...groqOnlyChain(env).chain, ...assistDeps(undefined, env).chain.chain]) {
@@ -156,23 +137,20 @@ describe("no free chain reaches Grok, and no chain an auto-router", () => {
     }
     // A paid model that is not one of them still answers where it did.
     const paid = { ...KEYS, ...PAID_ON, HEIDI_FALLBACK_MODELS: "vendor/paid-model,x-ai/grok-4.7", HEIDI_PASS_MODELS: "vendor/pass-model,x-ai/grok-4.7" };
-    assert.ok(chainFor("free", paid).some((l) => l.model === "vendor/paid-model"));
+    assert.equal(chainFor("free", paid).some((l) => l.model === "vendor/paid-model"), false, "never in the free tier");
+    assert.ok(chainFor("plus", paid).some((l) => l.model === "vendor/paid-model"));
     assert.ok(chainFor("plus", paid).some((l) => l.model === "vendor/pass-model"));
   });
 
-  test("the rule itself: by model, by provider id, by provider address; idempotent", () => {
+  test("the rule itself: auto-routers by model, any spelling; nothing else; idempotent", () => {
     const link = (model: string, id = "openrouter", baseUrl = "https://openrouter.ai/api/v1") => ({ model, provider: { id, baseUrl, paid: false } });
-    for (const model of ["x-ai/grok-4.7:free", "xai/grok-4", "grok-4.7", "GROK-beta", "X-AI/anything:free", "vendor/x.ai-model:free", "openrouter/free", "openrouter/auto", " openrouter/free ", "OpenRouter/Auto"]) {
-      assert.equal(bannedLink(link(model)), true, model);
+    for (const model of ["openrouter/free", "openrouter/auto", " openrouter/free ", "OpenRouter/Auto"]) assert.equal(bannedLink(link(model)), true, model);
+    for (const model of ["x-ai/grok-4.7", "anthropic/claude-sonnet", "openai/gpt-oss-120b", "google/gemma-4-26b-a4b-it:free", "openrouter/free-tier-model"]) {
+      assert.equal(bannedLink(link(model)), false, model);
     }
-    assert.equal(bannedLink(link("some-model", "xai")), true);
-    assert.equal(bannedLink(link("some-model", "x-ai")), true);
-    assert.equal(bannedLink(link("some-model", "direct", "https://api.x.ai/v1")), true);
-    for (const model of ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-super-120b-a12b:free", "openrouter/free-tier-model"]) {
-      assert.equal(bannedLink(link(model, "groq", "https://api.groq.com/openai/v1")), false, model);
-    }
+    assert.equal(bannedLink(link("some-model", "xai", "https://api.x.ai/v1")), false, "no vendor is banned");
     const mixed = [link("x-ai/grok-4.7"), link("openai/gpt-oss-120b"), link("openrouter/free")];
-    assert.deepEqual(withoutBanned(mixed).map((l) => l.model), ["openai/gpt-oss-120b"]);
+    assert.deepEqual(withoutBanned(mixed).map((l) => l.model), ["x-ai/grok-4.7", "openai/gpt-oss-120b"]);
     assert.deepEqual(withoutBanned(withoutBanned(mixed)), withoutBanned(mixed));
   });
 

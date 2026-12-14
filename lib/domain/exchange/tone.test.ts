@@ -881,7 +881,7 @@ describe("the send-time tone gate", () => {
           assert.equal(link.provider.id, "groq", at);
           assert.match(String(link.provider.baseUrl), /^https:\/\/api\.groq\.com\//, at);
           assert.doesNotMatch(`${at} ${String(link.provider.baseUrl)}`, /openrouter/i, at);
-          assert.doesNotMatch(link.model, /grok|x-?ai|:free$/i, at);
+          assert.doesNotMatch(link.model, /:free$/i, at);
           assert.ok(!link.provider.paid, at);
         }
       }

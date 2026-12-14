@@ -67,7 +67,7 @@ test("a preferred model is tried first, and an unknown one changes nothing", asy
   assert.deepEqual(preferred(chain, ""), chain);
 });
 
-test("the paid fallback sits behind the named free models, is never pickable and never preferred", async () => {
+test("the paid fallback is for paying tiers only: behind the named free models there, never pickable, never preferred", async () => {
   const { chainFor, pickable, preferred } = await import("./chain.ts");
   const env = {
     GROQ_API_KEY: "g",
@@ -76,20 +76,20 @@ test("the paid fallback sits behind the named free models, is never pickable and
     AI_PAID_DISABLED: "0",
     HEIDI_AI_PAID_OK: "1",
   };
-  const chain = chainFor(false, env);
+  // Free: nobody pays for the turn, so nothing billed is in its chain (owner, 2026-12-14).
+  assert.equal(chainFor(false, env).some((l) => l.model === "vendor/paid-model" || l.provider.paid), false);
+  const chain = chainFor("plus", env);
   const models = chain.map((l) => l.model);
   const paid = models.indexOf("vendor/paid-model");
-  assert.ok(paid > 0, "the fallback is in the chain");
+  assert.ok(paid > 0, "a paying tier has the fallback");
   assert.equal(chain[paid].provider.id, "openrouter-paid");
-  // The weak routed model (`openrouter/free`) used to stand behind it. No auto-router is in any chain now
-  // (`withoutBanned`, `never.test.ts`), so the capped paid fallback is the last link.
-  assert.equal(models.includes("openrouter/free"), false);
-  assert.equal(paid, models.length - 1);
+  assert.ok(models.slice(paid + 1).every((m) => m !== "openrouter/free"), "no auto-router after it");
   assert.ok(!pickable(env).includes("vendor/paid-model"));
   assert.equal(preferred(chain, "vendor/paid-model")[0].model, models[0]);
-  // Off without the opt-in: the chain is the free one.
-  assert.ok(!chainFor(false, { ...env, HEIDI_AI_PAID_OK: undefined }).some((l) => l.model === "vendor/paid-model"));
+  // Off without the opt-in.
+  assert.ok(!chainFor("plus", { ...env, HEIDI_AI_PAID_OK: undefined }).some((l) => l.model === "vendor/paid-model"));
 });
+
 
 test("a model below the course's measured floor answers after the others and is not offered in the picker", async () => {
   const { chainFor, pickable } = await import("./chain.ts");

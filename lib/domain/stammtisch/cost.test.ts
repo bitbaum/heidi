@@ -18,8 +18,9 @@ describe("the Stammtisch's model calls", () => {
     HEIDI_AI_PAID_OK: "1",
   };
 
-  test("the premise: chat's free chain can reach the paid fallback on such a deployment", () => {
-    assert.ok(chainFor("free", env).some((link) => link.provider.paid));
+  test("the premise: a paying tier's chain reaches the paid fallback on such a deployment; the free tier's never does", () => {
+    assert.ok(chainFor("plus", env).some((link) => link.provider.paid));
+    assert.equal(chainFor("free", env).some((link) => link.provider.paid), false);
   });
 
   test("a free person's table never reaches a paid link; Plus keeps its route", () => {
