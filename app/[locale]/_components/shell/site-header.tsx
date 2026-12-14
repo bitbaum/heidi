@@ -129,6 +129,17 @@ export function SiteHeader({
             />
           </div>
           <div className="flex items-center gap-1 lg:gap-2">{account}</div>
+          {/* The door for whoever buys for a team, on the first screen of every
+              page on a phone: it sat 825px down the home page, below the fold,
+              and inside the menu everywhere else. Wide screens have it in the
+              row of links. */}
+          <Link
+            href={href(locale, "organisations")}
+            className="hidden min-h-11 items-center whitespace-nowrap px-1 text-sm font-medium text-fg-primary underline underline-offset-4 min-[360px]:inline-flex lg:hidden"
+            data-header-orgs
+          >
+            {dict.nav.organisations}
+          </Link>
           <button
             ref={menuButton}
             type="button"
