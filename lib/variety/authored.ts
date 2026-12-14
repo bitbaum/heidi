@@ -1,7 +1,6 @@
 import type { ClockTemplate, GistTemplate, ReplyTemplate, TransformTemplate } from "../domain/practice/templates/template.ts";
 import type { VarietyPack } from "./pack.ts";
-import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
-import { ZURICH_AUTHORED } from "./packs/authored/gsw-zh/index.ts";
+import { contentFor } from "./content.ts";
 
 /**
  * The hand-written questions, by pack — a seam, like `active.ts`.
@@ -25,8 +24,6 @@ export type Authored = {
 
 export const NO_AUTHORED: Authored = { reply: [], gist: [], transform: [], clock: [] };
 
-const BY_PACK: ReadonlyMap<string, Authored> = new Map([[ZURICH_GERMAN.tag, ZURICH_AUTHORED]]);
-
 export function authoredFor(pack: Pick<VarietyPack, "tag">): Authored {
-  return BY_PACK.get(pack.tag) ?? NO_AUTHORED;
+  return contentFor(pack).authored ?? NO_AUTHORED;
 }

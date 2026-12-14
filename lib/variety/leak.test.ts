@@ -50,17 +50,17 @@ const EXEMPT = [
   "variety/active.ts",
   "situations/active.ts",
   "lexicon/active.ts",
-  // The same seam for the hand-written questions: which pack's set is whose.
-  "variety/authored.ts",
-  // And for the texts to read: which pack's marks and sourced passages are whose.
-  "variety/reading.ts",
-  // And for the interest fields: which pack's word lists are whose.
-  "variety/fields.ts",
-  "variety/guided.ts",
+  // The same seam for a course's content beyond its pack (guided paths,
+  // hand-written questions, reading, interest fields): which pack's is whose.
+  // `guided`, `authored`, `reading` and `fields` were each exempt for their
+  // own one-entry map until 2026-12-14; they now only ask this registry.
+  "variety/content.ts",
   // The list of courses: an id and a pack tag each.
   "course/registry.ts",
   // The roadmap around it: the same, plus the courses not yet served.
   "course/catalogue.ts",
+  // How far each of those courses and dialects is: the roadmap's subjects by name.
+  "course/scorecard.ts",
 ];
 
 /**

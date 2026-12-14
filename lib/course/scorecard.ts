@@ -4,8 +4,7 @@ import { SHIPPED_PACKS } from "../variety/active.ts";
 import { authoredFor } from "../variety/authored.ts";
 import { readingFor } from "../variety/reading.ts";
 import { fieldsFor } from "../variety/fields.ts";
-import { GUIDED_LESSONS, GUIDED_CHECKPOINTS, GUIDED_PATHS } from "../variety/guided.ts";
-import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
+import { guidedFor } from "../variety/guided.ts";
 import type { VarietyPack } from "../variety/pack.ts";
 import { COURSES } from "./registry.ts";
 import { CATALOGUE } from "./catalogue.ts";
@@ -120,11 +119,11 @@ function counts(subject: Subject) {
   const pack = packFor(subject.pack);
   const situations = ALL_SITUATION_PACKS.filter((p) => p.variety === subject.pack);
   const authored = pack ? authoredFor(pack) : null;
-  // The guided module still re-exports Zurich directly (scale audit blocker #2),
-  // so only the Zurich pack can have guided lessons today.
-  const guided = pack?.tag === ZURICH_GERMAN.tag;
-  const atlasData = ZURICH_GERMAN.family?.wordAtlas?.data;
-  const facts = (ZURICH_GERMAN.family?.facts as Record<string, readonly unknown[]> | undefined) ?? {};
+  const guided = guidedFor({ tag: subject.pack });
+  // The Swiss German atlas grid rides on whichever shipped pack carries it.
+  const family = SHIPPED_PACKS.find((p) => p.family?.wordAtlas)?.family;
+  const atlasData = family?.wordAtlas?.data;
+  const facts = (family?.facts as Record<string, readonly unknown[]> | undefined) ?? {};
   return {
     served: COURSES.some((c) => c.pack === subject.pack) ? 1 : 0,
     scenes: situations.reduce((n, p) => n + p.situations.length, 0),
@@ -133,7 +132,7 @@ function counts(subject: Subject) {
     grammar: (pack?.grammar?.length ?? 0) + (pack?.paradigms?.length ?? 0),
     checks: (pack?.rules?.length ?? 0) + (pack?.leaks?.length ?? 0),
     exercises: authored ? authored.reply.length + authored.gist.length + authored.transform.length + authored.clock.length : 0,
-    lessons: guided ? GUIDED_PATHS.length + Object.keys(GUIDED_LESSONS).length + Object.keys(GUIDED_CHECKPOINTS).length : 0,
+    lessons: guided.paths.length + Object.keys(guided.lessons).length + Object.keys(guided.checkpoints).length,
     reading: pack ? readingFor(pack).sourced.length : 0,
     fields: pack ? Object.keys(fieldsFor(pack)).length + Object.keys(pack.semanticFields ?? {}).length : 0,
     ladders: LADDER_PACKS.filter((p) => p.variety === subject.pack || p.variety === language(subject.pack)).reduce((n, p) => n + p.ladders.length, 0),

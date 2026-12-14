@@ -15,7 +15,7 @@ What blocked a second course was around the engine, in five places:
 | # | Blocker | Size | Status 2026-12-14 |
 |---|---|---|---|
 | 1 | The taught variety's name written into the interface strings | ~75 strings × 7 locales, 1 placeholder in use | **Fixed** (`0e65af0`): course names per locale in `lib/course/registry.ts`, tokens in the dictionaries, test `lib/i18n/course-words.test.ts` |
-| 2 | Zurich-only modules that bypass the pack seam | `lib/variety/guided.ts:1-7`, `authored.ts:28`, `reading.ts:92`, `fields.ts:11` (one-entry `BY_PACK` maps) | Open, next |
+| 2 | Zurich-only modules that bypass the pack seam | `lib/variety/guided.ts:1-7`, `authored.ts:28`, `reading.ts:92`, `fields.ts:11` (one-entry `BY_PACK` maps) | **Fixed** (branch `claude/heidi-product`): one registry `lib/variety/content.ts`, each pack's content in `packs/<pack>-content.ts`; the four modules only ask `contentFor`; test `lib/variety/content.test.ts` |
 | 3 | German as the bridge language baked into the engine | `questions/standard.ts:57,225`, `situations/near-miss.ts:30,103`, `questions/bank.ts:60`, `situations/lines.ts:38-41`, `practice/levels.ts:114`, `variety/repair.ts:36`, `practice/kinds/spot.ts:36`, `variety/purity.ts:109-247` | Open: belongs in the pack's bridge data |
 | 4 | Text code that only works in Latin script with spaces | `text/look-alike.ts:14` deletes non-Latin letters; 27 whitespace splits on target text (`practice/kinds/build.ts:10`, `chat/build-own.ts:26`, `practice/claim.ts:14`, `conjugation-leaks.ts`); `practice/compare.ts:39` strips marks (breaks kana); fonts latin+cyrillic only (`app/fonts.ts:2`); no `dir` on target spans | Open: one segmenter (`Intl.Segmenter`) and script-aware folding |
 | 5 | One course per server | 41 importers of `variety/active`, 35 module-level constants derived from it | By design today (`registry.ts:44-56`); plan below |
@@ -56,7 +56,7 @@ form. What checks that, as of today:
 
 ## Plan, in order
 
-1. Pack-seam the four Zurich-only modules (2), so a second pack is data only.
+1. ~~Pack-seam the four Zurich-only modules (2), so a second pack is data only.~~ Done 2026-12-14.
 2. Move the bridge-language assumptions (3) into the pack (`bridge` data:
    closed word classes, near-miss lists, register regexes).
 3. One text layer for target text: `Intl.Segmenter` words, script-aware

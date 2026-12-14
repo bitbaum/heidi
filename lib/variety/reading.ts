@@ -1,6 +1,5 @@
 import type { VarietyPack } from "./pack.ts";
-import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
-import { SOURCED } from "./packs/reading/gsw-zh-sourced.ts";
+import { contentFor } from "./content.ts";
 
 /**
  * What a course has to READ, by pack — a seam, like `authored.ts`.
@@ -89,8 +88,6 @@ export type ReadingPack = {
 
 export const NO_READING: ReadingPack = { sourced: [] };
 
-const BY_PACK: ReadonlyMap<string, ReadingPack> = new Map([[ZURICH_GERMAN.tag, { sourced: SOURCED.texts, harvest: SOURCED.harvest }]]);
-
 export function readingFor(pack: Pick<VarietyPack, "tag">): ReadingPack {
-  return BY_PACK.get(pack.tag) ?? NO_READING;
+  return contentFor(pack).reading ?? NO_READING;
 }

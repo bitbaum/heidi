@@ -1,7 +1,33 @@
-export {
-  ZURICH_PATHS as GUIDED_PATHS,
-  ZURICH_ROLE_PLAYS as ROLE_PLAYS,
-  ZURICH_LESSONS as GUIDED_LESSONS,
-  ZURICH_CHECKPOINTS as GUIDED_CHECKPOINTS,
-  zurichConversationPrompt as guidedConversationPrompt,
-} from "./packs/gsw-zh-guided.ts";
+import type { LearningPath, LessonFocus } from "../domain/paths/path.ts";
+import type { VarietyPack } from "./pack.ts";
+import { contentFor } from "./content.ts";
+import { VARIETY } from "./active.ts";
+
+/**
+ * A course's guided paths, by pack — a seam, like `authored.ts`.
+ *
+ * This file used to re-export Zurich's paths under neutral names, so every
+ * course would have shown Zurich's lessons. A pack's paths now come from its
+ * content (`content.ts`); a course without any has none.
+ */
+type Bilingual = { de: string; en: string };
+
+export type Guided = {
+  paths: readonly LearningPath[];
+  rolePlays: Readonly<Record<string, Bilingual>>;
+  lessons: Readonly<Record<string, { focus: LessonFocus } & Bilingual>>;
+  checkpoints: Readonly<Record<string, Bilingual>>;
+  /** The chat's opening draft for a lesson or a checkpoint, in the explanation language. */
+  conversationPrompt: (lesson: unknown, checkpoint: unknown, language: "de" | "en") => string | undefined;
+};
+
+export const NO_GUIDED: Guided = { paths: [], rolePlays: {}, lessons: {}, checkpoints: {}, conversationPrompt: () => undefined };
+
+export function guidedFor(pack: Pick<VarietyPack, "tag">): Guided {
+  return contentFor(pack).guided ?? NO_GUIDED;
+}
+
+/** The guided paths of the course this deployment teaches; what pages ask for, so they never hold the pack. */
+export function activeGuided(): Guided {
+  return guidedFor(VARIETY);
+}
