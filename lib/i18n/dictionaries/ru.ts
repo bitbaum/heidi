@@ -1766,6 +1766,8 @@ export const ru: Dictionary = {
     register: { casual: "разговорное", rude: "грубое" },
     registerNote: { casual: "Среди друзей и в команде; в письме неуместно.", rude: "Среди друзей это может звучать тепло; незнакомому или начальнику это оскорбление. Чтобы понимать, а не повторять." },
     mistakenForLabel: "Не: {assumed}",
+    sourceLabel: "Источник",
+    sourceEntry: "статья",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
       seen: { one: "показано {n} раз", few: "показано {n} раза", many: "показано {n} раз", other: "показано {n} раза" },
@@ -2362,6 +2364,7 @@ export const ru: Dictionary = {
       saidInTitle: "Звучит также в",
       askTitle: "Дальше с Heidi",
       moreOnTopic: "Подробнее об этой теме",
+      wordPage: "Всё об этом слове",
       practiseTopic: "Отработай именно это",
       openScene: "Вся ситуация",
       practiseScene: "Отработай эту ситуацию",

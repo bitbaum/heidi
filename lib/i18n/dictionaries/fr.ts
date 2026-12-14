@@ -1758,6 +1758,8 @@ export const fr: Dictionary = {
     register: { casual: "familier", rude: "grossier" },
     registerNote: { casual: "Entre amis et dans l’équipe ; déplacé dans une lettre.", rude: "Entre amis, cela peut être chaleureux ; envers un inconnu ou un supérieur, c’est une insulte. Pour comprendre, pas pour répéter." },
     mistakenForLabel: "Et non : {assumed}",
+    sourceLabel: "Attesté dans",
+    sourceEntry: "l’article",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
       seen: { one: "vu {n} fois", few: "vu {n} fois", many: "vu {n} fois", other: "vu {n} fois" },
@@ -2354,6 +2356,7 @@ export const fr: Dictionary = {
       saidInTitle: "Dit aussi dans",
       askTitle: "Continuer avec Heidi",
       moreOnTopic: "En savoir plus",
+      wordPage: "Tout sur ce mot",
       practiseTopic: "Travaille exactement ceci",
       openScene: "Toute la situation",
       practiseScene: "Travaille cette situation",

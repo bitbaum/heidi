@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { href } from "@/lib/i18n/routes";
+import { wordPath } from "@/lib/domain/practice/slug";
 import { fill } from "@/lib/i18n/fill";
 import { askHeidi } from "@/lib/browser/ask";
 import { DISPLAY } from "@/lib/variety/display";
@@ -207,6 +208,9 @@ export function Explanation({
             </p>
           )}
           <Links>
+            {/* Somewhere to go deeper: the word's own page (all its forms, every
+                line it is said in, and where it is attested). */}
+            <Link href={`${href(locale, "vocabulary")}/${wordPath(e.word.target)}`} prefetch={false} className={LINK}>{x.wordPage}</Link>
             <SessionLink locale={locale} scope={{ kind: "group", id: e.word.group }} className={LINK}>{x.practiseWord}</SessionLink>
           </Links>
         </Part>

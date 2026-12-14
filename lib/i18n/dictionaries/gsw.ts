@@ -1778,6 +1778,8 @@ export const gsw: Dictionary = {
     register: { casual: "umgangssprachlich", rude: "derb" },
     registerNote: { casual: "Under Fründe und im Team; i eme Brief isch es fehl am Platz.", rude: "Under Fründe chan s härzlich si; bi Fremde oder em Chef isch es e Beleidigig. Zum Verstah, nöd zum Nasäge." },
     mistakenForLabel: "Nöd: {assumed}",
+    sourceLabel: "Beleit i",
+    sourceEntry: "zum Iitrag",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
       seen: { one: "{n} Mal gseh", few: "{n} Mal gseh", many: "{n} Mal gseh", other: "{n} Mal gseh" },
@@ -2374,6 +2376,7 @@ export const gsw: Dictionary = {
       saidInTitle: "Au gseit i",
       askTitle: "Wyter mit de Heidi",
       moreOnTopic: "Meh zu dem Thema",
+      wordPage: "Alles zu dem Wort",
       practiseTopic: "Gnau das üebe",
       openScene: "Die ganz Situation",
       practiseScene: "Die Situation üebe",

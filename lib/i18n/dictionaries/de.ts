@@ -1858,6 +1858,8 @@ export const de = {
     register: { casual: "umgangssprachlich", rude: "derb" },
     registerNote: { casual: "Unter Freunden und im Team; in einem Brief wirkt es fehl am Platz.", rude: "Unter Freunden kann es herzlich sein; bei Fremden oder Vorgesetzten ist es eine Beleidigung. Zum Verstehen, nicht zum Nachsagen." },
     mistakenForLabel: "Nicht: {assumed}",
+    sourceLabel: "Belegt in",
+    sourceEntry: "zum Eintrag",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
       seen: { one: "{n} Mal gesehen", few: "{n} Mal gesehen", many: "{n} Mal gesehen", other: "{n} Mal gesehen" },
@@ -2488,6 +2490,7 @@ export const de = {
       saidInTitle: "Auch gesagt in",
       askTitle: "Weiter mit Heidi",
       moreOnTopic: "Mehr zu diesem Thema",
+      wordPage: "Alles zu diesem Wort",
       practiseTopic: "Üb genau das",
       openScene: "Ganze Situation",
       practiseScene: "Üb diese Situation",

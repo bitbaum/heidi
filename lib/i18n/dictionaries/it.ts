@@ -1758,6 +1758,8 @@ export const it: Dictionary = {
     register: { casual: "colloquiale", rude: "volgare" },
     registerNote: { casual: "Tra amici e in squadra; fuori posto in una lettera.", rude: "Tra amici può essere affettuoso; con un estraneo o un superiore è un insulto. Per capire, non per ripetere." },
     mistakenForLabel: "Non: {assumed}",
+    sourceLabel: "Attestato in",
+    sourceEntry: "la voce",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
       seen: { one: "vista {n} volta", few: "vista {n} volte", many: "vista {n} volte", other: "vista {n} volte" },
@@ -2354,6 +2356,7 @@ export const it: Dictionary = {
       saidInTitle: "Detto anche in",
       askTitle: "Continuare con Heidi",
       moreOnTopic: "Di più su questo tema",
+      wordPage: "Tutto su questa parola",
       practiseTopic: "Esercita proprio questo",
       openScene: "Tutta la situazione",
       practiseScene: "Esercita questa situazione",

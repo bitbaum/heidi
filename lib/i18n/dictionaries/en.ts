@@ -1758,6 +1758,8 @@ export const en: Dictionary = {
     register: { casual: "casual", rude: "rude" },
     registerNote: { casual: "Among friends and in the team; out of place in a letter.", rude: "Among friends it can be warm; to a stranger or a boss it is an insult. For understanding, not for repeating." },
     mistakenForLabel: "Not: {assumed}",
+    sourceLabel: "Attested in",
+    sourceEntry: "the entry",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
       seen: { one: "seen {n} time", few: "seen {n} times", many: "seen {n} times", other: "seen {n} times" },
@@ -2354,6 +2356,7 @@ export const en: Dictionary = {
       saidInTitle: "Also said in",
       askTitle: "Carry on with Heidi",
       moreOnTopic: "More on this topic",
+      wordPage: "Everything on this word",
       practiseTopic: "Practise exactly this",
       openScene: "Whole situation",
       practiseScene: "Practise this situation",

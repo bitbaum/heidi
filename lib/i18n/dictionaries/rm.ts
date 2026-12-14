@@ -1774,6 +1774,8 @@ export const rm: Dictionary = {
     register: { casual: "familiar", rude: "grond" },
     registerNote: { casual: "Tranter amis ed en il team; en ina brev n’è quai betg adattà.", rude: "Tranter amis po quai esser cordial; per in ester u in superiur è quai in’offaisa. Per chapir, betg per repeter." },
     mistakenForLabel: "Betg: {assumed}",
+    sourceLabel: "Documentà en",
+    sourceEntry: "l’artitgel",
     /** The learner's own record of a word, on its page (`stats.ts`); only shown once it was asked. */
     history: {
       seen: { one: "vis {n} giada", few: "vis {n} giadas", many: "vis {n} giadas", other: "vis {n} giadas" },
@@ -2370,6 +2372,7 @@ export const rm: Dictionary = {
       saidInTitle: "Ditg era en",
       askTitle: "Cuntinuar cun Heidi",
       moreOnTopic: "Dapli davart quest tema",
+      wordPage: "Tut davart quest pled",
       practiseTopic: "Exercitescha gist quai",
       openScene: "L'entira situaziun",
       practiseScene: "Exercitescha questa situaziun",
