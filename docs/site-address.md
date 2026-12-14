@@ -17,7 +17,7 @@ Changing the env alone leaves static pages on the old host. Changing the env nee
 
 1. Box owner: DNS and Caddy for `fragheidi.ch`. Keep `heidi.orangecat.ch/api/pay/webhook` proxied to the app.
 2. Box owner: set `AUTH_URL=https://fragheidi.ch` in `/opt/heidi/shared/.env` (or `SITE_URL`).
-3. Redeploy: run the Deploy workflow (`workflow_dispatch`) or merge any commit to main. The reconciler only ships when main is ahead of `/api/health`, so a bare env change does nothing.
+3. Redeploy: dispatch the forge's `deploy-reconciler.yml` with `app=heidi` and `redeploy=true` (the command is in AGENTS.md). Without `redeploy` it only ships when main is ahead of `/api/health`, so a bare env change does nothing.
 4. Check `/robots.txt` and `/sitemap.xml` on the new host, then sign in by email once.
 
 Sign-in trusts both hosts (`SITE_ORIGINS`) plus any https origin in `SITE_EXTRA_ORIGINS` (comma-separated). Cookies are host-only.

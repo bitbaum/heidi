@@ -5,7 +5,7 @@ Standing rules for any Loki Claude Code session working on this repo. A task pro
 ## Ship path
 - Branch off the current `origin/main`. Open a NON-DRAFT PR to `bitbaum/heidi`.
 - Never force-push. Never `--no-verify`. Never merge or deploy by hand.
-- The PR ships only through Gitea `forge/verify`, then the merge-bridge (squash-merge), then the reconciler deploy.
+- The PR ships through GitHub's `verify` check and GitHub auto-merge (squash, armed by the forge bridge), then the forge deploys GitHub's build (AGENTS.md, "How a change goes live").
 - Free tiers only. No paid API keys. CHF 0. Never print secrets, tokens or env values.
 - No chat soaks and no load tests against production.
 
