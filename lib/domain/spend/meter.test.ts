@@ -11,6 +11,8 @@ import { spendMeterOn } from "./meter.ts";
 import { billable, costMicro, DEAREST, holdMicro, microOf, rateOf } from "./price.ts";
 
 const DAY = 86_400_000;
+/** The tier's ceiling as the cap: what a person paying full price gets (`cap.ts`, which has its own tests). */
+const tierCap = async (_actorId: string, tier: "free" | "plus" | "max") => spendCapMicro(tier);
 const NOW = new Date("2026-12-07T10:00:00.000Z");
 
 async function database() {
@@ -112,7 +114,7 @@ test("a hold is settled once, to what the work cost; an unsettled one keeps coun
 
 test("metered: the work runs on the person's tier inside the cap and is charged what its billed calls cost", async () => {
   const { meter } = await database();
-  const deps = { meter, chain: PAID, env: ENV, now: NOW, database: true };
+  const deps = { capOf: tierCap, meter, chain: PAID, env: ENV, now: NOW, database: true };
   const ran = await metered({ actorId: "u", tier: "plus" }, "chat", async (tier) => {
     recordCallForTest(call());
     recordCallForTest({ ...call(), provider: "groq", paid: false }); // a free link answered too: costs nothing
@@ -128,18 +130,18 @@ test("metered: at the cap the billed call is not made, the work runs on the free
   const cap = spendCapMicro("plus");
   const full = await meter.reserve("u", "chat", cap, cap, NOW);
   assert.ok(full.ok);
-  const ran = await metered({ actorId: "u", tier: "plus" }, "chat", async (tier) => tier, { meter, chain: PAID, env: ENV, now: NOW, database: true });
+  const ran = await metered({ actorId: "u", tier: "plus" }, "chat", async (tier) => tier, { capOf: tierCap, meter, chain: PAID, env: ENV, now: NOW, database: true });
   assert.equal(ran.result, "free");
   assert.equal(ran.meter?.state, "spent");
   assert.equal(ran.meter?.resetsAt, new Date(NOW.getTime() + 30 * DAY).toISOString());
   assert.equal((await meter.state("u", NOW)).spent, cap, "nothing more was held or charged");
-  assert.equal(await servedTier({ actorId: "u", tier: "plus" }, { meter, now: NOW, database: true }), "free");
-  assert.equal(await servedTier({ actorId: "fresh", tier: "max" }, { meter, now: NOW, database: true }), "max");
+  assert.equal(await servedTier({ actorId: "u", tier: "plus" }, { capOf: tierCap, meter, now: NOW, database: true }), "free");
+  assert.equal(await servedTier({ actorId: "fresh", tier: "max" }, { capOf: tierCap, meter, now: NOW, database: true }), "max");
 });
 
 test("metered: writing help and tone checks debit the same ledger as the chat, under the one cap", async () => {
   const { pg, meter } = await database();
-  const deps = { meter, chain: PAID, env: ENV, now: NOW, database: true };
+  const deps = { capOf: tierCap, meter, chain: PAID, env: ENV, now: NOW, database: true };
   const spend = (kind: "chat" | "writing" | "tone", input: number) => metered({ actorId: "w", tier: "plus" }, kind, async () => recordCallForTest(call(input, 0)), deps);
   await spend("chat", 1_000_000);
   await spend("writing", 400_000);
@@ -155,7 +157,7 @@ test("metered: writing help and tone checks debit the same ledger as the chat, u
 
 test("metered: free, a brought key, and a route with no billed link reserve nothing", async () => {
   const { pg, meter } = await database();
-  const base = { meter, env: ENV, now: NOW, database: true };
+  const base = { capOf: tierCap, meter, env: ENV, now: NOW, database: true };
   assert.equal((await metered({ actorId: "f", tier: "free" }, "chat", async (t) => t, { ...base, chain: PAID })).result, "free");
   assert.equal((await metered({ actorId: "k", tier: "max", ownKey: true }, "chat", async (t) => t, { ...base, chain: PAID })).result, "max");
   assert.equal((await metered({ actorId: "n", tier: "plus" }, "chat", async (t) => t, { ...base, chain: FREE })).result, "plus");
@@ -164,7 +166,7 @@ test("metered: free, a brought key, and a route with no billed link reserve noth
 
 test("metered: when the meter cannot be asked, nothing billed runs", async () => {
   const broken = { reserve: async () => Promise.reject(new Error("down")), settle: async () => undefined, state: async () => Promise.reject(new Error("down")) };
-  const ran = await metered({ actorId: "u", tier: "max" }, "chat", async (tier) => tier, { meter: broken as never, chain: PAID, env: ENV, database: true });
+  const ran = await metered({ actorId: "u", tier: "max" }, "chat", async (tier) => tier, { capOf: tierCap, meter: broken as never, chain: PAID, env: ENV, database: true });
   assert.deepEqual(ran, { result: "free", meter: { state: "unavailable", resetsAt: null } });
 });
 
@@ -174,7 +176,7 @@ test("metered: the work failing still settles what its calls cost", async () => 
     metered({ actorId: "x", tier: "plus" }, "chat", async () => {
       recordCallForTest(call());
       throw new Error("the stream broke");
-    }, { meter, chain: PAID, env: ENV, now: NOW, database: true }),
+    }, { capOf: tierCap, meter, chain: PAID, env: ENV, now: NOW, database: true }),
   );
   assert.equal((await meter.state("x", NOW)).spent, 200_000);
 });
@@ -185,23 +187,23 @@ test("voice and dictation are held on the same ledger once the owner has set wha
   const who = { actorId: "v", tier: "plus" as const };
   // No rate set: counted by the unit caps only, nothing in francs.
   assert.equal(unitRateMicro("voice", {}), 0);
-  assert.deepEqual(await holdUnits(who, "voice", 3, { meter, env: {}, now: NOW }), { ok: true, id: null });
+  assert.deepEqual(await holdUnits(who, "voice", 3, { capOf: tierCap, meter, env: {}, now: NOW }), { ok: true, id: null });
   assert.equal((await pg.query("select 1 from spend_ledger")).rows.length, 0);
 
   const env = { HEIDI_VOICE_CHF_PER_MINUTE: "0.50", HEIDI_DICTATION_CHF_PER_CLIP: "0.10" };
-  const held = await holdUnits(who, "voice", 3, { meter, env, now: NOW });
+  const held = await holdUnits(who, "voice", 3, { capOf: tierCap, meter, env, now: NOW });
   assert.ok(held.ok && held.id);
   if (!held.ok) return;
   assert.equal((await meter.state("v", NOW)).spent, 1_500_000);
   // The clip came to half a minute: the hold becomes CHF 0.25.
   await settleUnits(held.id, "voice", 0.5, { meter, env, now: NOW });
   assert.equal((await meter.state("v", NOW)).spent, 250_000);
-  const clip = await holdUnits(who, "dictation", 1, { meter, env, now: NOW });
+  const clip = await holdUnits(who, "dictation", 1, { capOf: tierCap, meter, env, now: NOW });
   assert.ok(clip.ok);
   if (clip.ok) await settleUnits(clip.id, "dictation", 1, { meter, env, now: NOW });
   assert.equal((await meter.state("v", NOW)).spent, 350_000);
   // The same cap as the chat's: three more minutes (1.50) do not fit under 1.80.
-  assert.deepEqual(await holdUnits(who, "voice", 3, { meter, env, now: NOW }), { ok: false });
+  assert.deepEqual(await holdUnits(who, "voice", 3, { capOf: tierCap, meter, env, now: NOW }), { ok: false });
   // Free is never held: it has no server voice and its dictation is counted by the day.
-  assert.deepEqual(await holdUnits({ actorId: "f", tier: "free" }, "dictation", 1, { meter, env, now: NOW }), { ok: true, id: null });
+  assert.deepEqual(await holdUnits({ actorId: "f", tier: "free" }, "dictation", 1, { capOf: tierCap, meter, env, now: NOW }), { ok: true, id: null });
 });

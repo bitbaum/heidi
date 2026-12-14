@@ -12,6 +12,7 @@ import {
 } from "@bitbaum/paykit/checkout";
 import { subscriptionPricing, type SubscriptionPricing } from "@bitbaum/paykit/plans";
 import { StripeError, stripeBilling, type StripeBilling } from "@bitbaum/paykit/stripe";
+import { recordInvoice } from "./revenue.ts";
 import {
   isSubscriptionPlan,
   stripeKeyMode,
@@ -295,6 +296,8 @@ export async function handleSubscriptionEvent(event: SubscriptionEvent, config: 
     const [seen] = await database.select({ id: payEvents.id }).from(payEvents).where(eq(payEvents.id, event.eventId));
     if (seen) return "duplicate";
   }
+  // What the person paid, before anything else: their franc cap is a share of it (`revenue.ts`). Idempotent by invoice id.
+  if (event.type === "invoice_paid") await recordInvoice(event, database);
   const outcome = await apply(event, config, database);
   if (event.eventId) {
     await database.insert(payEvents).values({ id: event.eventId, provider: PLUS_PROVIDER, type: event.type }).onConflictDoNothing();
