@@ -3702,7 +3702,7 @@ export const it: Dictionary = {
   organisations: {
     title: "Heidi per le organizzazioni",
     lead: "Dove il dialetto non è un problema tuo ma delle tue persone.",
-    stakeLabel: "Quanto costa",
+    stakeLabel: "Quanto costa un malinteso",
     offerLabel: "Cosa fa Heidi",
     unknownLabel: "Cosa dovremmo chiederti",
     chooseSector: "Il tuo settore",

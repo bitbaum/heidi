@@ -3711,7 +3711,7 @@ export const ru: Dictionary = {
   organisations: {
     title: "Heidi для организаций",
     lead: "Там, где диалект — проблема не твоя, а твоих людей.",
-    stakeLabel: "Чего это стоит",
+    stakeLabel: "Чего стоит недопонимание",
     offerLabel: "Что делает Heidi",
     unknownLabel: "О чём нам пришлось бы тебя спросить",
     chooseSector: "Твоя сфера",

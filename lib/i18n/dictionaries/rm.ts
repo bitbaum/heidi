@@ -3718,7 +3718,7 @@ export const rm: Dictionary = {
   organisations: {
     title: "Heidi per organisaziuns",
     lead: "Nua ch’il dialect n’è betg tes problem, mabain quel da tia glieud.",
-    stakeLabel: "Tge ch’i custa",
+    stakeLabel: "Tge ch’ina malchapientscha custa",
     offerLabel: "Tge che Heidi fa",
     unknownLabel: "Tge che nus stuessan dumandar",
     chooseSector: "Tes sectur",

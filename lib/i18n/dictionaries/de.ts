@@ -3907,7 +3907,7 @@ export const de = {
   organisations: {
     title: "Heidi für Organisationen",
     lead: "Ihre Mitarbeitenden üben das Zürichdeutsch, das ihnen bei der Arbeit und im Alltag begegnet. Wählen Sie Situationen für Ihr Team und sagen Sie uns, was ein Pilotprojekt ermöglichen soll.",
-    stakeLabel: "Was es kostet",
+    stakeLabel: "Was ein Missverständnis kostet",
     offerLabel: "Was Heidi tut",
     unknownLabel: "Was wir Sie fragen müssten",
     chooseSector: "Ihr Bereich",

@@ -3704,7 +3704,7 @@ export const en: Dictionary = {
   organisations: {
     title: "Heidi for organisations",
     lead: "Give people a way to practise the Zürich German they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
-    stakeLabel: "What it costs",
+    stakeLabel: "What a misunderstanding costs",
     offerLabel: "What Heidi does",
     unknownLabel: "What we would have to ask you",
     chooseSector: "Your sector",

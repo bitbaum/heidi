@@ -3722,7 +3722,7 @@ export const gsw: Dictionary = {
   organisations: {
     title: "Heidi für Organisatione",
     lead: "Wo Mundart nöd dis Problem isch, sondern das vo dine Lüt.",
-    stakeLabel: "Was es choschtet",
+    stakeLabel: "Was es Missverständnis choschtet",
     offerLabel: "Was d Heidi macht",
     unknownLabel: "Was mir dich fraage müessted",
     chooseSector: "Din Bereich",
