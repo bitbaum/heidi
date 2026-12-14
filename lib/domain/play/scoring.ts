@@ -1,11 +1,19 @@
 /**
  * Points in a live round: a right answer, and how quickly it came.
  *
- * The shape Kahoot made familiar, because the people in a room already know
- * it: a right answer is worth between half and all of `MAX_POINTS`, falling
- * in a straight line from the moment the question appears to the moment the
- * clock runs out. A wrong answer, and no answer, is worth nothing. Speed only
- * ever adds to being right; it never makes a wrong answer worth anything.
+ * Accuracy first, speed a small bonus. A right answer is worth `RIGHT_POINTS`
+ * whenever it comes, plus up to `SPEED_POINTS` more, falling in a straight
+ * line from the moment the question appears to the moment the clock runs out.
+ * A wrong answer, and no answer, is worth nothing.
+ *
+ * Why not Kahoot's 500–1000: there, the slowest right answer is worth half the
+ * fastest, so racing pays and reading does not. Students' main complaints about
+ * Kahoot are time pressure and guessing (Wang & Tahir 2020, a review of 93
+ * studies), and retrieval without enough time to retrieve teaches little
+ * (Rowland 2014, a meta-analysis: retrieval practice with low accuracy and no feedback showed no benefit). Here the
+ * fastest right answer beats the slowest right answer by a quarter, and any
+ * right answer beats any wrong one by far, so the board still moves on speed
+ * among people who know, but nobody gains by tapping before reading.
  *
  * The time is the SERVER's: when the answer arrived, minus when the question
  * opened. A phone does not get to say how fast it was.
@@ -15,7 +23,11 @@
  * racing anybody there, and a point system would reward a quick tap over a
  * read sentence.
  */
-export const MAX_POINTS = 1000;
+export const RIGHT_POINTS = 800;
+/** The most a right answer can add for speed. */
+export const SPEED_POINTS = 200;
+/** The most one answer can be worth. */
+export const MAX_POINTS = RIGHT_POINTS + SPEED_POINTS;
 
 /** How long a question stays open, in a live round. */
 export const QUESTION_MS = 20_000;
@@ -24,7 +36,7 @@ export const QUESTION_MS = 20_000;
 export function points(right: boolean, ms: number, limitMs: number = QUESTION_MS): number {
   if (!right) return 0;
   const share = Math.min(1, Math.max(0, ms / limitMs));
-  return Math.round(MAX_POINTS * (1 - share / 2));
+  return RIGHT_POINTS + Math.round(SPEED_POINTS * (1 - share));
 }
 
 /** One line of a board. */

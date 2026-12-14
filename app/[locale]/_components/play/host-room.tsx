@@ -19,6 +19,7 @@ import { SubjectPicker } from "./subject-picker";
 import { PlayQuestion } from "./play-question";
 import { Board } from "./board";
 import { Podium } from "./podium";
+import { Explanation } from "../exercises/explanation";
 import { refusal, send } from "./api";
 import { secondsLeft, useRoom, useTick } from "./use-room";
 
@@ -199,6 +200,8 @@ function Running({
           ) : (
             <>
               <Counts t={t} view={view} words={words} />
+              {/* The why on the shared screen: the moment the room talks about the answer. */}
+              <Explanation item={view.question} />
               {view.board && view.board.length > 0 && (
                 <Board t={t} lines={view.board.map((b) => ({ rank: b.rank, nickname: b.nickname, value: String(b.score) }))} valueLabel={t.colPoints} />
               )}

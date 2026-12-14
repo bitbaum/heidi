@@ -17,7 +17,14 @@ import { roomView, type RoomView } from "./view.ts";
 
 // ---------------------------------------------------------------- challenges
 
-export type ChallengeResult = { right: number; answers: boolean[]; key: number[] };
+/**
+ * What a player is told after handing in: the score, right or wrong per
+ * question, the key, and the questions WHOLE (`items`), so the results can
+ * explain each answer (`Explanation`): high-information feedback teaches far
+ * more than right/wrong alone (Wisniewski, Zierer & Hattie 2020: d = 0.99
+ * against 0.46). Sent only after the answers are in, so nothing is given away.
+ */
+export type ChallengeResult = { right: number; answers: boolean[]; key: number[]; items: PlayItem[] };
 export type ChallengeBoard = { nickname: string; right: number; ms: number; rank: number; mine?: boolean }[];
 
 /** A new challenge on a subject, or null when the subject has too few questions for one. */
@@ -85,7 +92,7 @@ export async function submitChallenge(
   const entry = await store.addChallengeEntry(run, id, { nickname: given.nickname, answers, ms: clampMs(given.ms) }, now);
   if (!entry) return { ok: false, error: "full" };
   const board = boardOf(await store.challengeEntries(run, id), entry);
-  return { ok: true, entry, result: { right: answers.filter(Boolean).length, answers, key }, board };
+  return { ok: true, entry, result: { right: answers.filter(Boolean).length, answers, key, items: questions.map(({ item }) => item) }, board };
 }
 
 // --------------------------------------------------------------------- rooms

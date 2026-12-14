@@ -18,6 +18,7 @@ import { NicknameField } from "./nickname-field";
 import { PlayQuestion } from "./play-question";
 import { Board } from "./board";
 import { Podium } from "./podium";
+import { Explanation } from "../exercises/explanation";
 import { refusal, send } from "./api";
 import { secondsLeft, useRoom, useTick } from "./use-room";
 
@@ -232,6 +233,8 @@ function Playing({ t, words, locale, code, token, subjects, onLeave }: PlayerPro
               <p className="mb-0 wrap-anywhere text-base text-fg-secondary">{fill(t.rightAnswer, { answer: optionLabels(view.question, yesNo)[view.answer] ?? "" })}</p>
             )}
           </div>
+          {/* Why: the same explanation as in practice, on every phone, before the board. */}
+          <Explanation item={view.question} missed={!me?.right} />
           {view.board && view.board.length > 0 && (
             <Board
               t={t}

@@ -72,7 +72,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
   const p = SECTOR_PAGE;
   const base = href(locale, "organisations");
   const scenes = sector.scenes.map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
-  const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary);
+  const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary, {}, DISPLAY.senses);
   const status = [
     { label: p.statusSituations[lang], value: mod.status.situations },
     { label: p.statusOwn[lang], value: mod.status.own },

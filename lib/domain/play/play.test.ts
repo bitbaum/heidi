@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { cleanNickname, NICKNAME_MAX } from "./nickname.ts";
-import { MAX_POINTS, QUESTION_MS, points, ranked } from "./scoring.ts";
+import { MAX_POINTS, QUESTION_MS, RIGHT_POINTS, points, ranked } from "./scoring.ts";
 import { GRACE_MS, ROOM_IDLE_MS, ROOM_MAX_PLAYERS, accepting, canJoin, hostStep, idle, isRoomCode, remainingMs, roomCode, timeUp, type RoomHead } from "./room.ts";
 import { CHALLENGE_MS, clampMs, challengeId, expired, hashSecret, isChallengeId, looksLikeSecret, newSecret } from "./challenge.ts";
 import { answerOf, blind, CHALLENGE_SIZE, chosenIndex, drawQuestions, isPlayable, laidOut, optionCount, optionLabels } from "./questions.ts";
@@ -31,12 +31,12 @@ describe("nicknames", () => {
 });
 
 describe("points", () => {
-  test("a right answer is worth between half and all, falling with the time taken", () => {
+  test("a right answer is worth 800 to 1000: accuracy first, speed a small bonus", () => {
     assert.equal(points(true, 0), MAX_POINTS);
-    assert.equal(points(true, QUESTION_MS / 2), 750);
-    assert.equal(points(true, QUESTION_MS), MAX_POINTS / 2);
-    // Late inside the grace second, or a clock oddity: never below half, never above all.
-    assert.equal(points(true, QUESTION_MS + GRACE_MS), MAX_POINTS / 2);
+    assert.equal(points(true, QUESTION_MS / 2), 900);
+    assert.equal(points(true, QUESTION_MS), RIGHT_POINTS);
+    // Late inside the grace second, or a clock oddity: never below the base, never above all.
+    assert.equal(points(true, QUESTION_MS + GRACE_MS), RIGHT_POINTS);
     assert.equal(points(true, -50), MAX_POINTS);
     assert.ok(points(true, 3_000) > points(true, 9_000));
   });
