@@ -30,35 +30,33 @@ import { subjectOf } from "../practice/subject.ts";
  * change of content that changes a form shows in a test.
  */
 
-/** The kinds a guided run asks a heard line with (`AUTHORED_FOLLOW` and claims in `situations/scene.ts`). */
-const FOLLOW_KINDS = new Set<string>(["gist", "clock", "verify"]);
-
 /**
- * The kinds a check asks: the word in a sentence (pick), the German word in
- * a Zurich line (spot), and «Stimmt das?» about what a line means (verify).
- * Words, forms and meaning; all three have more questions that meet the
- * standard than one check needs.
+ * The kinds a check asks, and how many of each one form may hold at most:
+ * the word in a sentence (pick), the German word planted in a Zurich line
+ * (spot), and the fitting reply to a heard question (reply). All tap, all
+ * marked by the key, all meeting the standard alone.
  *
- * NOT «what is meant?», «which reply fits?» or the clock: the whole course
- * has 17, 10 and 30 of them that meet the standard (2026-12-13). Holding ten
- * gist questions out left seven in practice, and those no longer met the
- * standard as a kind (the "least like the line" reader at 43% against 25%).
- * The clock questions are each a line's only question in its guided run.
+ * NEVER «Stimmt das?» (owner, 2026-12-05: no claim in a sitting, a test or a
+ * game, `practice/pool.ts`): two options, and a false claim differs from its
+ * line in one word.
+ *
+ * THE CAPS follow what holding a question out costs practice. «Find the
+ * German word» has hundreds that meet the standard and that practice never
+ * asks (the balance keeps 50 of 825), so it may fill most of a form at no
+ * cost. «Which reply fits» has eleven in the whole course: one pair per
+ * check. «What is meant?» and the clock are not asked at all: 22 and 30 in
+ * the course, and holding ten gist questions out left too few to meet the
+ * standard as a kind (2026-12-13); a clock question is its line's only
+ * question in the guided run.
+ *
+ * None of the three is how a guided run asks a heard line (gist, clock or a
+ * claim, `situations/scene.ts`), so holding them out leaves every run as it
+ * was.
  */
-const CHECK_KINDS = new Set<string>(["pick", "spot", "verify"]);
+export const KIND_CAP: Readonly<Record<string, number>> = { pick: 5, spot: 6, reply: 1 };
+const CHECK_KINDS = new Set(Object.keys(KIND_CAP));
 
 export const CHECK_SIZE = 10;
-/**
- * At most this many questions of one kind per form, half of it. Without a
- * cap the kinds that run out first left the end of the form to whichever had
- * most (three near-identical clock questions in care, all ten «true or
- * false?» in hospitals, 2026-12-13), and ten true-or-false questions measure
- * guessing. Five, not four: «everyday» has one claim pair it may hold out
- * (the rest are a line's last question or carry «mir»/«si»), and fills ten
- * only with five «which word fits?».
- * A sector whose bank cannot fill a form this way has no check yet.
- */
-export const MAX_PER_KIND = 5;
 export const FORMS = ["before", "after"] as const;
 export type CheckForm = (typeof FORMS)[number];
 
@@ -89,35 +87,14 @@ export function checkForms(
   scenes: ReadonlySet<string>,
   {
     size = CHECK_SIZE,
-    maxPerKind = MAX_PER_KIND,
+    caps = KIND_CAP,
     practised,
-    keep,
-  }: { size?: number; maxPerKind?: number; practised?: ReadonlySet<string>; keep?: (item: PracticeItem) => boolean } = {},
+  }: { size?: number; caps?: Readonly<Record<string, number>>; practised?: ReadonlySet<string> } = {},
 ): CheckForms | null {
-  // A line stays asked in its guided run only if another question still
-  // asks it once the check's is held out (2026-12-13: taking the only
-  // question of a restaurant line left that line read-only). The run asks a
-  // heard line with its gist/clock question or its «Stimmt das?» claim
-  // (`situations/scene.ts`), so those are counted apart: a claim is held out
-  // only beside another claim, any of them only beside another of them.
-  const follow = new Map<string, number>();
-  const claims = new Map<string, number>();
-  for (const item of bank) {
-    if (!FOLLOW_KINDS.has(item.kind)) continue;
-    const line = subjectOf(item);
-    follow.set(line, (follow.get(line) ?? 0) + 1);
-    if (item.kind === "verify") claims.set(line, (claims.get(line) ?? 0) + 1);
-  }
-  const spare = (item: PracticeItem): boolean => {
-    if (!FOLLOW_KINDS.has(item.kind)) return true;
-    const line = subjectOf(item);
-    return (follow.get(line) ?? 0) >= 2;
-  };
   const byKind = new Map<string, PlayItem[]>();
   for (const item of bank) {
     const scene = sceneOf(item);
-    if (!scene || !scenes.has(scene) || !CHECK_KINDS.has(item.kind) || !isPlayable(item)) continue;
-    if (!spare(item) || keep?.(item)) continue;
+    if (!scene || !scenes.has(scene) || !CHECK_KINDS.has(item.kind) || !(caps[item.kind]! > 0) || !isPlayable(item)) continue;
     byKind.set(item.kind, [...(byKind.get(item.kind) ?? []), item]);
   }
   // Questions practice does not ask come first: holding one out costs
@@ -152,7 +129,7 @@ export function checkForms(
     progress = false;
     for (const kind of kinds) {
       if (before.length >= size) break;
-      if ((perKind.get(kind) ?? 0) >= maxPerKind) continue;
+      if ((perKind.get(kind) ?? 0) >= (caps[kind] ?? 0)) continue;
       const a = next(kind);
       if (!a) continue;
       const b = next(kind);
