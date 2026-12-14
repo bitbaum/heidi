@@ -1780,6 +1780,15 @@ export const gsw: Dictionary = {
    * group.
    */
   vocabulary: {
+    dialects: {
+      switchTitle: "Wörter i andere Mundarte",
+      switchLead: "D Wörter, wo de Sprachatlas vo de dütsche Schwiiz kartiert hät, eso wie jedi Mundart sie seit. Wähl e Mundart:",
+      title: "Wörter uf {area}",
+      lead: "{n} Wörter us em Sprachatlas vo de dütsche Schwiiz (Umfrag 1939–58): was me uf {area} seit, näbed {variety}. De Aateil seit, wie vil vo de befragte Ort es eso säged.",
+      meaning: "Bedütig",
+      inHeidi: "Bi de Heidi",
+      back: "Alli Wörter",
+    },
     askLabel: "Im Satz zeige",
     wordPage: "Eigni Siite vom Wort",
     wordTitle: "Was heisst «{word}»? Bedüütig und Bispiil",

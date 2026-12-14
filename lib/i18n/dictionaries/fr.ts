@@ -1760,6 +1760,15 @@ export const fr: Dictionary = {
    * group.
    */
   vocabulary: {
+    dialects: {
+      switchTitle: "Les mots dans d’autres dialectes",
+      switchLead: "Les mots cartographiés par l’Atlas linguistique de la Suisse alémanique, tels que chaque dialecte les dit. Choisis un dialecte :",
+      title: "Les mots en {area}",
+      lead: "{n} mots de l’Atlas linguistique de la Suisse alémanique (enquête 1939–58) : ce qu’on dit en {area}, à côté du {variety}. La part indique combien des lieux enquêtés le disent ainsi.",
+      meaning: "Sens",
+      inHeidi: "Dans Heidi",
+      back: "Tous les mots",
+    },
     askLabel: "Voir dans une phrase",
     wordPage: "Page de ce mot",
     wordTitle: "Que veut dire «{word}» ? Sens et exemple",

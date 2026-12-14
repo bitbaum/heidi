@@ -7,6 +7,7 @@ import { href } from "@/lib/i18n/routes";
 import { BandHeader, Shell } from "../../_components/shell/page-shell";
 import { VocabularyBrowser } from "../../_components/vocabulary/vocabulary-browser";
 import { vocabRows } from "../rows";
+import { DialectSwitch } from "../../_components/vocabulary/dialect-switch";
 import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { MasteryList } from "../../_components/mastery/mastery-list";
@@ -66,6 +67,9 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
   return (
     <Shell>
       <BandHeader tone="sky" title={t.title} lead={t.lead} note={t.note} />
+
+      {/* The same words as other dialects say them (`vocabulary/dialects/<area>`). */}
+      <DialectSwitch locale={locale} title={t.dialects.switchTitle} lead={t.dialects.switchLead} />
 
       {/* How well each group holds, by the same measure as a situation page (`docs/mastery.md`). */}
       <div className="mt-8">

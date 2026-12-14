@@ -1760,6 +1760,15 @@ export const en: Dictionary = {
    * group.
    */
   vocabulary: {
+    dialects: {
+      switchTitle: "Words in other dialects",
+      switchLead: "The words the Linguistic Atlas of German-speaking Switzerland mapped, as each dialect says them. Pick a dialect:",
+      title: "Words in {area}",
+      lead: "{n} words from the Linguistic Atlas of German-speaking Switzerland (survey 1939–58): what {area} says, beside {variety}. The share is how many of the places surveyed say it that way.",
+      meaning: "Meaning",
+      inHeidi: "In Heidi",
+      back: "All words",
+    },
     askLabel: "Show it in a sentence",
     wordPage: "This word's own page",
     wordTitle: "What does «{word}» mean? Meaning and example",

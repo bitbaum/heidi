@@ -1760,6 +1760,15 @@ export const it: Dictionary = {
    * group.
    */
   vocabulary: {
+    dialects: {
+      switchTitle: "Le parole in altri dialetti",
+      switchLead: "Le parole cartografate dall’Atlante linguistico della Svizzera tedesca, come le dice ogni dialetto. Scegli un dialetto:",
+      title: "Le parole in {area}",
+      lead: "{n} parole dall’Atlante linguistico della Svizzera tedesca (inchiesta 1939–58): cosa si dice in {area}, a confronto con {theVariety}. La quota dice quanti dei luoghi rilevati lo dicono così.",
+      meaning: "Significato",
+      inHeidi: "In Heidi",
+      back: "Tutte le parole",
+    },
     askLabel: "Mostrala in una frase",
     wordPage: "Pagina di questa parola",
     wordTitle: "Che cosa vuol dire «{word}»? Significato ed esempio",

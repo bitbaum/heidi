@@ -1852,6 +1852,15 @@ export const de = {
    * group.
    */
   vocabulary: {
+    dialects: {
+      switchTitle: "Wörter in anderen Mundarten",
+      switchLead: "Die Wörter, die der Sprachatlas der deutschen Schweiz kartiert hat, so wie jede Mundart sie sagt. Wähl eine Mundart:",
+      title: "Wörter auf {area}",
+      lead: "{n} Wörter aus dem Sprachatlas der deutschen Schweiz (Erhebung 1939–58): was man auf {area} sagt, neben {variety}. Der Anteil sagt, wie viele der befragten Orte es so sagen.",
+      meaning: "Bedeutung",
+      inHeidi: "Bei Heidi",
+      back: "Alle Wörter",
+    },
     /**
      * Two things a reader can now DO with a word, instead of only reading it.
      *

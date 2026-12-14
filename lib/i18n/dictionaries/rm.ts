@@ -1776,6 +1776,15 @@ export const rm: Dictionary = {
    * group.
    */
   vocabulary: {
+    dialects: {
+      switchTitle: "Pleds en auters dialects",
+      switchLead: "Ils pleds che l’Atlas linguistic da la Svizra tudestga ha cartografà, uschia sco mintga dialect als di. Tscherna in dialect:",
+      title: "Pleds en {area}",
+      lead: "{n} pleds da l’Atlas linguistic da la Svizra tudestga (enquista 1939–58): quai ch’ins di en {area}, sper {variety}. La part di quants dals lieus dumandads din uschia.",
+      meaning: "Muntada",
+      inHeidi: "Tar Heidi",
+      back: "Tut ils pleds",
+    },
     askLabel: "Mussar en ina frasa",
     wordPage: "Atgna pagina dal pled",
     wordTitle: "Tge vul dir «{word}»? Muntada ed exempel",
