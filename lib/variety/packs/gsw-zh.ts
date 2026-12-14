@@ -12,6 +12,9 @@
 
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
+import { SDS_ATLAS } from "./gsw-atlas.ts";
+import { GSW_ATLAS_LINKS } from "./gsw-atlas-links.ts";
+import { GSW_AREA_FACTS } from "./gsw-zh-area-facts.ts";
 import { GSW_ZH_PARADIGMS } from "./gsw-zh-paradigms.ts";
 import { withDrills } from "./gsw-zh-drills.ts";
 import { ZURICH_KIN } from "./gsw-zh-kin.ts";
@@ -267,6 +270,11 @@ export const ZURICH_GERMAN: VarietyPack = {
     // The same everyday words across seven of these areas, each form with the
     // source it was read in. See `gsw-zh-register.ts`.
     register: GSW_DIALECT_REGISTER,
+
+    // The SDS counted per area, and which of its word maps ask for one of our
+    // headwords. Generated (`pnpm run atlas:grid`) and hand-linked.
+    wordAtlas: { data: SDS_ATLAS, links: GSW_ATLAS_LINKS },
+    facts: GSW_AREA_FACTS,
 
     atlas: {
       region: "switzerland",

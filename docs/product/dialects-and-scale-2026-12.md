@@ -356,3 +356,27 @@ Five phone screens, before anything is built:
    the lexicon-driven leak detector (2.5).
 5. Bernese situations, one sector first (care), written by natives.
 6. Segmentation helper, then the first non-Latin script.
+
+## 8. Built on 2026-12-14 (step 1, all areas at once)
+
+- **The grid** (`lib/dialects/grid.ts`): meaning × area → forms with the
+  share of the area's surveyed places, status `attested`, map cited;
+  `unknown` where the atlas is silent, never the Zurich form. Language-neutral.
+- **The seed**: `scripts/atlas-grid.ts` (`pnpm run atlas:grid`) counts the
+  SDS per area from dialektkarten.ch into `lib/variety/packs/gsw-atlas.ts`
+  (generated, counts only). 289 maps, 64 of them about words, 11 areas.
+  18 maps are hand-linked to our headwords (`gsw-atlas-links.ts`).
+- **Measured, not asserted**: the distance between every pair of areas.
+  Most set apart: Valais (55 % of maps differ from the others on average),
+  then Sense (54 %); most central: Aargau (37 %). Bern differs from Zurich on
+  64 % of word maps and 46 % of sound maps; its nearest is Solothurn (28 %).
+- **Zurich checked against the atlas**: 7 disagreements pinned in a test
+  (`no`, `merci`, `ame`, `dört`, `ine`, `ufe`, `flicke`), shown on the word
+  pages, for Zurich native speakers to settle.
+- **Pages**: word pages show the word in every area (mock-up 2); each area
+  page has «Good to know» (21 checked facts in five languages), «Words that
+  are different here», and its distance and nearest neighbours; the dialects
+  page has «Guess the dialect» (70 rounds) and the «most set apart» ranking.
+
+Not yet: the learner's own dialect (mock-up 1), the review queue (mock-up 5),
+practice in Bernese, and the licence question to sprachatlas.ch / UZH.

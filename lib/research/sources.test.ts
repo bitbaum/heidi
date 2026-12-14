@@ -153,6 +153,9 @@ test("no source is defined but never cited", () => {
   for (const id of conventionSources()) used.add(id);
   // A register ladder entry names the dictionary its form and register were read in.
   for (const id of ladderSources()) used.add(id);
+  // A dialect area's facts name their source, and the word atlas names its own.
+  for (const list of Object.values(VARIETY.family?.facts ?? {})) for (const fact of list) used.add(fact.source);
+  if (VARIETY.family?.wordAtlas) used.add(VARIETY.family.wordAtlas.data.source);
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));
   assert.deepEqual(orphans, [], `defined but never cited: ${orphans.join(", ")}`);

@@ -821,6 +821,24 @@ export type SpeechProfile = {
  * is what makes that coherent — and what makes a Bern pack, which will reject
  * Zurich forms, obviously the same kind of object rather than a contradiction.
  */
+import type { AtlasData } from "../dialects/atlas-types.ts";
+
+/**
+ * One thing worth knowing about a dialect area.
+ *
+ * The exception to «no per-area prose» on the dialect pages, made on the
+ * owner's request (2026-12-14) and kept narrow: a sentence or two, the
+ * dialect forms it shows quoted from its source, and the source named. The
+ * text exists in the site's languages that were written by hand; a page in
+ * any other falls back to German, never to a machine translation.
+ */
+export type AreaFact = {
+  kind: "fact" | "history";
+  text: { de: string; en: string } & Partial<Record<string, string>>;
+  /** An id from `lib/research/sources.ts`, opened and holding the claim. */
+  source: string;
+};
+
 export type Family = {
   /** English name of the wider variety, e.g. "Swiss German". */
   name: string;
@@ -845,6 +863,17 @@ export type Family = {
    * region should leave this out rather than invent a box for them.
    */
   atlas?: Atlas;
+  /**
+   * A dialect atlas counted per area (`AtlasData`, generated) and the links
+   * from its word maps to this pack's vocabulary: the seed of the lexicon
+   * grid, concept × area (`lib/dialects/grid.ts`).
+   */
+  wordAtlas?: { data: AtlasData; links: Readonly<Record<string, string>> };
+  /**
+   * Per area, a few things worth knowing: short, surprising, each from one
+   * source that was opened and holds it word for word (`AreaFact`).
+   */
+  facts?: Readonly<Record<string, readonly AreaFact[]>>;
   /**
    * Every dialect area of the family, whether or not Heidi teaches it or can
    * detect it.
