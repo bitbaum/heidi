@@ -1796,6 +1796,38 @@ export const revenueLedger = pgTable(
 );
 
 /**
+ * WHAT THE COMPANY SPENDS AND HOLDS, AS THE OWNER ENTERED IT
+ * (`/manage/money/costs`, `domain/owner/costs.ts`): costs no table records by
+ * itself (hosting, tools, marketing, salaries) and the cash in the bank. The
+ * metrics board reads them (`domain/owner/metrics-source.ts`). Model calls are
+ * not entered here: the meter records them (`spend_ledger`).
+ *
+ * `kind`: `recurring` (an amount every `every_months` months from `starts_at`
+ * until `ends_at`, or still running), `once` (an amount on `starts_at`) or
+ * `cash` (the bank balance on `starts_at`; the latest counts).
+ */
+export const costEntries = pgTable(
+  "cost_entries",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").notNull(),
+    /** The metrics kit's category (`cogs.hosting`, `opex.marketing`, …); null for cash. */
+    category: text("category"),
+    /** What it is, in the owner's words ("Server", "Newsletter ad"). */
+    note: text("note").notNull().default(""),
+    /** In rappen. */
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    currency: text("currency").notNull().default("CHF"),
+    everyMonths: integer("every_months"),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("cost_entries_kind_idx").on(t.kind, t.startsAt)],
+);
+
+/**
  * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
  * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
  * unique key makes each one happen once (`ref` is the code's hash for a code

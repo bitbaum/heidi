@@ -351,6 +351,13 @@
       "when": 1797239712697,
       "tag": "0049_money_ledgers",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797241835043,
+      "tag": "0050_cost_entries",
+      "breakpoints": true
     }
   ]
 }

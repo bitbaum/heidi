@@ -1,0 +1,135 @@
+import { chfPrice, isSubscriptionPlan, passDays } from "../../config/payments.ts";
+import { MICRO_PER_FRANC } from "../../config/spend.ts";
+import type { Run } from "../../db/run.ts";
+import type { Activity, Cost, Facts, Payment, Signup } from "../../kits/metrics/types.ts";
+import { HEIDI_ID } from "../chat/types.ts";
+import { costFacts, entries } from "./costs.ts";
+
+/**
+ * HEIDI'S ROWS AS THE METRICS KIT'S FACTS (`lib/kits/metrics`).
+ *
+ * The kit knows nothing about Heidi; this is the one file that does. Each
+ * fact is read from a table Heidi already keeps for its own work. Nothing new
+ * is tracked for it, and no fact is estimated: where Heidi has no row for
+ * something, the fact is absent and the kit says why its figure is missing.
+ *
+ * PAYMENTS, in rappen, CHF only (the kit works in one currency):
+ *  - subscription invoices (`revenue_ledger`): recurring, over the period the
+ *    invoice pays for, so they make MRR;
+ *  - one-time passes (`pay_checkouts`, kind 'self', settled): one-time, over
+ *    their days from settling. A pass paid in sats counts at its listed franc
+ *    price when one is set, else not at all;
+ *  - gifts (`pass_codes` with a paid checkout): one-time, for whoever redeemed
+ *    them, from the day they did.
+ *
+ * COSTS: every model call Heidi paid for (`spend_ledger`, payer 'heidi', not
+ * released) as `cogs.ai`, summed per day; a reader's own key is their money
+ * and is left out. Everything else (hosting, tools, marketing, people) and
+ * the cash balance are what the owner entered (`costs.ts`); until they do,
+ * gross margin overstates and CAC and runway are refused, and the board
+ * says what to enter (`missingCosts`).
+ *
+ * ACTIVITY: a message written in a saved conversation (`conversation_messages`),
+ * one per person per day. Practice on the device is not on the server
+ * (`numbers.ts`, notMeasurable), so these are lower bounds of use.
+ *
+ * SIGN-UPS: Heidi keeps no account table (sign-in is OIDC, the id is the
+ * provider's `sub`). The nearest honest fact is the day a person first wrote
+ * in a saved conversation, so "sign-ups" here means "first saved message".
+ * It is labelled so in `HEIDI_NOTES`, shown beside the figures.
+ *
+ * Read only when the owner opens the page. Bounded to `months` months.
+ */
+
+export const HEIDI_NOTES = [
+  "Sign-ups are the day a person first wrote in a saved conversation: Heidi keeps no account table.",
+  "Activity is writing in a saved conversation; practice on the device is not counted.",
+  "Card fees and VAT are not taken off revenue.",
+] as const;
+
+const num = (value: unknown) => Number(value ?? 0) || 0;
+const RAPPEN_PER_MICRO = 100 / MICRO_PER_FRANC;
+const DAY = 86_400_000;
+
+export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, env: Record<string, string | undefined> = process.env): Promise<Facts> {
+  // One month of slack before the first month shown: MRR at its start needs the period running into it,
+  // and a person's first payment or message decides whether they are new or returning.
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1));
+  const at = [since.toISOString(), now.toISOString()];
+  const payments: Payment[] = [];
+
+  const invoices = await run(
+    `select r.id, coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount, r.currency, r.covers_from, r.covers_until, r.created_at
+       from revenue_ledger r left join pay_subscriptions s on s.subscription_id = r.subscription_id
+      where r.covers_until > $1::timestamptz and r.covers_from <= $2::timestamptz`,
+    at,
+  );
+  for (const row of invoices) {
+    if (String(row.currency).toUpperCase() !== "CHF" || !row.actor) continue;
+    const covers = { from: new Date(row.covers_from as string), until: new Date(row.covers_until as string) };
+    payments.push({ id: String(row.id), customer: String(row.actor), amount: num(row.amount), at: new Date(row.created_at as string), covers, kind: "recurring", plan: (row.plan as string | null) ?? undefined });
+  }
+
+  const rappenOf = (row: Record<string, unknown>) => (String(row.currency).toUpperCase() === "CHF" ? num(row.amount) : (chfPrice(String(row.plan), env) ?? 0));
+  const passes = await run(
+    `select id, actor_id as actor, plan_id as plan, amount, currency, settled_at from pay_checkouts
+      where kind = 'self' and settled_at is not null and settled_at <= $2::timestamptz and settled_at > $1::timestamptz - interval '366 days'`,
+    at,
+  );
+  for (const row of passes) {
+    const plan = String(row.plan);
+    // A subscription's money arrives as its invoices; its checkout is not a second payment.
+    const days = isSubscriptionPlan(plan) ? null : passDays(plan);
+    const amount = rappenOf(row);
+    if (!days || amount <= 0) continue;
+    const from = new Date(row.settled_at as string);
+    payments.push({ id: `pass:${row.id}`, customer: String(row.actor), amount, at: from, covers: { from, until: new Date(from.getTime() + days * DAY) }, kind: "one-time", plan });
+  }
+
+  const gifts = await run(
+    `select c.id, c.redeemed_by as actor, k.plan_id as plan, k.amount, k.currency, c.redeemed_at, c.days
+       from pass_codes c join pay_checkouts k on k.id = c.checkout_id
+      where c.source = 'gift' and c.redeemed_by is not null and c.refunded_at is null and k.settled_at is not null
+        and c.redeemed_at <= $2::timestamptz and c.redeemed_at > $1::timestamptz - interval '366 days'`,
+    at,
+  );
+  for (const row of gifts) {
+    const amount = rappenOf(row);
+    if (amount <= 0) continue;
+    const from = new Date(row.redeemed_at as string);
+    payments.push({ id: `gift:${row.id}`, customer: String(row.actor), amount, at: from, covers: { from, until: new Date(from.getTime() + num(row.days) * DAY) }, kind: "one-time", plan: String(row.plan) });
+  }
+
+  // Model cost per day, in rappen. Kept fractional: a day of a few calls is less than a rappen.
+  const costs: Cost[] = (
+    await run(
+      `select to_char(date_trunc('day', created_at at time zone 'UTC'), 'YYYY-MM-DD') as day, sum(micro)::bigint as micro
+         from spend_ledger
+        where payer = 'heidi' and state <> 'released' and created_at > $1::timestamptz and created_at <= $2::timestamptz
+        group by 1`,
+      at,
+    )
+  ).map((row) => ({ id: `ai:${row.day}`, category: "cogs.ai" as const, amount: num(row.micro) * RAPPEN_PER_MICRO, at: new Date(`${row.day}T12:00:00.000Z`), note: "Model calls" }));
+
+  // One row per person per day they wrote; the first day ever is their "sign-up".
+  const activity: Activity[] = (
+    await run(
+      `select author_id as actor, to_char(date_trunc('day', created_at at time zone 'UTC'), 'YYYY-MM-DD') as day, max(created_at) as at
+         from conversation_messages
+        where author_id <> $3 and created_at > $1::timestamptz and created_at <= $2::timestamptz
+        group by 1, 2`,
+      [...at, HEIDI_ID],
+    )
+  ).map((row) => ({ actor: String(row.actor), at: new Date(row.at as string) }));
+  const signups: Signup[] = (
+    await run(
+      `select author_id as actor, min(created_at) as at from conversation_messages
+        where author_id <> $3 group by 1 having min(created_at) > $1::timestamptz and min(created_at) <= $2::timestamptz`,
+      [...at, HEIDI_ID],
+    )
+  ).map((row) => ({ actor: String(row.actor), at: new Date(row.at as string) }));
+
+  // What the owner entered (`/manage/money/costs`): hosting, tools, marketing, people, and the cash balance.
+  const entered = costFacts(await entries(run), now);
+  return { currency: "CHF", payments, costs: [...costs, ...entered.costs], signups, activity, ...(entered.cash ? { cash: entered.cash } : {}) };
+}

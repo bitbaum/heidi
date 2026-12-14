@@ -410,6 +410,10 @@ describe("every stored record type names its course", () => {
     // Articles from openly licensed sources and their retellings: about the site, like the reading
     // shelf; a retelling is in the deployment's one variety (`VARIETY`), as the shelf's texts are.
     "reading_articles", "reading_retellings",
+    // What subscribers paid (`pay/revenue.ts`): money for a plan, not for a course.
+    "revenue_ledger",
+    // What the company spends and holds (`domain/owner/costs.ts`): the company's books, not a course.
+    "cost_entries",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
   ];
 

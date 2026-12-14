@@ -1,0 +1,102 @@
+# metricskit
+
+The numbers an owner, a finance lead and an investor ask a software product
+for, computed from what actually happened, with the views to show them.
+
+It is written to leave this app. Nothing here imports from Heidi; a test
+(`kit.test.ts`) fails if anything does. Once a second bitbaum app uses it, it
+moves to its own package (`@bitbaum/metricskit`) as it is.
+
+## How an app uses it
+
+```ts
+import { computeReport } from "lib/kits/metrics/compute";
+import { MetricsBoard } from "lib/kits/metrics/view";
+
+const facts = await myAppFacts(); // the app's adapter: its rows → Facts
+const report = computeReport(facts, new Date(), 12);
+return <MetricsBoard report={report} notes={whatMyFactsLeaveOut} />;
+```
+
+An app writes **one adapter** that turns its own tables into `Facts`
+(`types.ts`):
+
+| Fact | What it is | Heidi's source |
+|---|---|---|
+| `payments` | money in, minor units, with the period it pays for; `recurring` makes MRR | `revenue_ledger`, `pay_checkouts`, `pass_codes` |
+| `costs` | money out, by category (`cogs.*` cost of revenue, `opex.*` running the company) | `spend_ledger` (model calls) and `cost_entries` (what the owner entered) |
+| `signups` | when a person started | first message in a saved conversation |
+| `activity` | a sign of use; one per person per day is enough | `conversation_messages` |
+| `cash` | the bank balance on a date | `cost_entries`, the latest balance entered |
+
+Heidi's adapter is `lib/domain/owner/metrics-source.ts`, with a test against
+the real migrations.
+
+## What it computes
+
+| Group | Figures |
+|---|---|
+| Revenue and growth | MRR, ARR, MRR growth, paying customers, revenue per paying customer, non-recurring revenue |
+| Margin and burn | revenue, cost of revenue, gross margin, operating costs, net burn, runway |
+| Retention | customer churn, gross and net revenue retention, SaaS quick ratio |
+| Unit economics | CAC, LTV, LTV to CAC, CAC payback, Rule of 40 |
+| Use | sign-ups, sign-up to paying within 30 days, DAU, WAU, MAU, stickiness |
+
+Plus the MRR movements month by month (new, expansion, returning,
+contraction, churn), a profit and loss by month, and activity cohorts.
+
+## The rules it keeps
+
+- **Every figure says how it was reached**: `basis` (measured, derived,
+  assumed), `n` (the cases it rests on) and `formula` in words.
+- **It refuses rather than guesses.** Churn needs three complete months, each
+  starting with at least ten paying customers; LTV needs churn; CAC needs
+  recorded marketing cost; runway needs a cash balance; the Rule of 40 needs a
+  year of recurring revenue. A refused figure is `value: null` with `why`.
+- **States at the moment, flows over the last complete month.** MRR is on the
+  day; revenue and costs are for the last whole month, so the first of a
+  month never looks like a collapse.
+- **Money is accrued.** A year paid at once counts a twelfth a month. A
+  billing period near a whole number of calendar months counts as that many,
+  so a monthly plan is the same MRR in February and March.
+- **One currency per report, in minor units.** The kit never converts; the
+  adapter does, once.
+- **No tracking is added for it.** It reads what the app already keeps.
+
+## The views (`view.tsx`)
+
+Server-rendered HTML and SVG, no client code: `KpiTile`, `KpiRow`,
+`MrrMovements`, `PnlTable`, `CohortGrid`, and `MetricsBoard`, which shows them
+all. Colours are `--mk-*` custom properties (Heidi maps them in
+`app/globals.css`, light and dark); gain and loss are a blue/red pair checked
+for colour-vision separation and contrast on white and on black. Every chart
+has its table, every mark its tooltip and a focusable label; up and down carry
+an arrow and a sign, not colour alone. Words are English by default; an app
+passes its own (`Words`, `labels`; Heidi's German is in
+`lib/i18n/dictionaries/metrics.ts`).
+
+## Moving it out
+
+1. Copy `lib/kits/metrics/` to a new repository as `src/`, with React as a peer
+   dependency.
+2. Export `types`, `compute`, `format` and `view` (the view as a separate entry,
+   `@bitbaum/metricskit/react`, so a server-only user does not pull in React).
+3. In Heidi, replace the relative imports with the package; the adapter and the
+   words stay in Heidi.
+
+## Costs an owner enters (`costs.ts`)
+
+An owner knows "the server is 20 a month since March", not a ledger line per
+month. `CostLine` says it once, `expandCosts` makes one cost per period (a
+yearly plan counts a twelfth a month; a stopped one counts only its part),
+`COST_PRESETS` name costs in plain words and carry the accounting category,
+`parseAmount` reads amounts as people type them (20, 20,50, 1'200, CHF 6.90,
+12.–), and `missingCosts` says what to enter next and which figures it makes
+true. Heidi's page is `/manage/money/costs`; its store is
+`lib/domain/owner/costs.ts`.
+
+## Not yet built
+
+- Payment-provider fees read from the provider itself, instead of entered.
+- An on-demand "explain this month" from a model, held to the report's own
+  numbers.

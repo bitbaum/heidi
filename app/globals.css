@@ -365,11 +365,34 @@
   --pk-display: var(--font-heading);
 }
 
+/* The metrics board (lib/kits/metrics/view.tsx): the cow's surfaces, inks
+   and lines; gain and loss a blue and a red that pass the colour-vision
+   checks on white and on black. Their dark steps are set below, with the
+   other dark values. */
+:root {
+  --mk-surface: var(--color-surface-page);
+  --mk-ink: var(--color-fg-primary);
+  --mk-ink-2: var(--color-fg-secondary);
+  --mk-grid: var(--color-border-subtle);
+  --mk-axis: var(--color-border-strong);
+  --mk-line: var(--color-border-subtle);
+  --mk-gain: #257de0;
+  --mk-loss: #ec4647;
+  --mk-quiet: #a3a3a3;
+  --mk-good-ink: #006c10;
+  --mk-bad-ink: var(--color-danger);
+  --mk-font: var(--font-sans);
+}
+
 /* Dark: the same cow, the other way round. Only the role of the two values
    swaps — there is no second palette to keep in sync with the first. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-surface-page: var(--primitive-black);
+    --mk-gain: #338ced;
+    --mk-loss: #eb6263;
+    --mk-quiet: #6b6b6b;
+    --mk-good-ink: #53c556;
     --color-surface-raised: #161616;
     --color-surface-sunk: #202020;
     --color-surface-sky: var(--primitive-grey-900);
@@ -410,6 +433,10 @@
 }
 :root[data-theme="dark"] {
   --color-surface-page: var(--primitive-black);
+  --mk-gain: #338ced;
+  --mk-loss: #eb6263;
+  --mk-quiet: #6b6b6b;
+  --mk-good-ink: #53c556;
   --color-surface-raised: #161616;
   --color-surface-sunk: #202020;
   --color-surface-sky: var(--primitive-grey-900);

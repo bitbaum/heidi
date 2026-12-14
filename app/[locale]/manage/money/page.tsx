@@ -23,6 +23,8 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const m = await marginReport(run).catch(() => null);
         const sold = n ? n.passes.sold.reduce((sum, week) => sum + week.count, 0) : null;
         const links = [
+          { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
+          { href: "manage/money/costs", title: w.costs, body: w.costsBody },
           { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
           { href: "owner/payments", title: w.payments, body: w.paymentsBody },
           { href: "owner/pass-codes", title: w.codes, body: w.codesBody },

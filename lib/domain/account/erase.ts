@@ -21,6 +21,8 @@ import {
   adminEvents,
   checks,
   growthEvents,
+  costEntries,
+  revenueLedger,
   adminInvites,
   mailPreferences,
   passCodes,
@@ -61,6 +63,8 @@ export const ERASED = {
   entitlements: "deleted: a pass ends with the account",
   usage_meter: "deleted: what they had used of a pass period goes with the pass",
   spend_ledger: "deleted: what their plan's model calls cost, an amount and a time, goes with the pass",
+  cost_entries: "kept: the company's costs and cash stay in its books, no longer attributed to whoever entered them",
+  revenue_ledger: "kept: what was paid stays in the business's revenue, no longer attributed to anybody (the payment provider's invoice ids stay, as the provider keeps the invoice itself)",
   pay_checkouts: "deleted; the payment itself is OrangeCat's record, which holds no Heidi account",
   pay_subscriptions: "cancelled at Stripe first, so nothing is charged again, then deleted",
   pass_codes: "kept, so a redeemed code stays used; no longer attributed to whoever redeemed, issued or bought it; a gift's recipient address and message are removed",
@@ -142,6 +146,9 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.update(organisations).set({ createdBy: NOBODY }).where(eq(organisations.createdBy, actorId));
     // The outreach log likewise: what was sent and when stays, not who pressed send.
     await tx.update(growthEvents).set({ actorId: null }).where(eq(growthEvents.actorId, actorId));
+    await tx.update(costEntries).set({ createdBy: NOBODY }).where(eq(costEntries.createdBy, actorId));
+    // Revenue is the business's record of what came in: the amount stays, the person goes.
+    await tx.update(revenueLedger).set({ actorId: null }).where(eq(revenueLedger.actorId, actorId));
 
     // Their conversations take their messages with them (ON DELETE CASCADE);
     // thumbs on those messages are keyed by id with no foreign key, so by hand.
