@@ -1043,7 +1043,7 @@ export const contentReviews = pgTable(
     reader: text("reader").notNull(),
     /** The course the word or form was shown in. */
     course: course(),
-    /** `word` (a course word, key = its headword) or `atlas` (key = `<map>:<area>`). */
+    /** `word` (a course word, key = its headword), `atlas` (key = `<map>:<area>`) or `lexicon` (key = a concept id of `lib/lexicon`). */
     kind: text("kind").notNull(),
     key: text("key").notNull(),
     /** `other` (fine, but we say it differently) | `wrong` | `unsure` | `ok`. */

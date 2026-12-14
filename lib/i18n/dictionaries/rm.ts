@@ -1779,6 +1779,9 @@ export const rm: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      lexiconLead: "{n} pleds da la tabella dals dialects da la Wikipedia tudestga, uschia sco ch’ins als di en las trais regiuns dialectalas dal Liechtenstein. Grond: l’Oberland, nua che Vaduz è. Sutvart: l’Unterland ed il vitg walser Triesenberg.",
+      lexiconNote: "Scrits sco en la funtauna (Dieth). Las registraziuns èn persunas da quests vitgs (Wikimedia Commons, liber da dretgs). L’atlas svizzer na cumpiglia betg il Liechtenstein; ulteriurs pleds vegnan da ses agen atlas e da ses dicziunaris.",
+      listen: "Tadlar",
       switchLabel: "Dialect",
       switchTitle: "Pleds en auters dialects",
       switchLead: "Ils pleds che l’Atlas linguistic da la Svizra tudestga ha cartografà, uschia sco mintga dialect als di. Tscherna in dialect:",

@@ -15,6 +15,8 @@ describe("«Not right?» about a word or a dialect form", () => {
     assert.equal(shownFor("atlas", `${map.id}:liechtensteinerisch`), undefined, "Liechtenstein has no atlas form to report");
     assert.equal(shownFor("atlas", "9/999:baerndueuetsch"), undefined);
     assert.equal(shownFor("line", "x"), undefined);
+    assert.ok(shownFor("lexicon", "li-stein")?.startsWith("Stein: "), "a Liechtenstein word can be reported");
+    assert.equal(shownFor("lexicon", "li-no-such"), undefined);
   });
 
   test("a report keeps the reader's wording and origin, tidied, and drops them on «ok»", () => {

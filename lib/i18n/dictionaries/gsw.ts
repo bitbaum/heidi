@@ -1783,6 +1783,9 @@ export const gsw: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      lexiconLead: "{n} Wörter us de Mundart-Tabälle vo de dütsche Wikipedia, eso wie me sie i Liechtensteins drüü Mundartregione seit. Gross: s Oberland, wo Vaduz liit. Drunder: s Unterland und s Walserdorf Triesenberg.",
+      lexiconNote: "Gschribe wie i de Quälle (Dieth). D Ufnahme sind Lüüt us dene Dörfer (Wikimedia Commons, gmeinfrei). De Schwiizer Atlas erfasst Liechtenstein nöd; wiiteri Wörter chömed us Liechtensteins eigetem Atlas und sine Wörterbüecher.",
+      listen: "Lose",
       switchLabel: "Mundart",
       switchTitle: "Wörter i andere Mundarte",
       switchLead: "D Wörter, wo de Sprachatlas vo de dütsche Schwiiz kartiert hät, eso wie jedi Mundart sie seit. Wähl e Mundart:",

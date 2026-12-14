@@ -405,6 +405,14 @@ export const SOURCES = {
     venue: "Radio SRF 1, 3 October 2025 (Rad for Velo, Gemeindevorsteher, as in Vorarlberg)",
     url: "https://www.srf.ch/radio-srf-1/mundart/mundart-in-liechtenstein-a-kle-anders-so-toent-liechtensteinerisch",
   },
+  "commons-liechtenstein-pronunciation": {
+    kind: "reference",
+    authors: "Flo Sorg; Plutowiki",
+    year: 2019,
+    title: "Liechtenstein German pronunciation",
+    venue: "Wikimedia Commons (recordings of speakers from Mauren, Schaan and Triesenberg saying the words of the Wikipedia table; CC0 1.0, public domain)",
+    url: "https://commons.wikimedia.org/wiki/Category:Liechtenstein_German_pronunciation",
+  },
   "wikipedia-zuerichdeutsch": {
     kind: "reference",
     authors: "Wikipedia contributors",

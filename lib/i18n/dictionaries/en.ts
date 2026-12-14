@@ -1763,6 +1763,9 @@ export const en: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      lexiconLead: "{n} words from the dialect table of German Wikipedia, as they are said in Liechtenstein's three dialect regions. Large: the Oberland, where Vaduz is. Below: the Unterland and the Walser village of Triesenberg.",
+      lexiconNote: "Spelled as the source spells them (Dieth). The recordings are speakers from these villages (Wikimedia Commons, public domain). The Swiss atlas does not cover Liechtenstein; more words will come from Liechtenstein's own atlas and dictionaries.",
+      listen: "Listen",
       switchLabel: "Dialect",
       switchTitle: "Words in other dialects",
       switchLead: "The words the Linguistic Atlas of German-speaking Switzerland mapped, as each dialect says them. Pick a dialect:",

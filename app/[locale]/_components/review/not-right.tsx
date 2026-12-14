@@ -7,7 +7,7 @@ import { MAX_ORIGIN, MAX_SUGGESTION, type Verdict } from "@/lib/domain/review/li
 import { noteVerdict, readerState } from "./review-store";
 
 export type NotRightTarget =
-  | { kind: "word" | "atlas"; key: string }
+  | { kind: "word" | "atlas" | "lexicon"; key: string }
   /** A scene line: goes to the native-reader route (`line_reviews`), the same place invited readers' answers go. */
   | { kind: "line"; scene: string; line: number };
 

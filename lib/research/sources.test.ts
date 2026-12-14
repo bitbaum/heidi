@@ -1,3 +1,4 @@
+import { LEXICON } from "../lexicon/all.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SOURCES, citation, shortCitation, type Source, type SourceId } from "./sources.ts";
@@ -131,6 +132,8 @@ test("no source is defined but never cited", () => {
   // its data lives outside the dictionaries because a number is not
   // translatable. See `language-tech.ts`.
   for (const id of techSources()) used.add(id);
+  // The shared word list cites a source for every form (`lib/lexicon`).
+  for (const concept of LEXICON) for (const form of concept.forms) for (const e of form.evidence) used.add(e.source);
   // An essay vouches for itself the same way — see `lib/essays/types.ts`. A
   // source cited only by a piece of writing is being used, not orphaned.
   for (const essay of ESSAYS) for (const id of essay.sources) used.add(id);

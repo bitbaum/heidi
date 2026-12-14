@@ -3,6 +3,7 @@ import { ACTIVE_COURSE } from "../../course/registry.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { GRID } from "../../dialects/grid-active.ts";
 import { cellOf, headline } from "../../dialects/grid.ts";
+import { LEXICON } from "../../lexicon/all.ts";
 import { MAX_ORIGIN, MAX_SUGGESTION, readVia, VERDICTS, type Verdict } from "./lines.ts";
 
 /**
@@ -18,7 +19,7 @@ import { MAX_ORIGIN, MAX_SUGGESTION, readVia, VERDICTS, type Verdict } from "./l
  * word must be one of the course's words, an atlas form one of the atlas's
  * cells, and the stored text is the server's own.
  */
-export type ContentKind = "word" | "atlas";
+export type ContentKind = "word" | "atlas" | "lexicon";
 
 export type ContentReviewInput = {
   kind: ContentKind;
@@ -43,13 +44,17 @@ export function shownFor(kind: unknown, key: unknown): string | undefined {
     const cell = cellOf(word, area, GRID.atlas.source);
     return cell.kind === "forms" ? `${word.title}: ${cell.forms.map((f) => headline(f.form)).join(" / ")}` : undefined;
   }
+  if (kind === "lexicon") {
+    const concept = LEXICON.find((c) => c.id === key);
+    return concept ? `${concept.meaning}: ${concept.forms.map((f) => (f.place ? `${f.text} (${f.place})` : f.text)).join(" / ")}` : undefined;
+  }
   return undefined;
 }
 
 export function readContentReview(raw: unknown): ContentReviewInput | null {
   if (!raw || typeof raw !== "object") return null;
   const v = raw as Record<string, unknown>;
-  if (v.kind !== "word" && v.kind !== "atlas") return null;
+  if (v.kind !== "word" && v.kind !== "atlas" && v.kind !== "lexicon") return null;
   if (!(VERDICTS as readonly string[]).includes(v.verdict as string)) return null;
   const shown = shownFor(v.kind, v.key);
   if (shown === undefined) return null;

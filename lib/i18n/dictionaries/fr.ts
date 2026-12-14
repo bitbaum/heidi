@@ -1763,6 +1763,9 @@ export const fr: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      lexiconLead: "{n} mots du tableau de dialecte de Wikipédia en allemand, tels qu’on les dit dans les trois régions dialectales du Liechtenstein. En grand : l’Oberland, où se trouve Vaduz. Dessous : l’Unterland et le village walser de Triesenberg.",
+      lexiconNote: "Écrits comme dans la source (Dieth). Les enregistrements sont des locutrices et locuteurs de ces villages (Wikimedia Commons, domaine public). L’atlas suisse ne couvre pas le Liechtenstein ; d’autres mots viendront de son propre atlas et de ses dictionnaires.",
+      listen: "Écouter",
       switchLabel: "Dialecte",
       switchTitle: "Les mots dans d’autres dialectes",
       switchLead: "Les mots cartographiés par l’Atlas linguistique de la Suisse alémanique, tels que chaque dialecte les dit. Choisis un dialecte :",

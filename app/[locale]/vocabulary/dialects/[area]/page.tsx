@@ -14,6 +14,7 @@ import { atlasCovers, dialectWords } from "@/lib/dialects/by-area";
 import { wordPath } from "@/lib/domain/practice/slug";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { DialectSwitch } from "../../../_components/vocabulary/dialect-switch";
+import { LexiconWords } from "../../../_components/vocabulary/lexicon-words";
 import { NotRight } from "../../../_components/review/not-right";
 
 export function generateStaticParams() {
@@ -56,7 +57,11 @@ export default async function DialectWordsPage({ params }: { params: Promise<{ l
       <PageHeader title={fill(t.title, { area: area.endonym })} lead={covered ? fill(t.lead, { n: String(rows.length), area: area.endonym }) : undefined} />
       <DialectSwitch locale={locale} current={id} title={t.switchLabel} />
       {!covered ? (
-        <p className="mt-8 max-w-measure text-base leading-relaxed text-fg-secondary" data-dialect-words-none>{g.notInAtlas}</p>
+        <>
+          {/* Not in the Swiss atlas: its own sources, from the shared word list. */}
+          <LexiconWords area={id} t={t} notRightT={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />
+          <p className="mt-8 max-w-measure text-sm leading-relaxed text-fg-muted" data-dialect-words-none>{g.notInAtlas}</p>
+        </>
       ) : (
         <ul className="m-0 mt-8 flex list-none flex-col p-0" data-dialect-words>
           {rows.map((row) => (

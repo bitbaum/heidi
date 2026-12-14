@@ -1855,6 +1855,9 @@ export const de = {
    */
   vocabulary: {
     dialects: {
+      lexiconLead: "{n} Wörter aus der Mundart-Tabelle der deutschen Wikipedia, so wie man sie in Liechtensteins drei Mundartregionen sagt. Gross: das Oberland, wo Vaduz liegt. Darunter: das Unterland und das Walserdorf Triesenberg.",
+      lexiconNote: "Geschrieben wie in der Quelle (Dieth). Die Aufnahmen sind Sprecherinnen und Sprecher aus diesen Dörfern (Wikimedia Commons, gemeinfrei). Der Schweizer Atlas erfasst Liechtenstein nicht; weitere Wörter kommen aus Liechtensteins eigenem Atlas und seinen Wörterbüchern.",
+      listen: "Anhören",
       switchLabel: "Mundart",
       switchTitle: "Wörter in anderen Mundarten",
       switchLead: "Die Wörter, die der Sprachatlas der deutschen Schweiz kartiert hat, so wie jede Mundart sie sagt. Wähl eine Mundart:",
