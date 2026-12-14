@@ -107,6 +107,16 @@ describe("the site's own identity", () => {
     }
   });
 
+  // The account-lifecycle check (fleet shared-auth-journey) runs the built site
+  // on http://localhost:3000. Falling back to the production host there made
+  // sign-in refuse the test's own requests (403 on registration) from #457
+  // until 2026-12-14 — unseen while that check did not run.
+  test("a loopback address on plain http is kept, so a local or CI server trusts itself", () => {
+    assert.equal(resolveSiteUrl({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }), "http://localhost:3000");
+    assert.equal(resolveSiteUrl({ SITE_URL: "http://127.0.0.1:3000/" }), "http://127.0.0.1:3000");
+    assert.equal(resolveSiteUrl({ SITE_URL: "http://localhost.evil.example" }), "https://heidi.orangecat.ch");
+  });
+
   test("both hosts are known, and the host is the one in SITE_URL", () => {
     assert.deepEqual([...SITE_ORIGINS], ["https://heidi.orangecat.ch", "https://fragheidi.ch"]);
     assert.equal(SITE_HOST, new URL(SITE_URL).host);
