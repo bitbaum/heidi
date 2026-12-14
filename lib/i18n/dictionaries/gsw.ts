@@ -1781,6 +1781,7 @@ export const gsw: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      switchLabel: "Mundart",
       switchTitle: "Wörter i andere Mundarte",
       switchLead: "D Wörter, wo de Sprachatlas vo de dütsche Schwiiz kartiert hät, eso wie jedi Mundart sie seit. Wähl e Mundart:",
       title: "Wörter uf {area}",

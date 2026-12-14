@@ -1777,6 +1777,7 @@ export const rm: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      switchLabel: "Dialect",
       switchTitle: "Pleds en auters dialects",
       switchLead: "Ils pleds che l’Atlas linguistic da la Svizra tudestga ha cartografà, uschia sco mintga dialect als di. Tscherna in dialect:",
       title: "Pleds en {area}",

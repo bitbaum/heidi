@@ -1853,6 +1853,7 @@ export const de = {
    */
   vocabulary: {
     dialects: {
+      switchLabel: "Mundart",
       switchTitle: "Wörter in anderen Mundarten",
       switchLead: "Die Wörter, die der Sprachatlas der deutschen Schweiz kartiert hat, so wie jede Mundart sie sagt. Wähl eine Mundart:",
       title: "Wörter auf {area}",

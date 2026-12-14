@@ -53,52 +53,48 @@ export default async function DialectWordsPage({ params }: { params: Promise<{ l
         <Link href={vocab} className="text-link underline underline-offset-4 hover:text-accent">← {t.back}</Link>
       </p>
       <PageHeader title={fill(t.title, { area: area.endonym })} lead={covered ? fill(t.lead, { n: String(rows.length), area: area.endonym }) : undefined} />
-      <DialectSwitch locale={locale} current={id} title={t.switchTitle} />
+      <DialectSwitch locale={locale} current={id} title={t.switchLabel} />
       {!covered ? (
         <p className="mt-8 max-w-measure text-base leading-relaxed text-fg-secondary" data-dialect-words-none>{g.notInAtlas}</p>
       ) : (
-        <table className="mt-8 w-full border-collapse text-base" data-dialect-words>
-          <thead>
-            <tr className="border-b border-border-strong text-left text-sm text-fg-muted">
-              <th scope="col" className="py-2 pr-3 font-normal">{t.meaning}</th>
-              <th scope="col" className="py-2 pr-3 font-normal" lang={DISPLAY.tag}>{area.endonym}</th>
-              <th scope="col" className="py-2 font-normal" lang={DISPLAY.tag}>{ref?.endonym}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.map} className="border-b border-border-subtle align-top">
-                <th scope="row" lang={DISPLAY.bridgeTag} className="py-2 pr-3 text-left text-sm font-normal text-fg-secondary">
-                  {row.meaning}
-                  <span className="block font-mono text-caption text-fg-muted">SDS {row.map}</span>
-                </th>
-                <td className="py-2 pr-3">
-                  {row.forms ? (
-                    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-                      {row.forms.map((f) => (
-                        <li key={f.form}>
-                          <span lang={DISPLAY.tag} className="font-medium text-dialect">{headline(f.form)}</span>{" "}
-                          <span className="whitespace-nowrap font-mono text-caption text-fg-muted">{f.percent} %</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <span className="text-sm text-fg-muted">{g.unknown}</span>
+        <ul className="m-0 mt-8 flex list-none flex-col p-0" data-dialect-words>
+          {rows.map((row) => (
+            <li key={row.map} className="flex min-w-0 items-baseline justify-between gap-4 border-b border-border-subtle py-3">
+              <div className="min-w-0">
+                {/* The dialect's word first and large: it is what the page is for. */}
+                {row.forms ? (
+                  <p className="m-0 flex flex-wrap items-baseline gap-x-3">
+                    {row.forms.map((f, i) => (
+                      <span key={f.form} className="whitespace-nowrap">
+                        <span lang={DISPLAY.tag} className={i === 0 ? "font-heading text-xl font-semibold text-dialect" : "text-base font-medium text-dialect"}>{headline(f.form)}</span>{" "}
+                        <span className="font-mono text-caption text-fg-muted">{f.percent} %</span>
+                      </span>
+                    ))}
+                  </p>
+                ) : (
+                  <p className="m-0 text-sm text-fg-muted">{g.unknown}</p>
+                )}
+                <p className="m-0 mt-0.5 text-sm text-fg-muted">
+                  {row.reference && (
+                    <>
+                      <span lang={DISPLAY.tag}>{ref?.endonym}: {headline(row.reference[0]!.form)}</span>
+                      {" · "}
+                    </>
                   )}
-                </td>
-                <td className="py-2 text-sm">
-                  {row.reference ? <span lang={DISPLAY.tag} className="text-fg-secondary">{headline(row.reference[0]!.form)}</span> : <span className="text-fg-muted">{g.unknown}</span>}
                   {row.course && (
-                    <span className="block">
-                      <span className="text-fg-muted">{t.inHeidi}: </span>
+                    <>
+                      {t.inHeidi}:{" "}
                       <Link href={`${vocab}/${wordPath(row.course)}`} lang={DISPLAY.tag} prefetch={false} className="text-link underline underline-offset-4 hover:text-accent">{row.course}</Link>
-                    </span>
+                      {" · "}
+                    </>
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  <span className="font-mono text-caption">SDS {row.map}</span>
+                </p>
+              </div>
+              <p lang={DISPLAY.bridgeTag} className="m-0 shrink-0 text-right text-sm text-fg-secondary">{row.meaning}</p>
+            </li>
+          ))}
+        </ul>
       )}
       <p className="mt-6 max-w-measure pb-16 text-sm text-fg-muted">
         {g.source}:{" "}

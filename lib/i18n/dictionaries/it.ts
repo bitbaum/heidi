@@ -1761,6 +1761,7 @@ export const it: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      switchLabel: "Dialetto",
       switchTitle: "Le parole in altri dialetti",
       switchLead: "Le parole cartografate dall’Atlante linguistico della Svizzera tedesca, come le dice ogni dialetto. Scegli un dialetto:",
       title: "Le parole in {area}",

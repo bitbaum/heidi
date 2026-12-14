@@ -1761,6 +1761,7 @@ export const fr: Dictionary = {
    */
   vocabulary: {
     dialects: {
+      switchLabel: "Dialecte",
       switchTitle: "Les mots dans d’autres dialectes",
       switchLead: "Les mots cartographiés par l’Atlas linguistique de la Suisse alémanique, tels que chaque dialecte les dit. Choisis un dialecte :",
       title: "Les mots en {area}",
