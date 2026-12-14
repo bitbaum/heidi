@@ -7,7 +7,8 @@ const DEFAULT_SITE_URL = "https://heidi.orangecat.ch";
 /**
  * The one place the deployed origin is decided: the first non-empty of
  * SITE_URL, AUTH_URL, NEXT_PUBLIC_SITE_URL, else the default. Trailing
- * slashes are dropped; anything that is not https falls back to the default,
+ * slashes are dropped; anything that is not https (or plain http on loopback,
+ * for a local or CI server) falls back to the default,
  * so no link is ever built from a bad value.
  *
  * Each is read by its literal name so the bundler can inline the public one
@@ -19,7 +20,10 @@ export function resolveSiteUrl(values: Record<string, string | undefined>): stri
   const trimmed = raw?.trim().replace(/\/+$/, "") ?? "";
   try {
     const url = new URL(trimmed);
-    if (url.protocol === "https:" && url.pathname === "/" && !url.search && !url.hash) return url.origin;
+    // Plain http only for this machine itself (a dev or CI server): it never
+    // leaves the box, and without it sign-in refuses the server's own pages.
+    const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if ((url.protocol === "https:" || loopback) && url.pathname === "/" && !url.search && !url.hash) return url.origin;
   } catch {
     // fall through to the default
   }

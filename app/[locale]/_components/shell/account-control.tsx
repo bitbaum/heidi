@@ -112,7 +112,8 @@ function SignInCorner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         href={href(locale, "settings")}
         aria-label={dict.nav.settings}
         title={dict.nav.settings}
-        className="hidden h-11 w-11 items-center justify-center rounded-control text-fg-secondary transition-colors hover:text-fg-primary lg:inline-flex"
+        // shrink-0: in French the header's longer words squeezed it to 39px wide (header audit, 2026-12-14).
+        className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-control text-fg-secondary transition-colors hover:text-fg-primary lg:inline-flex"
       >
         <GearIcon />
       </Link>

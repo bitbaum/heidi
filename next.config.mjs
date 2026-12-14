@@ -10,12 +10,21 @@ function commitSha() {
   }
 }
 
-/** Same precedence as lib/config/site.ts: SITE_URL, AUTH_URL, NEXT_PUBLIC_SITE_URL, else the old host. */
-function siteUrl(values = process.env) {
+/**
+ * Same rule as `resolveSiteUrl` in lib/config/site.ts: SITE_URL, AUTH_URL,
+ * NEXT_PUBLIC_SITE_URL, else the old host; https, or plain http on loopback.
+ * A copy because this file cannot import TypeScript; `site.test.ts` holds the
+ * two to the same answers (this copy alone kept refusing localhost after the
+ * other was fixed, and the build inlined the production host).
+ *
+ * @param {Record<string, string | undefined>} [values]
+ */
+export function siteUrl(values = process.env) {
   const raw = [values.SITE_URL, values.AUTH_URL, values.NEXT_PUBLIC_SITE_URL].find((v) => v && v.trim());
   try {
     const url = new URL(raw.trim().replace(/\/+$/, ""));
-    if (url.protocol === "https:" && url.pathname === "/" && !url.search && !url.hash) return url.origin;
+    const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if ((url.protocol === "https:" || loopback) && url.pathname === "/" && !url.search && !url.hash) return url.origin;
   } catch {
     // default below
   }
