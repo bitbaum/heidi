@@ -4103,6 +4103,8 @@ export const it: Dictionary = {
     share: "Conosci qualcun altro che parla {theVariety}?",
     shareButton: "Inoltra il link",
     shareText: "Parli {theVariety}? Un tocco per frase: rileggi le frasi per chi sta imparando il dialetto.",
+    invitation: "Ciao! Sto costruendo Heidi, un’app che aiuta chi è appena arrivato a capire {theVariety}. Prima che qualcuno impari queste frasi, dovrebbe guardarle una persona cresciuta con la lingua. Ne controlleresti qualcuna? Un tocco per frase: va bene, si dice diversamente, o è sbagliata. Senza account, e puoi smettere quando vuoi; la pagina ti dice subito quante frasi sono.{topic}\n{url}",
+    topicLine: " Tema: {topic}.",
     start: {
       title: "Inizia qui",
       lines: "{n} frasi, un tocco per frase.",

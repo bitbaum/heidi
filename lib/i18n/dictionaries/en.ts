@@ -4105,6 +4105,8 @@ export const en: Dictionary = {
     share: "Do you know somebody else who speaks {variety}?",
     shareButton: "Pass the link on",
     shareText: "Do you speak {variety}? One tap per line: check lines for people who are learning the dialect.",
+    invitation: "Hi! I'm building Heidi, an app that helps people who are new here understand {variety}. Before anyone learns these sentences, someone who grew up with the language should look at them. Would you check a few? One tap per sentence: fine, we'd say it differently, or wrong. No account, and you can stop whenever you like; the page tells you up front how many sentences there are.{topic}\n{url}",
+    topicLine: " Topic: {topic}.",
     start: {
       title: "Start here",
       lines: "{n} sentences, one tap each.",

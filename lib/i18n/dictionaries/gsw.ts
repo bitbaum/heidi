@@ -4123,6 +4123,8 @@ export const gsw: Dictionary = {
     share: "Kännsch na öpper, wo {variety} redt?",
     shareButton: "Link wiiterschicke",
     shareText: "Redsch du {variety}? Ein Tipp pro Satz: Lies Sätz gäge für Lüüt, wo de Dialäkt lerned.",
+    invitation: "Hoi! Ich bau Heidi, en App, mit dere Lüüt, wo nöi da sind, {variety} verstah lerned. Bevor öpper die Sätz lernt, sött sie öpper aaluege, wo mit de Sprach ufgwachse isch. Würdsch es paar prüefe? Ein Tipp pro Satz: stimmt, seit me andersch oder falsch. Ohni Konto, und du chasch ufhöre, wänn du wotsch; d Siite zeigt der grad, wie vil Sätz es sind.{topic}\n{url}",
+    topicLine: " Thema: {topic}.",
     start: {
       title: "Da aafange",
       lines: "{n} Sätz, ein Tipp pro Satz.",

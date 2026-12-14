@@ -28,13 +28,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  */
 export const dynamic = "force-dynamic";
 
-export default async function ReviewIndexPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ReviewIndexPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string | string[] }> }) {
   const { locale: raw } = await params;
+  const { topic } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.nativeReview;
   const base = href(locale, "situations");
-  const domains = [...DOMAINS].sort((a, b) => Number(b.id === "care") - Number(a.id === "care"));
+  // `?topic=care` (from an invitation made in /manage) shows that topic only; anything else shows all.
+  const only = DOMAINS.find((domain) => domain.id === topic);
+  const domains = only ? [only] : [...DOMAINS].sort((a, b) => Number(b.id === "care") - Number(a.id === "care"));
   // One situation to start with, so the first thing asked is a tap, not a choice.
   const activity = dbConfigured() ? await reviewActivity(run).catch(() => null) : null;
   const titled = domains.flatMap((d) => d.scenes).filter((scene) => dict.situations.scenes[scene.id as keyof typeof dict.situations.scenes]);

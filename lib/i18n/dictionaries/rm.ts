@@ -4119,6 +4119,8 @@ export const rm: Dictionary = {
     share: "Enconuschas ti anc insatgi che discurra {variety}?",
     shareButton: "Trametter vinavant la colliaziun",
     shareText: "Discurras ti {variety}? In tip per frasa: controllescha frasas per persunas che emprendan il dialect.",
+    invitation: "Allegra! Jau construesch Heidi, ina app che gida a persunas novas qua a chapir {variety}. Avant ch’insatgi emprenda questas frasas, duess ina persuna ch’è creschida si cun la lingua las guardar. Controllassas ti in pèr? In tip per frasa: è endretg, ins di auter u è fallà. Senza conto, e ti pos chalar cura che ti vuls; la pagina ta di dalunga quantas frasas ch’i dat.{topic}\n{url}",
+    topicLine: " Tema: {topic}.",
     start: {
       title: "Cumenzar qua",
       lines: "{n} frasas, in tip per frasa.",

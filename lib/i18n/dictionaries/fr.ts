@@ -4103,6 +4103,8 @@ export const fr: Dictionary = {
     share: "Tu connais quelqu'un d'autre qui parle le {variety} ?",
     shareButton: "Transmettre le lien",
     shareText: "Tu parles le {variety} ? Un geste par phrase : relis des phrases pour des personnes qui apprennent le dialecte.",
+    invitation: "Salut ! Je construis Heidi, une appli qui aide les personnes arrivées ici à comprendre le {variety}. Avant que quelqu’un apprenne ces phrases, une personne qui a grandi avec la langue devrait les regarder. Tu pourrais en vérifier quelques-unes ? Un geste par phrase : c’est juste, on le dit autrement, ou c’est faux. Sans compte, et tu peux t’arrêter quand tu veux ; la page t’indique d’emblée combien de phrases il y a.{topic}\n{url}",
+    topicLine: " Thème : {topic}.",
     start: {
       title: "Commencer ici",
       lines: "{n} phrases, un geste par phrase.",

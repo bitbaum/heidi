@@ -448,6 +448,16 @@ const de = {
       direct: "Ohne Einladung gekommen",
       send: "Fertige Nachrichten zum Senden",
       sendNote: "Kopiere eine Nachricht und sende sie. Jede hat ihren eigenen Link: so siehst du oben, welche Nachricht Leute gebracht hat.",
+      invite: {
+        title: "Jemanden einladen",
+        lead: "Wähl die Sprache der Person und, wenn du willst, ein Thema. Du bekommst einen Link und eine fertige Nachricht in ihrer Sprache: kopieren, senden, fertig.",
+        language: "Sprache der Person",
+        topic: "Thema",
+        anyTopic: "Egal, alle Themen",
+        code: "Kürzel für diese Einladung",
+        codeNote: "Nur für dich: Oben siehst du, wie viele Leute über dieses Kürzel kamen. Kleinbuchstaben, Ziffern und Bindestriche, kein Name.",
+        message: "Die Nachricht",
+      },
     },
     recordings: {
       title: "Aufnahmen von Leuten von hier",
@@ -955,6 +965,16 @@ const en: Words = {
       direct: "Came without an invitation",
       send: "Messages ready to send",
       sendNote: "Copy a message and send it. Each has its own link: that is how you see above which message brought people.",
+      invite: {
+        title: "Invite someone",
+        lead: "Choose the person's language and, if you like, a topic. You get a link and a ready message in their language: copy, send, done.",
+        language: "Their language",
+        topic: "Topic",
+        anyTopic: "Any, all topics",
+        code: "A short code for this invitation",
+        codeNote: "Only for you: the table above shows how many people came through this code. Lowercase letters, digits and hyphens, no names.",
+        message: "The message",
+      },
     },
     recordings: {
       title: "Recordings from people from here",

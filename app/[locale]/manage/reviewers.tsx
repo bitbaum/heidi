@@ -1,11 +1,14 @@
 import { SITE_URL } from "@/lib/config/site";
 import { run } from "@/lib/db/run";
 import { allReviews, MIN_READERS, type Standing } from "@/lib/domain/review/lines";
-import { SCENES } from "@/lib/situations/display";
+import { DOMAINS, SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { fill } from "@/lib/i18n/fill";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { CopyText } from "./copy-text";
+import { InviteBuilder, type InviteLanguage } from "./invite-builder";
+import { getDictionary } from "@/lib/i18n";
+import { LOCALES, LOCALE_NAMES } from "@/lib/i18n/locales";
 
 /**
  * Native speakers: where the reading stands, which link brought whom, and a
@@ -77,6 +80,14 @@ export async function Reviewers({ locale }: { locale: string }) {
           </table>
         </>
       )}
+      <InviteBuilder
+        site={SITE_URL}
+        languages={inviteLanguages()}
+        topics={DOMAINS.map((domain) => domain.id)}
+        defaultLocale={locale === "en" ? "de" : locale}
+        words={w.invite}
+        copyWords={words.copy}
+      />
       <h3 className="mb-0 mt-6 text-sm font-medium text-fg-primary">{w.send}</h3>
       <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{w.sendNote}</p>
       {DISPLAY.reviewInvitations.map((channel) => (
@@ -88,4 +99,19 @@ export async function Reviewers({ locale }: { locale: string }) {
       ))}
     </div>
   );
+}
+
+/** Every interface language, with its own invitation and its own names for the topics. */
+function inviteLanguages(): InviteLanguage[] {
+  return LOCALES.map((locale) => {
+    const dict = getDictionary(locale);
+    const names = dict.situations.domains as Readonly<Record<string, { title: string } | undefined>>;
+    return {
+      locale,
+      name: LOCALE_NAMES[locale],
+      template: dict.nativeReview.invitation,
+      topicLine: dict.nativeReview.topicLine,
+      topicNames: Object.fromEntries(DOMAINS.map((domain) => [domain.id, names[domain.id]?.title ?? domain.id])),
+    };
+  });
 }

@@ -25,7 +25,8 @@ const CAUGHT = DISPLAY.caught;
 export function TrustSection({ locale, t }: { locale: Locale; t: Dictionary["home"]["trust"] }) {
   const cards = [
     { title: t.checkTitle, body: t.checkBody, cta: t.checkCta, href: href(locale, "method"), example: true },
-    { title: t.nativeTitle, body: t.nativeBody, cta: t.nativeCta, href: `${href(locale, "situations")}/review`, example: false },
+    // No link: the review page is reached only by an invitation sent from /manage.
+    { title: t.nativeTitle, body: t.nativeBody, cta: t.nativeCta, href: undefined, example: false },
     { title: t.openTitle, body: t.openBody, cta: t.openCta, href: href(locale, "models"), example: false },
   ];
   return (
@@ -51,9 +52,11 @@ export function TrustSection({ locale, t }: { locale: Locale; t: Dictionary["hom
                 </ul>
               </div>
             )}
-            <Link href={card.href} className="mt-auto inline-flex min-h-11 items-center pt-4 text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
-              {card.cta} →
-            </Link>
+            {card.href && (
+              <Link href={card.href} className="mt-auto inline-flex min-h-11 items-center pt-4 text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
+                {card.cta} →
+              </Link>
+            )}
           </li>
         ))}
       </ul>

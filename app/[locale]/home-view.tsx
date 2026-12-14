@@ -299,12 +299,17 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
               {[
                 { title: t.orgPoints.scenes.replace("{scenes}", String(care?.scenes.length ?? 0)).replace("{lines}", String(careLines)), body: t.orgPoints.scenesBody, href: href(locale, "situations") },
                 { title: t.orgPoints.team, body: t.orgPoints.teamBody, href: href(locale, "organisations") },
-                { title: t.orgPoints.review, body: t.orgPoints.reviewBody, href: `${href(locale, "situations")}/review` },
+                // No link: the review page is reached only by an invitation sent from /manage.
+                { title: t.orgPoints.review, body: t.orgPoints.reviewBody, href: undefined },
               ].map((point) => (
                 <li key={point.title} className="min-w-0 border-l-2 border-border-strong pl-4">
-                  <Link href={point.href} className="font-heading text-lg font-semibold leading-snug text-fg-primary hover:text-accent">
-                    {point.title}
-                  </Link>
+                  {point.href ? (
+                    <Link href={point.href} className="font-heading text-lg font-semibold leading-snug text-fg-primary hover:text-accent">
+                      {point.title}
+                    </Link>
+                  ) : (
+                    <p className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{point.title}</p>
+                  )}
                   <p className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">{point.body}</p>
                 </li>
               ))}

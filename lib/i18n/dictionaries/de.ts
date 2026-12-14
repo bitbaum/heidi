@@ -4341,6 +4341,8 @@ export const de = {
     share: "Kennst du noch jemanden, der {variety} spricht?",
     shareButton: "Link weiterschicken",
     shareText: "Sprichst du {variety}? Ein Tipp pro Satz: Lies Sätze gegen für Menschen, die den Dialekt lernen.",
+    invitation: "Hoi! Ich baue Heidi, eine App, mit der Menschen, die neu hier sind, {variety} verstehen lernen. Bevor jemand diese Sätze lernt, sollte sie jemand ansehen, der mit der Sprache aufgewachsen ist. Würdest du ein paar prüfen? Ein Tipp pro Satz: stimmt, sagt man anders oder falsch. Ohne Konto, und du kannst aufhören, wann du willst; die Seite zeigt dir gleich, wie viele Sätze es sind.{topic}\n{url}",
+    topicLine: " Thema: {topic}.",
     start: {
       title: "Hier anfangen",
       lines: "{n} Sätze, ein Tipp pro Satz.",
