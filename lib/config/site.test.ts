@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { CONTACT_EMAIL, OPERATOR_ORG, SITE_HOST, SITE_ORIGINS, SITE_URL, mainAddressFor, resolveSiteUrl, trustedSiteOrigins } from "./site.ts";
 import { getDictionary } from "../i18n/index.ts";
+import { siteUrl as buildSiteUrl } from "../../next.config.mjs";
 import { LOCALES } from "../i18n/locales.ts";
 
 /**
@@ -115,6 +116,27 @@ describe("the site's own identity", () => {
     assert.equal(resolveSiteUrl({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }), "http://localhost:3000");
     assert.equal(resolveSiteUrl({ SITE_URL: "http://127.0.0.1:3000/" }), "http://127.0.0.1:3000");
     assert.equal(resolveSiteUrl({ SITE_URL: "http://localhost.evil.example" }), "https://heidi.orangecat.ch");
+  });
+
+  // next.config.mjs keeps a copy (it cannot import TypeScript) and inlines its
+  // answer into the build. Fixing only this one left the built site pinned to
+  // production, so the account check stayed 403.
+  test("the build's copy of the rule gives the same address for every input", () => {
+    const inputs: Record<string, string | undefined>[] = [
+      {},
+      { SITE_URL: "https://fragheidi.ch/" },
+      { AUTH_URL: "https://heidi.orangecat.ch", NEXT_PUBLIC_SITE_URL: "https://b.example" },
+      { SITE_URL: "  ", NEXT_PUBLIC_SITE_URL: "https://c.example///" },
+      { NEXT_PUBLIC_SITE_URL: "http://localhost:3000" },
+      { SITE_URL: "http://127.0.0.1:3000/" },
+      { SITE_URL: "http://localhost.evil.example" },
+      { SITE_URL: "http://fragheidi.ch" },
+      { SITE_URL: "https://fragheidi.ch/de" },
+      { SITE_URL: "javascript:alert(1)" },
+    ];
+    for (const values of inputs) {
+      assert.equal(buildSiteUrl(values), resolveSiteUrl(values), JSON.stringify(values));
+    }
   });
 
   test("both hosts are known, and the host is the one in SITE_URL", () => {
