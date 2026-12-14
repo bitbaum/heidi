@@ -25,6 +25,7 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const links = [
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
           { href: "manage/money/costs", title: w.costs, body: w.costsBody },
+          { href: "manage/money/sharing", title: w.sharing, body: w.sharingBody },
           { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
           { href: "owner/payments", title: w.payments, body: w.paymentsBody },
           { href: "owner/pass-codes", title: w.codes, body: w.codesBody },

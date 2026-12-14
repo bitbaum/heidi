@@ -131,5 +131,14 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
 
   // What the owner entered (`/manage/money/costs`): hosting, tools, marketing, people, and the cash balance.
   const entered = costFacts(await entries(run), now);
-  return { currency: "CHF", payments, costs: [...costs, ...entered.costs], signups, activity, ...(entered.cash ? { cash: entered.cash } : {}) };
+  return {
+    currency: "CHF",
+    payments,
+    costs: [...costs, ...entered.costs],
+    signups,
+    activity,
+    ...(entered.cash ? { cash: entered.cash } : {}),
+    ...(entered.headcount ? { headcount: entered.headcount } : {}),
+    ...(entered.loans ? { loans: entered.loans } : {}),
+  };
 }

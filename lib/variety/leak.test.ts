@@ -61,6 +61,10 @@ const EXEMPT = [
   "course/catalogue.ts",
   // How far each of those courses and dialects is: the roadmap's subjects by name.
   "course/scorecard.ts",
+  // Published benchmarks cite their sources by name and link, lenders and
+  // foundations in Switzerland among them (SwissFoundations). Cited facts
+  // about financing, not the language taught.
+  "kits/metrics/benchmarks.ts",
 ];
 
 /**

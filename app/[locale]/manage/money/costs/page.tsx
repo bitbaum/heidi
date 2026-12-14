@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 const FIELD = "mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
-const ERRORS = new Set(["amount", "preset", "date"]);
+const ERRORS = new Set(["amount", "preset", "date", "team", "loan"]);
 
 /**
  * «Kosten und Kasse»: the costs no table records by itself and the cash in
@@ -76,6 +76,52 @@ export default async function Costs({ params, searchParams }: { params: Promise<
     if (!when || !(await addEntry(run, { kind: "cash", amount: amount!, on: when }, who.actorId))) redirect(`${here}?error=date#cash`);
     revalidatePath(here);
     redirect(`${here}?saved=1#cash`);
+  }
+
+  async function team(form: FormData) {
+    "use server";
+    const who = await admin();
+    if (!who) return;
+    const { run } = await import("@/lib/db/run");
+    const { addEntry } = await import("@/lib/domain/owner/costs");
+    const fte = Number(String(form.get("fte") ?? "").trim().replace(",", "."));
+    const when = day(form.get("on"));
+    if (!when) redirect(`${here}?error=date#team`);
+    if (!Number.isFinite(fte) || !(await addEntry(run, { kind: "team", fte, on: when! }, who.actorId))) redirect(`${here}?error=team#team`);
+    revalidatePath(here);
+    redirect(`${here}?saved=1#team`);
+  }
+
+  async function loan(form: FormData) {
+    "use server";
+    const who = await admin();
+    if (!who) return;
+    const { parseAmount } = await import("@/lib/kits/metrics/costs");
+    const { run } = await import("@/lib/db/run");
+    const { addEntry } = await import("@/lib/domain/owner/costs");
+    // An empty optional field is "not in the agreement"; anything typed must read as a number.
+    let bad = false;
+    const money = (name: string) => {
+      const text = String(form.get(name) ?? "").trim();
+      if (!text) return undefined;
+      const v = text === "0" ? 0 : parseAmount(text);
+      if (v === null) bad = true;
+      return v ?? undefined;
+    };
+    const plain = (name: string) => {
+      const text = String(form.get(name) ?? "").trim().replace(",", ".");
+      if (!text) return undefined;
+      const v = Number(text);
+      if (!Number.isFinite(v)) bad = true;
+      return Number.isFinite(v) ? v : undefined;
+    };
+    const balance = money("balance");
+    const detail = { service: money("service"), rate: plain("rate"), minCash: money("minCash"), minRunwayMonths: plain("minRunway"), minMrr: money("minMrr") };
+    const when = day(form.get("on"));
+    if (!when) redirect(`${here}?error=date#loan`);
+    if (bad || balance === undefined || !(await addEntry(run, { kind: "loan", lender: String(form.get("lender") ?? ""), balance, on: when!, detail }, who.actorId))) redirect(`${here}?error=loan#loan`);
+    revalidatePath(here);
+    redirect(`${here}?saved=1#loan`);
   }
 
   async function change(form: FormData) {
@@ -184,6 +230,24 @@ export default async function Costs({ params, searchParams }: { params: Promise<
               </form>
             </section>
 
+            <section id="team" aria-labelledby="team-title">
+              <h3 id="team-title" className="m-0 text-base font-semibold text-fg-primary">
+                {w.teamTitle}
+              </h3>
+              <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.teamLead}</p>
+              <form action={team} className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                <label className="block text-sm text-fg-secondary">
+                  {w.teamLabel}
+                  <input name="fte" inputMode="decimal" autoComplete="off" required className={FIELD} placeholder="1.5" />
+                </label>
+                <label className="block text-sm text-fg-secondary">
+                  {w.cashOn}
+                  <input name="on" type="date" defaultValue={today} max={today} required className={FIELD} />
+                </label>
+                <button className={PRIMARY}>{w.save}</button>
+              </form>
+            </section>
+
             <section id="add" aria-labelledby="add-title">
               <h3 id="add-title" className="m-0 text-base font-semibold text-fg-primary">
                 {w.addTitle}
@@ -231,6 +295,58 @@ export default async function Costs({ params, searchParams }: { params: Promise<
               </form>
             </section>
 
+            <section id="loan" aria-labelledby="loan-title">
+              <h3 id="loan-title" className="m-0 text-base font-semibold text-fg-primary">
+                {w.loanTitle}
+              </h3>
+              <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.loanLead}</p>
+              <form action={loan} className="mt-3 grid gap-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-sm text-fg-secondary">
+                    {w.lender}
+                    <input name="lender" maxLength={80} autoComplete="off" required className={FIELD} />
+                  </label>
+                  <label className="block text-sm text-fg-secondary">
+                    {w.balance}
+                    <input name="balance" inputMode="decimal" autoComplete="off" required className={FIELD} placeholder="250'000" />
+                  </label>
+                  <label className="block text-sm text-fg-secondary">
+                    {w.service} <span className="text-xs">({w.optional})</span>
+                    <input name="service" inputMode="decimal" autoComplete="off" className={FIELD} />
+                  </label>
+                  <label className="block text-sm text-fg-secondary">
+                    {w.rate} <span className="text-xs">({w.optional})</span>
+                    <input name="rate" inputMode="decimal" autoComplete="off" className={FIELD} />
+                  </label>
+                </div>
+                <fieldset className="m-0 grid gap-3 rounded-control border border-border-subtle p-4">
+                  <legend className="px-1 text-sm font-medium text-fg-primary">{w.covenants}</legend>
+                  <p className="m-0 text-xs text-fg-secondary">{w.covenantsLead}</p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <label className="block text-sm text-fg-secondary">
+                      {w.minCash}
+                      <input name="minCash" inputMode="decimal" autoComplete="off" className={FIELD} />
+                    </label>
+                    <label className="block text-sm text-fg-secondary">
+                      {w.minRunway}
+                      <input name="minRunway" inputMode="decimal" autoComplete="off" className={FIELD} />
+                    </label>
+                    <label className="block text-sm text-fg-secondary">
+                      {w.minMrr}
+                      <input name="minMrr" inputMode="decimal" autoComplete="off" className={FIELD} />
+                    </label>
+                  </div>
+                </fieldset>
+                <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <label className="block text-sm text-fg-secondary">
+                    {w.cashOn}
+                    <input name="on" type="date" defaultValue={today} max={today} required className={FIELD} />
+                  </label>
+                  <button className={PRIMARY}>{w.save}</button>
+                </div>
+              </form>
+            </section>
+
             <section id="list" aria-labelledby="list-title">
               <h3 id="list-title" className="m-0 text-base font-semibold text-fg-primary">
                 {w.listTitle}
@@ -242,9 +358,9 @@ export default async function Costs({ params, searchParams }: { params: Promise<
                 <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
                   {list.map((e) => {
                     const ended = e.endsAt && e.endsAt <= now;
-                    const what = e.kind === "cash" ? w.cash : e.note || named(presetKeyOf(e.category)).label;
+                    const what = e.kind === "cash" ? w.cash : e.kind === "team" ? w.team : e.kind === "loan" ? `${w.loan}: ${e.note}` : e.note || named(presetKeyOf(e.category)).label;
                     const how =
-                      e.kind === "cash"
+                      e.kind === "cash" || e.kind === "team" || e.kind === "loan"
                         ? w.on(date(e.startsAt))
                         : e.kind === "once"
                           ? w.on(date(e.startsAt))
@@ -253,10 +369,10 @@ export default async function Costs({ params, searchParams }: { params: Promise<
                       <li key={e.id} className={`flex flex-wrap items-center justify-between gap-3 py-3 ${ended ? "opacity-60" : ""}`}>
                         <span>
                           <span className="block font-medium text-fg-primary">
-                            {what} · {chf(e.amount)}
+                            {what} · {e.kind === "team" ? w.fte(formatValue(e.amount / 100, "count", "CHF", numberLocale)) : chf(e.amount)}
                           </span>
                           <span className="block text-sm text-fg-secondary">
-                            {e.kind !== "cash" && e.note ? `${named(presetKeyOf(e.category)).label} · ` : ""}
+                            {(e.kind === "recurring" || e.kind === "once") && e.note ? `${named(presetKeyOf(e.category)).label} · ` : ""}
                             {how}
                           </span>
                         </span>

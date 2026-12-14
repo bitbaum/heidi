@@ -1,4 +1,4 @@
-import type { Metric, MetricId, Unit } from "./types.ts";
+import type { Metric, Unit } from "./types.ts";
 
 /**
  * Figures as text. Money arrives in minor units and leaves in the currency's
@@ -26,6 +26,13 @@ export function formatValue(value: number | null, unit: Unit, currency: string, 
       return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)}×`;
     case "count":
       return new Intl.NumberFormat(locale, { notation: Math.abs(value) >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(value);
+    case "days":
+    case "hours":
+      return new Intl.NumberFormat(locale, { maximumFractionDigits: Math.abs(value) >= 10 ? 0 : 1 }).format(value);
+    case "ms":
+      return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value)} ms`;
+    case "score":
+      return new Intl.NumberFormat(locale, { maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(value);
   }
 }
 
@@ -43,15 +50,16 @@ export function formatTick(value: number, unit: "money" | "count", locale = "en"
 }
 
 /** Figures where less is better: a rise is shown as bad. */
-export const LOWER_IS_BETTER: ReadonlySet<MetricId> = new Set(["cogs", "opex", "netBurn", "logoChurn", "cac", "payback"]);
+export const LOWER_IS_BETTER: ReadonlySet<string> = new Set(["cogs", "opex", "netBurn", "logoChurn", "cac", "payback"]);
 
 /** The change from the month before, from the figure's own history; null without two values. */
-export function deltaOf(metric: Metric): { change: number; good: boolean } | null {
+export function deltaOf(metric: Metric, better?: "up" | "down" | "none"): { change: number; good: boolean } | null {
   const values = (metric.series ?? []).map((p) => p.value).filter((v): v is number => v !== null && Number.isFinite(v));
   if (values.length < 2) return null;
   const change = values.at(-1)! - values.at(-2)!;
   if (change === 0) return { change, good: true };
-  return { change, good: LOWER_IS_BETTER.has(metric.id) ? change < 0 : change > 0 };
+  const way = better ?? (LOWER_IS_BETTER.has(metric.id) ? "down" : "up");
+  return { change, good: way === "none" ? true : way === "down" ? change < 0 : change > 0 };
 }
 
 /** Round numbers for an axis: 0, 1, 2, 5 × 10ⁿ steps covering [min, max]. */

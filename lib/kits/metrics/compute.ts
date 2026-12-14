@@ -24,12 +24,12 @@ export const AVG_MONTH_DAYS = 30.4375;
 export const MIN = { customersForChurn: 10, monthsForChurn: 3, cohortForConversion: 1 } as const;
 
 export const monthKey = (d: Date) => d.toISOString().slice(0, 7);
-const monthStart = (key: string) => new Date(`${key}-01T00:00:00.000Z`);
+export const monthStart = (key: string) => new Date(`${key}-01T00:00:00.000Z`);
 const nextMonth = (key: string) => {
   const d = monthStart(key);
   return monthKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)));
 };
-const monthEnd = (key: string) => monthStart(nextMonth(key));
+export const monthEnd = (key: string) => monthStart(nextMonth(key));
 
 /** The `count` months up to and including the month of `asOf`, oldest first. */
 export function monthsUpTo(asOf: Date, count: number): string[] {
@@ -153,6 +153,20 @@ export const LABELS: Record<MetricId, string> = {
  *
  * `months` should be at least 4 so churn can rest on three complete months.
  */
+/**
+ * Average monthly net burn (costs − revenue, accrued) over the last three
+ * complete months that recorded any money. Months before anything was
+ * recorded are not months of zero burn: they would stretch the runway.
+ * Shared by runway and the covenant tests.
+ */
+export function averageNetBurn(pnl: Report["pnl"], complete: readonly string[]): { value: number | null; months: number } {
+  const recent = complete
+    .slice(-3)
+    .map((m) => pnl.find((p) => p.month === m))
+    .filter((p): p is Report["pnl"][number] => !!p && (p.revenue !== 0 || p.cogs !== 0 || p.opex !== 0));
+  return { value: recent.length ? sum(recent.map((p) => p.cogs + p.opex - p.revenue)) / recent.length : null, months: recent.length };
+}
+
 export function computeReport(facts: Facts, asOf: Date, count = 12): Report {
   const months = monthsUpTo(asOf, count);
   const complete = months.filter((m) => monthEnd(m) <= asOf);
@@ -184,7 +198,7 @@ export function computeReport(facts: Facts, asOf: Date, count = 12): Report {
   const nul = (id: MetricId, unit: Metric["unit"], formula: string, why: string, basis: Metric["basis"] = "derived"): Metric => metric(id, { unit, value: null, basis, formula, why });
 
   const metrics = {} as Record<MetricId, Metric>;
-  const put = (m: Metric) => (metrics[m.id] = m);
+  const put = (m: Metric) => (metrics[m.id as MetricId] = m);
 
   // ── Revenue ──────────────────────────────────────────────────────────────
   put(
@@ -245,11 +259,8 @@ export function computeReport(facts: Facts, asOf: Date, count = 12): Report {
 
   // ── Runway ───────────────────────────────────────────────────────────────
   // Months before anything was recorded are not months of zero burn: they would stretch the runway.
-  const recent = complete
-    .slice(-3)
-    .map((m) => pnlOf(m)!)
-    .filter((p) => p.revenue !== 0 || p.cogs !== 0 || p.opex !== 0);
-  const avgBurn = recent.length ? sum(recent.map((p) => p.cogs + p.opex - p.revenue)) / recent.length : null;
+  const { value: avgBurn, months: recentMonths } = averageNetBurn(pnl, complete);
+  const recent = { length: recentMonths };
   put(
     !facts.cash
       ? nul("runway", "months", "Cash ÷ average net burn of the last three complete months.", "No cash balance entered.", "derived")
