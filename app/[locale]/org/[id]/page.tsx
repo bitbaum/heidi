@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { authEnabled } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
 import { SITE_URL } from "@/lib/config/site";
+import { isUuid } from "@/lib/http/ids";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
@@ -22,7 +23,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const PRIMARY = "inline-flex min-h-11 items-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90";
 const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_TEAM_NAME = 60;
 
 /**
@@ -31,7 +31,7 @@ const MAX_TEAM_NAME = 60;
  * exists.
  */
 async function allowed(orgId: string) {
-  if (!UUID.test(orgId) || !dbConfigured() || !authEnabled) return null;
+  if (!isUuid(orgId) || !dbConfigured() || !authEnabled) return null;
   const { requireActor } = await import("@/lib/domain/actor");
   const who = await requireActor({ name: "Organisations", toDo: "to open an organisation" });
   if (!who.ok) return null;
