@@ -1026,6 +1026,38 @@ export const uiReviews = pgTable(
   (t) => [primaryKey({ columns: [t.reader, t.locale, t.key] }), index("ui_reviews_locale_idx").on(t.locale, t.key)],
 );
 
+/**
+ * What anybody who uses Heidi says about a word or a dialect form
+ * (`lib/domain/review/content.ts`): «that is not how we say it», with how
+ * they would say it and where their dialect is from, if they like. The same
+ * shape as `line_reviews` (no account, a random id from the browser), for
+ * the content that is not a scene line: a course word, an atlas form.
+ *
+ * `via` is set when the reader came through an invitation; a learner who
+ * taps «not right?» while learning has none. Both count; the owner sees
+ * which is which.
+ */
+export const contentReviews = pgTable(
+  "content_reviews",
+  {
+    reader: text("reader").notNull(),
+    /** The course the word or form was shown in. */
+    course: course(),
+    /** `word` (a course word, key = its headword) or `atlas` (key = `<map>:<area>`). */
+    kind: text("kind").notNull(),
+    key: text("key").notNull(),
+    /** `other` (fine, but we say it differently) | `wrong` | `unsure` | `ok`. */
+    verdict: text("verdict").notNull(),
+    suggestion: text("suggestion"),
+    origin: text("origin"),
+    via: text("via"),
+    /** The word or form as the reader saw it. */
+    shown: text("shown").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.reader, t.course, t.kind, t.key] }), index("content_reviews_key_idx").on(t.course, t.kind, t.key)],
+);
+
 /** Raw bytes. Drizzle has no built-in column for them. */
 const bytea = customType<{ data: Uint8Array }>({ dataType: () => "bytea" });
 

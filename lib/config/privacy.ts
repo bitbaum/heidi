@@ -677,6 +677,18 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: true,
     recipients: [],
   },
+  /**
+   * «Not right?» about a course word or a dialect form (`content_reviews`):
+   * the verdict, a wording and where their dialect is from if they gave
+   * them, the invitation's code if any, under the same random id. No account.
+   */
+  {
+    id: "contentReviews",
+    place: "server",
+    where: "content_reviews · /api/review/content",
+    leavesDevice: true,
+    recipients: [],
+  },
   /** That random id, and which lines this browser has already answered. */
   {
     id: "reviewReader",

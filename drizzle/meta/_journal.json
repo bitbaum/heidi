@@ -372,6 +372,13 @@
       "when": 1797264055762,
       "tag": "0052_ui_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797271520160,
+      "tag": "0053_content_reviews",
+      "breakpoints": true
     }
   ]
 }

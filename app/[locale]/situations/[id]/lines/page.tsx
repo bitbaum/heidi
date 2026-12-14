@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NotRight } from "../../../_components/review/not-right";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
@@ -168,6 +169,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
                     <Meaning text={phrase.bridge} />
                   </p>
                   <PlayLine line={index} label={t.voice} />
+                  <NotRight target={{ kind: "line", scene: scene.id, line: index }} t={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />
 
                   {habit && (
                     <p data-convention className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">

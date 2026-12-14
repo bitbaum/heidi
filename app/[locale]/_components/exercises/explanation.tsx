@@ -18,6 +18,7 @@ import { shownText } from "@/lib/domain/meaning/meaning";
 import { useState } from "react";
 import { useAlwaysMeaning } from "../shared/dialect-first";
 import { useSaved } from "../vocabulary/use-saved";
+import { NotRight } from "../review/not-right";
 
 /**
  * What a learner sees after answering: why, where it lives, and what next.
@@ -64,7 +65,7 @@ export function Explanation({
   /** In a long review list: folded behind one control instead of expanded. */
   compact?: boolean;
 }) {
-  const { t, grammarT, situationsT, vocabularyT, learnT, locale } = useExerciseWords();
+  const { t, grammarT, situationsT, vocabularyT, learnT, notRightT, locale } = useExerciseWords();
   const e = explanationFor(item);
   const x = t.explain;
   const topic = e.topic ? grammarT.topics[e.topic as keyof typeof grammarT.topics] : undefined;
@@ -236,6 +237,8 @@ export function Explanation({
               {x.alwaysMeaning}
             </label>
           )}
+          {/* Anybody may say Heidi has this word wrong (`content_reviews`). */}
+          <NotRight target={{ kind: "word", key: e.word.target }} t={notRightT} whyHref={`${href(locale, "dialect")}/how-we-know`} />
           <Links>
             {/* Keep it for later review (`lib/domain/saved`), with its example as context. */}
             {saved.ready && (

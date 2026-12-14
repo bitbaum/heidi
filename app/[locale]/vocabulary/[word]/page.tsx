@@ -13,6 +13,7 @@ import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { wordByPath, wordPath } from "@/lib/domain/practice/slug";
 import { WordDialects } from "../../_components/dialect/word-dialects";
+import { NotRight } from "../../_components/review/not-right";
 import { Shell } from "../../_components/shell/page-shell";
 import { WordDetail } from "../../_components/vocabulary/word-list";
 import { WordRecord } from "../../_components/vocabulary/word-record";
@@ -123,6 +124,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
         )}
         <WordDetail row={row} t={t} persons={dict.practice.persons} locale={locale} className="mt-6 border-t border-border-subtle pt-6" />
         <WordDialects target={row.target} t={dict.dialect.grid} />
+        <NotRight target={{ kind: "word", key: row.target }} t={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />
         <p className="mt-10 text-sm">
           <Link href={href(locale, "vocabulary")} className="text-link underline underline-offset-4 hover:text-accent">
             {fill(t.allWords, { count: String(DISPLAY.vocabulary.length) })}

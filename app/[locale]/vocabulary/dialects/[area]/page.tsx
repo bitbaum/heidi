@@ -14,6 +14,7 @@ import { atlasCovers, dialectWords } from "@/lib/dialects/by-area";
 import { wordPath } from "@/lib/domain/practice/slug";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { DialectSwitch } from "../../../_components/vocabulary/dialect-switch";
+import { NotRight } from "../../../_components/review/not-right";
 
 export function generateStaticParams() {
   if (!GRID) return [];
@@ -90,6 +91,7 @@ export default async function DialectWordsPage({ params }: { params: Promise<{ l
                   )}
                   <span className="font-mono text-caption">SDS {row.map}</span>
                 </p>
+                {row.forms && <NotRight target={{ kind: "atlas", key: `${row.map}:${id}` }} t={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />}
               </div>
               <p lang={DISPLAY.bridgeTag} className="m-0 shrink-0 text-right text-sm text-fg-secondary">{row.meaning}</p>
             </li>
