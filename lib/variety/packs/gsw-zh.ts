@@ -268,6 +268,20 @@ export const ZURICH_GERMAN: VarietyPack = {
         ruleOrigin: "Wallis",
         sources: ["sds-atlas", "kleiner-sprachatlas", "dialektatlas-2025", "hotzenkoecherle-1984", "bohnenberger-walliser-mundart"],
       },
+      {
+        // Liechtenstein: its own country, and its own dialects. Not Swiss German
+        // by the sources' own words: HLFL counts the valley dialects Low
+        // Alemannic by their k, Wikipedia calls them a Middle/High Alemannic
+        // transition, Triesenberg is Highest Alemannic (Walser). So no group.
+        // The Swiss atlas (SDS) does not cover it; its atlas is VALTS.
+        id: "liechtensteinerisch",
+        endonym: "Liechtensteinerisch",
+        cantons: [],
+        country: "LI",
+        town: "Vaduz",
+        place: { lon: 9.5218, lat: 47.1397 }, // German Wikipedia «Vaduz», read 2026-12-14
+        sources: ["wikipedia-liechtensteinische-mundarten", "hlfl-sprache", "srf-liechtensteinerisch"],
+      },
     ],
 
     // The same everyday words across seven of these areas, each form with the

@@ -2726,6 +2726,7 @@ export const fr: Dictionary = {
     areasTitle: "Les dialectes",
     areasLead: "Les frontières dialectales ne suivent pas les frontières cantonales — d'où des points et non des surfaces. Les cantons sont indiqués parce que tu sais dans lequel tu es.",
     cantons: "Cantons",
+    country: "Pays",
     marksTitle: "Comment les reconnaître",
     marksLead: "Des formes que le contrôle de Heidi distingue réellement. À gauche la forme locale, à droite celle de Zurich.",
     marksNone: "Heidi ne sait pas encore reconnaître ce dialecte à des formes précises. Rien ici, plutôt que quelque chose de plausible.",
@@ -2783,6 +2784,7 @@ export const fr: Dictionary = {
     whyManyLink: "Toute l'histoire",
     backToAll: "Tous les dialectes",
     grid: {
+      notInAtlas: "L’Atlas linguistique de la Suisse alémanique (SDS) ne couvre pas le Liechtenstein : il n’y a donc ici ni mots d’atlas ni distances. Son propre atlas est le VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein) ; ses données ne sont pas encore dans Heidi.",
       wordsTitle: "Dans les autres dialectes",
       wordsLead: "Les formes les plus fréquentes par région dans l’Atlas linguistique de la Suisse alémanique (enquête 1939–58), avec la part des localités interrogées.",
       unknown: "pas encore relevé",
@@ -4471,10 +4473,11 @@ export const fr: Dictionary = {
     title: "Les langues et les dialectes de la Suisse",
     lead: "Touche une région : chaque dialecte et chaque langue nationale a sa page. Aujourd'hui, Heidi enseigne le zurichois ; ici, tu apprends à reconnaître et à comprendre les autres.",
     map: {
-      label: "Carte de la Suisse par région linguistique et par dialecte. Chaque région mène à sa page.",
+      label: "Carte de la Suisse et du Liechtenstein par région linguistique et par dialecte. Chaque région mène à sa page.",
       hint: "Touche une région pour ouvrir sa page.",
       taught: "Ce que tu apprends ici",
       kindDialect: "Dialecte suisse alémanique",
+      kindDialectOther: "Dialecte du Liechtenstein",
       kindLanguage: "Langue nationale",
       note: "Régions linguistiques par commune : typologie de l'OFS « Sprachgebiete 2020 », état des communes au 1er janvier 2025. Les aires dialectales suivent ici les frontières cantonales pour que tu t'y retrouves ; les dialectes, eux, ne le font pas. Berne, Fribourg, le Valais et les Grisons ont plus d'une région linguistique.",
       credit: "Frontières : ©swisstopo.",

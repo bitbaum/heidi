@@ -44,7 +44,7 @@ export async function generateMetadata({
   return pageMetadata(raw, `dialect/${area.id}`, {
     // The endonym is the page's subject and is not translated, so it leads.
     title: `${area.endonym} — ${dict.dialect.title}`,
-    description: `${area.endonym}: ${area.cantons.join(", ")}`,
+    description: `${area.endonym}: ${area.country ? area.town : area.cantons.join(", ")}`,
   });
 }
 
@@ -145,11 +145,11 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
       <AreaHeader
         locale={locale}
         back={{ href: href(locale, "dialect"), label: t.backToAll }}
-        kicker={T.map.kindDialect}
+        kicker={area.country ? T.map.kindDialectOther : T.map.kindDialect}
         title={area.endonym}
         titleLang={DISPLAY.tag}
         lead={compared ? T.areas[area.id as keyof typeof T.areas].where : undefined}
-        facts={[`${t.cantons}: ${area.cantons.join(" · ")} · ${area.town}`]}
+        facts={[area.country ? `${t.country}: ${dict.plans.billing.li} · ${area.town}` : `${t.cantons}: ${area.cantons.join(" · ")} · ${area.town}`]}
         selected={onMap}
         map={T.map}
       >

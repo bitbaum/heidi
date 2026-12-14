@@ -2742,6 +2742,7 @@ export const rm: Dictionary = {
     areasTitle: "Ils idioms",
     areasLead: "Las cunfinas dals idioms na suondan betg las cunfinas dals chantuns — perquai puncts e betg surfatschas. Ils chantuns èn inditgads perquai che ti sas en tge chantun che ti es.",
     cantons: "Chantuns",
+    country: "Pajais",
     marksTitle: "Co ch'ins als enconuscha",
     marksLead: "Furmas che la controlla da Heidi distingua propi. A sanestra la furma locala, a dretga quella turitgaisa.",
     marksNone: "Heidi na sa anc betg enconuscher quest idiom a basa da furmas concretas. Qua na stat nagut, empè da insatge plausibel.",
@@ -2799,6 +2800,7 @@ export const rm: Dictionary = {
     whyManyLink: "L'entira istorgia",
     backToAll: "Tut ils idioms",
     grid: {
+      notInAtlas: "L’Atlas linguistic da la Svizra tudestga (SDS) na cumpiglia betg il Liechtenstein, perquai na datti qua nagins pleds d’atlas e naginas distanzas. Ses agen atlas è il VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); sias datas n’èn anc betg en Heidi.",
       wordsTitle: "En auters dialects",
       wordsLead: "Las furmas las pli frequentas per regiun en l’Atlas linguistic da la Svizra tudestga (enquista 1939–58), cun la part dals lieus dumandads.",
       unknown: "anc betg registrà",
@@ -4487,10 +4489,11 @@ export const rm: Dictionary = {
     title: "Las linguas ed ils dialects da la Svizra",
     lead: "Tutga ina regiun: mintga dialect e mintga lingua naziunala ha sia pagina. Oz instruescha Heidi il tudestg da Turitg; qua emprendas ti d'enconuscher e da chapir ils auters.",
     map: {
-      label: "Charta da la Svizra tenor regiuns linguisticas e dialects. Mintga regiun maina a sia pagina.",
+      label: "Charta da la Svizra e dal Liechtenstein tenor regiuns linguisticas e dialects. Mintga regiun maina a sia pagina.",
       hint: "Tutga ina regiun per avrir sia pagina.",
       taught: "Quai emprendas ti qua",
       kindDialect: "Dialect tudestg svizzer",
+      kindDialectOther: "Dialect dal Liechtenstein",
       kindLanguage: "Lingua naziunala",
       note: "Regiuns linguisticas tenor vischnancas: tipologia da l'UST «Sprachgebiete 2020», stadi da las vischnancas il 1. da schaner 2025. Las regiuns dals dialects suondan qua ils cunfins chantunals, per che ti ta chattias; ils dialects sezs na fan betg quai. Berna, Friburg, il Vallais ed il Grischun han dapli ch'ina regiun linguistica.",
       credit: "Cunfins: ©swisstopo.",

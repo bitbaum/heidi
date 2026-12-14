@@ -2726,6 +2726,7 @@ export const it: Dictionary = {
     areasTitle: "I dialetti",
     areasLead: "I confini dialettali non seguono quelli cantonali — per questo punti e non superfici. I cantoni sono indicati perché tu sai in quale ti trovi.",
     cantons: "Cantoni",
+    country: "Paese",
     marksTitle: "Come si riconoscono",
     marksLead: "Forme che il controllo di Heidi distingue davvero. A sinistra la forma locale, a destra quella zurighese.",
     marksNone: "Heidi non sa ancora riconoscere questo dialetto da forme precise. Qui non c'è nulla, invece di qualcosa di plausibile.",
@@ -2783,6 +2784,7 @@ export const it: Dictionary = {
     whyManyLink: "Tutta la storia",
     backToAll: "Tutti i dialetti",
     grid: {
+      notInAtlas: "L’Atlante linguistico della Svizzera tedesca (SDS) non copre il Liechtenstein, quindi qui non ci sono parole dell’atlante né distanze. Il suo atlante è il VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); i suoi dati non sono ancora in Heidi.",
       wordsTitle: "Negli altri dialetti",
       wordsLead: "Le forme più frequenti per regione nell’Atlante linguistico della Svizzera tedesca (inchiesta 1939–58), con la quota delle località interpellate.",
       unknown: "non ancora rilevato",
@@ -4471,10 +4473,11 @@ export const it: Dictionary = {
     title: "Le lingue e i dialetti della Svizzera",
     lead: "Tocca una zona: ogni dialetto e ogni lingua nazionale ha la sua pagina. Oggi Heidi insegna lo zurighese; qui impari a riconoscere e a capire gli altri.",
     map: {
-      label: "Carta della Svizzera per regione linguistica e per dialetto. Ogni zona porta alla sua pagina.",
+      label: "Carta della Svizzera e del Liechtenstein per regione linguistica e per dialetto. Ogni zona porta alla sua pagina.",
       hint: "Tocca una zona per aprire la sua pagina.",
       taught: "Quello che impari qui",
       kindDialect: "Dialetto svizzero tedesco",
+      kindDialectOther: "Dialetto del Liechtenstein",
       kindLanguage: "Lingua nazionale",
       note: "Regioni linguistiche per comune: tipologia UST «Sprachgebiete 2020», stato dei comuni al 1° gennaio 2025. Qui le aree dialettali seguono i confini cantonali perché tu possa orientarti; i dialetti no. Berna, Friburgo, il Vallese e i Grigioni hanno più di una regione linguistica.",
       credit: "Confini: ©swisstopo.",

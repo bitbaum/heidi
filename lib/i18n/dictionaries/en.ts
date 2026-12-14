@@ -2728,6 +2728,7 @@ export const en: Dictionary = {
     areasTitle: "The dialects",
     areasLead: "Dialect boundaries do not follow cantonal ones — hence points rather than areas. The cantons are listed because you know which one you are in.",
     cantons: "Cantons",
+    country: "Country",
     marksTitle: "How to recognise them",
     marksLead: "Forms Heidi's own check actually tells apart. On the left the local form, on the right the Zurich one.",
     marksNone: "Heidi cannot yet recognise this dialect by specific forms. Nothing here, rather than something plausible.",
@@ -2785,6 +2786,7 @@ export const en: Dictionary = {
     whyManyLink: "The whole story",
     backToAll: "All dialects",
     grid: {
+      notInAtlas: "The Linguistic Atlas of German-speaking Switzerland (SDS) does not cover Liechtenstein, so there are no atlas words or distances here. Its own atlas is VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); its data is not in Heidi yet.",
       wordsTitle: "In other dialects",
       wordsLead: "The commonest forms per area in the Linguistic Atlas of German-speaking Switzerland (survey 1939–58), with the share of places surveyed.",
       unknown: "not recorded yet",
@@ -4473,10 +4475,11 @@ export const en: Dictionary = {
     title: "The languages and dialects of Switzerland",
     lead: "Tap an area: every dialect and every national language has its page. Today Heidi teaches Zurich German; here you learn to recognise and follow the others.",
     map: {
-      label: "Map of Switzerland by language region and dialect. Every area leads to its page.",
+      label: "Map of Switzerland and Liechtenstein by language region and dialect. Every area leads to its page.",
       hint: "Tap an area to open its page.",
       taught: "What you learn here",
       kindDialect: "Swiss German dialect",
+      kindDialectOther: "Dialect of Liechtenstein",
       kindLanguage: "National language",
       note: "Language regions by municipality: FSO typology «Sprachgebiete 2020», municipalities as of 1 January 2025. The dialect areas follow canton borders here so you can find your way; the dialects themselves do not. Bern, Fribourg, Valais and Graubünden have more than one language region.",
       credit: "Borders: ©swisstopo.",

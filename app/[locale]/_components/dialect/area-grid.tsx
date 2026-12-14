@@ -89,6 +89,16 @@ function AtlasSections({
   const source = grid.atlas.source;
   const own = area === ref;
   const row = grid.atlas.distances[area]?.[ref];
+  // An area the atlas never surveyed (Liechtenstein: not in the SDS) says so
+  // instead of showing an empty distance with the atlas cited under it.
+  if (!own && !grid.atlas.distances[area]) {
+    return (
+      <section aria-labelledby="distance" data-area-distance className="mt-12 border-t border-border-subtle pt-10">
+        <h2 id="distance" className={H2}>{fill(t.distanceTitle, { ref: name(ref) })}</h2>
+        <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.notInAtlas}</p>
+      </section>
+    );
+  }
   const nearest = neighboursOf(grid, area).slice(0, 3);
   const words = own ? [] : differingWords(grid, area, source).filter(({ map }) => !/[-[]/.test(map.title));
   const SHOWN = 8;

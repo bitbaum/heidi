@@ -2900,6 +2900,7 @@ export const de = {
     areasTitle: "Die Mundarten",
     areasLead: "Mundartgrenzen folgen keinen Kantonsgrenzen — deshalb Punkte und keine Flächen. Die Kantone stehen dabei, weil du weisst, in welchem du bist.",
     cantons: "Kantone",
+    country: "Land",
     marksTitle: "Woran man sie erkennt",
     marksLead: "Formen, die Heidis Prüfung tatsächlich unterscheidet. Links die dortige Form, rechts die Zürcher.",
     marksNone: "Heidi kann diese Mundart noch nicht an einzelnen Formen erkennen. Hier steht nichts, statt etwas Plausiblem.",
@@ -2957,6 +2958,7 @@ export const de = {
     whyManyLink: "Die ganze Geschichte",
     backToAll: "Alle Mundarten",
     grid: {
+      notInAtlas: "Der Sprachatlas der deutschen Schweiz (SDS) erfasst Liechtenstein nicht, darum gibt es hier keine Atlaswörter und keine Abstände. Sein eigener Atlas ist der VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); dessen Daten sind noch nicht in Heidi.",
       wordsTitle: "In anderen Dialekten",
       wordsLead: "Häufigste Formen je Gebiet im Sprachatlas der deutschen Schweiz (Erhebung 1939–58), mit dem Anteil der befragten Orte.",
       unknown: "noch nicht erfasst",
@@ -4733,10 +4735,11 @@ export const de = {
     title: "Sprachen und Mundarten der Schweiz",
     lead: "Tipp auf ein Gebiet: Jede Mundart und jede Landessprache hat ihre Seite. Heidi lehrt heute Zürichdeutsch; die anderen lernst du hier erkennen und verstehen.",
     map: {
-      label: "Karte der Schweiz nach Sprachgebieten und Mundarten. Jedes Gebiet führt zu seiner Seite.",
+      label: "Karte der Schweiz und Liechtensteins nach Sprachgebieten und Mundarten. Jedes Gebiet führt zu seiner Seite.",
       hint: "Tipp auf ein Gebiet, um seine Seite zu öffnen.",
       taught: "Das lernst du hier",
       kindDialect: "Schweizerdeutsche Mundart",
+      kindDialectOther: "Mundart in Liechtenstein",
       kindLanguage: "Landessprache",
       note: "Sprachgebiete nach Gemeinden: BFS-Typologie «Sprachgebiete 2020», Gemeindestand 1. Januar 2025. Die Mundartgebiete folgen hier den Kantonsgrenzen, damit du dich zurechtfindest; die Mundarten selbst tun das nicht. Bern, Freiburg, Wallis und Graubünden haben mehr als ein Sprachgebiet.",
       credit: "Grenzen: ©swisstopo.",

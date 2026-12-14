@@ -2746,6 +2746,7 @@ export const gsw: Dictionary = {
     areasTitle: "D Mundarte",
     areasLead: "Mundartgränze folged kei Kantonsgränze — drum Pünkt und kei Flächene. D Kantön stönd debii, will du weisch, i welem du bisch.",
     cantons: "Kantön",
+    country: "Land",
     marksTitle: "Wora mer si erkennt",
     marksLead: "Forme wo d Heidi ihri Prüefig würkli underscheidet. Links di dörtig Form, rächts di Züridütsch.",
     marksNone: "D Heidi cha die Mundart na nöd a einzelne Forme erkenne. Da staht nüüt, statt öppis Plausibels.",
@@ -2803,6 +2804,7 @@ export const gsw: Dictionary = {
     whyManyLink: "Di ganz Gschicht",
     backToAll: "Alli Mundarte",
     grid: {
+      notInAtlas: "De Sprachatlas vo de dütsche Schwiiz (SDS) erfasst Liechtenstein nöd, drum gits da kei Atlaswörter und kei Abständ. Sin eigete Atlas isch de VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); sini Date sind no nöd i de Heidi.",
       wordsTitle: "I andere Dialäkt",
       wordsLead: "Di hüüfigschte Forme pro Gebiet im Sprachatlas vo de dütsche Schwiiz (Umfrag 1939–58), mit em Aateil vo de befragte Ort.",
       unknown: "no nöd erfasst",
@@ -4421,10 +4423,11 @@ export const gsw: Dictionary = {
     title: "D Sprache und d Mundarte vo de Schwiiz",
     lead: "Tipp uf es Gebiet: Jedi Mundart und jedi Landessprach hät ihri Site. D Heidi bringt dir hüt Züridütsch bii; di andere lernsch du da erkenne und verstah.",
     map: {
-      label: "Charte vo de Schwiiz nach Sprachgebiet und Mundarte. Jedes Gebiet füert zu sinere Site.",
+      label: "Charte vo de Schwiiz und vo Liechtenstein nach Sprachgebiet und Mundarte. Jedes Gebiet füert zu sinere Site.",
       hint: "Tipp uf es Gebiet, zum sini Site uufmache.",
       taught: "Das lernsch du da",
       kindDialect: "Schwiizerdütschi Mundart",
+      kindDialectOther: "Mundart z Liechtenstein",
       kindLanguage: "Landessprach",
       note: "Sprachgebiet nach Gmeinde: BFS-Typologie «Sprachgebiete 2020», Gmeindestand 1. Januar 2025. D Mundartgebiet folged da de Kantonsgränze, damit du dich zrächtfindsch; d Mundarte sälber mached das nöd. Bärn, Friburg, s Wallis und Graubünde händ meh als es Sprachgebiet.",
       credit: "Gränze: ©swisstopo.",

@@ -74,7 +74,7 @@ export const SUBJECTS: readonly Subject[] = [
   { id: "gsw-so", name: "Solothurn German", kind: "dialect", pack: "gsw-u-sd-chso", area: "solothurnerdueuetsch" },
   { id: "gsw-fr", name: "Sense German", kind: "dialect", pack: "gsw-u-sd-chfr", area: "seyslerdueuetsch" },
   { id: "gsw-gr", name: "Graubünden German", kind: "dialect", pack: "gsw-u-sd-chgr", area: "buendnerdueuetsch" },
-  { id: "gsw-li", name: "Liechtenstein German", kind: "dialect", pack: "gsw-LI" },
+  { id: "gsw-li", name: "Liechtenstein German", kind: "dialect", pack: "gsw-LI", area: "liechtensteinerisch" },
   { id: "de-ch", name: "Swiss Standard German", kind: "language", pack: "de-CH", locale: "de" },
   { id: "fr-ch", name: "Swiss French", kind: "language", pack: "fr-CH", locale: "fr" },
   { id: "it-ch", name: "Swiss Italian", kind: "language", pack: "it-CH", locale: "it" },

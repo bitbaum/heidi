@@ -1074,6 +1074,8 @@ export type DialectArea = {
    * Canton codes this covers. Reach, not a boundary — see above.
    */
   cantons: readonly string[];
+  /** ISO code of the country when it is not Switzerland (`LI`); absent means Switzerland. */
+  country?: string;
   /** The town the dialect is named after in practice, and the map point. */
   town: string;
   place: GeoPlace;

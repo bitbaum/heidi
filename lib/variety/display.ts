@@ -95,6 +95,8 @@ export type DisplayArea = {
    */
   group?: string;
   cantons: readonly string[];
+  /** ISO code when the area is in another country than Switzerland (`LI`). */
+  country?: string;
   town: string;
   place: { lon: number; lat: number };
   marks: readonly { theirs: string; ours: string }[];
@@ -366,6 +368,7 @@ export const DISPLAY: DisplayVariety = {
     id: area.id,
     endonym: area.endonym,
     cantons: area.cantons,
+    ...(area.country ? { country: area.country } : {}),
     town: area.town,
     place: { lon: area.place.lon, lat: area.place.lat },
     marks: marksFor(VARIETY, area),

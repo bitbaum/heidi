@@ -267,4 +267,50 @@ export const GSW_AREA_FACTS: Readonly<Record<string, readonly AreaFact[]>> = {
       },
     },
   ],
+  liechtensteinerisch: [
+    {
+      kind: "fact",
+      source: "wikipedia-liechtensteinische-mundarten",
+      text: {
+        de: "Liechtenstein hat drei Dialekte, und man hört es schon am Landesnamen: «Füarschtatum Liachtaschtoo» im Unterland, «Förschtatum Liachtaschtaa» im Oberland, «Fürschtatum Liachtaschtei» bei den Walsern in Triesenberg.",
+        en: "Liechtenstein has three dialects, and you can hear it in the country's own name: «Füarschtatum Liachtaschtoo» in the Unterland, «Förschtatum Liachtaschtaa» in the Oberland, «Fürschtatum Liachtaschtei» among the Walser of Triesenberg.",
+        fr: "Le Liechtenstein a trois dialectes, et cela s’entend déjà dans le nom du pays : «Füarschtatum Liachtaschtoo» dans l’Unterland, «Förschtatum Liachtaschtaa» dans l’Oberland, «Fürschtatum Liachtaschtei» chez les Walser de Triesenberg.",
+        it: "Il Liechtenstein ha tre dialetti, e lo si sente già nel nome del paese: «Füarschtatum Liachtaschtoo» nell’Unterland, «Förschtatum Liachtaschtaa» nell’Oberland, «Fürschtatum Liachtaschtei» tra i Walser di Triesenberg.",
+        ru: "В Лихтенштейне три диалекта, и это слышно уже в названии страны: «Füarschtatum Liachtaschtoo» в Унтерланде, «Förschtatum Liachtaschtaa» в Оберланде, «Fürschtatum Liachtaschtei» у вальзеров в Тризенберге.",
+      },
+    },
+    {
+      kind: "fact",
+      source: "hlfl-sprache",
+      text: {
+        de: "In Liechtenstein heisst es «Kind» mit k, wo Schweizerdeutsch «Chind» sagt. Gleich halten es Vorarlberg, Chur und Basel.",
+        en: "Liechtenstein says «Kind» with a k where Swiss German says «Chind». So do Vorarlberg, Chur and Basel.",
+        fr: "Au Liechtenstein, on dit «Kind» avec un k, là où le suisse allemand dit «Chind». Le Vorarlberg, Coire et Bâle font de même.",
+        it: "In Liechtenstein si dice «Kind» con la k, dove lo svizzero tedesco dice «Chind». Lo stesso fanno il Vorarlberg, Coira e Basilea.",
+        ru: "В Лихтенштейне говорят «Kind» с «k», где швейцарский немецкий говорит «Chind». Так же говорят в Форарльберге, Куре и Базеле.",
+      },
+    },
+    {
+      kind: "fact",
+      source: "hlfl-sprache",
+      text: {
+        de: "Im Bergdorf Triesenberg lebt seit der Einwanderung der Walser um 1280 eine eigene Walsermundart: «böösch» für böse, «Öpfelti» für Äpfelchen.",
+        en: "In the mountain village of Triesenberg a Walser dialect has lived on since the Walser arrived around 1280: «böösch» for evil, «Öpfelti» for little apple.",
+        fr: "Dans le village de montagne de Triesenberg survit un dialecte walser depuis l’arrivée des Walser vers 1280 : «böösch» pour méchant, «Öpfelti» pour petite pomme.",
+        it: "Nel villaggio di montagna di Triesenberg vive un dialetto walser dall’arrivo dei Walser verso il 1280: «böösch» per cattivo, «Öpfelti» per piccola mela.",
+        ru: "В горной деревне Тризенберг со времени переселения вальзеров около 1280 года живёт свой вальзерский говор: «böösch» — «злой», «Öpfelti» — «яблочко».",
+      },
+    },
+    {
+      kind: "fact",
+      source: "srf-liechtensteinerisch",
+      text: {
+        de: "Wie in Vorarlberg fährt man in Liechtenstein «Rad», nicht «Velo», und die Gemeinde führt ein «Gemeindevorsteher», kein Gemeindepräsident.",
+        en: "As in Vorarlberg, Liechtenstein rides a «Rad», not a «Velo», and a municipality is led by a «Gemeindevorsteher», not a Gemeindepräsident.",
+        fr: "Comme au Vorarlberg, on roule au Liechtenstein en «Rad», pas en «Velo», et la commune est dirigée par un «Gemeindevorsteher», pas un Gemeindepräsident.",
+        it: "Come nel Vorarlberg, in Liechtenstein si va in «Rad», non in «Velo», e il comune è guidato da un «Gemeindevorsteher», non da un Gemeindepräsident.",
+        ru: "Как и в Форарльберге, в Лихтенштейне ездят на «Rad», а не на «Velo», а общину возглавляет «Gemeindevorsteher», а не Gemeindepräsident.",
+      },
+    },
+  ],
 };
