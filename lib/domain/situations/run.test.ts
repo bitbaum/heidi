@@ -464,7 +464,15 @@ describe("the guided run of one situation", () => {
   });
 
   test("which scenes give a full run, and what the rest fall short by", () => {
-    const short = RUN_SCENES.flatMap((scene) => partPlans(scene)).filter((plan) => !fullRun(plan));
+    // Since 2026-12-14 a line a run could ask only as a bare «Stimmt das?»
+    // is read (`standardRuns`): that is a shortfall of its own, a question
+    // still to be written, held to a ceiling that may only go down.
+    const plans = RUN_SCENES.flatMap((scene) => partPlans(scene));
+    const read = plans.flatMap((plan) => plan.shortfall.filter((s) => s.kind === "read-only").flatMap((s) => (s.kind === "read-only" ? s.lines : [])));
+    assert.ok(read.length <= 55, `${read.length} lines read for want of a fair question`);
+    const short = plans
+      .map((plan) => ({ ...plan, shortfall: plan.shortfall.filter((s) => s.kind !== "read-only") }))
+      .filter((plan) => plan.shortfall.length > 0);
     assert.deepEqual(
       short.map((plan) => [plan.scene, plan.part, plan.shortfall]),
       [
@@ -486,7 +494,9 @@ describe("the guided run of one situation", () => {
     // Since the standard (2026-12-03), a line read off its German is read on
     // purpose (`plain`): no line of the meals is read for want of a question.
     const meals = runScene("meals")!;
-    assert.deepEqual(meals.readOnly.filter((r) => r.why !== "plain"), []);
+    // One is read for want of a fair question since 2026-12-14: «Das han ich
+    // früener au gchochet.» could be asked only as a «Stimmt das?».
+    assert.deepEqual(meals.readOnly.filter((r) => r.why !== "plain"), [{ line: 16, why: "weak" }]);
     for (const scene of RUN_SCENES) assert.ok(scene.follow.length >= 3 && scene.build.length >= TURN_BUILD, scene.id);
   });
 

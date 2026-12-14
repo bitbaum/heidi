@@ -620,18 +620,12 @@ export function standardRuns(given: readonly RunScene[]): RunScene[] {
       if (askable(next)) follow.push(next);
       else readOnly.push({ line: entry.line, why: "plain" });
     }
-    // Claims level within a part: where a line can only be asked as a
-    // «Stimmt das?», a third claim of the same kind with none of the other
-    // teaches "always true" (or false). Past two, such a line is read: its
-    // one question tests too little here (`weak`).
-    const only = (e: FollowEntry) => !e.words && !e.which && !e.back && !e.pick && e.claim !== false && !e.items.some((i) => i.kind !== "verify");
-    const truth = (e: FollowEntry) => e.items.some((i) => i.kind === "verify" && i.correct);
-    const dropped = new Set<number>();
-    for (const range of scene.parts) {
-      const claims = follow.filter((e) => e.line >= range.from && e.line <= range.to && only(e));
-      if (claims.length < 3 || new Set(claims.map(truth)).size > 1) continue;
-      for (const e of claims.slice(2)) dropped.add(e.line);
-    }
+    // No bare «Stimmt das?» in a run (owner, 2026-12-05: none in a sitting,
+    // a test or a game). A line whose only way to be asked is a claim is read
+    // instead: true-or-false is half a guess, and a learner who reads the
+    // line loses nothing a coin toss would have shown (`weak`).
+    const only = (e: FollowEntry) => !e.words && !e.which && !e.back && !e.pick && !e.items.some((i) => i.kind !== "verify");
+    const dropped = new Set(follow.filter(only).map((e) => e.line));
     for (const line of dropped) readOnly.push({ line, why: "weak" });
     readOnly.sort((a, b) => a.line - b.line);
     return { ...scene, follow: follow.filter((e) => !dropped.has(e.line)), readOnly };

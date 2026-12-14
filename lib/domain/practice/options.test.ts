@@ -43,9 +43,12 @@ test("the bank still asks: every kind keeps questions after the standard", () =>
     "run: word in its line": 120,
     "run: which is Zurich": 120,
     "run: say it in Zurich": 120,
-    "run: verify (true/false)": 100,
   };
   for (const [kind, floor] of Object.entries(floors)) assert.ok(row(kind).n >= floor, `${kind}: ${row(kind).n} questions, fewer than ${floor}`);
+});
+
+test("a guided run shows no bare «Stimmt das?» (owner, 2026-12-05): a line it can ask no other way is read", () => {
+  assert.equal(row("run: verify (true/false)").n, 0);
 });
 
 test("«say it in Zurich German»: the wrong options are always versions of the line itself, never other lines", () => {

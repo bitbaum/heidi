@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CopyText } from "../../manage/copy-text";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
@@ -105,7 +105,7 @@ export default async function OrgPage({ params }: { params: Promise<{ locale: st
   const taken = members.filter((m) => m.role === "member").length;
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
   const joinUrl = `${SITE_URL}/${locale}/org/join/${org.joinToken}`;
-  const tenths = (x: number) => (Math.round(x * 10) / 10).toLocaleString(locale === "gsw" ? "de-CH" : locale);
+  const tenths = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { maximumFractionDigits: 1 }).format(x);
   const signed = (x: number) => `${x > 0 ? "+" : ""}${tenths(x)}`;
 
   return (
