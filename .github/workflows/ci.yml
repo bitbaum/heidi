@@ -42,7 +42,11 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 15 cancelled the first run after GitHub Actions came back (2026-12-14):
+    # the unit suite alone ran 13+ minutes on a 2-core hosted runner (it ran
+    # on the laptop while Actions was off, and grew), and build plus the two
+    # browser audits follow it.
+    timeout-minutes: 35
 
     # A real Postgres, because the store tests are about things only a database
     # has an opinion about: an upsert that would violate a primary key, a
