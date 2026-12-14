@@ -483,6 +483,16 @@ export const FLOWS: readonly Flow[] = [
     where: "localStorage · heidi.byok.v1",
     // It is forwarded with each request so the vendor can authenticate it, and
     // never stored on our side or written to a log — `redact()` exists for it.
+    // A one-way hash of it is kept beside what Heidi spent on it (`ownKeySpend`).
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    // The reader's own spending limit for their key (`spend/own-key.ts`):
+    // a one-way hash of the key and what Heidi's calls on it cost, never the key.
+    id: "ownKeySpend",
+    place: "server",
+    where: "spend_ledger · payer own-key",
     leavesDevice: true,
     recipients: [],
   },

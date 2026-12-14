@@ -32,7 +32,9 @@
  *     vendor they picked.
  *   - It is never written to our disk, never put in a database, never logged,
  *     and never returned in a response. The route holds it for the life of one
- *     request.
+ *     request. What IS kept is a one-way hash of it beside what Heidi spent on
+ *     it (`spend/own-key.ts`), so the reader's own spending limit holds across
+ *     requests; the key cannot be read back from the hash.
  *
  * That posture is defensible and explainable. The alternative — storing keys
  * server-side — buys a marginally smoother experience and makes us the
@@ -41,6 +43,7 @@
  */
 
 import { byokChain as kitChain } from "@bitbaum/ai-kit/byok";
+import { DEFAULT_OWN_CAP_USD, OWN_CAP_RANGE_USD } from "../spend/own-key-limits.ts";
 import { findProvider, type ProviderId } from "./providers.ts";
 
 export type ByokConfig = {
@@ -48,6 +51,13 @@ export type ByokConfig = {
   key: string;
   /** The model id to call. Chosen by the person, defaulted from the provider. */
   model: string;
+  /**
+   * The most Heidi may spend on this key in thirty days, in dollars: the
+   * reader's own limit (`spend/own-key.ts`). Absent in what arrived: the
+   * default, so nobody who never opened the setting can be surprised.
+   * `readByok` always sets it.
+   */
+  capUsd?: number;
 };
 
 export type ByokCheck = { ok: true; config: ByokConfig } | { ok: false; reason: string };
@@ -82,7 +92,10 @@ export function readByok(raw: unknown): ByokCheck {
   if (!model) return { ok: false, reason: "no model" };
   if (model.length > MAX_MODEL) return { ok: false, reason: "model id is implausibly long" };
 
-  return { ok: true, config: { provider: provider.id, key, model } };
+  const asked = typeof v.capUsd === "number" && Number.isFinite(v.capUsd) ? v.capUsd : DEFAULT_OWN_CAP_USD;
+  const capUsd = Math.min(OWN_CAP_RANGE_USD.max, Math.max(OWN_CAP_RANGE_USD.min, asked));
+
+  return { ok: true, config: { provider: provider.id, key, model, capUsd } };
 }
 
 /**

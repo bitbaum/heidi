@@ -47,8 +47,8 @@ export async function POST(request: Request) {
 
   // The plan's franc meter (`spend/gate.ts`): a judgement on a billed model is held first, and at a spent meter the
   // take is judged on the free route, which every free learner's take is.
-  const { result: judgement } = await metered({ actorId: holder?.actorId, tier, ownKey }, "speaking", (served) =>
-    judgeTake(take, {
+  const { result: judgement } = await metered({ actorId: holder?.actorId, tier, ownKey, byok: take.byok }, "speaking", (served, own) =>
+    judgeTake({ ...take, byok: own }, {
       pass: served,
       signal: request.signal,
       onError(error) {

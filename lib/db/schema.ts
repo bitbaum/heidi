@@ -1747,13 +1747,52 @@ export const spendLedger = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     actorId: text("actor_id").notNull(),
     kind: text("kind").notNull(),
-    /** Millionths of a franc: the hold while `held`, the cost once `committed`, 0 once `released`. */
+    /**
+     * Millionths of the payer's currency: the hold while `held`, the cost once
+     * `committed`, 0 once `released`. `heidi` rows are francs Heidi pays; an
+     * `own-key` row is dollars on a reader's own vendor key (`own-key.ts`).
+     */
     micro: bigint("micro", { mode: "number" }).notNull(),
     state: text("state").notNull().default("held"),
+    /** Who pays: `heidi` (francs, the subscriber's cap) or `own-key` (dollars, the reader's own cap; `actor_id` is then `key:<hash>`). */
+    payer: text("payer").notNull().default("heidi"),
+    /** The tier the work was served as, for the owner's money view. */
+    tier: text("tier"),
+    /** The models that answered, comma-separated, written at settle. */
+    models: text("models"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),
   },
   (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt)],
+);
+
+/**
+ * WHAT PEOPLE PAID, one row per payment (`lib/pay/revenue.ts`): a subscription
+ * invoice, a one-time pass, a gift. The franc cap of a paying person is a
+ * share of what they actually paid (`lib/config/spend.ts`), and the owner's
+ * money view sets this against `spend_ledger`. Keyed by the provider's own id,
+ * so a webhook delivered twice writes once. `actor_id` may be unknown when an
+ * invoice arrives before its checkout; it is then read through
+ * `subscription_id` (`pay_subscriptions`).
+ */
+export const revenueLedger = pgTable(
+  "revenue_ledger",
+  {
+    id: text("id").primaryKey(),
+    actorId: text("actor_id"),
+    subscriptionId: text("subscription_id"),
+    /** `stripe-invoice`, `pass`, `gift`. */
+    source: text("source").notNull(),
+    planId: text("plan_id"),
+    /** In the currency's smallest unit (rappen), as the provider reported it. */
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    currency: text("currency").notNull(),
+    /** The time this payment pays for: the cap spreads it over these days. */
+    coversFrom: timestamp("covers_from", { withTimezone: true }).notNull(),
+    coversUntil: timestamp("covers_until", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("revenue_ledger_actor_idx").on(t.actorId, t.coversUntil), index("revenue_ledger_sub_idx").on(t.subscriptionId)],
 );
 
 /**

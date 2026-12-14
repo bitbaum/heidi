@@ -23,7 +23,8 @@ const store = createBrowserStore<ByokConfig>("heidi.byok.v1", (raw) => {
     // of an old browser's storage — that allowlist is the SSRF defence, and it
     // would be worth nothing if yesterday's storage could reopen a host.
     if (!findProvider(parsed.provider)) return null;
-    return { provider: parsed.provider, key: parsed.key, model: parsed.model };
+    const capUsd = typeof parsed.capUsd === "number" && Number.isFinite(parsed.capUsd) && parsed.capUsd > 0 ? parsed.capUsd : undefined;
+    return { provider: parsed.provider, key: parsed.key, model: parsed.model, ...(capUsd ? { capUsd } : {}) };
   } catch {
     return null;
   }
@@ -33,7 +34,8 @@ export function useByok() {
   const config = useBrowserStore(store);
   const ready = useStorageReady();
 
-  const save = useCallback((next: ByokConfig) => store.write(next), []);
+  // A new key or model keeps the limit the reader set before (`spend/own-key.ts`).
+  const save = useCallback((next: ByokConfig) => store.write({ ...next, capUsd: next.capUsd ?? config?.capUsd }), [config?.capUsd]);
   const clear = useCallback(() => store.clear(), []);
 
   const provider = config ? findProvider(config.provider) : undefined;
