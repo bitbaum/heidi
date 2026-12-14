@@ -5,11 +5,12 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
-import { wordsScope } from "@/lib/domain/practice/scope";
+import { MAX_SCOPE_WORDS, wordsScope } from "@/lib/domain/practice/scope";
 import { wordSlug } from "@/lib/domain/practice/slug";
 import { NEXT_BATCH, nextWords, rankKnowing, wordStatus, type WordStatus } from "@/lib/domain/vocabulary/rank";
 import { findWords, vocabularySearch } from "@/lib/domain/vocabulary/search";
 import { DISPLAY } from "@/lib/variety/display";
+import { WORD_CLASSES, type WordClass } from "@/lib/variety/pack";
 import { SessionLink } from "../session/links";
 import { useModelView } from "../sync/sync-stores";
 import { useSaved } from "./use-saved";
@@ -30,6 +31,7 @@ export interface VocabRow {
   /** The meaning a German reader would wrongly assume. See `VocabularyEntry`. */
   mistakenFor?: string;
   register?: "casual" | "rude";
+  wordClass?: WordClass;
   forms?: ReadonlyArray<{ label: string; target: string; bridge: string }>;
   /** The pack's example, or the shortest scene line that says the word. */
   example?: { target: string; bridge: string; scene?: SceneLink };
@@ -103,21 +105,40 @@ export function VocabularyBrowser({
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | null>(null);
   const [only, setOnly] = useState<WordStatus | null>(null);
+  const [wordClass, setWordClass] = useState<WordClass | null>(null);
+  const [scene, setScene] = useState<string | null>(null);
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<string | null>(null);
   const fieldId = useId();
 
   const searching = query.trim().length > 0;
-  const filtering = searching || group !== null || only !== null;
+  const filtering = searching || group !== null || only !== null || wordClass !== null || scene !== null;
+  const clearFilters = () => {
+    setQuery("");
+    setGroup(null);
+    setOnly(null);
+    setWordClass(null);
+    setScene(null);
+  };
+  /** Only the classes and situations some word has: a chip that empties the list is a dead end. */
+  const classes = useMemo(() => WORD_CLASSES.filter((c) => rows.some((row) => row.wordClass === c)), [rows]);
+  const scenes = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const row of rows) for (const s of row.scenes) if (!seen.has(s.id)) seen.set(s.id, s.title);
+    return [...seen].map(([id, title]) => ({ id, title })).sort((a, b) => a.title.localeCompare(b.title, locale));
+  }, [rows, locale]);
 
   const searcher = useMemo(() => vocabularySearch(rows), [rows]);
   const shown = useMemo(
     () =>
       findWords(searcher, rows, query).filter(
         ({ word: row }) =>
-          (group === null || row.group === group) && (only === null || (ready && status(row.target) === only)),
+          (group === null || row.group === group) &&
+          (wordClass === null || row.wordClass === wordClass) &&
+          (scene === null || row.scenes.some((s) => s.id === scene)) &&
+          (only === null || (ready && status(row.target) === only)),
       ),
-    [searcher, rows, query, group, only, ready, status],
+    [searcher, rows, query, group, wordClass, scene, only, ready, status],
   );
 
   /**
@@ -130,9 +151,7 @@ export function VocabularyBrowser({
       const slug = decodeURIComponent(window.location.hash.slice(1));
       const index = rows.findIndex((row) => wordSlug(row.target) === slug);
       if (index === -1) return;
-      setQuery("");
-      setGroup(null);
-      setOnly(null);
+      clearFilters();
       setLimit((l) => Math.max(l, index + 1));
       setOpen(rows[index].target);
       requestAnimationFrame(() => document.getElementById(slug)?.scrollIntoView({ block: "center" }));
@@ -141,6 +160,17 @@ export function VocabularyBrowser({
     window.addEventListener("hashchange", land);
     return () => window.removeEventListener("hashchange", land);
   }, [rows]);
+
+  /**
+   * What the practise button asks: the shown words that have a question,
+   * those not yet held first, capped as a words scope is (`MAX_SCOPE_WORDS`).
+   */
+  const drill = useMemo(() => {
+    const askable = shown.map(({ word }) => word).filter((row) => row.practisable);
+    const held = (row: VocabRow) => ready && status(row.target) === "known";
+    return [...askable.filter((r) => !held(r)), ...askable.filter(held)].slice(0, MAX_SCOPE_WORDS).map((r) => r.target);
+  }, [shown, ready, status]);
+  const groupOnly = group !== null && !searching && only === null && wordClass === null && scene === null;
 
   const visible = shown.slice(0, filtering ? Math.max(limit, PAGE) : limit);
   const firstGuessable = searching ? -1 : visible.findIndex(({ word }) => word.guessable);
@@ -180,9 +210,7 @@ export function VocabularyBrowser({
               <button
                 type="button"
                 onClick={() => {
-                  setQuery("");
-                  setGroup(null);
-                  setOnly(null);
+                  clearFilters();
                   setLimit(PAGE);
                 }}
                 className="min-h-11 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-page"
@@ -219,16 +247,50 @@ export function VocabularyBrowser({
             </Chips>
           )}
 
-          {group !== null && (
-            <p>
+          <Chips label={t.classLabel}>
+            <Chip pressed={wordClass === null} onClick={() => setWordClass(null)}>
+              {t.filterAll}
+            </Chip>
+            {classes.map((c) => (
+              <Chip key={c} pressed={wordClass === c} onClick={() => setWordClass(wordClass === c ? null : c)}>
+                {t.classes[c]}
+              </Chip>
+            ))}
+          </Chips>
+
+          <label className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.sceneLabel}</span>
+            <select
+              data-vocab-scene
+              value={scene ?? ""}
+              onChange={(event) => setScene(event.target.value || null)}
+              className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3 text-sm text-fg-primary focus-visible:border-accent focus-visible:outline-none"
+            >
+              <option value="">{t.sceneAll}</option>
+              {scenes.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {/* ONE TAP FROM ANY FILTER TO PRACTICE. Whatever narrows the list —
+              a search, a group, a class, a situation — the button practises
+              exactly what is shown: the words with a question, the ones not
+              yet held first. A group alone keeps its own scope, which also
+              asks the group's sentences. */}
+          {filtering && drill.length > 0 && (
+            <div data-vocab-practise-shown className="flex flex-col gap-2">
               <SessionLink
                 locale={locale}
-                scope={{ kind: "group", id: group }}
-                className="text-sm text-link underline underline-offset-4 hover:text-accent"
+                scope={groupOnly ? { kind: "group", id: group } : wordsScope(drill)}
+                className="inline-flex min-h-11 w-fit items-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90"
               >
-                {t.practiseGroup}
+                {groupOnly ? t.practiseGroup : plural(t.practiseShown, drill.length, locale)}
               </SessionLink>
-            </p>
+              {!groupOnly && <p className="max-w-measure text-sm text-fg-muted">{t.practiseShownHint}</p>}
+            </div>
           )}
         </div>
 

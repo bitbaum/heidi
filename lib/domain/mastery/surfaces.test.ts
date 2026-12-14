@@ -70,4 +70,6 @@ test("the four surfaces all call the one function", () => {
   }
 });
 
-const SNAPSHOT = { situationPage: 39, home: 16, vocabulary: 24, grammarPage: 20 };
+// 2026-12-14: 39→38 and 20→19 when true claims without a near-miss line left
+// the pool (`askedAlone`): fewer questions, the same fixture answers a smaller share.
+const SNAPSHOT = { situationPage: 38, home: 16, vocabulary: 24, grammarPage: 19 };

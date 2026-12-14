@@ -620,28 +620,29 @@ export const ZURICH_GERMAN: VarietyPack = {
   vocabulary: [
     // The short words. Individually tiny, collectively most of why a sentence
     // is unfollowable.
-    { target: "nöd", bridge: "nicht", group: "function" },
-    { target: "au", bridge: "auch", group: "function" },
-    { target: "scho", bridge: "schon", group: "function" },
-    { target: "no", bridge: "noch", group: "function" },
-    { target: "nüme", bridge: "nicht mehr", group: "function" },
-    { target: "öppis", bridge: "etwas", group: "function" },
-    { target: "öpper", bridge: "jemand", group: "function" },
-    { target: "öppe", bridge: "etwa", group: "function" },
+    { target: "nöd", bridge: "nicht", group: "function", wordClass: "particle" },
+    { target: "au", bridge: "auch", group: "function", wordClass: "adverb" },
+    { target: "scho", bridge: "schon", group: "function", wordClass: "adverb" },
+    { target: "no", bridge: "noch", group: "function", wordClass: "adverb" },
+    { target: "nüme", bridge: "nicht mehr", group: "function", wordClass: "particle" },
+    { target: "öppis", bridge: "etwas", group: "function", wordClass: "pronoun" },
+    { target: "öpper", bridge: "jemand", group: "function", wordClass: "pronoun" },
+    { target: "öppe", bridge: "etwa", group: "function", wordClass: "adverb" },
     {
       target: "niene",
       bridge: "nirgends",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Ich find mini Schlüssel niene.", bridge: "Ich finde meine Schlüssel nirgends." },
       source: "idiotikon",
     },
-    { target: "villicht", bridge: "vielleicht", group: "function" },
-    { target: "eifach", bridge: "einfach", group: "function" },
-    { target: "gäll", bridge: "nicht wahr", group: "function" },
+    { target: "villicht", bridge: "vielleicht", group: "function", wordClass: "adverb" },
+    { target: "eifach", bridge: "einfach", group: "function", wordClass: "adverb" },
+    { target: "gäll", bridge: "nicht wahr", group: "function", wordClass: "particle" },
     // The one that silently breaks a whole sentence: a German reader takes
     // `mir` for the dative "me" and loses the subject.
-    { target: "mir", bridge: "wir", group: "function" },
-    { target: "ächli", bridge: "ein bisschen", group: "function" },
+    { target: "mir", bridge: "wir", group: "function", wordClass: "pronoun" },
+    { target: "ächli", bridge: "ein bisschen", group: "function", wordClass: "adverb" },
     /**
      * The second batch of short words, added because the exercises were
      * repeating: eight questions a sitting out of a pool this size means
@@ -653,13 +654,14 @@ export const ZURICH_GERMAN: VarietyPack = {
      * `grad` are not recoverable by any correspondence, and every one of them
      * turns up in an ordinary sentence several times a day.
      */
-    { target: "grad", bridge: "gerade, sofort", group: "function" },
+    { target: "grad", bridge: "gerade, sofort", group: "function", wordClass: "adverb" },
     // «gäng» for immer stood here until 2026-11-26. German Wikipedia's
     // article on Bernese names it as a Bernese speciality, and its Zurich
     // sample text says «immer»; it is now a regional rule below.
     {
       target: "äbe",
       bridge: "eben, genau",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Äbe, das han ich doch gseit.", bridge: "Eben, das habe ich doch gesagt." },
       source: "idiotikon",
@@ -667,24 +669,26 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "sowieso",
       bridge: "ohnehin",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Das gaht sowieso nöd.", bridge: "Das geht ohnehin nicht." },
       source: "idiotikon",
     },
-    { target: "zäme", bridge: "zusammen", group: "function" },
+    { target: "zäme", bridge: "zusammen", group: "function", wordClass: "adverb" },
     {
       target: "deheim",
       bridge: "zu Hause",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Am Sunntig bin ich deheim.", bridge: "Am Sonntag bin ich zu Hause." },
       source: "idiotikon",
     },
-    { target: "hüt", bridge: "heute", group: "function" },
-    { target: "morn", bridge: "morgen", group: "function" },
-    { target: "geschter", bridge: "gestern", group: "function" },
-    { target: "spööter", bridge: "später", group: "function" },
-    { target: "ame", bridge: "normalerweise", group: "function" },
-    { target: "sicher", bridge: "bestimmt", group: "function" },
+    { target: "hüt", bridge: "heute", group: "function", wordClass: "adverb" },
+    { target: "morn", bridge: "morgen", group: "function", wordClass: "adverb" },
+    { target: "geschter", bridge: "gestern", group: "function", wordClass: "adverb" },
+    { target: "spööter", bridge: "später", group: "function", wordClass: "adverb" },
+    { target: "ame", bridge: "normalerweise", group: "function", wordClass: "adverb" },
+    { target: "sicher", bridge: "bestimmt", group: "function", wordClass: "adverb" },
 
     /**
      * EVERY VERB CARRIES ITS PARADIGM: ich, du, er, one plural, and the past.
@@ -988,6 +992,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "springe",
       bridge: "rennen",
+      wordClass: "verb",
       group: "helvetisms",
       mistakenFor: "springen, hüpfen",
       example: { target: "Mir müend springe, s Tram chunt.", bridge: "Wir müssen rennen, das Tram kommt." },
@@ -1040,6 +1045,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "parkiere",
       bridge: "parken",
+      wordClass: "verb",
       group: "helvetisms",
       example: { target: "Do dörf mer nöd parkiere.", bridge: "Hier darf man nicht parken." },
       source: "idiotikon",
@@ -1057,6 +1063,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "mängisch",
       bridge: "manchmal",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Mängisch gang ich z Fuess.", bridge: "Manchmal gehe ich zu Fuss." },
       source: "idiotikon",
@@ -1064,15 +1071,17 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "öppedie",
       bridge: "ab und zu",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Mir gönd öppedie i d Beiz.", bridge: "Wir gehen ab und zu in die Kneipe." },
       source: "idiotikon",
     },
-    { target: "gliich", bridge: "trotzdem", group: "function" },
-    { target: "zerscht", bridge: "zuerst", group: "function" },
+    { target: "gliich", bridge: "trotzdem", group: "function", wordClass: "adverb" },
+    { target: "zerscht", bridge: "zuerst", group: "function", wordClass: "adverb" },
     {
       target: "susch",
       bridge: "sonst",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Chumm jetzt, susch verpasse mer s Tram.", bridge: "Komm jetzt, sonst verpassen wir das Tram." },
       source: "idiotikon",
@@ -1080,6 +1089,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "dänk",
       bridge: "wohl, doch",
+      wordClass: "particle",
       group: "function",
       example: { target: "Das isch dänk de Nachber.", bridge: "Das ist wohl der Nachbar." },
       source: "idiotikon",
@@ -1087,14 +1097,16 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "gnueg",
       bridge: "genug",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Mir händ gnueg Ziit.", bridge: "Wir haben genug Zeit." },
       source: "idiotikon",
     },
-    { target: "vill", bridge: "viel", group: "function" },
+    { target: "vill", bridge: "viel", group: "function", wordClass: "adverb" },
     {
       target: "nüt",
       bridge: "nichts",
+      wordClass: "pronoun",
       group: "function",
       example: { target: "Das isch nüt für mich.", bridge: "Das ist nichts für mich." },
       source: "idiotikon",
@@ -1102,14 +1114,16 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "niemer",
       bridge: "niemand",
+      wordClass: "pronoun",
       group: "function",
       example: { target: "Es isch niemer deheim.", bridge: "Es ist niemand zu Hause." },
       source: "idiotikon",
     },
-    { target: "dört", bridge: "dort", group: "function" },
+    { target: "dört", bridge: "dort", group: "function", wordClass: "adverb" },
     {
       target: "ufe",
       bridge: "hinauf",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Chumm ufe!", bridge: "Komm herauf!" },
       source: "idiotikon",
@@ -1117,29 +1131,32 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "abe",
       bridge: "hinunter",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Gang d Stäge abe.", bridge: "Geh die Treppe hinunter." },
       source: "idiotikon",
     },
-    { target: "ine", bridge: "hinein", group: "function" },
-    { target: "use", bridge: "hinaus", group: "function" },
-    { target: "zrugg", bridge: "zurück", group: "function" },
+    { target: "ine", bridge: "hinein", group: "function", wordClass: "adverb" },
+    { target: "use", bridge: "hinaus", group: "function", wordClass: "adverb" },
+    { target: "zrugg", bridge: "zurück", group: "function", wordClass: "adverb" },
     {
       target: "ewäg",
       bridge: "weg",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Mis Velo isch ewäg.", bridge: "Mein Velo ist weg." },
       source: "idiotikon",
     },
-    { target: "öb", bridge: "ob", group: "function" },
+    { target: "öb", bridge: "ob", group: "function", wordClass: "conjunction" },
     {
       target: "wil",
       bridge: "weil",
+      wordClass: "conjunction",
       group: "function",
       example: { target: "Ich chume nöd, wil ich chrank bin.", bridge: "Ich komme nicht, weil ich krank bin." },
       source: "idiotikon",
     },
-    { target: "wänn", bridge: "wenn", group: "function" },
+    { target: "wänn", bridge: "wenn", group: "function", wordClass: "conjunction" },
     {
       target: "gseh",
       bridge: "sehen",
@@ -1730,27 +1747,29 @@ export const ZURICH_GERMAN: VarietyPack = {
       example: { target: "S Chind hät Buuchweh.", bridge: "Das Kind hat Bauchschmerzen." },
       source: "idiotikon",
     },
-    { target: "Grüezi", bridge: "Guten Tag", group: "greetings" },
+    { target: "Grüezi", bridge: "Guten Tag", group: "greetings", wordClass: "phrase" },
     {
       target: "Hoi",
       bridge: "Hallo",
+      wordClass: "phrase",
       group: "greetings",
       example: { target: "Hoi Lea, wie gaht s?", bridge: "Hallo Lea, wie geht's?" },
       source: "idiotikon",
     },
     {
       target: "Salü",
+      wordClass: "phrase",
       bridge: "Hallo",
       group: "greetings",
       example: { target: "Salü Marco, alles klar?", bridge: "Hallo Marco, alles klar?" },
       source: "idiotikon",
     },
-    { target: "Ade", bridge: "Auf Wiedersehen", group: "greetings" },
-    { target: "merci", bridge: "danke", group: "greetings" },
-    { target: "Exgüsi", bridge: "Entschuldigung", group: "greetings" },
-    { target: "en Guete", bridge: "guten Appetit", group: "greetings" },
-    { target: "Proscht", bridge: "Prost", group: "greetings" },
-    { target: "Tschau", bridge: "Tschüss", group: "greetings" },
+    { target: "Ade", bridge: "Auf Wiedersehen", group: "greetings", wordClass: "phrase" },
+    { target: "merci", bridge: "danke", group: "greetings", wordClass: "phrase" },
+    { target: "Exgüsi", bridge: "Entschuldigung", group: "greetings", wordClass: "phrase" },
+    { target: "en Guete", bridge: "guten Appetit", group: "greetings", wordClass: "phrase" },
+    { target: "Proscht", bridge: "Prost", group: "greetings", wordClass: "phrase" },
+    { target: "Tschau", bridge: "Tschüss", group: "greetings", wordClass: "phrase" },
 
     /**
      * SLANG, EACH WITH ITS REGISTER. Asked for by name. The meaning is the easy
@@ -1785,6 +1804,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "chrampfe",
       bridge: "hart arbeiten",
+      wordClass: "verb",
       group: "slang",
       register: "casual",
       example: { target: "Mir händ de ganz Tag müesse chrampfe.", bridge: "Wir mussten den ganzen Tag hart arbeiten." },
@@ -1814,10 +1834,11 @@ export const ZURICH_GERMAN: VarietyPack = {
       example: { target: "Das isch doch Seich.", bridge: "Das ist doch Unsinn." },
       source: "idiotikon",
     },
-    { target: "mega", bridge: "sehr", group: "slang", register: "casual" },
+    { target: "mega", bridge: "sehr", group: "slang", wordClass: "adverb", register: "casual" },
     {
       target: "gheie",
       bridge: "fallen",
+      wordClass: "verb",
       group: "slang",
       register: "casual",
       example: { target: "Lass es nöd gheie!", bridge: "Lass es nicht fallen!" },
@@ -1826,6 +1847,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "schiffe",
       bridge: "stark regnen",
+      wordClass: "verb",
       group: "slang",
       register: "casual",
       example: { target: "Es schiffet scho de ganz Tag.", bridge: "Es regnet schon den ganzen Tag in Strömen." },
@@ -1833,6 +1855,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     },
     {
       target: "Hopp",
+      wordClass: "phrase",
       bridge: "los",
       group: "slang",
       register: "casual",
@@ -1867,6 +1890,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "huere",
       bridge: "sehr",
+      wordClass: "adverb",
       group: "slang",
       register: "rude",
       example: { target: "Das isch huere guet.", bridge: "Das ist sehr gut." },
@@ -1896,23 +1920,26 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "ämel",
       bridge: "jedenfalls, wenigstens",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Ich bi ämel pünktlich gsi.", bridge: "Ich war jedenfalls pünktlich." },
       source: "idiotikon",
     },
-    { target: "fascht", bridge: "fast", group: "function" },
+    { target: "fascht", bridge: "fast", group: "function", wordClass: "adverb" },
     {
       target: "worum",
       bridge: "warum",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Worum chunnsch nöd?", bridge: "Warum kommst du nicht?" },
       source: "idiotikon",
     },
-    { target: "dänn", bridge: "dann", group: "function" },
-    { target: "eso", bridge: "so", group: "function" },
+    { target: "dänn", bridge: "dann", group: "function", wordClass: "adverb" },
+    { target: "eso", bridge: "so", group: "function", wordClass: "adverb" },
     {
       target: "sone",
       bridge: "so ein",
+      wordClass: "pronoun",
       group: "function",
       example: { target: "Ich wott au sone Jacke.", bridge: "Ich will auch so eine Jacke." },
       source: "idiotikon",
@@ -1920,6 +1947,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "chli",
       bridge: "klein, ein wenig",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Mir händ e chli Wohnig.", bridge: "Wir haben eine kleine Wohnung." },
       source: "idiotikon",
@@ -1927,6 +1955,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "übermorn",
       bridge: "übermorgen",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Ich chume übermorn.", bridge: "Ich komme übermorgen." },
       source: "idiotikon",
@@ -1934,6 +1963,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "vorgeschter",
       bridge: "vorgestern",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Vorgeschter isch es warm gsi.", bridge: "Vorgestern war es warm." },
       source: "idiotikon",
@@ -1941,6 +1971,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "dur",
       bridge: "durch",
+      wordClass: "preposition",
       group: "function",
       example: { target: "Mir lauffed dur de Wald.", bridge: "Wir gehen durch den Wald." },
       source: "idiotikon",
@@ -1948,6 +1979,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "alli",
       bridge: "alle",
+      wordClass: "pronoun",
       group: "function",
       example: { target: "Alli sind cho.", bridge: "Alle sind gekommen." },
       source: "idiotikon",
@@ -1955,6 +1987,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "beidi",
       bridge: "beide",
+      wordClass: "pronoun",
       group: "function",
       example: { target: "Mir chömed beidi.", bridge: "Wir kommen beide." },
       source: "idiotikon",
@@ -1962,14 +1995,16 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "zwüsche",
       bridge: "zwischen",
+      wordClass: "preposition",
       group: "function",
       example: { target: "De Lade isch zwüsche de Post und em Bahnhof.", bridge: "Der Laden ist zwischen der Post und dem Bahnhof." },
       source: "idiotikon",
     },
-    { target: "ohni", bridge: "ohne", group: "function" },
+    { target: "ohni", bridge: "ohne", group: "function", wordClass: "preposition" },
     {
       target: "wäge",
       bridge: "wegen",
+      wordClass: "preposition",
       group: "function",
       example: { target: "Wäge em Räge blibed mer deheim.", bridge: "Wegen des Regens bleiben wir zu Hause." },
       source: "idiotikon",
@@ -1977,6 +2012,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "hine",
       bridge: "hinten",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Hine im Bus hät s no Platz.", bridge: "Hinten im Bus hat es noch Platz." },
       source: "idiotikon",
@@ -1984,6 +2020,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "obe",
       bridge: "oben",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Mir wohned obe.", bridge: "Wir wohnen oben." },
       source: "idiotikon",
@@ -1991,6 +2028,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "une",
       bridge: "unten",
+      wordClass: "adverb",
       group: "function",
       example: { target: "De Velokeller isch une.", bridge: "Der Velokeller ist unten." },
       source: "idiotikon",
@@ -1998,6 +2036,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "dusse",
       bridge: "draussen",
+      wordClass: "adverb",
       group: "function",
       example: { target: "D Chind spiled dusse.", bridge: "Die Kinder spielen draussen." },
       source: "idiotikon",
@@ -2005,6 +2044,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "dinne",
       bridge: "drinnen",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Es isch chalt, mir blibed dinne.", bridge: "Es ist kalt, wir bleiben drinnen." },
       source: "idiotikon",
@@ -2012,15 +2052,17 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "ume",
       bridge: "herum, hinüber",
+      wordClass: "adverb",
       group: "function",
       example: { target: "Chumm doch ume.", bridge: "Komm doch herüber." },
       source: "idiotikon",
     },
-    { target: "wo", bridge: "der, die, das (im Relativsatz)", group: "function" },
-    { target: "eus", bridge: "uns", group: "function" },
+    { target: "wo", bridge: "der, die, das (im Relativsatz)", group: "function", wordClass: "pronoun" },
+    { target: "eus", bridge: "uns", group: "function", wordClass: "pronoun" },
     {
       target: "eu",
       bridge: "euch",
+      wordClass: "pronoun",
       group: "function",
       example: { target: "Ich hilf eu.", bridge: "Ich helfe euch." },
       source: "idiotikon",
@@ -2690,6 +2732,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "rüere",
       bridge: "werfen",
+      wordClass: "verb",
       group: "helvetisms",
       mistakenFor: "rühren, umrühren",
       example: { target: "Chasch das in Güsel rüere?", bridge: "Kannst du das in den Abfall werfen?" },
@@ -2803,13 +2846,15 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "Uf Widerluege",
       bridge: "Auf Wiedersehen",
+      wordClass: "phrase",
       group: "greetings",
       example: { target: "Merci und uf Widerluege!", bridge: "Danke und auf Wiedersehen!" },
       source: "idiotikon",
     },
-    { target: "Merci vilmal", bridge: "Vielen Dank", group: "greetings" },
+    { target: "Merci vilmal", bridge: "Vielen Dank", group: "greetings", wordClass: "phrase" },
     {
       target: "Gärn gscheh",
+      wordClass: "phrase",
       bridge: "Gern geschehen",
       group: "greetings",
       example: { target: "Merci! – Gärn gscheh.", bridge: "Danke! – Gern geschehen." },
@@ -2818,6 +2863,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "Hoi zäme",
       bridge: "Hallo zusammen",
+      wordClass: "phrase",
       group: "greetings",
       example: { target: "Hoi zäme, sind alli do?", bridge: "Hallo zusammen, sind alle da?" },
       source: "idiotikon",
@@ -2825,6 +2871,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "pfuse",
       bridge: "schlafen",
+      wordClass: "verb",
       group: "slang",
       register: "casual",
       example: { target: "Ich gang go pfuse.", bridge: "Ich gehe schlafen." },
@@ -2833,6 +2880,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "bschiisse",
       bridge: "betrügen",
+      wordClass: "verb",
       group: "slang",
       register: "casual",
       example: { target: "Lass dich nöd bschiisse.", bridge: "Lass dich nicht betrügen." },
@@ -2849,6 +2897,7 @@ export const ZURICH_GERMAN: VarietyPack = {
     {
       target: "lässig",
       bridge: "toll",
+      wordClass: "adjective",
       group: "slang",
       register: "casual",
       example: { target: "Das Konzärt isch lässig gsi.", bridge: "Das Konzert war toll." },

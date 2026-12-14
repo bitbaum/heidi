@@ -2,8 +2,9 @@ import { VARIETY } from "./active.ts";
 import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
-import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, writingDirectionOf, type Severity, type Skill, type Spelling, type WritingDirection } from "./pack.ts";
+import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, writingDirectionOf, type Severity, type Skill, type Spelling, type WordClass, type WritingDirection } from "./pack.ts";
 import { yardstickOf, type KinOf, type Yardstick } from "../domain/vocabulary/distance.ts";
+import { wordClassOf } from "../domain/vocabulary/word-class.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
 import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts";
@@ -195,6 +196,8 @@ export type DisplayVariety = {
     mistakenFor?: string;
     /** A closed key ("casual" | "rude") the dictionary renders — not prose. */
     register?: "casual" | "rude";
+    /** A closed key (`WORD_CLASSES`), resolved once by `wordClassOf` so every page filters alike. */
+    wordClass?: WordClass;
     /** An id into `lib/research/sources.ts`, so a page can cite per word. */
     source?: string;
   }[];
@@ -340,6 +343,7 @@ export const DISPLAY: DisplayVariety = {
     ...(w.article ? { article: w.article } : {}),
     ...(w.mistakenFor ? { mistakenFor: w.mistakenFor } : {}),
     ...(w.register ? { register: w.register } : {}),
+    ...(wordClassOf(w) ? { wordClass: wordClassOf(w) } : {}),
     ...(w.forms?.length ? { forms: w.forms.map((f) => ({ label: f.label, target: f.target, bridge: f.bridge })) } : {}),
     ...(w.example ? { example: { target: w.example.target, bridge: w.example.bridge } } : {}),
     ...(w.source ? { source: w.source } : {}),

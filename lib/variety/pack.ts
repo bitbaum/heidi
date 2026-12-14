@@ -392,6 +392,10 @@ export type WordForm = {
   bridge: string;
 };
 
+/** The classes a word list can be filtered by. */
+export const WORD_CLASSES = ["noun", "verb", "adjective", "adverb", "pronoun", "preposition", "conjunction", "particle", "number", "phrase"] as const;
+export type WordClass = (typeof WORD_CLASSES)[number];
+
 export type VocabularyEntry = {
   /** The form in the taught variety. */
   target: string;
@@ -475,6 +479,13 @@ export type VocabularyEntry = {
    * A test refuses a `slang` entry without a register.
    */
   register?: "casual" | "rude";
+  /**
+   * The word class, where it cannot be read off the entry itself
+   * (`lib/domain/vocabulary/word-class.ts`: an article makes a noun, person
+   * forms make a verb). Set by the part of speech of the bridge, which is a
+   * checkable fact about the written standard, not a claim about the dialect.
+   */
+  wordClass?: WordClass;
   /** The level of this word, for a course that declares levels. See `DeclaredLevel`. */
   level?: DeclaredLevel;
   /**
