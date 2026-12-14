@@ -3807,7 +3807,7 @@ export const de = {
     playbackBar: "Stelle in der Aufnahme",
     playbackLegend: "Die hellen Stellen sind deine Pausen. Tippe auf den Balken, um dorthin zu springen.",
     taskSay: "Sag: {meaning}",
-    taskIn: "Sag es auf {variety}.",
+    taskIn: "Sag es auf {chosen}.",
     taskNext: "Andere Aufgabe",
     taskPick: "Eine Aufgabe nehmen",
     taskFree: "Frei sprechen",

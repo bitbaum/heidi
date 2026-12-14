@@ -3621,7 +3621,7 @@ export const ru: Dictionary = {
     playbackBar: "Место в записи",
     playbackLegend: "Светлые участки — твои паузы. Нажми на полосу, чтобы перейти туда.",
     taskSay: "Скажи: {meaning}",
-    taskIn: "Скажи это на языке: {variety}.",
+    taskIn: "Скажи это на языке: {chosen}.",
     taskNext: "Другое задание",
     taskPick: "Взять задание",
     taskFree: "Говорить свободно",

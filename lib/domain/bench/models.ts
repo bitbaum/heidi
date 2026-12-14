@@ -89,8 +89,23 @@ export type Scored = {
   /** write only: rule findings at the foreign threshold, and purity hits. */
   ruleFindings?: number;
   foreign?: number;
+  /**
+   * write only: words taken over from the bridge sentence that our line does
+   * not have — «verheiratet» left standing where the line says «verhüratet».
+   * The rule check cannot see these: it knows forms that are wrong, not
+   * words that were never translated.
+   */
+  leaked?: string[];
   error?: string;
 };
+
+/** Words of the reply that are the bridge's and not the reference's (case-folded, 3+ letters). */
+export function bridgeLeaks(text: string, pair: Pair): string[] {
+  const words = (s: string) => s.toLocaleLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length >= 3);
+  const bridge = new Set(words(pair.bridge));
+  const target = new Set(words(pair.target));
+  return [...new Set(words(text).filter((w) => bridge.has(w) && !target.has(w)))];
+}
 
 /** A reply with more than the line in it: a preface, quotes, a gloss. */
 export function cleanReply(text: string): string {
@@ -117,6 +132,7 @@ export async function evaluate(pairs: readonly Pair[], ask: Ask, pack: VarietyPa
       if (task === "write") {
         row.chrf = chrF(text, pair.target);
         row.ruleFindings = check(text, pack).findings.filter((f) => f.severity === "foreign" || f.severity === "unattested").length;
+        row.leaked = bridgeLeaks(text, pair);
         row.foreign = scan([{ path: pair.id, text }], foreign).filter((h) => !h.foreign.some((f) => kept.has(`${h.spoken} ${f.map}`))).length;
       } else {
         row.chrf = chrF(text, pair.bridge);
@@ -135,6 +151,8 @@ export type ModelSummary = {
   understandChrf: number | null;
   /** write answers with no rule finding and no purity hit, of those answered. */
   writeClean: number | null;
+  /** write answers that also left no bridge word untranslated (`leaked`). */
+  writeNoLeak: number | null;
   medianMs: number | null;
 };
 
@@ -152,6 +170,7 @@ export function summarize(model: string, rows: readonly Scored[]): ModelSummary 
     writeChrf: mean(write.map((r) => r.chrf ?? 0)),
     understandChrf: mean(under.map((r) => r.chrf ?? 0)),
     writeClean: write.length ? write.filter((r) => (r.ruleFindings ?? 0) === 0 && (r.foreign ?? 0) === 0).length / write.length : null,
+    writeNoLeak: write.length ? write.filter((r) => (r.ruleFindings ?? 0) === 0 && (r.foreign ?? 0) === 0 && (r.leaked ?? []).length === 0).length / write.length : null,
     medianMs: times.length ? times[Math.floor(times.length / 2)] : null,
   };
 }

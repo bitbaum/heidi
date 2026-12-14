@@ -1099,6 +1099,22 @@ export type Atlas = {
   home: GeoPlace;
 };
 
+/**
+ * One run of `pnpm run model:eval` for one model on this course
+ * (`lib/domain/model/measured.ts` reads it; the report is
+ * docs/product/model-evaluation-2026-12-14.md).
+ */
+export type ModelMeasurement = {
+  ranAt: string;
+  lines: number;
+  /** Of the asked calls, the share answered with any text. */
+  answered: number;
+  /** Write answers with no rule finding, no other dialect's form and nothing left untranslated. */
+  writeNoLeak: number;
+  writeChrf: number;
+  understandChrf: number;
+};
+
 export type VarietyPack = {
   tag: VarietyTag;
   /** English name, e.g. "Zurich German". */
@@ -1109,6 +1125,8 @@ export type VarietyPack = {
   region: string;
   /** The wider variety this is a dialect of, when it is one. */
   family?: Family;
+  /** How each model did on this course, by model id as the chain names it. */
+  measuredModels?: Readonly<Record<string, ModelMeasurement>>;
   /** Ranked: the first `sibling` is the default correspondence source. */
   bridges: readonly Bridge[];
   learner: LearnerProfile;

@@ -13,6 +13,7 @@
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
 import { SDS_ATLAS } from "./gsw-atlas.ts";
+import { GSW_ZH_MEASURED } from "./gsw-zh-measured.ts";
 import { GSW_PURITY } from "./gsw-zh-purity.ts";
 import { GSW_ATLAS_LINKS } from "./gsw-atlas-links.ts";
 import { GSW_AREA_FACTS } from "./gsw-zh-area-facts.ts";
@@ -90,6 +91,7 @@ export const ZURICH_GERMAN: VarietyPack = {
   endonym: "Züridütsch",
   region: "Canton of Zürich, Switzerland",
 
+  measuredModels: GSW_ZH_MEASURED,
   family: {
     name: "Swiss German",
     endonym: "Schwiizerdütsch",

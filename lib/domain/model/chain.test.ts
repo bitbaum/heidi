@@ -90,3 +90,15 @@ test("the paid fallback sits behind the named free models, is never pickable and
   // Off without the opt-in: the chain is the free one.
   assert.ok(!chainFor(false, { ...env, HEIDI_AI_PAID_OK: undefined }).some((l) => l.model === "vendor/paid-model"));
 });
+
+test("a model below the course's measured floor answers after the others and is not offered in the picker", async () => {
+  const { chainFor, pickable } = await import("./chain.ts");
+  const { VARIETY } = await import("../../variety/active.ts");
+  const { belowFloor } = await import("./measured.ts");
+  const env = { GROQ_API_KEY: "g", OPENROUTER_API_KEY: "o", HEIDI_GROQ_MODELS: "openai/gpt-oss-20b,openai/gpt-oss-120b" };
+  assert.ok(belowFloor("openai/gpt-oss-20b", VARIETY.measuredModels), "the premise: the course measured it below the floor");
+  const models = chainFor("free", env).map((l) => l.model);
+  assert.ok(models.indexOf("openai/gpt-oss-120b") < models.indexOf("openai/gpt-oss-20b"), models.join(", "));
+  assert.ok(pickable(env).includes("openai/gpt-oss-120b"));
+  assert.equal(pickable(env).includes("openai/gpt-oss-20b"), false);
+});

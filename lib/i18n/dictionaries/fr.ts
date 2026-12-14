@@ -3612,7 +3612,7 @@ export const fr: Dictionary = {
     playbackBar: "Position dans l’enregistrement",
     playbackLegend: "Les zones claires sont tes pauses. Touche la barre pour y aller.",
     taskSay: "Dis : {meaning}",
-    taskIn: "Dis-le en {variety}.",
+    taskIn: "Dis-le en {chosen}.",
     taskNext: "Autre tâche",
     taskPick: "Prendre une tâche",
     taskFree: "Parler librement",

@@ -9,7 +9,7 @@
  * Vendors are ai-kit's BYOK list (OpenAI-compatible `/chat/completions`); the
  * key is read from `<VENDOR>_API_KEY` (GROQ_API_KEY, ANTHROPIC_API_KEY,
  * XAI_API_KEY, OPENROUTER_API_KEY …). Through a proxy that injects the key, any
- * non-empty value will do.
+ * non-empty value will do (and Node needs `NODE_USE_ENV_PROXY=1` to use it).
  */
 import { writeFileSync } from "node:fs";
 import { BYOK_VENDORS } from "@bitbaum/ai-kit/byok";
