@@ -4,7 +4,8 @@ import { db } from "../db/index.ts";
 import { entitlementGrants, entitlements } from "../db/schema.ts";
 
 /**
- * DAYS GIVEN, NOT BOUGHT: a code redeemed, a gift redeemed, an invite reward.
+ * DAYS GIVEN, NOT BOUGHT: a code redeemed, a gift redeemed, an invite reward,
+ * a seat taken in an organisation (`lib/domain/orgs/store.ts`).
  * One function for all three, so they add up the same way.
  *
  * THE RULE: A GRANT MOVES THE END LATER BY ITS DAYS AND NEVER LOWERS THE PLAN.
@@ -24,10 +25,10 @@ import { entitlementGrants, entitlements } from "../db/schema.ts";
  * and `ref`; a second attempt with the same three inserts nothing and moves
  * nothing.
  */
-export type GrantSource = "code" | "gift" | "invite";
+export type GrantSource = "code" | "gift" | "invite" | "org";
 
 /** The plan a grant writes where the person holds nothing. None starts with `max-`: each gives what Plus gives. */
-export const GRANT_PLAN: Record<GrantSource, string> = { code: "org-code", gift: "gift", invite: "invite" };
+export const GRANT_PLAN: Record<GrantSource, string> = { code: "org-code", gift: "gift", invite: "invite", org: "org-seat" };
 
 const DAY_MS = 24 * 60 * 60_000;
 

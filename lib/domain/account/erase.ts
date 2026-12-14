@@ -10,6 +10,8 @@ import {
   inviteAttributions,
   inviteLinks,
   groupMembers,
+  orgMembers,
+  organisations,
   groupMessages,
   languageInterest,
   orgRequests,
@@ -82,6 +84,8 @@ export const ERASED = {
   admin_invites: "deleted where they sent or used it",
   admin_events: "kept: the history of who could manage stays whole, no longer attributed to them",
   checks: "deleted: a learner's before-and-after scores",
+  org_members: "deleted: they leave every organisation, and a seat they held is free again",
+  organisations: "kept for the organisation's people, no longer attributed to whoever set it up",
   growth_events: "kept: the outreach log is the product's sales record, no longer attributed to whoever clicked",
   stammtisch_messages: "deleted: what they said at a table goes with them",
   stammtisch_seats: "deleted: they leave every table",
@@ -131,6 +135,8 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.update(adminEvents).set({ actor: NOBODY }).where(eq(adminEvents.actor, actorId));
     await tx.update(adminEvents).set({ target: NOBODY }).where(eq(adminEvents.target, actorId));
     await tx.delete(checks).where(eq(checks.actorId, actorId));
+    await tx.delete(orgMembers).where(eq(orgMembers.actorId, actorId));
+    await tx.update(organisations).set({ createdBy: NOBODY }).where(eq(organisations.createdBy, actorId));
     // The outreach log likewise: what was sent and when stays, not who pressed send.
     await tx.update(growthEvents).set({ actorId: null }).where(eq(growthEvents.actorId, actorId));
 

@@ -54,6 +54,8 @@ export const studyGroups = pgTable("study_groups", {
    * `lib/domain/teams/overview.ts`.
    */
   focus: text("focus"),
+  /** The organisation a team belongs to (`organisations`), when an organisation's admin made it. */
+  orgId: uuid("org_id"),
 });
 
 export const groupMembers = pgTable(
@@ -1784,4 +1786,53 @@ export const inviteAttributions = pgTable(
     qualifiedAt: timestamp("qualified_at", { withTimezone: true }),
   },
   (t) => [index("invite_attributions_inviter_idx").on(t.inviterId, t.qualifiedAt)],
+);
+
+/**
+ * AN ORGANISATION AS A CUSTOMER (`lib/domain/orgs/store.ts`): a care home, a
+ * hospital's training centre, a language school. It has seats, an admin (the
+ * person who runs the pilot on their side) and teams.
+ *
+ * Two links, both secrets of which only the SHA-256 is stored:
+ *   - `admin_token`: given by the owner to the organisation's contact; the
+ *     first signed-in person to open it becomes the admin, and it is spent;
+ *   - `join_token`: the admin hands it to staff; joining takes a seat and
+ *     grants `pass_days` of the pass, once per person and organisation
+ *     (`entitlement_grants`, source `org`). Rotatable by the admin.
+ *
+ * `sector` is the situation domain the organisation works in (`care`, …): its
+ * teams' focus and its check.
+ */
+export const organisations = pgTable("organisations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  sector: text("sector").notNull(),
+  seats: integer("seats").notNull(),
+  passDays: integer("pass_days").notNull(),
+  course: course(),
+  adminToken: text("admin_token").unique(),
+  joinToken: text("join_token").notNull().unique(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Who is in an organisation. `role` is `admin` or `member`. A person who
+ * leaves keeps the row with `left_at`, and their seat is free again.
+ * `display_name` is what the admin sees, from the person's profile when they
+ * joined.
+ */
+export const orgMembers = pgTable(
+  "org_members",
+  {
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organisations.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").notNull(),
+    role: text("role").notNull().default("member"),
+    displayName: text("display_name").notNull(),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    leftAt: timestamp("left_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("org_members_once_idx").on(t.orgId, t.actorId), index("org_members_actor_idx").on(t.actorId)],
 );

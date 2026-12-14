@@ -341,7 +341,7 @@ describe("every stored record type names its course", () => {
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
   // `play_challenges`, `play_rooms`: their questions are one course's.
-  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables"];
+  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",
@@ -354,6 +354,8 @@ describe("every stored record type names its course", () => {
     "pay_subscriptions", "pay_events",
     // The franc meter's ledger (`spend/`): money a person's turns cost over thirty days, on every course alike.
     "spend_ledger",
+    // Who is in an organisation: the organisation's course is on `organisations`.
+    "org_members",
     // Days granted that were not a payment (code, gift, invite), and who invited whom: about a person's
     // pass, which is one for the whole site, not progress in a course.
     "entitlement_grants", "invite_links", "invite_attributions",

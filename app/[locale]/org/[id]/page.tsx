@@ -1,0 +1,212 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { authEnabled } from "@/lib/auth";
+import { dbConfigured } from "@/lib/db";
+import { SITE_URL } from "@/lib/config/site";
+import { pageMetadata } from "@/lib/config/seo";
+import { getDictionary } from "@/lib/i18n";
+import { formatDate } from "@/lib/i18n/dates";
+import { fill } from "@/lib/i18n/fill";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { CopyText } from "../../manage/copy-text";
+import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  return pageMetadata(raw, null, { title: dict.org.eyebrow, noindex: true });
+}
+
+const PRIMARY = "inline-flex min-h-11 items-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90";
+const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_TEAM_NAME = 60;
+
+/**
+ * Who may open an organisation's page: its admin, or the product's owner.
+ * Everybody else gets a 404, so the page does not even say the organisation
+ * exists.
+ */
+async function allowed(orgId: string) {
+  if (!UUID.test(orgId) || !dbConfigured() || !authEnabled) return null;
+  const { requireActor } = await import("@/lib/domain/actor");
+  const who = await requireActor({ name: "Organisations", toDo: "to open an organisation" });
+  if (!who.ok) return null;
+  const { orgs } = await import("@/lib/domain/orgs/store");
+  const org = await orgs.asAdmin(orgId, who.actorId);
+  if (org) return { org, who };
+  const { caller } = await import("@/lib/domain/admin/access");
+  const owner = await caller().catch(() => null);
+  if (owner?.role !== "admin") return null;
+  const all = await orgs.list();
+  const found = all.find((o) => o.id === orgId);
+  return found ? { org: found, who } : null;
+}
+
+/**
+ * The page of the person who looks after Heidi in an organisation
+ * (`lib/domain/orgs/store.ts`).
+ *
+ * What it shows is what the join page told each person it would show: name,
+ * when they joined, whether they did the check before and after. Results only
+ * as averages, from three people up. Never answers or practice.
+ */
+export default async function OrgPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale: raw, id } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const t = dict.org;
+  const here = href(locale, `org/${id}`);
+
+  const access = await allowed(id);
+  if (!access) notFound();
+  const { org } = access;
+
+  async function rotate() {
+    "use server";
+    const ok = await allowed(id);
+    if (!ok) return;
+    const { orgs: store } = await import("@/lib/domain/orgs/store");
+    await store.rotateJoin(id);
+    redirect(here);
+  }
+
+  async function remove(form: FormData) {
+    "use server";
+    const ok = await allowed(id);
+    if (!ok) return;
+    const actorId = String(form.get("actorId") ?? "");
+    if (!actorId) return;
+    const { orgs: store } = await import("@/lib/domain/orgs/store");
+    await store.leave(id, actorId);
+    redirect(here);
+  }
+
+  async function createTeam(form: FormData) {
+    "use server";
+    const ok = await allowed(id);
+    if (!ok) return;
+    const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, MAX_TEAM_NAME);
+    if (!name) return;
+    const { allow, groupWrite } = await import("@/lib/domain/limits");
+    if (!(await allow(groupWrite, null, "org-team", ok.who.actorId)).allowed) return;
+    const { createGroup } = await import("@/lib/domain/groups/store");
+    const { orgs: store } = await import("@/lib/domain/orgs/store");
+    const group = await createGroup({ name, actorId: ok.who.actorId, displayName: ok.who.displayName });
+    await store.attachTeam(group.id, ok.org.id, ok.org.sector);
+    redirect(href(locale, `groups/${group.id}`));
+  }
+
+  const { orgs } = await import("@/lib/domain/orgs/store");
+  const [members, teams, { done, figures }] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org)]);
+  const taken = members.filter((m) => m.role === "member").length;
+  const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
+  const joinUrl = `${SITE_URL}/${locale}/org/join/${org.joinToken}`;
+  const tenths = (x: number) => (Math.round(x * 10) / 10).toLocaleString(locale === "gsw" ? "de-CH" : locale);
+  const signed = (x: number) => `${x > 0 ? "+" : ""}${tenths(x)}`;
+
+  return (
+    <Shell>
+      <PageHeader eyebrow={sector ?? t.eyebrow} title={org.name} lead={fill(t.seats, { taken: String(taken), seats: String(org.seats) })} />
+
+      <Section>
+        <div className="max-w-measure" data-org-join>
+          <h2 className="text-xl font-semibold text-fg-primary">{t.joinLink}</h2>
+          <p className="mt-2 text-base text-fg-secondary">{fill(t.joinLinkLead, { days: String(org.passDays) })}</p>
+          <CopyText text={joinUrl} words={{ copy: dict.play.copy, copied: dict.play.copied }} />
+          <form action={rotate} className="mt-3">
+            <button type="submit" className={BUTTON}>
+              {t.newLink}
+            </button>
+          </form>
+        </div>
+      </Section>
+
+      <Section>
+        <div className="max-w-measure" data-org-check>
+          <h2 className="text-xl font-semibold text-fg-primary">{t.check}</h2>
+          <p className="mt-2 text-sm text-fg-muted">{t.checkLead}</p>
+          {figures.before || figures.after ? (
+            <ul className="mt-3 space-y-1 text-base text-fg-primary">
+              {figures.before && <li>{fill(t.before, { mean: tenths(figures.before.mean), n: String(figures.before.n) })}</li>}
+              {figures.after && <li>{fill(t.after, { mean: tenths(figures.after.mean), n: String(figures.after.n) })}</li>}
+              {figures.change && <li className="font-medium">{fill(t.change, { change: signed(figures.change.mean), n: String(figures.change.n) })}</li>}
+            </ul>
+          ) : (
+            <p className="mt-3 text-base text-fg-secondary">{t.tooFew}</p>
+          )}
+          <a href={href(locale, `check/${org.sector}`)} className={`${BUTTON} mt-4`}>
+            {t.openCheck}
+          </a>
+        </div>
+      </Section>
+
+      <Section>
+        <div className="max-w-measure" data-org-people>
+          <h2 className="text-xl font-semibold text-fg-primary">{t.people}</h2>
+          <ul className="mt-3 divide-y divide-border-subtle">
+            {members.map((m) => {
+              const d = done.get(m.actorId);
+              const status = d?.after ? t.checkAfter : d?.before ? t.checkBefore : t.checkNone;
+              return (
+                <li key={m.actorId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="mb-0 text-base font-medium text-fg-primary">
+                      {m.displayName}
+                      {m.role === "admin" && <span className="ml-2 text-sm font-normal text-fg-muted">{t.admin}</span>}
+                    </p>
+                    <p className="mb-0 text-sm text-fg-muted">
+                      {fill(t.joinedOn, { date: formatDate(m.joinedAt, locale) })}
+                      {m.role === "member" && ` · ${status}`}
+                    </p>
+                  </div>
+                  {m.role === "member" && (
+                    <form action={remove}>
+                      <input type="hidden" name="actorId" value={m.actorId} />
+                      <button type="submit" className={BUTTON}>
+                        {t.remove}
+                      </button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Section>
+
+      <Section>
+        <div className="max-w-measure" data-org-teams>
+          <h2 className="text-xl font-semibold text-fg-primary">{t.teams}</h2>
+          <p className="mt-2 text-base text-fg-secondary">{t.teamsLead}</p>
+          {teams.length === 0 ? (
+            <p className="mt-3 text-sm text-fg-muted">{t.noTeams}</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {teams.map((g) => (
+                <li key={g.id}>
+                  <a href={href(locale, `groups/${g.id}`)} className="text-base font-medium text-fg-primary underline">
+                    {g.name}
+                  </a>
+                  <span className="ml-2 text-sm text-fg-muted">{fill(t.teamMembers, { n: String(g.members) })}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form action={createTeam} className="mt-4 flex flex-wrap items-end gap-3">
+            <label className="flex flex-col text-sm text-fg-secondary">
+              {t.teamName}
+              <input name="name" required maxLength={MAX_TEAM_NAME} className="mt-1 min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-fg-primary" />
+            </label>
+            <button type="submit" className={PRIMARY}>
+              {t.createTeam}
+            </button>
+          </form>
+        </div>
+      </Section>
+    </Shell>
+  );
+}
