@@ -1,3 +1,4 @@
+import { INFINITIVE, WORD_CLASSES } from "./word-class-de.ts";
 /**
  * Zurich German — the pack Heidi ships.
  *
@@ -307,6 +308,8 @@ export const ZURICH_GERMAN: VarietyPack = {
       relation: "sibling",
       // «Auf Schriftdeutsch»: the move that gives a line in this bridge.
       rephraseAs: "swiss",
+      // German's closed word classes and verb shape, for the question checks (`BridgeGrammar`).
+      grammar: { wordClasses: WORD_CLASSES, infinitive: INFINITIVE, readerSuffix: /en$/ },
       /**
        * For the model, when it writes this bridge. It was five lines of the
        * prompt builder, which is engine code.

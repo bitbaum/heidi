@@ -68,6 +68,21 @@ export type LearnerProfile = {
  */
 export type BridgeRelation = "sibling" | "roof" | "gloss";
 
+/**
+ * What the engine may assume about a bridge language's grammar when it
+ * builds and checks questions: its closed word classes (a pronoun is not a
+ * place), how a verb looks (its infinitive), and the ending a reader of it
+ * spots first. German for Zurich; absent for a bridge the engine knows
+ * nothing about (English for a Standard German course), and every feature
+ * that needs it then stays off. It was `bridgeTag === "de"` in the engine.
+ */
+export type BridgeGrammar = {
+  wordClasses: Readonly<Record<string, readonly string[]>>;
+  infinitive: RegExp;
+  /** The ending a reader of this language takes for one of its own words («-en» in German). */
+  readerSuffix?: RegExp;
+};
+
 export type Bridge = {
   tag: VarietyTag;
   /** Shown to the learner, in English. */
@@ -109,6 +124,8 @@ export type Bridge = {
    * It was a member of the engine's own list of axes, named after one country.
    */
   rephraseAs?: string;
+  /** The bridge's grammar, where the engine may use it (`BridgeGrammar`). */
+  grammar?: BridgeGrammar;
 };
 
 /** The rephrase axes a pack's bridges add to the engine's own, in pack order. */
@@ -1438,6 +1455,11 @@ export function siblingOf(pack: VarietyPack): Bridge | undefined {
  * bridge. It is what a `lang` attribute around a meaning carries and what a
  * recogniser is asked for; nothing outside the pack spells it.
  */
+/** The grammar of the bridge a learner reads, when the pack declares one (`BridgeGrammar`). */
+export function bridgeGrammar(pack: Pick<VarietyPack, "bridges">): BridgeGrammar | undefined {
+  return (pack.bridges.find((b) => b.relation === "sibling") ?? pack.bridges[0])?.grammar;
+}
+
 export function bridgeLanguageTag(pack: Pick<VarietyPack, "bridges">): string {
   const bridge = pack.bridges.find((b) => b.relation === "sibling") ?? pack.bridges[0];
   return bridge?.tag.split("-")[0] ?? "";
