@@ -401,3 +401,41 @@ agent; quotes as it reported them; UNVERIFIED where it could not open.
 
 **None found:** a modern Liechtenstein dialect dictionary, corpus, phrasebook
 or learner material online.
+
+---
+
+## 8. Who else works on Liechtenstein's dialects (third pass, 2026-12-14)
+
+Pages opened by a research agent; UNVERIFIED where it could not open.
+
+**University of Liechtenstein, "German Dialects: Document, Preserve and Learn (with the help of AI)"**
+(https://uni.li/en/project/german-dialects-document-preserve-and-learn-help-ai)
+- Erasmus+ KA220-HED 2025-1-LI01_KA220_HED-000352190, 1.9.2025–31.8.2027,
+  University of Liechtenstein coordinating (LMU page
+  https://www.memes.gwi.uni-muenchen.de/erasmus-projekt-ka220-hed-cooperation-partnerships-in-higher-education;
+  OFAI https://ofai.at/projects/dialectAI).
+- Regions: "Liechtenstein, western Austria, and South Tyrol"; Switzerland not named.
+- Phases: recordings from public sources plus new ones; automatic
+  transcription into Standard German with speaker metadata; models offered on
+  a platform that "also supports the learning of dialects … for relocators".
+- People: Rene Pilz (PI), Prof. Johannes Schneider (AI and data science, ETH
+  PhD); LMU Lars Bülow and Philip C. Vergeiner (DaBay, a crowdsourced Bavarian
+  dialect app, 2025); OFAI Stephanie Gross, Lorenz Gutscher (DICLA, dialect
+  classification, Hugging Face demo).
+- Outputs: STT4SG-350ASR (Pilz, Schneider; automatic Swiss German
+  transcription of STT4SG-350, text only, "absence of manual validation"),
+  arXiv 2504.16234 (phonemes in cascaded speech translation). No project
+  dataset, app or call found. No licence stated anywhere.
+
+**A new Liechtenstein dialect atlas** (Kevin Negele, master's student of
+Prof. Adrian Leemann), https://brudiland.li/liechtenstein-kriegt-nen-dialektatlas/
+(citing Vaterland, not opened): 175 words from the old atlas, a pilot with 35
+people, eight speakers per village planned; "Interessierte Probanden und
+Projektpartner können sich bei ihm melden."
+
+**Karina Frick (Leuphana)**, "Sprachsituation in Liechtenstein" 2022–23;
+"Sprachen in Liechtenstein" (2024) and "Deutsch in Liechtenstein" (2025).
+Survey figures seen only in a search snippet: UNVERIFIED.
+
+No Liechtenstein dialect app, government dialect programme or library
+dialect collection found.
