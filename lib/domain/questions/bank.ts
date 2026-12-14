@@ -3,7 +3,7 @@ import { SITUATIONS } from "../../situations/active.ts";
 import type { PracticeItem, SpotItem, VerifyItem } from "../practice/types.ts";
 import { balance, credit, failures, scoredOf, SOLVERS, transparent, turnsOnOpaque, type Choice, type Lens, type Scored } from "./standard.ts";
 import { nearMisses } from "../situations/near-miss.ts";
-import { bridgeLanguageTag, type VarietyPack } from "../../variety/pack.ts";
+import { bridgeGrammar, bridgeLanguageTag, type VarietyPack } from "../../variety/pack.ts";
 import type { SituationPack } from "../../situations/pack.ts";
 
 /** A chosen-answer item as the solvers see it, or null. */
@@ -57,8 +57,10 @@ export function bankKind(item: PracticeItem): string {
  */
 export function createQuestionStandard(variety: VarietyPack, situations: readonly SituationPack[]) {
   const bridgeTag = bridgeLanguageTag(variety);
-  const germanBridge = bridgeTag === "de";
-  const solvers = germanBridge ? SOLVERS : SOLVERS.filter((solver) => solver.id !== "class");
+  // The word-class solver and the reader's-ending heuristic need the bridge's grammar (`BridgeGrammar`).
+  const grammar = bridgeGrammar(variety);
+  const classed = Boolean(grammar);
+  const solvers = classed ? SOLVERS : SOLVERS.filter((solver) => solver.id !== "class");
 
   /** The pack's sound rules and the words a bridge-language reader is sure of and wrong about. */
   const lens: Lens = {
@@ -96,7 +98,7 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
     const base = scoredOf(q, solvers);
     return {
       ...base,
-      scores: [...base.scores, item.words.map((w) => (bridgeWords.has(bare(w)) ? 1 : 0)), ...(germanBridge ? [item.words.map((w) => (/en$/.test(bare(w)) ? 1 : 0))] : [])],
+      scores: [...base.scores, item.words.map((w) => (bridgeWords.has(bare(w)) ? 1 : 0)), ...(grammar?.readerSuffix ? [item.words.map((w) => (grammar.readerSuffix!.test(bare(w)) ? 1 : 0))] : [])],
     };
   }
 
@@ -124,7 +126,7 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
     }
     const q = choiceOfItem(item);
     if (!q) return true;
-    const word = germanBridge && item.kind === "meaning" && item.optionsIn === "bridge";
+    const word = classed && item.kind === "meaning" && item.optionsIn === "bridge";
     return failures(q, { filler: word, allowed: declared(item), solvers }).length === 0;
   }
 
