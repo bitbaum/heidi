@@ -25,6 +25,18 @@ export type BoardWords = {
   unlocks: (n: number) => string;
   statements: string;
   asOf: (date: string) => string;
+  bench: {
+    title: string;
+    lead: string;
+    otherReaders: (n: number) => string;
+    fit: { same: string; close: string; differs: string };
+    meets: (mark: string) => string;
+    short: (mark: string) => string;
+    below: (mark: string) => string;
+    source: string;
+    sample: string;
+    via: string;
+  };
 };
 
 export const BOARD_ENGLISH: BoardWords = {
@@ -47,4 +59,16 @@ export const BOARD_ENGLISH: BoardWords = {
   unlocks: (n) => (n === 1 ? "1 figure" : `${n} figures`),
   statements: "Statements",
   asOf: (date) => `As of ${date}`,
+  bench: {
+    title: "What published sources call good",
+    lead: "Each as its source states it. Where a source measures differently, it is context only, and this figure is not placed against it.",
+    otherReaders: (n) => (n === 1 ? "1 more, for other readers" : `${n} more, for other readers`),
+    fit: { same: "Same measure", close: "Close", differs: "Measured differently, context only" },
+    meets: (mark) => `This figure meets ${mark}`,
+    short: (mark) => `Next: ${mark}`,
+    below: (mark) => `This figure does not meet ${mark}`,
+    source: "Source",
+    sample: "Sample",
+    via: "Read in",
+  },
 };

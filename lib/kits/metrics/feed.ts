@@ -1,6 +1,7 @@
 import { CATALOG, DOMAINS } from "./catalog.ts";
 import { lensOf, type LensId } from "./lenses.ts";
 import type { Readout } from "./readout.ts";
+import { benchmarksFor, placeOf, type Benchmark } from "./benchmarks.ts";
 
 /**
  * THE FEED: the readout as JSON for people outside the company (an
@@ -31,7 +32,18 @@ export type FeedMetric = {
   why: string | null;
   about: string;
   series: { month: string; value: number | null }[] | null;
+  /** What published sources call good, for this reader first. `place` is set only where the source measures closely enough. */
+  benchmarks: (Benchmark & { forReader: boolean; place: { meets: string | null; short: string | null } | null })[];
 };
+
+function benchmarksOf(id: string, lens: LensId, value: number | null): FeedMetric["benchmarks"] {
+  const { forReader, others } = benchmarksFor(id, lens);
+  const one = (b: Benchmark, mine: boolean) => {
+    const p = placeOf(value, b);
+    return { ...b, forReader: mine, place: p ? { meets: p.meets?.label ?? null, short: p.short?.label ?? null } : null };
+  };
+  return [...forReader.map((b) => one(b, true)), ...others.map((b) => one(b, false))];
+}
 
 export function toFeed(r: Readout, opts: { company: string; lens?: LensId; generatedAt?: Date }) {
   const lens = lensOf(opts.lens ?? "everything");
@@ -52,6 +64,7 @@ export function toFeed(r: Readout, opts: { company: string; lens?: LensId; gener
       why: x.metric.why ?? null,
       about: d.about,
       series: x.metric.series?.map((p) => ({ month: p.month, value: round(p.value) })) ?? null,
+      benchmarks: benchmarksOf(d.id, lens.id, x.status === "measured" ? x.metric.value : null),
     };
   });
   return {
@@ -77,6 +90,8 @@ export function toFeed(r: Readout, opts: { company: string; lens?: LensId; gener
         "not-connected": "The company does not supply the data this figure needs; it is never shown as zero.",
       },
       basis: { measured: "Counted from records.", derived: "Computed from measured figures by the stated formula.", assumed: "Entered by the company (bank balance, team, loans)." },
+      benchmarks:
+        "Each benchmark is a published source's own figure, with its quote, date and sample. `fit` says how closely it measures the same thing: `same`, `close`, or `differs` (context only, never placed). `marks` are the source's thresholds in the figure's unit; `place` names the strictest one this figure meets and the next one, when the fit allows.",
       flows: "Flows (revenue, costs, burn, churn) are for the last complete calendar month; states (MRR, cash, active people) are at `asOf`.",
       accrual: "Payments and costs count over the period they pay for: a yearly plan is a twelfth a month.",
     },

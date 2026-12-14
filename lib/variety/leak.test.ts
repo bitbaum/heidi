@@ -61,6 +61,10 @@ const EXEMPT = [
   "course/registry.ts",
   // The roadmap around it: the same, plus the courses not yet served.
   "course/catalogue.ts",
+  // Published benchmarks cite their sources by name and link, lenders and
+  // foundations in Switzerland among them (SwissFoundations). Cited facts
+  // about financing, not the language taught.
+  "kits/metrics/benchmarks.ts",
 ];
 
 /**

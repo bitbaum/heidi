@@ -125,8 +125,8 @@ A **lens** is who reads: `operate` (the founder's week), `seed`, `seriesA`,
 debt, covenant headroom), `grantor` (foundations: reach, lasting use, cost per
 person, self-funding) and `everything`. Each picks six headline figures and
 the order of the domains. The choices are the kit's reading of what each
-reader decides on, not benchmarks; the kit prints no "good" or "bad"
-thresholds, because none has been taken from a source yet.
+reader decides on. The kit prints no "good" or "bad" of its own; what
+others call good comes from `benchmarks.ts`, always with its source.
 
 ## The board (`board.tsx`, `board-words.ts`)
 
@@ -149,10 +149,36 @@ serves it at `GET /api/metrics/v1` to holders of a read-only key
 decides the lens, an end date is optional, every read is counted, one read
 per key every ten seconds.
 
+## Benchmarks (`benchmarks.ts`)
+
+68 published figures for what is good, for 37 of the catalog's
+figures: SaaS Capital's surveys of over 1,000 private SaaS companies,
+Bessemer, David Sacks, Scale, CRV, Y Combinator, DORA, Google's SRE
+guidance, Freshworks, Survicate, venture lenders (First Citizens, Mercury,
+RBCx, Lighter Capital, Lendity, UBS) and, for foundations, SwissFoundations,
+Innosuisse and Candid. Every entry was read from the page or PDF it links
+(December 2026) and carries the figure as stated, a verbatim quote where a
+short line states it, the date, the sample, and `via` when it was read in
+someone else's summary.
+
+`fit` says how comparable it is: `same`, `close` (shown with the
+difference) or `differs` (a yearly retention against our monthly one, six
+months against 30 days, a contract level): context only, never placed
+against. `marks` are the source's thresholds in the figure's unit, never
+converted by us and never in money (sources state dollars or francs).
+`placeOf` names the strictest mark a measured figure meets and the next,
+in the source's words. Where sources disagree (lenders on covenants), all
+are listed. On the board they open under each figure ("What published
+sources call good"), this reader's first; the feed carries them per figure.
+
+Not found in any source we could open: incidents per month, support
+requests per active person, AI cost per active person, a Swiss figure for
+cost per person served or typical foundation grant size.
+
 ## Not yet built
 
-- Sourced benchmarks per stage (what investors and lenders call good), shown
-  beside a figure only with their source.
+- Benchmarks keyed by company size (ARR band) so the board picks the right
+  band itself; today each band is its own entry and the reader picks.
 - Heidi does not yet supply web analytics, service health, incidents,
   releases, a sales pipeline, support requests or surveys: those figures read
   "not connected" on its board.

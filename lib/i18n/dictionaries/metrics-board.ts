@@ -139,6 +139,18 @@ const DE: BoardWords = {
   unlocks: (n) => (n === 1 ? "1 Kennzahl" : `${n} Kennzahlen`),
   statements: "Abschlüsse",
   asOf: (date) => `Stand ${date}`,
+  bench: {
+    title: "Was veröffentlichte Quellen gut nennen",
+    lead: "Jede Angabe so, wie ihre Quelle sie macht, in deren Sprache. Misst eine Quelle anders, dient sie nur als Einordnung, und diese Kennzahl wird nicht an ihr gemessen.",
+    otherReaders: (n) => (n === 1 ? "1 weitere, für andere Lesende" : `${n} weitere, für andere Lesende`),
+    fit: { same: "Gleiches Mass", close: "Ähnlich", differs: "Anders gemessen, nur zur Einordnung" },
+    meets: (mark) => `Diese Kennzahl erreicht: ${mark}`,
+    short: (mark) => `Nächste Stufe: ${mark}`,
+    below: (mark) => `Diese Kennzahl erreicht nicht: ${mark}`,
+    source: "Quelle",
+    sample: "Stichprobe",
+    via: "Gelesen in",
+  },
 };
 
 export function boardWords(lang: "de" | "en"): BoardWords {

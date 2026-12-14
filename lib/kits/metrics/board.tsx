@@ -6,6 +6,7 @@ import type { Reading, Readout } from "./readout.ts";
 import type { Stream } from "./types.ts";
 import { CohortGrid, ENGLISH, MrrMovements, PnlTable, type Words } from "./view.tsx";
 import { BOARD_ENGLISH, type BoardWords } from "./board-words.ts";
+import { benchmarksFor, placeOf, type Benchmark } from "./benchmarks.ts";
 
 export { BOARD_ENGLISH, type BoardWords };
 
@@ -85,7 +86,7 @@ function Trend({ values, width = 88, height = 28 }: { values: (number | null)[];
   );
 }
 
-type Ctx = { currency: string; locale: string; w: BoardWords; words: Words };
+type Ctx = { currency: string; locale: string; w: BoardWords; words: Words; lens: LensId };
 
 const labelOf = (def: Definition, w: BoardWords) => w.figures[def.id]?.label ?? def.label;
 const aboutOf = (def: Definition, w: BoardWords) => w.figures[def.id]?.about ?? def.about;
@@ -135,7 +136,81 @@ function Method({ r, ctx }: { r: Reading; ctx: Ctx }) {
         <strong style={{ fontWeight: 600, color: C.ink }}>{ctx.w.why}. </strong>
         {aboutOf(r.def, ctx.w)}
       </p>
+      <Benchmarks r={r} ctx={ctx} />
     </div>
+  );
+}
+
+const FIT_GLYPH = { same: "●", close: "◐", differs: "○" } as const;
+
+/** One source's benchmark: the figure as they state it, how well it fits, where this figure stands, and the citation. */
+function BenchItem({ b, r, ctx }: { b: Benchmark; r: Reading; ctx: Ctx }) {
+  const place = r.status === "measured" ? placeOf(r.metric.value, b) : null;
+  const B = ctx.w.bench;
+  const s = b.source;
+  return (
+    <li style={{ borderTop: `1px solid ${C.line}`, padding: "10px 0", display: "grid", gap: 4 }}>
+      <span style={{ color: C.ink, fontSize: 13 }}>{b.says}</span>
+      <span>{b.segment}</span>
+      {b.quote ? (
+        <q lang={b.quoteLang ?? "en"} style={{ fontStyle: "italic" }}>
+          {b.quote}
+        </q>
+      ) : null}
+      <span style={{ color: b.fit === "differs" ? C.warn : C.ink2 }}>
+        <span aria-hidden="true">{FIT_GLYPH[b.fit]} </span>
+        {B.fit[b.fit]}
+        {b.fitNote ? `: ${b.fitNote}` : "."}
+      </span>
+      {place && (place.meets || place.short) ? (
+        <span style={{ color: C.ink }}>
+          {place.meets ? B.meets(place.meets.label) : B.below(place.short!.label)}
+          {place.meets && place.short ? ` · ${B.short(place.short.label)}` : ""}
+        </span>
+      ) : null}
+      <span>
+        {B.source}:{" "}
+        <a href={s.url} rel="noreferrer noopener" target="_blank" style={{ color: C.ink, textUnderlineOffset: 2 }}>
+          {s.publisher}
+          {s.author ? `, ${s.author}` : ""}
+        </a>
+        , {s.date}
+        {s.sample ? ` · ${B.sample}: ${s.sample}` : ""}
+        {s.via ? ` · ${B.via}: ${s.via}` : ""}
+      </span>
+    </li>
+  );
+}
+
+function Benchmarks({ r, ctx }: { r: Reading; ctx: Ctx }) {
+  const { forReader, others } = benchmarksFor(r.def.id, ctx.lens);
+  if (!forReader.length && !others.length) return null;
+  const B = ctx.w.bench;
+  const list = (bs: Benchmark[]) => (
+    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {bs.map((b, i) => (
+        <BenchItem key={`${b.source.url}-${i}`} b={b} r={r} ctx={ctx} />
+      ))}
+    </ul>
+  );
+  return (
+    <details className="mk-more" style={{ marginTop: 2 }}>
+      <summary style={{ cursor: "pointer", color: C.ink, fontWeight: 600, padding: "4px 0" }}>
+        <span className="mk-chev" aria-hidden="true">›</span>
+        {B.title} <span style={{ ...num, fontWeight: 400, color: C.ink2 }}>({forReader.length + others.length})</span>
+      </summary>
+      <p style={{ margin: "4px 0 6px" }}>{B.lead}</p>
+      {forReader.length ? list(forReader) : null}
+      {others.length ? (
+        <details className="mk-more">
+          <summary style={{ cursor: "pointer", color: C.ink, padding: "8px 0", borderTop: `1px solid ${C.line}` }}>
+            <span className="mk-chev" aria-hidden="true">›</span>
+            {B.otherReaders(others.length)}
+          </summary>
+          {list(others)}
+        </details>
+      ) : null}
+    </details>
   );
 }
 
@@ -312,7 +387,7 @@ export function Board({
   /** "14 December 2026", formatted by the app. */
   asOfText?: string;
 }) {
-  const ctx: Ctx = { currency: readout.report.currency, locale, w, words };
+  const ctx: Ctx = { currency: readout.report.currency, locale, w, words, lens: lens.id };
   const R = readout.readings;
   const inLens = CATALOG.filter((d) => lens.domains.includes(d.domain)).map((d) => R[d.id]!);
   const showStatements = lens.domains.includes("growth") || lens.domains.includes("efficiency");
