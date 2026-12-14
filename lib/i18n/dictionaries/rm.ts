@@ -20,7 +20,7 @@ export const rm: Dictionary = {
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Nus cumenzain cun il tudestg da Turitg.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. L’emprim curs è il tudestg da Turitg; il tudestg da Berna e quel dal Vallais èn en preparaziun.",
   },
 
   language: {
@@ -118,9 +118,9 @@ export const rm: Dictionary = {
   },
 
   footer: {
-    tagline: "Chapir il tudestg da Turitg, e lura far part.",
+    tagline: "Chapir il tudestg svizzer, e lura far part.",
     place: "Chantun Turitg, Svizra",
-    builtOn: "Fatg a Turitg.",
+    builtOn: "Fatg en Svizra.",
     sections: "Paginas",
     projectTitle: "Project",
     languageTitle: "Lingua",
@@ -140,18 +140,18 @@ export const rm: Dictionary = {
     headline: "Chapir il tudestg svizzer. E lura scriver sco insatgi da qua.",
     sub: "Per tut quels che san tudestg e na chapeschan tuttina betg tge che vegn ditg a la lavur, tar il medi u en il chat da scola.",
     forTeams: "Per chasas da tgira, ospitals e teams",
-    dialectTitle: "Nus cumenzain cun Turitg",
+    dialectTitle: "In dialect per curs",
     dialectBody:
-      "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Oz sa Heidi propi bain il tudestg da Turitg, ed ella ta di quai pli gugent che far la finta da savair tut. Quai è er precis la raschun pertge che la controlla refusa furmas bernaisas: betg perquai che il bernais fiss fallà, mabain perquai che nus instruin en quest mument Turitg. Ulteriurs dialects vegnan — mintgin cun sias atgnas vuschs e sia atgna controlla.",
+      "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Il tudestg da Berna e quel dal Vallais èn en preparaziun, mintgin cun sias atgnas frasas, sia atgna controlla e glieud da là che las legia.",
     dialectPlanned: "Planisà",
     dialectOthers: "Auters idioms",
     correspondencesTitle: "Ina dozena da reglas avran tschientinas da pleds",
-    eyebrow: "Tudestg da Turitg · per tuts che san gia tudestg",
+    eyebrow: "Tudestg svizzer · per tuts che san gia tudestg",
     ctaSituations: "Scuvra las situaziuns",
     ctaTry: "Encollescha in messadi e chapescha el",
     ctaPlans: "Guarda ils plans",
-    trustLine: "Gratuit, senza conto — mintga lingia controllada tenor las furmas da Turitg.",
-    dialectLead: "L’emprim il tudestg da Turitg — e Heidi enconuscha gia oz danunder ch’in messadi vegn.",
+    trustLine: "Gratuit, senza conto — mintga lingia controllada tenor las furmas da ses dialect.",
+    dialectLead: "In dialect per curs, mai maschadà — e Heidi enconuscha gia oz danunder ch’in messadi vegn.",
     orgTitle: "Per chasas da tgira, ospitals e patrunas",
     orgCta: "Per organisaziuns",
     then: "Heidi ta declera mintga messadi e scriva tia resposta uschia sco ch'ins la scriva qua. Suenter t'exercitesch ti cun las frasas, fin che ti las chapeschas senza agid.",
@@ -169,7 +169,7 @@ export const rm: Dictionary = {
       reviewBody: "Tgi che discurra en tes team tudestg da Turitg controllescha las frasas, in tip per frasa. Quai ch'è fallà curregin nus.",
     },
     trust: {
-      title: "Tudestg da Turitg sin il qual ti pos fidar",
+      title: "Dialect sin il qual ti pos fidar",
       lead: "Ils models da lingua maschadan dialects e tudestg da standard, e tgi ch'emprenda na s'accorscha betg. Perquai stat tar Heidi ina controlla tranter il model e tai.",
       checkTitle: "Mintga lingia vegn controllada",
       checkBody: "Ina glista fixa da reglas, betg in model da lingua, legia mintga lingia da Turitg avant che ti la vesas. Pleds dal tudestg da standard e furmas d'auters dialects vegnan scuverts e remplazzads, nua che la regla è clera.",

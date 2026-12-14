@@ -23,7 +23,7 @@ export const de = {
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Wir fangen mit Zürichdeutsch an.",
+      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Der erste Kurs ist Zürichdeutsch; Berndeutsch und Walliserdeutsch sind im Aufbau.",
   },
 
   /**
@@ -127,9 +127,9 @@ export const de = {
   },
 
   footer: {
-    tagline: "Zürichdeutsch verstehen, und dann mitreden.",
+    tagline: "Schweizerdeutsch verstehen, und dann mitreden.",
     place: "Kanton Zürich, Schweiz",
-    builtOn: "Gemacht in Zürich.",
+    builtOn: "Gemacht in der Schweiz.",
     sections: "Seiten",
     projectTitle: "Projekt",
     languageTitle: "Sprache",
@@ -147,20 +147,20 @@ export const de = {
       cta: "Jemanden herausfordern",
     },
     headline: "Schweizerdeutsch verstehen. Dann schreiben wie jemand von hier.",
-    sub: "Folge einem Zürichdeutsch-Lernweg, verstehe eine Nachricht oder übe, was du bei der Arbeit und im Alltag sagen möchtest.",
+    sub: "Folge einem Lernweg, verstehe eine Nachricht oder übe, was du bei der Arbeit und im Alltag sagen möchtest.",
     forTeams: "Für Pflegeheime, Spitäler und Teams",
-    dialectTitle: "Wir beginnen mit Zürich",
+    dialectTitle: "Eine Mundart pro Kurs",
     dialectBody:
-      "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Heidi beherrscht heute Zürichdeutsch richtig gut und sagt dir das lieber, als so zu tun, als könnte es alles. Genau darum weist die Prüfung Berner Formen zurück: nicht weil Berndeutsch falsch wäre, sondern weil wir gerade Zürich unterrichten. Weitere Dialekte kommen dazu — jeder mit eigenen Stimmen und eigener Prüfung.",
+      "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Darum unterrichtet ein Kurs bei Heidi genau eine Mundart und mischt sie nie mit einer anderen: Eine Prüfung hält Formen aus anderen Regionen fern — nicht weil sie falsch wären, sondern weil sie in einen anderen Kurs gehören. Der erste Kurs ist Zürichdeutsch. Berndeutsch und Walliserdeutsch sind im Aufbau, jeder mit eigenen Sätzen, eigener Prüfung und Menschen von dort, die gegenlesen.",
     dialectPlanned: "Geplant",
     dialectOthers: "Weitere Mundarten",
     correspondencesTitle: "Ein Dutzend Regeln öffnen Hunderte Wörter",
-    eyebrow: "Züridütsch · für alle, die schon Deutsch können",
+    eyebrow: "Schweizerdeutsch · für alle, die schon Deutsch können",
     ctaSituations: "Entdecke die Situationen",
     ctaTry: "Füg eine Nachricht ein und versteh sie",
     ctaPlans: "Sieh dir die Pläne an",
-    trustLine: "Gratis, ohne Konto — jede Zeile auf Zürcher Formen geprüft.",
-    dialectLead: "Zürichdeutsch zuerst — und Heidi erkennt schon heute, woher eine Nachricht kommt.",
+    trustLine: "Gratis, ohne Konto — jede Zeile auf die Formen ihrer Mundart geprüft.",
+    dialectLead: "Eine Mundart pro Kurs, nie gemischt — und Heidi erkennt schon heute, woher eine Nachricht kommt.",
     orgTitle: "Für Pflegeheime, Spitäler und Arbeitgeber",
     orgCta: "Für Organisationen",
     then: "Heidi erklärt dir jede Nachricht und schreibt deine Antwort so, wie man sie hier schreibt. Danach übst du die Sätze, bis du sie ohne Hilfe verstehst.",
@@ -178,7 +178,7 @@ export const de = {
       reviewBody: "Wer in deinem Team Zürichdeutsch spricht, prüft die Sätze, ein Tipp pro Satz. Was nicht stimmt, korrigieren wir.",
     },
     trust: {
-      title: "Zürichdeutsch, auf das du dich verlassen kannst",
+      title: "Mundart, auf die du dich verlassen kannst",
       lead: "Sprachmodelle mischen Dialekte und Hochdeutsch, und wer lernt, merkt es nicht. Darum steht bei Heidi zwischen dem Modell und dir eine Prüfung.",
       checkTitle: "Jede Zeile wird geprüft",
       checkBody: "Eine feste Regelliste, kein Sprachmodell, liest jede Zürcher Zeile, bevor du sie siehst. Hochdeutsche Wörter und Formen aus anderen Dialekten fallen auf und werden ersetzt, wo die Regel eindeutig ist.",
@@ -1036,7 +1036,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in Zürich, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Wir beginnen mit Zürichdeutsch und bauen das System für weitere Kurse aus.",
+    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Der erste Kurs ist Zürichdeutsch; Berndeutsch und Walliserdeutsch sind im Aufbau, auf demselben System.",
     sections: [
       {
         title: "Warum es das gibt",

@@ -4,7 +4,7 @@ export const it: Dictionary = {
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Si comincia dallo zurighese.",
+      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Il primo corso è lo zurighese; il bernese e il tedesco dell’Alto Vallese sono in preparazione.",
   },
 
   language: {
@@ -102,9 +102,9 @@ export const it: Dictionary = {
   },
 
   footer: {
-    tagline: "Capire lo zurighese, e poi partecipare.",
+    tagline: "Capire lo svizzero tedesco, e poi partecipare.",
     place: "Canton Zurigo, Svizzera",
-    builtOn: "Fatto a Zurigo.",
+    builtOn: "Fatto in Svizzera.",
     sections: "Pagine",
     projectTitle: "Progetto",
     languageTitle: "Lingua",
@@ -124,18 +124,18 @@ export const it: Dictionary = {
     headline: "Capire lo svizzero tedesco. E poi scrivere come chi è di qui.",
     sub: "Per chi sa il tedesco e comunque non capisce cosa si dice al lavoro, dal medico o nella chat della scuola.",
     forTeams: "Per case di cura, ospedali e team",
-    dialectTitle: "Cominciamo da Zurigo",
+    dialectTitle: "Un dialetto per corso",
     dialectBody:
-      "Lo svizzero tedesco non è una lingua ma una famiglia. Oggi Heidi conosce davvero bene lo zurighese, e preferisce dirtelo piuttosto che fingere di coprire tutto. È anche esattamente il motivo per cui la verifica rifiuta le forme bernesi: non perché il bernese sia sbagliato, ma perché in questo momento insegniamo Zurigo. Seguiranno altri dialetti — ciascuno con le proprie voci e la propria verifica.",
+      "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Il bernese e il tedesco dell’Alto Vallese sono in preparazione, ciascuno con le proprie frasi, la propria verifica e persone del posto che le rileggono.",
     dialectPlanned: "Previsto",
     dialectOthers: "Altri dialetti",
     correspondencesTitle: "Una dozzina di regole apre centinaia di parole",
-    eyebrow: "Zurighese · per chi sa già il tedesco",
+    eyebrow: "Svizzero tedesco · per chi sa già il tedesco",
     ctaSituations: "Scopri le situazioni",
     ctaTry: "Incolla un messaggio e capiscilo",
     ctaPlans: "Vedi i piani",
-    trustLine: "Gratis, senza account — ogni frase verificata sulle forme zurighesi.",
-    dialectLead: "Prima lo zurighese — e Heidi riconosce già da dove viene un messaggio.",
+    trustLine: "Gratis, senza account — ogni frase verificata sulle forme del suo dialetto.",
+    dialectLead: "Un dialetto per corso, mai mescolato — e Heidi riconosce già da dove viene un messaggio.",
     orgTitle: "Per case di cura, ospedali e datori di lavoro",
     orgCta: "Per le organizzazioni",
     then: "Heidi ti spiega ogni messaggio e scrive la tua risposta come la si scrive qui. Poi ti eserciti finché capisci senza aiuto.",
@@ -153,7 +153,7 @@ export const it: Dictionary = {
       reviewBody: "Chi nel tuo team parla lo zurighese rilegge le frasi, un tocco per frase. Ciò che è sbagliato lo correggiamo.",
     },
     trust: {
-      title: "Zurighese su cui puoi contare",
+      title: "Dialetto su cui puoi contare",
       lead: "I modelli linguistici mescolano dialetti e tedesco standard, e chi impara non se ne accorge. Per questo da Heidi c'è un controllo tra il modello e te.",
       checkTitle: "Ogni riga viene controllata",
       checkBody: "Un elenco fisso di regole, non un modello linguistico, legge ogni riga zurighese prima che tu la veda. Parole di tedesco standard e forme di altri dialetti vengono individuate e sostituite dove la regola è chiara.",

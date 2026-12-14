@@ -27,7 +27,7 @@ export const gsw: Dictionary = {
   meta: {
     title: "Heidi — Schwiizerdütsch verstaa",
     description:
-      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. Mir fönd aa mit Züridütsch.",
+      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. De erscht Kurs isch Züridütsch; Bärndütsch und Walliserdütsch sind im Uufbau.",
   },
 
   language: {
@@ -125,9 +125,9 @@ export const gsw: Dictionary = {
   },
 
   footer: {
-    tagline: "Züridütsch verstaa, und dänn mitrede.",
+    tagline: "Schwiizerdütsch verstaa, und dänn mitrede.",
     place: "Kanton Züri, Schwiiz",
-    builtOn: "Gmacht i Züri.",
+    builtOn: "Gmacht i de Schwiiz.",
     sections: "Siite",
     projectTitle: "Projekt",
     languageTitle: "Sprach",
@@ -147,18 +147,18 @@ export const gsw: Dictionary = {
     headline: "Schwiizerdütsch verstaa. Dänn schriibe wie öpper vo do.",
     sub: "Für alli, wo Dütsch chönd und trotzdem nöd verstönd, was bi de Arbet, bim Dokter oder im Schuelchat gseit wird.",
     forTeams: "Für Pflegheim, Spitäler und Teams",
-    dialectTitle: "Mir fönd aa mit Züri",
+    dialectTitle: "Ei Mundart pro Kurs",
     dialectBody:
-      "Schwiizerdütsch isch kei Sprach, sondern e Familie. Heidi cha hüt Züridütsch würklich guet und seit dir das lieber, als so z tue, als ob si alles chönnti. Grad drum wiist d Prüefig Berner Forme zrugg: nöd wil Bärndütsch falsch wär, sondern wil mir grad Züri unterrichted. Wiiteri Dialekt chömed dezue — jede mit eigene Stimme und eigener Prüefig.",
+      "Schwiizerdütsch isch kei Sprach, sondern e Familie. Drum unterrichtet en Kurs bi Heidi genau ei Mundart und mischt si nie mit ere andere: E Prüefig haltet Forme us andere Regione dusse — nöd wil si falsch wäred, sondern wil si in en andere Kurs ghöred. De erscht Kurs isch Züridütsch. Bärndütsch und Walliserdütsch sind im Uufbau, jede mit eigene Sätz, eigener Prüefig und Lüüt vo det, wo gägeläsed.",
     dialectPlanned: "Planet",
     dialectOthers: "Anderi Mundarte",
     correspondencesTitle: "E Dotzed Regle öffned Hunderti Wörter",
-    eyebrow: "Züridütsch · für alli, wo scho Dütsch chönd",
+    eyebrow: "Schwiizerdütsch · für alli, wo scho Dütsch chönd",
     ctaSituations: "Situatione entdecke",
     ctaTry: "Nachricht iifüege und verstah",
     ctaPlans: "Lueg d Plän aa",
-    trustLine: "Gratis, ohni Konto — jedi Zile uf Zürcher Forme prüeft.",
-    dialectLead: "Züridütsch zerscht — und Heidi merkt scho hüt, vo wo e Nachricht chunt.",
+    trustLine: "Gratis, ohni Konto — jedi Zile uf d Forme vo irere Mundart prüeft.",
+    dialectLead: "Ei Mundart pro Kurs, nie gmischt — und Heidi merkt scho hüt, vo wo e Nachricht chunt.",
     orgTitle: "Für Pflegheim, Spitäler und Arbetgeber",
     orgCta: "Für Organisatione",
     then: "Heidi erklärt dir jedi Nachricht und schriibt dini Antwort so, wie me si da schriibt. Nachher übsch d Sätz, bis du s ohni Hilf verstahsch.",
@@ -176,7 +176,7 @@ export const gsw: Dictionary = {
       reviewBody: "Wer i dim Team Züridütsch redt, prüeft d Sätz, ein Tipp pro Satz. Was nöd stimmt, korrigiered mir.",
     },
     trust: {
-      title: "Züridütsch, uf das du dich chasch verlah",
+      title: "Mundart, uf die du dich chasch verlah",
       lead: "Sprachmodäll mischled Dialäkt und Hochdütsch, und wer lernt, merkt s nöd. Drum staht bi Heidi zwüsche em Modäll und dir e Prüefig.",
       checkTitle: "Jedi Ziile wird prüeft",
       checkBody: "E feschti Regelliste, kei Sprachmodäll, list jedi Zürcher Ziile, bevor du si gsehsch. Hochdütschi Wörter und Forme us andere Dialäkt falled uf und wärded ersetzt, wo d Regle klar isch.",

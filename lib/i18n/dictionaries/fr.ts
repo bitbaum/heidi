@@ -4,7 +4,7 @@ export const fr: Dictionary = {
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. En commençant par le zurichois.",
+      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le premier cours est le zurichois ; le bernois et l’allemand du Haut-Valais sont en préparation.",
   },
 
   language: {
@@ -102,9 +102,9 @@ export const fr: Dictionary = {
   },
 
   footer: {
-    tagline: "Comprendre le zurichois, puis participer.",
+    tagline: "Comprendre le suisse allemand, puis participer.",
     place: "Canton de Zurich, Suisse",
-    builtOn: "Fait à Zurich.",
+    builtOn: "Fait en Suisse.",
     sections: "Pages",
     projectTitle: "Projet",
     languageTitle: "Langue",
@@ -124,18 +124,18 @@ export const fr: Dictionary = {
     headline: "Comprendre le suisse allemand. Puis écrire comme quelqu'un d'ici.",
     sub: "Pour celles et ceux qui parlent allemand et ne suivent pourtant pas ce qui se dit au travail, chez le médecin ou dans le chat de l'école.",
     forTeams: "Pour les EMS, les hôpitaux et les équipes",
-    dialectTitle: "Nous commençons par Zurich",
+    dialectTitle: "Un dialecte par cours",
     dialectBody:
-      "Le suisse allemand n'est pas une langue mais une famille. Aujourd'hui Heidi maîtrise vraiment bien le zurichois, et préfère te le dire plutôt que de faire semblant de tout couvrir. C'est aussi exactement pourquoi la vérification rejette les formes bernoises : non parce que le bernois serait faux, mais parce que c'est Zurich que nous enseignons pour l'instant. D'autres dialectes suivront — chacun avec ses propres voix et sa propre vérification.",
+      "Le suisse allemand n'est pas une langue mais une famille. C'est pourquoi un cours Heidi enseigne exactement un dialecte et ne le mélange jamais avec un autre : une vérification écarte les formes d'autres régions — non parce qu'elles seraient fausses, mais parce qu'elles appartiennent à un autre cours. Le premier cours est le zurichois. Le bernois et l’allemand du Haut-Valais sont en préparation, chacun avec ses propres phrases, sa propre vérification et des gens de là-bas qui les relisent.",
     dialectPlanned: "Prévu",
     dialectOthers: "Autres dialectes",
     correspondencesTitle: "Une douzaine de règles ouvrent des centaines de mots",
-    eyebrow: "Zurichois · pour qui parle déjà allemand",
+    eyebrow: "Suisse allemand · pour qui parle déjà allemand",
     ctaSituations: "Découvre les situations",
     ctaTry: "Colle un message et comprends-le",
     ctaPlans: "Découvre les offres",
-    trustLine: "Gratuit, sans compte — chaque ligne vérifiée selon les formes zurichoises.",
-    dialectLead: "Le zurichois d’abord — et Heidi reconnaît déjà d’où vient un message.",
+    trustLine: "Gratuit, sans compte — chaque ligne vérifiée selon les formes de son dialecte.",
+    dialectLead: "Un dialecte par cours, jamais mélangé — et Heidi reconnaît déjà d’où vient un message.",
     orgTitle: "Pour les EMS, les hôpitaux et les employeurs",
     orgCta: "Pour les organisations",
     then: "Heidi t'explique chaque message et écrit ta réponse comme on l'écrit ici. Ensuite tu t'exerces jusqu'à comprendre sans aide.",
@@ -153,7 +153,7 @@ export const fr: Dictionary = {
       reviewBody: "Qui parle le zurichois dans ton équipe relit les phrases, un geste par phrase. Ce qui est faux, nous le corrigeons.",
     },
     trust: {
-      title: "Du zurichois sur lequel tu peux compter",
+      title: "Du dialecte sur lequel tu peux compter",
       lead: "Les modèles de langue mélangent les dialectes et l'allemand standard, et l'apprenant ne le remarque pas. Chez Heidi, il y a donc un contrôle entre le modèle et toi.",
       checkTitle: "Chaque ligne est contrôlée",
       checkBody: "Une liste fixe de règles, pas un modèle de langue, lit chaque ligne zurichoise avant que tu la voies. Les mots d'allemand standard et les formes d'autres dialectes sont repérés et remplacés quand la règle est claire.",

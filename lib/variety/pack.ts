@@ -822,6 +822,7 @@ export type SpeechProfile = {
  * Zurich forms, obviously the same kind of object rather than a contradiction.
  */
 import type { AtlasData } from "../dialects/atlas-types.ts";
+import type { PurityException } from "../dialects/purity.ts";
 
 /**
  * One thing worth knowing about a dialect area.
@@ -868,7 +869,11 @@ export type Family = {
    * from its word maps to this pack's vocabulary: the seed of the lexicon
    * grid, concept × area (`lib/dialects/grid.ts`).
    */
-  wordAtlas?: { data: AtlasData; links: Readonly<Record<string, string>> };
+  /**
+   * `purity`: the foreign-looking forms this course's sentences keep, each with
+   * its reason (`lib/dialects/purity.ts`). A hit missing here fails the test.
+   */
+  wordAtlas?: { data: AtlasData; links: Readonly<Record<string, string>>; purity?: readonly PurityException[] };
   /**
    * Per area, a few things worth knowing: short, surprising, each from one
    * source that was opened and holds it word for word (`AreaFact`).

@@ -4,7 +4,7 @@ export const en: Dictionary = {
   meta: {
     title: "Heidi — understand Swiss German",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Starting with Zurich German.",
+      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. The first course is Zurich German; Bernese and Valais German are being built.",
   },
 
   language: {
@@ -102,9 +102,9 @@ export const en: Dictionary = {
   },
 
   footer: {
-    tagline: "Understand Zurich German, then take part.",
+    tagline: "Understand Swiss German, then take part.",
     place: "Canton of Zürich, Switzerland",
-    builtOn: "Made in Zürich.",
+    builtOn: "Made in Switzerland.",
     sections: "Pages",
     projectTitle: "Project",
     languageTitle: "Language",
@@ -122,20 +122,20 @@ export const en: Dictionary = {
       cta: "Challenge someone",
     },
     headline: "Understand Swiss German. Then write like someone from here.",
-    sub: "Follow a Zürich German learning path, understand a message you received, or practise what to say at work and in daily life.",
+    sub: "Follow a learning path, understand a message you received, or practise what to say at work and in daily life.",
     forTeams: "For care homes, hospitals and teams",
-    dialectTitle: "We start with Zurich",
+    dialectTitle: "One dialect per course",
     dialectBody:
-      "Swiss German is not one language but a family. Today Heidi is genuinely good at Zurich German, and would rather tell you that than pretend to cover everything. It is also exactly why the check rejects Bernese forms: not because Bernese is wrong, but because Zurich is what we are teaching right now. More dialects follow — each with its own voices and its own check.",
+      "Swiss German is not one language but a family. So a Heidi course teaches exactly one dialect and never mixes it with another: a check keeps out forms from other regions — not because they are wrong, but because they belong to a different course. The first course is Zurich German. Bernese and Valais German are being built, each with its own sentences, its own check and people from there who read them through.",
     dialectPlanned: "Planned",
     dialectOthers: "Other dialects",
     correspondencesTitle: "A dozen rules unlock hundreds of words",
-    eyebrow: "Zurich German · for people who already know German",
+    eyebrow: "Swiss German · for people who already know German",
     ctaSituations: "Explore the situations",
     ctaTry: "Paste a message and understand it",
     ctaPlans: "See plans",
-    trustLine: "Free, no account — every line checked against Zurich forms.",
-    dialectLead: "Zurich German first — and Heidi can already tell where a message comes from.",
+    trustLine: "Free, no account — every line checked against its dialect’s forms.",
+    dialectLead: "One dialect per course, never mixed — and Heidi can already tell where a message comes from.",
     orgTitle: "For care homes, hospitals and employers",
     orgCta: "For organisations",
     then: "Heidi explains any message and writes your reply the way people here write it. Then you practise the lines until you understand them without help.",
@@ -153,7 +153,7 @@ export const en: Dictionary = {
       reviewBody: "Whoever on your team speaks Zurich German checks the lines, one tap per line. What is wrong, we correct.",
     },
     trust: {
-      title: "Zurich German you can rely on",
+      title: "Dialect you can rely on",
       lead: "Language models mix dialects with Standard German, and a learner cannot tell. So at Heidi there is a check between the model and you.",
       checkTitle: "Every line is checked",
       checkBody: "A fixed list of rules, not a language model, reads every Zurich line before you see it. Standard German words and forms from other dialects are caught, and replaced where the rule is unambiguous.",
@@ -971,7 +971,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in Zürich understand the language around them, deal with real messages and learn through guided practice. We’re starting with Zürich German and building the same learning system for more courses.",
+    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. The first course is Zurich German; Bernese and Valais German are being built on the same system.",
     sections: [
       {
         title: "Why it exists",

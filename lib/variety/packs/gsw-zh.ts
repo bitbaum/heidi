@@ -13,6 +13,7 @@
 import type { VarietyPack, VarietyRule } from "../pack.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
 import { SDS_ATLAS } from "./gsw-atlas.ts";
+import { GSW_PURITY } from "./gsw-zh-purity.ts";
 import { GSW_ATLAS_LINKS } from "./gsw-atlas-links.ts";
 import { GSW_AREA_FACTS } from "./gsw-zh-area-facts.ts";
 import { GSW_ZH_PARADIGMS } from "./gsw-zh-paradigms.ts";
@@ -273,7 +274,7 @@ export const ZURICH_GERMAN: VarietyPack = {
 
     // The SDS counted per area, and which of its word maps ask for one of our
     // headwords. Generated (`pnpm run atlas:grid`) and hand-linked.
-    wordAtlas: { data: SDS_ATLAS, links: GSW_ATLAS_LINKS },
+    wordAtlas: { data: SDS_ATLAS, links: GSW_ATLAS_LINKS, purity: GSW_PURITY },
     facts: GSW_AREA_FACTS,
 
     atlas: {
