@@ -10,6 +10,7 @@ import { capFromPaid } from "../domain/spend/cap.ts";
 import { paidPer30Micro, per30Micro, recordInvoice } from "./revenue.ts";
 
 const DAY = 86_400_000;
+type Db = { insert: (table: unknown) => { values: (row: Record<string, unknown>) => Promise<unknown> } };
 const NOW = new Date("2026-12-14T12:00:00.000Z");
 const FRANC = 1_000_000;
 
@@ -56,7 +57,7 @@ test("an invoice is recorded once, and found through the subscription even when 
   assert.equal(await recordInvoice(invoice(), db), true);
   assert.equal(await recordInvoice(invoice(), db), false, "delivered twice, written once");
   assert.equal(await paidPer30Micro("person", NOW, db), 0, "nobody known yet");
-  await (db as { insert: Function }).insert(schema.paySubscriptions).values({ actorId: "person", provider: "stripe", subscriptionId: "sub_1", status: "active", planId: "plus-month" });
+  await (db as Db).insert(schema.paySubscriptions).values({ actorId: "person", provider: "stripe", subscriptionId: "sub_1", status: "active", planId: "plus-month" });
   const paid = await paidPer30Micro("person", NOW, db);
   assert.equal(paid, 15 * FRANC);
   assert.equal(capFromPaid("plus", paid), 1_800_000);
@@ -65,7 +66,7 @@ test("an invoice is recorded once, and found through the subscription even when 
 });
 
 test("a one-time pass and a redeemed gift count over their days; a code the owner issued counts nothing", async () => {
-  const db = (await database()) as { insert: Function };
+  const db = (await database()) as Db;
   const settled = new Date(NOW.getTime() - 10 * DAY);
   await db.insert(schema.payCheckouts).values({ id: "co_pass", actorId: "p", provider: "stripe", planId: "year", amount: 12900, currency: "CHF", settledAt: settled, kind: "self" });
   await db.insert(schema.payCheckouts).values({ id: "co_gift", actorId: "buyer", provider: "stripe", planId: "month", amount: 1500, currency: "CHF", settledAt: settled, kind: "gift" });

@@ -1,4 +1,4 @@
-import { MICRO_PER_FRANC, spendCapMicro } from "../../config/spend.ts";
+import { MICRO_PER_FRANC } from "../../config/spend.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { capFor, type CapOf } from "./cap.ts";
 import { spendMeter, type SpendMeter } from "./meter.ts";
