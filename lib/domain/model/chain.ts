@@ -4,7 +4,7 @@ import { fallbackLinks, maxLinks, passLinks } from "./pass-model.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { isWeakFallback } from "./stats.ts";
 import { isDropped } from "./link-health.ts";
-import { belowFloor } from "./measured.ts";
+import { belowFloor, standing } from "./measured.ts";
 import { VARIETY } from "../../variety/active.ts";
 
 /**
@@ -108,6 +108,11 @@ function belowCourseFloor(model: string): boolean {
   return belowFloor(model, VARIETY.measuredModels);
 }
 
+/** Where a model stands in the active course's Swiss German rating (`measured.standing`): lower is better. */
+export function courseStanding(model: string): number {
+  return standing(model, VARIETY.measuredModels);
+}
+
 /**
  * The named free models that cleared the course's floor, then those below it,
  * then the paid fallback (paying tiers only), then the weak routed one. A model below the floor
@@ -118,7 +123,9 @@ function arranged(free: Link[], env: Env, { paid }: { paid: boolean }): Link[] {
   const live = free.filter((link) => !isDropped(link.model));
   const strong = live.filter((link) => !isWeakFallback(link.model));
   const weak = live.filter((link) => isWeakFallback(link.model));
-  return [...strong.filter((l) => !belowCourseFloor(l.model)), ...strong.filter((l) => belowCourseFloor(l.model)), ...(paid ? fallbackLinks(env) : []), ...weak];
+  // Best to worst by the course's rating; a stable sort keeps the kit's order between equals (the unmeasured).
+  const rated = [...strong].sort((a, b) => courseStanding(a.model) - courseStanding(b.model));
+  return [...rated.filter((l) => !belowCourseFloor(l.model)), ...rated.filter((l) => belowCourseFloor(l.model)), ...(paid ? fallbackLinks(env) : []), ...weak];
 }
 
 /**

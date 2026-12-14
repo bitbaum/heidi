@@ -31,3 +31,25 @@ export function belowFloor(model: string, measured: Measurements | undefined): b
   const best = Math.max(...Object.values(measured).map((r) => r.writeNoLeak));
   return row.answered < FLOOR.answered || row.writeNoLeak < best - FLOOR.behindBest;
 }
+
+/** Unmeasured models stand after every measured one that cleared the floor, and before those below it. */
+export const UNMEASURED = 1000;
+const BELOW = 2000;
+
+/**
+ * Where a model stands in the course's own Swiss German rating: 0 is the
+ * best measured model, then the next; a model never measured stands at
+ * `UNMEASURED`; one below the floor after that, still best first. The chat
+ * asks models in this order (`chain.ts`, `link-health.plan`): best to worst,
+ * and speed decides only between models the rating cannot tell apart.
+ *
+ * Ranked by clean writing (no untranslated word left), then by how close the
+ * writing came to the reference (chrF), then by understanding.
+ */
+export function standing(model: string, measured: Measurements | undefined): number {
+  const row = measured?.[model];
+  if (!measured || !row) return UNMEASURED;
+  const ranked = Object.entries(measured).sort(([, a], [, b]) => b.writeNoLeak - a.writeNoLeak || b.writeChrf - a.writeChrf || b.understandChrf - a.understandChrf);
+  const rank = ranked.findIndex(([name]) => name === model);
+  return belowFloor(model, measured) ? BELOW + rank : rank;
+}

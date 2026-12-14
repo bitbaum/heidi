@@ -21,3 +21,12 @@ test("the floor is relative to the best measured model of the course", () => {
   assert.equal(belowFloor("c", hard), true);
   assert.equal(belowFloor("a", { a: row(0.9, 0.9) }), true, "a model that leaves learners without an answer is below the floor");
 });
+
+test("standing: measured best to worst, then the unmeasured, then those below the floor", async () => {
+  const { standing, UNMEASURED } = await import("./measured.ts");
+  const row = (writeNoLeak: number, answered = 1) => ({ ranAt: "2026-12-14", lines: 40, answered, writeNoLeak, writeChrf: 50, understandChrf: 80 });
+  const m = { best: row(0.65), next: row(0.6), weak: row(0.3), quiet: row(0.66, 0.5) };
+  const order = ["weak", "unknown", "next", "quiet", "best"].sort((a, b) => standing(a, m) - standing(b, m));
+  assert.deepEqual(order, ["best", "next", "unknown", "quiet", "weak"]);
+  assert.equal(standing("anything", undefined), UNMEASURED);
+});

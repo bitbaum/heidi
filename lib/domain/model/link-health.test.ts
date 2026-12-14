@@ -92,3 +92,14 @@ describe("which links are asked first", () => {
     assert.equal(plan([gemma, groq, light], [], { pin: gemma.model })[0].model, gemma.model);
   });
 });
+
+test("the rating decides before speed: a fast weaker model waits behind a slower better one", () => {
+  resetLinkHealth();
+  recordServed(groq20, 200);
+  recordServed(groq, 2000);
+  const standing = (model: string) => (model === "openai/gpt-oss-120b" ? 0 : model === "openai/gpt-oss-20b" ? 2001 : 1000);
+  const order = plan([groq20, gemma, groq], [], { standing }).map((l) => l.model);
+  assert.deepEqual(order, ["openai/gpt-oss-120b", "google/gemma-4-26b-a4b-it:free", "openai/gpt-oss-20b"]);
+  // Without a rating, speed decides as before.
+  assert.equal(plan([groq20, groq], [])[0].model, "openai/gpt-oss-20b");
+});
