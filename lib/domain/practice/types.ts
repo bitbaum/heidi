@@ -628,6 +628,13 @@ export type VerifyItem = {
   truth: string;
   /** Whether `meaning` is the right one. */
   correct: boolean;
+  /**
+   * The line's meaning with one thing turned, whenever one can be made —
+   * shown when the claim is false, held back when it is true. A true claim is
+   * asked alone only where it has one: then «true» and «false» are equally
+   * likely on the same kind of line, and only the dialect word decides.
+   */
+  near?: string;
   source: ItemSource;
 };
 

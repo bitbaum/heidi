@@ -2350,6 +2350,8 @@ export const ru: Dictionary = {
     verifyYes: "Верно",
     verifyNo: "Неверно",
     verifyMeans: "Это значит: {meaning}",
+    verifyFix: "Какое слово неверно? Нажми на него.",
+    verifyFixRight: "Именно это слово.",
     spotWhy: "«{wrong}» — это литературный немецкий. По-цюрихски: «{right}».",
     explain: {
       show: "Объяснение",

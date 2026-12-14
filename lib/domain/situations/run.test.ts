@@ -496,7 +496,7 @@ describe("the guided run of one situation", () => {
     const meals = runScene("meals")!;
     // One is read for want of a fair question since 2026-12-14: «Das han ich
     // früener au gchochet.» could be asked only as a «Stimmt das?».
-    assert.deepEqual(meals.readOnly.filter((r) => r.why !== "plain"), [{ line: 16, why: "weak" }]);
+    assert.deepEqual(meals.readOnly.filter((r) => r.why !== "plain"), []);
     for (const scene of RUN_SCENES) assert.ok(scene.follow.length >= 3 && scene.build.length >= TURN_BUILD, scene.id);
   });
 

@@ -2342,6 +2342,8 @@ export const en: Dictionary = {
     verifyYes: "Right",
     verifyNo: "Wrong",
     verifyMeans: "It means: {meaning}",
+    verifyFix: "Which word is wrong? Tap it.",
+    verifyFixRight: "That is the word.",
     spotWhy: "«{wrong}» is Standard German. In Zurich German: «{right}».",
     explain: {
       show: "Explanation",

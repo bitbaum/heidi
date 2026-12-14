@@ -165,6 +165,8 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
     if (item.kind !== "verify") return true;
     const claim = item as VerifyItem;
     if (!claimFair(claim)) return false;
+    // A true claim on a line that could not have been false is a free «true».
+    if (claim.correct && claim.near === undefined) return false;
     // As many true claims as false ones (`standardBank`): "true whenever the
     // cognates agree" is otherwise right three times in four.
     return !claim.correct || trueClaims === null || trueClaims.has(claim.id);
@@ -192,9 +194,11 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
     for (const i of fair) if (!i.correct) falses.set(sceneOf(i), (falses.get(sceneOf(i)) ?? 0) + 1);
     const taken = new Map<string, number>();
     const out = new Set<string>();
-    for (const i of fair.filter((x) => x.correct).sort((a, b) => hashOf(a.id) - hashOf(b.id) || a.id.localeCompare(b.id))) {
+    for (const i of fair.filter((x) => x.correct && x.near !== undefined).sort((a, b) => hashOf(a.id) - hashOf(b.id) || a.id.localeCompare(b.id))) {
       const scene = sceneOf(i);
-      if ((taken.get(scene) ?? 0) >= (falses.get(scene) ?? 0)) continue;
+      // One more true than false at most: the coin (`verifyItems`) already
+      // levels the two, and a scene with one false claim may keep two true ones.
+      if ((taken.get(scene) ?? 0) > (falses.get(scene) ?? 0)) continue;
       taken.set(scene, (taken.get(scene) ?? 0) + 1);
       out.add(i.id);
     }
@@ -208,8 +212,10 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
    * false one could have been — or a learner learns that "true" is the answer
    * whenever the cognates agree.
    */
-  function claimFair(item: Pick<VerifyItem, "id" | "said" | "truth" | "meaning" | "correct">): boolean {
+  function claimFair(item: Pick<VerifyItem, "id" | "said" | "truth" | "meaning" | "correct" | "near">): boolean {
     if (transparent(item.said, item.truth, lens)) return false;
+    // True only where it could as well have been false, on the same opaque word.
+    if (item.correct && item.near !== undefined) return turnsOnOpaque(item.said, item.truth, item.near, lens);
     // A true claim on a line with an opaque word: the cognates agree with it,
     // as they agree with every false claim that is asked (each turns on an
     // opaque word), so only the opaque word tells the two apart.

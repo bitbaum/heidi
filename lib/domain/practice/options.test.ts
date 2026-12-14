@@ -39,7 +39,7 @@ test("the bank still asks: every kind keeps questions after the standard", () =>
     transform: 30,
     pick: 20,
     "spot (find the German word)": 40,
-    "verify (true/false)": 100,
+    "verify (true/false)": 70,
     "run: word in its line": 120,
     "run: which is Zurich": 120,
     "run: say it in Zurich": 120,

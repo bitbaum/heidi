@@ -2358,6 +2358,8 @@ export const rm: Dictionary = {
     verifyYes: "Correct",
     verifyNo: "Fallà",
     verifyMeans: "Quai munta: {meaning}",
+    verifyFix: "Tge pled è fallà? Tutga el.",
+    verifyFixRight: "Gist quest pled.",
     spotWhy: "«{wrong}» è tudestg da standard. En tudestg da Turitg: «{right}».",
     explain: {
       show: "Explicaziun",

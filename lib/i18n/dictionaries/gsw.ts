@@ -2362,6 +2362,8 @@ export const gsw: Dictionary = {
     verifyYes: "Stimmt",
     verifyNo: "Stimmt nöd",
     verifyMeans: "Es heisst: {meaning}",
+    verifyFix: "Wele Wort stimmt nöd? Tipp druf.",
+    verifyFixRight: "Genau das Wort.",
     spotWhy: "«{wrong}» isch Hochdütsch. Uf Züridütsch: «{right}».",
     explain: {
       show: "Erklärig",

@@ -56,7 +56,9 @@ export function subjectOfScope(scope: Scope): Subject {
 
 /** The questions a subject can ask together. */
 export function playablePool(subject: Subject, items: readonly PracticeItem[] = ASKED_ITEMS): PlayItem[] {
-  return sittingPool(scopeOf(subject), items).filter(isPlayable);
+  // No «Stimmt das?» in a game: two buttons are a coin toss in a race, and
+  // the game has no «tap the wrong word» step that makes the claim teach.
+  return sittingPool(scopeOf(subject), items).filter((item) => item.kind !== "verify" && isPlayable(item));
 }
 
 /** Every playable question, by id: how a stored round finds its questions again. */

@@ -2476,6 +2476,8 @@ export const de = {
     verifyYes: "Stimmt",
     verifyNo: "Stimmt nicht",
     verifyMeans: "Es heisst: {meaning}",
+    verifyFix: "Welches Wort stimmt nicht? Tippe es an.",
+    verifyFixRight: "Genau dieses Wort.",
     spotWhy: "«{wrong}» ist Hochdeutsch. Auf Züridütsch: «{right}».",
     explain: {
       show: "Erklärung",

@@ -9,6 +9,7 @@ import { TileAnswer } from "./tiles";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
 import { shownText } from "@/lib/domain/meaning/meaning";
+import { bare, differing } from "@/lib/domain/practice/claim";
 import { Meaning } from "../shared/meaning";
 import { useMeaning } from "../shared/use-meaning";
 
@@ -37,7 +38,22 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
   const verify = item as VerifyItem;
   const { show } = useMeaning();
   const [said, setSaid] = useState<boolean | null>(null);
-  const right = said !== null && said === verify.correct;
+  const [tapped, setTapped] = useState<number | null>(null);
+  // FIX IT. A false claim spotted is not yet the line understood: the learner
+  // then taps the word of the claim that is wrong, and only then sees the
+  // truth. A true/false question teaches when a false one ends with the
+  // correct form, not with "false" (Brabec et al. 2021; Uner et al. 2022).
+  // The words are those of the meaning as SHOWN, in the learner's language.
+  const shownClaim = shownText(show(verify.meaning));
+  const wrongWords = verify.correct ? [] : differing(shownClaim, shownText(show(verify.truth)));
+  const claimWords = shownClaim.split(/\s+/).filter(Boolean);
+  const shownTruth = shownText(show(verify.truth));
+  const truthWords = shownTruth.split(/\s+/).filter(Boolean);
+  const missing = new Set(verify.correct ? [] : differing(shownTruth, shownClaim));
+  const fixing = said === false && !verify.correct && wrongWords.length > 0 && reveal !== "later";
+  const fixed = tapped !== null && wrongWords.includes(bare(claimWords[tapped] ?? ""));
+  const done = said !== null && (!fixing || tapped !== null);
+  const right = said !== null && said === verify.correct && (!fixing || fixed);
 
   function answer(yes: boolean) {
     if (said !== null) return;
@@ -94,13 +110,59 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
         ))}
       </div>
 
-      {said !== null && !verify.correct && (
-        <p lang={DISPLAY.bridgeTag} className="mt-4 text-base leading-relaxed text-fg-secondary">
-          {fill(t.verifyMeans, { meaning: shownText(show(verify.truth)) })}
+      {fixing && (
+        <div className="mt-5" data-verify-fix>
+          <p className="text-base font-medium text-fg-primary">{t.verifyFix}</p>
+          <div lang={DISPLAY.bridgeTag} className="mt-3 flex flex-wrap gap-2">
+            {claimWords.map((word, i) => {
+              const wrong = wrongWords.includes(bare(word));
+              const tone =
+                tapped === null
+                  ? "border-border-strong text-fg-primary hover:bg-surface-page"
+                  : wrong
+                    ? "border-correct bg-correct-tint text-fg-primary"
+                    : i === tapped
+                      ? "oc-shake border-incorrect bg-incorrect-tint text-incorrect-ink"
+                      : "border-border-subtle text-fg-muted";
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  disabled={tapped !== null}
+                  onClick={() => setTapped(i)}
+                  className={`inline-flex min-h-11 items-center rounded-control border-2 px-3 text-base transition-colors ${tone}`}
+                >
+                  {word}
+                </button>
+              );
+            })}
+          </div>
+          {tapped !== null && fixed && <p className="mb-0 mt-3 text-sm text-fg-secondary">{t.verifyFixRight}</p>}
+        </div>
+      )}
+
+      {done && !verify.correct && (
+        <p lang={DISPLAY.bridgeTag} className="mt-4 text-base leading-relaxed text-fg-secondary" data-verify-truth>
+          {/* The words the claim lacked — a dropped «nicht» most often — in bold. */}
+          {fill(t.verifyMeans, { meaning: "\u0000" }).split("\u0000").map((part, i) =>
+            i === 0 ? (
+              part
+            ) : (
+              <span key={i}>
+                {truthWords.map((word, j) => (
+                  <span key={j}>
+                    {j > 0 && " "}
+                    {missing.has(bare(word)) ? <strong className="font-semibold text-fg-primary">{word}</strong> : word}
+                  </span>
+                ))}
+                {part}
+              </span>
+            ),
+          )}
         </p>
       )}
 
-      {said !== null && (
+      {done && (
         <Verdict
           right={right}
           item={item}
@@ -110,3 +172,4 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
     </>
   );
 }
+

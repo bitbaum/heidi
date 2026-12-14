@@ -54,17 +54,21 @@ function hingesOnFunctionWord(truth: string, miss: string): boolean {
 const verify = sittingPool({ kind: "all" }).filter((i) => i.kind === "verify");
 const allVerify = PACK_ITEMS.filter((i) => i.kind === "verify");
 
-test("no true/false item is asked on its own: none hinges on one function word, because none is asked", () => {
-  assert.equal(verify.length, 0, `${verify.length} standalone true/false items are still asked`);
+test("true/false asked on its own is level, and a true claim is one that could have been false", () => {
+  // Back in sittings since 2026-12-14 (`pool.ts`), on two conditions.
+  const trues = verify.filter((i) => i.kind === "verify" && i.correct);
+  const falses = verify.filter((i) => i.kind === "verify" && !i.correct);
+  assert.ok(verify.length >= 70, `${verify.length} claims asked`);
+  // 1. Always answering one way is close to chance: neither side above 60%.
+  assert.ok(Math.max(trues.length, falses.length) <= 0.6 * verify.length, `${trues.length} true, ${falses.length} false`);
+  // 2. Every true claim asked has a near miss it could have shown instead.
+  assert.deepEqual(trues.filter((i) => i.kind === "verify" && i.near === undefined).map((i) => i.id), []);
   assert.ok(allVerify.length > 500, "the heard lines keep their ledger items");
-  // The reason, measured: what the cut removed.
-  const falseOnes = allVerify.filter((i) => i.kind === "verify" && !i.correct);
-  const functionWord = falseOnes.filter((i) => i.kind === "verify" && hingesOnFunctionWord(i.truth, i.meaning));
-  console.log(`DHE-21 true/false audit: ${allVerify.length} claims, ${falseOnes.length} false of which ${functionWord.length} turn on a function word (e.g. «${functionWord[0] && functionWord[0].kind === "verify" ? functionWord[0].said : ""}»)`);
-  assert.ok(functionWord.length > 100);
+  const functionWord = falses.filter((i) => i.kind === "verify" && hingesOnFunctionWord(i.truth, i.meaning));
+  console.log(`DHE-21 true/false audit: ${verify.length} asked (${trues.length} true, ${falses.length} false); ${functionWord.length} false ones turn on a function word, which the learner then taps (\u00abfix it\u00bb)`);
 });
 
-test("every heard line no longer asked true/false is practised by producing it: fill the gap, write it or build it", () => {
+test("every heard line not asked true/false is practised by producing it: fill the gap, write it or build it", () => {
   const kept = new Set(verify.map((i) => i.id.replace("verify:", "")));
   const produced = new Set(
     PACK_ITEMS.filter((i) => ["cloze", "translate", "build"].includes(i.kind) && i.source.kind === "situation" && i.source.line !== undefined).map((i) => {
@@ -82,7 +86,7 @@ test("every heard line no longer asked true/false is practised by producing it: 
     if (!produced.has(key)) unconverted.push(key);
   });
   console.log(`DHE-21 true/false audit: ${verify.length} kept, ${cut} heard lines cut from true/false, ${cut - unconverted.length} of them converted (asked as fill-the-gap, write or build), ${unconverted.length} cut`);
-  assert.ok(cut > 500);
+  assert.ok(cut > 400);
   assert.deepEqual(unconverted, [], "a cut line with no production item is lost to the learner");
 });
 
