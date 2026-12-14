@@ -1157,6 +1157,27 @@ export const playChallenges = pgTable(
   (t) => [index("play_challenges_created_idx").on(t.createdAt)],
 );
 
+/**
+ * A challenge made from a group's page and posted in its chat
+ * (`lib/domain/groups/play.ts`): so the group sees its own week of play,
+ * and the board of its latest challenge. Goes when the group or the
+ * challenge goes (a challenge lasts `CHALLENGE_DAYS`).
+ */
+export const groupChallenges = pgTable(
+  "group_challenges",
+  {
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => studyGroups.id, { onDelete: "cascade" }),
+    challengeId: text("challenge_id")
+      .notNull()
+      .references(() => playChallenges.id, { onDelete: "cascade" }),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.groupId, t.challengeId] }), index("group_challenges_group_idx").on(t.groupId, t.createdAt)],
+);
+
 export const playChallengePlayers = pgTable(
   "play_challenge_players",
   {

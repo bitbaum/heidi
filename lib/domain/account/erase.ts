@@ -9,6 +9,7 @@ import {
   entitlements,
   inviteAttributions,
   inviteLinks,
+  groupChallenges,
   groupMembers,
   orgMembers,
   organisations,
@@ -72,6 +73,7 @@ export const ERASED = {
   topic_interest: "deleted",
   round_attendance: "deleted",
   group_members: "deleted: they leave every group",
+  group_challenges: "kept for the group's board, no longer attributed to whoever posted the challenge",
   conversations: "deleted with their messages (cascade) and their message feedback",
   conversation_messages: "deleted with their conversation (cascade)",
   group_messages: "kept for the others in the group, no longer attributed to anybody",
@@ -136,6 +138,7 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.update(adminEvents).set({ target: NOBODY }).where(eq(adminEvents.target, actorId));
     await tx.delete(checks).where(eq(checks.actorId, actorId));
     await tx.delete(orgMembers).where(eq(orgMembers.actorId, actorId));
+    await tx.update(groupChallenges).set({ createdBy: NOBODY }).where(eq(groupChallenges.createdBy, actorId));
     await tx.update(organisations).set({ createdBy: NOBODY }).where(eq(organisations.createdBy, actorId));
     // The outreach log likewise: what was sent and when stays, not who pressed send.
     await tx.update(growthEvents).set({ actorId: null }).where(eq(growthEvents.actorId, actorId));

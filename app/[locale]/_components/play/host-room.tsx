@@ -31,6 +31,8 @@ type HostProps = {
   options: readonly SubjectOption[];
   /** A room this browser already hosts, from `?code=` (a reload, a second tab). */
   resume: string | null;
+  /** The subject to start on, from `?subject=` (a group's page); one of `options`, else everything. */
+  initial?: string;
 };
 
 /**
@@ -48,7 +50,7 @@ export function HostRoom(props: HostProps) {
   );
 }
 
-function Host({ t, words, locale, options, resume }: HostProps) {
+function Host({ t, words, locale, options, resume, initial }: HostProps) {
   const device = useBrowserStore(playStore);
   const [code, setCode] = useState<string | null>(resume);
   const secret = code ? device?.rooms[code]?.host : undefined;
@@ -58,6 +60,7 @@ function Host({ t, words, locale, options, resume }: HostProps) {
       <Setup
         t={t}
         options={options}
+        initial={initial && options.some((o) => o.key === initial) ? initial : "all"}
         onOpen={(made) => {
           playStore.write(withRoom(playStore.read(), made.code, { host: made.hostSecret }, Date.now()));
           window.history.replaceState(null, "", `${href(locale, "play/host")}?code=${made.code}`);
@@ -69,8 +72,8 @@ function Host({ t, words, locale, options, resume }: HostProps) {
   return <Running t={t} words={words} locale={locale} code={code} secret={secret} options={options} onNew={() => setCode(null)} />;
 }
 
-function Setup({ t, options, onOpen }: { t: Dictionary["play"]; options: readonly SubjectOption[]; onOpen: (made: { code: string; hostSecret: string }) => void }) {
-  const [subject, setSubject] = useState("all");
+function Setup({ t, options, initial, onOpen }: { t: Dictionary["play"]; options: readonly SubjectOption[]; initial: string; onOpen: (made: { code: string; hostSecret: string }) => void }) {
+  const [subject, setSubject] = useState(initial);
   const [size, setSize] = useState<number>(DEFAULT_ROUND_SIZE);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

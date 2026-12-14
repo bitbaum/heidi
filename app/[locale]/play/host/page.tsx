@@ -37,6 +37,7 @@ export default async function HostPage({
   const t = dict.play;
   const query = await searchParams;
   const code = Array.isArray(query.code) ? query.code[0] : query.code;
+  const subject = Array.isArray(query.subject) ? query.subject[0] : query.subject;
   // A subject is offered only when it has questions for every size there is.
   const options = subjectOptions(dict, Math.max(...ROUND_SIZES));
 
@@ -45,7 +46,7 @@ export default async function HostPage({
       <PageHeader eyebrow={t.title} title={t.hostTitle} lead={t.hostLead} />
       <div className="max-w-3xl pb-12">
         {dbConfigured() ? (
-          <HostRoom t={t} words={exerciseWords(dict, locale)} locale={locale} options={options} resume={isRoomCode(code) ? code : null} />
+          <HostRoom t={t} words={exerciseWords(dict, locale)} locale={locale} options={options} resume={isRoomCode(code) ? code : null} initial={subject} />
         ) : (
           <p className="text-base text-fg-secondary">{t.errors.unavailable}</p>
         )}

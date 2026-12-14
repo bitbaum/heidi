@@ -337,6 +337,13 @@
       "when": 1797222609796,
       "tag": "0047_orgs",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797223893754,
+      "tag": "0048_group_challenges",
+      "breakpoints": true
     }
   ]
 }

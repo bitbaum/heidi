@@ -344,7 +344,7 @@ describe("every stored record type names its course", () => {
   const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
-    "study_groups", "group_members", "group_messages", "conversations", "conversation_messages",
+    "study_groups", "group_members", "group_messages", "group_challenges", "conversations", "conversation_messages",
     "speaking_topics", "topic_interest", "speaking_rounds", "round_attendance",
     "feedback_stances", "feedback_comments", "feedback_suggestions", "feedback_support",
     "preferences", "mail_preferences", "channels", "channel_videos", "channel_follows",
