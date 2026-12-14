@@ -18,7 +18,9 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { numbers } = await import("@/lib/domain/owner/numbers");
+        const { marginReport } = await import("@/lib/domain/owner/margin");
         const n = await numbers(run).catch(() => null);
+        const m = await marginReport(run).catch(() => null);
         const sold = n ? n.passes.sold.reduce((sum, week) => sum + week.count, 0) : null;
         const links = [
           { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
@@ -38,6 +40,7 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
               </div>
             </dl>
             {!n && <p role="status" className="mb-0 mt-3 text-sm text-fg-secondary">{w.unreadable}</p>}
+            <MarginView w={w} m={m} locale={locale} />
             <ul className="m-0 mt-8 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
               {links.map((l) => (
                 <li key={l.href}>
@@ -52,5 +55,88 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         );
       }}
     </Frame>
+  );
+}
+
+const chf = (micro: number, locale: string) => new Intl.NumberFormat(locale, { style: "currency", currency: "CHF" }).format(micro / 1_000_000);
+
+/** Revenue against model cost (`lib/domain/owner/margin.ts`): the owner's margin, measured, not modelled. */
+function MarginView({ w, m, locale }: { w: ReturnType<typeof operatorWords>["money"]; m: import("@/lib/domain/owner/margin").MarginReport | null; locale: string }) {
+  return (
+    <section data-margin={m ? "read" : "unreadable"} className="mt-10">
+      <h2 className="font-heading text-xl font-semibold text-fg-primary">{w.marginTitle}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{w.marginLead}</p>
+      {!m ? (
+        <p role="status" className="text-sm text-fg-secondary">{w.unreadable}</p>
+      ) : (
+        <>
+          <dl className="m-0 mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {[
+              [w.revenue, chf(m.revenueMicro, locale)],
+              [w.modelCost, chf(m.costMicro, locale)],
+              [w.margin, chf(m.marginMicro, locale)],
+              [w.costShare, m.costShare === null ? "–" : `${(m.costShare * 100).toFixed(1)} %`],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-sm text-fg-secondary">{label}</dt>
+                <dd className="m-0 font-heading text-2xl font-semibold text-fg-primary">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p role="status" data-overspent={m.overspent.length} className="mt-3 text-sm text-fg-primary">
+            {m.overspent.length ? w.overspent(m.overspent.length) : w.overspentNone}
+          </p>
+          <table className="mt-4 w-full text-left text-sm">
+            <thead className="text-fg-secondary">
+              <tr>
+                <th className="py-1 font-normal">{w.plan}</th>
+                <th className="py-1 font-normal">{w.people}</th>
+                <th className="py-1 font-normal">{w.revenue}</th>
+                <th className="py-1 font-normal">{w.modelCost}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {m.plans.map((p) => (
+                <tr key={p.tier} className="border-t border-border-subtle">
+                  <td className="py-1">{p.tier === "max" ? "Heidi Max" : "Heidi Plus"}</td>
+                  <td className="py-1 font-mono">{p.people}</td>
+                  <td className="py-1 font-mono">{chf(p.revenueMicro, locale)}</td>
+                  <td className="py-1 font-mono">{chf(p.costMicro, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {m.people.length === 0 ? (
+            <p className="mt-4 text-sm text-fg-secondary">{w.nobody}</p>
+          ) : (
+            <table className="mt-6 w-full text-left text-sm">
+              <thead className="text-fg-secondary">
+                <tr>
+                  <th className="py-1 font-normal">{w.person}</th>
+                  <th className="py-1 font-normal">{w.revenue}</th>
+                  <th className="py-1 font-normal">{w.modelCost}</th>
+                  <th className="py-1 font-normal">{w.calls}</th>
+                  <th className="py-1 font-normal">{w.models}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {m.people.map((p) => (
+                  <tr key={p.actorId} data-over={p.costMicro > p.revenueMicro || undefined} className="border-t border-border-subtle">
+                    <td className="py-1 font-mono">{p.actorId.slice(0, 8)}</td>
+                    <td className="py-1 font-mono">{chf(p.revenueMicro, locale)}</td>
+                    <td className="py-1 font-mono">{chf(p.costMicro, locale)}</td>
+                    <td className="py-1 font-mono">{p.calls}</td>
+                    <td className="py-1">{p.models.join(", ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <p className="mt-4 text-sm text-fg-secondary">
+            {w.ownKeys(m.ownKeys.keys, new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(m.ownKeys.spentUsd))}
+          </p>
+        </>
+      )}
+    </section>
   );
 }
