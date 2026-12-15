@@ -1,3 +1,4 @@
+import { unified } from "./identity.ts";
 import type { CohortRow, Cost, CostCategory, Facts, Metric, MetricId, Movement, Payment, Report } from "./types.ts";
 
 /**
@@ -167,7 +168,9 @@ export function averageNetBurn(pnl: Report["pnl"], complete: readonly string[]):
   return { value: recent.length ? sum(recent.map((p) => p.cogs + p.opex - p.revenue)) / recent.length : null, months: recent.length };
 }
 
-export function computeReport(facts: Facts, asOf: Date, count = 12): Report {
+export function computeReport(given: Facts, asOf: Date, count = 12): Report {
+  // One customer, however they pay: stated links are merged first (`identity.ts`).
+  const facts = unified(given);
   const months = monthsUpTo(asOf, count);
   const complete = months.filter((m) => monthEnd(m) <= asOf);
   const last = complete.at(-1) ?? null;

@@ -1,6 +1,7 @@
 import { CATALOG, type Definition } from "./catalog.ts";
 import { accrued, averageNetBurn, computeReport, monthEnd, monthStart, mrrByCustomer } from "./compute.ts";
 import { covenantTests, currentLoans, tightest, type CovenantTest } from "./covenants.ts";
+import { unified } from "./identity.ts";
 import type { Facts, Metric, Report, Stream } from "./types.ts";
 
 /**
@@ -268,7 +269,8 @@ export function covenantTestsFor(facts: Facts, report: Report, asOf: Date): Cove
 }
 
 /** Every catalog figure for `facts` at `asOf`, with its status. */
-export function readout(facts: Facts, asOf: Date, count = 12): Readout {
+export function readout(given: Facts, asOf: Date, count = 12): Readout {
+  const facts = unified(given);
   const report = computeReport(facts, asOf, count);
   const extra = extendedMetrics(facts, report, asOf);
   const connected = connectedStreams(facts);
