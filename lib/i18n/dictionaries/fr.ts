@@ -5414,7 +5414,7 @@ export const fr: Dictionary = {
       start: "Vérifier ce qui est resté",
       none: "Dès que quelque chose que tu as exercé a reposé une semaine, tu peux vérifier ici si c’est resté.",
       checkTitle: "Qu’est-ce qui est resté ?",
-      empty: "Rien n’a encore reposé assez longtemps. Reviens dans quelques jours.",
+      empty: "Rien n’a encore reposé suffisamment longtemps. Reviens dans quelques jours.",
       of: "Question {n} sur {total}",
       done: "{right} sur {total} encore sus",
       doneNote: "Enregistré sous « Ce qui est resté », séparé de l’évolution. Ces questions reposent maintenant encore une semaine.",
