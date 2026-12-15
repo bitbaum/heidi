@@ -4116,6 +4116,72 @@ export const gsw: Dictionary = {
     more: { title: "Wiiterläse" },
     native: { title: "Du bisch vo da?", lead: "Was da staht, isch wenig, und das mit Absicht: Über das, was üblich isch, schriibed mir nur, was sich belege laat. Wänn du Züridütsch redsch, lis d Sätz gäge und säg si eimal. Us däm wird de Räscht.", link: "Sätz gägeläse" },
   },
+  cultureLesson: {
+    eyebrow: "Kultur · Lektion",
+    title: "Wänn passt es?",
+    lead: "En Satz, wo da meh macht, als sini Wörter säged: wo n er gilt, in welem Ton, i welere Situation, und wohär mer das wüssed.",
+    ask: "Wänn passt es?",
+    right: "Richtig.",
+    wrong: "Nöd ganz.",
+    why: "Werum",
+    again: "Nomal",
+    lines: "D Sätz im Kurs",
+    inScene: "Us «{scene}»",
+    back: "Was da üblich isch",
+    open: "Lektion",
+    labels: {
+      region: "Wo",
+      register: "Ton",
+      context: "Situation",
+      unknown: "no offe",
+    },
+    regions: {
+      deutschschweiz: "Dütschschwiiz",
+    },
+    waiting: {
+      title: "No kei Lektion",
+      lead: "Das Material isch erfasst, wird aber erscht underrichtet, wänn sini Herkunft belegt, d Wiiterverwändig klärt und es redaktionell prüeft isch.",
+      reasons: {
+        "no-source": "D Quelle isch no nöd belegt.",
+        "no-permission": "D Erlaubnis zur Wiiterverwändig isch no nöd klärt.",
+        "not-reviewed": "No niemer us de Redaktion hät s prüeft.",
+        "no-region": "Wo n es gilt, isch no nöd erfasst.",
+        "no-register": "De Ton isch no nöd erfasst.",
+        "no-context": "D Situation isch no nöd erfasst.",
+      },
+    },
+    toIdentify: {
+      title: "En Clip, no nöd gfunde",
+      lead: "Im Produkt-Workshop sind zwei Creator oder Clips erwähnt worde. Uf de vorhandene Screenshots sind si nöd z erkänne gsi. Bis si gfunde sind und zuestimmed, wird nüüt devo übernoh.",
+    },
+    record: {
+      title: "Wohär das chunnt",
+      source: "Quelle",
+      noSource: "No nöd bekannt",
+      permission: "Wiiterverwändig",
+      review: "Redaktionelli Prüefig",
+    },
+    permissions: {
+      "own-lines-cited-claim": "D Sätz hät Heidi sälber gschribe; d Uussag über d Gwohnet chunnt us de gnannte Quelle.",
+      licensed: "Lizänz: {licence}",
+      "to-clear": "No nöd klärt",
+    },
+    reviews: {
+      unreviewed: "No nöd prüeft",
+      approved: "Prüeft vo {by} am {date}",
+      rejected: "Abglehnt vo {by} am {date}",
+    },
+    items: {
+      "request-is-instruction": {
+        ask: "Wer dir d Arbet git, fröget: «Chasch das bis morn aaluege?» Wie isch das gmeint?",
+        options: ["Als Uftrag: Mer erwartet, dass du s bis morn machsch.", "Als ächti Frag: «Nei» isch e gliich gueti Antwort.", "Als Smalltalk: Es bruucht kei Antwort."],
+      },
+      "order-as-a-wish": {
+        ask: "Du bstellsch a de Theke. Was passt da?",
+        options: ["«Ich hett gärn zwei Gipfeli.» — als Wunsch.", "«Ich krieg ein Brötchen.» — so diräkt wie z Dütschland.", "Nur uf d Gipfeli zeige, ohni öppis z säge."],
+      },
+    },
+  },
   notRight: {
     open: "Stimmt nöd?",
     other: "Mir säged s andersch",

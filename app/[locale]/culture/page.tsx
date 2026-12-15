@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
 import { CULTURE_SCENES, CULTURE_WORDS } from "@/lib/config/culture";
+import { cultureRecord } from "@/lib/culture/records";
 import { scenePhotos } from "@/lib/config/photos";
 import { CELLS, DIALECTS } from "@/lib/dialects/register";
 import { essaysFor } from "@/lib/essays/registry";
@@ -110,6 +111,14 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
                     </span>
                   ))}
                 </p>
+                {/* The culture lesson built on this convention (S07): its labels, «when does it fit?», and its record. */}
+                {cultureRecord(entry.id) && (
+                  <p className="mt-2">
+                    <Link href={`${href(locale, "culture")}/${entry.id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
+                      {dict.cultureLesson.open} →
+                    </Link>
+                  </p>
+                )}
                 <RowList className="mt-4">
                   {entry.lines.map(({ scene, phrase }) => (
                     <RowLink

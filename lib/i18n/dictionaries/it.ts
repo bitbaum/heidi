@@ -4096,6 +4096,72 @@ export const it: Dictionary = {
     more: { title: "Per approfondire" },
     native: { title: "Sei di qui?", lead: "Qui c’è poco, ed è voluto: sulle usanze scriviamo solo ciò che ha una fonte. Se parli lo zurighese, rileggi le frasi e dille una volta. Il resto nasce da lì.", link: "Rileggi le frasi" },
   },
+  cultureLesson: {
+    eyebrow: "Cultura · Lezione",
+    title: "Quando è adatto?",
+    lead: "Una frase che qui fa più di quanto dicono le sue parole: dove vale, con quale tono, in quale situazione, e come lo sappiamo.",
+    ask: "Quando è adatto?",
+    right: "Giusto.",
+    wrong: "Non proprio.",
+    why: "Perché",
+    again: "Di nuovo",
+    lines: "Le frasi del corso",
+    inScene: "Da «{scene}»",
+    back: "Che cosa si usa qui",
+    open: "Lezione",
+    labels: {
+      region: "Dove",
+      register: "Tono",
+      context: "Situazione",
+      unknown: "non ancora registrato",
+    },
+    regions: {
+      deutschschweiz: "Svizzera tedesca",
+    },
+    waiting: {
+      title: "Non ancora una lezione",
+      lead: "Questo materiale è registrato, ma viene insegnato solo quando la sua fonte è documentata, il riutilizzo è autorizzato e la redazione lo ha verificato.",
+      reasons: {
+        "no-source": "La fonte non è ancora documentata.",
+        "no-permission": "Il permesso di riutilizzarlo non è ancora chiarito.",
+        "not-reviewed": "Nessuno della redazione lo ha ancora verificato.",
+        "no-region": "Dove vale non è ancora registrato.",
+        "no-register": "Il tono non è ancora registrato.",
+        "no-context": "La situazione non è ancora registrata.",
+      },
+    },
+    toIdentify: {
+      title: "Una clip non ancora trovata",
+      lead: "Nel workshop di prodotto sono stati menzionati due creator o clip. Dagli screenshot disponibili non è stato possibile identificarli. Finché non vengono trovati e non acconsentono, non se ne riprende nulla.",
+    },
+    record: {
+      title: "Da dove viene",
+      source: "Fonte",
+      noSource: "Non ancora nota",
+      permission: "Riutilizzo",
+      review: "Verifica redazionale",
+    },
+    permissions: {
+      "own-lines-cited-claim": "Le frasi le ha scritte Heidi; l’affermazione sull’abitudine viene dalle fonti citate.",
+      licensed: "Licenza: {licence}",
+      "to-clear": "Non ancora chiarito",
+    },
+    reviews: {
+      unreviewed: "Non ancora verificato",
+      approved: "Verificato da {by} il {date}",
+      rejected: "Respinto da {by} il {date}",
+    },
+    items: {
+      "request-is-instruction": {
+        ask: "Chi ti assegna il lavoro chiede: «Chasch das bis morn aaluege?» Come va inteso?",
+        options: ["Come un incarico: ci si aspetta che tu lo faccia entro domani.", "Come una vera domanda: «no» è una risposta altrettanto buona.", "Come chiacchiera: non serve rispondere."],
+      },
+      "order-as-a-wish": {
+        ask: "Ordini al banco. Che cosa è adatto qui?",
+        options: ["«Ich hett gärn zwei Gipfeli.» — come un desiderio.", "«Ich krieg ein Brötchen.» — diretto come in Germania.", "Indicare i cornetti senza dire nulla."],
+      },
+    },
+  },
   notRight: {
     open: "Non è giusto?",
     other: "Lo diciamo diversamente",

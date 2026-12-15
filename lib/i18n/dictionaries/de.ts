@@ -4334,6 +4334,72 @@ export const de = {
     more: { title: "Weiterlesen" },
     native: { title: "Du bist von hier?", lead: "Was hier steht, ist wenig, und das mit Absicht: Über Gepflogenheiten schreiben wir nur, was sich belegen lässt. Wenn du Zürichdeutsch sprichst, lies die Sätze gegen und sag sie einmal. Daraus wird der Rest.", link: "Sätze gegenlesen" },
   },
+  cultureLesson: {
+    eyebrow: "Kultur · Lektion",
+    title: "Wann passt es?",
+    lead: "Ein Satz, der hier mehr tut, als seine Wörter sagen: wo er gilt, in welchem Ton, in welcher Situation, und woher wir das wissen.",
+    ask: "Wann passt es?",
+    right: "Richtig.",
+    wrong: "Nicht ganz.",
+    why: "Warum",
+    again: "Nochmals",
+    lines: "Die Sätze im Kurs",
+    inScene: "Aus «{scene}»",
+    back: "Was hier üblich ist",
+    open: "Lektion",
+    labels: {
+      region: "Wo",
+      register: "Ton",
+      context: "Situation",
+      unknown: "noch offen",
+    },
+    regions: {
+      deutschschweiz: "Deutschschweiz",
+    },
+    waiting: {
+      title: "Noch keine Lektion",
+      lead: "Dieses Material ist erfasst, wird aber erst unterrichtet, wenn seine Herkunft belegt, die Weiterverwendung geklärt und es redaktionell geprüft ist.",
+      reasons: {
+        "no-source": "Die Quelle ist noch nicht belegt.",
+        "no-permission": "Die Erlaubnis zur Weiterverwendung ist noch nicht geklärt.",
+        "not-reviewed": "Noch niemand aus der Redaktion hat es geprüft.",
+        "no-region": "Es ist noch nicht erfasst, wo es gilt.",
+        "no-register": "Der Ton ist noch nicht erfasst.",
+        "no-context": "Die Situation ist noch nicht erfasst.",
+      },
+    },
+    toIdentify: {
+      title: "Ein Clip, noch nicht gefunden",
+      lead: "Im Produkt-Workshop wurden zwei Creator oder Clips erwähnt. Auf den vorhandenen Screenshots waren sie nicht zu erkennen. Bis sie gefunden sind und zustimmen, wird nichts daraus übernommen.",
+    },
+    record: {
+      title: "Woher das kommt",
+      source: "Quelle",
+      noSource: "Noch nicht bekannt",
+      permission: "Weiterverwendung",
+      review: "Redaktionelle Prüfung",
+    },
+    permissions: {
+      "own-lines-cited-claim": "Die Sätze hat Heidi selbst geschrieben; die Aussage über die Gewohnheit stammt aus den genannten Quellen.",
+      licensed: "Lizenz: {licence}",
+      "to-clear": "Noch nicht geklärt",
+    },
+    reviews: {
+      unreviewed: "Noch nicht geprüft",
+      approved: "Geprüft von {by} am {date}",
+      rejected: "Abgelehnt von {by} am {date}",
+    },
+    items: {
+      "request-is-instruction": {
+        ask: "Wer dir die Arbeit gibt, fragt: «Chasch das bis morn aaluege?» Wie ist das gemeint?",
+        options: ["Als Auftrag: Es wird erwartet, dass du es bis morgen machst.", "Als echte Frage: «Nein» ist eine ebenso gute Antwort.", "Als Smalltalk: Es braucht keine Antwort."],
+      },
+      "order-as-a-wish": {
+        ask: "Du bestellst an der Theke. Was passt hier?",
+        options: ["«Ich hett gärn zwei Gipfeli.» — als Wunsch.", "«Ich krieg ein Brötchen.» — so direkt wie in Deutschland.", "Nur auf die Gipfeli zeigen, ohne etwas zu sagen."],
+      },
+    },
+  },
   notRight: {
     open: "Stimmt nicht?",
     other: "Wir sagen es anders",

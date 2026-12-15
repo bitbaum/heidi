@@ -4096,6 +4096,72 @@ export const fr: Dictionary = {
     more: { title: "Pour aller plus loin" },
     native: { title: "Tu es d’ici ?", lead: "Il y a peu de choses ici, et c’est voulu : sur les usages, nous n’écrivons que ce qui peut être sourcé. Si tu parles le zurichois, relis les phrases et dis-les une fois. Le reste en découlera.", link: "Relire les phrases" },
   },
+  cultureLesson: {
+    eyebrow: "Culture · Leçon",
+    title: "Quand est-ce que ça convient ?",
+    lead: "Une phrase qui, ici, fait plus que ce que disent ses mots : où elle vaut, sur quel ton, dans quelle situation, et comment nous le savons.",
+    ask: "Quand est-ce que ça convient ?",
+    right: "Juste.",
+    wrong: "Pas tout à fait.",
+    why: "Pourquoi",
+    again: "Encore",
+    lines: "Les phrases du cours",
+    inScene: "Tiré de «{scene}»",
+    back: "Ce qui est d’usage ici",
+    open: "Leçon",
+    labels: {
+      region: "Où",
+      register: "Ton",
+      context: "Situation",
+      unknown: "pas encore saisi",
+    },
+    regions: {
+      deutschschweiz: "Suisse alémanique",
+    },
+    waiting: {
+      title: "Pas encore une leçon",
+      lead: "Ce contenu est enregistré, mais il n’est enseigné qu’une fois sa source documentée, sa réutilisation autorisée et sa relecture faite par la rédaction.",
+      reasons: {
+        "no-source": "Sa source n’est pas encore documentée.",
+        "no-permission": "L’autorisation de le réutiliser n’est pas encore obtenue.",
+        "not-reviewed": "Personne de la rédaction ne l’a encore relu.",
+        "no-region": "Où il vaut n’est pas encore saisi.",
+        "no-register": "Son ton n’est pas encore saisi.",
+        "no-context": "Sa situation n’est pas encore saisie.",
+      },
+    },
+    toIdentify: {
+      title: "Un clip pas encore trouvé",
+      lead: "Deux créateurs ou clips ont été mentionnés lors de l’atelier produit. Ils n’ont pas pu être identifiés sur les captures d’écran disponibles. Rien n’en est repris tant qu’ils ne sont pas trouvés et d’accord.",
+    },
+    record: {
+      title: "D’où cela vient",
+      source: "Source",
+      noSource: "Pas encore connue",
+      permission: "Réutilisation",
+      review: "Relecture de la rédaction",
+    },
+    permissions: {
+      "own-lines-cited-claim": "Heidi a écrit les phrases elle-même ; l’affirmation sur l’habitude vient des sources citées.",
+      licensed: "Licence : {licence}",
+      "to-clear": "Pas encore autorisée",
+    },
+    reviews: {
+      unreviewed: "Pas encore relu",
+      approved: "Relu par {by} le {date}",
+      rejected: "Refusé par {by} le {date}",
+    },
+    items: {
+      "request-is-instruction": {
+        ask: "La personne qui te confie le travail demande : «Chasch das bis morn aaluege?» Comment est-ce que c’est voulu ?",
+        options: ["Comme une consigne : on attend que tu le fasses d’ici demain.", "Comme une vraie question : «non» est une réponse tout aussi bonne.", "Comme du bavardage : pas besoin de répondre."],
+      },
+      "order-as-a-wish": {
+        ask: "Tu commandes au comptoir. Qu’est-ce qui convient ici ?",
+        options: ["«Ich hett gärn zwei Gipfeli.» — comme un souhait.", "«Ich krieg ein Brötchen.» — aussi direct qu’en Allemagne.", "Montrer les croissants du doigt sans rien dire."],
+      },
+    },
+  },
   notRight: {
     open: "Pas juste ?",
     other: "On le dit autrement",

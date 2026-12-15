@@ -4098,6 +4098,72 @@ export const en: Dictionary = {
     more: { title: "Read on" },
     native: { title: "You are from here?", lead: "There is little here, on purpose: about habits we write only what can be sourced. If you speak Zurich German, check the lines and say them once. The rest comes from that.", link: "Check the lines" },
   },
+  cultureLesson: {
+    eyebrow: "Culture · Lesson",
+    title: "When does it fit?",
+    lead: "A line that does more here than its words say: where it holds, in which register, in which situation, and how we know.",
+    ask: "When does it fit?",
+    right: "Right.",
+    wrong: "Not quite.",
+    why: "Why",
+    again: "Again",
+    lines: "The lines in the course",
+    inScene: "From «{scene}»",
+    back: "What is usual here",
+    open: "Lesson",
+    labels: {
+      region: "Where",
+      register: "Register",
+      context: "Situation",
+      unknown: "not recorded yet",
+    },
+    regions: {
+      deutschschweiz: "German-speaking Switzerland",
+    },
+    waiting: {
+      title: "Not a lesson yet",
+      lead: "This material is recorded, but it is only taught once its source is documented, its reuse is cleared and an editor has reviewed it.",
+      reasons: {
+        "no-source": "Its source is not documented yet.",
+        "no-permission": "Permission to reuse it has not been cleared yet.",
+        "not-reviewed": "No editor has reviewed it yet.",
+        "no-region": "Where it holds is not recorded yet.",
+        "no-register": "Its register is not recorded yet.",
+        "no-context": "Its situation is not recorded yet.",
+      },
+    },
+    toIdentify: {
+      title: "A clip not found yet",
+      lead: "Two creators or clips were mentioned in the product workshop. They could not be identified from the screenshots available. Nothing is adapted from them until they are found and agree.",
+    },
+    record: {
+      title: "Where this comes from",
+      source: "Source",
+      noSource: "Not known yet",
+      permission: "Reuse",
+      review: "Editorial review",
+    },
+    permissions: {
+      "own-lines-cited-claim": "Heidi wrote the lines itself; the statement about the habit comes from the sources named.",
+      licensed: "Licence: {licence}",
+      "to-clear": "Not cleared yet",
+    },
+    reviews: {
+      unreviewed: "Not reviewed yet",
+      approved: "Reviewed by {by} on {date}",
+      rejected: "Rejected by {by} on {date}",
+    },
+    items: {
+      "request-is-instruction": {
+        ask: "The person who hands out your work asks: «Chasch das bis morn aaluege?» How is it meant?",
+        options: ["As an assignment: you are expected to do it by tomorrow.", "As a real question: «no» is just as good an answer.", "As small talk: it needs no answer."],
+      },
+      "order-as-a-wish": {
+        ask: "You are ordering at a counter. What fits here?",
+        options: ["«Ich hett gärn zwei Gipfeli.» — as a wish.", "«Ich krieg ein Brötchen.» — as directly as in Germany.", "Just point at the croissants without saying anything."],
+      },
+    },
+  },
   notRight: {
     open: "Not right?",
     other: "We say it differently",

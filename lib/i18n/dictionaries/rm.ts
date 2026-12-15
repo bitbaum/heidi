@@ -4112,6 +4112,72 @@ export const rm: Dictionary = {
     more: { title: "Leger vinavant" },
     native: { title: "Es ti da qua?", lead: "Qua stat pauc, e quai cun intenziun: davart usits scrivain nus mo quai ch’ins po cumprovar. Sche ti discurras tudestg da Turitg, controllescha las frasas e di ellas ina giada. Il rest nascha da quai.", link: "Controllar las frasas" },
   },
+  cultureLesson: {
+    eyebrow: "Cultura · Lecziun",
+    title: "Cura convegn quai?",
+    lead: "Ina frasa che fa qua dapli che quai che ses pleds din: nua ch’ella vala, en tge tun, en tge situaziun, e co che nus savain quai.",
+    ask: "Cura convegn quai?",
+    right: "Correct.",
+    wrong: "Betg dal tut.",
+    why: "Pertge",
+    again: "Anc ina giada",
+    lines: "Las frasas dal curs",
+    inScene: "Ord «{scene}»",
+    back: "Tge ch’è usità qua",
+    open: "Lecziun",
+    labels: {
+      region: "Nua",
+      register: "Tun",
+      context: "Situaziun",
+      unknown: "anc betg registrà",
+    },
+    regions: {
+      deutschschweiz: "Svizra tudestga",
+    },
+    waiting: {
+      title: "Anc nagina lecziun",
+      lead: "Quest material è registrà, ma el vegn mussà pir cur che sia funtauna è documentada, la reutilisaziun è sclerida e la redacziun l’ha controllà.",
+      reasons: {
+        "no-source": "La funtauna n’è anc betg documentada.",
+        "no-permission": "La permissiun da reutilisar n’è anc betg sclerida.",
+        "not-reviewed": "Nagin da la redacziun n’ha anc controllà quai.",
+        "no-region": "Nua ch’i vala n’è anc betg registrà.",
+        "no-register": "Il tun n’è anc betg registrà.",
+        "no-context": "La situaziun n’è anc betg registrada.",
+      },
+    },
+    toIdentify: {
+      title: "In clip anc betg chattà",
+      lead: "En il workshop da product èn vegnids numnads dus creaturs u clips. Sin ils screenshots disponibels n’èn els betg stads d’identifitgar. Fin ch’els na vegnan betg chattads e n’èn betg d’accord, na vegn prendì nagut.",
+    },
+    record: {
+      title: "Danunder che quai vegn",
+      source: "Funtauna",
+      noSource: "Anc betg enconuschenta",
+      permission: "Reutilisaziun",
+      review: "Controlla redaczionala",
+    },
+    permissions: {
+      "own-lines-cited-claim": "Las frasas ha Heidi scrit sezza; la constataziun davart l’isanza deriva da las funtaunas numnadas.",
+      licensed: "Licenza: {licence}",
+      "to-clear": "Anc betg sclerì",
+    },
+    reviews: {
+      unreviewed: "Anc betg controllà",
+      approved: "Controllà da {by} ils {date}",
+      rejected: "Refusà da {by} ils {date}",
+    },
+    items: {
+      "request-is-instruction": {
+        ask: "La persuna che ta dat la lavur dumonda: «Chasch das bis morn aaluege?» Co è quai manegià?",
+        options: ["Sco incumbensa: i vegn spetgà che ti fetschias quai fin damaun.", "Sco vaira dumonda: «na» è ina resposta tuttina buna.", "Sco smalltalk: i na dovra nagina resposta."],
+      },
+      "order-as-a-wish": {
+        ask: "Ti empostas al pult. Tge convegn qua?",
+        options: ["«Ich hett gärn zwei Gipfeli.» — sco giavisch.", "«Ich krieg ein Brötchen.» — uschè direct sco en la Germania.", "Mussar mo sin ils cornets senza dir insatge."],
+      },
+    },
+  },
   notRight: {
     open: "Betg endretg?",
     other: "Nus al dian auter",
