@@ -312,5 +312,62 @@ export const GSW_AREA_FACTS: Readonly<Record<string, readonly AreaFact[]>> = {
         ru: "Как и в Форарльберге, в Лихтенштейне ездят на «Rad», а не на «Velo», а общину возглавляет «Gemeindevorsteher», а не Gemeindepräsident.",
       },
     },
+    // Added 2026-12-15 from docs/research/liechtenstein-german-2026-12-14.md;
+    // each sentence re-read on the source's page that day.
+    {
+      kind: "fact",
+      source: "hlfl-ruefen",
+      text: {
+        de: "In Liechtensteiner Ortsnamen heissen sie «Röfe» und «Röfi» (Balzner Röfe, Nendler Röfi): Gebirgsbäche, die nur bei Schneeschmelze oder langem, starkem Regen Wasser führen. Die «Rüfenot» ist, mit den Rheinüberschwemmungen und dem Föhn, eine der drei «Landesnöte».",
+        en: "In Liechtenstein's place names they are «Röfe» and «Röfi» (Balzner Röfe, Nendler Röfi): mountain streams that only carry water when the snow melts or after long, heavy rain. The «Rüfenot» is, with the Rhine floods and the Föhn, one of the country's three «Landesnöte».",
+        fr: "Dans les noms de lieux du Liechtenstein, ce sont les «Röfe» et «Röfi» (Balzner Röfe, Nendler Röfi) : des torrents qui ne coulent qu’à la fonte des neiges ou après de longues et fortes pluies. La «Rüfenot» est, avec les crues du Rhin et le foehn, l’une des trois «Landesnöte».",
+        it: "Nei nomi di luogo del Liechtenstein si chiamano «Röfe» e «Röfi» (Balzner Röfe, Nendler Röfi): torrenti che portano acqua solo con lo scioglimento delle nevi o dopo piogge lunghe e forti. La «Rüfenot» è, con le piene del Reno e il favonio, una delle tre «Landesnöte».",
+        ru: "В названиях мест Лихтенштейна они зовутся «Röfe» и «Röfi» (Balzner Röfe, Nendler Röfi): горные ручьи, в которых вода бывает только при таянии снега или после долгих сильных дождей. «Rüfenot» вместе с разливами Рейна и фёном — одна из трёх «Landesnöte».",
+      },
+    },
+    {
+      kind: "history",
+      source: "hlfl-sprache",
+      text: {
+        de: "Bevor hier Deutsch gesprochen wurde, lebte ein romanisches Volk im Land. Mit deutschem Adel, Handel und alemannischer Zuwanderung wurde es erst zweisprachig, dann allmählich deutsch: Gegen Ende des 13. Jahrhunderts hatte sich die deutsche Sprache durchgesetzt.",
+        en: "Before German was spoken here, the people of the land spoke a Romance language. With German nobility, trade and Alemannic settlers it first became bilingual, then gradually German: by the end of the 13th century German had prevailed.",
+        fr: "Avant qu’on y parle allemand, le pays était peuplé de Romans. Avec la noblesse allemande, le commerce et l’arrivée d’Alamans, il devint d’abord bilingue, puis peu à peu allemand : vers la fin du XIIIe siècle, l’allemand s’était imposé.",
+        it: "Prima che vi si parlasse tedesco, il paese era abitato da un popolo romanzo. Con la nobiltà tedesca, i commerci e l’immigrazione alemanna divenne dapprima bilingue, poi a poco a poco tedesco: verso la fine del XIII secolo il tedesco si era imposto.",
+        ru: "До того как здесь заговорили по-немецки, страну населял романоязычный народ. С немецкой знатью, торговлей и переселенцами-алеманнами она стала сначала двуязычной, а потом постепенно немецкой: к концу XIII века немецкий язык утвердился.",
+      },
+    },
+    {
+      kind: "history",
+      source: "wikipedia-triesenberg",
+      text: {
+        de: "Romanische Flurnamen wie Guflina, Runggelina und Lavadina zeigen, dass das Gebiet von Triesenberg schon vor den Walsern genutzt wurde.",
+        en: "Romance field names such as Guflina, Runggelina and Lavadina show that the land around Triesenberg was used before the Walser came.",
+        fr: "Des noms de lieux-dits romans comme Guflina, Runggelina et Lavadina montrent que le territoire de Triesenberg était exploité avant l’arrivée des Walser.",
+        it: "Toponimi romanzi come Guflina, Runggelina e Lavadina mostrano che il territorio di Triesenberg era già sfruttato prima dei Walser.",
+        ru: "Романские названия угодий — Guflina, Runggelina, Lavadina — показывают, что земли Тризенберга использовались ещё до прихода вальзеров.",
+      },
+    },
+    {
+      kind: "history",
+      source: "hlfl-walser",
+      text: {
+        de: "Die Walser auf Triesenberg werden zum ersten Mal 1355 erwähnt, in einem Schiedsspruch: Sieben «Walliser» übernahmen einen Teil des Alpgebiets bei Malbun als Erblehen.",
+        en: "The Walser of Triesenberg are first mentioned in 1355, in an arbitration ruling: seven «Walliser» took over part of the alpine pastures near Malbun as a hereditary lease.",
+        fr: "Les Walser de Triesenberg sont mentionnés pour la première fois en 1355, dans une sentence arbitrale : sept «Walliser» reprirent en fief héréditaire une partie des alpages près de Malbun.",
+        it: "I Walser di Triesenberg sono menzionati per la prima volta nel 1355, in un lodo arbitrale: sette «Walliser» presero in feudo ereditario una parte degli alpeggi presso Malbun.",
+        ru: "Вальзеры Тризенберга впервые упоминаются в 1355 году, в третейском решении: семеро «Walliser» получили часть альпийских пастбищ у Мальбуна в наследственное держание.",
+      },
+    },
+    {
+      kind: "history",
+      source: "hlfl-rheinberger",
+      text: {
+        de: "1896 schrieb der Komponist Josef Gabriel Rheinberger ein «Wörterbuch des liechtensteinischen Dialekts».",
+        en: "In 1896 the composer Josef Gabriel Rheinberger wrote a «Wörterbuch des liechtensteinischen Dialekts», a dictionary of the Liechtenstein dialect.",
+        fr: "En 1896, le compositeur Josef Gabriel Rheinberger écrivit un «Wörterbuch des liechtensteinischen Dialekts», un dictionnaire du dialecte liechtensteinois.",
+        it: "Nel 1896 il compositore Josef Gabriel Rheinberger scrisse un «Wörterbuch des liechtensteinischen Dialekts», un dizionario del dialetto del Liechtenstein.",
+        ru: "В 1896 году композитор Йозеф Габриэль Райнбергер написал «Wörterbuch des liechtensteinischen Dialekts» — словарь лихтенштейнского диалекта.",
+      },
+    },
   ],
 };
