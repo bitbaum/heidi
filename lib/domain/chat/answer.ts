@@ -5,6 +5,9 @@ import { decodeLanguages, decodeMoves } from "./moves.ts";
 import { readLocal } from "./local-line.ts";
 import { storedSituation } from "./learner.ts";
 import { REPLIES_FENCE, extractReplies } from "@bitbaum/chatkit";
+import { decodeActions } from "./action-ids.ts";
+import { decodeReview } from "./review.ts";
+import { decodeEvents } from "./live.ts";
 
 /** The same bounded task metadata is read from storage and anonymous history. */
 export function readAnswerTask(value: unknown): Answer["task"] {
@@ -168,6 +171,10 @@ function decodeStored(value: unknown): Answer | null {
           return slips.length ? { slips } : {};
         })()
       : {}),
+    // The harness's own actions, a review and a live listing: closed shapes, re-bounded (`actions.ts`, `review.ts`, `live.ts`).
+    ...(decodeActions(a.actions).length ? { actions: decodeActions(a.actions) } : {}),
+    ...(decodeReview(a.review) ? { review: decodeReview(a.review) } : {}),
+    ...(decodeEvents(a.events).length ? { events: decodeEvents(a.events) } : {}),
   };
 }
 

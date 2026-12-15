@@ -1,4 +1,5 @@
 import { dbConfigured } from "../db/index.ts";
+import { covers } from "./courses.ts";
 import type { PlanFacts } from "./plan-badge.ts";
 import { plusStanding } from "./plus.ts";
 import { entitlementOf } from "./store.ts";
@@ -16,6 +17,7 @@ export async function planFactsOf(actorId: string | null | undefined): Promise<O
     entitlementOf(actorId).catch(() => null),
     plusStanding(actorId).catch(() => null),
   ]);
-  if (!entitlement) return none;
+  // AI07: a pass for another course is no plan here; the badge must agree with what is served.
+  if (!entitlement || !covers({ courses: entitlement.courses })) return none;
   return { planId: entitlement.planId, expiresAt: entitlement.expiresAt, renews: standing?.standing.state === "renews" };
 }

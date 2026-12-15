@@ -1,4 +1,5 @@
 import { run } from "../../../../lib/db/run.ts";
+import { ACTIVE_COURSE } from "../../../../lib/course/registry.ts";
 import { callerIsOwner, notFound } from "../../../../lib/domain/owner/session.ts";
 import { allReviews } from "../../../../lib/domain/review/lines.ts";
 import { sceneById } from "../../../../lib/situations/display.ts";
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   if (!(await callerIsOwner())) return notFound();
   try {
-    const { readers, lines } = await allReviews(run);
+    const { readers, lines } = await allReviews(run, ACTIVE_COURSE.id);
     const body = {
       readers,
       lines: lines.map((entry) => ({ ...entry, now: sceneById(entry.scene)?.phrases[entry.line]?.target ?? null })),

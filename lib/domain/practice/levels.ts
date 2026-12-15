@@ -1,8 +1,9 @@
 import type { EntryMode } from "../../course/registry.ts";
 import type { SituationPack } from "../../situations/pack.ts";
-import type { DeclaredLevel, VarietyPack } from "../../variety/pack.ts";
+import { bridgeGrammar, type DeclaredLevel, type VarietyPack } from "../../variety/pack.ts";
 import { closenessOf, levelOf, sentenceLevel, yardstickOf, type Level } from "../vocabulary/distance.ts";
 import type { PracticeItem } from "./types.ts";
+import { tokensOf } from "../../text/words.ts";
 
 /**
  * Every generated item's LEVEL, and where it comes from.
@@ -69,6 +70,7 @@ export function distanceLevels(pack: VarietyPack, situations: readonly Situation
   const words = new Map((pack.vocabulary ?? []).map((w) => [w.target, levelOf(closenessOf(w, rules))]));
   const topics = new Map((pack.grammar ?? []).map((t) => [t.id, (t.band === "blocks" ? 3 : 2) as Level]));
   const scenes = new Map(situations.flatMap((p) => p.situations).map((s) => [s.id, s]));
+  const reflexive = bridgeGrammar(pack)?.reflexive;
 
   return (item) => {
     const source = item.source;
@@ -97,7 +99,7 @@ export function distanceLevels(pack: VarietyPack, situations: readonly Situation
        * and the session would otherwise keep dealing it to beginners only.
        */
       case "ladder":
-        return item.kind === "register" ? registerDistance(item.german ?? "", item.options[item.answer] ?? "") : undefined;
+        return item.kind === "register" ? registerDistance(item.german ?? "", item.options[item.answer] ?? "", reflexive) : undefined;
       case "grammar": {
         const pair = sentencesOf(item);
         if (pair) return Math.max(2, sentenceLevel(pair[0], pair[1], rules)) as Level;
@@ -110,13 +112,13 @@ export function distanceLevels(pack: VarietyPack, situations: readonly Situation
 }
 
 /** The first word's first four letters, lower case: a root, crudely, and the same crude measure both ways. */
-function rootOf(phrase: string): string {
-  const words = phrase.toLocaleLowerCase().split(/\s+/).filter((w) => w !== "sich");
+function rootOf(phrase: string, reflexive: string | undefined): string {
+  const words = tokensOf(phrase.toLocaleLowerCase()).filter((w) => w !== reflexive);
   return (words[0] ?? "").slice(0, 4);
 }
 
-export function registerDistance(blunt: string, polite: string): Level {
-  return rootOf(blunt) !== "" && rootOf(blunt) === rootOf(polite) ? 2 : 3;
+export function registerDistance(blunt: string, polite: string, reflexive?: string): Level {
+  return rootOf(blunt, reflexive) !== "" && rootOf(blunt, reflexive) === rootOf(polite, reflexive) ? 2 : 3;
 }
 
 /**

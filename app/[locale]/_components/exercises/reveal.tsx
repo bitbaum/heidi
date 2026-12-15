@@ -81,7 +81,7 @@ export function RevealView({ item, onAnswer, onRecall }: ExerciseViewProps) {
     <>
       {reveal.kind === "cloze" ? (
         <>
-          <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
             {reveal.prompt}
           </p>
           <p lang={DISPLAY.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
@@ -90,18 +90,18 @@ export function RevealView({ item, onAnswer, onRecall }: ExerciseViewProps) {
           {/* The ANSWER is in the dialect exactly as the prompt above it is, and
               was the one line here that did not say so. */}
           {shown && (
-            <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} text-dialect`}>
+            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} text-dialect`}>
               {reveal.answer}
             </p>
           )}
         </>
       ) : (
         <>
-          <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
             {reveal.prompt}
           </p>
           {reveal.context && (
-            <p lang={DISPLAY.tag} className="mt-2 max-w-measure wrap-anywhere text-sm italic leading-relaxed text-fg-muted">
+            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-2 max-w-measure wrap-anywhere text-sm italic leading-relaxed text-fg-muted">
               «{reveal.context}»
             </p>
           )}

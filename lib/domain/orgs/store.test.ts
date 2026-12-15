@@ -26,7 +26,7 @@ const person = (id: string) => ({ actorId: id, displayName: `Person ${id}` });
 
 test("the owner's form: a name, a sector Heidi has, whole seats and days in range", () => {
   const sectors = ["care", "everyday"];
-  assert.deepEqual(readNewOrg({ name: "  Pflegeheim  Seeblick ", sector: "care", seats: "12", passDays: 42 }, sectors), { name: "Pflegeheim Seeblick", sector: "care", seats: 12, passDays: 42 });
+  assert.deepEqual(readNewOrg({ name: "  Pflegeheim  Seeblick ", sector: "care", seats: "12", passDays: 42 }, sectors), { name: "Pflegeheim Seeblick", sector: "care", seats: 12, passDays: 42, courses: ["gsw-zh"] });
   assert.equal(readNewOrg({ name: "X", sector: "care", seats: 12, passDays: 42 }, sectors), null, "too short a name");
   assert.equal(readNewOrg({ name: "Seeblick", sector: "mars", seats: 12, passDays: 42 }, sectors), null, "no such sector");
   assert.equal(readNewOrg({ name: "Seeblick", sector: "care", seats: 0, passDays: 42 }, sectors), null);

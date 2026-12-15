@@ -57,7 +57,7 @@ export function AnswerRow({
   // rather than the dictionary, and a test asserts the two agree.
   const grammarHref = (topic: string) =>
     locale && DISPLAY.grammar.some((known) => known.id === topic) ? `${href(locale, "grammar")}/${topic}` : null;
-  const own = ownRowItems(answer.next ?? [], learnMoves(answer), { moves: t.moves, learn: t.learn }, grammarHref, fill, answer.languages ?? []);
+  const own = ownRowItems(answer.next ?? [], learnMoves(answer), { moves: t.moves, learn: t.learn, tasks: t.tasks }, grammarHref, fill, answer.languages ?? [], answer.actions ?? []);
 
   const replyItems = onReply ? (replies ?? []) : [];
   const fromReplies = new Set(replyItems);

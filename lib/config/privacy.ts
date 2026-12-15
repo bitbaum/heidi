@@ -175,6 +175,16 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // What a learner is preparing for (L09), in their own words, and later
+    // what they understood and needed. Only when they chose to keep it; read
+    // only by this browser. The scenes are matched here, with no model.
+    id: "prepare",
+    place: "device",
+    where: "localStorage · heidi.prepare.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     // "Meine Situationen": which situations this learner chose to practise.
     // Read by this browser, to decide what "practise" draws from; with an
     // account it travels inside `progressSync` like the saved words.
@@ -515,6 +525,17 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // Which course this device practises and whether the paired course is on
+  // (`lib/course/choice.ts`). Only written with HEIDI_MULTI_COURSE on; the
+  // course id is also sent as the `heidi-course` cookie so the server renders
+  // that course, and nothing else about the person goes with it.
+  {
+    id: "courseChoice",
+    place: "device",
+    where: "localStorage · heidi.course.choice.v1",
+    leavesDevice: true,
+    recipients: [],
+  },
   // Why the learner is learning (work, care work, family, everyday life, new
   // here), what they said interests them (sport, politics, …: it orders the
   // listening sources they are shown), which other languages they said they know
@@ -832,6 +853,49 @@ export const FLOWS: readonly Flow[] = [
       "stammtisch_tables · stammtisch_seats · stammtisch_messages · stammtisch_people · stammtisch_blocks · stammtisch_reports · stammtisch_events · exchange_profiles · exchange_conversations · exchange_messages · exchange_reads · exchange_hides · exchange_starts · exchange_bans · exchange_moderation_log · tutor_profiles · tutor_tables · tutor_seats · tutor_reviews",
     leavesDevice: true,
     recipients: [...MODEL_VENDORS],
+  },
+  {
+    /**
+     * A voice note in a private exchange conversation (`exchange/voice-note.ts`):
+     * the audio, its length and type, who sent it. Heard by the other person of
+     * that conversation and nobody else; deleted after
+     * VOICE_NOTE_RETENTION_DAYS, with the conversation, and with either
+     * account. Written down only on the listener's tap (`exchangeVoiceText`).
+     */
+    id: "exchangeVoice",
+    place: "server",
+    where: "exchange_voice_notes · /api/stammtisch/exchange/conversations/…/voice",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    /**
+     * The words of a voice note, ONLY when the listener taps «show what a
+     * machine heard»: that one recording, once, to the transcription vendor.
+     * The text goes to that listener alone, labelled as the machine's
+     * interpretation, and is not kept.
+     */
+    id: "exchangeVoiceText",
+    place: "vendor",
+    where: "/api/stammtisch/exchange/conversations/…/voice/… (POST)",
+    leavesDevice: true,
+    recipients: [TRANSCRIPTION_VENDOR],
+  },
+  {
+    /**
+     * A private partner call (`exchange/call.ts`, behind HEIDI_CALLS_ENABLED):
+     * who called whom and when, and while it connects what the two browsers
+     * tell each other (offers, answers, network candidates, which carry IP
+     * addresses), deleted when the call ends. The voices go directly between
+     * the two devices, or through the TURN relay a deployment names, and are
+     * never recorded. The STUN server tells each device its public address:
+     * Google's public one (`DEFAULT_STUN`) unless HEIDI_STUN_URLS names another.
+     */
+    id: "exchangeCalls",
+    place: "server",
+    where: "exchange_calls · exchange_call_signals · /api/stammtisch/exchange/calls",
+    leavesDevice: true,
+    recipients: ["Google"],
   },
   {
     // The nickname last used, and the secret that keeps this browser the host

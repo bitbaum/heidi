@@ -17,6 +17,7 @@ import { PRIMARY } from "../exercises/actions";
 import { NicknameField } from "./nickname-field";
 import { PlayQuestion } from "./play-question";
 import { Board } from "./board";
+import { PlayerSafety, useHiddenNames } from "./player-safety";
 import { Podium } from "./podium";
 import { Explanation } from "../exercises/explanation";
 import { refusal, send } from "./api";
@@ -235,12 +236,11 @@ function Playing({ t, words, locale, code, token, subjects, onLeave }: PlayerPro
           </div>
           {/* Why: the same explanation as in practice, on every phone, before the board. */}
           <Explanation item={view.question} missed={!me?.right} />
-          {view.board && view.board.length > 0 && (
-            <Board
-              t={t}
-              lines={view.board.map((b) => ({ rank: b.rank, nickname: b.nickname, value: String(b.score), mine: b.nickname === me?.nickname }))}
-              valueLabel={t.colPoints}
-            />
+          {view.board && view.board.length > 0 && code && (
+            <>
+              <RoomBoard t={t} code={code} board={view.board} mine={me?.nickname} />
+              <PlayerSafety t={t.safety} kind="room" id={code} names={view.board.map((b) => b.nickname).filter((n) => n !== me?.nickname)} />
+            </>
           )}
           <p className="mb-0 text-sm text-fg-muted">{t.waitNext}</p>
         </>
@@ -267,5 +267,17 @@ function Playing({ t, words, locale, code, token, subjects, onLeave }: PlayerPro
       )}
       {room.offline && <p className="mb-0 text-sm text-fg-muted">{t.errors.network}</p>}
     </div>
+  );
+}
+
+/** The room's board after a question, without the names this reader hid on this device. */
+function RoomBoard({ t, code, board, mine }: { t: Dictionary["play"]; code: string; board: readonly { rank: number; nickname: string; score: number }[]; mine?: string }) {
+  const hidden = useHiddenNames(`room:${code}`);
+  return (
+    <Board
+      t={t}
+      lines={board.filter((b) => b.nickname === mine || !hidden(b.nickname)).map((b) => ({ rank: b.rank, nickname: b.nickname, value: String(b.score), mine: b.nickname === mine }))}
+      valueLabel={t.colPoints}
+    />
   );
 }

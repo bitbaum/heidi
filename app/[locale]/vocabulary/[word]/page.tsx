@@ -81,7 +81,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
             {t.title}
           </Link>
         </p>
-        <h1 lang={DISPLAY.tag} className="font-heading text-display font-semibold leading-tight tracking-display text-dialect">
+        <h1 lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-display font-semibold leading-tight tracking-display text-dialect">
           {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
           {row.target}
         </h1>
@@ -123,7 +123,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
           </p>
         )}
         <WordDetail row={row} t={t} persons={dict.practice.persons} locale={locale} className="mt-6 border-t border-border-subtle pt-6" />
-        <WordDialects target={row.target} t={dict.dialect.grid} />
+        <WordDialects target={row.target} t={dict.dialect.grid} mine={dict.profile.dialect.mine} />
         <NotRight target={{ kind: "word", key: row.target }} t={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />
         <p className="mt-10 text-sm">
           <Link href={href(locale, "vocabulary")} className="text-link underline underline-offset-4 hover:text-accent">

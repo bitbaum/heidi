@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { CONTACT_EMAIL } from "@/lib/config/site";
@@ -109,7 +110,15 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
                 <p className="text-sm leading-snug text-fg-secondary">{t.place[flow.place]}</p>
                 {/* The literal key or table, so the claim can be checked in a
                     browser's dev tools rather than taken on trust. */}
-                <p className="font-mono text-caption leading-snug text-fg-muted">{flow.where}</p>
+                <p className="font-mono text-caption leading-snug text-fg-muted">
+                  {/* A path may break after a slash, never inside a segment. */}
+                  {flow.where.split("/").map((part, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && <>/<wbr /></>}
+                      {part}
+                    </Fragment>
+                  ))}
+                </p>
                 {/* The qualification, translated. It used to be appended to
                     `where` in English and printed as such to every reader who
                     is not English — found by `audit:language`. */}

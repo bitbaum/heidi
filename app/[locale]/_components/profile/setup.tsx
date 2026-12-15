@@ -30,9 +30,10 @@ import { useProfile, type ProfileKit } from "./use-profile";
 const SEEN_MS = 280;
 
 /**
- * «Dein Profil einrichten»: four questions, one per screen, every one
- * skippable (`STEP_ORDER`): how much they follow, what they like, what for,
- * and a name for the Stammtisch if they want one.
+ * «Dein Profil einrichten»: five questions, one per screen, every one
+ * skippable (`STEP_ORDER`): how much they follow, the dialect around them
+ * (one tap, only a label on comparisons), what they like, what for, and a
+ * name for the Stammtisch if they want one.
  *
  * THE SAME SCREEN AS A SITTING (`SessionFrame`): a cross to leave, a few dots
  * that say how far, the question, and the way on at the foot. A learner already
@@ -87,9 +88,9 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
   const n = at + 1;
   const before = stepBefore(view, steps);
   const forward = () => show(stepAfter(view, steps) ?? "summary");
-  const answered = view === "hears" && profile.hears !== null;
-  // A single tap answers this one, and the tap itself moves on. The others take several.
-  const oneTap = view === "hears";
+  const answered = (view === "hears" && profile.hears !== null) || (view === "dialect" && profile.dialect !== null);
+  // A single tap answers these, and the tap itself moves on. The others take several.
+  const oneTap = view === "hears" || view === "dialect";
   const last = stepAfter(view, steps) === null;
 
   return (

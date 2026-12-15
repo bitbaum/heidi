@@ -54,7 +54,6 @@ import { subjectOf } from "../practice/subject.ts";
  * was.
  */
 export const KIND_CAP: Readonly<Record<string, number>> = { pick: 5, spot: 6, reply: 1 };
-const CHECK_KINDS = new Set(Object.keys(KIND_CAP));
 
 export const CHECK_SIZE = 10;
 export const FORMS = ["before", "after"] as const;
@@ -91,10 +90,13 @@ export function checkForms(
     practised,
   }: { size?: number; caps?: Readonly<Record<string, number>>; practised?: ReadonlySet<string> } = {},
 ): CheckForms | null {
+  // The kinds asked are the kinds capped: a sector check asks `KIND_CAP`'s
+  // three, a band's exit form (`lib/course/bands.ts`) the kinds of one skill.
+  const checkKinds = new Set(Object.keys(caps));
   const byKind = new Map<string, PlayItem[]>();
   for (const item of bank) {
     const scene = sceneOf(item);
-    if (!scene || !scenes.has(scene) || !CHECK_KINDS.has(item.kind) || !(caps[item.kind]! > 0) || !isPlayable(item)) continue;
+    if (!scene || !scenes.has(scene) || !checkKinds.has(item.kind) || !(caps[item.kind]! > 0) || !isPlayable(item)) continue;
     byKind.set(item.kind, [...(byKind.get(item.kind) ?? []), item]);
   }
   // Questions practice does not ask come first: holding one out costs

@@ -38,6 +38,8 @@ export type Payment = {
   /** `recurring`: a subscription charge (counts in MRR). `one-time`: a pass, a gift, a top-up. */
   kind: "recurring" | "one-time";
   plan?: string;
+  /** How it was paid ("card", "bank", "bitcoin", a provider's name): for counting a customer once across methods (`identity.ts`). */
+  method?: string;
 };
 
 /**
@@ -128,6 +130,12 @@ export type Facts = {
   deals?: readonly Deal[];
   tickets?: readonly Ticket[];
   surveys?: readonly Survey[];
+  /**
+   * Pairs of customer ids that are the same customer (a second card, a
+   * second provider, a second account the app knows is theirs). Merged
+   * before anything is computed (`identity.ts`); never guessed by the kit.
+   */
+  sameCustomer?: readonly (readonly [string, string])[];
 };
 
 /** The fact streams, by name: what a figure needs. */

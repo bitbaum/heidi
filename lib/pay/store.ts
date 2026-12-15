@@ -2,6 +2,8 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Checkout, Entitlement, EntitlementStore, StoredCheckout } from "@bitbaum/paykit/checkout";
 import { db } from "../db/index.ts";
 import { entitlements, payCheckouts } from "../db/schema.ts";
+import { ACTIVE_COURSE } from "../course/registry.ts";
+import { coveredCourses, withCourses } from "./courses.ts";
 import { mintGift, type GiftWishes } from "./gifts.ts";
 
 /**
@@ -11,10 +13,15 @@ import { mintGift, type GiftWishes } from "./gifts.ts";
 
 export type CheckoutRow = typeof payCheckouts.$inferSelect;
 
+/** A pass and the courses it covers (AI07, `courses.ts`). */
+export type CourseEntitlement = Entitlement & { courses: string[] };
+
 export async function saveCheckout(checkout: Checkout, gift?: { wishes: GiftWishes }): Promise<void> {
   await db.insert(payCheckouts).values({
     ...(gift ? { kind: "gift", gift: gift.wishes } : {}),
     id: checkout.id,
+    // The course this deployment sells: settling adds it, and only it, to the pass.
+    course: ACTIVE_COURSE.id,
     actorId: checkout.reference,
     provider: checkout.provider,
     planId: checkout.planId,
@@ -63,9 +70,9 @@ export async function openCheckout(actorId: string, planId: string, provider: st
   return row && row.expiresAt && row.expiresAt.getTime() > now.getTime() + 60_000 ? row : null;
 }
 
-export async function entitlementOf(actorId: string): Promise<Entitlement | null> {
-  const [row] = await db.select().from(entitlements).where(eq(entitlements.actorId, actorId));
-  return row ? { planId: row.planId, expiresAt: row.expiresAt.toISOString() } : null;
+export async function entitlementOf(actorId: string, database: typeof db = db): Promise<CourseEntitlement | null> {
+  const [row] = await database.select().from(entitlements).where(eq(entitlements.actorId, actorId));
+  return row ? { planId: row.planId, expiresAt: row.expiresAt.toISOString(), courses: coveredCourses(row) } : null;
 }
 
 /** The secret a gift's code is derived from (`gifts.ts`); read when a gift settles, never at import. */
@@ -96,7 +103,7 @@ export function entitlementStoreOn(database: typeof db, secret: () => Promise<st
           .update(payCheckouts)
           .set({ settledAt: paidAt })
           .where(and(eq(payCheckouts.id, checkout.id), isNull(payCheckouts.settledAt)))
-          .returning({ id: payCheckouts.id, kind: payCheckouts.kind, actorId: payCheckouts.actorId, planId: payCheckouts.planId, gift: payCheckouts.gift });
+          .returning({ id: payCheckouts.id, kind: payCheckouts.kind, actorId: payCheckouts.actorId, planId: payCheckouts.planId, gift: payCheckouts.gift, course: payCheckouts.course });
         if (!claimed.length) return null;
 
         const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, checkout.reference)).for("update");
@@ -108,14 +115,17 @@ export function entitlementStoreOn(database: typeof db, secret: () => Promise<st
           return current ? { planId: current.planId, expiresAt: current.expiresAt.toISOString() } : { planId: "gift", expiresAt: paidAt.toISOString() };
         }
         const next = grant(current ? { planId: current.planId, expiresAt: current.expiresAt.toISOString() } : null);
+        // The course this checkout sold joins the courses a running pass covers; a pass that had run out covers it alone.
+        const running = Boolean(current && current.expiresAt.getTime() > paidAt.getTime());
+        const courses = withCourses(running ? coveredCourses(current) : [], [claimed[0]!.course]);
         await tx
           .insert(entitlements)
-          .values({ actorId: checkout.reference, planId: next.planId, expiresAt: new Date(next.expiresAt) })
+          .values({ actorId: checkout.reference, planId: next.planId, expiresAt: new Date(next.expiresAt), course: claimed[0]!.course, courses })
           .onConflictDoUpdate({
             target: entitlements.actorId,
-            set: { planId: next.planId, expiresAt: new Date(next.expiresAt), updatedAt: new Date() },
+            set: { planId: next.planId, expiresAt: new Date(next.expiresAt), courses, updatedAt: new Date() },
           });
-        return next;
+        return { ...next, courses };
       });
     },
   };

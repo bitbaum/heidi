@@ -27,6 +27,8 @@ import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
 import { db, dbConfigured } from "../db/index.ts";
 import { entitlements, payCheckouts, payEvents, paySubscriptions } from "../db/schema.ts";
+import { ACTIVE_COURSE } from "../course/registry.ts";
+import { coveredCourses, withCourses } from "./courses.ts";
 import { countPlans } from "./plans-count.ts";
 import { payEnv, STRIPE_PORTAL_SETTING, STRIPE_PRICE_SETTING } from "./settings.ts";
 import { planOfPrice, readPriceSetting, stripeCall } from "./stripe-setup.ts";
@@ -221,10 +223,13 @@ async function store(database: typeof db, actorId: string, record: SubscriptionR
     if (!later && (!followPlan || current?.planId === planId)) return;
     const expiresAt = later ? new Date(until) : current!.expiresAt;
     const nextPlan = followPlan ? planId : current!.planId;
+    // AI07: a subscription covers the course of the deployment it was sold on, added to what a running pass covers.
+    const running = Boolean(current && current.expiresAt.getTime() > Date.now());
+    const courses = withCourses(running ? coveredCourses(current) : [], [ACTIVE_COURSE.id]);
     await tx
       .insert(entitlements)
-      .values({ actorId, planId: nextPlan, expiresAt })
-      .onConflictDoUpdate({ target: entitlements.actorId, set: { planId: nextPlan, expiresAt, updatedAt: new Date() } });
+      .values({ actorId, planId: nextPlan, expiresAt, course: ACTIVE_COURSE.id, courses })
+      .onConflictDoUpdate({ target: entitlements.actorId, set: { planId: nextPlan, expiresAt, courses, updatedAt: new Date() } });
   });
 }
 

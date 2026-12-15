@@ -1,4 +1,4 @@
-import type { VarietyPack, VocabularyEntry } from "../../../variety/pack.ts";
+import { bridgeGrammar, type VarietyPack, type VocabularyEntry } from "../../../variety/pack.ts";
 import { saysWord } from "../../../text/words.ts";
 import { lookAlike, resembles } from "../../../text/look-alike.ts";
 import { QUESTION_OPTIONS, type QuestionItem } from "../types.ts";
@@ -114,6 +114,7 @@ export function meaningItems(
   { giveaways = false, lines = [] }: { giveaways?: boolean; lines?: readonly { target: string; bridge: string }[] } = {},
 ): QuestionItem[] {
   const vocabulary = pack.vocabulary ?? [];
+  const grammar = bridgeGrammar(pack);
   /**
    * NOT THE GREETINGS. «Ade», «Tschüss» and «Uf Widerluege» are glossed with
    * different German words that mean the same thing, and no rule over glosses
@@ -288,7 +289,7 @@ export function meaningItems(
      * its spelling.
      */
     const allowed = trap ? [trap] : [];
-    const fair = (wrong: readonly string[]) => failures({ prompt: target, ...place(id, means, wrong), word: target }, { filler: true, allowed }).length === 0;
+    const fair = (wrong: readonly string[]) => failures({ prompt: target, ...place(id, means, wrong), word: target }, { filler: true, allowed, grammar }).length === 0;
     const givesAway = (wrong: readonly string[]) => !trap && wrong.every((gloss) => answerLooks - resembles(target, gloss) > GIVEAWAY_MARGIN);
     const wrong = fair(chosen)
       ? chosen

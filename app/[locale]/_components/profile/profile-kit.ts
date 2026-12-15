@@ -22,6 +22,7 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
   return {
     locale,
     t: dict.profile,
+    placementT: dict.placement,
     meaningT: dict.meaning,
     streakT: dict.streak,
     situationsT: dict.mySituations,
@@ -38,6 +39,7 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
     canMail: session.canMail,
     signUpHref: session.accounts && !session.signedIn ? href(locale, "sign-up") : null,
     micT: dict.chat,
+    dialectAreas: DISPLAY.areas.map((a) => ({ id: a.id, endonym: a.endonym, town: a.town, lang: DISPLAY.tag })),
     readingHref: `${href(locale, "reading")}#for-you`,
     stammtischHref: href(locale, "stammtisch"),
   };

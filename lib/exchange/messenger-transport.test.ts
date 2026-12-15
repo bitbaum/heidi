@@ -94,8 +94,26 @@ describe("the exchange's messenger transport", () => {
     test("no upload, forward, edit, remove, people, open, search, typing, receipts, delivered or reactions: the kit draws none of them", () => {
       const { transport } = harness(() => ({ json: {} }));
       const t = transport as unknown as Record<string, unknown>;
-      for (const off of ["upload", "forward", "edit", "remove", "people", "open", "search", "typing", "receipts", "markDelivered", "react", "transcribe", "edits", "usage"]) assert.equal(t[off], undefined, off);
-      for (const on of ["conversations", "conversation", "messages", "send", "markRead", "hide", "pin", "mute", "leave", "subscribe"]) assert.equal(typeof t[on], "function", on);
+      for (const off of ["upload", "forward", "edit", "remove", "people", "open", "search", "typing", "receipts", "markDelivered", "react", "edits", "usage"]) assert.equal(t[off], undefined, off);
+      // `transcribe`: a voice note's words, only on the listener's tap (T04).
+      for (const on of ["conversations", "conversation", "messages", "send", "markRead", "hide", "pin", "mute", "leave", "subscribe", "transcribe"]) assert.equal(typeof t[on], "function", on);
+    });
+
+    test("a voice note is one audio file the kit plays, at the conversation's own address; an expired one says so and plays nothing", () => {
+      const words = { ...WORDS, voiceName: "Voice note", voiceGone: "Voice note (expired)" };
+      const kept = toMessage(CONV, OTHER, line(4, false, "", { voice: { ms: 4_000, mime: "audio/webm" } }), words);
+      assert.deepEqual(kept.attachments, [{ id: "voice-4", kind: "audio", name: "Voice note", mimeType: "audio/webm", bytes: 0, durationMs: 4_000, url: `/api/stammtisch/exchange/conversations/${CONV}/voice/4` }]);
+      const gone = toMessage(CONV, OTHER, line(4, false, "", { voice: { ms: 4_000, mime: null } }), words);
+      assert.equal(gone.attachments, undefined);
+      assert.equal(gone.body, "Voice note (expired)");
+      assert.deepEqual(toConversation(item({ last: { seq: 2, mine: false, body: "", at: 2_000, voice: true } }), WORDS).last?.attachments, ["audio"]);
+    });
+
+    test("the words of a voice note are asked for only by the tap, from its own address, and nothing is kept", async () => {
+      const h = harness((call) => (call.method === "POST" && call.url.endsWith("/voice/4") ? { json: { text: "Grüezi mitenand" } } : { json: {} }));
+      const text = await h.transport.transcribe!({ id: "voice-4", kind: "audio", name: "n", mimeType: "audio/webm", bytes: 0, url: `/api/stammtisch/exchange/conversations/${CONV}/voice/4` });
+      assert.equal(text, "Grüezi mitenand");
+      assert.deepEqual(h.calls.map((c) => `${c.method} ${c.url}`), [`POST /api/stammtisch/exchange/conversations/${CONV}/voice/4`]);
     });
 
     test("the screen passes no attachments and keeps no bubbles of its own", () => {

@@ -38,6 +38,11 @@ import { costFacts, entries } from "./costs.ts";
  * in a saved conversation, so "sign-ups" here means "first saved message".
  * It is labelled so in `HEIDI_NOTES`, shown beside the figures.
  *
+ * CUSTOMERS are accounts, whatever they paid with: a subscription, a pass
+ * paid by card or in sats, and a gift redeemed all name the same account,
+ * so nobody churns by changing how they pay (`identity.ts`). Each payment
+ * carries its method (the provider), for the identity report.
+ *
  * Read only when the owner opens the page. Bounded to `months` months.
  */
 
@@ -48,6 +53,8 @@ export const HEIDI_NOTES = [
 ] as const;
 
 const num = (value: unknown) => Number(value ?? 0) || 0;
+/** The payment method as the payment rows name it: the provider (`stripe`, a checkout's provider); `stripe-invoice` is Stripe's. */
+const methodOf = (value: unknown) => (value ? String(value).replace(/-invoice$/, "") : undefined);
 const RAPPEN_PER_MICRO = 100 / MICRO_PER_FRANC;
 const DAY = 86_400_000;
 
@@ -59,7 +66,7 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
   const payments: Payment[] = [];
 
   const invoices = await run(
-    `select r.id, coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount, r.currency, r.covers_from, r.covers_until, r.created_at
+    `select r.id, coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount, r.currency, r.covers_from, r.covers_until, r.created_at, coalesce(s.provider, r.source) as method
        from revenue_ledger r left join pay_subscriptions s on s.subscription_id = r.subscription_id
       where r.covers_until > $1::timestamptz and r.covers_from <= $2::timestamptz`,
     at,
@@ -67,12 +74,12 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
   for (const row of invoices) {
     if (String(row.currency).toUpperCase() !== "CHF" || !row.actor) continue;
     const covers = { from: new Date(row.covers_from as string), until: new Date(row.covers_until as string) };
-    payments.push({ id: String(row.id), customer: String(row.actor), amount: num(row.amount), at: new Date(row.created_at as string), covers, kind: "recurring", plan: (row.plan as string | null) ?? undefined });
+    payments.push({ id: String(row.id), customer: String(row.actor), amount: num(row.amount), at: new Date(row.created_at as string), covers, kind: "recurring", plan: (row.plan as string | null) ?? undefined, method: methodOf(row.method) });
   }
 
   const rappenOf = (row: Record<string, unknown>) => (String(row.currency).toUpperCase() === "CHF" ? num(row.amount) : (chfPrice(String(row.plan), env) ?? 0));
   const passes = await run(
-    `select id, actor_id as actor, plan_id as plan, amount, currency, settled_at from pay_checkouts
+    `select id, actor_id as actor, plan_id as plan, amount, currency, settled_at, provider as method from pay_checkouts
       where kind = 'self' and settled_at is not null and settled_at <= $2::timestamptz and settled_at > $1::timestamptz - interval '366 days'`,
     at,
   );
@@ -83,11 +90,11 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
     const amount = rappenOf(row);
     if (!days || amount <= 0) continue;
     const from = new Date(row.settled_at as string);
-    payments.push({ id: `pass:${row.id}`, customer: String(row.actor), amount, at: from, covers: { from, until: new Date(from.getTime() + days * DAY) }, kind: "one-time", plan });
+    payments.push({ id: `pass:${row.id}`, customer: String(row.actor), amount, at: from, covers: { from, until: new Date(from.getTime() + days * DAY) }, kind: "one-time", plan, method: methodOf(row.method) });
   }
 
   const gifts = await run(
-    `select c.id, c.redeemed_by as actor, k.plan_id as plan, k.amount, k.currency, c.redeemed_at, c.days
+    `select c.id, c.redeemed_by as actor, k.plan_id as plan, k.amount, k.currency, c.redeemed_at, c.days, k.provider as method
        from pass_codes c join pay_checkouts k on k.id = c.checkout_id
       where c.source = 'gift' and c.redeemed_by is not null and c.refunded_at is null and k.settled_at is not null
         and c.redeemed_at <= $2::timestamptz and c.redeemed_at > $1::timestamptz - interval '366 days'`,
@@ -97,7 +104,7 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
     const amount = rappenOf(row);
     if (amount <= 0) continue;
     const from = new Date(row.redeemed_at as string);
-    payments.push({ id: `gift:${row.id}`, customer: String(row.actor), amount, at: from, covers: { from, until: new Date(from.getTime() + num(row.days) * DAY) }, kind: "one-time", plan: String(row.plan) });
+    payments.push({ id: `gift:${row.id}`, customer: String(row.actor), amount, at: from, covers: { from, until: new Date(from.getTime() + num(row.days) * DAY) }, kind: "one-time", plan: String(row.plan), method: methodOf(row.method) });
   }
 
   // Model cost per day, in rappen. Kept fractional: a day of a few calls is less than a rappen.

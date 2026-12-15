@@ -4,7 +4,7 @@ import { certificates, progressDevices } from "../../db/schema.ts";
 import { decodeModel, type LearnerModel } from "../practice/model.ts";
 import type { SituationStrength } from "../practice/situation-strength.ts";
 import { LEARNER_KEYS, SYNC_KEYS, type SyncKey } from "./sync.ts";
-import type { Course } from "../../course/registry.ts";
+import { DEFAULT_COURSE, type Course } from "../../course/registry.ts";
 
 export type DeviceRecords = {
   device: string;
@@ -37,6 +37,16 @@ export async function otherDevices(actorId: string, deviceId: string, course: Co
 }
 
 /**
+ * The course a record is stored under. A course's own record under its
+ * course; a record about the person (`LEARNER_KEYS`) under the default
+ * course, always, so one device has one streak whichever course kept it going
+ * and the rows written before courses existed are that same row.
+ */
+export function storedCourse(key: SyncKey, course: Course): string {
+  return LEARNER_KEYS.includes(key) ? DEFAULT_COURSE.id : course.id;
+}
+
+/**
  * Store this device's records. A value that has not changed keeps its
  * `updated_at` — which is what lets another device tell a saved list edited
  * here from one merely pushed again.
@@ -50,12 +60,11 @@ export async function putRecords(
   for (const [key, value] of Object.entries(values)) {
     await db
       .insert(progressDevices)
-      .values({ actorId, deviceId, key, value, course: course.id })
+      .values({ actorId, deviceId, key, value, course: storedCourse(key as SyncKey, course) })
       .onConflictDoUpdate({
-        target: [progressDevices.actorId, progressDevices.deviceId, progressDevices.key],
+        target: [progressDevices.actorId, progressDevices.deviceId, progressDevices.course, progressDevices.key],
         set: {
           value,
-          course: course.id,
           updatedAt: sql`CASE WHEN ${progressDevices.value} = excluded.value THEN ${progressDevices.updatedAt} ELSE now() END`,
         },
       });

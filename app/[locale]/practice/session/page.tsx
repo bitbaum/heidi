@@ -171,6 +171,7 @@ export default async function PracticeSessionPage({
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
       kit={kit}
+      freshT={dict.learning.resume}
     />
   )}</MeaningGate></DrillLanguage>;
 }

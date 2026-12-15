@@ -16,18 +16,24 @@ import type { Voice } from "@/lib/domain/review/recordings";
  * scene's page is built ahead of time, and a recording approved today is not
  * in it.
  */
-const Voices = createContext<readonly Voice[]>([]);
+/** `null` while still asked for; then the list (empty on any failure). */
+const Voices = createContext<readonly Voice[] | null>([]);
+
+/** Long enough for the list; short enough that a guided run never waits on it (`hearingOf` "pending"). */
+const ASK_MS = 4000;
 
 export function LineVoices({ scene, children }: { scene: string; children: ReactNode }) {
-  const [voices, setVoices] = useState<readonly Voice[]>([]);
+  const [voices, setVoices] = useState<readonly Voice[] | null>(null);
   useEffect(() => {
     let live = true;
-    fetch(`/api/review/voices?scene=${encodeURIComponent(scene)}`)
+    fetch(`/api/review/voices?scene=${encodeURIComponent(scene)}`, { signal: AbortSignal.timeout(ASK_MS) })
       .then((response) => (response.ok ? response.json() : { voices: [] }))
       .then((body: { voices?: Voice[] }) => {
-        if (live && Array.isArray(body.voices)) setVoices(body.voices);
+        if (live) setVoices(Array.isArray(body.voices) ? body.voices : []);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (live) setVoices([]);
+      });
     return () => {
       live = false;
     };
@@ -35,13 +41,18 @@ export function LineVoices({ scene, children }: { scene: string; children: React
   return <Voices.Provider value={voices}>{children}</Voices.Provider>;
 }
 
+/** The scene's approved voices, or null while they are still being asked for. */
+export function useSceneVoices(): readonly Voice[] | null {
+  return useContext(Voices);
+}
+
 /**
  * The play buttons of one line: one per person who has said it. Several
  * voices on a line is the point (§3: hearing more than one speaker is what
  * carries over to the next one), so they are not collapsed into one.
  */
-export function PlayLine({ line, label }: { line: number; label: string }) {
-  const voices = useContext(Voices).filter((voice) => voice.line === line);
+export function PlayLine({ line, label, large = false }: { line: number; label: string; large?: boolean }) {
+  const voices = (useContext(Voices) ?? []).filter((voice) => voice.line === line);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
 
@@ -73,7 +84,7 @@ export function PlayLine({ line, label }: { line: number; label: string }) {
           data-voice={voice.id}
           aria-pressed={playing === voice.id}
           onClick={() => play(voice.id)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-3 text-sm font-medium text-fg-primary hover:bg-surface-raised"
+          className={`inline-flex items-center gap-2 rounded-control border border-border-strong font-medium text-fg-primary hover:bg-surface-raised ${large ? "min-h-12 px-4 text-base" : "min-h-11 px-3 text-sm"}`}
         >
           <span aria-hidden>{playing === voice.id ? "■" : "▶"}</span>
           {label}

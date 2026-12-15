@@ -20,6 +20,7 @@ import { AnswerCorrections } from "./answer-corrections";
 import { SituationOffer } from "./situation-offer";
 import { AnswerRow } from "./answer-row";
 import { AnswerSuggestions } from "./answer-suggestions";
+import { ReviewEdits } from "./review-edits";
 
 /**
  * Everything Heidi found, rendered.
@@ -217,6 +218,9 @@ export function AnswerView({
       )}
 
       <AnswerCorrections answer={a} t={t} />
+
+      {/* «Review my text»: the learner's own text, edit by edit (`review.ts`). */}
+      {a.review && <ReviewEdits review={a.review} t={t} onMove={onMove} />}
 
       <AnswerGlosses answer={a} t={t} context={context} readerLang={readerLang} />
 

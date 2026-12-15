@@ -1,6 +1,7 @@
 import { caller } from "../../../lib/domain/groups/session.ts";
 import { checkName } from "../../../lib/domain/groups/rules.ts";
 import { createGroup, groupsFor } from "../../../lib/domain/groups/store.ts";
+import { adultNowFor } from "../../../lib/domain/social/adult.ts";
 import { allow, groupWrite, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
   if (!name.ok) {
     return Response.json({ error: `That name is ${name.problem.replace("-", " ")}.` }, { status: 400 });
   }
+
+  // X01: whoever opens a group invites strangers into it; the same adult gate as the Stammtisch.
+  if (!(await adultNowFor(who.actorId))) return Response.json({ error: "adult" }, { status: 403 });
 
   const group = await createGroup({ name: name.name, actorId: who.actorId, displayName: who.displayName });
   // The organiser gets the token back because they are the one who invites.

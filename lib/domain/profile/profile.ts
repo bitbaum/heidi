@@ -7,6 +7,8 @@ import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
 import { decodeInterests, type Interest } from "../../listening/interests.ts";
 import { REASONS, isReason, type Reason } from "./reasons.ts";
 import { decodeReview, type ReviewRecord } from "../coach/review.ts";
+import { isCorrectionStyle, isSessionLength, type CorrectionStyle, type SessionLength } from "./preferences.ts";
+import { decodeImmediate, isProduction, type ImmediateAnswer, type Production } from "../paths/placement.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -43,6 +45,10 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  *   offered  that the setup was opened by itself once, so it is not again
  *   asked    which of the two end-of-sitting questions were shown already
  *            (`sittingAsk`), so each is shown once
+ *   produce  how much they already say, separately from what they follow
+ *            (`PRODUCTION` in `lib/domain/paths/placement.ts`)
+ *   immediate something coming up this week and when it was said
+ *            (`IMMEDIATE_GOALS`): it chooses the guided path for two weeks
  *   review   the last «Rückblick» the learner asked for and when
  *            (`lib/domain/coach/review.ts`): the next one is a week later,
  *            and kept here it is a week later on every device of an account
@@ -54,7 +60,13 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  * Pure. `app/[locale]/_components/profile/` is the part that touches storage.
  */
 export type ProfileRecord = {
+  /** How many questions a sitting holds (L07, `preferences.ts`). Absent: the standard sitting. */
+  sessionLength?: SessionLength;
+  /** How the conversation partner corrects (L07, `preferences.ts`). Absent: at the start of its reply. */
+  correctionStyle?: CorrectionStyle;
   guidedPath?: string;
+  /** Guided lessons marked «Skip, I know this» (L03): done for the path, undone with one tap. */
+  guidedSkipped?: string[];
   guidedFocus?: "understand" | "respond";
   guidedFeedback?: "practice" | "test";
   /**
@@ -95,16 +107,34 @@ export type ProfileRecord = {
   chat?: boolean;
   /** How much Zurich German they say they follow. Absent: never answered. */
   hears?: Hears;
+  /**
+   * The dialect area spoken around them, as an area id of the pack's family
+   * (`DialectArea.id`). Absent: never answered, or «several / don't know».
+   * Used only to label comparisons (which row is theirs); the course they
+   * practise does not change with it.
+   */
+  dialect?: string;
   /** A first name or handle for the Stammtisch (`cleanName`). Absent: none. */
   name?: string;
   /** Stammtisch suggestions by shared interests. Absent or false: off, and nothing is shared. */
   meet?: boolean;
+  /**
+   * A CHILD'S PROFILE (X01, `lib/domain/social/child.ts`): every adult social
+   * entry point and discovery is hidden and closed. Only `true` is kept; set
+   * by the children's setup, which does not exist until the review in
+   * `docs/product/children.md` is done.
+   */
+  child?: true;
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
   review?: ReviewRecord;
   /** When each question asked at the end of a sitting was shown (`sittingAsk`): each is shown once. */
   asked?: Partial<Record<SittingAsk, string>>;
+  /** How much they already say in the taught variety (L02). Absent: never answered. */
+  produce?: Production;
+  /** Something coming up soon, and when they said so (L02). Absent: never answered. */
+  immediate?: ImmediateAnswer;
   /** When the record last changed, ISO 8601: what lets a newer one from another device be told from an older. */
   at: string;
 };
@@ -123,9 +153,11 @@ export type ProfileRecord = {
  * answered where it stands. A step saved by an older setup («situations»,
  * «bridge», «warmup») is still a step: the setup just resumes at its start.
  */
-export const STEP_ORDER = ["hears", "interests", "reason", "about"] as const;
+// «dialect» added 2026-12-15 (product handoff item 6): one tap, skippable,
+// and the answer only labels comparisons, so it is a tap and not a form.
+export const STEP_ORDER = ["hears", "dialect", "interests", "reason", "about"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language"] as const;
+export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language", "produce", "goal"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -143,10 +175,17 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, child, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, guidedSkipped, sessionLength, correctionStyle, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
+  const placement = decodePlacementFields(value as Record<string, unknown>);
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
+  const dialect = decodeDialect((value as Record<string, unknown>).dialect);
   return {
+    ...(isSessionLength(sessionLength) ? { sessionLength } : {}),
+    ...(Array.isArray(guidedSkipped)
+      ? { guidedSkipped: [...new Set(guidedSkipped.filter((id): id is string => typeof id === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(id)))].sort().slice(0, 100) }
+      : {}),
+    ...(isCorrectionStyle(correctionStyle) ? { correctionStyle } : {}),
     ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
     ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),
     ...(guidedFeedback === "practice" || guidedFeedback === "test" ? { guidedFeedback } : {}),
@@ -158,15 +197,37 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(rude === true ? { rude: true } : {}),
     ...(chat === true ? { chat: true } : {}),
     ...(isHears(hears) ? { hears } : {}),
+    ...(dialect ? { dialect } : {}),
     ...(cleanName(name) ? { name: cleanName(name)! } : {}),
     ...(meet === true ? { meet: true } : {}),
+    ...(child === true ? { child: true as const } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),
     ...(decodeReview(review) ? { review: decodeReview(review) } : {}),
     ...(decodeAsked(asked) ? { asked: decodeAsked(asked) } : {}),
+    ...placement,
     at,
   };
+}
+
+/** The placement answers a stored record holds (L02), each dropped when it is not one of the values. */
+function decodePlacementFields(value: Record<string, unknown>): Pick<ProfileRecord, "produce" | "immediate"> {
+  const immediate = decodeImmediate(value.immediate);
+  return {
+    ...(isProduction(value.produce) ? { produce: value.produce } : {}),
+    ...(immediate ? { immediate } : {}),
+  };
+}
+
+/** How much they already say. */
+export function withProduce(record: ProfileRecord | null, produce: Production, now: Date = new Date()): ProfileRecord {
+  return { ...record, produce, at: stamp(now) };
+}
+
+/** Something coming up soon, or «none»; stamped now, so it stops choosing the path after two weeks. */
+export function withImmediate(record: ProfileRecord | null, goal: ImmediateAnswer["goal"], now: Date = new Date()): ProfileRecord {
+  return { ...record, immediate: { goal, at: stamp(now) }, at: stamp(now) };
 }
 
 /**
@@ -258,6 +319,21 @@ export function readingLevel(hears: Hears | null | undefined): 1 | 2 | 3 {
 
 export function withHears(record: ProfileRecord | null, hears: Hears, now: Date = new Date()): ProfileRecord {
   return { ...record, hears, at: stamp(now) };
+}
+
+/** An area id's shape (`zueriduetsch`, `liechtensteinerisch`): which ids exist is the pack's, checked where they are offered. */
+const AREA_ID = /^[a-z]{2,40}$/;
+
+function decodeDialect(value: unknown): string | undefined {
+  return typeof value === "string" && AREA_ID.test(value) ? value : undefined;
+}
+
+/** The dialect around them; null for «several / don't know», which is stored as absent. */
+export function withDialect(record: ProfileRecord | null, area: string | null, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  if (area && AREA_ID.test(area)) next.dialect = area;
+  else delete next.dialect;
+  return next;
 }
 
 /** Longest name kept: a first name or a handle, not a full name with titles. */
@@ -402,6 +478,8 @@ export type Profile = {
   interests: Interest[];
   /** How much Zurich German they say they follow; null until answered. */
   hears: Hears | null;
+  /** The dialect area around them; null until answered or when they said «several / don't know». */
+  dialect: string | null;
   /** Their Stammtisch name; null for none. */
   name: string | null;
   /** Whether Stammtisch suggestions are on. Off until they say so. */
@@ -431,6 +509,10 @@ export type Profile = {
   situations: string[];
   difficulty: Difficulty;
   setup: "open" | "done" | "skipped";
+  /** How much they already say; null until answered. */
+  produce: Production | null;
+  /** Something coming up soon, as they said it; null until answered. */
+  immediate: ImmediateAnswer | null;
 };
 
 export type ProfileSources = {
@@ -454,6 +536,7 @@ export function profileOf(s: ProfileSources): Profile {
     reasons: s.record?.reasons ?? [],
     interests: s.record?.interests ?? [],
     hears: s.record?.hears ?? null,
+    dialect: s.record?.dialect ?? null,
     name: s.record?.name ?? null,
     meet: s.record?.meet === true,
     known: s.record?.known ?? null,
@@ -471,6 +554,8 @@ export function profileOf(s: ProfileSources): Profile {
     situations: s.focus?.scenes ?? [],
     difficulty: s.difficulty ?? DEFAULT_DIFFICULTY,
     setup: s.record?.setup?.state ?? "open",
+    produce: s.record?.produce ?? null,
+    immediate: s.record?.immediate ?? null,
   };
 }
 

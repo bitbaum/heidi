@@ -106,7 +106,9 @@ export function ownTexts(pack: Pick<VarietyPack, "vocabulary" | "grammar" | "cor
 export function foldSpelling(word: string, pack: Pick<VarietyPack, "orthography">): string {
   let out = word.toLocaleLowerCase(pack.orthography.locale);
   for (const [from, to] of pack.orthography.respellings ?? []) out = out.replaceAll(from, to);
-  return out.replace(/([aeouäöü])h/gu, "$1").replace(/(\p{L})\1+/gu, "$1");
+  // The length marks are the pack's (`Orthography.folds`); a variety with none folds only case and respellings.
+  const folds = pack.orthography.folds;
+  return folds ? out.replace(new RegExp(folds.lengthMark.source, "gu"), "$1").replace(/(\p{L})\1+/gu, "$1") : out;
 }
 
 /**
@@ -117,10 +119,9 @@ export function foldSpelling(word: string, pack: Pick<VarietyPack, "orthography"
  */
 export const FOLD_MIN = 3;
 
-const LONG = /([aeiouäöü])\1|[aeiouäöü]h/u;
-
-function sameWord(word: string, fold: string, written: readonly string[]): string[] {
-  return [...fold].length >= FOLD_MIN ? [...written] : written.filter((other) => LONG.test(other) === LONG.test(word));
+function sameWord(word: string, fold: string, written: readonly string[], long: RegExp | undefined): string[] {
+  if ([...fold].length >= FOLD_MIN) return [...written];
+  return long ? written.filter((other) => long.test(other) === long.test(word)) : written.filter((other) => other === word);
 }
 
 type Lexicon = {
@@ -223,8 +224,8 @@ function fromRules(text: string, rules: readonly VarietyRule[], kind: (rule: { o
 }
 
 /** The word as the dialect says its «st» after the first letter: «scht» (Fäscht), and at the end of a verb «sch» (bisch). */
-function withScht(word: string): string[] {
-  if (!/(?<=\p{L})st/u.test(word)) return [];
+function withScht(word: string, pack: Pick<VarietyPack, "orthography">): string[] {
+  if (!pack.orthography.folds?.scht || !/(?<=\p{L})st/u.test(word)) return [];
   return [word.replace(/(?<=\p{L})s?st/gu, "scht"), word.replace(/st$/u, "sch")].filter((variant) => variant !== word);
 }
 
@@ -267,7 +268,7 @@ export function purityProblems(text: string, pack: VarietyPack, published: reado
     // written «will» is not the verb).
     if (!pack.orthography.standardised) {
       const fold = foldSpelling(word, pack);
-      const written = sameWord(word, fold, lexicon.byFold.get(fold) ?? []).filter((other) => !twoWords(word, other));
+      const written = sameWord(word, fold, lexicon.byFold.get(fold) ?? [], pack.orthography.folds?.long).filter((other) => !twoWords(word, other));
       if (written.length > 0) {
         problems.push({ kind: "spelling", form, index, reason: `The course writes this word «${written.join("» / «")}».`, suggest: written[0] });
         continue;
@@ -279,7 +280,7 @@ export function purityProblems(text: string, pack: VarietyPack, published: reado
       continue;
     }
     if (pack.orthography.standardised) continue;
-    const scht = withScht(word).flatMap((variant) => lexicon.byFold.get(foldSpelling(variant, pack)) ?? []);
+    const scht = withScht(word, pack).flatMap((variant) => lexicon.byFold.get(foldSpelling(variant, pack)) ?? []);
     if (scht.length > 0) problems.push({ kind: "standard", form, index, reason: `The standard «st»; the course writes «${scht.join("» / «")}».`, suggest: scht[0] });
   }
 
@@ -313,7 +314,7 @@ export function spellingClashes(texts: readonly string[], pack: VarietyPack): st
   return [...byFold.entries()]
     .map(([fold, found]) => {
       const spellings = [...found];
-      return spellings.filter((word) => spellings.some((other) => other !== word && !twoWords(word, other) && sameWord(word, fold, [other]).length > 0)).sort();
+      return spellings.filter((word) => spellings.some((other) => other !== word && !twoWords(word, other) && sameWord(word, fold, [other], pack.orthography.folds?.long).length > 0)).sort();
     })
     .filter((spellings) => spellings.length > 1);
 }

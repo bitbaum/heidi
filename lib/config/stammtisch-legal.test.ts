@@ -300,15 +300,28 @@ describe("A4: a profile takes an emoji, never a picture", () => {
       ...sources("app/[locale]/stammtisch"),
     ];
     assert.ok(screens.length >= 10);
+    // The one upload is a voice note (PRD T04): a recording from the microphone, sent as a form.
+    // Those two files may build and read a form; neither may take a file or a picture.
+    const VOICE_SCREEN = "app/[locale]/_components/stammtisch/exchange/voice-note.tsx";
+    const VOICE_ROUTE = "app/api/stammtisch/exchange/conversations/[id]/voice/route.ts";
     for (const file of screens) {
-      assert.doesNotMatch(read(file), /type="file"|<img\b|<Image\b|next\/image|FileReader|FormData|capture=|accept="image|createObjectURL/, file);
+      assert.doesNotMatch(read(file), /type="file"|<img\b|<Image\b|next\/image|FileReader|capture=|accept="image|createObjectURL/, file);
+      if (file !== VOICE_SCREEN) assert.doesNotMatch(read(file), /FormData/, file);
     }
+    assert.match(read(VOICE_SCREEN), /useRecorder/, "the voice note is recorded, not picked from the device");
     const routes = [...sources("app/api/stammtisch"), ...sources("lib/domain/exchange")];
     assert.ok(routes.length >= 20);
     for (const file of routes) {
-      assert.doesNotMatch(read(file), /\.formData\(\)|\.arrayBuffer\(\)|\.blob\(\)|multipart\/form-data|image\/(png|jpe?g|webp)/, file);
+      assert.doesNotMatch(read(file), /\.blob\(\)|multipart\/form-data|image\/(png|jpe?g|webp)/, file);
+      if (file !== VOICE_ROUTE) assert.doesNotMatch(read(file), /\.formData\(\)|\.arrayBuffer\(\)/, file);
     }
-    assert.doesNotMatch(read("lib/db/schema.ts").slice(read("lib/db/schema.ts").indexOf('"exchange_profiles"'), read("lib/db/schema.ts").indexOf('"tutor_reviews"')), /photo|picture|image_url|bytea/i);
+    assert.match(read(VOICE_ROUTE), /readAudioUpload\(/, "the voice route reads only an audio upload");
+    const schema = read("lib/db/schema.ts");
+    const exchangeTables = schema.slice(schema.indexOf('"exchange_profiles"'), schema.indexOf('"tutor_reviews"'));
+    // The voice note's recording is the one binary column (T04); no other bytes, and no picture anywhere.
+    const voiceAudio = /"exchange_voice_notes",[\s\S]*?audio: bytea\("audio"\)/;
+    assert.match(exchangeTables, voiceAudio);
+    assert.doesNotMatch(exchangeTables.replace(voiceAudio, ""), /photo|picture|image_url|bytea/i);
   });
 });
 

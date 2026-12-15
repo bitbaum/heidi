@@ -205,7 +205,7 @@ test("nothing private is in the sitemap", () => {
   // password-gated, and listing it would be a sign on the door.
   // `models` is this deployment's own numbers, which move every hour.
   // `pass` only redirects (to `plans`), so it is not advertised either.
-  const PRIVATE = ["portal", "progress", "settings", "investors", "channels", "models", "pass"] as const;
+  const PRIVATE = ["portal", "progress", "settings", "investors", "channels", "models", "pass", "prepare"] as const;
   for (const key of PRIVATE) {
     assert.ok(!INDEXED_ROUTES.some((r) => r.key === key), `${key} must not be indexed`);
   }
@@ -267,6 +267,9 @@ test("route segments are the same in every language", () => {
       // off. Out of the menu (it is offered on home, dashboard and practice),
       // English like every other segment.
       "warmup",
+      // `prepare` (L09): what is coming up, matched to scenes in the browser.
+      // Personal, so out of the menu and the sitemap.
+      "prepare",
       "listen",
       // `stammtisch` and `play`: the two pages for learning with other
       // people, in the menu under «Together» since 2026-12-06. Both existed;

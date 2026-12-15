@@ -8,11 +8,13 @@ import { flagsOf, kindsOf, scanContact, type ContactKind } from "./contact.ts";
 import { avatarOf, cleanCity, parseLearned, parseSpoken, type Avatar, type Learned, type Spoken } from "./languages.ts";
 import { impersonates } from "./handle.ts";
 import { partnersFor, type Partner } from "./match.ts";
+import { practiceLanguages } from "./activity.ts";
 import { harmDetail } from "./harm.ts";
 import { logModeration } from "./moderation.ts";
 import * as store from "./store.ts";
 import type { Rewriter, ToneOption, ToneVerdict } from "./tone.ts";
 import { tutorMayContact } from "./tutors.ts";
+import { VOICE_NOTE_RETENTION_MS, voiceOf } from "./voice-note.ts";
 
 /**
  * Language exchange, as the routes call it: each function is one request's
@@ -111,7 +113,7 @@ export async function optIn(run: Run, actorId: string, given: Record<string, unk
   // Removed for good by the owner: there is no way back in (`removeForGood`).
   if ((await suspended(run, actorId, now)) || (await store.isBanned(run, actorId))) return { ok: false, error: "suspended" };
   const saved = await store.saveProfile(run, actorId, { handle, avatar: avatarOf(given.avatar), city, born: gate.born, speaks, learns }, now);
-  await stammtisch.confirmAdult(run, actorId, now);
+  await stammtisch.confirmAdult(run, actorId, gate.born, now);
   return { ok: true, profile: own(saved) };
 }
 
@@ -183,7 +185,7 @@ export async function start(run: Run, actorId: string, toPublicId: unknown, now:
 }
 
 /** The other side of a conversation, if the asker is in it. */
-async function sides(run: Run, id: unknown, actorId: string): Promise<{ c: store.Conversation; otherId: string } | null> {
+export async function sides(run: Run, id: unknown, actorId: string): Promise<{ c: store.Conversation; otherId: string } | null> {
   if (!store.isConversationId(id)) return null;
   const c = await store.conversationOf(run, id);
   if (!c || (c.a !== actorId && c.b !== actorId)) return null;
@@ -200,7 +202,7 @@ export type SendResult =
   | { ok: false; error: "held"; code: "cap" | "unchecked" };
 
 /** The two people of a conversation as they stand now: whether each may take part, and whether they are cut off. */
-async function both(run: Run, actorId: string, otherId: string, now: number) {
+export async function both(run: Run, actorId: string, otherId: string, now: number) {
   const [mine, theirs, apart] = await Promise.all([store.standing(run, actorId, now), store.standing(run, otherId, now), store.cut(run, actorId, otherId)]);
   return { mine, theirs, apart };
 }
@@ -271,6 +273,7 @@ export async function send(run: Run, actorId: string, id: unknown, raw: unknown,
   }
   if (kinds.length > 0) await logModeration(run, { action: "contact_flagged", actorId, targetId: s.otherId, detail: flagsOf(kinds) }, now);
   await store.purgeIdle(run, now - EXCHANGE_MESSAGE_RETENTION_MS);
+  await store.purgeVoice(run, now - VOICE_NOTE_RETENTION_MS);
   // A reply names the line it answers by number; only a line of this conversation, and none the writer cleared away.
   const answered = Number.isInteger(opts.replyTo) && (opts.replyTo as number) > 0 ? await store.messageAt(run, s.c.id, opts.replyTo as number) : null;
   const flags = [...kinds, ...(nicer ? [TONE_FLAG] : []), ...(answered ? [`${REPLY_FLAG}${answered.seq}`] : [])].join(",");
@@ -313,6 +316,8 @@ export type PrivateLine = {
   replyTo: Quote | null;
   /** The id the writer's browser gave it; only on the writer's own lines. */
   clientId: string | null;
+  /** A voice note (`voice-note.ts`): how long, and its audio's type while it is kept (null once it expired). Null for a line of words. */
+  voice: { ms: number; mime: string | null } | null;
 };
 
 /** The lines that `messages` answer, by number. */
@@ -322,7 +327,7 @@ async function quotes(run: Run, id: string, messages: store.Message[], actorId: 
   return new Map(found.map((m) => [m.seq, { seq: m.seq, mine: m.authorId === actorId, text: m.body }]));
 }
 
-const lineOf = (m: store.Message, actorId: string, quoted: Map<number, Quote>): PrivateLine => ({
+export const lineOf = (m: store.Message, actorId: string, quoted: Map<number, Quote>, kept: ReadonlyMap<number, string> = new Map()): PrivateLine => ({
   seq: m.seq,
   mine: m.authorId === actorId,
   text: m.body,
@@ -331,6 +336,7 @@ const lineOf = (m: store.Message, actorId: string, quoted: Map<number, Quote>): 
   at: m.createdAt,
   replyTo: quoted.get(replyOf(m.flags) ?? -1) ?? null,
   clientId: m.authorId === actorId ? m.clientId : null,
+  voice: voiceOf(m.flags) === null ? null : { ms: voiceOf(m.flags)!, mime: kept.get(m.seq) ?? null },
 });
 
 const stored = (m: store.Message, actorId: string, quoted: Map<number, Quote>): SendResult => {
@@ -356,6 +362,8 @@ export type ConversationView = {
   createdAt: number;
   /** With `before`: the number to ask below for the page before this one; null when this is the start. */
   older: number | null;
+  /** The languages the two exchange, the reader's own target first: what a pair activity offers (`activity.ts`). */
+  practice: string[];
 };
 
 /** Lines on one page of a conversation (`read` with `before`). */
@@ -375,18 +383,20 @@ export async function read(run: Run, actorId: string, id: unknown, after: number
   const marks = await store.readState(run, s.c.id, actorId);
   // What the reader cleared or took off their own screen is not read back to them.
   const floor = Math.max(0, after, marks.clearedSeq);
-  const [partner, raw, replies, theirMarks] = await Promise.all([
+  const [partner, self, raw, replies, theirMarks] = await Promise.all([
     store.profileOf(run, s.otherId),
+    store.profileOf(run, actorId),
     page ? store.messagesBefore(run, s.c.id, page.before ?? s.c.lastSeq + 1, floor, PAGE + 1) : store.messagesAfter(run, s.c.id, floor),
     store.linesBy(run, s.c.id, s.otherId, EARLY_REPLIES),
     store.readState(run, s.c.id, s.otherId),
   ]);
-  if (!partner) return null;
+  if (!partner || !self) return null;
   const more = page !== undefined && raw.length > PAGE;
   const shown = more ? raw.slice(1) : raw;
   const unseen = (seq: number) => seq <= marks.clearedSeq || marks.hidden.includes(seq);
   const messages = shown.filter((m) => !unseen(m.seq));
   const quoted = await quotes(run, s.c.id, messages, actorId, unseen);
+  const kept = await store.voiceKept(run, s.c.id, messages.filter((m) => voiceOf(m.flags) !== null).map((m) => m.seq));
   const [readLine, otherReadLine] = await Promise.all([
     marks.readSeq > 0 ? store.messageAt(run, s.c.id, marks.readSeq) : null,
     theirMarks.readSeq > 0 ? store.messageAt(run, s.c.id, theirMarks.readSeq) : null,
@@ -394,7 +404,7 @@ export async function read(run: Run, actorId: string, id: unknown, after: number
   return {
     id: s.c.id,
     other: { publicId: partner.publicId, handle: partner.handle, avatar: partner.avatar, city: partner.city },
-    lines: messages.map((m) => lineOf(m, actorId, quoted)),
+    lines: messages.map((m) => lineOf(m, actorId, quoted, kept)),
     last: s.c.lastSeq,
     early: replies < EARLY_REPLIES,
     read: marks.readSeq,
@@ -405,6 +415,7 @@ export async function read(run: Run, actorId: string, id: unknown, after: number
     muted: marks.muted,
     createdAt: s.c.createdAt,
     older: more ? shown[0]!.seq : null,
+    practice: practiceLanguages(self, partner),
   };
 }
 

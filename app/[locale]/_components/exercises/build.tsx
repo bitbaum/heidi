@@ -83,7 +83,7 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
 
   return (
     <>
-      <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+      <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
         «{verify.said}»
       </p>
       <p lang={DISPLAY.bridgeTag} className="mt-3 flex items-baseline gap-2 text-lg leading-snug text-fg-primary">

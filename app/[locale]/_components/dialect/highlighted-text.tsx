@@ -13,7 +13,7 @@ export function HighlightedText({ text, findings }: { text: string; findings: Fi
 
     if (start > cursor) parts.push(text.slice(cursor, start));
     parts.push(
-      <mark key={i} lang={DISPLAY.tag} className="rounded-sm bg-accent-tint px-0.5 font-medium text-dialect">
+      <mark key={i} lang={DISPLAY.tag} dir={DISPLAY.dir} className="rounded-sm bg-accent-tint px-0.5 font-medium text-dialect">
         {text.slice(start, end)}
       </mark>,
     );

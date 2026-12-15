@@ -69,8 +69,9 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
   const rolePlay = topic?.kind === "scene" ? activeGuided().rolePlays[topic.id] : undefined;
   return (
     <Shell>
-      <PageHeader eyebrow={t.title} title={fill(t.challengeOn, { subject })} />
+      <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(t.challengeOn, { subject })} />
       <div className="max-w-2xl pb-12">
+        {challenge.format === "listen" && <p className="mb-6 max-w-measure text-base leading-relaxed text-fg-secondary" data-challenge-listen>{dict.learning.listen.intro}</p>}
         {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} />}
         <ChallengePlay
           id={challenge.id}
@@ -79,9 +80,14 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
           board={board}
           words={exerciseWords(dict, locale)}
           t={t}
+          lt={dict.learning.play}
+          subjectKey={challenge.subject}
           micT={dict.chat}
           locale={locale}
           signedInAs={await currentName()}
+          cues={challenge.cues}
+          listenT={dict.learning.listen}
+          voiceT={dict.situationRun.turnLoop}
         />
         <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">
           {t.stored}{" "}

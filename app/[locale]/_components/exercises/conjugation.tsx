@@ -64,7 +64,7 @@ function Ask({ item, how }: { item: FormItem; how: string }) {
       <p className={PROMPT_TEXT}>
         <span className="text-fg-primary">{person(t, item.label)}</span>
         <span aria-hidden="true" className="text-fg-muted"> + </span>
-        <span lang={DISPLAY.tag} className="text-dialect">
+        <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">
           {item.word}
         </span>
       </p>
@@ -118,7 +118,7 @@ function Type({ item, onAnswer }: Pick<ExerciseViewProps, "onAnswer"> & { item: 
       <Ask item={item} how={t.conjugate.typeAsk} />
       {checked ? (
         <>
-          <p lang={DISPLAY.tag} className={`mt-4 font-heading text-xl font-semibold ${right ? "text-fg-primary" : "text-incorrect-ink"}`}>
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`mt-4 font-heading text-xl font-semibold ${right ? "text-fg-primary" : "text-incorrect-ink"}`}>
             {wrote.trim()}
           </p>
           <Verdict right={right} item={item} mine={right ? undefined : wrote.trim()} onNext={() => onAnswer(right ? "right" : "wrong", wrote.trim(), "type")} />
@@ -140,7 +140,7 @@ function Type({ item, onAnswer }: Pick<ExerciseViewProps, "onAnswer"> & { item: 
                 check();
               }
             }}
-            lang={DISPLAY.tag}
+            lang={DISPLAY.tag} dir={DISPLAY.dir}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}

@@ -21,9 +21,17 @@
 #
 #   scripts/smoke.sh                          # against production
 #   scripts/smoke.sh http://localhost:3111    # against a local build
+#   scripts/smoke.sh https://fragheidi.ch "$(git rev-parse HEAD)"
+#   EXPECT_SHA=<sha> scripts/smoke.sh         # the same, from the environment
+#
+# THE SERVED REVISION (X04). With an expected commit (second argument, or
+# EXPECT_SHA), /api/health's `commit` must be that commit, full or abbreviated
+# (at least 7 characters, either a prefix of the other). Anything else fails:
+# a green smoke against the previous release is the "deployed" that was not.
 set -uo pipefail
 
 BASE="${1:-https://fragheidi.ch}"
+EXPECT="${2:-${EXPECT_SHA:-}}"
 # Any non-empty value. Deliberately not a real token: this must be safe to
 # commit, safe to log, and safe to run against production.
 SESSION="__Secure-heidi.session_token=smoke; heidi.session_token=smoke; __Secure-authjs.session-token=smoke"
@@ -88,6 +96,21 @@ if grep -q '"state":"ok"' <<<"$health"; then
 else
   echo "  FAIL  /api/health                  schema      $health"
   fail=1
+fi
+
+# The commit it serves, against the one that was meant to ship.
+served=$(grep -o '"commit":"[^"]*"' <<<"$health" | head -n1 | sed 's/"commit":"//; s/"$//')
+if [ -n "$EXPECT" ]; then
+  short=${#served}
+  [ "${#EXPECT}" -lt "$short" ] && short=${#EXPECT}
+  if [ "$short" -ge 7 ] && [ "${served:0:$short}" = "${EXPECT:0:$short}" ]; then
+    echo "  ok    /api/health                  commit      $served"
+  else
+    echo "  FAIL  /api/health                  commit      serves '${served:-none}', expected '$EXPECT'"
+    fail=1
+  fi
+else
+  echo "  info  /api/health                  commit      ${served:-none} (no expected commit given)"
 fi
 
 [ "$fail" -eq 0 ] && echo "smoke: all good" || echo "smoke: FAILURES above"

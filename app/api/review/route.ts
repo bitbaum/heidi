@@ -1,4 +1,5 @@
 import { dbConfigured } from "../../../lib/db/index.ts";
+import { ACTIVE_COURSE } from "../../../lib/course/registry.ts";
 import { run } from "../../../lib/db/run.ts";
 import { allow, lineReview } from "../../../lib/domain/limits.ts";
 import { readReader, readReview, saveOrigin, saveReview } from "../../../lib/domain/review/lines.ts";
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
   const review = originOnly ? null : readReview(body, (scene, line) => sceneById(scene)?.phrases[line]?.target);
   if (!originOnly && !review) return json({ error: "invalid" }, 400);
   try {
-    if (review) await saveReview(run, reader, review, new Date());
+    if (review) await saveReview(run, ACTIVE_COURSE.id, reader, review, new Date());
     else await saveOrigin(run, reader, (body as { origin: string }).origin);
   } catch (error) {
     console.error("[review] a verdict could not be written", error instanceof Error ? error.name : "unknown");

@@ -7,6 +7,7 @@ import type { RunLine } from "@/lib/domain/situations/scene";
 import { DISPLAY } from "@/lib/variety/display";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
 import { Meaning } from "../../shared/meaning";
+import { PlayLine } from "../line-voices";
 
 /** How long a line stands alone before the next arrives: a base, and more for a longer line. */
 const paceMs = (line: string) => 900 + Math.min(1800, line.length * 28);
@@ -23,6 +24,9 @@ const paceMs = (line: string) => 900 + Math.min(1800, line.length * 28);
  * quiet button shows the rest at once, and a reader who asked for less motion
  * gets all of it at once to begin with. A new beat of the scene opens with a
  * little more room.
+ *
+ * HEARD WHERE A PERSON SAID IT. A line with an approved recording has its
+ * play button under it (`PlayLine`); a line without keeps the text alone.
  *
  * NO GERMAN, UNTIL ASKED. That is the point of the replay. A line can still
  * be tapped to see what it means — the learner's own lines beyond the two
@@ -93,7 +97,7 @@ export function ReplayStep({
                 onClick={() => toggle(line.index)}
                 className={`min-h-11 max-w-[86%] rounded-control px-4 py-2.5 text-left ${mine ? "bg-action text-on-action" : "border border-border-subtle bg-surface-page text-fg-primary"}`}
               >
-                <span lang={DISPLAY.tag} className="block wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="block wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display">
                   {line.target}
                 </span>
                 {open.has(line.index) && german && (
@@ -102,6 +106,8 @@ export function ReplayStep({
                   </span>
                 )}
               </button>
+              {/* A person saying this line, where one has and it was approved: replay by ear (S04). None: the text alone. */}
+              <PlayLine line={line.index} label={t.heard.play} />
             </li>
           );
         })}

@@ -121,7 +121,7 @@ export function ListeningRowBody({ source, t, areaNames, follow }: ListeningRowP
         {/* Beside the variety and before the mechanics: "which dialect" is the
             second question a reader has, and for a film it is often the first. */}
         {area && (
-          <span lang={DISPLAY.tag} className="font-mono text-caption uppercase tracking-caps text-dialect">
+          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-mono text-caption uppercase tracking-caps text-dialect">
             {area}
           </span>
         )}

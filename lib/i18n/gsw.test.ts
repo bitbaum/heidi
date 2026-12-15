@@ -34,6 +34,10 @@ test("Heidi's own Swiss German passes Heidi's own dialect gate", () => {
     // Mail to a Swiss German reader is Standard German on purpose: the block
     // IS the German dictionary's (`mail: de.mail`), which the next test holds.
     if (path.startsWith("mail.")) continue;
+    // The learning record's words are not yet written in Zurich German: the
+    // block IS the German one (`learning: de.learning`) until a speaker writes
+    // and reviews it, rather than dialect nobody has checked.
+    if (path.startsWith("learning.")) continue;
 
     // A Standard German word inside «…» is a gloss — «war» heisst «isch gsi» —
     // and explaining the dialect needs it. Outside the quotes it is a leak.
@@ -51,6 +55,10 @@ test("Heidi's own Swiss German passes Heidi's own dialect gate", () => {
 
 test("Swiss German mail is the German mail, not a second copy of it", () => {
   assert.equal(getDictionary("gsw").mail, getDictionary("de").mail);
+});
+
+test("the learning record's words in Swiss German are the German ones until reviewed, not unreviewed dialect", () => {
+  assert.equal(getDictionary("gsw").learning, getDictionary("de").learning);
 });
 
 test("Swiss German is offered, and is NOT claimed to be a national language", () => {

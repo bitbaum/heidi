@@ -1,7 +1,7 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
 import { createManagerTables } from "@bitbaum/accountkit/auth/schema";
-import { bigint, boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, customType, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
 /**
@@ -380,14 +380,26 @@ export const progressDevices = pgTable(
     key: text("key").notNull(),
     value: jsonb("value").notNull(),
     /**
-     * The course the record is about. Not part of the primary key: a second
-     * course needs the key widened to include it, in its own migration, and
-     * until one exists every row is the same course.
+     * The course the record is about. A record about the PERSON rather than a
+     * course (`LEARNER_KEYS`: the streak) is always stored under the default
+     * course, so there is one of it per device whichever course wrote it.
      */
     course: course(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.actorId, t.deviceId, t.key] })],
+  // Course-scoped uniqueness is reached in two releases, because the schema
+  // step runs while the previous release still serves (A03,
+  // `docs/plumbing-architecture.md` §3, "Progress keyed by course"):
+  //   EXPAND (0059, now): a unique index on (actor, device, course, key). The
+  //     new code upserts on it; the old code's `ON CONFLICT (actor_id,
+  //     device_id, key)` still finds the old primary key.
+  //   CONTRACT (`drizzle/next-release/progress_course_key.sql`): the primary
+  //     key becomes (actor, device, course, key), once no server runs the old
+  //     statement. Only from then can a device hold two courses' records.
+  (t) => [
+    primaryKey({ columns: [t.actorId, t.deviceId, t.key] }),
+    uniqueIndex("progress_devices_actor_device_course_key_idx").on(t.actorId, t.deviceId, t.course, t.key),
+  ],
 );
 
 /**
@@ -672,6 +684,8 @@ export const payCheckouts = pgTable(
      * the buyer nothing.
      */
     kind: text("kind").notNull().default("self"),
+    /** The course this checkout sells (AI07): settling it adds this course to the pass (`lib/pay/courses.ts`). */
+    course: course(),
     /** A gift's wishes until it is paid: `{ recipientEmail?, message?, deliverAt? }`. Copied to the code when it is minted; null for `self`. */
     gift: jsonb("gift").$type<{ recipientEmail?: string; message?: string; deliverAt?: string }>(),
   },
@@ -683,6 +697,12 @@ export const entitlements = pgTable("entitlements", {
   planId: text("plan_id").notNull(),
   /** The course the pass was bought for. Recorded by the column's default. */
   course: course(),
+  /**
+   * EVERY course the pass covers (AI07, `lib/pay/courses.ts`). Null on a row
+   * written before the column existed: it covers `course` alone, so a course
+   * launched later never falls under a legacy pass.
+   */
+  courses: text("courses").array(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -977,6 +997,11 @@ export const lineReviews = pgTable(
   "line_reviews",
   {
     reader: text("reader").notNull(),
+    /**
+     * The course whose line was shown. A scene id names a moment, not a
+     * language, so `handover` line 0 is another sentence in each course.
+     */
+    course: course(),
     scene: text("scene").notNull(),
     line: integer("line").notNull(),
     /** `ok` | `other` (fine, but I say it differently) | `wrong` | `unsure`. */
@@ -995,7 +1020,13 @@ export const lineReviews = pgTable(
     shown: text("shown").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
+  // Course in the key in two releases, like `progress_devices`: the expand
+  // index now (0060), the primary key in `drizzle/next-release/line_course_key.sql`.
+  (t) => [
+    primaryKey({ columns: [t.reader, t.scene, t.line] }),
+    uniqueIndex("line_reviews_reader_course_line_idx").on(t.reader, t.course, t.scene, t.line),
+    index("line_reviews_scene_idx").on(t.scene, t.line),
+  ],
 );
 
 /**
@@ -1077,6 +1108,8 @@ export const lineRecordings = pgTable(
   {
     id: uuid("id").primaryKey(),
     reader: text("reader").notNull(),
+    /** The course the line was said in: see `line_reviews.course`. */
+    course: course(),
     scene: text("scene").notNull(),
     line: integer("line").notNull(),
     shown: text("shown").notNull(),
@@ -1097,6 +1130,8 @@ export const lineRecordings = pgTable(
   },
   (t) => [
     uniqueIndex("line_recordings_reader_line_idx").on(t.reader, t.scene, t.line),
+    // The course-scoped one (0060); the one above goes in `drizzle/next-release/line_course_key.sql`.
+    uniqueIndex("line_recordings_reader_course_line_idx").on(t.reader, t.course, t.scene, t.line),
     index("line_recordings_scene_idx").on(t.scene, t.status),
   ],
 );
@@ -1251,6 +1286,12 @@ export const playChallengePlayers = pgTable(
     right: integer("right").notNull(),
     /** How long the whole challenge took, as the player's browser measured it. */
     ms: integer("ms").notNull(),
+    /**
+     * The player chose to appear on the challenge's board (G03): opt-in at
+     * hand-in. Private play is kept for the count and shows no rank. Rows
+     * from before 2026-12-15 were all on the board, and stay there.
+     */
+    ranked: boolean("ranked").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("play_challenge_players_challenge_idx").on(t.challengeId)],
@@ -1420,6 +1461,8 @@ export const stammtischPeople = pgTable("stammtisch_people", {
   actorId: text("actor_id").primaryKey(),
   /** When they said they are an adult. Without it, no table. */
   adultAt: timestamp("adult_at", { withTimezone: true }),
+  /** X01: the date of birth given with it (`YYYY-MM-DD`), checked again on every seat. Null on rows from before: asked once more. */
+  born: text("born"),
   strikes: integer("strikes").notNull().default(0),
   strikesAt: timestamp("strikes_at", { withTimezone: true }),
   suspendedUntil: timestamp("suspended_until", { withTimezone: true }),
@@ -1644,6 +1687,81 @@ export const exchangeReads = pgTable(
   (t) => [primaryKey({ columns: [t.conversationId, t.actorId] })],
 );
 
+/**
+ * A VOICE NOTE in a private exchange conversation (`exchange/voice-note.ts`
+ * for the rule): the audio of the line `(conversation_id, seq)`, whose body is
+ * empty and whose flags say `voice:<ms>`. Kept like `line_recordings`, the
+ * bytes in the row. Heard by the two people of that conversation only; gone
+ * with the line, the conversation and either account, and after
+ * VOICE_NOTE_RETENTION_DAYS.
+ */
+export const exchangeVoiceNotes = pgTable(
+  "exchange_voice_notes",
+  {
+    conversationId: text("conversation_id").notNull(),
+    seq: integer("seq").notNull(),
+    authorId: text("author_id").notNull(),
+    mime: text("mime").notNull(),
+    bytes: integer("bytes").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    audio: bytea("audio").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.conversationId, t.seq] }),
+    foreignKey({ columns: [t.conversationId, t.seq], foreignColumns: [exchangeMessages.conversationId, exchangeMessages.seq], name: "exchange_voice_notes_message_fk" }).onDelete("cascade"),
+    index("exchange_voice_notes_created_idx").on(t.createdAt),
+    index("exchange_voice_notes_author_idx").on(t.authorId),
+  ],
+);
+
+/**
+ * A PRIVATE PARTNER CALL (`exchange/call.ts`): who called whom in which
+ * conversation, and where the call is (`ringing` | `active` | `ended`). No
+ * audio, ever: calls are not recorded. `caller_seen`/`callee_seen` are when
+ * each side last asked, so a side that went away ends the call. An ended call
+ * is deleted the next time either starts one; all go with the conversation.
+ */
+export const exchangeCalls = pgTable(
+  "exchange_calls",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => exchangeConversations.id, { onDelete: "cascade" }),
+    callerId: text("caller_id").notNull(),
+    calleeId: text("callee_id").notNull(),
+    state: text("state").notNull().default("ringing"),
+    endedReason: text("ended_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    callerSeen: timestamp("caller_seen", { withTimezone: true }).notNull().defaultNow(),
+    calleeSeen: timestamp("callee_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exchange_calls_conversation_idx").on(t.conversationId, t.state), index("exchange_calls_callee_idx").on(t.calleeId, t.state)],
+);
+
+/**
+ * What the two browsers of a call tell each other to connect (`call.ts`,
+ * SIGNAL_KINDS): offers, answers, network candidates, mute. Deleted the
+ * moment the call ends, and with the call.
+ */
+export const exchangeCallSignals = pgTable(
+  "exchange_call_signals",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    callId: text("call_id")
+      .notNull()
+      .references(() => exchangeCalls.id, { onDelete: "cascade" }),
+    fromId: text("from_id").notNull(),
+    kind: text("kind").notNull(),
+    payload: jsonb("payload").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exchange_call_signals_call_idx").on(t.callId, t.id)],
+);
+
 /** A profile somebody reported: hidden from them alone (a block hides both ways). */
 export const exchangeHides = pgTable(
   "exchange_hides",
@@ -1757,6 +1875,8 @@ export const readingArticles = pgTable(
     licence: text("licence").notNull(),
     licenceUrl: text("licence_url").notNull(),
     retrievedAt: timestamp("retrieved_at", { withTimezone: true }).notNull(),
+    /** When the source published it, from the feed; null when the feed gave no date. What "published <date>" on the reading screen shows. */
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     contentHash: text("content_hash").notNull(),
     excerpt: text("excerpt").notNull(),
     /** The interests it is about, as `INTERESTS` ids (`interestsOfText`), filled when it is retold. */
@@ -1820,10 +1940,12 @@ export const spendLedger = pgTable(
     tier: text("tier"),
     /** The models that answered, comma-separated, written at settle. */
     models: text("models"),
+    /** The organisation whose cap this row was held against (AI07); null when none. */
+    orgId: uuid("org_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),
   },
-  (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt)],
+  (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt), index("spend_ledger_org_idx").on(t.orgId, t.createdAt)],
 );
 
 /**
@@ -1915,6 +2037,104 @@ export const metricShares = pgTable(
 );
 
 /**
+ * THE OWNER'S DEADLINES (`/manage/money/deadlines`, `lib/kits/deadlines`):
+ * what is due, when, to whom, and what happens if it is missed, entered once.
+ * `every_months` null is once, on `first_due`; otherwise it repeats from
+ * `first_due` until `until`. A lender's reporting duty is not here: it is
+ * kept with the loan (`cost_entries.detail`).
+ */
+export const portalDeadlines = pgTable("portal_deadlines", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  /** `lib/kits/deadlines` `Kind`: lender, investor, tax, accounts, grant, renewal, other. */
+  kind: text("kind").notNull().default("other"),
+  everyMonths: integer("every_months"),
+  firstDue: date("first_due").notNull(),
+  until: date("until"),
+  recipient: text("recipient").notNull().default(""),
+  /** What happens if it is missed, in the owner's or the source's words. */
+  missed: text("missed").notNull().default(""),
+  /** Where that was read. */
+  source: text("source").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * THE "SENT ON" LOG: one row per due day that was met, for a deadline or a
+ * lender's pack (`subject` is `entry:<id>`, `loan:<lender>`, …). `due` is
+ * the due day it settles, `sent_on` the day it went out.
+ */
+export const portalSent = pgTable(
+  "portal_sent",
+  {
+    subject: text("subject").notNull(),
+    due: date("due").notNull(),
+    sentOn: date("sent_on").notNull(),
+    recipient: text("recipient").notNull().default(""),
+    note: text("note").notNull().default(""),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.subject, t.due], name: "portal_sent_subject_due_pk" })],
+);
+
+/**
+ * THE OWNER'S PLAN (`/manage/money/plan`, `lib/kits/metrics/plan.ts`): one
+ * line per figure and span of months, an amount per month in rappen. A later
+ * line wins where two cover the same month, so a re-plan keeps the old one.
+ */
+export const planLines = pgTable("plan_lines", {
+  id: text("id").primaryKey(),
+  /** revenue, cogs, opex, netResult, mrr. */
+  figure: text("figure").notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  currency: text("currency").notNull().default("CHF"),
+  /** `YYYY-MM`. */
+  fromMonth: text("from_month").notNull(),
+  untilMonth: text("until_month"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * THE MONTHLY UPDATE, AS DRAFTED AND AS SENT (`/manage/money/update`,
+ * `lib/kits/metrics/update.ts`): `audience` insider or outsider, `body` the
+ * text the owner kept, `model` what drafted it (empty: written without a
+ * model). Sent only when the owner presses send; `sent_to` lists to whom.
+ */
+export const investorUpdates = pgTable("investor_updates", {
+  id: text("id").primaryKey(),
+  /** The month it reports on, `YYYY-MM`. */
+  month: text("month").notNull(),
+  audience: text("audience").notNull(),
+  body: text("body").notNull(),
+  model: text("model").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  sentTo: text("sent_to").notNull().default(""),
+});
+
+/**
+ * FOUNDATION FINAL REPORTS (`/manage/money/foundation`, `lib/kits/foundation`):
+ * one per funded project, in the funder's form. `body` is the kit's
+ * `FinalReport`; `until` (the project's end) is kept apart so the deadline
+ * calendar can read when the report is due.
+ */
+export const foundationReports = pgTable("foundation_reports", {
+  id: text("id").primaryKey(),
+  funder: text("funder").notNull(),
+  title: text("title").notNull().default(""),
+  until: date("until"),
+  body: jsonb("body").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
  * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
  * unique key makes each one happen once (`ref` is the code's hash for a code
@@ -1932,6 +2152,8 @@ export const entitlementGrants = pgTable(
     source: text("source").notNull(),
     ref: text("ref").notNull(),
     days: integer("days").notNull(),
+    /** The courses this grant added to the pass (AI07). Null before the column existed: the default course. */
+    courses: text("courses").array(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("entitlement_grants_once_idx").on(t.actorId, t.source, t.ref), index("entitlement_grants_actor_idx").on(t.actorId, t.createdAt)],
@@ -1989,6 +2211,19 @@ export const organisations = pgTable("organisations", {
   seats: integer("seats").notNull(),
   passDays: integer("pass_days").notNull(),
   course: course(),
+  /**
+   * The explicit list of courses a seat gives (AI07). Null on an organisation
+   * made before the list existed: `course` alone. A course launched later is
+   * NOT added to anybody's seat by itself; the owner adds it to the list.
+   */
+  courses: text("courses").array(),
+  /**
+   * The admin's usage control: the most its members' billed model calls may
+   * cost Heidi in any thirty days, in millionths of a franc, all members
+   * together. Null: no organisation cap (each person's own cap still holds).
+   * Enforced in the spend meter's reserve (`lib/domain/spend/meter.ts`).
+   */
+  monthlyCapMicro: bigint("monthly_cap_micro", { mode: "number" }),
   adminToken: text("admin_token").unique(),
   joinToken: text("join_token").notNull().unique(),
   createdBy: text("created_by").notNull(),

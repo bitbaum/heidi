@@ -1,4 +1,5 @@
 import type { LearningPath, LessonFocus } from "../domain/paths/path.ts";
+import type { Activity } from "../domain/exchange/activity.ts";
 import type { VarietyPack } from "./pack.ts";
 import { contentFor } from "./content.ts";
 import { VARIETY } from "./active.ts";
@@ -15,10 +16,13 @@ type Bilingual = { de: string; en: string };
 export type Guided = {
   paths: readonly LearningPath[];
   rolePlays: Readonly<Record<string, Bilingual>>;
-  lessons: Readonly<Record<string, { focus: LessonFocus } & Bilingual>>;
+  /** `after`: the lesson this one builds on; `why`: one line on why it follows (L03). */
+  lessons: Readonly<Record<string, { focus: LessonFocus; after?: string; why?: Bilingual } & Bilingual>>;
   checkpoints: Readonly<Record<string, Bilingual>>;
   /** The chat's opening draft for a lesson or a checkpoint, in the explanation language. */
   conversationPrompt: (lesson: unknown, checkpoint: unknown, language: "de" | "en") => string | undefined;
+  /** Authored pair activities (`domain/exchange/activity.ts`): started from a lesson or from a partner conversation. */
+  activities?: readonly Activity[];
 };
 
 export const NO_GUIDED: Guided = { paths: [], rolePlays: {}, lessons: {}, checkpoints: {}, conversationPrompt: () => undefined };

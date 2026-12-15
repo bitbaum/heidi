@@ -2,6 +2,7 @@ import { MICRO_PER_FRANC } from "../../config/spend.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { capFor, type CapOf } from "./cap.ts";
 import { spendMeter, type SpendMeter } from "./meter.ts";
+import { poolsForHold, type PoolsOf } from "./pools.ts";
 
 /**
  * VOICE AND DICTATION IN THE FRANC METER.
@@ -40,14 +41,15 @@ export async function holdUnits(
   who: { actorId: string; tier: Tier },
   kind: UnitKind,
   units: number,
-  deps: { meter?: SpendMeter; env?: Env; now?: Date; capOf?: CapOf } = {},
+  deps: { meter?: SpendMeter; env?: Env; now?: Date; capOf?: CapOf; poolsOf?: PoolsOf } = {},
 ): Promise<UnitHold> {
   const rate = unitRateMicro(kind, deps.env);
   if (rate === 0 || who.tier === "free") return { ok: true, id: null };
   // A meter or a cap that cannot be read refuses: a billed call is never made on a count nobody could read.
   const cap = await (deps.capOf ?? capFor)(who.actorId, who.tier, deps.now).catch(() => null);
-  if (cap === null) return { ok: false };
-  const held = await (deps.meter ?? spendMeter).reserve(who.actorId, kind, Math.ceil(rate * units), cap, deps.now, { tier: who.tier }).catch(() => null);
+  const pools = await poolsForHold(who.actorId, deps);
+  if (cap === null || pools === null) return { ok: false };
+  const held = await (deps.meter ?? spendMeter).reserve(who.actorId, kind, Math.ceil(rate * units), cap, deps.now, { tier: who.tier, pools }).catch(() => null);
   return held?.ok ? { ok: true, id: held.id } : { ok: false };
 }
 

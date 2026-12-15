@@ -1,4 +1,5 @@
 import type { Run } from "../../db/run.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
 import type { PreparedAction, Provider } from "../admin/actions.ts";
 import { replyDraft } from "./drafts.ts";
 import type { OperatorWords } from "../../i18n/dictionaries/operator.ts";
@@ -39,7 +40,7 @@ export function heidiProviders(deps: {
   const quality: Provider = async () => {
     const { allReviews } = await import("../review/lines.ts");
     const { lastUnderstandAt } = await import("../bench/understand.ts");
-    const [reviews, tested] = await Promise.all([allReviews(run), lastUnderstandAt(run)]);
+    const [reviews, tested] = await Promise.all([allReviews(run, ACTIVE_COURSE.id), lastUnderstandAt(run)]);
     const disputed = reviews.lines.filter((l) => l.standing === "disputed" || l.standing === "rejected").length;
     return [
       ...(disputed > 0 ? [{ id: "quality:disputed", area: "quality" as const, urgency: "now" as const, title: w.act.disputed(disputed), act: { label: w.act.disputedDo, href: "quality" } }] : []),

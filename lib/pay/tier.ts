@@ -1,5 +1,7 @@
 import { isActive, type Entitlement } from "@bitbaum/paykit/checkout";
+import { ACTIVE_COURSE, type CourseId } from "../course/registry.ts";
 import { dbConfigured } from "../db/index.ts";
+import { covers } from "./courses.ts";
 import { entitlementOf } from "./store.ts";
 
 /**
@@ -25,9 +27,19 @@ export function tierOfPlan(planId: string | null | undefined): Exclude<Tier, "fr
   return typeof planId === "string" && planId.startsWith("max-") ? "max" : "plus";
 }
 
-/** The tier an entitlement row gives now: none, or one that has run out, is free. */
-export function tierOfEntitlement(entitlement: Entitlement | null | undefined, now: Date = new Date()): Tier {
-  return entitlement && isActive(entitlement, now) ? tierOfPlan(entitlement.planId) : "free";
+/**
+ * The tier an entitlement row gives now IN `course` (AI07, `courses.ts`):
+ * none, one that has run out, or one that does not cover the course is free.
+ * A row that lists no courses is read as the legacy pass it is: the default
+ * course only.
+ */
+export function tierOfEntitlement(
+  entitlement: (Entitlement & { courses?: readonly string[] | null }) | null | undefined,
+  now: Date = new Date(),
+  course: CourseId = ACTIVE_COURSE.id,
+): Tier {
+  if (!entitlement || !isActive(entitlement, now)) return "free";
+  return covers({ courses: entitlement.courses ?? null }, course) ? tierOfPlan(entitlement.planId) : "free";
 }
 
 export const isTier = (value: unknown): value is Tier => value === "free" || value === "plus" || value === "max";
@@ -36,14 +48,14 @@ export const isTier = (value: unknown): value is Tier => value === "free" || val
 export type Holder = { actorId: string; expiresAt: Date; tier: Exclude<Tier, "free"> };
 
 /** What this person holds now, or null for free. Reads the database once; never throws. */
-export async function holderOf(actorId: string | null | undefined, now: Date = new Date()): Promise<Holder | null> {
+export async function holderOf(actorId: string | null | undefined, now: Date = new Date(), course: CourseId = ACTIVE_COURSE.id): Promise<Holder | null> {
   if (!actorId || !dbConfigured()) return null;
   const entitlement = await entitlementOf(actorId).catch(() => null);
-  const tier = tierOfEntitlement(entitlement, now);
+  const tier = tierOfEntitlement(entitlement, now, course);
   return entitlement && tier !== "free" ? { actorId, expiresAt: new Date(entitlement.expiresAt), tier } : null;
 }
 
 /** The tier of this person now. */
-export async function tierOf(actorId: string | null | undefined, now: Date = new Date()): Promise<Tier> {
-  return (await holderOf(actorId, now))?.tier ?? "free";
+export async function tierOf(actorId: string | null | undefined, now: Date = new Date(), course: CourseId = ACTIVE_COURSE.id): Promise<Tier> {
+  return (await holderOf(actorId, now, course))?.tier ?? "free";
 }

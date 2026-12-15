@@ -3,6 +3,7 @@ import { looksLikeToken } from "../../../../lib/domain/groups/invite.ts";
 import { mayJoin } from "../../../../lib/domain/groups/rules.ts";
 import { addMember, groupByToken, membersOf } from "../../../../lib/domain/groups/store.ts";
 import { allow, groupWrite, tooMany } from "../../../../lib/domain/limits.ts";
+import { adultNowFor } from "../../../../lib/domain/social/adult.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
   if (!looksLikeToken(token)) {
     return Response.json({ error: "That invite link is not valid." }, { status: 400 });
   }
+
+  // X01: a group is strangers talking; the same adult gate as the Stammtisch and the exchange.
+  if (!(await adultNowFor(who.actorId))) return Response.json({ error: "adult" }, { status: 403 });
 
   const group = await groupByToken(token);
   if (!group) return Response.json({ error: "That invite link is not valid." }, { status: 404 });

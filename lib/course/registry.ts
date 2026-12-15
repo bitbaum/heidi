@@ -45,6 +45,12 @@ export type Course = {
   entry: EntryMode;
   /** By interface locale. A locale missing here reads the English names. */
   names: { en: CourseNames } & Partial<Record<string, CourseNames>>;
+  /**
+   * `building`: a deployment CAN be built for it (`NEXT_PUBLIC_HEIDI_COURSE`)
+   * so its content can be looked at, but it is not offered to learners and
+   * never the default. Absent: live.
+   */
+  status?: "building";
 };
 
 export const COURSES: readonly Course[] = [
@@ -66,7 +72,48 @@ export const COURSES: readonly Course[] = [
       },
     },
   },
+  {
+    // A09: Swiss Standard German from zero. Building, not offered (`status`); see `lib/variety/packs/de-ch.ts`.
+    id: "de-ch",
+    pack: "de-CH",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Swiss Standard German", in: "in Swiss Standard German" },
+      de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch" },
+      gsw: { name: "Schwiizer Hochdütsch", in: "uf Schwiizer Hochdütsch" },
+      fr: { name: "allemand standard suisse", in: "en allemand standard suisse" },
+      it: {
+        name: "tedesco standard svizzero",
+        in: "in tedesco standard svizzero",
+        forms: { theVariety: "il tedesco standard svizzero", ofTheVariety: "del tedesco standard svizzero" },
+      },
+      rm: { name: "tudestg standard svizzer", in: "en tudestg standard svizzer" },
+      ru: {
+        name: "швейцарский литературный немецкий",
+        in: "на швейцарском литературном немецком",
+        forms: {
+          varietyGen: "швейцарского литературного немецкого",
+          varietyDat: "швейцарскому литературному немецкому",
+          varietyPrep: "швейцарском литературном немецком",
+          varietyIns: "швейцарским литературным немецким",
+        },
+      },
+    },
+  },
 ];
+
+/**
+ * The pairs that may be learnt together (`choice.ts`). One, the A13 pilot:
+ * Zurich German spoken, Swiss Standard German read and written. Here, beside
+ * the ids, so no file outside the list of courses names one.
+ */
+export const COURSE_PAIRS: readonly (readonly [CourseId, CourseId])[] = [["gsw-zh", "de-ch"]];
+
+/** Whether learners may be offered a course: in `COURSES` and not `building`. */
+export function offered(course: Pick<Course, "status">): boolean {
+  return course.status !== "building";
+}
 
 /**
  * The course every record stored before courses existed belongs to.

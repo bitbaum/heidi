@@ -14,6 +14,9 @@ import { TakePlayback } from "../../speaking/take-playback";
 import { usePlan } from "../../speaking/use-plan";
 import { useTake } from "../../speaking/use-take";
 import { UnderstoodCheck } from "./understood-check";
+import { TurnLoop } from "./turn-loop";
+import type { RunLine } from "@/lib/domain/situations/scene";
+import { useState } from "react";
 
 /**
  * Say one line of the situation aloud.
@@ -36,9 +39,12 @@ export function SpeakStep({
   t,
   speakingT,
   locale,
+  lines,
   onDone,
 }: {
   step: Step;
+  /** The scene's lines: the other side of the spoken turn (`TurnLoop`). */
+  lines: readonly RunLine[];
   t: Dictionary["situationRun"];
   speakingT: Dictionary["speaking"];
   locale: Locale;
@@ -49,6 +55,9 @@ export function SpeakStep({
   const { text } = useMeaning();
   const { recorder } = take;
   const heard = recorder.state === "done" && recorder.delivery !== null && usable(recorder.delivery);
+  /** After a take that worked on its own: the same line as a spoken turn with the other side (S08). */
+  const [talking, setTalking] = useState(false);
+  if (talking) return <TurnLoop step={step} lines={lines} t={t} onDone={onDone} />;
 
   return (
     <div data-run-step="speak">
@@ -71,9 +80,21 @@ export function SpeakStep({
       {heard && (
         <div className="oc-verdict mt-6 border-t border-border-subtle pt-5">
           <p className="kicker mb-0">{speakingT.modelTitle}</p>
-          <p lang={DISPLAY.tag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
             {step.task.model}
           </p>
+        </div>
+      )}
+      {heard && (
+        <div className="mt-6 border-t border-border-subtle pt-5" data-turn-offer>
+          <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.turnLoop.offer}</p>
+          <button
+            type="button"
+            onClick={() => setTalking(true)}
+            className="mt-2 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised"
+          >
+            {t.turnLoop.open}
+          </button>
         </div>
       )}
       {heard && recorder.playbackUrl && (

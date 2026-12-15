@@ -3,6 +3,7 @@ import type { Trace } from "../practice/model.ts";
 import type { CourseId } from "../../course/registry.ts";
 import type { Hears } from "../profile/profile.ts";
 import type { Reason } from "../profile/reasons.ts";
+import { placementReplies, type ImmediateGoal, type Placement } from "./placement.ts";
 
 export type LearningPath = {
   id: string;
@@ -11,6 +12,13 @@ export type LearningPath = {
   interests?: readonly Interest[];
   title: { de: string; en: string };
   lessons: readonly string[];
+  /**
+   * The immediate goals (`placement.ts`) this path prepares for. A current
+   * one chooses the path for now, ahead of the reasons: an appointment on
+   * Thursday outranks "everyday life" this week. The learner's own pick of a
+   * path still wins over both.
+   */
+  immediate?: readonly ImmediateGoal[];
 };
 
 export function recommendPath(
@@ -18,8 +26,11 @@ export function recommendPath(
   course: CourseId,
   reasons: readonly Reason[],
   interests: readonly Interest[] = [],
+  immediate?: ImmediateGoal | null,
 ): LearningPath | undefined {
   const available = paths.filter((path) => path.course === course);
+  const now = immediate ? available.find((path) => path.immediate?.includes(immediate)) : undefined;
+  if (now) return now;
   const goals = (path: LearningPath) => path.reasons.filter((reason) => reasons.includes(reason)).length;
   const topics = (path: LearningPath) => path.interests?.filter((interest) => interests.includes(interest)).length ?? 0;
   return available.reduce<LearningPath | undefined>(
@@ -39,6 +50,7 @@ export function startingFocus(
   preference?: StartingFocus,
   hears?: Hears,
   skills?: Readonly<Record<string, Trace>>,
+  placement?: Placement,
 ): StartingFocus {
   if (preference) return preference;
   const understand = skills?.understand;
@@ -48,6 +60,8 @@ export function startingFocus(
     const difference = produce.missed / produce.asked - understand.missed / understand.asked;
     if (Math.abs(difference) >= 0.25) return difference > 0 ? "respond" : "understand";
   }
+  // Without evidence: what the learner told us and the warm-up (`placement.ts`).
+  if (placement) return placementReplies(hears, placement) ? "respond" : "understand";
   return hears === "most" ? "respond" : "understand";
 }
 
@@ -68,17 +82,79 @@ export type LessonProgress = {
   focus: LessonFocus;
   playable: boolean;
   steady: boolean;
+  /** The lesson this one builds on (`after:` in the pack), when it has one. */
+  after?: string;
+  /** «Skip, I know this»: counts as done for the path, and as a prerequisite met. */
+  skipped?: boolean;
 };
 
+/**
+ * AUTHORED PREREQUISITES (L03). A lesson may name the one it builds on
+ * (`after`), with a line on why. The order the learner's focus gives
+ * (`orderLessons`) is kept, except that a lesson never comes before the
+ * lesson it builds on: it waits, and comes right after it. A prerequisite
+ * that is not on this path is no constraint. Stable, so lessons without one
+ * stay where they were.
+ */
+export function withPrerequisites<T>(lessons: readonly T[], idOf: (lesson: T) => string, afterOf: (lesson: T) => string | undefined): T[] {
+  const ids = new Set(lessons.map(idOf));
+  const placed = new Set<string>();
+  const out: T[] = [];
+  let waiting: T[] = [];
+  const place = (lesson: T) => {
+    out.push(lesson);
+    placed.add(idOf(lesson));
+    // Anything waiting on what was just placed follows it at once.
+    let freed = waiting.filter((w) => placed.has(afterOf(w)!));
+    while (freed.length > 0) {
+      waiting = waiting.filter((w) => !freed.includes(w));
+      for (const f of freed) {
+        out.push(f);
+        placed.add(idOf(f));
+      }
+      freed = waiting.filter((w) => placed.has(afterOf(w)!));
+    }
+  };
+  for (const lesson of lessons) {
+    const after = afterOf(lesson);
+    if (after && ids.has(after) && !placed.has(after) && after !== idOf(lesson)) waiting.push(lesson);
+    else place(lesson);
+  }
+  return [...out, ...waiting];
+}
+
+/**
+ * The lesson to suggest next.
+ *
+ * A saved place wins. Then, with a warm-up behind it (`warmup`), the scene of
+ * the gentlest miss when it is on this path and open, because that is where
+ * starting pays off first; scenes the warm-up found they already follow go to
+ * the back of the queue rather than out of it. Then the focus, then the order.
+ */
 export function nextLesson(
   lessons: readonly LessonProgress[],
   focus: StartingFocus,
   resumeId?: string,
-): { id: string; reason: "resume" | "focus" | "progress" } | undefined {
+  warmup?: { startAt?: string; followed?: readonly string[] } | null,
+): { id: string; reason: "resume" | "focus" | "progress" | "placement" } | undefined {
   const resume = lessons.find((lesson) => lesson.playable && lesson.id === resumeId);
   if (resume) return { id: resume.id, reason: "resume" };
-  const open = lessons.filter((lesson) => lesson.playable && !lesson.steady);
-  const preferred = open.find((lesson) => lesson.focus === focus);
+  // A skipped lesson is done for the path: it is never the next one, and what builds on it is free.
+  const done = (lesson: LessonProgress) => lesson.steady || lesson.skipped === true;
+  const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+  const ready = (lesson: LessonProgress) => {
+    const before = lesson.after ? byId.get(lesson.after) : undefined;
+    return !before || done(before) || !before.playable;
+  };
+  const candidates = lessons.filter((lesson) => lesson.playable && !done(lesson));
+  const placed = warmup?.startAt ? candidates.find((lesson) => lesson.id === warmup.startAt) : undefined;
+  if (placed) return { id: placed.id, reason: "placement" };
+  // Scenes the warm-up found they already follow go to the back of the queue, not out of it.
+  const followed = new Set(warmup?.followed ?? []);
+  const queued = [...candidates.filter((lesson) => !followed.has(lesson.id)), ...candidates.filter((lesson) => followed.has(lesson.id))];
+  // What still waits on an open prerequisite comes after it, never before: but it is never locked away.
+  const open = [...queued.filter(ready), ...queued.filter((lesson) => !ready(lesson))];
+  const preferred = open.filter(ready).find((lesson) => lesson.focus === focus);
   if (preferred) return { id: preferred.id, reason: "focus" };
   const next = open[0];
   return next ? { id: next.id, reason: "progress" } : undefined;

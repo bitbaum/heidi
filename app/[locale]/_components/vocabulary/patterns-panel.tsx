@@ -82,7 +82,7 @@ export function PatternsPanel({ t }: { t: Dictionary["review"] }) {
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {words.map((w) => (
                 <li key={w.target} className="text-sm text-fg-secondary">
-                  <span lang={DISPLAY.tag} className="font-medium text-dialect">
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
                     {withArticle(w.target)}
                   </span>
                   <span aria-hidden="true" className="px-1.5 text-fg-muted">

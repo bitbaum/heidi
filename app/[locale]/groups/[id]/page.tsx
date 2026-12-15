@@ -24,6 +24,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { SITE_URL } from "@/lib/config/site";
 import { BOARD_ROWS, groupWeek } from "@/lib/domain/groups/play";
 import { subjectLabel } from "../../play/subjects";
+import { GroupSafety } from "../../_components/groups/group-safety";
 
 export const dynamic = "force-dynamic";
 
@@ -131,6 +132,10 @@ export default async function GroupPage({
   // afterwards. Visibility is threadkit's, applied here exactly as the API
   // route applies it, so the two cannot disagree about what this reader sees.
   const all = await messagesIn(group.id);
+  // A block, either way round: neither sees the other's messages (`social/moderation.ts`), as the API route applies it.
+  const { run } = await import("@/lib/db/run");
+  const { blockedAround } = await import("@/lib/domain/social/moderation");
+  const apart = await blockedAround(run, actorId).catch(() => new Set<string>());
   const thread = groupThread(group, members);
   const allowed = new Set(
     visibleMessages(
@@ -151,7 +156,7 @@ export default async function GroupPage({
   // up here and show the plain body, which is why nobody in a group has ever
   // seen a gloss.
   const initialMessages: ChatMessage[] = all
-    .filter((m) => allowed.has(m.id))
+    .filter((m) => allowed.has(m.id) && !apart.has(m.authorId))
     .map((m) => {
       const answer = decodeAnswer(m.answer);
       return {
@@ -315,6 +320,19 @@ export default async function GroupPage({
           <InvitePanel groupId={group.id} t={t} locale={locale} token={group.inviteToken!} />
         </Section>
       )}
+
+      {/* Report or block another member, and leave the group (PRD T01, T03). */}
+      <Section title={t.safety.title}>
+        <GroupSafety
+          groupId={group.id}
+          t={t.safety}
+          reasons={dict.stammtisch.exchange}
+          micT={dict.chat}
+          locale={locale}
+          others={initialMembers.filter((m) => m.actorId !== actorId).map((m) => ({ ...m, blocked: apart.has(m.actorId) }))}
+          back={href(locale, "")}
+        />
+      </Section>
 
       <Section>
         <Link

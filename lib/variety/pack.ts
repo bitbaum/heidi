@@ -81,6 +81,37 @@ export type BridgeGrammar = {
   infinitive: RegExp;
   /** The ending a reader of this language takes for one of its own words («-en» in German). */
   readerSuffix?: RegExp;
+  /**
+   * The reflexive word an infinitive may carry («sich übergeben»), left out
+   * when two register-ladder forms are compared by their root
+   * (`practice/levels.ts`).
+   */
+  reflexive?: string;
+  /** The familiar address in this language («du», «dir», «dein»): a line's register read from its bridge (`situations/lines.ts`). */
+  familiar?: RegExp;
+  /**
+   * A noun ending the pack's suffix fixes replace (`variety/repair.ts`):
+   * `pattern` matches it at the end of a word, group 2 its plural («-ung»,
+   * «-ungen» in German), and `pluralAs` is what the target writes after the
+   * fixed ending for a plural («Wohnungen» → «Wohnige»).
+   */
+  nounSuffix?: { pattern: RegExp; pluralAs: string };
+  /** Bridge words a speaker of the target says too, so never offered as its "certainly wrong" form (`variety/lookalike.ts`). */
+  saidToo?: ReadonlySet<string>;
+  /** Swaps that make a near miss of a bridge sentence (`domain/situations/near-miss.ts`). */
+  nearMiss?: NearMissTables;
+};
+
+/**
+ * Wrong answers made from a bridge sentence by one swap: a day, a number
+ * word, a word for its opposite, and guarded patterns (`[pattern, to,
+ * "cased"?]`, `$e` in `to` repeats the pattern's group 1).
+ */
+export type NearMissTables = {
+  days: readonly string[];
+  numbers: readonly (readonly [string, string])[];
+  pairs: readonly (readonly [string, string])[];
+  guarded: readonly (readonly [string, string] | readonly [string, string, "cased"])[];
 };
 
 export type Bridge = {
@@ -674,6 +705,30 @@ export type Orthography = {
    * would hide exactly the error such a learner needs to see.
    */
   respellings?: readonly (readonly [from: string, to: string])[];
+  /**
+   * How the purity gate folds a spelling without a standard
+   * (`variety/purity.ts`): `lengthMark` removes a length mark (group 1 is
+   * what stays: «stah» → «sta»), `long` tells a vowel marked long, and
+   * `scht` writes «st» after the first letter as the variety says it
+   * («Fäscht», «bisch»). Absent: no fold beyond case and `respellings`.
+   */
+  folds?: { lengthMark: RegExp; long: RegExp; scht?: boolean };
+  /**
+   * The vowels of this script and the pairs a speaker swaps without making
+   * another word («ie» → «i», «ä» → «e»), for «only spelt differently»
+   * (`practice/kinds/spot.ts`). Absent: two spellings are never just that.
+   */
+  vowels?: {
+    /** One vowel letter. */
+    letters: RegExp;
+    /** Spellings of one vowel, made one first («ie» → «i»). */
+    merges: readonly (readonly [from: string, to: string])[];
+    /** The vowels a speaker swaps freely, and the one they all count as. */
+    weak: RegExp;
+    weakAs: string;
+  };
+  /** The polite address as this variety writes it («Sie», «Ihne»): a line's register (`situations/lines.ts`). */
+  polite?: RegExp;
   /**
    * Words that differ only in a length mark or a respelling and are NOT one
    * word: «das» and «dass», «si» and «Sie». The purity gate treats two
@@ -1384,6 +1439,13 @@ export type VarietyPack = {
    */
   semanticFields?: Readonly<Record<string, readonly string[]>>;
   /**
+   * The days of the week as a reader may type them in the variety, Sunday
+   * first, every spelling a reader uses for each day: how «am Ziischtig» in
+   * a question about what is on is read as a date (`domain/chat/live.ts`).
+   * The engine holds the interface languages' names; the variety's are here.
+   */
+  weekdays?: readonly (readonly string[])[];
+  /**
    * More wrong meanings for a field, in the bridge language, for the
    * gsw → reader meaning question only: the same kind of thing as the field,
    * never a meaning of a word in it, never shown as a Zurich word. See
@@ -1458,6 +1520,12 @@ export function siblingOf(pack: VarietyPack): Bridge | undefined {
 /** The grammar of the bridge a learner reads, when the pack declares one (`BridgeGrammar`). */
 export function bridgeGrammar(pack: Pick<VarietyPack, "bridges">): BridgeGrammar | undefined {
   return (pack.bridges.find((b) => b.relation === "sibling") ?? pack.bridges[0])?.grammar;
+}
+
+/** How the pack marks a line's register: its own polite address, the bridge's familiar one (`situations/lines.ts`). */
+export function registerMarks(pack: Pick<VarietyPack, "bridges" | "orthography">): { polite?: RegExp; familiar?: RegExp } {
+  const familiar = bridgeGrammar(pack)?.familiar;
+  return { ...(pack.orthography.polite ? { polite: pack.orthography.polite } : {}), ...(familiar ? { familiar } : {}) };
 }
 
 export function bridgeLanguageTag(pack: Pick<VarietyPack, "bridges">): string {

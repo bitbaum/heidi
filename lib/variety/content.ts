@@ -4,7 +4,10 @@ import type { ReadingPack } from "./reading.ts";
 import type { Guided } from "./guided.ts";
 import type { Interest } from "../listening/interests.ts";
 import type { WordField } from "../domain/interests/fields.ts";
+import type { CultureRecord } from "../culture/records.ts";
+import type { CourseBand } from "../course/bands.ts";
 import { ZURICH_CONTENT } from "./packs/gsw-zh-content.ts";
+import { SWISS_STANDARD_CONTENT } from "./packs/de-ch-content.ts";
 
 /**
  * A course's CONTENT beyond its pack, by pack tag: the one place a new
@@ -32,10 +35,14 @@ export type PackContent = {
   authored?: Authored;
   reading?: ReadingPack;
   fields?: Partial<Record<Interest, WordField>>;
+  /** Culture content records (S07, `culture/records.ts`). */
+  culture?: readonly CultureRecord[];
+  /** The course's level bands, as capabilities with their scenes (`lib/course/bands.ts`, L10). */
+  bands?: readonly CourseBand[];
 };
 
 /** Every pack's content this build ships. A test holds it to `SHIPPED_PACKS`. */
-export const SHIPPED_CONTENT: readonly PackContent[] = [ZURICH_CONTENT];
+export const SHIPPED_CONTENT: readonly PackContent[] = [ZURICH_CONTENT, SWISS_STANDARD_CONTENT];
 
 const NONE: PackContent = { tag: "" };
 

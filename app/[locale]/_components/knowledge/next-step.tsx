@@ -51,7 +51,9 @@ export function describeStep(kit: Kit, step: Step): { title: string; why: string
  * and on the personal page, fed by the same plan (`planOf`), so the two never
  * name different steps.
  */
-export function NextStepCard({ kit, knowledge, allHref, headingId = "next-step" }: { kit: Kit; knowledge: Knowledge; allHref?: string; headingId?: string }) {
+export function NextStepCard({ kit, knowledge, allHref, headingId = "next-step", quiet = false }: { kit: Kit; knowledge: Knowledge; allHref?: string; headingId?: string; quiet?: boolean }) {
+  // Under the one next action (L01) this card's button is outlined, not a second filled one.
+  const primary = quiet ? BUTTON.secondary : BUTTON.primary;
   const { t, locale } = kit;
   if (!knowledge.ready) return <div className="min-h-48" aria-hidden="true" />;
   const next = knowledge.next;
@@ -77,7 +79,7 @@ export function NextStepCard({ kit, knowledge, allHref, headingId = "next-step" 
             )}
           </p>
           <p className="mb-0 mt-4">
-            <ActionLink locale={locale} action={next.action} className={BUTTON.primary}>
+            <ActionLink locale={locale} action={next.action} className={primary}>
               {actionLabel(t, next.action)}
             </ActionLink>
           </p>
@@ -86,7 +88,7 @@ export function NextStepCard({ kit, knowledge, allHref, headingId = "next-step" 
         <div className="min-w-0">
           <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-primary">{t.next.none}</p>
           <p className="mb-0 mt-4">
-            <Link href={href(locale, "practice")} className={BUTTON.primary}>
+            <Link href={href(locale, "practice")} className={primary}>
               {t.next.noneAct}
             </Link>
           </p>
@@ -129,7 +131,7 @@ export function NextStepCard({ kit, knowledge, allHref, headingId = "next-step" 
 }
 
 /** The card where the page is not: the personal page. Reads the learner itself. */
-export function NextStep({ kit, situations }: { kit: KnowledgeKit; situations: Pick<SituationKit, "outlines" | "warmupScenes"> }) {
+export function NextStep({ kit, situations, quiet = false }: { kit: KnowledgeKit; situations: Pick<SituationKit, "outlines" | "warmupScenes">; quiet?: boolean }) {
   const knowledge = useKnowledge(kit, situations);
-  return <NextStepCard kit={kit} knowledge={knowledge} allHref={href(kit.locale, "progress")} />;
+  return <NextStepCard kit={kit} knowledge={knowledge} allHref={href(kit.locale, "progress")} quiet={quiet} />;
 }

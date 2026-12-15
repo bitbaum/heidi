@@ -1,13 +1,17 @@
 import type { SituationPack } from "../../../situations/pack.ts";
-import { bridgeLanguageTag } from "../../../variety/pack.ts";
+import { bridgeGrammar, type NearMissTables } from "../../../variety/pack.ts";
 import type { BuildItem, VerifyItem } from "../types.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 import { nearMisses } from "../../situations/near-miss.ts";
 import { drillBuilds } from "./drill.ts";
+import { tokensOf } from "../../../text/words.ts";
 
-/** A line's words as tiles: split on spaces, the sentence's punctuation kept on its word. */
-export function tilesOf(line: string): string[] {
-  return line.split(/\s+/).map((w) => w.trim()).filter(Boolean);
+/**
+ * A line's words as tiles, the sentence's punctuation kept on its word
+ * (`tokensOf`: a word per tile in a script without spaces too).
+ */
+export function tilesOf(line: string, locale?: string): string[] {
+  return tokensOf(line, locale);
 }
 
 /** For comparing an order: case and the punctuation around words do not count. */
@@ -89,16 +93,17 @@ export function weakVerify(item: Pick<VerifyItem, "correct" | "truth" | "meaning
  * pairing asks nothing, so it is not offered. Lines with a near miss are
  * asked false, which keeps the two answers close to level over the course.
  *
- * `lang` is the bridge's language tag: the near misses are German tables.
+ * `tables` are the bridge's near-miss tables (`BridgeGrammar.nearMiss`);
+ * without them no line is turned.
  */
-export function verifyItems(packs: readonly SituationPack[], lang = "de"): VerifyItem[] {
+export function verifyItems(packs: readonly SituationPack[], tables: NearMissTables | undefined): VerifyItem[] {
   const items: VerifyItem[] = [];
   for (const pack of packs) {
     for (const scene of pack.situations) {
       const heard = scene.phrases.map((phrase, index) => ({ phrase, index })).filter(({ phrase }) => phrase.direction === "hear");
       for (const { phrase, index } of heard) {
         const id = `verify:${scene.id}:${index}`;
-        const near = nearMisses(phrase.bridge, id, lang, 1, phrase.target);
+        const near = nearMisses(phrase.bridge, id, tables, 1, phrase.target);
         // A line that CAN be turned is asked true or false by a coin that
         // depends on nothing the learner sees (a hash of the id): true on
         // exactly the lines where no false claim could be made was the flaw
@@ -138,5 +143,5 @@ export const VERIFY: ExerciseKind = {
   decisions: "one",
   marking: "objective",
   fromPack: true,
-  generate: (material: Material) => verifyItems(material.situations, bridgeLanguageTag(material.pack)),
+  generate: (material: Material) => verifyItems(material.situations, bridgeGrammar(material.pack)?.nearMiss),
 };

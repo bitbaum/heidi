@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
 import { VARIETY } from "../../variety/active.ts";
+import { bridgeGrammar } from "../../variety/pack.ts";
 import assert from "node:assert/strict";
 import { SCENES } from "../../situations/display.ts";
 import { glossaryOf } from "../../variety/gloss.ts";
@@ -366,7 +367,7 @@ describe("the guided run of one situation", () => {
       assert.equal(new Set(step.pick.options).size, n);
       assert.equal(step.pick.options[step.pick.answer], step.reveal.german);
       // A wrong meaning is the right one with a word turned (`near-miss.ts`) on a part no German gives away, or the item's own fair false claim.
-      const near = new Set([step.reveal.german, ...nearMisses(step.reveal.german, step.question.id, "de", 8, step.said), step.question.meaning]);
+      const near = new Set([step.reveal.german, ...nearMisses(step.reveal.german, step.question.id, bridgeGrammar(VARIETY)?.nearMiss, 8, step.said), step.question.meaning]);
       for (const option of step.pick.options) assert.ok(near.has(option), `«${option}» is not a near miss in ${scene.id}`);
       assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
     }
@@ -565,6 +566,20 @@ describe("a run left half way", () => {
     const fresh = openRun(handover, done, FRESH);
     assert.equal(fresh.resumed, false);
     assert.equal(fresh.run.at, 0);
+    assert.equal(fresh.fresh, null, "a finished run was not interrupted: nothing to explain");
+  });
+
+  test("a run that cannot be resumed says why it started fresh (L05)", () => {
+    const run = answerRun(beginRun(plan, NOW), "right", NOW);
+    const late = new Date(NOW.getTime() + 13 * 60 * 60 * 1000);
+    const stale = openRun(handover, run, { ...FRESH, now: late });
+    assert.equal(stale.resumed, false);
+    assert.equal(stale.fresh, "stale");
+    const gone = openRun(handover, { ...run, steps: [...run.steps.slice(0, -1), "follow:0:gist:removed"] }, { ...FRESH, now: NOW });
+    assert.equal(gone.resumed, false);
+    assert.equal(gone.fresh, "changed");
+    assert.equal(openRun(handover, run, { ...FRESH, now: NOW }).fresh, null, "resumed: nothing to explain");
+    assert.equal(openRun(runScene("meals")!, run, { ...FRESH, now: late }).fresh, null, "another situation's run is not this one's");
   });
 
   test("a record that is not a place in a run is refused", () => {

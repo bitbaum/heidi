@@ -22,3 +22,7 @@ auth-journey-artifacts/
 
 # Local screenshots from the shared design audit.
 .design-look/
+
+# The owner's speech evaluation clips (scripts/speech-eval.ts): voices are
+# personal data, given for an evaluation, never for the repository.
+/speech-eval/

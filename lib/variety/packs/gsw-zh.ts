@@ -1,4 +1,6 @@
 import { INFINITIVE, WORD_CLASSES } from "./word-class-de.ts";
+import { DAYS, GUARDED, NUMBERS, PAIRS } from "./near-miss-de.ts";
+import { SAID_TOO } from "./said-too.ts";
 /**
  * Zurich German — the pack Heidi ships.
  *
@@ -309,7 +311,18 @@ export const ZURICH_GERMAN: VarietyPack = {
       // «Auf Schriftdeutsch»: the move that gives a line in this bridge.
       rephraseAs: "swiss",
       // German's closed word classes and verb shape, for the question checks (`BridgeGrammar`).
-      grammar: { wordClasses: WORD_CLASSES, infinitive: INFINITIVE, readerSuffix: /en$/ },
+      // Everything the engine assumed about German before it asked the pack: the
+      // same tables and patterns, moved here unchanged (scale audit step 2).
+      grammar: {
+        wordClasses: WORD_CLASSES,
+        infinitive: INFINITIVE,
+        readerSuffix: /en$/,
+        reflexive: "sich",
+        familiar: /(?<![\p{L}])(du|dir|dich|dein(e|er|em|en|es)?)(?![\p{L}])/iu,
+        nounSuffix: { pattern: /(ung)(en)?$/, pluralAs: "e" },
+        saidToo: SAID_TOO,
+        nearMiss: { days: DAYS, numbers: NUMBERS, pairs: PAIRS, guarded: GUARDED },
+      },
       /**
        * For the model, when it writes this bridge. It was five lines of the
        * prompt builder, which is engine code.
@@ -468,6 +481,8 @@ export const ZURICH_GERMAN: VarietyPack = {
   // not.
   swissOrigins: ["Basel", "Bern", "Glarus", "Graubünden", "Innerschweiz", "Ostschweiz", "Sense", "Wallis"],
   semanticFields: ZURICH_SEMANTIC_FIELDS,
+  // Sunday first; «Ziischtig» and «Määntig» as the situations and many readers spell them.
+  weekdays: [["Sunntig"], ["Mäntig", "Määntig"], ["Zischtig", "Ziischtig"], ["Mittwuch"], ["Donnschtig"], ["Friitig"], ["Samschtig"]],
   fieldDecoys: ZURICH_FIELD_DECOYS,
   homographOther: {
     si: { means: "sie", cues: ["sie"], lesson: "homograph-modal" },
@@ -3623,6 +3638,12 @@ export const ZURICH_GERMAN: VarietyPack = {
       ["y", "i"],
       ["ck", "k"],
     ],
+    // A long vowel is doubled or followed by an h; the h stays after i, where it tells words apart («ihm», «im»).
+    folds: { lengthMark: /([aeouäöü])h/u, long: /([aeiouäöü])\1|[aeiouäöü]h/u, scht: true },
+    // e and i, ä and e, ie and i are swapped freely; a full vowel changed (a → o) is another word (`practice/kinds/spot.ts`).
+    vowels: { letters: /[aeiouäöüy]/u, merges: [["ie", "i"]], weak: /[eäi]/u, weakAs: "e" },
+    // Capitalised «Sie» is the polite pronoun; "she" and "they" are «si», so the capital alone tells them apart.
+    polite: /(?<![\p{L}])(Sie|Ihne|Ihri|Ihre|Ihrem|Ihren|Ihrne|Ihres|Ihrer)(?![\p{L}])/u,
     note: "Zurich German has no official spelling. Dieth-Schreibung exists but needs diacritics no one has on a keyboard, so real writing is ad-hoc. We spell consistently so you meet the same word the same way twice; your spelling is not wrong.",
   },
 

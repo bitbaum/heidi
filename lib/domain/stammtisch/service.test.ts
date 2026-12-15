@@ -67,7 +67,7 @@ describe("the Stammtisch, in the database", () => {
   const who = (id: string) => ({ actorId: id, name: id.toUpperCase() });
   const want = (over: Partial<Parameters<typeof enter>[3]> = {}) => ({ kind: "pair" as const, topic: null, private: false, learned: [], ...over });
   const adult = async (...ids: string[]) => {
-    for (const id of ids) await store.confirmAdult(run, id, T0);
+    for (const id of ids) await store.confirmAdult(run, id, "1990-01-01", T0);
   };
   const view = async (id: string, actorId: string, now: number, book: Rulebook = rules): Promise<TableView> => {
     const out = await poll(deps(), book, id, actorId, { v: null, after: 0 }, now);

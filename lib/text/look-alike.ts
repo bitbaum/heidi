@@ -11,7 +11,22 @@ export function lookAlike(a: string, b: string): number {
   return lookAlikeRaw(fold(a), fold(b));
 }
 
-const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "");
+/**
+ * Case and accents away, SCRIPT BY SCRIPT. On Latin letters the accents and
+ * umlauts go and only a–z is kept, as it always was («Sunntig», «Sonntag»).
+ * Every other script keeps its letters: this deleted them, so two Ukrainian
+ * or Japanese words both folded to "" and looked identical. A mark on a
+ * letter of another script is part of the letter («й» is not «и», «が» is
+ * not «か») and stays.
+ */
+export const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/(\p{Script=Latin})[\u0300-\u036f]+/gu, "$1")
+    .normalize("NFC")
+    .replace(/[^\p{L}]/gu, "")
+    .replace(/(?=\p{Script=Latin})[^a-z]/gu, "");
 
 /**
  * The consonants of a word, as a reader who skims for them sees it: folded,

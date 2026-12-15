@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ACTIVE_COURSE } from "../../../../lib/course/registry.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { run } from "../../../../lib/db/run.ts";
 import { allow, lineRecording } from "../../../../lib/domain/limits.ts";
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
   if (!input) return json({ error: "invalid" }, 400);
 
   try {
-    const id = await saveRecording(run, randomUUID(), reader, input, new Uint8Array(await audio.arrayBuffer()), new Date());
+    const id = await saveRecording(run, ACTIVE_COURSE.id, randomUUID(), reader, input, new Uint8Array(await audio.arrayBuffer()), new Date());
     return json({ ok: true, id }, 200);
   } catch (error) {
     console.error("[review] a recording could not be written", error instanceof Error ? error.name : "unknown");
@@ -69,7 +70,7 @@ export async function DELETE(request: Request) {
   if (!reader || typeof body?.scene !== "string" || typeof body.line !== "number" || !Number.isInteger(body.line)) return json({ error: "invalid" }, 400);
   try {
     // 200 either way: "it is gone" is true whether or not there was one.
-    await removeRecording(run, reader, body.scene, body.line);
+    await removeRecording(run, ACTIVE_COURSE.id, reader, body.scene, body.line);
     return json({ ok: true }, 200);
   } catch (error) {
     console.error("[review] a recording could not be removed", error instanceof Error ? error.name : "unknown");

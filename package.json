@@ -19,11 +19,15 @@
     "audit:speaking": "node scripts/audit/speaking.mjs",
     "audit:recording": "node scripts/audit/recording.mjs",
     "audit:language": "node scripts/audit/language.mjs",
+    "audit:social": "node scripts/audit/social.mjs",
     "inventory": "node --no-warnings --experimental-strip-types scripts/inventory.ts",
     "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts",
     "atlas:grid": "node --no-warnings --experimental-strip-types scripts/atlas-grid.ts",
     "model:eval": "node --no-warnings --experimental-strip-types scripts/model-eval.ts",
-    "course:scorecard": "node --no-warnings --experimental-strip-types scripts/course-scorecard.ts"
+    "chat:eval": "node --no-warnings --experimental-strip-types scripts/chat-eval.ts",
+    "course:scorecard": "node --no-warnings --experimental-strip-types scripts/course-scorecard.ts",
+    "dialect:pipeline": "node --no-warnings --experimental-strip-types scripts/dialect-pipeline.ts",
+    "speech:eval": "node --no-warnings --experimental-strip-types scripts/speech-eval.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.18",

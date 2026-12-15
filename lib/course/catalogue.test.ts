@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CATALOGUE, statusOf } from "./catalogue.ts";
 import { blueprints, readiness } from "./readiness.ts";
-import { COURSES } from "./registry.ts";
+import { COURSES, offered } from "./registry.ts";
 
 test("every course that can be served is in the catalogue, and the catalogue's ids follow the registry's rules", () => {
   for (const c of COURSES) assert.ok(CATALOGUE.some((k) => k.id === c.id && k.pack === c.pack && k.entry === c.entry), c.id);
@@ -13,8 +13,10 @@ test("every course that can be served is in the catalogue, and the catalogue's i
 });
 
 test("live is what the registry says, never what the catalogue claims", () => {
-  for (const c of CATALOGUE) assert.equal(statusOf(c) === "live", COURSES.some((k) => k.id === c.id), c.id);
-  assert.equal(statusOf({ ...CATALOGUE[1]!, status: "live" }), "planned");
+  // Registered and not `building` (de-ch is registered while it is built, and is not live).
+  for (const c of CATALOGUE) assert.equal(statusOf(c) === "live", COURSES.some((k) => k.id === c.id && offered(k)), c.id);
+  const unregistered = CATALOGUE.find((c) => !COURSES.some((k) => k.id === c.id))!;
+  assert.equal(statusOf({ ...unregistered, status: "live" }), "planned");
 });
 
 test("all four national languages are planned", () => {

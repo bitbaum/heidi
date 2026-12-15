@@ -16,6 +16,9 @@ import { NextSituationMark } from "../next-situation";
 /** The hand-over from a finished situation to the same moment as a text to read. */
 export type ReadingHandover = { href: string; kicker: string; body: string; facts: string };
 
+/** The hand-over from a finished situation to a round on its questions with someone else (G01). */
+export type PlayHandover = { href: string; kicker: string; body: string };
+
 /**
  * The end of a run, in the shape every sitting ends in (`shared/ending.tsx`).
  *
@@ -39,6 +42,7 @@ export function RunEnding({
   locale,
   closeHref,
   reading,
+  play,
   onNextPart,
 }: {
   ended: Ended;
@@ -51,6 +55,8 @@ export function RunEnding({
   closeHref: string;
   /** The text to read from this same situation, when the shelf has one (`/reading`). */
   reading?: ReadingHandover;
+  /** «Play together»: a challenge or a live round on this situation, when it has enough questions. */
+  play?: PlayHandover;
   /** Starts the named part of this situation, counted from 0. */
   onNextPart: (part: number) => void;
 }) {
@@ -106,7 +112,7 @@ export function RunEnding({
           <ul className="flex flex-col gap-4">
             {ended.revisit.map((line) => (
               <li key={line.line} className="min-w-0">
-                <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
+                <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
                   {line.said}
                 </p>
                 <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
@@ -124,6 +130,16 @@ export function RunEnding({
               <span className="block font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">{reading.body}</span>
               <span className="mt-1 block text-sm text-fg-secondary">{reading.facts}</span>
             </span>
+            <span aria-hidden="true" className="shrink-0 text-xl text-fg-muted group-hover:text-fg-primary">
+              →
+            </span>
+          </Link>
+        </EndingPart>
+      )}
+      {play && (
+        <EndingPart title={play.kicker}>
+          <Link href={play.href} data-play-handover className="group flex min-h-14 items-center gap-4">
+            <span className="min-w-0 flex-1 text-base leading-relaxed text-fg-primary">{play.body}</span>
             <span aria-hidden="true" className="shrink-0 text-xl text-fg-muted group-hover:text-fg-primary">
               →
             </span>

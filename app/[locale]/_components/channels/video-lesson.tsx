@@ -233,7 +233,7 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
 
       {questions && stage === "gist" && (
         <Stage title={t.gistTitle} hint={t.gistHint}>
-          {!gistAnswered && <KeyWords t={t} words={words} lang={DISPLAY.tag} />}
+          {!gistAnswered && <KeyWords t={t} words={words} lang={DISPLAY.tag} dir={DISPLAY.dir} />}
           <QuestionBlock q={questions.gist} chosen={state.chosen[0] ?? null} onPick={(o) => dispatch({ type: "answer", index: 0, option: o })} t={t} lines={lines} onReplay={replayLine} />
           {notes.map((note) => (
             <p key={note} className="mt-4 mb-0 max-w-measure text-sm leading-relaxed text-fg-secondary">

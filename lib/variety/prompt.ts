@@ -21,6 +21,7 @@ import { ASSISTANT_NAME } from "../config/site.ts";
 import type { VarietyPack } from "./pack.ts";
 import { bridgeAxes, siblingOf } from "./pack.ts";
 import { TONE_AXES } from "../domain/chat/moves.ts";
+import type { CorrectionStyle } from "../domain/profile/preferences.ts";
 
 /** The varieties this pack actively guards against, for the prompt's "avoid" line. */
 function contaminants(pack: VarietyPack): string[] {
@@ -101,7 +102,7 @@ function auxiliaryForms(pack: VarietyPack): string[] {
 export type ChatLevel = "beginner" | "middle" | "advanced";
 
 /** How long and how hard Heidi's own sentences are, per learner level. Short on purpose: the prompt is already long. */
-const LEVEL_RULES: Record<ChatLevel, string> = {
+export const LEVEL_RULES: Record<ChatLevel, string> = {
   beginner: "LEVEL beginner: very short sentences (6-10 words), the most common words, present tense, repeat the key word, at most one new word.",
   middle: "LEVEL middle: normal everyday sentences, some past tense and modal verbs, a few new words.",
   advanced: "LEVEL advanced: natural pace, idioms and everyday slang are fine.",
@@ -349,7 +350,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
  * reply that keeps the talk going, and at most two gentle corrections of what
  * the learner wrote, which the page files into their review.
  */
-export function conversePrompt(pack: VarietyPack, level: ChatLevel = "beginner"): string {
+export function conversePrompt(pack: VarietyPack, level: ChatLevel = "beginner", correction: CorrectionStyle = "inline"): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);
   return [
@@ -361,9 +362,16 @@ export function conversePrompt(pack: VarietyPack, level: ChatLevel = "beginner")
     `- ${LEVEL_RULES[level]}`,
     "- ALWAYS end with ONE short question that keeps the conversation going, about them or the topic.",
     "- If they wrote in another language, answer in the variety anyway, simply.",
-    `- If their message has a mistake (a wrong form, or a ${sibling?.name ?? "standard"} word where ${pack.name} has its own),`,
-    `  start your reply by saying the right way once, gently, in ${pack.name} («Mer seit: …»), then carry on.`,
-    '  List each such fix in "corrections" (at most two; none when there is no mistake).',
+    // The learner's correction style (L07, `profile/preferences.ts`).
+    ...(correction === "off"
+      ? ['- Do not correct their mistakes; just keep the conversation going. "corrections" is always [].']
+      : [
+          `- If their message has a mistake (a wrong form, or a ${sibling?.name ?? "standard"} word where ${pack.name} has its own),`,
+          correction === "after"
+            ? "  do not mention it in your reply: reply to what they meant, and only list the fix."
+            : `  start your reply by saying the right way once, gently, in ${pack.name} («Mer seit: …»), then carry on.`,
+          '  List each such fix in "corrections" (at most two; none when there is no mistake).',
+        ]),
     avoid.length ? `- Never mix in forms from: ${avoid.join(", ")}.` : "",
     "- No program code, no long explanations, no lists.",
     "",
@@ -371,7 +379,7 @@ export function conversePrompt(pack: VarietyPack, level: ChatLevel = "beginner")
     "{",
     '  "mode": "answer",',
     `  "text": "your ${pack.name} reply, ending with a question",`,
-    `  "corrections": [ { "said": "what they wrote, exactly", "better": "the right ${pack.name}", "means": "what it means, in ${sibling?.name ?? "the bridge language"}" } ]`,
+    correction === "off" ? '  "corrections": []' : `  "corrections": [ { "said": "what they wrote, exactly", "better": "the right ${pack.name}", "means": "what it means, in ${sibling?.name ?? "the bridge language"}" } ]`,
     "}",
   ]
     .filter(Boolean)

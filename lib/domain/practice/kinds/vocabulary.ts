@@ -13,6 +13,7 @@ import { closenessOf, levelOf, yardstickOf } from "../../vocabulary/distance.ts"
 import { pickDecoys, rankDecoys, type Candidate } from "../match-decoys.ts";
 import { decoysOf, fieldOf } from "./field.ts";
 import { glossesOverlap } from "./question.ts";
+import { acceptedAlternatives } from "../../../variety/regional.ts";
 
 /**
  * The four kinds the word list can ask, in one module.
@@ -173,7 +174,7 @@ export function paradigmItems(pack: VarietyPack): FormItem[] {
         ...(explains ? { explains } : {}),
         options,
         answer: options.indexOf(form),
-        drill: { accepted: [form, ...(paradigm.also?.[person] ?? [])], pronouns: [...new Set(pronouns)], ...(pack.subjectVariants?.[person] ? { subjectAlso: pack.subjectVariants[person] } : {}) },
+        drill: { accepted: [form, ...(paradigm.also?.[person] ?? []), ...acceptedAlternatives(pack.tag, form)], pronouns: [...new Set(pronouns)], ...(pack.subjectVariants?.[person] ? { subjectAlso: pack.subjectVariants[person] } : {}) },
         source: { kind: "word", word: entry.target, group: entry.group },
       });
     }

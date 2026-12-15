@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AgeGate } from "../social/age-gate";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
@@ -77,14 +78,6 @@ export function Lobby({
     };
   }, [ready, learned, t, again]);
 
-  async function confirmAdult() {
-    setBusy(true);
-    const got = await send("/api/stammtisch/adult", {});
-    setBusy(false);
-    if (got.ok) setAgain((n) => n + 1);
-    else setError(refusal(t, got.code));
-  }
-
   async function enter(byLink: boolean) {
     if (!lobby) return;
     setBusy(true);
@@ -112,8 +105,8 @@ export function Lobby({
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-        <button type="button" className={`${PRIMARY} mt-5`} disabled={busy} onClick={confirmAdult}>{t.adultConfirm}</button>
-        {error && <p role="alert" className="mb-0 mt-3 font-medium text-danger">{error}</p>}
+        {/* X01: the exchange's gate, a date of birth and the statement (`social/age-gate.tsx`). */}
+        <AgeGate t={t} onDone={() => setAgain((n) => n + 1)} />
       </section>
     );
   }
@@ -200,7 +193,8 @@ export function Lobby({
         <div className="flex flex-col gap-3">
           <p className="mb-0 text-base text-fg-secondary" data-stammtisch-waiting>{lobby.waiting > 0 ? fill(t.waiting, { n: String(lobby.waiting) }) : t.waitingNone}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" className={PRIMARY} disabled={busy || (topic === "own" && !own.trim())}>{busy ? t.finding : t.find}</button>
+            {/* Empty queue: "Open a table" matches waitingNone. "Find me a table" is for when somebody is already waiting. The lobby does not list public tables; a waiting table is the queue (service.ts). */}
+            <button type="submit" className={PRIMARY} disabled={busy || (topic === "own" && !own.trim())} data-stammtisch-enter={lobby.waiting === 0 ? "open" : "find"}>{busy ? t.finding : lobby.waiting === 0 ? t.open : t.find}</button>
             <button type="button" className={QUIET} disabled={busy || (topic === "own" && !own.trim())} onClick={() => enter(true)}>{t.friends}</button>
           </div>
           <p className="mb-0 text-sm text-fg-muted">{t.friendsHint}</p>

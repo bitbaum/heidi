@@ -110,6 +110,24 @@ export function decodeSaved(raw: string): SavedSession | null {
  * A finished sitting (`at` at the end) does not resume: reopening the screen
  * after the summary means "again", not "show me the summary once more".
  */
+/**
+ * WHY A SAVED SITTING WAS NOT PICKED UP (L05: «a stale session opens a fresh
+ * practice route with understandable wording»). Null when there was nothing
+ * of THIS sitting to pick up (none saved, another sitting's, already
+ * finished) or when it can be restored: then nothing needs saying.
+ *
+ *   stale    left more than `RESUME_WITHIN_MS` ago
+ *   changed  a question it held is no longer in the course (the pack changed)
+ */
+export type FreshReason = "stale" | "changed";
+
+export function restoreMiss(saved: SavedSession | null, key: string, pool: readonly PracticeItem[], now: Date): FreshReason | null {
+  if (!saved || saved.key !== key || saved.at >= saved.ids.length) return null;
+  if (now.getTime() - Date.parse(saved.savedAt) > RESUME_WITHIN_MS) return "stale";
+  const ids = new Set(pool.map((item) => item.id));
+  return saved.ids.every((id) => ids.has(id)) ? null : "changed";
+}
+
 export function restore(
   saved: SavedSession | null,
   key: string,

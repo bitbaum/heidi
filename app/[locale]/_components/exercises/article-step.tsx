@@ -48,7 +48,7 @@ export function ArticleStep({ item, onDone }: { item: ArticleItem; onDone: (righ
             check();
           }
         }}
-        lang={DISPLAY.tag}
+        lang={DISPLAY.tag} dir={DISPLAY.dir}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}

@@ -1,7 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
-import { checks, organisations, orgMembers, studyGroups } from "../../db/schema.ts";
+import { SPEND_WINDOW_MS } from "../../config/spend.ts";
+import { checks, organisations, orgMembers, spendLedger, studyGroups } from "../../db/schema.ts";
+import { coveredCourses, readCourseList } from "../../pay/courses.ts";
 import { grantDays } from "../../pay/grants.ts";
 
 /**
@@ -33,9 +35,40 @@ export const MAX_ORG_NAME = 80;
 /** Averages need at least this many people, so nobody's score can be read off them (as for teams). */
 export const MIN_FOR_AVERAGE = 3;
 
-export type NewOrg = { name: string; sector: string; seats: number; passDays: number };
+export type NewOrg = { name: string; sector: string; seats: number; passDays: number; courses?: string[] };
 
-export type Org = { id: string; name: string; sector: string; seats: number; passDays: number; course: string; joinToken: string; createdAt: string };
+/**
+ * `courses`: the explicit list a seat gives (AI07). `monthlyCapMicro`: the
+ * admin's cap on what all members' billed model calls may cost in any thirty
+ * days, in millionths of a franc; null for none.
+ */
+export type Org = {
+  id: string;
+  name: string;
+  sector: string;
+  seats: number;
+  passDays: number;
+  course: string;
+  courses: string[];
+  monthlyCapMicro: number | null;
+  joinToken: string;
+  createdAt: string;
+};
+
+/** The largest cap an admin can set, in francs per thirty days: a typo must not read as a blank cheque. */
+export const MAX_ORG_CAP_CHF = 5_000;
+
+/**
+ * The admin's form: francs per thirty days, or empty for no organisation cap.
+ * `undefined` when the value is not a number in range (the form is refused).
+ */
+export function readOrgCap(raw: unknown): number | null | undefined {
+  const text = typeof raw === "string" ? raw.trim().replace(",", ".") : raw === null || raw === undefined ? "" : String(raw);
+  if (text === "") return null;
+  const francs = Number(text);
+  if (!Number.isFinite(francs) || francs < 0 || francs > MAX_ORG_CAP_CHF) return undefined;
+  return Math.round(francs * 1_000_000);
+}
 
 export type OrgMember = { actorId: string; displayName: string; role: "admin" | "member"; joinedAt: string };
 
@@ -57,7 +90,7 @@ export function readNewOrg(raw: unknown, sectors: readonly string[]): NewOrg | n
   if (!sectors.includes(sector)) return null;
   if (!Number.isInteger(seats) || seats < MIN_SEATS || seats > MAX_SEATS) return null;
   if (!Number.isInteger(passDays) || passDays < MIN_PASS_DAYS || passDays > MAX_PASS_DAYS) return null;
-  return { name, sector, seats, passDays };
+  return { name, sector, seats, passDays, courses: readCourseList(r.courses) };
 }
 
 /** A link secret: 192 random bits, URL-safe. */
@@ -79,6 +112,8 @@ const orgOf = (row: Row): Org => ({
   seats: row.seats,
   passDays: row.passDays,
   course: row.course,
+  courses: coveredCourses(row),
+  monthlyCapMicro: row.monthlyCapMicro ?? null,
   joinToken: row.joinToken,
   createdAt: row.createdAt.toISOString(),
 });
@@ -118,9 +153,10 @@ export function orgsOn(database: typeof db) {
     /** A new organisation, and the two links. The admin link is returned here only. */
     async create(input: NewOrg & { createdBy: string }, now = new Date()): Promise<{ org: Org; adminToken: string }> {
       const adminToken = newToken();
+      const courses = input.courses?.length ? input.courses : readCourseList(undefined);
       const [row] = await database
         .insert(organisations)
-        .values({ ...input, adminToken: hashOf(adminToken), joinToken: newToken(), createdAt: now })
+        .values({ ...input, course: courses[0]!, courses, adminToken: hashOf(adminToken), joinToken: newToken(), createdAt: now })
         .returning();
       return { org: orgOf(row!), adminToken };
     },
@@ -191,7 +227,8 @@ export function orgsOn(database: typeof db) {
           .values({ orgId: row.id, actorId: who.actorId, displayName: who.displayName, role: "member", joinedAt: now })
           .onConflictDoUpdate({ target: [orgMembers.orgId, orgMembers.actorId], set: { role: "member", leftAt: null, joinedAt: now, displayName: who.displayName } });
         // Null when this person had their days from this organisation before: nothing moves.
-        const pass = await grantDays(tx as never, { actorId: who.actorId, source: "org", ref: row.id, days: row.passDays }, now);
+        // AI07: the seat covers the organisation's explicit course list, and no course launched after it.
+        const pass = await grantDays(tx as never, { actorId: who.actorId, source: "org", ref: row.id, days: row.passDays, courses: org.courses }, now);
         return { outcome: "joined" as const, org, until: pass?.expiresAt ?? null };
       });
     },
@@ -240,6 +277,28 @@ export function orgsOn(database: typeof db) {
       const token = newToken();
       await database.update(organisations).set({ joinToken: token }).where(eq(organisations.id, orgId));
       return token;
+    },
+
+    /** The admin's usage control: francs per thirty days for all members together (`readOrgCap`), or null for none. */
+    async setCap(orgId: string, monthlyCapMicro: number | null): Promise<void> {
+      await database.update(organisations).set({ monthlyCapMicro }).where(eq(organisations.id, orgId));
+    },
+
+    /**
+     * What the members' billed model calls came to in the last thirty days,
+     * held against this organisation's cap: ONE total, never per person and
+     * never what anybody asked. Below `MIN_FOR_AVERAGE` members it is not
+     * given at all, so no single person's use can be read off it.
+     */
+    async usage(org: Org, now = new Date()): Promise<{ spentMicro: number; capMicro: number | null } | null> {
+      const [{ n }] = (await activeMembers(org.id)) as [{ n: number }];
+      if (n < MIN_FOR_AVERAGE) return null;
+      const since = new Date(now.getTime() - SPEND_WINDOW_MS);
+      const [row] = await database
+        .select({ spent: sql<string | number>`coalesce(sum(${spendLedger.micro}), 0)` })
+        .from(spendLedger)
+        .where(and(eq(spendLedger.orgId, org.id), eq(spendLedger.payer, "heidi"), gt(spendLedger.createdAt, since), ne(spendLedger.state, "released")));
+      return { spentMicro: Number(row?.spent ?? 0), capMicro: org.monthlyCapMicro };
     },
 
     /** A team made by the admin belongs to the organisation and works on its sector. */

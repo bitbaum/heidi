@@ -17,6 +17,9 @@ import { AreaHeader } from "../../_components/dialect/area-header";
 import { AreaCompared } from "../../_components/dialect/area-compared";
 import { AreaGrid } from "../../_components/dialect/area-grid";
 import { AreaAround } from "../../_components/dialect/area-around";
+import { MyDialectMark } from "../../_components/dialect/my-dialect-mark";
+import { HeaderPhoto } from "../../_components/shared/scene";
+import { AREA_PHOTOS } from "@/lib/config/photos";
 import { CELLS, PROFILE_SOURCES } from "@/lib/dialects/register";
 import { isCompared } from "@/lib/dialects/compare";
 import { MAP_AREAS } from "@/lib/geo/language-areas";
@@ -156,7 +159,15 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
         {area.taught && (
           <p className="mb-0 inline-block rounded-control bg-action px-3 py-1 text-sm font-medium text-on-action">{t.taught}</p>
         )}
+        <MyDialectMark area={area.id} label={dict.profile.dialect.mine} className={area.taught ? "ml-2" : ""} />
       </AreaHeader>
+
+      {/* The place, where the photo list has a picture of it (`AREA_PHOTOS`), credited under it. */}
+      {AREA_PHOTOS[area.id] && (
+        <div className="mt-8 max-w-3xl" data-area-photo>
+          <HeaderPhoto {...AREA_PHOTOS[area.id]} photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />
+        </div>
+      )}
 
       <AreaGrid area={area.id} locale={locale} t={t.grid} />
 
@@ -271,13 +282,13 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
                   key={mark.theirs}
                   className="grid grid-cols-safe items-baseline gap-1 rounded-control border border-border-subtle p-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4"
                 >
-                  <span lang={DISPLAY.tag} className="text-base font-medium leading-relaxed text-dialect">
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-base font-medium leading-relaxed text-dialect">
                     {mark.theirs}
                   </span>
                   <span aria-hidden="true" className="font-mono text-sm text-fg-muted">
                     →
                   </span>
-                  <span lang={DISPLAY.tag} className="text-base leading-relaxed text-fg-secondary">
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-base leading-relaxed text-fg-secondary">
                     {mark.ours}
                   </span>
                 </li>

@@ -1,4 +1,5 @@
 import { run } from "@/lib/db/run";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { allRecordings } from "@/lib/domain/review/recordings";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { sceneById } from "@/lib/situations/display";
@@ -20,7 +21,7 @@ import { DecideRecording } from "./decide-recording";
  */
 export async function Recordings({ locale }: { locale: string }) {
   const w = operatorWords(locale).quality.recordings;
-  const all = await allRecordings(run).catch(() => null);
+  const all = await allRecordings(run, ACTIVE_COURSE.id).catch(() => null);
 
   return (
     <div className="mb-8 max-w-measure" data-owner-recordings>
@@ -38,7 +39,7 @@ export async function Recordings({ locale }: { locale: string }) {
               const moved = sceneById(r.scene)?.phrases[r.line]?.target !== r.shown;
               return (
                 <li key={r.id} className="min-w-0 py-4" data-recording-status={r.status}>
-                  <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-base font-semibold leading-snug text-dialect">
+                  <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-base font-semibold leading-snug text-dialect">
                     {r.shown}
                   </p>
                   <p className="mb-0 mt-1 font-mono text-caption uppercase tracking-caps text-fg-muted">

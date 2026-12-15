@@ -8,6 +8,7 @@ import { profileStore } from "../profile/profile-store";
 import { bridgeLevelStore } from "../shared/use-meaning";
 import { difficultyStore } from "@/lib/browser/practice-stores";
 import { levelOfDifficulty } from "@/lib/domain/chat/level";
+import type { CorrectionStyle } from "@/lib/domain/profile/preferences";
 
 /**
  * Translate or talk, and which free model answers — the two choices the chat
@@ -77,8 +78,11 @@ export function learnerPayload(): { learner?: { reasons: string[]; situations: s
  * setting. It is a style setting, not profile data, so it goes with every
  * message whether or not «Im Chat» is on. Nothing set yet: beginner.
  */
-export function levelPayload(): { level: string } {
-  return { level: levelOfDifficulty(difficultyStore.read()) };
+export function levelPayload(): { level: string; correctionStyle?: CorrectionStyle } {
+  // How the learner wants to be corrected (L07, `profile/preferences.ts`), the same kind of
+  // style setting: it goes with every message too. Absent: the default, corrections inline.
+  const correctionStyle = profileStore.read()?.correctionStyle;
+  return { level: levelOfDifficulty(difficultyStore.read()), ...(correctionStyle ? { correctionStyle } : {}) };
 }
 
 /**

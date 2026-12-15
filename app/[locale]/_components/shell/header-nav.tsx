@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { ABOUT_HUB, href, MENU_GROUPS, navGroups, type MenuGroup, type NavGroup } from "@/lib/i18n/routes";
+import { ADULT_NAV_GROUP, menuFor } from "@/lib/domain/social/child";
+import { useChildProfile } from "../social/use-child";
 import { useDismiss } from "../shared/use-dismiss";
 import { MegaGroup } from "./mega-group";
 
@@ -41,7 +43,10 @@ export function HeaderNav({
   /** The header itself: a press anywhere outside it closes the panel. */
   barRef: React.RefObject<HTMLElement | null>;
 }) {
-  const groups = navGroups();
+  // X01: a child's profile has no adult social heading or route (`lib/domain/social/child.ts`).
+  const child = useChildProfile();
+  const groups = menuFor(navGroups(), child);
+  const menuGroups = MENU_GROUPS.filter((g) => !child || g !== ADULT_NAV_GROUP);
   const [mega, setMega] = useState<MenuGroup | null>(null);
   const closeMega = useCallback(() => setMega(null), []);
   useDismiss({ open: mega !== null, onDismiss: closeMega, containerRef: barRef });
@@ -74,7 +79,7 @@ export function HeaderNav({
 
         <span aria-hidden="true" className="mx-3 h-4 w-px bg-border-subtle" />
 
-        {MENU_GROUPS.map((group) => {
+        {menuGroups.map((group) => {
           const isOpen = mega === group;
           const current = groups.some((g) => g.group === group && g.routes.some((r) => isCurrent(r.segment)));
           return (

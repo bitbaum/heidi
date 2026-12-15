@@ -208,7 +208,7 @@ export default async function DialectPage({ params }: { params: Promise<{ locale
               {T.allTitle}
             </h2>
             <p className="mb-8 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.groupsLead}</p>
-            <AreaCards locale={locale} t={t} />
+            <AreaCards locale={locale} t={t} mine={dict.profile.dialect.mine} />
           </section>
 
           <SourceList locale={locale} title={t.sourcesTitle} ids={sources} className="mt-14 border-t border-border-subtle pt-8" />

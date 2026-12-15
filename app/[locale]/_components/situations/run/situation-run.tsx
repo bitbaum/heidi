@@ -27,8 +27,9 @@ import { useSituations } from "../use-situations";
 import { conventionText } from "./convention";
 import { FollowStep } from "./follow-step";
 import { ReplayStep } from "./replay-step";
-import { RunEnding, type ReadingHandover } from "./run-ending";
+import { RunEnding, type PlayHandover, type ReadingHandover } from "./run-ending";
 import { SpeakStep } from "./speak-step";
+import { LineVoices } from "../line-voices";
 
 type Props = {
   scene: RunScene;
@@ -41,6 +42,10 @@ type Props = {
   closeHref: string;
   /** The text of this situation on the reading shelf, when there is one. */
   reading?: ReadingHandover;
+  /** A round with someone else on this situation's questions, when it has enough (G01). */
+  play?: PlayHandover;
+  /** «Started fresh because …» (`learning.resume`, L05). */
+  freshT?: Dictionary["learning"]["resume"];
 };
 
 /**
@@ -61,18 +66,21 @@ export function SituationRun(props: Props) {
   if (!ready) return <SessionFrame t={props.sessionT} closeHref={props.closeHref} />;
   return (
     <ExerciseWordsProvider {...props.words}>
-      <Run {...props} />
+      {/* The scene's approved recordings, asked for once per run: follow and replay play them (S04). */}
+      <LineVoices scene={props.scene.id}>
+        <Run {...props} />
+      </LineVoices>
     </ExerciseWordsProvider>
   );
 }
 
-function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Props) {
+function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, freshT }: Props) {
   const { t } = kit;
-  const [{ plan, run }, setState] = useState(() => {
+  const [{ plan, run, fresh }, setState] = useState<{ plan: RunPlan; run: StoredRun; fresh?: "stale" | "changed" | null }>(() => {
     const now = new Date();
     // What was answered right today, anywhere, is read in this run rather than asked again (`withKnownRead`).
     const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now, knownToday: knownToday(readStatsView(), now) });
-    return { plan: opened.plan, run: opened.run };
+    return { plan: opened.plan, run: opened.run, fresh: opened.fresh };
   });
   const over = runOver(run);
   // A run counts as started when its first step is on screen: once per plan.
@@ -124,7 +132,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
   }
 
   if (over || !step) {
-    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} reading={reading} onNextPart={nextPart} />;
+    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} reading={reading} play={play} onNextPart={nextPart} />;
   }
 
   const total = plan.steps.length;
@@ -138,6 +146,12 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
       about={<SessionSettings label={kit.titles[scene.id] ?? scene.id} scopes={[]} t={sessionT} />}
       scrollKey={step.id}
     >
+      {/* A run left half way that could not be resumed says why (L05). */}
+      {freshT && fresh && run.at === 0 && (
+        <p className="mb-4 max-w-measure text-sm leading-relaxed text-fg-secondary" data-fresh-why={fresh}>
+          {freshT[fresh]}
+        </p>
+      )}
       {/* Keyed by step, so no step's state outlives it. */}
       {step.kind === "follow" && <FollowStep key={step.id} step={step} t={t} onDone={done} />}
       {step.kind === "build" && (
@@ -145,7 +159,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
           {step.after && (
             <div className="mb-6">
               <p className="kicker mb-1">{t.turn.after}</p>
-              <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
                 «{step.after.said}»
               </p>
             </div>
@@ -167,7 +181,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
           </AnswerHow.Provider>
         </div>
       )}
-      {step.kind === "speak" && <SpeakStep key={step.id} step={step} t={t} speakingT={speakingT} locale={words.locale} onDone={done} />}
+      {step.kind === "speak" && <SpeakStep key={step.id} step={step} lines={scene.lines} t={t} speakingT={speakingT} locale={words.locale} onDone={done} />}
       {step.kind === "replay" && <ReplayStep key={step.id} step={step} lines={scene.lines} t={t} onDone={done} />}
     </SessionFrame>
   );
@@ -182,8 +196,9 @@ function Ended({
   sessionT,
   closeHref,
   reading,
+  play,
   onNextPart,
-}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref" | "reading"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
+}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref" | "reading" | "play"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
   const situations = useSituations(kit);
   const [after] = useState(() => {
     const now = new Date();
@@ -202,6 +217,7 @@ function Ended({
         locale={kit.locale}
         closeHref={closeHref}
         reading={reading}
+        play={play}
         onNextPart={onNextPart}
       />
     </SessionFrame>

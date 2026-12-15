@@ -42,6 +42,8 @@ export type MarginReport = {
   plans: PlanLine[];
   /** The people who cost most, dearest first. */
   people: PersonLine[];
+  /** Everybody with revenue or model cost in the window, for the per-plan usage economics (`plan-economics.ts`). */
+  all: PersonLine[];
   /** Anybody whose model cost in the window is above what their payments earned in it: should be nobody. */
   overspent: PersonLine[];
   ownKeys: { keys: number; spentUsd: number };
@@ -153,6 +155,7 @@ export async function marginReport(run: Run, now: Date = new Date(), env: Record
     plans,
     people: all.filter((p) => p.costMicro > 0 || p.revenueMicro > 0).sort((a, b) => b.costMicro - a.costMicro || b.revenueMicro - a.revenueMicro).slice(0, top),
     overspent: all.filter((p) => p.costMicro > p.revenueMicro),
+    all: all.filter((p) => p.costMicro > 0 || p.revenueMicro > 0),
     ownKeys: { keys: num(own?.keys), spentUsd: num(own?.micro) / 1_000_000 },
   };
 }

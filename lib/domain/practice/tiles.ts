@@ -71,7 +71,7 @@ export function decoysFrom(
   for (const shelf of shelves) {
     if (out.length >= count) break;
     const ranked = shelf
-      .flatMap(tilesOf)
+      .flatMap((line) => tilesOf(line))
       .map(bare)
       .filter((word) => {
         const key = word.toLocaleLowerCase(locale);

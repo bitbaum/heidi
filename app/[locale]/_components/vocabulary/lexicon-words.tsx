@@ -57,7 +57,7 @@ export function LexiconWords({
                       const audio = audioOf(f);
                       return (
                         <span key={f.text} className="inline-flex items-center gap-2">
-                          <span lang={DISPLAY.tag} className="font-heading text-xl font-semibold text-dialect">{f.text}</span>
+                          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-xl font-semibold text-dialect">{f.text}</span>
                           {audio && <PlayAudio src={audio} label={`${t.listen}: ${f.text}`} />}
                         </span>
                       );
@@ -75,7 +75,7 @@ export function LexiconWords({
                             const audio = audioOf(f);
                             return (
                               <span key={f.text} className="inline-flex items-center gap-2">
-                                <span lang={DISPLAY.tag} className="font-medium text-dialect">{f.text}{i < here.length - 1 ? "," : ""}</span>
+                                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">{f.text}{i < here.length - 1 ? "," : ""}</span>
                                 {audio && <PlayAudio src={audio} label={`${t.listen}: ${f.text}`} />}
                               </span>
                             );

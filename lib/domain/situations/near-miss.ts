@@ -22,12 +22,13 @@
  * such swap applies, there is no near miss and the caller falls back to the
  * scene's other lines.
  *
- * German only (`lang`): another bridge language gets none until it has a
- * table of its own.
+ * The tables are the bridge's (`BridgeGrammar.nearMiss`, German for
+ * Zurich in `variety/packs/near-miss-de.ts`): a bridge without them gets no
+ * near misses.
  *
  * Deterministic in the sentence and the key.
  */
-import { DAYS, GUARDED, NUMBERS, PAIRS } from "../../variety/packs/near-miss-de.ts";
+import type { NearMissTables } from "../../variety/pack.ts";
 import { lookAlike } from "../../text/look-alike.ts";
 
 type Swap = (text: string, pick: number) => string | null;
@@ -36,7 +37,14 @@ const keepCase = (from: string, to: string) => (from[0] === from[0]!.toUpperCase
 const tidy = (text: string) => text.replace(/\s{2,}/g, " ").replace(/\s+([.,!?])/g, "$1").trim();
 const word = (w: string) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u");
 
-const SWAPS: readonly Swap[] = [
+const SWAPS = new WeakMap<NearMissTables, readonly Swap[]>();
+
+/** The swaps a bridge's tables make, built once per table. */
+function swapsOf(tables: NearMissTables): readonly Swap[] {
+  const known = SWAPS.get(tables);
+  if (known) return known;
+  const { days: DAYS, guarded: GUARDED, numbers: NUMBERS, pairs: PAIRS } = tables;
+  const swaps: readonly Swap[] = [
   // The guarded swaps first: the negation and its kin are what a line most often turns on.
   ...GUARDED.map(
     ([pattern, to, cased]): Swap =>
@@ -82,6 +90,9 @@ const SWAPS: readonly Swap[] = [
     },
   ]),
 ];
+  SWAPS.set(tables, swaps);
+  return swaps;
+}
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -99,11 +110,11 @@ function hash(text: string): number {
  * against "können" and "müssen" is not. Measured with `lookAlike`, what a
  * reader who knows no Zurich German goes by (`scripts/audit/options.ts`).
  */
-export function nearMisses(truth: string, key: string, lang: string, most = 2, said?: string): string[] {
-  if (lang.split("-")[0] !== "de") return [];
+export function nearMisses(truth: string, key: string, tables: NearMissTables | undefined, most = 2, said?: string): string[] {
+  if (!tables) return [];
   const out: string[] = [];
   const pick = hash(`${key}:${truth}`);
-  for (const swap of SWAPS) {
+  for (const swap of swapsOf(tables)) {
     if (said === undefined && out.length >= most) break;
     const made = swap(truth, pick);
     if (!made || made === truth || out.includes(keepCase(truth, made))) continue;

@@ -1,4 +1,5 @@
 import type { Run } from "../../db/run.ts";
+import type { CourseId } from "../../course/registry.ts";
 
 /**
  * A native speaker's reading of the situations, line by line (`line_reviews`
@@ -58,13 +59,19 @@ export function readReview(raw: unknown, lineOf: (scene: string, line: number) =
   return { scene: v.scene, line: v.line, verdict, ...(typed ? { suggestion: typed } : {}), ...(origin ? { origin } : {}), ...(via ? { via } : {}), shown };
 }
 
-export async function saveReview(run: Run, reader: string, review: ReviewInput & { shown: string }, now: Date): Promise<void> {
+/**
+ * A scene id names a moment, not a language (`lib/course/readiness.ts`):
+ * `handover` line 0 in one course is another sentence in the next. So a
+ * verdict is kept under the course whose line was shown, and read back only
+ * for that course.
+ */
+export async function saveReview(run: Run, course: CourseId, reader: string, review: ReviewInput & { shown: string }, now: Date): Promise<void> {
   await run(
-    `insert into line_reviews (reader, scene, line, verdict, suggestion, origin, via, shown, updated_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-     on conflict (reader, scene, line) do update
+    `insert into line_reviews (reader, course, scene, line, verdict, suggestion, origin, via, shown, updated_at)
+     values ($1, $10, $2, $3, $4, $5, $6, $7, $8, $9)
+     on conflict (reader, course, scene, line) do update
        set verdict = excluded.verdict, suggestion = excluded.suggestion, origin = excluded.origin, via = excluded.via, shown = excluded.shown, updated_at = excluded.updated_at`,
-    [reader, review.scene, review.line, review.verdict, review.suggestion ?? null, review.origin ?? null, review.via ?? null, review.shown, now.toISOString()],
+    [reader, review.scene, review.line, review.verdict, review.suggestion ?? null, review.origin ?? null, review.via ?? null, review.shown, now.toISOString(), course],
   );
 }
 
@@ -133,10 +140,10 @@ const ORDER: Record<Standing, number> = { rejected: 0, disputed: 1, thin: 2, con
  * reader id is in it. Rejected and disputed lines first, because those are
  * the ones to act on.
  */
-export async function allReviews(run: Run): Promise<{ readers: number; invitations: Record<string, number>; lines: ReviewedLine[] }> {
-  const rows = await run(`select scene, line, verdict, suggestion, origin, shown from line_reviews order by scene, line, updated_at`, []);
-  const [count] = await run(`select count(distinct reader)::int as readers from line_reviews`, []);
-  const vias = await run(`select coalesce(via, '') as via, count(distinct reader)::int as readers from line_reviews group by 1 order by 2 desc`, []);
+export async function allReviews(run: Run, course: CourseId): Promise<{ readers: number; invitations: Record<string, number>; lines: ReviewedLine[] }> {
+  const rows = await run(`select scene, line, verdict, suggestion, origin, shown from line_reviews where course = $1 order by scene, line, updated_at`, [course]);
+  const [count] = await run(`select count(distinct reader)::int as readers from line_reviews where course = $1`, [course]);
+  const vias = await run(`select coalesce(via, '') as via, count(distinct reader)::int as readers from line_reviews where course = $1 group by 1 order by 2 desc`, [course]);
   const by = new Map<string, ReviewedLine>();
   for (const r of rows) {
     const key = `${String(r.scene)}:${Number(r.line)}`;

@@ -7,6 +7,7 @@ import { subjectOf } from "../practice/subject.ts";
 import type { PracticeItem } from "../practice/types.ts";
 import { topTierOf, tierRank, TIERS, type Tier } from "./difficulty.ts";
 import { dayOf, mergedArea, type AreaEvidence, type Evidence } from "./evidence.ts";
+import { countsOf, reviewReasons, type ReviewReason } from "./independence.ts";
 
 /**
  * MASTERY: ONE NUMBER, AND WHAT IT IS MADE OF. Written out in `docs/mastery.md`.
@@ -144,6 +145,13 @@ export type Mastery = {
   topics: { id: string; state: TopicState }[];
   /** Right first answers out of all first answers in the last `ACCURACY_DAYS`; null with none. */
   accuracy: { right: number; asked: number } | null;
+  /**
+   * The same window, INDEPENDENT answers only (`assist.ts`): typed, no hint,
+   * no model. A choice, a tile, a hint never adds here (L08). Null with none.
+   */
+  independent: { right: number; asked: number } | null;
+  /** Why a review is recommended, most pressing first; empty when nothing asks for one. */
+  review: ReviewReason[];
   cleanSessions: number;
   /** The hardest level answered right in this topic, any kind; null before the first right answer. */
   hardestPassed: Tier | null;
@@ -166,7 +174,7 @@ function lineHolds(trace: Trace | undefined, asked: number): boolean {
 }
 
 /** The cards of these questions, overdue by more than the grace, or none. */
-function overdue(memory: Memory, ids: readonly string[], now: number): boolean {
+export function overdue(memory: Memory, ids: readonly string[], now: number): boolean {
   return ids.some((id) => {
     const card = memory[id];
     return card !== undefined && card.due < now - GRACE_DAYS * DAY_MS;
@@ -285,10 +293,11 @@ export function masteryOf(plan: Plan, ledger: Ledger): Mastery {
   const raw = weight === 0 ? 0 : Math.floor((100 * sum) / weight + 1e-9);
   const percent = complete ? 100 : Math.min(99, raw);
 
-  const today = dayOf(ledger.now);
-  const window = (area?.days ?? []).filter(([day]) => today - day < ACCURACY_DAYS);
-  const asked = window.reduce((n, d) => n + d[1], 0);
-  const missed = window.reduce((n, d) => n + d[2], 0);
+  // ACCURACY_DAYS and the independence window are the same fortnight (`independence.ts`).
+  const counts = countsOf(area?.days ?? [], ledger.now, ACCURACY_DAYS);
+  const { asked, missed, alone, aloneMissed } = counts;
+  const ids = [...plan.words.flatMap((w) => w.ids), ...plan.lines.flatMap((l) => l.ids)];
+  const review: ReviewReason[] = reviewReasons(counts, { overdue: overdue(memory, ids, now), level: weakKinds.length > 0 });
 
   // What to practise: the weakest part first, as subjects a sitting can take (`subjects` scope).
   const lineSubjects = weakLines.map((k) => `line:${k}`);
@@ -307,6 +316,8 @@ export function masteryOf(plan: Plan, ledger: Ledger): Mastery {
     sentences: { understood, total: lineTotal },
     topics,
     accuracy: asked === 0 ? null : { right: asked - missed, asked },
+    independent: alone === 0 ? null : { right: alone - aloneMissed, asked: alone },
+    review,
     cleanSessions,
     hardestPassed: hardest < 0 ? null : TIERS[hardest]!,
     hardestOffered,

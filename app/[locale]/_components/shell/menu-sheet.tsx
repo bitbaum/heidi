@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_NAMES, MENU_ORDER, isLocale, type Locale } from "@/lib/i18n/locales";
 import { ABOUT_HUB, href, MENU_GROUPS, navGroups, OWN_MENU, WELCOME, type NavGroup, type Route } from "@/lib/i18n/routes";
+import { ADULT_NAV_GROUP, menuFor } from "@/lib/domain/social/child";
+import { useChildProfile } from "../social/use-child";
 import { useBrowserStore } from "@/lib/browser/store";
 import { focusScope } from "@/lib/domain/practice/focus";
 import { focusStore } from "@/lib/browser/focus-store";
@@ -51,7 +53,10 @@ export function MenuSheet({
   /** Closes the sheet when a destination is followed. */
   onPick: () => void;
 }) {
-  const groups = navGroups();
+  // X01: a child's profile has no adult social heading or route (`lib/domain/social/child.ts`).
+  const child = useChildProfile();
+  const groups = menuFor(navGroups(), child);
+  const menuGroups = MENU_GROUPS.filter((g) => !child || g !== ADULT_NAV_GROUP);
   const blurbs = dict.nav.blurbs as Record<string, string | undefined>;
   // "Practise" means this learner's own situations once they have chosen.
   const practiseScope = focusScope(useBrowserStore(focusStore));
@@ -98,7 +103,7 @@ export function MenuSheet({
         />
       </ul>
 
-      {MENU_GROUPS.map((group) => (
+      {menuGroups.map((group) => (
         <section key={group} className="mt-6">
           <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{groupLabel(group)}</h2>
           <ul className="mt-1">{(groups.find((g) => g.group === group)?.routes ?? []).map((r) => row(r))}</ul>

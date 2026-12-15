@@ -150,3 +150,9 @@ export const ASSISTANT_NAME = "Heidi";
  * takes a zone as a parameter and names none itself.
  */
 export const SITE_TIME_ZONE = "Europe/Zurich";
+
+/**
+ * The city whose listings «what's on tonight?» searches (`domain/chat/live.ts`),
+ * written as the listings write it. The same kind of fact as the time zone.
+ */
+export const SITE_CITY = "Zürich";

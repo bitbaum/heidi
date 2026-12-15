@@ -19,6 +19,7 @@ import { CONTACT_EMAIL } from "@/lib/config/site";
 import { DOMAINS } from "@/lib/situations/display";
 import { TrustSection } from "./_components/home/trust-section";
 import { TogetherSection } from "./_components/home/together-section";
+import { HideForChild } from "./_components/social/adult-only";
 import { CountView } from "./_components/shared/count-view";
 import { SECTORS, sectorLocale } from "@/lib/config/sectors";
 
@@ -143,7 +144,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
           {DISPLAY.showcase && (
             <div className="mb-5 max-w-md rounded-control border border-border-subtle bg-surface-page/90 px-4 py-3 backdrop-blur-sm" data-hero-demo>
               <p className="kicker mb-1">{t.demo.got}</p>
-              <p lang={DISPLAY.tag} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{DISPLAY.showcase.line}»</p>
+              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{DISPLAY.showcase.line}»</p>
               <p className="mb-0 mt-1 text-base leading-snug text-fg-primary">
                 <span className="text-fg-muted">{t.demo.means}</span> {t.demo.meaning}
               </p>
@@ -243,7 +244,10 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
 
         {/* WITH OTHER PEOPLE: a round against somebody and the Stammtisch,
             which nothing on this page named (`together-section.tsx`). */}
-        <TogetherSection locale={locale} dict={dict} />
+        {/* X01: leads to adult social surfaces; not on a child's profile. */}
+        <HideForChild>
+          <TogetherSection locale={locale} dict={dict} />
+        </HideForChild>
 
         {/* What it is FOR: concrete moments a reader recognises, each answered
             by a page that exists today. */}

@@ -1,7 +1,8 @@
-import { SAID_TOO } from "./packs/said-too.ts";
 import { check } from "./check.ts";
-import type { VarietyPack, VarietyRule } from "./pack.ts";
+import { bridgeGrammar, type VarietyPack, type VarietyRule } from "./pack.ts";
 import { resembles } from "../text/look-alike.ts";
+
+const NOTHING: ReadonlySet<string> = new Set();
 
 /**
  * A line that LOOKS like the taught variety and is not: the same sentence
@@ -93,11 +94,12 @@ export function writtenWords(texts: Iterable<string>): Set<string> {
 
 function lexicon(pack: VarietyPack): (readonly [string, string])[] {
   const homographs = new Set(Object.keys(pack.homographs ?? {}).map((w) => w.toLowerCase()));
+  const saidToo = bridgeGrammar(pack)?.saidToo ?? NOTHING;
   const out = new Map<string, readonly [string, string]>();
   const add = (target: string, bridge: string) => {
     const t = target.trim();
     const b = bridge.trim();
-    if (!ONE_WORD.test(t) || !ONE_WORD.test(b) || t.toLowerCase() === b.toLowerCase() || homographs.has(t.toLowerCase()) || SAID_TOO.has(b.toLowerCase())) return;
+    if (!ONE_WORD.test(t) || !ONE_WORD.test(b) || t.toLowerCase() === b.toLowerCase() || homographs.has(t.toLowerCase()) || saidToo.has(b.toLowerCase())) return;
     out.set(`${t.toLowerCase()}>${b.toLowerCase()}`, [t, b]);
   };
   for (const entry of pack.vocabulary ?? []) {

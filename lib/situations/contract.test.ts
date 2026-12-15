@@ -13,6 +13,7 @@ import { DOMAINS, SCENES } from "./display.ts";
 import { phrasesOf, resolvesTo, type SituationPack } from "./pack.ts";
 import { CONVENTIONS, CONVENTION_IDS, conventionOf, isConvention } from "./conventions.ts";
 import { purityProblems, spellingClashes } from "../variety/purity.ts";
+import { SKILLS, isSkill, placesOf } from "./skills.ts";
 
 /**
  * The contract every situation pack keeps, run over every pack there is.
@@ -333,6 +334,60 @@ describe("the situations projection", () => {
       if (domain.nativeReviewed) {
         assert.ok(domain.reviewedBy?.trim(), `${domain.id} claims a native review but names nobody`);
       }
+    }
+  });
+});
+
+/**
+ * Skills that travel (`skills.ts`, L06): the same act in different places.
+ * The acceptance is that one clarification skill appears in two professions
+ * with distinct vocabulary, so these hold every skill to that.
+ */
+describe("skills on lines", () => {
+  const tagged = SITUATIONS.flatMap((pack) =>
+    pack.situations.flatMap((situation) =>
+      situation.phrases.flatMap((phrase, line) => (phrase.skill ? [{ domain: pack.id, scene: situation.id, line, phrase }] : [])),
+    ),
+  );
+  const words = (text: string) => new Set(text.toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 2));
+
+  test("every skill a line names exists, and is something the learner says", () => {
+    assert.ok(tagged.length > 0, "no line carries a skill");
+    for (const { scene, line, phrase } of tagged) {
+      assert.ok(isSkill(phrase.skill), `${scene}:${line} names a skill that does not exist: «${phrase.skill}»`);
+      assert.equal(phrase.direction, "say", `${scene}:${line}: asking for clarification is said by the learner`);
+    }
+  });
+
+  test("every skill spans at least two domains, with different words in each", () => {
+    for (const skill of SKILLS) {
+      const places = placesOf(skill, SITUATIONS);
+      const domains = [...new Set(places.map((p) => p.domain))];
+      assert.ok(domains.length >= 2, `${skill} is met in ${domains.join(", ") || "no domain"} only`);
+      const lines = tagged.filter((t) => t.phrase.skill === skill);
+      // Two lines from different domains that do not say the same thing in the same words.
+      const distinct = lines.some((a) => lines.some((b) => {
+        if (a.domain === b.domain) return false;
+        const wa = words(a.phrase.target);
+        const wb = words(b.phrase.target);
+        const shared = [...wa].filter((w) => wb.has(w)).length;
+        return shared / Math.min(wa.size, wb.size) < 0.5;
+      }));
+      assert.ok(distinct, `${skill}: every pair of domains uses the same words`);
+    }
+  });
+
+  test("the clarification skill is in a work scene and a care scene", () => {
+    const domains = new Set(placesOf("clarify", SITUATIONS).map((p) => p.domain));
+    assert.ok(domains.has("employers"), "a work scene");
+    assert.ok(domains.has("care"), "a care scene");
+  });
+
+  test("every skill has its name in every language", () => {
+    for (const locale of LOCALES) {
+      const names = getDictionary(locale).learningPath.skills;
+      for (const skill of SKILLS) assert.ok(names[skill]?.trim(), `${locale} has no name for ${skill}`);
+      assert.deepEqual(Object.keys(names).sort(), [...SKILLS].sort(), `${locale} names a skill that does not exist`);
     }
   });
 });

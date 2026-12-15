@@ -25,7 +25,8 @@ export async function GET(request: Request, context: Context) {
 }
 
 /**
- * POST `{ nickname, picks, ms }`: one player's go. `picks` is the option
+ * POST `{ nickname, picks, ms, ranked }`: one player's go. `ranked: true` puts
+ * it on the board (opt-in, G03); anything else is private play. `picks` is the option
  * chosen for each question, in order (-1 for none); the server marks them.
  * A signed-in player plays under their own name, whatever was typed.
  *
@@ -39,11 +40,11 @@ export async function POST(request: Request, context: Context) {
   const { id } = await context.params;
   if (!isChallengeId(id)) return Response.json({ error: "gone" }, { status: 404 });
 
-  const body = (await request.json().catch(() => null)) as { nickname?: unknown; picks?: unknown; ms?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { nickname?: unknown; picks?: unknown; ms?: unknown; ranked?: unknown } | null;
   const nickname = (await signedInName(request)) ?? cleanNickname(body?.nickname);
   if (!nickname) return Response.json({ error: "nickname" }, { status: 400 });
   try {
-    const outcome = await submitChallenge(run, id, { nickname, picks: body?.picks, ms: body?.ms }, Date.now());
+    const outcome = await submitChallenge(run, id, { nickname, picks: body?.picks, ms: body?.ms, ranked: body?.ranked }, Date.now());
     if (outcome.ok) return Response.json({ entry: outcome.entry, result: outcome.result, board: outcome.board });
     const status = outcome.error === "gone" ? 404 : outcome.error === "full" ? 409 : 400;
     return Response.json({ error: outcome.error }, { status });

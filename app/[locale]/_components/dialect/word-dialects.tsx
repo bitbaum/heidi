@@ -4,6 +4,7 @@ import { DISPLAY } from "@/lib/variety/display";
 import { GRID } from "@/lib/dialects/grid-active";
 import { cellOf, headline, mapsOfWord, referenceDisagreements } from "@/lib/dialects/grid";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
+import { MyDialectMark } from "./my-dialect-mark";
 
 /**
  * One headword across the dialect areas: mock-up 2 of
@@ -15,7 +16,7 @@ import { SOURCES, type SourceId } from "@/lib/research/sources";
  * borrows the taught form. Where the atlas's Zurich is not the course's
  * Zurich, the page says so instead of hiding it.
  */
-export function WordDialects({ target, t }: { target: string; t: Dictionary["dialect"]["grid"] }) {
+export function WordDialects({ target, t, mine }: { target: string; t: Dictionary["dialect"]["grid"]; mine: string }) {
   if (!GRID) return null;
   const map = mapsOfWord(GRID, target)[0];
   if (!map) return null;
@@ -39,8 +40,9 @@ export function WordDialects({ target, t }: { target: string; t: Dictionary["dia
             return (
               <tr key={area.id} className={`border-b border-border-subtle ${own ? "bg-surface-page" : ""}`}>
                 <th scope="row" className="py-2 pr-3 text-left align-top text-sm font-normal text-fg-muted">
-                  <span lang={DISPLAY.tag}>{area.endonym}</span>
-                  {own && <span className="block text-caption">{t.yours}: <span lang={DISPLAY.tag} className="text-dialect">{target}</span></span>}
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{area.endonym}</span>
+                  <MyDialectMark area={area.id} label={mine} className="ml-2" />
+                  {own && <span className="block text-caption">{t.yours}: <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">{target}</span></span>}
                 </th>
                 <td className="py-2 align-top">
                   {cell.kind === "unknown" ? (
@@ -49,7 +51,7 @@ export function WordDialects({ target, t }: { target: string; t: Dictionary["dia
                     <ul className="flex flex-col gap-0.5">
                       {cell.forms.slice(0, 2).map((f) => (
                         <li key={f.form} className="flex items-baseline justify-between gap-3">
-                          <span lang={DISPLAY.tag} className="font-medium text-dialect">{headline(f.form)}</span>
+                          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">{headline(f.form)}</span>
                           <span className="whitespace-nowrap font-mono text-caption text-fg-muted">{f.percent} %</span>
                         </li>
                       ))}

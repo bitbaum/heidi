@@ -37,6 +37,8 @@ export default async function Overview({ params, searchParams }: { params: Promi
           weekTrends(run, new Date()).catch(() => []),
         ]);
         const shown = query.all === "1" ? actions : actions.slice(0, SHOWN);
+        // What is overdue or due within two weeks (`lib/kits/deadlines`): the portal's front page shows it first.
+        const due = who.role === "admin" ? await dueNext(run, locale).catch(() => null) : null;
         const base = `/${locale}/manage`;
         return (
           <>
@@ -70,6 +72,23 @@ export default async function Overview({ params, searchParams }: { params: Promi
               <p className="mt-3 text-sm">
                 <Link href={`${base}?all=1`} prefetch={false} className="text-link underline underline-offset-4">{fill(w.more, { n: String(actions.length) })}</Link>
               </p>
+            )}
+
+            {due && due.items.length > 0 && (
+              <div className="mt-10 max-w-measure" data-manage-deadlines>
+                <h2 className="kicker">{due.w.dueNext}</h2>
+                <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                  {due.items.map((o) => (
+                    <li key={`${o.subject}|${o.due}`} className="flex min-w-0 items-baseline justify-between gap-4 py-2">
+                      <span className="min-w-0 wrap-anywhere font-medium text-fg-primary">{o.title}</span>
+                      <span className={`shrink-0 text-sm ${o.status === "overdue" ? "font-semibold text-danger" : "text-fg-secondary"}`}>
+                        {o.status === "overdue" ? `! ${due.w.kit.status.overdue}` : due.w.kit.inDays(o.daysLeft)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href={`${base}/money/deadlines`} prefetch={false} className={`${BUTTON} mt-3`}>{due.w.allDeadlines}</Link>
+              </div>
             )}
 
             {trends.length > 0 && (
@@ -117,4 +136,12 @@ export default async function Overview({ params, searchParams }: { params: Promi
       }}
     </Frame>
   );
+}
+
+/** Overdue and soon-due deadlines, at most five (`domain/owner/deadlines.ts`). */
+async function dueNext(run: import("@/lib/db/run").Run, locale: string) {
+  const { heidiDuties, sentLog } = await import("@/lib/domain/owner/deadlines");
+  const { calendar, dayOf, needsAction } = await import("@/lib/kits/deadlines/deadlines");
+  const { deadlineWords } = await import("@/lib/i18n/dictionaries/portal-deadlines");
+  return { items: needsAction(calendar(await heidiDuties(run), await sentLog(run), dayOf(new Date()))).slice(0, 5), w: deadlineWords(locale) };
 }

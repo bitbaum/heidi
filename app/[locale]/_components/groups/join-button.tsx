@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { AgeGate } from "../social/age-gate";
 
 /**
  * Accept an invitation.
@@ -17,10 +18,12 @@ import { href } from "@/lib/i18n/routes";
  * different places — a dead link means ask for a new one, a full group means
  * ask to be let in when someone leaves.
  */
-export function JoinButton({ token, t, locale }: { token: string; t: Dictionary["groups"]; locale: Locale }) {
+export function JoinButton({ token, t, locale, gate }: { token: string; t: Dictionary["groups"]; locale: Locale; gate: Dictionary["stammtisch"] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // X01: the server refused because the adult gate was not passed; it is asked here, then the join runs again.
+  const [needsAge, setNeedsAge] = useState(false);
 
   async function join() {
     if (busy) return;
@@ -33,6 +36,10 @@ export function JoinButton({ token, t, locale }: { token: string; t: Dictionary[
         body: JSON.stringify({ token }),
       });
 
+      if (res.status === 403) {
+        setNeedsAge(true);
+        return;
+      }
       if (res.status === 409) {
         setError(t.full);
         return;
@@ -51,12 +58,25 @@ export function JoinButton({ token, t, locale }: { token: string; t: Dictionary[
     }
   }
 
+  if (needsAge) {
+    return (
+      <AgeGate
+        t={gate}
+        onDone={() => {
+          setNeedsAge(false);
+          void join();
+        }}
+      />
+    );
+  }
+
   return (
     <div>
       <button
         type="button"
         onClick={join}
         disabled={busy}
+        data-group-join
         className="inline-flex min-h-11 items-center rounded-control bg-action px-6 font-medium text-on-action transition-colors hover:opacity-90 disabled:bg-surface-sunk disabled:text-fg-muted"
       >
         {busy ? t.joining : t.join}

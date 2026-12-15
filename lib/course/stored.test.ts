@@ -180,6 +180,7 @@ describe("every stored record type names its course", () => {
   const NOT_COURSE_STORES: Record<string, string> = {
     "heidi.chat.draft.v1": "an unsent message",
     "heidi.warmup.v1": "whether the first-visit warm-up was done",
+    "heidi.prepare.v1": "events a person is preparing for, in their own words: about their week, not a course",
     "heidi.progress.streak.v1": "days practised, whichever course it was",
     "heidi.sync.v1": "this device's sync switch and id",
     "heidi.byok.v1": "the learner's own model key",
@@ -193,6 +194,7 @@ describe("every stored record type names its course", () => {
     "heidi.review.reader.v1": "a native-speaker reader's id and answered lines, keyed by scene",
     "heidi.meaning.first.v1": "whether meanings show at once or after a tap: how this person likes to learn, in any course",
     "heidi.play.v1": "a nickname and the secrets of live rooms; the room itself names its course",
+    "heidi.course.choice.v1": "which course is primary and whether the paired one is on: the choice between courses, not inside one",
     // Owned by the speaking and listening code: one list for every course,
     // each entry naming its course id itself (`course` on a take, `variety`
     // on a listening record) rather than by envelope. An entry without one,
@@ -342,7 +344,10 @@ describe("every stored record type names its course", () => {
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
   // `play_challenges`, `play_rooms`: their questions are one course's.
-  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations", "content_reviews"];
+  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations", "content_reviews",
+    // A native speaker's verdict on a line and a recording of it: a scene id is a blueprint shared by every
+    // course (`lib/course/readiness.ts`), so the line it names is only one course's with the course beside it.
+    "line_reviews", "line_recordings"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "group_challenges", "conversations", "conversation_messages",
@@ -374,10 +379,6 @@ describe("every stored record type names its course", () => {
     "error_events",
     // Anonymous totals: a key names a scene or a question, which is one course's own already.
     "usage_counts",
-    // A native speaker's verdict on a line: `scene` names the scene, which is one course's own already.
-    "line_reviews",
-    // A native speaker saying a line: `scene` names the scene, which is one course's own already.
-    "line_recordings",
     // The daily chat benchmark: fixed messages and what the models made of them, about the site.
     "bench_runs",
     // The understanding test: course lines and what the models made of them, about the site.
@@ -405,6 +406,8 @@ describe("every stored record type names its course", () => {
     // Language exchange and unpaid tutors (`exchange/`): about a person and a conversation between two, not a course;
     // a tutor's table opens a Stammtisch table, and that one names the course.
     "exchange_profiles", "exchange_conversations", "exchange_messages", "exchange_reads", "exchange_hides", "exchange_starts", "exchange_bans", "exchange_moderation_log",
+    // A voice note in one of those conversations, and a call between its two people with the signals that set it up (T04, T05).
+    "exchange_voice_notes", "exchange_calls", "exchange_call_signals",
     "tutor_profiles", "tutor_tables", "tutor_seats", "tutor_reviews",
     // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
     "stammtisch_rules",
@@ -416,6 +419,12 @@ describe("every stored record type names its course", () => {
     // What the company spends and holds (`domain/owner/costs.ts`): the company's books, not a course.
     "cost_entries",
     "metric_shares",
+    // The executive portal (`lib/kits/deadlines`, `lib/kits/metrics/plan.ts`): the company's deadlines, its log and its plan.
+    "portal_deadlines",
+    "portal_sent",
+    "plan_lines",
+    "investor_updates",
+    "foundation_reports",
     // Heidi's own wording in an interface language (`domain/review/interface.ts`): the site, not a course.
     "ui_reviews",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",

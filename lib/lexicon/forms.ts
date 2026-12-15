@@ -28,7 +28,8 @@ export { DRAFT_AREAS };
 
 export type FormStatus = "attested" | "draft" | "confirmed" | "contested";
 
-export type EvidenceKind = "atlas" | "dictionary" | "reference" | "recording" | "course" | "draft";
+/** `native`: a speaker of the area said the form is right (`cells.ts`: two of them confirm it). */
+export type EvidenceKind = "atlas" | "dictionary" | "reference" | "recording" | "course" | "draft" | "native";
 
 export type Evidence = {
   kind: EvidenceKind;

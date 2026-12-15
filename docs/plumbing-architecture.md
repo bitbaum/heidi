@@ -54,8 +54,8 @@ These are tracked explicitly so nobody discovers them late (and deliberately
 left unbuilt until Course #2 starts, keeping the schema and UI free of unused
 code):
 
-1. **Composite primary key on `progress_devices`** (`lib/db/schema.ts`): include
-   `course` in the primary key in its own additive migration.
+1. **Progress keyed by course** (`progress_devices`, A03): in progress, in two
+   releases. See "Progress keyed by course: the rolling-deploy plan" below.
 2. **Course switcher & runtime course resolution**: replace the single
    compile-time `ACTIVE_COURSE` constant (`lib/course/registry.ts`) with a
    route/session-resolved course while preserving bare IDs for `DEFAULT_COURSE`.
@@ -67,6 +67,30 @@ code):
    RTL locales and packs render cleanly once `<html dir>` flips to `"rtl"`.
 5. **Course-agnostic shell copy**: avoid adding new Zurich-specific nouns into
    shared dictionary chrome; read `DISPLAY.endonym` or course metadata instead.
+
+### Progress keyed by course: the rolling-deploy plan
+
+The box applies a release's migrations BEFORE it builds (loki
+`scripts/hetzner/deploy.sh`), so for the length of a build (about 13 minutes)
+the PREVIOUS release serves against the NEW schema. The previous release
+upserts with `ON CONFLICT (actor_id, device_id, key)`, and Postgres refuses
+that statement outright when no unique constraint has exactly those columns.
+Changing the primary key in one step would fail every progress sync for the
+length of the build. So it is two releases:
+
+| Step | Ships | Schema | Code |
+|---|---|---|---|
+| Expand | `drizzle/0059_course.sql` | adds a unique index on (actor, device, course, key); the old primary key stays | `putRecords` upserts on the new index; a record about the person (`LEARNER_KEYS`, the streak) is stored under the default course, so the existing row is the same row |
+| Contract | `drizzle/next-release/progress_course_key.sql`, moved into `drizzle/` under the next free number in a LATER release | the primary key becomes (actor, device, course, key); the expand index is dropped as redundant | none: the new code's statement matches both schemas |
+
+Between the two, one device still holds one row per kind, which is all a
+one-course deployment writes. Nothing may write a second course's records to
+the same database (`HEIDI_MULTI_COURSE`, a second course on one domain) until
+the contract step is live on the box. Rows written before either step belong to
+the default course (`0015_course.sql`) and are read unchanged by both.
+`lib/db/progress-course-key.test.ts` holds all of it against PGlite: the old
+statement after the expand, two courses on one device after the contract, and
+old rows read by the new code.
 
 ## 4. One course per deployment first (decided 2026-12-13)
 
@@ -94,6 +118,27 @@ What exists for it:
   (`fr-CH`, `de-CH`) its language's ladders (`fr`, `de`) unless the variety
   has its own. `lib/lexicon/packs/fr-body.ts` is the first French pack, with
   every label checked in the French Wiktionary.
+
+The course of a request (A06) and the paired path (A13) are in
+`lib/course/choice.ts`, behind `HEIDI_MULTI_COURSE` (off by default): with it
+on, the learner's stored choice (`heidi.course.choice.v1`, sent as the
+`heidi-course` cookie) is checked against the shipped courses by
+`resolveCourse`; off, every request is `ACTIVE_COURSE` and the progress API
+refuses another course's records. The paired path only changes which course
+is suggested (`nextActivity`: one activity, labelled with its course); records
+stay per course, so on, off and on again resumes both. Not yet wired: pages
+still read `ACTIVE_COURSE` at module level, so `resolveCourse` reaches the
+settings section and the sync API, and Home's suggestion is the next step
+(after the contract migration is live).
+
+Swiss Standard German (`de-ch`, A09) is in `COURSES` with `status:
+"building"` since 2026-12-15: `NEXT_PUBLIC_HEIDI_COURSE=de-ch` builds it, no
+learner is offered it, and it is never the default. Its pack
+(`lib/variety/packs/de-ch.ts`) declares an English gloss bridge with no German
+grammar; its situations (`lib/situations/packs/de-ch.ts`) are the Zurich
+lines' Standard German bridge strings with the English meanings the repo
+already had, every line unreviewed, and the scorecard counts them as
+groundwork (`derivedFrom`), not as course content.
 
 To make the next course serveable (Swiss Standard German first, then
 French, Italian, Romansh):

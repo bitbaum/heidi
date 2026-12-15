@@ -145,6 +145,29 @@ describe("practising together, in the database", () => {
     assert.equal(await createRoom(run, EVERYTHING, "10", T0), null);
   });
 
+  test("a listening challenge (G02): the same link and marking, its format kept, each question with the line it plays", async () => {
+    const made = (await createChallenge(run, EVERYTHING, T0, "listen"))!;
+    const play = (await challengeToPlay(run, made.id, T0 + 1))!;
+    assert.equal(play.format, "listen");
+    assert.equal(play.subject, "all", "the page reads the subject without the format");
+    assert.equal(play.questions.length, 10);
+    assert.equal(play.cues?.length, 10);
+    for (const [i, cue] of play.cues!.entries()) {
+      assert.ok(cue, `question ${i} plays a line`);
+      assert.equal((play.questions[i] as { answer?: number }).answer, -1, "still without its answer");
+    }
+    const stored = (await store.readChallenge(run, made.id, T0))!;
+    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
+    const done = await submitChallenge(run, made.id, { nickname: "Ear", picks: key, ms: 60_000, ranked: true }, T0 + 2);
+    assert.ok(done.ok && done.result.right === 10);
+    // A challenge to read has no cues, and its subject column is as before.
+    const read = (await createChallenge(run, EVERYTHING, T0))!;
+    const readPlay = (await challengeToPlay(run, read.id, T0 + 1))!;
+    assert.equal(readPlay.format, "read");
+    assert.equal(readPlay.cues, undefined);
+    assert.equal((await store.readChallenge(run, read.id, T0))!.subject, "all");
+  });
+
   test("a challenge: two players, marked on the server, a board by right answers then time", async () => {
     const made = (await createChallenge(run, EVERYTHING, T0))!;
     const play = (await challengeToPlay(run, made.id, T0 + 1))!;
@@ -157,9 +180,9 @@ describe("practising together, in the database", () => {
     const stored = (await store.readChallenge(run, made.id, T0))!;
     const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
 
-    const allRight = await submitChallenge(run, made.id, { nickname: "Anna", picks: key, ms: 95_000 }, T0 + 2);
+    const allRight = await submitChallenge(run, made.id, { nickname: "Anna", picks: key, ms: 95_000, ranked: true }, T0 + 2);
     const someWrong = key.map((k, i) => (i < 3 ? (k === 0 ? 1 : 0) : k));
-    const bo = await submitChallenge(run, made.id, { nickname: "Bo", picks: someWrong, ms: 40_000 }, T0 + 3);
+    const bo = await submitChallenge(run, made.id, { nickname: "Bo", picks: someWrong, ms: 40_000, ranked: true }, T0 + 3);
     assert.ok(allRight.ok && bo.ok);
     if (!allRight.ok || !bo.ok) return;
     assert.equal(allRight.result.right, 10);
@@ -169,10 +192,19 @@ describe("practising together, in the database", () => {
     assert.equal(bo.board[1]!.mine, true);
 
     // Same score: the quicker one first.
-    const cleo = await submitChallenge(run, made.id, { nickname: "Cleo", picks: someWrong, ms: 30_000 }, T0 + 4);
+    const cleo = await submitChallenge(run, made.id, { nickname: "Cleo", picks: someWrong, ms: 30_000, ranked: true }, T0 + 4);
     assert.ok(cleo.ok);
     const board = (await challengeBoard(run, made.id, T0 + 5))!;
     assert.deepEqual(board.map((b) => b.nickname), ["Anna", "Cleo", "Bo"]);
+    // …but the tie is visible: the same right answers, the same rank (G03).
+    assert.deepEqual(board.map((b) => b.rank), [1, 2, 2], "time orders a tie, it does not break it");
+    assert.equal(bo.result.unaided, 7, "«7 of 10 unaided»: a challenge offers no hint and no model");
+
+    // Private play: marked, explained, and on no board.
+    const quiet = await submitChallenge(run, made.id, { nickname: "Quiet", picks: key, ms: 1_000 }, T0 + 4);
+    assert.ok(quiet.ok && quiet.result.right === 10 && quiet.result.ranked === false);
+    if (quiet.ok) assert.ok(!quiet.board.some((b) => b.mine || b.nickname === "Quiet"), "private play produces no ranking");
+    assert.ok(!(await challengeBoard(run, made.id, T0 + 5))!.some((b) => b.nickname === "Quiet"));
 
     // Wrong shapes are refused, not stored.
     assert.deepEqual(await submitChallenge(run, made.id, { nickname: "X", picks: [0, 1], ms: 1 }, T0), { ok: false, error: "bad-answers" });
@@ -181,6 +213,16 @@ describe("practising together, in the database", () => {
     // No answer is an answer: -1.
     const blank = await submitChallenge(run, made.id, { nickname: "Dan", picks: key.map(() => -1), ms: 5 }, T0 + 6);
     assert.ok(blank.ok && blank.result.right === 0);
+  });
+
+  test("a challenge stays within the course it was made in: one made for another course is not played here", async () => {
+    const made = (await createChallenge(run, EVERYTHING, T0))!;
+    const stored = (await store.readChallenge(run, made.id, T0))!;
+    // Every question and every option comes from this course's own bank.
+    for (const id of stored.itemIds) assert.ok(playItem(id), `${id} is a question of the active course`);
+    await run(`UPDATE play_challenges SET course = 'other-course' WHERE id = $1`, [made.id]);
+    assert.equal(await challengeToPlay(run, made.id, T0 + 1), null);
+    assert.deepEqual(await submitChallenge(run, made.id, { nickname: "X", picks: stored.itemIds.map(() => -1), ms: 1 }, T0 + 1), { ok: false, error: "gone" });
   });
 
   test("a challenge is gone after thirty days, with its players, and making one sweeps the old", async () => {

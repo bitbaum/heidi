@@ -16,6 +16,7 @@ import {
 import { saysWord } from "../text/words.ts";
 import { VARIETY } from "../variety/active.ts";
 import { authoredFor } from "../variety/authored.ts";
+import { registerMarks } from "../variety/pack.ts";
 
 /**
  * Everything a page may see of the situation packs.
@@ -106,6 +107,7 @@ export type DisplayDomain = {
 };
 
 const REPLIES = authoredFor(VARIETY).reply;
+const MARKS = registerMarks(VARIETY);
 
 export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
   id: pack.id,
@@ -115,7 +117,7 @@ export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
     const beats = beatsOf(situation);
     const pairs = turnPairs(situation, REPLIES);
     const phrases = situation.phrases.map((phrase, index): DisplayPhrase => {
-      const register = registerOf(phrase);
+      const register = registerOf(phrase, MARKS);
       const answers = pairs.find((pair) => pair.reply === index)?.heard;
       return {
         target: phrase.target,

@@ -89,6 +89,16 @@ describe("reading a feed", () => {
     }
   });
 
+  test("the source's publication date is kept as publishedAt; a feed without one leaves it out", () => {
+    const own = parseFeed(ATOM, OWN, NEWS, NOW);
+    assert.deepEqual(own.map((c) => c.publishedAt), ["2026-12-06T07:00:00.000Z", "2026-12-05T08:00:00.000Z"]);
+    const rss = `<rss><channel><item><title>Zug</title><link>https://www.watson.ch/x/zug</link><pubDate>Sat, 05 Dec 2026 09:30:00 +0100</pubDate><description>&lt;h4&gt;Ein Zug fährt.&lt;/h4&gt;</description></item></channel></rss>`;
+    assert.equal(parseFeed(rss, OWN, NEWS, NOW)[0]!.publishedAt, "2026-12-05T08:30:00.000Z");
+    for (const c of parseFeed(WIKI, FEATURED, NEWS, NOW)) assert.equal("publishedAt" in c, false, "no date in the feed: none invented, never the retrieval time");
+    const garbled = ATOM.replace("2026-12-05T08:00:00Z", "bald");
+    assert.equal(parseFeed(garbled, OWN, NEWS, NOW).find((c) => c.title === "Hund im Tram")!.publishedAt, undefined);
+  });
+
   test("a refused source yields nothing, even with a feed in hand", () => {
     assert.deepEqual(parseFeed(WIKI, { ...NEWS.sourceOf("admin-ch")!, feed: "https://example.org/rss" }, NEWS, NOW), []);
   });

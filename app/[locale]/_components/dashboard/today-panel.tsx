@@ -22,6 +22,10 @@ import { useSituations } from "../situations/use-situations";
 const BUTTON =
   `${SCENE_ACTION} mt-5 text-left`;
 
+/** Under the one next action (L01) the day's button is outlined, not a second filled one. */
+const QUIET =
+  "mt-5 inline-flex min-h-11 items-center justify-between gap-3 rounded-control border border-border-strong px-5 text-left text-base font-medium text-fg-primary hover:bg-surface-page";
+
 /**
  * The top of the personal page: what today asks of you, and ONE thing to press.
  *
@@ -49,7 +53,10 @@ export function TodayPanel({
   locale,
   dueQuestions,
   kit,
+  quiet = false,
 }: {
+  /** Demoted under the one next action (L01): an outlined button instead of the filled one. */
+  quiet?: boolean;
   t: Dictionary["streak"];
   s: Dictionary["shell"];
   locale: Locale;
@@ -65,6 +72,7 @@ export function TodayPanel({
   const review = useReview();
   const ready = useStorageReady();
   const [now] = useState(Date.now);
+  const button = quiet ? QUIET : BUTTON;
 
   if (!ready || !review.ready) return <div className="min-h-56" aria-hidden="true" />;
 
@@ -101,18 +109,18 @@ export function TodayPanel({
 
       {open ? (
         // Finish what was begun before anything new: the run is at its step.
-        <Link href={`/${locale}/situations/${open.scene}/run`} prefetch={false} className={BUTTON}>
+        <Link href={`/${locale}/situations/${open.scene}/run`} prefetch={false} className={button}>
           {fill(kit.t.continue, { title: kit.titles[open.scene] ?? open.scene })}
           <span aria-hidden="true">→</span>
         </Link>
       ) : questions === 0 && words > 0 ? (
         // Only words are due: they are reviewed further down this page.
-        <button type="button" onClick={() => openMore("words")} className={BUTTON}>
+        <button type="button" onClick={() => openMore("words")} className={button}>
           {plural(s.reviewWords, words, locale)}
           <span aria-hidden="true">↓</span>
         </button>
       ) : (
-        <SessionLink locale={locale} scope={practiseScope} className={BUTTON}>
+        <SessionLink locale={locale} scope={practiseScope} className={button}>
           {questions > 0 ? plural(s.reviewQuestions, questions, locale) : s.startRound}
           <span aria-hidden="true">→</span>
         </SessionLink>

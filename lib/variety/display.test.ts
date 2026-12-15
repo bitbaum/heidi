@@ -132,6 +132,10 @@ test("the projection carries no English name for anything", () => {
     Object.keys(DISPLAY).sort(),
     [
       "areas",
+      // The bridge's grammar (`BridgeGrammar`): closed word classes, words of
+      // the bridge and patterns over them, read by `practice/hardness.ts`.
+      // Never printed, and no English name of anything.
+      "bridgeGrammar",
       "bridgeTag",
       "capabilities",
       // Words: a Standard German one the check caught live, and the Zurich

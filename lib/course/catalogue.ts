@@ -1,4 +1,4 @@
-import { COURSES, type CourseId, type EntryMode } from "./registry.ts";
+import { COURSES, offered, type CourseId, type EntryMode } from "./registry.ts";
 
 /**
  * Every course Heidi means to teach, including those nobody can enrol in yet.
@@ -67,7 +67,9 @@ export function catalogueCourse(id: unknown): CatalogueCourse | undefined {
   return CATALOGUE.find((c) => c.id === id);
 }
 
-/** Live means a deployment can serve it, which only `COURSES` says. */
+/** Live means learners are offered it: in `COURSES` and not `building` there. */
 export function statusOf(course: CatalogueCourse): CourseStatus {
-  return COURSES.some((c) => c.id === course.id) ? "live" : course.status === "live" ? "planned" : course.status;
+  const registered = COURSES.find((c) => c.id === course.id);
+  if (registered) return offered(registered) ? "live" : "building";
+  return course.status === "live" ? "planned" : course.status;
 }

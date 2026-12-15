@@ -160,7 +160,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
 
                 <div className="min-w-0">
                   <p
-                    lang={DISPLAY.tag}
+                    lang={DISPLAY.tag} dir={DISPLAY.dir}
                     className="wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect"
                   >
                     {phrase.target}

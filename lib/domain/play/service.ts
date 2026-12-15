@@ -5,9 +5,13 @@ import { clampMs, challengeId, hashSecret, newSecret, newSeed } from "./challeng
 import { answerOf, blind, CHALLENGE_SIZE, drawQuestions, isOption, laidOut, type PlayItem } from "./questions.ts";
 import { accepting, hostStep, idle, roomCode, timeUp, ROUND_SIZES, type HostAction } from "./room.ts";
 import { points } from "./scoring.ts";
+import { assistOf, unaided } from "../mastery/assist.ts";
 import * as store from "./store.ts";
 import { playablePool, playItem, subjectKey, type Subject } from "./subject.ts";
 import { roomView, type RoomView } from "./view.ts";
+import { cueOf, drawListening, lineKey, parseStored, storedSubject, type ChallengeFormat, type Cue } from "./listening.ts";
+import { voicesOf } from "../review/recordings.ts";
+import { sceneById } from "../../situations/display.ts";
 
 /**
  * Practising together, as the routes call it: each function is one request's
@@ -24,17 +28,83 @@ import { roomView, type RoomView } from "./view.ts";
  * more than right/wrong alone (Wisniewski, Zierer & Hattie 2020: d = 0.99
  * against 0.46). Sent only after the answers are in, so nothing is given away.
  */
-export type ChallengeResult = { right: number; answers: boolean[]; key: number[]; items: PlayItem[] };
+export type ChallengeResult = {
+  right: number;
+  /**
+   * Right answers given unaided (`mastery/assist.ts`): «8 of 10 unaided». A
+   * challenge offers no hint and no model, and every answer is one tap among
+   * options, so every player of one challenge plays under the same
+   * assistance setting, the same questions and the same scoring rule: the
+   * only comparison G03 allows.
+   */
+  unaided: number;
+  answers: boolean[];
+  key: number[];
+  items: PlayItem[];
+  /** The player chose the board. False: private play, no rank anywhere. */
+  ranked: boolean;
+};
+
+/**
+ * The board: the players who chose it, by right answers. EQUAL RIGHT ANSWERS
+ * SHARE A RANK (G03: ties are visible): the time only orders a tie within it,
+ * and the page says so, rather than silently breaking it.
+ */
 export type ChallengeBoard = { nickname: string; right: number; ms: number; rank: number; mine?: boolean }[];
 
-/** A new challenge on a subject, or null when the subject has too few questions for one. */
-export async function createChallenge(run: Run, subject: Subject, now: number): Promise<{ id: string } | null> {
+/** How a challenge answer was given: one tap among options, no hint, no model. */
+export const CHALLENGE_ASSIST = assistOf("choose");
+
+/**
+ * The lines of these scenes a person has said and somebody here approved,
+ * as `scene:line` keys: what a listening challenge can play in a voice.
+ */
+async function recordedLines(run: Run, scenes: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const id of new Set(scenes)) {
+    const scene = sceneById(id);
+    if (!scene) continue;
+    const voices = await voicesOf(run, ACTIVE_COURSE.id, scene.id, scene.phrases.map((phrase) => phrase.target));
+    for (const voice of voices) out.add(lineKey({ scene: scene.id, line: voice.line }));
+  }
+  return out;
+}
+
+/**
+ * A new challenge on a subject, or null when the subject has too few questions
+ * for one. `listen` (G02): the questions are heard before they are read
+ * (`listening.ts`), and the lines that can be heard are drawn first.
+ */
+export async function createChallenge(run: Run, subject: Subject, now: number, format: ChallengeFormat = "read"): Promise<{ id: string } | null> {
   const seed = newSeed();
-  const items = drawQuestions(playablePool(subject), seed, CHALLENGE_SIZE);
+  let items: PlayItem[];
+  if (format === "listen") {
+    const pool = playablePool(subject);
+    const scenes = pool.flatMap((item) => cueOf(item)?.scene ?? []);
+    items = drawListening(pool, seed, CHALLENGE_SIZE, await recordedLines(run, scenes));
+  } else {
+    items = drawQuestions(playablePool(subject), seed, CHALLENGE_SIZE);
+  }
   if (items.length < CHALLENGE_SIZE) return null;
   const id = challengeId();
-  await store.saveChallenge(run, { id, course: ACTIVE_COURSE.id, subject: subjectKey(subject), itemIds: items.map((i) => i.id), seed }, now);
+  await store.saveChallenge(run, { id, course: ACTIVE_COURSE.id, subject: storedSubject(format, subjectKey(subject)), itemIds: items.map((i) => i.id), seed }, now);
   return { id };
+}
+
+/**
+ * What the screen needs to play a question by ear: the line, and for a reply
+ * question the heard line's Standard German meaning, which the machine voice
+ * reads when nobody has recorded the line. Never for a question about the
+ * line's meaning: there the meaning is the answer.
+ */
+export type HeardCue = Cue & { bridge?: string };
+
+export function heardCueOf(item: PlayItem): HeardCue | null {
+  const cue = cueOf(item);
+  if (!cue) return null;
+  if (item.kind !== "reply") return cue;
+  const bridge = sceneById(cue.scene)?.phrases[cue.line]?.bridge;
+  return bridge ? { ...cue, bridge } : cue;
 }
 
 /** The questions as everybody plays them, laid out by the challenge's seed. Missing ones (a pack changed) drop out. */
@@ -49,15 +119,22 @@ function challengeQuestions(itemIds: readonly string[], seed: number): { index: 
 export async function challengeToPlay(run: Run, id: string, now: number) {
   const challenge = await store.readChallenge(run, id, now);
   if (!challenge) return null;
-  const questions = challengeQuestions(challenge.itemIds, challenge.seed).map(({ item }) => blind(item));
-  return { id: challenge.id, subject: challenge.subject, createdAt: challenge.createdAt, questions };
+  // Made for another course (a deployment that changed course): its questions
+  // and answer rules belong to that course's bank, not this one's (G01).
+  if (challenge.course !== ACTIVE_COURSE.id) return null;
+  const laid = challengeQuestions(challenge.itemIds, challenge.seed);
+  const questions = laid.map(({ item }) => blind(item));
+  const { format, subject } = parseStored(challenge.subject);
+  // A listening challenge: what each question plays (`listening.ts`).
+  const cues = format === "listen" ? laid.map(({ item }) => heardCueOf(item)) : undefined;
+  return { id: challenge.id, subject, format, createdAt: challenge.createdAt, questions, ...(cues ? { cues } : {}) };
 }
 
 export function boardOf(entries: readonly store.ChallengeEntry[], mine?: string | null): ChallengeBoard {
   let rank = 0;
   return entries.map((entry, i) => {
     const before = entries[i - 1];
-    if (!before || before.right !== entry.right || before.ms !== entry.ms) rank = i + 1;
+    if (!before || before.right !== entry.right) rank = i + 1;
     return { nickname: entry.nickname, right: entry.right, ms: entry.ms, rank, ...(mine && entry.id === mine ? { mine: true } : {}) };
   });
 }
@@ -78,21 +155,29 @@ export type SubmitOutcome =
 export async function submitChallenge(
   run: Run,
   id: string,
-  given: { nickname: string; picks: unknown; ms: unknown },
+  given: { nickname: string; picks: unknown; ms: unknown; ranked?: unknown },
   now: number,
 ): Promise<SubmitOutcome> {
   const challenge = await store.readChallenge(run, id, now);
-  if (!challenge) return { ok: false, error: "gone" };
+  if (!challenge || challenge.course !== ACTIVE_COURSE.id) return { ok: false, error: "gone" };
   const questions = challengeQuestions(challenge.itemIds, challenge.seed);
   const picks = given.picks;
   if (!Array.isArray(picks) || picks.length !== questions.length) return { ok: false, error: "bad-answers" };
   if (!picks.every((p, i) => p === -1 || isOption(questions[i]!.item, p))) return { ok: false, error: "bad-answers" };
   const key = questions.map(({ item }) => answerOf(item));
   const answers = picks.map((p, i) => p === key[i]);
-  const entry = await store.addChallengeEntry(run, id, { nickname: given.nickname, answers, ms: clampMs(given.ms) }, now);
+  const ranked = given.ranked === true;
+  const entry = await store.addChallengeEntry(run, id, { nickname: given.nickname, answers, ms: clampMs(given.ms), ranked }, now);
   if (!entry) return { ok: false, error: "full" };
-  const board = boardOf(await store.challengeEntries(run, id), entry);
-  return { ok: true, entry, result: { right: answers.filter(Boolean).length, answers, key, items: questions.map(({ item }) => item) }, board };
+  // Private play: the board as it stands, with no line of this player's in it.
+  const board = boardOf(await store.challengeEntries(run, id), ranked ? entry : null);
+  const right = answers.filter(Boolean).length;
+  return {
+    ok: true,
+    entry,
+    result: { right, unaided: unaided(CHALLENGE_ASSIST) ? right : 0, answers, key, items: questions.map(({ item }) => item), ranked },
+    board,
+  };
 }
 
 // --------------------------------------------------------------------- rooms
