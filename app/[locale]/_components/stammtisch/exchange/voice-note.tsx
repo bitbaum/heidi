@@ -42,8 +42,8 @@ export function VoiceNoteRecorder({ t, speaking, conversation, onSent, onCancel 
       onSent();
       return;
     }
-    const code = response ? ((await response.json().catch(() => null)) as { error?: string } | null)?.error : null;
-    setState(code === "early" ? "early" : "failed");
+    // The status, never the server's words: 409 is «the other person has not answered yet» (the voice route).
+    setState(response?.status === 409 ? "early" : "failed");
   }
 
   const start = () => {

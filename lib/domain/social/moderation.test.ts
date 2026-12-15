@@ -91,7 +91,7 @@ describe("social moderation and sharing, in the database", () => {
     assert.ok(made);
     const before = await challengeToPlay(run, made.id, NOW);
     const picks = before!.questions.map((_, i) => i % 2);
-    const handed = await submitChallenge(run, made.id, { nickname: "Learner", picks, ms: 12_345 }, NOW);
+    const handed = await submitChallenge(run, made.id, { nickname: "Learner", picks, ms: 12_345, ranked: true }, NOW);
     assert.ok(handed.ok);
 
     // What anybody who opens the link receives: the questions without answers, and a board of names and totals.

@@ -145,7 +145,12 @@ export function activitiesAt(activities: readonly Activity[], lessonId: string):
   return activities.filter((a) => a.stage.lessons.includes(lessonId));
 }
 
-/** The explanation language's half of an authored text: German for German readers and readers of the dialect the site teaches, English otherwise. */
+/** The explanation language of an authored text: German for German readers and readers of the dialect the site teaches, English otherwise. */
+export function explainedLang(locale: string): keyof Bilingual {
+  return locale === "de" || (isLocale(locale) && LOCALE_GROUP[locale] === "dialect") ? "de" : "en";
+}
+
+/** That language's half of an authored text, and the `lang` it is printed with (`explainedLang`). */
 export function explained(text: Bilingual, locale: string): string {
-  return locale === "de" || (isLocale(locale) && LOCALE_GROUP[locale] === "dialect") ? text.de : text.en;
+  return text[explainedLang(locale)];
 }

@@ -29,11 +29,13 @@ test("every exchange route, and the writing route, asks the switch before anythi
     for (const handler of handlers) {
       const body = handler.slice(handler.indexOf("{\n") + 2);
       const first = body.trimStart().split("\n").slice(0, 2).join("\n");
-      assert.match(first, /^const off = await (exchangeGate|tutorsGate)\(\);\n\s*if \(off\) return off;/, `${file}: ${handler.slice(0, 12)} must ask the switch first`);
+      assert.match(first, /^const off = await (exchangeGate|tutorsGate|callsGate)\(\);\n\s*if \(off\) return off;/, `${file}: ${handler.slice(0, 12)} must ask the switch first`);
     }
   }
   // The tutors' door is shut by either switch.
   assert.match(read("lib/domain/exchange/tutors.ts"), /\(value === "1" \|\| value === "true"\) && exchangeEnabled\(env\)/);
+  // And so is the calls' door (PRD T05): its own switch, and the exchange's.
+  assert.match(read("lib/domain/exchange/call.ts"), /\(value === "1" \|\| value === "true"\) && exchangeEnabled\(env\)/);
 
   for (const page of ["app/[locale]/stammtisch/exchange/page.tsx", "app/[locale]/stammtisch/exchange/[id]/page.tsx"]) {
     assert.match(read(page), /if \(!exchangeEnabled\(\).*\) notFound\(\);/, page);
