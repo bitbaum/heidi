@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
 import { VARIETY } from "../../variety/active.ts";
+import { bridgeGrammar } from "../../variety/pack.ts";
 import assert from "node:assert/strict";
 import { SCENES } from "../../situations/display.ts";
 import { glossaryOf } from "../../variety/gloss.ts";
@@ -366,7 +367,7 @@ describe("the guided run of one situation", () => {
       assert.equal(new Set(step.pick.options).size, n);
       assert.equal(step.pick.options[step.pick.answer], step.reveal.german);
       // A wrong meaning is the right one with a word turned (`near-miss.ts`) on a part no German gives away, or the item's own fair false claim.
-      const near = new Set([step.reveal.german, ...nearMisses(step.reveal.german, step.question.id, "de", 8, step.said), step.question.meaning]);
+      const near = new Set([step.reveal.german, ...nearMisses(step.reveal.german, step.question.id, bridgeGrammar(VARIETY)?.nearMiss, 8, step.said), step.question.meaning]);
       for (const option of step.pick.options) assert.ok(near.has(option), `«${option}» is not a near miss in ${scene.id}`);
       assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
     }

@@ -106,7 +106,7 @@ describe("the paired path", () => {
     const candidates = { [DEFAULT_COURSE.id]: "zurich: listen at the desk", [STANDARD.id]: "standard: read the confirmation" };
     assert.deepEqual(nextActivity(off, candidates), { course: DEFAULT_COURSE.id, activity: "zurich: listen at the desk" });
     assert.deepEqual(nextActivity(on, candidates, { [DEFAULT_COURSE.id]: later(5).toISOString() }), { course: STANDARD.id, activity: "standard: read the confirmation" });
-    assert.deepEqual(nextActivity(on, candidates, { [DEFAULT_COURSE.id]: later(1).toISOString(), [STANDARD.id]: later(5).toISOString() }).course, DEFAULT_COURSE.id);
+    assert.deepEqual(nextActivity(on, candidates, { [DEFAULT_COURSE.id]: later(1).toISOString(), [STANDARD.id]: later(5).toISOString() })?.course, DEFAULT_COURSE.id);
     assert.equal(nextActivity(on, {}), null);
   });
 

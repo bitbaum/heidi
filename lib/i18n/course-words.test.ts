@@ -27,8 +27,18 @@ const ABOUT_A_PLACE = new Set([
 ]);
 const COURSE_CONTENT = [/^situations\.(scenes|domains)\./, /^practice\.lessons\./, /^grammar\.(topics|bands|lead)/, /^warmup\.(lead|resultTitle)$/, /originExample$/];
 
+/**
+ * Strings that name Swiss Standard German as the language the course is NOT:
+ * what a voice really speaks, the bridge a learner may answer in, «write it
+ * in the standard language, not dialect». Since Swiss Standard German became
+ * a course of its own (`de-ch`, building), its name matches; a `{variety}`
+ * token here would print the active course, the opposite of what is meant.
+ */
+const NOT_THE_COURSE = new Set(["voice.claim.swissStandard", "voice.settingsBody", "speaking.varietyBridge", "chat.moves.swiss.say"]);
+
 function interfaceKey(key: string): boolean {
   if (ABOUT_A_PLACE.has(key.split(".")[0]!)) return false;
+  if (NOT_THE_COURSE.has(key)) return false;
   return !COURSE_CONTENT.some((re) => re.test(key));
 }
 

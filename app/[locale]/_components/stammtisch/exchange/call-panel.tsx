@@ -24,11 +24,13 @@ const Phone = () => (
   </svg>
 );
 
-async function post(url: string, body: unknown): Promise<{ ok: boolean; error?: string; json?: Wire }> {
+/** The status, never the server's words (`api-error.test.ts`): 409 on starting a call is «not yet» (`calls.ts`). 0 when offline. */
+async function post(url: string, body: unknown): Promise<{ ok: boolean; status: number; json?: Wire }> {
   const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-  if (!response) return { ok: false, error: "network" };
-  const json = (await response.json().catch(() => null)) as (Wire & { error?: string }) | null;
-  return response.ok ? { ok: true, json: json ?? undefined } : { ok: false, error: json?.error ?? "network" };
+  if (!response) return { ok: false, status: 0 };
+  if (!response.ok) return { ok: false, status: response.status };
+  const json = (await response.json().catch(() => null)) as Wire | null;
+  return { ok: true, status: response.status, json: json ?? undefined };
 }
 
 /**
@@ -211,7 +213,7 @@ export function CallPanel({ t, conversation, name }: { t: T; conversation: strin
     go("starting");
     const got = await post(BASE, { conversation });
     if (!got.ok || !got.json?.call) {
-      setNote(got.error === "early" ? t.early : t.failed);
+      setNote(got.status === 409 ? t.early : t.failed);
       return go("ended");
     }
     callId.current = got.json.call.id;

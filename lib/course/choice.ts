@@ -1,4 +1,4 @@
-import { ACTIVE_COURSE, COURSES, courseById, type Course, type CourseId } from "./registry.ts";
+import { ACTIVE_COURSE, COURSE_PAIRS, COURSES, courseById, type Course, type CourseId } from "./registry.ts";
 
 /** What the choice is kept in: `localStorage` in the browser, a map in a test. */
 export type ChoiceStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
@@ -49,11 +49,8 @@ export type CourseChoice = {
   at: string;
 };
 
-/**
- * The pairs that may be learnt together. One, the A13 pilot: Zurich German
- * spoken, Swiss Standard German read and written.
- */
-export const PAIRS: readonly (readonly [CourseId, CourseId])[] = [["gsw-zh", "de-ch"]];
+/** The pairs that may be learnt together: the registry's (`COURSE_PAIRS`). */
+export const PAIRS = COURSE_PAIRS;
 
 /** Courses a learner may choose: with the switch off, only the deployment's own. */
 export function selectableCourses(multi: boolean, courses: readonly Course[] = COURSES): readonly Course[] {

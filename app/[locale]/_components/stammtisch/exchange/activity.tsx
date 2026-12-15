@@ -6,7 +6,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { cardAt, explained, orderLanguages, otherRole, roleById, steps, type Activity } from "@/lib/domain/exchange/activity";
+import { cardAt, explained, explainedLang, orderLanguages, otherRole, roleById, steps, type Activity } from "@/lib/domain/exchange/activity";
 
 type T = Dictionary["stammtisch"]["exchange"]["activity"];
 
@@ -50,7 +50,7 @@ export function PairActivity({
   const [first, setFirst] = useState<string | null>(languages[0] ?? null);
   const [start, setStart] = useState(activity.roles[0].id);
   const [at, setAt] = useState(0);
-  const lang = locale === "de" || locale === "gsw" ? "de" : "en";
+  const lang = explainedLang(locale);
   const plan = steps(activity, orderLanguages(languages, first), start);
   const step = plan[Math.min(at, plan.length - 1)]!;
   const mine = roleById(activity, step.role);
@@ -175,7 +175,7 @@ export function ActivityPicker({
   onInvite?: (text: string) => void;
 }) {
   const [open, setOpen] = useState<string | null>(initial && activities.some((a) => a.id === initial) ? initial : activities.length === 1 ? activities[0]!.id : null);
-  const lang = locale === "de" || locale === "gsw" ? "de" : "en";
+  const lang = explainedLang(locale);
   const chosen = activities.find((a) => a.id === open);
   if (activities.length === 0) return <p className="mb-0 text-fg-secondary">{t.none}</p>;
   if (chosen) {

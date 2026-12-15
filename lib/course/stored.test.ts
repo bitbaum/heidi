@@ -194,6 +194,7 @@ describe("every stored record type names its course", () => {
     "heidi.review.reader.v1": "a native-speaker reader's id and answered lines, keyed by scene",
     "heidi.meaning.first.v1": "whether meanings show at once or after a tap: how this person likes to learn, in any course",
     "heidi.play.v1": "a nickname and the secrets of live rooms; the room itself names its course",
+    "heidi.course.choice.v1": "which course is primary and whether the paired one is on: the choice between courses, not inside one",
     // Owned by the speaking and listening code: one list for every course,
     // each entry naming its course id itself (`course` on a take, `variety`
     // on a listening record) rather than by envelope. An entry without one,
@@ -405,6 +406,8 @@ describe("every stored record type names its course", () => {
     // Language exchange and unpaid tutors (`exchange/`): about a person and a conversation between two, not a course;
     // a tutor's table opens a Stammtisch table, and that one names the course.
     "exchange_profiles", "exchange_conversations", "exchange_messages", "exchange_reads", "exchange_hides", "exchange_starts", "exchange_bans", "exchange_moderation_log",
+    // A voice note in one of those conversations, and a call between its two people with the signals that set it up (T04, T05).
+    "exchange_voice_notes", "exchange_calls", "exchange_call_signals",
     "tutor_profiles", "tutor_tables", "tutor_seats", "tutor_reviews",
     // The Stammtisch's rulebook: one row per course, the course is its key and has no default to fall back to.
     "stammtisch_rules",

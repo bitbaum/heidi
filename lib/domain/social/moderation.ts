@@ -79,7 +79,7 @@ export async function reportGroupMember(
     const note = noteOf(given.note);
     const at = new Date(now).toISOString();
     const excerpt = [
-      ...lines.reverse().map((l) => ({ body: String(l.body), flag: "ok", at: new Date(l.created_at as string | Date).toISOString() })),
+      ...[...lines].reverse().map((l: Record<string, unknown>) => ({ body: String(l.body), flag: "ok", at: new Date(l.created_at as string | Date).toISOString() })),
       ...(note ? [{ body: note, flag: "note", at }] : []),
     ];
     await stammtisch.addReport(run, { tableId: GROUP_TABLE(given.groupId), reporterId: given.reporterId, reportedId: given.member, reportedName: String(target.display_name), reason, excerpt }, now);
