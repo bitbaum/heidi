@@ -9,6 +9,7 @@ import {
   exchangeProfiles,
   exchangeReads,
   exchangeStarts,
+  exchangeVoiceNotes,
   tutorProfiles,
   tutorReviews,
   tutorSeats,
@@ -24,7 +25,7 @@ import {
  *   they are in, with ALL its messages, the other person's too (a private
  *   conversation does not outlive one of its two people) · any line of theirs
  *   left anywhere · who they hid and who hid them · the day's count of new
- *   conversations · a removal · the tutor profile, their tables with the
+ *   conversations · a removal · every voice note they sent (`voice-note.ts`) · the tutor profile, their tables with the
  *   seats at them, their own seats at other tables, reviews by and about them
  *   · every moderation-log row that names them, as actor or as target.
  *
@@ -44,6 +45,8 @@ export async function eraseExchange(tx: PgDatabase<PgQueryResultHKT, any>, actor
   // Messages first by hand as well as by cascade: a line of theirs must not survive a conversation row that is somehow gone.
   await tx.delete(exchangeConversations).where(or(eq(exchangeConversations.a, actorId), eq(exchangeConversations.b, actorId)));
   await tx.delete(exchangeMessages).where(eq(exchangeMessages.authorId, actorId));
+  // Their voice notes: gone with their lines (cascade), and by hand for the same reason. The table came later (0057).
+  if (await there(tx, "exchange_voice_notes")) await tx.delete(exchangeVoiceNotes).where(eq(exchangeVoiceNotes.authorId, actorId));
   // Their read marks, pins and hidden lines: gone with their conversations (cascade), and by hand for the same reason.
   // The table came later (0042); a database that does not have it yet has nothing of theirs in it.
   const marks = (await tx.execute(sql`SELECT to_regclass('public.exchange_reads') IS NOT NULL AS there`)) as unknown;
@@ -61,4 +64,11 @@ export async function eraseExchange(tx: PgDatabase<PgQueryResultHKT, any>, actor
   await tx.delete(tutorReviews).where(or(eq(tutorReviews.tutorId, actorId), eq(tutorReviews.reviewerId, actorId)));
   await tx.delete(tutorProfiles).where(eq(tutorProfiles.actorId, actorId));
   await tx.delete(exchangeProfiles).where(eq(exchangeProfiles.actorId, actorId));
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above
+async function there(tx: PgDatabase<PgQueryResultHKT, any>, table: string): Promise<boolean> {
+  const asked = (await tx.execute(sql`SELECT to_regclass(${`public.${table}`}) IS NOT NULL AS there`)) as unknown;
+  const [row] = (Array.isArray(asked) ? asked : ((asked as { rows?: unknown[] }).rows ?? [])) as { there?: unknown }[];
+  return row?.there === true;
 }

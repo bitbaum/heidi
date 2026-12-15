@@ -21,8 +21,8 @@
  *                switch takes it back.
  *   recording    a speaking take stays on the device. A voice note is sent to
  *                the one partner of that conversation and nobody else, kept
- *                `VOICE_NOTE_RETENTION_DAYS` (`lib/domain/exchange/voice.ts`),
- *                deleted by its author, with the conversation and with the
+ *                `VOICE_NOTE_RETENTION_DAYS` (`lib/domain/exchange/voice-note.ts`),
+ *                deleted with the conversation, the exchange profile and the
  *                account. A call is never recorded.
  *   transcript   made only when the listener taps for it, shown only to them,
  *                labelled as a machine's interpretation, and never stored.
@@ -58,7 +58,7 @@ export const SHARING: Readonly<Record<SharedThing, SharingRule>> = {
   invitation: { byDefault: ["link-holders"], canChoose: [], undo: "a new link ends the old one (groups: rotateInvite)" },
   draft: { byDefault: ["device"], canChoose: ["partner"], undo: "nothing is sent until send" },
   progress: { byDefault: ["device", "account"], canChoose: ["link-holders"], undo: "the team's «show» switch (teams/store.setSharing)" },
-  recording: { byDefault: ["device"], canChoose: ["partner"], undo: "the author deletes the voice note; it goes with the conversation and the account" },
+  recording: { byDefault: ["device"], canChoose: ["partner"], undo: "nothing is sent until send; a voice note goes after its days, with the conversation, the profile and the account" },
   transcript: { byDefault: ["self"], canChoose: [], undo: "never stored" },
 };
 

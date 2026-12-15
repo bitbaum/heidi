@@ -47,6 +47,7 @@ export default async function ConversationPage({ params, searchParams }: { param
         conversationId={id}
         activities={activeGuided().activities ?? []}
         activity={typeof activity === "string" ? activity : null}
+        speakingT={dict.speaking}
         header={header}
         legal={<ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />}
       />

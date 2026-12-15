@@ -42,6 +42,7 @@ export function Exchange({
   legal,
   activities = [],
   activity = null,
+  speakingT,
 }: {
   t: Dictionary["stammtisch"];
   challengeLabel: string;
@@ -60,6 +61,8 @@ export function Exchange({
   /** The course's pair activities, and the one the address asks to open (`?activity=`). */
   activities?: readonly Activity[];
   activity?: string | null;
+  /** The speaking page's words: the voice-note recorder plays the take back with its player. */
+  speakingT: Dictionary["speaking"];
 }) {
   const x = t.exchange;
   const [home, setHome] = useState<Home | null>(null);
@@ -136,6 +139,7 @@ export function Exchange({
       onEdit={() => setEditing(true)}
       activities={activities}
       activity={activity}
+      speakingT={speakingT}
     />
   );
 }

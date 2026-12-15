@@ -1,7 +1,7 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
 import { createManagerTables } from "@bitbaum/accountkit/auth/schema";
-import { bigint, boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, customType, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
 /**
@@ -1642,6 +1642,34 @@ export const exchangeReads = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.conversationId, t.actorId] })],
+);
+
+/**
+ * A VOICE NOTE in a private exchange conversation (`exchange/voice-note.ts`
+ * for the rule): the audio of the line `(conversation_id, seq)`, whose body is
+ * empty and whose flags say `voice:<ms>`. Kept like `line_recordings`, the
+ * bytes in the row. Heard by the two people of that conversation only; gone
+ * with the line, the conversation and either account, and after
+ * VOICE_NOTE_RETENTION_DAYS.
+ */
+export const exchangeVoiceNotes = pgTable(
+  "exchange_voice_notes",
+  {
+    conversationId: text("conversation_id").notNull(),
+    seq: integer("seq").notNull(),
+    authorId: text("author_id").notNull(),
+    mime: text("mime").notNull(),
+    bytes: integer("bytes").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    audio: bytea("audio").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.conversationId, t.seq] }),
+    foreignKey({ columns: [t.conversationId, t.seq], foreignColumns: [exchangeMessages.conversationId, exchangeMessages.seq], name: "exchange_voice_notes_message_fk" }).onDelete("cascade"),
+    index("exchange_voice_notes_created_idx").on(t.createdAt),
+    index("exchange_voice_notes_author_idx").on(t.authorId),
+  ],
 );
 
 /** A profile somebody reported: hidden from them alone (a block hides both ways). */

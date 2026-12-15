@@ -17,6 +17,7 @@ import { AssistButtons } from "../assist-buttons";
 import type { Activity } from "@/lib/domain/exchange/activity";
 import { ActivityPicker } from "./activity";
 import { ReportBox } from "./report-box";
+import { VoiceNoteRecorder } from "./voice-note";
 
 type Words = Dictionary["stammtisch"];
 
@@ -70,6 +71,7 @@ export function ExchangeMessenger({
   onEdit,
   activities = [],
   activity = null,
+  speakingT,
 }: {
   t: Words;
   challengeLabel: string;
@@ -87,6 +89,7 @@ export function ExchangeMessenger({
   activities?: readonly Activity[];
   /** An activity the address asked to open (a lesson's «Practise it with a partner»). */
   activity?: string | null;
+  speakingT: Dictionary["speaking"];
 }) {
   const x = t.exchange;
   const m = x.messenger;
@@ -98,7 +101,7 @@ export function ExchangeMessenger({
   const [views, setViews] = useState<Record<string, { early: boolean; lastMine: boolean | null; practice: string[] }>>({});
   const [draft, setDraft] = useState("");
   // A lesson's «Practise it with a partner» opens the activity as soon as a conversation is open.
-  const [sheet, setSheet] = useState<"partners" | "profile" | "about" | "activity" | null>(activity && conversationId ? "activity" : null);
+  const [sheet, setSheet] = useState<"partners" | "profile" | "about" | "activity" | "voice" | null>(activity && conversationId ? "activity" : null);
   const [reporting, setReporting] = useState<{ name: string; profile: string; conversation?: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -119,7 +122,7 @@ export function ExchangeMessenger({
     [locale],
   );
 
-  const words = useMemo(() => ({ you: m.you, flaggedTitle: x.flagged }), [m.you, x.flagged]);
+  const words = useMemo(() => ({ you: m.you, flaggedTitle: x.flagged, voiceName: x.voice.name, voiceGone: x.voice.gone }), [m.you, x.flagged, x.voice]);
   const transport = useMemo(
     () =>
       exchangeTransport({
@@ -226,6 +229,12 @@ export function ExchangeMessenger({
       settingFailed: m.settingFailed,
       hide: m.hide,
       hideConfirm: m.hide,
+      // The words of a voice note are a machine's interpretation, asked for on a tap: the labels say so.
+      voiceTextShow: x.voice.textShow,
+      voiceTextHide: x.voice.textHide,
+      voiceTextLoading: x.voice.textLoading,
+      voiceTextEmpty: x.voice.textEmpty,
+      voiceTextFailed: x.voice.textFailed,
       close: m.close,
       days: { today: m.today, yesterday: m.yesterday },
       preview: { you: m.previewYou, empty: m.previewEmpty },
@@ -339,6 +348,9 @@ export function ExchangeMessenger({
                     {x.activity.open}
                   </button>
                 )}
+                <button type="button" className={LINK} disabled={closed} onClick={() => setSheet("voice")} data-exchange-voice-open>
+                  {x.voice.open}
+                </button>
               </div>
               <AssistButtons t={t.assist}
                 dialect={dialect}
@@ -432,6 +444,22 @@ export function ExchangeMessenger({
               }
             />
           </div>
+        </ModalSheet>
+      )}
+
+      {sheet === "voice" && openId && (
+        <ModalSheet title={x.voice.open} closeLabel={m.close} onClose={() => setSheet(null)}>
+          <VoiceNoteRecorder
+            key={openId}
+            t={x.voice}
+            speaking={speakingT}
+            conversation={openId}
+            onCancel={() => setSheet(null)}
+            onSent={() => {
+              setSheet(null);
+              transport.refresh(openId);
+            }}
+          />
         </ModalSheet>
       )}
 

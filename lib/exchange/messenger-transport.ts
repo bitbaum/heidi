@@ -6,7 +6,10 @@
  * rule, the tone gate, the caps, blocks). Nothing here decides anything.
  *
  * What the transport does NOT have, on purpose, so the kit never offers it:
- *   upload    no attachments, no paperclip
+ *   upload    no attachments, no paperclip. A VOICE NOTE is Heidi's own
+ *             recorder in a sheet (`voice-note.tsx`), posted to its own
+ *             route; it comes back here as a line with one audio attachment,
+ *             which the kit plays, and `transcribe` gives its words on a tap
  *   forward   would copy a person's words to someone they did not write to
  *   edit      would bypass the contact filter and the tone gate
  *   remove    a reported line must stay available to the report
@@ -31,7 +34,18 @@ export const OPEN_EVERY_MS = 4_000;
 export const LIST_EVERY_MS = 15_000;
 
 type Quote = { seq: number; mine: boolean; text: string };
-export type WireLine = { seq: number; mine: boolean; text: string; flags: string[]; nicer: boolean; at: number; replyTo: Quote | null; clientId: string | null };
+export type WireLine = {
+  seq: number;
+  mine: boolean;
+  text: string;
+  flags: string[];
+  nicer: boolean;
+  at: number;
+  replyTo: Quote | null;
+  clientId: string | null;
+  /** A voice note (`voice-note.ts`): its length, and its type while the audio is kept (null once it expired). */
+  voice?: { ms: number; mime: string | null } | null;
+};
 type Other = { publicId: string; handle: string; avatar: string };
 export type WireItem = {
   id: string;
@@ -39,7 +53,7 @@ export type WireItem = {
   lastAt: number;
   lastSeq: number;
   createdAt: number;
-  last: { seq: number; mine: boolean; body: string; at: number } | null;
+  last: { seq: number; mine: boolean; body: string; at: number; voice?: boolean } | null;
   unread: number;
   pinned: boolean;
   muted: boolean;
@@ -81,7 +95,13 @@ export type Words = {
   you: string;
   /** The caption on a line Heidi made friendlier. It rides the kit's one caption slot above a bubble. */
   flaggedTitle: string;
+  /** The name of a voice note's file, and what a note past its time says instead of playing. */
+  voiceName?: string;
+  voiceGone?: string;
 };
+
+/** Where a voice note's audio is served, for the two people of its conversation only. */
+export const voiceUrl = (conversation: string, seq: number, base = "/api/stammtisch/exchange/conversations") => `${base}/${conversation}/voice/${seq}`;
 
 export type Options = {
   base?: string;
@@ -110,13 +130,18 @@ export function seqOf(id: string | undefined | null): number | null {
   return Number.isInteger(seq) && seq > 0 ? seq : null;
 }
 
-export function toMessage(conversation: string, other: string, line: WireLine, words: Words): MessengerMessage {
+export function toMessage(conversation: string, other: string, line: WireLine, words: Words, base?: string): MessengerMessage {
   const flagged = !line.mine && line.flags.length > 0;
+  const voice = line.voice ?? null;
   return {
     id: messageId(conversation, line.seq),
     threadId: conversation,
     authorId: line.mine ? VIEWER : other,
-    body: line.text,
+    body: voice && !voice.mime ? (words.voiceGone ?? "") : line.text,
+    // A voice note: one audio file, played by the kit, its words on a tap (`transcribe`).
+    ...(voice?.mime
+      ? { attachments: [{ id: `voice-${line.seq}`, kind: "audio" as const, name: words.voiceName ?? "voice", mimeType: voice.mime, bytes: 0, durationMs: voice.ms, url: voiceUrl(conversation, line.seq, base) }] }
+      : {}),
     createdAt: new Date(line.at),
     ...(line.clientId ? { clientId: line.clientId } : {}),
     ...(line.replyTo ? { replyTo: { id: messageId(conversation, line.replyTo.seq), authorId: line.replyTo.mine ? VIEWER : other, body: line.replyTo.text } } : {}),
@@ -138,7 +163,7 @@ export function toConversation(item: WireItem | WireView, words: Words): Messeng
       { actorId: VIEWER, kind: "human", joinedAt, name: words.you, ...(item.readAt ? { lastReadAt: new Date(item.readAt) } : {}) },
       { actorId: item.other.publicId, kind: "human", joinedAt, name: item.other.handle, avatarUrl: emojiAvatar(item.other.avatar), ...(item.otherReadAt ? { lastReadAt: new Date(item.otherReadAt) } : {}) },
     ],
-    ...(last ? { last: { body: last.body, authorId: last.mine ? VIEWER : item.other.publicId, createdAt: new Date(last.at) } } : {}),
+    ...(last ? { last: { body: last.body, authorId: last.mine ? VIEWER : item.other.publicId, createdAt: new Date(last.at), ...(last.voice ? { attachments: ["audio" as const] } : {}) } } : {}),
     ...("lines" in item ? {} : { unread: item.unread }),
     pinned: item.pinned,
     muted: item.muted,
@@ -158,7 +183,7 @@ export class Refused extends Error {
 /** The codes after which the typed words go back into the box instead of staying as a "Not sent" bubble. */
 const BACK_IN_BOX = new Set(["held", "heldCap", "heldUnchecked", "busy", "contact", "payment", "too-long", "empty", "early"]);
 
-export function exchangeTransport(options: Options): MessengerTransport & { stop(): void } {
+export function exchangeTransport(options: Options): MessengerTransport & { stop(): void; refresh(conversationId: string): void } {
   const base = options.base ?? "/api/stammtisch/exchange/conversations";
   const call: typeof fetch = (...args) => (options.fetch ?? fetch)(...args);
   const { gate, words } = options;
@@ -237,7 +262,7 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
           const seen = known.get(id);
           const other = seen?.other ?? "";
           if (seen && got.line.seq > seen.seq) known.set(id, { ...seen, seq: got.line.seq, at: got.line.at });
-          return toMessage(id, other, { ...got.line, clientId: draft.clientId }, words);
+          return toMessage(id, other, { ...got.line, clientId: draft.clientId }, words, base);
         }
         if (got.status === "nicer") {
           gate.checking(false);
@@ -275,7 +300,7 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
       return;
     }
     note(view);
-    for (const line of view.lines) emit({ type: "message", message: toMessage(id, view.other.publicId, line, words) });
+    for (const line of view.lines) emit({ type: "message", message: toMessage(id, view.other.publicId, line, words, base) });
     if (view.otherReadAt && view.otherReadAt !== seen?.otherReadAt) emit({ type: "read", conversationId: id, actorId: view.other.publicId, at: new Date(view.otherReadAt) });
   }
 
@@ -314,7 +339,7 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
       const below = before ? Number(before) : NaN;
       const view = (await get(`${base}/${id}?page=1${Number.isInteger(below) && below > 0 ? `&before=${below}` : ""}`, signal)) as unknown as WireView;
       if (!before) note(view, true);
-      return { messages: view.lines.map((line) => toMessage(id, view.other.publicId, line, words)), before: view.older === null ? null : String(view.older) };
+      return { messages: view.lines.map((line) => toMessage(id, view.other.publicId, line, words, base)), before: view.older === null ? null : String(view.older) };
     },
     send,
     async markRead(id, at) {
@@ -325,6 +350,17 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
     async hide(message) {
       const seq = seqOf(message.id);
       if (seq) await patch(message.threadId, { hide: seq });
+    },
+    /**
+     * The words of a voice note, ONLY on the listener's tap (the kit's «show
+     * words»): the server sends it once to the transcription vendor and keeps
+     * nothing. The screen labels them as the machine's interpretation.
+     */
+    async transcribe(attachment) {
+      const response = await call(attachment.url, { method: "POST" });
+      const parsed = await json(response);
+      if (!response.ok || typeof parsed?.text !== "string") throw new Refused(response.status === 404 ? "gone" : "network");
+      return parsed.text;
     },
     pin: (id, pinned) => patch(id, { pinned }),
     mute: (id, muted) => patch(id, { muted }),
@@ -356,6 +392,10 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
         stops.delete(stop);
         stop();
       };
+    },
+    /** Something was stored outside `send` (a voice note): read the open conversation now, not at the next tick. */
+    refresh(id) {
+      void pollOpen(id);
     },
     stop() {
       stops.forEach((stop) => stop());
