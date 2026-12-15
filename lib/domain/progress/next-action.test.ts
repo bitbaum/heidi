@@ -5,7 +5,8 @@ import { guidedPlan } from "../paths/guided-plan.ts";
 import { ZURICH_PATHS } from "../../variety/packs/gsw-zh-guided.ts";
 import { EMPTY_MODEL } from "../practice/model.ts";
 import type { Step } from "./plan.ts";
-import { effortOf, nextAction, sceneOf } from "./next-action.ts";
+import { effortOf, lastAnswered, nextAcrossCourses, nextAction, sceneOf } from "./next-action.ts";
+import { initialChoice, withPaired } from "../../course/choice.ts";
 
 const scenes = {
   "at-work": { lesson: { focus: "understand" as const }, lines: [0, 1] },
@@ -58,4 +59,39 @@ test("Home and Practice name the same step: both render the one card, from the o
   assert.match(card, /nextAction\(\{ guided, plan: knowledge, due:/);
   // The guided path's own card reads the same computation, so it cannot drift from the next action.
   assert.match(read("../../../app/[locale]/_components/profile/guided-path.tsx"), /guidedPlan\(\{/);
+});
+
+test("A06 off: the card's one action is unchanged and unlabelled, whatever the stored choice says", () => {
+  const action = nextAction({ guided: null, plan: null, due: 3 });
+  const paired = withPaired(initialChoice("gsw-zh"), true);
+  assert.deepEqual(nextAcrossCourses({ multi: false, choice: paired, here: "gsw-zh", action }), { kind: "here", course: null, action });
+  assert.deepEqual(nextAcrossCourses({ multi: false, choice: null, here: "gsw-zh", action }), { kind: "here", course: null, action });
+});
+
+test("A06 on: ONE next activity, labelled with its course, from the course practised least recently; another course opens its own progress", () => {
+  const action = nextAction({ guided: null, plan: null, due: 3 });
+  const alone = initialChoice("gsw-zh");
+  assert.deepEqual(nextAcrossCourses({ multi: true, choice: alone, here: "gsw-zh", action }), { kind: "here", course: "gsw-zh", action });
+  const paired = withPaired(alone, true);
+  // Zurich German practised just now, Standard German never: Standard German is suggested, as a way back into that course.
+  const recent = { "gsw-zh": "2026-12-15T09:00:00.000Z" };
+  assert.deepEqual(nextAcrossCourses({ multi: true, choice: paired, here: "gsw-zh", action, lastPractised: recent }), { kind: "course", course: "de-ch" });
+  // Standard German practised more recently: back to this page's own step, labelled.
+  const both = { "gsw-zh": "2026-12-14T09:00:00.000Z", "de-ch": "2026-12-15T09:00:00.000Z" };
+  assert.deepEqual(nextAcrossCourses({ multi: true, choice: paired, here: "gsw-zh", action, lastPractised: both }), { kind: "here", course: "gsw-zh", action });
+  // A learner whose first course is another one is sent back to it: its progress, not this course's step.
+  assert.deepEqual(nextAcrossCourses({ multi: true, choice: initialChoice("de-ch"), here: "gsw-zh", action }), { kind: "course", course: "de-ch" });
+});
+
+test("A06: when a course was last answered in is read from its own stats", () => {
+  assert.equal(lastAnswered(null), undefined);
+  assert.equal(lastAnswered({}), undefined);
+  const stat = (at: number) => ({ seen: 1, right: 1, typed: 0, ms: 0, at });
+  assert.equal(lastAnswered({ a: stat(Date.UTC(2026, 11, 1)), b: stat(Date.UTC(2026, 11, 3)) }), "2026-12-03T00:00:00.000Z");
+});
+
+test("A06: Home's card reads the switch on the server and passes nothing when it is off", () => {
+  const section = readFileSync(new URL("../../../app/[locale]/_components/next/next-action-section.tsx", import.meta.url), "utf8");
+  assert.match(section, /multiCourse\(\)\s*\?/);
+  assert.match(section, /multi=\{multi\}/);
 });

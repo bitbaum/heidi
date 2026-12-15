@@ -71,6 +71,11 @@ export function resolveCourse(stored: unknown, multi: boolean, courses: readonly
   return (id && courses.find((c) => c.id === id)) || ACTIVE_COURSE;
 }
 
+/** The cookie line that tells the server which course a page is in (`resolveCourse`): a year, the whole site. */
+export function courseCookieLine(course: CourseId): string {
+  return `${COURSE_COOKIE}=${encodeURIComponent(course)}; path=/; max-age=31536000; samesite=lax`;
+}
+
 /** The cookie value in a `Cookie` header, or null. */
 export function courseCookieOf(header: string | null): string | null {
   for (const part of (header ?? "").split(";")) {

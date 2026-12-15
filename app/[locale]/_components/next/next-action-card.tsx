@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore } from "@/lib/browser/store";
-import type { CourseId } from "@/lib/course/registry";
+import { courseCookieLine, readChoice } from "@/lib/course/choice";
+import { courseById, type CourseId } from "@/lib/course/registry";
+import { createCourseStore } from "@/lib/browser/course-store";
+import { decodeStats } from "@/lib/domain/practice/stats";
 import { guidedPlan, type GuidedLesson } from "@/lib/domain/paths/guided-plan";
 import type { LearningPath } from "@/lib/domain/paths/path";
 import { resumableRun, resumableSitting } from "@/lib/domain/paths/resumable";
 import { todayCount } from "@/lib/domain/practice/memory";
 import { sessionSize } from "@/lib/domain/practice/mode";
-import { effortOf, nextAction, type NextAction } from "@/lib/domain/progress/next-action";
+import { effortOf, lastAnswered, nextAcrossCourses, nextAction, type CourseNext } from "@/lib/domain/progress/next-action";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
@@ -43,9 +46,15 @@ export function NextActionCard({
   scenes,
   t,
   talk,
+  multi,
 }: {
   locale: Locale;
   course: CourseId;
+  /**
+   * Present only with `HEIDI_MULTI_COURSE` on (A06): the courses a learner
+   * may be in, named in this page's language. Absent, the card is as it was.
+   */
+  multi?: { courses: readonly { id: CourseId; name: string }[] };
   kit: KnowledgeKit;
   situations: Pick<SituationKit, "outlines" | "warmupScenes">;
   paths: readonly LearningPath[];
@@ -63,13 +72,60 @@ export function NextActionCard({
   const [now] = useState(() => Date.now());
   const placement = usePlacement(profile, situations.warmupScenes, now);
 
-  const action = useMemo<NextAction | null>(() => {
+  const picked = useMemo<CourseNext | null>(() => {
     if (!knowledge.ready) return null;
     const guided = guidedPlan({ paths, course, profile: profile ?? null, model, scenes, sitting: resumableSitting(saved, now), run: resumableRun(run, now), placement });
-    return nextAction({ guided, plan: knowledge, due: todayCount(memory, new Date(now)) });
-  }, [knowledge, paths, course, profile, model, scenes, saved, run, memory, now, placement]);
+    const here = nextAction({ guided, plan: knowledge, due: todayCount(memory, new Date(now)) });
+    if (!multi) return { kind: "here", course: null, action: here };
+    // A06: one candidate per active course, from the one practised least recently, labelled with its course.
+    const choice = readChoice(window.localStorage);
+    const lastPractised = Object.fromEntries(
+      multi.courses.map(({ id }) => {
+        const of = courseById(id);
+        return [id, of ? lastAnswered(createCourseStore("stats", decodeStats, of).read()) : undefined];
+      }),
+    );
+    return nextAcrossCourses({ multi: true, choice, here: course, action: here, lastPractised });
+  }, [knowledge, paths, course, profile, model, scenes, saved, run, memory, now, placement, multi]);
 
-  if (!action) return <div className="min-h-56" aria-hidden="true" />;
+  if (!picked) return <div className="min-h-56" aria-hidden="true" />;
+  const courseName = (id: CourseId | null) => (id ? (multi?.courses.find((c) => c.id === id)?.name ?? id) : null);
+
+  if (picked.kind === "course") {
+    const name = courseName(picked.course)!;
+    return (
+      <section aria-labelledby="next-action" className="min-w-0" data-next-action="course" data-next-course={picked.course}>
+        <h2 id="next-action" className="kicker mb-0">
+          {t.title}
+        </h2>
+        <p className="mb-0 mt-2 text-sm text-fg-secondary" data-next-course-label>
+          {fill(t.inCourse, { course: name })}
+        </p>
+        <p className="headline mt-2 text-title">{name}</p>
+        <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-primary" data-next-can>
+          {fill(t.can.course, { course: name })}
+        </p>
+        <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-next-why>
+          {t.why.course}
+        </p>
+        <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {/* Switching is the cookie the server reads (`resolveCourse`), then that course's own progress. */}
+          <Link
+            href={href(locale, "progress")}
+            prefetch={false}
+            onClick={() => {
+              document.cookie = courseCookieLine(picked.course);
+            }}
+            className={SCENE_ACTION}
+          >
+            {t.go.course} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
+    );
+  }
+  const action = picked.action;
+  const labelled = courseName(picked.course);
 
   const language = locale === "de" ? "de" : "en";
   const sitting = sessionSize("mixed", profile?.sessionLength);
@@ -158,10 +214,15 @@ export function NextActionCard({
   const effort = effortOf(questions, stats);
 
   return (
-    <section aria-labelledby="next-action" className="min-w-0" data-next-action={action.kind} data-next-scene={"scene" in action ? action.scene : undefined}>
+    <section aria-labelledby="next-action" className="min-w-0" data-next-action={action.kind} data-next-course={picked.course ?? undefined} data-next-scene={"scene" in action ? action.scene : undefined}>
       <h2 id="next-action" className="kicker mb-0">
         {t.title}
       </h2>
+      {labelled && (
+        <p className="mb-0 mt-2 text-sm text-fg-secondary" data-next-course-label>
+          {fill(t.inCourse, { course: labelled })}
+        </p>
+      )}
       <p className="headline mt-2 text-title">{title}</p>
       <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-primary" data-next-can>
         {capability}
