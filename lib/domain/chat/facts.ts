@@ -16,8 +16,9 @@
  * answer.
  *
  * AGREED means: in the learner's instructions (their decisions), or in the
- * previous draft AND in something the learner or the sender wrote. A detail
- * only the model ever wrote is not an agreement and is not pinned.
+ * previous draft AND in something the learner wrote. A detail only the model
+ * or only the sender wrote is not an agreement and is not pinned: a proposed
+ * time the reply declines must be free to go.
  *
  * Pure.
  */
@@ -71,7 +72,9 @@ export function missingFacts(draft: string, facts: readonly string[]): string[] 
  * draft used them.
  */
 export function agreedFacts(args: { source?: string; instructions: readonly string[]; previousDraft?: string }): string[] {
-  const said = [args.source ?? "", ...args.instructions].join("\n");
+  // Only what the LEARNER said makes a fact of the draft agreed: a time the
+  // sender proposed and the draft declined («14 Uhr passt nicht») is not one.
+  const said = args.instructions.join("\n");
   const fromInstructions = args.instructions.flatMap(checkableFacts);
   const draft = args.previousDraft ?? "";
   const fromDraft = checkableFacts(draft).filter((f) => keeps(said, f));
