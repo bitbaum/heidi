@@ -33,7 +33,7 @@ export const ACTIVITY_SCENES = 3;
 
 const STOP = new Set([
   // Words too common to say what an event is about, in the languages people write here.
-  "aber", "auch", "beim", "dann", "kann", "muss", "schon", "sehr", "sich", "soll", "dass", "dein", "diese", "einem", "einen", "einer", "eine", "habe", "haben", "heute", "mein", "meine", "meinem", "meinen", "mich", "mit", "morgen", "nach", "nicht", "noch", "oder", "sein", "sind", "über", "und", "unser", "wann", "warum", "weil", "wenn", "werde", "wird", "woche",
+  "aber", "auch", "beim", "dann", "kann", "muss", "schon", "sehr", "sich", "soll", "dass", "dein", "diese", "einem", "einen", "einer", "eine", "habe", "haben", "heute", "mein", "meine", "meinem", "meinen", "mich", "mit", "morgen", "nach", "nicht", "noch", "oder", "sein", "und", "unser", "wann", "warum", "weil", "wenn", "werde", "woche",
   "about", "after", "also", "been", "from", "just", "must", "only", "some", "than", "them", "then", "they", "very", "were", "have", "next", "that", "their", "there", "this", "week", "will", "with", "what", "when", "where", "which", "your",
   "avec", "dans", "pour", "mais", "nous", "vous", "cette", "semaine", "demain", "avoir",
   "anche", "della", "domani", "nella", "perché", "questa", "settimana", "sono",
