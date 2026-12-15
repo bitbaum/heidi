@@ -5023,5 +5023,17 @@ export const it: Dictionary = {
       stale: "Ricominciato da capo perché il tuo ultimo esercizio qui risale a più di dodici ore fa. Ciò che hai risposto allora è salvato.",
       changed: "Ricominciato da capo perché le domande del tuo ultimo esercizio qui sono cambiate nel frattempo. Ciò che hai risposto allora è salvato.",
     },
+    prefs: {
+      lengthTitle: "Quanto dura",
+      length: { short: "Breve", standard: "Normale", long: "Lunga" },
+      lengthNow: "{n} domande per esercizio",
+      correctionTitle: "Correzioni nella conversazione",
+      correction: { inline: "Subito", after: "A parte", off: "Nessuna" },
+      correctionNow: {
+        inline: "Heidi inizia la risposta dicendo come si dice correttamente.",
+        after: "Heidi risponde senza interromperti ed elenca le correzioni a parte.",
+        off: "Heidi non corregge e porta semplicemente avanti la conversazione.",
+      },
+    },
   },
 };

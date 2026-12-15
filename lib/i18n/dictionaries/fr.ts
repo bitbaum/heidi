@@ -5023,5 +5023,17 @@ export const fr: Dictionary = {
       stale: "Nouveau départ, car ton dernier exercice ici date de plus de douze heures. Ce que tu as répondu alors est enregistré.",
       changed: "Nouveau départ, car les questions de ton dernier exercice ici ont changé depuis. Ce que tu as répondu alors est enregistré.",
     },
+    prefs: {
+      lengthTitle: "Durée",
+      length: { short: "Court", standard: "Normal", long: "Long" },
+      lengthNow: "{n} questions par exercice",
+      correctionTitle: "Corrections dans la conversation",
+      correction: { inline: "Tout de suite", after: "À côté", off: "Aucune" },
+      correctionNow: {
+        inline: "Heidi commence sa réponse en disant comment on le dit correctement.",
+        after: "Heidi répond sans t’interrompre et liste les corrections à côté.",
+        off: "Heidi ne corrige pas et fait simplement continuer la conversation.",
+      },
+    },
   },
 };

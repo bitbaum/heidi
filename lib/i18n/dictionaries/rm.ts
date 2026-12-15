@@ -5039,5 +5039,17 @@ export const rm: Dictionary = {
       stale: "Cumenzà da nov, perquai che tes ultim exercizi qua è pli vegl che dudesch uras. Quai che ti has respundì lura è memorisà.",
       changed: "Cumenzà da nov, perquai che las dumondas da tes ultim exercizi qua èn sa midadas. Quai che ti has respundì lura è memorisà.",
     },
+    prefs: {
+      lengthTitle: "Co lung",
+      length: { short: "Curt", standard: "Normal", long: "Lung" },
+      lengthNow: "{n} dumondas per exercizi",
+      correctionTitle: "Correcturas en il discurs",
+      correction: { inline: "Dalunga", after: "Dasperas", off: "Naginas" },
+      correctionNow: {
+        inline: "Heidi cumenza sia resposta cun dir co ch'ins di quai endretg.",
+        after: "Heidi respunda senza interrumper e enumerescha las correcturas dasperas.",
+        off: "Heidi na corregia betg e cuntinuescha simplamain il discurs.",
+      },
+    },
   },
 };

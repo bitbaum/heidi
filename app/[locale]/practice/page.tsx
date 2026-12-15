@@ -21,6 +21,7 @@ import { FocusPanel } from "../_components/dashboard/focus-panel";
 import { PracticeChooser } from "../_components/practice/practice-chooser";
 import { StartCard } from "../_components/session/start-card";
 import { DifficultyControl } from "../_components/session/difficulty";
+import { PracticePreferences } from "../_components/session/preferences";
 import { CourseProgress } from "../_components/session/course-progress";
 import { StreakLine } from "../_components/practice/streak-card";
 import { WarmupInvite } from "../_components/warmup/warmup-invite";
@@ -195,6 +196,8 @@ export default async function PracticePage({
               per course in this browser. A test is not levelled: it asks what
               it asks. */}
           {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} />}
+          {/* How long a sitting is, and how the conversation partner corrects (L07). */}
+          {flow === "practice" && <PracticePreferences t={dict.learning.prefs} />}
         </section>
 
         {/* How far through the course, from the learner's own answers. */}

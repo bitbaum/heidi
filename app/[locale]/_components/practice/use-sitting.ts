@@ -137,7 +137,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     const setting = difficultyStore.read() ?? DEFAULT_DIFFICULTY;
     if (nail) return startNail(fresh, setting);
     // A card run is longer because a card is faster. See `sessionSize`.
-    const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
+    // Scaled by the learner's own length preference (L07, `preferences.ts`).
+    const planned = planNow({ size: sessionSize(mode, profileStore.read()?.sessionLength), rest, difficulty: setting });
     const all = [...pools().pack, ...pools().beyond, ...ladderItems, ...planned.own];
     const back = fresh ? null : restore(sessionStore.read(), sessionKey, all, new Date());
     // A sitting left half way that could not be picked up says why (L05).

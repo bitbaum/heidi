@@ -5285,6 +5285,18 @@ export const de = {
       stale: "Neu begonnen, weil deine letzte Übung hier über zwölf Stunden zurückliegt. Was du damals beantwortet hast, ist gespeichert.",
       changed: "Neu begonnen, weil sich die Fragen deiner letzten Übung hier inzwischen geändert haben. Was du damals beantwortet hast, ist gespeichert.",
     },
+    prefs: {
+      lengthTitle: "Wie lang",
+      length: { short: "Kurz", standard: "Normal", long: "Lang" },
+      lengthNow: "{n} Fragen pro Übung",
+      correctionTitle: "Korrekturen im Gespräch",
+      correction: { inline: "Sofort", after: "Daneben", off: "Keine" },
+      correctionNow: {
+        inline: "Heidi sagt am Anfang ihrer Antwort, wie man es richtig sagt.",
+        after: "Heidi antwortet ohne Unterbrechung und listet die Korrekturen daneben auf.",
+        off: "Heidi korrigiert nicht und hält einfach das Gespräch am Laufen.",
+      },
+    },
   },
 };
 

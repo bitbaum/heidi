@@ -5025,5 +5025,17 @@ export const en: Dictionary = {
       stale: "Started fresh because your last practice here was more than twelve hours ago. What you answered then is saved.",
       changed: "Started fresh because the questions of your last practice here have changed since. What you answered then is saved.",
     },
+    prefs: {
+      lengthTitle: "How long",
+      length: { short: "Short", standard: "Normal", long: "Long" },
+      lengthNow: "{n} questions a sitting",
+      correctionTitle: "Corrections in conversation",
+      correction: { inline: "Right away", after: "Alongside", off: "None" },
+      correctionNow: {
+        inline: "Heidi starts her reply by saying how it is said correctly.",
+        after: "Heidi replies without interrupting and lists the corrections alongside.",
+        off: "Heidi does not correct and simply keeps the conversation going.",
+      },
+    },
   },
 };

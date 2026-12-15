@@ -1,4 +1,5 @@
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
+import { sizedFor, type SessionLength } from "../profile/preferences.ts";
 import { KINDS } from "./kinds/registry.ts";
 import type { Answering } from "./kinds/kind.ts";
 import { KIND_META, type Skill } from "./kinds/meta.ts";
@@ -234,11 +235,12 @@ export function parseFlow(params: Record<string, string | string[] | undefined>)
  * different exercise and then applied to this one. Twenty cards is about two
  * minutes, which is the same SITTING measured properly.
  *
- * Still not a setting. The number follows from the mode the learner already
- * chose, which is the choice they actually wanted to make.
+ * The number follows from the mode the learner already chose. Since
+ * 2026-12-15 (L07) the learner may also say short or long in the profile
+ * (`profile/preferences.ts`): the mode's size, scaled; absent, as before.
  */
 export const CARD_SESSION_SIZE = 20;
 
-export function sessionSize(mode: Mode): number {
-  return mode === "card" ? CARD_SESSION_SIZE : SESSION_SIZE;
+export function sessionSize(mode: Mode, length?: SessionLength): number {
+  return sizedFor(mode === "card" ? CARD_SESSION_SIZE : SESSION_SIZE, length);
 }

@@ -7,6 +7,7 @@ import { readStatsView } from "../sync/sync-stores";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { sessionSize, type Mode } from "@/lib/domain/practice/mode";
+import { profileStore } from "../profile/profile-store";
 import type { Catalog } from "@/lib/domain/practice/round";
 import type { Scope } from "@/lib/domain/practice/scope";
 import { sittingProgress } from "@/lib/domain/practice/session";
@@ -206,7 +207,7 @@ function Sitting({
           outcomes={outcomes}
           session={session}
           plan={plan}
-          size={sessionSize(mode)}
+          size={sessionSize(mode, profileStore.read()?.sessionLength)}
           catalog={catalog}
           groupNames={words.vocabularyT.groups}
           scope={scope}
