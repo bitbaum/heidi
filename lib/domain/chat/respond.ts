@@ -629,7 +629,7 @@ export async function respondInThread(args: {
     };
   }
   const level = readLevel(args.level);
-  const correction = sceneCorrection(play, isCorrectionStyle(args.correctionStyle) ? args.correctionStyle : DEFAULT_CORRECTION);
+  const correctionStyle = sceneCorrection(play, isCorrectionStyle(args.correctionStyle) ? args.correctionStyle : DEFAULT_CORRECTION);
   const onDemand = intent === "translate";
   /** The output language follows this turn's task rather than the mode label alone. */
   /** The language the learner asked the work to be in (`output-language.ts`), C03. */
@@ -738,7 +738,7 @@ export async function respondInThread(args: {
       // (`translatePrompt`): a quarter of the tokens, so the free tier's
       // per-minute window holds two or three of them where it held one.
       systemPrompt: play
-        ? [roleplayPrompt(play, VARIETY, { level, explainIn: learnerLang.name, correction }), extra].filter(Boolean).join("\n\n")
+        ? [roleplayPrompt(play, VARIETY, { level, explainIn: learnerLang.name, correction: correctionStyle }), extra].filter(Boolean).join("\n\n")
         : reviewing
         ? [`You are ${ASSISTANT_NAME}, a language assistant. A learner shows you something they wrote themselves.`, reviewInstruction(learnerLang.name), extra].filter(Boolean).join("\n\n")
         : everyday && !translating
@@ -747,7 +747,7 @@ export async function respondInThread(args: {
         ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
         
         : conversing
-          ? [conversePrompt(VARIETY, level, correction), known, localLine, extra].filter(Boolean).join("\n\n")
+          ? [conversePrompt(VARIETY, level, correctionStyle), known, localLine, extra].filter(Boolean).join("\n\n")
           : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, localLine, extra].filter(Boolean).join("\n\n"),
       ...(play ? { maxTokens: play.phase === "feedback" ? 900 : CONVERSE_MAX_TOKENS } : reviewing || everyday ? { maxTokens: 1800 } : translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
@@ -898,7 +898,7 @@ export async function respondInThread(args: {
     // No language chip there: a chip's sentence is an instruction about the previous text,
     // and in a conversation nothing the learner sends is read as one (`conversing`).
     if (conversing) return talkShape(stamped, VARIETY, latestBody);
-    if (play) return roleplayAnswer(play, stamped, correction);
+    if (play) return roleplayAnswer(play, stamped, correctionStyle);
     if (reviewing) {
       const { next: _next, ...rest } = stamped;
       void _next;
@@ -1198,14 +1198,14 @@ export async function respondInThread(args: {
   if (isWeakFallback(answer.model)) answer = { ...answer, fallback: true };
 
   // A role-play: the scene's shape and its controls once more, and never the small-talk question (`roleplay.ts`).
-  if (play) return { status: "answered", answer: roleplayAnswer(play, answer, correction) };
+  if (play) return { status: "answered", answer: roleplayAnswer(play, answer, correctionStyle) };
 
   // «Talk with Heidi»: the shape once more, after everything above could add
   // to it, and a question at the end of every reply (`withFollowUp`). No model call.
   if (conversing) {
     // «off» (`profile/preferences.ts`): the prompt asks for no fixes; a model that lists some anyway is not shown them.
     const { corrections, ...talked } = talkShape(answer, VARIETY, latestBody);
-    const shown = correction === "off" || !corrections?.length ? talked : { ...talked, corrections };
+    const shown = correctionStyle === "off" || !corrections?.length ? talked : { ...talked, corrections };
     return { status: "answered", answer: withFollowUp(shown, { pack: VARIETY, level, messages: args.messages }) };
   }
 
