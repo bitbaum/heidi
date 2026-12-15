@@ -491,6 +491,12 @@ export const gsw: Dictionary = {
     pickHint: "Dis gwählte Modell wird zerscht gfröget. Isch es nöd erreichbar, antwortet s nächscht.",
     compare: "Weli Modell sind guet?",
     answeredBy: "Zletscht gantwortet:",
+    served: {
+      line: "Letschti Antwort: {model}, gliferet vo {provider} über {payer}.",
+      ownKey: "din eigete Schlüssel",
+      heidi: "Heidis Verbindig",
+      auto: "Was «Automatisch» entscheidet: nur wer antwortet, nie was gfragt wird. En Text gaht as erschte Modell i Heidis Reihefolg, wo erreichbar isch, dini Wahl zerscht. Es Bild überspringt jedes Modell, wo bekannt isch, dass es kei Bilder list; chas keis, seit Heidi das, statt z rate. Gredets gaht a eigeti Transkriptionsmodell, nie anes Chatmodell.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Mit emene Pass chasch du Heidi im Chat drüümal so vill fröge, und Heidi antwortet mit emene stärchere Sprachmodell, wänn eis verfüegbar isch. Alles anderi bliibt gliich, mit oder ohni Pass.",

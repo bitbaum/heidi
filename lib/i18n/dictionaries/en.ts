@@ -468,6 +468,12 @@ export const en: Dictionary = {
     pickHint: "Your pick is asked first. If it cannot be reached, the next one answers.",
     compare: "Which models are good?",
     answeredBy: "Last answer from:",
+    served: {
+      line: "Last answer: {model}, served by {provider} through {payer}.",
+      ownKey: "your own key",
+      heidi: "Heidi's connection",
+      auto: "What Auto decides: only who answers, never what is asked. A text goes to the first model in Heidi's order that is up, your pick first. A picture skips every model known not to read images; if none can, Heidi says so instead of guessing. Speech goes to separate transcription models, never to a chat model.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "With a pass you can ask Heidi three times as much in the chat, and Heidi answers with a stronger language model whenever one is available. Everything else stays the same, with or without one.",

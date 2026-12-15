@@ -468,6 +468,12 @@ export const it: Dictionary = {
     pickHint: "La tua scelta viene interpellata per prima. Se non è raggiungibile, risponde il successivo.",
     compare: "Quali modelli sono buoni?",
     answeredBy: "Ultima risposta da:",
+    served: {
+      line: "Ultima risposta: {model}, fornita da {provider} tramite {payer}.",
+      ownKey: "la tua chiave",
+      heidi: "la connessione di Heidi",
+      auto: "Che cosa decide «Automatico»: solo chi risponde, mai che cosa si chiede. Un testo va al primo modello disponibile nell’ordine di Heidi, prima la tua scelta. Un’immagine salta ogni modello che notoriamente non legge immagini; se nessuno può, Heidi lo dice invece di tirare a indovinare. Il parlato va a modelli di trascrizione separati, mai a un modello di chat.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Con un pass puoi chiedere a Heidi nella chat tre volte tanto, e Heidi risponde con un modello linguistico più potente ogni volta che ce n'è uno disponibile. Tutto il resto rimane uguale, con o senza pass.",

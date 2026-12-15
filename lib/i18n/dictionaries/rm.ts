@@ -484,6 +484,12 @@ export const rm: Dictionary = {
     pickHint: "Tia tscherna vegn dumandada l'emprim. Sch'ella n'è betg cuntanschibla, respunda la proxima.",
     compare: "Tge models èn buns?",
     answeredBy: "Ultima resposta da:",
+    served: {
+      line: "Ultima resposta: {model}, furnida da {provider} via {payer}.",
+      ownKey: "tia atgna clav",
+      heidi: "la colliaziun da Heidi",
+      auto: "Quai che «Automatic» decida: mo tgi che respunda, mai tge ch’è dumandà. In text va a l’emprim model disponibel en l’urden da Heidi, tia tscherna l’emprim. Per in maletg vegn mintga model sursiglì che na legia enconuschentamain nagins maletgs; sch’i na po nagin, di Heidi quai empè da ditgar. Il pledà va a models da transcripziun separads, mai ad in model da chat.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Cun in pass pos ti dumandar Heidi en il chat trais giadas dapli, e Heidi respunda cun in model da lingua pli ferm, mintga giada ch'in è disponibel. Tut l'auter resta tuttina, cun u senza pass.",

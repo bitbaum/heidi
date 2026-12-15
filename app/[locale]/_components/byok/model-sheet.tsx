@@ -7,7 +7,8 @@ import type { ByokConfig } from "@/lib/domain/model/byok";
 import { BYOK_PROVIDERS, type ProviderId } from "@/lib/domain/model/providers";
 import type { Dictionary } from "@/lib/i18n";
 import { pickFreeModel } from "./free-pick";
-import { setChatPrefs, shortModel, useChatPrefs } from "../chat/chat-prefs";
+import { setChatPrefs, shortModel, useChatPrefs, useLastServed } from "../chat/chat-prefs";
+import { useServedBy } from "./use-served-by";
 
 /**
  * Connect your own model: chatkit's `ModelSheet`, with Heidi's words, vendor
@@ -91,6 +92,12 @@ export function ModelSheet({
     };
   }, [passHref]);
 
+  // The advanced view (AI02): which vendor served the last turn and through whose key. Never under the answer itself.
+  const served = useLastServed();
+  const by = useServedBy(served, current);
+  const servedLine =
+    served && by.provider ? t.served.line.replace("{model}", shortModel(served)).replace("{provider}", by.provider).replace("{payer}", by.own ? t.served.ownKey : t.served.heidi) : "";
+
   return (
     <Sheet
       open
@@ -108,7 +115,7 @@ export function ModelSheet({
       format={shortModel}
       labels={{
         title: t.connectTitle,
-        lead: t.connectLead,
+        lead: servedLine ? `${t.connectLead} ${servedLine}` : t.connectLead,
         close: t.close,
         vendor: t.providerLabel,
         getKey: t.getKey,
@@ -129,6 +136,8 @@ export function ModelSheet({
         pickHint: t.pickHint,
         auto: t.auto,
         autoHint: t.autoHint,
+        // What «Auto» decides across text, picture and speech (AI03, `lib/domain/model/auto-route.ts`).
+        freeNote: t.served.auto,
         compare: t.compare,
         answeredBy: t.answeredBy,
         safetyTitle: t.safetyTitle,

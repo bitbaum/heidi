@@ -468,6 +468,12 @@ export const fr: Dictionary = {
     pickHint: "Ton choix est interrogé en premier. S'il est injoignable, le suivant répond.",
     compare: "Quels modèles sont bons ?",
     answeredBy: "Dernière réponse de :",
+    served: {
+      line: "Dernière réponse : {model}, fournie par {provider} via {payer}.",
+      ownKey: "ta propre clé",
+      heidi: "la connexion de Heidi",
+      auto: "Ce que décide « Automatique » : seulement qui répond, jamais ce qui est demandé. Un texte va au premier modèle disponible dans l’ordre de Heidi, ton choix d’abord. Une image saute tout modèle connu pour ne pas lire les images ; si aucun ne le peut, Heidi le dit au lieu de deviner. La parole va à des modèles de transcription distincts, jamais à un modèle de chat.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Avec un pass, tu peux demander trois fois plus à Heidi dans le chat, et Heidi répond avec un modèle de langue plus performant dès qu'il y en a un de disponible. Tout le reste est identique, avec ou sans pass.",
