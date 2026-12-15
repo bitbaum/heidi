@@ -4225,6 +4225,11 @@ export const en: Dictionary = {
     overall: "Everything together: {n}%",
   },
   situationRun: {
+    heard: {
+      play: "Listen",
+      listenFirst: "Listen and answer the question. You will see the sentence afterwards.",
+      showText: "Show the sentence",
+    },
     safety: "No native speaker of {variety} has read these sentences yet. Every word counts here: in a real emergency, call and speak in the language you know best.",
     brief: {
       lines: "{n} lines",

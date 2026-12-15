@@ -4239,6 +4239,11 @@ export const rm: Dictionary = {
     overall: "Tut ensemen: {n} %",
   },
   situationRun: {
+    heard: {
+      play: "Tadlar",
+      listenFirst: "Tadla e respunda a la dumonda. La frasa vesas suenter.",
+      showText: "Mussar la frasa",
+    },
     safety: "Nagina persuna da lingua materna turitgaisa ha anc legì questas frasas. Qua quinta mintga pled: en in vair cas d’urgenza telefona e discurra en la lingua che ti sas il meglier.",
     brief: {
       lines: "{n} frasas",

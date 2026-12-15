@@ -29,6 +29,7 @@ import { FollowStep } from "./follow-step";
 import { ReplayStep } from "./replay-step";
 import { RunEnding, type ReadingHandover } from "./run-ending";
 import { SpeakStep } from "./speak-step";
+import { LineVoices } from "../line-voices";
 
 type Props = {
   scene: RunScene;
@@ -61,7 +62,10 @@ export function SituationRun(props: Props) {
   if (!ready) return <SessionFrame t={props.sessionT} closeHref={props.closeHref} />;
   return (
     <ExerciseWordsProvider {...props.words}>
-      <Run {...props} />
+      {/* The scene's approved recordings, asked for once per run: follow and replay play them (S04). */}
+      <LineVoices scene={props.scene.id}>
+        <Run {...props} />
+      </LineVoices>
     </ExerciseWordsProvider>
   );
 }

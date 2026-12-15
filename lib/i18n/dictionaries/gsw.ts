@@ -4243,6 +4243,11 @@ export const gsw: Dictionary = {
     overall: "Alles zäme: {n} %",
   },
   situationRun: {
+    heard: {
+      play: "Lose",
+      listenFirst: "Los zue und beantwort d Frag. De Satz gsehsch nachher.",
+      showText: "Satz zeige",
+    },
     safety: "Die Sätz hät no kei Person gläse, wo {variety} als Muetersprach redt. Da zellt jedes Wort: Im Ernschtfall lüt aa und red i de Sprach, wo du am beschte chasch.",
     brief: {
       lines: "{n} Sätz",

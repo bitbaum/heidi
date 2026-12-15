@@ -4223,6 +4223,11 @@ export const it: Dictionary = {
     overall: "Tutto insieme: {n}%",
   },
   situationRun: {
+    heard: {
+      play: "Ascolta",
+      listenFirst: "Ascolta e rispondi alla domanda. La frase la vedi dopo.",
+      showText: "Mostra la frase",
+    },
     safety: "Nessuna persona di madrelingua {variety} ha ancora letto queste frasi. Qui ogni parola conta: in una vera emergenza chiama e parla nella lingua che conosci meglio.",
     brief: {
       lines: "{n} frasi",

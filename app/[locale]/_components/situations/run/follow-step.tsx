@@ -15,6 +15,8 @@ import { ASK_TEXT, ContinueButton, HoldControl, OptionMark, PROMPT_TEXT, ignoreK
 import { useExerciseWords } from "../../exercises/words";
 import { Meaning } from "../../shared/meaning";
 import { conventionText } from "./convention";
+import { hearingOf, textShown } from "@/lib/domain/situations/hearing";
+import { PlayLine, useSceneVoices } from "../line-voices";
 
 type T = Dictionary["situationRun"];
 
@@ -47,6 +49,10 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const [question] = useState(() => (step.question ? presentedIn(step.question) : null));
   /** The option chosen, or — for a «Stimmt das?» — 0 for yes and 1 for no. */
   const [chose, setChose] = useState<number | null>(null);
+  /** The learner asked to see the line before answering (text support on request). */
+  const [askedText, setAskedText] = useState(false);
+  // A person's approved recording of this line, when there is one (`hearing.ts`): heard first, read on request.
+  const hearing = hearingOf(step, useSceneVoices());
 
   // A «Stimmt das?» asked the other way round is drawn as a choice (`pickOf`).
   const pick = step.pick ?? null;
@@ -79,6 +85,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
   const glossAll = !choice || choice.options.every((option) => show(option).gloss !== undefined);
   const answer = verify ? (verify.correct ? 0 : 1) : (choice?.answer ?? 0);
   const answered = chose !== null || question === null;
+  const lineShown = textShown(hearing, { answered, asked: askedText });
   const sameLine = (x: string, y: string) => x.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase() === y.replace(/[\s.!?«»]+/g, " ").trim().toLowerCase();
   // …and after «which one», the German was the question itself.
   const repeatsClaim = which !== null || (verify !== null && verify.correct === true && sameLine(verify.meaning, step.reveal.german));
@@ -244,10 +251,31 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
           <Meaning text={step.reveal.german} />
         </p>
-      ) : (
+      ) : lineShown ? (
         <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
           «{word ? <Marked text={step.said} word={word.word} /> : step.said}»
         </p>
+      ) : (
+        // Heard first: the question is answered by ear, and the text is one tap away for whoever wants it.
+        <div data-run-listen className="mt-4">
+          {hearing.mode === "audio" ? (
+            <>
+              <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.heard.listenFirst}</p>
+              <button type="button" onClick={() => setAskedText(true)} className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
+                {t.heard.showText}
+              </button>
+            </>
+          ) : (
+            <p aria-hidden="true" className={`${PROMPT_TEXT} mb-0`}>
+              {"\u00a0"}
+            </p>
+          )}
+        </div>
+      )}
+      {hearing.mode === "audio" && (!which || answered) && (
+        <div data-run-heard className="mt-3">
+          <PlayLine line={step.line} label={t.heard.play} large />
+        </div>
       )}
 
       {verify && (

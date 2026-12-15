@@ -4466,6 +4466,11 @@ export const de = {
     overall: "Alles zusammen: {n} %",
   },
   situationRun: {
+    heard: {
+      play: "Anhören",
+      listenFirst: "Hör zu und beantworte die Frage. Den Satz siehst du danach.",
+      showText: "Satz zeigen",
+    },
     safety: "Diese Sätze hat noch keine Person gelesen, die {variety} als Muttersprache spricht. Hier zählt jedes Wort: Im Ernstfall ruf an und sprich in der Sprache, die du am besten kannst.",
     brief: {
       lines: "{n} Sätze",
