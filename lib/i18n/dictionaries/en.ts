@@ -4,7 +4,7 @@ export const en: Dictionary = {
   meta: {
     title: "Heidi — understand Swiss German",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. The first course is Zurich German; Bernese and Valais German are being built.",
+      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. The first course is Zurich German; other dialects are planned.",
   },
 
   language: {
@@ -126,7 +126,7 @@ export const en: Dictionary = {
     forTeams: "For care homes, hospitals and teams",
     dialectTitle: "One dialect per course",
     dialectBody:
-      "Swiss German is not one language but a family. So a Heidi course teaches exactly one dialect and never mixes it with another: a check keeps out forms from other regions — not because they are wrong, but because they belong to a different course. The first course is Zurich German. Bernese and Valais German are being built, each with its own sentences, its own check and people from there who read them through.",
+      "Swiss German is not one language but a family. So a Heidi course teaches exactly one dialect and never mixes it with another: a check keeps out forms from other regions — not because they are wrong, but because they belong to a different course. The first course is Zurich German. Other dialects are planned, each with its own sentences and its own check.",
     dialectPlanned: "Planned",
     dialectOthers: "Other dialects",
     correspondencesTitle: "A dozen rules unlock hundreds of words",
@@ -575,7 +575,7 @@ export const en: Dictionary = {
       },
       {
         title: "The test is always a new voice",
-        body: "Getting used to one speaker is easy and proves nothing. What counts is whether it carries over to a voice you have never heard. So Heidi trains with many speakers and always tests with an unfamiliar one.",
+        body: "Getting used to one speaker is easy and proves nothing. What counts is whether it carries over to a voice you have never heard. So that is what Heidi's listening practice is built towards: many speakers to practise with and an unfamiliar one to test with. Today most lines are still read by a synthetic voice; recordings by people from here are not there yet.",
       },
       {
         title: "Speaking comes last, and that is not a gap",
@@ -995,7 +995,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. The first course is Zurich German; Bernese and Valais German are being built on the same system.",
+    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. The first course is Zurich German; other dialects are planned on the same system.",
     sections: [
       {
         title: "Why it exists",

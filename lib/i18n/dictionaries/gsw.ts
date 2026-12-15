@@ -27,7 +27,7 @@ export const gsw: Dictionary = {
   meta: {
     title: "Heidi — Schwiizerdütsch verstaa",
     description:
-      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. De erscht Kurs isch Züridütsch; Bärndütsch und Walliserdütsch sind im Uufbau.",
+      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. De erscht Kurs isch Züridütsch; wiiteri Mundarte sind planet.",
   },
 
   language: {
@@ -149,7 +149,7 @@ export const gsw: Dictionary = {
     forTeams: "Für Pflegheim, Spitäler und Teams",
     dialectTitle: "Ei Mundart pro Kurs",
     dialectBody:
-      "Schwiizerdütsch isch kei Sprach, sondern e Familie. Drum unterrichtet en Kurs bi Heidi genau ei Mundart und mischt si nie mit ere andere: E Prüefig haltet Forme us andere Regione dusse — nöd wil si falsch wäred, sondern wil si in en andere Kurs ghöred. De erscht Kurs isch Züridütsch. Bärndütsch und Walliserdütsch sind im Uufbau, jede mit eigene Sätz, eigener Prüefig und Lüüt vo det, wo gägeläsed.",
+      "Schwiizerdütsch isch kei Sprach, sondern e Familie. Drum unterrichtet en Kurs bi Heidi genau ei Mundart und mischt si nie mit ere andere: E Prüefig haltet Forme us andere Regione dusse — nöd wil si falsch wäred, sondern wil si in en andere Kurs ghöred. De erscht Kurs isch Züridütsch. Wiiteri Mundarte sind planet, jedi mit eigene Sätz und eigener Prüefig.",
     dialectPlanned: "Planet",
     dialectOthers: "Anderi Mundarte",
     correspondencesTitle: "E Dotzed Regle öffned Hunderti Wörter",
@@ -681,7 +681,7 @@ export const gsw: Dictionary = {
       },
       {
         title: "D Prüefig isch immer e neui Stimm",
-        body: "Sich a ei einzelni Sprecheri z gwöhne isch liicht und bewiist nüüt. Was zellt isch, öb s Glernte uf e Stimm übergaht wo du na nie ghört häsch. Drum wird bi Heidi mit vill Sprecherinne und Sprecher güebt und immer mit ere unbekannte prüeft.",
+        body: "Sich a ei einzelni Sprecheri z gwöhne isch liicht und bewiist nüüt. Was zellt isch, öb s Glernte uf e Stimm übergaht wo du na nie ghört häsch. Druf wird s Hörtraining vo Heidi uusgrichtet: vill Stimme zum Üebe und e unbekannti zum Prüefe. Hüt list meischtens na e synthetischi Stimm; Ufnahme vo Lüüt vo da gits na nöd.",
       },
       {
         title: "Rede chunt zletscht — und das isch kei Mangel",

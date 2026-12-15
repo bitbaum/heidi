@@ -4,7 +4,7 @@ export const fr: Dictionary = {
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le premier cours est le zurichois ; le bernois et l’allemand du Haut-Valais sont en préparation.",
+      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le premier cours est le zurichois ; d’autres dialectes sont prévus.",
   },
 
   language: {
@@ -126,7 +126,7 @@ export const fr: Dictionary = {
     forTeams: "Pour les EMS, les hôpitaux et les équipes",
     dialectTitle: "Un dialecte par cours",
     dialectBody:
-      "Le suisse allemand n'est pas une langue mais une famille. C'est pourquoi un cours Heidi enseigne exactement un dialecte et ne le mélange jamais avec un autre : une vérification écarte les formes d'autres régions — non parce qu'elles seraient fausses, mais parce qu'elles appartiennent à un autre cours. Le premier cours est le zurichois. Le bernois et l’allemand du Haut-Valais sont en préparation, chacun avec ses propres phrases, sa propre vérification et des gens de là-bas qui les relisent.",
+      "Le suisse allemand n'est pas une langue mais une famille. C'est pourquoi un cours Heidi enseigne exactement un dialecte et ne le mélange jamais avec un autre : une vérification écarte les formes d'autres régions — non parce qu'elles seraient fausses, mais parce qu'elles appartiennent à un autre cours. Le premier cours est le zurichois. D’autres dialectes sont prévus, chacun avec ses propres phrases et sa propre vérification.",
     dialectPlanned: "Prévu",
     dialectOthers: "Autres dialectes",
     correspondencesTitle: "Une douzaine de règles ouvrent des centaines de mots",
@@ -575,7 +575,7 @@ export const fr: Dictionary = {
       },
       {
         title: "Le test est toujours une nouvelle voix",
-        body: "S'habituer à une seule personne est facile et ne prouve rien. Ce qui compte, c'est que cela se transfère à une voix jamais entendue. Heidi entraîne donc avec de nombreuses voix et teste toujours avec une inconnue.",
+        body: "S'habituer à une seule personne est facile et ne prouve rien. Ce qui compte, c'est que cela se transfère à une voix jamais entendue. C’est vers cela que tend l’entraînement à l’écoute de Heidi : beaucoup de voix pour s’exercer, une inconnue pour tester. Aujourd’hui, la plupart des phrases sont encore lues par une voix de synthèse ; les enregistrements de gens d’ici n’existent pas encore.",
       },
       {
         title: "Parler vient en dernier, et ce n'est pas une lacune",

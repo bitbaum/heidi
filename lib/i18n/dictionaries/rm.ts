@@ -20,7 +20,7 @@ export const rm: Dictionary = {
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. L’emprim curs è il tudestg da Turitg; il tudestg da Berna e quel dal Vallais èn en preparaziun.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. L’emprim curs è il tudestg da Turitg; ulteriurs dialects èn planisads.",
   },
 
   language: {
@@ -142,7 +142,7 @@ export const rm: Dictionary = {
     forTeams: "Per chasas da tgira, ospitals e teams",
     dialectTitle: "In dialect per curs",
     dialectBody:
-      "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Il tudestg da Berna e quel dal Vallais èn en preparaziun, mintgin cun sias atgnas frasas, sia atgna controlla e glieud da là che las legia.",
+      "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Ulteriurs dialects èn planisads, mintgin cun sias atgnas frasas e sia atgna controlla.",
     dialectPlanned: "Planisà",
     dialectOthers: "Auters idioms",
     correspondencesTitle: "Ina dozena da reglas avran tschientinas da pleds",
@@ -591,7 +591,7 @@ export const rm: Dictionary = {
       },
       {
         title: "Il test è adina ina nova vusch",
-        body: "S'adattar ad ina suletta persuna è simpel e na cumprova nagut. Quai che conta è sche l'emprendì passa ad ina vusch mai udida. Heidi exercitescha pia cun bleras vuschs e controllescha adina cun ina nunenconuschenta.",
+        body: "S'adattar ad ina suletta persuna è simpel e na cumprova nagut. Quai che conta è sche l'emprendì passa ad ina vusch mai udida. Sin quai è drizzà il trenament d’udir da Heidi: bleras vuschs per exercitar ed ina nunenconuschenta per controllar. Oz legia per il pli anc ina vusch sintetica; registraziuns da glieud da qua na datti anc betg.",
       },
       {
         title: "Discurrer vegn l'ultim, e quai n'è betg ina mancanza",

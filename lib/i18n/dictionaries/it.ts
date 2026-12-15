@@ -4,7 +4,7 @@ export const it: Dictionary = {
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Il primo corso è lo zurighese; il bernese e il tedesco dell’Alto Vallese sono in preparazione.",
+      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Il primo corso è lo zurighese; altri dialetti sono previsti.",
   },
 
   language: {
@@ -126,7 +126,7 @@ export const it: Dictionary = {
     forTeams: "Per case di cura, ospedali e team",
     dialectTitle: "Un dialetto per corso",
     dialectBody:
-      "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Il bernese e il tedesco dell’Alto Vallese sono in preparazione, ciascuno con le proprie frasi, la propria verifica e persone del posto che le rileggono.",
+      "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Altri dialetti sono previsti, ciascuno con le proprie frasi e la propria verifica.",
     dialectPlanned: "Previsto",
     dialectOthers: "Altri dialetti",
     correspondencesTitle: "Una dozzina di regole apre centinaia di parole",
@@ -575,7 +575,7 @@ export const it: Dictionary = {
       },
       {
         title: "La prova è sempre una voce nuova",
-        body: "Abituarsi a una sola persona è facile e non dimostra nulla. Conta se quanto appreso passa a una voce mai sentita. Heidi si allena quindi con molte voci e verifica sempre con una sconosciuta.",
+        body: "Abituarsi a una sola persona è facile e non dimostra nulla. Conta se quanto appreso passa a una voce mai sentita. È a questo che mira l’allenamento all’ascolto di Heidi: molte voci per esercitarsi e una sconosciuta per verificare. Oggi la maggior parte delle frasi è ancora letta da una voce sintetica; le registrazioni di persone del posto non ci sono ancora.",
       },
       {
         title: "Parlare viene per ultimo, e non è una mancanza",
