@@ -8,6 +8,7 @@ import { capFor, type CapOf } from "./cap.ts";
 import { costMicro, holdMicro, type Tokens } from "./price.ts";
 import { spendMeter, type SpendKind, type SpendMeter } from "./meter.ts";
 import { DEFAULT_OWN_CAP_USD, ownCapMicro, ownCostMicro, ownHoldMicro, ownKeyId } from "./own-key.ts";
+import { poolsForHold, type PoolsOf } from "./pools.ts";
 
 /**
  * THE GATE IN FRONT OF EVERY BILLED CALL A PAYING PERSON MAKES.
@@ -111,6 +112,8 @@ export type MeteredDeps = {
   database?: boolean;
   /** This person's franc cap (`cap.ts`): a share of what they pay. */
   capOf?: CapOf;
+  /** The shared pools the hold must also fit in (`pools.ts`): their organisation's cap, the global cap. */
+  poolsOf?: PoolsOf;
 };
 
 export async function metered<T>(
@@ -133,7 +136,8 @@ export async function metered<T>(
 
   const meter = deps.meter ?? spendMeter;
   const cap = await (deps.capOf ?? capFor)(who.actorId, who.tier, deps.now).catch(() => null);
-  const reserved = cap === null ? null : await meter.reserve(who.actorId, kind, hold, cap, deps.now, { tier: who.tier }).catch(() => null);
+  const pools = await poolsForHold(who.actorId, deps);
+  const reserved = cap === null || pools === null ? null : await meter.reserve(who.actorId, kind, hold, cap, deps.now, { tier: who.tier, pools }).catch(() => null);
   if (!reserved) return { result: await work("free"), meter: { state: "unavailable", resetsAt: null } };
   if (!reserved.ok) return { result: await work("free"), meter: { state: "spent", resetsAt: reserved.resetsAt.toISOString() } };
 

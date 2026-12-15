@@ -1927,6 +1927,16 @@ export const fr: Dictionary = {
     tooFew: "Il manque encore des personnes pour une moyenne.",
     openCheck: "Vers le test",
     noTeams: "Pas encore d’équipe.",
+    usage: {
+      title: "Utilisation de l’IA",
+      lead: "Les réponses de l’IA de Heidi coûtent de l’argent. Tu peux fixer ce que les réponses de tes collègues peuvent coûter au plus sur trente jours, toutes ensemble. Une fois ce plafond atteint, chacun continue avec les réponses gratuites jusqu’à ce qu’il y ait de nouveau de la place.",
+      used: "Trente derniers jours : {spent} sur {cap}",
+      usedNoCap: "Trente derniers jours : {spent}, aucun plafond fixé",
+      tooFew: "Affiché à partir de trois personnes, pour que l’usage de personne ne puisse en être déduit.",
+      capLabel: "Plafond en francs par trente jours (vide : aucun)",
+      save: "Enregistrer le plafond",
+      courses: "Cours compris dans vos places : {list}",
+    },
   },
   team: {
     title: "Équipe",

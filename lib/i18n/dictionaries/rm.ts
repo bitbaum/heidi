@@ -1943,6 +1943,16 @@ export const rm: Dictionary = {
     tooFew: "Anc memia paucas persunas per ina media.",
     openCheck: "Al test",
     noTeams: "Anc nagin team.",
+    usage: {
+      title: "Utilisaziun da la IA",
+      lead: "Las respostas da la IA da Heidi custan daners. Ti pos fixar quant che las respostas da tia glieud dastgan custar al pli en trenta dis, tut ensemen. Cur ch’il limit è cuntanschì, exerciteschan tuts vinavant cun las respostas gratuitas, fin ch’i ha puspè plaz.",
+      used: "Ils ultims trenta dis: {spent} da {cap}",
+      usedNoCap: "Ils ultims trenta dis: {spent}, nagin limit fixà",
+      tooFew: "Mussà pir a partir da trais persunas, uschia che l’utilisaziun da nagin na sa lascha deducir.",
+      capLabel: "Limit en francs per trenta dis (vid: nagin)",
+      save: "Memorisar il limit",
+      courses: "Curs che vossas plazzas cuntegnan: {list}",
+    },
   },
   team: {
     title: "Team",

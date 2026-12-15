@@ -1927,6 +1927,16 @@ export const en: Dictionary = {
     tooFew: "Too few people for an average yet.",
     openCheck: "To the check",
     noTeams: "No team yet.",
+    usage: {
+      title: "Model use",
+      lead: "Heidi's AI answers cost money. You can set the most your people's answers may cost in any thirty days, all of them together. Once it is reached, everyone here keeps practising with the free answers until there is room again.",
+      used: "Last thirty days: {spent} of {cap}",
+      usedNoCap: "Last thirty days: {spent}, no cap set",
+      tooFew: "Shown from three people up, so nobody's use can be read off it.",
+      capLabel: "Cap in francs per thirty days (empty: no cap)",
+      save: "Save the cap",
+      courses: "Courses your seats include: {list}",
+    },
   },
   team: {
     title: "Team",

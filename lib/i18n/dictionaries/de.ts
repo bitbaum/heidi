@@ -2050,6 +2050,16 @@ export const de = {
     tooFew: "Noch zu wenige Personen für einen Durchschnitt.",
     openCheck: "Zum Check",
     noTeams: "Noch kein Team.",
+    usage: {
+      title: "Nutzung der KI",
+      lead: "Heidis KI-Antworten kosten Geld. Du kannst festlegen, wie viel die Antworten deiner Leute in dreissig Tagen höchstens kosten dürfen, alle zusammen. Ist das erreicht, üben alle hier mit den kostenlosen Antworten weiter, bis wieder Platz ist.",
+      used: "Letzte dreissig Tage: {spent} von {cap}",
+      usedNoCap: "Letzte dreissig Tage: {spent}, keine Obergrenze gesetzt",
+      tooFew: "Erst ab drei Personen gezeigt, damit niemandes Nutzung daraus ablesbar ist.",
+      capLabel: "Obergrenze in Franken pro dreissig Tage (leer: keine)",
+      save: "Obergrenze speichern",
+      courses: "Kurse, die eure Plätze enthalten: {list}",
+    },
   },
   team: {
     title: "Team",

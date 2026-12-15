@@ -1927,6 +1927,16 @@ export const it: Dictionary = {
     tooFew: "Ancora troppo poche persone per una media.",
     openCheck: "Al test",
     noTeams: "Ancora nessun team.",
+    usage: {
+      title: "Uso dell’IA",
+      lead: "Le risposte dell’IA di Heidi costano. Puoi fissare quanto possono costare al massimo le risposte della tua gente in trenta giorni, tutte insieme. Raggiunto il tetto, tutti continuano con le risposte gratuite finché c’è di nuovo spazio.",
+      used: "Ultimi trenta giorni: {spent} su {cap}",
+      usedNoCap: "Ultimi trenta giorni: {spent}, nessun tetto fissato",
+      tooFew: "Mostrato da tre persone in su, così l’uso di nessuno si può dedurre.",
+      capLabel: "Tetto in franchi per trenta giorni (vuoto: nessuno)",
+      save: "Salva il tetto",
+      courses: "Corsi compresi nei vostri posti: {list}",
+    },
   },
   team: {
     title: "Team",

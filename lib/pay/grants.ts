@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import type { Entitlement } from "@bitbaum/paykit/checkout";
 import { db } from "../db/index.ts";
 import { entitlementGrants, entitlements } from "../db/schema.ts";
+import { ACTIVE_COURSE } from "../course/registry.ts";
+import { coveredCourses, withCourses } from "./courses.ts";
 
 /**
  * DAYS GIVEN, NOT BOUGHT: a code redeemed, a gift redeemed, an invite reward,
@@ -48,19 +50,27 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * recorded before, move the person's pass. Returns the pass after, or null
  * when this grant had already been made.
  */
-export async function grantDays(tx: Tx, input: { actorId: string; source: GrantSource; ref: string; days: number }, now: Date = new Date()): Promise<Entitlement | null> {
+export async function grantDays(
+  tx: Tx,
+  input: { actorId: string; source: GrantSource; ref: string; days: number; courses?: readonly string[] },
+  now: Date = new Date(),
+): Promise<(Entitlement & { courses: string[] }) | null> {
+  // AI07: a grant names its courses. Without a list, the course of the deployment that gave it, and no other.
+  const added = input.courses?.length ? [...input.courses] : [ACTIVE_COURSE.id];
   const [fresh] = await tx
     .insert(entitlementGrants)
-    .values({ actorId: input.actorId, source: input.source, ref: input.ref, days: input.days, createdAt: now })
+    .values({ actorId: input.actorId, source: input.source, ref: input.ref, days: input.days, courses: added, createdAt: now })
     .onConflictDoNothing()
     .returning({ id: entitlementGrants.id });
   if (!fresh) return null;
   // Locked before it is read, so a grant and a payment by the same person add up instead of overwriting.
   const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, input.actorId)).for("update");
   const next = granted(current, input.source, input.days, now);
+  const running = Boolean(current && current.expiresAt.getTime() > now.getTime());
+  const courses = withCourses(running ? coveredCourses(current) : [], added);
   await tx
     .insert(entitlements)
-    .values({ actorId: input.actorId, planId: next.planId, expiresAt: next.expiresAt })
-    .onConflictDoUpdate({ target: entitlements.actorId, set: { planId: next.planId, expiresAt: next.expiresAt, updatedAt: now } });
-  return { planId: next.planId, expiresAt: next.expiresAt.toISOString() };
+    .values({ actorId: input.actorId, planId: next.planId, expiresAt: next.expiresAt, course: added[0]!, courses })
+    .onConflictDoUpdate({ target: entitlements.actorId, set: { planId: next.planId, expiresAt: next.expiresAt, courses, updatedAt: now } });
+  return { planId: next.planId, expiresAt: next.expiresAt.toISOString(), courses };
 }

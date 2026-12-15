@@ -1947,6 +1947,16 @@ export const gsw: Dictionary = {
     tooFew: "No z wenig Persone für en Durchschnitt.",
     openCheck: "Zum Check",
     noTeams: "No kei Team.",
+    usage: {
+      title: "Nutzig vo de KI",
+      lead: "Heidis KI-Antworte choschted Gäld. Du chasch feschtlege, wievill d Antworte vo dine Lüüt i driissg Täg höchschtens dörfed choschte, alli zäme. Isch das erreicht, üebed alli da mit de gratis Antworte wiiter, bis wider Platz isch.",
+      used: "Letschti driissg Täg: {spent} vo {cap}",
+      usedNoCap: "Letschti driissg Täg: {spent}, kei Obergränze gsetzt",
+      tooFew: "Ersch ab drei Persone zeigt, demit niemerts Nutzig drus abzläse isch.",
+      capLabel: "Obergränze i Franke pro driissg Täg (leer: keini)",
+      save: "Obergränze speichere",
+      courses: "Kürs, wo eui Plätz enthaltet: {list}",
+    },
   },
   team: {
     title: "Team",
