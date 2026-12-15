@@ -49,6 +49,16 @@ function readable(
   return messages.filter((m) => allowed.has(m.id));
 }
 
+/** Everybody the reader blocked or was blocked by. Empty where the Stammtisch's tables are not there. */
+async function blocked(actorId: string): Promise<Set<string>> {
+  try {
+    const [{ run }, { blockedAround }] = await Promise.all([import("../../../../../lib/db/run.ts"), import("../../../../../lib/domain/social/moderation.ts")]);
+    return await blockedAround(run, actorId);
+  } catch {
+    return new Set();
+  }
+}
+
 async function load(id: string, actorId: string) {
   if (!UUID.test(id)) return { error: "No such group.", status: 404 as const };
   const group = await groupById(id);
@@ -71,10 +81,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if ("error" in found) return Response.json({ error: found.error }, { status: found.status });
 
   const messages = await messagesIn(found.group.id);
+  // A block, either way round, keeps the two out of each other's view of the thread (`social/moderation.ts`).
+  const apart = await blocked(who.actorId);
   return Response.json({
     group: { id: found.group.id, name: found.group.name, createdBy: found.group.createdBy },
-    members: found.members.filter((m) => !m.leftAt).map((m) => ({ actorId: m.actorId, displayName: m.displayName })),
-    messages: readable(found.group, found.members, messages, who.actorId),
+    members: found.members.filter((m) => !m.leftAt).map((m) => ({ actorId: m.actorId, displayName: m.displayName, ...(apart.has(m.actorId) ? { blocked: true } : {}) })),
+    messages: readable(found.group, found.members, messages, who.actorId).filter((m) => !apart.has(m.authorId)),
   });
 }
 

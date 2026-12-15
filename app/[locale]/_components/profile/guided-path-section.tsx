@@ -1,5 +1,8 @@
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { activeGuided, type Guided } from "@/lib/variety/guided";
+import { activitiesAt } from "@/lib/domain/exchange/activity";
+import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
+import { getDictionary } from "@/lib/i18n";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
 import { testable } from "@/lib/domain/practice/mode";
@@ -18,7 +21,10 @@ export function GuidedPathSection({ locale, titles, compact }: {
   const guided = activeGuided();
   const paths = guided.paths.filter((path) => path.course === ACTIVE_COURSE.id);
   if (paths.length === 0) return null;
-  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} lt={getDictionary(locale).learning.path} compact={compact} />;
+  const lessons = [...new Set(paths.flatMap((path) => path.lessons))];
+  const byLesson = Object.fromEntries(lessons.map((id) => [id, activitiesAt(guided.activities ?? [], id)]).filter(([, found]) => found.length > 0));
+  const pair = { t: getDictionary(locale).stammtisch.exchange.activity, byLesson, exchange: exchangeEnabled() };
+  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} lt={getDictionary(locale).learning.path} pair={pair} compact={compact} />;
 }
 
 export function pathScenes(guided: Guided, titles: Readonly<Record<string, { title: string }>>) {

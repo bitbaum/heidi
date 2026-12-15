@@ -834,6 +834,49 @@ export const FLOWS: readonly Flow[] = [
     recipients: [...MODEL_VENDORS],
   },
   {
+    /**
+     * A voice note in a private exchange conversation (`exchange/voice-note.ts`):
+     * the audio, its length and type, who sent it. Heard by the other person of
+     * that conversation and nobody else; deleted after
+     * VOICE_NOTE_RETENTION_DAYS, with the conversation, and with either
+     * account. Written down only on the listener's tap (`exchangeVoiceText`).
+     */
+    id: "exchangeVoice",
+    place: "server",
+    where: "exchange_voice_notes · /api/stammtisch/exchange/conversations/…/voice",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    /**
+     * The words of a voice note, ONLY when the listener taps «show what a
+     * machine heard»: that one recording, once, to the transcription vendor.
+     * The text goes to that listener alone, labelled as the machine's
+     * interpretation, and is not kept.
+     */
+    id: "exchangeVoiceText",
+    place: "vendor",
+    where: "/api/stammtisch/exchange/conversations/…/voice/… (POST)",
+    leavesDevice: true,
+    recipients: [TRANSCRIPTION_VENDOR],
+  },
+  {
+    /**
+     * A private partner call (`exchange/call.ts`, behind HEIDI_CALLS_ENABLED):
+     * who called whom and when, and while it connects what the two browsers
+     * tell each other (offers, answers, network candidates, which carry IP
+     * addresses), deleted when the call ends. The voices go directly between
+     * the two devices, or through the TURN relay a deployment names, and are
+     * never recorded. The STUN server tells each device its public address:
+     * Google's public one (`DEFAULT_STUN`) unless HEIDI_STUN_URLS names another.
+     */
+    id: "exchangeCalls",
+    place: "server",
+    where: "exchange_calls · exchange_call_signals · /api/stammtisch/exchange/calls",
+    leavesDevice: true,
+    recipients: ["Google"],
+  },
+  {
     // The nickname last used, and the secret that keeps this browser the host
     // or a player of a live room through a reload (`play/device.ts`).
     id: "playDevice",

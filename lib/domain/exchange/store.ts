@@ -1,3 +1,4 @@
+import { voiceOf } from "./voice-note.ts";
 import { randomBytes } from "node:crypto";
 import type { Run } from "../../db/run.ts";
 import { latestAdultBorn } from "./age.ts";
@@ -325,8 +326,8 @@ export type ConversationListItem = {
   lastAt: number;
   lastSeq: number;
   createdAt: number;
-  /** The newest line this reader can still see; null when there is none. */
-  last: { seq: number; mine: boolean; body: string; at: number } | null;
+  /** The newest line this reader can still see; null when there is none. `voice`: it is a voice note (`voice-note.ts`). */
+  last: { seq: number; mine: boolean; body: string; at: number; voice?: boolean } | null;
   /** The other person's lines after this reader's read mark. */
   unread: number;
   pinned: boolean;
@@ -352,7 +353,7 @@ export async function conversationsFor(run: Run, actorId: string, now: number, l
             COALESCE(r.pinned, false) AS pinned, COALESCE(r.muted, false) AS muted, COALESCE(o.read_seq, 0) AS other_read,
             (SELECT x.created_at FROM exchange_messages x WHERE x.conversation_id = c.id AND x.seq = r.read_seq) AS read_at,
             (SELECT x.created_at FROM exchange_messages x WHERE x.conversation_id = c.id AND x.seq = o.read_seq) AS other_read_at,
-            l.seq AS l_seq, l.author_id AS l_author, l.body AS l_body, l.created_at AS l_at,
+            l.seq AS l_seq, l.author_id AS l_author, l.body AS l_body, l.flags AS l_flags, l.created_at AS l_at,
             (SELECT count(*) FROM exchange_messages u WHERE u.conversation_id = c.id AND u.author_id <> $1
                AND u.seq > GREATEST(COALESCE(r.read_seq, 0), COALESCE(r.cleared_seq, 0))) AS unread
      FROM exchange_conversations c
@@ -361,7 +362,7 @@ export async function conversationsFor(run: Run, actorId: string, now: number, l
      LEFT JOIN exchange_reads r ON r.conversation_id = c.id AND r.actor_id = $1
      LEFT JOIN exchange_reads o ON o.conversation_id = c.id AND o.actor_id = p.actor_id
      LEFT JOIN LATERAL (
-       SELECT m.seq, m.author_id, m.body, m.created_at FROM exchange_messages m
+       SELECT m.seq, m.author_id, m.body, m.flags, m.created_at FROM exchange_messages m
        WHERE m.conversation_id = c.id AND m.seq > COALESCE(r.cleared_seq, 0)
          AND NOT (COALESCE(r.hidden, '[]'::jsonb) @> to_jsonb(m.seq))
        ORDER BY m.seq DESC LIMIT 1) l ON true
@@ -379,7 +380,10 @@ export async function conversationsFor(run: Run, actorId: string, now: number, l
     lastAt: ms(row.last_at),
     lastSeq: Number(row.last_seq),
     createdAt: ms(row.created_at),
-    last: row.l_seq == null ? null : { seq: Number(row.l_seq), mine: String(row.l_author) === actorId, body: String(row.l_body), at: ms(row.l_at) },
+    last:
+      row.l_seq == null
+        ? null
+        : { seq: Number(row.l_seq), mine: String(row.l_author) === actorId, body: String(row.l_body), at: ms(row.l_at), ...(voiceOf(String(row.l_flags ?? "")) !== null ? { voice: true } : {}) },
     unread: Number(row.unread ?? 0),
     pinned: row.pinned === true,
     muted: row.muted === true,
@@ -453,6 +457,41 @@ export async function messagesAt(run: Run, id: string, seqs: number[]): Promise<
 export async function seqAt(run: Run, id: string, at: number): Promise<number> {
   const [row] = await run(`SELECT COALESCE(max(seq), 0) AS s FROM exchange_messages WHERE conversation_id = $1 AND created_at <= $2`, [id, iso(at)]);
   return Number(row?.s ?? 0);
+}
+
+// ------------------------------------------------------------------ voice notes (`voice-note.ts`)
+
+/** The audio of a voice note, stored with the line that carries it. */
+export async function saveVoice(run: Run, id: string, seq: number, authorId: string, note: { mime: string; audio: Uint8Array; durationMs: number }, now: number): Promise<void> {
+  await run(`INSERT INTO exchange_voice_notes (conversation_id, seq, author_id, mime, bytes, duration_ms, audio, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, [
+    id,
+    seq,
+    authorId,
+    note.mime,
+    note.audio.byteLength,
+    Math.round(note.durationMs),
+    note.audio,
+    iso(now),
+  ]);
+}
+
+export async function voiceAt(run: Run, id: string, seq: number): Promise<{ mime: string; audio: Uint8Array; authorId: string } | null> {
+  const [row] = await run(`SELECT mime, audio, author_id FROM exchange_voice_notes WHERE conversation_id = $1 AND seq = $2`, [id, seq]);
+  if (!row) return null;
+  const audio = row.audio instanceof Uint8Array ? row.audio : new Uint8Array(row.audio as ArrayBuffer);
+  return { mime: String(row.mime), audio, authorId: String(row.author_id) };
+}
+
+/** Which of these lines still have their audio, and its type: a note past its time says so instead of failing to play. */
+export async function voiceKept(run: Run, id: string, seqs: number[]): Promise<Map<number, string>> {
+  if (seqs.length === 0) return new Map();
+  const rows = await run(`SELECT seq, mime FROM exchange_voice_notes WHERE conversation_id = $1 AND seq = ANY($2::int[])`, [id, seqs]);
+  return new Map(rows.map((r) => [Number(r.seq), String(r.mime)]));
+}
+
+/** Voice notes older than `before` lose their audio; the line stays, and says it has expired. */
+export async function purgeVoice(run: Run, before: number): Promise<void> {
+  await run(`DELETE FROM exchange_voice_notes WHERE created_at < $1`, [iso(before)]);
 }
 
 // ------------------------------------------------------------------ one reader's marks

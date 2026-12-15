@@ -6,6 +6,7 @@ import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { langEntries, langLabel, speakOrder } from "@/lib/domain/exchange/lang-search";
 import { AVATARS, CITY_MAX, LEARN_LANGS, MAX_LANGS, SPEAK_LANGS, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
 import type { Home } from "@/lib/domain/exchange/service";
+import type { Activity } from "@/lib/domain/exchange/activity";
 import { Shell } from "../../shell/page-shell";
 import { send } from "../api";
 import { ExchangeMessenger } from "./messenger";
@@ -39,6 +40,10 @@ export function Exchange({
   conversationId = null,
   header,
   legal,
+  activities = [],
+  activity = null,
+  speakingT,
+  calls = false,
 }: {
   t: Dictionary["stammtisch"];
   challengeLabel: string;
@@ -54,6 +59,13 @@ export function Exchange({
   header: ReactNode;
   /** The legal adviser's lines and links: under the form, and in the profile sheet of the messenger. */
   legal: ReactNode;
+  /** The course's pair activities, and the one the address asks to open (`?activity=`). */
+  activities?: readonly Activity[];
+  activity?: string | null;
+  /** The speaking page's words: the voice-note recorder plays the take back with its player. */
+  speakingT: Dictionary["speaking"];
+  /** Private partner calls (`HEIDI_CALLS_ENABLED`, off by default). */
+  calls?: boolean;
 }) {
   const x = t.exchange;
   const [home, setHome] = useState<Home | null>(null);
@@ -128,6 +140,10 @@ export function Exchange({
       legal={legal}
       onReload={load}
       onEdit={() => setEditing(true)}
+      activities={activities}
+      activity={activity}
+      speakingT={speakingT}
+      calls={calls}
     />
   );
 }

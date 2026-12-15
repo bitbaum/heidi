@@ -14,15 +14,20 @@ import { href } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
-
-const QUIET_ACTION = "mt-3 inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-page";
+import { explained, type Activity } from "@/lib/domain/exchange/activity";
+import { PairActivity } from "../stammtisch/exchange/activity";
+import { shareLink } from "@/lib/config/sharing";
 import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, compact = false }: {
+const QUIET_ACTION = "mt-3 inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-page";
+
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false }: {
   locale: Locale;
   /** Why a lesson follows, and «Skip, I know this» (`learning.path`, L03). */
   lt: Dictionary["learning"]["path"];
+  /** The course's pair activities by lesson (`domain/exchange/activity.ts`): offered under the lesson they follow. */
+  pair?: { t: Dictionary["stammtisch"]["exchange"]["activity"]; byLesson: Readonly<Record<string, readonly Activity[]>>; exchange: boolean };
   course: string;
   compact?: boolean;
   checkpoints: Readonly<Record<string, { de: string; en: string }>>;
@@ -175,6 +180,19 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, com
               </SessionLink>}
             </div>
             {scene.rolePlay && <LessonRolePlay locale={locale} prompt={scene.rolePlay} />}
+            {pair?.byLesson[id]?.map((activity) => (
+              <details key={activity.id} className="mt-2 text-sm" data-lesson-activity={activity.id}>
+                <summary className="min-h-11 cursor-pointer py-3 font-medium">{pair.t.withPartner}: {explained(activity.title, locale)}</summary>
+                <PairActivity
+                  t={pair.t}
+                  locale={locale}
+                  activity={activity}
+                  languages={[]}
+                  languageName={(code) => code}
+                  partnerHref={pair.exchange ? (shareLink(locale, { kind: "activity", id: activity.id }) ?? undefined) : undefined}
+                />
+              </details>
+            ))}
             <div className="flex flex-wrap gap-x-4">
               {scene.rolePlay && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "chat") + "?lesson=" + encodeURIComponent(id)}>
                 {german ? "Rollenspiel mit Heidi" : "Role-play with Heidi"}

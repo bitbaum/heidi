@@ -22,6 +22,10 @@ export type Reported = "reported" | "reportedBlocked" | "blockedOnly";
  * made (`exchange/service.ts`, `report`): a report goes to the team and
  * takes the person off MY lists; a block hides us from each other, and
  * happens only when its box is ticked or «Only block» is pressed.
+ *
+ * The same box reports a member of a study group (`groups/group-safety.tsx`):
+ * it is handed its own `lead` and its own `post`, because there a report does
+ * not take anybody off a list (`social/moderation.ts`).
  */
 export function ReportBox({
   t,
@@ -32,6 +36,8 @@ export function ReportBox({
   conversation,
   onDone,
   onCancel,
+  lead,
+  post,
 }: {
   t: Words;
   micT: Dictionary["chat"];
@@ -41,6 +47,10 @@ export function ReportBox({
   conversation?: string;
   onDone: (done: Reported) => void;
   onCancel: () => void;
+  /** What happens after sending, when it is not the exchange's. */
+  lead?: string;
+  /** Where the report goes, when not to the exchange: true when it was taken. */
+  post?: (fields: { reason?: string; note?: string; block: boolean }) => Promise<boolean>;
 }) {
   const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null);
   const [note, setNote] = useState("");
@@ -52,15 +62,16 @@ export function ReportBox({
   async function go(only: boolean) {
     setBusy(true);
     setError(false);
-    const got = await send("/api/stammtisch/exchange/report", only ? { profile, conversation, block: true } : { profile, conversation, reason, block, note: note.trim() || undefined });
+    const fields = only ? { block: true } : { reason: reason ?? undefined, block, note: note.trim() || undefined };
+    const ok = post ? await post(fields).catch(() => false) : (await send("/api/stammtisch/exchange/report", { profile, conversation, ...fields })).ok;
     setBusy(false);
-    if (got.ok) onDone(only ? "blockedOnly" : block ? "reportedBlocked" : "reported");
+    if (ok) onDone(only ? "blockedOnly" : block ? "reportedBlocked" : "reported");
     else setError(true);
   }
 
   return (
     <div className="flex min-w-0 flex-col gap-4" data-exchange-report>
-      <p className="mb-0 text-sm leading-relaxed text-fg-secondary wrap-anywhere">{fill(t.reportLead, { name })}</p>
+      <p className="mb-0 text-sm leading-relaxed text-fg-secondary wrap-anywhere">{lead ?? fill(t.reportLead, { name })}</p>
       <fieldset className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
         <legend className="mb-1 p-0 text-sm font-medium text-fg-primary">{t.reportWhy}</legend>
         {REASONS.map((r) => (

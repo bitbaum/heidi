@@ -1,7 +1,7 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
 import { createManagerTables } from "@bitbaum/accountkit/auth/schema";
-import { bigint, boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, customType, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
 /**
@@ -1658,6 +1658,81 @@ export const exchangeReads = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.conversationId, t.actorId] })],
+);
+
+/**
+ * A VOICE NOTE in a private exchange conversation (`exchange/voice-note.ts`
+ * for the rule): the audio of the line `(conversation_id, seq)`, whose body is
+ * empty and whose flags say `voice:<ms>`. Kept like `line_recordings`, the
+ * bytes in the row. Heard by the two people of that conversation only; gone
+ * with the line, the conversation and either account, and after
+ * VOICE_NOTE_RETENTION_DAYS.
+ */
+export const exchangeVoiceNotes = pgTable(
+  "exchange_voice_notes",
+  {
+    conversationId: text("conversation_id").notNull(),
+    seq: integer("seq").notNull(),
+    authorId: text("author_id").notNull(),
+    mime: text("mime").notNull(),
+    bytes: integer("bytes").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    audio: bytea("audio").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.conversationId, t.seq] }),
+    foreignKey({ columns: [t.conversationId, t.seq], foreignColumns: [exchangeMessages.conversationId, exchangeMessages.seq], name: "exchange_voice_notes_message_fk" }).onDelete("cascade"),
+    index("exchange_voice_notes_created_idx").on(t.createdAt),
+    index("exchange_voice_notes_author_idx").on(t.authorId),
+  ],
+);
+
+/**
+ * A PRIVATE PARTNER CALL (`exchange/call.ts`): who called whom in which
+ * conversation, and where the call is (`ringing` | `active` | `ended`). No
+ * audio, ever: calls are not recorded. `caller_seen`/`callee_seen` are when
+ * each side last asked, so a side that went away ends the call. An ended call
+ * is deleted the next time either starts one; all go with the conversation.
+ */
+export const exchangeCalls = pgTable(
+  "exchange_calls",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => exchangeConversations.id, { onDelete: "cascade" }),
+    callerId: text("caller_id").notNull(),
+    calleeId: text("callee_id").notNull(),
+    state: text("state").notNull().default("ringing"),
+    endedReason: text("ended_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    callerSeen: timestamp("caller_seen", { withTimezone: true }).notNull().defaultNow(),
+    calleeSeen: timestamp("callee_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exchange_calls_conversation_idx").on(t.conversationId, t.state), index("exchange_calls_callee_idx").on(t.calleeId, t.state)],
+);
+
+/**
+ * What the two browsers of a call tell each other to connect (`call.ts`,
+ * SIGNAL_KINDS): offers, answers, network candidates, mute. Deleted the
+ * moment the call ends, and with the call.
+ */
+export const exchangeCallSignals = pgTable(
+  "exchange_call_signals",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    callId: text("call_id")
+      .notNull()
+      .references(() => exchangeCalls.id, { onDelete: "cascade" }),
+    fromId: text("from_id").notNull(),
+    kind: text("kind").notNull(),
+    payload: jsonb("payload").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exchange_call_signals_call_idx").on(t.callId, t.id)],
 );
 
 /** A profile somebody reported: hidden from them alone (a block hides both ways). */

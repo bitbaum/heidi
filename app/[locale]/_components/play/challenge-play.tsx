@@ -19,6 +19,7 @@ import { PlayQuestion } from "./play-question";
 import { ShareLink } from "./share-link";
 import { Explanation } from "../exercises/explanation";
 import { Board } from "./board";
+import { PlayerSafety, useHiddenNames } from "./player-safety";
 import { clock, refusal, send } from "./api";
 import { SessionLink } from "../session/links";
 import { subjectsScope } from "@/lib/domain/practice/scope";
@@ -133,7 +134,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
             </p>
           )}
         </form>
-        <BoardSection t={t} lt={lt} board={initialBoard} />
+        <BoardSection t={t} lt={lt} board={initialBoard} id={id} />
       </div>
     );
   }
@@ -190,7 +191,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
         {!result.ranked && <p className="mb-0 mt-2 text-sm text-fg-secondary" data-challenge-private>{lt.private}</p>}
       </div>
 
-      <BoardSection t={t} lt={lt} board={board} />
+      <BoardSection t={t} lt={lt} board={board} id={id} />
 
       <section aria-labelledby="challenge-again" className="flex min-w-0 flex-col gap-3">
         <h2 id="challenge-again" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
@@ -236,7 +237,10 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
   );
 }
 
-function BoardSection({ t, lt, board }: { t: Dictionary["play"]; lt: Dictionary["learning"]["play"]; board: ChallengeBoard }) {
+function BoardSection({ t, lt, board: all, id }: { t: Dictionary["play"]; lt: Dictionary["learning"]["play"]; board: ChallengeBoard; id: string }) {
+  // Names this reader hid on this device (`player-safety.tsx`) are left out of their board.
+  const hidden = useHiddenNames(`challenge:${id}`);
+  const board = all.filter((b) => b.mine || !hidden(b.nickname));
   const tied = board.some((b, i) => i > 0 && board[i - 1]!.rank === b.rank);
   return (
     <section aria-labelledby="challenge-board" className="flex min-w-0 flex-col gap-3">
@@ -254,6 +258,7 @@ function BoardSection({ t, lt, board }: { t: Dictionary["play"]; lt: Dictionary[
         />
       )}
       {tied && <p className="mb-0 max-w-measure text-sm text-fg-secondary" data-board-ties>{lt.ties}</p>}
+      <PlayerSafety t={t.safety} kind="challenge" id={id} names={[...new Set(all.filter((b) => !b.mine).map((b) => b.nickname))]} />
     </section>
   );
 }

@@ -76,6 +76,7 @@ export function JoinButton({ token, t, locale, gate }: { token: string; t: Dicti
         type="button"
         onClick={join}
         disabled={busy}
+        data-group-join
         className="inline-flex min-h-11 items-center rounded-control bg-action px-6 font-medium text-on-action transition-colors hover:opacity-90 disabled:bg-surface-sunk disabled:text-fg-muted"
       >
         {busy ? t.joining : t.join}

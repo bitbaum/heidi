@@ -40,6 +40,8 @@ describe("group routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }, () => 
     join: typeof import("../../../app/api/groups/join/route.ts");
     messages: typeof import("../../../app/api/groups/[id]/messages/route.ts");
     invite: typeof import("../../../app/api/groups/[id]/invite/route.ts");
+    leave: typeof import("../../../app/api/groups/[id]/leave/route.ts");
+    report: typeof import("../../../app/api/groups/[id]/report/route.ts");
   };
 
   before(async () => {
@@ -58,6 +60,8 @@ describe("group routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }, () => 
       join: await import("../../../app/api/groups/join/route.ts"),
       messages: await import("../../../app/api/groups/[id]/messages/route.ts"),
       invite: await import("../../../app/api/groups/[id]/invite/route.ts"),
+      leave: await import("../../../app/api/groups/[id]/leave/route.ts"),
+      report: await import("../../../app/api/groups/[id]/report/route.ts"),
     };
 
     await db.execute(sql`truncate table study_groups cascade`);
@@ -127,6 +131,64 @@ describe("group routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }, () => 
     assert.equal(read.status, 200);
     const body = (await read.json()) as { messages: Array<{ body: string }> };
     assert.ok(body.messages.some((m) => m.body === "hoi zäme"));
+  });
+
+  test("a member leaves, loses access, and the link brings them back to the same thread (T01)", async () => {
+    const group = await makeGroup("Leaving");
+    const at = { params: Promise.resolve({ id: group.id }) };
+    beCaller("alice", "Alice");
+    await routes.messages.POST(post("https://x", { text: "before bob" }), { params: Promise.resolve({ id: group.id }) });
+    beCaller("bob", "Bob");
+    assert.equal((await routes.join.POST(post("https://x", { token: group.inviteToken }))).status, 200);
+    await routes.messages.POST(post("https://x", { text: "bob was here" }), { params: Promise.resolve({ id: group.id }) });
+
+    const left = await routes.leave.POST(post("https://x", {}), at);
+    assert.equal(left.status, 200);
+    assert.equal((await routes.messages.GET(new Request("https://x"), { params: Promise.resolve({ id: group.id }) })).status, 404, "gone means gone");
+    assert.equal((await routes.leave.POST(post("https://x", {}), { params: Promise.resolve({ id: group.id }) })).status, 404, "leaving twice is a stranger's answer");
+
+    // Alice's view: Bob is no longer a member.
+    beCaller("alice", "Alice");
+    const seen = (await (await routes.messages.GET(new Request("https://x"), { params: Promise.resolve({ id: group.id }) })).json()) as { members: { actorId: string }[] };
+    assert.ok(!seen.members.some((m) => m.actorId === "bob"));
+
+    // Back through the link: the thread again, from where Bob first joined (not Alice's line before that).
+    beCaller("bob", "Bob");
+    assert.equal((await routes.join.POST(post("https://x", { token: group.inviteToken }))).status, 200);
+    const back = await routes.messages.GET(new Request("https://x"), { params: Promise.resolve({ id: group.id }) });
+    assert.equal(back.status, 200);
+    const bodies = ((await back.json()) as { messages: { body: string }[] }).messages.map((m) => m.body);
+    assert.ok(bodies.includes("bob was here"));
+    assert.ok(!bodies.includes("before bob"));
+  });
+
+  test("a member reports and blocks another; the two no longer see each other's messages (T03)", async () => {
+    const group = await makeGroup("Moderated");
+    beCaller("carol", "Carol");
+    await routes.join.POST(post("https://x", { token: group.inviteToken }));
+    await routes.messages.POST(post("https://x", { text: "carol says hoi" }), { params: Promise.resolve({ id: group.id }) });
+
+    beCaller("alice", "Alice");
+    const params = () => ({ params: Promise.resolve({ id: group.id }) });
+    assert.equal((await routes.report.POST(post("https://x", { member: "alice", reason: "insult" }), params())).status, 400, "nobody reports themselves");
+    assert.equal((await routes.report.POST(post("https://x", { member: "carol" }), params())).status, 400, "a report needs a reason, or a block");
+    assert.equal((await routes.report.POST(post("https://x", { member: "nobody", block: true }), params())).status, 404);
+    const res = await routes.report.POST(post("https://x", { member: "carol", reason: "insult", block: true, note: "rude" }), params());
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { reported: true, blocked: true });
+    const read = (await (await routes.messages.GET(new Request("https://x"), params())).json()) as { messages: { body: string }[]; members: { actorId: string; blocked?: boolean }[] };
+    assert.ok(!read.messages.some((m) => m.body === "carol says hoi"));
+    assert.equal(read.members.find((m) => m.actorId === "carol")?.blocked, true);
+    const [report] = (await db.execute(sql`select table_id, reported_id, excerpt from stammtisch_reports where reporter_id = 'alice' and reported_id = 'carol'`)).rows as { table_id: string; excerpt: { body: string; flag: string }[] }[];
+    assert.equal(report?.table_id, `group:${group.id}`);
+    assert.deepEqual(report?.excerpt.map((e) => e.body), ["carol says hoi", "rude"]);
+    // And the other way round: Carol no longer reads Alice.
+    await routes.messages.POST(post("https://x", { text: "alice writes" }), params());
+    beCaller("carol", "Carol");
+    const carol = (await (await routes.messages.GET(new Request("https://x"), params())).json()) as { messages: { body: string }[] };
+    assert.ok(!carol.messages.some((m) => m.body === "alice writes"));
+    await db.execute(sql`delete from stammtisch_blocks where actor_id = 'alice'`);
+    await db.execute(sql`delete from stammtisch_reports where reporter_id = 'alice'`);
   });
 
   test("a member is NOT an inviter", async () => {
