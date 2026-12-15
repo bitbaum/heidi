@@ -99,6 +99,7 @@ export const it: Dictionary = {
     },
     closeMenu: "Chiudere il menu",
     quickPractice: "Esercitati",
+    prepare: "Prepararsi",
   },
 
   footer: {
@@ -2045,7 +2046,6 @@ export const it: Dictionary = {
   },
 
   prepare: {
-    eyebrow: "Prepararsi",
     title: "Hai qualcosa in arrivo?",
     lead: "Di’ cosa ti aspetta: un appuntamento, una telefonata, una riunione. Ricevi una breve attività dalle situazioni adatte e un gioco di ruolo per provarla.",
     describe: "Cosa ti aspetta?",

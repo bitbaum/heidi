@@ -30,7 +30,7 @@ export default async function PreparePage({ params }: { params: Promise<{ locale
   const scenes = dict.situations.scenes as Readonly<Record<string, { title?: string }>>;
   return (
     <Shell>
-      <PageHeader eyebrow={dict.prepare.eyebrow} title={dict.prepare.title} lead={dict.prepare.lead} measure="24ch" />
+      <PageHeader eyebrow={dict.nav.prepare} title={dict.prepare.title} lead={dict.prepare.lead} measure="24ch" />
       <div className="pb-16 pt-8">
         <PreparePanel
           locale={locale}

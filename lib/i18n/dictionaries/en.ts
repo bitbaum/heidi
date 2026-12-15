@@ -99,6 +99,7 @@ export const en: Dictionary = {
     },
     closeMenu: "Close menu",
     quickPractice: "Practise",
+    prepare: "Prepare",
   },
 
   footer: {
@@ -2045,7 +2046,6 @@ export const en: Dictionary = {
   },
 
   prepare: {
-    eyebrow: "Prepare",
     title: "Something coming up?",
     lead: "Say what is coming up: an appointment, a call, a meeting. You get a short activity from the situations that fit, and a role-play to rehearse it.",
     describe: "What is coming up?",

@@ -84,6 +84,8 @@ const PATHS = [
   // «Was du kannst»: the knowledge map, an SVG laid out to the width it gets,
   // with every label of the course under a node.
   "/progress", "/speaking", "/technology", "/vocabulary",
+  // «Steht bald etwas an?»: a dictation field, a row of kind chips and a date field.
+  "/prepare",
   // The situations index, plus the two scenes most likely to break a phone:
   // `handover` holds the longest line in the pack («S Zimmer, wo mir gschtern
   // gruumt händ, isch parat.») beside a German gloss that is longer still, and

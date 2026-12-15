@@ -122,6 +122,7 @@ export const gsw: Dictionary = {
     },
     closeMenu: "Menü zuemache",
     quickPractice: "Üebe",
+    prepare: "Vorbereite",
   },
 
   footer: {
@@ -2065,7 +2066,6 @@ export const gsw: Dictionary = {
   },
 
   prepare: {
-    eyebrow: "Vorbereite",
     title: "Staht bald öppis aa?",
     lead: "Säg, was aastaht: en Termin, es Telefon, e Sitzig. Du überchunsch e churzi Üebig us de passende Situatione und es Rolläspiil zum Probe.",
     describe: "Was staht aa?",

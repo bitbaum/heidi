@@ -115,6 +115,7 @@ export const rm: Dictionary = {
     },
     closeMenu: "Serrar il menu",
     quickPractice: "Exercitar",
+    prepare: "Preparar",
   },
 
   footer: {
@@ -2061,7 +2062,6 @@ export const rm: Dictionary = {
   },
 
   prepare: {
-    eyebrow: "Preparar",
     title: "Vegn prest insatge?",
     lead: "Di tge che vegn: in termin, in telefon, ina sesida. Ti survegns ina curta activitad da las situaziuns che sa confan ed in gieu da rollas per exercitar.",
     describe: "Tge vegn?",

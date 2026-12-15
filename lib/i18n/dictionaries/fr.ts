@@ -99,6 +99,7 @@ export const fr: Dictionary = {
     },
     closeMenu: "Fermer le menu",
     quickPractice: "S’exercer",
+    prepare: "Se préparer",
   },
 
   footer: {
@@ -2045,7 +2046,6 @@ export const fr: Dictionary = {
   },
 
   prepare: {
-    eyebrow: "Se préparer",
     title: "Quelque chose approche ?",
     lead: "Dis ce qui approche : un rendez-vous, un appel, une réunion. Tu reçois une courte activité tirée des situations qui correspondent, et un jeu de rôle pour t’entraîner.",
     describe: "Qu’est-ce qui approche ?",

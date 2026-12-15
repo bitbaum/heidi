@@ -124,6 +124,7 @@ export const de = {
     },
     closeMenu: "Menü schliessen",
     quickPractice: "Üben",
+    prepare: "Vorbereiten",
   },
 
   footer: {
@@ -2172,7 +2173,6 @@ export const de = {
   },
 
   prepare: {
-    eyebrow: "Vorbereiten",
     title: "Steht bald etwas an?",
     lead: "Sag, was ansteht: ein Termin, ein Anruf, eine Sitzung. Du bekommst eine kurze Übung aus den passenden Situationen und ein Rollenspiel zum Proben.",
     describe: "Was steht an?",
