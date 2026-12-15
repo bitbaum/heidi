@@ -2019,6 +2019,38 @@ export const rm: Dictionary = {
   },
 
   /** A task full screen on a phone — see `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Quant {variety} discurras ti gia?",
+      help: "Separà da quai che ti chapeschas. Nagin na giuditgescha quai: i decida, sche tia via d’emprender cumenza cun tadlar u cun respostas curtas.",
+      options: {
+        none: { title: "Anc nagut", hint: "Jau tadl e respund en tudestg da scrittira" },
+        short: { title: "Respostas curtas", hint: "Salidar, gea e na, in pèr frasas fixas" },
+        conversation: { title: "Jau sai manar ina conversaziun", hint: "Plaun e cun mancanzas, ma jau ma fatsch tras" },
+      },
+    },
+    goal: {
+      question: "Vegn insatge prest?",
+      help: "Sch’insatge vegn prest, cumenza tia via d’emprender là per las proximas duas emnas. Ti pos sursiglir quai.",
+      options: {
+        appointment: "In termin",
+        call: "In telefon",
+        letter: "Ina brev u in messadi che jau vuless chapir",
+        meeting: "Ina sesida a la lavur",
+        school: "Insatge a scola u en scolina",
+        none: "Ussa nagut",
+      },
+      skip: "Sursiglir",
+      over: "Passà",
+      letter: "Ina brev la portas il meglier en il chat: Heidi la declera lingia per lingia.",
+      letterLink: "Avrir il chat",
+    },
+    reason: {
+      warmup: "Il scaldament ha mussà ch’i vala la paina da cumenzar qua.",
+      immediate: "Tschernì per quai che vegn: {goal}.",
+    },
+  },
+
   focus: {
     minimize: "Reducir",
     expand: "Cuntinuar sin l’entir visur",
@@ -2097,6 +2129,8 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+      produce: "Quai che ti dis",
+      goal: "Vegn prest",
     },
     hears: {
       question: "Quant {variety} chapeschas ti gia?",

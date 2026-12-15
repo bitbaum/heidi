@@ -2023,6 +2023,38 @@ export const gsw: Dictionary = {
   },
 
   /** Eine Übung oder ein Gespräch im Vollbild auf dem Handy — siehe `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Wie vil {variety} redsch du scho?",
+      help: "Apart vo dem, was du verstaasch. Niemer bewertet das: Es entscheidet, öb din Lärnwäg mit Zuelose oder mit churze Antworte aafangt.",
+      options: {
+        none: { title: "No nüt", hint: "Ich lose zue und antworte uf Hochdütsch" },
+        short: { title: "Churzi Antworte", hint: "Grüesse, Ja und Nei, es paar feschti Sätz" },
+        conversation: { title: "Ich cha es Gspröch füere", hint: "Langsam und mit Lücke, aber ich chume dure" },
+      },
+    },
+    goal: {
+      question: "Staht bald öppis aa?",
+      help: "Wänn bald öppis aastaht, fangt din Lärnwäg für di nöchschte zwei Wuche det aa. Du chasch das überspringe.",
+      options: {
+        appointment: "En Termin",
+        call: "Es Telefon",
+        letter: "En Brief oder e Nachricht, won ich wott verstaa",
+        meeting: "E Sitzig bi de Arbet",
+        school: "Öppis i de Schuel oder im Chindsgi",
+        none: "Grad nüt",
+      },
+      skip: "Überspringe",
+      over: "Verbii",
+      letter: "En Brief bringsch am beschte in Chat: D Heidi erklärt en Ziile für Ziile.",
+      letterLink: "Zum Chat",
+    },
+    reason: {
+      warmup: "S Iistiige hät zeigt, dass sich de Aafang da lohnt.",
+      immediate: "Uusgsuecht für das, was aastaht: {goal}.",
+    },
+  },
+
   focus: {
     minimize: "Verchliinere",
     expand: "Uf ganze Bildschirm",
@@ -2101,6 +2133,8 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+      produce: "Was du seisch",
+      goal: "Staht aa",
     },
     hears: {
       question: "Wie vil {variety} verstaasch du scho?",

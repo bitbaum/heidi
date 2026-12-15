@@ -8,6 +8,9 @@ import { ASKED_ITEMS } from "@/lib/domain/practice/published";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import type { Locale } from "@/lib/i18n/locales";
 import { GuidedPath } from "./guided-path";
+import { getDictionary } from "@/lib/i18n";
+import { sceneLookup } from "@/lib/domain/warmup/run";
+import { WARMUP_ITEMS } from "../../warmup/items";
 
 export function GuidedPathSection({ locale, titles, compact }: {
   locale: Locale;
@@ -17,7 +20,13 @@ export function GuidedPathSection({ locale, titles, compact }: {
   const guided = activeGuided();
   const paths = guided.paths.filter((path) => path.course === ACTIVE_COURSE.id);
   if (paths.length === 0) return null;
-  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} compact={compact} />;
+  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} compact={compact} warmupScenes={warmupScenes()} placementT={getDictionary(locale).placement} />;
+}
+
+/** Which scene each warm-up line comes from: the one small map the warm-up's portrait is read with. */
+function warmupScenes(): Record<string, string> {
+  const sceneOf = sceneLookup(WARMUP_ITEMS);
+  return Object.fromEntries(WARMUP_ITEMS.flatMap((item) => (sceneOf(item.id) ? [[item.id, sceneOf(item.id)!]] : [])));
 }
 
 function pathScenes(guided: Guided, titles: Readonly<Record<string, { title: string }>>) {

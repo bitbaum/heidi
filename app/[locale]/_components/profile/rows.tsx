@@ -7,6 +7,7 @@ import { LOCALE_NAMES, languageName } from "@/lib/i18n/locales";
 import { plural } from "@/lib/i18n/plural";
 import type { Profile, StepId } from "@/lib/domain/profile/profile";
 import type { ProfileKit } from "./use-profile";
+import { currentImmediate } from "@/lib/domain/paths/placement";
 
 export type ProfileRow = { step: StepId; label: string; value: string; open: boolean };
 
@@ -43,7 +44,18 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     row("difficulty", kit.freshT[profile.difficulty]),
     row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null),
     row("language", LOCALE_NAMES[kit.locale]),
+    row("produce", profile.produce ? kit.placementT.produce.options[profile.produce].title : null),
+    row("goal", goalValue(profile, kit)),
   ];
+}
+
+/** What is coming up, until two weeks have passed; «nothing right now» is an answer. */
+function goalValue(profile: Profile, kit: ProfileKit): string | null {
+  const answer = profile.immediate;
+  if (!answer) return null;
+  const words = kit.placementT.goal;
+  if (answer.goal === "none") return words.options.none;
+  return currentImmediate(answer, Date.now()) ? words.options[answer.goal] : words.over;
 }
 
 /** One reason by its name, several as a count: the names are whole phrases and a row is one line on a phone. */

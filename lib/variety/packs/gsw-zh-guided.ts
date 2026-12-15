@@ -15,6 +15,7 @@ export const ZURICH_PATHS: readonly LearningPath[] = [
     course: "gsw-zh",
     reasons: ["work"],
     interests: ["work"],
+    immediate: ["meeting"],
     lessons: ["at-work", "coffee-break", "team-meeting"],
   },
   {
@@ -59,6 +60,7 @@ export const ZURICH_PATHS: readonly LearningPath[] = [
     title: { de: "Beim Arzt, in der Apotheke, im Spital", en: "At the doctor's, the pharmacy and hospital" },
     course: "gsw-zh",
     reasons: ["everyday", "moving", "family"],
+    immediate: ["appointment", "call"],
     lessons: ["appointment", "doctor", "pharmacy", "emergency"],
   },
 ];

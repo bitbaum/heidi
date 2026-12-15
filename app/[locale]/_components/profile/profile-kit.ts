@@ -22,6 +22,7 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
   return {
     locale,
     t: dict.profile,
+    placementT: dict.placement,
     meaningT: dict.meaning,
     streakT: dict.streak,
     situationsT: dict.mySituations,

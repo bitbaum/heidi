@@ -22,6 +22,8 @@ import { profileStore } from "./profile-store";
 export type ProfileKit = {
   locale: Locale;
   t: Dictionary["profile"];
+  /** The placement questions' words (L02): what they already say, what is coming up. */
+  placementT: Dictionary["placement"];
   meaningT: Dictionary["meaning"];
   streakT: Dictionary["streak"];
   situationsT: Dictionary["mySituations"];

@@ -2003,6 +2003,38 @@ export const en: Dictionary = {
   },
 
   /** A task full screen on a phone — see `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "How much {variety} do you already say?",
+      help: "Separate from what you understand. Nobody marks it: it decides whether your path starts with listening or with short replies.",
+      options: {
+        none: { title: "Nothing yet", hint: "I listen and answer in Standard German" },
+        short: { title: "Short answers", hint: "Greetings, yes and no, a few set phrases" },
+        conversation: { title: "I can hold a conversation", hint: "Slowly and with gaps, but I get through" },
+      },
+    },
+    goal: {
+      question: "Is something coming up soon?",
+      help: "If something is coming up, your path starts there for the next two weeks. You can skip this.",
+      options: {
+        appointment: "An appointment",
+        call: "A phone call",
+        letter: "A letter or message to understand",
+        meeting: "A meeting at work",
+        school: "Something at school or kindergarten",
+        none: "Nothing right now",
+      },
+      skip: "Skip",
+      over: "Over",
+      letter: "For a letter, bring it to the chat: Heidi explains it line by line.",
+      letterLink: "Open the chat",
+    },
+    reason: {
+      warmup: "The warm-up showed this is where starting pays off.",
+      immediate: "Chosen for what is coming up: {goal}.",
+    },
+  },
+
   focus: {
     minimize: "Minimise",
     expand: "Continue full screen",
@@ -2081,6 +2113,8 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+      produce: "What you say",
+      goal: "Coming up",
     },
     hears: {
       question: "How much {variety} do you follow already?",

@@ -7,6 +7,7 @@ import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
 import { decodeInterests, type Interest } from "../../listening/interests.ts";
 import { REASONS, isReason, type Reason } from "./reasons.ts";
 import { decodeReview, type ReviewRecord } from "../coach/review.ts";
+import { decodeImmediate, isProduction, type ImmediateAnswer, type Production } from "../paths/placement.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -43,6 +44,10 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  *   offered  that the setup was opened by itself once, so it is not again
  *   asked    which of the two end-of-sitting questions were shown already
  *            (`sittingAsk`), so each is shown once
+ *   produce  how much they already say, separately from what they follow
+ *            (`PRODUCTION` in `lib/domain/paths/placement.ts`)
+ *   immediate something coming up this week and when it was said
+ *            (`IMMEDIATE_GOALS`): it chooses the guided path for two weeks
  *   review   the last «Rückblick» the learner asked for and when
  *            (`lib/domain/coach/review.ts`): the next one is a week later,
  *            and kept here it is a week later on every device of an account
@@ -105,6 +110,10 @@ export type ProfileRecord = {
   review?: ReviewRecord;
   /** When each question asked at the end of a sitting was shown (`sittingAsk`): each is shown once. */
   asked?: Partial<Record<SittingAsk, string>>;
+  /** How much they already say in the taught variety (L02). Absent: never answered. */
+  produce?: Production;
+  /** Something coming up soon, and when they said so (L02). Absent: never answered. */
+  immediate?: ImmediateAnswer;
   /** When the record last changed, ISO 8601: what lets a newer one from another device be told from an older. */
   at: string;
 };
@@ -125,7 +134,7 @@ export type ProfileRecord = {
  */
 export const STEP_ORDER = ["hears", "interests", "reason", "about"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language"] as const;
+export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language", "produce", "goal"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -145,6 +154,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
+  const placement = decodePlacementFields(value as Record<string, unknown>);
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
     ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
@@ -165,8 +175,28 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(ISO(offered) ? { offered } : {}),
     ...(decodeReview(review) ? { review: decodeReview(review) } : {}),
     ...(decodeAsked(asked) ? { asked: decodeAsked(asked) } : {}),
+    ...placement,
     at,
   };
+}
+
+/** The placement answers a stored record holds (L02), each dropped when it is not one of the values. */
+function decodePlacementFields(value: Record<string, unknown>): Pick<ProfileRecord, "produce" | "immediate"> {
+  const immediate = decodeImmediate(value.immediate);
+  return {
+    ...(isProduction(value.produce) ? { produce: value.produce } : {}),
+    ...(immediate ? { immediate } : {}),
+  };
+}
+
+/** How much they already say. */
+export function withProduce(record: ProfileRecord | null, produce: Production, now: Date = new Date()): ProfileRecord {
+  return { ...record, produce, at: stamp(now) };
+}
+
+/** Something coming up soon, or «none»; stamped now, so it stops choosing the path after two weeks. */
+export function withImmediate(record: ProfileRecord | null, goal: ImmediateAnswer["goal"], now: Date = new Date()): ProfileRecord {
+  return { ...record, immediate: { goal, at: stamp(now) }, at: stamp(now) };
 }
 
 /**
@@ -431,6 +461,10 @@ export type Profile = {
   situations: string[];
   difficulty: Difficulty;
   setup: "open" | "done" | "skipped";
+  /** How much they already say; null until answered. */
+  produce: Production | null;
+  /** Something coming up soon, as they said it; null until answered. */
+  immediate: ImmediateAnswer | null;
 };
 
 export type ProfileSources = {
@@ -471,6 +505,8 @@ export function profileOf(s: ProfileSources): Profile {
     situations: s.focus?.scenes ?? [],
     difficulty: s.difficulty ?? DEFAULT_DIFFICULTY,
     setup: s.record?.setup?.state ?? "open",
+    produce: s.record?.produce ?? null,
+    immediate: s.record?.immediate ?? null,
   };
 }
 

@@ -207,6 +207,8 @@ describe("the profile is a view over the stores that already hold each answer", 
       situations: [],
       difficulty: "fit",
       setup: "open",
+      produce: null,
+      immediate: null,
     });
   });
 

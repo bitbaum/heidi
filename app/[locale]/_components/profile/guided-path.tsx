@@ -16,8 +16,17 @@ import { SessionLink } from "../session/links";
 import { SCENE_ACTION } from "../shared/scene";
 import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
+import { warmupStore } from "@/lib/browser/warmup-store";
+import { portrait } from "@/lib/domain/warmup/run";
+import { currentImmediate, type Placement } from "@/lib/domain/paths/placement";
+import { fill } from "@/lib/i18n/fill";
+import type { Dictionary } from "@/lib/i18n";
+import { bridgeLevelStore } from "../shared/use-meaning";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact = false }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact = false, warmupScenes, placementT }: {
+  /** Which scene each warm-up line comes from, so the warm-up's portrait can place the learner (L02). */
+  warmupScenes?: Readonly<Record<string, string>>;
+  placementT?: Dictionary["placement"];
   locale: Locale;
   course: string;
   compact?: boolean;
@@ -32,11 +41,16 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
   const ready = useStorageReady();
   const model = useModelView();
   const german = locale === "de";
-  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests);
+  const bridge = useBrowserStore(bridgeLevelStore);
+  const warmup = useBrowserStore(warmupStore);
+  const immediate = currentImmediate(profile?.immediate, now);
+  const warmed = warmup && warmupScenes ? portrait(warmup.answers, (id) => warmupScenes[id]) : null;
+  const placement: Placement = { bridge, production: profile?.produce ?? null, warmup: warmed, immediate };
+  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, immediate);
   const path = paths.find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
   if (!ready || !path) return null;
 
-  const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills);
+  const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills, placement);
   const available = path.lessons.flatMap((id) => {
     const scene = scenes[id];
     if (!scene) return [];
@@ -57,7 +71,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
     focus: scene.lesson.focus,
     playable: evidence.askable > 0 || id === runLesson,
     steady: evidence.standing === "steady" || evidence.standing === "sure",
-  })), focus, resumeId);
+  })), focus, resumeId, warmed);
   const featured = next ? scenes[next.id] : undefined;
   const checkpoint = checkpoints[path.id];
   const checkpointHref = href(locale, "chat") + "?checkpoint=" + encodeURIComponent(path.id);
@@ -72,13 +86,17 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
       {next && featured && (
         <div className="mt-4 rounded-card border border-border-subtle p-4">
           <h3 className="font-medium">{featured.lesson[language]}</h3>
-          <p className="mt-1 text-sm text-fg-secondary">{next.reason === "resume"
+          {placementT && immediate && path.immediate?.includes(immediate) && !profile?.guidedPath && (
+            <p className="mt-1 text-sm text-fg-secondary">{fill(placementT.reason.immediate, { goal: placementT.goal.options[immediate] })}</p>
+          )}
+          {placementT && next.reason === "placement" ? <p className="mt-1 text-sm text-fg-secondary">{placementT.reason.warmup}</p> : null}
+          {next.reason !== "placement" && <p className="mt-1 text-sm text-fg-secondary">{next.reason === "resume"
             ? german ? "Du kannst an deiner letzten Stelle weiterüben." : "Pick up where you left off."
             : next.reason === "focus"
               ? focus === "understand"
                 ? german ? "Als Nächstes übst du das Verstehen." : "Your next step builds understanding."
                 : german ? "Als Nächstes übst du, selbst zu antworten." : "Your next step builds confidence replying."
-              : german ? "Diese Situation ist in deinem Lernweg als Nächstes dran." : "This is the next open lesson on your path."}</p>
+              : german ? "Diese Situation ist in deinem Lernweg als Nächstes dran." : "This is the next open lesson on your path."}</p>}
           {next.reason === "resume" && !resumeRun ? (
             <SessionLink scope={{ kind: "scene", id: next.id }} locale={locale} className={SCENE_ACTION}>
               {german ? "Übung fortsetzen" : "Resume practice"}

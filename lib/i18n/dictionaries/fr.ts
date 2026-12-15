@@ -2003,6 +2003,38 @@ export const fr: Dictionary = {
   },
 
   /** A task full screen on a phone — see `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Combien de {variety} parles-tu déjà ?",
+      help: "À part de ce que tu comprends. Personne ne le note : cela décide si ton parcours commence par l’écoute ou par de courtes réponses.",
+      options: {
+        none: { title: "Rien encore", hint: "J’écoute et je réponds en allemand standard" },
+        short: { title: "De courtes réponses", hint: "Saluer, oui et non, quelques phrases toutes faites" },
+        conversation: { title: "Je tiens une conversation", hint: "Lentement et avec des trous, mais je m’en sors" },
+      },
+    },
+    goal: {
+      question: "Quelque chose approche ?",
+      help: "Si quelque chose approche, ton parcours commence là pour les deux semaines à venir. Tu peux passer cette question.",
+      options: {
+        appointment: "Un rendez-vous",
+        call: "Un appel téléphonique",
+        letter: "Une lettre ou un message à comprendre",
+        meeting: "Une réunion au travail",
+        school: "Quelque chose à l’école ou au jardin d’enfants",
+        none: "Rien pour l’instant",
+      },
+      skip: "Passer",
+      over: "Passé",
+      letter: "Pour une lettre, apporte-la dans le chat : Heidi l’explique ligne par ligne.",
+      letterLink: "Ouvrir le chat",
+    },
+    reason: {
+      warmup: "L’échauffement a montré que c’est ici que commencer en vaut la peine.",
+      immediate: "Choisi pour ce qui approche : {goal}.",
+    },
+  },
+
   focus: {
     minimize: "Réduire",
     expand: "Continuer en plein écran",
@@ -2081,6 +2113,8 @@ export const fr: Dictionary = {
       difficulty: "Difficulté",
       warmup: "Point de départ",
       language: "Ta langue",
+      produce: "Ce que tu dis",
+      goal: "À venir",
     },
     hears: {
       question: "Combien de {variety} comprends-tu déjà ?",

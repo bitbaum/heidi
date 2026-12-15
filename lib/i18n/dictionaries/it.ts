@@ -2003,6 +2003,38 @@ export const it: Dictionary = {
   },
 
   /** A task full screen on a phone — see `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Quanto {variety} parli già?",
+      help: "Separato da quello che capisci. Nessuno lo valuta: decide se il tuo percorso inizia con l’ascolto o con risposte brevi.",
+      options: {
+        none: { title: "Ancora niente", hint: "Ascolto e rispondo in tedesco standard" },
+        short: { title: "Risposte brevi", hint: "Salutare, sì e no, qualche frase fatta" },
+        conversation: { title: "So sostenere una conversazione", hint: "Lentamente e con qualche buco, ma ce la faccio" },
+      },
+    },
+    goal: {
+      question: "C’è qualcosa in arrivo?",
+      help: "Se c’è qualcosa in arrivo, il tuo percorso parte da lì per le prossime due settimane. Puoi saltare la domanda.",
+      options: {
+        appointment: "Un appuntamento",
+        call: "Una telefonata",
+        letter: "Una lettera o un messaggio da capire",
+        meeting: "Una riunione al lavoro",
+        school: "Qualcosa a scuola o all’asilo",
+        none: "Niente per ora",
+      },
+      skip: "Salta",
+      over: "Passato",
+      letter: "Una lettera portala nella chat: Heidi la spiega riga per riga.",
+      letterLink: "Apri la chat",
+    },
+    reason: {
+      warmup: "Il riscaldamento ha mostrato che qui conviene cominciare.",
+      immediate: "Scelto per quello che è in arrivo: {goal}.",
+    },
+  },
+
   focus: {
     minimize: "Riduci",
     expand: "Continua a schermo intero",
@@ -2081,6 +2113,8 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+      produce: "Quello che dici",
+      goal: "In arrivo",
     },
     hears: {
       question: "Quanto {variety} capisci già?",

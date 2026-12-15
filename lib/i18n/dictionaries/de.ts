@@ -2130,6 +2130,38 @@ export const de = {
   },
 
   /** Eine Übung oder ein Gespräch im Vollbild auf dem Handy — siehe `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Wie viel {variety} sprichst du schon?",
+      help: "Getrennt davon, was du verstehst. Niemand bewertet das: Es entscheidet, ob dein Lernweg mit Zuhören oder mit kurzen Antworten beginnt.",
+      options: {
+        none: { title: "Noch nichts", hint: "Ich höre zu und antworte auf Hochdeutsch" },
+        short: { title: "Kurze Antworten", hint: "Grüssen, Ja und Nein, ein paar feste Sätze" },
+        conversation: { title: "Ich kann ein Gespräch führen", hint: "Langsam und mit Lücken, aber ich komme durch" },
+      },
+    },
+    goal: {
+      question: "Steht bald etwas an?",
+      help: "Wenn bald etwas ansteht, beginnt dein Lernweg für die nächsten zwei Wochen dort. Du kannst das überspringen.",
+      options: {
+        appointment: "Ein Termin",
+        call: "Ein Telefonat",
+        letter: "Ein Brief oder eine Nachricht, die ich verstehen will",
+        meeting: "Eine Sitzung bei der Arbeit",
+        school: "Etwas in der Schule oder im Kindergarten",
+        none: "Gerade nichts",
+      },
+      skip: "Überspringen",
+      over: "Vorbei",
+      letter: "Einen Brief bringst du am besten in den Chat: Heidi erklärt ihn Zeile für Zeile.",
+      letterLink: "Zum Chat",
+    },
+    reason: {
+      warmup: "Das Warm-up hat gezeigt, dass sich der Anfang hier lohnt.",
+      immediate: "Ausgewählt für das, was ansteht: {goal}.",
+    },
+  },
+
   focus: {
     minimize: "Verkleinern",
     expand: "Im Vollbild weiter",
@@ -2215,6 +2247,8 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+      produce: "Was du sagst",
+      goal: "Steht an",
     },
     hears: {
       question: "Wie viel {variety} verstehst du schon?",
