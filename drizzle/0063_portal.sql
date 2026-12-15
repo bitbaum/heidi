@@ -33,3 +33,16 @@ CREATE TABLE "plan_lines" (
 	"created_by" text NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
+--> statement-breakpoint
+CREATE TABLE "investor_updates" (
+	"id" text PRIMARY KEY NOT NULL,
+	"month" text NOT NULL,
+	"audience" text NOT NULL,
+	"body" text NOT NULL,
+	"model" text DEFAULT '' NOT NULL,
+	"created_by" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"sent_at" timestamp with time zone,
+	"sent_to" text DEFAULT '' NOT NULL
+);

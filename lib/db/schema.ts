@@ -1976,6 +1976,26 @@ export const planLines = pgTable("plan_lines", {
 });
 
 /**
+ * THE MONTHLY UPDATE, AS DRAFTED AND AS SENT (`/manage/money/update`,
+ * `lib/kits/metrics/update.ts`): `audience` insider or outsider, `body` the
+ * text the owner kept, `model` what drafted it (empty: written without a
+ * model). Sent only when the owner presses send; `sent_to` lists to whom.
+ */
+export const investorUpdates = pgTable("investor_updates", {
+  id: text("id").primaryKey(),
+  /** The month it reports on, `YYYY-MM`. */
+  month: text("month").notNull(),
+  audience: text("audience").notNull(),
+  body: text("body").notNull(),
+  model: text("model").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  sentTo: text("sent_to").notNull().default(""),
+});
+
+/**
  * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
  * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
  * unique key makes each one happen once (`ref` is the code's hash for a code

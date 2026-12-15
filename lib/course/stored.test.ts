@@ -420,6 +420,7 @@ describe("every stored record type names its course", () => {
     "portal_deadlines",
     "portal_sent",
     "plan_lines",
+    "investor_updates",
     // Heidi's own wording in an interface language (`domain/review/interface.ts`): the site, not a course.
     "ui_reviews",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
