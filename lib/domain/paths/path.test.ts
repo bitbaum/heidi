@@ -99,6 +99,14 @@ test("a learner can say why lesson B follows lesson A: every authored prerequisi
     assert.ok(lesson.why?.de.trim() && lesson.why.en.trim(), id);
   }
   assert.ok(authored >= 4, "every pilot path has at least one");
+  // The appointment and school paths too (L03): each path of several lessons says why one of them follows another.
+  for (const path of ZURICH_PATHS) {
+    if (path.lessons.length < 2) continue;
+    assert.ok(path.lessons.some((id) => ZURICH_LESSONS[id]?.after && path.lessons.includes(ZURICH_LESSONS[id]!.after!)), `${path.id} has no authored prerequisite`);
+  }
+  for (const [id, after] of [["new-doctor", "appointment"], ["kindergarten-pickup", "school-parents"], ["playground", "kindergarten-pickup"]] as const) {
+    assert.equal(ZURICH_LESSONS[id]?.after, after, id);
+  }
 });
 
 test("a prerequisite orders the path but never traps: skipping it frees what builds on it, and undoing the skip brings it back", async () => {

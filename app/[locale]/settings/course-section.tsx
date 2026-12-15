@@ -5,8 +5,8 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useStorageReady } from "@/lib/browser/store";
 import {
-  COURSE_COOKIE,
   activeCourses,
+  courseCookieLine,
   pairFor,
   readChoice,
   withPaired,
@@ -39,7 +39,7 @@ export function CourseSection({ t, courses }: { t: Dictionary["settings"]["cours
   const save = (next: CourseChoice) => {
     writeChoice(window.localStorage, next);
     // The server renders the chosen course from the first request (`resolveCourse`).
-    document.cookie = `${COURSE_COOKIE}=${encodeURIComponent(next.primary)}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = courseCookieLine(next.primary);
     setChoice(next);
   };
   const pair = pairFor(choice.primary);

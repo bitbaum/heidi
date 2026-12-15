@@ -59,7 +59,24 @@ export function isTrendKey(key: string): boolean {
   return key.startsWith(TREND_PREFIX);
 }
 
-const keptFor = (key: string) => (isTrendKey(key) ? TREND_DAYS_KEPT : DAYS_KEPT);
+/**
+ * THE DELAYED RETENTION CHECK (G04, `retention.ts`): kept under its own
+ * prefix, beside the trend and never in it, as long as the trend.
+ */
+export const RETAIN_PREFIX = "retain:";
+
+export function retainKey(skill: Skill, tier: Tier): string {
+  return `${RETAIN_PREFIX}${skill}:${tier}`;
+}
+
+export function isRetainKey(key: string): boolean {
+  return key.startsWith(RETAIN_PREFIX);
+}
+
+/** A series over time (the trend, the retention check), as opposed to an area. */
+const isSeriesKey = (key: string) => isTrendKey(key) || isRetainKey(key);
+
+const keptFor = (key: string) => (isSeriesKey(key) ? TREND_DAYS_KEPT : DAYS_KEPT);
 
 /** The most areas a stored record may hold: every scene, topic, group and word, with room to grow. */
 export const AREAS_MAX = 2000;
@@ -87,6 +104,11 @@ export function areaKeys(item: PracticeItem): string[] {
  * not counted as fresh: the trend only hears what a caller vouched for.
  */
 export type Noted = { assist?: Assist; fresh?: boolean };
+
+/** One answer added to a series' day (the retention check writes its own series with this). */
+export function addSeriesDay(days: readonly Day[], now: Date | number, missed: boolean): Day[] {
+  return addDay(days, dayOf(now), missed ? 1 : 0, false, TREND_DAYS_KEPT);
+}
 
 function addDay(days: readonly Day[], today: number, missed: number, alone: boolean, keep: number): Day[] {
   const last = days[days.length - 1];
@@ -161,7 +183,11 @@ export function decodeEvidence(raw: string): Evidence | null {
   const out: Record<string, AreaEvidence> = {};
   const entries = Object.entries(value);
   // The trend's few keys are kept whatever the number of areas: they come last in the record.
-  const kept = [...entries.filter(([key]) => !isTrendKey(key)).slice(0, AREAS_MAX), ...entries.filter(([key]) => isTrendKey(key)).slice(0, SKILL_TIERS)];
+  const kept = [
+    ...entries.filter(([key]) => !isSeriesKey(key)).slice(0, AREAS_MAX),
+    ...entries.filter(([key]) => isTrendKey(key)).slice(0, SKILL_TIERS),
+    ...entries.filter(([key]) => isRetainKey(key)).slice(0, SKILL_TIERS),
+  ];
   for (const [key, area] of kept) {
     if (!area || typeof area !== "object") continue;
     const { top, days } = area as { top?: unknown; days?: unknown };

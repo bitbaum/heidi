@@ -86,6 +86,8 @@ const PATHS = [
   "/progress", "/speaking", "/technology", "/vocabulary",
   // «Steht bald etwas an?»: a dictation field, a row of kind chips and a date field.
   "/prepare",
+  // The retention check (G04) with nothing rested: its empty state and the way back.
+  "/progress/check",
   // The situations index, plus the two scenes most likely to break a phone:
   // `handover` holds the longest line in the pack («S Zimmer, wo mir gschtern
   // gruumt händ, isch parat.») beside a German gloss that is longer still, and

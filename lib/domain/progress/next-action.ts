@@ -1,3 +1,5 @@
+import { activeCourses, nextActivity, type CourseChoice } from "../../course/choice.ts";
+import type { CourseId } from "../../course/registry.ts";
 import type { GuidedPlan } from "../paths/guided-plan.ts";
 import type { Stats } from "../practice/stats.ts";
 import type { Action, Plan, Step } from "./plan.ts";
@@ -82,4 +84,48 @@ export function effortOf(questions: number, stats: Stats): { questions: number; 
 /** The plan's `Action` a next action opens, or null for the kinds the card links itself. */
 export function actionOf(action: NextAction): Action | null {
   return action.kind === "step" ? action.step.action : null;
+}
+
+/**
+ * ONE NEXT ACTION ACROSS COURSES (A06, A13), behind `HEIDI_MULTI_COURSE`.
+ *
+ * Off (the default): the action this page computed, unlabelled, exactly as
+ * before. On: each course the learner has active offers ONE candidate — this
+ * page's course its own next action, any other course a way back into it —
+ * and `nextActivity` picks the one from the course practised least recently.
+ * Whatever is picked names its course, so Home still has one next action and
+ * the learner can see which course it belongs to.
+ *
+ * Only this page's course can say WHICH step is next: the others' packs are
+ * not on this page, and guessing their step would be inventing it. So
+ * another course's candidate is «go back to that course», which opens that
+ * course's progress, where its own next step is computed from its own
+ * records (stored per course, `browser/course-store.ts`).
+ */
+export type CourseNext =
+  /** This page's course; `course` is null with the switch off: nothing is labelled. */
+  | { kind: "here"; course: CourseId | null; action: NextAction }
+  /** Another active course: switch to it and see its progress. */
+  | { kind: "course"; course: CourseId };
+
+export function nextAcrossCourses(input: {
+  multi: boolean;
+  choice: CourseChoice | null;
+  here: CourseId;
+  action: NextAction;
+  /** When each course was last answered in (ISO), from its own stats. */
+  lastPractised?: Readonly<Record<CourseId, string | undefined>>;
+}): CourseNext {
+  const { multi, choice, here, action } = input;
+  if (!multi || !choice) return { kind: "here", course: null, action };
+  const candidates: Record<CourseId, CourseNext> = {};
+  for (const course of activeCourses(choice)) candidates[course] = course === here ? { kind: "here", course, action } : { kind: "course", course };
+  return nextActivity(choice, candidates, input.lastPractised)?.activity ?? { kind: "here", course: here, action };
+}
+
+/** When a course's records were last answered in (`stats.ts` keeps each answer's time), or undefined when never. */
+export function lastAnswered(stats: Stats | null | undefined): string | undefined {
+  let at = 0;
+  for (const stat of Object.values(stats ?? {})) if (stat.at > at) at = stat.at;
+  return at > 0 ? new Date(at).toISOString() : undefined;
 }
