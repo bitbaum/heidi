@@ -24,6 +24,7 @@
  */
 import type { LearnMove } from "./learn.ts";
 import { moveKey, type NextMove } from "./moves.ts";
+import { ACTION_KEY, type TaskAction } from "./action-ids.ts";
 
 export type RowItem =
   /**
@@ -81,6 +82,8 @@ export type RowWords = {
   moves: Readonly<Record<string, unknown>>;
   /** `chat.learn`: the "learn from this" labels and their sentences. */
   learn: Readonly<Record<string, string>>;
+  /** `chat.tasks`: the harness's own actions (`actions.ts`), a label and the sentence it sends. */
+  tasks?: Readonly<Record<string, unknown>>;
 };
 
 /**
@@ -108,8 +111,21 @@ export function ownRowItems(
   fill: (template: string, values: Record<string, string>) => string,
   /** `Answer.languages`: the language chips, as keys of `chat.moves`. After the moves, before the learn chips. */
   languages: readonly string[] = [],
+  /**
+   * `Answer.actions`: what the harness recognised this answer needs (confirm
+   * the proposed time, a role-play's hint…). FIRST, and each holds its place
+   * in a full row (rule 4): they are the specific next step, the rest is
+   * general.
+   */
+  actions: readonly TaskAction[] = [],
 ): RowItem[] {
   const own: RowItem[] = [];
+  for (const action of actions) {
+    const wording = words.tasks?.[ACTION_KEY[action]];
+    if (!wording || typeof wording !== "object") continue;
+    const { label, say } = wording as { label?: unknown; say?: unknown };
+    if (typeof label === "string" && typeof say === "string") own.push({ kind: "send", label, say, keep: true });
+  }
   for (const move of next) {
     const wording = words.moves[moveKey(move)];
     // A move with no wording cannot be a button: it would be blank.
