@@ -4,6 +4,7 @@ import type { ReadingPack } from "./reading.ts";
 import type { Guided } from "./guided.ts";
 import type { Interest } from "../listening/interests.ts";
 import type { WordField } from "../domain/interests/fields.ts";
+import type { CourseBand } from "../course/bands.ts";
 import { ZURICH_CONTENT } from "./packs/gsw-zh-content.ts";
 
 /**
@@ -32,6 +33,8 @@ export type PackContent = {
   authored?: Authored;
   reading?: ReadingPack;
   fields?: Partial<Record<Interest, WordField>>;
+  /** The course's level bands, as capabilities with their scenes (`lib/course/bands.ts`, L10). */
+  bands?: readonly CourseBand[];
 };
 
 /** Every pack's content this build ships. A test holds it to `SHIPPED_PACKS`. */
