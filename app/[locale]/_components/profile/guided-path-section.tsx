@@ -11,7 +11,6 @@ import { ASKED_ITEMS } from "@/lib/domain/practice/published";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import type { Locale } from "@/lib/i18n/locales";
 import { GuidedPath } from "./guided-path";
-import { getDictionary } from "@/lib/i18n";
 
 export function GuidedPathSection({ locale, titles, compact }: {
   locale: Locale;
