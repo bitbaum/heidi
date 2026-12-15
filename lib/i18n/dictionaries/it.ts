@@ -956,6 +956,8 @@ export const it: Dictionary = {
       bakeryDay: "Trecce di pane appena sfornate, lucide e dorate, in file su un’asse di legno.",
       postDay: "La posta del Fraumünster a Zurigo con la torre dell’orologio, vista dalla Limmat, davanti alberi dai colori d’autunno.",
       courtyardDay: "Il cortile del complesso residenziale Erismannhof a Zurigo: alberi, un parco giochi e le case tutt’intorno.",
+      bernDay: "Berna: il ponte di pietra dell’Untertor sull’Aar verde, dietro l’arco del ponte della Nydegg e il campanile della chiesa della Nydegg.",
+      vaduzDay: "Il castello di Vaduz sopra gli alberi del suo pendio, dietro le montagne nella foschia.",
       stationDim: "L’atrio principale della stazione centrale di Zurigo in controluce: pareti scure, finestre ad arco luminose, la luce si riflette sul pavimento.",
       tramEvening: "Un tram blu e bianco della linea 13 sulla Bahnhofstrasse di Zurigo all’ora blu: bandiere sulle facciate, la strada bagnata di pioggia.",
       clubDay: "La rimessa per le barche di un club di canottaggio sul Mythenquai a Zurigo, al sole d’inverno: muri gialli, porte ad arco rosse, davanti una panchina.",

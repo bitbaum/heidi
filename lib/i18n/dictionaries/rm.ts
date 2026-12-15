@@ -972,6 +972,8 @@ export const rm: Dictionary = {
       bakeryDay: "Tschopas da paun fritg ed endoradas, glischantas, en lingias sin in aissa da lain.",
       postDay: "La posta dal Fraumünster a Turitg cun sia tur da l’ura, vesida da la Limmat, davant plantas en colurs d’atun.",
       courtyardDay: "La curt interna da la colonia d’abitaziun Erismannhof a Turitg: plantas, in plaz da giugar e las chasas enturn.",
+      bernDay: "Berna: la punt da crap da l’Untertor sur l’Aara verda, davos l’artg da la punt da la Nydegg ed il clutger da la baselgia da la Nydegg.",
+      vaduzDay: "Il chastè da Vaduz sur las plantas da sia spunda, davos las muntognas en la tschajera.",
       stationDim: "La halla principala da la staziun centrala da Turitg encunter la glisch: paraids stgiras, fanestras en arc cleras, la glisch sa reflectescha en il fund.",
       tramEvening: "In tram blau-alv da la lingia 13 sin la Bahnhofstrasse da Turitg a l’ura blaua: bandieras a las chasas, la via bletscha da la plievgia.",
       clubDay: "La chasa da bartgas d’in club da remblar al Mythenquai a Turitg en il sulegl d’enviern: paraids melnas, portas en arc cotschnas, davant in banc.",

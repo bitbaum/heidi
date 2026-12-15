@@ -1062,6 +1062,8 @@ export const gsw: Dictionary = {
       bakeryDay: "Früsch bachni gflochteni Züpf, glänzig und goldbruun, i Reihe uf eme Holzbrätt.",
       postDay: "D Fraumünsterposcht z Züri mit em Uhreturm, vo de Limmat us, devor Bäum i de Herbschtfarbe.",
       courtyardDay: "De Innehof vo de Siedlig Erismannhof z Züri: Bäum, en Spielplatz und d Hüüser rundume.",
+      bernDay: "Bärn: di stäinig Untertorbrugg über di grüen Aare, dahinder de Boge vo de Nydeggbrugg und de Turm vo de Nydeggchile.",
+      vaduzDay: "S Schloss Vaduz über de Bäum am Hang, dahinder d Bärge im Dunscht.",
       stationDim: "D Haupthalle vom Zürcher Hauptbahnhof im Gägeliecht: dunkli Wänd, helli Bogefänschter, s Liecht spieglet sich im Bode.",
       tramEvening: "Es blau-wiisses Tram vo de Linie 13 uf de Zürcher Bahnhofstrass i de blaue Stund: Fahne a de Hüüser, d Strass nass vom Rääge.",
       clubDay: "S Bootshuus vomene Ruederclub am Zürcher Mythequai i de Wintersunne: gääli Muure, roti Bogetüüre, devor es Bänkli.",

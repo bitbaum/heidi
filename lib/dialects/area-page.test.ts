@@ -63,3 +63,12 @@ test("the recorded-words section has its words in every language", () => {
     assert.ok(r.title.trim(), locale);
   }
 });
+
+test("an area's photo is of a listed, credited picture, for an area that exists", async () => {
+  const { AREA_PHOTOS, PHOTOS } = await import("../config/photos.ts");
+  const ids = new Set(DISPLAY.areas.map((a) => a.id));
+  for (const [area, photos] of Object.entries(AREA_PHOTOS)) {
+    assert.ok(ids.has(area), `${area}: not an area`);
+    for (const id of [photos.light, photos.dark]) assert.ok(PHOTOS[id]?.author, `${area}: ${id} uncredited`);
+  }
+});

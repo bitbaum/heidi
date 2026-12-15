@@ -18,6 +18,8 @@ import { AreaCompared } from "../../_components/dialect/area-compared";
 import { AreaGrid } from "../../_components/dialect/area-grid";
 import { AreaAround } from "../../_components/dialect/area-around";
 import { MyDialectMark } from "../../_components/dialect/my-dialect-mark";
+import { HeaderPhoto } from "../../_components/shared/scene";
+import { AREA_PHOTOS } from "@/lib/config/photos";
 import { CELLS, PROFILE_SOURCES } from "@/lib/dialects/register";
 import { isCompared } from "@/lib/dialects/compare";
 import { MAP_AREAS } from "@/lib/geo/language-areas";
@@ -159,6 +161,13 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
         )}
         <MyDialectMark area={area.id} label={dict.profile.dialect.mine} className={area.taught ? "ml-2" : ""} />
       </AreaHeader>
+
+      {/* The place, where the photo list has a picture of it (`AREA_PHOTOS`), credited under it. */}
+      {AREA_PHOTOS[area.id] && (
+        <div className="mt-8 max-w-3xl" data-area-photo>
+          <HeaderPhoto {...AREA_PHOTOS[area.id]} photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />
+        </div>
+      )}
 
       <AreaGrid area={area.id} locale={locale} t={t.grid} />
 

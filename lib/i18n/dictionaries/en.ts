@@ -955,6 +955,8 @@ export const en: Dictionary = {
       bakeryDay: "Freshly baked braided loaves, glossy and golden, in rows on a wooden board.",
       postDay: "The Fraumünster post office in Zurich with its clock tower, seen from the Limmat, autumn trees in front.",
       courtyardDay: "The courtyard of the Erismannhof housing estate in Zurich: trees, a playground and the houses around it.",
+      bernDay: "Bern: the stone Untertor bridge over the green Aare, the arch of the Nydegg bridge and the tower of the Nydegg church behind.",
+      vaduzDay: "Vaduz castle above the trees on its hillside, the mountains behind it in the haze.",
       stationDim: "The main hall of Zurich’s central station against the light: dark walls, bright arched windows, the light reflected in the floor.",
       tramEvening: "A blue-and-white number 13 tram on Zurich’s Bahnhofstrasse at the blue hour: flags on the buildings, the street wet with rain.",
       clubDay: "A rowing club’s boathouse on Zurich’s Mythenquai in the winter sun: yellow walls, red arched doors, a bench in front.",

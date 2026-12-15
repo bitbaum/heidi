@@ -22,6 +22,17 @@
         1600
       ]
     },
+    "bern-untertorbruecke": {
+      "hash": "23036bdc7c26",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
     "bluemlisalp-night": {
       "hash": "67f5d75fa72a",
       "width": 1600,
@@ -112,6 +123,17 @@
     },
     "sils-dusk": {
       "hash": "d9764cf089e6",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "vaduz-schloss": {
+      "hash": "492204f4e3aa",
       "width": 1600,
       "height": 900,
       "widths": [

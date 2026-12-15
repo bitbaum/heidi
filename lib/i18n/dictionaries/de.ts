@@ -1020,6 +1020,8 @@ export const de = {
       bakeryDay: "Frisch gebackene geflochtene Zöpfe, glänzend und goldbraun, in Reihen auf einem Holzbrett.",
       postDay: "Die Fraumünsterpost in Zürich mit ihrem Uhrturm, von der Limmat aus, davor Bäume in Herbstfarben.",
       courtyardDay: "Der Innenhof der Wohnsiedlung Erismannhof in Zürich: Bäume, ein Spielplatz und die Häuser rundherum.",
+      bernDay: "Bern: die steinerne Untertorbrücke über die grüne Aare, dahinter der Bogen der Nydeggbrücke und der Turm der Nydeggkirche.",
+      vaduzDay: "Das Schloss Vaduz über den Bäumen am Hang, dahinter die Berge im Dunst.",
       stationDim: "Die Haupthalle des Zürcher Hauptbahnhofs im Gegenlicht: dunkle Wände, helle Bogenfenster, das Licht spiegelt sich im Boden.",
       tramEvening: "Ein blau-weisses Tram der Linie 13 auf der Zürcher Bahnhofstrasse zur blauen Stunde: Fahnen an den Häusern, die Strasse nass vom Regen.",
       clubDay: "Das Bootshaus eines Ruderclubs am Zürcher Mythenquai in der Wintersonne: gelbe Mauern, rote Bogentüren, davor eine Bank.",
