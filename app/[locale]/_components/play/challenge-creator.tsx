@@ -12,6 +12,7 @@ import { PRIMARY } from "../exercises/actions";
 import { send, refusal } from "./api";
 import { ShareLink } from "./share-link";
 import { SubjectPicker } from "./subject-picker";
+import type { ChallengeFormat } from "@/lib/domain/play/listening";
 
 const readOrigin = () => window.location.origin;
 
@@ -27,13 +28,19 @@ export function ChallengeCreator({
   locale,
   options,
   initial = "all",
+  initialFormat = "read",
+  listenT,
 }: {
   t: Dictionary["play"];
   locale: Locale;
   options: readonly SubjectOption[];
   initial?: string;
+  /** G02: to read, or to listen first (`play/listening.ts`). */
+  initialFormat?: ChallengeFormat;
+  listenT: Dictionary["learning"]["listen"];
 }) {
   const [subject, setSubject] = useState(options.some((o) => o.key === initial) ? initial : "all");
+  const [format, setFormat] = useState<ChallengeFormat>(initialFormat);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<string | null>(null);
@@ -42,7 +49,7 @@ export function ChallengeCreator({
   async function create() {
     setBusy(true);
     setError(null);
-    const sent = await send<{ id: string }>("/api/play/challenges", { subject });
+    const sent = await send<{ id: string }>("/api/play/challenges", { subject, format });
     setBusy(false);
     if (sent.ok) setMade(sent.body.id);
     else setError(refusal(t, sent.code));
@@ -68,6 +75,18 @@ export function ChallengeCreator({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <SubjectPicker t={t} options={options} value={subject} onChange={setSubject} id="challenge-subject" />
+      <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0" data-challenge-format>
+        <legend className="mb-1.5 text-sm font-medium text-fg-secondary">{listenT.format}</legend>
+        {(["read", "listen"] as const).map((f) => (
+          <label key={f} className="flex min-h-11 min-w-0 items-start gap-3 text-base text-fg-primary">
+            <input type="radio" name="challenge-format" value={f} checked={format === f} onChange={() => setFormat(f)} className="mt-1 size-5 shrink-0 accent-fg-primary" />
+            <span className="min-w-0">
+              {f === "read" ? listenT.formatRead : listenT.formatListen}
+              <span className="block text-sm text-fg-secondary">{f === "read" ? listenT.formatReadNote : listenT.formatListenNote}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <button type="button" onClick={create} disabled={busy} className={`${PRIMARY} self-start`}>
         {t.challengeCreate}
       </button>

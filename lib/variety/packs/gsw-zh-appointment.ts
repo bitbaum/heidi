@@ -66,7 +66,8 @@ export const APPOINTMENT_ACTIVITY: Activity = {
   ],
   rounds: APPOINTMENT_ROUNDS.map(round),
   // Alone: the practice calls to move the appointment, and the learner answers it.
-  solo: { situation: "appointment" },
+  // So the practice's side of the scene is the organiser's, the learner's the visitor's.
+  solo: { situation: "appointment", seats: { other: "organiser", learner: "visitor" } },
 };
 
 export const ZURICH_ACTIVITIES: readonly Activity[] = [APPOINTMENT_ACTIVITY];

@@ -3,11 +3,14 @@ import { run } from "../../../../lib/db/run.ts";
 import { allow, playCreate, tooMany } from "../../../../lib/domain/limits.ts";
 import { createChallenge } from "../../../../lib/domain/play/service.ts";
 import { parseSubject } from "../../../../lib/domain/play/subject.ts";
+import { isFormat } from "../../../../lib/domain/play/listening.ts";
 
 export const dynamic = "force-dynamic";
 
 /**
- * POST `{ subject }`: a new challenge of ten fixed questions.
+ * POST `{ subject, format? }`: a new challenge of ten fixed questions.
+ * `format: "listen"` makes a listening challenge (G02, `play/listening.ts`);
+ * anything else, one to read.
  *
  *   200 `{ id }`: share `/[locale]/play/c/<id>`
  *   400 `unknown-subject` · 422 `too-few` (the subject has fewer than ten questions to play)
@@ -20,11 +23,12 @@ export async function POST(request: Request) {
   const allowed = await allow(playCreate, request, "play-create");
   if (!allowed.allowed) return tooMany(allowed);
 
-  const body = (await request.json().catch(() => null)) as { subject?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { subject?: unknown; format?: unknown } | null;
   const subject = parseSubject(body?.subject);
   if (!subject) return Response.json({ error: "unknown-subject" }, { status: 400 });
   try {
-    const made = await createChallenge(run, subject, Date.now());
+    const format = body?.format;
+    const made = await createChallenge(run, subject, Date.now(), isFormat(format) ? format : "read");
     if (!made) return Response.json({ error: "too-few" }, { status: 422 });
     return Response.json(made);
   } catch (error) {

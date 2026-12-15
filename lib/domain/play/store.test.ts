@@ -145,6 +145,29 @@ describe("practising together, in the database", () => {
     assert.equal(await createRoom(run, EVERYTHING, "10", T0), null);
   });
 
+  test("a listening challenge (G02): the same link and marking, its format kept, each question with the line it plays", async () => {
+    const made = (await createChallenge(run, EVERYTHING, T0, "listen"))!;
+    const play = (await challengeToPlay(run, made.id, T0 + 1))!;
+    assert.equal(play.format, "listen");
+    assert.equal(play.subject, "all", "the page reads the subject without the format");
+    assert.equal(play.questions.length, 10);
+    assert.equal(play.cues?.length, 10);
+    for (const [i, cue] of play.cues!.entries()) {
+      assert.ok(cue, `question ${i} plays a line`);
+      assert.equal((play.questions[i] as { answer?: number }).answer, -1, "still without its answer");
+    }
+    const stored = (await store.readChallenge(run, made.id, T0))!;
+    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
+    const done = await submitChallenge(run, made.id, { nickname: "Ear", picks: key, ms: 60_000, ranked: true }, T0 + 2);
+    assert.ok(done.ok && done.result.right === 10);
+    // A challenge to read has no cues, and its subject column is as before.
+    const read = (await createChallenge(run, EVERYTHING, T0))!;
+    const readPlay = (await challengeToPlay(run, read.id, T0 + 1))!;
+    assert.equal(readPlay.format, "read");
+    assert.equal(readPlay.cues, undefined);
+    assert.equal((await store.readChallenge(run, read.id, T0))!.subject, "all");
+  });
+
   test("a challenge: two players, marked on the server, a board by right answers then time", async () => {
     const made = (await createChallenge(run, EVERYTHING, T0))!;
     const play = (await challengeToPlay(run, made.id, T0 + 1))!;

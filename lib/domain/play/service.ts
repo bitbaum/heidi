@@ -9,6 +9,9 @@ import { assistOf, unaided } from "../mastery/assist.ts";
 import * as store from "./store.ts";
 import { playablePool, playItem, subjectKey, type Subject } from "./subject.ts";
 import { roomView, type RoomView } from "./view.ts";
+import { cueOf, drawListening, lineKey, parseStored, storedSubject, type ChallengeFormat, type Cue } from "./listening.ts";
+import { voicesOf } from "../review/recordings.ts";
+import { sceneById } from "../../situations/display.ts";
 
 /**
  * Practising together, as the routes call it: each function is one request's
@@ -52,14 +55,56 @@ export type ChallengeBoard = { nickname: string; right: number; ms: number; rank
 /** How a challenge answer was given: one tap among options, no hint, no model. */
 export const CHALLENGE_ASSIST = assistOf("choose");
 
-/** A new challenge on a subject, or null when the subject has too few questions for one. */
-export async function createChallenge(run: Run, subject: Subject, now: number): Promise<{ id: string } | null> {
+/**
+ * The lines of these scenes a person has said and somebody here approved,
+ * as `scene:line` keys: what a listening challenge can play in a voice.
+ */
+async function recordedLines(run: Run, scenes: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const id of new Set(scenes)) {
+    const scene = sceneById(id);
+    if (!scene) continue;
+    const voices = await voicesOf(run, ACTIVE_COURSE.id, scene.id, scene.phrases.map((phrase) => phrase.target));
+    for (const voice of voices) out.add(lineKey({ scene: scene.id, line: voice.line }));
+  }
+  return out;
+}
+
+/**
+ * A new challenge on a subject, or null when the subject has too few questions
+ * for one. `listen` (G02): the questions are heard before they are read
+ * (`listening.ts`), and the lines that can be heard are drawn first.
+ */
+export async function createChallenge(run: Run, subject: Subject, now: number, format: ChallengeFormat = "read"): Promise<{ id: string } | null> {
   const seed = newSeed();
-  const items = drawQuestions(playablePool(subject), seed, CHALLENGE_SIZE);
+  let items: PlayItem[];
+  if (format === "listen") {
+    const pool = playablePool(subject);
+    const scenes = pool.flatMap((item) => cueOf(item)?.scene ?? []);
+    items = drawListening(pool, seed, CHALLENGE_SIZE, await recordedLines(run, scenes));
+  } else {
+    items = drawQuestions(playablePool(subject), seed, CHALLENGE_SIZE);
+  }
   if (items.length < CHALLENGE_SIZE) return null;
   const id = challengeId();
-  await store.saveChallenge(run, { id, course: ACTIVE_COURSE.id, subject: subjectKey(subject), itemIds: items.map((i) => i.id), seed }, now);
+  await store.saveChallenge(run, { id, course: ACTIVE_COURSE.id, subject: storedSubject(format, subjectKey(subject)), itemIds: items.map((i) => i.id), seed }, now);
   return { id };
+}
+
+/**
+ * What the screen needs to play a question by ear: the line, and for a reply
+ * question the heard line's Standard German meaning, which the machine voice
+ * reads when nobody has recorded the line. Never for a question about the
+ * line's meaning: there the meaning is the answer.
+ */
+export type HeardCue = Cue & { bridge?: string };
+
+export function heardCueOf(item: PlayItem): HeardCue | null {
+  const cue = cueOf(item);
+  if (!cue) return null;
+  if (item.kind !== "reply") return cue;
+  const bridge = sceneById(cue.scene)?.phrases[cue.line]?.bridge;
+  return bridge ? { ...cue, bridge } : cue;
 }
 
 /** The questions as everybody plays them, laid out by the challenge's seed. Missing ones (a pack changed) drop out. */
@@ -77,8 +122,12 @@ export async function challengeToPlay(run: Run, id: string, now: number) {
   // Made for another course (a deployment that changed course): its questions
   // and answer rules belong to that course's bank, not this one's (G01).
   if (challenge.course !== ACTIVE_COURSE.id) return null;
-  const questions = challengeQuestions(challenge.itemIds, challenge.seed).map(({ item }) => blind(item));
-  return { id: challenge.id, subject: challenge.subject, createdAt: challenge.createdAt, questions };
+  const laid = challengeQuestions(challenge.itemIds, challenge.seed);
+  const questions = laid.map(({ item }) => blind(item));
+  const { format, subject } = parseStored(challenge.subject);
+  // A listening challenge: what each question plays (`listening.ts`).
+  const cues = format === "listen" ? laid.map(({ item }) => heardCueOf(item)) : undefined;
+  return { id: challenge.id, subject, format, createdAt: challenge.createdAt, questions, ...(cues ? { cues } : {}) };
 }
 
 export function boardOf(entries: readonly store.ChallengeEntry[], mine?: string | null): ChallengeBoard {

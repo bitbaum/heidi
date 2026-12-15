@@ -11,7 +11,8 @@ import { playStore } from "@/lib/browser/play-store";
 import { withNickname } from "@/lib/domain/play/device";
 import { cleanNickname } from "@/lib/domain/play/nickname";
 import { optionLabels, promptLine, type PlayItem } from "@/lib/domain/play/questions";
-import type { ChallengeBoard, ChallengeResult } from "@/lib/domain/play/service";
+import type { ChallengeBoard, ChallengeResult, HeardCue } from "@/lib/domain/play/service";
+import { HeardQuestion } from "./heard-question";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { Actions, PRIMARY, QUIET } from "../exercises/actions";
 import { NicknameField } from "./nickname-field";
@@ -52,6 +53,10 @@ export function ChallengePlay(props: {
   micT: Dictionary["chat"];
   locale: Locale;
   signedInAs: string | null;
+  /** A listening challenge (G02): what each question plays, by its place; null where a question is read. */
+  cues?: readonly (HeardCue | null)[];
+  listenT?: Dictionary["learning"]["listen"];
+  voiceT?: Pick<Dictionary["situationRun"]["turnLoop"], "voicePerson" | "voiceMachine" | "voiceNone">;
 }) {
   return (
     <ExerciseWordsProvider {...props.words}>
@@ -60,7 +65,7 @@ export function ChallengePlay(props: {
   );
 }
 
-function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, micT, locale, signedInAs }: Parameters<typeof ChallengePlay>[0]) {
+function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, micT, locale, signedInAs, cues, listenT, voiceT }: Parameters<typeof ChallengePlay>[0]) {
   // On the board only by choice (G03): private play is marked and shows no rank.
   const [ranked, setRanked] = useState(false);
   const device = useBrowserStore(playStore);
@@ -160,7 +165,11 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
           )
         ) : (
           <>
-            <PlayQuestion key={stage.at} item={item} onChoose={choose} />
+            {cues?.[stage.at] && listenT && voiceT ? (
+              <HeardQuestion key={stage.at} item={item} cue={cues[stage.at]!} onChoose={choose} t={listenT} voiceT={voiceT} />
+            ) : (
+              <PlayQuestion key={stage.at} item={item} onChoose={choose} />
+            )}
             <Actions>
               <button type="button" onClick={() => choose(-1)} className={QUIET}>
                 {words.t.skip}

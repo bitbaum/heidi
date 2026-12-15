@@ -72,6 +72,12 @@ export default async function PlayPage({
           <Link href={href(locale, "play/new")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
             {t.challengeCreate}
           </Link>
+          <Link href={`${href(locale, "play/new")}?format=listen`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+            {dict.learning.listen.door}
+          </Link>
+          <Link href={href(locale, "play/duo")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+            {dict.learning.duo.door}
+          </Link>
           <Link href={href(locale, "stammtisch")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
             {dict.stammtisch.door}
           </Link>

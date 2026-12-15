@@ -2,6 +2,7 @@ import type { CourseId } from "../../course/registry.ts";
 import type { LessonFocus } from "../paths/path.ts";
 import { exchangeOf, type ExchangeSide } from "./match.ts";
 import { LOCALE_GROUP, isLocale } from "../../i18n/locales.ts";
+import type { Role } from "../../situations/pack.ts";
 
 /**
  * AN AUTHORED PAIR ACTIVITY (PRD T02): something two people do together in
@@ -63,8 +64,12 @@ export type Activity = {
   stage: ActivityStage;
   roles: readonly [ActivityRole, ActivityRole];
   rounds: readonly ActivityRound[];
-  /** The situation to rehearse alone when no partner is there. */
-  solo?: { situation: string };
+  /**
+   * The situation to rehearse alone when no partner is there. `seats`: which
+   * role speaks each side of that situation's lines, so the dialogue game
+   * (`play/duo.ts`) can name whose turn it is with the activity's roles.
+   */
+  solo?: { situation: string; seats?: Readonly<Record<Role, string>> };
 };
 
 /** What is wrong with an authored activity; empty when nothing is. */
@@ -85,6 +90,10 @@ export function activityProblems(activity: Activity, situationExists: (id: strin
   });
   if (activity.stage.lessons.length === 0) problems.push("a stage: at least one lesson");
   if (activity.solo && !situationExists(activity.solo.situation)) problems.push(`solo situation ${activity.solo.situation} does not exist`);
+  const seats = activity.solo?.seats;
+  if (seats && (seats.learner === seats.other || !activity.roles.some((r) => r.id === seats.learner) || !activity.roles.some((r) => r.id === seats.other))) {
+    problems.push("solo seats: one distinct role of the activity per side");
+  }
   return problems;
 }
 
