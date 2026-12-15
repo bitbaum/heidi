@@ -10,6 +10,9 @@ import { COURSES } from "./registry.ts";
 import { CATALOGUE } from "./catalogue.ts";
 import { LOCALES } from "../i18n/locales.ts";
 import { existsSync, readdirSync } from "node:fs";
+import { asrGate, type Measured } from "../speech/asr-eval.ts";
+import { MEASURED } from "../speech/measured.ts";
+import { reviewedSyntheticFor } from "../speech/synthetic-voices.ts";
 
 /**
  * HOW FAR IS EACH COURSE, counted from the repository, never estimated.
@@ -161,7 +164,8 @@ const PARTS: readonly { id: keyof Counts; label: string }[] = [
   { id: "recognition", label: "speech recognition measured" },
 ];
 
-export function scorecard(): Score[] {
+/** `measured`: the speech evaluation's committed results (`lib/speech/measured.json`); a test hands in its own. */
+export function scorecard(measured: Measured = MEASURED): Score[] {
   const reference = counts(SUBJECTS[0]!);
   return SUBJECTS.map((subject) => {
     const c = counts(subject);
@@ -171,8 +175,9 @@ export function scorecard(): Score[] {
     const gates: Gate[] = [
       { id: "A-served", label: "Course can be served to learners", passed: c.served === 1 },
       { id: "L10-path", label: "Guided path with checkpoints a beginner can follow", passed: c.lessons > 0 },
-      { id: "S02-asr", label: "Speech recognition measured against reviewed audio of this variety", passed: false, note: c.recognition ? "only published figures (STT4SG-350), no audio of our own" : undefined },
-      { id: "S02-voice", label: "A reviewed voice (recorded or labelled synthetic) for teaching examples", passed: c.voice === 1 },
+      // Passed only by a run of `pnpm run speech:eval` on enough reviewed clips (`asrGate`), never by a published figure.
+      asr(subject, c.recognition, measured),
+      { id: "S02-voice", label: "A reviewed voice (recorded or labelled synthetic) for teaching examples", passed: c.voice === 1 || reviewedSyntheticFor(subject.pack) },
       { id: "models", label: "Text models measured on this language", passed: c.measured === 1 },
       { id: "A07-review", label: "Lines reviewed by a native speaker", passed: null, note: "lives in the database, not the repository" },
       { id: "pilot", label: "Learner pilot: independent use observed (PRD first milestone)", passed: null, note: "an observation, not in the repository" },
@@ -190,6 +195,12 @@ export function scorecard(): Score[] {
     const known = gates.filter((g) => g.passed !== null);
     return { subject, parts, parity, gates, groundwork, gatesPassed: known.filter((g) => g.passed).length, gatesKnown: known.length };
   });
+}
+
+function asr(subject: Subject, published: number, measured: Measured): Gate {
+  const gate = asrGate(measured, subject.id);
+  const note = gate.note ?? (published ? "only published figures (STT4SG-350), no audio of our own" : undefined);
+  return { id: "S02-asr", label: "Speech recognition measured against reviewed audio of this variety", passed: gate.passed, ...(note ? { note } : {}) };
 }
 
 /** Situation lines with a Standard German bridge: material a Swiss Standard German course could start from. */

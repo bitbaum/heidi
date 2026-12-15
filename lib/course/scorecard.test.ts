@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { scorecard, SUBJECTS } from "./scorecard.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
 import { COURSES } from "./registry.ts";
+import { MIN_REVIEWED_CLIPS, type AsrRun } from "../speech/asr-eval.ts";
 
 describe("the course scorecard", () => {
   const rows = scorecard();
@@ -35,5 +36,26 @@ describe("the course scorecard", () => {
   test("every dialect area named is an area of the atlas grid", () => {
     const areas = new Set((ZURICH_GERMAN.family?.areas ?? []).map((a) => a.id));
     for (const s of SUBJECTS) if (s.area) assert.ok(areas.has(s.area), s.area);
+  });
+
+  test("S02-asr passes only from measured results, never from a published figure", () => {
+    const gate = (rows: ReturnType<typeof scorecard>, id: string) => rows.find((r) => r.subject.id === id)!.gates.find((g) => g.id === "S02-asr")!;
+    const none = scorecard({ runs: [] });
+    for (const row of none) assert.equal(gate(none, row.subject.id).passed, false, row.subject.id);
+    const measured: AsrRun = {
+      variety: "gsw-zh",
+      recogniser: "groq#1",
+      measuredAt: "2026-12-15",
+      clips: MIN_REVIEWED_CLIPS,
+      unreviewed: 0,
+      wer: 30,
+      werBySpeaker: { native: 30, learner: null },
+      outcomes: { "not-captured": 0, rendered: 12, faithful: 3, uncertain: 5 },
+      cameBack: { "swiss-german": 4, "standard-german": 12, unclear: 4 },
+    };
+    const rows = scorecard({ runs: [measured] });
+    assert.equal(gate(rows, "gsw-zh").passed, true);
+    assert.match(gate(rows, "gsw-zh").note!, /30 % WER on 20 reviewed clips, 60 % rendered/);
+    assert.equal(gate(rows, "gsw-be").passed, false);
   });
 });
