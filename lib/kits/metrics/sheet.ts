@@ -77,7 +77,7 @@ export function statementSheets(r: Readout, opts: { plan?: PlanReport; ties?: re
         if (c.plan === null) continue;
         rows.push([m.month, f, m.complete ? "complete" : "running", major(c.plan), c.planFrom, c.actual === null ? null : major(c.actual), c.variance === null ? null : major(c.variance), c.ratio === null ? null : round(c.ratio * 100, 2)]);
       }
-    if (rows.length) sheets.push({ id: "plan", name: "Plan against actual", head: ["Month", "Figure", "Month state", `Plan (${cur})`, "Plan from", `Actual (${cur})`, `Variance (${cur})`, "Variance (%)"], rows });
+    if (rows.length) sheets.push({ id: "plan", name: "Plan against actual", head: ["Month", "Figure", "Month state", `Plan (${cur})`, "Plan basis", `Actual (${cur})`, `Variance (${cur})`, "Variance (%)"], rows });
   }
 
   if (opts.ties) {
