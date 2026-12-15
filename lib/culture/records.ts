@@ -1,7 +1,8 @@
 import type { Register } from "../situations/pack.ts";
 import type { ConventionId } from "../situations/conventions.ts";
 import { SOURCES, type SourceId } from "../research/sources.ts";
-import { CULTURE_RECORDS } from "../variety/packs/gsw-zh-culture.ts";
+import { VARIETY } from "../variety/active.ts";
+import { contentFor } from "../variety/content.ts";
 
 /**
  * CULTURE CONTENT RECORDS (S07): one record per piece of culture material a
@@ -62,10 +63,10 @@ export type CultureRecord = {
 
 /**
  * The records themselves are this course's content — its conventions, its
- * regions — so they live with the packs (`variety/packs/gsw-zh-culture.ts`,
+ * regions — so they live with its pack's content (`variety/content.ts`,
  * `leak.test.ts`); a second course brings its own.
  */
-export { CULTURE_RECORDS };
+export const CULTURE_RECORDS: readonly CultureRecord[] = contentFor(VARIETY).culture ?? [];
 
 export type LessonRefusal = "no-source" | "no-permission" | "not-reviewed" | "no-region" | "no-register" | "no-context";
 

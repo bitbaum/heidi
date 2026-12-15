@@ -4,6 +4,7 @@ import type { ReadingPack } from "./reading.ts";
 import type { Guided } from "./guided.ts";
 import type { Interest } from "../listening/interests.ts";
 import type { WordField } from "../domain/interests/fields.ts";
+import type { CultureRecord } from "../culture/records.ts";
 import { ZURICH_CONTENT } from "./packs/gsw-zh-content.ts";
 
 /**
@@ -32,6 +33,8 @@ export type PackContent = {
   authored?: Authored;
   reading?: ReadingPack;
   fields?: Partial<Record<Interest, WordField>>;
+  /** Culture content records (S07, `culture/records.ts`). */
+  culture?: readonly CultureRecord[];
 };
 
 /** Every pack's content this build ships. A test holds it to `SHIPPED_PACKS`. */

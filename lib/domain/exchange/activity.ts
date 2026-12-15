@@ -1,6 +1,7 @@
 import type { CourseId } from "../../course/registry.ts";
 import type { LessonFocus } from "../paths/path.ts";
 import { exchangeOf, type ExchangeSide } from "./match.ts";
+import { LOCALE_GROUP, isLocale } from "../../i18n/locales.ts";
 
 /**
  * AN AUTHORED PAIR ACTIVITY (PRD T02): something two people do together in
@@ -144,7 +145,7 @@ export function activitiesAt(activities: readonly Activity[], lessonId: string):
   return activities.filter((a) => a.stage.lessons.includes(lessonId));
 }
 
-/** The explanation language's half of an authored text: German for German and Swiss German readers, English otherwise. */
+/** The explanation language's half of an authored text: German for German readers and readers of the dialect the site teaches, English otherwise. */
 export function explained(text: Bilingual, locale: string): string {
-  return locale === "de" || locale === "gsw" ? text.de : text.en;
+  return locale === "de" || (isLocale(locale) && LOCALE_GROUP[locale] === "dialect") ? text.de : text.en;
 }
