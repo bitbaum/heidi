@@ -4,10 +4,14 @@ import type { BuildItem, VerifyItem } from "../types.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 import { nearMisses } from "../../situations/near-miss.ts";
 import { drillBuilds } from "./drill.ts";
+import { tokensOf } from "../../../text/words.ts";
 
-/** A line's words as tiles: split on spaces, the sentence's punctuation kept on its word. */
-export function tilesOf(line: string): string[] {
-  return line.split(/\s+/).map((w) => w.trim()).filter(Boolean);
+/**
+ * A line's words as tiles, the sentence's punctuation kept on its word
+ * (`tokensOf`: a word per tile in a script without spaces too).
+ */
+export function tilesOf(line: string, locale?: string): string[] {
+  return tokensOf(line, locale);
 }
 
 /** For comparing an order: case and the punctuation around words do not count. */

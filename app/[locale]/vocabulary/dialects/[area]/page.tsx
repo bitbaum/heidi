@@ -72,7 +72,7 @@ export default async function DialectWordsPage({ params }: { params: Promise<{ l
                   <p className="m-0 flex flex-wrap items-baseline gap-x-3">
                     {row.forms.map((f, i) => (
                       <span key={f.form} className="whitespace-nowrap">
-                        <span lang={DISPLAY.tag} className={i === 0 ? "font-heading text-xl font-semibold text-dialect" : "text-base font-medium text-dialect"}>{headline(f.form)}</span>{" "}
+                        <span lang={DISPLAY.tag} dir={DISPLAY.dir} className={i === 0 ? "font-heading text-xl font-semibold text-dialect" : "text-base font-medium text-dialect"}>{headline(f.form)}</span>{" "}
                         <span className="font-mono text-caption text-fg-muted">{f.percent} %</span>
                       </span>
                     ))}
@@ -83,14 +83,14 @@ export default async function DialectWordsPage({ params }: { params: Promise<{ l
                 <p className="m-0 mt-0.5 text-sm text-fg-muted">
                   {row.reference && (
                     <>
-                      <span lang={DISPLAY.tag}>{ref?.endonym}: {headline(row.reference[0]!.form)}</span>
+                      <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{ref?.endonym}: {headline(row.reference[0]!.form)}</span>
                       {" · "}
                     </>
                   )}
                   {row.course && (
                     <>
                       {t.inHeidi}:{" "}
-                      <Link href={`${vocab}/${wordPath(row.course)}`} lang={DISPLAY.tag} prefetch={false} className="text-link underline underline-offset-4 hover:text-accent">{row.course}</Link>
+                      <Link href={`${vocab}/${wordPath(row.course)}`} lang={DISPLAY.tag} dir={DISPLAY.dir} prefetch={false} className="text-link underline underline-offset-4 hover:text-accent">{row.course}</Link>
                       {" · "}
                     </>
                   )}

@@ -271,13 +271,13 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
                   key={mark.theirs}
                   className="grid grid-cols-safe items-baseline gap-1 rounded-control border border-border-subtle p-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4"
                 >
-                  <span lang={DISPLAY.tag} className="text-base font-medium leading-relaxed text-dialect">
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-base font-medium leading-relaxed text-dialect">
                     {mark.theirs}
                   </span>
                   <span aria-hidden="true" className="font-mono text-sm text-fg-muted">
                     →
                   </span>
-                  <span lang={DISPLAY.tag} className="text-base leading-relaxed text-fg-secondary">
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-base leading-relaxed text-fg-secondary">
                     {mark.ours}
                   </span>
                 </li>

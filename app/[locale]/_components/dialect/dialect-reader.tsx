@@ -102,7 +102,7 @@ export function DialectReader({ t, locale }: { t: Dictionary["dialect"]["reader"
                 {shown.result.reading.origins.flatMap((o) =>
                   o.forms.map((f) => (
                     <li key={`${o.origin}-${f.index}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base">
-                      <span lang={DISPLAY.tag} className="font-medium text-dialect">
+                      <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
                         {f.form}
                       </span>
                       <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{placeName(o)}</span>
@@ -127,7 +127,7 @@ export function DialectReader({ t, locale }: { t: Dictionary["dialect"]["reader"
                     key={k.index}
                     className="rounded-control border border-border-subtle px-3 py-1.5 text-base text-fg-secondary"
                   >
-                    <span lang={DISPLAY.tag} className="font-medium text-dialect">
+                    <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
                       {k.form}
                     </span>{" "}
                     ={" "}
@@ -169,7 +169,7 @@ function Verdict({
         {before}
         <Link
           href={`${href(locale, "dialect")}/${reading.lead.areaId}`}
-          lang={DISPLAY.tag}
+          lang={DISPLAY.tag} dir={DISPLAY.dir}
           className="text-link underline underline-offset-4 hover:text-accent"
         >
           {name}

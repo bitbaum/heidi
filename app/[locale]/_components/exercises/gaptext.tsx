@@ -63,7 +63,7 @@ export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
 
           return (
             <li key={`${index}-${line.prompt}`} className="min-w-0">
-              <p lang={DISPLAY.tag} className="wrap-anywhere text-base leading-loose text-dialect">
+              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base leading-loose text-dialect">
                 {at === undefined ? (
                   line.prompt
                 ) : (
@@ -103,7 +103,7 @@ export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
                     : "min-h-11 rounded-control border border-border-strong px-4 text-base text-fg-primary hover:bg-surface-page"
                 }
               >
-                <span lang={DISPLAY.tag}>{word}</span>
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{word}</span>
               </button>
             </li>
           ))}

@@ -73,7 +73,7 @@ export function ReviewPanel({ t }: { t: Dictionary["review"] }) {
         {/* The variety's own tag, so a screen reader does not read Zurich
             German with German phonology. */}
         <p
-          lang={DISPLAY.tag}
+          lang={DISPLAY.tag} dir={DISPLAY.dir}
           className="mt-2 font-heading text-2xl font-semibold leading-snug tracking-display text-dialect sm:text-3xl"
         >
           {withArticle(current.target)}
@@ -90,7 +90,7 @@ export function ReviewPanel({ t }: { t: Dictionary["review"] }) {
             which is what this showed before examples existed, and to nothing
             at all for a single-word lookup that never had one. */}
         {sentenceFor(current) && (
-          <p lang={DISPLAY.tag} className="mt-2 text-sm italic leading-relaxed text-fg-muted">
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-2 text-sm italic leading-relaxed text-fg-muted">
             «{sentenceFor(current)}»
           </p>
         )}

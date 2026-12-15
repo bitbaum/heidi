@@ -3,6 +3,7 @@ import type { SituationPack } from "../../situations/pack.ts";
 import { bridgeGrammar, type DeclaredLevel, type VarietyPack } from "../../variety/pack.ts";
 import { closenessOf, levelOf, sentenceLevel, yardstickOf, type Level } from "../vocabulary/distance.ts";
 import type { PracticeItem } from "./types.ts";
+import { tokensOf } from "../../text/words.ts";
 
 /**
  * Every generated item's LEVEL, and where it comes from.
@@ -112,7 +113,7 @@ export function distanceLevels(pack: VarietyPack, situations: readonly Situation
 
 /** The first word's first four letters, lower case: a root, crudely, and the same crude measure both ways. */
 function rootOf(phrase: string, reflexive: string | undefined): string {
-  const words = phrase.toLocaleLowerCase().split(/\s+/).filter((w) => w !== reflexive);
+  const words = tokensOf(phrase.toLocaleLowerCase()).filter((w) => w !== reflexive);
   return (words[0] ?? "").slice(0, 4);
 }
 

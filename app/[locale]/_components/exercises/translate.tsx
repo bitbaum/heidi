@@ -181,7 +181,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
           {wrote.trim() && (
             <>
               <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.youWrote}</p>
-              <p lang={DISPLAY.tag} className="mt-1 wrap-anywhere text-lg leading-snug text-fg-secondary">
+              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-1 wrap-anywhere text-lg leading-snug text-fg-secondary">
                 {wrote.trim()}
               </p>
             </>
@@ -191,12 +191,12 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
               another form. Respellings are not marked — they are not
               differences here (§6). */}
           <p
-            lang={DISPLAY.tag}
+            lang={DISPLAY.tag} dir={DISPLAY.dir}
             className="mt-1 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect"
           >
             {markDiffering(translate.answer, { missing, differs }).map((part, i) =>
               part.marked ? (
-                <mark key={i} lang={DISPLAY.tag} className="rounded-sm bg-transparent text-dialect underline decoration-2 underline-offset-4">
+                <mark key={i} lang={DISPLAY.tag} dir={DISPLAY.dir} className="rounded-sm bg-transparent text-dialect underline decoration-2 underline-offset-4">
                   {part.text}
                 </mark>
               ) : (
@@ -225,7 +225,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
           {missing.length > 0 && (
             <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-primary">
               {fill(t.explain.alsoInPack, { words: "" })}
-              <span lang={DISPLAY.tag} className="font-medium text-dialect">
+              <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
                 {missing.join(", ")}
               </span>
             </p>
@@ -240,8 +240,8 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
               {differs.map(([typed, pack], i) => (
                 <span key={pack}>
                   {i > 0 && ", "}
-                  <span lang={DISPLAY.tag} className="text-fg-secondary">{typed}</span> –{" "}
-                  <span lang={DISPLAY.tag} className="font-medium text-dialect">{pack}</span>
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-fg-secondary">{typed}</span> –{" "}
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">{pack}</span>
                 </span>
               ))}
             </p>
@@ -302,7 +302,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
                 reveal();
               }
             }}
-            lang={DISPLAY.tag}
+            lang={DISPLAY.tag} dir={DISPLAY.dir}
             autoComplete="off"
             autoCapitalize="sentences"
             spellCheck={false}

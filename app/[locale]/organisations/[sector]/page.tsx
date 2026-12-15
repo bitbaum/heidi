@@ -234,7 +234,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
           <ul className="m-0 mt-6 flex max-w-measure list-none flex-col gap-4 p-0" data-module-sample>
             {mod.sample.map((line) => (
               <li key={line.target} className="min-w-0 border-l-2 border-border-subtle pl-4">
-                <p lang={DISPLAY.tag} className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">«{line.target}»</p>
+                <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">«{line.target}»</p>
                 <p lang={DISPLAY.bridgeTag} className="m-0 mt-1 text-base text-fg-secondary">{line.bridge}</p>
               </li>
             ))}
@@ -246,7 +246,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
                 {mod.words.map((word) => (
                   <li key={word.target} className="min-w-0">
                     <Link href={`${href(locale, "vocabulary")}/${wordPath(word.target)}`} prefetch={false} className="inline-flex min-h-11 items-baseline gap-2 text-base">
-                      <span lang={DISPLAY.tag} className="font-semibold text-fg-primary underline underline-offset-4">{word.target}</span>
+                      <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-semibold text-fg-primary underline underline-offset-4">{word.target}</span>
                       <span className="text-fg-secondary">{word.bridge}</span>
                     </Link>
                   </li>

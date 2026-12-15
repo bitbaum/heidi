@@ -71,7 +71,7 @@ export function SpeakStep({
       {heard && (
         <div className="oc-verdict mt-6 border-t border-border-subtle pt-5">
           <p className="kicker mb-0">{speakingT.modelTitle}</p>
-          <p lang={DISPLAY.tag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
             {step.task.model}
           </p>
         </div>

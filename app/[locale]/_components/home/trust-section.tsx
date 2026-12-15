@@ -46,7 +46,7 @@ export function TrustSection({ locale, t }: { locale: Locale; t: Dictionary["hom
                       <s lang="de" className="text-fg-muted">{pair.from}</s>
                       <span aria-hidden="true" className="px-2 text-fg-muted">→</span>
                       <span className="sr-only"> → </span>
-                      <span lang={DISPLAY.tag} className="font-semibold text-dialect">{pair.to}</span>
+                      <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-semibold text-dialect">{pair.to}</span>
                     </li>
                   ))}
                 </ul>

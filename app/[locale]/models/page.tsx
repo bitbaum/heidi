@@ -154,7 +154,7 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
               <ol className="mt-2 flex flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
                 {understood.results.map((r) => (
                   <li key={r.line} className="list-none py-3 text-sm">
-                    <p lang={DISPLAY.tag} className="mb-0 font-medium text-dialect">«{r.line}»</p>
+                    <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 font-medium text-dialect">«{r.line}»</p>
                     <p lang="de" className="mb-0 mt-0.5 text-fg-secondary">{r.meaning}</p>
                     <p className="mb-0 mt-1 text-fg-primary">
                       {t.understand.withHeidi}: {t.understand.verdict[r.heidi]} · {t.understand.without}: {t.understand.verdict[r.raw]}

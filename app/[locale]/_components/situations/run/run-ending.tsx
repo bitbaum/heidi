@@ -106,7 +106,7 @@ export function RunEnding({
           <ul className="flex flex-col gap-4">
             {ended.revisit.map((line) => (
               <li key={line.line} className="min-w-0">
-                <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
+                <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
                   {line.said}
                 </p>
                 <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">

@@ -168,7 +168,7 @@ export function Summary({
           <ul className="flex flex-col gap-2">
             {met.slice(0, NEW_SHOWN).map((entry) => (
               <li key={entry.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {entry.dialect}
                 </span>
                 {entry.german && (
@@ -187,7 +187,7 @@ export function Summary({
           <ul className="flex flex-col gap-3">
             {missed.map((item) => (
               <li key={item.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {recapOf(item).dialect}
                 </span>
                 {recapOf(item).german && (

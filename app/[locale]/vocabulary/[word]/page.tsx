@@ -81,7 +81,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
             {t.title}
           </Link>
         </p>
-        <h1 lang={DISPLAY.tag} className="font-heading text-display font-semibold leading-tight tracking-display text-dialect">
+        <h1 lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-display font-semibold leading-tight tracking-display text-dialect">
           {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
           {row.target}
         </h1>

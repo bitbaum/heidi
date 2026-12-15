@@ -127,7 +127,7 @@ export function SituationStrength({
                 {s.remaining.map((line) => (
                   <li
                     key={line}
-                    lang={DISPLAY.tag}
+                    lang={DISPLAY.tag} dir={DISPLAY.dir}
                     className="wrap-anywhere text-sm leading-relaxed text-fg-secondary"
                   >
                     {lines[line]}

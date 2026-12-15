@@ -39,7 +39,7 @@ export async function Recordings({ locale }: { locale: string }) {
               const moved = sceneById(r.scene)?.phrases[r.line]?.target !== r.shown;
               return (
                 <li key={r.id} className="min-w-0 py-4" data-recording-status={r.status}>
-                  <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-base font-semibold leading-snug text-dialect">
+                  <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-base font-semibold leading-snug text-dialect">
                     {r.shown}
                   </p>
                   <p className="mb-0 mt-1 font-mono text-caption uppercase tracking-caps text-fg-muted">

@@ -34,9 +34,14 @@ function lower(w: string, spelling: Spelling): string {
   return w.toLocaleLowerCase(spelling.locale);
 }
 
-/** Case and diacritics away: how near two words are is measured on this. */
+/**
+ * Case and diacritics away: how near two words are is measured on this.
+ * Only a Latin letter's marks: in kana or Cyrillic the mark is part of the
+ * letter («が» is not «か», «й» is not «и»), and stripping it made two
+ * different words one.
+ */
 function fold(w: string, spelling: Spelling): string {
-  return lower(w.normalize("NFD").replace(/\p{M}/gu, ""), spelling);
+  return lower(w.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC"), spelling);
 }
 
 function respelled(w: string, spelling: Spelling): string {

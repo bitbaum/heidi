@@ -52,7 +52,7 @@ export function SpotView({ item, reveal, onAnswer }: ExerciseViewProps) {
 
   return (
     <>
-      <div lang={DISPLAY.tag} className="mt-4 flex flex-wrap gap-2">
+      <div lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-4 flex flex-wrap gap-2">
         {spot.words.map((word, index) => (
           <button
             key={index}
@@ -71,7 +71,7 @@ export function SpotView({ item, reveal, onAnswer }: ExerciseViewProps) {
           <p lang={DISPLAY.bridgeTag} className="text-base leading-relaxed text-fg-secondary">
             {fill(t.spotWhy, { wrong: bare(spot.words[spot.answer]!), right: spot.right })}
           </p>
-          <p lang={DISPLAY.tag} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
             «{spot.line}»
           </p>
           <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">

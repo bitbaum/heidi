@@ -1,4 +1,5 @@
 import type { VarietyPack, VarietyRule } from "./pack.ts";
+import { tokensOf } from "../text/words.ts";
 
 type Agreement = NonNullable<NonNullable<VarietyPack["conjugationLeaks"]>["agreement"]>;
 
@@ -31,8 +32,8 @@ export function conjugationLeaks(pack: VarietyPack): VarietyRule[] {
   // Every form the pack prints as the variety's: a bridge form that is also one of these is not a leak.
   const own = new Set<string>();
   for (const entry of pack.vocabulary ?? []) {
-    for (const word of entry.target.toLocaleLowerCase().split(/\s+/)) own.add(word);
-    for (const form of entry.forms ?? []) for (const word of form.target.toLocaleLowerCase().split(/\s+/)) own.add(word);
+    for (const word of tokensOf(entry.target.toLocaleLowerCase())) own.add(word);
+    for (const form of entry.forms ?? []) for (const word of tokensOf(form.target.toLocaleLowerCase())) own.add(word);
   }
   const rules = new Map<string, VarietyRule>();
   for (const entry of entries) {
@@ -89,14 +90,14 @@ const cap = (word: string) => word.charAt(0).toLocaleUpperCase() + word.slice(1)
 function personAgreement(pack: VarietyPack, agreement: Agreement): VarietyRule[] {
   const entries = (pack.vocabulary ?? []).filter((entry) => entry.forms?.length);
   const headwords = new Set<string>();
-  for (const entry of pack.vocabulary ?? []) for (const word of entry.target.toLocaleLowerCase().split(/\s+/)) headwords.add(word);
+  for (const entry of pack.vocabulary ?? []) for (const word of tokensOf(entry.target.toLocaleLowerCase())) headwords.add(word);
   const out = new Map<string, VarietyRule>();
   for (const [person, other] of agreement.pairs) {
     // Every form the pack gives this person, of any verb: such a word after the pronoun is never wrong here.
     const ownForms = new Set<string>();
     for (const entry of entries) {
       const form = entry.forms!.find((f) => f.label === person);
-      if (form) for (const word of form.target.toLocaleLowerCase().split(/\s+/)) ownForms.add(word);
+      if (form) for (const word of tokensOf(form.target.toLocaleLowerCase())) ownForms.add(word);
     }
     for (const entry of entries) {
       const mine = entry.forms!.find((f) => f.label === person)?.target.trim();

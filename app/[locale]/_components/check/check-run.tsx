@@ -147,7 +147,7 @@ function Run({ domain, form, questions, before, practiseHref, words, t, play }: 
             const chose = mine[i] ?? -1;
             return (
               <li key={item.id} className="flex min-w-0 flex-col gap-0.5 border-b border-border-subtle pb-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere text-base text-fg-primary">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base text-fg-primary">
                   <span aria-hidden="true" className={right ? "text-correct" : "text-incorrect-ink"}>
                     {right ? "✓ " : "✕ "}
                   </span>

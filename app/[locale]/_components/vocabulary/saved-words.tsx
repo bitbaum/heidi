@@ -95,7 +95,7 @@ export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Loca
             <div className="min-w-0">
               {/* The near-identical `word-list.tsx` marks both sides; this
                   file rendered the same pair with neither. */}
-              <p lang={DISPLAY.tag} className="font-heading text-xl leading-tight tracking-display text-dialect">
+              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-xl leading-tight tracking-display text-dialect">
                 {withArticle(w.target)}
               </p>
               <p lang={DISPLAY.bridgeTag} className="mt-0.5 text-base leading-snug text-fg-secondary">

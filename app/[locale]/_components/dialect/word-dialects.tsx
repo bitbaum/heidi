@@ -39,8 +39,8 @@ export function WordDialects({ target, t }: { target: string; t: Dictionary["dia
             return (
               <tr key={area.id} className={`border-b border-border-subtle ${own ? "bg-surface-page" : ""}`}>
                 <th scope="row" className="py-2 pr-3 text-left align-top text-sm font-normal text-fg-muted">
-                  <span lang={DISPLAY.tag}>{area.endonym}</span>
-                  {own && <span className="block text-caption">{t.yours}: <span lang={DISPLAY.tag} className="text-dialect">{target}</span></span>}
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{area.endonym}</span>
+                  {own && <span className="block text-caption">{t.yours}: <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">{target}</span></span>}
                 </th>
                 <td className="py-2 align-top">
                   {cell.kind === "unknown" ? (
@@ -49,7 +49,7 @@ export function WordDialects({ target, t }: { target: string; t: Dictionary["dia
                     <ul className="flex flex-col gap-0.5">
                       {cell.forms.slice(0, 2).map((f) => (
                         <li key={f.form} className="flex items-baseline justify-between gap-3">
-                          <span lang={DISPLAY.tag} className="font-medium text-dialect">{headline(f.form)}</span>
+                          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">{headline(f.form)}</span>
                           <span className="whitespace-nowrap font-mono text-caption text-fg-muted">{f.percent} %</span>
                         </li>
                       ))}

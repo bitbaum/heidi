@@ -303,7 +303,7 @@ export function Verdict({
       <div ref={region} data-feedback>
         {whole && (
           <div className="mt-5">
-            <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
               «{whole.target}»
             </p>
             <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-relaxed text-fg-secondary">
@@ -315,7 +315,7 @@ export function Verdict({
             taught variety and then the reader's meaning: «du gaasch · you go». */}
         {(item.kind === "form" || item.kind === "article") && (
           <div className="mt-5" data-answer-line>
-            <p lang={DISPLAY.tag} className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
               {answerOf(item)}
             </p>
             <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">
