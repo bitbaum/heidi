@@ -1981,7 +1981,7 @@ export const it: Dictionary = {
       tooFew: "Mostrato da tre persone in su, così l’uso di nessuno si può dedurre.",
       capLabel: "Tetto in franchi per trenta giorni (vuoto: nessuno)",
       save: "Salva il tetto",
-      courses: "Corsi compresi nei vostri posti: {list}",
+      courses: "Corsi compresi nei tuoi posti: {list}",
     },
   },
   team: {
