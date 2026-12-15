@@ -4,9 +4,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { de } from "../i18n/dictionaries/de.ts";
 import { en } from "../i18n/dictionaries/en.ts";
-import { PAPER } from "../config/paper.ts";
-import { ROADMAP } from "../config/roadmap.ts";
-import { CLAIMS, type ClaimPage } from "./registry.ts";
+import { PAPER } from "./paper.ts";
+import { ROADMAP } from "./roadmap.ts";
+import { CLAIMS, type ClaimPage } from "./claims.ts";
 
 /**
  * X02: every registered claim names copy that exists, and evidence that

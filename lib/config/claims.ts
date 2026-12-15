@@ -10,7 +10,7 @@
  *
  * `key` is where the words live: a dictionary path (`home.trust.checkBody`,
  * the same in every locale) or a config page (`paper#gate`, `roadmap#…`).
- * `registry.test.ts` fails when a key no longer names copy, or when an
+ * `claims.test.ts` fails when a key no longer names copy, or when an
  * evidence file is gone. A claim with nothing to point at is not registered:
  * it is softened or removed from the copy, in every locale (X02, 2026-12-15:
  * Bernese and Valais courses «being built … with people from there who read
@@ -19,6 +19,10 @@
  *
  * Plans, Privacy, Legal and Investors own their claims separately and are not
  * here.
+ *
+ * In `config/`, beside the roadmap and the paper it points into: the claims
+ * are about THIS deployment's copy and its course, replaced wholesale with it
+ * (`variety/leak.test.ts`).
  */
 export type ClaimPage = "home" | "about" | "method" | "technology" | "whitepaper" | "roadmap" | "organisations";
 export type Evidence = { kind: "flow" | "test" | "limitation"; path: string };
