@@ -2162,6 +2162,13 @@ export const de = {
     },
   },
 
+  learningPath: {
+    skills: {
+      clarify: "Nachfragen: wiederholen, langsamer, erklären lassen",
+    },
+    sameSkill: "{skill}: dasselbe übst du auch in {scenes}.",
+  },
+
   focus: {
     minimize: "Verkleinern",
     expand: "Im Vollbild weiter",

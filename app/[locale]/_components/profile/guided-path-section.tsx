@@ -11,6 +11,8 @@ import { GuidedPath } from "./guided-path";
 import { getDictionary } from "@/lib/i18n";
 import { sceneLookup } from "@/lib/domain/warmup/run";
 import { WARMUP_ITEMS } from "../../warmup/items";
+import { SITUATIONS } from "@/lib/situations/active";
+import { sameSkillAs } from "@/lib/situations/skills";
 
 export function GuidedPathSection({ locale, titles, compact }: {
   locale: Locale;
@@ -20,7 +22,20 @@ export function GuidedPathSection({ locale, titles, compact }: {
   const guided = activeGuided();
   const paths = guided.paths.filter((path) => path.course === ACTIVE_COURSE.id);
   if (paths.length === 0) return null;
-  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} compact={compact} warmupScenes={warmupScenes()} placementT={getDictionary(locale).placement} />;
+  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} compact={compact} warmupScenes={warmupScenes()} placementT={getDictionary(locale).placement} skills={pathSkills(guided, titles)} pathT={getDictionary(locale).learningPath} />;
+}
+
+/**
+ * «Same skill as in …» (L06): for each lesson, up to two other scenes that
+ * practise the same skill, those on a guided path first, by title.
+ */
+function pathSkills(guided: Guided, titles: Readonly<Record<string, { title: string }>>) {
+  const lessons = [...new Set(guided.paths.flatMap((path) => path.lessons))];
+  const same = sameSkillAs(lessons, SITUATIONS, lessons);
+  return Object.fromEntries(Object.entries(same).map(([id, entries]) => [
+    id,
+    entries.map(({ skill, scenes }) => ({ skill, titles: scenes.slice(0, 2).map((scene) => titles[scene]?.title ?? scene) })),
+  ]));
 }
 
 /** Which scene each warm-up line comes from: the one small map the warm-up's portrait is read with. */

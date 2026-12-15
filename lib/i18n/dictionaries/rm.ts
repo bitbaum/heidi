@@ -2051,6 +2051,13 @@ export const rm: Dictionary = {
     },
   },
 
+  learningPath: {
+    skills: {
+      clarify: "Dumandar da repeter, da discurrer pli plaun u da declerar",
+    },
+    sameSkill: "{skill}: quai exerciteschas ti er en {scenes}.",
+  },
+
   focus: {
     minimize: "Reducir",
     expand: "Cuntinuar sin l’entir visur",

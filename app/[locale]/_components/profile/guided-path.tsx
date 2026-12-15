@@ -23,7 +23,10 @@ import { fill } from "@/lib/i18n/fill";
 import type { Dictionary } from "@/lib/i18n";
 import { bridgeLevelStore } from "../shared/use-meaning";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact = false, warmupScenes, placementT }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact = false, warmupScenes, placementT, skills, pathT }: {
+  /** Per lesson, the other scenes that practise the same skill, by title (L06). */
+  skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
+  pathT?: Dictionary["learningPath"];
   /** Which scene each warm-up line comes from, so the warm-up's portrait can place the learner (L02). */
   warmupScenes?: Readonly<Record<string, string>>;
   placementT?: Dictionary["placement"];
@@ -165,6 +168,11 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
             <h3 className="font-medium">{german ? "Lektion" : "Lesson"} {index + 1} · {scene.title}</h3>
             <p className="text-sm text-fg-secondary">{evidence.askable > 0 ? <>{evidence.held}/{evidence.askable} {german ? "Sätze gefestigt" : "lines holding"}</> : german ? "Noch keine Übungen verfügbar" : "No exercises available yet"}</p>
             <p className="text-sm">{scene.lesson[language]}</p>
+            {pathT && skills?.[id]?.map(({ skill, titles }) => (
+              <p key={skill} className="text-sm text-fg-secondary">
+                {fill(pathT.sameSkill, { skill: pathT.skills[skill as keyof typeof pathT.skills] ?? skill, scenes: titles.join(", ") })}
+              </p>
+            ))}
             <Link href={href(locale, "situations/" + id)} className="inline-flex min-h-11 items-center underline">
               {german ? "Beispiele ansehen" : "Study the examples"}
             </Link>

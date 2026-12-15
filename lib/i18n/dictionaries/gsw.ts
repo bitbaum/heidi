@@ -2055,6 +2055,13 @@ export const gsw: Dictionary = {
     },
   },
 
+  learningPath: {
+    skills: {
+      clarify: "Nachefroge: widerhole, langsamer, erchläre laa",
+    },
+    sameSkill: "{skill}: das üebsch au i {scenes}.",
+  },
+
   focus: {
     minimize: "Verchliinere",
     expand: "Uf ganze Bildschirm",

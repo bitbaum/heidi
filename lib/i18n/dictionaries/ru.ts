@@ -2043,6 +2043,13 @@ export const ru: Dictionary = {
     },
   },
 
+  learningPath: {
+    skills: {
+      clarify: "Переспросить: повторить, медленнее, объяснить",
+    },
+    sameSkill: "{skill}: этот же навык ты тренируешь здесь: {scenes}.",
+  },
+
   focus: {
     minimize: "Свернуть",
     expand: "Продолжить на весь экран",

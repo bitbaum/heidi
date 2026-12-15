@@ -60,8 +60,38 @@ export const ZURICH_PATHS: readonly LearningPath[] = [
     title: { de: "Beim Arzt, in der Apotheke, im Spital", en: "At the doctor's, the pharmacy and hospital" },
     course: "gsw-zh",
     reasons: ["everyday", "moving", "family"],
-    immediate: ["appointment", "call"],
     lessons: ["appointment", "doctor", "pharmacy", "emergency"],
+  },
+  {
+    /**
+     * Appointments and calls (L06): asking for one, being put on a waiting
+     * list, moving one, the insurer on the phone. Every scene is one that
+     * exists in the situation packs; the path only orders them. Listed after
+     * the paths above with reasons they already serve, so it never displaces
+     * a recommendation: it is chosen, or it is what a learner gets for the
+     * two weeks after saying an appointment or a call is coming up.
+     */
+    id: "appointments",
+    title: { de: "Termine und Telefonate", en: "Appointments and phone calls" },
+    course: "gsw-zh",
+    reasons: ["everyday", "moving"],
+    immediate: ["appointment", "call"],
+    lessons: ["appointment", "new-doctor", "health-insurance"],
+  },
+  {
+    /**
+     * School and kindergarten, from the parent's side (L06), from the scenes
+     * `gsw-zh-school.ts` and the everyday pack already have. Its reason is
+     * the conversation path's, and it comes after it, so it is chosen rather
+     * than displacing that one, or taken for two weeks when something at
+     * school is coming up.
+     */
+    id: "school",
+    title: { de: "Schule und Kindergarten", en: "School and kindergarten" },
+    course: "gsw-zh",
+    reasons: ["family"],
+    immediate: ["school"],
+    lessons: ["school-parents", "kindergarten-pickup", "sick-call", "parents-evening", "playground"],
   },
 ];
 
@@ -158,6 +188,34 @@ export const ZURICH_ROLE_PLAYS: Record<string, { de: string; en: string }> = {
     de: "Du bist am Empfang des Notfalls. Erkläre, was passiert ist, wo es weh tut und seit wann. Dein Gegenüber fragt nach der Versicherungskarte. Tauscht danach die Rollen.",
     en: "You're at the emergency desk. Explain what happened, where it hurts and since when. Your partner asks for your insurance card. Then swap roles.",
   },
+  "new-doctor": {
+    de: "Ruf in einer Praxis an und frag, ob sie neue Patienten nimmt. Dein Gegenüber sagt, die Praxis sei voll, und nennt eine andere. Ruf dort an und vereinbart einen Termin. Tauscht danach die Rollen.",
+    en: "Call a practice and ask whether they take new patients. Your partner says the practice is full and names another one. Call that one and agree on an appointment. Then swap roles.",
+  },
+  "health-insurance": {
+    de: "Ruf bei einer Krankenkasse an. Dein Gegenüber fragt, seit wann du hier wohnst, und erklärt die Franchise. Frag nach dem Unterschied und bitte um eine Offerte. Tauscht danach die Rollen.",
+    en: "Call a health insurer. Your partner asks how long you have lived here and explains the deductible. Ask what the difference is and ask for an offer. Then swap roles.",
+  },
+  "school-parents": {
+    de: "Du holst dein Kind im Kindergarten ab. Dein Gegenüber sagt, was heute war und was morgen mitkommen muss. Frag, wann der Ausflug ist. Tauscht danach die Rollen.",
+    en: "You pick your child up from kindergarten. Your partner says how the day went and what to bring tomorrow. Ask when the outing is. Then swap roles.",
+  },
+  "kindergarten-pickup": {
+    de: "Frag beim Abholen, wie der Tag war. Dein Gegenüber erzählt und sagt, dass morgen Waldtag ist. Frag, was dein Kind mitbringen muss und wann sie zurück sind. Tauscht danach die Rollen.",
+    en: "At pick-up, ask how the day went. Your partner tells you and says tomorrow is a day in the woods. Ask what your child needs to bring and when they will be back. Then swap roles.",
+  },
+  "sick-call": {
+    de: "Ruf früh in der Schule an und melde dein Kind krank. Dein Gegenüber fragt, wie lange es zu Hause bleibt, und erwähnt eine Prüfung am Freitag. Frag, ob man sie nachholen kann. Tauscht danach die Rollen.",
+    en: "Call the school early and report your child sick. Your partner asks how long they will stay at home and mentions a test on Friday. Ask whether it can be taken later. Then swap roles.",
+  },
+  "parents-evening": {
+    de: "Am Elternabend erzählt die Lehrerin von Hausaufgaben und vom Klassenlager. Frag, was das Lager kostet und wie du sie am besten erreichst. Tauscht danach die Rollen.",
+    en: "At the parents' evening the teacher talks about homework and the class camp. Ask what the camp costs and how best to reach her. Then swap roles.",
+  },
+  playground: {
+    de: "Auf dem Spielplatz fragt dich jemand, ob du neu in der Gemeinde bist, und lädt euch für Mittwochnachmittag ein. Sag zu und frag, was du mitbringen darfst. Tauscht danach die Rollen.",
+    en: "At the playground someone asks whether you are new here and invites you over for Wednesday afternoon. Accept and ask what you may bring. Then swap roles.",
+  },
   "team-meeting": {
     de: "Schlage im Team eine Aufgabe vor. Dein Gegenüber fragt nach der Frist. Einigt euch und tauscht die Rollen.",
     en: "Suggest a task at a team meeting. Your partner asks about the deadline. Agree on a deadline and swap roles.",
@@ -188,6 +246,13 @@ export const ZURICH_LESSONS: Record<string, { focus: LessonFocus; de: string; en
   doctor: { focus: "respond", de: "Sag beim Arzt, was dir fehlt und seit wann, und antworte auf seine Fragen.", en: "Tell the doctor what is wrong and since when, and answer their questions." },
   pharmacy: { focus: "understand", de: "Verstehe in der Apotheke, ob dein Mittel da ist und wann du es abholen kannst.", en: "Understand at the pharmacy whether your medicine is in stock and when to collect it." },
   emergency: { focus: "transfer", de: "Erkläre am Notfall, was passiert ist, wo es weh tut und seit wann.", en: "Explain at the emergency desk what happened, where it hurts and since when." },
+  "new-doctor": { focus: "respond", de: "Frag am Telefon nach einem Termin, auch wenn die erste Praxis voll ist.", en: "Ask for an appointment on the phone, even when the first practice is full." },
+  "health-insurance": { focus: "understand", de: "Verstehe am Telefon, was die Krankenkasse zu Franchise und Prämie sagt.", en: "Understand what the health insurer says about the deductible and the premium on the phone." },
+  "school-parents": { focus: "understand", de: "Verstehe, was dir der Kindergarten beim Abholen mitteilt.", en: "Understand what the kindergarten tells you at pick-up." },
+  "kindergarten-pickup": { focus: "respond", de: "Frag beim Abholen nach dem Tag und was morgen mitkommen muss.", en: "Ask at pick-up how the day went and what to bring tomorrow." },
+  "sick-call": { focus: "respond", de: "Melde dein Kind am Telefon krank und kläre, was es verpasst.", en: "Report your child sick on the phone and clarify what they will miss." },
+  "parents-evening": { focus: "understand", de: "Verstehe am Elternabend, was zu Hausaufgaben, Lager und Kontakt gesagt wird.", en: "Understand what is said at the parents' evening about homework, camp and how to get in touch." },
+  playground: { focus: "transfer", de: "Nimm auf dem Spielplatz eine Einladung an und kläre, wann und was du mitbringst.", en: "Accept an invitation at the playground and clarify when and what to bring." },
   "team-meeting": { focus: "transfer", de: "Kläre im Team, was bis wann erledigt werden soll.", en: "Clarify what needs to be done by when at a team meeting." },
 };
 
@@ -203,6 +268,14 @@ export const ZURICH_CHECKPOINTS: Record<string, { de: string; en: string }> = {
   health: {
     de: "Die Praxis ruft an und verschiebt deinen Termin. Sag, dass du seit gestern Fieber hast, frag nach dem neuen Tag und wiederhole, wann du kommst.",
     en: "The practice calls to move your appointment. Say you have had a fever since yesterday, ask for the new day and repeat back when you'll come.",
+  },
+  appointments: {
+    de: "Die Praxis ruft an und verschiebt deinen Termin. Frag nach, wann genau, bitte darum, es zu wiederholen, und bestätige den neuen Tag.",
+    en: "The practice calls to move your appointment. Ask exactly when, ask them to repeat it, and confirm the new day.",
+  },
+  school: {
+    de: "Die Lehrerin ruft an: Der Ausflug ist verschoben. Frag nach dem neuen Tag und was dein Kind mitbringen muss, und wiederhole es.",
+    en: "The teacher calls: the outing has been moved. Ask for the new day and what your child needs to bring, and repeat it back.",
   },
   conversation: {
     de: "Eine Nachbarin lädt dich ein. Du kannst erst später kommen. Schlag eine andere Zeit vor und bestätige, worauf ihr euch geeinigt habt.",

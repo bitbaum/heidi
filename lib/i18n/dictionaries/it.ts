@@ -2035,6 +2035,13 @@ export const it: Dictionary = {
     },
   },
 
+  learningPath: {
+    skills: {
+      clarify: "Chiedere di ripetere, rallentare o spiegare",
+    },
+    sameSkill: "{skill}: la stessa abilità che eserciti in {scenes}.",
+  },
+
   focus: {
     minimize: "Riduci",
     expand: "Continua a schermo intero",

@@ -129,3 +129,26 @@ test("L02: the placement answers survive profile storage and junk is dropped", (
   const junk = decodeProfile(JSON.stringify({ at: record.at, produce: "fluent", immediate: { goal: "party", at: record.at } }));
   assert.deepEqual(junk, { at: record.at });
 });
+
+test("L06: school and appointments paths come from existing scenes and never displace a recommendation", async () => {
+  const school = ZURICH_PATHS.find((path) => path.id === "school");
+  const appointments = ZURICH_PATHS.find((path) => path.id === "appointments");
+  assert.ok(school && appointments);
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["family"])?.id, "conversation");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["everyday", "moving"])?.id, "conversation");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["family"], [], "school")?.id, "school");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["care"], [], "call")?.id, "appointments");
+  const { activeGuided } = await import("../../variety/guided.ts");
+  assert.ok(activeGuided().paths.some((path) => path.id === "school"), "registered through the content registry");
+});
+
+test("L06: the clarification skill links a work lesson to a care lesson with other words", async () => {
+  const { SITUATIONS } = await import("../../situations/active.ts");
+  const { sameSkillAs } = await import("../../situations/skills.ts");
+  const lessons = ZURICH_PATHS.flatMap((path) => path.lessons);
+  const same = sameSkillAs(lessons, SITUATIONS, lessons);
+  const fromWork = same["team-meeting"]?.find((entry) => entry.skill === "clarify");
+  assert.ok(fromWork?.scenes.includes("pain"), "the team meeting names the care scene");
+  assert.ok(same["pain"]?.find((entry) => entry.skill === "clarify")?.scenes.includes("team-meeting"), "and the other way round");
+  assert.equal(fromWork!.scenes[0] !== undefined && lessons.includes(fromWork!.scenes[0]), true, "scenes on a path come first");
+});
