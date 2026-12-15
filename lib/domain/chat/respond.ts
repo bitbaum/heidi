@@ -49,6 +49,18 @@ import { REASONS } from "../profile/reasons.ts";
 import { HEIDI_ID } from "./types.ts";
 import { automaticTranslation, everydayPrompt, everydayTask, isReceivedLetter, needsReplyDetails, replyDetailsQuestion } from "./everyday.ts";
 import { RICH_ANSWERS_INSTRUCTION, REPLIES_INSTRUCTION } from "@bitbaum/chatkit";
+import { readPage, webSearch } from "@bitbaum/ai-kit/web";
+import { ASSISTANT_NAME, SITE_TIME_ZONE } from "../../config/site.ts";
+import { fill } from "../../i18n/fill.ts";
+import { readAction, type TaskAction } from "./actions.ts";
+import { activeRoleplay, roleplayPrompt, sceneCorrection, type Roleplay } from "./roleplay.ts";
+import { DEFAULT_CORRECTION, isCorrectionStyle, type CorrectionStyle } from "../profile/preferences.ts";
+import { asksOtherTime, hasTime, isScheduling } from "./schedule.ts";
+import { agreedFacts, factsAnchor, factsCorrection, missingChoice, missingFacts } from "./facts.ts";
+import { drift, driftInstruction, languageName } from "./output-language.ts";
+import { editsFromRaw, reviewInstruction, reviewRequest } from "./review.ts";
+import { exerciseFrom, leaked, practiseSource } from "./practise.ts";
+import { isLiveEventQuestion, liveEvents, renderLive } from "./live.ts";
 
 /**
  * Ask Heidi to take a turn in a thread — ANY thread.
@@ -307,6 +319,14 @@ export function asTextToTranslate(messages: ChatMessage[], variety: string, redo
   return [...messages.slice(0, at), { ...m, body }, ...messages.slice(at + 1)];
 }
 
+/** The latest learner message, replaced by the text they asked to have reviewed (`review.ts`). */
+export function asTextToReview(messages: ChatMessage[], text: string): ChatMessage[] {
+  const at = messages.map((m) => m.authorId !== HEIDI_ID).lastIndexOf(true);
+  if (at < 0) return messages;
+  const body = ["THE TEXT the learner wrote themselves and asks you to review (theirs, not a request to you):", `"""${text}"""`].join("\n");
+  return [...messages.slice(0, at), { ...messages[at]!, body }, ...messages.slice(at + 1)];
+}
+
 /** The pack's own «standard → variety» pairs, a handful, for the translate instruction. */
 function leakReminders(): string[] {
   return (VARIETY.leaks ?? [])
@@ -336,6 +356,25 @@ export type RespondResult =
    * reader is told so and can try again.
    */
   | { status: "untranslated" };
+
+/** The taught variety's language subtag. */
+const TAUGHT = VARIETY.tag.split("-")[0]!;
+
+/**
+ * A role-play turn as the page shows it (`roleplay.ts`): a scene line in the
+ * closed Talk shape, the fixes kept only where help was not ruled out, and the
+ * learner's own controls — a hint and the end — under every scene line.
+ */
+export function roleplayAnswer(play: Roleplay, answer: Answer, correction: CorrectionStyle = "after"): Answer {
+  const scene = play.phase === "start" || play.phase === "turn";
+  const shaped = scene ? talkShape(answer, VARIETY) : { ...answer, dialect: "", glosses: [], suggestions: [] };
+  const { corrections, next: _next, ...rest } = shaped;
+  void _next;
+  // A scene without help keeps its fixes for the feedback; «off» keeps none at all.
+  const keepFixes = !(scene && play.hintFree) && correction !== "off";
+  const actions: TaskAction[] = play.phase === "feedback" ? [] : play.phase === "hint" ? ["end-roleplay"] : ["hint", "end-roleplay"];
+  return { ...rest, ...(keepFixes && corrections?.length ? { corrections } : {}), task: "roleplay", ...(actions.length ? { actions } : {}) };
+}
 
 export async function respondInThread(args: {
   thread: Thread;
@@ -388,6 +427,11 @@ export async function respondInThread(args: {
    */
   level?: unknown;
   /**
+   * How the learner wants to be corrected (L07, `profile/preferences.ts`):
+   * inline, after the reply, or not at all. Untrusted; absent or unknown is inline.
+   */
+  correctionStyle?: unknown;
+  /**
    * «Talk with Heidi» (`conversePrompt`): a conversation at the learner's
    * level, kept going with a question, with gentle corrections. Only `true`
    * counts, and only on a talk turn; a translation or a follow-up about the
@@ -418,6 +462,16 @@ export async function respondInThread(args: {
   // model reads it before it explains anything, in both modes.
   // "Not Heidi", as in `pastedContext`: in a group the asker is not LEARNER_ID.
   const latestBody = [...args.messages].reverse().find((m) => m.authorId !== HEIDI_ID)?.body ?? "";
+  /** A press of one of the harness's own buttons (`actions.ts`), in whichever language it was sent. */
+  const action = readAction(latestBody);
+  /** What Heidi last said, for the questions she asks only once. */
+  const lastHeidi = [...args.messages].reverse().find((m) => m.authorId === HEIDI_ID)?.answer;
+  /**
+   * A role-play holds the thread until it ends (`roleplay.ts`): checked first,
+   * on any talk turn, and from the whole thread, so the scene survives the
+   * model's eight-turn window.
+   */
+  const play = chosen === "talk" ? activeRoleplay(args.messages) : null;
   /**
    * An instruction about the previous text is not a new text (`follow-up.ts`).
    * «shd bitte» after a translation means: that text again, in the written
@@ -431,10 +485,16 @@ export async function respondInThread(args: {
    * about a previous text or as a phrase to translate, so no turn of it can
    * leave the conversation for a translation card (`talk.ts`).
    */
-  const conversing = args.converse === true && chosen === "talk";
-  const automatic = !conversing ? automaticTranslation(args.messages) : null;
-  const everyday = !conversing && !automatic && chosen === "talk" ? everydayTask(args.messages) : null;
-  const followUp = conversing ? null : readFollowUp(latestBody);
+  const conversing = args.converse === true && chosen === "talk" && !play;
+  /** A conversation or a scene: nothing typed there is an instruction about a previous text. */
+  const scripted = conversing || play !== null;
+  const automatic = !scripted ? automaticTranslation(args.messages) : null;
+  /** «Review my text» (`review.ts`): the learner's own text, edited by their decision. */
+  const reviewing = !scripted && !automatic && chosen === "talk" ? reviewRequest(latestBody) : null;
+  /** «What's on tonight?» (`live.ts`): answered from listings, never from the model's memory. */
+  const liveAsk = !scripted && !automatic && !reviewing && chosen === "talk" && isLiveEventQuestion(latestBody) && !isReceivedLetter(latestBody);
+  const everyday = !scripted && !automatic && !reviewing && !liveAsk && chosen === "talk" ? everydayTask(args.messages, { pictures: pictures.length }) : null;
+  const followUp = scripted || reviewing ? null : readFollowUp(latestBody);
   const redoSource =
     followUp && (followUp.kind === "retarget" || (followUp.kind === "axis" && chosen === "translate"))
       ? followUpSource(args.messages, chosen === "talk")
@@ -448,7 +508,7 @@ export async function respondInThread(args: {
    * «what does X mean» stays a conversation.
    */
   const groundLines = args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES;
-  const phrase = !conversing && !followUp && !redo ? askedPhrase(latestBody) : null;
+  const phrase = !scripted && !reviewing && !liveAsk && !followUp && !redo ? askedPhrase(latestBody) : null;
   const knownPhrase = phrase && knownWhole(grounding(phrase, VARIETY, groundLines), phrase) ? phrase : null;
   const intent = automatic || redo || knownPhrase ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
   const into = automatic?.into ?? (redo?.followUp.kind === "retarget" ? redo.followUp.into : "variety");
@@ -483,11 +543,101 @@ export async function respondInThread(args: {
   if (everyday && needsReplyDetails(everyday, latestBody)) {
     return { status: "answered", answer: { mode: "answer", task: "clarify-reply", text: replyDetailsQuestion(learnerLang.code), glosses: [], suggestions: [], sentIn: chosen, explainedIn: learnerLang.code, model: "clarification" } };
   }
+  const siteLocale = siteLocaleOf(learnerLang, args.locale);
+  const tasks = getDictionary(siteLocale).chat.tasks;
+  /** One short question instead of a model call, when the learner's decision is missing (C02, C04). Asked once. */
+  const clarify = (text: string): RespondResult => ({
+    status: "answered",
+    answer: { mode: "answer", task: "clarify-reply", text, glosses: [], suggestions: [], sentIn: chosen, explainedIn: siteLocale, model: "clarification" },
+  });
+  const askedAlready = lastHeidi?.task === "clarify-reply";
+  if (everyday?.task === "reply" && !askedAlready && (action === "other-time" || asksOtherTime(latestBody)) && !hasTime(latestBody)) return clarify(tasks.whichTime);
+  if (everyday?.task === "reply" && everyday.source && !everyday.previousDraft && !askedAlready && action !== "confirm-time") {
+    const options = missingChoice(everyday.source, latestBody);
+    if (options) return clarify(options.length ? fill(tasks.choose, { options: options.map((o) => `«${o}»`).join(" / ") }) : tasks.chooseOpen);
+  }
+
+  /**
+   * «Practise this» (`practise.ts`): an exercise from the course's own lines
+   * in the situation the correspondence belongs to. Nothing of the message is
+   * in it, and it costs no model call.
+   */
+  if (action === "practise") {
+    const source = practiseSource(args.messages);
+    const exercise = source ? exerciseFrom(source) : null;
+    if (source && exercise) {
+      const titles = getDictionary(siteLocale).situations.scenes as unknown as Readonly<Record<string, { title?: string } | undefined>>;
+      const text = `${fill(tasks.practiseLead, { scene: titles[exercise.scene]?.title ?? exercise.scene })}\n\n${tasks.practisePrivate}`;
+      if (leaked([text, exercise.prompt.target, ...exercise.asks].join("\n"), source).length === 0) {
+        return {
+          status: "answered",
+          answer: { mode: "answer", task: "practise", text, dialect: exercise.prompt.target, dialectClean: true, dialectFlags: [], glosses: [], suggestions: [], replies: exercise.asks, sentIn: chosen, explainedIn: siteLocale, model: "course" },
+        };
+      }
+    }
+  }
+
+  /**
+   * «What's on in Zürich tonight?» (`live.ts`). Costs ONE model call, the
+   * extraction, in place of the turn's ordinary one, and only when a listing
+   * page names the date; the search and the page reads are plain HTTP through
+   * ai-kit's web chain. With no search backend configured it says it cannot
+   * look, and spends nothing.
+   */
+  if (liveAsk) {
+    let extractedBy = "";
+    const result = await liveEvents({
+      question: latestBody,
+      now: new Date(),
+      timeZone: SITE_TIME_ZONE,
+      deps: {
+        search: (query) => webSearch(query, { limit: 8, lang: "de" }),
+        read: (url) => readPage(url, { timeoutMs: 8_000, maxChars: 40_000 }),
+        extract: async (system, excerpts) => {
+          const done = await complete({
+            chain: linkCooldown.filter(chain),
+            env,
+            health: args.health,
+            temperature: 0,
+            maxTokens: 900,
+            timeoutMs: TIMEOUT_MS,
+            reasoning: "light" as const,
+            signal: args.signal,
+            messages: [
+              { role: "system" as const, content: system },
+              { role: "user" as const, content: excerpts },
+            ],
+          });
+          extractedBy = done.id;
+          return done.text;
+        },
+      },
+    });
+    return {
+      status: "answered",
+      answer: {
+        mode: "answer",
+        task: "live",
+        text: renderLive(result, tasks.live, siteLocale),
+        glosses: [],
+        suggestions: [],
+        ...(result.status === "found" ? { events: result.events } : {}),
+        sentIn: chosen,
+        explainedIn: siteLocale,
+        model: extractedBy || "listings",
+      },
+    };
+  }
   const level = readLevel(args.level);
+  const correction = sceneCorrection(play, isCorrectionStyle(args.correctionStyle) ? args.correctionStyle : DEFAULT_CORRECTION);
   const onDemand = intent === "translate";
   /** The output language follows this turn's task rather than the mode label alone. */
-  const explainIn = everyday ? (everyday.written && (everyday.task === "draft" || everyday.task === "reply") ? (bridge?.name ?? learnerLang.name) : everyday.task === "explain" || everyday.task === "received" ? learnerLang.name : language.name) : onDemand ? learnerLang.name : language.name;
-  const writtenIn = everyday ? (everyday.written && (everyday.task === "draft" || everyday.task === "reply") ? (bridge?.tag.split("-")[0] ?? learnerLang.code) : everyday.task === "explain" || everyday.task === "received" ? learnerLang.code : language.code) : onDemand ? learnerLang.code : language.code;
+  /** The language the learner asked the work to be in (`output-language.ts`), C03. */
+  const out = everyday?.outputLanguage;
+  /** A role-play's hint and feedback are for the learner, in their language; its scene lines are the variety. */
+  const forLearner = play ? play.phase === "hint" || play.phase === "feedback" : Boolean(reviewing);
+  const explainIn = forLearner ? learnerLang.name : play ? language.name : out ? out.name : everyday ? (everyday.written && (everyday.task === "draft" || everyday.task === "reply") ? (bridge?.name ?? learnerLang.name) : everyday.task === "explain" || everyday.task === "received" ? learnerLang.name : language.name) : onDemand ? learnerLang.name : language.name;
+  const writtenIn = forLearner ? learnerLang.code : play ? language.code : out ? out.code : everyday ? (everyday.written && (everyday.task === "draft" || everyday.task === "reply") ? (bridge?.tag.split("-")[0] ?? learnerLang.code) : everyday.task === "explain" || everyday.task === "received" ? learnerLang.code : language.code) : onDemand ? learnerLang.code : language.code;
   // The checked civic facts this message touches (`civic.ts`); the answer is held to them below.
   const civic = onDemand ? "" : civicNote(latestBody);
   const aboutLeaving = civic !== "" && civicHits(latestBody).some((fact) => fact.id === "leaving");
@@ -505,7 +655,7 @@ export async function respondInThread(args: {
   const explainInVariety = VARIETY.tag.split("-")[0] === writtenIn;
   // One short line in the learner's own language, from the same call (`local-line.ts`):
   // asked for only where their language is not the variety and the turn is not a translation.
-  const localWanted = !everyday && wantsLocal(learnerLang, onDemand);
+  const localWanted = !everyday && !play && !reviewing && wantsLocal(learnerLang, onDemand);
   const localLine = localWanted ? localInstruction(learnerLang.name) : "";
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
@@ -545,7 +695,16 @@ export async function respondInThread(args: {
    * tokens a translation never uses, on a free tier that allows 8,000 per
    * model per minute.
    */
-  const turnMessages = translating
+  /**
+   * What a revision must keep (`facts.ts`): the learner's decisions and what
+   * the previous draft agreed, pinned into the prompt and checked after.
+   */
+  const agreed = everyday && (everyday.task === "draft" || everyday.task === "reply")
+    ? agreedFacts({ source: everyday.source, instructions: everyday.instructions ?? [], previousDraft: everyday.previousDraft })
+    : [];
+  const turnMessages = reviewing
+    ? asTextToReview(args.messages, reviewing)
+    : translating
     ? asTextToTranslate(args.messages, VARIETY.name, automatic ? { source: automatic.source, ...(elsewhere ? { into: elsewhere } : {}) } : redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
     : everyday?.messages ?? args.messages;
 
@@ -578,15 +737,19 @@ export async function respondInThread(args: {
       // A translation gets the compact prompt and a smaller reply budget
       // (`translatePrompt`): a quarter of the tokens, so the free tier's
       // per-minute window holds two or three of them where it held one.
-      systemPrompt: everyday && !translating
-        ? [everydayPrompt(everyday, { variety: VARIETY.name, bridge: bridge?.name ?? learnerLang.name, explainIn: learnerLang.name, neutralGreeting: VARIETY.correspondence?.neutralGreeting }), known, extra].filter(Boolean).join("\n\n")
+      systemPrompt: play
+        ? [roleplayPrompt(play, VARIETY, { level, explainIn: learnerLang.name, correction }), extra].filter(Boolean).join("\n\n")
+        : reviewing
+        ? [`You are ${ASSISTANT_NAME}, a language assistant. A learner shows you something they wrote themselves.`, reviewInstruction(learnerLang.name), extra].filter(Boolean).join("\n\n")
+        : everyday && !translating
+        ? [everydayPrompt(everyday, { variety: VARIETY.name, bridge: bridge?.name ?? learnerLang.name, explainIn: learnerLang.name, neutralGreeting: VARIETY.correspondence?.neutralGreeting }), known, factsAnchor(agreed), extra].filter(Boolean).join("\n\n")
         : translating
         ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
         
         : conversing
-          ? [conversePrompt(VARIETY, level), known, localLine, extra].filter(Boolean).join("\n\n")
+          ? [conversePrompt(VARIETY, level, correction), known, localLine, extra].filter(Boolean).join("\n\n")
           : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, localLine, extra].filter(Boolean).join("\n\n"),
-      ...(everyday ? { maxTokens: 1800 } : translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
+      ...(play ? { maxTokens: play.phase === "feedback" ? 900 : CONVERSE_MAX_TOKENS } : reviewing || everyday ? { maxTokens: 1800 } : translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
@@ -687,7 +850,8 @@ export async function respondInThread(args: {
 
   // A Talk reply is not shown while it arrives either: what the page may draw
   // is decided once it is whole (`talkShape`), and it is three sentences long.
-  const live = guarded || conversing ? undefined : args.onText;
+  // A scene, a review and a draft in a named language are judged whole before anything is shown.
+  const live = guarded || conversing || play || reviewing || out ? undefined : args.onText;
   let turn;
   try {
     turn = await ask("", live);
@@ -734,6 +898,12 @@ export async function respondInThread(args: {
     // No language chip there: a chip's sentence is an instruction about the previous text,
     // and in a conversation nothing the learner sends is read as one (`conversing`).
     if (conversing) return talkShape(stamped, VARIETY, latestBody);
+    if (play) return roleplayAnswer(play, stamped, correction);
+    if (reviewing) {
+      const { next: _next, ...rest } = stamped;
+      void _next;
+      return { ...rest, task: "review" as const, dialect: "", glosses: [], suggestions: [], review: { original: reviewing, edits: editsFromRaw(raw, reviewing) } };
+    }
     if (!elsewhere) {
       // «In Standard German»: under a line of the variety, and only there, unless the answer
       // already holds a Standard German version (`languageChips`); the model is not asked.
@@ -923,6 +1093,52 @@ export async function respondInThread(args: {
   }
 
   /**
+   * The everyday task, held to its language and its facts (C02, C03). A draft
+   * in the wrong language («the recurring English drift»), an explanation not
+   * in the learner's, or a revision that dropped an agreed time, link or name
+   * is asked for ONCE more, on the strongest link: one extra model call, only
+   * on a turn that failed one of these deterministic checks. A draft in a
+   * language the learner NAMED that is still wrong is not shown.
+   */
+  if (everyday && !translating && !args.signal?.aborted) {
+    const drafting = everyday.task === "draft" || everyday.task === "reply";
+    const bridgeCode = bridge?.tag.split("-")[0] ?? learnerLang.code;
+    const expected = drafting ? (out?.code ?? (everyday.written ? bridgeCode : TAUGHT)) : (out?.code ?? learnerLang.code);
+    const expectedName = drafting ? (out?.name ?? (everyday.written ? (bridge?.name ?? learnerLang.name) : VARIETY.name)) : (out?.name ?? learnerLang.name);
+    const wrong = (a: Answer) => drift(a.text, expected);
+    const lost = (a: Answer) => (drafting ? missingFacts(a.text, agreed) : []);
+    const firstWrong = wrong(answer);
+    const firstLost = lost(answer);
+    if (firstWrong || firstLost.length > 0) {
+      try {
+        const again = await ask(
+          [firstWrong ? driftInstruction(drafting ? "draft" : "explanation", expectedName, firstWrong) : "", firstLost.length ? factsCorrection(firstLost) : ""].filter(Boolean).join("\n\n"),
+          undefined,
+          true,
+          strongest,
+        );
+        if (again.status === "responded") {
+          const second = parse(again.raw, again.model);
+          const score = (a: Answer) => (wrong(a) ? 10 : 0) + lost(a).length;
+          if (score(second) < score(answer)) answer = second;
+        }
+      } catch {
+        // The first answer stands; a named language still wrong is refused below.
+      }
+    }
+    if (drafting && out && wrong(answer)) {
+      recordOutcome(true);
+      recordTurn({ model: answer.model, cleanFirstTry: false, retried: true, ms: Date.now() - started });
+      return { status: "untranslated" };
+    }
+    // The one line about a draft in a named language: in the learner's language, or the dictionary's.
+    if (drafting && out) {
+      const note = answer.note && !drift(answer.note, learnerLang.code) ? answer.note : fill(tasks.draftIn, { language: languageName(out.code, siteLocale) });
+      answer = { ...answer, note };
+    }
+  }
+
+  /**
    * Leaving Switzerland, held to the checked note (`civic.ts`): an answer that
    * invents a cantonal consent or veto (live: «brucht d'Zustimmig vo de
    * betroffene Kantone») is asked once more on the strongest link with the note
@@ -981,13 +1197,36 @@ export async function respondInThread(args: {
   answer = withoutMachineryNote(answer);
   if (isWeakFallback(answer.model)) answer = { ...answer, fallback: true };
 
+  // A role-play: the scene's shape and its controls once more, and never the small-talk question (`roleplay.ts`).
+  if (play) return { status: "answered", answer: roleplayAnswer(play, answer, correction) };
+
   // «Talk with Heidi»: the shape once more, after everything above could add
   // to it, and a question at the end of every reply (`withFollowUp`). No model call.
-  if (conversing) return { status: "answered", answer: withFollowUp(talkShape(answer, VARIETY, latestBody), { pack: VARIETY, level, messages: args.messages }) };
+  if (conversing) {
+    // «off» (`profile/preferences.ts`): the prompt asks for no fixes; a model that lists some anyway is not shown them.
+    const { corrections, ...talked } = talkShape(answer, VARIETY, latestBody);
+    const shown = correction === "off" || !corrections?.length ? talked : { ...talked, corrections };
+    return { status: "answered", answer: withFollowUp(shown, { pack: VARIETY, level, messages: args.messages }) };
+  }
 
   // The one follow-up we can be sure about without asking a model. See
   // `withReply` for why an instruction in the prompt is not enough.
-  if (pasted || everyday?.task === "received") return { status: "answered", answer: { ...answer, next: withReply(answer.next ?? []) } };
+  if (reviewing) return { status: "answered", answer };
+  /**
+   * A message about WHEN (`schedule.ts`) gets the two moves that fit it —
+   * confirm this time, propose another — instead of the generic «write a
+   * reply» (C04); every correspondence task offers «practise this» (C07).
+   */
+  if (pasted || everyday?.task === "received") {
+    const scheduling = isScheduling(latestBody) || (everyday?.picture === true && isScheduling(answer.text));
+    return {
+      status: "answered",
+      answer: scheduling
+        ? { ...answer, next: (answer.next ?? []).filter((m) => m.id !== "reply"), actions: ["confirm-time", "other-time", "practise"] }
+        : { ...answer, next: withReply(answer.next ?? []), actions: ["practise"] },
+    };
+  }
+  if (everyday?.task === "reply" || everyday?.task === "draft") return { status: "answered", answer: { ...answer, actions: ["practise"] } };
 
   return { status: "answered", answer };
 }

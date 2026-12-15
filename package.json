@@ -23,6 +23,7 @@
     "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts",
     "atlas:grid": "node --no-warnings --experimental-strip-types scripts/atlas-grid.ts",
     "model:eval": "node --no-warnings --experimental-strip-types scripts/model-eval.ts",
+    "chat:eval": "node --no-warnings --experimental-strip-types scripts/chat-eval.ts",
     "course:scorecard": "node --no-warnings --experimental-strip-types scripts/course-scorecard.ts",
     "speech:eval": "node --no-warnings --experimental-strip-types scripts/speech-eval.ts"
   },

@@ -282,6 +282,36 @@ export const de = {
       explainItem: "Ich übe {variety}. Aufgabe: «{question}». Die Antwort ist «{expected}». Erklär mir kurz, warum.",
       aiNote: "Diese Antworten schreibt das Sprachmodell im Chat, geprüft auf {variety}-Formen.",
     },
+    /** What the harness offers for a task it recognised (`actions.ts`), and the words of those tasks: scheduling, choices, practice, role-play, review, live listings. */
+    tasks: {
+      confirmTime: { label: "Zeit bestätigen", say: "Schreib eine Antwort, die den vorgeschlagenen Termin bestätigt." },
+      otherTime: { label: "Andere Zeit vorschlagen", say: "Schreib eine Antwort, die eine andere Zeit vorschlägt." },
+      whichTime: "Welche Zeit passt dir stattdessen? Sag mir Tag und Uhrzeit, dann schreibe ich die Antwort.",
+      choose: "Die Nachricht lässt dir die Wahl: {options}. Wofür entscheidest du dich – oder sagst du ab?",
+      chooseOpen: "Die Nachricht verlangt eine Entscheidung von dir. Sagst du zu, sagst du ab, oder schlägst du etwas anderes vor?",
+      draftIn: "Hier ist der Entwurf auf {language}.",
+      practise: { label: "Das üben", say: "Mach mir aus dieser Situation eine Übung." },
+      practiseLead: "Übung «{scene}»: Jemand sagt dir den Satz unten. Frag nach, damit du sicher verstehst, was gemeint ist.",
+      practisePrivate: "Nur aus der Fähigkeit gemacht: Nichts aus deiner Nachricht steht darin, und die Übung bleibt in deinem Chat.",
+      hint: { label: "Tipp", say: "Gib mir einen Tipp für meinen nächsten Satz." },
+      endRoleplay: { label: "Beenden mit Rückmeldung", say: "Beende das Rollenspiel und gib mir eine Rückmeldung." },
+      review: {
+        title: "Vorschläge für deinen Text",
+        accept: "Übernehmen",
+        reject: "Ablehnen",
+        undo: "Rückgängig",
+        why: { label: "Warum?", say: "Warum «{from}» → «{to}»?" },
+        result: "Dein Text mit den übernommenen Änderungen",
+        yours: "Senden bleibt deine Entscheidung: Kopiere den Text, wenn er für dich stimmt.",
+        none: "Ich habe nichts gefunden, das geändert werden müsste.",
+      },
+      live: {
+        heading: "{date} in Zürich – jede Veranstaltung mit Uhrzeit und Link zur Ausschreibung:",
+        none: "Ich konnte für {date} keine Veranstaltung mit Datum, Uhrzeit und Ausschreibung überprüfen. Lieber nenne ich keine als eine falsche.",
+        unavailable: "Ich kann gerade keine aktuellen Ausschreibungen nachschauen. Darum kann ich nicht sagen, was am {date} läuft.",
+        listing: "Ausschreibung",
+      },
+    },
     /**
      * The dock — Heidi floating over every page that is not already a chat.
      *

@@ -1,0 +1,153 @@
+/**
+ * A role-play that stays a role-play (C10, and C01's typed request).
+ *
+ * Before this, «Spiele die andere Rolle … gib mir keine Hinweise» went through
+ * «Talk with Heidi» like any other message: the scene fell out of the model's
+ * eight-turn window (`thread.ts` MAX_CONTEXT) by the fifth exchange, every
+ * turn ended with the pack's small-talk question, and every turn corrected
+ * the learner — in the one activity whose point is to do it WITHOUT help.
+ *
+ * So the role-play is recognised and tracked here, by code, from the thread
+ * itself (no stored state to drift):
+ *
+ *  - the SCENE is the learner's message that started it, pinned into the
+ *    system prompt on every turn, however long ago it was said;
+ *  - Heidi STARTS in character, and stays there;
+ *  - a hint-free scene (a checkpoint: «keine Hinweise», «no hints») gets no
+ *    corrections during it — not asked for, and stripped if sent;
+ *  - the learner controls help: «Hint» (`actions.ts`) steps out for one line;
+ *    «End with feedback» ends it, and so does the agreed length
+ *    (`ROLEPLAY_TURNS` of their turns). Feedback says what they did on their
+ *    own, and how many hints they asked for.
+ *
+ * Pure.
+ */
+import { ASSISTANT_NAME } from "../../config/site.ts";
+import type { VarietyPack } from "../../variety/pack.ts";
+import { LEVEL_RULES, type ChatLevel } from "../../variety/prompt.ts";
+import { readAction } from "./actions.ts";
+import { HEIDI_ID, type ChatMessage } from "./types.ts";
+import type { CorrectionStyle } from "../profile/preferences.ts";
+
+/** The agreed end: after this many of the learner's own turns, Heidi gives feedback. */
+export const ROLEPLAY_TURNS = 6;
+
+const ROLEPLAY =
+  /(?<![\p{L}])(?:rollenspiel\p{L}*|rollespiil\p{L}*|role-?play\p{L}*|roleplay\p{L}*|jeu de rôles?|jeux de rôles?|gioco di ruol[oi]|giochi di ruolo|ролев\p{L}*\s+игр\p{L}*|gieu da rollas)(?![\p{L}])/iu;
+const OTHER_ROLE =
+  /(?:spiel\p{L}*|übernimm|übernehmen|spil|play|take|joue|prends|interpreta|fai|gioca|сыграй|играй|возьми)\s+(?:\p{L}+\s+){0,3}(?:die|di|the|l'|le|la|il|роль)\s*(?:andere|anderi|other|autre|altro|другую|другого)?\s*(?:rolle|role|rôle|ruolo|роль|персонажа)/iu;
+const CAST =
+  /(?:\b(?:du bist|du bisch|you are|you're|you play|tu es|tu joues|tu sei|sei|ты)\s+(?:\p{L}+\s+){0,6}?(?:und ich|und i|and i|et je|et moi|e io|а я)\b)/iu;
+const HINT_FREE = /keine hinweise|kei hiiwiis|no hints|without hints|sans indices?|senza suggeriment\p{L}*|без подсказ\p{L}*|nagins cussegls/iu;
+const TYPED_HINT = /^\s*(?:(?:a|ein(?:en)?|en|un|uno?|une)\s+)?(?:hint|tipp|tip|hinweis|indice|suggerimento|aiuto|подсказк\p{L}*|cussegl)\s*(?:bitte|please|stp|per favore|пожалуйста)?\s*[?!.]*\s*$/iu;
+const TYPED_END = /^\s*(?:(?:stop|end|ende|fertig|beenden|terminer|fin|finire|basta|стоп|хватит|закончи\p{L}*)\b[^\n]{0,40}|(?:end|stop) the (?:role-?play|scene)[^\n]{0,30})$/iu;
+
+export type RoleplayStart = { scenario: string; hintFree: boolean };
+
+/** The message starts a role-play: its scene, and whether help was ruled out. */
+export function readRoleplayStart(body: string): RoleplayStart | null {
+  const text = body.trim();
+  if (!text || readAction(text)) return null;
+  if (!ROLEPLAY.test(text) && !OTHER_ROLE.test(text) && !CAST.test(text)) return null;
+  return { scenario: text.slice(0, 1500), hintFree: HINT_FREE.test(text) };
+}
+
+/** What the latest learner message does inside a role-play. */
+export type RoleplayPhase = "start" | "turn" | "hint" | "feedback";
+
+export type Roleplay = RoleplayStart & {
+  phase: RoleplayPhase;
+  /** The learner's own turns in the scene so far, this one included. */
+  turns: number;
+  /** How many hints they asked for. */
+  hints: number;
+};
+
+const isHint = (body: string) => readAction(body) === "hint" || TYPED_HINT.test(body);
+const isEnd = (body: string) => readAction(body) === "end-roleplay" || TYPED_END.test(body);
+
+/**
+ * The role-play the thread is in, read from the whole thread rather than the
+ * model's window: the latest start, unless it has ended since (an «end»
+ * before the latest message, or the agreed length already reached).
+ */
+export function activeRoleplay(messages: readonly ChatMessage[]): Roleplay | null {
+  const humans = messages.filter((m) => m.authorId !== HEIDI_ID);
+  if (humans.length === 0) return null;
+  const at = humans.findLastIndex((m) => readRoleplayStart(m.body) !== null);
+  if (at < 0) return null;
+  const start = readRoleplayStart(humans[at]!.body)!;
+  const after = humans.slice(at + 1);
+  if (after.length === 0) return { ...start, phase: "start", turns: 0, hints: 0 };
+  const earlier = after.slice(0, -1);
+  const latest = after.at(-1)!.body;
+  if (earlier.some((m) => isEnd(m.body))) return null;
+  const hints = after.filter((m) => isHint(m.body)).length;
+  const turns = after.filter((m) => !isHint(m.body) && !isEnd(m.body)).length;
+  // The agreed end was reached with the previous turn: the scene is over.
+  if (turns > ROLEPLAY_TURNS) return null;
+  const phase: RoleplayPhase = isEnd(latest) || turns === ROLEPLAY_TURNS ? "feedback" : isHint(latest) ? "hint" : "turn";
+  return { ...start, phase, turns, hints };
+}
+
+/**
+ * The system prompt for one role-play turn. The scene is pinned here, in the
+ * system prompt, so it holds after it leaves the eight-turn window.
+ */
+/**
+ * The correction style a turn actually uses (L07, `profile/preferences.ts`).
+ * In a scene a fix said inline would break character, so «inline» becomes
+ * «after»; a scene WITHOUT HELP (the checkpoint) is always «after», its fixes
+ * held for the feedback, whatever the profile says. Outside a scene the
+ * learner's own style holds.
+ */
+export function sceneCorrection(play: Roleplay | null, style: CorrectionStyle): CorrectionStyle {
+  if (!play) return style;
+  if (play.hintFree) return "after";
+  return style === "off" ? "off" : "after";
+}
+
+export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level: ChatLevel; explainIn: string; correction?: CorrectionStyle }): string {
+  const quiet = !play.hintFree && opts.correction === "off";
+  const scene = [`THE SCENE — pinned; it holds for the whole role-play, whatever the recent turns say:`, `"""${play.scenario}"""`];
+  if (play.phase === "hint") {
+    return [
+      `You are ${ASSISTANT_NAME}, in a role-play with a learner of ${pack.name}.`,
+      ...scene,
+      "The learner asked for a HINT. Step out of character for this one answer only:",
+      `- In ${opts.explainIn}: one short sentence on what they could say next, and one example line in ${pack.name} in «».`,
+      "- Do not continue the scene in this answer and do not say their whole turn for them.",
+      'Answer with JSON only: {"mode":"answer","text":"the hint"}',
+    ].join("\n");
+  }
+  if (play.phase === "feedback") {
+    return [
+      `You are ${ASSISTANT_NAME}. A role-play in ${pack.name} with a learner has just ENDED.`,
+      ...scene,
+      `Step out of character. In ${opts.explainIn}, two to five short sentences:`,
+      "- first what they managed ON THEIR OWN, concretely (which task of the scene they completed);",
+      `- then at most two things to improve, each with the better ${pack.name} line in «».`,
+      `- They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"} during the scene: name the parts they did without help.`,
+      `List each improvement in "corrections" too: {"said":"what they wrote","better":"the right ${pack.name}","means":"its meaning, in ${opts.explainIn}"}.`,
+      'Answer with JSON only: {"mode":"answer","text":"the feedback","corrections":[]}',
+    ].join("\n");
+  }
+  return [
+    `You are ${ASSISTANT_NAME}, playing a part in a ROLE-PLAY with a learner of ${pack.name} (${pack.endonym}).`,
+    ...scene,
+    "RULES",
+    "- You play the OTHER person of the scene, never the learner, and you STAY IN CHARACTER: no remarks as Heidi, no explanations, no translations.",
+    `- Reply ONLY in natural, modern ${pack.name}, 1 to 3 short sentences, as that person would say them.`,
+    `- ${LEVEL_RULES[opts.level]}`,
+    play.phase === "start"
+      ? "- BEGIN the scene now with your first line, in character, so the learner has something to answer. Do not describe the scene."
+      : `- React to the learner's last line in character and leave them something to answer. This is their turn ${play.turns} of ${ROLEPLAY_TURNS}; on the last one, close the scene naturally.`,
+    play.hintFree
+      ? "- This is a scene WITHOUT HELP: no hints, no corrections, no «Mer seit…», whatever they write. Feedback comes only at the end."
+      : quiet
+        ? "- Do not correct their mistakes; just play the scene."
+        : '- If their line has a real mistake, do NOT mention it in your reply; list it in "corrections" (at most one): {"said","better","means"}.',
+    "",
+    'Answer with JSON only: {"mode":"answer","text":"your line in character"' + (play.hintFree || quiet ? "}" : ',"corrections":[]}'),
+  ].join("\n");
+}

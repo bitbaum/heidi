@@ -1,4 +1,11 @@
-export const ANSWER_TASKS = ["received", "reply", "draft", "explain", "clarify-reply"] as const;
+/**
+ * What a turn DID, so a later turn can build on it. The first five are the
+ * everyday correspondence tasks (`everyday.ts`); the rest are turns the
+ * harness recognised itself: a role-play scene (`roleplay.ts`), a practice
+ * exercise (`practise.ts`), a review of the learner's own text (`review.ts`)
+ * and a live listing (`live.ts`).
+ */
+export const ANSWER_TASKS = ["received", "reply", "draft", "explain", "clarify-reply", "roleplay", "practise", "review", "live"] as const;
 export type AnswerTask = (typeof ANSWER_TASKS)[number];
 
 /**
@@ -174,7 +181,24 @@ export type Answer = {
   unvouched?: string[];
   /** Words whose meaning differs from the source, by one question asked of a doubtful translation (`doubt.ts`). */
   slips?: { word: string; means: string; meant: string }[];
+  /**
+   * What the HARNESS offers next for a task it recognised (`actions.ts`):
+   * confirm or move a proposed time, practise the skill, a role-play's hint and
+   * end. Never the model's choice. Absent on old rows.
+   */
+  actions?: import("./action-ids.ts").TaskAction[];
+  /** «Review my text» (`review.ts`): the learner's own text, and each edit with its reason. Absent elsewhere. */
+  review?: Review;
+  /** A live listing (`live.ts`): only events verified on the asked date, each with its time and listing. */
+  events?: LiveEvent[];
 };
+
+/** One proposed change to the learner's own text: `from` occurs in it verbatim. */
+export type Edit = { from: string; to: string; why: string };
+export type Review = { original: string; edits: Edit[] };
+
+/** An event whose date and time were found on its own listing page. */
+export type LiveEvent = { title: string; time: string; url: string };
 
 /** A message in the thread, as the UI holds it. */
 export type ChatMessage = {

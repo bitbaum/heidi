@@ -72,7 +72,7 @@ test("the note reaches every model path: Talk, Translate, streamed, plain, every
   assert.ok(start >= 0 && end > start, "the common model-call prompt boundaries exist");
   const prompts = respond.slice(start, end);
   assert.match(prompts, /everydayPrompt\([^\n]+, known, extra/, "Everyday prompt lacks the note");
-  assert.match(prompts, /conversePrompt\(VARIETY, level\), known,/, "Practice prompt lacks the note");
+  assert.match(prompts, /conversePrompt\(VARIETY, level, correction\), known,/, "Practice prompt lacks the note");
   // `onOffer`: the situations a suggestion may name, part of the answer format (`prompt.ts`).
   assert.match(prompts, /translatePrompt\(VARIETY, explainIn, onOffer\), known,/, "Translate prompt lacks the note");
   assert.match(prompts, /pasted, hasTranslatedTexts\(args\.messages\) \? TEXTS_IN_HISTORY : "", known,/, "Talk prompt lacks the note");

@@ -102,7 +102,7 @@ function auxiliaryForms(pack: VarietyPack): string[] {
 export type ChatLevel = "beginner" | "middle" | "advanced";
 
 /** How long and how hard Heidi's own sentences are, per learner level. Short on purpose: the prompt is already long. */
-const LEVEL_RULES: Record<ChatLevel, string> = {
+export const LEVEL_RULES: Record<ChatLevel, string> = {
   beginner: "LEVEL beginner: very short sentences (6-10 words), the most common words, present tense, repeat the key word, at most one new word.",
   middle: "LEVEL middle: normal everyday sentences, some past tense and modal verbs, a few new words.",
   advanced: "LEVEL advanced: natural pace, idioms and everyday slang are fine.",

@@ -136,7 +136,9 @@ describe("respondInThread: second chance, the real model, no echoed glosses", ()
       { text: JSON.stringify({ mode: "answer", text: "Hallo Anna, geht 16 Uhr? Alex" }), id: "example" },
     ];
     const received = await step("Lieber Alex\n\nKönnen wir den Termin auf 14 Uhr verschieben?\n\nLiebe Grüsse\nAnna");
-    assert.equal(received.next?.[0]?.id, "reply");
+    // A scheduling message: confirm or propose another time, not the generic reply (C04, `schedule.ts`).
+    assert.deepEqual(received.actions?.slice(0, 2), ["confirm-time", "other-time"]);
+    assert.ok(!(received.next ?? []).some((m) => m.id === "reply"));
     assert.equal((await step("Wie antworte ich darauf?")).task, "clarify-reply");
     assert.equal(calls.length, 1);
     assert.equal((await step("Nei, säg 16 Uhr.")).task, "reply");
