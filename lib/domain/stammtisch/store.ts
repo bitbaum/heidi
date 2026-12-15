@@ -1,4 +1,5 @@
 import type { Run } from "../../db/run.ts";
+import { isAdult, latestAdultBorn } from "../exchange/age.ts";
 import type { Treatment } from "./decide.ts";
 import type { Flag } from "./mediate.ts";
 import type { Kind } from "./table.ts";
@@ -30,6 +31,8 @@ const iso = (now: number) => new Date(now).toISOString();
 export type Person = {
   actorId: string;
   adultAt: number | null;
+  /** The date of birth given with the statement (X01), as for the exchange; null on a row from before it was asked. */
+  born: string | null;
   strikes: number;
   strikesAt: number | null;
   suspendedUntil: number | null;
@@ -42,7 +45,7 @@ export type Person = {
   helped: number;
 };
 
-const NOBODY = { adultAt: null, strikes: 0, strikesAt: null, suspendedUntil: null, learned: 0, day: null, used: 0, tables: 0, goals: 0, own: 0, helped: 0 };
+const NOBODY = { adultAt: null, born: null, strikes: 0, strikesAt: null, suspendedUntil: null, learned: 0, day: null, used: 0, tables: 0, goals: 0, own: 0, helped: 0 };
 
 /** The person's row, or what somebody who has never been here looks like. Reads only. */
 export async function person(run: Run, actorId: string): Promise<Person> {
@@ -51,6 +54,7 @@ export async function person(run: Run, actorId: string): Promise<Person> {
   return {
     actorId,
     adultAt: msOrNull(row.adult_at),
+    born: typeof row.born === "string" ? row.born : null,
     strikes: Number(row.strikes),
     strikesAt: msOrNull(row.strikes_at),
     suspendedUntil: msOrNull(row.suspended_until),
@@ -64,12 +68,22 @@ export async function person(run: Run, actorId: string): Promise<Person> {
   };
 }
 
-export async function confirmAdult(run: Run, actorId: string, now: number): Promise<void> {
+/**
+ * THE AGE GATE (X01), the exchange's (`exchange/age.ts`): a date of birth that
+ * is 18 or older and the statement. Asked again on every seat through
+ * `adultNow`, so a row from before the date was asked must give it once.
+ */
+export async function confirmAdult(run: Run, actorId: string, born: string, now: number): Promise<void> {
   await run(
-    `INSERT INTO stammtisch_people (actor_id, adult_at, updated_at) VALUES ($1, $2, $2)
-     ON CONFLICT (actor_id) DO UPDATE SET adult_at = COALESCE(stammtisch_people.adult_at, $2), updated_at = $2`,
-    [actorId, iso(now)],
+    `INSERT INTO stammtisch_people (actor_id, adult_at, born, updated_at) VALUES ($1, $2, $3, $2)
+     ON CONFLICT (actor_id) DO UPDATE SET adult_at = COALESCE(stammtisch_people.adult_at, $2), born = $3, updated_at = $2`,
+    [actorId, iso(now), born],
   );
+}
+
+/** May this person sit with strangers now: the statement given AND a date of birth that is 18 or older today. */
+export function adultNow(p: Pick<Person, "adultAt" | "born">, now: number): boolean {
+  return p.adultAt !== null && isAdult(p.born, now);
 }
 
 /** Write down how many situations the person can follow now. Returns what was written down before. */
@@ -189,12 +203,12 @@ export async function meetPeople(run: Run, ask: { actorId: string; course: strin
          WHERE s.actor_id = p.actor_id AND s.left_at IS NULL AND s.seen_at >= $3 AND t.open AND t.course = $2
          ORDER BY s.seen_at DESC LIMIT 1) AS table_id
      FROM stammtisch_people p
-     WHERE p.meet AND p.actor_id <> $1 AND p.adult_at IS NOT NULL
+     WHERE p.meet AND p.actor_id <> $1 AND p.adult_at IS NOT NULL AND p.born IS NOT NULL AND p.born <= $6
        AND (p.suspended_until IS NULL OR p.suspended_until <= $4)
        AND NOT EXISTS (SELECT 1 FROM stammtisch_blocks b WHERE (b.actor_id = $1 AND b.blocked_id = p.actor_id) OR (b.actor_id = p.actor_id AND b.blocked_id = $1))
      ORDER BY p.updated_at DESC
      LIMIT $5`,
-    [ask.actorId, ask.course, iso(ask.now - ask.awayMs), iso(ask.now), ask.limit ?? 200],
+    [ask.actorId, ask.course, iso(ask.now - ask.awayMs), iso(ask.now), ask.limit ?? 200, latestAdultBorn(ask.now)],
   );
   return rows.map((row) => ({
     actorId: String(row.actor_id),

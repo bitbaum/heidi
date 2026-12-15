@@ -74,7 +74,7 @@ describe("suggestions by shared interests: in the database", () => {
         if (statement.trim()) await db.exec(statement);
       }
     }
-    for (const id of ["me", "ann", "bea", "cem", "dan", "eve"]) await store.confirmAdult(run, id, NOW);
+    for (const id of ["me", "ann", "bea", "cem", "dan", "eve"]) await store.confirmAdult(run, id, "1990-01-01", NOW);
     const on = (interests: string[], handle: string | null) => shareOf(true, { interests, level: 2, handle });
     await store.setShare(run, "me", on(["nature"], "Me"), NOW);
     await store.setShare(run, "ann", on(["nature"], "Ann"), NOW);

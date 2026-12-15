@@ -9,3 +9,6 @@ ALTER TABLE "organisations" ADD COLUMN "courses" text[];--> statement-breakpoint
 ALTER TABLE "organisations" ADD COLUMN "monthly_cap_micro" bigint;--> statement-breakpoint
 ALTER TABLE "spend_ledger" ADD COLUMN "org_id" uuid;--> statement-breakpoint
 CREATE INDEX "spend_ledger_org_idx" ON "spend_ledger" USING btree ("org_id","created_at");
+--> statement-breakpoint
+-- X01: the Stammtisch asks a date of birth with the adult statement, as the exchange does.
+ALTER TABLE "stammtisch_people" ADD COLUMN "born" text;

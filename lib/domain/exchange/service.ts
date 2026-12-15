@@ -111,7 +111,7 @@ export async function optIn(run: Run, actorId: string, given: Record<string, unk
   // Removed for good by the owner: there is no way back in (`removeForGood`).
   if ((await suspended(run, actorId, now)) || (await store.isBanned(run, actorId))) return { ok: false, error: "suspended" };
   const saved = await store.saveProfile(run, actorId, { handle, avatar: avatarOf(given.avatar), city, born: gate.born, speaks, learns }, now);
-  await stammtisch.confirmAdult(run, actorId, now);
+  await stammtisch.confirmAdult(run, actorId, gate.born, now);
   return { ok: true, profile: own(saved) };
 }
 

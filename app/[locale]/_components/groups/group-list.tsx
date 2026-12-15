@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { useChildProfile } from "../social/use-child";
 import { TextField } from "../shared/text-field";
 
 type Group = { id: string; name: string; createdBy: string; createdAt: string; memberCount: number };
@@ -37,6 +38,8 @@ export function GroupList({
   groups: Group[];
 }) {
   const router = useRouter();
+  // X01: groups are found and opened here; a child's profile sees none of it.
+  const child = useChildProfile();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +56,8 @@ export function GroupList({
         body: JSON.stringify({ name }),
       });
       if (!res.ok) {
-        setError(t.failed);
+        // X01: the adult gate (`api/groups`), said plainly with where to pass it.
+        setError(res.status === 403 ? t.adult : t.failed);
         return;
       }
       setName("");
@@ -68,6 +72,8 @@ export function GroupList({
       setBusy(false);
     }
   }
+
+  if (child) return null;
 
   if (!signedIn) {
     return <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.signInFirst}</p>;

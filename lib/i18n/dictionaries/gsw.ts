@@ -1911,6 +1911,10 @@ export const gsw: Dictionary = {
     print: "Drucke",
     notFound: "Dä Nachwiis gits nöd.",
   },
+  social: {
+    childClosed: "De Teil vo Heidi isch für Erwachseni und uf emne Chindprofil zue.",
+    home: "Zrugg zum Start",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} ladt dich zu Heidi ii",
@@ -3463,6 +3467,14 @@ export const gsw: Dictionary = {
       "Wer anderi belästiget, redt bald nur no mit de Heidi und bliibt dänn dusse.",
     ],
     adultConfirm: "Ich bi 18 oder elter",
+    age: {
+      born: "Geburtsdatum",
+      bornHint: "Nur zum Prüefe, ob du 18 oder elter bisch. Wird niemertem zeigt.",
+      go: "Wiiter",
+      dob: "Gib dis Geburtsdatum ii.",
+      minor: "De Stammtisch isch nur für Lüüt ab 18.",
+      statement: "Bitte bestätig, dass du 18 oder elter bisch.",
+    },
     suspended: "Du chasch grad nöd an Stammtisch. Ab {when} gahts wider.",
     backTitle: "Du sitzisch no an eme Tisch.",
     backCta: "Zrugg an Tisch",
@@ -3619,6 +3631,7 @@ export const gsw: Dictionary = {
     heidiHint: "Schriib «Heidi», wänn si antworte söll.",
     notConfigured: "Lerngruppe sind uf dere Installation no nöd iigrichtet.",
     failed: "Das hät grad nöd klappet. Bitte nomal probiere.",
+    adult: "Gruppe sind für Lüüt ab 18. Bestätig dis Alter einmal am Stammtisch, dänn probier nomal.",
     back: "Zrugg zu Mim Bereich",
   },
   speaking: {

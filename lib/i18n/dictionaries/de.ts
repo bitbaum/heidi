@@ -2014,6 +2014,10 @@ export const de = {
     print: "Drucken",
     notFound: "Diesen Nachweis gibt es nicht.",
   },
+  social: {
+    childClosed: "Dieser Teil von Heidi ist für Erwachsene und auf einem Kinderprofil geschlossen.",
+    home: "Zurück zum Start",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} lädt dich zu Heidi ein",
@@ -3638,6 +3642,14 @@ export const de = {
       "Wer andere belästigt, redet bald nur noch mit Heidi und bleibt dann draussen.",
     ],
     adultConfirm: "Ich bin 18 oder älter",
+    age: {
+      born: "Geburtsdatum",
+      bornHint: "Nur um zu prüfen, dass du 18 oder älter bist. Wird niemandem gezeigt.",
+      go: "Weiter",
+      dob: "Gib dein Geburtsdatum ein.",
+      minor: "Der Stammtisch ist nur für Personen ab 18.",
+      statement: "Bitte bestätige, dass du 18 oder älter bist.",
+    },
     suspended: "Du kannst gerade nicht an den Stammtisch. Ab {when} geht es wieder.",
     backTitle: "Du sitzt noch an einem Tisch.",
     backCta: "Zurück an den Tisch",
@@ -3794,6 +3806,7 @@ export const de = {
     heidiHint: "Schreib «Heidi», wenn sie antworten soll.",
     notConfigured: "Lerngruppen sind auf dieser Installation noch nicht eingerichtet.",
     failed: "Das hat gerade nicht geklappt. Bitte nochmals versuchen.",
+    adult: "Gruppen sind für Personen ab 18. Bestätige dein Alter einmal am Stammtisch, dann versuch es nochmals.",
     back: "Zurück zu Mein Bereich",
   },
   speaking: {

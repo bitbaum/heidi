@@ -1891,6 +1891,10 @@ export const en: Dictionary = {
     print: "Print",
     notFound: "This certificate does not exist.",
   },
+  social: {
+    childClosed: "This part of Heidi is for adults and is closed on a child's profile.",
+    home: "Back to the start",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} invites you to Heidi",
@@ -3445,6 +3449,14 @@ export const en: Dictionary = {
       "Whoever harasses others soon talks only to Heidi, and is then kept out.",
     ],
     adultConfirm: "I am 18 or older",
+    age: {
+      born: "Date of birth",
+      bornHint: "Only to check that you are 18 or older. Never shown to anyone.",
+      go: "Continue",
+      dob: "Enter your date of birth.",
+      minor: "The Stammtisch is only for people 18 or older.",
+      statement: "Please confirm that you are 18 or older.",
+    },
     suspended: "You cannot join the Stammtisch right now. You can again from {when}.",
     backTitle: "You are still sitting at a table.",
     backCta: "Back to the table",
@@ -3601,6 +3613,7 @@ export const en: Dictionary = {
     heidiHint: "Write “Heidi” when you want her to answer.",
     notConfigured: "Study groups are not configured on this deployment yet.",
     failed: "That did not work. Please try again.",
+    adult: "Groups are for people 18 or older. Confirm your age once at the Stammtisch, then try again.",
     back: "Back to your space",
   },
   speaking: {

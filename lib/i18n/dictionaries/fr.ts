@@ -1891,6 +1891,10 @@ export const fr: Dictionary = {
     print: "Imprimer",
     notFound: "Cette attestation n’existe pas.",
   },
+  social: {
+    childClosed: "Cette partie de Heidi est pour les adultes et fermée sur un profil d’enfant.",
+    home: "Retour à l’accueil",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} t’invite sur Heidi",
@@ -3443,6 +3447,14 @@ export const fr: Dictionary = {
       "Qui harcèle les autres ne parle bientôt plus qu'à Heidi, puis reste dehors.",
     ],
     adultConfirm: "J'ai 18 ans ou plus",
+    age: {
+      born: "Date de naissance",
+      bornHint: "Uniquement pour vérifier que tu as 18 ans ou plus. Jamais montrée.",
+      go: "Continuer",
+      dob: "Indique ta date de naissance.",
+      minor: "Le Stammtisch est réservé aux personnes de 18 ans et plus.",
+      statement: "Confirme que tu as 18 ans ou plus.",
+    },
     suspended: "Tu ne peux pas rejoindre le Stammtisch pour l'instant. Ce sera de nouveau possible à partir de {when}.",
     backTitle: "Tu es encore à une table.",
     backCta: "Retourner à la table",
@@ -3599,6 +3611,7 @@ export const fr: Dictionary = {
     heidiHint: "Écris « Heidi » pour qu'elle réponde.",
     notConfigured: "Les groupes d'étude ne sont pas encore configurés sur cette installation.",
     failed: "Cela n'a pas fonctionné. Réessaie.",
+    adult: "Les groupes sont réservés aux personnes de 18 ans et plus. Confirme ton âge une fois au Stammtisch, puis réessaie.",
     back: "Retour à mon espace",
   },
   speaking: {

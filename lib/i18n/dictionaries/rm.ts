@@ -1907,6 +1907,10 @@ export const rm: Dictionary = {
     print: "Stampar",
     notFound: "Quest attestat n’exista betg.",
   },
+  social: {
+    childClosed: "Questa part da Heidi è per creschids ed è serrada sin in profil d’uffant.",
+    home: "Enavos al cumenzament",
+  },
   org: {
     eyebrow: "Organisaziun",
     joinTitle: "{org} t’envida sin Heidi",
@@ -3459,6 +3463,14 @@ export const rm: Dictionary = {
       "Tgi che mulesta auters, discurra prest mo pli cun Heidi e resta lura ordaifer.",
     ],
     adultConfirm: "Jau hai 18 onns u dapli",
+    age: {
+      born: "Data da naschientscha",
+      bornHint: "Mo per controllar che ti has 18 onns u dapli. Na vegn mussada a nagin.",
+      go: "Cuntinuar",
+      dob: "Endatescha tia data da naschientscha.",
+      minor: "Il Stammtisch è mo per persunas da 18 onns u dapli.",
+      statement: "Conferma che ti has 18 onns u dapli.",
+    },
     suspended: "Ti na pos betg vegnir a la Stammtisch en quest mument. Da {when} davent vai puspè.",
     backTitle: "Ti has anc in plaz ad ina maisa.",
     backCta: "Enavos a la maisa",
@@ -3615,6 +3627,7 @@ export const rm: Dictionary = {
     heidiHint: "Scriva «Heidi», sch'ella duai respunder.",
     notConfigured: "Las gruppas da studi n'èn anc betg configuradas sin questa installaziun.",
     failed: "Quai n'ha betg funcziunà. Emprova anc ina giada.",
+    adult: "Las gruppas èn per persunas da 18 onns u dapli. Conferma tia vegliadetgna ina giada al Stammtisch, lura emprova anc ina giada.",
     back: "Enavos a mes sectur",
   },
   speaking: {

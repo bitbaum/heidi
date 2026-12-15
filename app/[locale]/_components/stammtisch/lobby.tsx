@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AgeGate } from "../social/age-gate";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
@@ -77,14 +78,6 @@ export function Lobby({
     };
   }, [ready, learned, t, again]);
 
-  async function confirmAdult() {
-    setBusy(true);
-    const got = await send("/api/stammtisch/adult", {});
-    setBusy(false);
-    if (got.ok) setAgain((n) => n + 1);
-    else setError(refusal(t, got.code));
-  }
-
   async function enter(byLink: boolean) {
     if (!lobby) return;
     setBusy(true);
@@ -112,8 +105,8 @@ export function Lobby({
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-        <button type="button" className={`${PRIMARY} mt-5`} disabled={busy} onClick={confirmAdult}>{t.adultConfirm}</button>
-        {error && <p role="alert" className="mb-0 mt-3 font-medium text-danger">{error}</p>}
+        {/* X01: the exchange's gate, a date of birth and the statement (`social/age-gate.tsx`). */}
+        <AgeGate t={t} onDone={() => setAgain((n) => n + 1)} />
       </section>
     );
   }

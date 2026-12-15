@@ -99,6 +99,13 @@ export type ProfileRecord = {
   name?: string;
   /** Stammtisch suggestions by shared interests. Absent or false: off, and nothing is shared. */
   meet?: boolean;
+  /**
+   * A CHILD'S PROFILE (X01, `lib/domain/social/child.ts`): every adult social
+   * entry point and discovery is hidden and closed. Only `true` is kept; set
+   * by the children's setup, which does not exist until the review in
+   * `docs/product/children.md` is done.
+   */
+  child?: true;
   setup?: { state: "done" | "skipped"; at: string };
   step?: StepId;
   offered?: string;
@@ -143,7 +150,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, child, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
@@ -160,6 +167,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(isHears(hears) ? { hears } : {}),
     ...(cleanName(name) ? { name: cleanName(name)! } : {}),
     ...(meet === true ? { meet: true } : {}),
+    ...(child === true ? { child: true as const } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
     ...(isStep(step) ? { step } : {}),
     ...(ISO(offered) ? { offered } : {}),

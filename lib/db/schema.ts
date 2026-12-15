@@ -1428,6 +1428,8 @@ export const stammtischPeople = pgTable("stammtisch_people", {
   actorId: text("actor_id").primaryKey(),
   /** When they said they are an adult. Without it, no table. */
   adultAt: timestamp("adult_at", { withTimezone: true }),
+  /** X01: the date of birth given with it (`YYYY-MM-DD`), checked again on every seat. Null on rows from before: asked once more. */
+  born: text("born"),
   strikes: integer("strikes").notNull().default(0),
   strikesAt: timestamp("strikes_at", { withTimezone: true }),
   suspendedUntil: timestamp("suspended_until", { withTimezone: true }),
