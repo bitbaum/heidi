@@ -1991,7 +1991,7 @@ export const fr: Dictionary = {
       tooFew: "Affiché à partir de trois personnes, pour que l’usage de personne ne puisse en être déduit.",
       capLabel: "Plafond en francs par trente jours (vide : aucun)",
       save: "Enregistrer le plafond",
-      courses: "Cours compris dans vos places : {list}",
+      courses: "Cours compris dans tes places : {list}",
     },
   },
   team: {

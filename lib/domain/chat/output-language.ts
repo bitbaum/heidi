@@ -15,22 +15,10 @@
  */
 import { readLanguage } from "./reply-language.ts";
 import { VARIETY } from "../../variety/active.ts";
+import { LOCALE_TAGS, type Locale } from "../../i18n/locales.ts";
+import { ENGLISH_NAMES as ENGLISH, REQUEST_NAMES as NAMES } from "../../i18n/dictionaries/language-names.ts";
 
 export type OutputLanguage = { code: string; name: string };
-
-/** The language names a request can use, per target code. Stems; the phrase around them is below. */
-const NAMES: Record<string, string> = {
-  fr: "französisch|franzö?sisch|französich|franzöösisch|french|français|francais|francese|franzos|французск\\p{L}*|французски",
-  en: "englisch|änglisch|english|anglais|inglese|englais|английск\\p{L}*|английски",
-  it: "italienisch|italiänisch|italian|italiano|talian|(?<=en\\s)italien|итальянск\\p{L}*|итальянски",
-  de: "deutsch|hochdeutsch|schriftdeutsch|german|allemand|tedesco|tudestg|немецк\\p{L}*|немецки",
-  es: "spanisch|spanish|espagnol|spagnolo|spagnuel|испанск\\p{L}*|испански",
-  ru: "russisch|russian|russe|russo|russ|русск\\p{L}*|русски",
-  pt: "portugiesisch|portuguese|portugais|portoghese|португальск\\p{L}*",
-};
-
-/** English names, for the model (`EXPLANATION_LANGUAGE` names the site's; these are the targets). */
-const ENGLISH: Record<string, string> = { fr: "French", en: "English", it: "Italian", de: "Standard German", es: "Spanish", ru: "Russian", pt: "Portuguese" };
 
 /** «auf/uf/in/en/in/на/по-» + a language: the phrase that makes it a target. */
 const PREPOSITION = "(?:auf|uf|in|into|en|на|по-)";
@@ -57,9 +45,9 @@ export function requestedOutput(body: string): OutputLanguage | null {
 }
 
 /** The language name in the reader's own language («français», «французский»), for the one line about a draft. */
-export function languageName(code: string, inLocale: string): string {
+export function languageName(code: string, inLocale: Locale): string {
   try {
-    const name = new Intl.DisplayNames([inLocale === "gsw" || inLocale === "rm" ? "de" : inLocale], { type: "language" }).of(code);
+    const name = new Intl.DisplayNames([LOCALE_TAGS[inLocale]], { type: "language" }).of(code);
     return name ?? code;
   } catch {
     return code;

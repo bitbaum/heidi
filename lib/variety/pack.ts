@@ -1439,6 +1439,13 @@ export type VarietyPack = {
    */
   semanticFields?: Readonly<Record<string, readonly string[]>>;
   /**
+   * The days of the week as a reader may type them in the variety, Sunday
+   * first, every spelling a reader uses for each day: how «am Ziischtig» in
+   * a question about what is on is read as a date (`domain/chat/live.ts`).
+   * The engine holds the interface languages' names; the variety's are here.
+   */
+  weekdays?: readonly (readonly string[])[];
+  /**
    * More wrong meanings for a field, in the bridge language, for the
    * gsw → reader meaning question only: the same kind of thing as the field,
    * never a meaning of a word in it, never shown as a Zurich word. See

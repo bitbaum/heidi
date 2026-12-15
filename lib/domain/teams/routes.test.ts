@@ -37,6 +37,12 @@ describe("team routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }, () => {
     mock.module(new URL("../groups/session.ts", import.meta.url).href, {
       namedExports: { caller: async () => current },
     });
+    // X01: opening and joining a group pass the adult gate; here everybody has.
+    // What is under test is who sees what inside a team, not the gate
+    // (`groups/routes.test.ts` tests the gate itself).
+    mock.module(new URL("../social/adult.ts", import.meta.url).href, {
+      namedExports: { adultNowFor: async () => true },
+    });
     r = {
       create: await import("../../../app/api/groups/route.ts"),
       join: await import("../../../app/api/groups/join/route.ts"),

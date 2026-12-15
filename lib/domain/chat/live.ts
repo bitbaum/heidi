@@ -1,5 +1,5 @@
 /**
- * «What's on in Zürich tonight?» — answered from listings, or not at all (C08).
+ * «What's on in town tonight?» — answered from listings, or not at all (C08).
  *
  * A language model asked what is on tonight answers from its training data:
  * plausible venues, plausible times, a date that is not today. Every one of
@@ -7,7 +7,7 @@
  * chat prompt. It goes through this route instead:
  *
  *  1. the DATE is resolved by code, in the site's time zone (`SITE_TIME_ZONE`):
- *     «tonight» at 23:30 in Zürich is today there, whatever the server's clock;
+ *     «tonight» at 23:30 in the site's city is today there, whatever the server's clock;
  *  2. listings are SEARCHED and READ (`@bitbaum/ai-kit/web`), never recalled;
  *  3. a model only EXTRACTS candidate events from the excerpts that mention
  *     the date (one call, in place of the turn's ordinary one);
@@ -23,6 +23,10 @@
  */
 import type { PageOutcome, WebSearchResult } from "@bitbaum/ai-kit/web";
 import type { LiveEvent } from "./types.ts";
+import { VARIETY } from "../../variety/active.ts";
+import { SITE_CITY } from "../../config/site.ts";
+import { intlDate } from "../../i18n/dates.ts";
+import type { Locale } from "../../i18n/locales.ts";
 
 const ASKS =
   /(?<![\p{L}])(?:was läuft|was lauft|was louft|was isch los|was ist los|was gibt(?: es|'s)|was cha me|was kann man|what'?s on|what is on|whats on|what'?s happening|what to do|anything on|events?|veranstaltung\p{L}*|veranstaltig\p{L}*|konzert\p{L}*|concerts?|ausgang|ausgehen|usgang|sortir|qu'est-ce qu'il y a|que faire|quoi faire|événements?|spectacles?|cosa c'è|cosa fare|eventi|evento|spettacol\p{L}*|что (?:идёт|идет|происходит|посмотреть|делать)|куда сходить|мероприяти\p{L}*|афиш\p{L}*|occurrenzas?)(?![\p{L}])/iu;
@@ -35,14 +39,15 @@ export function isLiveEventQuestion(body: string): boolean {
   return text.length <= 300 && ASKS.test(text) && WHEN.test(text);
 }
 
+/** The interface languages' weekday names, Sunday first. The taught variety's are its pack's (`weekdays`). */
 const WEEKDAYS: string[][] = [
-  ["sonntag", "sunday", "dimanche", "domenica", "воскресенье", "sunntig"],
-  ["montag", "monday", "lundi", "lunedì", "понедельник", "määntig"],
-  ["dienstag", "tuesday", "mardi", "martedì", "вторник", "ziischtig"],
-  ["mittwoch", "wednesday", "mercredi", "mercoledì", "среду", "mittwuch"],
-  ["donnerstag", "thursday", "jeudi", "giovedì", "четверг", "donnschtig"],
-  ["freitag", "friday", "vendredi", "venerdì", "пятницу", "friitig"],
-  ["samstag", "saturday", "samedi", "sabato", "субботу", "samschtig"],
+  ["sonntag", "sunday", "dimanche", "domenica", "воскресенье"],
+  ["montag", "monday", "lundi", "lunedì", "понедельник"],
+  ["dienstag", "tuesday", "mardi", "martedì", "вторник"],
+  ["mittwoch", "wednesday", "mercredi", "mercoledì", "среду"],
+  ["donnerstag", "thursday", "jeudi", "giovedì", "четверг"],
+  ["freitag", "friday", "vendredi", "venerdì", "пятницу"],
+  ["samstag", "saturday", "samedi", "sabato", "субботу"],
 ];
 
 /** Today's date in `timeZone`, as YYYY-MM-DD. */
@@ -57,13 +62,14 @@ function addDays(iso: string, days: number): string {
 }
 
 /** The local date the question is about: today (and tonight), tomorrow, or the next such weekday. */
-export function askedDate(body: string, now: Date, timeZone: string): string {
+export function askedDate(body: string, now: Date, timeZone: string, variety: readonly (readonly string[])[] = VARIETY.weekdays ?? []): string {
   const today = localDate(now, timeZone);
   const text = body.toLocaleLowerCase();
   if (/(?<![\p{L}])(?:tomorrow|morgen|moorn|demain|domani|завтра|damaun)(?![\p{L}])/u.test(text) && !/(?:guten|guete) morgen/u.test(text)) return addDays(today, 1);
   const todayDow = new Date(`${today}T12:00:00Z`).getUTCDay();
   for (let dow = 0; dow < 7; dow++) {
-    if (WEEKDAYS[dow]!.some((w) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u").test(text))) return addDays(today, (dow - todayDow + 7) % 7);
+    const names = [...WEEKDAYS[dow]!, ...(variety[dow] ?? []).map((w) => w.toLocaleLowerCase())];
+    if (names.some((w) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u").test(text))) return addDays(today, (dow - todayDow + 7) % 7);
   }
   return today;
 }
@@ -89,7 +95,7 @@ export function dateForms(iso: string): string[] {
 }
 
 /** The query sent to the search backend: the city's listings on that date, in the written standard. */
-export function liveQuery(iso: string, place = "Zürich"): string {
+export function liveQuery(iso: string, place = SITE_CITY): string {
   const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
   return `Veranstaltungen ${place} ${d}. ${MONTHS.de![m - 1]} ${y}`;
 }
@@ -233,9 +239,8 @@ export async function liveEvents(args: { question: string; now: Date; timeZone: 
 }
 
 /** The answer's text, in the learner's language: the dictionary's frame, the events as found. */
-export function renderLive(result: LiveResult, words: { heading: string; none: string; unavailable: string; listing: string }, locale: string): string {
-  const tag = locale === "gsw" || locale === "rm" ? "de-CH" : locale;
-  const date = new Intl.DateTimeFormat(tag, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${result.date}T12:00:00Z`));
+export function renderLive(result: LiveResult, words: { heading: string; none: string; unavailable: string; listing: string }, locale: Locale): string {
+  const date = intlDate(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${result.date}T12:00:00Z`));
   if (result.status === "could_not_look") return words.unavailable.replace("{date}", date);
   if (result.status === "none") return words.none.replace("{date}", date);
   const lines = result.events.map((e) => `- **${e.time}** ${e.title.replace(/[[\]]/g, "")} — [${words.listing}](${e.url})`);

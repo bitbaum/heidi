@@ -2007,7 +2007,7 @@ export const rm: Dictionary = {
       tooFew: "Mussà pir a partir da trais persunas, uschia che l’utilisaziun da nagin na sa lascha deducir.",
       capLabel: "Limit en francs per trenta dis (vid: nagin)",
       save: "Memorisar il limit",
-      courses: "Curs che vossas plazzas cuntegnan: {list}",
+      courses: "Curs che tias plazzas cuntegnan: {list}",
     },
   },
   team: {

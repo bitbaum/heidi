@@ -1,6 +1,8 @@
 import type { Register } from "../situations/pack.ts";
-import { CONVENTIONS, type ConventionId } from "../situations/conventions.ts";
+import type { ConventionId } from "../situations/conventions.ts";
 import { SOURCES, type SourceId } from "../research/sources.ts";
+import { VARIETY } from "../variety/active.ts";
+import { contentFor } from "../variety/content.ts";
 
 /**
  * CULTURE CONTENT RECORDS (S07): one record per piece of culture material a
@@ -45,8 +47,8 @@ export type ReusePermission = { kind: "own-lines-cited-claim" } | { kind: "licen
 /** Editorial review of the record as a lesson. */
 export type EditorialReview = { status: "unreviewed" } | { status: "approved" | "rejected"; by: string; at: string };
 
-/** Where it holds: a dialect area id of the atlas grid, or German-speaking Switzerland as a whole. */
-export type CultureRegion = "deutschschweiz" | (string & {});
+/** Where it holds: a dialect area id of the atlas grid, or the course's whole speech area (an id the dictionaries name under `regions`). */
+export type CultureRegion = string;
 
 export type CultureRecord = {
   id: string;
@@ -59,47 +61,12 @@ export type CultureRecord = {
   review: EditorialReview;
 };
 
-export const CULTURE_RECORDS: readonly CultureRecord[] = [
-  {
-    // The lines: «Chasch das bis morn aaluege?», «Chasch mer s Dokumänt schicke?» — said with «du» at work.
-    id: "request-is-instruction",
-    source: { kind: "convention", convention: "request-is-instruction", cites: CONVENTIONS["request-is-instruction"].sources },
-    permission: { kind: "own-lines-cited-claim" },
-    // Künzle 2011 and Ackermann 2021 state it of German-speaking Switzerland, not of Zurich alone.
-    region: "deutschschweiz",
-    register: "informal",
-    context: "at-work",
-    review: { status: "unreviewed" },
-  },
-  {
-    // The lines: «Ich hett gärn zwei Gipfeli.», «Ich hett gärn s Menü.» — at a counter where you are asked with «Sie».
-    id: "order-as-a-wish",
-    source: { kind: "convention", convention: "order-as-a-wish", cites: CONVENTIONS["order-as-a-wish"].sources },
-    permission: { kind: "own-lines-cited-claim" },
-    region: "deutschschweiz",
-    register: "formal",
-    context: "bakery",
-    review: { status: "unreviewed" },
-  },
-  {
-    id: "workshop-clip-1",
-    source: { kind: "to-identify", mentionedIn: "docs/handoffs/2026-12-09-heidi-learning-product-workshop.md" },
-    permission: { kind: "to-clear" },
-    region: null,
-    register: null,
-    context: null,
-    review: { status: "unreviewed" },
-  },
-  {
-    id: "workshop-clip-2",
-    source: { kind: "to-identify", mentionedIn: "docs/handoffs/2026-12-09-heidi-learning-product-workshop.md" },
-    permission: { kind: "to-clear" },
-    region: null,
-    register: null,
-    context: null,
-    review: { status: "unreviewed" },
-  },
-];
+/**
+ * The records themselves are this course's content — its conventions, its
+ * regions — so they live with its pack's content (`variety/content.ts`,
+ * `leak.test.ts`); a second course brings its own.
+ */
+export const CULTURE_RECORDS: readonly CultureRecord[] = contentFor(VARIETY).culture ?? [];
 
 export type LessonRefusal = "no-source" | "no-permission" | "not-reviewed" | "no-region" | "no-register" | "no-context";
 

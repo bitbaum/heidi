@@ -1,5 +1,8 @@
 import { markerVerdict, FORM_JUDGEMENT_MAX_WER, type VarietyMarkers } from "@bitbaum/speechkit";
 import { corpusWer, rateOf, werCount, type WerCount } from "./wer.ts";
+import { EVAL_VARIETIES } from "../config/speech-eval.ts";
+
+export { EVAL_VARIETIES };
 
 /**
  * The owner's speech-recognition evaluation (S01/S02), the pure half.
@@ -17,21 +20,16 @@ import { corpusWer, rateOf, werCount, type WerCount } from "./wer.ts";
  * EACH CLIP SAYS WHAT HAPPENED (S01), in one of four words:
  *
  *   not-captured  no speech came back (empty, or a silence artefact)
- *   rendered      it came back in the OTHER variety: Zurich speech written
- *                 as Standard German, or the reverse (`markerVerdict`)
+ *   rendered      it came back in the OTHER variety: the taught variety's
+ *                 speech written as its bridge, or the reverse (`markerVerdict`)
  *   faithful      not rendered, and within FORM_JUDGEMENT_MAX_WER of the
  *                 reviewed text: the bar speechkit sets for judging forms
  *   uncertain     everything else: too far from the reference to say
  */
 
-/** The three sets the requirement names (S02): Zurich, Bernese, Standard German. */
-export const EVAL_VARIETIES = [
-  { id: "gsw-zh", subject: "gsw-zh", spoken: "swiss-german" },
-  { id: "gsw-be", subject: "gsw-be", spoken: "swiss-german" },
-  { id: "de-CH", subject: "de-ch", spoken: "standard-german" },
-] as const;
 export type EvalVariety = (typeof EVAL_VARIETIES)[number]["id"];
-export type CameBack = "swiss-german" | "standard-german" | "unclear";
+/** Which side of the pack's markers a transcript is on: the taught variety, its bridge, or unclear (`markerVerdict`). */
+export type CameBack = "target" | "bridge" | "unclear";
 export type Outcome = "not-captured" | "rendered" | "faithful" | "uncertain";
 export const OUTCOMES: readonly Outcome[] = ["not-captured", "rendered", "faithful", "uncertain"];
 
@@ -79,10 +77,10 @@ export function readManifest(raw: unknown): { clips: ManifestClip[]; problems: s
   return { clips, problems };
 }
 
-/** Which variety a transcript is in, by the pack's marker words: Swiss German, Standard German or unclear. */
+/** Which variety a transcript is in, by the pack's marker words: the taught variety, the bridge, or unclear. */
 export function cameBack(transcript: string, markers: VarietyMarkers): CameBack {
   const v = markerVerdict(transcript, markers).variety;
-  return v === "target" ? "swiss-german" : v === "bridge" ? "standard-german" : "unclear";
+  return v === "target" || v === "bridge" ? v : "unclear";
 }
 
 export type ClipResult = {
@@ -102,7 +100,7 @@ export function judgeClip(clip: ManifestClip, transcript: string, spoken: CameBa
   const count = werCount(clip.text, said);
   const rate = rateOf(count);
   const back = said ? cameBack(said, markers) : "unclear";
-  const other = spoken === "swiss-german" ? "standard-german" : "swiss-german";
+  const other: CameBack = spoken === "target" ? "bridge" : "target";
   const outcome: Outcome = !said || silent(said) ? "not-captured" : back === other ? "rendered" : rate !== null && rate <= FORM_JUDGEMENT_MAX_WER ? "faithful" : "uncertain";
   return { audio: clip.audio, speaker: clip.speaker, ...(clip.tags ? { tags: clip.tags } : {}), transcript: said, count, wer: rate, cameBack: back, outcome };
 }
@@ -135,7 +133,7 @@ export type Measured = { runs: AsrRun[] };
 /** The results of one recogniser on one variety, summed. */
 export function summarise(input: { variety: EvalVariety; recogniser: string; measuredAt: string; hint?: string; unreviewed: number }, results: readonly ClipResult[]): AsrRun {
   const outcomes = Object.fromEntries(OUTCOMES.map((o) => [o, results.filter((r) => r.outcome === o).length])) as Record<Outcome, number>;
-  const back: Record<CameBack, number> = { "swiss-german": 0, "standard-german": 0, unclear: 0 };
+  const back: Record<CameBack, number> = { target: 0, bridge: 0, unclear: 0 };
   for (const r of results) back[r.cameBack] += 1;
   const of = (speaker: ManifestClip["speaker"]) => corpusWer(results.filter((r) => r.speaker === speaker).map((r) => r.count));
   return {
