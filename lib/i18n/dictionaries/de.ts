@@ -5272,6 +5272,15 @@ export const de = {
       practise: "Diese Fähigkeit üben",
       none: "Sobald du neue Fragen beantwortest, siehst du hier, wie sich jede Fähigkeit entwickelt.",
     },
+    play: {
+      optIn: "Mein Ergebnis auf die Rangliste dieser Herausforderung setzen",
+      optInNote: "Ohne Haken spielst du für dich: Du siehst dein Ergebnis, aber keinen Rang, und niemand sieht deinen Namen.",
+      unaided: "{right} von {total} ohne Hilfe richtig",
+      private: "Für dich gespielt: nicht auf der Rangliste.",
+      ties: "Gleich viele richtige Antworten teilen sich einen Rang. Innerhalb eines Rangs steht weiter oben, wer schneller war.",
+      practiseMissed: "Die verpassten Fragen allein üben",
+      afterRun: "Dieselben Fragen als Runde mit anderen: eine Herausforderung per Link oder eine Live-Runde.",
+    },
   },
 };
 

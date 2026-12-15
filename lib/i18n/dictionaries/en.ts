@@ -5012,5 +5012,14 @@ export const en: Dictionary = {
       practise: "Practise this skill",
       none: "Once you answer new questions, you will see here how each skill develops.",
     },
+    play: {
+      optIn: "Put my result on this challenge's board",
+      optInNote: "Unticked, you play for yourself: you see your result but no rank, and nobody sees your name.",
+      unaided: "{right} of {total} right, unaided",
+      private: "Played for yourself: not on the board.",
+      ties: "Equal numbers of right answers share a rank. Within a rank, whoever was quicker is listed first.",
+      practiseMissed: "Practise the missed questions on your own",
+      afterRun: "The same questions as a round with others: a challenge by link, or a live round.",
+    },
   },
 };

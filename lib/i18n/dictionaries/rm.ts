@@ -5026,5 +5026,14 @@ export const rm: Dictionary = {
       practise: "Exercitar questa abilitad",
       none: "Uschespert che ti respundas a dumondas novas, vesas ti qua co che mintga abilitad sa sviluppa.",
     },
+    play: {
+      optIn: "Metter mes resultat en la glista da rangs da questa sfida",
+      optInNote: "Senza marcar giogas ti per tai: ti vesas tes resultat, ma nagin rang, e nagin na vesa tes num.",
+      unaided: "{right} da {total} endretg, senza agid",
+      private: "Giugà per tai: betg en la glista da rangs.",
+      ties: "Il medem dumber da respostas endretgas partascha in rang. Entaifer in rang stat sura tgi ch'è stà pli svelt.",
+      practiseMissed: "Exercitar sulet las dumondas fallidas",
+      afterRun: "Las medemas dumondas sco runda cun auters: ina sfida cun link u ina runda live.",
+    },
   },
 };

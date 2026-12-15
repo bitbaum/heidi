@@ -12,6 +12,8 @@ import { fill } from "@/lib/i18n/fill";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { SituationRun } from "../../../_components/situations/run/situation-run";
 import { situationKit } from "../../../_components/situations/situation-kit";
+import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
+import { playablePool } from "@/lib/domain/play/subject";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => RUN_SCENES.map((scene) => ({ locale, id: scene.id })));
@@ -41,6 +43,8 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
   if (!scene || !(scene.id in dict.situations.scenes)) notFound();
   // The same moment as a text to read, when the shelf has it (`/reading`).
   const text = textForScene(SHELF, scene.id);
+  // A round on the same situation's questions, when it has enough for one (G01).
+  const playable = playablePool({ kind: "scene", id: scene.id }).length >= CHALLENGE_SIZE;
 
   return (
     <MeaningGate t={dict.meaning}>
@@ -52,6 +56,11 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
       sessionT={dict.session}
       speakingT={dict.speaking}
       closeHref={`${href(locale, "situations")}/${scene.id}`}
+      play={
+        playable
+          ? { href: `${href(locale, "play/new")}?subject=${encodeURIComponent(`scene:${scene.id}`)}`, kicker: dict.play.title, body: dict.learning.play.afterRun }
+          : undefined
+      }
       reading={
         text && {
           href: `${href(locale, "reading")}/${text.id}`,

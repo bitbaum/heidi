@@ -5010,5 +5010,14 @@ export const it: Dictionary = {
       practise: "Esercita questa abilità",
       none: "Appena rispondi a domande nuove, qui vedi come si sviluppa ogni abilità.",
     },
+    play: {
+      optIn: "Metti il mio risultato nella classifica di questa sfida",
+      optInNote: "Senza spunta giochi per te: vedi il tuo risultato ma nessuna posizione, e nessuno vede il tuo nome.",
+      unaided: "{right} su {total} giuste, senza aiuto",
+      private: "Giocato per te: non in classifica.",
+      ties: "Lo stesso numero di risposte giuste condivide la posizione. Nella stessa posizione viene prima chi è stato più veloce.",
+      practiseMissed: "Esercitati da solo sulle domande sbagliate",
+      afterRun: "Le stesse domande come partita con altri: una sfida tramite link o una partita dal vivo.",
+    },
   },
 };

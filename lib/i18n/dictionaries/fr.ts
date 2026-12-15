@@ -5010,5 +5010,14 @@ export const fr: Dictionary = {
       practise: "Exercer cette compétence",
       none: "Dès que tu réponds à de nouvelles questions, tu vois ici comment chaque compétence évolue.",
     },
+    play: {
+      optIn: "Mettre mon résultat au classement de ce défi",
+      optInNote: "Sans coche, tu joues pour toi : tu vois ton résultat mais aucun rang, et personne ne voit ton nom.",
+      unaided: "{right} sur {total} justes, sans aide",
+      private: "Joué pour toi : pas au classement.",
+      ties: "Le même nombre de bonnes réponses partage un rang. Dans un même rang, le plus rapide est listé en premier.",
+      practiseMissed: "S’exercer seul sur les questions manquées",
+      afterRun: "Les mêmes questions en partie avec d’autres : un défi par lien ou une partie en direct.",
+    },
   },
 };
