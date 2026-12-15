@@ -1915,6 +1915,49 @@ export const metricShares = pgTable(
 );
 
 /**
+ * THE OWNER'S DEADLINES (`/manage/money/deadlines`, `lib/kits/deadlines`):
+ * what is due, when, to whom, and what happens if it is missed, entered once.
+ * `every_months` null is once, on `first_due`; otherwise it repeats from
+ * `first_due` until `until`. A lender's reporting duty is not here: it is
+ * kept with the loan (`cost_entries.detail`).
+ */
+export const portalDeadlines = pgTable("portal_deadlines", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  /** `lib/kits/deadlines` `Kind`: lender, investor, tax, accounts, grant, renewal, other. */
+  kind: text("kind").notNull().default("other"),
+  everyMonths: integer("every_months"),
+  firstDue: date("first_due").notNull(),
+  until: date("until"),
+  recipient: text("recipient").notNull().default(""),
+  /** What happens if it is missed, in the owner's or the source's words. */
+  missed: text("missed").notNull().default(""),
+  /** Where that was read. */
+  source: text("source").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * THE "SENT ON" LOG: one row per due day that was met, for a deadline or a
+ * lender's pack (`subject` is `entry:<id>`, `loan:<lender>`, …). `due` is
+ * the due day it settles, `sent_on` the day it went out.
+ */
+export const portalSent = pgTable(
+  "portal_sent",
+  {
+    subject: text("subject").notNull(),
+    due: date("due").notNull(),
+    sentOn: date("sent_on").notNull(),
+    recipient: text("recipient").notNull().default(""),
+    note: text("note").notNull().default(""),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.subject, t.due], name: "portal_sent_subject_due_pk" })],
+);
+
+/**
  * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
  * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
  * unique key makes each one happen once (`ref` is the code's hash for a code

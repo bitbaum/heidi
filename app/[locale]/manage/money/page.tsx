@@ -22,8 +22,11 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const n = await numbers(run).catch(() => null);
         const m = await marginReport(run).catch(() => null);
         const sold = n ? n.passes.sold.reduce((sum, week) => sum + week.count, 0) : null;
+        const { deadlineWords } = await import("@/lib/i18n/dictionaries/portal-deadlines");
+        const dw = deadlineWords(locale);
         const links = [
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
+          { href: "manage/money/deadlines", title: dw.link, body: dw.linkBody },
           { href: "manage/money/costs", title: w.costs, body: w.costsBody },
           { href: "manage/money/sharing", title: w.sharing, body: w.sharingBody },
           { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
