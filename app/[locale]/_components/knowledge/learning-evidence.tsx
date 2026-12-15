@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { evidenceStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
@@ -7,12 +8,15 @@ import { NO_EVIDENCE } from "@/lib/domain/mastery/evidence";
 import { independenceOf } from "@/lib/domain/mastery/independence";
 import { overdue } from "@/lib/domain/mastery/mastery";
 import { dateOf, practiseSkill, trendsOf } from "@/lib/domain/mastery/trend";
+import { restedSubjects, retentionsOf } from "@/lib/domain/mastery/retention";
+import { scopeQuery, subjectsScope } from "@/lib/domain/practice/scope";
+import { href } from "@/lib/i18n/routes";
 import type { Dictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import { SessionLink } from "../session/links";
-import { useMemoryView } from "../sync/sync-stores";
+import { useMemoryView, useStatsView } from "../sync/sync-stores";
 
 const LINK = "inline-flex min-h-11 items-center text-base font-medium text-fg-primary underline decoration-border-strong underline-offset-4 hover:decoration-2";
 
@@ -26,6 +30,9 @@ const LINK = "inline-flex min-h-11 items-center text-base font-medium text-fg-pr
  *    the learner, without help, session by session with each sample size.
  *    A rate only when two sessions are large enough and far enough apart
  *    (`trend.ts`); otherwise the results as recorded.
+ * 3. WHAT STAYED, beside the trend and apart from it: the delayed retention
+ *    check (`retention.ts`) on what rested a week or more, with each sample
+ *    size, and a rate only from enough answers.
  *
  * This browser's record only: the evidence does not travel with the account.
  */
@@ -43,14 +50,21 @@ export function LearningEvidence({
   const ready = useStorageReady();
   const evidence = useBrowserStore(evidenceStore) ?? NO_EVIDENCE;
   const memory = useMemoryView();
+  const stats = useStatsView();
   const [now] = useState(() => new Date());
   const view = useMemo(() => {
     const ids = Object.keys(memory);
-    return { own: independenceOf(evidence, now, overdue(memory, ids, now.getTime())), trends: trendsOf(evidence) };
-  }, [evidence, memory, now]);
+    return {
+      own: independenceOf(evidence, now, overdue(memory, ids, now.getTime())),
+      trends: trendsOf(evidence),
+      retained: retentionsOf(evidence),
+      rested: restedSubjects(stats, now),
+    };
+  }, [evidence, memory, stats, now]);
 
   if (!ready) return <div className="min-h-48" aria-hidden="true" />;
-  const { own, trends } = view;
+  const { own, trends, retained, rested } = view;
+  const rt = t.retention;
   const a = t.alone;
   const tr = t.trend;
   const day = (n: number) => formatDate(dateOf(n).toISOString(), locale, "short");
@@ -129,6 +143,42 @@ export function LearningEvidence({
               );
             })}
           </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="what-stayed" className="min-w-0" data-learning-retention>
+        <h2 id="what-stayed" className="kicker mb-3 font-normal">
+          {rt.title}
+        </h2>
+        <p className="mb-3 max-w-measure text-sm leading-relaxed text-fg-secondary">{rt.lead}</p>
+        {retained.length > 0 && (
+          <ul className="mb-4 divide-y divide-border-subtle border-y border-border-subtle">
+            {retained.map((r) => (
+              <li key={`${r.skill}:${r.tier}`} className="min-w-0 py-3" data-retention={`${r.skill}:${r.tier}`}>
+                <p className="mb-0 text-base font-medium text-fg-primary">{fill(tr.series, { skill: skills[r.skill], level: tiers[r.tier] })}</p>
+                <p className="mb-0 mt-1 max-w-measure text-base text-fg-secondary" data-retention-rate={r.rate ? "rate" : "thin"}>
+                  {r.rate
+                    ? fill(rt.rate, { right: String(r.rate.right), asked: String(r.rate.asked) })
+                    : fill(rt.thin, { right: String(r.total.right), asked: String(r.total.asked) })}
+                </p>
+                <details className="mt-1 min-w-0">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-fg-secondary">{fill(tr.sessions, { n: String(r.sessions.length) })}</summary>
+                  <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm tabular-nums text-fg-secondary">
+                    {r.sessions.map((s) => (
+                      <li key={s.day}>{fill(tr.session, { date: day(s.day), right: String(s.right), asked: String(s.asked) })}</li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+        {rested.length > 0 ? (
+          <Link href={`${href(locale, "progress")}/check${scopeQuery(subjectsScope(rested))}`} prefetch={false} className={LINK} data-retention-start>
+            {rt.start} <span aria-hidden="true">→</span>
+          </Link>
+        ) : (
+          retained.length === 0 && <p className="mb-0 max-w-measure text-base text-fg-secondary">{rt.none}</p>
         )}
       </section>
     </div>

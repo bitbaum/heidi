@@ -6,6 +6,7 @@ import { tally, NO_STATS, type AnswerMode, type Stats } from "./stats.ts";
 import { subjectOf } from "./subject.ts";
 import { noteAnswer, NO_EVIDENCE, type Evidence } from "../mastery/evidence.ts";
 import { assistOf, type Assist, type Help } from "../mastery/assist.ts";
+import { noteRetention } from "../mastery/retention.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -84,8 +85,10 @@ export type Answer = {
   /**
    * `taught`: answered with feedback, in a sitting or the warm-up.
    * `measured`: answered in a test, which reports only at its end.
+   * `probe`: answered in the delayed retention check (`mastery/retention.ts`):
+   *   its answer's record and its own series, never the trend or an area.
    */
-  kind: "taught" | "measured";
+  kind: "taught" | "measured" | "probe";
   /**
    * HOW it was answered, when the screen knows: chosen or typed, the text
    * picked or written, and how long it took. Left out, the mode is the
@@ -123,6 +126,16 @@ export function recordAnswer(
   siblings: readonly Pick<PracticeItem, "id" | "kind">[] = [],
 ): Recorded {
   const { item, outcome, first, kind } = answer;
+  // The retention check: the subject's record moves to today (so it rests another
+  // week before it can be asked again), and the answer goes into its own series.
+  if (kind === "probe") {
+    const mode = answer.how?.mode ?? modeOf(item);
+    return {
+      stats: tally(ledger.stats ?? NO_STATS, subjectOf(item), { outcome, mode, given: answer.how?.given, ms: answer.how?.ms }, now),
+      evidence: noteRetention(ledger.evidence ?? NO_EVIDENCE, item, { outcome, first, assist: assistFor(answer), mode }, now),
+      practised: first,
+    };
+  }
   const stats =
     first || kind === "measured"
       ? tally(

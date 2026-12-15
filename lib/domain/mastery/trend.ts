@@ -27,9 +27,8 @@ import { trendKey, type Evidence } from "./evidence.ts";
  * that the sessions are shown as they are and the rate is deferred: two
  * answers right of two is not 100 %.
  *
- * What this does not do yet: a separate delayed retention check (G04's
- * last clause) needs a scheduled re-test of the same fresh items, which the
- * product does not run; the memory schedule (`memory.ts`) is the nearest.
+ * The delayed retention check (G04's last clause) is `retention.ts`: its own
+ * series (`retain:<skill>:<tier>`), never read here.
  */
 
 /** Answers a session needs before it can stand for a rate. */
