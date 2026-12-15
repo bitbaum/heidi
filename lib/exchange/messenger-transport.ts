@@ -27,7 +27,7 @@
  * Ids: the reader is `VIEWER`, the other person their public id, a message
  * `<conversation>:<seq>`. No account id reaches the browser.
  */
-import type { MessengerConversation, MessengerDraft, MessengerEvent, MessengerMessage, MessengerTransport } from "@bitbaum/chatkit/messenger";
+import type { MessengerAttachment, MessengerConversation, MessengerDraft, MessengerEvent, MessengerMessage, MessengerTransport } from "@bitbaum/chatkit/messenger";
 
 export const VIEWER = "me";
 export const OPEN_EVERY_MS = 4_000;
@@ -133,15 +133,18 @@ export function seqOf(id: string | undefined | null): number | null {
 export function toMessage(conversation: string, other: string, line: WireLine, words: Words, base?: string): MessengerMessage {
   const flagged = !line.mine && line.flags.length > 0;
   const voice = line.voice ?? null;
+  // Typed on its own: the kit's message is `Message & {…}`, and a literal inside it is checked
+  // against the narrower `Attachment`, which has no `url`.
+  const audio: MessengerAttachment | null = voice?.mime
+    ? { id: `voice-${line.seq}`, kind: "audio", name: words.voiceName ?? "voice", mimeType: voice.mime, bytes: 0, durationMs: voice.ms, url: voiceUrl(conversation, line.seq, base) }
+    : null;
   return {
     id: messageId(conversation, line.seq),
     threadId: conversation,
     authorId: line.mine ? VIEWER : other,
     body: voice && !voice.mime ? (words.voiceGone ?? "") : line.text,
     // A voice note: one audio file, played by the kit, its words on a tap (`transcribe`).
-    ...(voice?.mime
-      ? { attachments: [{ id: `voice-${line.seq}`, kind: "audio" as const, name: words.voiceName ?? "voice", mimeType: voice.mime, bytes: 0, durationMs: voice.ms, url: voiceUrl(conversation, line.seq, base) }] }
-      : {}),
+    ...(audio ? { attachments: [audio] } : {}),
     createdAt: new Date(line.at),
     ...(line.clientId ? { clientId: line.clientId } : {}),
     ...(line.replyTo ? { replyTo: { id: messageId(conversation, line.replyTo.seq), authorId: line.replyTo.mine ? VIEWER : other, body: line.replyTo.text } } : {}),

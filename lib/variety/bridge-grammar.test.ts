@@ -49,7 +49,8 @@ describe("the bridge's grammar is the pack's", () => {
   test("without it, none of the German heuristics apply", () => {
     for (const pack of [BARE, UKRAINIAN]) {
       const grammar = bridgeGrammar(pack);
-      assert.equal(grammar, undefined, `${pack.tag} has a bridge grammar`);
+      // Asked of the call, not the variable: `strict.equal` would narrow `grammar` to `undefined` for the rest.
+      assert.equal(bridgeGrammar(pack), undefined, `${pack.tag} has a bridge grammar`);
       assert.equal(classOf("wir", grammar), "other");
       assert.equal(guessedClass("mir", grammar), null);
       assert.deepEqual(fillerOptions(["wir", "nicht"], 0, [], grammar), []);
