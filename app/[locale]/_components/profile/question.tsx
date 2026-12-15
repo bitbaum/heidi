@@ -10,7 +10,7 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { HEARS, NAME_MAX, withChat, withExplain, withHears, withKnown, withMeet, withName, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { HEARS, NAME_MAX, withChat, withDialect, withExplain, withHears, withKnown, withMeet, withName, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -88,6 +88,43 @@ export function ProfileQuestion({
                 <span className="text-sm text-fg-secondary">{t.hears.options[hears].hint}</span>
               </button>
             ))}
+          </div>
+        </div>
+      );
+    case "dialect":
+      // One tap, and «several / don't know» is as good an answer as a place:
+      // it is only a label on comparisons, never a filter (dialects doc §2.7).
+      return (
+        <div>
+          {head(t.dialect.question, t.dialect.help)}
+          <div role="group" aria-label={t.dialect.question} className="mt-5 grid grid-cols-safe gap-2 sm:grid-cols-2">
+            {kit.dialectAreas.map((area) => (
+              <button
+                key={area.id}
+                type="button"
+                aria-pressed={profile.dialect === area.id}
+                onClick={() => {
+                  profileStore.write(withDialect(profileStore.read(), area.id));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span lang={area.lang} className={TITLE}>{area.endonym}</span>
+                <span className="text-sm text-fg-secondary">{area.town}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-pressed={false}
+              onClick={() => {
+                profileStore.write(withDialect(profileStore.read(), null));
+                onAnswered?.();
+              }}
+              className={TILE}
+            >
+              <span className={TITLE}>{t.dialect.unsure.title}</span>
+              <span className="text-sm text-fg-secondary">{t.dialect.unsure.hint}</span>
+            </button>
           </div>
         </div>
       );

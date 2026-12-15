@@ -2089,6 +2089,7 @@ export const rm: Dictionary = {
     cardLead: "Di a Heidi en duas minutas per tge che ti emprendas. Lura s’adattan ils exercizis a tai.",
     notSet: "Anc senza resposta",
     rows: {
+      dialect: "Dialect enturn tai",
       hears: "Tes {variety}",
       about: "Al Stammtisch",
       reason: "Per tge",
@@ -2105,6 +2106,12 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    dialect: {
+      question: "Tge dialect auds ti enturn tai?",
+      help: "Per ussa dovra Heidi quai mo per marcar tes dialect, nua che dialects vegnan cumparegliads. Tes curs resta sco ch’el è.",
+      unsure: { title: "Plirs, u jau na sai betg", hint: "Lura na vegn nagut marcà" },
+      mine: "tes dialect",
     },
     hears: {
       question: "Quant {variety} chapeschas ti gia?",

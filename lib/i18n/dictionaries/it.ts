@@ -2073,6 +2073,7 @@ export const it: Dictionary = {
     cardLead: "Di’ a Heidi in due minuti perché stai imparando. Così gli esercizi si adattano a te.",
     notSet: "Ancora senza risposta",
     rows: {
+      dialect: "Dialetto intorno a te",
       hears: "Il tuo {variety}",
       about: "Allo Stammtisch",
       reason: "Per cosa",
@@ -2089,6 +2090,12 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+    },
+    dialect: {
+      question: "Quale dialetto senti intorno a te?",
+      help: "Per ora Heidi lo usa solo per segnare il tuo dialetto dove i dialetti vengono confrontati. Il tuo corso resta com’è.",
+      unsure: { title: "Più d’uno, oppure non lo so", hint: "Allora non viene segnato nulla" },
+      mine: "il tuo dialetto",
     },
     hears: {
       question: "Quanto {variety} capisci già?",

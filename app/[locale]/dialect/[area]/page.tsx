@@ -17,6 +17,7 @@ import { AreaHeader } from "../../_components/dialect/area-header";
 import { AreaCompared } from "../../_components/dialect/area-compared";
 import { AreaGrid } from "../../_components/dialect/area-grid";
 import { AreaAround } from "../../_components/dialect/area-around";
+import { MyDialectMark } from "../../_components/dialect/my-dialect-mark";
 import { CELLS, PROFILE_SOURCES } from "@/lib/dialects/register";
 import { isCompared } from "@/lib/dialects/compare";
 import { MAP_AREAS } from "@/lib/geo/language-areas";
@@ -156,6 +157,7 @@ export default async function AreaPage({ params }: { params: Promise<{ locale: s
         {area.taught && (
           <p className="mb-0 inline-block rounded-control bg-action px-3 py-1 text-sm font-medium text-on-action">{t.taught}</p>
         )}
+        <MyDialectMark area={area.id} label={dict.profile.dialect.mine} className={area.taught ? "ml-2" : ""} />
       </AreaHeader>
 
       <AreaGrid area={area.id} locale={locale} t={t.grid} />

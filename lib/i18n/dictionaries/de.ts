@@ -2207,6 +2207,7 @@ export const de = {
     cardLead: "Sag Heidi in zwei Minuten, wofür du lernst. Dann passen die Übungen zu dir.",
     notSet: "Noch offen",
     rows: {
+      dialect: "Dialekt um dich",
       hears: "Dein {variety}",
       about: "Am Stammtisch",
       reason: "Wofür",
@@ -2223,6 +2224,12 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    dialect: {
+      question: "Welchen Dialekt hörst du um dich herum?",
+      help: "Vorerst markiert Heidi damit nur deinen Dialekt, wo Dialekte verglichen werden. Dein Kurs bleibt, wie er ist.",
+      unsure: { title: "Mehrere, oder ich weiss es nicht", hint: "Dann wird nichts markiert" },
+      mine: "dein Dialekt",
     },
     hears: {
       question: "Wie viel {variety} verstehst du schon?",

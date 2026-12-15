@@ -2073,6 +2073,7 @@ export const en: Dictionary = {
     cardLead: "Tell Heidi in two minutes what you are learning for. Then the exercises fit you.",
     notSet: "Not answered yet",
     rows: {
+      dialect: "Dialect around you",
       hears: "Your {variety}",
       about: "At the Stammtisch",
       reason: "What for",
@@ -2089,6 +2090,12 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    dialect: {
+      question: "Which dialect do you hear around you?",
+      help: "For now Heidi only uses this to mark your dialect where dialects are compared. Your course stays as it is.",
+      unsure: { title: "Several, or I don’t know", hint: "Then nothing is marked" },
+      mine: "your dialect",
     },
     hears: {
       question: "How much {variety} do you follow already?",

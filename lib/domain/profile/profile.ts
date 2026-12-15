@@ -95,6 +95,13 @@ export type ProfileRecord = {
   chat?: boolean;
   /** How much Zurich German they say they follow. Absent: never answered. */
   hears?: Hears;
+  /**
+   * The dialect area spoken around them, as an area id of the pack's family
+   * (`DialectArea.id`). Absent: never answered, or «several / don't know».
+   * Used only to label comparisons (which row is theirs); the course they
+   * practise does not change with it.
+   */
+  dialect?: string;
   /** A first name or handle for the Stammtisch (`cleanName`). Absent: none. */
   name?: string;
   /** Stammtisch suggestions by shared interests. Absent or false: off, and nothing is shared. */
@@ -123,7 +130,9 @@ export type ProfileRecord = {
  * answered where it stands. A step saved by an older setup («situations»,
  * «bridge», «warmup») is still a step: the setup just resumes at its start.
  */
-export const STEP_ORDER = ["hears", "interests", "reason", "about"] as const;
+// «dialect» added 2026-12-15 (product handoff item 6): one tap, skippable,
+// and the answer only labels comparisons, so it is a tap and not a form.
+export const STEP_ORDER = ["hears", "dialect", "interests", "reason", "about"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
 export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
@@ -146,6 +155,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
   const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
+  const dialect = decodeDialect((value as Record<string, unknown>).dialect);
   return {
     ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
     ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),
@@ -158,6 +168,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(rude === true ? { rude: true } : {}),
     ...(chat === true ? { chat: true } : {}),
     ...(isHears(hears) ? { hears } : {}),
+    ...(dialect ? { dialect } : {}),
     ...(cleanName(name) ? { name: cleanName(name)! } : {}),
     ...(meet === true ? { meet: true } : {}),
     ...(s && (s.state === "done" || s.state === "skipped") && ISO(s.at) ? { setup: { state: s.state, at: s.at } } : {}),
@@ -258,6 +269,21 @@ export function readingLevel(hears: Hears | null | undefined): 1 | 2 | 3 {
 
 export function withHears(record: ProfileRecord | null, hears: Hears, now: Date = new Date()): ProfileRecord {
   return { ...record, hears, at: stamp(now) };
+}
+
+/** An area id's shape (`zueriduetsch`, `liechtensteinerisch`): which ids exist is the pack's, checked where they are offered. */
+const AREA_ID = /^[a-z]{2,40}$/;
+
+function decodeDialect(value: unknown): string | undefined {
+  return typeof value === "string" && AREA_ID.test(value) ? value : undefined;
+}
+
+/** The dialect around them; null for «several / don't know», which is stored as absent. */
+export function withDialect(record: ProfileRecord | null, area: string | null, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  if (area && AREA_ID.test(area)) next.dialect = area;
+  else delete next.dialect;
+  return next;
 }
 
 /** Longest name kept: a first name or a handle, not a full name with titles. */
@@ -402,6 +428,8 @@ export type Profile = {
   interests: Interest[];
   /** How much Zurich German they say they follow; null until answered. */
   hears: Hears | null;
+  /** The dialect area around them; null until answered or when they said «several / don't know». */
+  dialect: string | null;
   /** Their Stammtisch name; null for none. */
   name: string | null;
   /** Whether Stammtisch suggestions are on. Off until they say so. */
@@ -454,6 +482,7 @@ export function profileOf(s: ProfileSources): Profile {
     reasons: s.record?.reasons ?? [],
     interests: s.record?.interests ?? [],
     hears: s.record?.hears ?? null,
+    dialect: s.record?.dialect ?? null,
     name: s.record?.name ?? null,
     meet: s.record?.meet === true,
     known: s.record?.known ?? null,

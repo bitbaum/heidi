@@ -2093,6 +2093,7 @@ export const gsw: Dictionary = {
     cardLead: "Säg de Heidi i zwei Minute, für was du lernsch. Dänn passed d Üebige zu dir.",
     notSet: "No offe",
     rows: {
+      dialect: "Dialäkt um dich ume",
       hears: "Dis {variety}",
       about: "Am Stammtisch",
       reason: "Für was",
@@ -2109,6 +2110,12 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    dialect: {
+      question: "Weles Dialäkt ghörsch du um dich ume?",
+      help: "Vorerscht markiert Heidi dämit nur dis Dialäkt, wo Dialäkt verglyche werded. Din Kurs bliibt, wie-n-er isch.",
+      unsure: { title: "Mehreri, oder ich weiss es nöd", hint: "Dänn wird nüüt markiert" },
+      mine: "dis Dialäkt",
     },
     hears: {
       question: "Wie vil {variety} verstaasch du scho?",
