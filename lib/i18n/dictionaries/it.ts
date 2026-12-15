@@ -903,6 +903,7 @@ export const it: Dictionary = {
       readingLog: "Quali testi hai letto e quante risposte giuste alle loro domande",
       readingMine: "Gli ultimi testi che Heidi ha scritto su tua richiesta, da rileggere",
       voiceSettings: "Le tue impostazioni di lettura ad alta voce e di correzione (attivo o no, velocità, quanto severa)",
+      courseChoice: "Quale corso stai praticando e se un secondo è attivato",
     },
     hostingTitle: "Dove si trova il server",
     hostingNote: "Non in Svizzera. Preferiamo dirlo noi che lasciartelo scoprire.",
@@ -1028,6 +1029,15 @@ export const it: Dictionary = {
     ownCapSaved: "Salvato.",
     accountTitle: "Account",
     accountBody: "Per i progressi su tutti i dispositivi, gli attestati, le conversazioni salvate e i gruppi di studio. Tradurre ed esercitarsi non richiedono un account.",
+    /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
+    course: {
+      title: "Corsi",
+      body: "Quale corso stai praticando e se ne impari un secondo in parallelo. Ognuno conserva i propri progressi.",
+      choose: "Il tuo corso",
+      building: "in costruzione",
+      paired: "Imparare un’altra lingua in parallelo",
+      pairedBody: "Anche {course}, con lezioni proprie. La pagina iniziale propone sempre una cosa alla volta e dice a quale corso appartiene. Se disattivi questa opzione, i tuoi progressi restano in entrambi.",
+    },
     dataTitle: "Che cosa resta su questo dispositivo",
     privacyTitle: "Privacy",
     privacyBody: "Con un account Heidi conserva i tuoi progressi e il tuo profilo sul nostro server, così ti seguono su ogni dispositivo. Puoi invece tenerli solo su questo dispositivo.",

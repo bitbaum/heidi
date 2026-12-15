@@ -119,6 +119,18 @@ What exists for it:
   has its own. `lib/lexicon/packs/fr-body.ts` is the first French pack, with
   every label checked in the French Wiktionary.
 
+The course of a request (A06) and the paired path (A13) are in
+`lib/course/choice.ts`, behind `HEIDI_MULTI_COURSE` (off by default): with it
+on, the learner's stored choice (`heidi.course.choice.v1`, sent as the
+`heidi-course` cookie) is checked against the shipped courses by
+`resolveCourse`; off, every request is `ACTIVE_COURSE` and the progress API
+refuses another course's records. The paired path only changes which course
+is suggested (`nextActivity`: one activity, labelled with its course); records
+stay per course, so on, off and on again resumes both. Not yet wired: pages
+still read `ACTIVE_COURSE` at module level, so `resolveCourse` reaches the
+settings section and the sync API, and Home's suggestion is the next step
+(after the contract migration is live).
+
 Swiss Standard German (`de-ch`, A09) is in `COURSES` with `status:
 "building"` since 2026-12-15: `NEXT_PUBLIC_HEIDI_COURSE=de-ch` builds it, no
 learner is offered it, and it is never the default. Its pack

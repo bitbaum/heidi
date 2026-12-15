@@ -3,7 +3,8 @@ import type { History } from "../practice/history.ts";
 import type { Memory } from "../practice/memory.ts";
 import type { Stats } from "../practice/stats.ts";
 import { EMPTY_STREAK, PAST_WEEKS, type PastWeek, type Streak } from "./streak.ts";
-import { courseById, DEFAULT_COURSE, type Course } from "../../course/registry.ts";
+import { ACTIVE_COURSE, courseById, DEFAULT_COURSE, type Course } from "../../course/registry.ts";
+import { multiCourse } from "../../course/choice.ts";
 
 /**
  * Progress on more than one device — how the pieces combine.
@@ -65,10 +66,18 @@ export const LEARNER_KEYS: readonly SyncKey[] = ["streak"];
  */
 export const COURSE_HEADER = "x-heidi-course";
 
-/** The course a sync request is about, or null when it names one this build does not have. */
-export function courseOfRequest(request: Request): Course | null {
+/**
+ * The course a sync request is about, or null when it names one this
+ * deployment does not serve. With `HEIDI_MULTI_COURSE` off that is only the
+ * deployment's own course: a course merely registered here (`building`) is
+ * not one a device of this site may write progress for (`course/choice.ts`).
+ */
+export function courseOfRequest(request: Request, multi = multiCourse()): Course | null {
   const named = request.headers.get(COURSE_HEADER);
-  return named === null ? DEFAULT_COURSE : (courseById(named) ?? null);
+  if (named === null) return DEFAULT_COURSE;
+  const course = courseById(named);
+  if (!course) return null;
+  return multi || course.id === ACTIVE_COURSE.id ? course : null;
 }
 
 function addTraces(a: Record<string, Trace>, b: Record<string, Trace>): Record<string, Trace> {

@@ -20,6 +20,8 @@ import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { plusStanding } from "@/lib/pay/plus";
 import { ManageSubscription } from "./subscription-section";
+import { CourseSection } from "./course-section";
+import { multiCourse, selectableCourses } from "@/lib/course/choice";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -79,8 +81,13 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
    * headings, which is the same information twice and drifts the first time a
    * heading is renamed. Its key order is the page order.
    */
+  // A06/A13: only with HEIDI_MULTI_COURSE on; off (the default), the page is as it was.
+  const courses = multiCourse()
+    ? selectableCourses(true).map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name, status: c.status }))
+    : null;
   const sections = {
     language: t.languageTitle,
+    ...(courses ? { course: t.course.title } : {}),
     appearance: t.appearanceTitle,
     voice: dict.voice.settingsTitle,
     model: t.modelTitle,
@@ -144,6 +151,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           </Link>
         </p>
       </Section>
+
+      {courses && (
+        <Section id="course" title={t.course.title}>
+          <CourseSection t={t.course} courses={courses} />
+        </Section>
+      )}
 
       {/* `id` on every section, so an answer or a link can point at the one
           setting it is about rather than at the top of the page. */}

@@ -594,6 +594,15 @@ export const gsw: Dictionary = {
     ownCapSaved: "Gspeicheret.",
     accountTitle: "Konto",
     accountBody: "Für din Fortschritt uf allne Grät, Nachwiis, gspeichereti Gspräch und Lerngruppe. Zum Übersetze und Üebe bruuchsch du kei Konto.",
+    /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
+    course: {
+      title: "Kürs",
+      body: "Weles Kurs du üebsch und öb du en zweite dezue lernsch. Jede bhaltet sin eigete Fortschritt.",
+      choose: "Din Kurs",
+      building: "im Ufbau",
+      paired: "E wiiteri Sprach parallel lerne",
+      pairedBody: "Dezue {course}, i eigete Lektione. D Startsiite schlaat wiiterhin eis Ding mitenand vor und seit, zu welem Kurs es ghört. Wänn du das usschaltisch, blibt din Fortschritt i beidne erhalte.",
+    },
     dataTitle: "Was uf dem Grät liit",
     privacyTitle: "Dateschutz",
     privacyBody: "Mit emene Konto speichered Heidi dä Fortschritt und s Profil uf eusem Server, damit si dir uf jedes Grät folged. Du chasch si au nu uf dem Grät bhalte.",
@@ -1009,6 +1018,7 @@ export const gsw: Dictionary = {
       readingLog: "Weli Text du gläse häsch und wie vill Frage dezue richtig gsi sind",
       readingMine: "Di letschte Text, wo d Heidi uf din Wunsch gschribe hät, zum nomal Läse",
       voiceSettings: "Dini Iistellige zum Vorläse und Korrigiere (aa oder us, Tempo, wie gnau)",
+      courseChoice: "Weles Kurs du üebsch und öb en zweite iigschaltet isch",
     },
     hostingTitle: "Wo de Server staht",
     hostingNote: "Nöd i de Schwiiz. Das säged mer lieber sälber, als dass du s usefindsch.",
