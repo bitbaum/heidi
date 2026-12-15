@@ -5,6 +5,7 @@ import type { Guided } from "./guided.ts";
 import type { Interest } from "../listening/interests.ts";
 import type { WordField } from "../domain/interests/fields.ts";
 import { ZURICH_CONTENT } from "./packs/gsw-zh-content.ts";
+import { SWISS_STANDARD_CONTENT } from "./packs/de-ch-content.ts";
 
 /**
  * A course's CONTENT beyond its pack, by pack tag: the one place a new
@@ -35,7 +36,7 @@ export type PackContent = {
 };
 
 /** Every pack's content this build ships. A test holds it to `SHIPPED_PACKS`. */
-export const SHIPPED_CONTENT: readonly PackContent[] = [ZURICH_CONTENT];
+export const SHIPPED_CONTENT: readonly PackContent[] = [ZURICH_CONTENT, SWISS_STANDARD_CONTENT];
 
 const NONE: PackContent = { tag: "" };
 

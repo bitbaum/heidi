@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { scorecard, SUBJECTS } from "./scorecard.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
-import { COURSES } from "./registry.ts";
+import { COURSES, offered } from "./registry.ts";
 
 describe("the course scorecard", () => {
   const rows = scorecard();
@@ -23,7 +23,7 @@ describe("the course scorecard", () => {
 
   test("a course nobody can enrol in cannot pass the serving gate", () => {
     for (const row of rows) {
-      const served = COURSES.some((c) => c.pack === row.subject.pack);
+      const served = COURSES.some((c) => c.pack === row.subject.pack && offered(c));
       assert.equal(row.gates.find((g) => g.id === "A-served")?.passed, served, row.subject.id);
     }
   });

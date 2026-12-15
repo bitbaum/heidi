@@ -119,6 +119,15 @@ What exists for it:
   has its own. `lib/lexicon/packs/fr-body.ts` is the first French pack, with
   every label checked in the French Wiktionary.
 
+Swiss Standard German (`de-ch`, A09) is in `COURSES` with `status:
+"building"` since 2026-12-15: `NEXT_PUBLIC_HEIDI_COURSE=de-ch` builds it, no
+learner is offered it, and it is never the default. Its pack
+(`lib/variety/packs/de-ch.ts`) declares an English gloss bridge with no German
+grammar; its situations (`lib/situations/packs/de-ch.ts`) are the Zurich
+lines' Standard German bridge strings with the English meanings the repo
+already had, every line unreviewed, and the scorecard counts them as
+groundwork (`derivedFrom`), not as course content.
+
 To make the next course serveable (Swiss Standard German first, then
 French, Italian, Romansh):
 

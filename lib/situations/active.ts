@@ -6,6 +6,7 @@ import { HOSPITAL } from "./packs/gsw-zh-hospital.ts";
 import { MOVING } from "./packs/gsw-zh-moving.ts";
 import { SCHOOL } from "./packs/gsw-zh-school.ts";
 import { WORK } from "./packs/gsw-zh-work.ts";
+import { DE_CH_SITUATIONS } from "./packs/de-ch.ts";
 
 /**
  * The domain packs this build carries — the situations seam.
@@ -33,7 +34,7 @@ import { WORK } from "./packs/gsw-zh-work.ts";
  * somebody else.
  */
 /** Every pack the repo carries, in every variety: what a course catalogue counts. */
-export const ALL_SITUATION_PACKS: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING];
+export const ALL_SITUATION_PACKS: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING, ...DE_CH_SITUATIONS];
 const ALL = ALL_SITUATION_PACKS;
 
 export const SITUATIONS: readonly SituationPack[] = ALL.filter((pack) => pack.variety === VARIETY.tag);
