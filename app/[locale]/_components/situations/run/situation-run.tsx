@@ -171,7 +171,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading }: Pro
           </AnswerHow.Provider>
         </div>
       )}
-      {step.kind === "speak" && <SpeakStep key={step.id} step={step} t={t} speakingT={speakingT} locale={words.locale} onDone={done} />}
+      {step.kind === "speak" && <SpeakStep key={step.id} step={step} lines={scene.lines} t={t} speakingT={speakingT} locale={words.locale} onDone={done} />}
       {step.kind === "replay" && <ReplayStep key={step.id} step={step} lines={scene.lines} t={t} onDone={done} />}
     </SessionFrame>
   );
