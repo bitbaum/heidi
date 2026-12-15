@@ -29,6 +29,9 @@ import { situationProgress } from "../situations/progress.ts";
 import { OUTLINES, RUN_SCENES, runScene } from "../situations/scenes.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { VARIETY } from "../../variety/active.ts";
+import { bridgeGrammar } from "../../variety/pack.ts";
+
+const DE = bridgeGrammar(VARIETY);
 import { check } from "../../variety/check.ts";
 import type { QuestionItem, SpotItem } from "../practice/types.ts";
 import { explanationFor } from "../practice/explanation.ts";
@@ -57,14 +60,14 @@ describe("the two screens of 2026-12-03", () => {
     assert.equal(ask.options[ask.answer]?.toLowerCase(), "wir");
     assert.ok(options.includes("mir"), "«mir» (the German dative, the reading a German reader brings) is an option");
     for (const filler of ["nirgends", "nicht", "übermorgen"]) assert.ok(!options.includes(filler), `${filler} is not an option`);
-    for (const o of ask.options) assert.equal(classOf(o), "pronoun", `${o} is a personal pronoun`);
+    for (const o of ask.options) assert.equal(classOf(o, DE), "pronoun", `${o} is a personal pronoun`);
     assert.equal(ask.lesson?.id, "homograph-role");
 
     // The practice question about the same word, wherever it is asked.
     const meaning = ASKED_ITEMS.find((i) => i.id === "meaning:mir") as QuestionItem | undefined;
     assert.ok(meaning);
     assert.ok(meaning.options.map((o) => o.toLowerCase()).includes("mir"));
-    for (const o of meaning.options) assert.equal(classOf(o), "pronoun");
+    for (const o of meaning.options) assert.equal(classOf(o, DE), "pronoun");
   });
 
   test("«Chasch mer schnäll hälfe?» is read, not asked: a German reader gets it for free", () => {
@@ -107,17 +110,17 @@ describe("rule 1: ask only what a German reader does not get for free", () => {
 
 describe("rule 2: wrong options are the same kind of thing", () => {
   test("word classes come from the closed-class table, nouns by their capital, verbs by their ending", () => {
-    assert.equal(classOf("wir"), "pronoun");
-    assert.equal(classOf("nicht"), "negation");
-    assert.equal(classOf("übermorgen"), "time");
-    assert.equal(classOf("Sitzung"), "noun");
-    assert.equal(classOf("helfen"), "verb");
+    assert.equal(classOf("wir", DE), "pronoun");
+    assert.equal(classOf("nicht", DE), "negation");
+    assert.equal(classOf("übermorgen", DE), "time");
+    assert.equal(classOf("Sitzung", DE), "noun");
+    assert.equal(classOf("helfen", DE), "verb");
   });
 
   test("an option of another class than the answer is filler", () => {
-    assert.deepEqual(fillerOptions(["wir", "nirgends", "nicht", "übermorgen"], 0), ["nirgends", "nicht", "übermorgen"]);
-    assert.deepEqual(fillerOptions(["wir", "mir", "uns", "euch"], 0), []);
-    assert.ok(failures({ prompt: "mir", options: ["wir", "nirgends", "nicht", "übermorgen"], answer: 0 }, { filler: true }).includes("filler"));
+    assert.deepEqual(fillerOptions(["wir", "nirgends", "nicht", "übermorgen"], 0, [], DE), ["nirgends", "nicht", "übermorgen"]);
+    assert.deepEqual(fillerOptions(["wir", "mir", "uns", "euch"], 0, [], DE), []);
+    assert.ok(failures({ prompt: "mir", options: ["wir", "nirgends", "nicht", "übermorgen"], answer: 0 }, { filler: true, grammar: DE }).includes("filler"));
   });
 });
 
@@ -173,8 +176,8 @@ describe("rule 4: feedback teaches the rule and carries it to other lines", () =
 
 describe("rule 5: difficulty is real", () => {
   test("distractor quality: same-class look-alikes score above filler", () => {
-    const good = distractorQuality({ prompt: "mir", options: ["wir", "mir", "uns", "euch"], answer: 0 });
-    const filler = distractorQuality({ prompt: "mir", options: ["wir", "nirgends", "nicht", "übermorgen"], answer: 0 });
+    const good = distractorQuality({ prompt: "mir", options: ["wir", "mir", "uns", "euch"], answer: 0 }, DE);
+    const filler = distractorQuality({ prompt: "mir", options: ["wir", "nirgends", "nicht", "übermorgen"], answer: 0 }, DE);
     assert.ok(good > filler, `${good} > ${filler}`);
   });
 
@@ -368,12 +371,12 @@ describe("the samples, read as a learner", () => {
   });
 
   test("spot plants only a word of the standard, never a spelling of the Zurich one, and quotes it without punctuation", () => {
-    assert.equal(spellingOnly("bstelle?", "bestelle?"), true);
-    assert.equal(spellingOnly("ghört", "gehört"), true);
-    assert.equal(spellingOnly("di", "die"), true);
-    assert.equal(spellingOnly("häsch", "hast"), false);
-    assert.equal(spellingOnly("hät", "hat"), false);
-    assert.equal(spellingOnly("nöd", "nicht"), false);
+    assert.equal(spellingOnly("bstelle?", "bestelle?", VARIETY.orthography), true);
+    assert.equal(spellingOnly("ghört", "gehört", VARIETY.orthography), true);
+    assert.equal(spellingOnly("di", "die", VARIETY.orthography), true);
+    assert.equal(spellingOnly("häsch", "hast", VARIETY.orthography), false);
+    assert.equal(spellingOnly("hät", "hat", VARIETY.orthography), false);
+    assert.equal(spellingOnly("nöd", "nicht", VARIETY.orthography), false);
     assert.equal(bare("bestelle?"), "bestelle");
     assert.equal(bare("«Grüezi»,"), "Grüezi");
     const spots = PACK_ITEMS.filter((i): i is SpotItem => i.kind === "spot");
@@ -381,7 +384,7 @@ describe("the samples, read as a learner", () => {
     assert.equal(spots.some((s) => s.words.includes("bestelle?")), false, "«bestelle» for «bstelle» is not planted");
     for (const spot of spots) {
       assert.equal(spot.right, bare(spot.right), spot.id);
-      assert.equal(spellingOnly(spot.right, spot.words[spot.answer]!), false, `${spot.id}: «${spot.words[spot.answer]}» for «${spot.right}»`);
+      assert.equal(spellingOnly(spot.right, spot.words[spot.answer]!, VARIETY.orthography), false, `${spot.id}: «${spot.words[spot.answer]}» for «${spot.right}»`);
     }
   });
 });

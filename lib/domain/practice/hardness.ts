@@ -47,7 +47,7 @@ export function hardness(item: Pick<PracticeItem, "kind" | "source">): number {
   // no German word gives away, and how good the wrong options are — the same
   // kind of meaning, as alike to what is asked as the answer is.
   const opaque = claim ? opacity(claim.said, claim.truth, LENS) : byLevel;
-  const quality = shown ? distractorQuality(shown) : claim && !claim.correct ? lookAlike(claim.truth, claim.meaning) : 0.5;
+  const quality = shown ? distractorQuality(shown, DISPLAY.bridgeGrammar) : claim && !claim.correct ? lookAlike(claim.truth, claim.meaning) : 0.5;
   return clamp01(0.3 * byLevel + 0.15 * produce + 0.15 * confusable + 0.1 * quality + 0.1 * opaque + 0.12 * (1 - giveaway) + 0.08 * odds);
 }
 

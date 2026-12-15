@@ -4,9 +4,13 @@ import type { Direction, Reason, Register, Role } from "../../situations/pack.ts
 import { weakVerify } from "../practice/kinds/build.ts";
 import { saysWord } from "../../text/words.ts";
 import { VARIETY } from "../../variety/active.ts";
+import { bridgeGrammar } from "../../variety/pack.ts";
+
+/** The bridge's grammar, for the class solver and the filler rule (`BridgeGrammar`). */
+const GRAMMAR = bridgeGrammar(VARIETY);
 import { lookalikePair, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
 import { SITUATIONS } from "../../situations/active.ts";
-import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
+import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, solversFor, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
 import { LENS, askedAlone, claimFair, fairMisses } from "../questions/bank.ts";
 import type { BuildItem, LessonId, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
@@ -164,7 +168,7 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
   if (wrong.length < 1) return null;
   const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
   const pick = { options, answer: options.indexOf(truth) };
-  return failures({ prompt: item.said, ...pick }).length === 0 ? pick : null;
+  return failures({ prompt: item.said, ...pick }, { grammar: GRAMMAR }).length === 0 ? pick : null;
 }
 
 /**
@@ -358,7 +362,7 @@ function whichOf(line: RunLine, key: string): Which | undefined {
   if (!pair) return undefined;
   const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
   const which: Which = { options, answer: options.indexOf(line.target), notes: notesOf(pair) };
-  return failures({ prompt: line.bridge, options, answer: which.answer }).length === 0 ? which : undefined;
+  return failures({ prompt: line.bridge, options, answer: which.answer }, { grammar: GRAMMAR }).length === 0 ? which : undefined;
 }
 
 /**
@@ -387,7 +391,7 @@ function backOf(line: RunLine, key: string): Which | undefined {
   // word of German. A line without look-alikes is asked another way.
   const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
   const back: Which = { options, answer: options.indexOf(line.target), notes: notesOf(pair), ask: "back" };
-  return failures({ prompt: line.bridge, options, answer: back.answer }).length === 0 ? back : undefined;
+  return failures({ prompt: line.bridge, options, answer: back.answer }, { grammar: GRAMMAR }).length === 0 ? back : undefined;
 }
 
 /**
@@ -598,7 +602,7 @@ export function standardRuns(given: readonly RunScene[]): RunScene[] {
   const settled = new Map<string, number>();
   kinds.forEach((kind, k) => {
     const elsewhere = (key: string) => (settled.get(key) ?? 0) + kinds.slice(k + 1).reduce((n, later) => n + count(later, key), 0);
-    for (const ask of balance(all.filter((a) => a.kind === kind), (a) => scoredOf(a.q), BALANCE_AIM, { group: lineKey, elsewhere })) {
+    for (const ask of balance(all.filter((a) => a.kind === kind), (a) => scoredOf(a.q, solversFor(GRAMMAR)), BALANCE_AIM, { group: lineKey, elsewhere })) {
       kept.add(keyOf(ask.s, ask.kind, ask.line, ask.word));
       settled.set(lineKey(ask), (settled.get(lineKey(ask)) ?? 0) + 1);
     }

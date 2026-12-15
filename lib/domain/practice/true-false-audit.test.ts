@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PACK_ITEMS } from "./published.ts";
 import { verifyItems } from "./kinds/build.ts";
+import { bridgeGrammar } from "../../variety/pack.ts";
+import { VARIETY } from "../../variety/active.ts";
 import { SITUATIONS as SITUATION_PACKS } from "../../situations/active.ts";
 import { modeMatters } from "./habit.ts";
 import { sittingPool } from "./pool.ts";
@@ -76,7 +78,7 @@ test("every heard line not asked true/false is practised by producing it: fill t
       return `${s.scene}:${s.line}`;
     }),
   );
-  assert.equal(verifyItems(SITUATION_PACKS, "de").length, allVerify.length, "the ledger items (a heard line's progress) all remain");
+  assert.equal(verifyItems(SITUATION_PACKS, bridgeGrammar(VARIETY)?.nearMiss).length, allVerify.length, "the ledger items (a heard line's progress) all remain");
   let cut = 0;
   const unconverted: string[] = [];
   for (const pack of SITUATION_PACKS) for (const scene of pack.situations) scene.phrases.forEach((phrase, index) => {

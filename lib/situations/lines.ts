@@ -30,24 +30,24 @@ export function addresseeOf(phrase: Pick<Phrase, "direction" | "addressee">): Ro
 }
 
 /**
- * The polite forms of address as the house spelling writes them. Capitalised
- * «Sie» is the polite pronoun; "she" and "they" are «si», so the capital alone
- * tells them apart — at the start of a sentence too («Si hät d Nacht guet
- * gschlaafe.» against «Sie händ rächt.»).
+ * How a variety marks the register of a line: the polite address as the
+ * variety writes it (`Orthography.polite`, read in the line) and the familiar
+ * address in the bridge (`BridgeGrammar.familiar`, read in its translation,
+ * where it is one word with one spelling). For Zurich: capitalised «Sie»,
+ * «Ihne» … is the polite pronoun; "she" and "they" are «si», so the capital
+ * alone tells them apart. A variety that declares neither has no register
+ * read from its lines, only what a line says itself (`Phrase.register`).
  */
-const POLITE = /(?<![\p{L}])(Sie|Ihne|Ihri|Ihre|Ihrem|Ihren|Ihrne|Ihres|Ihrer)(?![\p{L}])/u;
-
-/** «du» and its forms, read in the German: there it is one word with one spelling. */
-const FAMILIAR = /(?<![\p{L}])(du|dir|dich|dein(e|er|em|en|es)?)(?![\p{L}])/iu;
+export type RegisterMarks = { polite?: RegExp; familiar?: RegExp };
 
 /**
  * Whether a line says «Sie» or «du» to its listener — or neither, which is
  * most lines. A line that somehow says both has no single register.
  */
-export function registerOf(phrase: Pick<Phrase, "target" | "bridge" | "register">): Register | undefined {
+export function registerOf(phrase: Pick<Phrase, "target" | "bridge" | "register">, marks: RegisterMarks): Register | undefined {
   if (phrase.register) return phrase.register;
-  const formal = POLITE.test(phrase.target);
-  const informal = FAMILIAR.test(phrase.bridge);
+  const formal = marks.polite?.test(phrase.target) ?? false;
+  const informal = marks.familiar?.test(phrase.bridge) ?? false;
   if (formal === informal) return undefined;
   return formal ? "formal" : "informal";
 }

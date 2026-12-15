@@ -1,5 +1,5 @@
 import { check } from "./check.ts";
-import type { VarietyPack } from "./pack.ts";
+import { bridgeGrammar, type BridgeGrammar, type VarietyPack } from "./pack.ts";
 
 /**
  * Put the pack's own form in where the gate found a word it has one for.
@@ -32,19 +32,20 @@ const SUFFIX = /^-(\p{L}+)$/u;
  * Only that suffix, the one the pack writes a suffix fix for; anything else
  * returns null and stays marked.
  */
-function withSuffix(form: string, suggest: string): string | null {
+function withSuffix(form: string, suggest: string, suffix: BridgeGrammar["nounSuffix"]): string | null {
   const ending = SUFFIX.exec(suggest)?.[1];
-  if (!ending) return null;
-  const m = /(ung)(en)?$/.exec(form);
+  // The bridge's noun ending is the pack's (`BridgeGrammar.nounSuffix`); a bridge without one gets no suffix fix.
+  if (!ending || !suffix) return null;
+  const m = suffix.pattern.exec(form);
   if (!m) return null;
-  return form.slice(0, m.index) + ending + (m[2] ? "e" : "");
+  return form.slice(0, m.index) + ending + (m[2] ? suffix.pluralAs : "");
 }
 
 /** What a finding becomes, or null when it needs judgement. */
-function replacement(form: string, suggest: string | undefined): string | null {
+function replacement(form: string, suggest: string | undefined, suffix: BridgeGrammar["nounSuffix"]): string | null {
   if (!suggest) return null;
   if (ONE_WORD.test(suggest)) return withCaseOf(form, suggest);
-  return withSuffix(form, suggest);
+  return withSuffix(form, suggest, suffix);
 }
 
 function withCaseOf(original: string, replacement: string): string {
@@ -65,7 +66,7 @@ function withCaseOf(original: string, replacement: string): string {
 export function polishLine(line: string, pack: VarietyPack): string {
   const before = check(line, pack, "dispreferred");
   if (before.findings.length === 0) return line;
-  const out = swap(line, before.findings);
+  const out = swap(line, before.findings, bridgeGrammar(pack)?.nounSuffix);
   if (out === line) return line;
   const after = check(out, pack, "dispreferred");
   return after.findings.length < before.findings.length && (check(out, pack).ok || !check(line, pack).ok) ? out : line;
@@ -74,16 +75,16 @@ export function polishLine(line: string, pack: VarietyPack): string {
 export function repairLine(line: string, pack: VarietyPack): { line: string; repaired: boolean } {
   const verdict = check(line, pack);
   if (verdict.ok) return { line, repaired: false };
-  const out = swap(line, verdict.findings);
+  const out = swap(line, verdict.findings, bridgeGrammar(pack)?.nounSuffix);
   if (out === line) return { line, repaired: false };
   return check(out, pack).ok ? { line: out, repaired: true } : { line, repaired: false };
 }
 
 /** Every finding the pack names a one-word (or suffix) form for, replaced; right to left so offsets hold. */
-function swap(line: string, findings: readonly { form: string; suggest?: string; index: number }[]): string {
+function swap(line: string, findings: readonly { form: string; suggest?: string; index: number }[], suffix: BridgeGrammar["nounSuffix"]): string {
   const verdict = { findings };
   const fixable = verdict.findings
-    .filter((f) => replacement(f.form, f.suggest) !== null && line.slice(f.index, f.index + f.form.length) === f.form)
+    .filter((f) => replacement(f.form, f.suggest, suffix) !== null && line.slice(f.index, f.index + f.form.length) === f.form)
     .sort((a, b) => b.index - a.index);
   if (fixable.length === 0) return line;
   let out = line;
@@ -91,7 +92,7 @@ function swap(line: string, findings: readonly { form: string; suggest?: string;
   for (const f of fixable) {
     // Overlapping findings (two rules on one word): keep the rightmost only.
     if (f.index + f.form.length > last) continue;
-    out = out.slice(0, f.index) + (replacement(f.form, f.suggest) as string) + out.slice(f.index + f.form.length);
+    out = out.slice(0, f.index) + (replacement(f.form, f.suggest, suffix) as string) + out.slice(f.index + f.form.length);
     last = f.index;
   }
   return out;

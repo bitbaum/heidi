@@ -27,13 +27,15 @@ function hash(text: string): number {
  * one to find as «not Zurich German» (owner, 2026-12-03): only a word that
  * is a different word of the standard is.
  */
-export function spellingOnly(a: string, b: string): boolean {
-  const skeleton = (w: string) =>
-    bare(w)
-      .toLowerCase()
-      .replace(/ie/g, "i")
-      .replace(/[aeiouäöüy]/g, "");
-  const vowels = (w: string) => bare(w).toLowerCase().replace(/ie/g, "i").replace(/[^aeiouäöüy]/g, "").replace(/[eäi]/g, "e");
+export function spellingOnly(a: string, b: string, orthography: Pick<VarietyPack["orthography"], "vowels">): boolean {
+  const v = orthography.vowels;
+  // A variety that names no vowels to swap: two spellings are two words.
+  if (!v) return false;
+  const any = new RegExp(v.letters.source, "gu");
+  const weak = new RegExp(v.weak.source, "gu");
+  const merged = (w: string) => v.merges.reduce((out, [from, to]) => out.replaceAll(from, to), bare(w).toLowerCase());
+  const skeleton = (w: string) => merged(w).replace(any, "");
+  const vowels = (w: string) => [...merged(w)].filter((c) => v.letters.test(c)).join("").replace(weak, v.weakAs);
   if (skeleton(a) !== skeleton(b)) return false;
   // Same consonants: the same word unless a full vowel changed (a → o).
   const [x, y] = [vowels(a), vowels(b)];
@@ -41,7 +43,7 @@ export function spellingOnly(a: string, b: string): boolean {
   const longer = x.length <= y.length ? y : x;
   let i = 0;
   for (const c of longer) if (i < shorter.length && shorter[i] === c) i++;
-  return i === shorter.length && [...longer].filter((c) => c !== "e").length === [...shorter].filter((c) => c !== "e").length;
+  return i === shorter.length && [...longer].filter((c) => c !== v.weakAs).length === [...shorter].filter((c) => c !== v.weakAs).length;
 }
 
 export function spotItems(pack: VarietyPack, situations: readonly SituationPack[]): SpotItem[] {
@@ -56,7 +58,7 @@ export function spotItems(pack: VarietyPack, situations: readonly SituationPack[
       for (const [index, phrase] of scene.phrases.entries()) {
         const tiles = tilesOf(phrase.target);
         if (tiles.length < 3 || seen.has(phrase.target)) continue;
-        const made = lookalikes(phrase.target, pack, { written }).filter((l) => l.kind === "standard" && !spellingOnly(l.from, l.to));
+        const made = lookalikes(phrase.target, pack, { written }).filter((l) => l.kind === "standard" && !spellingOnly(l.from, l.to, pack.orthography));
         if (made.length === 0) continue;
         seen.add(phrase.target);
         // The one word ending in «-en» is found by its ending alone; where

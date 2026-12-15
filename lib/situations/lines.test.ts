@@ -15,6 +15,9 @@ import {
 } from "./lines.ts";
 import { VARIETY } from "../variety/active.ts";
 import { authoredFor } from "../variety/authored.ts";
+import { registerMarks } from "../variety/pack.ts";
+
+const MARKS = registerMarks(VARIETY);
 
 const line = (target: string, bridge: string, direction: "hear" | "say", more: Partial<Phrase> = {}): Phrase => ({
   target,
@@ -107,15 +110,15 @@ describe("who says a line, and to whom", () => {
 
 describe("«Sie» or «du»", () => {
   test("read from the line where the line says it, and absent where it does not", () => {
-    assert.equal(registerOf(DESK.phrases[0]!), "formal");
-    assert.equal(registerOf(DESK.phrases[2]!), "informal");
-    assert.equal(registerOf(DESK.phrases[1]!), undefined, "«Ich han en Termin» addresses nobody");
+    assert.equal(registerOf(DESK.phrases[0]!, MARKS), "formal");
+    assert.equal(registerOf(DESK.phrases[2]!, MARKS), "informal");
+    assert.equal(registerOf(DESK.phrases[1]!, MARKS), undefined, "«Ich han en Termin» addresses nobody");
     // «Si» is "she"; only the capital «Sie» is the polite pronoun — also first in the sentence.
-    assert.equal(registerOf(DESK.phrases[3]!), undefined);
-    assert.equal(registerOf(line("Sie händ rächt.", "Sie haben recht.", "say")), "formal");
-    assert.equal(registerOf(line("Ich hol Ihne öppis.", "Ich hole Ihnen etwas.", "say")), "formal");
-    assert.equal(registerOf(line("Wer bisch du?", "Wer bist du?", "hear")), "informal");
-    assert.equal(registerOf(line("Ich bi da.", "Ich bin da.", "say", { register: "informal" })), "informal", "a written register wins");
+    assert.equal(registerOf(DESK.phrases[3]!, MARKS), undefined);
+    assert.equal(registerOf(line("Sie händ rächt.", "Sie haben recht.", "say"), MARKS), "formal");
+    assert.equal(registerOf(line("Ich hol Ihne öppis.", "Ich hole Ihnen etwas.", "say"), MARKS), "formal");
+    assert.equal(registerOf(line("Wer bisch du?", "Wer bist du?", "hear"), MARKS), "informal");
+    assert.equal(registerOf(line("Ich bi da.", "Ich bin da.", "say", { register: "informal" }), MARKS), "informal", "a written register wins");
   });
 
   test("in the packs: no line is both, and every polite reading is polite in the German too", () => {
@@ -123,7 +126,7 @@ describe("«Sie» or «du»", () => {
     for (const pack of SITUATIONS) {
       for (const scene of pack.situations) {
         for (const phrase of scene.phrases) {
-          const register = registerOf(phrase);
+          const register = registerOf(phrase, MARKS);
           counts[register ?? "none"] += 1;
           if (register === "formal") {
             assert.match(phrase.bridge, /(?<![\p{L}])(Sie|Ihnen|Ihr(e|er|em|en|es)?)(?![\p{L}])/u, `${scene.id}: ${phrase.target}`);
