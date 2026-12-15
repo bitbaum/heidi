@@ -43,6 +43,8 @@ type Props = {
   reading?: ReadingHandover;
   /** A round with someone else on this situation's questions, when it has enough (G01). */
   play?: PlayHandover;
+  /** «Started fresh because …» (`learning.resume`, L05). */
+  freshT?: Dictionary["learning"]["resume"];
 };
 
 /**
@@ -68,13 +70,13 @@ export function SituationRun(props: Props) {
   );
 }
 
-function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play }: Props) {
+function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, freshT }: Props) {
   const { t } = kit;
-  const [{ plan, run }, setState] = useState(() => {
+  const [{ plan, run, fresh }, setState] = useState<{ plan: RunPlan; run: StoredRun; fresh?: "stale" | "changed" | null }>(() => {
     const now = new Date();
     // What was answered right today, anywhere, is read in this run rather than asked again (`withKnownRead`).
     const opened = openRun(scene, runStore.read(), { model: readModelView(), memory: readMemoryView(), now, knownToday: knownToday(readStatsView(), now) });
-    return { plan: opened.plan, run: opened.run };
+    return { plan: opened.plan, run: opened.run, fresh: opened.fresh };
   });
   const over = runOver(run);
   // A run counts as started when its first step is on screen: once per plan.
@@ -140,6 +142,12 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play 
       about={<SessionSettings label={kit.titles[scene.id] ?? scene.id} scopes={[]} t={sessionT} />}
       scrollKey={step.id}
     >
+      {/* A run left half way that could not be resumed says why (L05). */}
+      {freshT && fresh && run.at === 0 && (
+        <p className="mb-4 max-w-measure text-sm leading-relaxed text-fg-secondary" data-fresh-why={fresh}>
+          {freshT[fresh]}
+        </p>
+      )}
       {/* Keyed by step, so no step's state outlives it. */}
       {step.kind === "follow" && <FollowStep key={step.id} step={step} t={t} onDone={done} />}
       {step.kind === "build" && (

@@ -5021,5 +5021,9 @@ export const en: Dictionary = {
       practiseMissed: "Practise the missed questions on your own",
       afterRun: "The same questions as a round with others: a challenge by link, or a live round.",
     },
+    resume: {
+      stale: "Started fresh because your last practice here was more than twelve hours ago. What you answered then is saved.",
+      changed: "Started fresh because the questions of your last practice here have changed since. What you answered then is saved.",
+    },
   },
 };

@@ -5035,5 +5035,9 @@ export const rm: Dictionary = {
       practiseMissed: "Exercitar sulet las dumondas fallidas",
       afterRun: "Las medemas dumondas sco runda cun auters: ina sfida cun link u ina runda live.",
     },
+    resume: {
+      stale: "Cumenzà da nov, perquai che tes ultim exercizi qua è pli vegl che dudesch uras. Quai che ti has respundì lura è memorisà.",
+      changed: "Cumenzà da nov, perquai che las dumondas da tes ultim exercizi qua èn sa midadas. Quai che ti has respundì lura è memorisà.",
+    },
   },
 };

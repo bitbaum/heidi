@@ -56,6 +56,7 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
       sessionT={dict.session}
       speakingT={dict.speaking}
       closeHref={`${href(locale, "situations")}/${scene.id}`}
+      freshT={dict.learning.resume}
       play={
         playable
           ? { href: `${href(locale, "play/new")}?subject=${encodeURIComponent(`scene:${scene.id}`)}`, kicker: dict.play.title, body: dict.learning.play.afterRun }

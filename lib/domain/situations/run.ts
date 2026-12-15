@@ -758,12 +758,31 @@ export function resumeRun(
   return plan ? { plan, run: stored } : null;
 }
 
-/** The run to show: the one left unfinished, or a new one. */
-export function openRun(scene: RunScene, stored: StoredRun | null, learner: LearnerState): { plan: RunPlan; run: StoredRun; resumed: boolean } {
+/**
+ * Why a run left half way was not resumed (L05), or null when there was none
+ * of this situation to resume or it was: `stale` past `RUN_RESUME_WITHIN_MS`,
+ * `changed` when its steps can no longer be rebuilt (the situation changed).
+ */
+export function runMiss(
+  scene: RunScene,
+  stored: StoredRun | null,
+  learner: Pick<LearnerState, "bridge" | "glossary" | "now">,
+): "stale" | "changed" | null {
+  if (!stored || stored.scene !== scene.id || runOver(stored) || stored.at === 0) return null;
+  if (learner.now.getTime() - Date.parse(stored.savedAt) > RUN_RESUME_WITHIN_MS) return "stale";
+  return planOfRun(scene, stored, learner) ? null : "changed";
+}
+
+/** The run to show: the one left unfinished, or a new one — and, for a new one, why the old one was not picked up. */
+export function openRun(
+  scene: RunScene,
+  stored: StoredRun | null,
+  learner: LearnerState,
+): { plan: RunPlan; run: StoredRun; resumed: boolean; fresh: "stale" | "changed" | null } {
   const back = resumeRun(scene, stored, learner);
-  if (back) return { ...back, resumed: true };
+  if (back) return { ...back, resumed: true, fresh: null };
   const plan = planRun(scene, learner);
-  return { plan, run: beginRun(plan, learner.now), resumed: false };
+  return { plan, run: beginRun(plan, learner.now), resumed: false, fresh: runMiss(scene, stored, learner) };
 }
 
 const DAY_MS = 86_400_000;

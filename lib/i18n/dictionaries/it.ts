@@ -5019,5 +5019,9 @@ export const it: Dictionary = {
       practiseMissed: "Esercitati da solo sulle domande sbagliate",
       afterRun: "Le stesse domande come partita con altri: una sfida tramite link o una partita dal vivo.",
     },
+    resume: {
+      stale: "Ricominciato da capo perché il tuo ultimo esercizio qui risale a più di dodici ore fa. Ciò che hai risposto allora è salvato.",
+      changed: "Ricominciato da capo perché le domande del tuo ultimo esercizio qui sono cambiate nel frattempo. Ciò che hai risposto allora è salvato.",
+    },
   },
 };

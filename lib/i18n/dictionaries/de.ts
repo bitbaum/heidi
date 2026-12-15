@@ -5281,6 +5281,10 @@ export const de = {
       practiseMissed: "Die verpassten Fragen allein üben",
       afterRun: "Dieselben Fragen als Runde mit anderen: eine Herausforderung per Link oder eine Live-Runde.",
     },
+    resume: {
+      stale: "Neu begonnen, weil deine letzte Übung hier über zwölf Stunden zurückliegt. Was du damals beantwortet hast, ist gespeichert.",
+      changed: "Neu begonnen, weil sich die Fragen deiner letzten Übung hier inzwischen geändert haben. Was du damals beantwortet hast, ist gespeichert.",
+    },
   },
 };
 

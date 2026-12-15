@@ -119,6 +119,8 @@ type SittingProps = {
   goal?: Goal;
   /** Shuffled, or hardest first (`order.ts`). */
   order?: Order;
+  /** «Started fresh because …» (`learning.resume`, L05). */
+  freshT?: Dictionary["learning"]["resume"];
 };
 
 export function PracticeSession(props: Omit<SittingProps, "saved">) {
@@ -157,6 +159,7 @@ function Sitting({
   kit,
   goal = "round",
   order = "shuffled",
+  freshT,
 }: SittingProps) {
   const { t, locale } = words;
   const sitting = useSitting({ saved, packItems, beyondItems, ladderItems, sessionKey, mode, includeSaved, cover, scope, goal, order, t: t.fresh, levels });
@@ -220,6 +223,12 @@ function Sitting({
           {/* Said, not hidden. A question the learner already answered arriving
               again with no explanation reads as a bug; saying it is the second
               attempt is also the honest reason the total just went up by one. */}
+          {/* A sitting left half way that could not be picked up says why (L05). */}
+          {freshT && sitting.freshWhy && at === 0 && (
+            <p className="mb-4 max-w-measure text-sm leading-relaxed text-fg-secondary" data-fresh-why={sitting.freshWhy}>
+              {freshT[sitting.freshWhy]}
+            </p>
+          )}
           {sitting.isRepeat && !drill && <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.secondTry}</p>}
           {drill && at === 0 && (
             <p className="mb-4 max-w-measure text-sm leading-relaxed text-fg-muted" data-nail-rule>

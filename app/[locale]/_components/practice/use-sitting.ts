@@ -7,7 +7,7 @@ import { focusScope } from "@/lib/domain/practice/focus";
 import { inCourse, recallItems } from "@/lib/domain/practice/generate";
 import { inMode, sessionSize, type Mode } from "@/lib/domain/practice/mode";
 import { seeded } from "@/lib/domain/practice/random";
-import { restore, type Outcome, type SavedSession, type SittingPlan } from "@/lib/domain/practice/resume";
+import { restore, restoreMiss, type FreshReason, type Outcome, type SavedSession, type SittingPlan } from "@/lib/domain/practice/resume";
 import type { Scope } from "@/lib/domain/practice/scope";
 import { subjectOf, planSession } from "@/lib/domain/practice/session";
 import { sittingKey } from "@/lib/domain/practice/sitting";
@@ -138,8 +138,12 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     if (nail) return startNail(fresh, setting);
     // A card run is longer because a card is faster. See `sessionSize`.
     const planned = planNow({ size: sessionSize(mode), rest, difficulty: setting });
-    const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...pools().pack, ...pools().beyond, ...ladderItems, ...planned.own], new Date());
+    const all = [...pools().pack, ...pools().beyond, ...ladderItems, ...planned.own];
+    const back = fresh ? null : restore(sessionStore.read(), sessionKey, all, new Date());
+    // A sitting left half way that could not be picked up says why (L05).
+    const freshWhy: FreshReason | null = fresh || back ? null : restoreMiss(sessionStore.read(), sessionKey, all, new Date());
     return {
+      freshWhy,
       // Each word is asked the way its rung wants (`ladder.ts`): its card, choose the Zurich word, tiles, type.
       // A card run stays cards: the learner asked for them (`sessionSize`).
       session: back?.session ?? seatedWith(planned.plan.items, mode === "card", readStatsView(), pool(), new Date()),
@@ -160,8 +164,9 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   function startNail(fresh: boolean, setting: Difficulty) {
     const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...ladderItems], new Date());
     if (back?.plan.nail) {
-      return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting };
+      return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting, freshWhy: null };
     }
+    const freshWhy: FreshReason | null = fresh ? null : restoreMiss(sessionStore.read(), sessionKey, [...packItems, ...ladderItems], new Date());
     const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()), mix });
     return {
       session: picked.targets,
@@ -170,6 +175,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       plan: { fresh: [], beyond: [], left: 0, nail: picked.targets.map((item) => item.id), unknown: picked.unknown, ...(mix ? { once: true } : {}) },
       dueSeats: 0,
       difficulty: setting,
+      freshWhy,
     };
   }
 
@@ -184,6 +190,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   const [dueSeats, setDueSeats] = useState(first.dueSeats);
   const [difficulty, setDifficulty] = useState<Difficulty>(first.difficulty);
   const [notice, setNotice] = useState<LevelNotice | null>(null);
+  /** Why the sitting left half way was not picked up (L05); gone with the next round. */
+  const [freshWhy, setFreshWhy] = useState<FreshReason | null>(first.freshWhy);
   /** Where the run that `nudgeAfter` reads starts: after the last change of level. */
   const nudgeFrom = useRef(firstCount(first.outcomes));
   /** Once the learner has taken a change back, the sitting stops suggesting. */
@@ -201,6 +209,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     setDueSeats(next.dueSeats);
     setDifficulty(next.difficulty);
     setNotice(null);
+    setFreshWhy(null);
   }
 
   /**
@@ -373,6 +382,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     plan,
     dueSeats,
     notice,
+    freshWhy,
     item,
     /** Answered earlier in this sitting, and requeued because it was missed. */
     isRepeat: Boolean(item) && answeredBefore(outcomes, item.id),
