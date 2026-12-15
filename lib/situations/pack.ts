@@ -150,6 +150,13 @@ export type Phrase = {
    */
   convention?: string;
   /**
+   * A skill this line practises that travels between scenes, as an id from
+   * `skills.ts` (asking to repeat, to slow down, to explain or to show: L06).
+   * Tagged only on a line that already does the act; the contract suite
+   * refuses an unknown id and holds a skill to two domains.
+   */
+  skill?: string;
+  /**
    * Whether a speaker of the variety has read THIS line.
    *
    * Absent means "as the pack": `Provenance.nativeReviewed`, which is false

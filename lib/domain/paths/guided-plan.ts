@@ -2,6 +2,7 @@ import type { LearnerModel } from "../practice/model.ts";
 import { strengthOf, type SituationStrength } from "../practice/situation-strength.ts";
 import type { ProfileRecord } from "../profile/profile.ts";
 import type { CourseId } from "../../course/registry.ts";
+import type { Placement } from "./placement.ts";
 import { nextLesson, orderLessons, recommendPath, startingFocus, withPrerequisites, type LearningPath, type LessonFocus, type StartingFocus } from "./path.ts";
 
 export type GuidedLesson = { focus: LessonFocus; after?: string; why?: { de: string; en: string } };
@@ -13,7 +14,7 @@ export type GuidedPlan = {
   focus: StartingFocus;
   /** In the order to do them: the learner's focus first, never before what a lesson builds on. */
   lessons: GuidedLessonRow[];
-  next: { id: string; reason: "resume" | "focus" | "progress" } | undefined;
+  next: { id: string; reason: "resume" | "focus" | "progress" | "placement" } | undefined;
   /** The next step is a guided run left half way (not a sitting). */
   resumeRun: boolean;
 };
@@ -24,6 +25,9 @@ export type GuidedPlan = {
  * cannot name different lessons (L01). Pure: what the browser read is passed
  * in. `sittingOf(id)` says whether the saved sitting in progress is that
  * lesson's; `run` is the guided run in progress, when there is one.
+ * `placement` (L02, `placement.ts`) is what the learner told us and the
+ * warm-up: it may choose the path for now, the starting focus and the lesson
+ * to start at.
  */
 export function guidedPlan(input: {
   paths: readonly LearningPath[];
@@ -33,12 +37,13 @@ export function guidedPlan(input: {
   scenes: Readonly<Record<string, { lesson: GuidedLesson; lines: readonly number[] }>>;
   sitting?: { of: (id: string) => boolean; savedAt: number } | null;
   run?: { scene: string; savedAt: number } | null;
+  placement?: Placement;
 }): GuidedPlan | null {
-  const { paths, course, profile, model, scenes } = input;
-  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests);
+  const { paths, course, profile, model, scenes, placement } = input;
+  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate);
   const path = paths.find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
   if (!path) return null;
-  const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills);
+  const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills, placement);
   const skipped = new Set(profile?.guidedSkipped ?? []);
   const available = path.lessons.flatMap((id) => {
     const scene = scenes[id];
@@ -65,6 +70,7 @@ export function guidedPlan(input: {
     })),
     focus,
     resumeId,
+    placement?.warmup,
   );
   return {
     path,

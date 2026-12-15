@@ -115,6 +115,7 @@ export const rm: Dictionary = {
     },
     closeMenu: "Serrar il menu",
     quickPractice: "Exercitar",
+    prepare: "Preparar",
   },
 
   footer: {
@@ -970,6 +971,7 @@ export const rm: Dictionary = {
       readingMine: "Ils ultims texts che Heidi ha scrit sin tes giavisch, per als leger anc ina giada",
       voiceSettings: "Tias configuraziuns per preleger e curreger (activà u betg, tempo, quant exact)",
       courseChoice: "Tge curs che ti exercitas e sche in segund è activà",
+      prepare: "Sin tge che ti ta preparavas, sche ti has tegnì quai: tia descripziun e co che quai è ì",
     },
     hostingTitle: "Nua ch'il server stat",
     hostingNote: "Betg en Svizra. Nus schain quai pli gugent sezs che da laschar chattar ora a tai.",
@@ -2095,6 +2097,82 @@ export const rm: Dictionary = {
   },
 
   /** A task full screen on a phone — see `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Quant {variety} discurras ti gia?",
+      help: "Separà da quai che ti chapeschas. Nagin na giuditgescha quai: i decida, sche tia via d’emprender cumenza cun tadlar u cun respostas curtas.",
+      options: {
+        none: { title: "Anc nagut", hint: "Jau tadl e respund en tudestg da scrittira" },
+        short: { title: "Respostas curtas", hint: "Salidar, gea e na, in pèr frasas fixas" },
+        conversation: { title: "Jau sai manar ina conversaziun", hint: "Plaun e cun mancanzas, ma jau ma fatsch tras" },
+      },
+    },
+    goal: {
+      question: "Vegn insatge prest?",
+      help: "Sch’insatge vegn prest, cumenza tia via d’emprender là per las proximas duas emnas. Ti pos sursiglir quai.",
+      options: {
+        appointment: "In termin",
+        call: "In telefon",
+        letter: "Ina brev u in messadi che jau vuless chapir",
+        meeting: "Ina sesida a la lavur",
+        school: "Insatge a scola u en scolina",
+        none: "Ussa nagut",
+      },
+      skip: "Sursiglir",
+      over: "Passà",
+      letter: "Ina brev la portas il meglier en il chat: Heidi la declera lingia per lingia.",
+      letterLink: "Avrir il chat",
+    },
+    reason: {
+      warmup: "Il scaldament ha mussà ch’i vala la paina da cumenzar qua.",
+      immediate: "Tschernì per quai che vegn: {goal}.",
+    },
+  },
+
+  learningPath: {
+    skills: {
+      clarify: "Dumandar da repeter, da discurrer pli plaun u da declerar",
+    },
+    sameSkill: "{skill}: quai exerciteschas ti er en {scenes}.",
+    prepareLink: "Ta preparar per insatge che vegn",
+  },
+
+  prepare: {
+    title: "Vegn prest insatge?",
+    lead: "Di tge che vegn: in termin, in telefon, ina sesida. Ti survegns ina curta activitad da las situaziuns che sa confan ed in gieu da rollas per exercitar.",
+    describe: "Tge vegn?",
+    describeHint: "Per exempel: in termin tar il medi gievgia",
+    kind: "Tge sort chaussa èsi? (facultativ)",
+    date: "Cura (facultativ)",
+    keep: "Tegnair questa notizia sin quest apparat",
+    keepHelp: "Mo en quest navigatur, uschia che ti pos notar suenter co che quai è ì. Senza il crutsch survegns ti il medem agid e nagut na vegn tegnì.",
+    submit: "Preparar",
+    activityTitle: "Tia preparaziun",
+    kept: "Tegnì sin quest apparat.",
+    notKept: "Betg tegnì: quest agid è davent cura che ti bandunas la pagina.",
+    study: "Leger ils exempels",
+    practise: "Exercitar",
+    rolePlay: "Exercitar cun Heidi",
+    run: "Pass per pass",
+    none: "Anc nagina situaziun na sa cunfa cun quai.",
+    allSituations: "Tut las situaziuns",
+    letter: "Ina brev u in messadi ta declera il chat lingia per lingia.",
+    talk: "Discurrer cun Heidi",
+    talkNote: "Heidi respunda pir cura che ti tramettas in messadi.",
+    savedTitle: "Sin tge che ti ta preparas",
+    on: "Ils {date}",
+    delete: "Stizzar",
+    reflectTitle: "Co è quai ì?",
+    understood: "Tge has ti chapì?",
+    needed: "Da tge has ti duvrà u tge ta mancava?",
+    saveReflection: "Memorisar",
+    reflected: "Ti has notà co che quai è ì.",
+    makeGoals: "Exercitar quai che jau hai duvrà",
+    makeGoalsHelp: "Mo sche ti vuls: las situaziuns che sa confan vegnan agiuntadas a tias situaziuns.",
+    goalsAdded: "Agiuntà a tias situaziuns: {scenes}",
+    goalsNone: "Anc nagina situaziun na sa cunfa cun quai.",
+  },
+
   focus: {
     minimize: "Reducir",
     expand: "Cuntinuar sin l’entir visur",
@@ -2174,6 +2252,8 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+      produce: "Quai che ti dis",
+      goal: "Vegn prest",
     },
     dialect: {
       question: "Tge dialect auds ti enturn tai?",

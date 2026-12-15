@@ -28,7 +28,7 @@ import type { Action, Plan, Step } from "./plan.ts";
 export type NextAction =
   | { kind: "resume-run"; scene: string }
   | { kind: "resume-sitting"; scene: string }
-  | { kind: "lesson"; scene: string; reason: "focus" | "progress"; focus: GuidedPlan["focus"] }
+  | { kind: "lesson"; scene: string; reason: "focus" | "progress" | "placement"; focus: GuidedPlan["focus"] }
   | { kind: "step"; step: Step }
   | { kind: "review"; due: number }
   | { kind: "round" };

@@ -21,6 +21,7 @@ export type RouteKey =
   | "speaking"
   | "practice"
   | "warmup"
+  | "prepare"
   | "listen"
   | "channels"
   | "dialect"
@@ -149,6 +150,10 @@ export const ROUTES: readonly Route[] = [
   // dashboard, practice) rather than being one more page to find. Indexed,
   // because "how much Zurich German do I understand" is a question people ask.
   { key: "warmup", segment: "warmup", indexed: true, priority: 0.7 },
+  // «Steht bald etwas an?» (L09): what a learner prepares for is theirs, so
+  // it is out of the menu and the sitemap like `/progress`, and reached from
+  // the learning path and the profile's «coming up» question.
+  { key: "prepare", segment: "prepare", indexed: false, priority: 0.3 },
   // Somewhere you GO and spend twenty minutes, not something you look up
   // mid-sentence. Indexed and high, because "Swiss German podcasts" is a real
   // search whose unanswered half is which programmes are actually dialect.

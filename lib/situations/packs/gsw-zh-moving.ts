@@ -81,7 +81,7 @@ export const MOVING: SituationPack = {
         { target: "Öppe e halbi Stund.", bridge: "Etwa eine halbe Stunde.", direction: "hear", source: "idiotikon" },
         { target: "Mir lueged jedes Zimmer zäme aa.", bridge: "Wir schauen jedes Zimmer zusammen an.", direction: "hear", grammar: "unified-plural", source: "idiotikon" },
         { target: "Da im Bad isch e chliine Riss.", bridge: "Hier im Bad ist ein kleiner Riss.", direction: "hear", source: "idiotikon" },
-        { target: "Chönd Sie das bitte ufschriibe?", bridge: "Können Sie das bitte aufschreiben?", direction: "say", source: "idiotikon" },
+        { target: "Chönd Sie das bitte ufschriibe?", bridge: "Können Sie das bitte aufschreiben?", direction: "say", source: "idiotikon", skill: "clarify" },
         { target: "Ja, das chunt is Protokoll.", bridge: "Ja, das kommt ins Protokoll.", direction: "hear", source: "idiotikon" },
         { target: "Susch isch alles in Ornig.", bridge: "Sonst ist alles in Ordnung.", direction: "hear", source: "idiotikon" },
         { target: "Und d Heizig, wie gaht die?", bridge: "Und die Heizung, wie funktioniert die?", direction: "say", grammar: "question-words", source: "idiotikon" },

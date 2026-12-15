@@ -99,6 +99,7 @@ export const en: Dictionary = {
     },
     closeMenu: "Close menu",
     quickPractice: "Practise",
+    prepare: "Prepare",
   },
 
   footer: {
@@ -953,6 +954,7 @@ export const en: Dictionary = {
       readingMine: "The last texts Heidi wrote for you on request, to read again",
       voiceSettings: "Your settings for reading aloud and correcting (on or off, speed, how strict)",
       courseChoice: "Which course you practise and whether a second one is switched on",
+      prepare: "Things you prepared for, if you kept them: your description and how it went",
     },
     hostingTitle: "Where the server is",
     hostingNote: "Not in Switzerland. We would rather say so than have you find out.",
@@ -2079,6 +2081,82 @@ export const en: Dictionary = {
   },
 
   /** A task full screen on a phone — see `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "How much {variety} do you already say?",
+      help: "Separate from what you understand. Nobody marks it: it decides whether your path starts with listening or with short replies.",
+      options: {
+        none: { title: "Nothing yet", hint: "I listen and answer in Standard German" },
+        short: { title: "Short answers", hint: "Greetings, yes and no, a few set phrases" },
+        conversation: { title: "I can hold a conversation", hint: "Slowly and with gaps, but I get through" },
+      },
+    },
+    goal: {
+      question: "Is something coming up soon?",
+      help: "If something is coming up, your path starts there for the next two weeks. You can skip this.",
+      options: {
+        appointment: "An appointment",
+        call: "A phone call",
+        letter: "A letter or message to understand",
+        meeting: "A meeting at work",
+        school: "Something at school or kindergarten",
+        none: "Nothing right now",
+      },
+      skip: "Skip",
+      over: "Over",
+      letter: "For a letter, bring it to the chat: Heidi explains it line by line.",
+      letterLink: "Open the chat",
+    },
+    reason: {
+      warmup: "The warm-up showed this is where starting pays off.",
+      immediate: "Chosen for what is coming up: {goal}.",
+    },
+  },
+
+  learningPath: {
+    skills: {
+      clarify: "Asking to repeat, slow down or explain",
+    },
+    sameSkill: "{skill}: the same skill as in {scenes}.",
+    prepareLink: "Prepare for something coming up",
+  },
+
+  prepare: {
+    title: "Something coming up?",
+    lead: "Say what is coming up: an appointment, a call, a meeting. You get a short activity from the situations that fit, and a role-play to rehearse it.",
+    describe: "What is coming up?",
+    describeHint: "For example: an appointment at the doctor's on Thursday",
+    kind: "What kind of thing is it? (optional)",
+    date: "When (optional)",
+    keep: "Keep this note on this device",
+    keepHelp: "Kept only in this browser, so that afterwards you can note how it went. Untick it and you get the same help, and nothing is kept.",
+    submit: "Prepare",
+    activityTitle: "Your preparation",
+    kept: "Kept on this device.",
+    notKept: "Not kept: this help is gone when you leave the page.",
+    study: "Read the examples",
+    practise: "Practise",
+    rolePlay: "Rehearse it with Heidi",
+    run: "Go through it step by step",
+    none: "No situation here fits that yet.",
+    allSituations: "All situations",
+    letter: "For a letter or a message, the chat explains it line by line.",
+    talk: "Talk it through with Heidi",
+    talkNote: "Heidi only answers when you send a message.",
+    savedTitle: "What you are preparing for",
+    on: "On {date}",
+    delete: "Delete",
+    reflectTitle: "How did it go?",
+    understood: "What did you understand?",
+    needed: "What did you need, or miss?",
+    saveReflection: "Save",
+    reflected: "You noted how it went.",
+    makeGoals: "Practise what I needed",
+    makeGoalsHelp: "Only if you want: the situations that fit what you needed are added to your situations.",
+    goalsAdded: "Added to your situations: {scenes}",
+    goalsNone: "No situation fits that yet.",
+  },
+
   focus: {
     minimize: "Minimise",
     expand: "Continue full screen",
@@ -2158,6 +2236,8 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+      produce: "What you say",
+      goal: "Coming up",
     },
     dialect: {
       question: "Which dialect do you hear around you?",

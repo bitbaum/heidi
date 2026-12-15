@@ -122,6 +122,7 @@ export const gsw: Dictionary = {
     },
     closeMenu: "Menü zuemache",
     quickPractice: "Üebe",
+    prepare: "Vorbereite",
   },
 
   footer: {
@@ -1069,6 +1070,7 @@ export const gsw: Dictionary = {
       readingMine: "Di letschte Text, wo d Heidi uf din Wunsch gschribe hät, zum nomal Läse",
       voiceSettings: "Dini Iistellige zum Vorläse und Korrigiere (aa oder us, Tempo, wie gnau)",
       courseChoice: "Weles Kurs du üebsch und öb en zweite iigschaltet isch",
+      prepare: "Uf was du dich vorbereitet häsch, wänn du s bhalte häsch: dini Beschriibig und wie s gloffe isch",
     },
     hostingTitle: "Wo de Server staht",
     hostingNote: "Nöd i de Schwiiz. Das säged mer lieber sälber, als dass du s usefindsch.",
@@ -2099,6 +2101,82 @@ export const gsw: Dictionary = {
   },
 
   /** Eine Übung oder ein Gespräch im Vollbild auf dem Handy — siehe `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Wie vil {variety} redsch du scho?",
+      help: "Apart vo dem, was du verstaasch. Niemer bewertet das: Es entscheidet, öb din Lärnwäg mit Zuelose oder mit churze Antworte aafangt.",
+      options: {
+        none: { title: "No nüt", hint: "Ich lose zue und antworte uf Hochdütsch" },
+        short: { title: "Churzi Antworte", hint: "Grüesse, Ja und Nei, es paar feschti Sätz" },
+        conversation: { title: "Ich cha es Gspröch füere", hint: "Langsam und mit Lücke, aber ich chume dure" },
+      },
+    },
+    goal: {
+      question: "Staht bald öppis aa?",
+      help: "Wänn bald öppis aastaht, fangt din Lärnwäg für di nöchschte zwei Wuche det aa. Du chasch das überspringe.",
+      options: {
+        appointment: "En Termin",
+        call: "Es Telefon",
+        letter: "En Brief oder e Nachricht, won ich wott verstaa",
+        meeting: "E Sitzig bi de Arbet",
+        school: "Öppis i de Schuel oder im Chindsgi",
+        none: "Grad nüt",
+      },
+      skip: "Überspringe",
+      over: "Verbii",
+      letter: "En Brief bringsch am beschte in Chat: D Heidi erklärt en Ziile für Ziile.",
+      letterLink: "Zum Chat",
+    },
+    reason: {
+      warmup: "S Iistiige hät zeigt, dass sich de Aafang da lohnt.",
+      immediate: "Uusgsuecht für das, was aastaht: {goal}.",
+    },
+  },
+
+  learningPath: {
+    skills: {
+      clarify: "Nachefroge: widerhole, langsamer, erchläre laa",
+    },
+    sameSkill: "{skill}: das üebsch au i {scenes}.",
+    prepareLink: "Uf öppis vorbereite, wo aastaht",
+  },
+
+  prepare: {
+    title: "Staht bald öppis aa?",
+    lead: "Säg, was aastaht: en Termin, es Telefon, e Sitzig. Du überchunsch e churzi Üebig us de passende Situatione und es Rolläspiil zum Probe.",
+    describe: "Was staht aa?",
+    describeHint: "Zum Bischpil: en Termin bim Dokter am Dunschtig",
+    kind: "Was für öppis isch es? (freiwillig)",
+    date: "Wänn (freiwillig)",
+    keep: "Die Notiz uf dem Grät bhalte",
+    keepHelp: "Nur i dem Browser, demit du nachher chasch ufschriibe, wie s gloffe isch. Ohni Häkli überchunsch di gliich Hilf, und nüt wird bhalte.",
+    submit: "Vorbereite",
+    activityTitle: "Dini Vorbereitig",
+    kept: "Uf dem Grät bhalte.",
+    notKept: "Nöd bhalte: Die Hilf isch weg, wänn du d Siite verlasch.",
+    study: "Bischpil läse",
+    practise: "Üebe",
+    rolePlay: "Mit de Heidi probe",
+    run: "Schritt für Schritt dure",
+    none: "Da derzue passt no kei Situation.",
+    allSituations: "Alli Situatione",
+    letter: "En Brief oder e Nachricht erklärt dir de Chat Ziile für Ziile.",
+    talk: "Mit de Heidi dureräde",
+    talkNote: "D Heidi antwortet erscht, wänn du e Nachricht schicksch.",
+    savedTitle: "Uf was du dich vorbereitisch",
+    on: "Am {date}",
+    delete: "Lösche",
+    reflectTitle: "Wie isch es gloffe?",
+    understood: "Was häsch verstande?",
+    needed: "Was häsch bruucht oder vermisst?",
+    saveReflection: "Speichere",
+    reflected: "Du häsch notiert, wie s gloffe isch.",
+    makeGoals: "Üebe, was ich bruucht han",
+    makeGoalsHelp: "Nur wänn du wottsch: D Situatione, wo derzue passed, chömed zu dine Situatione.",
+    goalsAdded: "Zu dine Situatione dezue: {scenes}",
+    goalsNone: "Da derzue passt no kei Situation.",
+  },
+
   focus: {
     minimize: "Verchliinere",
     expand: "Uf ganze Bildschirm",
@@ -2178,6 +2256,8 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+      produce: "Was du seisch",
+      goal: "Staht aa",
     },
     dialect: {
       question: "Weles Dialäkt ghörsch du um dich ume?",

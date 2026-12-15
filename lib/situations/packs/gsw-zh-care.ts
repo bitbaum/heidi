@@ -271,7 +271,7 @@ export const CARE: SituationPack = {
         { target: "Jetzt isch es nüme so schlimm.", bridge: "Jetzt ist es nicht mehr so schlimm.", direction: "hear", source: "idiotikon" },
         { target: "Ich säge em Dokter Bscheid.", bridge: "Ich sage dem Arzt Bescheid.", direction: "say", source: "idiotikon" },
         { target: "Es sticht da vorne.", bridge: "Es sticht hier vorne.", direction: "hear", source: "idiotikon" },
-        { target: "Chönd Sie mer zeige, wo?", bridge: "Können Sie mir zeigen, wo?", direction: "say", source: "idiotikon" },
+        { target: "Chönd Sie mer zeige, wo?", bridge: "Können Sie mir zeigen, wo?", direction: "say", source: "idiotikon", skill: "clarify" },
         { target: "Da, am Arm.", bridge: "Hier, am Arm.", direction: "hear", source: "idiotikon" },
         { target: "Isch es schlimmer worde?", bridge: "Ist es schlimmer geworden?", direction: "say", grammar: "no-preterite", source: "idiotikon" },
         { target: "Es isch wie geschter.", bridge: "Es ist wie gestern.", direction: "hear", source: "idiotikon" },

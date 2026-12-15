@@ -20,6 +20,7 @@ import type { KnowledgeKit } from "../knowledge/knowledge-kit";
 import { describeStep } from "../knowledge/next-step";
 import { useKnowledge } from "../knowledge/use-knowledge";
 import { profileStore } from "../profile/profile-store";
+import { usePlacement } from "../profile/use-placement";
 import { SessionLink } from "../session/links";
 import { SCENE_ACTION } from "../shared/scene";
 import type { SituationKit } from "../situations/situation-kit";
@@ -60,12 +61,13 @@ export function NextActionCard({
   const memory = useMemoryView();
   const stats = useStatsView();
   const [now] = useState(() => Date.now());
+  const placement = usePlacement(profile, situations.warmupScenes, now);
 
   const action = useMemo<NextAction | null>(() => {
     if (!knowledge.ready) return null;
-    const guided = guidedPlan({ paths, course, profile: profile ?? null, model, scenes, sitting: resumableSitting(saved, now), run: resumableRun(run, now) });
+    const guided = guidedPlan({ paths, course, profile: profile ?? null, model, scenes, sitting: resumableSitting(saved, now), run: resumableRun(run, now), placement });
     return nextAction({ guided, plan: knowledge, due: todayCount(memory, new Date(now)) });
-  }, [knowledge, paths, course, profile, model, scenes, saved, run, memory, now]);
+  }, [knowledge, paths, course, profile, model, scenes, saved, run, memory, now, placement]);
 
   if (!action) return <div className="min-h-56" aria-hidden="true" />;
 

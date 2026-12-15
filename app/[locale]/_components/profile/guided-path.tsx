@@ -19,10 +19,17 @@ import { PairActivity } from "../stammtisch/exchange/activity";
 import { shareLink } from "@/lib/config/sharing";
 import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
+import { usePlacement } from "./use-placement";
 
 const QUIET_ACTION = "mt-3 inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-page";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, placementT, skills, pathT }: {
+  /** Per lesson, the other scenes that practise the same skill, by title (L06). */
+  skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
+  pathT?: Dictionary["learningPath"];
+  /** Which scene each warm-up line comes from, so the warm-up's portrait can place the learner (L02). */
+  warmupScenes?: Readonly<Record<string, string>>;
+  placementT?: Dictionary["placement"];
   locale: Locale;
   /** Why a lesson follows, and «Skip, I know this» (`learning.path`, L03). */
   lt: Dictionary["learning"]["path"];
@@ -41,6 +48,8 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   const ready = useStorageReady();
   const model = useModelView();
   const german = locale === "de";
+  const placement = usePlacement(profile, warmupScenes, now);
+  const immediate = placement.immediate;
   // The one computation the next action on Home and Practice also reads (`guided-plan.ts`, L01).
   const plan = guidedPlan({
     paths,
@@ -50,6 +59,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
     scenes,
     sitting: resumableSitting(saved, now),
     run: resumableRun(run, now),
+    placement,
   });
   if (!ready || !plan) return null;
   const { path, focus, next } = plan;
@@ -83,13 +93,17 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
       {next && featured && (
         <div className="mt-4 rounded-card border border-border-subtle p-4">
           <h3 className="font-medium">{featured.lesson[language]}</h3>
-          <p className="mt-1 text-sm text-fg-secondary">{next.reason === "resume"
+          {placementT && immediate && path.immediate?.includes(immediate) && !profile?.guidedPath && (
+            <p className="mt-1 text-sm text-fg-secondary">{fill(placementT.reason.immediate, { goal: placementT.goal.options[immediate] })}</p>
+          )}
+          {placementT && next.reason === "placement" ? <p className="mt-1 text-sm text-fg-secondary">{placementT.reason.warmup}</p> : null}
+          {next.reason !== "placement" && <p className="mt-1 text-sm text-fg-secondary">{next.reason === "resume"
             ? german ? "Du kannst an deiner letzten Stelle weiterüben." : "Pick up where you left off."
             : next.reason === "focus"
               ? focus === "understand"
                 ? german ? "Als Nächstes übst du das Verstehen." : "Your next step builds understanding."
                 : german ? "Als Nächstes übst du, selbst zu antworten." : "Your next step builds confidence replying."
-              : german ? "Diese Situation ist in deinem Lernweg als Nächstes dran." : "This is the next open lesson on your path."}</p>
+              : german ? "Diese Situation ist in deinem Lernweg als Nächstes dran." : "This is the next open lesson on your path."}</p>}
           {follows(next.id)}
           {next.reason === "resume" && !resumeRun ? (
             <SessionLink scope={{ kind: "scene", id: next.id }} locale={locale} className={action}>
@@ -137,6 +151,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         </label>
         <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "chat") + "?talk=1"}>{german ? "Mit Heidi sprechen" : "Talk with Heidi"}</Link>
         <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "profile")}>{german ? "Lernprofil bearbeiten" : "Edit learning profile"}</Link>
+        {pathT && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "prepare")}>{pathT.prepareLink}</Link>}
       </div>
       <label className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {german ? "Was möchtest du zuerst üben?" : "What do you want to practise first?"}
@@ -171,6 +186,11 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
             </p>
             <p className="text-sm text-fg-secondary">{evidence.askable > 0 ? <>{evidence.held}/{evidence.askable} {german ? "Sätze gefestigt" : "lines holding"}</> : german ? "Noch keine Übungen verfügbar" : "No exercises available yet"}</p>
             <p className="text-sm">{scene.lesson[language]}</p>
+            {pathT && skills?.[id]?.map(({ skill, titles }) => (
+              <p key={skill} className="text-sm text-fg-secondary">
+                {fill(pathT.sameSkill, { skill: pathT.skills[skill as keyof typeof pathT.skills] ?? skill, scenes: titles.join(", ") })}
+              </p>
+            ))}
             <Link href={href(locale, "situations/" + id)} className="inline-flex min-h-11 items-center underline">
               {german ? "Beispiele ansehen" : "Study the examples"}
             </Link>

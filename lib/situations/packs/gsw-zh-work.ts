@@ -49,7 +49,7 @@ export const WORK: SituationPack = {
         { target: "Bis am Friitig, wänn alles guet gaht.", bridge: "Bis Freitag, wenn alles gut geht.", direction: "say", source: "idiotikon" },
         { target: "Das passt. Isch das für alli i Ornig?", bridge: "Das passt. Ist das für alle in Ordnung?", direction: "hear", source: "idiotikon" },
         { target: "Ich bi nöd ganz iiverstande.", bridge: "Ich bin nicht ganz einverstanden.", direction: "hear", source: "idiotikon" },
-        { target: "Chönd Sie das no emal erchläre?", bridge: "Können Sie das noch einmal erklären?", direction: "say", source: "idiotikon" },
+        { target: "Chönd Sie das no emal erchläre?", bridge: "Können Sie das noch einmal erklären?", direction: "say", source: "idiotikon", skill: "clarify" },
         { target: "Klar. Mir müend de Termin verschiebe.", bridge: "Klar. Wir müssen den Termin verschieben.", direction: "hear", grammar: "unified-plural", source: "idiotikon" },
         { target: "De Chund wott s früener ha.", bridge: "Der Kunde will es früher haben.", direction: "hear", source: "idiotikon" },
         { target: "Dänn bruuched mir meh Lüüt.", bridge: "Dann brauchen wir mehr Leute.", direction: "say", grammar: "unified-plural", source: "idiotikon" },

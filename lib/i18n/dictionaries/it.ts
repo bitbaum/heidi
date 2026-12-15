@@ -99,6 +99,7 @@ export const it: Dictionary = {
     },
     closeMenu: "Chiudere il menu",
     quickPractice: "Esercitati",
+    prepare: "Prepararsi",
   },
 
   footer: {
@@ -954,6 +955,7 @@ export const it: Dictionary = {
       readingMine: "Gli ultimi testi che Heidi ha scritto su tua richiesta, da rileggere",
       voiceSettings: "Le tue impostazioni di lettura ad alta voce e di correzione (attivo o no, velocità, quanto severa)",
       courseChoice: "Quale corso stai praticando e se un secondo è attivato",
+      prepare: "Ciò a cui ti prepari, se l’hai tenuto: la tua descrizione e com’è andata",
     },
     hostingTitle: "Dove si trova il server",
     hostingNote: "Non in Svizzera. Preferiamo dirlo noi che lasciartelo scoprire.",
@@ -2079,6 +2081,82 @@ export const it: Dictionary = {
   },
 
   /** A task full screen on a phone — see `focus-surface.tsx`. */
+  placement: {
+    produce: {
+      question: "Quanto {variety} parli già?",
+      help: "Separato da quello che capisci. Nessuno lo valuta: decide se il tuo percorso inizia con l’ascolto o con risposte brevi.",
+      options: {
+        none: { title: "Ancora niente", hint: "Ascolto e rispondo in tedesco standard" },
+        short: { title: "Risposte brevi", hint: "Salutare, sì e no, qualche frase fatta" },
+        conversation: { title: "So sostenere una conversazione", hint: "Lentamente e con qualche buco, ma ce la faccio" },
+      },
+    },
+    goal: {
+      question: "C’è qualcosa in arrivo?",
+      help: "Se c’è qualcosa in arrivo, il tuo percorso parte da lì per le prossime due settimane. Puoi saltare la domanda.",
+      options: {
+        appointment: "Un appuntamento",
+        call: "Una telefonata",
+        letter: "Una lettera o un messaggio da capire",
+        meeting: "Una riunione al lavoro",
+        school: "Qualcosa a scuola o all’asilo",
+        none: "Niente per ora",
+      },
+      skip: "Salta",
+      over: "Passato",
+      letter: "Una lettera portala nella chat: Heidi la spiega riga per riga.",
+      letterLink: "Apri la chat",
+    },
+    reason: {
+      warmup: "Il riscaldamento ha mostrato che qui conviene cominciare.",
+      immediate: "Scelto per quello che è in arrivo: {goal}.",
+    },
+  },
+
+  learningPath: {
+    skills: {
+      clarify: "Chiedere di ripetere, rallentare o spiegare",
+    },
+    sameSkill: "{skill}: la stessa abilità che eserciti in {scenes}.",
+    prepareLink: "Prepararsi a qualcosa in arrivo",
+  },
+
+  prepare: {
+    title: "Hai qualcosa in arrivo?",
+    lead: "Di’ cosa ti aspetta: un appuntamento, una telefonata, una riunione. Ricevi una breve attività dalle situazioni adatte e un gioco di ruolo per provarla.",
+    describe: "Cosa ti aspetta?",
+    describeHint: "Per esempio: un appuntamento dal medico giovedì",
+    kind: "Di che cosa si tratta? (facoltativo)",
+    date: "Quando (facoltativo)",
+    keep: "Tieni questa nota su questo dispositivo",
+    keepHelp: "Solo in questo browser, così dopo puoi annotare com’è andata. Togli la spunta e ricevi lo stesso aiuto, senza che nulla venga tenuto.",
+    submit: "Prepara",
+    activityTitle: "La tua preparazione",
+    kept: "Tenuta su questo dispositivo.",
+    notKept: "Non tenuta: questo aiuto sparisce quando lasci la pagina.",
+    study: "Leggi gli esempi",
+    practise: "Esercitati",
+    rolePlay: "Prova con Heidi",
+    run: "Passo per passo",
+    none: "Nessuna situazione corrisponde ancora.",
+    allSituations: "Tutte le situazioni",
+    letter: "Una lettera o un messaggio te li spiega la chat, riga per riga.",
+    talk: "Parlane con Heidi",
+    talkNote: "Heidi risponde solo quando mandi un messaggio.",
+    savedTitle: "A cosa ti stai preparando",
+    on: "Il {date}",
+    delete: "Elimina",
+    reflectTitle: "Com’è andata?",
+    understood: "Che cosa hai capito?",
+    needed: "Di che cosa avevi bisogno, cosa ti è mancato?",
+    saveReflection: "Salva",
+    reflected: "Hai annotato com’è andata.",
+    makeGoals: "Esercitarmi su quello che mi serviva",
+    makeGoalsHelp: "Solo se vuoi: le situazioni adatte vengono aggiunte alle tue situazioni.",
+    goalsAdded: "Aggiunte alle tue situazioni: {scenes}",
+    goalsNone: "Nessuna situazione corrisponde ancora.",
+  },
+
   focus: {
     minimize: "Riduci",
     expand: "Continua a schermo intero",
@@ -2158,6 +2236,8 @@ export const it: Dictionary = {
       difficulty: "Difficoltà",
       warmup: "Punto di partenza",
       language: "La tua lingua",
+      produce: "Quello che dici",
+      goal: "In arrivo",
     },
     dialect: {
       question: "Quale dialetto senti intorno a te?",

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nextLesson, orderLessons, recommendPath, startingFocus } from "./path.ts";
-import { ZURICH_PATHS, ZURICH_ROLE_PLAYS, zurichConversationPrompt } from "../../variety/packs/gsw-zh-guided.ts";
+import { ZURICH_LESSONS, ZURICH_PATHS, ZURICH_ROLE_PLAYS, zurichConversationPrompt } from "../../variety/packs/gsw-zh-guided.ts";
+import { currentImmediate } from "./placement.ts";
 import { decodeProfile } from "../profile/profile.ts";
 
 test("the learner's goals suggest a path within the selected course", () => {
@@ -121,4 +122,80 @@ test("a prerequisite orders the path but never traps: skipping it frees what bui
   assert.equal(guidedPlan({ ...base, profile: all })!.next, undefined);
   // And one tap puts a lesson back.
   assert.equal(guidedPlan({ ...base, profile: withSkipped(all, "at-work", false) })!.next?.id, "at-work");
+});
+
+test("L02: the same workplace goal gives a different sensible start by German level and warm-up", () => {
+  const work = recommendPath(ZURICH_PATHS, "gsw-zh", ["work"]);
+  assert.equal(work?.id, "work");
+  const lessons = work!.lessons.map((id) => ({ id, focus: ZURICH_LESSONS[id]!.focus, playable: true, steady: false }));
+
+  // No German to lean on, no warm-up: examples and listening first.
+  const beginner = startingFocus(undefined, "some", undefined, { bridge: "none", production: "none" });
+  assert.equal(beginner, "understand");
+  assert.deepEqual(nextLesson(lessons, beginner), { id: "at-work", reason: "focus" });
+
+  // Good German and a warm-up that caught a between-the-lines meaning: replies first.
+  const warmup = { followed: ["tram", "bakery"], betweenTheLines: true };
+  const bridged = startingFocus(undefined, "some", undefined, { bridge: "good", production: "short", warmup });
+  assert.equal(bridged, "respond");
+  assert.deepEqual(nextLesson(lessons, bridged, undefined, warmup), { id: "coffee-break", reason: "focus" });
+
+  // The warm-up's gentlest miss is on this path: start there.
+  assert.deepEqual(nextLesson(lessons, bridged, undefined, { ...warmup, startAt: "at-work" }), { id: "at-work", reason: "placement" });
+});
+
+test("L02: comprehension and production stay separate, and an override still wins", () => {
+  // Follows most of it but does not speak yet (a heritage learner): supported replies…
+  assert.equal(startingFocus(undefined, "most", undefined, { production: "none", bridge: "good" }), "respond");
+  // …a newcomer who does not speak yet is not pushed to.
+  assert.equal(startingFocus(undefined, "some", undefined, { production: "none", bridge: "good" }), "understand");
+  // The learner's own choice wins over every placement input.
+  assert.equal(startingFocus("understand", "most", undefined, { production: "conversation", bridge: "good", warmup: { followed: ["a", "b", "c"], betweenTheLines: true } }), "understand");
+  assert.equal(startingFocus("respond", "little", undefined, { production: "none", bridge: "none" }), "respond");
+  // Nothing answered: the start is what it was before placement existed.
+  assert.equal(startingFocus(undefined, "most", undefined, {}), "respond");
+  assert.equal(startingFocus(undefined, "some", undefined, {}), "understand");
+});
+
+test("L02: something coming up chooses the path for two weeks, then stops", () => {
+  const now = Date.parse("2026-12-15T12:00:00Z");
+  const fresh = { goal: "appointment" as const, at: "2026-12-14T12:00:00Z" };
+  const stale = { goal: "appointment" as const, at: "2026-11-20T12:00:00Z" };
+  assert.equal(currentImmediate(fresh, now), "appointment");
+  assert.equal(currentImmediate(stale, now), null);
+  assert.equal(currentImmediate({ goal: "none", at: fresh.at }, now), null);
+  const forAppointment = recommendPath(ZURICH_PATHS, "gsw-zh", ["work"], [], currentImmediate(fresh, now));
+  assert.ok(forAppointment?.immediate?.includes("appointment"), "a path that prepares for an appointment");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["work"], [], currentImmediate(stale, now))?.id, "work");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["work"], [], "letter")?.id, "work", "a goal no path prepares for changes nothing");
+});
+
+test("L02: the placement answers survive profile storage and junk is dropped", () => {
+  const record = { at: "2026-12-15T12:00:00Z", produce: "short", immediate: { goal: "call", at: "2026-12-15T12:00:00Z" } };
+  assert.deepEqual(decodeProfile(JSON.stringify(record)), record);
+  const junk = decodeProfile(JSON.stringify({ at: record.at, produce: "fluent", immediate: { goal: "party", at: record.at } }));
+  assert.deepEqual(junk, { at: record.at });
+});
+
+test("L06: school and appointments paths come from existing scenes and never displace a recommendation", async () => {
+  const school = ZURICH_PATHS.find((path) => path.id === "school");
+  const appointments = ZURICH_PATHS.find((path) => path.id === "appointments");
+  assert.ok(school && appointments);
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["family"])?.id, "conversation");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["everyday", "moving"])?.id, "conversation");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["family"], [], "school")?.id, "school");
+  assert.equal(recommendPath(ZURICH_PATHS, "gsw-zh", ["care"], [], "call")?.id, "appointments");
+  const { activeGuided } = await import("../../variety/guided.ts");
+  assert.ok(activeGuided().paths.some((path) => path.id === "school"), "registered through the content registry");
+});
+
+test("L06: the clarification skill links a work lesson to a care lesson with other words", async () => {
+  const { SITUATIONS } = await import("../../situations/active.ts");
+  const { sameSkillAs } = await import("../../situations/skills.ts");
+  const lessons = ZURICH_PATHS.flatMap((path) => path.lessons);
+  const same = sameSkillAs(lessons, SITUATIONS, lessons);
+  const fromWork = same["team-meeting"]?.find((entry) => entry.skill === "clarify");
+  assert.ok(fromWork?.scenes.includes("pain"), "the team meeting names the care scene");
+  assert.ok(same["pain"]?.find((entry) => entry.skill === "clarify")?.scenes.includes("team-meeting"), "and the other way round");
+  assert.equal(fromWork!.scenes[0] !== undefined && lessons.includes(fromWork!.scenes[0]), true, "scenes on a path come first");
 });

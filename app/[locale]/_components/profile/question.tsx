@@ -10,7 +10,8 @@ import { plural } from "@/lib/i18n/plural";
 import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
-import { HEARS, NAME_MAX, withChat, withDialect, withExplain, withHears, withKnown, withMeet, withName, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { IMMEDIATE_GOALS, PRODUCTION } from "@/lib/domain/paths/placement";
+import { HEARS, NAME_MAX, withChat, withDialect, withExplain, withHears, withImmediate, withKnown, withMeet, withName, withProduce, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
 import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
@@ -359,6 +360,62 @@ export function ProfileQuestion({
         </div>
       );
     }
+    case "produce":
+      return (
+        <div>
+          {head(kit.placementT.produce.question, kit.placementT.produce.help)}
+          <div role="group" aria-label={kit.placementT.produce.question} className="mt-5 grid grid-cols-safe gap-2">
+            {PRODUCTION.map((level) => (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={profile.produce === level}
+                onClick={() => {
+                  profileStore.write(withProduce(profileStore.read(), level));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span className={TITLE}>{kit.placementT.produce.options[level].title}</span>
+                <span className="text-sm text-fg-secondary">{kit.placementT.produce.options[level].hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    case "goal":
+      return (
+        <div>
+          {head(kit.placementT.goal.question, kit.placementT.goal.help)}
+          <div role="group" aria-label={kit.placementT.goal.question} className="mt-5 grid grid-cols-safe gap-2">
+            {[...IMMEDIATE_GOALS, "none" as const].map((goal) => (
+              <button
+                key={goal}
+                type="button"
+                aria-pressed={profile.immediate?.goal === goal}
+                onClick={() => {
+                  profileStore.write(withImmediate(profileStore.read(), goal));
+                  onAnswered?.();
+                }}
+                className={TILE}
+              >
+                <span className={TITLE}>{kit.placementT.goal.options[goal]}</span>
+              </button>
+            ))}
+          </div>
+          {profile.immediate?.goal === "letter" && (
+            <p className="mb-0 mt-4 max-w-measure text-base leading-relaxed text-fg-secondary">
+              {kit.placementT.goal.letter}{" "}
+              <Link href={href(kit.locale, "chat")} prefetch={false} className="underline">{kit.placementT.goal.letterLink}</Link>
+            </p>
+          )}
+          {onAnswered && (
+            <button type="button" onClick={onAnswered} className="mt-4 inline-flex min-h-11 items-center underline">
+              {kit.placementT.goal.skip}
+            </button>
+          )}
+        </div>
+      );
     case "difficulty":
       return <DifficultyControl t={kit.freshT} levels={kit.levels} onChange={onAnswered} />;
     case "language":

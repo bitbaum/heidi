@@ -1,6 +1,6 @@
 import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { LADDER_PACKS } from "../lexicon/active.ts";
-import { SHIPPED_PACKS } from "../variety/active.ts";
+import { SHIPPED_PACKS, VARIETY } from "../variety/active.ts";
 import { authoredFor } from "../variety/authored.ts";
 import { readingFor } from "../variety/reading.ts";
 import { fieldsFor } from "../variety/fields.ts";
@@ -13,6 +13,10 @@ import { existsSync, readdirSync } from "node:fs";
 import { asrGate, type Measured } from "../speech/asr-eval.ts";
 import { MEASURED } from "../speech/measured.ts";
 import { reviewedSyntheticFor } from "../speech/synthetic-voices.ts";
+import { contentFor } from "../variety/content.ts";
+import { bandComplete, bandForms } from "./bands.ts";
+import { CHECKS, PACK_ITEMS, ASKED_ITEMS } from "../domain/practice/published.ts";
+import { askedAlone, meetsAlone } from "../domain/questions/bank.ts";
 
 /**
  * HOW FAR IS EACH COURSE, counted from the repository, never estimated.
@@ -140,6 +144,7 @@ function counts(subject: Subject) {
     exercises: authored ? authored.reply.length + authored.gist.length + authored.transform.length + authored.clock.length : 0,
     lessons: guided.paths.length + Object.keys(guided.lessons).length + Object.keys(guided.checkpoints).length,
     checkpoints: Object.keys(guided.checkpoints).length,
+    bands: completeBands(subject.pack),
     reading: pack ? readingFor(pack).sourced.length : 0,
     fields: pack ? Object.keys(fieldsFor(pack)).length + Object.keys(pack.semanticFields ?? {}).length : 0,
     ladders: LADDER_PACKS.filter((p) => p.variety === subject.pack || p.variety === language(subject.pack)).reduce((n, p) => n + p.ladders.length, 0),
@@ -178,7 +183,12 @@ export function scorecard(measured: Measured = MEASURED): Score[] {
     const parity = Math.round((parts.reduce((n, p) => n + Math.min(p.have / p.of, 1), 0) / parts.length) * 1000) / 10;
     const gates: Gate[] = [
       { id: "A-served", label: "Course can be served to learners", passed: c.served === 1 },
-      { id: "L10-path", label: "Guided path with checkpoints a beginner can follow", passed: c.lessons > 0 && c.checkpoints > 0 },
+      {
+        id: "L10-path",
+        label: "Guided path with checkpoints a beginner can follow, in level bands with placement and exit forms",
+        passed: c.lessons > 0 && c.checkpoints > 0 && c.bands > 0,
+        note: c.lessons > 0 && c.bands === 0 ? "guided lessons, but no band with exit forms" : undefined,
+      },
       // Passed only by a run of `pnpm run speech:eval` on enough reviewed clips (`asrGate`), never by a published figure.
       asr(subject, c.recognition, measured),
       { id: "S02-voice", label: "A reviewed voice (recorded or labelled synthetic) for teaching examples", passed: c.voice === 1 || reviewedSyntheticFor(subject.pack) },
@@ -207,6 +217,24 @@ function asr(subject: Subject, published: number, measured: Measured): Gate {
   const gate = asrGate(measured, subject.id);
   const note = gate.note ?? (published ? "only published figures (STT4SG-350), no audio of our own" : undefined);
   return { id: "S02-asr", label: "Speech recognition measured against reviewed audio of this variety", passed: gate.passed, ...(note ? { note } : {}) };
+}
+
+/**
+ * How many of a course's level bands are complete (`bandComplete`): capability
+ * statements and an exit form in listening and reading. Zero unless every
+ * band is: one band without its forms is a course a learner cannot finish.
+ *
+ * The forms are drawn from the practice bank, which exists for the course
+ * this build teaches; another course's bands cannot be checked here, and
+ * count as none rather than as passed.
+ */
+function completeBands(pack: string): number {
+  const bands = contentFor({ tag: pack }).bands ?? [];
+  if (bands.length === 0 || pack !== VARIETY.tag) return 0;
+  const held = new Set([...CHECKS.values()].flatMap((f) => [...f.before, ...f.after]).map((i) => i.id));
+  const pool = PACK_ITEMS.filter((item) => meetsAlone(item) && askedAlone(item));
+  const forms = bandForms(bands, pool, { practised: new Set(ASKED_ITEMS.map((i) => i.id)), held });
+  return forms.every(bandComplete) ? forms.length : 0;
 }
 
 /** Situation lines with a Standard German bridge: material a Swiss Standard German course could start from. */
