@@ -14,7 +14,7 @@ const scenes = {
 };
 const profile = { at: "2026-12-15T00:00:00Z", reasons: ["work" as const], guidedPath: "work" };
 const recommendation: Step = { why: { kind: "situation", ref: "apero", reason: "first", done: 0, of: 4, due: 0, area: "social" }, action: { kind: "run", scene: "apero" } };
-const shaky: Step = { why: { kind: "shaky", ref: "bakery", lines: 3 }, action: { kind: "nail", drill: { kind: "scene", id: "bakery" } } as Step["action"] };
+const shaky: Step = { why: { kind: "shaky", ref: "bakery", lines: 3 }, action: { kind: "nail", drill: { key: "scene", id: "bakery" } } };
 
 function guided(extra: Partial<Parameters<typeof guidedPlan>[0]> = {}) {
   return guidedPlan({ paths: ZURICH_PATHS, course: "gsw-zh", profile, model: EMPTY_MODEL, scenes, ...extra });
