@@ -8,6 +8,7 @@ import { flagsOf, kindsOf, scanContact, type ContactKind } from "./contact.ts";
 import { avatarOf, cleanCity, parseLearned, parseSpoken, type Avatar, type Learned, type Spoken } from "./languages.ts";
 import { impersonates } from "./handle.ts";
 import { partnersFor, type Partner } from "./match.ts";
+import { practiceLanguages } from "./activity.ts";
 import { harmDetail } from "./harm.ts";
 import { logModeration } from "./moderation.ts";
 import * as store from "./store.ts";
@@ -356,6 +357,8 @@ export type ConversationView = {
   createdAt: number;
   /** With `before`: the number to ask below for the page before this one; null when this is the start. */
   older: number | null;
+  /** The languages the two exchange, the reader's own target first: what a pair activity offers (`activity.ts`). */
+  practice: string[];
 };
 
 /** Lines on one page of a conversation (`read` with `before`). */
@@ -375,13 +378,14 @@ export async function read(run: Run, actorId: string, id: unknown, after: number
   const marks = await store.readState(run, s.c.id, actorId);
   // What the reader cleared or took off their own screen is not read back to them.
   const floor = Math.max(0, after, marks.clearedSeq);
-  const [partner, raw, replies, theirMarks] = await Promise.all([
+  const [partner, self, raw, replies, theirMarks] = await Promise.all([
     store.profileOf(run, s.otherId),
+    store.profileOf(run, actorId),
     page ? store.messagesBefore(run, s.c.id, page.before ?? s.c.lastSeq + 1, floor, PAGE + 1) : store.messagesAfter(run, s.c.id, floor),
     store.linesBy(run, s.c.id, s.otherId, EARLY_REPLIES),
     store.readState(run, s.c.id, s.otherId),
   ]);
-  if (!partner) return null;
+  if (!partner || !self) return null;
   const more = page !== undefined && raw.length > PAGE;
   const shown = more ? raw.slice(1) : raw;
   const unseen = (seq: number) => seq <= marks.clearedSeq || marks.hidden.includes(seq);
@@ -405,6 +409,7 @@ export async function read(run: Run, actorId: string, id: unknown, after: number
     muted: marks.muted,
     createdAt: s.c.createdAt,
     older: more ? shown[0]!.seq : null,
+    practice: practiceLanguages(self, partner),
   };
 }
 

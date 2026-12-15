@@ -9,6 +9,7 @@ import { currentName } from "@/lib/domain/play/who";
 import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { isConversationId } from "@/lib/domain/exchange/store";
 import { tutorsEnabled } from "@/lib/domain/exchange/tutors";
+import { activeGuided } from "@/lib/variety/guided";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { Exchange } from "../../../_components/stammtisch/exchange/exchange";
 import { ExchangeLegal } from "../../../_components/stammtisch/exchange/legal";
@@ -24,8 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** One private conversation. Whether the reader may see it is the server's to say (`exchange/service.ts`, `read`). */
-export default async function ConversationPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function ConversationPage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ activity?: string | string[] }> }) {
   const { locale: raw, id } = await params;
+  const { activity } = await searchParams;
   if (!exchangeEnabled() || !isConversationId(id) || !dbConfigured()) notFound();
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
@@ -43,6 +45,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ l
         dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))}
         tutors={tutorsEnabled()}
         conversationId={id}
+        activities={activeGuided().activities ?? []}
+        activity={typeof activity === "string" ? activity : null}
         header={header}
         legal={<ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />}
       />

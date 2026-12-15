@@ -8,6 +8,7 @@ import { dbConfigured } from "@/lib/db";
 import { currentName } from "@/lib/domain/play/who";
 import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { tutorsEnabled } from "@/lib/domain/exchange/tutors";
+import { activeGuided } from "@/lib/variety/guided";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { Exchange } from "../../_components/stammtisch/exchange/exchange";
 import { ExchangeLegal } from "../../_components/stammtisch/exchange/legal";
@@ -30,9 +31,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * `HEIDI_EXCHANGE_ENABLED` is off, which is the default
  * (`lib/domain/exchange/enabled.ts`).
  */
-export default async function ExchangePage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ExchangePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ activity?: string | string[] }> }) {
   if (!exchangeEnabled()) notFound();
   const { locale: raw } = await params;
+  const { activity } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.stammtisch.exchange;
@@ -45,7 +47,7 @@ export default async function ExchangePage({ params }: { params: Promise<{ local
   const legal = <ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />;
 
   if (dbConfigured() && signedIn) {
-    return <Exchange t={dict.stammtisch} challengeLabel={dict.play.challengeCreate} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} />;
+    return <Exchange t={dict.stammtisch} challengeLabel={dict.play.challengeCreate} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} activities={activeGuided().activities ?? []} activity={typeof activity === "string" ? activity : null} />;
   }
   return (
     <Shell>

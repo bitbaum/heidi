@@ -14,11 +14,16 @@ import type { Locale } from "@/lib/i18n/locales";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
 import { SCENE_ACTION } from "../shared/scene";
+import type { Dictionary } from "@/lib/i18n";
+import { explained, type Activity } from "@/lib/domain/exchange/activity";
+import { PairActivity } from "../stammtisch/exchange/activity";
 import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact = false }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, pair, compact = false }: {
   locale: Locale;
+  /** The course's pair activities by lesson (`domain/exchange/activity.ts`): offered under the lesson they follow. */
+  pair?: { t: Dictionary["stammtisch"]["exchange"]["activity"]; byLesson: Readonly<Record<string, readonly Activity[]>>; exchange: boolean };
   course: string;
   compact?: boolean;
   checkpoints: Readonly<Record<string, { de: string; en: string }>>;
@@ -156,6 +161,19 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
               </SessionLink>}
             </div>
             {scene.rolePlay && <LessonRolePlay locale={locale} prompt={scene.rolePlay} />}
+            {pair?.byLesson[id]?.map((activity) => (
+              <details key={activity.id} className="mt-2 text-sm" data-lesson-activity={activity.id}>
+                <summary className="min-h-11 cursor-pointer py-3 font-medium">{pair.t.withPartner}: {explained(activity.title, locale)}</summary>
+                <PairActivity
+                  t={pair.t}
+                  locale={locale}
+                  activity={activity}
+                  languages={[]}
+                  languageName={(code) => code}
+                  partnerHref={pair.exchange ? href(locale, "stammtisch/exchange") + "?activity=" + encodeURIComponent(activity.id) : undefined}
+                />
+              </details>
+            ))}
             <div className="flex flex-wrap gap-x-4">
               {scene.rolePlay && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "chat") + "?lesson=" + encodeURIComponent(id)}>
                 {german ? "Rollenspiel mit Heidi" : "Role-play with Heidi"}

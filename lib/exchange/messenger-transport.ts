@@ -61,6 +61,8 @@ export type WireView = {
   muted: boolean;
   createdAt: number;
   older: number | null;
+  /** The languages the two exchange (`activity.ts`, `practiceLanguages`). */
+  practice?: string[];
 };
 export type ToneOption = { text: string; ticket: string };
 

@@ -14,6 +14,8 @@ import { micLabels, micVoice } from "../../chat/composer";
 import { ModalSheet } from "../../shared/modal-sheet";
 import { send } from "../api";
 import { AssistButtons } from "../assist-buttons";
+import type { Activity } from "@/lib/domain/exchange/activity";
+import { ActivityPicker } from "./activity";
 import { ReportBox } from "./report-box";
 
 type Words = Dictionary["stammtisch"];
@@ -66,6 +68,8 @@ export function ExchangeMessenger({
   legal,
   onReload,
   onEdit,
+  activities = [],
+  activity = null,
 }: {
   t: Words;
   challengeLabel: string;
@@ -79,6 +83,10 @@ export function ExchangeMessenger({
   legal?: ReactNode;
   onReload: () => Promise<void> | void;
   onEdit: () => void;
+  /** The course's authored pair activities (`domain/exchange/activity.ts`), from the page. */
+  activities?: readonly Activity[];
+  /** An activity the address asked to open (a lesson's «Practise it with a partner»). */
+  activity?: string | null;
 }) {
   const x = t.exchange;
   const m = x.messenger;
@@ -87,9 +95,10 @@ export function ExchangeMessenger({
   const [assisting, setAssisting] = useState(false);
   const [held, setHeld] = useState<string | null>(null);
   const [choice, setChoice] = useState<{ original: string; options: ToneOption[]; answer: (picked: ToneOption | null) => void } | null>(null);
-  const [views, setViews] = useState<Record<string, { early: boolean; lastMine: boolean | null }>>({});
+  const [views, setViews] = useState<Record<string, { early: boolean; lastMine: boolean | null; practice: string[] }>>({});
   const [draft, setDraft] = useState("");
-  const [sheet, setSheet] = useState<"partners" | "profile" | "about" | null>(null);
+  // A lesson's «Practise it with a partner» opens the activity as soon as a conversation is open.
+  const [sheet, setSheet] = useState<"partners" | "profile" | "about" | "activity" | null>(activity && conversationId ? "activity" : null);
   const [reporting, setReporting] = useState<{ name: string; profile: string; conversation?: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -129,11 +138,14 @@ export function ExchangeMessenger({
             const newest = view.lines[view.lines.length - 1];
             const before = all[view.id];
             const lastMine = newest ? newest.mine : fresh ? null : (before?.lastMine ?? null);
-            return before && before.early === view.early && before.lastMine === lastMine ? all : { ...all, [view.id]: { early: view.early, lastMine } };
+            const practice = view.practice ?? before?.practice ?? [];
+            return before && before.early === view.early && before.lastMine === lastMine && before.practice.join() === practice.join()
+              ? all
+              : { ...all, [view.id]: { early: view.early, lastMine, practice } };
           }),
         onSent: (id) => {
           setHeld(null);
-          setViews((all) => ({ ...all, [id]: { early: all[id]?.early ?? false, lastMine: true } }));
+          setViews((all) => ({ ...all, [id]: { early: all[id]?.early ?? false, lastMine: true, practice: all[id]?.practice ?? [] } }));
         },
       }),
     [words, errorOf],
@@ -320,7 +332,14 @@ export function ExchangeMessenger({
           header: openId ? (
             <div className="flex min-w-0 flex-col gap-2 pb-2" data-exchange-composer-header>
               {view?.early && <p className="mb-0 text-xs leading-relaxed text-fg-muted" data-exchange-early>{x.early}</p>}
-              <Link href={href(locale, "play/new")} className={LINK} data-exchange-challenge>{challengeLabel}</Link>
+              <div className="flex min-w-0 flex-wrap gap-x-4">
+                <Link href={href(locale, "play/new")} className={LINK} data-exchange-challenge>{challengeLabel}</Link>
+                {activities.length > 0 && (
+                  <button type="button" className={LINK} onClick={() => setSheet("activity")} data-exchange-activity-open>
+                    {x.activity.open}
+                  </button>
+                )}
+              </div>
               <AssistButtons t={t.assist}
                 dialect={dialect}
                 draft={draft}
@@ -388,6 +407,31 @@ export function ExchangeMessenger({
               void onReload();
             }}
           />
+        </ModalSheet>
+      )}
+
+      {sheet === "activity" && openId && (
+        <ModalSheet title={x.activity.open} closeLabel={m.close} onClose={() => setSheet(null)}>
+          <div className="flex min-w-0 flex-col gap-3" data-exchange-activity>
+            <p className="mb-0 text-sm text-fg-secondary">{x.activity.lead}</p>
+            <ActivityPicker
+              key={openId}
+              t={x.activity}
+              locale={locale}
+              activities={activities}
+              initial={activity}
+              languages={view?.practice ?? []}
+              languageName={name}
+              onInvite={
+                closed
+                  ? undefined
+                  : (text) => {
+                      setSheet(null);
+                      typeInto(box.current, text);
+                    }
+              }
+            />
+          </div>
         </ModalSheet>
       )}
 
