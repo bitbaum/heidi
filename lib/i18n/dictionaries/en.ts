@@ -2817,6 +2817,11 @@ export const en: Dictionary = {
     backToAll: "All dialects",
     grid: {
       notInAtlas: "The Linguistic Atlas of German-speaking Switzerland (SDS) does not cover Liechtenstein, so there are no atlas words or distances here. Its own atlas is VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); its data is not in Heidi yet.",
+      recorded: {
+        title: "Words recorded here",
+        lead: "As the sources write them, for the place each was recorded in. Large: {ref}, the form taught; small: {others}, as notes.",
+        all: "All {count} words, with recordings",
+      },
       wordsTitle: "In other dialects",
       wordsLead: "The commonest forms per area in the Linguistic Atlas of German-speaking Switzerland (survey 1939–58), with the share of places surveyed.",
       unknown: "not recorded yet",

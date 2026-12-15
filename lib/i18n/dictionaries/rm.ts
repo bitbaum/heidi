@@ -2831,6 +2831,11 @@ export const rm: Dictionary = {
     backToAll: "Tut ils idioms",
     grid: {
       notInAtlas: "L’Atlas linguistic da la Svizra tudestga (SDS) na cumpiglia betg il Liechtenstein, perquai na datti qua nagins pleds d’atlas e naginas distanzas. Ses agen atlas è il VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); sias datas n’èn anc betg en Heidi.",
+      recorded: {
+        title: "Pleds registrads qua",
+        lead: "Uschia sco las funtaunas als scrivan, per il lieu nua ch’els èn vegnids registrads. Grond: {ref}, la furma instruida; pitschen: {others}, sco remartga.",
+        all: "Tut ils {count} pleds, cun registraziuns",
+      },
       wordsTitle: "En auters dialects",
       wordsLead: "Las furmas las pli frequentas per regiun en l’Atlas linguistic da la Svizra tudestga (enquista 1939–58), cun la part dals lieus dumandads.",
       unknown: "anc betg registrà",

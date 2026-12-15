@@ -2815,6 +2815,11 @@ export const it: Dictionary = {
     backToAll: "Tutti i dialetti",
     grid: {
       notInAtlas: "L’Atlante linguistico della Svizzera tedesca (SDS) non copre il Liechtenstein, quindi qui non ci sono parole dell’atlante né distanze. Il suo atlante è il VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); i suoi dati non sono ancora in Heidi.",
+      recorded: {
+        title: "Parole registrate qui",
+        lead: "Come le scrivono le fonti, per il luogo in cui ciascuna è stata registrata. In grande: {ref}, la forma insegnata; in piccolo: {others}, come nota.",
+        all: "Tutte le {count} parole, con registrazioni",
+      },
       wordsTitle: "Negli altri dialetti",
       wordsLead: "Le forme più frequenti per regione nell’Atlante linguistico della Svizzera tedesca (inchiesta 1939–58), con la quota delle località interpellate.",
       unknown: "non ancora rilevato",

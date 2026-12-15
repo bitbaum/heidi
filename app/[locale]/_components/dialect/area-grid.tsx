@@ -9,6 +9,8 @@ import { GRID } from "@/lib/dialects/grid-active";
 import { differingWords, headline, neighboursOf, share } from "@/lib/dialects/grid";
 import { factsOf, factText } from "@/lib/dialects/facts";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
+import { LEXICON, REFERENCE_PLACE } from "@/lib/lexicon/all";
+import { conceptsFor, shippable } from "@/lib/lexicon/forms";
 
 const H2 = "font-heading text-section font-semibold leading-tight tracking-display text-fg-primary";
 
@@ -66,8 +68,72 @@ export function AreaGrid({ area, locale, t }: { area: string; locale: Locale; t:
         </section>
       )}
 
+      {GRID && !GRID.atlas.distances[area] && area !== GRID.atlas.reference && <RecordedWords area={area} locale={locale} t={t} />}
       {GRID && <AtlasSections area={area} locale={locale} t={t} name={name} pct={pct} />}
     </>
+  );
+}
+
+/**
+ * WORDS FOR AN AREA THE ATLAS DOES NOT COVER (Liechtenstein): the shared word
+ * list's forms (`lib/lexicon`), as the sources write them, the reference
+ * place first and the others as notes, each word with the source it was read
+ * in. A few here; every word, with the recordings, on the vocabulary page.
+ */
+function RecordedWords({ area, locale, t }: { area: string; locale: Locale; t: Dictionary["dialect"]["grid"] }) {
+  const rows = conceptsFor(LEXICON, area)
+    .map(({ concept, forms }) => ({ concept, forms: forms.filter(shippable) }))
+    .filter((r) => r.forms.length > 0);
+  if (rows.length === 0) return null;
+  const [ref, ...rest] = REFERENCE_PLACE[area] ?? [];
+  const SHOWN = 6;
+  return (
+    <section aria-labelledby="recorded" data-area-recorded className="mt-12 border-t border-border-subtle pt-10">
+      <h2 id="recorded" className={H2}>
+        {t.recorded.title}
+      </h2>
+      <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">
+        {fill(t.recorded.lead, { ref: ref ?? "", others: rest.join(", ") })}
+      </p>
+      <ul className="mt-4 flex flex-col gap-2">
+        {rows.slice(0, SHOWN).map(({ concept, forms }) => {
+          const main = ref ? forms.filter((f) => f.place === ref) : forms;
+          const others = rest.flatMap((place) => forms.filter((f) => f.place === place).map((f) => `${place}: ${f.text}`));
+          const cite = [...new Set(forms.flatMap((f) => f.evidence.map((e) => e.source)))].filter((id): id is SourceId => id in SOURCES);
+          return (
+            <li key={concept.id} className="grid grid-cols-safe gap-1 rounded-control border border-border-subtle p-3 sm:grid-cols-[1fr_auto] sm:gap-4">
+              <div className="min-w-0">
+                <p className="m-0">
+                  <span lang={DISPLAY.tag} className="font-heading text-lg font-semibold text-dialect">
+                    {main.map((f) => f.text).join(", ")}
+                  </span>
+                  {others.length > 0 && (
+                    <span lang={DISPLAY.tag} className="ml-3 text-sm text-fg-muted">
+                      {others.join(" · ")}
+                    </span>
+                  )}
+                </p>
+                <p className="mb-0 mt-1 text-xs text-fg-muted">
+                  {t.source}:{" "}
+                  {cite.map((id, i) => (
+                    <span key={id}>
+                      {i > 0 && " · "}
+                      <SourceInline id={id} />
+                    </span>
+                  ))}
+                </p>
+              </div>
+              <span lang={DISPLAY.bridgeTag} className="text-sm text-fg-secondary">
+                {concept.meaning}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <Link href={`${href(locale, "vocabulary")}/dialects/${area}`} className="mt-4 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+        {fill(t.recorded.all, { count: String(rows.length) })} →
+      </Link>
+    </section>
   );
 }
 

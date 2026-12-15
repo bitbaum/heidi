@@ -2815,6 +2815,11 @@ export const fr: Dictionary = {
     backToAll: "Tous les dialectes",
     grid: {
       notInAtlas: "L’Atlas linguistique de la Suisse alémanique (SDS) ne couvre pas le Liechtenstein : il n’y a donc ici ni mots d’atlas ni distances. Son propre atlas est le VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein) ; ses données ne sont pas encore dans Heidi.",
+      recorded: {
+        title: "Mots relevés ici",
+        lead: "Tels que les sources les écrivent, pour le lieu où chacun a été enregistré. En grand : {ref}, la forme enseignée ; en petit : {others}, pour information.",
+        all: "Les {count} mots, avec enregistrements",
+      },
       wordsTitle: "Dans les autres dialectes",
       wordsLead: "Les formes les plus fréquentes par région dans l’Atlas linguistique de la Suisse alémanique (enquête 1939–58), avec la part des localités interrogées.",
       unknown: "pas encore relevé",

@@ -72,6 +72,18 @@ export const GSW_AREA_FACTS: Readonly<Record<string, readonly AreaFact[]>> = {
         ru: "В бернском квартале Матте был тайный язык «Mattenenglisch»: «Bärn» превращается в «Irnbe».",
       },
     },
+    {
+      // Added 2026-12-15; re-read on the article that day (section «Stadt Bern»).
+      kind: "history",
+      source: "wikipedia-berndeutsch",
+      text: {
+        de: "Noch Mitte des 20. Jahrhunderts sprachen die Berner Patrizier ein eigenes, dem Standarddeutschen näheres Berndeutsch, ohne die Berner l-Vokalisierung: «Milch» statt «Miuch», «Esel» statt «Esu».",
+        en: "As late as the mid-20th century, Bern's patricians spoke their own Bernese, closer to Standard German and without Bern's vocalised l: «Milch» rather than «Miuch», «Esel» rather than «Esu».",
+        fr: "Jusqu’au milieu du XXe siècle, les patriciens bernois parlaient leur propre bernois, plus proche de l’allemand standard et sans le l vocalisé de Berne : «Milch» plutôt que «Miuch», «Esel» plutôt que «Esu».",
+        it: "Ancora a metà del XX secolo i patrizi bernesi parlavano un loro bernese, più vicino al tedesco standard e senza la l vocalizzata di Berna: «Milch» invece di «Miuch», «Esel» invece di «Esu».",
+        ru: "Ещё в середине XX века бернские патриции говорили на своём бернском, ближе к литературному немецкому и без бернской вокализации l: «Milch», а не «Miuch», «Esel», а не «Esu».",
+      },
+    },
   ],
   baseldytsch: [
     {
@@ -83,6 +95,18 @@ export const GSW_AREA_FACTS: Readonly<Record<string, readonly AreaFact[]>> = {
         fr: "Le bâlois est le seul dialecte alémanique de Suisse qu’on peut rattacher à l’alémanique inférieur, ou qui en partage du moins beaucoup de traits.",
         it: "Il basilese è l’unico dialetto svizzero tedesco che si può ascrivere all’alemanno inferiore, o che ne condivide almeno molti tratti.",
         ru: "Базельский — единственный швейцарский немецкий диалект, который можно отнести к нижнеалеманнским или который по крайней мере разделяет многие их черты.",
+      },
+    },
+    {
+      // Added 2026-12-15; re-read on the article that day (section on the social strata).
+      kind: "history",
+      source: "wikipedia-baseldeutsch",
+      text: {
+        de: "Was heute als «altes, korrektes» Baseldeutsch gilt, ist der Dialekt der gehobenen Kreise, des «Daig», um das Ende des 19. Jahrhunderts. In den sozial niedrigeren Kreisen wurde es nie in dieser Form gesprochen.",
+        en: "What passes today for «old, correct» Basel German is the dialect of the upper circles, the «Daig», around the end of the 19th century. The lower social circles never spoke it in that form.",
+        fr: "Ce qui passe aujourd’hui pour le bâlois «ancien et correct» est le dialecte des milieux aisés, le «Daig», vers la fin du XIXe siècle. Les milieux plus modestes ne l’ont jamais parlé sous cette forme.",
+        it: "Ciò che oggi passa per il basilese «antico e corretto» è il dialetto degli ambienti altolocati, il «Daig», verso la fine del XIX secolo. Gli ambienti più modesti non lo hanno mai parlato in questa forma.",
+        ru: "То, что сегодня считают «старым, правильным» базельским, — это диалект высших кругов, «Daig», конца XIX века. Простые слои общества никогда не говорили на нём в таком виде.",
       },
     },
   ],
@@ -264,6 +288,18 @@ export const GSW_AREA_FACTS: Readonly<Record<string, readonly AreaFact[]>> = {
         fr: "Vers l’an 1000, les finales atones se sont affaiblies en un «e» presque muet dans presque tous les dialectes allemands, mais pas en Valais. Même bien des Suisses alémaniques ne le comprennent pas toujours facilement, surtout à cause de sa mélodie différente.",
         it: "Attorno all’anno 1000 le sillabe finali atone si indebolirono in una «e» quasi muta in quasi tutti i dialetti tedeschi, ma non nel Vallese. Anche molti altri svizzeri tedeschi non lo capiscono sempre facilmente, soprattutto per la sua diversa melodia.",
         ru: "Около 1000 года безударные окончания почти во всех немецких диалектах ослабли до краткого «е», но не в Вале. Даже многим другим немецкоязычным швейцарцам его не всегда легко понять — прежде всего из-за иной мелодики речи.",
+      },
+    },
+    {
+      // Added 2026-12-15; re-read on the article that day (section «Walliserdeutsch und Walserdeutsch»).
+      kind: "history",
+      source: "wikipedia-walliserdeutsch",
+      text: {
+        de: "Im 13. und 14. Jahrhundert wanderten Walser aus dem Wallis aus und gründeten an zahlreichen Orten im Alpenraum Siedlungen. Sprachlich gibt es keine klaren Unterschiede zwischen ihren Dialekten und denen im Wallis.",
+        en: "In the 13th and 14th centuries Walser left the Valais and founded settlements in many places across the Alps. Linguistically there are no clear differences between their dialects and those of the Valais.",
+        fr: "Aux XIIIe et XIVe siècles, des Walser quittèrent le Valais et fondèrent des établissements en de nombreux endroits des Alpes. Sur le plan linguistique, il n’y a pas de différence nette entre leurs dialectes et ceux du Valais.",
+        it: "Nel XIII e XIV secolo i Walser lasciarono il Vallese e fondarono insediamenti in numerosi luoghi delle Alpi. Dal punto di vista linguistico non ci sono differenze nette tra i loro dialetti e quelli del Vallese.",
+        ru: "В XIII–XIV веках вальзеры уходили из Вале и основывали поселения во многих местах Альп. Лингвистически между их диалектами и диалектами Вале нет чётких различий.",
       },
     },
   ],

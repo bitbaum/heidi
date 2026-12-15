@@ -2989,6 +2989,11 @@ export const de = {
     backToAll: "Alle Mundarten",
     grid: {
       notInAtlas: "Der Sprachatlas der deutschen Schweiz (SDS) erfasst Liechtenstein nicht, darum gibt es hier keine Atlaswörter und keine Abstände. Sein eigener Atlas ist der VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); dessen Daten sind noch nicht in Heidi.",
+      recorded: {
+        title: "Hier aufgezeichnete Wörter",
+        lead: "So, wie die Quellen sie schreiben, für den Ort, an dem sie aufgenommen wurden. Gross: {ref}, die gelehrte Form; klein: {others}, als Hinweis.",
+        all: "Alle {count} Wörter, mit Aufnahmen",
+      },
       wordsTitle: "In anderen Dialekten",
       wordsLead: "Häufigste Formen je Gebiet im Sprachatlas der deutschen Schweiz (Erhebung 1939–58), mit dem Anteil der befragten Orte.",
       unknown: "noch nicht erfasst",

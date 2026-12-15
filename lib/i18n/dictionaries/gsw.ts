@@ -2835,6 +2835,11 @@ export const gsw: Dictionary = {
     backToAll: "Alli Mundarte",
     grid: {
       notInAtlas: "De Sprachatlas vo de dütsche Schwiiz (SDS) erfasst Liechtenstein nöd, drum gits da kei Atlaswörter und kei Abständ. Sin eigete Atlas isch de VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); sini Date sind no nöd i de Heidi.",
+      recorded: {
+        title: "Wörter, wo da ufgnoo worde sind",
+        lead: "So, wie d Quälle sie schriibed, für de Ort, wo sie ufgnoo worde sind. Gross: {ref}, d Form, wo mer lehrt; chlii: {others}, als Hiiwiis.",
+        all: "Alli {count} Wörter, mit Ufnahme",
+      },
       wordsTitle: "I andere Dialäkt",
       wordsLead: "Di hüüfigschte Forme pro Gebiet im Sprachatlas vo de dütsche Schwiiz (Umfrag 1939–58), mit em Aateil vo de befragte Ort.",
       unknown: "no nöd erfasst",
