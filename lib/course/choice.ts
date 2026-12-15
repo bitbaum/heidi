@@ -73,6 +73,11 @@ export function courseCookieLine(course: CourseId): string {
   return `${COURSE_COOKIE}=${encodeURIComponent(course)}; path=/; max-age=31536000; samesite=lax`;
 }
 
+/** Browser only: remember the course for the server's next render. */
+export function rememberCourse(course: CourseId): void {
+  document.cookie = courseCookieLine(course);
+}
+
 /** The cookie value in a `Cookie` header, or null. */
 export function courseCookieOf(header: string | null): string | null {
   for (const part of (header ?? "").split(";")) {

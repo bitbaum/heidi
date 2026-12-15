@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore } from "@/lib/browser/store";
-import { courseCookieLine, readChoice } from "@/lib/course/choice";
+import { readChoice, rememberCourse } from "@/lib/course/choice";
 import { courseById, type CourseId } from "@/lib/course/registry";
 import { createCourseStore } from "@/lib/browser/course-store";
 import { decodeStats } from "@/lib/domain/practice/stats";
@@ -113,9 +113,7 @@ export function NextActionCard({
           <Link
             href={href(locale, "progress")}
             prefetch={false}
-            onClick={() => {
-              document.cookie = courseCookieLine(picked.course);
-            }}
+            onClick={() => rememberCourse(picked.course)}
             className={SCENE_ACTION}
           >
             {t.go.course} <span aria-hidden="true">→</span>

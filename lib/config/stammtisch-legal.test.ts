@@ -316,7 +316,12 @@ describe("A4: a profile takes an emoji, never a picture", () => {
       if (file !== VOICE_ROUTE) assert.doesNotMatch(read(file), /\.formData\(\)|\.arrayBuffer\(\)/, file);
     }
     assert.match(read(VOICE_ROUTE), /readAudioUpload\(/, "the voice route reads only an audio upload");
-    assert.doesNotMatch(read("lib/db/schema.ts").slice(read("lib/db/schema.ts").indexOf('"exchange_profiles"'), read("lib/db/schema.ts").indexOf('"tutor_reviews"')), /photo|picture|image_url|bytea/i);
+    const schema = read("lib/db/schema.ts");
+    const exchangeTables = schema.slice(schema.indexOf('"exchange_profiles"'), schema.indexOf('"tutor_reviews"'));
+    // The voice note's recording is the one binary column (T04); no other bytes, and no picture anywhere.
+    const voiceAudio = /"exchange_voice_notes",[\s\S]*?audio: bytea\("audio"\)/;
+    assert.match(exchangeTables, voiceAudio);
+    assert.doesNotMatch(exchangeTables.replace(voiceAudio, ""), /photo|picture|image_url|bytea/i);
   });
 });
 

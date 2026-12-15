@@ -5699,7 +5699,7 @@ export const de = {
     duo: {
       door: "Zu zweit ein Gespräch spielen",
       title: "Zu zweit spielen",
-      lead: "Ihr führt gemeinsam ein Gespräch aus dem Kurs, Zug um Zug, und teilt euch eine Punktzahl: die Züge ohne Hilfe.",
+      lead: "Zu zweit ein Gespräch aus dem Kurs führen, Zug um Zug, mit einer gemeinsamen Punktzahl: die Züge ohne Hilfe.",
       none: "Für diesen Kurs gibt es noch kein Gespräch für zwei.",
       how: "Wie ihr spielt",
       pair: "Zu zweit an einem Gerät",

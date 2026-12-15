@@ -15,7 +15,8 @@ test("every course that can be served is in the catalogue, and the catalogue's i
 test("live is what the registry says, never what the catalogue claims", () => {
   // Registered and not `building` (de-ch is registered while it is built, and is not live).
   for (const c of CATALOGUE) assert.equal(statusOf(c) === "live", COURSES.some((k) => k.id === c.id && offered(k)), c.id);
-  assert.equal(statusOf({ ...CATALOGUE[1]!, status: "live" }), "planned");
+  const unregistered = CATALOGUE.find((c) => !COURSES.some((k) => k.id === c.id))!;
+  assert.equal(statusOf({ ...unregistered, status: "live" }), "planned");
 });
 
 test("all four national languages are planned", () => {

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useStorageReady } from "@/lib/browser/store";
 import {
   activeCourses,
-  courseCookieLine,
+  rememberCourse,
   pairFor,
   readChoice,
   withPaired,
@@ -28,18 +28,16 @@ type Option = { id: CourseId; name: string; status?: "building" };
  */
 export function CourseSection({ t, courses }: { t: Dictionary["settings"]["course"]; courses: readonly Option[] }) {
   const ready = useStorageReady();
-  const [choice, setChoice] = useState<CourseChoice | null>(null);
+  // What this tab saved wins; until then, what the browser has stored.
+  const [saved, setChoice] = useState<CourseChoice | null>(null);
+  const choice = saved ?? (ready ? readChoice(window.localStorage) : null);
 
-  useEffect(() => {
-    if (ready) setChoice(readChoice(window.localStorage));
-  }, [ready]);
-
-  if (!ready || !choice) return null;
+  if (!choice) return null;
 
   const save = (next: CourseChoice) => {
     writeChoice(window.localStorage, next);
     // The server renders the chosen course from the first request (`resolveCourse`).
-    document.cookie = courseCookieLine(next.primary);
+    rememberCourse(next.primary);
     setChoice(next);
   };
   const pair = pairFor(choice.primary);
