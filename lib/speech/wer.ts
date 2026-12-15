@@ -28,7 +28,7 @@ export type WerCount = {
 export function werWords(text: string): string[] {
   return text
     .normalize("NFC")
-    .toLocaleLowerCase("de-CH")
+    .toLowerCase()
     .replace(/[’`´]/g, "'")
     .replace(/[^\p{L}\p{N}'\s-]+/gu, " ")
     .replace(/(^|\s)['-]+|['-]+(?=\s|$)/g, " ")

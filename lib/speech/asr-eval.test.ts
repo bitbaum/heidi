@@ -7,15 +7,15 @@ const silent = (t: string) => t === "Untertitel im Auftrag des ZDF";
 const CLIP: ManifestClip = { audio: "a.webm", text: "Das isch nöd so schlimm.", speaker: "native", reviewed: { by: "R.", at: "2026-12-01" } };
 
 test("each answer says what happened: not captured, rendered, faithful or uncertain (S01)", () => {
-  assert.equal(judgeClip(CLIP, "", "swiss-german", MARKERS, silent).outcome, "not-captured");
-  assert.equal(judgeClip(CLIP, "Untertitel im Auftrag des ZDF", "swiss-german", MARKERS, silent).outcome, "not-captured");
-  const rendered = judgeClip(CLIP, "Das ist nicht so schlimm.", "swiss-german", MARKERS, silent);
+  assert.equal(judgeClip(CLIP, "", "target", MARKERS, silent).outcome, "not-captured");
+  assert.equal(judgeClip(CLIP, "Untertitel im Auftrag des ZDF", "target", MARKERS, silent).outcome, "not-captured");
+  const rendered = judgeClip(CLIP, "Das ist nicht so schlimm.", "target", MARKERS, silent);
   assert.equal(rendered.outcome, "rendered");
-  assert.equal(rendered.cameBack, "standard-german");
-  assert.equal(judgeClip(CLIP, "das isch nöd so schlimm", "swiss-german", MARKERS, silent).outcome, "faithful");
-  assert.equal(judgeClip(CLIP, "das isch velo bus schlimm", "swiss-german", MARKERS, silent).outcome, "uncertain");
+  assert.equal(rendered.cameBack, "bridge");
+  assert.equal(judgeClip(CLIP, "das isch nöd so schlimm", "target", MARKERS, silent).outcome, "faithful");
+  assert.equal(judgeClip(CLIP, "das isch velo bus schlimm", "target", MARKERS, silent).outcome, "uncertain");
   const std = { ...CLIP, text: "Das ist nicht so schlimm." };
-  assert.equal(judgeClip(std, "Das isch nöd so schlimm.", "standard-german", MARKERS, silent).outcome, "rendered", "Standard German written as dialect is rendered too");
+  assert.equal(judgeClip(std, "Das isch nöd so schlimm.", "bridge", MARKERS, silent).outcome, "rendered", "Standard German written as dialect is rendered too");
 });
 
 test("the manifest: unreviewed entries are read but flagged, malformed ones refused with a reason", () => {
@@ -38,11 +38,11 @@ const run = (clips: number, wer: number | null, variety: AsrRun["variety"] = "gs
   wer,
   werBySpeaker: { native: wer, learner: null },
   outcomes: { "not-captured": 0, rendered: clips, faithful: 0, uncertain: 0 },
-  cameBack: { "swiss-german": 0, "standard-german": clips, unclear: 0 },
+  cameBack: { target: 0, bridge: clips, unclear: 0 },
 });
 
 test("summing a run: corpus WER, native and learner apart, outcomes counted", () => {
-  const results = [judgeClip(CLIP, "Das ist nicht so schlimm.", "swiss-german", MARKERS, silent), judgeClip({ ...CLIP, speaker: "learner" }, "das isch nöd so schlimm", "swiss-german", MARKERS, silent)];
+  const results = [judgeClip(CLIP, "Das ist nicht so schlimm.", "target", MARKERS, silent), judgeClip({ ...CLIP, speaker: "learner" }, "das isch nöd so schlimm", "target", MARKERS, silent)];
   const s = summarise({ variety: "gsw-zh", recogniser: "groq#1", measuredAt: "2026-12-15", unreviewed: 2 }, results);
   assert.equal(s.clips, 2);
   assert.equal(s.wer, 20);

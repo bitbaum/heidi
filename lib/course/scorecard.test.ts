@@ -51,7 +51,7 @@ describe("the course scorecard", () => {
       wer: 30,
       werBySpeaker: { native: 30, learner: null },
       outcomes: { "not-captured": 0, rendered: 12, faithful: 3, uncertain: 5 },
-      cameBack: { "swiss-german": 4, "standard-german": 12, unclear: 4 },
+      cameBack: { target: 4, bridge: 12, unclear: 4 },
     };
     const rows = scorecard({ runs: [measured] });
     assert.equal(gate(rows, "gsw-zh").passed, true);

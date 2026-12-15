@@ -17,6 +17,9 @@
  * a review happens, it is an edit to this list (who, when), with the date.
  */
 
+import { VARIETY } from "../variety/active.ts";
+import { siblingOf } from "../variety/pack.ts";
+
 export type VoiceReview = "unreviewed" | "approved" | "rejected";
 
 export type SyntheticVoice = {
@@ -34,12 +37,15 @@ export type SyntheticVoice = {
 
 /**
  * The machines that can read a line aloud in Heidi today (`lib/voice/speaker.ts`):
- * the device's German voice, and the server voice for a device without one
- * (`lib/voice/server-tts.ts`). Both are Standard German; neither is reviewed.
+ * the device's voice, and the server voice for a device without one
+ * (`lib/voice/server-tts.ts`). Both speak the course's bridge (its sibling
+ * standard, from the pack), not the variety; neither is reviewed.
  */
+const BRIDGE_TAG = (siblingOf(VARIETY) ?? VARIETY.bridges[0])?.tag ?? VARIETY.tag;
+
 export const SYNTHETIC_VOICES: readonly SyntheticVoice[] = [
-  { id: "device-german", speaks: "de-CH", kind: "device", review: "unreviewed" },
-  { id: "server-german", speaks: "de-CH", kind: "server", review: "unreviewed" },
+  { id: "device-bridge", speaks: BRIDGE_TAG, kind: "device", review: "unreviewed" },
+  { id: "server-bridge", speaks: BRIDGE_TAG, kind: "server", review: "unreviewed" },
 ];
 
 export function voiceById(id: string, voices: readonly SyntheticVoice[] = SYNTHETIC_VOICES): SyntheticVoice | undefined {
