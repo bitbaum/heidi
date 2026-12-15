@@ -22,3 +22,14 @@ CREATE TABLE "portal_sent" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "portal_sent_subject_due_pk" PRIMARY KEY("subject","due")
 );
+--> statement-breakpoint
+CREATE TABLE "plan_lines" (
+	"id" text PRIMARY KEY NOT NULL,
+	"figure" text NOT NULL,
+	"amount" bigint NOT NULL,
+	"currency" text DEFAULT 'CHF' NOT NULL,
+	"from_month" text NOT NULL,
+	"until_month" text,
+	"created_by" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);

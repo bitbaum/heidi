@@ -9,6 +9,8 @@ import { tiesOk, type Tie } from "./ties.ts";
 import type { BoardWords } from "./board-words.ts";
 import { BOARD_ENGLISH } from "./board-words.ts";
 import { ENGLISH, MrrMovements, PnlTable, type Words } from "./view.tsx";
+import { hasPlan, type PlanReport } from "./plan.ts";
+import { PLAN_ENGLISH, PlanTable, type PlanWords } from "./plan-view.tsx";
 
 export { PACK_ENGLISH, type PackWords };
 
@@ -266,6 +268,8 @@ export function Pack({
   p = PACK_ENGLISH,
   w = BOARD_ENGLISH,
   words = ENGLISH,
+  plan,
+  planWords = PLAN_ENGLISH,
 }: {
   readout: Readout;
   lens: Lens;
@@ -277,6 +281,9 @@ export function Pack({
   p?: PackWords;
   w?: BoardWords;
   words?: Words;
+  /** Plan against actual (`plan.ts`); shown with the statements when there is a plan. */
+  plan?: PlanReport;
+  planWords?: PlanWords;
 }) {
   const ctx: Ctx = { currency: readout.report.currency, locale, p, w };
   const lensTitle = w.lenses[lens.id]?.title ?? lens.title;
@@ -301,6 +308,7 @@ export function Pack({
         </h2>
         <PnlTable report={readout.report} locale={locale} words={words} />
         <MrrMovements report={readout.report} locale={locale} words={words} />
+        {plan && hasPlan(plan) ? <PlanTable plan={plan} currency={readout.report.currency} locale={locale} p={planWords} words={words} /> : null}
       </section>
       <Definitions ids={defIds} w={w} p={p} readout={readout} />
     </article>

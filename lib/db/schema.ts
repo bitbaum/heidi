@@ -1958,6 +1958,24 @@ export const portalSent = pgTable(
 );
 
 /**
+ * THE OWNER'S PLAN (`/manage/money/plan`, `lib/kits/metrics/plan.ts`): one
+ * line per figure and span of months, an amount per month in rappen. A later
+ * line wins where two cover the same month, so a re-plan keeps the old one.
+ */
+export const planLines = pgTable("plan_lines", {
+  id: text("id").primaryKey(),
+  /** revenue, cogs, opex, netResult, mrr. */
+  figure: text("figure").notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  currency: text("currency").notNull().default("CHF"),
+  /** `YYYY-MM`. */
+  fromMonth: text("from_month").notNull(),
+  untilMonth: text("until_month"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
  * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
  * unique key makes each one happen once (`ref` is the code's hash for a code
