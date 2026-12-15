@@ -141,6 +141,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
         </label>
         <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "chat") + "?talk=1"}>{german ? "Mit Heidi sprechen" : "Talk with Heidi"}</Link>
         <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "profile")}>{german ? "Lernprofil bearbeiten" : "Edit learning profile"}</Link>
+        {pathT && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "prepare")}>{pathT.prepareLink}</Link>}
       </div>
       <label className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {german ? "Was möchtest du zuerst üben?" : "What do you want to practise first?"}

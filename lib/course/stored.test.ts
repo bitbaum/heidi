@@ -180,6 +180,7 @@ describe("every stored record type names its course", () => {
   const NOT_COURSE_STORES: Record<string, string> = {
     "heidi.chat.draft.v1": "an unsent message",
     "heidi.warmup.v1": "whether the first-visit warm-up was done",
+    "heidi.prepare.v1": "events a person is preparing for, in their own words: about their week, not a course",
     "heidi.progress.streak.v1": "days practised, whichever course it was",
     "heidi.sync.v1": "this device's sync switch and id",
     "heidi.byok.v1": "the learner's own model key",

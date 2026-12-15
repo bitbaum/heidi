@@ -175,6 +175,16 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // What a learner is preparing for (L09), in their own words, and later
+    // what they understood and needed. Only when they chose to keep it; read
+    // only by this browser. The scenes are matched here, with no model.
+    id: "prepare",
+    place: "device",
+    where: "localStorage · heidi.prepare.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     // "Meine Situationen": which situations this learner chose to practise.
     // Read by this browser, to decide what "practise" draws from; with an
     // account it travels inside `progressSync` like the saved words.
