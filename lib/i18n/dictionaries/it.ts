@@ -4979,4 +4979,36 @@ export const it: Dictionary = {
       body: "Cosa viene dopo, e a che punto sei in ogni ambito.",
     },
   },
+  /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
+  learning: {
+    alone: {
+      title: "Da solo",
+      lead: "Le tue risposte delle ultime due settimane. «Da solo» conta solo ciò che hai scritto senza suggerimenti né aiuto. Una risposta scelta o una frase composta con i tasselli è una risposta, ma non ancora da solo.",
+      all: "Tutte le risposte: {right} su {asked} giuste",
+      alone: "Scritte da solo: {right} su {asked} giuste",
+      aloneNone: "Scritte da solo: ancora nessuna risposta senza aiuto",
+      none: "Ancora nessuna risposta nelle ultime due settimane.",
+      whyTitle: "Perché Heidi propone un ripasso",
+      why: {
+        overdue: "Una parte di ciò che hai imparato è di nuovo da ripassare.",
+        missed: "Di recente hai sbagliato alcune prime risposte.",
+        "alone-missed": "Alcune risposte scritte da solo erano sbagliate.",
+        supported: "Finora le tue risposte giuste erano scelte o composte con i tasselli. Prova a scriverle da solo.",
+        level: "Un tipo di domanda non ha ancora avuto una risposta giusta al livello più difficile.",
+      },
+      practise: "Ripassa ora",
+      practiseAlone: "Esercitati a scrivere da solo",
+    },
+    trend: {
+      title: "Andamento per abilità",
+      lead: "Solo i primi tentativi su domande nuove per te, senza suggerimenti, separati per livello. Le domande ripetute qui non contano.",
+      series: "{skill} · {level}",
+      change: "Da {from} il {start} a {to} il {end}",
+      thin: "Ancora troppe poche risposte per un andamento. Finora: {right} su {asked} giuste.",
+      sessions: "Vedi le sessioni ({n})",
+      session: "{date}: {right} su {asked} giuste",
+      practise: "Esercita questa abilità",
+      none: "Appena rispondi a domande nuove, qui vedi come si sviluppa ogni abilità.",
+    },
+  },
 };

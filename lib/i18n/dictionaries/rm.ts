@@ -4995,4 +4995,36 @@ export const rm: Dictionary = {
       body: "Tge che vegn sco proxim, e nua che ti stas en mintga sectur.",
     },
   },
+  /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
+  learning: {
+    alone: {
+      title: "Sez",
+      lead: "Tias respostas da las ultimas duas emnas. «Sez» dumbra mo quai che ti has scrit senza indicaziun e senza agid. Ina resposta tschernida u ina frasa fatga cun tocs è ina resposta, ma anc betg sez.",
+      all: "Tut las respostas: {right} da {asked} endretg",
+      alone: "Scrit sez: {right} da {asked} endretg",
+      aloneNone: "Scrit sez: anc nagina resposta senza agid",
+      none: "Anc naginas respostas en las ultimas duas emnas.",
+      whyTitle: "Pertge che Heidi propona ina repetiziun",
+      why: {
+        overdue: "Insatge da quai che ti has emprendì è puspè da repeter.",
+        missed: "Ti has fallà l'ultim temp emprimas respostas.",
+        "alone-missed": "Intginas respostas che ti has scrit sez eran fallidas.",
+        supported: "Fin ussa eran tias respostas endretgas tschernidas u fatgas cun tocs. Emprova da las scriver sez.",
+        level: "Ina sort dumonda n'è anc betg vegnida respundida endretg sin ses stgalim il pli grev.",
+      },
+      practise: "Repeter ussa",
+      practiseAlone: "Exercitar da scriver sez",
+    },
+    trend: {
+      title: "Svilup tenor abilitad",
+      lead: "Mo emprims empruvaments tar dumondas ch'eran novas per tai, senza indicaziun, separads tenor stgalim. Dumondas repetidas na dumbran betg qua.",
+      series: "{skill} · {level}",
+      change: "Da {from} ils {start} a {to} ils {end}",
+      thin: "Anc memia paucas respostas per in svilup. Fin ussa: {right} da {asked} endretg.",
+      sessions: "Mussar las sesidas ({n})",
+      session: "{date}: {right} da {asked} endretg",
+      practise: "Exercitar questa abilitad",
+      none: "Uschespert che ti respundas a dumondas novas, vesas ti qua co che mintga abilitad sa sviluppa.",
+    },
+  },
 };

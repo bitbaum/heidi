@@ -4979,4 +4979,36 @@ export const fr: Dictionary = {
       body: "Ce qui vient ensuite, et où tu en es dans chaque domaine.",
     },
   },
+  /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
+  learning: {
+    alone: {
+      title: "Par toi-même",
+      lead: "Tes réponses des deux dernières semaines. « Par toi-même » ne compte que ce que tu as écrit sans indice ni aide. Une réponse choisie ou une phrase faite de briques est une réponse, mais pas encore par toi-même.",
+      all: "Toutes les réponses : {right} sur {asked} justes",
+      alone: "Écrites par toi-même : {right} sur {asked} justes",
+      aloneNone: "Écrites par toi-même : encore aucune réponse sans aide",
+      none: "Pas encore de réponses ces deux dernières semaines.",
+      whyTitle: "Pourquoi Heidi propose une révision",
+      why: {
+        overdue: "Une partie de ce que tu as appris est à revoir.",
+        missed: "Tu as manqué des premières réponses récemment.",
+        "alone-missed": "Certaines réponses écrites par toi-même étaient fausses.",
+        supported: "Jusqu’ici, tes bonnes réponses étaient choisies ou faites de briques. Essaie de les écrire toi-même.",
+        level: "Un type de question n’a pas encore été réussi à son niveau le plus difficile.",
+      },
+      practise: "Réviser maintenant",
+      practiseAlone: "S’exercer à écrire soi-même",
+    },
+    trend: {
+      title: "Évolution par compétence",
+      lead: "Seulement les premiers essais sur des questions nouvelles pour toi, sans indice, séparés par niveau. Les questions répétées ne comptent pas ici.",
+      series: "{skill} · {level}",
+      change: "De {from} le {start} à {to} le {end}",
+      thin: "Encore trop peu de réponses pour une évolution. Jusqu’ici : {right} sur {asked} justes.",
+      sessions: "Voir les séances ({n})",
+      session: "{date} : {right} sur {asked} justes",
+      practise: "Exercer cette compétence",
+      none: "Dès que tu réponds à de nouvelles questions, tu vois ici comment chaque compétence évolue.",
+    },
+  },
 };

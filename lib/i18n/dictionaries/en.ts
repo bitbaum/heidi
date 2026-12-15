@@ -4981,4 +4981,36 @@ export const en: Dictionary = {
       body: "What to do next, and where you stand in each area.",
     },
   },
+  /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
+  learning: {
+    alone: {
+      title: "On your own",
+      lead: "Your answers from the last two weeks. «On your own» counts only what you wrote without a hint or help. A chosen answer or a sentence built from tiles is an answer, but not yet on your own.",
+      all: "All answers: {right} of {asked} right",
+      alone: "Written on your own: {right} of {asked} right",
+      aloneNone: "Written on your own: no answer without help yet",
+      none: "No answers in the last two weeks yet.",
+      whyTitle: "Why Heidi suggests a review",
+      why: {
+        overdue: "Some of what you learned is due again.",
+        missed: "You missed some first answers lately.",
+        "alone-missed": "Some answers you wrote on your own were wrong.",
+        supported: "Your right answers so far were chosen or built from tiles. Try writing them yourself.",
+        level: "One kind of question has not yet been answered right at its hardest level.",
+      },
+      practise: "Review now",
+      practiseAlone: "Practise writing it yourself",
+    },
+    trend: {
+      title: "Change over time, by skill",
+      lead: "Only first tries on questions that were new to you, without hints, kept apart by level. Repeated questions do not count here.",
+      series: "{skill} · {level}",
+      change: "From {from} on {start} to {to} on {end}",
+      thin: "Too few answers for a trend yet. So far: {right} of {asked} right.",
+      sessions: "See the sessions ({n})",
+      session: "{date}: {right} of {asked} right",
+      practise: "Practise this skill",
+      none: "Once you answer new questions, you will see here how each skill develops.",
+    },
+  },
 };

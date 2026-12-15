@@ -5,6 +5,7 @@ import type { Outcome } from "./resume.ts";
 import { tally, NO_STATS, type AnswerMode, type Stats } from "./stats.ts";
 import { subjectOf } from "./subject.ts";
 import { noteAnswer, NO_EVIDENCE, type Evidence } from "../mastery/evidence.ts";
+import { assistOf, type Assist, type Help } from "../mastery/assist.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -63,6 +64,14 @@ import type { PracticeItem } from "./types.ts";
  *    was clean, and the hardest level answered right. A test answered without
  *    a hint is the strongest evidence of a level there is, and a re-sit on
  *    the same day is still one sitting, so it cannot be counted twice.
+ *
+ * 7. EVERY ANSWER CARRIES ITS HELP (L08, `mastery/assist.ts`): independent,
+ *    tapped, hinted or model. The mode says the first two; a screen that
+ *    showed a hint or let a model help says so in `how.help`. Only an
+ *    independent answer adds to the evidence's independent count, and only
+ *    an unaided one raises the hardest level answered right or enters the
+ *    trend (G04). A question is FRESH for the trend when its subject had
+ *    never been answered on this device before (`stats` before this answer).
  */
 
 export type Ledger = { history: History; model: LearnerModel; memory: Memory; stats?: Stats; evidence?: Evidence };
@@ -82,8 +91,13 @@ export type Answer = {
    * picked or written, and how long it took. Left out, the mode is the
    * question kind's own (`modeOf`) and nothing else is recorded.
    */
-  how?: { mode?: AnswerMode; given?: string; ms?: number; close?: boolean };
+  how?: { mode?: AnswerMode; given?: string; ms?: number; close?: boolean; help?: Help };
 };
+
+/** The help an answer had (`mastery/assist.ts`), from its mode and what the screen reported. */
+export function assistFor(answer: Pick<Answer, "item" | "how">): Assist {
+  return assistOf(answer.how?.mode ?? modeOf(answer.item), answer.how?.help);
+}
 
 /**
  * Chosen, tapped or typed, from the question alone: only `translate` asks the
@@ -120,7 +134,10 @@ export function recordAnswer(
       : undefined;
   // What mastery needs and nothing else keeps: the day's sitting, and the hardest level answered right
   // (`mastery/evidence.ts`). First answers only, taught or measured: both are the learner answering.
-  const evidence = first ? noteAnswer(ledger.evidence ?? NO_EVIDENCE, item, outcome, answer.how?.mode ?? modeOf(item), now) : undefined;
+  const fresh = (ledger.stats?.[subjectOf(item)]?.seen ?? 0) === 0;
+  const evidence = first
+    ? noteAnswer(ledger.evidence ?? NO_EVIDENCE, item, outcome, answer.how?.mode ?? modeOf(item), now, { assist: assistFor(answer), fresh })
+    : undefined;
   if (kind === "measured") return { stats, evidence, practised: first };
   const history = remember(ledger.history, [item.id]);
   if (!first) return { history, practised: false };

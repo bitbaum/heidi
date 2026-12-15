@@ -5241,6 +5241,38 @@ export const de = {
       body: "Was als Nächstes dran ist, und wo du in jedem Bereich stehst.",
     },
   },
+  /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
+  learning: {
+    alone: {
+      title: "Selbst gekonnt",
+      lead: "Deine Antworten der letzten zwei Wochen. «Selbst» zählt nur, was du ohne Hinweis und ohne Hilfe geschrieben hast. Eine gewählte Antwort oder ein Satz aus Bausteinen ist eine Antwort, aber noch nicht selbst gekonnt.",
+      all: "Alle Antworten: {right} von {asked} richtig",
+      alone: "Selbst geschrieben: {right} von {asked} richtig",
+      aloneNone: "Selbst geschrieben: noch keine Antwort ohne Hilfe",
+      none: "In den letzten zwei Wochen noch keine Antworten.",
+      whyTitle: "Warum Heidi eine Wiederholung vorschlägt",
+      why: {
+        overdue: "Einiges, was du gelernt hast, ist wieder fällig.",
+        missed: "Du hast zuletzt erste Antworten verpasst.",
+        "alone-missed": "Einige Antworten, die du selbst geschrieben hast, waren falsch.",
+        supported: "Deine richtigen Antworten waren bisher gewählt oder aus Bausteinen gebaut. Schreib sie einmal selbst.",
+        level: "Eine Art Frage hast du auf ihrer schwierigsten Stufe noch nicht richtig beantwortet.",
+      },
+      practise: "Jetzt wiederholen",
+      practiseAlone: "Selbst schreiben üben",
+    },
+    trend: {
+      title: "Verlauf nach Fähigkeit",
+      lead: "Nur erste Versuche bei Fragen, die für dich neu waren, ohne Hinweis, getrennt nach Stufe. Wiederholte Fragen zählen hier nicht.",
+      series: "{skill} · {level}",
+      change: "Von {from} am {start} auf {to} am {end}",
+      thin: "Noch zu wenige Antworten für einen Verlauf. Bisher: {right} von {asked} richtig.",
+      sessions: "Sitzungen ansehen ({n})",
+      session: "{date}: {right} von {asked} richtig",
+      practise: "Diese Fähigkeit üben",
+      none: "Sobald du neue Fragen beantwortest, siehst du hier, wie sich jede Fähigkeit entwickelt.",
+    },
+  },
 };
 
 /**
