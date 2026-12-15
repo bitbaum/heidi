@@ -21,7 +21,7 @@ export function GuidedPathSection({ locale, titles, compact }: {
   return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} lt={getDictionary(locale).learning.path} compact={compact} />;
 }
 
-function pathScenes(guided: Guided, titles: Readonly<Record<string, { title: string }>>) {
+export function pathScenes(guided: Guided, titles: Readonly<Record<string, { title: string }>>) {
   const lines = askableLines(ASKED_ITEMS);
   return Object.fromEntries(guided.paths.flatMap((path) => path.lessons).map((id) => [
     id,

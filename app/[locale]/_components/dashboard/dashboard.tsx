@@ -40,6 +40,7 @@ import { ProfileCard } from "../profile/card";
 import { profileKit } from "../profile/profile-kit";
 import { knowledgeKit } from "../knowledge/knowledge-kit";
 import { NextStep } from "../knowledge/next-step";
+import { NextActionSection } from "../next/next-action-section";
 import { PracticeBuilder } from "../practice/practice-builder";
 import { builderTargets } from "../practice/builder-data";
 
@@ -120,9 +121,13 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         The gap between blocks is set HERE, once. Panels carry no outer margin.
       */}
       <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
+        {/* ONE NEXT ACTION (L01): capability, about how long, and why; free
+            conversation beside it. The same card as on /practice. Everything
+            under it is still here, demoted: outlined, not filled. */}
+        <NextActionSection locale={locale} />
         <div>
           <GuidedPathSection locale={locale} titles={dict.situations.scenes} compact />
-          <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} />
+          <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} quiet />
         {/* «Talk with Heidi» — G, 2026-12-06: "it doesn't really look like
             there's an option to have fluid conversation in Heidi". A main
             entry, right under the day's button: a conversation in Züridütsch
@@ -156,7 +161,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           overall={<CourseMastery t={dict.mastery} />}
         />
         {/* «Dein nächster Schritt»: the same step «Was du kannst» opens with, and the whole page one tap away. */}
-        <NextStep kit={knowledgeKit(locale)} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} />
+        <NextStep kit={knowledgeKit(locale)} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} quiet />
         <UsagePanel
           t={dict.profile.usage}
           locale={locale}

@@ -14,7 +14,6 @@ import { href } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
-import { SCENE_ACTION } from "../shared/scene";
 
 const QUIET_ACTION = "mt-3 inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-page";
 import { LessonRolePlay } from "./lesson-role-play";
@@ -56,8 +55,8 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, com
   const checkpointHref = href(locale, "chat") + "?checkpoint=" + encodeURIComponent(path.id);
   const language = german ? "de" : "en";
   const title = (id: string) => scenes[id]?.title ?? id;
-  // On Home the one next action is the filled button (L01): the path's own is a quiet link there.
-  const action = compact ? QUIET_ACTION : SCENE_ACTION;
+  // Home and Practice lead with the one next action (L01): the path's own button is outlined under it.
+  const action = QUIET_ACTION;
   const skip = (id: string, on: boolean) => profileStore.write(withSkipped(profileStore.read(), id, on));
   /** «Why this follows»: the authored line, under the lesson it builds on (L03). */
   const follows = (id: string) => {

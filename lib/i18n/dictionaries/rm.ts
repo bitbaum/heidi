@@ -5057,5 +5057,33 @@ export const rm: Dictionary = {
       skipped: "Sursiglì.",
       undo: "Puspè prender si",
     },
+    next: {
+      title: "Tes proxim pass",
+      reviewTitle: "Repeter quai ch'è da far",
+      roundTitle: "Ina runda d'exercizis",
+      effort: "Circa {n} min · {q} dumondas, en tes agen tempo",
+      effortQuestions: "{q} dumondas",
+      can: {
+        scene: "Silsuenter chapeschas ti dapli da «{title}», cur ch'ins di quai enturn tai.",
+        topic: "Silsuenter dovras ti «{title}» pli savens endretg.",
+        words: "Silsuenter enconuschas ti ils pleds ch'èn ta mitschads l'ultim temp.",
+        review: "Silsuenter tegna puspè quai che ti has emprendì e ch'è ussa da repeter.",
+        round: "Ti exercitas tut quai che ti has cumenzà.",
+      },
+      why: {
+        resume: "Ti has chalà qua a mesa via; i va vinavant al medem lieu.",
+        understand: "La proxima lecziun da tia via. Ti has vulì chapir dapli l'emprim.",
+        respond: "La proxima lecziun da tia via. Ti has vulì respunder sez l'emprim.",
+        path: "La proxima lecziun averta da tia via.",
+        review: "Da far oz: {n}.",
+        round: "Oz n'è nagut da far. Ina runda tegna frestg quai che ti sas.",
+      },
+      go: {
+        resume: "Cuntinuar",
+        start: "Cumenzar",
+        review: "Repeter ussa",
+        round: "Cumenzar ina runda",
+      },
+    },
   },
 };

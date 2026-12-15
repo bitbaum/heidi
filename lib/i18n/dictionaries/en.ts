@@ -5043,5 +5043,33 @@ export const en: Dictionary = {
       skipped: "Skipped.",
       undo: "Put it back",
     },
+    next: {
+      title: "Your next step",
+      reviewTitle: "Review what is due",
+      roundTitle: "A practice round",
+      effort: "About {n} min · {q} questions, at your own pace",
+      effortQuestions: "{q} questions",
+      can: {
+        scene: "Afterwards you follow more of «{title}» when it is said around you.",
+        topic: "Afterwards you use «{title}» correctly more often.",
+        words: "Afterwards you recognise the words that slipped lately.",
+        review: "Afterwards what you learned and is due now holds again.",
+        round: "You practise across everything you have started.",
+      },
+      why: {
+        resume: "You stopped here half way; it picks up where you left off.",
+        understand: "The next lesson on your path. You chose to understand more first.",
+        respond: "The next lesson on your path. You chose to reply yourself first.",
+        path: "The next open lesson on your path.",
+        review: "Due today: {n}.",
+        round: "Nothing is due today. A round keeps what you know fresh.",
+      },
+      go: {
+        resume: "Continue",
+        start: "Start",
+        review: "Review now",
+        round: "Start a round",
+      },
+    },
   },
 };

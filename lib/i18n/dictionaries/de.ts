@@ -5303,6 +5303,34 @@ export const de = {
       skipped: "Übersprungen.",
       undo: "Doch wieder aufnehmen",
     },
+    next: {
+      title: "Dein nächster Schritt",
+      reviewTitle: "Wiederholen, was fällig ist",
+      roundTitle: "Eine Übungsrunde",
+      effort: "Etwa {n} Min. · {q} Fragen, nach deinem eigenen Tempo",
+      effortQuestions: "{q} Fragen",
+      can: {
+        scene: "Danach verstehst du mehr von «{title}», wenn es um dich herum gesagt wird.",
+        topic: "Danach setzt du «{title}» sicherer richtig ein.",
+        words: "Danach erkennst du die Wörter wieder, die dir zuletzt entglitten sind.",
+        review: "Danach sitzt wieder, was du gelernt hast und was jetzt fällig ist.",
+        round: "Du übst quer durch alles, was du angefangen hast.",
+      },
+      why: {
+        resume: "Du hast hier mittendrin aufgehört; es geht an derselben Stelle weiter.",
+        understand: "Die nächste Lektion deines Lernwegs. Du wolltest zuerst mehr verstehen.",
+        respond: "Die nächste Lektion deines Lernwegs. Du wolltest zuerst selbst antworten.",
+        path: "Die nächste offene Lektion deines Lernwegs.",
+        review: "Heute fällig: {n}.",
+        round: "Heute ist nichts fällig. Eine Runde hält frisch, was du kannst.",
+      },
+      go: {
+        resume: "Weitermachen",
+        start: "Beginnen",
+        review: "Jetzt wiederholen",
+        round: "Runde starten",
+      },
+    },
   },
 };
 

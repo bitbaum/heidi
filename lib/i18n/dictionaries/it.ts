@@ -5041,5 +5041,33 @@ export const it: Dictionary = {
       skipped: "Saltata.",
       undo: "Riprendila",
     },
+    next: {
+      title: "Il tuo prossimo passo",
+      reviewTitle: "Ripassare ciò che è in scadenza",
+      roundTitle: "Un giro di esercizi",
+      effort: "Circa {n} min · {q} domande, al tuo ritmo",
+      effortQuestions: "{q} domande",
+      can: {
+        scene: "Dopo capisci di più di «{title}» quando lo senti intorno a te.",
+        topic: "Dopo usi «{title}» correttamente più spesso.",
+        words: "Dopo riconosci le parole che ti sono sfuggite di recente.",
+        review: "Dopo ciò che hai imparato ed è in scadenza torna a reggere.",
+        round: "Ti eserciti su tutto ciò che hai iniziato.",
+      },
+      why: {
+        resume: "Ti sei fermato a metà; riprendi da dove avevi lasciato.",
+        understand: "La prossima lezione del tuo percorso. Hai scelto di capire di più prima.",
+        respond: "La prossima lezione del tuo percorso. Hai scelto di rispondere da solo prima.",
+        path: "La prossima lezione aperta del tuo percorso.",
+        review: "In scadenza oggi: {n}.",
+        round: "Oggi non c’è nulla in scadenza. Un giro tiene fresco ciò che sai.",
+      },
+      go: {
+        resume: "Continua",
+        start: "Inizia",
+        review: "Ripassa ora",
+        round: "Inizia un giro",
+      },
+    },
   },
 };

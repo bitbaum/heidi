@@ -22,6 +22,7 @@ import { PracticeChooser } from "../_components/practice/practice-chooser";
 import { StartCard } from "../_components/session/start-card";
 import { DifficultyControl } from "../_components/session/difficulty";
 import { PracticePreferences } from "../_components/session/preferences";
+import { NextActionSection } from "../_components/next/next-action-section";
 import { CourseProgress } from "../_components/session/course-progress";
 import { StreakLine } from "../_components/practice/streak-card";
 import { WarmupInvite } from "../_components/warmup/warmup-invite";
@@ -154,12 +155,19 @@ export default async function PracticePage({
             sessionT={dict.session}
             locale={locale}
             ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
+            quiet={showPath}
           />
         )}
       </Scene>
 
     <Shell>
       <div className="pb-2">
+        {/* The one next action (L01): the same card, from the same selector, as Home. */}
+        {showPath && (
+          <div className="border-b border-border-subtle py-10">
+            <NextActionSection locale={locale} />
+          </div>
+        )}
         {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} />}
         <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
           {/* «Was willst du üben?»: words, a topic, a situation, an area or

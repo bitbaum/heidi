@@ -5041,5 +5041,33 @@ export const fr: Dictionary = {
       skipped: "Passée.",
       undo: "La reprendre",
     },
+    next: {
+      title: "Ta prochaine étape",
+      reviewTitle: "Revoir ce qui est dû",
+      roundTitle: "Une série d’exercices",
+      effort: "Environ {n} min · {q} questions, à ton propre rythme",
+      effortQuestions: "{q} questions",
+      can: {
+        scene: "Ensuite, tu comprends mieux « {title} » quand on le dit autour de toi.",
+        topic: "Ensuite, tu emploies « {title} » correctement plus souvent.",
+        words: "Ensuite, tu reconnais les mots qui t’ont échappé récemment.",
+        review: "Ensuite, ce que tu as appris et qui est dû maintenant tient de nouveau.",
+        round: "Tu t’exerces sur tout ce que tu as commencé.",
+      },
+      why: {
+        resume: "Tu t’es arrêté en cours de route ; tu reprends là où tu en étais.",
+        understand: "La prochaine leçon de ton parcours. Tu as choisi de mieux comprendre d’abord.",
+        respond: "La prochaine leçon de ton parcours. Tu as choisi de répondre toi-même d’abord.",
+        path: "La prochaine leçon ouverte de ton parcours.",
+        review: "Dû aujourd’hui : {n}.",
+        round: "Rien n’est dû aujourd’hui. Une série garde frais ce que tu sais.",
+      },
+      go: {
+        resume: "Continuer",
+        start: "Commencer",
+        review: "Réviser maintenant",
+        round: "Lancer une série",
+      },
+    },
   },
 };
