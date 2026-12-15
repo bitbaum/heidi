@@ -16,6 +16,8 @@ import { lineFor, machineView } from "@/lib/domain/reading/machine";
 import { LICENCE_NAMES, NEWS } from "@/lib/server/news";
 import { minutesFor, wordCount } from "@/lib/domain/reading/text";
 import { shownQuestion } from "./mine-kit";
+import { formatDate } from "@/lib/i18n/dates";
+import type { Original } from "@/lib/domain/reading/core-point";
 
 /**
  * What the reading pages hand the browser: a text as it is shown, with its
@@ -90,6 +92,8 @@ export type ShownText = ShelfRow & {
   words: number;
   /** Where it comes from, as the lines the page prints under it. */
   provenance: { line: string; note?: string; links: readonly { label: string; href: string }[] };
+  /** A retelling's original (headline, link, source): what the «core point» step sets the learner's sentence against. */
+  original?: Original;
   /** Lowercased word → its meaning in the bridge language, for the words the vocabulary knows. */
   meanings: Readonly<Record<string, string>>;
   questions: readonly ShownQuestion[];
@@ -159,11 +163,15 @@ export function articleShown(article: RetoldArticle, locale: Locale): ShownText 
   const words = wordCount(article.sentences);
   const view = machineView({ id: `${article.id}-${article.level}`, sentences: article.sentences }, locale, article.interests[0]);
   const source = NEWS.sourceOf(article.source)?.name ?? article.source;
+  // The source's own date, in this reader's language; none when the feed gave none (never the day Heidi read it).
+  const date = article.publishedAt ? formatDate(article.publishedAt, locale) : "";
+  const published = date ? fill(t.recency.published, { date }) : "";
   return {
     id: article.id,
     title: article.retoldTitle,
     lang: DISPLAY.tag,
-    origin: fill(t.article.origin, { source }),
+    // «Nacherzählt aus SRF News · veröffentlicht am 5. Dezember 2026»: the source and its date, together.
+    origin: published ? `${fill(t.article.origin, { source })} · ${published}` : fill(t.article.origin, { source }),
     facts: fill(t.facts, { words: String(words), minutes: String(minutesFor(words)) }),
     sentences: article.sentences.map((s) => {
       const meaning = lineFor(s, locale);
@@ -184,6 +192,7 @@ export function articleShown(article: RetoldArticle, locale: Locale): ShownText 
               { label: fill(t.provenance.licence, { licence: LICENCE_NAMES[article.licence] }), href: article.licenceUrl },
             ],
           },
+    original: { headline: article.title, href: article.link, source },
     meanings: view.meanings,
     // The questions written with the story, about what happens in it; without them, the ones made from its words.
     questions: article.questions.length

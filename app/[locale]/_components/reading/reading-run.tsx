@@ -17,6 +17,8 @@ import { Ending, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
 import { QuestionView } from "./question-view";
 import type { ShelfRow, ShownText } from "./reading-kit";
 import { TextView } from "./text-view";
+import { CorePointView } from "./core-point-view";
+import { wantsCorePoint } from "@/lib/domain/reading/core-point";
 import { savedStore } from "../vocabulary/use-saved";
 import { add as addSaved } from "@/lib/domain/saved/collection";
 import { EMPTY as NO_SAVED } from "@/lib/domain/saved/types";
@@ -32,6 +34,8 @@ type Props = {
   /** `/reading` and `/situations`, in this reader's language. */
   listHref: string;
   situationsHref: string;
+  /** The microphone's words: given where a text can end with «the core point in one sentence» (a retold article). */
+  micT?: Dictionary["chat"];
 };
 
 /**
@@ -56,11 +60,20 @@ export function ReadingRun(props: Props) {
 
 type Ended = { right: number; days: number; next: ShelfRow | undefined };
 
-function Run({ text, shelf, t, sessionT, locale, listHref, situationsHref }: Props) {
+function Run({ text, shelf, t, sessionT, locale, listHref, situationsHref, micT }: Props) {
   const [at, setAt] = useState(0);
   const [right, setRight] = useState(0);
   const [ended, setEnded] = useState<Ended | null>(null);
-  const total = text.questions.length + 1;
+  /** The score held while the learner says the core point; null outside that step. */
+  const [core, setCore] = useState<number | null>(null);
+  const original = micT && wantsCorePoint(text.original) ? text.original : undefined;
+  const total = text.questions.length + 1 + (original ? 1 : 0);
+
+  /** After the last question: a retold article asks for its core point first, anything else ends. */
+  function questionsDone(score: number) {
+    if (original) setCore(score);
+    else finish(score);
+  }
 
   function finish(score: number) {
     const now = new Date();
@@ -77,7 +90,7 @@ function Run({ text, shelf, t, sessionT, locale, listHref, situationsHref }: Pro
     if (!isRight && question?.keep) savedStore.write(addSaved(savedStore.read() ?? NO_SAVED, { ...question.keep, savedAt: new Date().toISOString() }));
     const score = right + (isRight ? 1 : 0);
     setRight(score);
-    if (at >= text.questions.length) finish(score);
+    if (at >= text.questions.length) questionsDone(score);
     else setAt(at + 1);
   }
 
@@ -139,6 +152,14 @@ function Run({ text, shelf, t, sessionT, locale, listHref, situationsHref }: Pro
     );
   }
 
+  if (core !== null && original && micT) {
+    return (
+      <SessionFrame t={sessionT} closeHref={listHref} progress={{ n: total, done: total - 1, total, label: t.corePoint.kicker }} scrollKey="core-point">
+        <CorePointView original={original} t={t.corePoint} micT={micT} locale={locale} onDone={() => finish(core)} />
+      </SessionFrame>
+    );
+  }
+
   const question = text.questions[at - 1];
   return (
     <SessionFrame
@@ -148,7 +169,7 @@ function Run({ text, shelf, t, sessionT, locale, listHref, situationsHref }: Pro
       scrollKey={String(at)}
     >
       {at === 0 || !question ? (
-        <TextView text={text} t={t} onDone={() => (text.questions.length > 0 ? setAt(1) : finish(0))} />
+        <TextView text={text} t={t} onDone={() => (text.questions.length > 0 ? setAt(1) : questionsDone(0))} />
       ) : (
         <QuestionView key={question.id} question={question} t={t} onAnswer={answered} />
       )}

@@ -25,6 +25,7 @@ function article(row: typeof readingArticles.$inferSelect): StoredArticle {
     licence: isLicence(row.licence) ? row.licence : "retell-own-words",
     licenceUrl: row.licenceUrl,
     retrievedAt: iso(row.retrievedAt),
+    ...(row.publishedAt ? { publishedAt: iso(row.publishedAt) } : {}),
     contentHash: row.contentHash,
     excerpt: row.excerpt,
     interests: decodeInterests(row.interests) ?? [],
@@ -49,7 +50,7 @@ export const articleStore: ArticleStore = {
   async saveArticle(a: ArticleCandidate) {
     await db
       .insert(readingArticles)
-      .values({ ...a, retrievedAt: new Date(a.retrievedAt), interests: [] })
+      .values({ ...a, retrievedAt: new Date(a.retrievedAt), publishedAt: a.publishedAt ? new Date(a.publishedAt) : null, interests: [] })
       .onConflictDoNothing();
   },
   async unretold(limit) {

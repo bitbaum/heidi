@@ -21,6 +21,8 @@ export type Candidate = {
   /** The licence's page; for own words, the outlet's article (the only link there is). */
   licenceUrl: string;
   retrievedAt: string;
+  /** When the source published it (the feed's pubDate, published, updated or dc:date), ISO; absent when the feed gives none. A recency claim rests on this, never on `retrievedAt`. */
+  publishedAt?: string;
   /** SHA-256 of source, title and excerpt: the dedupe key. */
   contentHash: string;
   /** Licensed: the source text, cut. Own words: the teaser, cut. Never shown as the reading text. */
@@ -115,6 +117,7 @@ export function parseFeed(xml: string, source: NewsSource, registry: Registry, n
       retrievedAt: now.toISOString(),
       contentHash: hash,
       excerpt,
+      ...(Number.isNaN(date) ? {} : { publishedAt: new Date(date).toISOString() }),
       at: date,
     });
   }

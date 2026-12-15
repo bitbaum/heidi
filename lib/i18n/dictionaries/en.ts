@@ -4667,6 +4667,21 @@ export const en: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    recency: {
+      published: "published {date}",
+    },
+    corePoint: {
+      kicker: "The core point",
+      ask: "Say in one sentence what it is about.",
+      private: "Just for you: the sentence is not scored and not stored.",
+      compare: "Compare with the original",
+      skip: "Skip",
+      compareTitle: "Your sentence next to the original",
+      yours: "Your sentence",
+      original: "The source's headline",
+      selfCheck: "Does your sentence make the same point? Read the full report at the source.",
+      next: "Next",
+    },
     written: {
       title: "On your topics",
       lead: "The course's words for what interests you, and on request a short text in Zurich German: on your topic or retelling the news of the day. Heidi writes it only when you press, and every sentence goes through the same check as the course's own.",

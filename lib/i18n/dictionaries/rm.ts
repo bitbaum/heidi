@@ -4681,6 +4681,21 @@ export const rm: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    recency: {
+      published: "publitgà ils {date}",
+    },
+    corePoint: {
+      kicker: "Il punct central",
+      ask: "Di en ina frasa da tge ch’i va.",
+      private: "Mo per tai: la frasa na vegn ni valitada ni memorisada.",
+      compare: "Cumparegliar cun l’original",
+      skip: "Sursiglir",
+      compareTitle: "Tia frasa sper l’original",
+      yours: "Tia frasa",
+      original: "Il titel da la funtauna",
+      selfCheck: "Tutga tia frasa il medem punct? Legia l’entir artitgel tar la funtauna.",
+      next: "Vinavant",
+    },
     written: {
       title: "Davart tes temas",
       lead: "Ils pleds dal curs davart quai che t’interessa e, sin dumonda, in curt text en tudestg svizzer da Turitg: davart tes tema u la novitad dal di raquintada danovamain. Heidi al scriva pir cura che ti smatgas, e mintga frasa passa la medema controlla sco quellas dal curs.",

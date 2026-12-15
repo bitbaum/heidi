@@ -1757,6 +1757,8 @@ export const readingArticles = pgTable(
     licence: text("licence").notNull(),
     licenceUrl: text("licence_url").notNull(),
     retrievedAt: timestamp("retrieved_at", { withTimezone: true }).notNull(),
+    /** When the source published it, from the feed; null when the feed gave no date. What "published <date>" on the reading screen shows. */
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     contentHash: text("content_hash").notNull(),
     excerpt: text("excerpt").notNull(),
     /** The interests it is about, as `INTERESTS` ids (`interestsOfText`), filled when it is retold. */

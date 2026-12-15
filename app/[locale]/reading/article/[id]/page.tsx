@@ -44,6 +44,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
       locale={locale}
       listHref={href(locale, "reading")}
       situationsHref={href(locale, "situations")}
+      micT={dict.chat}
     />
   );
 }

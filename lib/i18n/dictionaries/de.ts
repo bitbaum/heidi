@@ -4927,6 +4927,21 @@ export const de = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    recency: {
+      published: "veröffentlicht am {date}",
+    },
+    corePoint: {
+      kicker: "Der Kern",
+      ask: "Sag in einem Satz, worum es geht.",
+      private: "Nur für dich: Der Satz wird nicht bewertet und nicht gespeichert.",
+      compare: "Mit dem Original vergleichen",
+      skip: "Überspringen",
+      compareTitle: "Dein Satz neben dem Original",
+      yours: "Dein Satz",
+      original: "Die Schlagzeile der Quelle",
+      selfCheck: "Trifft dein Satz denselben Punkt? Den ganzen Bericht liest du bei der Quelle.",
+      next: "Weiter",
+    },
     written: {
       title: "Zu deinen Themen",
       lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text auf Zürichdeutsch: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",

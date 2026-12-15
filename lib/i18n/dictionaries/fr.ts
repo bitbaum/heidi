@@ -4665,6 +4665,21 @@ export const fr: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    recency: {
+      published: "publié le {date}",
+    },
+    corePoint: {
+      kicker: "L’essentiel",
+      ask: "Dis en une phrase de quoi il s’agit.",
+      private: "Rien que pour toi : la phrase n’est ni notée ni enregistrée.",
+      compare: "Comparer avec l’original",
+      skip: "Passer",
+      compareTitle: "Ta phrase à côté de l’original",
+      yours: "Ta phrase",
+      original: "Le titre de la source",
+      selfCheck: "Ta phrase dit-elle la même chose ? Lis l’article complet à la source.",
+      next: "Suivant",
+    },
     written: {
       title: "Sur tes thèmes",
       lead: "Les mots du cours sur ce qui t’intéresse et, sur demande, un court texte en suisse allemand de Zurich : sur ton thème ou l’actualité du jour racontée à nouveau. Heidi ne l’écrit que quand tu appuies, et chaque phrase passe le même contrôle que celles du cours.",

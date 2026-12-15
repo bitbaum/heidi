@@ -4615,6 +4615,21 @@ export const gsw: Dictionary = {
    * passage, the right answer first; the page moves the options.
    */
   reading: {
+    recency: {
+      published: "veröffentlicht am {date}",
+    },
+    corePoint: {
+      kicker: "De Kern",
+      ask: "Säg i eim Satz, um was es gaht.",
+      private: "Nur für dich: De Satz wird nöd bewärtet und nöd gspeicheret.",
+      compare: "Mit em Original vergliiche",
+      skip: "Überspringe",
+      compareTitle: "Din Satz näbem Original",
+      yours: "Din Satz",
+      original: "D Schlagziile vo de Quelle",
+      selfCheck: "Trifft din Satz de gliichi Punkt? De ganz Bricht lisisch bi de Quelle.",
+      next: "Wiiter",
+    },
     written: {
       title: "Dini Theme",
       lead: "D Wörter vom Kurs zu dem, wo dich interessiert, und wänn du wotsch en churze Täxt uf Züridütsch: zu dim Thema oder zu de Nachricht vom Tag. D Heidi schriibt en erscht, wänn du drucksch, und jede Satz gaht dur di gliich Prüefig wie d Sätz vom Kurs.",
