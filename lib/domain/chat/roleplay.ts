@@ -27,6 +27,7 @@ import type { VarietyPack } from "../../variety/pack.ts";
 import { LEVEL_RULES, type ChatLevel } from "../../variety/prompt.ts";
 import { readAction } from "./actions.ts";
 import { HEIDI_ID, type ChatMessage } from "./types.ts";
+import type { CorrectionStyle } from "../profile/preferences.ts";
 
 /** The agreed end: after this many of the learner's own turns, Heidi gives feedback. */
 export const ROLEPLAY_TURNS = 6;
@@ -93,7 +94,21 @@ export function activeRoleplay(messages: readonly ChatMessage[]): Roleplay | nul
  * The system prompt for one role-play turn. The scene is pinned here, in the
  * system prompt, so it holds after it leaves the eight-turn window.
  */
-export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level: ChatLevel; explainIn: string }): string {
+/**
+ * The correction style a turn actually uses (L07, `profile/preferences.ts`).
+ * In a scene a fix said inline would break character, so «inline» becomes
+ * «after»; a scene WITHOUT HELP (the checkpoint) is always «after», its fixes
+ * held for the feedback, whatever the profile says. Outside a scene the
+ * learner's own style holds.
+ */
+export function sceneCorrection(play: Roleplay | null, style: CorrectionStyle): CorrectionStyle {
+  if (!play) return style;
+  if (play.hintFree) return "after";
+  return style === "off" ? "off" : "after";
+}
+
+export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level: ChatLevel; explainIn: string; correction?: CorrectionStyle }): string {
+  const quiet = !play.hintFree && opts.correction === "off";
   const scene = [`THE SCENE — pinned; it holds for the whole role-play, whatever the recent turns say:`, `"""${play.scenario}"""`];
   if (play.phase === "hint") {
     return [
@@ -129,8 +144,10 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
       : `- React to the learner's last line in character and leave them something to answer. This is their turn ${play.turns} of ${ROLEPLAY_TURNS}; on the last one, close the scene naturally.`,
     play.hintFree
       ? "- This is a scene WITHOUT HELP: no hints, no corrections, no «Mer seit…», whatever they write. Feedback comes only at the end."
-      : '- If their line has a real mistake, do NOT mention it in your reply; list it in "corrections" (at most one): {"said","better","means"}.',
+      : quiet
+        ? "- Do not correct their mistakes; just play the scene."
+        : '- If their line has a real mistake, do NOT mention it in your reply; list it in "corrections" (at most one): {"said","better","means"}.',
     "",
-    'Answer with JSON only: {"mode":"answer","text":"your line in character"' + (play.hintFree ? "}" : ',"corrections":[]}'),
+    'Answer with JSON only: {"mode":"answer","text":"your line in character"' + (play.hintFree || quiet ? "}" : ',"corrections":[]}'),
   ].join("\n");
 }

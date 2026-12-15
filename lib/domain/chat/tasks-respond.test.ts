@@ -223,3 +223,25 @@ describe("C09 the recurring English drift on an explanation", () => {
     assert.equal(drift(a.text, "de"), null);
   });
 });
+
+describe("L07 the profile's correction style reaches the chat", () => {
+  test("«after» asks for no inline fix; «off» shows none even if the model lists one", async () => {
+    replies = [json({ mode: "answer", text: "Schön! Was machsch hüt?", corrections: [{ said: "Ich gehe", better: "Ich gang", means: "Ich gehe" }] })];
+    const after = answered(await turn([said("Ich gehe hüt is Kino.")], "de", { converse: true, correctionStyle: "after" }));
+    assert.match(calls[0]!.system, /do not mention it in your reply/);
+    assert.equal(after.corrections?.length, 1);
+    calls.length = 0;
+    replies = [json({ mode: "answer", text: "Schön! Was machsch hüt?", corrections: [{ said: "Ich gehe", better: "Ich gang", means: "Ich gehe" }] })];
+    const off = answered(await turn([said("Ich gehe hüt is Kino.")], "de", { converse: true, correctionStyle: "off" }));
+    assert.match(calls[0]!.system, /Do not correct their mistakes/);
+    assert.equal(off.corrections, undefined);
+  });
+
+  test("the checkpoint without hints is «after» whatever the profile says", async () => {
+    const checkpoint = "Spiele in Züridütsch die andere Rolle in dieser Situation: Die Praxis ruft an. Beginne mit deinem ersten Satz. Gib mir während des Gesprächs keine Hinweise und erst am Schluss Rückmeldung.";
+    replies = [json({ mode: "answer", text: "Grüezi, da isch d Praxis." })];
+    answered(await turn([said(checkpoint)], "de", { converse: true, correctionStyle: "inline" }));
+    assert.match(calls[0]!.system, /WITHOUT HELP/);
+    assert.doesNotMatch(calls[0]!.system, /Mer seit: …/);
+  });
+});
