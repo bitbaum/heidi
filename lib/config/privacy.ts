@@ -861,6 +861,22 @@ export const FLOWS: readonly Flow[] = [
     recipients: [TRANSCRIPTION_VENDOR],
   },
   {
+    /**
+     * A private partner call (`exchange/call.ts`, behind HEIDI_CALLS_ENABLED):
+     * who called whom and when, and while it connects what the two browsers
+     * tell each other (offers, answers, network candidates, which carry IP
+     * addresses), deleted when the call ends. The voices go directly between
+     * the two devices, or through the TURN relay a deployment names, and are
+     * never recorded. The STUN server tells each device its public address:
+     * Google's public one (`DEFAULT_STUN`) unless HEIDI_STUN_URLS names another.
+     */
+    id: "exchangeCalls",
+    place: "server",
+    where: "exchange_calls · exchange_call_signals · /api/stammtisch/exchange/calls",
+    leavesDevice: true,
+    recipients: ["Google"],
+  },
+  {
     // The nickname last used, and the secret that keeps this browser the host
     // or a player of a live room through a reload (`play/device.ts`).
     id: "playDevice",

@@ -43,6 +43,7 @@ export function Exchange({
   activities = [],
   activity = null,
   speakingT,
+  calls = false,
 }: {
   t: Dictionary["stammtisch"];
   challengeLabel: string;
@@ -63,6 +64,8 @@ export function Exchange({
   activity?: string | null;
   /** The speaking page's words: the voice-note recorder plays the take back with its player. */
   speakingT: Dictionary["speaking"];
+  /** Private partner calls (`HEIDI_CALLS_ENABLED`, off by default). */
+  calls?: boolean;
 }) {
   const x = t.exchange;
   const [home, setHome] = useState<Home | null>(null);
@@ -140,6 +143,7 @@ export function Exchange({
       activities={activities}
       activity={activity}
       speakingT={speakingT}
+      calls={calls}
     />
   );
 }

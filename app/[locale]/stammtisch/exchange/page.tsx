@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { callsEnabled } from "@/lib/domain/exchange/call";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -47,7 +48,7 @@ export default async function ExchangePage({ params, searchParams }: { params: P
   const legal = <ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />;
 
   if (dbConfigured() && signedIn) {
-    return <Exchange t={dict.stammtisch} challengeLabel={dict.play.challengeCreate} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} activities={activeGuided().activities ?? []} activity={typeof activity === "string" ? activity : null} speakingT={dict.speaking} />;
+    return <Exchange t={dict.stammtisch} challengeLabel={dict.play.challengeCreate} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} activities={activeGuided().activities ?? []} activity={typeof activity === "string" ? activity : null} speakingT={dict.speaking} calls={callsEnabled()} />;
   }
   return (
     <Shell>

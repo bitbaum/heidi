@@ -2,6 +2,8 @@ import { eq, inArray, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
   exchangeBans,
+  exchangeCalls,
+  exchangeCallSignals,
   exchangeConversations,
   exchangeHides,
   exchangeMessages,
@@ -25,7 +27,7 @@ import {
  *   they are in, with ALL its messages, the other person's too (a private
  *   conversation does not outlive one of its two people) · any line of theirs
  *   left anywhere · who they hid and who hid them · the day's count of new
- *   conversations · a removal · every voice note they sent (`voice-note.ts`) · the tutor profile, their tables with the
+ *   conversations · a removal · every voice note they sent (`voice-note.ts`) · every call they were in, with what its browsers told each other (`call.ts`) · the tutor profile, their tables with the
  *   seats at them, their own seats at other tables, reviews by and about them
  *   · every moderation-log row that names them, as actor or as target.
  *
@@ -47,6 +49,11 @@ export async function eraseExchange(tx: PgDatabase<PgQueryResultHKT, any>, actor
   await tx.delete(exchangeMessages).where(eq(exchangeMessages.authorId, actorId));
   // Their voice notes: gone with their lines (cascade), and by hand for the same reason. The table came later (0057).
   if (await there(tx, "exchange_voice_notes")) await tx.delete(exchangeVoiceNotes).where(eq(exchangeVoiceNotes.authorId, actorId));
+  // Their calls: gone with their conversations (cascade), and by hand, with every signal either side sent.
+  if (await there(tx, "exchange_calls")) {
+    await tx.delete(exchangeCallSignals).where(eq(exchangeCallSignals.fromId, actorId));
+    await tx.delete(exchangeCalls).where(or(eq(exchangeCalls.callerId, actorId), eq(exchangeCalls.calleeId, actorId)));
+  }
   // Their read marks, pins and hidden lines: gone with their conversations (cascade), and by hand for the same reason.
   // The table came later (0042); a database that does not have it yet has nothing of theirs in it.
   const marks = (await tx.execute(sql`SELECT to_regclass('public.exchange_reads') IS NOT NULL AS there`)) as unknown;

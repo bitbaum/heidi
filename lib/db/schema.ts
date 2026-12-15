@@ -1672,6 +1672,53 @@ export const exchangeVoiceNotes = pgTable(
   ],
 );
 
+/**
+ * A PRIVATE PARTNER CALL (`exchange/call.ts`): who called whom in which
+ * conversation, and where the call is (`ringing` | `active` | `ended`). No
+ * audio, ever: calls are not recorded. `caller_seen`/`callee_seen` are when
+ * each side last asked, so a side that went away ends the call. An ended call
+ * is deleted the next time either starts one; all go with the conversation.
+ */
+export const exchangeCalls = pgTable(
+  "exchange_calls",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => exchangeConversations.id, { onDelete: "cascade" }),
+    callerId: text("caller_id").notNull(),
+    calleeId: text("callee_id").notNull(),
+    state: text("state").notNull().default("ringing"),
+    endedReason: text("ended_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    callerSeen: timestamp("caller_seen", { withTimezone: true }).notNull().defaultNow(),
+    calleeSeen: timestamp("callee_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exchange_calls_conversation_idx").on(t.conversationId, t.state), index("exchange_calls_callee_idx").on(t.calleeId, t.state)],
+);
+
+/**
+ * What the two browsers of a call tell each other to connect (`call.ts`,
+ * SIGNAL_KINDS): offers, answers, network candidates, mute. Deleted the
+ * moment the call ends, and with the call.
+ */
+export const exchangeCallSignals = pgTable(
+  "exchange_call_signals",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    callId: text("call_id")
+      .notNull()
+      .references(() => exchangeCalls.id, { onDelete: "cascade" }),
+    fromId: text("from_id").notNull(),
+    kind: text("kind").notNull(),
+    payload: jsonb("payload").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exchange_call_signals_call_idx").on(t.callId, t.id)],
+);
+
 /** A profile somebody reported: hidden from them alone (a block hides both ways). */
 export const exchangeHides = pgTable(
   "exchange_hides",

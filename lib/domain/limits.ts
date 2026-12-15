@@ -487,5 +487,12 @@ export const stammtischSay = limit({ limit: 40, windowMs: 60_000 });
  */
 export const exchangeRead = limit({ limit: 240, windowMs: 60_000 });
 
+/**
+ * One partner call (`exchange/call.ts`): each side asks every 1.5 seconds (40
+ * a minute) and sends a burst of network candidates while connecting. Room
+ * for both and a reconnect, far below a script.
+ */
+export const exchangeCall = limit({ limit: 300, windowMs: 60_000 });
+
 /** Switching a filter, leaving, reporting, blocking, saying one is an adult. */
 export const stammtischWrite = limit({ limit: 60, windowMs: 10 * 60_000 });

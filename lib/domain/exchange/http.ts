@@ -45,6 +45,12 @@ export async function tutorsGate(): Promise<Response | null> {
   return tutorsEnabled() ? null : new Response(null, { status: 404, headers: PRIVATE });
 }
 
+/** The call routes' door: 404 while `HEIDI_CALLS_ENABLED` or the exchange's own switch is off (`call.ts`). */
+export async function callsGate(): Promise<Response | null> {
+  const { callsEnabled } = await import("./call.ts");
+  return callsEnabled() ? null : new Response(null, { status: 404, headers: PRIVATE });
+}
+
 export async function body(request: Request): Promise<Record<string, unknown>> {
   const parsed = (await request.json().catch(() => null)) as unknown;
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};

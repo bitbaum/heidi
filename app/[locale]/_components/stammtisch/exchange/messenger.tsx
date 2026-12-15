@@ -18,6 +18,7 @@ import type { Activity } from "@/lib/domain/exchange/activity";
 import { ActivityPicker } from "./activity";
 import { ReportBox } from "./report-box";
 import { VoiceNoteRecorder } from "./voice-note";
+import { CallPanel } from "./call-panel";
 
 type Words = Dictionary["stammtisch"];
 
@@ -72,6 +73,7 @@ export function ExchangeMessenger({
   activities = [],
   activity = null,
   speakingT,
+  calls = false,
 }: {
   t: Words;
   challengeLabel: string;
@@ -90,6 +92,8 @@ export function ExchangeMessenger({
   /** An activity the address asked to open (a lesson's «Practise it with a partner»). */
   activity?: string | null;
   speakingT: Dictionary["speaking"];
+  /** Private partner calls are on (`exchange/call.ts`, `callsEnabled`). */
+  calls?: boolean;
 }) {
   const x = t.exchange;
   const m = x.messenger;
@@ -317,6 +321,7 @@ export function ExchangeMessenger({
           if (!other) return null;
           return (
             <>
+              {calls && <CallPanel key={conversation.id} t={x.call} conversation={conversation.id} name={other.name} />}
               <button
                 type="button"
                 className={ICON}
