@@ -108,7 +108,7 @@ export function dueDays(rule: Rule, from: string, until: string): { due: string;
   }
   // A report on a period: walk the period ends from the first one on or after `since`.
   const since = at(rule.since);
-  let y = since.getUTCFullYear();
+  const y = since.getUTCFullYear();
   let m = since.getUTCMonth();
   while ((m + 1) % rule.everyMonths !== 0) m++;
   for (let i = 0; i < 1200; i++) {

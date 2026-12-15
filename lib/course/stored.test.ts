@@ -416,6 +416,10 @@ describe("every stored record type names its course", () => {
     // What the company spends and holds (`domain/owner/costs.ts`): the company's books, not a course.
     "cost_entries",
     "metric_shares",
+    // The executive portal (`lib/kits/deadlines`, `lib/kits/metrics/plan.ts`): the company's deadlines, its log and its plan.
+    "portal_deadlines",
+    "portal_sent",
+    "plan_lines",
     // Heidi's own wording in an interface language (`domain/review/interface.ts`): the site, not a course.
     "ui_reviews",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
