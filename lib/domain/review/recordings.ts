@@ -1,4 +1,5 @@
 import type { Run } from "../../db/run.ts";
+import type { CourseId } from "../../course/registry.ts";
 import { MAX_ORIGIN, readVia } from "./lines.ts";
 
 /**
@@ -33,6 +34,11 @@ import { MAX_ORIGIN, readVia } from "./lines.ts";
  * this app, the nightly database backup then covers the recordings with no
  * second mechanism, and taking one back is one DELETE. If this ever grows
  * past sentences, that is the day to move the bytes, not before.
+ *
+ * ONE COURSE'S VOICE. A scene id names a moment, not a language
+ * (`lib/course/readiness.ts`), so `handover` line 0 is a different sentence
+ * in each course. Every function here takes the course, and a recording is
+ * only ever saved, listed, offered or played for the course it was said in.
  */
 
 export const RECORDING_STATUSES = ["new", "approved", "rejected"] as const;
@@ -108,23 +114,23 @@ export function sizeAllowed(bytes: number): boolean {
  * earlier take, and a replaced take goes back to `new` — what was approved
  * was the other one.
  */
-export async function saveRecording(run: Run, id: string, reader: string, input: RecordingInput, audio: Uint8Array, now: Date): Promise<string> {
+export async function saveRecording(run: Run, course: CourseId, id: string, reader: string, input: RecordingInput, audio: Uint8Array, now: Date): Promise<string> {
   const rows = await run(
-    `insert into line_recordings (id, reader, scene, line, shown, mime, bytes, duration_ms, audio, origin, via, status, consent_at, created_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'new', $12, $12)
-     on conflict (reader, scene, line) do update
+    `insert into line_recordings (id, reader, course, scene, line, shown, mime, bytes, duration_ms, audio, origin, via, status, consent_at, created_at)
+     values ($1, $2, $13, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'new', $12, $12)
+     on conflict (reader, course, scene, line) do update
        set shown = excluded.shown, mime = excluded.mime, bytes = excluded.bytes, duration_ms = excluded.duration_ms, audio = excluded.audio,
            origin = excluded.origin, via = excluded.via, status = 'new', decided_at = null, decided_by = null,
            consent_at = excluded.consent_at, created_at = excluded.created_at
      returning id`,
-    [id, reader, input.scene, input.line, input.shown, input.mime, audio.byteLength, input.durationMs, audio, input.origin ?? null, input.via ?? null, now.toISOString()],
+    [id, reader, input.scene, input.line, input.shown, input.mime, audio.byteLength, input.durationMs, audio, input.origin ?? null, input.via ?? null, now.toISOString(), course],
   );
   return String(rows[0]?.id ?? id);
 }
 
 /** The reader takes theirs back: row and bytes. True when there was one. */
-export async function removeRecording(run: Run, reader: string, scene: string, line: number): Promise<boolean> {
-  const rows = await run(`delete from line_recordings where reader = $1 and scene = $2 and line = $3 returning id`, [reader, scene, line]);
+export async function removeRecording(run: Run, course: CourseId, reader: string, scene: string, line: number): Promise<boolean> {
+  const rows = await run(`delete from line_recordings where reader = $1 and scene = $2 and line = $3 and course = $4 returning id`, [reader, scene, line, course]);
   return rows.length > 0;
 }
 
@@ -157,19 +163,28 @@ function rowOf(r: Record<string, unknown>): RecordingRow {
 }
 
 /** Everything sent, for the back office: what waits first, then the rest, newest first. No reader id, no bytes. */
-export async function allRecordings(run: Run): Promise<{ speakers: number; waiting: number; recordings: RecordingRow[] }> {
+export async function allRecordings(run: Run, course: CourseId): Promise<{ speakers: number; waiting: number; recordings: RecordingRow[] }> {
   const rows = await run(
-    `select id, scene, line, shown, duration_ms, origin, via, status, created_at from line_recordings
+    `select id, scene, line, shown, duration_ms, origin, via, status, created_at from line_recordings where course = $1
      order by (status = 'new') desc, created_at desc limit 500`,
-    [],
+    [course],
   );
-  const [count] = await run(`select count(distinct reader)::int as speakers, count(*) filter (where status = 'new')::int as waiting from line_recordings`, []);
+  const [count] = await run(
+    `select count(distinct reader)::int as speakers, count(*) filter (where status = 'new')::int as waiting from line_recordings where course = $1`,
+    [course],
+  );
   return { speakers: Number(count?.speakers ?? 0), waiting: Number(count?.waiting ?? 0), recordings: rows.map(rowOf) };
 }
 
 /** A person listened and decided. True when the recording exists. */
-export async function decideRecording(run: Run, id: string, status: Exclude<RecordingStatus, "new">, by: string, now: Date): Promise<boolean> {
-  const rows = await run(`update line_recordings set status = $2, decided_at = $3, decided_by = $4 where id = $1 returning id`, [id, status, now.toISOString(), by]);
+export async function decideRecording(run: Run, course: CourseId, id: string, status: Exclude<RecordingStatus, "new">, by: string, now: Date): Promise<boolean> {
+  const rows = await run(`update line_recordings set status = $2, decided_at = $3, decided_by = $4 where id = $1 and course = $5 returning id`, [
+    id,
+    status,
+    now.toISOString(),
+    by,
+    course,
+  ]);
   return rows.length > 0;
 }
 
@@ -183,16 +198,23 @@ export type Voice = { id: string; line: number; origin?: string };
  * been corrected is a recording of another sentence, and is not offered under
  * the new one.
  */
-export async function voicesOf(run: Run, scene: string, current: readonly string[]): Promise<Voice[]> {
-  const rows = await run(`select id, line, shown, origin from line_recordings where scene = $1 and status = 'approved' order by line, created_at`, [scene]);
+export async function voicesOf(run: Run, course: CourseId, scene: string, current: readonly string[]): Promise<Voice[]> {
+  const rows = await run(`select id, line, shown, origin from line_recordings where scene = $1 and course = $2 and status = 'approved' order by line, created_at`, [
+    scene,
+    course,
+  ]);
   return rows
     .filter((r) => current[Number(r.line)] === String(r.shown))
     .map((r) => ({ id: String(r.id), line: Number(r.line), ...(r.origin ? { origin: String(r.origin) } : {}) }));
 }
 
-/** The audio itself. Only an approved one unless the caller may hear all (`any`: the back office). */
-export async function recordingAudio(run: Run, id: string, any = false): Promise<{ mime: RecordingType; audio: Uint8Array } | null> {
-  const rows = await run(`select mime, audio, status from line_recordings where id = $1`, [id]);
+/**
+ * The audio itself. Only an approved one unless the caller may hear all
+ * (`any`: the back office), and only one said in this course: an id of
+ * another course's recording plays nothing here.
+ */
+export async function recordingAudio(run: Run, course: CourseId, id: string, any = false): Promise<{ mime: RecordingType; audio: Uint8Array } | null> {
+  const rows = await run(`select mime, audio, status from line_recordings where id = $1 and course = $2`, [id, course]);
   const row = rows[0];
   if (!row || (!any && row.status !== "approved")) return null;
   const mime = readRecordingType(row.mime);

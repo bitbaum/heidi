@@ -989,6 +989,11 @@ export const lineReviews = pgTable(
   "line_reviews",
   {
     reader: text("reader").notNull(),
+    /**
+     * The course whose line was shown. A scene id names a moment, not a
+     * language, so `handover` line 0 is another sentence in each course.
+     */
+    course: course(),
     scene: text("scene").notNull(),
     line: integer("line").notNull(),
     /** `ok` | `other` (fine, but I say it differently) | `wrong` | `unsure`. */
@@ -1007,7 +1012,13 @@ export const lineReviews = pgTable(
     shown: text("shown").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
+  // Course in the key in two releases, like `progress_devices`: the expand
+  // index now (0060), the primary key in `drizzle/next-release/line_course_key.sql`.
+  (t) => [
+    primaryKey({ columns: [t.reader, t.scene, t.line] }),
+    uniqueIndex("line_reviews_reader_course_line_idx").on(t.reader, t.course, t.scene, t.line),
+    index("line_reviews_scene_idx").on(t.scene, t.line),
+  ],
 );
 
 /**
@@ -1089,6 +1100,8 @@ export const lineRecordings = pgTable(
   {
     id: uuid("id").primaryKey(),
     reader: text("reader").notNull(),
+    /** The course the line was said in: see `line_reviews.course`. */
+    course: course(),
     scene: text("scene").notNull(),
     line: integer("line").notNull(),
     shown: text("shown").notNull(),
@@ -1109,6 +1122,8 @@ export const lineRecordings = pgTable(
   },
   (t) => [
     uniqueIndex("line_recordings_reader_line_idx").on(t.reader, t.scene, t.line),
+    // The course-scoped one (0060); the one above goes in `drizzle/next-release/line_course_key.sql`.
+    uniqueIndex("line_recordings_reader_course_line_idx").on(t.reader, t.course, t.scene, t.line),
     index("line_recordings_scene_idx").on(t.scene, t.status),
   ],
 );

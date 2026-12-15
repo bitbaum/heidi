@@ -1,4 +1,5 @@
 import { run } from "@/lib/db/run";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { allRecordings } from "@/lib/domain/review/recordings";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { sceneById } from "@/lib/situations/display";
@@ -20,7 +21,7 @@ import { DecideRecording } from "./decide-recording";
  */
 export async function Recordings({ locale }: { locale: string }) {
   const w = operatorWords(locale).quality.recordings;
-  const all = await allRecordings(run).catch(() => null);
+  const all = await allRecordings(run, ACTIVE_COURSE.id).catch(() => null);
 
   return (
     <div className="mb-8 max-w-measure" data-owner-recordings>

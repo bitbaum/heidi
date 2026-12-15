@@ -1,4 +1,5 @@
 import { dbConfigured } from "../../../../../lib/db/index.ts";
+import { ACTIVE_COURSE } from "../../../../../lib/course/registry.ts";
 import { run } from "../../../../../lib/db/run.ts";
 import { callerIsOwner } from "../../../../../lib/domain/owner/session.ts";
 import { readRecordingId, recordingAudio } from "../../../../../lib/domain/review/recordings.ts";
@@ -22,7 +23,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const id = readRecordingId((await params).id);
   if (!id) return gone();
   try {
-    const found = (await recordingAudio(run, id)) ?? ((await callerIsOwner()) ? await recordingAudio(run, id, true) : null);
+    const found = (await recordingAudio(run, ACTIVE_COURSE.id, id)) ?? ((await callerIsOwner()) ? await recordingAudio(run, ACTIVE_COURSE.id, id, true) : null);
     if (!found) return gone();
     return new Response(Buffer.from(found.audio), {
       status: 200,
