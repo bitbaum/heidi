@@ -38,6 +38,10 @@ export default async function PackPage({ params, searchParams }: { params: Promi
         const { formatDate } = await import("@/lib/i18n/dates");
         const now = new Date();
         const facts = await heidiFacts(run, now).catch(() => null);
+        const { planLines } = await import("@/lib/domain/owner/plan");
+        const { planAgainstActual } = await import("@/lib/kits/metrics/plan");
+        const { planWords } = await import("@/lib/i18n/dictionaries/portal-plan");
+        const lines = await planLines(run).catch(() => []);
         if (!facts)
           return (
             <p role="status" className="text-sm text-fg-secondary">
@@ -76,6 +80,8 @@ export default async function PackPage({ params, searchParams }: { params: Promi
               p={pw}
               w={bw}
               words={metricsWords(lang, HEIDI_NOTES).words}
+              plan={planAgainstActual(read.report, lines)}
+              planWords={planWords(lang).kit}
             />
           </div>
         );

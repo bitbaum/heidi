@@ -23,6 +23,11 @@ import {
   growthEvents,
   costEntries,
   metricShares,
+  portalDeadlines,
+  portalSent,
+  planLines,
+  investorUpdates,
+  foundationReports,
   revenueLedger,
   adminInvites,
   mailPreferences,
@@ -66,6 +71,11 @@ export const ERASED = {
   spend_ledger: "deleted: what their plan's model calls cost, an amount and a time, goes with the pass",
   cost_entries: "kept: the company's costs and cash stay in its books, no longer attributed to whoever entered them",
   metric_shares: "kept: the keys outside readers hold keep working until revoked, no longer attributed to whoever made them",
+  portal_deadlines: "kept: the company's deadlines stay, no longer attributed to whoever entered them",
+  portal_sent: "kept: what the company sent and when stays in its log, no longer attributed to whoever recorded it",
+  plan_lines: "kept: the company's plan stays, no longer attributed to whoever entered it",
+  investor_updates: "kept: what the company told its investors stays, no longer attributed to whoever wrote it",
+  foundation_reports: "kept: the company's reports to its funders stay, no longer attributed to whoever wrote them",
   revenue_ledger: "kept: what was paid stays in the business's revenue, no longer attributed to anybody (the payment provider's invoice ids stay, as the provider keeps the invoice itself)",
   pay_checkouts: "deleted; the payment itself is OrangeCat's record, which holds no Heidi account",
   pay_subscriptions: "cancelled at Stripe first, so nothing is charged again, then deleted",
@@ -153,6 +163,11 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.update(growthEvents).set({ actorId: null }).where(eq(growthEvents.actorId, actorId));
     await tx.update(costEntries).set({ createdBy: NOBODY }).where(eq(costEntries.createdBy, actorId));
     await tx.update(metricShares).set({ createdBy: NOBODY }).where(eq(metricShares.createdBy, actorId));
+    await tx.update(portalDeadlines).set({ createdBy: NOBODY }).where(eq(portalDeadlines.createdBy, actorId));
+    await tx.update(portalSent).set({ createdBy: NOBODY }).where(eq(portalSent.createdBy, actorId));
+    await tx.update(planLines).set({ createdBy: NOBODY }).where(eq(planLines.createdBy, actorId));
+    await tx.update(investorUpdates).set({ createdBy: NOBODY }).where(eq(investorUpdates.createdBy, actorId));
+    await tx.update(foundationReports).set({ createdBy: NOBODY }).where(eq(foundationReports.createdBy, actorId));
     // Revenue is the business's record of what came in: the amount stays, the person goes.
     await tx.update(revenueLedger).set({ actorId: null }).where(eq(revenueLedger.actorId, actorId));
 

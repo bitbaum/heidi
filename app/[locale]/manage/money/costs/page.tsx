@@ -116,7 +116,11 @@ export default async function Costs({ params, searchParams }: { params: Promise<
       return Number.isFinite(v) ? v : undefined;
     };
     const balance = money("balance");
-    const detail = { service: money("service"), rate: plain("rate"), minCash: money("minCash"), minRunwayMonths: plain("minRunway"), minMrr: money("minMrr") };
+    // The reporting duty: both fields or neither (`addEntry` refuses half of one).
+    const every = String(form.get("reportEvery") ?? "");
+    const reportEveryMonths = every ? (Number(every) as 1 | 3 | 6 | 12) : undefined;
+    const reportDays = plain("reportDays");
+    const detail = { service: money("service"), rate: plain("rate"), minCash: money("minCash"), minRunwayMonths: plain("minRunway"), minMrr: money("minMrr"), reportEveryMonths, reportDays };
     const when = day(form.get("on"));
     if (!when) redirect(`${here}?error=date#loan`);
     if (bad || balance === undefined || !(await addEntry(run, { kind: "loan", lender: String(form.get("lender") ?? ""), balance, on: when!, detail }, who.actorId))) redirect(`${here}?error=loan#loan`);
@@ -149,6 +153,8 @@ export default async function Costs({ params, searchParams }: { params: Promise<
         const { wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const lang = wordsLocale(locale);
         const w = costWords(lang);
+        const { deadlineWords } = await import("@/lib/i18n/dictionaries/portal-deadlines");
+        const dw = deadlineWords(locale);
         const labels = metricsWords(lang, []).labels as Partial<Record<keyof typeof LABELS, string>>;
         const { LOCALE_TAGS } = await import("@/lib/i18n/locales");
         const { formatDate } = await import("@/lib/i18n/dates");
@@ -334,6 +340,27 @@ export default async function Costs({ params, searchParams }: { params: Promise<
                     <label className="block text-sm text-fg-secondary">
                       {w.minMrr}
                       <input name="minMrr" inputMode="decimal" autoComplete="off" className={FIELD} />
+                    </label>
+                  </div>
+                </fieldset>
+                <fieldset className="m-0 grid gap-3 rounded-control border border-border-subtle p-4">
+                  <legend className="px-1 text-sm font-medium text-fg-primary">{dw.loanDutyTitle}</legend>
+                  <p className="m-0 text-xs text-fg-secondary">{dw.loanDutyLead}</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block text-sm text-fg-secondary">
+                      {dw.loanEvery}
+                      <select name="reportEvery" defaultValue="" className={FIELD}>
+                        <option value="">–</option>
+                        {([1, 3, 6, 12] as const).map((m) => (
+                          <option key={m} value={m}>
+                            {dw.repeats[m]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block text-sm text-fg-secondary">
+                      {dw.loanDays}
+                      <input name="reportDays" inputMode="numeric" autoComplete="off" className={FIELD} />
                     </label>
                   </div>
                 </fieldset>

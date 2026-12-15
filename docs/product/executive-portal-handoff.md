@@ -77,17 +77,25 @@ Done:
 2. Pack per reader, with covenant workings for lenders.
 3. Ties-out check.
 
-Not done yet:
+Done on branch `claude/heidi-admin-portal-4-9` (one combined PR):
 
-- The rest of item 2: a due date per loan and a "sent on" log.
-4. Plan against actual.
-5. One-step monthly update, in an insider and an outsider version. Show the
-   model cost before drafting. The owner presses send. No timer.
-6. Excel/CSV export of the statements.
-7. Foundation report in the Göhner three-page form. Hirnli reuses this, so it
-   is the extraction trigger.
-8. Count a customer once across payment methods (revenue identity).
-9. Deadline calendar.
+- Rest of item 2 and item 9: a reporting duty per loan, owner-entered
+  deadlines (each with an optional source), one calendar with a "sent on"
+  log: `lib/kits/deadlines`, `/manage/money/deadlines`, "Due next" on the
+  overview. No legal presets: none was read from a source.
+4. Plan against actual: `plan.ts`, `/manage/money/plan`, in the pack.
+5. One-step monthly update, insider and outsider: `update.ts`,
+   `/manage/money/update`. Free models only, asked only on the owner's press,
+   the token ceiling shown first, every number checked; one mail per
+   address, only when the owner presses send. No timer.
+6. Excel/CSV export of the statements: `sheet.ts`, `zip.ts`,
+   `/manage/money/metrics/export`.
+7. Foundation final report in the Göhner form: `lib/kits/foundation`
+   (`goehner.ts` quotes the leaflet with its URL), `/manage/money/foundation`;
+   due six months after the project end, in the calendar. Hirnli can reuse
+   the kit: it imports nothing from Heidi.
+8. A customer counted once across payment methods: `identity.ts`,
+   `/manage/money/customers`.
 
 ## House rules
 

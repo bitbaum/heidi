@@ -13,7 +13,16 @@ import type { Cash, Cost, CostCategory, Headcount, Loan } from "../../kits/metri
  */
 
 /** What a loan entry keeps beside its balance (`detail`). Amounts in rappen. */
-export type LoanDetail = { service?: number; rate?: number; minCash?: number; minRunwayMonths?: number; minMrr?: number };
+export type LoanDetail = {
+  service?: number;
+  rate?: number;
+  minCash?: number;
+  minRunwayMonths?: number;
+  minMrr?: number;
+  /** The reporting duty in the agreement: a pack every 1, 3, 6 or 12 months, due `reportDays` days after the period's last day (`lib/kits/deadlines`). */
+  reportEveryMonths?: 1 | 3 | 6 | 12;
+  reportDays?: number;
+};
 
 export type Entry = {
   id: string;
@@ -71,6 +80,9 @@ export async function addEntry(run: Run, entry: NewEntry, actorId: string, now: 
     // A balance of zero records a loan repaid.
     if (!lender || !Number.isInteger(entry.balance) || entry.balance < 0) return null;
     if (![d.service, d.rate, d.minCash, d.minRunwayMonths, d.minMrr].every(whole) || (d.rate ?? 0) > 100) return null;
+    // A reporting duty is both how often and how many days after, or neither.
+    if ((d.reportEveryMonths === undefined) !== (d.reportDays === undefined)) return null;
+    if (d.reportEveryMonths !== undefined && (![1, 3, 6, 12].includes(d.reportEveryMonths) || !Number.isInteger(d.reportDays) || d.reportDays! < 0 || d.reportDays! > 366)) return null;
     const detail = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== undefined));
     const id = randomUUID();
     await run(`insert into cost_entries (id, kind, note, amount, currency, starts_at, created_by, detail) values ($1, 'loan', $2, $3, 'CHF', $4, $5, $6)`, [id, lender, entry.balance, when.toISOString(), actorId, JSON.stringify(detail)]);

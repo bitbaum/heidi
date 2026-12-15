@@ -2037,6 +2037,104 @@ export const metricShares = pgTable(
 );
 
 /**
+ * THE OWNER'S DEADLINES (`/manage/money/deadlines`, `lib/kits/deadlines`):
+ * what is due, when, to whom, and what happens if it is missed, entered once.
+ * `every_months` null is once, on `first_due`; otherwise it repeats from
+ * `first_due` until `until`. A lender's reporting duty is not here: it is
+ * kept with the loan (`cost_entries.detail`).
+ */
+export const portalDeadlines = pgTable("portal_deadlines", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  /** `lib/kits/deadlines` `Kind`: lender, investor, tax, accounts, grant, renewal, other. */
+  kind: text("kind").notNull().default("other"),
+  everyMonths: integer("every_months"),
+  firstDue: date("first_due").notNull(),
+  until: date("until"),
+  recipient: text("recipient").notNull().default(""),
+  /** What happens if it is missed, in the owner's or the source's words. */
+  missed: text("missed").notNull().default(""),
+  /** Where that was read. */
+  source: text("source").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * THE "SENT ON" LOG: one row per due day that was met, for a deadline or a
+ * lender's pack (`subject` is `entry:<id>`, `loan:<lender>`, …). `due` is
+ * the due day it settles, `sent_on` the day it went out.
+ */
+export const portalSent = pgTable(
+  "portal_sent",
+  {
+    subject: text("subject").notNull(),
+    due: date("due").notNull(),
+    sentOn: date("sent_on").notNull(),
+    recipient: text("recipient").notNull().default(""),
+    note: text("note").notNull().default(""),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.subject, t.due], name: "portal_sent_subject_due_pk" })],
+);
+
+/**
+ * THE OWNER'S PLAN (`/manage/money/plan`, `lib/kits/metrics/plan.ts`): one
+ * line per figure and span of months, an amount per month in rappen. A later
+ * line wins where two cover the same month, so a re-plan keeps the old one.
+ */
+export const planLines = pgTable("plan_lines", {
+  id: text("id").primaryKey(),
+  /** revenue, cogs, opex, netResult, mrr. */
+  figure: text("figure").notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  currency: text("currency").notNull().default("CHF"),
+  /** `YYYY-MM`. */
+  fromMonth: text("from_month").notNull(),
+  untilMonth: text("until_month"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * THE MONTHLY UPDATE, AS DRAFTED AND AS SENT (`/manage/money/update`,
+ * `lib/kits/metrics/update.ts`): `audience` insider or outsider, `body` the
+ * text the owner kept, `model` what drafted it (empty: written without a
+ * model). Sent only when the owner presses send; `sent_to` lists to whom.
+ */
+export const investorUpdates = pgTable("investor_updates", {
+  id: text("id").primaryKey(),
+  /** The month it reports on, `YYYY-MM`. */
+  month: text("month").notNull(),
+  audience: text("audience").notNull(),
+  body: text("body").notNull(),
+  model: text("model").notNull().default(""),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  sentTo: text("sent_to").notNull().default(""),
+});
+
+/**
+ * FOUNDATION FINAL REPORTS (`/manage/money/foundation`, `lib/kits/foundation`):
+ * one per funded project, in the funder's form. `body` is the kit's
+ * `FinalReport`; `until` (the project's end) is kept apart so the deadline
+ * calendar can read when the report is due.
+ */
+export const foundationReports = pgTable("foundation_reports", {
+  id: text("id").primaryKey(),
+  funder: text("funder").notNull(),
+  title: text("title").notNull().default(""),
+  until: date("until"),
+  body: jsonb("body").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
  * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
  * unique key makes each one happen once (`ref` is the code's hash for a code

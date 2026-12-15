@@ -24,8 +24,23 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const { heidiPlanEconomics } = await import("@/lib/domain/owner/plan-economics");
         const economics = await heidiPlanEconomics(run).catch(() => null);
         const sold = n ? n.passes.sold.reduce((sum, week) => sum + week.count, 0) : null;
+        const { deadlineWords } = await import("@/lib/i18n/dictionaries/portal-deadlines");
+        const dw = deadlineWords(locale);
+        const { planWords } = await import("@/lib/i18n/dictionaries/portal-plan");
+        const pw = planWords(locale);
+        const { identityWords } = await import("@/lib/i18n/dictionaries/portal-identity");
+        const iw = identityWords(locale);
+        const { updateWords } = await import("@/lib/i18n/dictionaries/portal-update");
+        const uw = updateWords(locale);
+        const { foundationWords } = await import("@/lib/i18n/dictionaries/portal-foundation");
+        const fw = foundationWords(locale);
         const links = [
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
+          { href: "manage/money/deadlines", title: dw.link, body: dw.linkBody },
+          { href: "manage/money/update", title: uw.link, body: uw.linkBody },
+          { href: "manage/money/foundation", title: fw.link, body: fw.linkBody },
+          { href: "manage/money/plan", title: pw.link, body: pw.linkBody },
+          { href: "manage/money/customers", title: iw.link, body: iw.linkBody },
           { href: "manage/money/costs", title: w.costs, body: w.costsBody },
           { href: "manage/money/sharing", title: w.sharing, body: w.sharingBody },
           { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
