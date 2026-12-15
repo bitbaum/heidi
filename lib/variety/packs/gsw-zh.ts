@@ -468,6 +468,8 @@ export const ZURICH_GERMAN: VarietyPack = {
   // not.
   swissOrigins: ["Basel", "Bern", "Glarus", "Graubünden", "Innerschweiz", "Ostschweiz", "Sense", "Wallis"],
   semanticFields: ZURICH_SEMANTIC_FIELDS,
+  // Sunday first; «Ziischtig» and «Määntig» as the situations and many readers spell them.
+  weekdays: [["Sunntig"], ["Mäntig", "Määntig"], ["Zischtig", "Ziischtig"], ["Mittwuch"], ["Donnschtig"], ["Friitig"], ["Samschtig"]],
   fieldDecoys: ZURICH_FIELD_DECOYS,
   homographOther: {
     si: { means: "sie", cues: ["sie"], lesson: "homograph-modal" },
