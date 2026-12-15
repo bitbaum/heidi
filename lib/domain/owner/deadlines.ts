@@ -98,11 +98,12 @@ export function entryDuty(e: DeadlineEntry): Duty {
   };
 }
 
-/** Every duty Heidi knows: the loans' and the entered ones. `extra`: duties an app page adds from its own records (a grant's final report). */
+/** Every duty Heidi knows: the loans', the entered ones and each foundation report's. `extra`: any more a caller adds. */
 export async function heidiDuties(run: Run, extra: readonly Duty[] = []): Promise<Duty[]> {
   const { entries } = await import("./costs.ts");
-  const [loans, own] = await Promise.all([entries(run), deadlineEntries(run)]);
-  return [...loanDuties(loans), ...own.map(entryDuty), ...extra];
+  const { foundationReports, grantDuties } = await import("./foundation.ts");
+  const [loans, own, reports] = await Promise.all([entries(run), deadlineEntries(run), foundationReports(run)]);
+  return [...loanDuties(loans), ...own.map(entryDuty), ...grantDuties(reports), ...extra];
 }
 
 export async function sentLog(run: Run): Promise<Done[]> {

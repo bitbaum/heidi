@@ -30,10 +30,13 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const iw = identityWords(locale);
         const { updateWords } = await import("@/lib/i18n/dictionaries/portal-update");
         const uw = updateWords(locale);
+        const { foundationWords } = await import("@/lib/i18n/dictionaries/portal-foundation");
+        const fw = foundationWords(locale);
         const links = [
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
           { href: "manage/money/deadlines", title: dw.link, body: dw.linkBody },
           { href: "manage/money/update", title: uw.link, body: uw.linkBody },
+          { href: "manage/money/foundation", title: fw.link, body: fw.linkBody },
           { href: "manage/money/plan", title: pw.link, body: pw.linkBody },
           { href: "manage/money/customers", title: iw.link, body: iw.linkBody },
           { href: "manage/money/costs", title: w.costs, body: w.costsBody },

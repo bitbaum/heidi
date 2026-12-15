@@ -67,3 +67,18 @@ test("an entered deadline repeats, carries what happens if missed, and goes with
   assert.deepEqual(await sentLog(run), []);
   assert.deepEqual(await deadlineEntries(run), []);
 });
+
+test("a foundation report with a project end is a deadline six months on, with the funder's own words and source", async () => {
+  const run = await database();
+  const { saveFoundationReport, removeFoundationReport } = await import("./foundation.ts");
+  const id = await saveFoundationReport(run, { title: "Language for newcomers", until: "2026-08-31", funder: "Ernst Göhner Stiftung" }, "owner");
+  const duty = (await heidiDuties(run)).find((d) => d.subject === `grant:${id}`)!;
+  assert.deepEqual(duty.rule, { kind: "once", on: "2027-02-28" });
+  assert.equal(duty.kind, "grant");
+  assert.match(duty.missed!, /6 Monate nach Abschluss/);
+  assert.match(duty.source!, /^https:\/\/www\.ernst-goehner-stiftung\.ch\//);
+  assert.equal(await markSent(run, await heidiDuties(run), { subject: `grant:${id}`, due: "2027-02-28", on: "2026-12-20" }, "owner", "2026-12-20"), true);
+  await removeFoundationReport(run, id);
+  assert.deepEqual(await sentLog(run), []);
+  assert.equal((await heidiDuties(run)).length, 0);
+});

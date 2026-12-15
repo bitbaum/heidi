@@ -46,3 +46,14 @@ CREATE TABLE "investor_updates" (
 	"sent_at" timestamp with time zone,
 	"sent_to" text DEFAULT '' NOT NULL
 );
+--> statement-breakpoint
+CREATE TABLE "foundation_reports" (
+	"id" text PRIMARY KEY NOT NULL,
+	"funder" text NOT NULL,
+	"title" text DEFAULT '' NOT NULL,
+	"until" date,
+	"body" jsonb NOT NULL,
+	"created_by" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);

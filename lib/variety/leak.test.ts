@@ -65,6 +65,10 @@ const EXEMPT = [
   // foundations in Switzerland among them (SwissFoundations). Cited facts
   // about financing, not the language taught.
   "kits/metrics/benchmarks.ts",
+  // A funder's published final-report form, quoted in its own words with
+  // its source (the foundation report, `kits/foundation`). Cited text of a
+  // funder's leaflet, not the language taught.
+  "kits/foundation/goehner.ts",
 ];
 
 /**

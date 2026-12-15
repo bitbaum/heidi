@@ -14,7 +14,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
 }
 
-const FIELD = "mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
 const COMPANY = "Heidi";
 
 /**
@@ -238,11 +237,11 @@ export default async function Update({
                     {mail ? (
                       <form action={send} className="grid gap-2">
                         <input type="hidden" name="id" value={draft.id} />
-                        <label className="block text-sm text-fg-secondary">
-                          {w.to}
-                          <input name="to" type="email" multiple required autoComplete="off" className={FIELD} aria-describedby="update-to-hint" />
-                          <span id="update-to-hint" className="mt-1 block text-xs">{w.toHint}</span>
-                        </label>
+                        <div>
+                          <label htmlFor="update-to" className="block text-sm text-fg-secondary">{w.to}</label>
+                          <TextField id="update-to" name="to" rows={2} required maxLength={2000} micT={micT} locale={locale} className="mt-1" />
+                          <span className="mt-1 block text-xs text-fg-secondary">{w.toHint}</span>
+                        </div>
                         <div>
                           <button className={PRIMARY}>{w.send}</button>
                         </div>

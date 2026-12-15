@@ -1996,6 +1996,23 @@ export const investorUpdates = pgTable("investor_updates", {
 });
 
 /**
+ * FOUNDATION FINAL REPORTS (`/manage/money/foundation`, `lib/kits/foundation`):
+ * one per funded project, in the funder's form. `body` is the kit's
+ * `FinalReport`; `until` (the project's end) is kept apart so the deadline
+ * calendar can read when the report is due.
+ */
+export const foundationReports = pgTable("foundation_reports", {
+  id: text("id").primaryKey(),
+  funder: text("funder").notNull(),
+  title: text("title").notNull().default(""),
+  until: date("until"),
+  body: jsonb("body").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * EVERY GRANT OF DAYS THAT WAS NOT A PERSON'S OWN PAYMENT (`lib/pay/grants.ts`):
  * a code redeemed, a gift redeemed, an invite reward. One row per grant; the
  * unique key makes each one happen once (`ref` is the code's hash for a code
