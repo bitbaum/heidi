@@ -27,7 +27,7 @@ const iso = (now: number) => new Date(now).toISOString();
 // ---------------------------------------------------------------- challenges
 
 export type StoredChallenge = { id: string; course: string; subject: string; itemIds: string[]; seed: number; createdAt: number };
-export type ChallengeEntry = { id: string; nickname: string; right: number; ms: number; answers: boolean[]; createdAt: number };
+export type ChallengeEntry = { id: string; nickname: string; right: number; ms: number; answers: boolean[]; createdAt: number; ranked: boolean };
 
 /** Keep a new challenge, and drop every challenge past its thirty days. */
 export async function saveChallenge(run: Run, challenge: Omit<StoredChallenge, "createdAt">, now: number): Promise<void> {
@@ -61,26 +61,29 @@ export async function readChallenge(run: Run, id: string, now: number): Promise<
 export async function addChallengeEntry(
   run: Run,
   challengeId: string,
-  entry: { nickname: string; answers: boolean[]; ms: number },
+  entry: { nickname: string; answers: boolean[]; ms: number; ranked?: boolean },
   now: number,
 ): Promise<string | null> {
   const right = entry.answers.filter(Boolean).length;
   const [row] = await run(
-    `INSERT INTO play_challenge_players (challenge_id, nickname, answers, "right", ms, created_at)
-     SELECT $1, $2, $3::jsonb, $4, $5, $6
+    `INSERT INTO play_challenge_players (challenge_id, nickname, answers, "right", ms, ranked, created_at)
+     SELECT $1, $2, $3::jsonb, $4, $5, $8, $6
      WHERE EXISTS (SELECT 1 FROM play_challenges WHERE id = $1)
        AND (SELECT count(*) FROM play_challenge_players WHERE challenge_id = $1) < $7
      RETURNING id`,
-    [challengeId, entry.nickname, JSON.stringify(entry.answers), right, entry.ms, iso(now), CHALLENGE_MAX_PLAYERS],
+    [challengeId, entry.nickname, JSON.stringify(entry.answers), right, entry.ms, iso(now), CHALLENGE_MAX_PLAYERS, entry.ranked === true],
   );
   return row ? String(row.id) : null;
 }
 
-/** Everybody who played it, best first: more right, then quicker, then earlier. */
+/**
+ * Everybody who chose the board, best first: more right, then quicker, then
+ * earlier. Private play (`ranked` false) is never listed (G03).
+ */
 export async function challengeEntries(run: Run, challengeId: string): Promise<ChallengeEntry[]> {
   const rows = await run(
-    `SELECT id, nickname, "right", ms, answers, created_at FROM play_challenge_players
-     WHERE challenge_id = $1 ORDER BY "right" DESC, ms ASC, created_at ASC LIMIT $2`,
+    `SELECT id, nickname, "right", ms, answers, ranked, created_at FROM play_challenge_players
+     WHERE challenge_id = $1 AND ranked ORDER BY "right" DESC, ms ASC, created_at ASC LIMIT $2`,
     [challengeId, CHALLENGE_MAX_PLAYERS],
   );
   return rows.map((row) => ({
@@ -90,6 +93,7 @@ export async function challengeEntries(run: Run, challengeId: string): Promise<C
     ms: Number(row.ms),
     answers: (row.answers as boolean[]) ?? [],
     createdAt: ms(row.created_at),
+    ranked: row.ranked === true,
   }));
 }
 

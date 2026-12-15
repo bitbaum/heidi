@@ -6,6 +6,8 @@ import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { situationKit } from "../_components/situations/situation-kit";
 import { knowledgeKit } from "../_components/knowledge/knowledge-kit";
 import { KnowledgeView } from "../_components/knowledge/knowledge-view";
+import { LearningEvidence } from "../_components/knowledge/learning-evidence";
+
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -68,6 +70,7 @@ export default async function ProgressPage({ params }: Props) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const kit = knowledgeKit(locale, { ids: true });
+  const dict = getDictionary(locale);
   const { outlines, warmupScenes } = situationKit(locale);
 
   return (
@@ -75,6 +78,10 @@ export default async function ProgressPage({ params }: Props) {
       <PageHeader title={kit.t.title} lead={kit.t.lead} />
       <div className="py-10 sm:py-14">
         <KnowledgeView kit={kit} situations={{ outlines, warmupScenes }} />
+      </div>
+      {/* On your own, and change over time (L08, G04): what the plan above does not say. */}
+      <div className="pb-10 sm:pb-14">
+        <LearningEvidence t={dict.learning} skills={dict.progressBy.skills} tiers={dict.mastery.tiers} locale={locale} />
       </div>
     </Shell>
   );

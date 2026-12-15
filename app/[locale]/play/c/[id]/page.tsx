@@ -79,6 +79,8 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
           board={board}
           words={exerciseWords(dict, locale)}
           t={t}
+          lt={dict.learning.play}
+          subjectKey={challenge.subject}
           micT={dict.chat}
           locale={locale}
           signedInAs={await currentName()}

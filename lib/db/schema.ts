@@ -1251,6 +1251,12 @@ export const playChallengePlayers = pgTable(
     right: integer("right").notNull(),
     /** How long the whole challenge took, as the player's browser measured it. */
     ms: integer("ms").notNull(),
+    /**
+     * The player chose to appear on the challenge's board (G03): opt-in at
+     * hand-in. Private play is kept for the count and shows no rank. Rows
+     * from before 2026-12-15 were all on the board, and stay there.
+     */
+    ranked: boolean("ranked").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("play_challenge_players_challenge_idx").on(t.challengeId)],

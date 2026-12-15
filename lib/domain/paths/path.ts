@@ -68,7 +68,46 @@ export type LessonProgress = {
   focus: LessonFocus;
   playable: boolean;
   steady: boolean;
+  /** The lesson this one builds on (`after:` in the pack), when it has one. */
+  after?: string;
+  /** «Skip, I know this»: counts as done for the path, and as a prerequisite met. */
+  skipped?: boolean;
 };
+
+/**
+ * AUTHORED PREREQUISITES (L03). A lesson may name the one it builds on
+ * (`after`), with a line on why. The order the learner's focus gives
+ * (`orderLessons`) is kept, except that a lesson never comes before the
+ * lesson it builds on: it waits, and comes right after it. A prerequisite
+ * that is not on this path is no constraint. Stable, so lessons without one
+ * stay where they were.
+ */
+export function withPrerequisites<T>(lessons: readonly T[], idOf: (lesson: T) => string, afterOf: (lesson: T) => string | undefined): T[] {
+  const ids = new Set(lessons.map(idOf));
+  const placed = new Set<string>();
+  const out: T[] = [];
+  let waiting: T[] = [];
+  const place = (lesson: T) => {
+    out.push(lesson);
+    placed.add(idOf(lesson));
+    // Anything waiting on what was just placed follows it at once.
+    let freed = waiting.filter((w) => placed.has(afterOf(w)!));
+    while (freed.length > 0) {
+      waiting = waiting.filter((w) => !freed.includes(w));
+      for (const f of freed) {
+        out.push(f);
+        placed.add(idOf(f));
+      }
+      freed = waiting.filter((w) => placed.has(afterOf(w)!));
+    }
+  };
+  for (const lesson of lessons) {
+    const after = afterOf(lesson);
+    if (after && ids.has(after) && !placed.has(after) && after !== idOf(lesson)) waiting.push(lesson);
+    else place(lesson);
+  }
+  return [...out, ...waiting];
+}
 
 export function nextLesson(
   lessons: readonly LessonProgress[],
@@ -77,8 +116,17 @@ export function nextLesson(
 ): { id: string; reason: "resume" | "focus" | "progress" } | undefined {
   const resume = lessons.find((lesson) => lesson.playable && lesson.id === resumeId);
   if (resume) return { id: resume.id, reason: "resume" };
-  const open = lessons.filter((lesson) => lesson.playable && !lesson.steady);
-  const preferred = open.find((lesson) => lesson.focus === focus);
+  // A skipped lesson is done for the path: it is never the next one, and what builds on it is free.
+  const done = (lesson: LessonProgress) => lesson.steady || lesson.skipped === true;
+  const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+  const ready = (lesson: LessonProgress) => {
+    const before = lesson.after ? byId.get(lesson.after) : undefined;
+    return !before || done(before) || !before.playable;
+  };
+  const candidates = lessons.filter((lesson) => lesson.playable && !done(lesson));
+  // What still waits on an open prerequisite comes after it, never before: but it is never locked away.
+  const open = [...candidates.filter(ready), ...candidates.filter((lesson) => !ready(lesson))];
+  const preferred = open.filter(ready).find((lesson) => lesson.focus === focus);
   if (preferred) return { id: preferred.id, reason: "focus" };
   const next = open[0];
   return next ? { id: next.id, reason: "progress" } : undefined;

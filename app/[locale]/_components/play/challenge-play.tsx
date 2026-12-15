@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
@@ -21,6 +20,10 @@ import { ShareLink } from "./share-link";
 import { Explanation } from "../exercises/explanation";
 import { Board } from "./board";
 import { clock, refusal, send } from "./api";
+import { SessionLink } from "../session/links";
+import { subjectsScope } from "@/lib/domain/practice/scope";
+import { subjectOf } from "@/lib/domain/practice/subject";
+import { parseSubjectScope } from "@/lib/domain/play/scope-of";
 
 const readOrigin = () => window.location.origin;
 
@@ -41,6 +44,10 @@ export function ChallengePlay(props: {
   board: ChallengeBoard;
   words: ExerciseWords;
   t: Dictionary["play"];
+  /** The board and the result's own words (`learning.play`): opt-in, ties, unaided. */
+  lt: Dictionary["learning"]["play"];
+  /** The challenge's subject key (`all`, `area:care`, `scene:apero`), for «practise on your own». */
+  subjectKey?: string;
   micT: Dictionary["chat"];
   locale: Locale;
   signedInAs: string | null;
@@ -52,7 +59,9 @@ export function ChallengePlay(props: {
   );
 }
 
-function Challenge({ id, questions, subject, board: initialBoard, words, t, micT, locale, signedInAs }: Parameters<typeof ChallengePlay>[0]) {
+function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, micT, locale, signedInAs }: Parameters<typeof ChallengePlay>[0]) {
+  // On the board only by choice (G03): private play is marked and shows no rank.
+  const [ranked, setRanked] = useState(false);
   const device = useBrowserStore(playStore);
   const [typed, setTyped] = useState<string | null>(null);
   const nickname = typed ?? device?.nickname ?? "";
@@ -89,6 +98,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
       nickname: signedInAs ?? cleanNickname(nickname),
       picks: picks.current,
       ms: Date.now() - startedAt.current,
+      ranked,
     });
     setBusy(false);
     if (sent.ok) setStage({ kind: "done", result: sent.body.result, board: sent.body.board });
@@ -107,6 +117,13 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
           }}
         >
           <NicknameField t={t} micT={micT} locale={locale} value={nickname} onChange={setTyped} signedInAs={signedInAs} />
+          <label className="flex min-h-11 min-w-0 items-start gap-3 text-base text-fg-primary" data-play-ranked>
+            <input type="checkbox" checked={ranked} onChange={(event) => setRanked(event.target.checked)} className="mt-1 size-5 shrink-0 accent-fg-primary" />
+            <span className="min-w-0">
+              {lt.optIn}
+              <span className="block text-sm text-fg-secondary">{lt.optInNote}</span>
+            </span>
+          </label>
           <button type="submit" className={`${PRIMARY} self-start`} data-play-start>
             {t.start}
           </button>
@@ -116,7 +133,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
             </p>
           )}
         </form>
-        <BoardSection t={t} board={initialBoard} />
+        <BoardSection t={t} lt={lt} board={initialBoard} />
       </div>
     );
   }
@@ -156,16 +173,24 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
 
   const { result, board } = stage;
   const link = `${origin}${href(locale, `play/c/${id}`)}`;
+  // «Keep practising on your own»: a sitting on exactly what was missed (G02),
+  // else on the challenge's own subject.
+  const missed = [...new Set(result.items.filter((_, i) => !result.answers[i]).map((item) => subjectOf(item)))];
+  const own = missed.length > 0 ? subjectsScope(missed) : parseSubjectScope(subjectKey);
   return (
     <div className="flex min-w-0 flex-col gap-8" data-challenge-done>
       <div>
         <p className="mb-1 font-heading text-3xl font-semibold tracking-display text-fg-primary">
           {fill(t.resultTitle, { right: String(result.right), total: String(result.answers.length) })}
         </p>
+        <p className="mb-0 text-base text-fg-primary" data-challenge-unaided>
+          {fill(lt.unaided, { right: String(result.unaided), total: String(result.answers.length) })}
+        </p>
         <p className="mb-0 text-base text-fg-secondary">{subject}</p>
+        {!result.ranked && <p className="mb-0 mt-2 text-sm text-fg-secondary" data-challenge-private>{lt.private}</p>}
       </div>
 
-      <BoardSection t={t} board={board} />
+      <BoardSection t={t} lt={lt} board={board} />
 
       <section aria-labelledby="challenge-again" className="flex min-w-0 flex-col gap-3">
         <h2 id="challenge-again" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
@@ -204,14 +229,15 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
         </ol>
       </section>
 
-      <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
-        {t.practiseOn}
-      </Link>
+      <SessionLink locale={locale} scope={own} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
+        {missed.length > 0 ? lt.practiseMissed : t.practiseOn}
+      </SessionLink>
     </div>
   );
 }
 
-function BoardSection({ t, board }: { t: Dictionary["play"]; board: ChallengeBoard }) {
+function BoardSection({ t, lt, board }: { t: Dictionary["play"]; lt: Dictionary["learning"]["play"]; board: ChallengeBoard }) {
+  const tied = board.some((b, i) => i > 0 && board[i - 1]!.rank === b.rank);
   return (
     <section aria-labelledby="challenge-board" className="flex min-w-0 flex-col gap-3">
       <h2 id="challenge-board" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
@@ -227,6 +253,7 @@ function BoardSection({ t, board }: { t: Dictionary["play"]; board: ChallengeBoa
           extraLabel={t.colTime}
         />
       )}
+      {tied && <p className="mb-0 max-w-measure text-sm text-fg-secondary" data-board-ties>{lt.ties}</p>}
     </section>
   );
 }

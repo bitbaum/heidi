@@ -5041,4 +5041,6 @@ export const gsw: Dictionary = {
       body: "Was als Nächschts draa isch, und wo du i jedem Bereich stahsch.",
     },
   },
+  /** Not yet in Zurich German: shown in Standard German until a speaker writes and reviews it (like `mail`). */
+  learning: de.learning,
 };
