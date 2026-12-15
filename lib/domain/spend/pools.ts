@@ -61,6 +61,10 @@ export const poolsFor: PoolsOf = (actorId, env) => poolsOn(db)(actorId, env);
 /** The pools for a hold; null when they could not be read, which refuses the billed call. */
 export async function poolsForHold(actorId: string, deps: { poolsOf?: PoolsOf; env?: Env }): Promise<Pool[] | null> {
   // Without a database the organisation cannot be read, but the global cap still holds.
-  const of: PoolsOf = deps.poolsOf ?? (dbConfigured() ? poolsFor : async (_id, env) => { const g = globalPoolOf(env); return g ? [g] : []; });
+  const globalOnly: PoolsOf = async (...args) => {
+    const g = globalPoolOf(args[1]);
+    return g ? [g] : [];
+  };
+  const of: PoolsOf = deps.poolsOf ?? (dbConfigured() ? poolsFor : globalOnly);
   return of(actorId, deps.env ?? process.env).catch(() => null);
 }

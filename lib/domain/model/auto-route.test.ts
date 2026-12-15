@@ -17,7 +17,7 @@ const vendor = { id: "vendor-a", baseUrl: "https://example.invalid/v1", keyEnv: 
 const CHAT: Link[] = [
   { provider: vendor, model: "blind-model" },
   { provider: vendor, model: "seeing-model" },
-] as Link[];
+] as unknown as Link[];
 
 test("a text turn walks the whole chat chain, in its order", () => {
   assert.deepEqual(linksFor("text", CHAT).map((l) => l.model), ["blind-model", "seeing-model"]);
@@ -25,7 +25,7 @@ test("a text turn walks the whole chat chain, in its order", () => {
 
 test("a picture reaches only a link that can read it, and none at all when every link is declared blind", () => {
   assert.deepEqual(linksFor("picture", CHAT).map((l) => l.model), ["seeing-model"]);
-  const blindOnly = [{ provider: { ...vendor, models: ["blind-model"], visionModels: [] }, model: "blind-model" }] as Link[];
+  const blindOnly = [{ provider: { ...vendor, models: ["blind-model"], visionModels: [] }, model: "blind-model" }] as unknown as Link[];
   assert.deepEqual(linksFor("picture", blindOnly), []);
 });
 

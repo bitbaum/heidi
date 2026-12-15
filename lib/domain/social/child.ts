@@ -40,5 +40,5 @@ export function menuFor<G extends { group: string; routes: readonly { segment: s
   if (!child) return [...groups];
   return groups
     .filter((g) => g.group !== ADULT_NAV_GROUP)
-    .map((g) => ({ ...g, routes: g.routes.filter((r) => !isAdultSocialPath(r.segment)) }));
+    .map((g) => ({ ...g, routes: g.routes.filter((r) => !isAdultSocialPath(r.segment)) }) as G);
 }
