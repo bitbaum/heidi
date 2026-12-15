@@ -9,7 +9,7 @@ const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-
 
 type Words = OperatorWords["stammtisch"]["reports"];
 /** Where a report came from: a Stammtisch table, an exchange profile, or a private exchange conversation. */
-export type ReportSource = "table" | "exchange" | "exchange-conversation";
+export type ReportSource = "table" | "exchange" | "exchange-conversation" | "group" | "play";
 type Row = { id: string; name: string; reason: string; source: ReportSource; excerpt: { body: string; flag: string }[] };
 
 /**
@@ -75,7 +75,7 @@ export function Reports({ w, hours, reports }: { w: Words; hours: number; report
                 {r.source === "table" ? (
                   <button type="button" className={BUTTON} disabled={busy === r.id} onClick={() => decide(r.id, "suspended")}>{w.suspend.replace("{h}", String(hours))}</button>
                 ) : (
-                  <button type="button" className={BUTTON} disabled={busy === r.id} onClick={() => decide(r.id, "removed")}>{w.remove}</button>
+                  <button type="button" className={BUTTON} disabled={busy === r.id} onClick={() => decide(r.id, "removed")}>{r.source === "group" ? w.removeGroup : r.source === "play" ? w.removePlay : w.remove}</button>
                 )}
               </div>
             </li>

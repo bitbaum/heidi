@@ -834,7 +834,7 @@ export const fr: Dictionary = {
     flows: {
       playTogether: "S’exercer ensemble : ton nom dans le jeu, juste ou faux par question, points et temps",
       stammtisch: "Stammtisch : ce que tu écris à une table, ton nom à cette table, tes points",
-      playDevice: "Ton nom dans le jeu et la clé des parties en direct que tu animes ou auxquelles tu joues",
+      playDevice: "Ton nom dans le jeu et la clé des parties en direct que tu animes ou auxquelles tu joues, ainsi que les noms que tu as masqués dans les classements",
       languageInterest: "« Préviens-moi » : ton adresse et la langue que tu attends",
       passInterest: "« Bientôt » : ton adresse, pour être prévenu de la mise en vente des pass",
       draftConversation: "Conversation sans compte",
@@ -3048,6 +3048,23 @@ export const fr: Dictionary = {
     method: "Méthode : le test pose dix phrases des situations qui ne sont jamais demandées dans les exercices ; le deuxième test en pose dix autres du même type. «Acquis» signifie que chaque phrase que Heidi peut demander dans cette situation est maîtrisée, et que la plupart l’étaient encore en révision.",
   },
   play: {
+    safety: {
+      title: "Signaler ou masquer un nom",
+      lead: "Masquer un nom le retire des classements sur cet appareil seulement. Un signalement part à l’équipe, qui peut supprimer le nom de cette partie.",
+      hide: "Masquer",
+      report: "Signaler {name}",
+      why: "Quel est le problème ?",
+      reasons: {
+        insult: "Insulte ou harcèlement",
+        sexual: "Contenu sexuel",
+        threat: "Menace",
+        hate: "Haine",
+        other: "Autre chose",
+      },
+      send: "Envoyer le signalement",
+      reported: "Merci. L’équipe va l’examiner. Le nom est masqué sur cet appareil.",
+      failed: "Cela n’a pas marché. Réessaie, s’il te plaît.",
+    },
     title: "S’exercer ensemble",
     lead: "Lance un défi de dix questions à quelqu’un, ou ouvre une partie en direct où chacun joue sur son téléphone. Personne n’a besoin de compte.",
     challengeTitle: "Lance un défi",
@@ -3555,6 +3572,19 @@ export const fr: Dictionary = {
   },
 
   groups: {
+    safety: {
+      title: "Les personnes de ce groupe",
+      report: "Signaler ou bloquer {name}",
+      reportLead: "Un signalement part à l’équipe, avec les derniers messages de {name} dans ce groupe et ta note. {name} n’en est pas informé. Un blocage cache vos messages l’un à l’autre, ici et à chaque Stammtisch.",
+      reported: "Merci. Ton signalement est auprès de l’équipe, qui va l’examiner.",
+      reportedBlocked: "Merci. Ton signalement est auprès de l’équipe. Vous ne voyez plus les messages l’un de l’autre.",
+      blockedOnly: "Bloqué : vous ne voyez plus les messages l’un de l’autre. Aucun signalement n’a été envoyé.",
+      blocked: "bloqué",
+      leave: "Quitter le groupe",
+      leaveLead: "Tu peux revenir avec le lien d’invitation ; tu verras alors la conversation depuis ta première arrivée.",
+      leaveConfirm: "Quitter ce groupe ?",
+      failed: "Cela n’a pas marché. Réessaie, s’il te plaît.",
+    },
     title: "Groupes d'étude",
     lead: "Pratique avec d'autres — Heidi en fait partie. Écris son nom dans la conversation pour qu'elle réponde.",
     empty: "Tu n'es encore dans aucun groupe.",

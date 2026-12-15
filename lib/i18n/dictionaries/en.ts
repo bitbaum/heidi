@@ -833,7 +833,7 @@ export const en: Dictionary = {
     flows: {
       playTogether: "Practising together: your name in the game, right or wrong per question, points and time",
       stammtisch: "Stammtisch: what you write at a table, your name there, your points",
-      playDevice: "Your name in the game and the key to the live rounds you host or play in",
+      playDevice: "Your name in the game and the key to the live rounds you host or play in, and the names you hid from your boards",
       languageInterest: "“Let me know”: your address and the language you are waiting for",
       passInterest: "“Coming soon”: your address, to be told when passes are on sale",
       draftConversation: "Conversation without an account",
@@ -3050,6 +3050,23 @@ export const en: Dictionary = {
     method: "How it is measured: the check asks ten lines from the situations that are never asked in practice; the second check asks ten others of the same kinds. «Sure» means every line Heidi can ask about in that situation holds, and most have held again when they came back.",
   },
   play: {
+    safety: {
+      title: "Report or hide a name",
+      lead: "Hiding a name takes it off the boards on this device only. A report goes to the team, who can delete the name from this game.",
+      hide: "Hide",
+      report: "Report {name}",
+      why: "What is wrong with it?",
+      reasons: {
+        insult: "Insult or harassment",
+        sexual: "Sexual content",
+        threat: "Threat",
+        hate: "Hate",
+        other: "Something else",
+      },
+      send: "Send report",
+      reported: "Thank you. The team will look at it. The name is hidden on this device.",
+      failed: "That did not work. Please try again.",
+    },
     title: "Practise together",
     lead: "Challenge someone with ten questions, or play a live round together, everyone on their own phone. Nobody needs an account.",
     challengeTitle: "Challenge someone",
@@ -3557,6 +3574,19 @@ export const en: Dictionary = {
   },
 
   groups: {
+    safety: {
+      title: "People in this group",
+      report: "Report or block {name}",
+      reportLead: "A report goes to the team, with the last messages of {name} in this group and your note. {name} is not told. A block hides your messages from each other here and at every Stammtisch.",
+      reported: "Thank you. Your report is with the team, who will look at it.",
+      reportedBlocked: "Thank you. Your report is with the team. You and this person no longer see each other’s messages.",
+      blockedOnly: "Blocked: you no longer see each other’s messages. No report was sent.",
+      blocked: "blocked",
+      leave: "Leave the group",
+      leaveLead: "You can come back with the invite link; you will then see the conversation from when you first joined.",
+      leaveConfirm: "Leave this group?",
+      failed: "That did not work. Please try again.",
+    },
     title: "Study groups",
     lead: "Practise with other people — Heidi is in the group. Write her name in the conversation when you want her to answer.",
     empty: "You are not in any group yet.",

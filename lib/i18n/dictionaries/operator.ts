@@ -142,7 +142,9 @@ const de = {
       dismiss: "Nichts tun",
       suspend: "{h} Stunden sperren",
       remove: "Für immer aus dem Sprachtausch entfernen",
-      sources: { exchange: "Sprachtausch · Profil", "exchange-conversation": "Sprachtausch · private Unterhaltung" },
+      removeGroup: "Aus dieser Gruppe nehmen",
+      removePlay: "Diesen Namen aus dem Spiel löschen",
+      sources: { exchange: "Sprachtausch · Profil", "exchange-conversation": "Sprachtausch · private Unterhaltung", group: "Lerngruppe · Mitglied", play: "Zusammen spielen · Name" },
       failed: "Das hat nicht geklappt.",
     },
     moderation: {
@@ -686,7 +688,9 @@ const en: Words = {
       dismiss: "Do nothing",
       suspend: "Keep out for {h} hours",
       remove: "Remove from the language exchange for good",
-      sources: { exchange: "Language exchange · profile", "exchange-conversation": "Language exchange · private conversation" },
+      removeGroup: "Take out of this group",
+      removePlay: "Delete this name from the game",
+      sources: { exchange: "Language exchange · profile", "exchange-conversation": "Language exchange · private conversation", group: "Study group · member", play: "Playing together · name" },
       failed: "That did not work.",
     },
     moderation: {

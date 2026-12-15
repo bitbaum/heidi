@@ -897,7 +897,7 @@ export const de = {
     flows: {
       playTogether: "Zusammen üben: dein Name im Spiel, richtig oder falsch pro Frage, Punkte und Zeit",
       stammtisch: "Stammtisch: was du an einem Tisch schreibst, dein Name dort, deine Punkte",
-      playDevice: "Dein Name im Spiel und der Schlüssel zu den Live-Runden, die du leitest oder in denen du mitspielst",
+      playDevice: "Dein Name im Spiel und der Schlüssel zu den Live-Runden, die du leitest oder in denen du mitspielst, sowie die Namen, die du in Ranglisten ausgeblendet hast",
       languageInterest: "«Sag mir Bescheid»: deine Adresse und die Sprache, auf die du wartest",
       passInterest: "«Bald verfügbar»: deine Adresse, damit du erfährst, wann Pässe verkauft werden",
       draftConversation: "Gespräch ohne Konto",
@@ -3243,6 +3243,23 @@ export const de = {
     method: "So wird gemessen: Der Check fragt zehn Sätze aus den Situationen, die in den Übungen nie gestellt werden; der zweite Check fragt zehn andere derselben Art. «Sicher» heisst: Jeder Satz, den Heidi zu dieser Situation fragen kann, sitzt, und die meisten sind beim Wiederholen sitzen geblieben.",
   },
   play: {
+    safety: {
+      title: "Einen Namen melden oder ausblenden",
+      lead: "Ausblenden nimmt einen Namen nur auf diesem Gerät aus den Ranglisten. Eine Meldung geht ans Team, das den Namen aus diesem Spiel löschen kann.",
+      hide: "Ausblenden",
+      report: "{name} melden",
+      why: "Was stimmt damit nicht?",
+      reasons: {
+        insult: "Beleidigung oder Belästigung",
+        sexual: "Sexuelle Inhalte",
+        threat: "Drohung",
+        hate: "Hass",
+        other: "Etwas anderes",
+      },
+      send: "Meldung senden",
+      reported: "Danke. Das Team sieht es sich an. Der Name ist auf diesem Gerät ausgeblendet.",
+      failed: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    },
     title: "Zusammen üben",
     lead: "Fordere jemanden mit zehn Fragen heraus, oder eröffne eine Live-Runde, in der alle am eigenen Handy mitspielen. Ein Konto braucht niemand.",
     challengeTitle: "Fordere jemanden heraus",
@@ -3750,6 +3767,19 @@ export const de = {
   },
 
   groups: {
+    safety: {
+      title: "Leute in dieser Gruppe",
+      report: "{name} melden oder blockieren",
+      reportLead: "Eine Meldung geht ans Team, mit den letzten Nachrichten von {name} in dieser Gruppe und deiner Notiz. {name} erfährt nichts davon. Eine Blockierung versteckt eure Nachrichten voreinander, hier und an jedem Stammtisch.",
+      reported: "Danke. Deine Meldung ist beim Team, das sie sich ansieht.",
+      reportedBlocked: "Danke. Deine Meldung ist beim Team. Ihr seht die Nachrichten des anderen nicht mehr.",
+      blockedOnly: "Blockiert: Ihr seht die Nachrichten des anderen nicht mehr. Es wurde keine Meldung geschickt.",
+      blocked: "blockiert",
+      leave: "Gruppe verlassen",
+      leaveLead: "Mit dem Einladungslink kommst du wieder hinein; du siehst das Gespräch dann ab deinem ersten Beitritt.",
+      leaveConfirm: "Diese Gruppe verlassen?",
+      failed: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    },
     title: "Lerngruppen",
     lead: "Üb mit anderen — Heidi ist dabei. Schreib ihr im Gespräch mit Namen, wenn du etwas wissen möchtest.",
     empty: "Du bist noch in keiner Gruppe.",

@@ -50,7 +50,8 @@ export default async function StammtischManage({ params }: { params: Promise<{ l
           // Empty where the exchange's tables are not there yet.
           db ? recentModeration(run, 100).catch(() => []) : [],
         ]);
-        const sourceOf = (tableId: string) => (tableId === "exchange" ? "exchange" : tableId.startsWith("exchange:") ? "exchange-conversation" : "table");
+        const sourceOf = (tableId: string) =>
+          tableId === "exchange" ? "exchange" : tableId.startsWith("exchange:") ? "exchange-conversation" : tableId.startsWith("group:") ? "group" : tableId.startsWith("play:") ? "play" : "table";
         const short = (id: string | null) => (id ? id.slice(0, 8) : "–");
         const rules = parseRulebook(stored);
         const fieldName = (path: string) => (w.fields as Record<string, readonly string[]>)[path]?.[0] ?? path;

@@ -850,7 +850,7 @@ export const rm: Dictionary = {
     flows: {
       playTogether: "S'exercitar ensemen: tes num en il gieu, endretg u fallà per dumonda, puncts e temp",
       stammtisch: "Stammtisch: quai che ti scrivas ad ina maisa, tes num là, tes puncts",
-      playDevice: "Tes num en il gieu e la clav da las rundas live che ti manas u nua che ti giogas cun",
+      playDevice: "Tes num en il gieu e la clav da las rundas live che ti manas u nua che ti giogas cun sco era ils nums che ti has zuppentà en las glistas",
       languageInterest: "«Fa a savair a mai»: tia adressa e la lingua che ti spetgas",
       passInterest: "«Prest»: tia adressa, per savair cura che ils pass vegnan vendids",
       draftConversation: "Conversaziun senza conto",
@@ -3064,6 +3064,23 @@ export const rm: Dictionary = {
     method: "Uschia vegni mesirà: il test dumonda diesch frasas da las situaziuns che na vegnan mai dumandadas en ils exercizis; il segund test dumonda diesch autras da la medema sort. «Segir» munta: mintga frasa che Heidi po dumandar en questa situaziun è emprendida, e la gronda part è restada er cun repeter.",
   },
   play: {
+    safety: {
+      title: "Annunziar u zuppentar in num",
+      lead: "Zuppentar in num al allontanescha mo sin quest apparat da las glistas. In annunzi va al team che po stizzar il num da quest gieu.",
+      hide: "Zuppentar",
+      report: "Annunziar {name}",
+      why: "Tge na va betg?",
+      reasons: {
+        insult: "Offaisa u molestaziun",
+        sexual: "Cuntegn sexual",
+        threat: "Smanatscha",
+        hate: "Odi",
+        other: "Insatge auter",
+      },
+      send: "Trametter l’annunzi",
+      reported: "Grazia. Il team al examinescha. Il num è zuppentà sin quest apparat.",
+      failed: "Quai n’ha betg funcziunà. Emprova anc ina giada, per plaschair.",
+    },
     title: "S'exercitar ensemen",
     lead: "Sfida insatgi cun diesch dumondas, u avra ina runda live, nua che mintgin giuga sin ses agen telefonin. Nagin na dovra in conto.",
     challengeTitle: "Sfida insatgi",
@@ -3571,6 +3588,19 @@ export const rm: Dictionary = {
   },
 
   groups: {
+    safety: {
+      title: "Persunas en questa gruppa",
+      report: "Annunziar u bloccar {name}",
+      reportLead: "In annunzi va al team, cun las ultimas novitads da {name} en questa gruppa e tia notizia. {name} na vegn betg infurmà. In blocc zuppenta vossas novitads in a l’auter, qua ed a mintga Stammtisch.",
+      reported: "Grazia. Tes annunzi è tar il team che al examinescha.",
+      reportedBlocked: "Grazia. Tes annunzi è tar il team. Vus na vesais betg pli las novitads da l’auter.",
+      blockedOnly: "Bloccà: vus na vesais betg pli las novitads da l’auter. I n’è vegnì tramess nagin annunzi.",
+      blocked: "bloccà",
+      leave: "Bandunar la gruppa",
+      leaveLead: "Cun la colliaziun d’invit pos ti turnar; ti vesas lura la conversaziun dapi tia emprima entrada.",
+      leaveConfirm: "Bandunar questa gruppa?",
+      failed: "Quai n’ha betg funcziunà. Emprova anc ina giada, per plaschair.",
+    },
     title: "Gruppas da studi",
     lead: "Exercitescha cun auters — Heidi è er qua. Scriva ses num en la conversaziun, sch'ella duai respunder.",
     empty: "Ti n'es anc en nagina gruppa.",

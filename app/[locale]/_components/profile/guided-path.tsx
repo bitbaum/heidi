@@ -17,6 +17,7 @@ import { SCENE_ACTION } from "../shared/scene";
 import type { Dictionary } from "@/lib/i18n";
 import { explained, type Activity } from "@/lib/domain/exchange/activity";
 import { PairActivity } from "../stammtisch/exchange/activity";
+import { shareLink } from "@/lib/config/sharing";
 import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
 
@@ -170,7 +171,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, pair, c
                   activity={activity}
                   languages={[]}
                   languageName={(code) => code}
-                  partnerHref={pair.exchange ? href(locale, "stammtisch/exchange") + "?activity=" + encodeURIComponent(activity.id) : undefined}
+                  partnerHref={pair.exchange ? (shareLink(locale, { kind: "activity", id: activity.id }) ?? undefined) : undefined}
                 />
               </details>
             ))}

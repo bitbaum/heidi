@@ -44,6 +44,12 @@ export const MODERATION_ACTIONS = [
   "tutor_joined",
   "tutor_stopped",
   "tutor_text_refused",
+  // Study groups and playing together (`social/moderation.ts`): a report, a block, the owner's removal.
+  "group_report",
+  "group_block",
+  "group_removed",
+  "play_report",
+  "play_removed",
 ] as const;
 export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 

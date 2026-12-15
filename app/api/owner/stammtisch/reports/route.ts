@@ -1,6 +1,7 @@
 import { dbConfigured } from "../../../../../lib/db/index.ts";
 import { run } from "../../../../../lib/db/run.ts";
 import { removeForGood } from "../../../../../lib/domain/exchange/service.ts";
+import { removeReported } from "../../../../../lib/domain/social/moderation.ts";
 import { notFound, ownerActor } from "../../../../../lib/domain/owner/session.ts";
 import { decideReport } from "../../../../../lib/domain/stammtisch/owner.ts";
 import { currentRules } from "../../../../../lib/domain/stammtisch/wired.ts";
@@ -15,7 +16,9 @@ const PRIVATE = { "cache-control": "no-store" };
  * report. `suspended` keeps the reported person out of the Stammtisch for the
  * rulebook's hours. `removed` is the answer to a report from the language
  * exchange: the person is taken out of the exchange for good
- * (`exchange/service.ts`, `removeForGood`); 404 for a report that is not one.
+ * (`exchange/service.ts`, `removeForGood`); from a study group or a game, the
+ * person leaves that group or the name leaves that game
+ * (`social/moderation.ts`, `removeReported`); 404 for a report that is neither.
  *
  * Owner only; anybody else gets 404. JSON only.
  */
@@ -32,7 +35,7 @@ export async function POST(request: Request) {
   try {
     const done =
       resolution === "removed"
-        ? await removeForGood(run, body.id, owner, Date.now())
+        ? (await removeForGood(run, body.id, owner, Date.now())) || (await removeReported(run, body.id, owner, Date.now()))
         : await decideReport(run, await currentRules(), body.id, resolution, Date.now());
     return done ? Response.json({ ok: true }, { headers: PRIVATE }) : Response.json({ error: "gone" }, { status: 404, headers: PRIVATE });
   } catch (error) {

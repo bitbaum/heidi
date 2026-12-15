@@ -20,6 +20,7 @@ import { PlayQuestion } from "./play-question";
 import { ShareLink } from "./share-link";
 import { Explanation } from "../exercises/explanation";
 import { Board } from "./board";
+import { PlayerSafety, useHiddenNames } from "./player-safety";
 import { clock, refusal, send } from "./api";
 
 const readOrigin = () => window.location.origin;
@@ -116,7 +117,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
             </p>
           )}
         </form>
-        <BoardSection t={t} board={initialBoard} />
+        <BoardSection t={t} board={initialBoard} id={id} />
       </div>
     );
   }
@@ -165,7 +166,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
         <p className="mb-0 text-base text-fg-secondary">{subject}</p>
       </div>
 
-      <BoardSection t={t} board={board} />
+      <BoardSection t={t} board={board} id={id} />
 
       <section aria-labelledby="challenge-again" className="flex min-w-0 flex-col gap-3">
         <h2 id="challenge-again" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
@@ -211,7 +212,10 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, micT
   );
 }
 
-function BoardSection({ t, board }: { t: Dictionary["play"]; board: ChallengeBoard }) {
+function BoardSection({ t, board: all, id }: { t: Dictionary["play"]; board: ChallengeBoard; id: string }) {
+  // Names this reader hid on this device (`player-safety.tsx`) are left out of their board.
+  const hidden = useHiddenNames(`challenge:${id}`);
+  const board = all.filter((b) => b.mine || !hidden(b.nickname));
   return (
     <section aria-labelledby="challenge-board" className="flex min-w-0 flex-col gap-3">
       <h2 id="challenge-board" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
@@ -227,6 +231,7 @@ function BoardSection({ t, board }: { t: Dictionary["play"]; board: ChallengeBoa
           extraLabel={t.colTime}
         />
       )}
+      <PlayerSafety t={t.safety} kind="challenge" id={id} names={[...new Set(all.filter((b) => !b.mine).map((b) => b.nickname))]} />
     </section>
   );
 }

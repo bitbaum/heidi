@@ -834,7 +834,7 @@ export const it: Dictionary = {
     flows: {
       playTogether: "Esercitarsi insieme: il tuo nome nel gioco, giusto o sbagliato per domanda, punti e tempo",
       stammtisch: "Stammtisch: ciò che scrivi a un tavolo, il tuo nome al tavolo, i tuoi punti",
-      playDevice: "Il tuo nome nel gioco e la chiave delle partite dal vivo che guidi o a cui partecipi",
+      playDevice: "Il tuo nome nel gioco e la chiave delle partite dal vivo che guidi o a cui partecipi, e i nomi che hai nascosto nelle classifiche",
       languageInterest: "«Avvisami»: il tuo indirizzo e la lingua che aspetti",
       passInterest: "«In arrivo»: il tuo indirizzo, per sapere quando i pass sono in vendita",
       draftConversation: "Conversazione senza account",
@@ -3048,6 +3048,23 @@ export const it: Dictionary = {
     method: "Come si misura: la verifica chiede dieci frasi delle situazioni che negli esercizi non vengono mai chieste; la seconda verifica ne chiede dieci altre dello stesso tipo. «Sicuro» significa che ogni frase che Heidi può chiedere in quella situazione è acquisita, e che la maggior parte lo era ancora al ripasso.",
   },
   play: {
+    safety: {
+      title: "Segnala o nascondi un nome",
+      lead: "Nascondere un nome lo toglie dalle classifiche solo su questo dispositivo. Una segnalazione va al team, che può cancellare il nome da questa partita.",
+      hide: "Nascondi",
+      report: "Segnala {name}",
+      why: "Qual è il problema?",
+      reasons: {
+        insult: "Insulto o molestia",
+        sexual: "Contenuto sessuale",
+        threat: "Minaccia",
+        hate: "Odio",
+        other: "Altro",
+      },
+      send: "Invia la segnalazione",
+      reported: "Grazie. Il team la esaminerà. Il nome è nascosto su questo dispositivo.",
+      failed: "Non ha funzionato. Riprova, per favore.",
+    },
     title: "Esercitarsi insieme",
     lead: "Sfida qualcuno con dieci domande, o apri una partita dal vivo in cui ognuno gioca sul proprio telefono. Nessuno ha bisogno di un account.",
     challengeTitle: "Sfida qualcuno",
@@ -3555,6 +3572,19 @@ export const it: Dictionary = {
   },
 
   groups: {
+    safety: {
+      title: "Le persone di questo gruppo",
+      report: "Segnala o blocca {name}",
+      reportLead: "Una segnalazione va al team, con gli ultimi messaggi di {name} in questo gruppo e la tua nota. {name} non viene informato. Un blocco nasconde i vostri messaggi l’uno all’altro, qui e a ogni Stammtisch.",
+      reported: "Grazie. La tua segnalazione è presso il team, che la esaminerà.",
+      reportedBlocked: "Grazie. La tua segnalazione è presso il team. Non vedete più i messaggi l’uno dell’altro.",
+      blockedOnly: "Bloccato: non vedete più i messaggi l’uno dell’altro. Nessuna segnalazione è stata inviata.",
+      blocked: "bloccato",
+      leave: "Lascia il gruppo",
+      leaveLead: "Puoi tornare con il link d’invito; vedrai allora la conversazione da quando sei entrato la prima volta.",
+      leaveConfirm: "Lasciare questo gruppo?",
+      failed: "Non ha funzionato. Riprova, per favore.",
+    },
     title: "Gruppi di studio",
     lead: "Esercitati con altri — Heidi c'è. Scrivi il suo nome nella conversazione perché risponda.",
     empty: "Non fai ancora parte di nessun gruppo.",

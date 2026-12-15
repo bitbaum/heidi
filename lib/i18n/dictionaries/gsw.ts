@@ -940,7 +940,7 @@ export const gsw: Dictionary = {
     flows: {
       playTogether: "Zäme üebe: din Name im Spiel, richtig oder falsch pro Frag, Pünkt und Ziit",
       stammtisch: "Stammtisch: was du an eme Tisch schriibsch, din Name det, dini Pünkt",
-      playDevice: "Din Name im Spiel und de Schlüssel zu de Live-Runde, wo du leitisch oder mitspielsch",
+      playDevice: "Din Name im Spiel und de Schlüssel zu de Live-Runde, wo du leitisch oder mitspielsch und d Näme, wo du i de Ranglischte uusbländet häsch",
       languageInterest: "«Säg mer Bscheid»: dini Adrässe und d Sprach, uf die du wartisch",
       passInterest: "«Bald da»: dini Adrässe, zum erfahre, wänn Päss verchauft wärded",
       draftConversation: "Gspräch ohni Konto",
@@ -3068,6 +3068,23 @@ export const gsw: Dictionary = {
     method: "So wird gmässe: De Check fröget zäh Sätz us de Situatione, wo i de Üebige nie gfröget werded; de zweit Check fröget zäh anderi vo de gliiche Art. «Sicher» heisst: Jede Satz, wo d Heidi zu dere Situation cha frööge, sitzt, und di meischte sind bim Repetiere sitze bliibe.",
   },
   play: {
+    safety: {
+      title: "En Name mälde oder uusblände",
+      lead: "Uusblände nimmt en Name nur uf dem Grät us de Ranglischte. E Meldig gaht as Team, wo de Name us dem Spiel cha lösche.",
+      hide: "Uusblände",
+      report: "{name} mälde",
+      why: "Was stimmt nöd demit?",
+      reasons: {
+        insult: "Beleidigung oder Belästigung",
+        sexual: "Sexuelli Inhält",
+        threat: "Drohig",
+        hate: "Hass",
+        other: "Öppis anders",
+      },
+      send: "Meldig schicke",
+      reported: "Merci. S Team luegt s aa. De Name isch uf dem Grät uusbländet.",
+      failed: "Das hät nöd klappt. Probier s bitte nomal.",
+    },
     title: "Zäme üebe",
     lead: "Fordere öpper mit zäh Frage use, oder tue e Live-Rundi uf, wo jedes uf em eigene Handy mitspielt. Es Konto bruucht niemert.",
     challengeTitle: "Fordere öpper use",
@@ -3575,6 +3592,19 @@ export const gsw: Dictionary = {
   },
 
   groups: {
+    safety: {
+      title: "Lüüt i dere Gruppe",
+      report: "{name} mälde oder blockiere",
+      reportLead: "E Meldig gaht as Team, mit de letschte Nachrichte vo {name} i dere Gruppe und dinere Notiz. {name} erfahrt nüüt devo. E Blockierig versteckt eui Nachrichte voreinand, da und a jedem Stammtisch.",
+      reported: "Merci. Dini Meldig isch bim Team, wo sie aaluegt.",
+      reportedBlocked: "Merci. Dini Meldig isch bim Team. Ihr gsehnd d Nachrichte vom andere nümme.",
+      blockedOnly: "Blockiert: Ihr gsehnd d Nachrichte vom andere nümme. Es isch kei Meldig gschickt worde.",
+      blocked: "blockiert",
+      leave: "Gruppe verlaa",
+      leaveLead: "Mit em Iiladigslink chunsch wider ine; du gsehsch s Gspröch dänn ab dim erschte Biitritt.",
+      leaveConfirm: "Die Gruppe verlaa?",
+      failed: "Das hät nöd klappt. Probier s bitte nomal.",
+    },
     title: "Lerngruppe",
     lead: "Üeb mit andere — d Heidi isch debii. Schriib ere im Gspräch mit Name, wänn du öppis wüsse wottsch.",
     empty: "Du bisch no i kerne Gruppe.",
