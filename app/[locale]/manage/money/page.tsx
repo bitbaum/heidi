@@ -21,6 +21,8 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const { marginReport } = await import("@/lib/domain/owner/margin");
         const n = await numbers(run).catch(() => null);
         const m = await marginReport(run).catch(() => null);
+        const { heidiPlanEconomics } = await import("@/lib/domain/owner/plan-economics");
+        const economics = await heidiPlanEconomics(run).catch(() => null);
         const sold = n ? n.passes.sold.reduce((sum, week) => sum + week.count, 0) : null;
         const links = [
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
@@ -44,6 +46,7 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
             </dl>
             {!n && <p role="status" className="mb-0 mt-3 text-sm text-fg-secondary">{w.unreadable}</p>}
             <MarginView w={w} m={m} locale={locale} />
+            <EconomicsView w={w} plans={economics} locale={locale} />
             <ul className="m-0 mt-8 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
               {links.map((l) => (
                 <li key={l.href}>
@@ -138,6 +141,68 @@ function MarginView({ w, m, locale }: { w: ReturnType<typeof operatorWords>["mon
           <p className="mt-4 text-sm text-fg-secondary">
             {w.ownKeys(m.ownKeys.keys, new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(m.ownKeys.spentUsd))}
           </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+type PlanEconomics = import("@/lib/kits/metrics/plan-economics").PlanEconomics;
+type PlanFigure = PlanEconomics["medianCost"];
+
+/** AI06: model cost per person by plan, middle and heavy end, and contribution after variable costs. Never a guessed number. */
+function EconomicsView({ w, plans, locale }: { w: ReturnType<typeof operatorWords>["money"]; plans: PlanEconomics[] | null; locale: string }) {
+  const e = w.economics;
+  const cell = (f: PlanFigure) =>
+    f.status === "not-connected" ? (
+      <span className="text-fg-secondary">{e.notConnected}</span>
+    ) : f.value === null ? (
+      <span className="text-fg-secondary" title={f.why}>
+        {e.refused}
+      </span>
+    ) : (
+      <span className="font-mono" title={f.why}>
+        {chf(f.value, locale)}
+        {f.status === "few" && <span className="ml-1 text-fg-secondary">({e.few})</span>}
+      </span>
+    );
+  return (
+    <section data-plan-economics={plans ? "read" : "unreadable"} className="mt-10">
+      <h2 className="font-heading text-xl font-semibold text-fg-primary">{e.title}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{e.lead}</p>
+      {!plans ? (
+        <p role="status" className="text-sm text-fg-secondary">{w.unreadable}</p>
+      ) : plans.length === 0 ? (
+        <p className="mt-4 text-sm text-fg-secondary">{w.nobody}</p>
+      ) : (
+        <>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-fg-secondary">
+                <tr>
+                  <th className="py-1 font-normal">{w.plan}</th>
+                  <th className="py-1 font-normal">{w.people}</th>
+                  <th className="py-1 font-normal">{e.median}</th>
+                  <th className="py-1 font-normal">{e.p90}</th>
+                  <th className="py-1 font-normal">{e.p99}</th>
+                  <th className="py-1 font-normal">{e.contribution}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {plans.map((p) => (
+                  <tr key={p.plan} className="border-t border-border-subtle">
+                    <td className="py-1">{p.plan === "max" ? "Heidi Max" : "Heidi Plus"}</td>
+                    <td className="py-1 font-mono">{p.people}</td>
+                    <td className="py-1">{cell(p.medianCost)}</td>
+                    <td className="py-1">{cell(p.p90Cost)}</td>
+                    <td className="py-1">{cell(p.p99Cost)}</td>
+                    <td className="py-1">{cell(p.contributionPerPerson)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {plans.some((p) => p.contribution.status === "not-connected") && <p className="mt-3 text-sm text-fg-secondary">{e.feesMissing}</p>}
         </>
       )}
     </section>

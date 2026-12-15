@@ -27,7 +27,7 @@ export const gsw: Dictionary = {
   meta: {
     title: "Heidi — Schwiizerdütsch verstaa",
     description:
-      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. De erscht Kurs isch Züridütsch; Bärndütsch und Walliserdütsch sind im Uufbau.",
+      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. De erscht Kurs isch Züridütsch; wiiteri Mundarte sind planet.",
   },
 
   language: {
@@ -149,7 +149,7 @@ export const gsw: Dictionary = {
     forTeams: "Für Pflegheim, Spitäler und Teams",
     dialectTitle: "Ei Mundart pro Kurs",
     dialectBody:
-      "Schwiizerdütsch isch kei Sprach, sondern e Familie. Drum unterrichtet en Kurs bi Heidi genau ei Mundart und mischt si nie mit ere andere: E Prüefig haltet Forme us andere Regione dusse — nöd wil si falsch wäred, sondern wil si in en andere Kurs ghöred. De erscht Kurs isch Züridütsch. Bärndütsch und Walliserdütsch sind im Uufbau, jede mit eigene Sätz, eigener Prüefig und Lüüt vo det, wo gägeläsed.",
+      "Schwiizerdütsch isch kei Sprach, sondern e Familie. Drum unterrichtet en Kurs bi Heidi genau ei Mundart und mischt si nie mit ere andere: E Prüefig haltet Forme us andere Regione dusse — nöd wil si falsch wäred, sondern wil si in en andere Kurs ghöred. De erscht Kurs isch Züridütsch. Wiiteri Mundarte sind planet, jedi mit eigene Sätz und eigener Prüefig.",
     dialectPlanned: "Planet",
     dialectOthers: "Anderi Mundarte",
     correspondencesTitle: "E Dotzed Regle öffned Hunderti Wörter",
@@ -521,6 +521,12 @@ export const gsw: Dictionary = {
     pickHint: "Dis gwählte Modell wird zerscht gfröget. Isch es nöd erreichbar, antwortet s nächscht.",
     compare: "Weli Modell sind guet?",
     answeredBy: "Zletscht gantwortet:",
+    served: {
+      line: "Letschti Antwort: {model}, gliferet vo {provider} über {payer}.",
+      ownKey: "din eigete Schlüssel",
+      heidi: "Heidis Verbindig",
+      auto: "Was «Automatisch» entscheidet: nur wer antwortet, nie was gfragt wird. En Text gaht as erschte Modell i Heidis Reihefolg, wo erreichbar isch, dini Wahl zerscht. Es Bild überspringt jedes Modell, wo bekannt isch, dass es kei Bilder list; chas keis, seit Heidi das, statt z rate. Gredets gaht a eigeti Transkriptionsmodell, nie anes Chatmodell.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Mit emene Pass chasch du Heidi im Chat drüümal so vill fröge, und Heidi antwortet mit emene stärchere Sprachmodell, wänn eis verfüegbar isch. Alles anderi bliibt gliich, mit oder ohni Pass.",
@@ -705,7 +711,7 @@ export const gsw: Dictionary = {
       },
       {
         title: "D Prüefig isch immer e neui Stimm",
-        body: "Sich a ei einzelni Sprecheri z gwöhne isch liicht und bewiist nüüt. Was zellt isch, öb s Glernte uf e Stimm übergaht wo du na nie ghört häsch. Drum wird bi Heidi mit vill Sprecherinne und Sprecher güebt und immer mit ere unbekannte prüeft.",
+        body: "Sich a ei einzelni Sprecheri z gwöhne isch liicht und bewiist nüüt. Was zellt isch, öb s Glernte uf e Stimm übergaht wo du na nie ghört häsch. Druf wird s Hörtraining vo Heidi uusgrichtet: vill Stimme zum Üebe und e unbekannti zum Prüefe. Hüt list meischtens na e synthetischi Stimm; Ufnahme vo Lüüt vo da gits na nöd.",
       },
       {
         title: "Rede chunt zletscht — und das isch kei Mangel",
@@ -1935,6 +1941,10 @@ export const gsw: Dictionary = {
     print: "Drucke",
     notFound: "Dä Nachwiis gits nöd.",
   },
+  social: {
+    childClosed: "De Teil vo Heidi isch für Erwachseni und uf emne Chindprofil zue.",
+    home: "Zrugg zum Start",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} ladt dich zu Heidi ii",
@@ -1977,6 +1987,16 @@ export const gsw: Dictionary = {
     tooFew: "No z wenig Persone für en Durchschnitt.",
     openCheck: "Zum Check",
     noTeams: "No kei Team.",
+    usage: {
+      title: "Nutzig vo de KI",
+      lead: "Heidis KI-Antworte choschted Gäld. Du chasch feschtlege, wievill d Antworte vo dine Lüüt i driissg Täg höchschtens dörfed choschte, alli zäme. Isch das erreicht, üebed alli da mit de gratis Antworte wiiter, bis wider Platz isch.",
+      used: "Letschti driissg Täg: {spent} vo {cap}",
+      usedNoCap: "Letschti driissg Täg: {spent}, kei Obergränze gsetzt",
+      tooFew: "Ersch ab drei Persone zeigt, demit niemerts Nutzig drus abzläse isch.",
+      capLabel: "Obergränze i Franke pro driissg Täg (leer: keini)",
+      save: "Obergränze speichere",
+      courses: "Kürs, wo eui Plätz enthaltet: {list}",
+    },
   },
   team: {
     title: "Team",
@@ -3477,6 +3497,14 @@ export const gsw: Dictionary = {
       "Wer anderi belästiget, redt bald nur no mit de Heidi und bliibt dänn dusse.",
     ],
     adultConfirm: "Ich bi 18 oder elter",
+    age: {
+      born: "Geburtsdatum",
+      bornHint: "Nur zum Prüefe, ob du 18 oder elter bisch. Wird niemertem zeigt.",
+      go: "Wiiter",
+      dob: "Gib dis Geburtsdatum ii.",
+      minor: "De Stammtisch isch nur für Lüüt ab 18.",
+      statement: "Bitte bestätig, dass du 18 oder elter bisch.",
+    },
     suspended: "Du chasch grad nöd an Stammtisch. Ab {when} gahts wider.",
     backTitle: "Du sitzisch no an eme Tisch.",
     backCta: "Zrugg an Tisch",
@@ -3633,6 +3661,7 @@ export const gsw: Dictionary = {
     heidiHint: "Schriib «Heidi», wänn si antworte söll.",
     notConfigured: "Lerngruppe sind uf dere Installation no nöd iigrichtet.",
     failed: "Das hät grad nöd klappet. Bitte nomal probiere.",
+    adult: "Gruppe sind für Lüüt ab 18. Bestätig dis Alter einmal am Stammtisch, dänn probier nomal.",
     back: "Zrugg zu Mim Bereich",
   },
   speaking: {

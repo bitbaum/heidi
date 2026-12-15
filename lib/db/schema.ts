@@ -672,6 +672,8 @@ export const payCheckouts = pgTable(
      * the buyer nothing.
      */
     kind: text("kind").notNull().default("self"),
+    /** The course this checkout sells (AI07): settling it adds this course to the pass (`lib/pay/courses.ts`). */
+    course: course(),
     /** A gift's wishes until it is paid: `{ recipientEmail?, message?, deliverAt? }`. Copied to the code when it is minted; null for `self`. */
     gift: jsonb("gift").$type<{ recipientEmail?: string; message?: string; deliverAt?: string }>(),
   },
@@ -683,6 +685,12 @@ export const entitlements = pgTable("entitlements", {
   planId: text("plan_id").notNull(),
   /** The course the pass was bought for. Recorded by the column's default. */
   course: course(),
+  /**
+   * EVERY course the pass covers (AI07, `lib/pay/courses.ts`). Null on a row
+   * written before the column existed: it covers `course` alone, so a course
+   * launched later never falls under a legacy pass.
+   */
+  courses: text("courses").array(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -1426,6 +1434,8 @@ export const stammtischPeople = pgTable("stammtisch_people", {
   actorId: text("actor_id").primaryKey(),
   /** When they said they are an adult. Without it, no table. */
   adultAt: timestamp("adult_at", { withTimezone: true }),
+  /** X01: the date of birth given with it (`YYYY-MM-DD`), checked again on every seat. Null on rows from before: asked once more. */
+  born: text("born"),
   strikes: integer("strikes").notNull().default(0),
   strikesAt: timestamp("strikes_at", { withTimezone: true }),
   suspendedUntil: timestamp("suspended_until", { withTimezone: true }),
@@ -1828,10 +1838,12 @@ export const spendLedger = pgTable(
     tier: text("tier"),
     /** The models that answered, comma-separated, written at settle. */
     models: text("models"),
+    /** The organisation whose cap this row was held against (AI07); null when none. */
+    orgId: uuid("org_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),
   },
-  (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt)],
+  (t) => [index("spend_ledger_actor_idx").on(t.actorId, t.createdAt), index("spend_ledger_org_idx").on(t.orgId, t.createdAt)],
 );
 
 /**
@@ -1940,6 +1952,8 @@ export const entitlementGrants = pgTable(
     source: text("source").notNull(),
     ref: text("ref").notNull(),
     days: integer("days").notNull(),
+    /** The courses this grant added to the pass (AI07). Null before the column existed: the default course. */
+    courses: text("courses").array(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("entitlement_grants_once_idx").on(t.actorId, t.source, t.ref), index("entitlement_grants_actor_idx").on(t.actorId, t.createdAt)],
@@ -1997,6 +2011,19 @@ export const organisations = pgTable("organisations", {
   seats: integer("seats").notNull(),
   passDays: integer("pass_days").notNull(),
   course: course(),
+  /**
+   * The explicit list of courses a seat gives (AI07). Null on an organisation
+   * made before the list existed: `course` alone. A course launched later is
+   * NOT added to anybody's seat by itself; the owner adds it to the list.
+   */
+  courses: text("courses").array(),
+  /**
+   * The admin's usage control: the most its members' billed model calls may
+   * cost Heidi in any thirty days, in millionths of a franc, all members
+   * together. Null: no organisation cap (each person's own cap still holds).
+   * Enforced in the spend meter's reserve (`lib/domain/spend/meter.ts`).
+   */
+  monthlyCapMicro: bigint("monthly_cap_micro", { mode: "number" }),
   adminToken: text("admin_token").unique(),
   joinToken: text("join_token").notNull().unique(),
   createdBy: text("created_by").notNull(),

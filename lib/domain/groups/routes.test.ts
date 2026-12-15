@@ -27,6 +27,9 @@ let current: { ok: true; actorId: string; displayName: string } | { ok: false; s
   displayName: "Alice",
 };
 
+/** People who have not passed the adult gate (X01). */
+const minors = new Set<string>(["kid"]);
+
 function beCaller(actorId: string, displayName = actorId) {
   current = { ok: true, actorId, displayName };
 }
@@ -44,6 +47,10 @@ describe("group routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }, () => 
     // so the mock is registered against the resolved file URL.
     mock.module(new URL("./session.ts", import.meta.url).href, {
       namedExports: { caller: async () => current },
+    });
+    // X01: the adult gate is its own seam; everybody here is an adult unless a test says otherwise.
+    mock.module(new URL("../social/adult.ts", import.meta.url).href, {
+      namedExports: { adultNowFor: async (actorId: string) => !minors.has(actorId) },
     });
 
     routes = {
@@ -90,6 +97,18 @@ describe("group routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }, () => 
       params: Promise.resolve({ id: group.id }),
     });
     assert.equal(res.status, 404);
+  });
+
+  test("X01: somebody who has not passed the adult gate can neither join nor open a group", async () => {
+    const group = await makeGroup("Grown-ups");
+    beCaller("kid");
+    const joined = await routes.join.POST(post("https://x", { token: group.inviteToken }));
+    assert.equal(joined.status, 403);
+    assert.deepEqual(await joined.json(), { error: "adult" });
+    const read = await routes.messages.GET(new Request("https://x"), { params: Promise.resolve({ id: group.id }) });
+    assert.equal(read.status, 404, "the refused join made no member");
+    const made = await routes.create.POST(post("https://x/api/groups", { name: "Mine" }));
+    assert.equal(made.status, 403);
   });
 
   test("a member can read and post", async () => {

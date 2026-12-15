@@ -20,7 +20,7 @@ export const rm: Dictionary = {
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. L’emprim curs è il tudestg da Turitg; il tudestg da Berna e quel dal Vallais èn en preparaziun.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. L’emprim curs è il tudestg da Turitg; ulteriurs dialects èn planisads.",
   },
 
   language: {
@@ -142,7 +142,7 @@ export const rm: Dictionary = {
     forTeams: "Per chasas da tgira, ospitals e teams",
     dialectTitle: "In dialect per curs",
     dialectBody:
-      "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Il tudestg da Berna e quel dal Vallais èn en preparaziun, mintgin cun sias atgnas frasas, sia atgna controlla e glieud da là che las legia.",
+      "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Ulteriurs dialects èn planisads, mintgin cun sias atgnas frasas e sia atgna controlla.",
     dialectPlanned: "Planisà",
     dialectOthers: "Auters idioms",
     correspondencesTitle: "Ina dozena da reglas avran tschientinas da pleds",
@@ -514,6 +514,12 @@ export const rm: Dictionary = {
     pickHint: "Tia tscherna vegn dumandada l'emprim. Sch'ella n'è betg cuntanschibla, respunda la proxima.",
     compare: "Tge models èn buns?",
     answeredBy: "Ultima resposta da:",
+    served: {
+      line: "Ultima resposta: {model}, furnida da {provider} via {payer}.",
+      ownKey: "tia atgna clav",
+      heidi: "la colliaziun da Heidi",
+      auto: "Quai che «Automatic» decida: mo tgi che respunda, mai tge ch’è dumandà. In text va a l’emprim model disponibel en l’urden da Heidi, tia tscherna l’emprim. Per in maletg vegn mintga model sursiglì che na legia enconuschentamain nagins maletgs; sch’i na po nagin, di Heidi quai empè da ditgar. Il pledà va a models da transcripziun separads, mai ad in model da chat.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Cun in pass pos ti dumandar Heidi en il chat trais giadas dapli, e Heidi respunda cun in model da lingua pli ferm, mintga giada ch'in è disponibel. Tut l'auter resta tuttina, cun u senza pass.",
@@ -615,7 +621,7 @@ export const rm: Dictionary = {
       },
       {
         title: "Il test è adina ina nova vusch",
-        body: "S'adattar ad ina suletta persuna è simpel e na cumprova nagut. Quai che conta è sche l'emprendì passa ad ina vusch mai udida. Heidi exercitescha pia cun bleras vuschs e controllescha adina cun ina nunenconuschenta.",
+        body: "S'adattar ad ina suletta persuna è simpel e na cumprova nagut. Quai che conta è sche l'emprendì passa ad ina vusch mai udida. Sin quai è drizzà il trenament d’udir da Heidi: bleras vuschs per exercitar ed ina nunenconuschenta per controllar. Oz legia per il pli anc ina vusch sintetica; registraziuns da glieud da qua na datti anc betg.",
       },
       {
         title: "Discurrer vegn l'ultim, e quai n'è betg ina mancanza",
@@ -1931,6 +1937,10 @@ export const rm: Dictionary = {
     print: "Stampar",
     notFound: "Quest attestat n’exista betg.",
   },
+  social: {
+    childClosed: "Questa part da Heidi è per creschids ed è serrada sin in profil d’uffant.",
+    home: "Enavos al cumenzament",
+  },
   org: {
     eyebrow: "Organisaziun",
     joinTitle: "{org} t’envida sin Heidi",
@@ -1973,6 +1983,16 @@ export const rm: Dictionary = {
     tooFew: "Anc memia paucas persunas per ina media.",
     openCheck: "Al test",
     noTeams: "Anc nagin team.",
+    usage: {
+      title: "Utilisaziun da la IA",
+      lead: "Las respostas da la IA da Heidi custan daners. Ti pos fixar quant che las respostas da tia glieud dastgan custar al pli en trenta dis, tut ensemen. Cur ch’il limit è cuntanschì, exerciteschan tuts vinavant cun las respostas gratuitas, fin ch’i ha puspè plaz.",
+      used: "Ils ultims trenta dis: {spent} da {cap}",
+      usedNoCap: "Ils ultims trenta dis: {spent}, nagin limit fixà",
+      tooFew: "Mussà pir a partir da trais persunas, uschia che l’utilisaziun da nagin na sa lascha deducir.",
+      capLabel: "Limit en francs per trenta dis (vid: nagin)",
+      save: "Memorisar il limit",
+      courses: "Curs che vossas plazzas cuntegnan: {list}",
+    },
   },
   team: {
     title: "Team",
@@ -3473,6 +3493,14 @@ export const rm: Dictionary = {
       "Tgi che mulesta auters, discurra prest mo pli cun Heidi e resta lura ordaifer.",
     ],
     adultConfirm: "Jau hai 18 onns u dapli",
+    age: {
+      born: "Data da naschientscha",
+      bornHint: "Mo per controllar che ti has 18 onns u dapli. Na vegn mussada a nagin.",
+      go: "Cuntinuar",
+      dob: "Endatescha tia data da naschientscha.",
+      minor: "Il Stammtisch è mo per persunas da 18 onns u dapli.",
+      statement: "Conferma che ti has 18 onns u dapli.",
+    },
     suspended: "Ti na pos betg vegnir a la Stammtisch en quest mument. Da {when} davent vai puspè.",
     backTitle: "Ti has anc in plaz ad ina maisa.",
     backCta: "Enavos a la maisa",
@@ -3629,6 +3657,7 @@ export const rm: Dictionary = {
     heidiHint: "Scriva «Heidi», sch'ella duai respunder.",
     notConfigured: "Las gruppas da studi n'èn anc betg configuradas sin questa installaziun.",
     failed: "Quai n'ha betg funcziunà. Emprova anc ina giada.",
+    adult: "Las gruppas èn per persunas da 18 onns u dapli. Conferma tia vegliadetgna ina giada al Stammtisch, lura emprova anc ina giada.",
     back: "Enavos a mes sectur",
   },
   speaking: {

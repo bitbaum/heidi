@@ -68,7 +68,7 @@ describe("the Stammtisch between several people", () => {
   const who = (id: string) => ({ actorId: id, name: id.toUpperCase() });
   const want = (over: Record<string, unknown> = {}) => ({ kind: "pair" as const, topic: null, private: false, learned: [] as string[], ...over });
   const adult = async (...ids: string[]) => {
-    for (const id of ids) await store.confirmAdult(run, id, T0);
+    for (const id of ids) await store.confirmAdult(run, id, "1990-01-01", T0);
   };
   const view = async (id: string, actorId: string, now: number): Promise<TableView> => {
     const out = await poll(deps(), rules, id, actorId, { v: null, after: 0 }, now);

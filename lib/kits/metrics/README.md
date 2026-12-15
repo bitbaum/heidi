@@ -96,6 +96,18 @@ yearly plan counts a twelfth a month; a stopped one counts only its part),
 true. Heidi's page is `/manage/money/costs`; its store is
 `lib/domain/owner/costs.ts`.
 
+## Usage economics by plan (`plan-economics.ts`)
+
+`planEconomics(people, costs)` takes one row per person for one window
+(`plan`, `revenue`, `modelCost`, minor units) and gives, per plan, the median
+model cost per person and the heavy end (p90, p99, nearest rank), and the
+contribution after variable costs. Each figure carries the readout's status:
+the median is `few` under 20 people, p90 is `refused` under 10 and p99 under
+100, and the contribution is `not-connected` when payment fees are not
+supplied (`undefined`, never zero). Support cost is taken off only when
+supplied; otherwise `why` says it was not. Heidi's adapter is
+`lib/domain/owner/plan-economics.ts`, shown on `/manage/money`.
+
 ## The catalog, lenses and readout (`catalog.ts`, `lenses.ts`, `readout.ts`)
 
 `computeReport` is the core. On top of it sits a **catalog of 71 figures** in

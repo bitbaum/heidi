@@ -78,7 +78,7 @@ export async function lobby(deps: Deps, rules: Rulebook, actorId: string, learne
   ]);
   const u = unlocked(rules, sceneIds(deps), learned, paid);
   return {
-    adult: p.adultAt !== null,
+    adult: store.adultNow(p, now),
     suspendedMs: Math.max(0, (p.suspendedUntil ?? 0) - now),
     unlocked: u,
     left: messagesLeft(u.messagesPerDay, p, now),
@@ -128,7 +128,7 @@ export type EnterResult =
 export async function enter(deps: Deps, rules: Rulebook, who: Who, ask: EnterAsk, now: number): Promise<EnterResult> {
   const { run } = deps;
   const p = await store.person(run, who.actorId);
-  if (p.adultAt === null) return { ok: false, error: "adult" };
+  if (!store.adultNow(p, now)) return { ok: false, error: "adult" };
   if ((p.suspendedUntil ?? 0) > now) return { ok: false, error: "suspended" };
 
   const u = unlocked(rules, sceneIds(deps), ask.learned, await deps.paid(who.actorId));
@@ -198,7 +198,7 @@ async function seated(deps: Deps, actorId: string, id: string, withWhom: "people
 export async function joinByLink(deps: Deps, rules: Rulebook, who: Who, id: string, now: number): Promise<EnterResult | { ok: false; error: "gone" | "full" }> {
   const { run } = deps;
   const p = await store.person(run, who.actorId);
-  if (p.adultAt === null) return { ok: false, error: "adult" };
+  if (!store.adultNow(p, now)) return { ok: false, error: "adult" };
   if ((p.suspendedUntil ?? 0) > now) return { ok: false, error: "suspended" };
   const table = await store.readTable(run, id, now, idleMs(rules));
   if (!table) return { ok: false, error: "gone" };

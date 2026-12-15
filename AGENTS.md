@@ -84,6 +84,14 @@ is switched off on purpose; do not switch it back on.
    `app=heidi`. The box builds and swaps the release (about 13 minutes;
    `prebuilt.conf` has heidi on `shadow`, so it also compares GitHub's build).
 4. Live when https://fragheidi.ch/api/health reports the merged commit.
+   Check it with the smoke script, which fails unless the served `commit`
+   is the one you name (full or abbreviated, 7+ characters), then exercise
+   the journey you changed:
+
+   ```
+   scripts/smoke.sh https://fragheidi.ch "$(git rev-parse origin/main)"
+   EXPECT_SHA=<sha> scripts/smoke.sh          # the same, from the environment
+   ```
 
 `account / lifecycle` (passkey browser test) fails on every branch at the
 moment (ECONNRESET right after the recovery scenario) and is not required.

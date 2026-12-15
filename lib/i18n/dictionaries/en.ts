@@ -4,7 +4,7 @@ export const en: Dictionary = {
   meta: {
     title: "Heidi — understand Swiss German",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. The first course is Zurich German; Bernese and Valais German are being built.",
+      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. The first course is Zurich German; other dialects are planned.",
   },
 
   language: {
@@ -126,7 +126,7 @@ export const en: Dictionary = {
     forTeams: "For care homes, hospitals and teams",
     dialectTitle: "One dialect per course",
     dialectBody:
-      "Swiss German is not one language but a family. So a Heidi course teaches exactly one dialect and never mixes it with another: a check keeps out forms from other regions — not because they are wrong, but because they belong to a different course. The first course is Zurich German. Bernese and Valais German are being built, each with its own sentences, its own check and people from there who read them through.",
+      "Swiss German is not one language but a family. So a Heidi course teaches exactly one dialect and never mixes it with another: a check keeps out forms from other regions — not because they are wrong, but because they belong to a different course. The first course is Zurich German. Other dialects are planned, each with its own sentences and its own check.",
     dialectPlanned: "Planned",
     dialectOthers: "Other dialects",
     correspondencesTitle: "A dozen rules unlock hundreds of words",
@@ -498,6 +498,12 @@ export const en: Dictionary = {
     pickHint: "Your pick is asked first. If it cannot be reached, the next one answers.",
     compare: "Which models are good?",
     answeredBy: "Last answer from:",
+    served: {
+      line: "Last answer: {model}, served by {provider} through {payer}.",
+      ownKey: "your own key",
+      heidi: "Heidi's connection",
+      auto: "What Auto decides: only who answers, never what is asked. A text goes to the first model in Heidi's order that is up, your pick first. A picture skips every model known not to read images; if none can, Heidi says so instead of guessing. Speech goes to separate transcription models, never to a chat model.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "With a pass you can ask Heidi three times as much in the chat, and Heidi answers with a stronger language model whenever one is available. Everything else stays the same, with or without one.",
@@ -599,7 +605,7 @@ export const en: Dictionary = {
       },
       {
         title: "The test is always a new voice",
-        body: "Getting used to one speaker is easy and proves nothing. What counts is whether it carries over to a voice you have never heard. So Heidi trains with many speakers and always tests with an unfamiliar one.",
+        body: "Getting used to one speaker is easy and proves nothing. What counts is whether it carries over to a voice you have never heard. So that is what Heidi's listening practice is built towards: many speakers to practise with and an unfamiliar one to test with. Today most lines are still read by a synthetic voice; recordings by people from here are not there yet.",
       },
       {
         title: "Speaking comes last, and that is not a gap",
@@ -1019,7 +1025,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. The first course is Zurich German; Bernese and Valais German are being built on the same system.",
+    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. The first course is Zurich German; other dialects are planned on the same system.",
     sections: [
       {
         title: "Why it exists",
@@ -1915,6 +1921,10 @@ export const en: Dictionary = {
     print: "Print",
     notFound: "This certificate does not exist.",
   },
+  social: {
+    childClosed: "This part of Heidi is for adults and is closed on a child's profile.",
+    home: "Back to the start",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} invites you to Heidi",
@@ -1957,6 +1967,16 @@ export const en: Dictionary = {
     tooFew: "Too few people for an average yet.",
     openCheck: "To the check",
     noTeams: "No team yet.",
+    usage: {
+      title: "Model use",
+      lead: "Heidi's AI answers cost money. You can set the most your people's answers may cost in any thirty days, all of them together. Once it is reached, everyone here keeps practising with the free answers until there is room again.",
+      used: "Last thirty days: {spent} of {cap}",
+      usedNoCap: "Last thirty days: {spent}, no cap set",
+      tooFew: "Shown from three people up, so nobody's use can be read off it.",
+      capLabel: "Cap in francs per thirty days (empty: no cap)",
+      save: "Save the cap",
+      courses: "Courses your seats include: {list}",
+    },
   },
   team: {
     title: "Team",
@@ -3459,6 +3479,14 @@ export const en: Dictionary = {
       "Whoever harasses others soon talks only to Heidi, and is then kept out.",
     ],
     adultConfirm: "I am 18 or older",
+    age: {
+      born: "Date of birth",
+      bornHint: "Only to check that you are 18 or older. Never shown to anyone.",
+      go: "Continue",
+      dob: "Enter your date of birth.",
+      minor: "The Stammtisch is only for people 18 or older.",
+      statement: "Please confirm that you are 18 or older.",
+    },
     suspended: "You cannot join the Stammtisch right now. You can again from {when}.",
     backTitle: "You are still sitting at a table.",
     backCta: "Back to the table",
@@ -3615,6 +3643,7 @@ export const en: Dictionary = {
     heidiHint: "Write “Heidi” when you want her to answer.",
     notConfigured: "Study groups are not configured on this deployment yet.",
     failed: "That did not work. Please try again.",
+    adult: "Groups are for people 18 or older. Confirm your age once at the Stammtisch, then try again.",
     back: "Back to your space",
   },
   speaking: {

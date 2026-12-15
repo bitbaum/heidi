@@ -71,7 +71,7 @@ export default async function JoinPage({
       <PageHeader eyebrow={focus ?? t.title} title={group ? fill(t.joinTeam, { team: group.name }) : t.joinTitle} lead={group?.focus ? t.joinTeamLead : t.lead} />
       <Section>
         {session?.actorId ? (
-          <JoinButton token={token} t={t} locale={locale} />
+          <JoinButton token={token} t={t} locale={locale} gate={dict.stammtisch} />
         ) : (
           <div className="max-w-measure rounded-control border border-border-strong bg-surface-raised px-4 py-5">
             <p className="text-base leading-relaxed text-fg-secondary">{t.joinBody}</p>

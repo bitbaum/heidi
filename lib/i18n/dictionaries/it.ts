@@ -4,7 +4,7 @@ export const it: Dictionary = {
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Il primo corso è lo zurighese; il bernese e il tedesco dell’Alto Vallese sono in preparazione.",
+      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Il primo corso è lo zurighese; altri dialetti sono previsti.",
   },
 
   language: {
@@ -126,7 +126,7 @@ export const it: Dictionary = {
     forTeams: "Per case di cura, ospedali e team",
     dialectTitle: "Un dialetto per corso",
     dialectBody:
-      "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Il bernese e il tedesco dell’Alto Vallese sono in preparazione, ciascuno con le proprie frasi, la propria verifica e persone del posto che le rileggono.",
+      "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Altri dialetti sono previsti, ciascuno con le proprie frasi e la propria verifica.",
     dialectPlanned: "Previsto",
     dialectOthers: "Altri dialetti",
     correspondencesTitle: "Una dozzina di regole apre centinaia di parole",
@@ -498,6 +498,12 @@ export const it: Dictionary = {
     pickHint: "La tua scelta viene interpellata per prima. Se non è raggiungibile, risponde il successivo.",
     compare: "Quali modelli sono buoni?",
     answeredBy: "Ultima risposta da:",
+    served: {
+      line: "Ultima risposta: {model}, fornita da {provider} tramite {payer}.",
+      ownKey: "la tua chiave",
+      heidi: "la connessione di Heidi",
+      auto: "Che cosa decide «Automatico»: solo chi risponde, mai che cosa si chiede. Un testo va al primo modello disponibile nell’ordine di Heidi, prima la tua scelta. Un’immagine salta ogni modello che notoriamente non legge immagini; se nessuno può, Heidi lo dice invece di tirare a indovinare. Il parlato va a modelli di trascrizione separati, mai a un modello di chat.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Con un pass puoi chiedere a Heidi nella chat tre volte tanto, e Heidi risponde con un modello linguistico più potente ogni volta che ce n'è uno disponibile. Tutto il resto rimane uguale, con o senza pass.",
@@ -599,7 +605,7 @@ export const it: Dictionary = {
       },
       {
         title: "La prova è sempre una voce nuova",
-        body: "Abituarsi a una sola persona è facile e non dimostra nulla. Conta se quanto appreso passa a una voce mai sentita. Heidi si allena quindi con molte voci e verifica sempre con una sconosciuta.",
+        body: "Abituarsi a una sola persona è facile e non dimostra nulla. Conta se quanto appreso passa a una voce mai sentita. È a questo che mira l’allenamento all’ascolto di Heidi: molte voci per esercitarsi e una sconosciuta per verificare. Oggi la maggior parte delle frasi è ancora letta da una voce sintetica; le registrazioni di persone del posto non ci sono ancora.",
       },
       {
         title: "Parlare viene per ultimo, e non è una mancanza",
@@ -1915,6 +1921,10 @@ export const it: Dictionary = {
     print: "Stampare",
     notFound: "Questo attestato non esiste.",
   },
+  social: {
+    childClosed: "Questa parte di Heidi è per adulti ed è chiusa su un profilo da bambino.",
+    home: "Torna all’inizio",
+  },
   org: {
     eyebrow: "Organizzazione",
     joinTitle: "{org} ti invita su Heidi",
@@ -1957,6 +1967,16 @@ export const it: Dictionary = {
     tooFew: "Ancora troppo poche persone per una media.",
     openCheck: "Al test",
     noTeams: "Ancora nessun team.",
+    usage: {
+      title: "Uso dell’IA",
+      lead: "Le risposte dell’IA di Heidi costano. Puoi fissare quanto possono costare al massimo le risposte della tua gente in trenta giorni, tutte insieme. Raggiunto il tetto, tutti continuano con le risposte gratuite finché c’è di nuovo spazio.",
+      used: "Ultimi trenta giorni: {spent} su {cap}",
+      usedNoCap: "Ultimi trenta giorni: {spent}, nessun tetto fissato",
+      tooFew: "Mostrato da tre persone in su, così l’uso di nessuno si può dedurre.",
+      capLabel: "Tetto in franchi per trenta giorni (vuoto: nessuno)",
+      save: "Salva il tetto",
+      courses: "Corsi compresi nei vostri posti: {list}",
+    },
   },
   team: {
     title: "Team",
@@ -3457,6 +3477,14 @@ export const it: Dictionary = {
       "Chi molesta gli altri presto parla solo con Heidi, e poi resta fuori.",
     ],
     adultConfirm: "Ho 18 anni o più",
+    age: {
+      born: "Data di nascita",
+      bornHint: "Solo per verificare che hai 18 anni o più. Non viene mai mostrata.",
+      go: "Continua",
+      dob: "Inserisci la tua data di nascita.",
+      minor: "Lo Stammtisch è solo per chi ha 18 anni o più.",
+      statement: "Conferma di avere 18 anni o più.",
+    },
     suspended: "Ora non puoi entrare allo Stammtisch. Potrai di nuovo da {when}.",
     backTitle: "Hai ancora un posto a un tavolo.",
     backCta: "Torna al tavolo",
@@ -3613,6 +3641,7 @@ export const it: Dictionary = {
     heidiHint: "Scrivi «Heidi» perché risponda.",
     notConfigured: "I gruppi di studio non sono ancora configurati su questa installazione.",
     failed: "Non ha funzionato. Riprova.",
+    adult: "I gruppi sono per chi ha 18 anni o più. Conferma la tua età una volta allo Stammtisch, poi riprova.",
     back: "Tornare al mio spazio",
   },
   speaking: {

@@ -4,7 +4,7 @@ export const fr: Dictionary = {
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le premier cours est le zurichois ; le bernois et l’allemand du Haut-Valais sont en préparation.",
+      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le premier cours est le zurichois ; d’autres dialectes sont prévus.",
   },
 
   language: {
@@ -126,7 +126,7 @@ export const fr: Dictionary = {
     forTeams: "Pour les EMS, les hôpitaux et les équipes",
     dialectTitle: "Un dialecte par cours",
     dialectBody:
-      "Le suisse allemand n'est pas une langue mais une famille. C'est pourquoi un cours Heidi enseigne exactement un dialecte et ne le mélange jamais avec un autre : une vérification écarte les formes d'autres régions — non parce qu'elles seraient fausses, mais parce qu'elles appartiennent à un autre cours. Le premier cours est le zurichois. Le bernois et l’allemand du Haut-Valais sont en préparation, chacun avec ses propres phrases, sa propre vérification et des gens de là-bas qui les relisent.",
+      "Le suisse allemand n'est pas une langue mais une famille. C'est pourquoi un cours Heidi enseigne exactement un dialecte et ne le mélange jamais avec un autre : une vérification écarte les formes d'autres régions — non parce qu'elles seraient fausses, mais parce qu'elles appartiennent à un autre cours. Le premier cours est le zurichois. D’autres dialectes sont prévus, chacun avec ses propres phrases et sa propre vérification.",
     dialectPlanned: "Prévu",
     dialectOthers: "Autres dialectes",
     correspondencesTitle: "Une douzaine de règles ouvrent des centaines de mots",
@@ -498,6 +498,12 @@ export const fr: Dictionary = {
     pickHint: "Ton choix est interrogé en premier. S'il est injoignable, le suivant répond.",
     compare: "Quels modèles sont bons ?",
     answeredBy: "Dernière réponse de :",
+    served: {
+      line: "Dernière réponse : {model}, fournie par {provider} via {payer}.",
+      ownKey: "ta propre clé",
+      heidi: "la connexion de Heidi",
+      auto: "Ce que décide « Automatique » : seulement qui répond, jamais ce qui est demandé. Un texte va au premier modèle disponible dans l’ordre de Heidi, ton choix d’abord. Une image saute tout modèle connu pour ne pas lire les images ; si aucun ne le peut, Heidi le dit au lieu de deviner. La parole va à des modèles de transcription distincts, jamais à un modèle de chat.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Avec un pass, tu peux demander trois fois plus à Heidi dans le chat, et Heidi répond avec un modèle de langue plus performant dès qu'il y en a un de disponible. Tout le reste est identique, avec ou sans pass.",
@@ -599,7 +605,7 @@ export const fr: Dictionary = {
       },
       {
         title: "Le test est toujours une nouvelle voix",
-        body: "S'habituer à une seule personne est facile et ne prouve rien. Ce qui compte, c'est que cela se transfère à une voix jamais entendue. Heidi entraîne donc avec de nombreuses voix et teste toujours avec une inconnue.",
+        body: "S'habituer à une seule personne est facile et ne prouve rien. Ce qui compte, c'est que cela se transfère à une voix jamais entendue. C’est vers cela que tend l’entraînement à l’écoute de Heidi : beaucoup de voix pour s’exercer, une inconnue pour tester. Aujourd’hui, la plupart des phrases sont encore lues par une voix de synthèse ; les enregistrements de gens d’ici n’existent pas encore.",
       },
       {
         title: "Parler vient en dernier, et ce n'est pas une lacune",
@@ -1915,6 +1921,10 @@ export const fr: Dictionary = {
     print: "Imprimer",
     notFound: "Cette attestation n’existe pas.",
   },
+  social: {
+    childClosed: "Cette partie de Heidi est pour les adultes et fermée sur un profil d’enfant.",
+    home: "Retour à l’accueil",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} t’invite sur Heidi",
@@ -1957,6 +1967,16 @@ export const fr: Dictionary = {
     tooFew: "Il manque encore des personnes pour une moyenne.",
     openCheck: "Vers le test",
     noTeams: "Pas encore d’équipe.",
+    usage: {
+      title: "Utilisation de l’IA",
+      lead: "Les réponses de l’IA de Heidi coûtent de l’argent. Tu peux fixer ce que les réponses de tes collègues peuvent coûter au plus sur trente jours, toutes ensemble. Une fois ce plafond atteint, chacun continue avec les réponses gratuites jusqu’à ce qu’il y ait de nouveau de la place.",
+      used: "Trente derniers jours : {spent} sur {cap}",
+      usedNoCap: "Trente derniers jours : {spent}, aucun plafond fixé",
+      tooFew: "Affiché à partir de trois personnes, pour que l’usage de personne ne puisse en être déduit.",
+      capLabel: "Plafond en francs par trente jours (vide : aucun)",
+      save: "Enregistrer le plafond",
+      courses: "Cours compris dans vos places : {list}",
+    },
   },
   team: {
     title: "Équipe",
@@ -3457,6 +3477,14 @@ export const fr: Dictionary = {
       "Qui harcèle les autres ne parle bientôt plus qu'à Heidi, puis reste dehors.",
     ],
     adultConfirm: "J'ai 18 ans ou plus",
+    age: {
+      born: "Date de naissance",
+      bornHint: "Uniquement pour vérifier que tu as 18 ans ou plus. Jamais montrée.",
+      go: "Continuer",
+      dob: "Indique ta date de naissance.",
+      minor: "Le Stammtisch est réservé aux personnes de 18 ans et plus.",
+      statement: "Confirme que tu as 18 ans ou plus.",
+    },
     suspended: "Tu ne peux pas rejoindre le Stammtisch pour l'instant. Ce sera de nouveau possible à partir de {when}.",
     backTitle: "Tu es encore à une table.",
     backCta: "Retourner à la table",
@@ -3613,6 +3641,7 @@ export const fr: Dictionary = {
     heidiHint: "Écris « Heidi » pour qu'elle réponde.",
     notConfigured: "Les groupes d'étude ne sont pas encore configurés sur cette installation.",
     failed: "Cela n'a pas fonctionné. Réessaie.",
+    adult: "Les groupes sont réservés aux personnes de 18 ans et plus. Confirme ton âge une fois au Stammtisch, puis réessaie.",
     back: "Retour à mon espace",
   },
   speaking: {

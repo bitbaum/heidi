@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { courseById } from "@/lib/course/registry";
 import { CopyText } from "../../manage/copy-text";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 
@@ -85,6 +86,18 @@ export default async function OrgPage({ params }: { params: Promise<{ locale: st
     redirect(here);
   }
 
+  /** AI07: the admin's usage control. Only the admin or the owner reaches it (`allowed`); the meter enforces it. */
+  async function setCap(form: FormData) {
+    "use server";
+    const ok = await allowed(id);
+    if (!ok) return;
+    const { orgs: store, readOrgCap } = await import("@/lib/domain/orgs/store");
+    const cap = readOrgCap(form.get("cap"));
+    if (cap === undefined) return;
+    await store.setCap(id, cap);
+    redirect(here);
+  }
+
   async function createTeam(form: FormData) {
     "use server";
     const ok = await allowed(id);
@@ -101,7 +114,12 @@ export default async function OrgPage({ params }: { params: Promise<{ locale: st
   }
 
   const { orgs } = await import("@/lib/domain/orgs/store");
-  const [members, teams, { done, figures }] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org)]);
+  const [members, teams, { done, figures }, usage] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null)]);
+  const chf = (micro: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "CHF" }).format(micro / 1_000_000);
+  const courseNames = org.courses.map((c) => {
+    const course = courseById(c);
+    return course ? (course.names[locale] ?? course.names.en).name : c;
+  });
   const taken = members.filter((m) => m.role === "member").length;
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
   const joinUrl = `${SITE_URL}/${locale}/org/join/${org.joinToken}`;
@@ -120,6 +138,35 @@ export default async function OrgPage({ params }: { params: Promise<{ locale: st
           <form action={rotate} className="mt-3">
             <button type="submit" className={BUTTON}>
               {t.newLink}
+            </button>
+          </form>
+        </div>
+      </Section>
+
+      <Section>
+        <div className="max-w-measure" data-org-usage>
+          <h2 className="text-xl font-semibold text-fg-primary">{t.usage.title}</h2>
+          <p className="mt-2 text-base text-fg-secondary">{t.usage.lead}</p>
+          <p className="mt-2 text-sm text-fg-muted">{fill(t.usage.courses, { list: courseNames.join(", ") })}</p>
+          {usage ? (
+            <p className="mt-3 text-base font-medium text-fg-primary">
+              {usage.capMicro === null ? fill(t.usage.usedNoCap, { spent: chf(usage.spentMicro) }) : fill(t.usage.used, { spent: chf(usage.spentMicro), cap: chf(usage.capMicro) })}
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-fg-muted">{t.usage.tooFew}</p>
+          )}
+          <form action={setCap} className="mt-4 flex flex-wrap items-end gap-3">
+            <label className="flex flex-col text-sm text-fg-secondary">
+              {t.usage.capLabel}
+              <input
+                name="cap"
+                inputMode="decimal"
+                defaultValue={org.monthlyCapMicro === null ? "" : String(org.monthlyCapMicro / 1_000_000)}
+                className="mt-1 min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-fg-primary"
+              />
+            </label>
+            <button type="submit" className={BUTTON}>
+              {t.usage.save}
             </button>
           </form>
         </div>

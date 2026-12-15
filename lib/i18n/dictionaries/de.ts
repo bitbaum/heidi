@@ -23,7 +23,7 @@ export const de = {
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Der erste Kurs ist Zürichdeutsch; Berndeutsch und Walliserdeutsch sind im Aufbau.",
+      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Der erste Kurs ist Zürichdeutsch; weitere Mundarten sind geplant.",
   },
 
   /**
@@ -151,7 +151,7 @@ export const de = {
     forTeams: "Für Pflegeheime, Spitäler und Teams",
     dialectTitle: "Eine Mundart pro Kurs",
     dialectBody:
-      "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Darum unterrichtet ein Kurs bei Heidi genau eine Mundart und mischt sie nie mit einer anderen: Eine Prüfung hält Formen aus anderen Regionen fern — nicht weil sie falsch wären, sondern weil sie in einen anderen Kurs gehören. Der erste Kurs ist Zürichdeutsch. Berndeutsch und Walliserdeutsch sind im Aufbau, jeder mit eigenen Sätzen, eigener Prüfung und Menschen von dort, die gegenlesen.",
+      "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Darum unterrichtet ein Kurs bei Heidi genau eine Mundart und mischt sie nie mit einer anderen: Eine Prüfung hält Formen aus anderen Regionen fern — nicht weil sie falsch wären, sondern weil sie in einen anderen Kurs gehören. Der erste Kurs ist Zürichdeutsch. Weitere Mundarten sind geplant, jede mit eigenen Sätzen und eigener Prüfung.",
     dialectPlanned: "Geplant",
     dialectOthers: "Weitere Mundarten",
     correspondencesTitle: "Ein Dutzend Regeln öffnen Hunderte Wörter",
@@ -543,6 +543,12 @@ export const de = {
     pickHint: "Dein gewähltes Modell wird zuerst gefragt. Ist es nicht erreichbar, antwortet das nächste.",
     compare: "Welche Modelle sind gut?",
     answeredBy: "Zuletzt geantwortet:",
+    served: {
+      line: "Letzte Antwort: {model}, geliefert von {provider} über {payer}.",
+      ownKey: "deinen eigenen Schlüssel",
+      heidi: "Heidis Verbindung",
+      auto: "Was «Automatisch» entscheidet: nur wer antwortet, nie was gefragt wird. Ein Text geht an das erste Modell in Heidis Reihenfolge, das erreichbar ist, deine Wahl zuerst. Ein Bild überspringt jedes Modell, von dem bekannt ist, dass es keine Bilder liest; kann es keines, sagt Heidi das, statt zu raten. Gesprochenes geht an eigene Transkriptionsmodelle, nie an ein Chatmodell.",
+    },
     /** The third way in the model sheet: the pass (/pass). Same words as the pass page. */
     planTitle: "Pass",
     planBody: "Mit einem Pass kannst du Heidi im Chat dreimal so viel fragen, und Heidi antwortet mit einem stärkeren Sprachmodell, wann immer eines verfügbar ist. Alles andere bleibt gleich, mit oder ohne Pass.",
@@ -644,7 +650,7 @@ export const de = {
       },
       {
         title: "Die Prüfung ist immer eine neue Stimme",
-        body: "Sich an eine einzelne Sprecherin zu gewöhnen ist leicht und beweist nichts. Was zählt, ist, ob das Gelernte auf eine Stimme übergeht, die du noch nie gehört hast. Deshalb wird bei Heidi mit vielen Sprecherinnen und Sprechern geübt und immer mit einer unbekannten geprüft.",
+        body: "Sich an eine einzelne Sprecherin zu gewöhnen ist leicht und beweist nichts. Was zählt, ist, ob das Gelernte auf eine Stimme übergeht, die du noch nie gehört hast. Darauf wird Heidis Hörtraining ausgerichtet: viele Stimmen zum Üben und eine unbekannte zum Prüfen. Heute liest meist noch eine synthetische Stimme; Aufnahmen von Menschen von hier gibt es noch nicht.",
       },
       {
         title: "Sprechen kommt zuletzt — und das ist kein Mangel",
@@ -1084,7 +1090,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Der erste Kurs ist Zürichdeutsch; Berndeutsch und Walliserdeutsch sind im Aufbau, auf demselben System.",
+    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Der erste Kurs ist Zürichdeutsch; weitere Mundarten sind auf demselben System geplant.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -2038,6 +2044,10 @@ export const de = {
     print: "Drucken",
     notFound: "Diesen Nachweis gibt es nicht.",
   },
+  social: {
+    childClosed: "Dieser Teil von Heidi ist für Erwachsene und auf einem Kinderprofil geschlossen.",
+    home: "Zurück zum Start",
+  },
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} lädt dich zu Heidi ein",
@@ -2080,6 +2090,16 @@ export const de = {
     tooFew: "Noch zu wenige Personen für einen Durchschnitt.",
     openCheck: "Zum Check",
     noTeams: "Noch kein Team.",
+    usage: {
+      title: "Nutzung der KI",
+      lead: "Heidis KI-Antworten kosten Geld. Du kannst festlegen, wie viel die Antworten deiner Leute in dreissig Tagen höchstens kosten dürfen, alle zusammen. Ist das erreicht, üben alle hier mit den kostenlosen Antworten weiter, bis wieder Platz ist.",
+      used: "Letzte dreissig Tage: {spent} von {cap}",
+      usedNoCap: "Letzte dreissig Tage: {spent}, keine Obergrenze gesetzt",
+      tooFew: "Erst ab drei Personen gezeigt, damit niemandes Nutzung daraus ablesbar ist.",
+      capLabel: "Obergrenze in Franken pro dreissig Tage (leer: keine)",
+      save: "Obergrenze speichern",
+      courses: "Kurse, die eure Plätze enthalten: {list}",
+    },
   },
   team: {
     title: "Team",
@@ -3652,6 +3672,14 @@ export const de = {
       "Wer andere belästigt, redet bald nur noch mit Heidi und bleibt dann draussen.",
     ],
     adultConfirm: "Ich bin 18 oder älter",
+    age: {
+      born: "Geburtsdatum",
+      bornHint: "Nur um zu prüfen, dass du 18 oder älter bist. Wird niemandem gezeigt.",
+      go: "Weiter",
+      dob: "Gib dein Geburtsdatum ein.",
+      minor: "Der Stammtisch ist nur für Personen ab 18.",
+      statement: "Bitte bestätige, dass du 18 oder älter bist.",
+    },
     suspended: "Du kannst gerade nicht an den Stammtisch. Ab {when} geht es wieder.",
     backTitle: "Du sitzt noch an einem Tisch.",
     backCta: "Zurück an den Tisch",
@@ -3808,6 +3836,7 @@ export const de = {
     heidiHint: "Schreib «Heidi», wenn sie antworten soll.",
     notConfigured: "Lerngruppen sind auf dieser Installation noch nicht eingerichtet.",
     failed: "Das hat gerade nicht geklappt. Bitte nochmals versuchen.",
+    adult: "Gruppen sind für Personen ab 18. Bestätige dein Alter einmal am Stammtisch, dann versuch es nochmals.",
     back: "Zurück zu Mein Bereich",
   },
   speaking: {
