@@ -7,6 +7,7 @@ import { portrait, type SceneOf, type WarmupRecord } from "../warmup/run.ts";
 import { decodeInterests, type Interest } from "../../listening/interests.ts";
 import { REASONS, isReason, type Reason } from "./reasons.ts";
 import { decodeReview, type ReviewRecord } from "../coach/review.ts";
+import { isCorrectionStyle, isSessionLength, type CorrectionStyle, type SessionLength } from "./preferences.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -54,6 +55,10 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
  * Pure. `app/[locale]/_components/profile/` is the part that touches storage.
  */
 export type ProfileRecord = {
+  /** How many questions a sitting holds (L07, `preferences.ts`). Absent: the standard sitting. */
+  sessionLength?: SessionLength;
+  /** How the conversation partner corrects (L07, `preferences.ts`). Absent: at the start of its reply. */
+  correctionStyle?: CorrectionStyle;
   guidedPath?: string;
   guidedFocus?: "understand" | "respond";
   guidedFeedback?: "practice" | "test";
@@ -143,10 +148,12 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, sessionLength, correctionStyle, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
+    ...(isSessionLength(sessionLength) ? { sessionLength } : {}),
+    ...(isCorrectionStyle(correctionStyle) ? { correctionStyle } : {}),
     ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
     ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),
     ...(guidedFeedback === "practice" || guidedFeedback === "test" ? { guidedFeedback } : {}),
