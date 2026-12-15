@@ -97,7 +97,7 @@ export function ReplayStep({
                 onClick={() => toggle(line.index)}
                 className={`min-h-11 max-w-[86%] rounded-control px-4 py-2.5 text-left ${mine ? "bg-action text-on-action" : "border border-border-subtle bg-surface-page text-fg-primary"}`}
               >
-                <span lang={DISPLAY.tag} className="block wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="block wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display">
                   {line.target}
                 </span>
                 {open.has(line.index) && german && (

@@ -136,7 +136,7 @@ function AtlasSections({
         <ul className="mt-3 flex flex-col gap-2">
           {nearest.map((n) => (
             <li key={n.area} className="flex items-center gap-3">
-              <Link href={`${href(locale, "dialect")}/${n.area}`} lang={DISPLAY.tag} className="w-44 shrink-0 text-link underline underline-offset-4 hover:text-accent">
+              <Link href={`${href(locale, "dialect")}/${n.area}`} lang={DISPLAY.tag} dir={DISPLAY.dir} className="w-44 shrink-0 text-link underline underline-offset-4 hover:text-accent">
                 {name(n.area)}
               </Link>
               <Bar value={n.share} label={`${pct(n.share)} %`} />
@@ -156,14 +156,14 @@ function WordList({ items, refName }: { items: ReturnType<typeof differingWords>
     <ul className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
       {items.map(({ map, theirs, ours }) => (
         <li key={map.id} className="border-b border-border-subtle py-2">
-          <span lang={DISPLAY.tag} className="font-heading text-lg font-semibold text-dialect">
+          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-lg font-semibold text-dialect">
             {theirs.kind === "forms" ? headline(theirs.forms[0]!.form, 1) : ""}
           </span>{" "}
           <span lang={DISPLAY.bridgeTag} className="text-sm text-fg-secondary">
             {map.title}
           </span>
           <span className="block text-caption text-fg-muted">
-            <span lang={DISPLAY.tag}>
+            <span lang={DISPLAY.tag} dir={DISPLAY.dir}>
               {refName}: {ours.kind === "forms" ? headline(ours.forms[0]!.form, 1) : ""}
             </span>{" "}
             · SDS {map.id}

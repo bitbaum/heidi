@@ -405,7 +405,7 @@ function NextWords({
               const row = byTarget.get(target)!;
               return (
                 <li key={target} className="flex items-baseline gap-3">
-                  <span lang={DISPLAY.tag} className="font-heading text-lg font-semibold text-dialect">
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-lg font-semibold text-dialect">
                     {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
                     {row.target}
                   </span>

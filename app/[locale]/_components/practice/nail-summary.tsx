@@ -60,7 +60,7 @@ export function NailSummary({
           <ul className="flex flex-col gap-3">
             {hardest.map((item) => (
               <li key={item.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {recapOf(item).dialect}
                 </span>
                 {recapOf(item).german && (

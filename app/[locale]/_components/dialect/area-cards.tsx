@@ -60,7 +60,7 @@ function Cards({ areas, locale, taughtLabel }: { areas: readonly Area[]; locale:
               area.taught ? "border-border-strong bg-surface-raised" : "border-border-subtle"
             }`}
           >
-            <span lang={DISPLAY.tag} className="font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
+            <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
               {area.endonym}
             </span>
             <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{area.cantons.join(" · ")}</span>

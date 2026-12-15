@@ -1,9 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nearMisses } from "./near-miss.ts";
+import { bridgeGrammar } from "../../variety/pack.ts";
+import { VARIETY } from "../../variety/active.ts";
+
+const DE = bridgeGrammar(VARIETY)?.nearMiss;
 import { RUN_SCENES } from "./scenes.ts";
 
-const made = (line: string) => nearMisses(line, "k", "de");
+const made = (line: string) => nearMisses(line, "k", DE);
 
 test("the line from the phone: the negation out, and the day moved", () => {
   const got = made("Am Sonntag wird nicht gewaschen.");
@@ -49,9 +53,9 @@ test("what was read and thrown out stays out", () => {
 
 test("nothing to turn, nothing made; German only; the same key gives the same options", () => {
   assert.deepEqual(made("Grüezi zusammen."), []);
-  assert.deepEqual(nearMisses("Am Sonntag wird nicht gewaschen.", "k", "ru"), []);
+  assert.deepEqual(nearMisses("Am Sonntag wird nicht gewaschen.", "k", undefined), []);
   assert.deepEqual(made("Nicht."), []);
-  assert.deepEqual(nearMisses("Am Sonntag wird nicht gewaschen.", "a", "de"), nearMisses("Am Sonntag wird nicht gewaschen.", "a", "de"));
+  assert.deepEqual(nearMisses("Am Sonntag wird nicht gewaschen.", "a", DE), nearMisses("Am Sonntag wird nicht gewaschen.", "a", DE));
 });
 
 test("across the whole pack a near miss is a different sentence, tidy, and never doubles a word", () => {
@@ -59,7 +63,7 @@ test("across the whole pack a near miss is a different sentence, tidy, and never
   for (const scene of RUN_SCENES) {
     for (const line of scene.lines) {
       if (line.direction !== "hear") continue;
-      for (const m of nearMisses(line.bridge, scene.id, "de")) {
+      for (const m of nearMisses(line.bridge, scene.id, DE)) {
         count += 1;
         assert.notEqual(m, line.bridge);
         assert.doesNotMatch(m, /\s{2,}|\s[.,!?]|^\s|\s$/, `untidy: «${m}»`);

@@ -342,7 +342,10 @@ describe("every stored record type names its course", () => {
   /** Tables that hold what a learner did in a course. Each must have the column. */
   // `pass_codes`: a code starts a pass, and a pass is for a course (`entitlements`).
   // `play_challenges`, `play_rooms`: their questions are one course's.
-  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations", "content_reviews"];
+  const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations", "content_reviews",
+    // A native speaker's verdict on a line and a recording of it: a scene id is a blueprint shared by every
+    // course (`lib/course/readiness.ts`), so the line it names is only one course's with the course beside it.
+    "line_reviews", "line_recordings"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "group_challenges", "conversations", "conversation_messages",
@@ -374,10 +377,6 @@ describe("every stored record type names its course", () => {
     "error_events",
     // Anonymous totals: a key names a scene or a question, which is one course's own already.
     "usage_counts",
-    // A native speaker's verdict on a line: `scene` names the scene, which is one course's own already.
-    "line_reviews",
-    // A native speaker saying a line: `scene` names the scene, which is one course's own already.
-    "line_recordings",
     // The daily chat benchmark: fixed messages and what the models made of them, about the site.
     "bench_runs",
     // The understanding test: course lines and what the models made of them, about the site.

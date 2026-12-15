@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SITUATIONS } from "../../../situations/active.ts";
 import { buildItems, givesItselfAway, sameWords, tilesOf, verifyItems, weakVerify } from "./build.ts";
+import { bridgeGrammar } from "../../../variety/pack.ts";
+import { VARIETY } from "../../../variety/active.ts";
 
 const builds = buildItems(SITUATIONS, "de");
-const verifies = verifyItems(SITUATIONS);
+const verifies = verifyItems(SITUATIONS, bridgeGrammar(VARIETY)?.nearMiss);
 
 test("build: a sentence of 3–9 words, its own words in order, one stranger that does not belong", () => {
   assert.ok(builds.length >= 100, `${builds.length} build items`);

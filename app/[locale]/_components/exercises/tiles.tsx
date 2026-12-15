@@ -104,7 +104,7 @@ export function TileAnswer({
              kept their button padding with the border hidden, so «Ich bi zwei
              Jahr sit» floated apart and «da.» fell to a line of its own. A
              word out of place is marked where it stands. */
-          <p lang={DISPLAY.tag} className="mb-0 px-1 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 px-1 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
             {built.map((word, at) => (
               <span key={at}>
                 {at > 0 && " "}
@@ -119,7 +119,7 @@ export function TileAnswer({
             <button
               key={`${tileIndex}-${at}`}
               type="button"
-              lang={DISPLAY.tag}
+              lang={DISPLAY.tag} dir={DISPLAY.dir}
               onClick={() => setPlaced((p) => p.filter((_, i) => i !== at))}
               className={`${TILE} ${PICKED}`}
             >
@@ -132,7 +132,7 @@ export function TileAnswer({
       {checked && !right && (
         <div className="mt-4">
           <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.buildSaid}</p>
-          <p lang={DISPLAY.tag} className="font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
             {answer}
           </p>
         </div>
@@ -146,7 +146,7 @@ export function TileAnswer({
               <li key={`${word}-${index}`}>
                 <button
                   type="button"
-                  lang={DISPLAY.tag}
+                  lang={DISPLAY.tag} dir={DISPLAY.dir}
                   disabled={used}
                   aria-hidden={used}
                   onClick={() => setPlaced((p) => [...p, index])}

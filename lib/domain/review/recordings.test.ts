@@ -18,7 +18,9 @@ import {
   sizeAllowed,
   voicesOf,
 } from "./recordings.ts";
+import { DEFAULT_COURSE } from "../../course/registry.ts";
 
+const ZH = DEFAULT_COURSE.id;
 const LINES: Record<string, string[]> = { handover: ["first line", "second line"] };
 const lineOf = (scene: string, line: number) => LINES[scene]?.[line];
 const A = "a1b2c3d4-1111-4111-8111-11111111abcd";
@@ -87,37 +89,37 @@ describe("recordings in the database", () => {
   after(async () => db.close());
 
   test("nothing is published by being sent: a new recording is served to nobody but the back office", async () => {
-    await saveRecording(run, ID1, A, input(0, { origin: "Winterthur" }), bytes(1, 2, 3), NOW);
-    assert.equal(await recordingAudio(run, ID1), null);
-    assert.deepEqual([...(await recordingAudio(run, ID1, true))!.audio], [1, 2, 3]);
-    assert.deepEqual(await voicesOf(run, "handover", LINES.handover!), []);
+    await saveRecording(run, ZH, ID1, A, input(0, { origin: "Winterthur" }), bytes(1, 2, 3), NOW);
+    assert.equal(await recordingAudio(run, ZH, ID1), null);
+    assert.deepEqual([...(await recordingAudio(run, ZH, ID1, true))!.audio], [1, 2, 3]);
+    assert.deepEqual(await voicesOf(run, ZH, "handover", LINES.handover!), []);
   });
 
   test("approved, it is a voice of its line; rejected, it is not", async () => {
-    await saveRecording(run, ID2, B, input(0), bytes(9), NOW);
-    assert.equal(await decideRecording(run, ID1, "approved", "owner-1", LATER), true);
-    assert.equal(await decideRecording(run, ID2, "rejected", "owner-1", LATER), true);
-    assert.equal(await decideRecording(run, ID3, "approved", "owner-1", LATER), false);
-    assert.deepEqual(await voicesOf(run, "handover", LINES.handover!), [{ id: ID1, line: 0, origin: "Winterthur" }]);
-    assert.equal((await recordingAudio(run, ID1))!.mime, "audio/webm");
-    assert.equal(await recordingAudio(run, ID2), null);
+    await saveRecording(run, ZH, ID2, B, input(0), bytes(9), NOW);
+    assert.equal(await decideRecording(run, ZH, ID1, "approved", "owner-1", LATER), true);
+    assert.equal(await decideRecording(run, ZH, ID2, "rejected", "owner-1", LATER), true);
+    assert.equal(await decideRecording(run, ZH, ID3, "approved", "owner-1", LATER), false);
+    assert.deepEqual(await voicesOf(run, ZH, "handover", LINES.handover!), [{ id: ID1, line: 0, origin: "Winterthur" }]);
+    assert.equal((await recordingAudio(run, ZH, ID1))!.mime, "audio/webm");
+    assert.equal(await recordingAudio(run, ZH, ID2), null);
   });
 
   test("a recording of a wording corrected since is not offered under the new one", async () => {
-    assert.deepEqual(await voicesOf(run, "handover", ["first line, corrected", "second line"]), []);
+    assert.deepEqual(await voicesOf(run, ZH, "handover", ["first line, corrected", "second line"]), []);
   });
 
   test("saying it again replaces the take, and what was approved was the other one", async () => {
-    const id = await saveRecording(run, ID3, A, input(0), bytes(7, 7), LATER);
+    const id = await saveRecording(run, ZH, ID3, A, input(0), bytes(7, 7), LATER);
     // One row per reader and line: the first id stays, the bytes are the new ones.
     assert.equal(id, ID1);
-    assert.deepEqual([...(await recordingAudio(run, ID1, true))!.audio], [7, 7]);
-    assert.equal(await recordingAudio(run, ID1), null);
-    assert.deepEqual(await voicesOf(run, "handover", LINES.handover!), []);
+    assert.deepEqual([...(await recordingAudio(run, ZH, ID1, true))!.audio], [7, 7]);
+    assert.equal(await recordingAudio(run, ZH, ID1), null);
+    assert.deepEqual(await voicesOf(run, ZH, "handover", LINES.handover!), []);
   });
 
   test("the back office sees what waits first, and no reader id", async () => {
-    const all = await allRecordings(run);
+    const all = await allRecordings(run, ZH);
     assert.equal(all.speakers, 2);
     assert.equal(all.waiting, 1);
     assert.deepEqual(all.recordings.map((r) => r.status), ["new", "rejected"]);
@@ -125,9 +127,9 @@ describe("recordings in the database", () => {
   });
 
   test("a reader takes theirs back, and only theirs", async () => {
-    assert.equal(await removeRecording(run, B, "handover", 1), false);
-    assert.equal(await removeRecording(run, A, "handover", 0), true);
-    assert.equal(await recordingAudio(run, ID1, true), null);
-    assert.equal((await allRecordings(run)).recordings.length, 1);
+    assert.equal(await removeRecording(run, ZH, B, "handover", 1), false);
+    assert.equal(await removeRecording(run, ZH, A, "handover", 0), true);
+    assert.equal(await recordingAudio(run, ZH, ID1, true), null);
+    assert.equal((await allRecordings(run, ZH)).recordings.length, 1);
   });
 });

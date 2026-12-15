@@ -1,4 +1,5 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
+import { ACTIVE_COURSE } from "../../../../lib/course/registry.ts";
 import { run } from "../../../../lib/db/run.ts";
 import { voicesOf } from "../../../../lib/domain/review/recordings.ts";
 import { sceneById } from "../../../../lib/situations/display.ts";
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
   const scene = sceneById(new URL(request.url).searchParams.get("scene") ?? "");
   if (!scene || !dbConfigured()) return none();
   try {
-    const voices = await voicesOf(run, scene.id, scene.phrases.map((phrase) => phrase.target));
+    const voices = await voicesOf(run, ACTIVE_COURSE.id, scene.id, scene.phrases.map((phrase) => phrase.target));
     return Response.json({ voices }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     console.error("[review] the voices of a scene could not be read", error instanceof Error ? error.name : "unknown");

@@ -380,14 +380,26 @@ export const progressDevices = pgTable(
     key: text("key").notNull(),
     value: jsonb("value").notNull(),
     /**
-     * The course the record is about. Not part of the primary key: a second
-     * course needs the key widened to include it, in its own migration, and
-     * until one exists every row is the same course.
+     * The course the record is about. A record about the PERSON rather than a
+     * course (`LEARNER_KEYS`: the streak) is always stored under the default
+     * course, so there is one of it per device whichever course wrote it.
      */
     course: course(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.actorId, t.deviceId, t.key] })],
+  // Course-scoped uniqueness is reached in two releases, because the schema
+  // step runs while the previous release still serves (A03,
+  // `docs/plumbing-architecture.md` §3, "Progress keyed by course"):
+  //   EXPAND (0059, now): a unique index on (actor, device, course, key). The
+  //     new code upserts on it; the old code's `ON CONFLICT (actor_id,
+  //     device_id, key)` still finds the old primary key.
+  //   CONTRACT (`drizzle/next-release/progress_course_key.sql`): the primary
+  //     key becomes (actor, device, course, key), once no server runs the old
+  //     statement. Only from then can a device hold two courses' records.
+  (t) => [
+    primaryKey({ columns: [t.actorId, t.deviceId, t.key] }),
+    uniqueIndex("progress_devices_actor_device_course_key_idx").on(t.actorId, t.deviceId, t.course, t.key),
+  ],
 );
 
 /**
@@ -985,6 +997,11 @@ export const lineReviews = pgTable(
   "line_reviews",
   {
     reader: text("reader").notNull(),
+    /**
+     * The course whose line was shown. A scene id names a moment, not a
+     * language, so `handover` line 0 is another sentence in each course.
+     */
+    course: course(),
     scene: text("scene").notNull(),
     line: integer("line").notNull(),
     /** `ok` | `other` (fine, but I say it differently) | `wrong` | `unsure`. */
@@ -1003,7 +1020,13 @@ export const lineReviews = pgTable(
     shown: text("shown").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.reader, t.scene, t.line] }), index("line_reviews_scene_idx").on(t.scene, t.line)],
+  // Course in the key in two releases, like `progress_devices`: the expand
+  // index now (0060), the primary key in `drizzle/next-release/line_course_key.sql`.
+  (t) => [
+    primaryKey({ columns: [t.reader, t.scene, t.line] }),
+    uniqueIndex("line_reviews_reader_course_line_idx").on(t.reader, t.course, t.scene, t.line),
+    index("line_reviews_scene_idx").on(t.scene, t.line),
+  ],
 );
 
 /**
@@ -1085,6 +1108,8 @@ export const lineRecordings = pgTable(
   {
     id: uuid("id").primaryKey(),
     reader: text("reader").notNull(),
+    /** The course the line was said in: see `line_reviews.course`. */
+    course: course(),
     scene: text("scene").notNull(),
     line: integer("line").notNull(),
     shown: text("shown").notNull(),
@@ -1105,6 +1130,8 @@ export const lineRecordings = pgTable(
   },
   (t) => [
     uniqueIndex("line_recordings_reader_line_idx").on(t.reader, t.scene, t.line),
+    // The course-scoped one (0060); the one above goes in `drizzle/next-release/line_course_key.sql`.
+    uniqueIndex("line_recordings_reader_course_line_idx").on(t.reader, t.course, t.scene, t.line),
     index("line_recordings_scene_idx").on(t.scene, t.status),
   ],
 );

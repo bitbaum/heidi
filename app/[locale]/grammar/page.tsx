@@ -105,7 +105,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
 
                       {first && (
                         <p className="mb-0 mt-3 text-base leading-snug">
-                          <span lang={DISPLAY.tag} className="font-medium text-dialect">
+                          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
                             {first.target}
                           </span>
                           <br />

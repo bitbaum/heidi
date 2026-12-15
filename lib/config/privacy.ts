@@ -515,6 +515,17 @@ export const FLOWS: readonly Flow[] = [
     leavesDevice: false,
     recipients: [],
   },
+  // Which course this device practises and whether the paired course is on
+  // (`lib/course/choice.ts`). Only written with HEIDI_MULTI_COURSE on; the
+  // course id is also sent as the `heidi-course` cookie so the server renders
+  // that course, and nothing else about the person goes with it.
+  {
+    id: "courseChoice",
+    place: "device",
+    where: "localStorage · heidi.course.choice.v1",
+    leavesDevice: true,
+    recipients: [],
+  },
   // Why the learner is learning (work, care work, family, everyday life, new
   // here), what they said interests them (sport, politics, …: it orders the
   // listening sources they are shown), which other languages they said they know

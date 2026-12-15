@@ -116,7 +116,7 @@ export default async function GrammarTopicPage({
             key={example.target}
             className="grid grid-cols-safe gap-1 py-4 sm:grid-cols-2 sm:gap-4"
           >
-            <p lang={DISPLAY.tag} className="wrap-anywhere text-base font-medium leading-relaxed text-dialect">
+            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base font-medium leading-relaxed text-dialect">
               {example.target}
             </p>
             <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base leading-relaxed text-fg-secondary">
@@ -194,7 +194,7 @@ export default async function GrammarTopicPage({
                   <ul className="mt-3 flex flex-col gap-2">
                     {lines.map((line) => (
                       <li key={line.target} className="min-w-0">
-                        <p lang={DISPLAY.tag} className="wrap-anywhere text-base font-medium leading-snug text-dialect">
+                        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base font-medium leading-snug text-dialect">
                           {line.target}
                         </p>
                         <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-sm leading-snug text-fg-muted">

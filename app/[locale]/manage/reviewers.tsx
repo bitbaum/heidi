@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/config/site";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { run } from "@/lib/db/run";
 import { allReviews, MIN_READERS, type Standing } from "@/lib/domain/review/lines";
 import { DOMAINS, SCENES } from "@/lib/situations/display";
@@ -31,7 +32,7 @@ export async function Reviewers({ locale }: { locale: string }) {
   const words = operatorWords(locale);
   const w = words.quality.readers;
   const total = SCENES.reduce((sum, scene) => sum + scene.phrases.length, 0);
-  const read = await allReviews(run).catch(() => null);
+  const read = await allReviews(run, ACTIVE_COURSE.id).catch(() => null);
   const by = (standing: Standing) => read?.lines.filter((line) => line.standing === standing).length ?? 0;
   const standings: [Standing, string][] = [
     ["confirmed", w.standing.confirmed(MIN_READERS)],

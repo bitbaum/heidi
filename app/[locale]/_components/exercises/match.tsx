@@ -100,7 +100,7 @@ export function MatchView({ item, onAnswer }: ExerciseViewProps) {
                   onClick={() => setPicked(index)}
                   className={tileClass(isSolved, picked === index, false)}
                 >
-                  <span lang={DISPLAY.tag} className="wrap-anywhere">
+                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere">
                     {target}
                   </span>
                 </button>

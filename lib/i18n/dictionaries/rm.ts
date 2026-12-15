@@ -961,6 +961,7 @@ export const rm: Dictionary = {
       readingLog: "Tge texts che ti has legì e quantas respostas a lur dumondas ch’eran gistas",
       readingMine: "Ils ultims texts che Heidi ha scrit sin tes giavisch, per als leger anc ina giada",
       voiceSettings: "Tias configuraziuns per preleger e curreger (activà u betg, tempo, quant exact)",
+      courseChoice: "Tge curs che ti exercitas e sche in segund è activà",
     },
     hostingTitle: "Nua ch'il server stat",
     hostingNote: "Betg en Svizra. Nus schain quai pli gugent sezs che da laschar chattar ora a tai.",
@@ -1086,6 +1087,15 @@ export const rm: Dictionary = {
     ownCapSaved: "Memorisà.",
     accountTitle: "Conto",
     accountBody: "Per il progress sin tut ils apparats, attestats, conversaziuns memorisadas e gruppas da studi. Per translatar ed exercitar na dovras ti nagin conto.",
+    /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
+    course: {
+      title: "Curs",
+      body: "Tge curs che ti exercitas e sche ti emprendas in segund ensemen. Mintgin tegna ses agen progress.",
+      choose: "Tes curs",
+      building: "en construcziun",
+      paired: "Emprender ina ulteriura lingua en parallel",
+      pairedBody: "Ultra da quai {course}, en atgnas lecziuns. La pagina iniziala propona vinavant ina chaussa a la giada e di tar tge curs ch’ella tutga. Sche ti deactiveschas quai, resta tes progress en omadus.",
+    },
     dataTitle: "Tge che resta sin quest apparat",
     privacyTitle: "Protecziun da datas",
     privacyBody: "Cun in conto memorisescha Heidi tes progress e tes profil sin noss server, uschia che els suondan sin mintga apparat. Ti pos tegnair els mo sin quest apparat.",

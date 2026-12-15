@@ -98,7 +98,7 @@ export function MasteredPanel({
           <Group title={t.masteredWords}>
             {mastered.words.map((word) => (
               <li key={word}>
-                <span lang={DISPLAY.tag} className="inline-flex min-h-11 items-center wrap-anywhere text-sm text-dialect">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="inline-flex min-h-11 items-center wrap-anywhere text-sm text-dialect">
                   {word}
                 </span>
               </li>

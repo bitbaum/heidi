@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { MAX_ORIGIN, MAX_SUGGESTION, allReviews, readReader, readReview, readVia, saveOrigin, saveReview, standingOf } from "./lines.ts";
+import { DEFAULT_COURSE } from "../../course/registry.ts";
 
 const LINES: Record<string, string[]> = { handover: ["first line", "second line"] };
 const lineOf = (scene: string, line: number) => LINES[scene]?.[line];
@@ -86,17 +87,17 @@ describe("the verdicts", () => {
   after(async () => db.close());
 
   test("several readers, one line: counted apart, disagreements first, no reader named", async () => {
-    await saveReview(run, A, review(0, "ok", { via: "home-a" }), NOW);
-    await saveReview(run, A, review(1, "ok", { via: "home-a" }), NOW);
+    await saveReview(run, DEFAULT_COURSE.id, A, review(0, "ok", { via: "home-a" }), NOW);
+    await saveReview(run, DEFAULT_COURSE.id, A, review(1, "ok", { via: "home-a" }), NOW);
     // A changes their mind about the second line: replaced, not added.
-    await saveReview(run, A, review(1, "wrong", { suggestion: "better line", via: "home-a" }), NOW);
-    await saveReview(run, B, review(1, "other", { suggestion: "my way" }), NOW);
-    await saveReview(run, B, review(0, "ok"), NOW);
-    await saveReview(run, C, review(0, "unsure", { via: "home-a" }), NOW);
+    await saveReview(run, DEFAULT_COURSE.id, A, review(1, "wrong", { suggestion: "better line", via: "home-a" }), NOW);
+    await saveReview(run, DEFAULT_COURSE.id, B, review(1, "other", { suggestion: "my way" }), NOW);
+    await saveReview(run, DEFAULT_COURSE.id, B, review(0, "ok"), NOW);
+    await saveReview(run, DEFAULT_COURSE.id, C, review(0, "unsure", { via: "home-a" }), NOW);
     // B says where they are from at the end: written onto what they already answered.
     await saveOrigin(run, B, "  Winterthur ");
 
-    const all = await allReviews(run);
+    const all = await allReviews(run, DEFAULT_COURSE.id);
     assert.equal(all.readers, 3);
     assert.deepEqual(all.invitations, { "home-a": 2, "(direct)": 1 });
     assert.deepEqual(all.lines, [

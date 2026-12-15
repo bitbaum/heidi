@@ -135,7 +135,7 @@ export function CardView({ item, onRecall }: ExerciseViewProps) {
           learned as a gloss; showing it on the front would answer the card. */}
       {turned && card.example && (
         <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-secondary">
-          <span lang={DISPLAY.tag} className="wrap-anywhere text-dialect">
+          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-dialect">
             {card.example.target}
           </span>
           <br />

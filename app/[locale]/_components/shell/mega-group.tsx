@@ -54,7 +54,7 @@ export function MegaGroup({
               href={`${href(locale, "dialect")}/${area.id}`}
               prefetch={false}
               onClick={onPick}
-              lang={DISPLAY.tag}
+              lang={DISPLAY.tag} dir={DISPLAY.dir}
               title={area.taught ? dict.dialect.taught : undefined}
               className={`whitespace-nowrap text-sm ${
                 area.taught ? "font-semibold text-dialect hover:text-accent" : "text-fg-secondary hover:text-fg-primary"

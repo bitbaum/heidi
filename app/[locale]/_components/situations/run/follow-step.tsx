@@ -212,7 +212,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
                     <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
                       {group.lines.map((line) => (
                         <li key={line.target} className="text-base leading-snug">
-                          <span lang={DISPLAY.tag} className="text-dialect">
+                          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">
                             «<Marked text={line.target} word={word.word} />»
                           </span>{" "}
                           <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
@@ -252,7 +252,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           <Meaning text={step.reveal.german} />
         </p>
       ) : lineShown ? (
-        <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
+        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
           «{word ? <Marked text={step.said} word={word.word} /> : step.said}»
         </p>
       ) : (

@@ -51,10 +51,12 @@
  * 5. DIFFICULTY IS REAL. `hardness()` reads `opacity` and the distractor
  *    quality measured here, so «Harder» brings the genuinely hard ones.
  *
- * Pure. Language data (the German word classes) lives with the packs
- * (`variety/packs/word-class-de.ts`).
+ * Pure. Language data (the bridge's word classes and verb shape) is the
+ * pack's (`BridgeGrammar`; German for Zurich in
+ * `variety/packs/word-class-de.ts`) and comes in as an argument: a bridge
+ * without a grammar gets no class solver and no filler rule.
  */
-import { INFINITIVE, WORD_CLASSES } from "../../variety/packs/word-class-de.ts";
+import type { BridgeGrammar } from "../../variety/pack.ts";
 import { lookAlike, resembles } from "../../text/look-alike.ts";
 import { parseRule } from "../saved/patterns.ts";
 
@@ -204,9 +206,18 @@ export function opacity(target: string, german: string, lens: Lens = {}): number
 // 2. Same kind of meaning.
 // ---------------------------------------------------------------------------
 
-export type WordClass = keyof typeof WORD_CLASSES | "noun" | "verb" | "other";
+/** A closed class the bridge names (`BridgeGrammar.wordClasses`), or `noun`, `verb`, `other`. */
+export type WordClass = string;
 
-const CLASS_OF = new Map<string, WordClass>(Object.entries(WORD_CLASSES).flatMap(([cls, list]) => list.map((w) => [w, cls as WordClass] as const)));
+const CLASS_MAPS = new WeakMap<BridgeGrammar, ReadonlyMap<string, WordClass>>();
+
+function classMap(grammar: BridgeGrammar): ReadonlyMap<string, WordClass> {
+  const known = CLASS_MAPS.get(grammar);
+  if (known) return known;
+  const made = new Map<string, WordClass>(Object.entries(grammar.wordClasses).flatMap(([cls, list]) => list.map((w) => [w, cls] as const)));
+  CLASS_MAPS.set(grammar, made);
+  return made;
+}
 
 /**
  * What kind of meaning a German gloss is: a pronoun, a negation, a time, a
@@ -215,16 +226,19 @@ const CLASS_OF = new Map<string, WordClass>(Object.entries(WORD_CLASSES).flatMap
  * infinitive), or `other`. The first sense that is one decides; a note in
  * brackets is not a sense.
  */
-export function classOf(gloss: string): WordClass {
+export function classOf(gloss: string, grammar: BridgeGrammar | undefined): WordClass {
+  // A bridge the engine knows no grammar of: every gloss is one kind, so nothing is filler.
+  if (!grammar) return "other";
+  const classes = classMap(grammar);
   const bare = gloss.replace(/\([^)]*\)/g, "");
   const senses = bare.split(/[,;/]/).map((s) => s.trim()).filter(Boolean);
   for (const sense of senses) {
-    const found = CLASS_OF.get(fold(sense));
+    const found = classes.get(fold(sense));
     if (found) return found;
   }
   const first = senses[0] ?? "";
   if (/^\p{Lu}/u.test(first)) return "noun";
-  if (INFINITIVE.test(first)) return "verb";
+  if (grammar.infinitive.test(first)) return "verb";
   return "other";
 }
 
@@ -234,10 +248,12 @@ export function classOf(gloss: string): WordClass {
  * word it looks most like («mir» looks like «mir», a pronoun). Null when it
  * looks like none of them.
  */
-export function guessedClass(word: string): WordClass | null {
-  if (/^\p{Lu}/u.test(word.trim()) && !CLASS_OF.has(fold(word))) return "noun";
+export function guessedClass(word: string, grammar: BridgeGrammar | undefined): WordClass | null {
+  if (!grammar) return null;
+  const classes = classMap(grammar);
+  if (/^\p{Lu}/u.test(word.trim()) && !classes.has(fold(word))) return "noun";
   let best: { cls: WordClass; like: number } | null = null;
-  for (const [german, cls] of CLASS_OF) {
+  for (const [german, cls] of classes) {
     const like = resembles(word, german);
     if (like >= 0.6 && (!best || like > best.like)) best = { cls, like };
   }
@@ -245,9 +261,10 @@ export function guessedClass(word: string): WordClass | null {
 }
 
 /** Wrong options that are not the kind of meaning the answer is: filler, which a question may not carry. */
-export function fillerOptions(options: readonly string[], answer: number, allowed: readonly string[] = []): string[] {
-  const cls = classOf(options[answer] ?? "");
-  return options.filter((o, i) => i !== answer && !allowed.includes(o) && classOf(o) !== cls);
+export function fillerOptions(options: readonly string[], answer: number, allowed: readonly string[] = [], grammar?: BridgeGrammar): string[] {
+  if (!grammar) return [];
+  const cls = classOf(options[answer] ?? "", grammar);
+  return options.filter((o, i) => i !== answer && !allowed.includes(o) && classOf(o, grammar) !== cls);
 }
 
 // ---------------------------------------------------------------------------
@@ -294,11 +311,11 @@ function oddness(options: readonly string[]): number[] {
 }
 
 /** Per option, how strongly the class solver goes for it: 1 for the options of the guessed (or odd) class, 0 for the rest. */
-function classScores(q: Choice): number[] | null {
+function classScores(q: Choice, grammar: BridgeGrammar): number[] | null {
   const single = q.options.every((o) => solverWords(o).length <= 3);
   if (!single) return null;
-  const classes = q.options.map(classOf);
-  const guess = q.word ? guessedClass(q.word) : null;
+  const classes = q.options.map((o) => classOf(o, grammar));
+  const guess = q.word ? guessedClass(q.word, grammar) : null;
   if (guess && classes.includes(guess)) return classes.map((c) => (c === guess ? 1 : 0));
   // The odd one out by class: one option of a kind, all the others of another.
   const counts = new Map<WordClass, number>();
@@ -325,6 +342,7 @@ const lookMargin = (q: Choice) => (q.options.some((o) => solverWords(o).length >
 export const WORD_MARGIN = 0.12;
 export const SENTENCE_MARGIN = 0.04;
 
+/** The solvers that need no grammar of the bridge. */
 export const SOLVERS: readonly Solver[] = [
   { id: "like", scores: (q) => (q.prompt === null ? null : q.options.map((o) => resemblance(q.prompt!, o))), margin: lookMargin },
   { id: "unlike", scores: (q) => (q.prompt === null ? null : q.options.map((o) => -resemblance(q.prompt!, o))), margin: lookMargin },
@@ -332,8 +350,23 @@ export const SOLVERS: readonly Solver[] = [
   { id: "odd", scores: (q) => oddness(q.options), margin: 0.6 },
   { id: "longest", scores: (q) => q.options.map((o) => o.trim().length), margin: 4 },
   { id: "shortest", scores: (q) => q.options.map((o) => -o.trim().length), margin: 4 },
-  { id: "class", scores: classScores, margin: 1 },
 ];
+
+const WITH_CLASS = new WeakMap<BridgeGrammar, readonly Solver[]>();
+
+/**
+ * The solvers for a bridge: every one in `SOLVERS`, and the class solver
+ * («the pronoun among a place, a day and a negation») when the bridge has a
+ * grammar to tell the classes by.
+ */
+export function solversFor(grammar: BridgeGrammar | undefined): readonly Solver[] {
+  if (!grammar) return SOLVERS;
+  const known = WITH_CLASS.get(grammar);
+  if (known) return known;
+  const made = [...SOLVERS, { id: "class", scores: (q: Choice) => classScores(q, grammar), margin: 1 }];
+  WITH_CLASS.set(grammar, made);
+  return made;
+}
 
 /** The share of a point a solver earns: 1/k when the answer is one of k tied bests. */
 export function credit(scores: readonly number[], answer: number): number {
@@ -358,7 +391,10 @@ export function decisivePick(solver: Solver, q: Choice): number {
  * the kind of meaning the answer is (word questions only; `allowed` names
  * the declared confusions, which may be another kind).
  */
-export function failures(q: Choice, { filler = false, allowed = [], solvers = SOLVERS }: { filler?: boolean; allowed?: readonly string[]; solvers?: readonly Solver[] } = {}): string[] {
+export function failures(
+  q: Choice,
+  { filler = false, allowed = [], grammar, solvers = solversFor(grammar) }: { filler?: boolean; allowed?: readonly string[]; grammar?: BridgeGrammar; solvers?: readonly Solver[] } = {},
+): string[] {
   const out: string[] = [];
   const picked = new Set<number>();
   for (const solver of solvers) {
@@ -369,12 +405,12 @@ export function failures(q: Choice, { filler = false, allowed = [], solvers = SO
   }
   // Every option but the answer named by some solver: the answer is what is left.
   if (q.options.length > 2 && picked.size === q.options.length - 1 && !picked.has(q.answer)) out.push("left-over");
-  if (filler && fillerOptions(q.options, q.answer, allowed).length > 0) out.push("filler");
+  if (filler && fillerOptions(q.options, q.answer, allowed, grammar).length > 0) out.push("filler");
   return out;
 }
 
 /** Whether a question meets the standard's third rule (and the second, for a word question). */
-export function fair(q: Choice, options: { filler?: boolean; allowed?: readonly string[] } = {}): boolean {
+export function fair(q: Choice, options: { filler?: boolean; allowed?: readonly string[]; grammar?: BridgeGrammar } = {}): boolean {
   return failures(q, options).length === 0;
 }
 
@@ -484,12 +520,12 @@ export function balance<T>(
  * purchase), and whether they are the answer's kind of meaning. Read by
  * `hardness`.
  */
-export function distractorQuality(q: Choice): number {
+export function distractorQuality(q: Choice, grammar?: BridgeGrammar): number {
   const scores = q.prompt === null ? null : q.options.map((o) => resemblance(q.prompt!, o));
   const right = scores ? scores[q.answer]! : 0;
   const wrong = scores ? scores.filter((_, i) => i !== q.answer) : [];
   const even = scores && wrong.length > 0 ? 1 - Math.min(1, wrong.reduce((sum, s) => sum + Math.abs(s - right), 0) / wrong.length / 0.5) : 0.5;
-  const kind = q.options.every((o) => solverWords(o).length <= 3) ? 1 - fillerOptions(q.options, q.answer).length / Math.max(1, q.options.length - 1) : 1;
+  const kind = q.options.every((o) => solverWords(o).length <= 3) ? 1 - fillerOptions(q.options, q.answer, [], grammar).length / Math.max(1, q.options.length - 1) : 1;
   return Math.max(0, Math.min(1, 0.6 * even + 0.4 * kind));
 }
 

@@ -50,7 +50,7 @@ export function ApartSection({ locale, t, className }: { locale: Locale; t: Dict
       <ol className="mt-6 flex max-w-xl flex-col gap-2">
         {rows.map((row) => (
           <li key={row.area} className="flex items-center gap-3">
-            <Link href={`${href(locale, "dialect")}/${row.area}`} lang={DISPLAY.tag} className="w-48 shrink-0 text-link underline underline-offset-4 hover:text-accent">
+            <Link href={`${href(locale, "dialect")}/${row.area}`} lang={DISPLAY.tag} dir={DISPLAY.dir} className="w-48 shrink-0 text-link underline underline-offset-4 hover:text-accent">
               {name(row.area)}
             </Link>
             <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-page">

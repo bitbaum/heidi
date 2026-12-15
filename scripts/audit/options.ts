@@ -47,10 +47,14 @@ import { RUN_SCENES } from "../../lib/domain/situations/scenes.ts";
 import { nearMisses } from "../../lib/domain/situations/near-miss.ts";
 import { lookAlike } from "../../lib/text/look-alike.ts";
 import { givesItselfAway } from "../../lib/domain/practice/kinds/build.ts";
-import { DISPLAY } from "../../lib/variety/display.ts";
 import type { PracticeItem, SpotItem, VerifyItem } from "../../lib/domain/practice/types.ts";
 import { SITUATIONS } from "../../lib/situations/active.ts";
-import { SOLVERS, credit, resemblance, type Choice } from "../../lib/domain/questions/standard.ts";
+import { solversFor, credit, resemblance, type Choice } from "../../lib/domain/questions/standard.ts";
+import { VARIETY } from "../../lib/variety/active.ts";
+import { bridgeGrammar } from "../../lib/variety/pack.ts";
+
+const GRAMMAR = bridgeGrammar(VARIETY);
+const SOLVERS = solversFor(GRAMMAR);
 import { askedAlone } from "../../lib/domain/questions/bank.ts";
 
 export { resemblance, type Choice };
@@ -214,7 +218,7 @@ export function measure(items: readonly PracticeItem[] = ASKED_ITEMS): Report {
     for (const entry of scene.follow) {
       const line = scene.lines[entry.line]!;
       coverage.heard += 1;
-      const misses = nearMisses(line.bridge, `verify:${scene.id}:${line.index}`, DISPLAY.bridgeTag);
+      const misses = nearMisses(line.bridge, `verify:${scene.id}:${line.index}`, GRAMMAR?.nearMiss);
       if (misses.length >= 2) coverage.meantTwo += 1;
       if (misses.length >= 1) coverage.meantOne += 1;
       for (const item of entry.items) {
@@ -226,7 +230,7 @@ export function measure(items: readonly PracticeItem[] = ASKED_ITEMS): Report {
           if (entry.claim !== false && !otherWay) {
             runVerify.push(item);
             if (item.correct) coverage.verifyTrue += 1;
-            else if (nearMisses(item.truth, item.id, DISPLAY.bridgeTag, 8).includes(item.meaning)) coverage.verifyFalseNear += 1;
+            else if (nearMisses(item.truth, item.id, GRAMMAR?.nearMiss, 8).includes(item.meaning)) coverage.verifyFalseNear += 1;
             else coverage.verifyFalseOther += 1;
           }
           const pick = entry.pick;

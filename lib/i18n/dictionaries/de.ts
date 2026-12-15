@@ -1008,6 +1008,7 @@ export const de = {
       readingLog: "Welche Texte du gelesen hast und wie viele Fragen dazu richtig waren",
       readingMine: "Die letzten Texte, die Heidi auf deinen Wunsch geschrieben hat, zum nochmal Lesen",
       voiceSettings: "Deine Einstellungen zum Vorlesen und Korrigieren (an oder aus, Tempo, wie genau)",
+      courseChoice: "Welchen Kurs du übst und ob ein zweiter eingeschaltet ist",
     },
     hostingTitle: "Wo der Server steht",
     hostingNote: "Nicht in der Schweiz. Das sagen wir lieber selbst, als dass du es herausfindest.",
@@ -1142,6 +1143,15 @@ export const de = {
     ownCapSaved: "Gespeichert.",
     accountTitle: "Konto",
     accountBody: "Für deinen Fortschritt auf allen Geräten, Nachweise, gespeicherte Gespräche und Lerngruppen. Zum Übersetzen und Üben brauchst du kein Konto.",
+    /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
+    course: {
+      title: "Kurse",
+      body: "Welchen Kurs du übst und ob du einen zweiten dazu lernst. Jeder behält seinen eigenen Fortschritt.",
+      choose: "Dein Kurs",
+      building: "im Aufbau",
+      paired: "Eine weitere Sprache parallel lernen",
+      pairedBody: "Dazu {course}, in eigenen Lektionen. Die Startseite schlägt weiterhin eine Sache auf einmal vor und sagt, zu welchem Kurs sie gehört. Wenn du das ausschaltest, bleibt dein Fortschritt in beiden erhalten.",
+    },
     dataTitle: "Was auf diesem Gerät liegt",
     privacyTitle: "Datenschutz",
     privacyBody: "Mit einem Konto speichert Heidi deinen Fortschritt und dein Profil auf unserem Server, damit sie dir auf jedes Gerät folgen. Du kannst sie stattdessen nur auf diesem Gerät behalten.",

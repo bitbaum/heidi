@@ -178,7 +178,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
   if (item.kind === "pick") {
     return (
       <>
-        <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
           {item.prompt}
         </p>
         <p lang={DISPLAY.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
@@ -191,7 +191,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
   if (item.kind === "article") {
     return (
       <>
-        <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} text-dialect`}>
+        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} text-dialect`}>
           <span aria-hidden="true" className="text-fg-muted">
             ___{" "}
           </span>
@@ -224,7 +224,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
     <>
       <p className={PROMPT_TEXT}>
         {item.subject ? (
-          <span lang={DISPLAY.tag} className="text-fg-primary">
+          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-fg-primary">
             {item.subject}{" "}
           </span>
         ) : (
@@ -235,7 +235,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
         </span>
       </p>
       <p className="mt-1 text-base text-fg-secondary">
-        <span lang={DISPLAY.tag}>{item.word}</span>
+        <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{item.word}</span>
         <span aria-hidden="true"> · </span>
         <span lang={DISPLAY.bridgeTag}>
           <Meaning text={item.bridge} />
@@ -275,7 +275,7 @@ function QuestionPrompt({ item }: { item: QuestionItem }) {
     const at = item.said.toLowerCase().indexOf(item.focus.toLowerCase());
     if (at >= 0) {
       return (
-        <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
           «{item.said.slice(0, at)}
           <mark className="rounded-sm bg-surface-sunk px-1 text-dialect underline decoration-2 underline-offset-4">
             {item.said.slice(at, at + item.focus.length)}
@@ -287,7 +287,7 @@ function QuestionPrompt({ item }: { item: QuestionItem }) {
   }
 
   return (
-    <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+    <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
       {item.said === item.focus ? `${item.focusArticle ? `${item.focusArticle} ` : ""}${item.said}` : `«${item.said}»`}
     </p>
   );

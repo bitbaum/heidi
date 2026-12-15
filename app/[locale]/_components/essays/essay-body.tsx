@@ -84,10 +84,10 @@ function Fragment({ block }: { block: Block }) {
                 key={`${row.left}-${row.right}`}
                 className="grid grid-cols-safe items-baseline gap-x-4 gap-y-1 rounded-control border border-border-subtle p-3 sm:grid-cols-[1fr_1fr_1.4fr]"
               >
-                <span lang={DISPLAY.tag} className="font-heading text-lg leading-snug tracking-display text-fg-primary">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-lg leading-snug tracking-display text-fg-primary">
                   {row.left}
                 </span>
-                <span lang={DISPLAY.tag} className="font-heading text-lg leading-snug tracking-display text-dialect">
+                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-lg leading-snug tracking-display text-dialect">
                   {row.right}
                 </span>
                 {row.note && (
@@ -117,7 +117,7 @@ function Inline({ text }: { text: string }) {
 
         if (span.kind === "form")
           return (
-            <span key={i} lang={DISPLAY.tag} className="font-heading tracking-display text-dialect">
+            <span key={i} lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading tracking-display text-dialect">
               {span.text}
             </span>
           );

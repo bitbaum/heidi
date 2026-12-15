@@ -6,7 +6,7 @@ import { readingFor } from "../variety/reading.ts";
 import { fieldsFor } from "../variety/fields.ts";
 import { guidedFor } from "../variety/guided.ts";
 import type { VarietyPack } from "../variety/pack.ts";
-import { COURSES } from "./registry.ts";
+import { COURSES, offered } from "./registry.ts";
 import { CATALOGUE } from "./catalogue.ts";
 import { LOCALES } from "../i18n/locales.ts";
 import { existsSync, readdirSync } from "node:fs";
@@ -120,7 +120,8 @@ const packFor = (tag: string): VarietyPack | undefined => SHIPPED_PACKS.find((p)
 /** What one pack tag has, counted. Zero where nothing is written for it. */
 function counts(subject: Subject) {
   const pack = packFor(subject.pack);
-  const situations = ALL_SITUATION_PACKS.filter((p) => p.variety === subject.pack);
+  // Lines written for this course; another course's lines reorganised for it are groundwork (`derivedFrom`).
+  const situations = ALL_SITUATION_PACKS.filter((p) => p.variety === subject.pack && !p.derivedFrom);
   const authored = pack ? authoredFor(pack) : null;
   const guided = guidedFor({ tag: subject.pack });
   // The Swiss German atlas grid rides on whichever shipped pack carries it.
@@ -128,7 +129,9 @@ function counts(subject: Subject) {
   const atlasData = family?.wordAtlas?.data;
   const facts = (family?.facts as Record<string, readonly unknown[]> | undefined) ?? {};
   return {
-    served: COURSES.some((c) => c.pack === subject.pack) ? 1 : 0,
+    served: COURSES.some((c) => c.pack === subject.pack && offered(c)) ? 1 : 0,
+    building: COURSES.some((c) => c.pack === subject.pack && !offered(c)) ? 1 : 0,
+    derived: ALL_SITUATION_PACKS.filter((p) => p.variety === subject.pack && p.derivedFrom).reduce((n, p) => n + p.situations.reduce((m, s) => m + s.phrases.length, 0), 0),
     scenes: situations.reduce((n, p) => n + p.situations.length, 0),
     lines: situations.reduce((n, p) => n + p.situations.reduce((m, s) => m + (s.phrases?.length ?? 0), 0), 0),
     words: pack?.vocabulary?.length ?? 0,
@@ -136,6 +139,7 @@ function counts(subject: Subject) {
     checks: (pack?.rules?.length ?? 0) + (pack?.leaks?.length ?? 0),
     exercises: authored ? authored.reply.length + authored.gist.length + authored.transform.length + authored.clock.length : 0,
     lessons: guided.paths.length + Object.keys(guided.lessons).length + Object.keys(guided.checkpoints).length,
+    checkpoints: Object.keys(guided.checkpoints).length,
     reading: pack ? readingFor(pack).sourced.length : 0,
     fields: pack ? Object.keys(fieldsFor(pack)).length + Object.keys(pack.semanticFields ?? {}).length : 0,
     ladders: LADDER_PACKS.filter((p) => p.variety === subject.pack || p.variety === language(subject.pack)).reduce((n, p) => n + p.ladders.length, 0),
@@ -174,7 +178,7 @@ export function scorecard(measured: Measured = MEASURED): Score[] {
     const parity = Math.round((parts.reduce((n, p) => n + Math.min(p.have / p.of, 1), 0) / parts.length) * 1000) / 10;
     const gates: Gate[] = [
       { id: "A-served", label: "Course can be served to learners", passed: c.served === 1 },
-      { id: "L10-path", label: "Guided path with checkpoints a beginner can follow", passed: c.lessons > 0 },
+      { id: "L10-path", label: "Guided path with checkpoints a beginner can follow", passed: c.lessons > 0 && c.checkpoints > 0 },
       // Passed only by a run of `pnpm run speech:eval` on enough reviewed clips (`asrGate`), never by a published figure.
       asr(subject, c.recognition, measured),
       { id: "S02-voice", label: "A reviewed voice (recorded or labelled synthetic) for teaching examples", passed: c.voice === 1 || reviewedSyntheticFor(subject.pack) },
@@ -189,7 +193,9 @@ export function scorecard(measured: Measured = MEASURED): Score[] {
     if (c.atlas) groundwork.push(`${c.atlas} dialect atlas maps for its area`);
     if (c.facts) groundwork.push(`${c.facts} sourced fact${c.facts === 1 ? "" : "s"} on its dialect page`);
     if (c.ladders) groundwork.push(`${c.ladders} register ladders`);
-    if (subject.pack === "de-CH") groundwork.push(`${bridgeLines()} Standard German lines, written as the bridge of the Zurich course`);
+    if (c.building) groundwork.push("a deployment can be built for it (NEXT_PUBLIC_HEIDI_COURSE), not offered to learners");
+    if (c.derived) groundwork.push(`${c.derived} lines reorganised from another course's material, unreviewed as lines to learn`);
+    else if (subject.pack === "de-CH") groundwork.push(`${bridgeLines()} Standard German lines, written as the bridge of the Zurich course`);
     const research = researchFor(subject);
     if (research.length) groundwork.push(`sourced research: ${research.join(", ")}`);
     const known = gates.filter((g) => g.passed !== null);
@@ -205,7 +211,7 @@ function asr(subject: Subject, published: number, measured: Measured): Gate {
 
 /** Situation lines with a Standard German bridge: material a Swiss Standard German course could start from. */
 function bridgeLines(): number {
-  return ALL_SITUATION_PACKS.reduce((n, p) => n + p.situations.reduce((m, s) => m + (s.phrases ?? []).filter((x) => x.bridge?.trim()).length, 0), 0);
+  return ALL_SITUATION_PACKS.filter((p) => !p.derivedFrom && p.variety !== "de-CH").reduce((n, p) => n + p.situations.reduce((m, s) => m + (s.phrases ?? []).filter((x) => x.bridge?.trim()).length, 0), 0);
 }
 
 /** `docs/research/<name>-…md` files whose name starts with the subject's English name. */

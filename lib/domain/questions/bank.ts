@@ -1,9 +1,9 @@
 import { VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import type { PracticeItem, SpotItem, VerifyItem } from "../practice/types.ts";
-import { balance, credit, failures, scoredOf, SOLVERS, transparent, turnsOnOpaque, type Choice, type Lens, type Scored } from "./standard.ts";
+import { balance, credit, failures, scoredOf, solversFor, transparent, turnsOnOpaque, type Choice, type Lens, type Scored } from "./standard.ts";
 import { nearMisses } from "../situations/near-miss.ts";
-import { bridgeGrammar, bridgeLanguageTag, type VarietyPack } from "../../variety/pack.ts";
+import { bridgeGrammar, type VarietyPack } from "../../variety/pack.ts";
 import type { SituationPack } from "../../situations/pack.ts";
 
 /** A chosen-answer item as the solvers see it, or null. */
@@ -56,11 +56,9 @@ export function bankKind(item: PracticeItem): string {
  * asked. Whether it is ASKED as a claim is `askedAlone`.
  */
 export function createQuestionStandard(variety: VarietyPack, situations: readonly SituationPack[]) {
-  const bridgeTag = bridgeLanguageTag(variety);
   // The word-class solver and the reader's-ending heuristic need the bridge's grammar (`BridgeGrammar`).
   const grammar = bridgeGrammar(variety);
-  const classed = Boolean(grammar);
-  const solvers = classed ? SOLVERS : SOLVERS.filter((solver) => solver.id !== "class");
+  const solvers = solversFor(grammar);
 
   /** The pack's sound rules and the words a bridge-language reader is sure of and wrong about. */
   const lens: Lens = {
@@ -126,8 +124,8 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
     }
     const q = choiceOfItem(item);
     if (!q) return true;
-    const word = classed && item.kind === "meaning" && item.optionsIn === "bridge";
-    return failures(q, { filler: word, allowed: declared(item), solvers }).length === 0;
+    const word = Boolean(grammar) && item.kind === "meaning" && item.optionsIn === "bridge";
+    return failures(q, { filler: word, allowed: declared(item), grammar, solvers }).length === 0;
   }
 
   /** The questions of the course that meet the standard, in their order. */
@@ -226,7 +224,7 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
 
   /** The near misses of a line's meaning that turn on an opaque part of it, for «Was isch gmeint?». */
   function fairMisses(item: Pick<VerifyItem, "id" | "said" | "truth">, most = 2): string[] {
-    return nearMisses(item.truth, item.id, bridgeTag, 8, item.said)
+    return nearMisses(item.truth, item.id, grammar?.nearMiss, 8, item.said)
       .filter((miss) => turnsOnOpaque(item.said, item.truth, miss, lens))
       .slice(0, most);
   }
@@ -241,7 +239,7 @@ export const {
 /** Per solver, the share of points it earns over some questions: for the audit and the tests. */
 export function rates(qs: readonly Choice[]): Record<string, number | null> {
   return Object.fromEntries(
-    SOLVERS.map((s) => {
+    solversFor(bridgeGrammar(VARIETY)).map((s) => {
       const xs = qs.map((q) => {
         const sc = s.scores(q);
         return sc ? credit(sc, q.answer) : null;

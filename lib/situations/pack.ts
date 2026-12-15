@@ -275,6 +275,13 @@ export type SituationPack = {
   variety: VarietyTag;
   situations: readonly Situation[];
   provenance: Provenance;
+  /**
+   * The course whose lines these were, when a pack is another course's
+   * material reorganised rather than written for this one (the Swiss
+   * Standard German scaffold is the Zurich course's bridge lines). The
+   * scorecard counts such lines as groundwork, not as course content.
+   */
+  derivedFrom?: VarietyTag;
 };
 
 /** Every phrase in a pack, flattened — the unit most callers actually want. */

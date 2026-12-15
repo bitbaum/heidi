@@ -159,7 +159,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play,
           {step.after && (
             <div className="mb-6">
               <p className="kicker mb-1">{t.turn.after}</p>
-              <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
                 «{step.after.said}»
               </p>
             </div>

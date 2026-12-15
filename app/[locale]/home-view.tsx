@@ -144,7 +144,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
           {DISPLAY.showcase && (
             <div className="mb-5 max-w-md rounded-control border border-border-subtle bg-surface-page/90 px-4 py-3 backdrop-blur-sm" data-hero-demo>
               <p className="kicker mb-1">{t.demo.got}</p>
-              <p lang={DISPLAY.tag} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{DISPLAY.showcase.line}»</p>
+              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{DISPLAY.showcase.line}»</p>
               <p className="mb-0 mt-1 text-base leading-snug text-fg-primary">
                 <span className="text-fg-muted">{t.demo.means}</span> {t.demo.meaning}
               </p>

@@ -2,7 +2,7 @@ import { VARIETY } from "./active.ts";
 import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
-import { bridgeLanguageTag, frontDoor, ruleLabel, spellingOf, writingDirectionOf, type Severity, type Skill, type Spelling, type WordClass, type WritingDirection } from "./pack.ts";
+import { bridgeGrammar, bridgeLanguageTag, frontDoor, type BridgeGrammar, ruleLabel, spellingOf, writingDirectionOf, type Severity, type Skill, type Spelling, type WordClass, type WritingDirection } from "./pack.ts";
 import { yardstickOf, type KinOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import { wordClassOf } from "../domain/vocabulary/word-class.ts";
 import type { Atlas } from "./pack.ts";
@@ -153,6 +153,13 @@ export type DisplayVariety = {
    * it from here; it was the literal `"de"` in forty components.
    */
   bridgeTag: string;
+  /**
+   * The bridge's grammar (`BridgeGrammar`): closed word classes and verb
+   * shape, words of the bridge and patterns, no prose. What the hardness of a
+   * question reads in the browser (`practice/hardness.ts`); absent for a
+   * bridge the engine knows no grammar of.
+   */
+  bridgeGrammar?: BridgeGrammar;
   /**
    * The family, by its endonym only — «Schwiizerdütsch». `family.name` was
    * "Swiss German" and went the same way as `name` above, for the same reason.
@@ -314,6 +321,7 @@ export const DISPLAY: DisplayVariety = {
   frontDoor: frontDoor(VARIETY),
   endonym: VARIETY.endonym,
   bridgeTag: bridgeLanguageTag(VARIETY),
+  ...(bridgeGrammar(VARIETY) ? { bridgeGrammar: bridgeGrammar(VARIETY) } : {}),
   family: VARIETY.family
     ? {
 

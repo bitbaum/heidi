@@ -69,3 +69,51 @@ export function replaceWord(sentence: string, word: string, with_: string): stri
 export function bare(word: string): string {
   return word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 }
+
+/**
+ * ONE TOKENISER FOR TARGET TEXT (scale audit step 3).
+ *
+ * The engine cut a course's lines into words with `split(/\s+/)`, which is a
+ * word only in a script that puts spaces between words. A line of Chinese or
+ * Japanese is one «word» that way, and a tile exercise gets one tile.
+ *
+ * `Intl.Segmenter` knows where words end in every script the platform knows,
+ * spaces or not. A token is what a learner sees as one tile: a word with the
+ * punctuation that touches it («da.», «D'Chatz», «z.B.»), so for a script with
+ * spaces it is exactly the old whitespace split, and in a script without them
+ * each word is its own token («我», «是», «学生。»).
+ */
+const SEGMENTERS = new Map<string, Intl.Segmenter>();
+
+function segmenter(locale: string | undefined): Intl.Segmenter {
+  const key = locale ?? "";
+  let found = SEGMENTERS.get(key);
+  if (!found) {
+    found = new Intl.Segmenter(locale, { granularity: "word" });
+    SEGMENTERS.set(key, found);
+  }
+  return found;
+}
+
+export function tokensOf(text: string, locale?: string): string[] {
+  const out: string[] = [];
+  let current = "";
+  let endsInWord = false;
+  for (const { segment, isWordLike } of segmenter(locale).segment(text)) {
+    if (/^\s+$/u.test(segment)) {
+      if (current) out.push(current);
+      current = "";
+      endsInWord = false;
+      continue;
+    }
+    // Two words with no space between them (CJK): two tokens.
+    if (isWordLike && endsInWord && current) {
+      out.push(current);
+      current = "";
+    }
+    current += segment;
+    endsInWord = Boolean(isWordLike);
+  }
+  if (current) out.push(current);
+  return out;
+}
