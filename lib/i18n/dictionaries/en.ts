@@ -731,6 +731,14 @@ export const en: Dictionary = {
       belowFloor: "clearly behind the best: asked last",
       caveat: "Measured on the bare model, without Heidi’s instructions or checks, against Heidi’s own lines — none of which a native speaker has reviewed yet. chrF counts agreement with our wording, not correctness: a good answer worded differently scores lower.",
     },
+    rating: {
+      title: "Our Swiss German rating of the models we measured",
+      lead: "Every model we tested on Heidi’s own lines, best first. Named by who makes it and how large it is: a model’s product code changes with every release and tells you nothing you can weigh.",
+      rank: "No. {n}",
+      maker: "Model by {maker}",
+      makerUnknown: "Maker not named by the host",
+      size: "{n} billion parameters",
+    },
     directions: {
       "speech-to-standard": "dialect heard → standard written",
       "speech-to-dialect": "dialect heard → dialect written",

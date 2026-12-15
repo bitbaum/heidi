@@ -1,5 +1,6 @@
 import { freeOrder } from "../domain/model/chain.ts";
 import { belowFloor } from "../domain/model/measured.ts";
+import { ratedModels, type RatedModel } from "../domain/model/describe.ts";
 import { VARIETY } from "../variety/active.ts";
 import type { ModelMeasurement } from "../variety/pack.ts";
 
@@ -71,4 +72,13 @@ function hostOf(baseUrl: string): string {
   } catch {
     return baseUrl;
   }
+}
+
+/**
+ * The course's own Swiss German rating: every model it measured, best first,
+ * by maker and size (`describe.ts`). The page's second list, beside the chain:
+ * a model measured and then dropped from the chain still has its result.
+ */
+export function courseRating(): RatedModel[] {
+  return ratedModels(VARIETY.measuredModels);
 }

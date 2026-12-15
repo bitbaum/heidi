@@ -731,6 +731,14 @@ export const fr: Dictionary = {
       belowFloor: "nettement derrière le meilleur : interrogé en dernier",
       caveat: "Mesuré sur le modèle nu, sans les instructions ni les vérifications de Heidi, par rapport aux lignes de Heidi — dont aucune n’a encore été relue par une personne de langue maternelle. Le chrF compte l’accord avec notre formulation, pas la justesse : une bonne réponse formulée autrement obtient moins.",
     },
+    rating: {
+      title: "Notre évaluation en suisse allemand des modèles mesurés",
+      lead: "Chaque modèle que nous avons testé sur les propres lignes de Heidi, le meilleur d’abord. Désigné par son fabricant et sa taille : le nom de produit d’un modèle change à chaque version et ne dit rien que l’on puisse peser.",
+      rank: "N° {n}",
+      maker: "Modèle de {maker}",
+      makerUnknown: "Fabricant non indiqué par l’hébergeur",
+      size: "{n} milliards de paramètres",
+    },
     directions: {
       "speech-to-standard": "dialecte entendu → standard écrit",
       "speech-to-dialect": "dialecte entendu → dialecte écrit",

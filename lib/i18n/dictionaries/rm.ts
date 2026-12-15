@@ -747,6 +747,14 @@ export const rm: Dictionary = {
       belowFloor: "cleramain davos il meglier: dumandà sco davos",
       caveat: "Mesirà sin il model nud, senza las instrucziuns e las controllas da Heidi, cunter las atgnas lingias da Heidi — da las qualas nagina n’è anc vegnida controllada d’ina persuna da lingua materna. chrF quinta la concordanza cun nossa formulaziun, betg la correctadad: ina buna resposta formulada auter survegn main.",
     },
+    rating: {
+      title: "Nossa valitaziun en tudestg svizzer dals models mesirads",
+      lead: "Mintga model che nus avain testà cun las atgnas lingias da Heidi, il meglier l’emprim. Numnà tenor producent e grondezza: la designaziun da product d’in model mida cun mintga versiun e na di nagut che sa laschass ponderar.",
+      rank: "Nr. {n}",
+      maker: "Model da {maker}",
+      makerUnknown: "Producent betg numnà da l’offerent",
+      size: "{n} milliardas parameters",
+    },
     directions: {
       "speech-to-standard": "dialect udì → standard scrit",
       "speech-to-dialect": "dialect udì → dialect scrit",

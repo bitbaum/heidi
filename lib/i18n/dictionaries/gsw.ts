@@ -838,6 +838,14 @@ export const gsw: Dictionary = {
       belowFloor: "dütlich hinter em beschte: zletscht gfrogt",
       caveat: "Gmässe am blutte Modäll, ohni Heidis Aaleitig und Prüefig, gäge Heidis eigeti Ziile — vo dene no keini e Muettersprachlerin oder en Muettersprachler prüeft hät. chrF zellt Übereinstimmig mit eusere Formulierig, nöd Richtigkeit: E gueti Antwort mit andere Wort überchunnt weniger.",
     },
+    rating: {
+      title: "Eusi Schwiizerdütsch-Wertig vo de gmässne Modäll",
+      lead: "Jedes Modäll, wo mir a Heidis eigete Ziile tescht händ, s beschte zerscht. Gnännt nach Herschteller und Grössi: D Produktbezeichnig vomene Modäll änderet mit jedere Version und seit nüüt, wo mer cha abwääge.",
+      rank: "Nr. {n}",
+      maker: "Modäll vo {maker}",
+      makerUnknown: "Herschteller bim Aabieter nöd gnännt",
+      size: "{n} Milliarde Parameter",
+    },
     directions: {
       "speech-to-standard": "Mundart ghört → Hochdütsch gschriebe",
       "speech-to-dialect": "Mundart ghört → Mundart gschriebe",

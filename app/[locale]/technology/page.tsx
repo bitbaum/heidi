@@ -5,7 +5,10 @@ import { SOURCES, citation } from "@/lib/research/sources";
 import { ASR_RESULTS, CORPORA, SPEAKING, TEXT_MODELS, techSources } from "@/lib/research/language-tech";
 import { MEASURES, sourceUrl } from "@/lib/speech/capability";
 import { DISPLAY } from "@/lib/variety/display";
-import { engineOrder } from "@/lib/research/engine";
+import { courseRating, engineOrder } from "@/lib/research/engine";
+import { describeModel, type ModelDescription } from "@/lib/domain/model/describe";
+import { fill } from "@/lib/i18n/fill";
+import type { Dictionary } from "@/lib/i18n";
 import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
 import { SourceList } from "../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
@@ -309,6 +312,55 @@ export default async function TechnologyPage({ params }: { params: Promise<{ loc
       </section>
 
       {/*
+        OUR RATING, every measured model of the course, best first: read from
+        the pack's measurements (`measuredModels`) through the same ranking the
+        chat asks in (`measured.ts`), so no number here is typed. Each model is
+        named by maker and size, never by its identifier (`describe.ts`).
+      */}
+      <section aria-labelledby="rating" className="border-t border-border-subtle py-10 sm:py-12" data-model-rating>
+        <h2
+          id="rating"
+          className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
+        >
+          {t.rating.title}
+        </h2>
+        <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.rating.lead}</p>
+        <ol className="mt-6 flex flex-col gap-5">
+          {courseRating().map((row) => (
+            <li key={row.rank} className="min-w-0 border-l-2 border-border-subtle pl-4">
+              <p className="flex flex-wrap items-baseline gap-x-3">
+                <span className="font-mono text-caption text-fg-muted">{fill(t.rating.rank, { n: String(row.rank) })}</span>
+                <span className="text-base font-semibold text-fg-primary">{modelName(row, t.rating, locale)}</span>
+              </p>
+              <dl className="mt-2 grid max-w-measure grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                <dt className="text-fg-secondary">{t.engineMeasure.clean}</dt>
+                <dd className="flex min-w-0 items-center gap-3 font-mono text-fg-primary">
+                  {Math.round(row.measured.writeNoLeak * 100)}%
+                  {/* The share as a length: the width IS the measured number. */}
+                  <span aria-hidden="true" className="h-2 w-full max-w-40 overflow-hidden rounded-full bg-surface-sunk">
+                    <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round(row.measured.writeNoLeak * 100)}%` }} />
+                  </span>
+                </dd>
+                <dt className="text-fg-secondary">{t.engineMeasure.write}</dt>
+                <dd className="font-mono text-fg-primary">{row.measured.writeChrf.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
+                <dt className="text-fg-secondary">{t.engineMeasure.understand}</dt>
+                <dd className="font-mono text-fg-primary">{row.measured.understandChrf.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
+                <dt className="text-fg-secondary">{t.engineMeasure.answered}</dt>
+                <dd className="font-mono text-fg-primary">{Math.round(row.measured.answered * 100)}%</dd>
+              </dl>
+              <p className="mt-1 text-caption text-fg-muted">
+                {t.engineMeasure.run
+                  .replace("{n}", String(row.measured.lines))
+                  .replace("{date}", new Date(`${row.measured.ranAt}T12:00:00Z`).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }))}
+              </p>
+              {row.belowFloor && <p className="mt-1 text-sm text-fg-secondary">{t.engineMeasure.belowFloor}</p>}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">{t.engineMeasure.caveat}</p>
+      </section>
+
+      {/*
         WHICH MODEL ANSWERS YOU, in the order the chat asks, read from the chain rather than written down.
 
         The page above is about what the FIELD can do. A reader who has just
@@ -336,7 +388,7 @@ export default async function TechnologyPage({ params }: { params: Promise<{ loc
                 <span aria-hidden="true" className="font-mono text-caption text-fg-muted">
                   {index + 1}
                 </span>
-                <span className="wrap-anywhere font-mono text-base font-semibold text-fg-primary">{row.model}</span>
+                <span className="wrap-anywhere text-base font-semibold text-fg-primary">{modelName(describeModel(row.model), t.rating, locale)}</span>
                 <span className="font-mono text-caption text-fg-muted">
                   {row.provider} · {row.host}
                 </span>
@@ -384,6 +436,13 @@ export default async function TechnologyPage({ params }: { params: Promise<{ loc
       <SourceList locale={locale} title={dict.dialect.sourcesTitle} ids={sources} className="border-t border-border-subtle py-8" />
 </Shell>
   );
+}
+
+/** A model as a reader sees it: its maker and its size, never its identifier. */
+function modelName(model: ModelDescription, t: Dictionary["technology"]["rating"], locale: string): string {
+  const maker = model.maker ? fill(t.maker, { maker: model.maker }) : t.makerUnknown;
+  if (model.billions === null) return maker;
+  return `${maker} · ${fill(t.size, { n: model.billions.toLocaleString(locale) })}`;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {

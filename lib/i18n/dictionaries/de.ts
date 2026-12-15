@@ -783,6 +783,14 @@ export const de = {
       belowFloor: "deutlich hinter dem besten: zuletzt gefragt",
       caveat: "Gemessen am nackten Modell, ohne Heidis Anleitung und Prüfung, gegen Heidis eigene Zeilen — von denen noch keine eine Muttersprachlerin oder ein Muttersprachler geprüft hat. chrF zählt Übereinstimmung mit unserer Formulierung, nicht Richtigkeit: Eine gute Antwort mit anderen Worten bekommt weniger.",
     },
+    rating: {
+      title: "Unsere Schweizerdeutsch-Wertung der gemessenen Modelle",
+      lead: "Jedes Modell, das wir an Heidis eigenen Zeilen getestet haben, das beste zuerst. Genannt nach Hersteller und Grösse: Die Produktbezeichnung eines Modells ändert mit jeder Version und sagt nichts, was man abwägen kann.",
+      rank: "Nr. {n}",
+      maker: "Modell von {maker}",
+      makerUnknown: "Hersteller beim Anbieter nicht genannt",
+      size: "{n} Milliarden Parameter",
+    },
     directions: {
       "speech-to-standard": "Mundart gehört → Hochdeutsch geschrieben",
       "speech-to-dialect": "Mundart gehört → Mundart geschrieben",
