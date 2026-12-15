@@ -4,6 +4,7 @@ import Link from "next/link";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { ExplainMonth } from "./explain";
+import { ExportLinks } from "./export-links";
 import { Frame } from "../../frame";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +91,7 @@ export default async function Metrics({ params, searchParams }: { params: Promis
                 <span className="mt-1 block text-sm text-fg-secondary">{w.definitionsBody}</span>
               </Link>
             </div>
+            <ExportLinks locale={locale} />
             {t.notes.length ? (
               <ul className="m-0 grid gap-1 pl-5 text-xs text-fg-secondary">
                 {t.notes.map((n) => (
