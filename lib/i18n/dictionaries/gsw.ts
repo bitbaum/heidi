@@ -3243,7 +3243,7 @@ export const gsw: Dictionary = {
       report: "{name} mälde",
       why: "Was stimmt nöd demit?",
       reasons: {
-        insult: "Beleidigung oder Belästigung",
+        insult: "Beschimpfig oder Belästigig",
         sexual: "Sexuelli Inhält",
         threat: "Drohig",
         hate: "Hass",
