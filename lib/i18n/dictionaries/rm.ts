@@ -5051,5 +5051,11 @@ export const rm: Dictionary = {
         off: "Heidi na corregia betg e cuntinuescha simplamain il discurs.",
       },
     },
+    path: {
+      follows: "Sa basa sin «{lesson}»:",
+      skip: "Sursiglir, quai sai jau",
+      skipped: "Sursiglì.",
+      undo: "Puspè prender si",
+    },
   },
 };

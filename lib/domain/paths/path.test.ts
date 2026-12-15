@@ -75,3 +75,50 @@ test("every guided lesson is a scene some situation pack has", async () => {
   const scenes = new Set(SITUATIONS.flatMap((pack) => pack.situations.map((s) => s.id)));
   for (const id of ZURICH_PATHS.flatMap((path) => path.lessons)) assert.ok(scenes.has(id), id);
 });
+
+test("authored prerequisites: a lesson never comes before the one it builds on, whatever the focus (L03)", async () => {
+  const { withPrerequisites } = await import("./path.ts");
+  const lessons = [
+    { id: "coffee-break", after: "at-work" },
+    { id: "team-meeting", after: "coffee-break" },
+    { id: "at-work" },
+  ];
+  assert.deepEqual(withPrerequisites(lessons, (l) => l.id, (l) => l.after).map((l) => l.id), ["at-work", "coffee-break", "team-meeting"]);
+  // A prerequisite that is not on the path is no constraint.
+  assert.deepEqual(withPrerequisites([{ id: "b", after: "elsewhere" }, { id: "a" }], (l) => l.id, (l) => l.after).map((l) => l.id), ["b", "a"]);
+});
+
+test("a learner can say why lesson B follows lesson A: every authored prerequisite is on the same path, with a line in both languages", async () => {
+  const { ZURICH_LESSONS } = await import("../../variety/packs/gsw-zh-guided.ts");
+  let authored = 0;
+  for (const [id, lesson] of Object.entries(ZURICH_LESSONS)) {
+    if (!lesson.after) continue;
+    authored += 1;
+    assert.ok(ZURICH_PATHS.some((path) => path.lessons.includes(id) && path.lessons.includes(lesson.after!)), `${id} after ${lesson.after}`);
+    assert.ok(lesson.why?.de.trim() && lesson.why.en.trim(), id);
+  }
+  assert.ok(authored >= 4, "every pilot path has at least one");
+});
+
+test("a prerequisite orders the path but never traps: skipping it frees what builds on it, and undoing the skip brings it back", async () => {
+  const { guidedPlan, withSkipped } = await import("./guided-plan.ts");
+  const { EMPTY_MODEL } = await import("../practice/model.ts");
+  const scenes = {
+    "at-work": { lesson: { focus: "understand" as const }, lines: [0, 1] },
+    "coffee-break": { lesson: { focus: "respond" as const, after: "at-work" }, lines: [0, 1] },
+    "team-meeting": { lesson: { focus: "transfer" as const, after: "coffee-break" }, lines: [0, 1] },
+  };
+  const base = { paths: ZURICH_PATHS, course: "gsw-zh" as const, model: EMPTY_MODEL, scenes };
+  // Someone who wants to reply first is still not sent to the lesson before what it builds on.
+  const replying = { at: "2026-12-15T00:00:00Z", reasons: ["work" as const], guidedFocus: "respond" as const };
+  assert.equal(guidedPlan({ ...base, profile: replying })!.next?.id, "at-work");
+  // «Skip, I know this»: the next is what builds on it.
+  const skipped = withSkipped(replying, "at-work", true);
+  assert.deepEqual(decodeProfile(JSON.stringify(skipped))?.guidedSkipped, ["at-work"]);
+  assert.deepEqual(guidedPlan({ ...base, profile: skipped })!.next, { id: "coffee-break", reason: "focus" });
+  // Skipping everything leaves no trap and no dead end: the path simply has nothing open.
+  const all = withSkipped(withSkipped(skipped, "coffee-break", true), "team-meeting", true);
+  assert.equal(guidedPlan({ ...base, profile: all })!.next, undefined);
+  // And one tap puts a lesson back.
+  assert.equal(guidedPlan({ ...base, profile: withSkipped(all, "at-work", false) })!.next?.id, "at-work");
+});

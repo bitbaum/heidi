@@ -3,27 +3,32 @@
 import Link from "next/link";
 import { useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
-import { RESUME_WITHIN_MS } from "@/lib/domain/practice/resume";
-import { RUN_RESUME_WITHIN_MS, runOver } from "@/lib/domain/situations/run";
-import { sittingKey } from "@/lib/domain/practice/sitting";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { nextLesson, orderLessons, recommendPath, startingFocus, type LearningPath, type LessonFocus } from "@/lib/domain/paths/path";
-import { strengthOf } from "@/lib/domain/practice/situation-strength";
+import type { LearningPath } from "@/lib/domain/paths/path";
+import { guidedPlan, withSkipped, type GuidedLesson } from "@/lib/domain/paths/guided-plan";
+import { resumableRun, resumableSitting } from "@/lib/domain/paths/resumable";
+import type { CourseId } from "@/lib/course/registry";
+import type { Dictionary } from "@/lib/i18n";
+import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
 import { SCENE_ACTION } from "../shared/scene";
+
+const QUIET_ACTION = "mt-3 inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-page";
 import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact = false }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, compact = false }: {
   locale: Locale;
+  /** Why a lesson follows, and «Skip, I know this» (`learning.path`, L03). */
+  lt: Dictionary["learning"]["path"];
   course: string;
   compact?: boolean;
   checkpoints: Readonly<Record<string, { de: string; en: string }>>;
   paths: readonly LearningPath[];
-  scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: { de: string; en: string }; lesson: { focus: LessonFocus; de: string; en: string } }>;
+  scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: { de: string; en: string }; lesson: GuidedLesson & { de: string; en: string } }>;
 }) {
   const profile = useBrowserStore(profileStore);
   const saved = useBrowserStore(sessionStore);
@@ -32,36 +37,38 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
   const ready = useStorageReady();
   const model = useModelView();
   const german = locale === "de";
-  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests);
-  const path = paths.find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
-  if (!ready || !path) return null;
-
-  const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills);
-  const available = path.lessons.flatMap((id) => {
-    const scene = scenes[id];
-    if (!scene) return [];
-    return [{ id, scene, evidence: strengthOf(id, model, new Set(scene.lines)) }];
+  // The one computation the next action on Home and Practice also reads (`guided-plan.ts`, L01).
+  const plan = guidedPlan({
+    paths,
+    course: course as CourseId,
+    profile: profile ?? null,
+    model,
+    scenes,
+    sitting: resumableSitting(saved, now),
+    run: resumableRun(run, now),
   });
-  const lessons = orderLessons(available, focus, ({ scene }) => scene.lesson.focus);
-  const resumable = saved && saved.at < saved.ids.length && now - Date.parse(saved.savedAt) <= RESUME_WITHIN_MS;
-  const savedLesson = resumable ? lessons.find(({ id }) =>
-    saved.key === sittingKey({ scope: { kind: "scene", id }, mode: "mixed" }),
-  )?.id : undefined;
-  const runLesson = run && run.at > 0 && !runOver(run) && now - Date.parse(run.savedAt) <= RUN_RESUME_WITHIN_MS
-    ? lessons.find(({ id }) => id === run.scene)?.id
-    : undefined;
-  const resumeRun = runLesson && (!savedLesson || Date.parse(run!.savedAt) >= Date.parse(saved!.savedAt));
-  const resumeId = resumeRun ? runLesson : savedLesson;
-  const next = nextLesson(lessons.map(({ id, scene, evidence }) => ({
-    id,
-    focus: scene.lesson.focus,
-    playable: evidence.askable > 0 || id === runLesson,
-    steady: evidence.standing === "steady" || evidence.standing === "sure",
-  })), focus, resumeId);
+  if (!ready || !plan) return null;
+  const { path, focus, next } = plan;
+  const resumeRun = plan.resumeRun;
+  const lessons = plan.lessons.map((row) => ({ ...row, scene: scenes[row.id]! }));
   const featured = next ? scenes[next.id] : undefined;
   const checkpoint = checkpoints[path.id];
   const checkpointHref = href(locale, "chat") + "?checkpoint=" + encodeURIComponent(path.id);
   const language = german ? "de" : "en";
+  const title = (id: string) => scenes[id]?.title ?? id;
+  // On Home the one next action is the filled button (L01): the path's own is a quiet link there.
+  const action = compact ? QUIET_ACTION : SCENE_ACTION;
+  const skip = (id: string, on: boolean) => profileStore.write(withSkipped(profileStore.read(), id, on));
+  /** «Why this follows»: the authored line, under the lesson it builds on (L03). */
+  const follows = (id: string) => {
+    const lesson = scenes[id]?.lesson;
+    if (!lesson?.after || !lesson.why || !scenes[lesson.after]) return null;
+    return (
+      <p className="mt-1 text-sm text-fg-secondary" data-lesson-follows={lesson.after} lang={language}>
+        {fill(lt.follows, { lesson: title(lesson.after) })} {lesson.why[language]}
+      </p>
+    );
+  };
 
   return (
     <section aria-labelledby="guided-path" lang={german ? "de" : "en"} className="mb-8 border-b border-border-subtle pb-8">
@@ -79,19 +86,25 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
                 ? german ? "Als Nächstes übst du das Verstehen." : "Your next step builds understanding."
                 : german ? "Als Nächstes übst du, selbst zu antworten." : "Your next step builds confidence replying."
               : german ? "Diese Situation ist in deinem Lernweg als Nächstes dran." : "This is the next open lesson on your path."}</p>
+          {follows(next.id)}
           {next.reason === "resume" && !resumeRun ? (
-            <SessionLink scope={{ kind: "scene", id: next.id }} locale={locale} className={SCENE_ACTION}>
+            <SessionLink scope={{ kind: "scene", id: next.id }} locale={locale} className={action}>
               {german ? "Übung fortsetzen" : "Resume practice"}
             </SessionLink>
           ) : (
             <Link
               href={href(locale, "situations/" + next.id + (resumeRun ? "/run" : ""))}
-              className={SCENE_ACTION}
+              className={action}
             >
               {resumeRun
                 ? german ? "Lektion fortsetzen" : "Resume lesson"
                 : german ? "Mit Beispielen beginnen" : "Start with examples"}
             </Link>
+          )}
+          {next.reason !== "resume" && (
+            <button type="button" onClick={() => skip(next.id, true)} className="mt-2 inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary" data-lesson-skip={next.id}>
+              {lt.skip}
+            </button>
           )}
         </div>
       )}
@@ -99,7 +112,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
         <div className="mt-4 rounded-card border border-border-subtle p-4">
           <h3 className="font-medium">{german ? "Jetzt im Gespräch ausprobieren" : "Try it in conversation"}</h3>
           <p className="mt-1 text-sm text-fg-secondary">{checkpoint[language]}</p>
-          <Link className={SCENE_ACTION} href={checkpointHref}>
+          <Link className={action} href={checkpointHref}>
             {german ? "Aufgabe ohne Hinweise versuchen" : "Try the challenge without hints"}
           </Link>
         </div>
@@ -142,9 +155,16 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, compact
         </select>
       </label>
       <ol className="mt-3 divide-y divide-border-subtle">
-        {lessons.map(({ id, scene, evidence }, index) => (
-          <li key={id} className="py-3">
+        {lessons.map(({ id, scene, evidence, skipped }, index) => (
+          <li key={id} className="py-3" data-lesson-skipped={skipped || undefined}>
             <h3 className="font-medium">{german ? "Lektion" : "Lesson"} {index + 1} · {scene.title}</h3>
+            {follows(id)}
+            <p className="mb-0 flex flex-wrap items-center gap-x-3 text-sm text-fg-secondary">
+              {skipped && <span>{lt.skipped}</span>}
+              <button type="button" onClick={() => skip(id, !skipped)} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-fg-primary" data-lesson-skip={id}>
+                {skipped ? lt.undo : lt.skip}
+              </button>
+            </p>
             <p className="text-sm text-fg-secondary">{evidence.askable > 0 ? <>{evidence.held}/{evidence.askable} {german ? "Sätze gefestigt" : "lines holding"}</> : german ? "Noch keine Übungen verfügbar" : "No exercises available yet"}</p>
             <p className="text-sm">{scene.lesson[language]}</p>
             <Link href={href(locale, "situations/" + id)} className="inline-flex min-h-11 items-center underline">

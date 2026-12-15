@@ -5297,6 +5297,12 @@ export const de = {
         off: "Heidi korrigiert nicht und hält einfach das Gespräch am Laufen.",
       },
     },
+    path: {
+      follows: "Baut auf «{lesson}» auf:",
+      skip: "Überspringen, das kann ich",
+      skipped: "Übersprungen.",
+      undo: "Doch wieder aufnehmen",
+    },
   },
 };
 

@@ -1,0 +1,84 @@
+import type { LearnerModel } from "../practice/model.ts";
+import { strengthOf, type SituationStrength } from "../practice/situation-strength.ts";
+import type { ProfileRecord } from "../profile/profile.ts";
+import type { CourseId } from "../../course/registry.ts";
+import { nextLesson, orderLessons, recommendPath, startingFocus, withPrerequisites, type LearningPath, type LessonFocus, type StartingFocus } from "./path.ts";
+
+export type GuidedLesson = { focus: LessonFocus; after?: string; why?: { de: string; en: string } };
+
+export type GuidedLessonRow = { id: string; evidence: SituationStrength; skipped: boolean; after?: string };
+
+export type GuidedPlan = {
+  path: LearningPath;
+  focus: StartingFocus;
+  /** In the order to do them: the learner's focus first, never before what a lesson builds on. */
+  lessons: GuidedLessonRow[];
+  next: { id: string; reason: "resume" | "focus" | "progress" } | undefined;
+  /** The next step is a guided run left half way (not a sitting). */
+  resumeRun: boolean;
+};
+
+/**
+ * THE GUIDED PATH'S NEXT LESSON, in one place: the path card on Home and
+ * Practice and the one next action (`next-action.ts`) both read this, so they
+ * cannot name different lessons (L01). Pure: what the browser read is passed
+ * in. `sittingOf(id)` says whether the saved sitting in progress is that
+ * lesson's; `run` is the guided run in progress, when there is one.
+ */
+export function guidedPlan(input: {
+  paths: readonly LearningPath[];
+  course: CourseId;
+  profile: ProfileRecord | null;
+  model: Pick<LearnerModel, "lines" | "skills">;
+  scenes: Readonly<Record<string, { lesson: GuidedLesson; lines: readonly number[] }>>;
+  sitting?: { of: (id: string) => boolean; savedAt: number } | null;
+  run?: { scene: string; savedAt: number } | null;
+}): GuidedPlan | null {
+  const { paths, course, profile, model, scenes } = input;
+  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests);
+  const path = paths.find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
+  if (!path) return null;
+  const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills);
+  const skipped = new Set(profile?.guidedSkipped ?? []);
+  const available = path.lessons.flatMap((id) => {
+    const scene = scenes[id];
+    if (!scene) return [];
+    return [{ id, lesson: scene.lesson, evidence: strengthOf(id, model as LearnerModel, new Set(scene.lines)) }];
+  });
+  const lessons = withPrerequisites(
+    orderLessons(available, focus, ({ lesson }) => lesson.focus),
+    ({ id }) => id,
+    ({ lesson }) => lesson.after,
+  );
+  const sittingLesson = input.sitting ? lessons.find(({ id }) => input.sitting!.of(id))?.id : undefined;
+  const runLesson = input.run ? lessons.find(({ id }) => id === input.run!.scene)?.id : undefined;
+  const resumeRun = Boolean(runLesson && (!sittingLesson || input.run!.savedAt >= input.sitting!.savedAt));
+  const resumeId = resumeRun ? runLesson : sittingLesson;
+  const next = nextLesson(
+    lessons.map(({ id, lesson, evidence }) => ({
+      id,
+      focus: lesson.focus,
+      after: lesson.after,
+      skipped: skipped.has(id),
+      playable: evidence.askable > 0 || id === runLesson,
+      steady: evidence.standing === "steady" || evidence.standing === "sure",
+    })),
+    focus,
+    resumeId,
+  );
+  return {
+    path,
+    focus,
+    lessons: lessons.map(({ id, lesson, evidence }) => ({ id, evidence, skipped: skipped.has(id), ...(lesson.after ? { after: lesson.after } : {}) })),
+    next,
+    resumeRun: Boolean(next && next.reason === "resume" && resumeRun),
+  };
+}
+
+/** «Skip, I know this», and its undo: the profile's list of skipped lessons. */
+export function withSkipped(record: ProfileRecord | null, id: string, skip: boolean, now: Date = new Date()): ProfileRecord {
+  const had = new Set(record?.guidedSkipped ?? []);
+  if (skip) had.add(id);
+  else had.delete(id);
+  return { ...record, guidedSkipped: [...had].sort(), at: now.toISOString() };
+}

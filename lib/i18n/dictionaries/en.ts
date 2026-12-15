@@ -5037,5 +5037,11 @@ export const en: Dictionary = {
         off: "Heidi does not correct and simply keeps the conversation going.",
       },
     },
+    path: {
+      follows: "Builds on «{lesson}»:",
+      skip: "Skip, I know this",
+      skipped: "Skipped.",
+      undo: "Put it back",
+    },
   },
 };

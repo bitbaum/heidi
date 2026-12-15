@@ -15,7 +15,8 @@ type Bilingual = { de: string; en: string };
 export type Guided = {
   paths: readonly LearningPath[];
   rolePlays: Readonly<Record<string, Bilingual>>;
-  lessons: Readonly<Record<string, { focus: LessonFocus } & Bilingual>>;
+  /** `after`: the lesson this one builds on; `why`: one line on why it follows (L03). */
+  lessons: Readonly<Record<string, { focus: LessonFocus; after?: string; why?: Bilingual } & Bilingual>>;
   checkpoints: Readonly<Record<string, Bilingual>>;
   /** The chat's opening draft for a lesson or a checkpoint, in the explanation language. */
   conversationPrompt: (lesson: unknown, checkpoint: unknown, language: "de" | "en") => string | undefined;

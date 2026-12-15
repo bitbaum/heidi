@@ -5035,5 +5035,11 @@ export const fr: Dictionary = {
         off: "Heidi ne corrige pas et fait simplement continuer la conversation.",
       },
     },
+    path: {
+      follows: "S’appuie sur « {lesson} » :",
+      skip: "Passer, je sais déjà",
+      skipped: "Passée.",
+      undo: "La reprendre",
+    },
   },
 };

@@ -60,6 +60,8 @@ export type ProfileRecord = {
   /** How the conversation partner corrects (L07, `preferences.ts`). Absent: at the start of its reply. */
   correctionStyle?: CorrectionStyle;
   guidedPath?: string;
+  /** Guided lessons marked «Skip, I know this» (L03): done for the path, undone with one tap. */
+  guidedSkipped?: string[];
   guidedFocus?: "understand" | "respond";
   guidedFeedback?: "practice" | "test";
   /**
@@ -148,11 +150,14 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, sessionLength, correctionStyle, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, guidedSkipped, sessionLength, correctionStyle, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
   return {
     ...(isSessionLength(sessionLength) ? { sessionLength } : {}),
+    ...(Array.isArray(guidedSkipped)
+      ? { guidedSkipped: [...new Set(guidedSkipped.filter((id): id is string => typeof id === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(id)))].sort().slice(0, 100) }
+      : {}),
     ...(isCorrectionStyle(correctionStyle) ? { correctionStyle } : {}),
     ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
     ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),

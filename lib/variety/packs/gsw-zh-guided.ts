@@ -162,12 +162,18 @@ export const ZURICH_ROLE_PLAYS: Record<string, { de: string; en: string }> = {
   },
 };
 
-export const ZURICH_LESSONS: Record<string, { focus: LessonFocus; de: string; en: string }> = {
+/**
+ * `after`: the lesson this one builds on, and `why`, one line a learner can
+ * read on the path (L03). Authored from the two lessons' own aims above, no
+ * further claim: a prerequisite orders the path and never locks a lesson
+ * («Skip, I know this» marks it done).
+ */
+export const ZURICH_LESSONS: Record<string, { focus: LessonFocus; de: string; en: string; after?: string; why?: { de: string; en: string } }> = {
   neighbours: { focus: "understand", de: "Erkenne, wo jemand wohnt.", en: "Work out where someone lives." },
-  "small-talk": { focus: "respond", de: "Halte ein kurzes Gespräch mit einer Rückfrage in Gang.", en: "Keep a short conversation going with a follow-up question." },
-  apero: { focus: "transfer", de: "Vereinbare eine Uhrzeit für einen Apéro.", en: "Agree on a time for an apéro." },
+  "small-talk": { focus: "respond", de: "Halte ein kurzes Gespräch mit einer Rückfrage in Gang.", en: "Keep a short conversation going with a follow-up question.", after: "neighbours", why: { de: "Erst verstehst du, wo jemand wohnt; dann hältst du das Gespräch mit einer Rückfrage selbst in Gang.", en: "First you understand where someone lives; then you keep the conversation going yourself with a follow-up question." } },
+  apero: { focus: "transfer", de: "Vereinbare eine Uhrzeit für einen Apéro.", en: "Agree on a time for an apéro.", after: "small-talk", why: { de: "Eine Einladung zum Apéro kommt in einem Gespräch, das schon läuft: Darum zuerst das kurze Gespräch.", en: "An invitation to an apéro comes up in a conversation that is already going: so the short conversation comes first." } },
   "at-work": { focus: "understand", de: "Verstehe eine kurze Anweisung bei der Arbeit.", en: "Follow a short instruction at work." },
-  "coffee-break": { focus: "respond", de: "Schlage eine Pause vor und antworte auf einen Gegenvorschlag.", en: "Suggest a break and answer a counterproposal." },
+  "coffee-break": { focus: "respond", de: "Schlage eine Pause vor und antworte auf einen Gegenvorschlag.", en: "Suggest a break and answer a counterproposal.", after: "at-work", why: { de: "Erst verstehst du eine kurze Anweisung; dann antwortest du selbst auf einen Gegenvorschlag.", en: "First you follow a short instruction; then you answer a counterproposal yourself." } },
   handover: { focus: "understand", de: "Verstehe, was bei einer Übergabe weitergegeben wird.", en: "Follow what a colleague passes on at a handover." },
   "first-day": { focus: "respond", de: "Begrüsse eine neue Bewohnerin und antworte auf ihre ersten Fragen.", en: "Welcome a new resident and answer her first questions." },
   "morning-care": { focus: "understand", de: "Verstehe am Morgen, was jemand möchte: aufstehen, duschen oder liegen bleiben.", en: "Understand in the morning what someone wants: to get up, shower or stay in bed." },
@@ -175,18 +181,18 @@ export const ZURICH_LESSONS: Record<string, { focus: LessonFocus; de: string; en
   meals: { focus: "understand", de: "Verstehe, ob jemand Hunger hat, was er mag und was nicht.", en: "Understand whether someone is hungry, and what they like and do not." },
   "medication-round": { focus: "respond", de: "Antworte freundlich, wenn jemand bei den Tabletten nachfragt oder nicht mag.", en: "Answer kindly when someone asks about their tablets or does not want them." },
   pain: { focus: "understand", de: "Verstehe, wo und wie es jemandem weh tut.", en: "Understand where and how someone is in pain." },
-  "pain-detail": { focus: "transfer", de: "Frag Ort, Beginn und Stärke des Schmerzes ab und gib es weiter.", en: "Ask where, since when and how badly it hurts, and pass it on." },
-  "doctor-rounds": { focus: "transfer", de: "Berichte bei der Visite kurz, wie es jemandem geht.", en: "Report briefly on the doctor's round how someone is." },
+  "pain-detail": { focus: "transfer", de: "Frag Ort, Beginn und Stärke des Schmerzes ab und gib es weiter.", en: "Ask where, since when and how badly it hurts, and pass it on.", after: "pain", why: { de: "Erst verstehst du, wo und wie es weh tut; dann fragst du selbst nach und gibst es weiter.", en: "First you understand where and how it hurts; then you ask yourself and pass it on." } },
+  "doctor-rounds": { focus: "transfer", de: "Berichte bei der Visite kurz, wie es jemandem geht.", en: "Report briefly on the doctor's round how someone is.", after: "pain-detail", why: { de: "Was du über Schmerzen abfragst und weitergibst, berichtest du bei der Visite.", en: "What you ask about pain and pass on is what you report on the doctor's round." } },
   visitors: { focus: "respond", de: "Empfange Besuch und zeig den Weg.", en: "Welcome visitors and show them the way." },
   "evening-unrest": { focus: "understand", de: "Verstehe, was hinter «Ich will nach Hause» steckt, wenn es abends unruhig wird.", en: "Understand what lies behind «I want to go home» when evenings get restless." },
   "at-the-door": { focus: "respond", de: "Antworte ruhig, wenn jemand an der Tür hinaus will.", en: "Answer calmly when someone at the door wants to go out." },
   "night-check": { focus: "understand", de: "Verstehe in der Nacht, was jemand braucht.", en: "Understand at night what someone needs." },
   "relative-phone": { focus: "transfer", de: "Kläre am Telefon, wann jemand zu Besuch kommen kann.", en: "Clarify over the phone when someone can visit." },
   appointment: { focus: "understand", de: "Verstehe am Telefon, wann dein Termin ist und was die Praxis wissen will.", en: "Understand on the phone when your appointment is and what the practice needs to know." },
-  doctor: { focus: "respond", de: "Sag beim Arzt, was dir fehlt und seit wann, und antworte auf seine Fragen.", en: "Tell the doctor what is wrong and since when, and answer their questions." },
+  doctor: { focus: "respond", de: "Sag beim Arzt, was dir fehlt und seit wann, und antworte auf seine Fragen.", en: "Tell the doctor what is wrong and since when, and answer their questions.", after: "appointment", why: { de: "Erst verstehst du am Telefon, wann dein Termin ist; dann sagst du beim Arzt selbst, was dir fehlt.", en: "First you understand on the phone when your appointment is; then you tell the doctor yourself what is wrong." } },
   pharmacy: { focus: "understand", de: "Verstehe in der Apotheke, ob dein Mittel da ist und wann du es abholen kannst.", en: "Understand at the pharmacy whether your medicine is in stock and when to collect it." },
-  emergency: { focus: "transfer", de: "Erkläre am Notfall, was passiert ist, wo es weh tut und seit wann.", en: "Explain at the emergency desk what happened, where it hurts and since when." },
-  "team-meeting": { focus: "transfer", de: "Kläre im Team, was bis wann erledigt werden soll.", en: "Clarify what needs to be done by when at a team meeting." },
+  emergency: { focus: "transfer", de: "Erkläre am Notfall, was passiert ist, wo es weh tut und seit wann.", en: "Explain at the emergency desk what happened, where it hurts and since when.", after: "doctor", why: { de: "Beim Arzt sagst du, was dir fehlt und seit wann; am Notfall sagst du dasselbe, ohne Termin.", en: "At the doctor's you say what is wrong and since when; at the emergency desk you say the same, without an appointment." } },
+  "team-meeting": { focus: "transfer", de: "Kläre im Team, was bis wann erledigt werden soll.", en: "Clarify what needs to be done by when at a team meeting.", after: "coffee-break", why: { de: "Bei der Pause einigst du dich auf eine Uhrzeit; im Team einigst du dich auf eine Frist.", en: "At the break you agree on a time; at the team meeting you agree on a deadline." } },
 };
 
 export const ZURICH_CHECKPOINTS: Record<string, { de: string; en: string }> = {
