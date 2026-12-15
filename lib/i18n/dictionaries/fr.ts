@@ -767,6 +767,14 @@ export const fr: Dictionary = {
       belowFloor: "nettement derrière le meilleur : interrogé en dernier",
       caveat: "Mesuré sur le modèle nu, sans les instructions ni les vérifications de Heidi, par rapport aux lignes de Heidi — dont aucune n’a encore été relue par une personne de langue maternelle. Le chrF compte l’accord avec notre formulation, pas la justesse : une bonne réponse formulée autrement obtient moins.",
     },
+    rating: {
+      title: "Notre évaluation en suisse allemand des modèles mesurés",
+      lead: "Chaque modèle que nous avons testé sur les propres lignes de Heidi, le meilleur d’abord. Désigné par son fabricant et sa taille : le nom de produit d’un modèle change à chaque version et ne dit rien que l’on puisse peser.",
+      rank: "N° {n}",
+      maker: "Modèle de {maker}",
+      makerUnknown: "Fabricant non indiqué par l’hébergeur",
+      size: "{n} milliards de paramètres",
+    },
     directions: {
       "speech-to-standard": "dialecte entendu → standard écrit",
       "speech-to-dialect": "dialecte entendu → dialecte écrit",
@@ -991,6 +999,8 @@ export const fr: Dictionary = {
       bakeryDay: "Des tresses fraîchement cuites, brillantes et dorées, alignées sur une planche en bois.",
       postDay: "La poste du Fraumünster à Zurich et sa tour de l’horloge, vue depuis la Limmat, devant elle des arbres aux couleurs d’automne.",
       courtyardDay: "La cour intérieure de la cité Erismannhof à Zurich : des arbres, une place de jeux et les maisons tout autour.",
+      bernDay: "Berne : le pont de pierre de l’Untertor sur l’Aar verte, derrière l’arche du pont de la Nydegg et la tour de l’église de la Nydegg.",
+      vaduzDay: "Le château de Vaduz au-dessus des arbres de sa colline, les montagnes derrière dans la brume.",
       stationDim: "Le grand hall de la gare centrale de Zurich à contre-jour : murs sombres, fenêtres en arc lumineuses, la lumière se reflète sur le sol.",
       tramEvening: "Un tram bleu et blanc de la ligne 13 sur la Bahnhofstrasse de Zurich à l’heure bleue : des drapeaux aux façades, la rue mouillée par la pluie.",
       clubDay: "Le hangar à bateaux d’un club d’aviron sur le Mythenquai à Zurich, au soleil d’hiver : murs jaunes, portes en arc rouges, un banc devant.",
@@ -2131,6 +2141,7 @@ export const fr: Dictionary = {
     cardLead: "Dis à Heidi en deux minutes pourquoi tu apprends. Les exercices s’adaptent ensuite à toi.",
     notSet: "Pas encore répondu",
     rows: {
+      dialect: "Dialecte autour de toi",
       hears: "Ton {variety}",
       about: "Au Stammtisch",
       reason: "Pour quoi",
@@ -2147,6 +2158,12 @@ export const fr: Dictionary = {
       difficulty: "Difficulté",
       warmup: "Point de départ",
       language: "Ta langue",
+    },
+    dialect: {
+      question: "Quel dialecte entends-tu autour de toi ?",
+      help: "Pour l’instant, Heidi s’en sert seulement pour signaler ton dialecte là où les dialectes sont comparés. Ton cours reste tel quel.",
+      unsure: { title: "Plusieurs, ou je ne sais pas", hint: "Rien n’est alors signalé" },
+      mine: "ton dialecte",
     },
     hears: {
       question: "Combien de {variety} comprends-tu déjà ?",
@@ -2866,6 +2883,11 @@ export const fr: Dictionary = {
     backToAll: "Tous les dialectes",
     grid: {
       notInAtlas: "L’Atlas linguistique de la Suisse alémanique (SDS) ne couvre pas le Liechtenstein : il n’y a donc ici ni mots d’atlas ni distances. Son propre atlas est le VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein) ; ses données ne sont pas encore dans Heidi.",
+      recorded: {
+        title: "Mots relevés ici",
+        lead: "Tels que les sources les écrivent, pour le lieu où chacun a été enregistré. En grand : {ref}, la forme enseignée ; en petit : {others}, pour information.",
+        all: "Les {count} mots, avec enregistrements",
+      },
       wordsTitle: "Dans les autres dialectes",
       wordsLead: "Les formes les plus fréquentes par région dans l’Atlas linguistique de la Suisse alémanique (enquête 1939–58), avec la part des localités interrogées.",
       unknown: "pas encore relevé",

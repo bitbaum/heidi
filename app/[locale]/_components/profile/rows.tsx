@@ -25,6 +25,7 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
   const row = (step: StepId, value: string | null): ProfileRow => ({ step, label: t.rows[step], value: value ?? t.notSet, open: value === null });
   return [
     row("hears", profile.hears ? t.hears.options[profile.hears].title : null),
+    row("dialect", profile.dialect ? (kit.dialectAreas.find((a) => a.id === profile.dialect)?.endonym ?? null) : null),
     row("interests", interestsValue(profile, kit)),
     row("reason", reasonsValue(profile, kit)),
     row("about", profile.meet ? (profile.name ? fill(t.about.shownAs, { name: profile.name }) : t.about.shownAnon) : t.about.off),

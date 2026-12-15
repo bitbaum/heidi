@@ -783,6 +783,14 @@ export const rm: Dictionary = {
       belowFloor: "cleramain davos il meglier: dumandà sco davos",
       caveat: "Mesirà sin il model nud, senza las instrucziuns e las controllas da Heidi, cunter las atgnas lingias da Heidi — da las qualas nagina n’è anc vegnida controllada d’ina persuna da lingua materna. chrF quinta la concordanza cun nossa formulaziun, betg la correctadad: ina buna resposta formulada auter survegn main.",
     },
+    rating: {
+      title: "Nossa valitaziun en tudestg svizzer dals models mesirads",
+      lead: "Mintga model che nus avain testà cun las atgnas lingias da Heidi, il meglier l’emprim. Numnà tenor producent e grondezza: la designaziun da product d’in model mida cun mintga versiun e na di nagut che sa laschass ponderar.",
+      rank: "Nr. {n}",
+      maker: "Model da {maker}",
+      makerUnknown: "Producent betg numnà da l’offerent",
+      size: "{n} milliardas parameters",
+    },
     directions: {
       "speech-to-standard": "dialect udì → standard scrit",
       "speech-to-dialect": "dialect udì → dialect scrit",
@@ -1007,6 +1015,8 @@ export const rm: Dictionary = {
       bakeryDay: "Tschopas da paun fritg ed endoradas, glischantas, en lingias sin in aissa da lain.",
       postDay: "La posta dal Fraumünster a Turitg cun sia tur da l’ura, vesida da la Limmat, davant plantas en colurs d’atun.",
       courtyardDay: "La curt interna da la colonia d’abitaziun Erismannhof a Turitg: plantas, in plaz da giugar e las chasas enturn.",
+      bernDay: "Berna: la punt da crap da l’Untertor sur l’Aara verda, davos l’artg da la punt da la Nydegg ed il clutger da la baselgia da la Nydegg.",
+      vaduzDay: "Il chastè da Vaduz sur las plantas da sia spunda, davos las muntognas en la tschajera.",
       stationDim: "La halla principala da la staziun centrala da Turitg encunter la glisch: paraids stgiras, fanestras en arc cleras, la glisch sa reflectescha en il fund.",
       tramEvening: "In tram blau-alv da la lingia 13 sin la Bahnhofstrasse da Turitg a l’ura blaua: bandieras a las chasas, la via bletscha da la plievgia.",
       clubDay: "La chasa da bartgas d’in club da remblar al Mythenquai a Turitg en il sulegl d’enviern: paraids melnas, portas en arc cotschnas, davant in banc.",
@@ -2147,6 +2157,7 @@ export const rm: Dictionary = {
     cardLead: "Di a Heidi en duas minutas per tge che ti emprendas. Lura s’adattan ils exercizis a tai.",
     notSet: "Anc senza resposta",
     rows: {
+      dialect: "Dialect enturn tai",
       hears: "Tes {variety}",
       about: "Al Stammtisch",
       reason: "Per tge",
@@ -2163,6 +2174,12 @@ export const rm: Dictionary = {
       difficulty: "Difficultad",
       warmup: "Punct da partenza",
       language: "Tia lingua",
+    },
+    dialect: {
+      question: "Tge dialect auds ti enturn tai?",
+      help: "Per ussa dovra Heidi quai mo per marcar tes dialect, nua che dialects vegnan cumparegliads. Tes curs resta sco ch’el è.",
+      unsure: { title: "Plirs, u jau na sai betg", hint: "Lura na vegn nagut marcà" },
+      mine: "tes dialect",
     },
     hears: {
       question: "Quant {variety} chapeschas ti gia?",
@@ -2882,6 +2899,11 @@ export const rm: Dictionary = {
     backToAll: "Tut ils idioms",
     grid: {
       notInAtlas: "L’Atlas linguistic da la Svizra tudestga (SDS) na cumpiglia betg il Liechtenstein, perquai na datti qua nagins pleds d’atlas e naginas distanzas. Ses agen atlas è il VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); sias datas n’èn anc betg en Heidi.",
+      recorded: {
+        title: "Pleds registrads qua",
+        lead: "Uschia sco las funtaunas als scrivan, per il lieu nua ch’els èn vegnids registrads. Grond: {ref}, la furma instruida; pitschen: {others}, sco remartga.",
+        all: "Tut ils {count} pleds, cun registraziuns",
+      },
       wordsTitle: "En auters dialects",
       wordsLead: "Las furmas las pli frequentas per regiun en l’Atlas linguistic da la Svizra tudestga (enquista 1939–58), cun la part dals lieus dumandads.",
       unknown: "anc betg registrà",

@@ -16,6 +16,7 @@ import {
   withSetup,
   withInterests,
   withStep,
+  withDialect,
   withHears,
   withName,
   withMeet,
@@ -96,9 +97,18 @@ describe("the profile's own record", () => {
 });
 
 describe("the setup", () => {
-  test("is four quick questions: how much they follow, what they like, what for, and the Stammtisch", () => {
-    assert.deepEqual(stepsFor(), ["hears", "interests", "reason", "about"]);
-    assert.ok(stepsFor().length <= 4);
+  test("is five quick questions: how much they follow, the dialect around them, what they like, what for, and the Stammtisch", () => {
+    assert.deepEqual(stepsFor(), ["hears", "dialect", "interests", "reason", "about"]);
+    assert.ok(stepsFor().length <= 5);
+  });
+
+  test("the dialect around them is one answer, skippable, kept on the profile and dropped when malformed", () => {
+    const record = withDialect(null, "baerndueuetsch", NOW);
+    assert.equal(decodeProfile(JSON.stringify(record))!.dialect, "baerndueuetsch");
+    // «Several / don't know» is stored as absent, like never answered.
+    assert.equal(withDialect(record, null, NOW).dialect, undefined);
+    assert.equal(decodeProfile(JSON.stringify({ dialect: "<script>", at: NOW.toISOString() }))!.dialect, undefined);
+    assert.equal(decodeProfile(JSON.stringify({ dialect: 7, at: NOW.toISOString() }))!.dialect, undefined);
   });
 
   test("what changes no first screen is a row of the profile, not a screen of the setup", () => {
@@ -119,9 +129,11 @@ describe("the setup", () => {
 
   test("walks forward to the summary and back to the first question", () => {
     const steps = stepsFor();
-    assert.equal(stepAfter("hears", steps), "interests");
+    assert.equal(stepAfter("hears", steps), "dialect");
+    assert.equal(stepAfter("dialect", steps), "interests");
     assert.equal(stepAfter("about", steps), null, "after the last question comes the summary");
-    assert.equal(stepBefore("interests", steps), "hears");
+    assert.equal(stepBefore("interests", steps), "dialect");
+    assert.equal(stepBefore("dialect", steps), "hears");
     assert.equal(stepBefore("hears", steps), null);
   });
 
@@ -190,6 +202,7 @@ describe("the profile is a view over the stores that already hold each answer", 
       reasons: [],
       interests: [],
       hears: null,
+      dialect: null,
       name: null,
       meet: false,
       known: null,

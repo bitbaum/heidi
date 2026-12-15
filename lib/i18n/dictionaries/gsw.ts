@@ -883,6 +883,14 @@ export const gsw: Dictionary = {
       belowFloor: "dütlich hinter em beschte: zletscht gfrogt",
       caveat: "Gmässe am blutte Modäll, ohni Heidis Aaleitig und Prüefig, gäge Heidis eigeti Ziile — vo dene no keini e Muettersprachlerin oder en Muettersprachler prüeft hät. chrF zellt Übereinstimmig mit eusere Formulierig, nöd Richtigkeit: E gueti Antwort mit andere Wort überchunnt weniger.",
     },
+    rating: {
+      title: "Eusi Schwiizerdütsch-Wertig vo de gmässne Modäll",
+      lead: "Jedes Modäll, wo mir a Heidis eigete Ziile tescht händ, s beschte zerscht. Gnännt nach Herschteller und Grössi: D Produktbezeichnig vomene Modäll änderet mit jedere Version und seit nüüt, wo mer cha abwääge.",
+      rank: "Nr. {n}",
+      maker: "Modäll vo {maker}",
+      makerUnknown: "Herschteller bim Aabieter nöd gnännt",
+      size: "{n} Milliarde Parameter",
+    },
     directions: {
       "speech-to-standard": "Mundart ghört → Hochdütsch gschriebe",
       "speech-to-dialect": "Mundart ghört → Mundart gschriebe",
@@ -1106,6 +1114,8 @@ export const gsw: Dictionary = {
       bakeryDay: "Früsch bachni gflochteni Züpf, glänzig und goldbruun, i Reihe uf eme Holzbrätt.",
       postDay: "D Fraumünsterposcht z Züri mit em Uhreturm, vo de Limmat us, devor Bäum i de Herbschtfarbe.",
       courtyardDay: "De Innehof vo de Siedlig Erismannhof z Züri: Bäum, en Spielplatz und d Hüüser rundume.",
+      bernDay: "Bärn: di stäinig Untertorbrugg über di grüen Aare, dahinder de Boge vo de Nydeggbrugg und de Turm vo de Nydeggchile.",
+      vaduzDay: "S Schloss Vaduz über de Bäum am Hang, dahinder d Bärge im Dunscht.",
       stationDim: "D Haupthalle vom Zürcher Hauptbahnhof im Gägeliecht: dunkli Wänd, helli Bogefänschter, s Liecht spieglet sich im Bode.",
       tramEvening: "Es blau-wiisses Tram vo de Linie 13 uf de Zürcher Bahnhofstrass i de blaue Stund: Fahne a de Hüüser, d Strass nass vom Rääge.",
       clubDay: "S Bootshuus vomene Ruederclub am Zürcher Mythequai i de Wintersunne: gääli Muure, roti Bogetüüre, devor es Bänkli.",
@@ -2151,6 +2161,7 @@ export const gsw: Dictionary = {
     cardLead: "Säg de Heidi i zwei Minute, für was du lernsch. Dänn passed d Üebige zu dir.",
     notSet: "No offe",
     rows: {
+      dialect: "Dialäkt um dich ume",
       hears: "Dis {variety}",
       about: "Am Stammtisch",
       reason: "Für was",
@@ -2167,6 +2178,12 @@ export const gsw: Dictionary = {
       difficulty: "Schwierigkeit",
       warmup: "Iistiig",
       language: "Dini Sprach",
+    },
+    dialect: {
+      question: "Weles Dialäkt ghörsch du um dich ume?",
+      help: "Vorerscht markiert Heidi dämit nur dis Dialäkt, wo Dialäkt verglyche werded. Din Kurs bliibt, wie-n-er isch.",
+      unsure: { title: "Mehreri, oder ich weiss es nöd", hint: "Dänn wird nüüt markiert" },
+      mine: "dis Dialäkt",
     },
     hears: {
       question: "Wie vil {variety} verstaasch du scho?",
@@ -2886,6 +2903,11 @@ export const gsw: Dictionary = {
     backToAll: "Alli Mundarte",
     grid: {
       notInAtlas: "De Sprachatlas vo de dütsche Schwiiz (SDS) erfasst Liechtenstein nöd, drum gits da kei Atlaswörter und kei Abständ. Sin eigete Atlas isch de VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); sini Date sind no nöd i de Heidi.",
+      recorded: {
+        title: "Wörter, wo da ufgnoo worde sind",
+        lead: "So, wie d Quälle sie schriibed, für de Ort, wo sie ufgnoo worde sind. Gross: {ref}, d Form, wo mer lehrt; chlii: {others}, als Hiiwiis.",
+        all: "Alli {count} Wörter, mit Ufnahme",
+      },
       wordsTitle: "I andere Dialäkt",
       wordsLead: "Di hüüfigschte Forme pro Gebiet im Sprachatlas vo de dütsche Schwiiz (Umfrag 1939–58), mit em Aateil vo de befragte Ort.",
       unknown: "no nöd erfasst",

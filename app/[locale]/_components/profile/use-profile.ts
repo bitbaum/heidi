@@ -47,6 +47,8 @@ export type ProfileKit = {
   signUpHref: string | null;
   /** The microphone's words, for the one field the setup has (the Stammtisch name). */
   micT: Dictionary["chat"];
+  /** The dialect areas a learner may say they hear around them (`DISPLAY.areas`), by name and town. */
+  dialectAreas: readonly { id: string; endonym: string; town: string; lang: string }[];
   /** Where the end of the setup sends the learner: their reading feed and the Stammtisch. */
   readingHref: string;
   stammtischHref: string;

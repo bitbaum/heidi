@@ -819,6 +819,14 @@ export const de = {
       belowFloor: "deutlich hinter dem besten: zuletzt gefragt",
       caveat: "Gemessen am nackten Modell, ohne Heidis Anleitung und Prüfung, gegen Heidis eigene Zeilen — von denen noch keine eine Muttersprachlerin oder ein Muttersprachler geprüft hat. chrF zählt Übereinstimmung mit unserer Formulierung, nicht Richtigkeit: Eine gute Antwort mit anderen Worten bekommt weniger.",
     },
+    rating: {
+      title: "Unsere Schweizerdeutsch-Wertung der gemessenen Modelle",
+      lead: "Jedes Modell, das wir an Heidis eigenen Zeilen getestet haben, das beste zuerst. Genannt nach Hersteller und Grösse: Die Produktbezeichnung eines Modells ändert mit jeder Version und sagt nichts, was man abwägen kann.",
+      rank: "Nr. {n}",
+      maker: "Modell von {maker}",
+      makerUnknown: "Hersteller beim Anbieter nicht genannt",
+      size: "{n} Milliarden Parameter",
+    },
     directions: {
       "speech-to-standard": "Mundart gehört → Hochdeutsch geschrieben",
       "speech-to-dialect": "Mundart gehört → Mundart geschrieben",
@@ -1055,6 +1063,8 @@ export const de = {
       bakeryDay: "Frisch gebackene geflochtene Zöpfe, glänzend und goldbraun, in Reihen auf einem Holzbrett.",
       postDay: "Die Fraumünsterpost in Zürich mit ihrem Uhrturm, von der Limmat aus, davor Bäume in Herbstfarben.",
       courtyardDay: "Der Innenhof der Wohnsiedlung Erismannhof in Zürich: Bäume, ein Spielplatz und die Häuser rundherum.",
+      bernDay: "Bern: die steinerne Untertorbrücke über die grüne Aare, dahinter der Bogen der Nydeggbrücke und der Turm der Nydeggkirche.",
+      vaduzDay: "Das Schloss Vaduz über den Bäumen am Hang, dahinter die Berge im Dunst.",
       stationDim: "Die Haupthalle des Zürcher Hauptbahnhofs im Gegenlicht: dunkle Wände, helle Bogenfenster, das Licht spiegelt sich im Boden.",
       tramEvening: "Ein blau-weisses Tram der Linie 13 auf der Zürcher Bahnhofstrasse zur blauen Stunde: Fahnen an den Häusern, die Strasse nass vom Regen.",
       clubDay: "Das Bootshaus eines Ruderclubs am Zürcher Mythenquai in der Wintersonne: gelbe Mauern, rote Bogentüren, davor eine Bank.",
@@ -2265,6 +2275,7 @@ export const de = {
     cardLead: "Sag Heidi in zwei Minuten, wofür du lernst. Dann passen die Übungen zu dir.",
     notSet: "Noch offen",
     rows: {
+      dialect: "Dialekt um dich",
       hears: "Dein {variety}",
       about: "Am Stammtisch",
       reason: "Wofür",
@@ -2281,6 +2292,12 @@ export const de = {
       difficulty: "Schwierigkeit",
       warmup: "Einstieg",
       language: "Deine Sprache",
+    },
+    dialect: {
+      question: "Welchen Dialekt hörst du um dich herum?",
+      help: "Vorerst markiert Heidi damit nur deinen Dialekt, wo Dialekte verglichen werden. Dein Kurs bleibt, wie er ist.",
+      unsure: { title: "Mehrere, oder ich weiss es nicht", hint: "Dann wird nichts markiert" },
+      mine: "dein Dialekt",
     },
     hears: {
       question: "Wie viel {variety} verstehst du schon?",
@@ -3040,6 +3057,11 @@ export const de = {
     backToAll: "Alle Mundarten",
     grid: {
       notInAtlas: "Der Sprachatlas der deutschen Schweiz (SDS) erfasst Liechtenstein nicht, darum gibt es hier keine Atlaswörter und keine Abstände. Sein eigener Atlas ist der VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); dessen Daten sind noch nicht in Heidi.",
+      recorded: {
+        title: "Hier aufgezeichnete Wörter",
+        lead: "So, wie die Quellen sie schreiben, für den Ort, an dem sie aufgenommen wurden. Gross: {ref}, die gelehrte Form; klein: {others}, als Hinweis.",
+        all: "Alle {count} Wörter, mit Aufnahmen",
+      },
       wordsTitle: "In anderen Dialekten",
       wordsLead: "Häufigste Formen je Gebiet im Sprachatlas der deutschen Schweiz (Erhebung 1939–58), mit dem Anteil der befragten Orte.",
       unknown: "noch nicht erfasst",

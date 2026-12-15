@@ -355,6 +355,34 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     changed: true,
   },
+  /*
+   * The dialect pages of the places the course pipeline starts with (Bern)
+   * and of Liechtenstein. Author and licence read on each file's own page
+   * at Wikimedia Commons (its API's extmetadata) on 2026-12-15. Both are
+   * cropped to 16:9 from Commons' 1920-pixel rendering, so `changed`.
+   */
+  bernDay: {
+    src: "/photos/bern-untertorbruecke.webp",
+    width: 1600,
+    height: 900,
+    file: "Altstadt 09.JPG",
+    page: "https://commons.wikimedia.org/wiki/File:Altstadt_09.JPG",
+    author: "Geri340",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
+  vaduzDay: {
+    src: "/photos/vaduz-schloss.webp",
+    width: 1600,
+    height: 900,
+    file: "2018-10-05 Liechtenstein, Vaduz, Burg (KPFC) 01.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:2018-10-05_Liechtenstein,_Vaduz,_Burg_(KPFC)_01.jpg",
+    author: "Rafael P. D. Suppmann",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoId = keyof typeof PHOTOS;
@@ -434,6 +462,18 @@ const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
 
 /** The opener of the practice page: the station everybody in these scenes passes through. */
 export const PRACTICE_PHOTOS: ScenePhotos = { light: "stationDay", dark: "stationDim", position: "70% 50%" };
+
+/**
+ * A dialect area's page opens with a picture of its place, where the list
+ * has one: Bern's old town, the Valais (the Aletsch glacier by day, the
+ * Matterhorn at night), Vaduz castle. An area without one shows none; a
+ * picture of somewhere else would say the wrong place.
+ */
+export const AREA_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
+  baerndueuetsch: { light: "bernDay", dark: "bernDay", position: "50% 50%" },
+  wallisertitsch: { light: "aletschDay", dark: "matterhornNight", position: "50% 50%" },
+  liechtensteinerisch: { light: "vaduzDay", dark: "vaduzDay", position: "45% 50%" },
+};
 
 export function scenePhotos(scene: string, domain: string): ScenePhotos {
   return SCENE_PHOTOS[scene] ?? DOMAIN_PHOTOS[domain] ?? CITY;

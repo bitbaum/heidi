@@ -767,6 +767,14 @@ export const en: Dictionary = {
       belowFloor: "clearly behind the best: asked last",
       caveat: "Measured on the bare model, without Heidi’s instructions or checks, against Heidi’s own lines — none of which a native speaker has reviewed yet. chrF counts agreement with our wording, not correctness: a good answer worded differently scores lower.",
     },
+    rating: {
+      title: "Our Swiss German rating of the models we measured",
+      lead: "Every model we tested on Heidi’s own lines, best first. Named by who makes it and how large it is: a model’s product code changes with every release and tells you nothing you can weigh.",
+      rank: "No. {n}",
+      maker: "Model by {maker}",
+      makerUnknown: "Maker not named by the host",
+      size: "{n} billion parameters",
+    },
     directions: {
       "speech-to-standard": "dialect heard → standard written",
       "speech-to-dialect": "dialect heard → dialect written",
@@ -990,6 +998,8 @@ export const en: Dictionary = {
       bakeryDay: "Freshly baked braided loaves, glossy and golden, in rows on a wooden board.",
       postDay: "The Fraumünster post office in Zurich with its clock tower, seen from the Limmat, autumn trees in front.",
       courtyardDay: "The courtyard of the Erismannhof housing estate in Zurich: trees, a playground and the houses around it.",
+      bernDay: "Bern: the stone Untertor bridge over the green Aare, the arch of the Nydegg bridge and the tower of the Nydegg church behind.",
+      vaduzDay: "Vaduz castle above the trees on its hillside, the mountains behind it in the haze.",
       stationDim: "The main hall of Zurich’s central station against the light: dark walls, bright arched windows, the light reflected in the floor.",
       tramEvening: "A blue-and-white number 13 tram on Zurich’s Bahnhofstrasse at the blue hour: flags on the buildings, the street wet with rain.",
       clubDay: "A rowing club’s boathouse on Zurich’s Mythenquai in the winter sun: yellow walls, red arched doors, a bench in front.",
@@ -2131,6 +2141,7 @@ export const en: Dictionary = {
     cardLead: "Tell Heidi in two minutes what you are learning for. Then the exercises fit you.",
     notSet: "Not answered yet",
     rows: {
+      dialect: "Dialect around you",
       hears: "Your {variety}",
       about: "At the Stammtisch",
       reason: "What for",
@@ -2147,6 +2158,12 @@ export const en: Dictionary = {
       difficulty: "Difficulty",
       warmup: "Starting point",
       language: "Your language",
+    },
+    dialect: {
+      question: "Which dialect do you hear around you?",
+      help: "For now Heidi only uses this to mark your dialect where dialects are compared. Your course stays as it is.",
+      unsure: { title: "Several, or I don’t know", hint: "Then nothing is marked" },
+      mine: "your dialect",
     },
     hears: {
       question: "How much {variety} do you follow already?",
@@ -2868,6 +2885,11 @@ export const en: Dictionary = {
     backToAll: "All dialects",
     grid: {
       notInAtlas: "The Linguistic Atlas of German-speaking Switzerland (SDS) does not cover Liechtenstein, so there are no atlas words or distances here. Its own atlas is VALTS (Vorarlberger Sprachatlas mit Einschluss des Fürstentums Liechtenstein); its data is not in Heidi yet.",
+      recorded: {
+        title: "Words recorded here",
+        lead: "As the sources write them, for the place each was recorded in. Large: {ref}, the form taught; small: {others}, as notes.",
+        all: "All {count} words, with recordings",
+      },
       wordsTitle: "In other dialects",
       wordsLead: "The commonest forms per area in the Linguistic Atlas of German-speaking Switzerland (survey 1939–58), with the share of places surveyed.",
       unknown: "not recorded yet",
