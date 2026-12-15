@@ -339,6 +339,18 @@ whichever rail has a price.
   rate; `HEIDI_USD_CHF` converts (default 1). Voice minutes and dictation
   clips count in francs only when `HEIDI_VOICE_CHF_PER_MINUTE` and
   `HEIDI_DICTATION_CHF_PER_CLIP` are set.
+- **Shared pools** (`lib/domain/spend/pools.ts`, migration `0061`): a hold
+  must also fit the cap an organisation's admin set for all its members
+  together (`organisations.monthly_cap_micro`, set on `/org/<id>`) and the
+  owner's global cap across every account, `HEIDI_SPEND_GLOBAL_CAP_CHF`
+  (francs per 30 days; unset means none, 0 means no billed call at all). Each
+  pool is locked inside the same reserve transaction, so concurrent requests
+  from different people cannot both take its last room. A reader's own key is
+  never held against either.
+- **Passes name their courses** (`lib/pay/courses.ts`): a payment adds the
+  course its checkout sold, a grant the courses it names (an organisation's
+  explicit list). A pass from before 0061 covers only the course it was
+  bought for, so a newly launched course does not fall under it.
 - **One grant for every kind of days** (`lib/pay/grants.ts`, table
   `entitlement_grants`): a code, a gift and an invitation reward move the end
   date later and keep the plan a person holds, so Max stays Max.
