@@ -103,6 +103,13 @@ export const COURSES: readonly Course[] = [
   },
 ];
 
+/**
+ * The pairs that may be learnt together (`choice.ts`). One, the A13 pilot:
+ * Zurich German spoken, Swiss Standard German read and written. Here, beside
+ * the ids, so no file outside the list of courses names one.
+ */
+export const COURSE_PAIRS: readonly (readonly [CourseId, CourseId])[] = [["gsw-zh", "de-ch"]];
+
 /** Whether learners may be offered a course: in `COURSES` and not `building`. */
 export function offered(course: Pick<Course, "status">): boolean {
   return course.status !== "building";
