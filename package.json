@@ -23,7 +23,8 @@
     "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts",
     "atlas:grid": "node --no-warnings --experimental-strip-types scripts/atlas-grid.ts",
     "model:eval": "node --no-warnings --experimental-strip-types scripts/model-eval.ts",
-    "course:scorecard": "node --no-warnings --experimental-strip-types scripts/course-scorecard.ts"
+    "course:scorecard": "node --no-warnings --experimental-strip-types scripts/course-scorecard.ts",
+    "dialect:pipeline": "node --no-warnings --experimental-strip-types scripts/dialect-pipeline.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.18",
