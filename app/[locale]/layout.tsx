@@ -8,6 +8,7 @@ import "@bitbaum/design-tokens/composition.css";
 // every device draws the same letters (see the note on --font-sans).
 import { ibmPlexMono, inter } from "../fonts";
 import { getDictionary } from "@/lib/i18n";
+import { auth, authEnabled } from "@/lib/auth";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, localeDirection, type Locale } from "@/lib/i18n/locales";
 import { ASSISTANT_NAME, SITE_URL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
@@ -85,6 +86,9 @@ export default async function LocaleLayout({
   const multi = multiCourse();
   const course = await pageCourseData();
   const dict = courseDictionary(locale, course.course, course.situations);
+  // Only the course question needs it, and only with the switch on, where the
+  // page is dynamic anyway: `auth()` is one read per request, shared with the header.
+  const signedIn = multi && authEnabled ? Boolean((await auth())?.actorId) : false;
 
   return (
     <html
@@ -180,7 +184,7 @@ export default async function LocaleLayout({
           <SyncRunner />
 
           {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
-          {multi && <CourseAsk current={course.course.id} courses={courseOptions(locale, true)} t={dict.settings.course} />}
+          {multi && <CourseAsk current={course.course.id} courses={courseOptions(locale, true)} signedIn={signedIn} t={dict.settings.course} />}
         </CourseProvider>
 
         {/* The Loki feedback widget. The owner looks at their own site,
