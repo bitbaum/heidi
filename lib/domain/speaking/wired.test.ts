@@ -52,7 +52,8 @@ test("the pack's own capability declarations reach the practice screen", () => {
   // The projection is what a component may read, so the wiring has to run
   // through it rather than around it.
   const display = read("../../variety/display.ts");
-  assert.match(display, /spokenVarieties\(VARIETY\)/, "DISPLAY does not project the practice varieties");
+  // `displayOf(pack)` projects any course; DISPLAY is the default course's (2026-12-16).
+  assert.match(display, /spokenVarieties\(pack\)/, "DISPLAY does not project the practice varieties");
 
   const practice = practiceSurface();
   assert.match(practice, /DISPLAY\.practice/, "the practice screen does not read the projected varieties");
