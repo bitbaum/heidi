@@ -1,5 +1,5 @@
 import { SITUATIONS } from "./active.ts";
-import { topicsOf, type Direction, type DomainId, type Reason, type Register, type Role } from "./pack.ts";
+import { topicsOf, type SituationPack, type Direction, type DomainId, type Reason, type Register, type Role } from "./pack.ts";
 import {
   addresseeOf,
   beatOf,
@@ -16,7 +16,7 @@ import {
 import { saysWord } from "../text/words.ts";
 import { VARIETY } from "../variety/active.ts";
 import { authoredFor } from "../variety/authored.ts";
-import { registerMarks } from "../variety/pack.ts";
+import { registerMarks, type VarietyPack } from "../variety/pack.ts";
 
 /**
  * Everything a page may see of the situation packs.
@@ -106,48 +106,53 @@ export type DisplayDomain = {
   reviewedBy?: string;
 };
 
-const REPLIES = authoredFor(VARIETY).reply;
-const MARKS = registerMarks(VARIETY);
-
-export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
-  id: pack.id,
-  nativeReviewed: pack.provenance.nativeReviewed,
-  ...(pack.provenance.by ? { reviewedBy: pack.provenance.by } : {}),
-  scenes: pack.situations.map((situation) => {
-    const beats = beatsOf(situation);
-    const pairs = turnPairs(situation, REPLIES);
-    const phrases = situation.phrases.map((phrase, index): DisplayPhrase => {
-      const register = registerOf(phrase, MARKS);
-      const answers = pairs.find((pair) => pair.reply === index)?.heard;
+/** A course's situation packs as a page may see them: its own pack's replies and register marks. */
+export function domainsOf(variety: VarietyPack, situations: readonly SituationPack[]): readonly DisplayDomain[] {
+  const REPLIES = authoredFor(variety).reply;
+  const MARKS = registerMarks(variety);
+  return situations.map((pack) => ({
+    id: pack.id,
+    nativeReviewed: pack.provenance.nativeReviewed,
+    ...(pack.provenance.by ? { reviewedBy: pack.provenance.by } : {}),
+    scenes: pack.situations.map((situation) => {
+      const beats = beatsOf(situation);
+      const pairs = turnPairs(situation, REPLIES);
+      const phrases = situation.phrases.map((phrase, index): DisplayPhrase => {
+        const register = registerOf(phrase, MARKS);
+        const answers = pairs.find((pair) => pair.reply === index)?.heard;
+        return {
+          target: phrase.target,
+          bridge: phrase.bridge,
+          direction: phrase.direction,
+          ...(phrase.grammar ? { grammar: phrase.grammar } : {}),
+          source: phrase.source,
+          speaker: speakerOf(phrase),
+          addressee: addresseeOf(phrase),
+          ...(register ? { register } : {}),
+          ...(answers !== undefined ? { answers } : {}),
+          beat: beatOf(beats, index),
+          ...(phrase.convention ? { convention: phrase.convention } : {}),
+          reviewed: lineReviewed(phrase, pack.provenance),
+        };
+      });
       return {
-        target: phrase.target,
-        bridge: phrase.bridge,
-        direction: phrase.direction,
-        ...(phrase.grammar ? { grammar: phrase.grammar } : {}),
-        source: phrase.source,
-        speaker: speakerOf(phrase),
-        addressee: addresseeOf(phrase),
-        ...(register ? { register } : {}),
-        ...(answers !== undefined ? { answers } : {}),
-        beat: beatOf(beats, index),
-        ...(phrase.convention ? { convention: phrase.convention } : {}),
-        reviewed: lineReviewed(phrase, pack.provenance),
+        id: situation.id,
+        domain: pack.id,
+        reasons: situation.reasons,
+        topics: topicsOf(situation),
+        heard: situation.phrases.filter((p) => p.direction === "hear").length,
+        phrases,
+        beats,
+        pairs,
+        review: sceneReviewState({ phrases }),
+        safety: situation.safety === true,
       };
-    });
-    return {
-      id: situation.id,
-      domain: pack.id,
-      reasons: situation.reasons,
-      topics: topicsOf(situation),
-      heard: situation.phrases.filter((p) => p.direction === "hear").length,
-      phrases,
-      beats,
-      pairs,
-      review: sceneReviewState({ phrases }),
-      safety: situation.safety === true,
-    };
-  }),
-}));
+    }),
+  }));
+}
+
+/** The build's own course's, as everything imported them before courses were per request. */
+export const DOMAINS: readonly DisplayDomain[] = domainsOf(VARIETY, SITUATIONS);
 
 /** Every scene, flattened — what the index page iterates. */
 export const SCENES: readonly DisplayScene[] = DOMAINS.flatMap((d) => d.scenes);

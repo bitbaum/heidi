@@ -8,12 +8,16 @@
  * shelf (`situations/scene.ts`, `reading/questions.ts`). Keys are
  * `<scene>:<line>`.
  */
-const held = new Set<string>();
+import { scopedMemo } from "../../variety/scope.ts";
+
+/** Per pack (`variety/scope.ts`): one course's check holds none of another's lines. */
+const held = () => scopedMemo("listening-held", () => new Set<string>());
 
 export function holdListeningLines(keys: Iterable<string>): void {
-  for (const key of keys) held.add(key);
+  const set = held();
+  for (const key of keys) set.add(key);
 }
 
 export function listeningHeld(scene: string, line: number): boolean {
-  return held.has(`${scene}:${line}`);
+  return held().has(`${scene}:${line}`);
 }

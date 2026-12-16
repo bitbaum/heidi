@@ -5,15 +5,14 @@ import { weakVerify } from "../practice/kinds/build.ts";
 import { listeningHeld } from "../check/held.ts";
 import { missSets } from "./near-miss.ts";
 import { saysWord } from "../../text/words.ts";
-import { VARIETY } from "../../variety/active.ts";
+import { packInScope, scopedMemo, situationsInScope } from "../../variety/scope.ts";
 import { bridgeGrammar } from "../../variety/pack.ts";
 
-/** The bridge's grammar, for the class solver and the filler rule (`BridgeGrammar`). */
-const GRAMMAR = bridgeGrammar(VARIETY);
+/** The bridge grammar of the pack in scope (`variety/scope.ts`): the build's own course unless a course's data is being built. */
+const grammar = () => bridgeGrammar(packInScope());
 import { lookalikeSets, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
-import { SITUATIONS } from "../../situations/active.ts";
 import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, solversFor, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
-import { LENS, askedAlone, claimFair, fairMisses } from "../questions/bank.ts";
+import { standardInScope } from "../questions/bank.ts";
 import type { BuildItem, LessonId, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
 
@@ -156,14 +155,14 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
   // THE STANDARD (`questions/standard.ts`). A line read off its German is
   // not asked for its meaning: «Chasch mer schnäll hälfe?» beside «Kannst du
   // mir kurz helfen?» tests nothing (owner's phone, 2026-12-03).
-  if (transparent(item.said, truth, LENS)) return null;
+  if (transparent(item.said, truth, standardInScope().lens)) return null;
   // Only meanings that are ALMOST right (`near-miss.ts`), and only where what
   // they change is a part of the line no German word gives away
   // (`turnsOnOpaque`): «nöd» taken out tests «nöd»; «Friitig» made «Samstag»
   // tests nothing. Never another line of the scene: an unrelated meaning is
   // filler, rejected on sight.
-  const wrong: string[] = fairMisses(item).filter((made) => !lines.some((l) => l.bridge.trim() === made.trim()));
-  if (!item.correct && wrong.length < 2 && !wrong.includes(item.meaning) && claimFair(item)) wrong.push(item.meaning);
+  const wrong: string[] = standardInScope().fairMisses(item).filter((made) => !lines.some((l) => l.bridge.trim() === made.trim()));
+  if (!item.correct && wrong.length < 2 && !wrong.includes(item.meaning) && standardInScope().claimFair(item)) wrong.push(item.meaning);
   // One fair near miss is a fair choice of two; filler to make it three is
   // not (2026-12-03: a line whose opaque word only one miss could turn on
   // was otherwise not asked at all).
@@ -173,7 +172,7 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
   for (const set of [...missSets(truth, wrong), ...wrong.map((miss) => [miss])]) {
     const options = [truth, ...set].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
     const pick = { options, answer: options.indexOf(truth) };
-    if (failures({ prompt: item.said, ...pick }, { grammar: GRAMMAR }).length === 0) return pick;
+    if (failures({ prompt: item.said, ...pick }, { grammar: grammar() }).length === 0) return pick;
   }
   return null;
 }
@@ -223,18 +222,18 @@ export type WordAsk = {
 };
 
 /** Every line of the course, for the feedback's other examples. */
-let courseLines: CourseLine[] | undefined;
 function allCourseLines(): CourseLine[] {
-  courseLines ??= SITUATIONS.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases.map((p) => ({ target: p.target, bridge: p.bridge }))));
-  return courseLines;
+  return scopedMemo("course-lines", () =>
+    situationsInScope().flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases.map((p) => ({ target: p.target, bridge: p.bridge })))),
+  );
 }
 
 /** The feedback of a word asked in a line: its lesson and the other lines (`otherLines`). */
 function teachingOf(line: RunLine, item: QuestionItem, contrast = false): Pick<WordAsk, "lesson" | "also" | "otherwise"> {
   const word = item.source.kind === "word" ? item.source.word : (item.focus ?? "");
   const key = word.toLowerCase();
-  const other = VARIETY.homographOther?.[key];
-  const cues = VARIETY.homographs?.[key];
+  const other = packInScope().homographOther?.[key];
+  const cues = packInScope().homographs?.[key];
   // In a contrast line the senses swap: «also» is the other sense's lines.
   const senses = other && cues ? (contrast ? { cues: other.cues, otherCues: cues } : { cues, otherCues: other.cues }) : {};
   const found = otherLines(word, allCourseLines(), { not: line.target, ...senses });
@@ -279,13 +278,13 @@ export const WORDS_PER_LINE = 3;
 function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
   const out: (WordAsk & { like: number })[] = [];
   const contrasts: WordAsk[] = [];
-  const homographs = VARIETY.homographs ?? {};
+  const homographs = packInScope().homographs ?? {};
   for (const item of words) {
     if (item.source.kind !== "word" || !saysWord(line.target, item.source.word)) continue;
     const means = item.options[item.answer];
     if (means === undefined) continue;
     // The other sense, proven by the line's German: a contrast ask (`WordAsk.contrast`).
-    const other = VARIETY.homographOther?.[item.source.word.toLowerCase()];
+    const other = packInScope().homographOther?.[item.source.word.toLowerCase()];
     const taught = homographs[item.source.word.toLowerCase()];
     if (other && taught && provesMeaning(line.bridge, other.cues, taught)) {
       const at = item.options.findIndex((option) => option.toLowerCase() === other.means.toLowerCase());
@@ -298,7 +297,7 @@ function wordAsksOf(line: RunLine, words: readonly QuestionItem[]): WordAsk[] {
     // the meaning taught (`VarietyPack.homographs`): «Si hät…» is "sie hat",
     // not "sein".
     const cues = homographs[item.source.word.toLowerCase()];
-    if (cues && !provesMeaning(line.bridge, cues, VARIETY.homographOther?.[item.source.word.toLowerCase()]?.cues)) continue;
+    if (cues && !provesMeaning(line.bridge, cues, packInScope().homographOther?.[item.source.word.toLowerCase()]?.cues)) continue;
     const like = alike(item.source.word, means);
     if (like >= COGNATE) continue;
     out.push({ word: item.source.word, options: [...item.options], answer: item.answer, optionsIn: item.optionsIn as WordAsk["optionsIn"], means, like, ...teachingOf(line, item) });
@@ -342,17 +341,17 @@ export type Which = {
  * course itself puts in a Zurich line, so it is never a certainly-wrong one
  * (`LookalikeContext`).
  */
-let written: Set<string> | undefined;
 export function courseWritten(): ReadonlySet<string> {
-  written ??= writtenWords([
-    ...SITUATIONS.flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases.map((phrase) => phrase.target))),
-    ...(VARIETY.vocabulary ?? []).flatMap((entry) => [entry.target, ...(entry.forms ?? []).map((f) => f.target), ...(entry.example ? [entry.example.target] : [])]),
-  ]);
-  return written;
+  return scopedMemo("course-written", () =>
+    writtenWords([
+      ...situationsInScope().flatMap((pack) => pack.situations.flatMap((scene) => scene.phrases.map((phrase) => phrase.target))),
+      ...(packInScope().vocabulary ?? []).flatMap((entry) => [entry.target, ...(entry.forms ?? []).map((f) => f.target), ...(entry.example ? [entry.example.target] : [])]),
+    ]),
+  );
 }
 
 function notesOf(pair: readonly Lookalike[]): Which["notes"] {
-  const swiss = new Set(VARIETY.swissOrigins ?? []);
+  const swiss = new Set(packInScope().swissOrigins ?? []);
   return pair.map((made) => ({
     wrong: made.to,
     right: made.from,
@@ -367,12 +366,12 @@ function notesOf(pair: readonly Lookalike[]): Which["notes"] {
 function whichOf(line: RunLine, key: string, not?: Which): Which | undefined {
   // The first set that meets the standard, and not the lines `not` offers.
   const taken = not ? new Set(not.options) : new Set<string>();
-  for (const set of lookalikeSets(line.target, VARIETY, key, { written: courseWritten() })) {
+  for (const set of lookalikeSets(line.target, packInScope(), key, { written: courseWritten() })) {
     const options = [line.target, ...set.map((l) => l.line)].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
     if (options.filter((o) => o !== line.target).some((o) => taken.has(o))) continue;
     const answer = options.indexOf(line.target);
     // The double change carries both wrong words: its notes are the two single changes'.
-    if (failures({ prompt: line.bridge, options, answer }, { grammar: GRAMMAR }).length === 0) return { options, answer, notes: notesOf(set.slice(0, 2)) };
+    if (failures({ prompt: line.bridge, options, answer }, { grammar: grammar() }).length === 0) return { options, answer, notes: notesOf(set.slice(0, 2)) };
   }
   return undefined;
 }
@@ -509,7 +508,7 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     const which = checks.length > 0 ? whichOf(line, `${scene.id}:${line.index}`, back) : undefined;
     // Held out for the listening check (`check/held.ts`): asked there, by ear, and nowhere else.
     const pick = checks[0] && !listeningHeld(scene.id, line.index) ? pickOf(lines, checks[0]) : null;
-    const noClaim = !checks[0] || !askedAlone(checks[0]);
+    const noClaim = !checks[0] || !standardInScope().askedAlone(checks[0]);
     const entry: FollowEntry = {
       line: line.index,
       items: questions,
@@ -621,7 +620,7 @@ export function standardRuns(given: readonly RunScene[]): RunScene[] {
   const settled = new Map<string, number>();
   kinds.forEach((kind, k) => {
     const elsewhere = (key: string) => (settled.get(key) ?? 0) + kinds.slice(k + 1).reduce((n, later) => n + count(later, key), 0);
-    for (const ask of balance(all.filter((a) => a.kind === kind), (a) => scoredOf(a.q, solversFor(GRAMMAR)), BALANCE_AIM, { group: lineKey, elsewhere })) {
+    for (const ask of balance(all.filter((a) => a.kind === kind), (a) => scoredOf(a.q, solversFor(grammar())), BALANCE_AIM, { group: lineKey, elsewhere })) {
       kept.add(keyOf(ask.s, ask.kind, ask.line, ask.word));
       settled.set(lineKey(ask), (settled.get(lineKey(ask)) ?? 0) + 1);
     }

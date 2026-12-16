@@ -27,3 +27,43 @@ test("with the switch off, every request is the build's course, whatever the coo
   assert.equal(resolveCourse("de-ch", true).id, "de-ch");
   assert.equal(resolveCourse("klingon", true), ACTIVE_COURSE);
 });
+
+test("the default course's bank, runs and paths are the module-level aliases, unchanged", async () => {
+  const { PACK_ITEMS, ASKED_ITEMS, CHECKS, LISTENING, SAY_ITEMS } = await import("../domain/practice/published.ts");
+  const { RUN_SCENES, OUTLINES } = await import("../domain/situations/scenes.ts");
+  const { DOMAINS } = await import("../situations/display.ts");
+  const { activeGuided } = await import("../variety/guided.ts");
+  const data = courseData(ACTIVE_COURSE.id);
+  assert.equal(data.bank.items, PACK_ITEMS);
+  assert.equal(data.bank.asked, ASKED_ITEMS);
+  assert.equal(data.bank.checks, CHECKS);
+  assert.equal(data.bank.listening, LISTENING);
+  assert.equal(data.bank.say, SAY_ITEMS);
+  assert.equal(data.runScenes, RUN_SCENES);
+  assert.equal(data.outlines, OUTLINES);
+  assert.equal(data.domains, DOMAINS);
+  assert.deepEqual(data.guided, activeGuided());
+});
+
+test("another course builds its own bank and runs, with none of the default course's lines in them", async () => {
+  const { PACK_ITEMS, ASKED_ITEMS } = await import("../domain/practice/published.ts");
+  const { RUN_SCENES } = await import("../domain/situations/scenes.ts");
+  const before = { items: PACK_ITEMS.length, asked: ASKED_ITEMS.length, runs: JSON.stringify(RUN_SCENES).length };
+  const other = courseData("de-ch");
+  const zurich = new Set(SITUATIONS.flatMap((p) => p.situations.flatMap((s) => s.phrases.map((ph) => ph.target))));
+  const own = new Set(other.situations.flatMap((p) => p.situations.flatMap((s) => s.phrases.map((ph) => ph.target))));
+  const foreign = [...zurich].filter((t) => !own.has(t));
+  assert.ok(other.bank.items.length > 0, "the course has questions");
+  for (const item of other.bank.items) assert.ok(item.id.startsWith("de-ch/"), `${item.id} is scoped to its course`);
+  const text = JSON.stringify([other.bank.items, other.runScenes]);
+  for (const line of foreign) assert.ok(!text.includes(JSON.stringify(line)), `a Zurich line reached de-ch: ${line}`);
+  assert.equal(other.runScenes.length, other.scenes.length);
+  assert.equal(other.outlines.length, other.runScenes.length);
+  for (const run of other.runScenes) assert.ok(other.scenes.some((s) => s.id === run.id));
+  // Building it changed nothing of the default course's.
+  assert.deepEqual(
+    { items: PACK_ITEMS.length, asked: ASKED_ITEMS.length, runs: JSON.stringify(RUN_SCENES).length },
+    before,
+  );
+  assert.equal(courseData("de-ch").bank, other.bank, "built once, then kept");
+});

@@ -2,10 +2,11 @@ import type { DisplayScene } from "../../situations/display.ts";
 import { runLinesOf } from "../situations/scene.ts";
 import { missSets, nearMisses } from "../situations/near-miss.ts";
 import { failures } from "../questions/standard.ts";
-import { VARIETY } from "../../variety/active.ts";
+import { packInScope } from "../../variety/scope.ts";
 import { bridgeGrammar } from "../../variety/pack.ts";
 
-const GRAMMAR = bridgeGrammar(VARIETY);
+/** The bridge grammar of the pack in scope (`variety/scope.ts`). */
+const grammar = () => bridgeGrammar(packInScope());
 
 /**
  * THE LISTENING CHECK (testing strategy, 2026-12-16): before and after a
@@ -100,13 +101,13 @@ export function listeningCandidates(scenes: readonly DisplayScene[]): ListenItem
       // so a learner who understood could not tell the right one from it
       // (2026-12-16: «Es sticht da vorne» offered «hier vorne» and «dort vorne»).
       // Several draws of the tables, so one word can come turned two ways («zwölf», «elf»).
-      const drawn = [id, `${id}:2`, `${id}:3`].flatMap((key) => nearMisses(line.bridge, key, GRAMMAR?.nearMiss, 6));
+      const drawn = [id, `${id}:2`, `${id}:3`].flatMap((key) => nearMisses(line.bridge, key, grammar()?.nearMiss, 6));
       const misses = [...new Set(drawn)].filter((made) => !onlyPlace(line.bridge, made));
       let found: { options: string[]; answer: number } | null = null;
       for (const wrong of missSets(line.bridge, misses)) {
         const options = [line.bridge, ...wrong].sort((a, b) => hash(`${a}:${id}`) - hash(`${b}:${id}`));
         const answer = options.indexOf(line.bridge);
-        if (failures({ prompt: "", options, answer }, { grammar: GRAMMAR }).length === 0) {
+        if (failures({ prompt: "", options, answer }, { grammar: grammar() }).length === 0) {
           found = { options, answer };
           break;
         }

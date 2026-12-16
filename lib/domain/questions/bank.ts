@@ -1,5 +1,4 @@
-import { VARIETY } from "../../variety/active.ts";
-import { SITUATIONS } from "../../situations/active.ts";
+import { packInScope, scopedMemo, situationsInScope } from "../../variety/scope.ts";
 import type { PracticeItem, SpotItem, VerifyItem } from "../practice/types.ts";
 import { balance, credit, failures, scoredOf, solversFor, transparent, turnsOnOpaque, type Choice, type Lens, type Scored } from "./standard.ts";
 import { nearMisses } from "../situations/near-miss.ts";
@@ -237,14 +236,26 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
   return { lens, lineOf, scoredSpot, meetsAlone, standardBank, meetingStandard, askedAlone, claimFair, fairMisses };
 }
 
+export type QuestionStandard = ReturnType<typeof createQuestionStandard>;
+
+/**
+ * The standard of the pack in scope (`variety/scope.ts`), made once per pack.
+ * Its true claims are chosen when its bank is built (`standardBank`), so a
+ * course's run reads the same instance its practice bank was built with.
+ */
+export function standardInScope(): QuestionStandard {
+  return scopedMemo("question-standard", () => createQuestionStandard(packInScope(), situationsInScope()));
+}
+
+/** The build's own course's standard, under the names everything imported before courses were per request. */
 export const {
   lens: LENS, lineOf, scoredSpot, meetsAlone, standardBank, meetingStandard, askedAlone, claimFair, fairMisses,
-} = createQuestionStandard(VARIETY, SITUATIONS);
+} = standardInScope();
 
 /** Per solver, the share of points it earns over some questions: for the audit and the tests. */
 export function rates(qs: readonly Choice[]): Record<string, number | null> {
   return Object.fromEntries(
-    solversFor(bridgeGrammar(VARIETY)).map((s) => {
+    solversFor(bridgeGrammar(packInScope())).map((s) => {
       const xs = qs.map((q) => {
         const sc = s.scores(q);
         return sc ? credit(sc, q.answer) : null;

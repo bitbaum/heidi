@@ -5,12 +5,13 @@ import { COURSE, VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { inCourse, packItems } from "./generate.ts";
 import type { PracticeItem } from "./types.ts";
-import { askedAlone, createQuestionStandard, meetingStandard, meetsAlone, standardBank } from "../questions/bank.ts";
+import { createQuestionStandard, standardInScope } from "../questions/bank.ts";
 import { sayItems } from "./kinds/question.ts";
 import { checkForms, heldOut, type CheckForms } from "../check/forms.ts";
 import { listeningCandidates, listeningForms, listeningLineKeys, type ListeningForms } from "../check/listening.ts";
 import { holdListeningLines } from "../check/held.ts";
-import { DOMAINS } from "../../situations/display.ts";
+import { DOMAINS, domainsOf } from "../../situations/display.ts";
+import { inPack } from "../../variety/scope.ts";
 
 /**
  * The questions the pack can ask, frozen at module load — and the ONLY thing
@@ -59,43 +60,68 @@ export function buildPracticeBank(
 }
 
 
-const bank = buildPracticeBank(COURSE, VARIETY, SITUATIONS, { standardBank, meetingStandard });
-
-export const PACK_ITEMS = bank.items;
-
 /**
- * The before-and-after check of each sector that can fill one
- * (`check/forms.ts`), drawn from the questions that meet the standard. Its
- * questions are then held out of everything that asks: a question practised
- * is an answer remembered, and the check would measure the key.
+ * A course's whole published bank: its questions, the before-and-after check
+ * of each sector, the listening check, and what practice and play ask once
+ * the checks' questions are held out. Built inside the pack's scope
+ * (`variety/scope.ts`), so the run, the standard and the held lines it fills
+ * are that course's own. The module-level exports below are the build's own
+ * course's, built at load exactly as before; another course's comes through
+ * `courseData` (`course/data.ts`), once, when first asked for.
  */
-// Everything that meets the standard on its own and may be asked alone: more
-// than practice asks (the balance keeps 50 of 825 «find the German word»),
-// so the check can take questions practice never shows (`check/forms.ts`).
-const CHECK_POOL = bank.items.filter((item) => meetsAlone(item) && askedAlone(item));
-const PRACTISED = new Set(bank.asked.map((item) => item.id));
-export const CHECKS: ReadonlyMap<string, CheckForms> = new Map(
-  SITUATIONS.flatMap((domain) => {
-    const forms = checkForms(CHECK_POOL, new Set(domain.situations.map((s) => s.id)), { practised: PRACTISED });
-    return forms ? [[domain.id, forms] as const] : [];
-  }),
-);
-const HELD_OUT = heldOut(CHECKS.values());
+export type CourseBank = {
+  items: readonly PracticeItem[];
+  checks: ReadonlyMap<string, CheckForms>;
+  listening: ReadonlyMap<string, ListeningForms>;
+  asked: readonly PracticeItem[];
+  say: readonly PracticeItem[];
+};
 
-/**
- * The listening check of each sector that can fill two sets (`check/listening.ts`):
- * heard lines with a fair three-way «What is meant?». Their meaning question
- * is then asked nowhere else (`check/held.ts`). Whether a set can be HEARD
- * depends on recordings, which are read at request time, not here.
- */
-export const LISTENING: ReadonlyMap<string, ListeningForms> = new Map(
-  DOMAINS.flatMap((domain) => {
-    const forms = listeningForms(listeningCandidates(domain.scenes));
-    return forms ? [[domain.id, forms] as const] : [];
-  }),
-);
-holdListeningLines(listeningLineKeys(LISTENING.values()));
+export function courseBank(course: Course, variety: VarietyPack, situations: readonly SituationPack[]): CourseBank {
+  return inPack(variety, () => {
+    const bank = buildPracticeBank(course, variety, situations, standardInScope());
+    const domains = situations === SITUATIONS && variety === VARIETY ? DOMAINS : domainsOf(variety, situations);
+    // Everything that meets the standard on its own and may be asked alone: more
+    // than practice asks (the balance keeps 50 of 825 «find the German word»),
+    // so the check can take questions practice never shows (`check/forms.ts`).
+    const { meetsAlone, askedAlone } = standardInScope();
+    const pool = bank.items.filter((item) => meetsAlone(item) && askedAlone(item));
+    const practised = new Set(bank.asked.map((item) => item.id));
+    /**
+     * The before-and-after check of each sector that can fill one
+     * (`check/forms.ts`), drawn from the questions that meet the standard. Its
+     * questions are then held out of everything that asks: a question practised
+     * is an answer remembered, and the check would measure the key.
+     */
+    const checks: ReadonlyMap<string, CheckForms> = new Map(
+      situations.flatMap((domain) => {
+        const forms = checkForms(pool, new Set(domain.situations.map((s) => s.id)), { practised });
+        return forms ? [[domain.id, forms] as const] : [];
+      }),
+    );
+    const held = heldOut(checks.values());
+    /**
+     * The listening check of each sector that can fill two sets (`check/listening.ts`):
+     * heard lines with a fair three-way «What is meant?». Their meaning question
+     * is then asked nowhere else (`check/held.ts`). Whether a set can be HEARD
+     * depends on recordings, which are read at request time, not here.
+     */
+    const listening: ReadonlyMap<string, ListeningForms> = new Map(
+      domains.flatMap((domain) => {
+        const forms = listeningForms(listeningCandidates(domain.scenes));
+        return forms ? [[domain.id, forms] as const] : [];
+      }),
+    );
+    holdListeningLines(listeningLineKeys(listening.values()));
+    // What practice and play ask: the standard bank, less the check's questions.
+    return { items: bank.items, checks, listening, asked: bank.asked.filter((item) => !held.has(item.id)), say: bank.say };
+  });
+}
 
-// What practice and play ask: the standard bank, less the check's questions.
-export const ASKED_ITEMS = bank.asked.filter((item) => !HELD_OUT.has(item.id));
-export const SAY_ITEMS = bank.say;
+const DEFAULT_BANK = courseBank(COURSE, VARIETY, SITUATIONS);
+
+export const PACK_ITEMS = DEFAULT_BANK.items;
+export const CHECKS: ReadonlyMap<string, CheckForms> = DEFAULT_BANK.checks;
+export const LISTENING: ReadonlyMap<string, ListeningForms> = DEFAULT_BANK.listening;
+export const ASKED_ITEMS = DEFAULT_BANK.asked;
+export const SAY_ITEMS = DEFAULT_BANK.say;
