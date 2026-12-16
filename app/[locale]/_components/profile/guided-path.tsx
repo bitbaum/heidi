@@ -17,7 +17,6 @@ import { SessionLink } from "../session/links";
 import { explained, type Activity } from "@/lib/domain/exchange/activity";
 import { PairActivity } from "../stammtisch/exchange/activity";
 import { shareLink } from "@/lib/config/sharing";
-import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
 
@@ -127,7 +126,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         <span lang={language}>{path.title[language]}</span> · {progress}
       </p>
 
-      <ol className="m-0 mt-5 list-none divide-y divide-border-subtle border-y border-border-subtle p-0">
+      <ol className="m-0 mt-5 max-w-2xl list-none divide-y divide-border-subtle border-y border-border-subtle p-0">
         {lessons.map(({ id, scene, evidence, skipped, passed, done }, index) => {
           const isNext = id === next?.id;
           const resuming = isNext && next?.reason === "resume";
@@ -196,7 +195,6 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
                         </li>
                       )}
                     </ul>
-                    {scene.rolePlay && <LessonRolePlay locale={locale} prompt={scene.rolePlay} t={lt} />}
                     {pair?.byLesson[id]?.map((activity) => (
                       <details key={activity.id} className="mt-2" data-lesson-activity={activity.id}>
                         <summary className="min-h-11 cursor-pointer py-3 font-medium">{pair.t.withPartner}: {explained(activity.title, locale)}</summary>
@@ -221,7 +219,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
       {/* The path's end: the same task in a conversation, without hints. A
           quiet question while lessons are open, a card once none is. */}
       {checkpoint && lessons.some(({ evidence }) => evidence.askable > 0) && (
-        <div className={next ? "mt-5" : "mt-5 rounded-card border border-border-subtle p-4"} data-path-checkpoint>
+        <div className={next ? "mt-5 max-w-2xl" : "mt-5 max-w-2xl rounded-card border border-border-subtle p-4"} data-path-checkpoint>
           <p className="m-0 font-medium text-fg-primary">{next ? lt.checkpointAsk : lt.checkpointTitle}</p>
           <p className="mb-0 mt-1 text-sm text-fg-secondary" lang={language}>{checkpoint[language]}</p>
           <Link className={`${next ? QUIET : OUTLINED} mt-2`} href={checkpointHref}>
@@ -230,7 +228,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         </div>
       )}
 
-      <details className="group mt-5 border-t border-border-subtle" data-path-adjust>
+      <details className="group mt-5 max-w-2xl border-t border-border-subtle" data-path-adjust>
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 text-sm font-medium text-fg-primary [&::-webkit-details-marker]:hidden">
           {lt.adjust}
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
