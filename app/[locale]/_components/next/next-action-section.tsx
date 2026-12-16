@@ -5,6 +5,7 @@ import { knowledgeKit } from "../knowledge/knowledge-kit";
 import { pathScenes } from "../profile/guided-path-section";
 import { situationKit } from "../situations/situation-kit";
 import { NextActionCard } from "./next-action-card";
+import { courseLean, startLean } from "@/lib/course/lean";
 
 /**
  * THE ONE NEXT ACTION (L01), gathered on the server for Home and Practice:
@@ -31,6 +32,8 @@ export async function NextActionSection({ locale }: { locale: Locale }) {
       paths={paths}
       scenes={pathScenes(guided, dict.situations.scenes, data)}
       t={dict.learning.next}
+      whyT={dict.practice.roundWhy}
+      lean={startLean(courseLean(data))}
       multi={multi}
     />
   );

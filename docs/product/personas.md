@@ -115,11 +115,13 @@ For each person: what they need, what Heidi already gives them (checked against 
    - From their progress: the path and lesson, what is due and what is shaky.
    - From the immediate need: an appointment, a call or a letter coming up.
 
-   Missing today:
-   - **Rounds don't use interests.** Only reading, listening and Stammtisch do.
-   - **No goal with a date** ("fide in March", "start in Lausanne on 1 February").
-   - **No job context beyond the reason** ("I work in a nursing home on nights").
-   - **The "Practise" button doesn't say why it chose this round.** One line would help: "8 phrases from the care path, 2 you missed yesterday, all about work".
+   Built on branch `claude/smart-practice` (16 December 2026):
+   - **Rounds use interests, reasons, work and goal.** A round on everything or on the learner's own situations orders its new questions toward them (`lib/domain/practice/lean.ts`); reviews are untouched. Measured with sport and work: 7.1% of seats matched before, 21.6% after (first sitting 5.0% to 38.8%).
+   - **A goal with a date** (exam, start, event) in the profile: rounds lean toward the paths a course marks for it (de-ch's fide path for an exam), the path is recommended, and the next step counts the weeks.
+   - **The work they do** (care, hospitality, office, construction, health, school, other), used like interests.
+   - **«Why this round».** The start points say where a round comes from and what it leans toward; the session screen says the counted line ("8 questions from your situations: 2 you got wrong last time, 1 to review, 5 new, all about care and work").
+
+   Still missing: practice by skill for a goal (a fide-style speaking or writing task), and lean material for construction, which no course has yet.
 3. **Chat that converts.** A guest gets one more reply, then a sign-up that keeps the conversation. Shareable answers bring in new people for free. Both are being built tonight on branch `claude/chat`.
 4. **Real voices and native readers** for every course. This needs people, not code. The `/manage/help` page makes asking easy.
 5. **Games people return to.** Topic Stammtisch, debate cards, live rounds and challenges by topic (PRD §12, I01–I05).

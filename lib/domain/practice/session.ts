@@ -280,6 +280,14 @@ export type PlanOptions = {
    * question in one need, the sitting is planned exactly as before.
    */
   needOf?: (item: PracticeItem) => string | undefined;
+  /**
+   * What this learner's own answers about themselves choose (`lean.ts`): 1
+   * for a question whose situation or word matches their interests, reasons,
+   * work or goal. Only NEW questions are ordered by it, and only after
+   * urgency, weakness and level, so it never moves a review and never
+   * removes anything (see «A LEAN, NOT A FILTER» below). Omitted: as before.
+   */
+  lean?: (item: PracticeItem) => number;
 };
 
 /** What a question is about: in `subject.ts`, so the answer recorder can use it without the generators. */
@@ -313,6 +321,7 @@ export function planSession({
   knownToday,
   order = "shuffled",
   needOf,
+  lean,
 }: PlanOptions): Plan {
   const dueIds = new Set(due([...saved], now).map((word) => `recall:${word.target.trim().toLocaleLowerCase()}`));
   const barred = new Set(without);
@@ -425,7 +434,15 @@ export function planSession({
     return recent.has(item.id) ? "resting" : "new";
   };
 
-  const rank = (a: PracticeItem, b: PracticeItem) => {
+  /**
+   * A LEAN, NOT A FILTER (`lean.ts`). For new questions only: among those
+   * equally urgent, equally weak, as far up the ladder and as much on the
+   * level, one the learner's interests, reasons, work or goal chose comes
+   * first. Reviews are ranked without it, so what is due is seated exactly
+   * as before; nothing is removed, so a lean can never empty a round.
+   */
+  const leanOf = (item: PracticeItem) => (lean ? lean(item) : 0);
+  const rankWith = (leaning: boolean) => (a: PracticeItem, b: PracticeItem) => {
     const dueGap = dueOrder(memory, a.id, b.id);
     if (dueGap !== 0) return dueGap;
     const pressureGap = band(b) - band(a);
@@ -441,6 +458,11 @@ export function planSession({
     // On the level aimed at before off it (`levelCost`).
     const levelGap = levelCost(a, target) - levelCost(b, target);
     if (levelGap !== 0) return levelGap;
+    // What the learner said about themselves (`lean`), for new questions.
+    if (leaning) {
+      const leanGap = leanOf(b) - leanOf(a);
+      if (leanGap !== 0) return leanGap;
+    }
     // «Harder»: inside the band, the question that asks more.
     if (preferHard && !hard) {
       const hardGap = hardness(b) - hardness(a);
@@ -462,6 +484,8 @@ export function planSession({
     if (luck !== 0) return luck;
     return a.id.localeCompare(b.id);
   };
+  const rank = rankWith(false);
+  const rankNew = rankWith(lean !== undefined);
 
   /**
    * PICK A MIX, THEN ORDER IT — not the other way round.
@@ -474,14 +498,14 @@ export function planSession({
    * to the kinds in turn.
    */
   type Buckets = Map<string, PracticeItem[]>;
-  const bucketsOf = (group: readonly PracticeItem[]): Buckets => {
+  const bucketsOf = (group: readonly PracticeItem[], order = rank): Buckets => {
     const buckets: Buckets = new Map();
     for (const item of group) {
       const bucket = buckets.get(item.kind) ?? [];
       bucket.push(item);
       buckets.set(item.kind, bucket);
     }
-    for (const bucket of buckets.values()) bucket.sort(rank);
+    for (const bucket of buckets.values()) bucket.sort(order);
     return buckets;
   };
 
@@ -534,8 +558,8 @@ export function planSession({
     spareSubjects = true;
   }
   const reviews = bucketsOf(dueNow.map((item) => standIn.get(item.id) ?? item));
-  const fresh = bucketsOf(freshNow.filter((item) => !taken.has(item.id)));
-  const adjacent = bucketsOf(others.filter((item) => isOutside.has(item.id) && stateOf(item) === "new"));
+  const fresh = bucketsOf(freshNow.filter((item) => !taken.has(item.id)), rankNew);
+  const adjacent = bucketsOf(others.filter((item) => isOutside.has(item.id) && stateOf(item) === "new"), rankNew);
   const resting = bucketsOf(
     rest === "fill" && !newOnly ? others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "resting") : [],
   );
@@ -621,6 +645,8 @@ export function planSession({
       // Only a question as urgent, as far up the ladder and as much on the level as the head may take its seat.
       if (band(item) !== band(head)) break;
       if (levelCost(item, target) !== levelCost(head, target) || ladderOf(model, item) !== ladderOf(model, head)) continue;
+      // Nor may balancing the needs undo the lean: only a question the learner's answers chose as much.
+      if (leanOf(item) !== leanOf(head)) continue;
       if (distinct && subjects.has(subjectOf(item))) continue;
       const need = needOf(item);
       if (need !== undefined && (seatedFor.get(need) ?? 0) < (seatedFor.get(needOf(bucket[best]!)!) ?? 0)) best = at;

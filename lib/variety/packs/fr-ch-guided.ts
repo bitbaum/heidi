@@ -26,6 +26,7 @@ export const FR_CH_PATHS: readonly LearningPath[] = [
   },
   {
     id: "work",
+    goals: ["start"],
     title: { de: "Arbeiten in der Romandie", en: "Working in Romandie" },
     course: COURSE,
     reasons: ["work"],
@@ -43,6 +44,7 @@ export const FR_CH_PATHS: readonly LearningPath[] = [
   },
   {
     id: "commune-housing",
+    goals: ["start"],
     title: { de: "Gemeinde und Wohnung", en: "Commune and housing" },
     course: COURSE,
     reasons: ["moving"],

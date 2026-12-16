@@ -20,6 +20,7 @@ import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
 import { courseOptions, multiCourse } from "@/lib/course/choice";
 import { pageCourseData } from "@/lib/course/request";
+import { courseLean, startLean } from "@/lib/course/lean";
 import { courseDictionary } from "@/lib/course/words";
 import { COURSE_ATTRIBUTE } from "@/lib/course/current";
 import { offered } from "@/lib/course/registry";
@@ -170,7 +171,7 @@ export default async function LocaleLayout({
           <SiteFooter locale={locale} dict={dict} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
-          <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} />
+          <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />
           {/* Where a closed session returns the page to — see `session/origin.ts`. */}
           <ReturnScroll />
 

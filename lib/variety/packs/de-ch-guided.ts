@@ -36,6 +36,7 @@ import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
   {
     id: "ankommen",
+    goals: ["start"],
     title: { de: "Ankommen", en: "Arriving" },
     course: "de-ch",
     reasons: ["moving", "everyday"],
@@ -44,6 +45,7 @@ export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
   },
   {
     id: "arbeit",
+    goals: ["start"],
     title: { de: "Arbeit", en: "Work" },
     course: "de-ch",
     reasons: ["work"],
@@ -86,6 +88,7 @@ export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
   },
   {
     id: "fide",
+    goals: ["exam"],
     title: { de: "fide-Vorbereitung", en: "fide test preparation" },
     course: "de-ch",
     reasons: ["moving"],
