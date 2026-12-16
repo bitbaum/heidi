@@ -33,3 +33,22 @@ test("a course from zero names its scenes and domains without the Zurich course'
     }
   }
 });
+
+test("a course's own Swiss German titles pass Heidi's own dialect gate, as the dictionary's do", async () => {
+  const { check } = await import("../variety/check.ts");
+  const { ZURICH_GERMAN } = await import("../variety/packs/gsw-zh.ts");
+  const failures: string[] = [];
+  for (const course of COURSES.filter((c) => c.id !== DEFAULT_COURSE.id)) {
+    for (const pack of situationsFor(packOf(course))) {
+      const own = [pack.words?.gsw, ...pack.situations.map((s) => s.words?.gsw)].filter((w) => w !== undefined);
+      for (const words of own) {
+        for (const text of Object.values(words)) {
+          // A word inside «…» is the taught language's, quoted.
+          const findings = check(text.replace(/«[^»]*»/g, "«»"), ZURICH_GERMAN, "dispreferred").findings;
+          if (findings.length > 0) failures.push(`${course.id} ${pack.id}: ${findings.map((f) => f.form).join(", ")} — ${text.slice(0, 60)}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});

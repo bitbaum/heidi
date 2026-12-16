@@ -62,7 +62,7 @@ export const FR_CH_SCENE_WORDS: Readonly<Record<string, Words>> = {
   neighbours: {
     en: { title: "In the stairwell", scene: "The new people on the third floor, the noise of the move, the neighbour below and an invitation to an apéro: first words with the neighbours." },
     de: { title: "Im Treppenhaus", scene: "Die Neuen im dritten Stock, der Lärm vom Umzug, die Nachbarin von unten und eine Einladung zum Apéro: die ersten Worte mit den Nachbarn." },
-    gsw: { title: "Im Stägehuus", scene: "Di Neue im dritte Stock, de Lärm vom Zügle, d Nachberin vo une und e Iiladig zum Apéro: di erschte Wort mit de Nachbere." },
+    gsw: { title: "Im Stägehuus", scene: "Di Nöie im dritte Stock, de Lärm vom Zügle, d Nachberin vo une und e Iiladig zum Apéro: di erschte Wort mit de Nachbere." },
     fr: { title: "Dans la cage d’escalier", scene: "Les nouveaux du troisième, le bruit du déménagement, la voisine du dessous et une invitation à l’apéro : les premiers mots avec les voisins." },
     it: { title: "Sulle scale", scene: "I nuovi del terzo piano, il rumore del trasloco, la vicina di sotto e un invito all’aperitivo: le prime parole con i vicini." },
     rm: { title: "En la stgala", scene: "Ils novs dal terz plaun, la canera dal transferiment, la vischina sutvart ed in invit a l’apéro: ils emprims pleds cun ils vischins." },

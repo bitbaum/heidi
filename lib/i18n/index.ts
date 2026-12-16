@@ -9,6 +9,8 @@ import { DEFAULT_LOCALE, type Locale } from "./locales.ts";
 import type { Course } from "../course/registry.ts";
 import { currentCourse } from "../course/current.ts";
 import { courseWords, withCourse } from "./course-words.ts";
+import { overlay } from "./course-interface.ts";
+import { COURSE_INTERFACE } from "../variety/packs/interface/index.ts";
 
 /**
  * Every dictionary is loaded statically. There are five of a few kilobytes
@@ -22,16 +24,18 @@ const FILLED = new Map<string, Dictionary>();
 
 /**
  * A locale's dictionary with `{variety}` and its forms filled in for a
- * course: the deployment's own unless one is named (on the server) or the
- * page is in another (in the browser, `course/current.ts`). A server page in
- * the request's course passes it (`course/words.ts`, `pageDictionary`).
+ * course, and the few entries the course says in its own words laid over it
+ * (`course-interface.ts`): the deployment's own unless one is named (on the
+ * server) or the page is in another (in the browser, `course/current.ts`). A
+ * server page in the request's course passes it (`course/words.ts`,
+ * `pageDictionary`).
  */
 export function getDictionary(locale: Locale, course: Pick<Course, "id" | "names"> = currentCourse()): Dictionary {
   const key = DICTIONARIES[locale] ? locale : DEFAULT_LOCALE;
   const at = `${course.id}:${key}`;
   let dict = FILLED.get(at);
   if (!dict) {
-    dict = withCourse(DICTIONARIES[key], courseWords(course, key));
+    dict = withCourse(overlay(DICTIONARIES[key], COURSE_INTERFACE[course.id]?.[key]), courseWords(course, key));
     FILLED.set(at, dict);
   }
   return dict;

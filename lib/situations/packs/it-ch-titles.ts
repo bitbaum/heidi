@@ -71,7 +71,7 @@ export const IT_CH_SCENE_WORDS: Readonly<Record<string, Words>> = {
   neighbours: {
     en: { title: "In the stairwell", scene: "The new tenant on the third floor, the neighbour opposite, whose day the laundry room is, where the rubbish goes, a parcel taken in and a party on Saturday." },
     de: { title: "Im Treppenhaus", scene: "Neu im dritten Stock, die Nachbarin gegenüber, wer wann waschen darf, wohin der Abfall kommt, ein angenommenes Paket und ein Fest am Samstag." },
-    gsw: { title: "Im Stägehuus", scene: "Neu im dritte Stock, d Nachberin vis-à-vis, wer wänn wäsche dörf, wohäre de Güsel chunnt, es aagnoos Päckli und es Fäscht am Samschtig." },
+    gsw: { title: "Im Stägehuus", scene: "Nöi im dritte Stock, d Nachberin vis-à-vis, wer wänn wäsche dörf, wohäre de Güsel chunnt, es aagnoos Päckli und es Fäscht am Samschtig." },
     fr: { title: "Dans la cage d’escalier", scene: "Nouveaux au troisième, la voisine d’en face, à qui c’est le jour de lessive, où vont les déchets, un colis réceptionné et une fête samedi." },
     it: { title: "Sulle scale", scene: "Nuovi inquilini al terzo piano, la vicina di fronte, a chi tocca la lavanderia, dove va la spazzatura, un pacco ritirato e una festa sabato." },
     rm: { title: "En la stgala", scene: "Novs en il terz plaun, la vischina visavi, tgi che dastga lavar cura, nua che il rument va, in pachet retschavì ed ina festa la sonda." },
