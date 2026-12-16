@@ -9,7 +9,7 @@ import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { explainedInLabel } from "@/lib/i18n/explained-in";
+import { explainedInLabel, type ExplanationsInLabels } from "@/lib/i18n/explained-in";
 import { DISPLAY } from "@/lib/variety/display";
 import { useByok } from "../byok/use-byok";
 import { useChatPrefs } from "./chat-prefs";
@@ -80,6 +80,7 @@ function ReportLanguage({ code, onChange }: { code: string | null; onChange: (co
 export function ChatWorkspace({
   locale,
   dict,
+  explanationsIn,
   signedIn,
   signInSlot,
   conversationId: opened = null,
@@ -91,6 +92,8 @@ export function ChatWorkspace({
   initialDraft?: string;
   locale: Locale;
   dict: Dictionary;
+  /** Each site language's «Explanations in …», from the server (`explanationsInLabels`). */
+  explanationsIn: ExplanationsInLabels;
   signedIn: boolean;
   /**
    * The sign-in control, rendered by the server page — a server action, so it
@@ -314,7 +317,7 @@ export function ChatWorkspace({
           // through Settings. It names the model that answers (`ModelChip`).
           byok.ready ? <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" /> : null
         }
-        footnote={explainedInLabel(explainedIn, t.explanationsIn)}
+        footnote={explainedInLabel(explainedIn, t.explanationsIn, explanationsIn)}
       />
 
       {/* Select a word Heidi did not gloss and ask about it. Outside the
