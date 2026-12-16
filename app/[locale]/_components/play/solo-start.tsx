@@ -72,17 +72,18 @@ export function SoloTopics({ t, locale, topics }: { t: Dictionary["play"]; local
   const shown = (mine.length > 0 ? mine : topics.filter((topic) => FIRST_TOPICS.includes(topic.id))).slice(0, 5);
   if (shown.length === 0) return null;
   return (
-    <div className="flex min-w-0 flex-col gap-2" data-play-topics>
+    <div className="flex min-w-0 flex-col gap-1.5" data-play-topics>
       <p className="mb-0 text-sm text-fg-secondary">{t.front.soloTopics}</p>
-      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+      {/* One row that scrolls sideways: the topics must not push the other ways to play off the first screen. */}
+      <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1">
         {shown.map((topic) => (
-          <li key={topic.id} className="min-w-0">
+          <li key={topic.id} className="shrink-0">
             <button
               type="button"
               onClick={() => go(`topic:${topic.id}`)}
               disabled={busy !== null}
               aria-busy={busy === `topic:${topic.id}`}
-              className="inline-flex min-h-11 max-w-full items-center rounded-full border border-border-strong px-4 text-base font-medium text-fg-primary hover:bg-surface-raised"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-border-strong px-4 text-base font-medium text-fg-primary hover:bg-surface-raised"
               data-play-solo={`topic:${topic.id}`}
             >
               {topic.label}

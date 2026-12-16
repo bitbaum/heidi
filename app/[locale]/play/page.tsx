@@ -130,14 +130,15 @@ export default async function PlayPage({
   const row = "flex min-w-0 flex-col gap-1 rounded-control border border-border-subtle p-4";
   return (
     <Shell>
-      <PageHeader title={f.title} lead={f.lead} />
+      {/* Title only: on a phone the four ways to play are the first screen, not a paragraph about them. */}
+      <PageHeader title={f.title} />
       <div className="max-w-2xl pb-12">
         <ul className="m-0 flex list-none flex-col gap-3 p-0" data-play-front>
           <li className={row}>
             <h2 className="mb-0 font-heading text-lg font-semibold text-fg-primary">{f.soloTitle}</h2>
-            <p className="mb-2 text-base text-fg-secondary">{f.soloLead}</p>
+            <p className="mb-2 text-sm text-fg-secondary">{f.soloLead}</p>
             {dbConfigured() ? (
-              <div className="flex min-w-0 flex-col gap-4">
+              <div className="flex min-w-0 flex-col gap-3">
                 <SoloStart t={t} locale={locale} />
                 <SoloTopics t={t} locale={locale} topics={topics} />
               </div>
@@ -148,13 +149,13 @@ export default async function PlayPage({
           <li className="min-w-0">
             <Link href={href(locale, "play/new")} className={`${row} hover:bg-surface-raised`} data-play-door="challenge">
               <span className="font-heading text-lg font-semibold text-fg-primary">{f.friendTitle} →</span>
-              <span className="text-base text-fg-secondary">{f.friendLead}</span>
+              <span className="text-sm text-fg-secondary">{f.friendLead}</span>
             </Link>
           </li>
           <li className="min-w-0">
             <a href="#join" className={`${row} hover:bg-surface-raised`} data-play-door="join">
               <span className="font-heading text-lg font-semibold text-fg-primary">{f.liveTitle} ↓</span>
-              <span className="text-base text-fg-secondary">{f.liveLead}</span>
+              <span className="text-sm text-fg-secondary">{f.liveLead}</span>
             </a>
           </li>
         </ul>
