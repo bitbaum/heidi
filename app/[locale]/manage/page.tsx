@@ -33,7 +33,7 @@ export default async function Overview({ params, searchParams }: { params: Promi
         const first = DISPLAY.reviewInvitations[0];
         const invitation = first ? fill(first.text, { url: `${SITE_URL}/de/situations/review?via=${first.via}`, min: "2" }) : null;
         const [actions, trends] = await Promise.all([
-          prepared(heidiProviders({ run, words: w, from: who.name || "Heidi", invitation, mailWorks: isMailConfigured() })),
+          prepared(heidiProviders({ run, words: w, from: who.name || "Heidi", invitation, mailWorks: isMailConfigured(), admin: who.role === "admin", locale })),
           weekTrends(run, new Date()).catch(() => []),
         ]);
         const shown = query.all === "1" ? actions : actions.slice(0, SHOWN);
