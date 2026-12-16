@@ -3242,6 +3242,8 @@ export const gsw: Dictionary = {
     team: "Wänn du din Fortschritt mit emne Team teilsch, gseht d Leitig dini zwei Ergebnis. Dini Antworte gseht niemer.",
     failed: "S Ergebnis hät nöd chöne gspeicheret werde. Probier s nomal.",
     listen: {
+      recordTitle: "De Hörcheck iispräche",
+      recordLead: "{needed} churzi Sätz us de Pfleg. Lis jede, säg, öb er stimmt, und nimm en dänn mit dinere Stimm uf. Ohni Konto. D Lernende ghöred im Hörcheck dini Stimm, nie e Maschine.",
       title: "Lose-Check",
       lead: "{size} churzi Sätz, ghört, nöd gläse. Wähl, was gmeint gsi isch. Jede Satz chasch es zweits Mal lose.",
       notYet: "De Lose-Check spilt nur ächti Stimme. Bis jetzt händ Mänsche {recorded} vo {needed} Sätz ufgnoh; er gaht uf, sobald alli da sind. Bis dänn isch de Check obe en Läse-Check.",

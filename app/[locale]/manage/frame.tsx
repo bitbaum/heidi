@@ -15,6 +15,7 @@ export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] 
   { id: "inbox", title: "Inbox" },
   { id: "orgs", title: "Organisations", admin: true },
   { id: "people", title: "People", admin: true },
+  { id: "help", title: "Needs people", admin: true },
   { id: "health", title: "Health" },
   { id: "money", title: "Money", admin: true },
   // Heidi's own.

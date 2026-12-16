@@ -3224,6 +3224,8 @@ export const en: Dictionary = {
     team: "If you share your progress with a team, the lead sees your two results. Nobody sees your answers.",
     failed: "The result could not be saved. Please try again.",
     listen: {
+      recordTitle: "Read the listening check aloud",
+      recordLead: "{needed} short lines from care work. Read each one, say whether it sounds right, then record it in your own voice. No account needed. Learners will hear your voice in the listening check, never a machine.",
       title: "Listening check",
       lead: "{size} short lines, heard, not read. Choose what was meant. You can hear each line a second time.",
       notYet: "The listening check plays only real voices. So far {recorded} of {needed} lines have been recorded by people; it opens once all of them are. Until then, the check above is a reading check.",

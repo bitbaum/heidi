@@ -76,6 +76,15 @@ function decoys(ladder: Ladder, pool: readonly Ladder[], right: string): string[
   return out;
 }
 
+/**
+ * Ladders whose safe form is not the same act as their blunt forms, so the
+ * question's key would be wrong. «fart»: «Blähungen haben» is to be bloated,
+ * not to pass wind, yet «furzen» and «pupsen» were asked with it as the key
+ * (audit and owner, 2026-12-16). Kept as a ladder (the page shows all three
+ * forms with their glosses); not asked until a checked safe form of the act exists.
+ */
+const NOT_ASKED: ReadonlySet<string> = new Set(["fart"]);
+
 export function registerItems(pack: VarietyPack, packs: readonly LadderPack[] = LADDER_PACKS): QuestionItem[] {
   const items: QuestionItem[] = [];
   const found = laddersFor(pack, packs);
@@ -84,6 +93,7 @@ export function registerItems(pack: VarietyPack, packs: readonly LadderPack[] = 
   const pool = found.flatMap((f) => f.pack.ladders);
   for (const { pack: ladders, optionsIn } of found) {
     for (const ladder of ladders.ladders) {
+      if (NOT_ASKED.has(ladder.id)) continue;
       const safe = checkedSafe(ladder);
       if (!safe) continue;
       const wrong = decoys(ladder, pool, safe.form);

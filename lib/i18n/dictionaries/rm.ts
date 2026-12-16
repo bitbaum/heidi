@@ -3238,6 +3238,8 @@ export const rm: Dictionary = {
     team: "Sche ti partas tes progress cun in team, vesa la direcziun tes dus resultats. Tias respostas na vesa nagin.",
     failed: "Il resultat n’ha betg pudì vegnir memorisà. Emprova anc ina giada.",
     listen: {
+      recordTitle: "Registrar il check da tadlar",
+      recordLead: "{needed} frasas curtas ord la tgira. Legia mintgina, di sch’ella è endretg, e registrescha ella lura cun tia vusch. Senza conto. Las persunas che emprendan audan en il check da tadlar tia vusch, mai ina maschina.",
       title: "Test d’udida",
       lead: "{size} curtas frasas, tadladas e betg legidas. Tscherna tge ch’era manegià. Mintga frasa pos ti tadlar ina segunda giada.",
       notYet: "Il test d’udida fa udir mo vuschs vairas. Fin ussa han persunas registrà {recorded} da {needed} frasas; el s’avra uschespert che tut èn qua. Fin lura è il test survart in test da lectura.",

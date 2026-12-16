@@ -3222,6 +3222,8 @@ export const it: Dictionary = {
     team: "Se condividi i tuoi progressi con un team, la responsabile vede i tuoi due risultati. Nessuno vede le tue risposte.",
     failed: "Non è stato possibile salvare il risultato. Riprova.",
     listen: {
+      recordTitle: "Registrare il test di ascolto",
+      recordLead: "{needed} frasi brevi dal mondo delle cure. Leggi ognuna, di’ se suona giusta, poi registrala con la tua voce. Senza account. Chi impara sentirà la tua voce nel test di ascolto, mai una macchina.",
       title: "Verifica d’ascolto",
       lead: "{size} frasi brevi, ascoltate e non lette. Scegli che cosa si intendeva. Puoi ascoltare ogni frase una seconda volta.",
       notYet: "La verifica d’ascolto fa sentire solo voci vere. Finora sono state registrate da persone {recorded} frasi su {needed}; si apre quando ci sono tutte. Fino ad allora la verifica qui sopra è una verifica di lettura.",

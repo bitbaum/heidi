@@ -3222,6 +3222,8 @@ export const fr: Dictionary = {
     team: "Si tu partages tes progrès avec une équipe, la personne responsable voit tes deux résultats. Personne ne voit tes réponses.",
     failed: "Le résultat n’a pas pu être enregistré. Réessaie.",
     listen: {
+      recordTitle: "Enregistrer le test d’écoute",
+      recordLead: "{needed} phrases courtes du monde des soins. Lis chacune, dis si elle sonne juste, puis enregistre-la avec ta voix. Sans compte. Les apprenants entendront ta voix dans le test d’écoute, jamais une machine.",
       title: "Test d’écoute",
       lead: "{size} phrases courtes, entendues et non lues. Choisis ce qui était voulu dire. Tu peux écouter chaque phrase une deuxième fois.",
       notYet: "Le test d’écoute ne fait entendre que de vraies voix. Pour l’instant, {recorded} phrases sur {needed} ont été enregistrées par des personnes ; il s’ouvre dès que toutes le sont. D’ici là, le test ci-dessus est un test de lecture.",
