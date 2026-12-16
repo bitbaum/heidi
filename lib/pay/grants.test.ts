@@ -180,7 +180,7 @@ test("what a buyer asks for is bounded: an address only if it reads as one, a sh
 
 const never = { sameAsInviter: () => false };
 const session = (pg: PGlite, actor: string, items = QUALIFYING_ITEMS) =>
-  pg.query("insert into progress_devices (actor_id, device_id, key, value) values ($1, 'd1', 'history', $2) on conflict (actor_id, device_id, key) do update set value = excluded.value", [actor, JSON.stringify(Array.from({ length: items }, (_, i) => `item-${i}`))]);
+  pg.query("insert into progress_devices (actor_id, device_id, key, value) values ($1, 'd1', 'history', $2) on conflict (actor_id, device_id, course, key) do update set value = excluded.value", [actor, JSON.stringify(Array.from({ length: items }, (_, i) => `item-${i}`))]);
 
 test("the programme is off until it is switched on, and a first real session is one whole sitting", () => {
   assert.equal(invitesEnabled({}), false);
