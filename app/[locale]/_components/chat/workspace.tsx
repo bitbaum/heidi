@@ -24,6 +24,7 @@ import { WordPick } from "./word-pick";
 import { EarlierRow } from "./earlier-row";
 import { postFeedback } from "./feedback";
 import { AdoptPrompt } from "./adopt-prompt";
+import { GuestPrompt } from "./guest-prompt";
 import type { HeidiMessage } from "./chat-app";
 import { useWorkspaceTransport } from "./use-workspace-transport";
 import { chatAppLabels, chatStarters, threadLabels } from "./workspace-words";
@@ -45,7 +46,9 @@ import { useAdoptOffer, useDraftHandoff } from "./use-earlier-writing";
  * Two modes, and the difference is still only where things go:
  *
  *   SIGNED OUT — the stateless `/api/chat`, streamed; conversations kept in
- *     this browser (`deviceStore`). Nothing anonymous reaches the database.
+ *     this browser (`deviceStore`). No conversation reaches the database; only
+ *     a guest's count of answers does (`chat/guest.ts`), and after the second
+ *     answer the footer offers a free account that keeps the conversation.
  *   SIGNED IN  — the server remembers (`serverStore`). The conversation row is
  *     created on the FIRST MESSAGE, so pressing New chat and changing your mind
  *     leaves nothing behind. A temporary chat goes to the stateless route and
@@ -298,16 +301,20 @@ export function ChatWorkspace({
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (
-              <AnswerFooter
-                answer={answer}
-                asked={typeof m.asked === "string" ? m.asked : undefined}
-                t={t}
-                voiceT={dict.voice}
-                navT={dict.nav}
-                scenesT={dict.situations.scenes}
-                onMove={(say) => send(say)}
-                locale={locale}
-              />
+              <>
+                <AnswerFooter
+                  answer={answer}
+                  asked={typeof m.asked === "string" ? m.asked : undefined}
+                  t={t}
+                  voiceT={dict.voice}
+                  navT={dict.nav}
+                  scenesT={dict.situations.scenes}
+                  onMove={(say) => send(say)}
+                  locale={locale}
+                />
+                {/* A visitor's last answer without an account: one card, one button (`chat/guest.ts`). */}
+                {m.guestDone && !signedIn && <GuestPrompt t={t.guest} locale={locale} />}
+              </>
             );
           },
           // A thumb goes to the conversation it was given in — or to `draft`

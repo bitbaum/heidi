@@ -317,6 +317,14 @@ export const gsw: Dictionary = {
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
      */
+    /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
+    guest: {
+      title: "Gfallt der das? Mach gratis wiiter.",
+      body: "Mit emene Gratis-Konto chasch wiiter fröge, und das Gspräch chunnt mit.",
+      signUp: "Gratis-Konto mache",
+      signIn: "Ich ha scho es Konto",
+      limit: "Du häsch d Antworte ohni Konto bruucht. Mit emene Gratis-Konto chasch wiiter fröge, und das Gspräch chunnt mit.",
+    },
     earlier: { title: "Dis letschte Gspröch", resume: "Wiiter" },
     placeholder: "Füeg ii, was du becho häsch — oder schriib, was du wotsch säge.",
     composer: "Nachricht a Heidi",
@@ -991,6 +999,7 @@ export const gsw: Dictionary = {
       videoTranscripts: "de Text vo de Untertitel vom Sänder oder vo de automatische, eimal pro Video und für alli gliich; zum d Frage schriibe gaht er zu eme Modell-Aabieter",
       videoEmbed: "YouTube gseht bim Abspile dini IP-Adrässe, wie uf YouTube sälber",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorläse, Uufnahm …) e Zahl — wie vill Aafroge i de letschte Minute. Kei Inhalt, kei Adrässe. Nach eim Tag glöscht, mit dim Konto sofort.",
+      guestUsage: "E zuefälligi Kennig imene Cookie, dass Heidi d Gratis-Antworte ohni Konto cha zele: wie vill dä Browser übercho hät, wänn, und wie vill Modellarbet si bruucht händ. Kei Text, kei Adrässe, kei Konto; d Kennig wird nöd mit emene Konto verchnüpft, wo du spöter machsch.",
       pilotChecks: "Pro Check: de Bereich, vorher oder nachher, gläse oder ghört, dini Pünkt und wänn. Bim Lose-Check au, weli vo sine zwei Reihe du ghört häsch und wie vill Sätz du zweimal abgspilt häsch, und nur wänn du s Chäschtli aachrüüzt häsch, richtig oder falsch pro Satz. Nie, weli Antwort du gwählt häsch. E Teamleitig gseht dini zwei Ergebnis nur, wänn du din Fortschritt teilsch.",
     },
     place: { device: "Nur uf dim Grät", server: "Uf eusem Server", vendor: "Bi eme Aabieter" },
@@ -1066,6 +1075,7 @@ export const gsw: Dictionary = {
       videoAnswers: "Dini Antworte zu Videos",
       videoEmbed: "Es iibettets Video abspile",
       requestCounts: "Zähler gäge Missbruuch",
+      guestUsage: "Chat ohni Konto: wie vill Antworte",
       practiceTest: "En aagfangene Test, dass du nach em Neulade chasch wiitermache",
       situationRun: "E aagfangeni Situation, dass du nach em Zuemache chasch wiitermache",
       readingLog: "Weli Text du gläse häsch und wie vill Frage dezue richtig gsi sind",

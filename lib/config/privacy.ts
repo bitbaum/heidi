@@ -492,6 +492,16 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // Without an account only: the chat's guest count (`lib/domain/chat/guest.ts`).
+    // A random id in the `heidi_guest` cookie, how many answers it had, and the
+    // model calls and tokens they used. No text, no address, no account.
+    id: "guestUsage",
+    place: "server",
+    where: "guest_usage · cookie heidi_guest",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
     // Signed in only, and only when they pick a language (or sign in from a
     // page that is not German): the locale, under the account, so the next
     // device they sign in on starts from it.

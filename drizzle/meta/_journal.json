@@ -456,6 +456,13 @@
       "when": 1797443437235,
       "tag": "0067_challenge_loop",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797458662243,
+      "tag": "0068_guest_usage",
+      "breakpoints": true
     }
   ]
 }

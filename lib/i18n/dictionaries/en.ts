@@ -294,6 +294,14 @@ export const en: Dictionary = {
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
      */
+    /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
+    guest: {
+      title: "Like it? Keep going for free.",
+      body: "Make a free account to keep asking. This conversation comes with you.",
+      signUp: "Create free account",
+      signIn: "I already have an account",
+      limit: "You have used the answers without an account. Make a free account to keep asking. This conversation comes with you.",
+    },
     earlier: { title: "Your last conversation", resume: "Continue" },
     placeholder: "Paste what you received — or write what you want to say.",
     composer: "Message Heidi",
@@ -875,6 +883,7 @@ export const en: Dictionary = {
       videoTranscripts: "the publisher's or the automatic captions, once per video and the same for everyone; to write the questions it goes to a model vendor",
       videoEmbed: "YouTube sees your IP address while it plays, as on YouTube itself",
       requestCounts: "Only with an account: one number per feature (chat, reading aloud, recording …) — how many requests in the last few minutes. No content, no address. Deleted after a day, and at once with your account.",
+      guestUsage: "A random identifier in a cookie, so Heidi can count the free answers without an account: how many this browser had, when, and how much model work they took. No text, no address, no account; the identifier is not linked to an account you make later.",
       pilotChecks: "Per check: the sector, before or after, written or heard, your score and when. For the listening check also which of its two sets you heard and how many lines you played twice, and only if you ticked the box, right or wrong per line. Never which answer you chose. A team lead sees your two scores only if you share your progress.",
     },
     place: { device: "Your device only", server: "On our server", vendor: "At a vendor" },
@@ -950,6 +959,7 @@ export const en: Dictionary = {
       videoAnswers: "Your answers about videos",
       videoEmbed: "Playing an embedded video",
       requestCounts: "Counters against abuse",
+      guestUsage: "Chat without an account: how many answers",
       practiceTest: "A test in progress, so you can pick it up again after a reload",
       situationRun: "A situation you are part-way through, so you can carry on where you left it",
       readingLog: "Which texts you have read and how many of their questions were right",

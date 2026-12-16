@@ -984,6 +984,26 @@ export const usageCounts = pgTable(
 );
 
 /**
+ * What each guest of the chat used (`lib/domain/chat/guest.ts`): a visitor
+ * without an account, named only by the random id in their `heidi_guest`
+ * cookie. Turns are capped (two answers, then the sign-up prompt); calls and
+ * tokens are what those answers cost. No text, no address, no account.
+ */
+export const guestUsage = pgTable(
+  "guest_usage",
+  {
+    guestId: text("guest_id").primaryKey(),
+    turns: integer("turns").notNull().default(0),
+    calls: integer("calls").notNull().default(0),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    firstAt: timestamp("first_at", { withTimezone: true }).notNull().defaultNow(),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("guest_usage_last_at_idx").on(t.lastAt)],
+);
+
+/**
  * What a native speaker said about a line of a situation.
  *
  * WHY. On 2026-11-28 none of the 793 lines of the situations had been read

@@ -10,6 +10,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { AnswerView } from "./answer-view";
 import { Failed, FromHeidi, Mine, Said } from "./bubble";
+import { GuestPrompt } from "./guest-prompt";
 import { Dot } from "./icons";
 import { useSpokenAnswers } from "./use-spoken-answers";
 import { useChatPrefs } from "./chat-prefs";
@@ -174,7 +175,10 @@ export function Transcript({
         if (m.authorId === HEIDI_ID) {
           return (
             <FromHeidi key={m.id}>
-              {m.error ? (
+              {m.error && locale && m.error === t.guest.limit ? (
+                // A guest's answers are used up (`chat/guest.ts`): the way on, not an error with Retry.
+                <GuestPrompt t={t.guest} locale={locale} />
+              ) : m.error ? (
                 <Failed error={m.error} t={t} onRetry={onRetry ? () => onRetry(m) : undefined} />
               ) : m.answer ? (
                 // The learner's line immediately before this reply, so a word
@@ -221,6 +225,7 @@ export function Transcript({
                       feedbackThanks: t.feedback.thanks,
                     }}
                   />
+                  {m.guestDone && locale && <GuestPrompt t={t.guest} locale={locale} />}
                 </>
               ) : (
                 <p className="whitespace-pre-wrap text-base leading-relaxed text-fg-primary">{m.body}</p>

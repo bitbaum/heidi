@@ -310,6 +310,14 @@ export const rm: Dictionary = {
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
      */
+    /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
+    guest: {
+      title: "Ta plascha quai? Cuntinuescha gratuitamain.",
+      body: "Cun in conto gratuit pos ti dumandar vinavant, e questa conversaziun vegn cun tai.",
+      signUp: "Crear in conto gratuit",
+      signIn: "Jau hai gia in conto",
+      limit: "Ti has duvrà las respostas senza conto. Cun in conto gratuit pos ti dumandar vinavant, e questa conversaziun vegn cun tai.",
+    },
     earlier: { title: "Tia davosa conversaziun", resume: "Cuntinuar" },
     placeholder: "Encolla quai che ti has retschavì — u scriva quai che ti vuls dir.",
     composer: "Messadi a Heidi",
@@ -892,6 +900,7 @@ export const rm: Dictionary = {
       videoTranscripts: "il text dals suttitels da l’editur u dals automatics, ina giada per video e tuttina per tuts; per scriver las dumondas va el ad in purschider da models",
       videoEmbed: "YouTube vesa tia adressa IP durant la reproducziun, sco sin YouTube sez",
       requestCounts: "Mo cun in conto: in dumber per funcziun (chat, leger ad auta vusch, registraziun …) — quantas dumondas en las ultimas minutas. Nagin cuntegn, nagina adressa. Stizzà suenter in di, e immediat cun il conto.",
+      guestUsage: "Ina identificaziun casuala en in cookie, per che Heidi possia dumbrar las respostas gratuitas senza conto: quantas che quest navigatur ha survegnì, cura, e quanta lavur dal model ch'ellas han duvrà. Nagin text, nagina adressa, nagin conto; l'identificaziun na vegn betg colliada cun in conto che ti creeschas pli tard.",
       pilotChecks: "Per test: il sectur, avant u suenter, legì u tadlà, tes puncts e cura. Tar il test d’udida er tgenina da sias duas seria che ti has tadlà e quantas frasas che ti has tadlà duas giadas, e mo sche ti has marcà la chascetta, endretg u fallà per frasa. Mai tge resposta che ti has tschernì. Ina direcziun da team vesa tes dus resultats mo sche ti partas tes progress.",
     },
     place: { device: "Mo sin tes apparat", server: "Sin noss server", vendor: "Tar in purschider" },
@@ -967,6 +976,7 @@ export const rm: Dictionary = {
       videoAnswers: "Tias respostas davart videos",
       videoEmbed: "Reproducziun d’in video integrà",
       requestCounts: "Dumbraders cunter l’abus",
+      guestUsage: "Chat senza conto: quantas respostas",
       practiceTest: "In test cumenzà, per cuntinuar suenter in rechargiar",
       situationRun: "Ina situaziun cumenzada, per cuntinuar là nua che ti has chalà",
       readingLog: "Tge texts che ti has legì e quantas respostas a lur dumondas ch’eran gistas",

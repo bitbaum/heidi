@@ -333,6 +333,14 @@ export const de = {
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
      */
+    /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
+    guest: {
+      title: "Gefällt dir das? Mach kostenlos weiter.",
+      body: "Mit einem kostenlosen Konto fragst du weiter, und dieses Gespräch kommt mit.",
+      signUp: "Kostenloses Konto erstellen",
+      signIn: "Ich habe schon ein Konto",
+      limit: "Du hast die Antworten ohne Konto aufgebraucht. Mit einem kostenlosen Konto fragst du weiter, und dieses Gespräch kommt mit.",
+    },
     earlier: { title: "Dein letztes Gespräch", resume: "Weiter" },
     placeholder: "Füg ein, was du bekommen hast — oder schreib, was du sagen möchtest.",
     composer: "Nachricht an Heidi",
@@ -939,6 +947,7 @@ export const de = {
       videoTranscripts: "der Text des Senders oder der automatischen Untertitel, einmal pro Video und für alle gleich; um die Fragen zu schreiben, geht er an einen Modellanbieter",
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
+      guestUsage: "Eine zufällige Kennung in einem Cookie, damit Heidi die kostenlosen Antworten ohne Konto zählen kann: wie viele dieser Browser bekommen hat, wann, und wie viel Modellarbeit sie gebraucht haben. Kein Text, keine Adresse, kein Konto; die Kennung wird nicht mit einem Konto verknüpft, das du später erstellst.",
       pilotChecks: "Pro Check: der Bereich, vorher oder nachher, gelesen oder gehört, deine Punkte und wann. Beim Hörcheck auch, welchen seiner zwei Sätze du gehört hast und wie viele Sätze du zweimal abgespielt hast, und nur wenn du das Kästchen angekreuzt hast, richtig oder falsch pro Satz. Nie, welche Antwort du gewählt hast. Eine Teamleitung sieht deine zwei Ergebnisse nur, wenn du deinen Fortschritt teilst.",
     },
     place: { device: "Nur auf deinem Gerät", server: "Auf unserem Server", vendor: "Bei einem Anbieter" },
@@ -1014,6 +1023,7 @@ export const de = {
       videoAnswers: "Deine Antworten zu Videos",
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
+      guestUsage: "Chat ohne Konto: wie viele Antworten",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
       readingLog: "Welche Texte du gelesen hast und wie viele Fragen dazu richtig waren",

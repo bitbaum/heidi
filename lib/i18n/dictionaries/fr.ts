@@ -294,6 +294,14 @@ export const fr: Dictionary = {
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
      */
+    /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
+    guest: {
+      title: "Ça te plaît ? Continue gratuitement.",
+      body: "Avec un compte gratuit, tu continues à poser tes questions, et cette conversation te suit.",
+      signUp: "Créer un compte gratuit",
+      signIn: "J'ai déjà un compte",
+      limit: "Tu as utilisé les réponses sans compte. Avec un compte gratuit, tu continues à poser tes questions, et cette conversation te suit.",
+    },
     earlier: { title: "Ta dernière conversation", resume: "Reprendre" },
     placeholder: "Colle ce que tu as reçu — ou écris ce que tu veux dire.",
     composer: "Message à Heidi",
@@ -876,6 +884,7 @@ export const fr: Dictionary = {
       videoTranscripts: "le texte des sous-titres de l’éditeur ou automatiques, une fois par vidéo et identique pour tous ; pour rédiger les questions, il part chez un fournisseur de modèle",
       videoEmbed: "YouTube voit ton adresse IP pendant la lecture, comme sur YouTube même",
       requestCounts: "Seulement avec un compte : un nombre par fonction (chat, lecture à voix haute, enregistrement …) — combien de demandes ces dernières minutes. Aucun contenu, aucune adresse. Supprimé après un jour, et tout de suite avec ton compte.",
+      guestUsage: "Un identifiant aléatoire dans un cookie, pour que Heidi puisse compter les réponses gratuites sans compte : combien ce navigateur en a eu, quand, et combien de travail du modèle elles ont demandé. Aucun texte, aucune adresse, aucun compte ; l'identifiant n'est pas lié à un compte que tu crées plus tard.",
       pilotChecks: "Pour chaque test : le secteur, avant ou après, lu ou entendu, ton score et quand. Pour le test d’écoute aussi laquelle de ses deux séries tu as entendue et combien de phrases tu as écoutées deux fois, et seulement si tu as coché la case, juste ou faux par phrase. Jamais la réponse que tu as choisie. Une personne responsable d’équipe ne voit tes deux résultats que si tu partages tes progrès.",
     },
     place: { device: "Sur ton appareil seulement", server: "Sur notre serveur", vendor: "Chez un prestataire" },
@@ -951,6 +960,7 @@ export const fr: Dictionary = {
       videoAnswers: "Tes réponses sur les vidéos",
       videoEmbed: "Lecture d’une vidéo intégrée",
       requestCounts: "Compteurs contre les abus",
+      guestUsage: "Chat sans compte : combien de réponses",
       practiceTest: "Un test en cours, pour le reprendre après un rechargement",
       situationRun: "Une situation commencée, pour la reprendre là où tu l’as laissée",
       readingLog: "Les textes que tu as lus et le nombre de bonnes réponses à leurs questions",

@@ -745,6 +745,17 @@ which of the two it is in, next to the button, in the learner's language. See
   replaces the offered thread: the device keeps one, and someone who wants every
   conversation signs in. Dates are the reader's own format, not "3 days ago":
   `Intl.RelativeTimeFormat` has no usable data for Swiss German or Romansh.
+- **A guest gets two answers, then a free account keeps the conversation**
+  (2026-12-16, for sign-ups). Without an account the chat answers once, then
+  once more, and under that second answer one card offers a free account
+  (`guest-prompt.tsx`); the account is made on the sign-up page, which comes
+  back to `/chat?keep=1` and saves the browser conversation. A third question
+  is refused by `/api/chat` (429, `x-heidi-limit: guest`) and shows the same
+  card. The count is per browser, in `guest_usage`, keyed by a random id in
+  the `heidi_guest` cookie, with the calls and tokens each guest's answers
+  used (`lib/domain/chat/guest.ts`); an address backstop
+  (`guestPerAddress`, 40 a day) covers cleared cookies. A failed turn gives
+  its answer back. `HEIDI_GUEST_TURNS` changes the number; 0 turns it off.
 - **Talking to Heidi has one name, one way in, and gets out of the way.** The
   header's button, the dashboard's button and the floating launcher all say the
   same words (`chat.dock.open`, «Ask Heidi») — there used to be a second,
