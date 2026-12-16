@@ -4441,7 +4441,7 @@ export const gsw: Dictionary = {
         lead: "Wer in Notfall chunt, hät Angscht und redt d Sprooch vo deheim. Wer am Schalter staht, hät e Minute.",
       },
       employers: {
-        title: "Arbetgeber mit internationale Teams",
+        title: "Im internationale Team",
         lead: "D Sitzig lauft uf Änglisch. Sobald si locker wird, chippt si in Dialäkt, und locker isch de Momänt, wo entschiede wird.",
       },
       schools: {
@@ -4449,7 +4449,7 @@ export const gsw: Dictionary = {
         lead: "De Chindsgi im Kanton Züri isch uf Mundart. Elteren träffed d Schuel a vier Türe: bim Abhole, am Elteraabig, am Telefon und uf em Spielplatz.",
       },
       relocation: {
-        title: "Relocation-Dienscht für Fachlüüt",
+        title: "Nöi in Züri: di erschte Wuche",
         lead: "I de erschte Wuche trifft mer d Schwiiz a Türe, wo kein Kurs übt: d Wohnigsbsichtigig, d Übergab, d Krankekasse, d Suechi nach ere Huusärztin.",
       },
     },

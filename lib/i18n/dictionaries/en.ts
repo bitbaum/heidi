@@ -4423,7 +4423,7 @@ export const en: Dictionary = {
         lead: "Whoever comes into the emergency department is frightened and speaks the language of home. Whoever is at the desk has a minute.",
       },
       employers: {
-        title: "Employers with international teams",
+        title: "In an international team",
         lead: "The meeting runs in English. As soon as it turns informal it slides into dialect, and informal is the moment decisions are made.",
       },
       schools: {
@@ -4431,7 +4431,7 @@ export const en: Dictionary = {
         lead: "Kindergarten in the canton of Zurich is held in dialect. Parents meet the school at four doors: pickup, the parents’ evening, the phone and the playground.",
       },
       relocation: {
-        title: "Relocation services for professionals",
+        title: "New in Zurich: the first weeks",
         lead: "In the first weeks people meet Switzerland at doors no course practises: the apartment viewing, the handover, the health insurer, the search for a family doctor.",
       },
     },

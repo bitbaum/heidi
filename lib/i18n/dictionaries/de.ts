@@ -4646,7 +4646,7 @@ export const de = {
         lead: "Wer in die Notaufnahme kommt, hat Angst und spricht die Sprache von zuhause. Wer am Schalter steht, hat eine Minute.",
       },
       employers: {
-        title: "Arbeitgeber mit internationalen Teams",
+        title: "Im internationalen Team",
         lead: "Die Sitzung läuft auf Englisch. Sobald sie informell wird, kippt sie in den Dialekt — und informell ist der Moment, in dem entschieden wird.",
       },
       schools: {
@@ -4654,7 +4654,7 @@ export const de = {
         lead: "Der Kindergarten im Kanton Zürich wird auf Mundart geführt. Eltern treffen die Schule an vier Türen: beim Abholen, am Elternabend, am Telefon und auf dem Spielplatz.",
       },
       relocation: {
-        title: "Relocation-Dienste für Fachkräfte",
+        title: "Neu in Zürich: die ersten Wochen",
         lead: "In den ersten Wochen trifft man die Schweiz an Türen, die kein Kurs übt: die Wohnungsbesichtigung, die Übergabe, die Krankenkasse, die Suche nach einer Hausärztin.",
       },
     },

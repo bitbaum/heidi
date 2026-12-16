@@ -4421,7 +4421,7 @@ export const it: Dictionary = {
         lead: "Chi arriva al pronto soccorso ha paura e parla la lingua di casa. Chi è allo sportello ha un minuto.",
       },
       employers: {
-        title: "Datori di lavoro con team internazionali",
+        title: "In un team internazionale",
         lead: "La riunione si tiene in inglese. Appena diventa informale passa al dialetto, ed è nell’informale che si decide.",
       },
       schools: {
@@ -4429,7 +4429,7 @@ export const it: Dictionary = {
         lead: "Nel canton Zurigo la scuola dell’infanzia si svolge in dialetto. I genitori incontrano la scuola a quattro porte: all’uscita, alla serata dei genitori, al telefono e al parco giochi.",
       },
       relocation: {
-        title: "Servizi di relocation per professionisti",
+        title: "Appena arrivati a Zurigo: le prime settimane",
         lead: "Nelle prime settimane si incontra la Svizzera a porte che nessun corso allena: la visita dell’appartamento, la consegna, la cassa malati, la ricerca di un medico di famiglia.",
       },
     },

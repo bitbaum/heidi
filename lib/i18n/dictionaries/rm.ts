@@ -4437,7 +4437,7 @@ export const rm: Dictionary = {
         lead: "Tgi che arriva en las urgenzas ha tema e discurra la lingua da chasa. Tgi ch’è al spurtegl ha ina minuta.",
       },
       employers: {
-        title: "Patruns cun teams internaziunals",
+        title: "En in team internaziunal",
         lead: "La sesida decurra per englais. Uschespert ch’ella daventa informala, mida ella en dialect, e l’informal è il mument da decider.",
       },
       schools: {
@@ -4445,7 +4445,7 @@ export const rm: Dictionary = {
         lead: "En il chantun Turitg vegn la scolina tegnida en dialect. Ils geniturs inscuntran la scola a quatter portas: tar il prender, a la saira da geniturs, al telefon ed a la plazza da gieu.",
       },
       relocation: {
-        title: "Servetschs da relocation per spezialists",
+        title: "Nov a Turitg: las emprimas emnas",
         lead: "En las emprimas emnas inscuntra ins la Svizra a portas che nagin curs na exercitescha: la visita da l’abitaziun, la surdada, la cassa da malsauns, la tschertga d’ina media da chasa.",
       },
     },

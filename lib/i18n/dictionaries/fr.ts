@@ -4421,7 +4421,7 @@ export const fr: Dictionary = {
         lead: "Qui arrive aux urgences a peur et parle la langue de chez soi. Qui est au guichet a une minute.",
       },
       employers: {
-        title: "Employeurs aux équipes internationales",
+        title: "Dans une équipe internationale",
         lead: "La réunion se tient en anglais. Dès qu’elle devient informelle, elle bascule en dialecte, et c’est dans l’informel que l’on décide.",
       },
       schools: {
@@ -4429,7 +4429,7 @@ export const fr: Dictionary = {
         lead: "Dans le canton de Zurich, le jardin d’enfants se fait en dialecte. Les parents rencontrent l’école à quatre portes : la sortie, la réunion de parents, le téléphone et la place de jeux.",
       },
       relocation: {
-        title: "Services de relocation pour professionnels",
+        title: "Nouveau à Zurich : les premières semaines",
         lead: "Les premières semaines, on rencontre la Suisse à des portes qu’aucun cours ne travaille : la visite d’appartement, l’état des lieux, la caisse maladie, la recherche d’un médecin de famille.",
       },
     },
