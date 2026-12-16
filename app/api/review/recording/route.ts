@@ -4,7 +4,8 @@ import { dbConfigured } from "../../../../lib/db/index.ts";
 import { run } from "../../../../lib/db/run.ts";
 import { allow, lineRecording } from "../../../../lib/domain/limits.ts";
 import { readReader } from "../../../../lib/domain/review/lines.ts";
-import { MAX_RECORDING_BYTES, readRecording, removeRecording, saveRecording, sizeAllowed } from "../../../../lib/domain/review/recordings.ts";
+import { MAX_RECORDING_BYTES, pendingBytes, readRecording, removeRecording, roomFor, saveRecording, sizeAllowed } from "../../../../lib/domain/review/recordings.ts";
+import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 import { readAudioUpload } from "../../../../lib/http/audio-upload.ts";
 import { sceneById } from "../../../../lib/situations/display.ts";
 
@@ -48,6 +49,15 @@ export async function POST(request: Request) {
   if (!input) return json({ error: "invalid" }, 400);
 
   try {
+    // A full review queue refuses rather than fills the shared disk
+    // (`PENDING_BYTES_CEILING`). Filed in the owner's error list, which mails
+    // the owner the first time: the cure is to review, or to raise the ceiling.
+    if (!roomFor(await pendingBytes(run), audio.size)) {
+      const full = new Error("the review queue is at its ceiling");
+      full.name = "RecordingQueueFull";
+      await reportServerError("/api/review/recording", full);
+      return json({ error: "unavailable" }, 503);
+    }
     const id = await saveRecording(run, ACTIVE_COURSE.id, randomUUID(), reader, input, new Uint8Array(await audio.arrayBuffer()), new Date());
     return json({ ok: true, id }, 200);
   } catch (error) {

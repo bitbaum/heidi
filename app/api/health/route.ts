@@ -5,6 +5,7 @@ import { openRouterKeyStatus } from "../../../lib/domain/model/openrouter-key.ts
 import { turnOutcomes } from "../../../lib/domain/model/stats.ts";
 import { ownerConfigured } from "../../../lib/domain/owner/gate.ts";
 import { memorySnapshot } from "../../../lib/server/memory.ts";
+import { bearerMatches } from "../../../lib/http/bearer.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -88,11 +89,24 @@ function openRouterWord(): Promise<OpenRouterWord> {
   return Promise.race([openRouter.word, timeout]);
 }
 
-export async function GET() {
+/**
+ * WHO SEES WHAT. Anybody: `ok`, `commit` and the schema's one-word `state` —
+ * what the deploy smoke (`scripts/smoke.sh`), the box's deploy check and the
+ * fleet's uptime sweep read. The detail (the schema's problems, the mail
+ * sender and its domains, the AI and owner words, memory) only with
+ * `Authorization: Bearer $HEALTH_TOKEN`: until 2026-12-16 it went to anybody,
+ * and it named the sending domains of other ventures on the same mail key.
+ * Without HEALTH_TOKEN set, nobody gets the detail.
+ */
+export async function GET(request?: Request) {
   const schema = await checkSchema();
+  const commit = process.env.COMMIT_SHA ?? "unknown";
+  if (!bearerMatches(request?.headers.get("authorization"), process.env.HEALTH_TOKEN)) {
+    return Response.json({ ok: true, commit, schema: { state: schema.state } }, { headers: { "cache-control": "no-store" } });
+  }
   return Response.json({
     ok: true,
-    commit: process.env.COMMIT_SHA ?? "unknown",
+    commit,
     schema,
     // Which From line account mail carries and why: Heidi's own domain when
     // the mail service has verified one for this deployment's key, otherwise
@@ -109,5 +123,5 @@ export async function GET() {
     // A heap that stays flat while RSS climbs is native growth (sharp), the
     // shape of the freeze of 2026-12-05. See `lib/server/memory.ts`.
     memory: memorySnapshot(),
-  });
+  }, { headers: { "cache-control": "no-store" } });
 }
