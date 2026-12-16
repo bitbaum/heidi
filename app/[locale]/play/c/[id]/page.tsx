@@ -41,8 +41,16 @@ async function load(id: string) {
  * the link, then the board. Gone after thirty days, and then the page says so
  * and offers to make a new one.
  */
-export default async function ChallengePage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function ChallengePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale: raw, id } = await params;
+  // `?solo=1`: a round from «Play now» (`solo-start.tsx`), straight to the first question.
+  const solo = (await searchParams).solo === "1";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.play;
@@ -89,6 +97,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
           cues={challenge.cues}
           listenT={dict.learning.listen}
           voiceT={dict.situationRun.turnLoop}
+          solo={solo && challenge.format === "read"}
         />
         <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">
           {t.stored}{" "}
