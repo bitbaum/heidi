@@ -215,7 +215,7 @@ export function ChatDock({
         scope={practiseScope}
         describedBy={whyId}
         title={why}
-        className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-r border-border-strong px-2 sm:gap-2 sm:px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
+        className="inline-flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap border-r border-border-strong px-2 sm:gap-2 sm:px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
       >
         <PlayIcon />
         {t.dock.practise}
@@ -223,7 +223,7 @@ export function ChatDock({
       <Link
         href={href(locale, "play")}
         prefetch={false}
-        className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-r border-border-strong px-2 sm:gap-2 sm:px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
+        className="inline-flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap border-r border-border-strong px-2 sm:gap-2 sm:px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
       >
         <DiceIcon />
         {t.dock.play}
@@ -234,7 +234,7 @@ export function ChatDock({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-2 sm:gap-2 sm:px-4 transition-opacity hover:opacity-90 sm:flex-none"
+        className="inline-flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap px-2 sm:gap-2 sm:px-4 transition-opacity hover:opacity-90 sm:flex-none"
       >
         <ChatIcon />
         {/*
