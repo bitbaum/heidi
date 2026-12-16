@@ -8,6 +8,7 @@ import { exerciseWords } from "../_components/exercises/words-of";
 import { WARMUP_ITEMS } from "./items";
 import { situationKit } from "../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function WarmupPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.warmup;
   const page = href(locale, "warmup");
 
@@ -41,7 +42,7 @@ export default async function WarmupPage({ params }: { params: Promise<{ locale:
           surface="page"
           sessionHref={`${page}/session`}
           closeHref={page}
-          kit={situationKit(locale)}
+          kit={situationKit(locale, await pageCourseData())}
         />
       </div>
     </Shell>

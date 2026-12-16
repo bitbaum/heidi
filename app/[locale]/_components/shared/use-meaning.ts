@@ -4,7 +4,8 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import { createCourseStore } from "@/lib/browser/course-store";
 import { useBrowserStore } from "@/lib/browser/store";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { currentCourse } from "@/lib/course/current";
+import { useCourse } from "../course/course-provider";
 import {
   decodeBridgeLevel,
   learnerLanguage,
@@ -62,7 +63,7 @@ function subscribe(onChange: () => void): () => void {
 function ensureGlossary(locale: string): void {
   if (loaded.has(locale) || loading.has(locale)) return;
   loading.add(locale);
-  void loadGlosses(ACTIVE_COURSE.id, locale)
+  void loadGlosses(currentCourse().id, locale)
     .then((set) => {
       if (set) loaded.set(locale, glossaryOf(set));
     })
@@ -104,7 +105,7 @@ function useLocale(): string {
  * in the first.
  */
 export function useExplainLanguage(): string | null {
-  return learnerLanguage(useLocale(), glossLocales(ACTIVE_COURSE.id));
+  return learnerLanguage(useLocale(), glossLocales(useCourse().id));
 }
 
 export function useBridgeLevel(): {

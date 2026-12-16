@@ -1,4 +1,4 @@
-import { ACTIVE_COURSE, COURSE_PAIRS, COURSES, courseById, type Course, type CourseId } from "./registry.ts";
+import { ACTIVE_COURSE, COURSE_PAIRS, COURSES, courseById, offered, type Course, type CourseId } from "./registry.ts";
 
 /** What the choice is kept in: `localStorage` in the browser, a map in a test. */
 export type ChoiceStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
@@ -52,9 +52,47 @@ export type CourseChoice = {
 /** The pairs that may be learnt together: the registry's (`COURSE_PAIRS`). */
 export const PAIRS = COURSE_PAIRS;
 
-/** Courses a learner may choose: with the switch off, only the deployment's own. */
-export function selectableCourses(multi: boolean, courses: readonly Course[] = COURSES): readonly Course[] {
-  return multi ? courses : [ACTIVE_COURSE];
+/**
+ * The courses still being written that this deployment offers anyway, to the
+ * people who look at them before learners do: a comma-separated list of ids
+ * (`HEIDI_COURSES_PREVIEW=de-ch,fr-ch`). Server-side only. Unset offers none.
+ */
+export const PREVIEW_FLAG = "HEIDI_COURSES_PREVIEW";
+
+export function previewCourses(env: Readonly<Record<string, string | undefined>> = process.env): ReadonlySet<CourseId> {
+  return new Set((env[PREVIEW_FLAG] ?? "").split(",").map((id) => id.trim()).filter(Boolean));
+}
+
+/**
+ * Courses a learner may choose: with the switch off, only the deployment's
+ * own; on, every live course, the `building` ones the preview list names,
+ * and always the deployment's own (it is what a request without a choice is in).
+ */
+export function selectableCourses(
+  multi: boolean,
+  courses: readonly Course[] = COURSES,
+  preview: ReadonlySet<CourseId> = previewCourses(),
+): readonly Course[] {
+  if (!multi) return [ACTIVE_COURSE];
+  return courses.filter((c) => c.id === ACTIVE_COURSE.id || offered(c) || preview.has(c.id));
+}
+
+/** A course as a menu lists it: its name in the interface language, capitalised, and whether it is a preview. */
+export type CourseOption = { id: CourseId; name: string; preview?: boolean };
+
+export function courseName(course: Course, locale: string): string {
+  const name = (course.names[locale] ?? course.names.en).name;
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+}
+
+/**
+ * What a course menu offers (the header, onboarding, settings): nothing at
+ * all with the switch off or with one course to choose from, so a one-course
+ * site draws no menu.
+ */
+export function courseOptions(locale: string, multi: boolean, courses: readonly Course[] = selectableCourses(multi)): CourseOption[] {
+  if (!multi || courses.length < 2) return [];
+  return courses.map((c) => ({ id: c.id, name: courseName(c, locale), ...(offered(c) ? {} : { preview: true }) }));
 }
 
 /**
@@ -76,6 +114,30 @@ export function courseCookieLine(course: CourseId): string {
 /** Browser only: remember the course for the server's next render. */
 export function rememberCourse(course: CourseId): void {
   document.cookie = courseCookieLine(course);
+}
+
+/**
+ * Browser only: make `course` the learner's course and show the page in it.
+ *
+ * Kept on the device (`writeChoice`), sent to the server (`rememberCourse`),
+ * then the page is loaded again rather than refreshed: the course-keyed
+ * stores and the values built from the pack are made when a page's code
+ * loads (`course/current.ts`), so a new course needs new ones. Progress is
+ * per course, so the course left keeps everything it had.
+ */
+export function switchCourse(course: CourseId, storage: ChoiceStorage = window.localStorage, reload: () => void = () => window.location.reload()): void {
+  writeChoice(storage, withPrimary(readChoice(storage), course));
+  rememberCourse(course);
+  reload();
+}
+
+/** Whether the learner has ever chosen a course on this device: onboarding asks once (`CourseAsk`). */
+export function hasChosen(storage: ChoiceStorage): boolean {
+  try {
+    return storage.getItem(CHOICE_KEY) !== null;
+  } catch {
+    return true;
+  }
 }
 
 /** The cookie value in a `Cookie` header, or null. */

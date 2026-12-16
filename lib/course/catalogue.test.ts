@@ -49,3 +49,15 @@ test("readiness counts what ships: the live course covers every blueprint, a pla
   assert.ok(own.have >= 4 && own.missing.length === 0);
   assert.ok(all.find((r) => r.course.id === "de-ch")!.ladders > 0, "the German ladders count for Swiss Standard German");
 });
+
+test("a course's own scenes are its own: never a gap in the default course, counted as its additions", () => {
+  const reference = blueprints();
+  for (const [, ids] of reference) for (const id of ids) assert.ok(typeof id === "string");
+  const live = readiness().find((r) => r.course.id === "gsw-zh")!;
+  for (const d of live.situations) assert.deepEqual(d.own, [], "the reference has no additions to itself");
+  for (const r of readiness()) {
+    for (const d of r.situations) {
+      for (const id of d.own) assert.ok(!reference.get(d.domain)?.has(id), `${r.course.id}: ${id} counted twice`);
+    }
+  }
+});

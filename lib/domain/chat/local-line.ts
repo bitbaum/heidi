@@ -28,7 +28,7 @@
  * WHICH language is `learnerLanguage`'s answer, read from the messages with
  * no model call. Pure.
  */
-import { VARIETY } from "../../variety/active.ts";
+import { packInScope } from "../../variety/scope.ts";
 import { readDialect } from "../../variety/detect.ts";
 import type { ReplyLanguage } from "./reply-language.ts";
 import type { Answer } from "./types.ts";
@@ -38,7 +38,7 @@ export const LOCAL_MAX_WORDS = 24;
 export const LOCAL_MAX_CHARS = 220;
 
 /** The site language that IS the taught variety, from the pack's own tag. */
-const VARIETY_CODE = VARIETY.tag.split("-")[0]!;
+const VARIETY_CODE = () => packInScope().tag.split("-")[0]!;
 
 /**
  * Is a line in the learner's language wanted on this turn: the turn is not a
@@ -46,11 +46,11 @@ const VARIETY_CODE = VARIETY.tag.split("-")[0]!;
  * language is not the variety Heidi is answering in.
  */
 export function wantsLocal(learner: Pick<ReplyLanguage, "code">, translating: boolean): boolean {
-  return !translating && learner.code !== VARIETY_CODE;
+  return !translating && learner.code !== VARIETY_CODE();
 }
 
 /** The instruction, appended to the answer format of the same call. */
-export function localInstruction(language: string, variety: string = VARIETY.name): string {
+export function localInstruction(language: string, variety: string = packInScope().name): string {
   return [
     `ONE MORE FIELD in the same JSON object, after "text": "local".`,
     `- "local" is ONE short line in ${language}, at most 20 words: what your answer means, for a reader who wrote to you in ${language}.`,
@@ -96,7 +96,7 @@ export function withLocal(answer: Answer, learner: Pick<ReplyLanguage, "code">, 
   const line = wanted ? readLocal(local) : "";
   if (!line) return rest;
   if (same(line, rest.text) || (rest.dialect && same(line, rest.dialect))) return rest;
-  const verdict = readDialect(line, VARIETY).verdict;
+  const verdict = readDialect(line, packInScope()).verdict;
   if (verdict === "consistent" || verdict === "area") return rest;
   return { ...rest, local: line, localIn: learner.code };
 }

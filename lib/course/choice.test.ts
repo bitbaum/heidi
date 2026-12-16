@@ -13,6 +13,7 @@ import {
   readChoice,
   resolveCourse,
   selectableCourses,
+  previewCourses,
   withPaired,
   withPrimary,
   writeChoice,
@@ -52,7 +53,11 @@ describe("the switch", () => {
   });
 
   test("on: the stored choice, when it names a shipped course, else the deployment's own", () => {
-    assert.deepEqual(selectableCourses(true), COURSES);
+    assert.deepEqual(selectableCourses(true, COURSES, new Set(COURSES.map((c) => c.id))), COURSES);
+    assert.deepEqual(selectableCourses(true, COURSES, new Set(["de-ch"])).map((c) => c.id).sort(), COURSES.filter((c) => !c.status || c.id === "de-ch").map((c) => c.id).sort());
+    assert.deepEqual(selectableCourses(true, COURSES, new Set()).map((c) => c.id), COURSES.filter((c) => !c.status).map((c) => c.id), "a building course is offered only when previewed");
+    assert.deepEqual([...previewCourses({ HEIDI_COURSES_PREVIEW: " de-ch, fr-ch ,," })], ["de-ch", "fr-ch"]);
+    assert.equal(previewCourses({}).size, 0);
     assert.equal(resolveCourse("de-ch", true), STANDARD);
     assert.equal(resolveCourse(" de-ch ", true), STANDARD);
     for (const stored of ["xx-yy", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));

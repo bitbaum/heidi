@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { CATALOG, PRACTISABLE, adjacentPool, sittingPool } from "@/lib/domain/practice/pool";
 import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/domain/practice/scope";
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, parseGoal, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
@@ -19,10 +18,9 @@ import { situationKit } from "../../_components/situations/situation-kit";
 import { scopeName } from "../scope-name";
 import { modeLabels } from "../mode-label";
 import { pageMetadata } from "@/lib/config/seo";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { ladderItemsOf } from "@/lib/domain/practice/ladder";
-import { ASKED_ITEMS, SAY_ITEMS } from "@/lib/domain/practice/published";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
@@ -60,7 +58,7 @@ export default async function PracticeSessionPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.practice;
 
   const query = await searchParams;
@@ -69,14 +67,16 @@ export default async function PracticeSessionPage({
   const flow = parseFlow(query);
   const goal = parseGoal(query);
   const order = parseOrder(query);
+  const data = await pageCourseData();
+  const { sittingPool, adjacentPool, practisable: PRACTISABLE, catalog: CATALOG } = data.pool;
   const pool = sittingPool(scope);
   /**
    * TWO LANGUAGES ON A DRILL SCREEN: Zurich German and the page's. On a page
    * with glosses the meanings are the gloss, so an item with a meaning that
    * has none is not asked — never shown in German instead (DHE-21).
    */
-  const language = learnerLanguage(locale, glossLocales(ACTIVE_COURSE.id));
-  const glosses = language ? await loadGlosses(ACTIVE_COURSE.id, language).catch(() => null) : null;
+  const language = learnerLanguage(locale, glossLocales(data.course.id));
+  const glosses = language ? await loadGlosses(data.course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
   const items = glossedOnly(itemsFor(pool, mode, flow), glossary);
 
@@ -134,7 +134,7 @@ export default async function PracticeSessionPage({
   // Keyed on the sitting: a choice in the sheet is a new sitting on the same
   // route, and without a key React would keep the old one's questions.
   const key = `${sittingKey({ scope, mode, goal, order })}|${flow}`;
-  const kit = situationKit(locale);
+  const kit = situationKit(locale, data);
 
   return <DrillLanguage locale={locale}><MeaningGate t={dict.meaning}>{flow === "test" ? (
     <TestSession
@@ -165,9 +165,9 @@ export default async function PracticeSessionPage({
       scope={scope}
       beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary)}
       // A card run seats cards only (`use-sitting.ts`): nothing to send for the ladder.
-      ladderItems={mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...ASKED_ITEMS, ...SAY_ITEMS]), glossary)}
+      ladderItems={mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...data.bank.asked, ...data.bank.say]), glossary)}
       catalog={CATALOG}
-      levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)}
+      levels={levelNames(dict.progressBy, data.course.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
       kit={kit}

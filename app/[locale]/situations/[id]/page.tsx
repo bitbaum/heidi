@@ -1,7 +1,7 @@
-import { sceneById } from "@/lib/situations/display";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseRunScene } from "@/lib/course/data";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { scenePhotos } from "@/lib/config/photos";
@@ -9,7 +9,6 @@ import { NO_MEMORY } from "@/lib/domain/practice/memory";
 import { EMPTY_MODEL } from "@/lib/domain/practice/model";
 import { planRun } from "@/lib/domain/situations/run";
 import { outlineOf } from "@/lib/domain/situations/scene";
-import { runScene } from "@/lib/domain/situations/scenes";
 import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -20,7 +19,6 @@ import { Shell } from "../../_components/shell/page-shell";
 import { BriefFigures } from "../../_components/situations/run/brief-figures";
 import { RunStart } from "../../_components/situations/run/run-start";
 import { MasteryPanel } from "../../_components/mastery/mastery-panel";
-import { planFor } from "@/lib/domain/mastery/subjects";
 import { topicTitles } from "@/lib/domain/mastery/titles";
 
 /** Every scene, in every language, at build time. They change when a pack changes. */
@@ -57,11 +55,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SituationPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.situations;
   const r = dict.situationRun;
 
-  const scene = runScene(id);
+  // The request's course (A06): its run of this scene, or 404 where it has none.
+  const data = await pageCourseData();
+  const scene = courseRunScene(data, id);
   const words = scene ? t.scenes[scene.id as keyof typeof t.scenes] : undefined;
   if (!scene || !words) notFound();
 
@@ -72,7 +72,7 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
   const base = `${href(locale, "situations")}/${scene.id}`;
   const domain = t.domains[scene.domain as keyof typeof t.domains]?.title;
   // How well this situation holds, for this learner (`docs/mastery.md`): the plan is the packs', the numbers the browser's.
-  const plan = PRACTISABLE.scene.includes(scene.id) ? planFor(`scenes:${scene.id}`) : null;
+  const plan = data.pool.practisable.scene.includes(scene.id) ? data.mastery.planFor(`scenes:${scene.id}`) : null;
 
   return (
     <>
@@ -108,7 +108,7 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
           {/* A safety-critical scene says it plainly and first, not in the small
               print: nobody who speaks the variety has read these lines, and
               what to do in the real moment. Only while that is still true. */}
-          {sceneById(scene.id)?.safety && brief.review.state !== "all" && (
+          {data.scenes.find((s) => s.id === scene.id)?.safety && brief.review.state !== "all" && (
             <p role="note" data-safety-note className="mb-0 rounded-control border border-border-strong bg-surface-raised p-4 text-base leading-relaxed text-fg-primary">
               {r.safety}
             </p>

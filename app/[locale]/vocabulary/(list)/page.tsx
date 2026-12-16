@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
-import { DISPLAY } from "@/lib/variety/display";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { href } from "@/lib/i18n/routes";
 import { BandHeader, Shell } from "../../_components/shell/page-shell";
@@ -12,16 +11,13 @@ import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { MasteryList } from "../../_components/mastery/mastery-list";
 import { leanPlan } from "@/lib/domain/mastery/mastery";
-import { planFor } from "@/lib/domain/mastery/subjects";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
   const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "vocabulary", { title: dict.vocabulary.title, description: dict.vocabulary.lead });
 }
-
-/** The pack's groups, in the order ties are broken and the filter lists them. */
-const GROUPS = DISPLAY.vocabularyGroups;
 
 /**
  * The words that buy the most comprehension, in the order worth learning them,
@@ -57,12 +53,16 @@ const GROUPS = DISPLAY.vocabularyGroups;
 export default async function VocabularyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.vocabulary;
+  // The request's course (A06), and its groups in the order ties are broken and the filter lists them.
+  const data = await pageCourseData();
+  const DISPLAY = data.display;
+  const GROUPS = DISPLAY.vocabularyGroups;
 
   const sources = DISPLAY.vocabularySources.filter((s): s is SourceId => s in SOURCES);
 
-  const rows = vocabRows(locale, dict);
+  const rows = vocabRows(locale, dict, data);
 
   return (
     <Shell>
@@ -76,7 +76,7 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
         <MasteryList
           t={dict.mastery}
           rows={GROUPS.flatMap((group) => {
-            const plan = planFor(`groups:${group}`);
+            const plan = data.mastery.planFor(`groups:${group}`);
             return plan ? [{ key: `groups:${group}`, title: (t.groups as Record<string, string>)[group] ?? group, plan: leanPlan(plan) }] : [];
           })}
         />

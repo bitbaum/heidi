@@ -4,6 +4,16 @@ import type { VarietyPack } from "../variety/pack.ts";
 import { displayOf, type DisplayVariety } from "../variety/display.ts";
 import { situationsFor } from "../situations/active.ts";
 import type { SituationPack } from "../situations/pack.ts";
+import { DOMAINS, SCENES, domainsOf, type DisplayDomain, type DisplayScene } from "../situations/display.ts";
+import { ASKED_ITEMS, CHECKS, LISTENING, PACK_ITEMS, SAY_ITEMS, courseBank, type CourseBank } from "../domain/practice/published.ts";
+import { OUTLINES, RUN_SCENES, runScenesOf } from "../domain/situations/scenes.ts";
+import { outlineOf, type RunScene, type SceneOutline } from "../domain/situations/scene.ts";
+import { guidedFor, type Guided } from "../variety/guided.ts";
+import { VARIETY } from "../variety/active.ts";
+import { DEFAULT_POOL, poolOf, type Pool } from "../domain/practice/pool.ts";
+import { inPack } from "../variety/scope.ts";
+import { standardInScope } from "../domain/questions/bank.ts";
+import { DEFAULT_MASTERY, masteryOf, type Mastery } from "../domain/mastery/subjects.ts";
 
 /**
  * ONE COURSE'S DATA, BUILT WHEN FIRST ASKED FOR (A06, scale audit step 4).
@@ -15,10 +25,14 @@ import type { SituationPack } from "../situations/pack.ts";
  * the module-level constants stay as the default course's aliases, so
  * nothing changes while `HEIDI_MULTI_COURSE` is off.
  *
- * WHAT IS HERE SO FAR: the pack, its situations and the page-safe projection
- * (`displayOf`). The practice bank and the guided runs follow, once the
- * modules below them take a pack instead of reading `VARIETY` at load
- * (`docs/plumbing-architecture.md`, A06).
+ * WHAT IS HERE: the pack, its situations, the page-safe projection
+ * (`displayOf`), and — built only when first read, because a bank takes
+ * seconds — the practice bank with its checks, the situations as a page sees
+ * them, the guided runs and their outlines, and the guided paths. The modules
+ * below them read the pack in scope (`variety/scope.ts`), so another course's
+ * bank is built in its own pack's scope and holds none of the default's.
+ * For the build's own course every field IS the module-level alias, so
+ * reading it here or there is the same object.
  *
  * Server-side only: `pack` is the full pack, which a client bundle must never
  * import (`variety/display.test.ts`). Hand a client `display` only.
@@ -28,7 +42,39 @@ export type CourseData = {
   pack: VarietyPack;
   situations: readonly SituationPack[];
   display: DisplayVariety;
+  /** The practice bank, its sector checks and the listening check (`practice/published.ts`). Lazy. */
+  readonly bank: CourseBank;
+  /** The situations as a page may see them (`situations/display.ts`). Lazy. */
+  readonly domains: readonly DisplayDomain[];
+  readonly scenes: readonly DisplayScene[];
+  /** Every scene ready for a guided run, and what progress counts against (`domain/situations/scenes.ts`). Lazy. */
+  readonly runScenes: readonly RunScene[];
+  readonly outlines: readonly SceneOutline[];
+  /** The pools a sitting draws on, what can be practised, the catalogue (`practice/pool.ts`). Lazy. */
+  readonly pool: Pool;
+  /** Its mastery subjects and plans (`mastery/subjects.ts`). Lazy. */
+  readonly mastery: Mastery;
+  /** The course's guided paths (`variety/guided.ts`): none for a course without any. */
+  readonly guided: Guided;
 };
+
+/** One scene of a course by id, or undefined so a route can answer 404. */
+export function courseRunScene(data: CourseData, id: string): RunScene | undefined {
+  return data.runScenes.find((scene) => scene.id === id);
+}
+
+/** A field built the first time it is read, then kept on the object. */
+function lazy<T extends object, K extends string, V>(target: T, key: K, build: () => V): asserts target is T & Record<K, V> {
+  Object.defineProperty(target, key, {
+    enumerable: true,
+    configurable: true,
+    get() {
+      const value = build();
+      Object.defineProperty(target, key, { value, enumerable: true, writable: false });
+      return value;
+    },
+  });
+}
 
 const built = new Map<CourseId, CourseData>();
 
@@ -38,7 +84,31 @@ export function courseData(id: CourseId): CourseData {
   const course = COURSES.find((c) => c.id === id);
   if (!course) throw new Error(`no course ${id} in the registry`);
   const pack = packOf(course);
-  const data: CourseData = { course, pack, situations: situationsFor(pack), display: displayOf(pack) };
+  const own = pack === VARIETY;
+  const base = { course, pack, situations: situationsFor(pack), display: displayOf(pack) };
+  const bank = (): CourseBank =>
+    own ? { items: PACK_ITEMS, checks: CHECKS, listening: LISTENING, asked: ASKED_ITEMS, say: SAY_ITEMS } : courseBank(course, pack, base.situations);
+  lazy(base, "bank", bank);
+  lazy(base, "domains", () => (own ? DOMAINS : domainsOf(pack, base.situations)));
+  lazy(base, "scenes", () => (own ? SCENES : base.domains.flatMap((d) => d.scenes)));
+  lazy(base, "runScenes", () => (own ? RUN_SCENES : runScenesOf(pack, base.scenes, base.bank.asked)));
+  lazy(base, "outlines", () => (own ? OUTLINES : base.runScenes.map(outlineOf)));
+  lazy(base, "guided", () => guidedFor(pack));
+  lazy(base, "pool", () =>
+    own
+      ? DEFAULT_POOL
+      : poolOf({
+          asked: base.bank.asked,
+          scenes: base.scenes,
+          domains: base.domains,
+          topics: base.display.grammar,
+          askedAlone: inPack(pack, () => standardInScope()).askedAlone,
+        }),
+  );
+  lazy(base, "mastery", () =>
+    own ? DEFAULT_MASTERY : masteryOf({ vocabulary: pack.vocabulary, sittingPool: base.pool.sittingPool, runScene: (sid) => base.runScenes.find((scene) => scene.id === sid) }),
+  );
+  const data: CourseData = base;
   built.set(id, data);
   return data;
 }

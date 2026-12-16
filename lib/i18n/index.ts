@@ -6,7 +6,8 @@ import { it } from "./dictionaries/it.ts";
 import { rm } from "./dictionaries/rm.ts";
 import { ru } from "./dictionaries/ru.ts";
 import { DEFAULT_LOCALE, type Locale } from "./locales.ts";
-import { ACTIVE_COURSE } from "../course/registry.ts";
+import type { Course } from "../course/registry.ts";
+import { currentCourse } from "../course/current.ts";
 import { courseWords, withCourse } from "./course-words.ts";
 
 /**
@@ -16,15 +17,22 @@ import { courseWords, withCourse } from "./course-words.ts";
  */
 const DICTIONARIES: Record<Locale, Dictionary> = { de, gsw, en, fr, it, rm, ru };
 
-/** Filled once per locale with the active course's name (`course-words.ts`). */
-const FILLED = new Map<Locale, Dictionary>();
+/** Filled once per course and locale with the course's name (`course-words.ts`). */
+const FILLED = new Map<string, Dictionary>();
 
-export function getDictionary(locale: Locale): Dictionary {
+/**
+ * A locale's dictionary with `{variety}` and its forms filled in for a
+ * course: the deployment's own unless one is named (on the server) or the
+ * page is in another (in the browser, `course/current.ts`). A server page in
+ * the request's course passes it (`course/words.ts`, `pageDictionary`).
+ */
+export function getDictionary(locale: Locale, course: Pick<Course, "id" | "names"> = currentCourse()): Dictionary {
   const key = DICTIONARIES[locale] ? locale : DEFAULT_LOCALE;
-  let dict = FILLED.get(key);
+  const at = `${course.id}:${key}`;
+  let dict = FILLED.get(at);
   if (!dict) {
-    dict = withCourse(DICTIONARIES[key], courseWords(ACTIVE_COURSE, key));
-    FILLED.set(key, dict);
+    dict = withCourse(DICTIONARIES[key], courseWords(course, key));
+    FILLED.set(at, dict);
   }
   return dict;
 }

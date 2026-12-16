@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { createBrowserStore, useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { useMemo } from "react";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { currentCourse } from "@/lib/course/current";
 import { TAKES_KEY, decodeTakes, previousTake, takesOf, withTake, withoutTake, type Take } from "@/lib/domain/speaking/take";
 
 /**
@@ -23,12 +23,12 @@ export function useTakes() {
   const all = useBrowserStore(store) ?? EMPTY;
   // One list holds every course's takes, each naming its own; a learner sees,
   // and is compared with, the takes of the course they are in.
-  const takes = useMemo(() => takesOf(all, ACTIVE_COURSE.id), [all]);
+  const takes = useMemo(() => takesOf(all, currentCourse().id), [all]);
   const ready = useStorageReady();
 
   const keep = useCallback((take: Take) => {
     const current = store.read() ?? EMPTY;
-    store.write(withTake(current, { ...take, course: ACTIVE_COURSE.id }));
+    store.write(withTake(current, { ...take, course: currentCourse().id }));
   }, []);
 
   const forget = useCallback((id: string) => {

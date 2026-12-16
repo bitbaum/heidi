@@ -12,6 +12,9 @@ import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, 
 import { callerPassHolder } from "../../../lib/pay/service.ts";
 import { metered, type Who } from "../../../lib/domain/spend/gate.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
+import { packOf } from "../../../lib/variety/active.ts";
+import { withRequestPack } from "../../../lib/variety/request-pack.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // this handler directly, and the alias only resolves inside Next's build. Same
@@ -56,7 +59,16 @@ export function sanitise(raw: unknown): ChatMessage[] {
     .filter((m): m is ChatMessage => m !== null);
 }
 
+/**
+ * The turn runs in the request's course (A06): its pack is the one every
+ * `packInScope()` below reads, across the model's awaits (`request-pack.ts`).
+ * With `HEIDI_MULTI_COURSE` off that is the deployment's own, as before.
+ */
 export async function POST(request: Request) {
+  return withRequestPack(packOf(routeCourse(request)), () => answerTurn(request));
+}
+
+async function answerTurn(request: Request) {
   // Before the body is even read: each call spends from a free-tier budget
   // shared with every other visitor, so the ceiling protects them, not us.
   // A pass triples the allowance, and its holder's turn tries the pass model

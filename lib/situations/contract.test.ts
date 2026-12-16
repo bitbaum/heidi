@@ -8,6 +8,8 @@ import { IT_CH_SITUATIONS } from "./packs/it-ch.ts";
 import { SOURCES } from "../research/sources.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
+import { courseDictionary } from "../course/words.ts";
+import { COURSES, DEFAULT_COURSE } from "../course/registry.ts";
 import { CARE } from "./packs/gsw-zh-care.ts";
 import { EVERYDAY } from "./packs/gsw-zh-everyday.ts";
 import { ALL_SITUATION_PACKS, SITUATIONS } from "./active.ts";
@@ -229,16 +231,23 @@ describe("every situation pack", () => {
     }
   });
 
-  test("a course writes lines only for scenes and domains the product already has words for", () => {
-    // The scene's title and prose are the dictionaries', keyed by id; a new
-    // course reuses the blueprint ids (`course/readiness.ts`) until a course
-    // has a scene no other has, and then writes its words in every language.
-    const words = getDictionary("en").situations;
-    const known = new Set([...SCENES.map((s) => s.id), ...Object.keys(words.scenes)]);
-    const domains = new Set([...DOMAINS.map((d) => d.id), ...Object.keys(words.domains)]);
-    for (const pack of PACKS) {
-      assert.ok(domains.has(pack.id), `${pack.variety} writes the domain «${pack.id}», which has no words`);
-      for (const scene of pack.situations) assert.ok(known.has(scene.id), `${pack.variety} writes the scene «${scene.id}», which has no words`);
+  test("every course names its own scenes and domains in every language", () => {
+    // Per course (A06): a scene's title is the course's own words when its
+    // pack carries them (`Situation.words`), else the shared dictionary entry
+    // for its id (`course/words.ts`). Another course's scenes never count:
+    // an id one course has and another lacks is no gap, and no title.
+    for (const tag of varieties) {
+      const packs = PACKS.filter((p) => p.variety === tag);
+      const course = COURSES.find((c) => c.pack === tag) ?? DEFAULT_COURSE;
+      for (const locale of LOCALES) {
+        const words = courseDictionary(locale, course, packs).situations;
+        const scenes = words.scenes as Record<string, { title?: string } | undefined>;
+        const domains = words.domains as Record<string, { title?: string } | undefined>;
+        for (const pack of packs) {
+          assert.ok(domains[pack.id]?.title?.trim(), `${tag} ${locale}: the domain «${pack.id}» has no words`);
+          for (const scene of pack.situations) assert.ok(scenes[scene.id]?.title?.trim(), `${tag} ${locale}: the scene «${scene.id}» has no words`);
+        }
+      }
     }
   });
 });

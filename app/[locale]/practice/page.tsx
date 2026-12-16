@@ -5,11 +5,9 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { CATALOG, sittingPool } from "@/lib/domain/practice/pool";
 import { DRILL_SKILLS, itemsInScope, parseScope } from "@/lib/domain/practice/scope";
 import { WRITING_LESSONS } from "@/lib/domain/lessons/writing";
 import { writingPoolFor } from "@/lib/domain/lessons/writing-published";
-import { ASKED_ITEMS } from "@/lib/domain/practice/published";
 import { SessionLink } from "../_components/session/links";
 import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
 import { sittingQuery } from "@/lib/domain/practice/sitting";
@@ -33,7 +31,7 @@ import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { PRACTICE_PHOTOS } from "@/lib/config/photos";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { PracticeBuilder } from "../_components/practice/practice-builder";
 import { builderTargets } from "../_components/practice/builder-data";
@@ -70,8 +68,10 @@ export default async function PracticePage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.practice;
+  // The request's course (A06): the deployment's own unless HEIDI_MULTI_COURSE is on.
+  const data = await pageCourseData();
 
   /**
    * WHAT THIS SITTING IS ABOUT, read from the URL.
@@ -100,7 +100,7 @@ export default async function PracticePage({
   const flow = parseFlow(query);
   const showPath = scope.kind === "all" && flow === "practice";
 
-  const pool = sittingPool(scope);
+  const pool = data.pool.sittingPool(scope);
   // A test of this scope would be two or three taps: offer it as practice.
   if (flow === "test" && !testable(pool)) {
     const practice = sittingQuery({ scope, mode: "mixed", flow: "practice" });
@@ -192,7 +192,7 @@ export default async function PracticePage({
               the weak spots — a quick round, until it sticks, or a test. */}
           {scope.kind === "all" && (
             <div id="builder" className="scroll-mt-anchor border-b border-border-subtle pb-10">
-              <PracticeBuilder t={t.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "practice")} />
+              <PracticeBuilder t={t.builder} targets={builderTargets(locale, data)} locale={locale} back={href(locale, "practice")} />
             </div>
           )}
           {scope.kind !== "all" ? (
@@ -221,7 +221,7 @@ export default async function PracticePage({
           {/* How hard, in one row of three — the learner's own lever, kept
               per course in this browser. A test is not levelled: it asks what
               it asks. */}
-          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} />}
+          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, data.course.entry)} />}
           {/* How long a sitting is, and how the conversation partner corrects (L07). */}
           {flow === "practice" && <PracticePreferences t={dict.learning.prefs} />}
         {scope.kind === "all" && flow === "practice" && (
@@ -239,7 +239,7 @@ export default async function PracticePage({
                     className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
                   >
                     {dict.progressBy.skills[id]}
-                    <span className="tabular-nums text-fg-muted">{itemsInScope(ASKED_ITEMS, { kind: "skill", id }).length}</span>
+                    <span className="tabular-nums text-fg-muted">{itemsInScope(data.bank.asked, { kind: "skill", id }).length}</span>
                   </SessionLink>
                 </li>
               ))}
@@ -251,7 +251,7 @@ export default async function PracticePage({
         <div className="h-10" aria-hidden="true" />
 
         {/* How far through the course, from the learner's own answers. */}
-        {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={CATALOG} className="mb-8" />}
+        {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={data.pool.catalog} className="mb-8" />}
 
         {/* What you know and what you do not, on one map (`/progress`). */}
         {scope.kind === "all" && (
@@ -277,7 +277,7 @@ export default async function PracticePage({
         {scope.kind === "all" && (
           <div className="mb-10 border-t border-border-subtle pt-10">
             <SituationList
-              kit={situationKit(locale)}
+              kit={situationKit(locale, data)}
               variant="yours"
               fallbackTitle={dict.nav.situations}
               linesLabel={dict.situations.linesLabel}

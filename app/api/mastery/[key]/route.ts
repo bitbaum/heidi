@@ -1,4 +1,7 @@
 import { planFor } from "@/lib/domain/mastery/subjects";
+import { multiCourse } from "@/lib/course/choice";
+import { routeCourse } from "@/lib/course/route";
+import { courseData } from "@/lib/course/data";
 
 /**
  * A topic's mastery plan (`lib/domain/mastery/mastery.ts` `Plan`): which
@@ -7,8 +10,12 @@ import { planFor } from "@/lib/domain/mastery/subjects";
  * here, the browser applies them. For the surfaces whose plan is too large to
  * put in the page: Home reads the whole course (`all`) from here.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ key: string }> }) {
-  const plan = planFor(decodeURIComponent((await params).key));
+export async function GET(request: Request, { params }: { params: Promise<{ key: string }> }) {
+  const key = decodeURIComponent((await params).key);
+  // A06: with several courses the plan is the request's course's, so no shared cache may keep one course's for another.
+  const multi = multiCourse();
+  const plan = multi ? courseData(routeCourse(request, true).id).mastery.planFor(key) : planFor(key);
   if (!plan) return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
-  return Response.json(plan, { headers: { "cache-control": "public, max-age=3600, stale-while-revalidate=86400" } });
+  const cache = multi ? "private, max-age=3600" : "public, max-age=3600, stale-while-revalidate=86400";
+  return Response.json(plan, { headers: { "cache-control": cache, ...(multi ? { vary: "Cookie" } : {}) } });
 }

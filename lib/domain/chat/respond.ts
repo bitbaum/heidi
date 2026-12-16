@@ -10,6 +10,7 @@ import {
 import { readDialect } from "../../variety/detect.ts";
 import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
+import { packInScope, scopedMemo, situationsInScope } from "../../variety/scope.ts";
 import { conversePrompt, systemPrompt, translatePrompt } from "../../variety/prompt.ts";
 import type { Locale } from "../../i18n/locales.ts";
 import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.ts";
@@ -30,7 +31,7 @@ import { LAST_MS, LINK_MS, walkWithBudget } from "../model/turn-walk.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
 import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
-import { SCENES } from "../../situations/display.ts";
+import { SCENES, domainsOf, type DisplayPhrase } from "../../situations/display.ts";
 import { polishLine, repairLine, repairProse } from "../../variety/repair.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
@@ -91,12 +92,17 @@ import { isLiveEventQuestion, liveEvents, renderLive } from "./live.ts";
  * Heidi's own: `next` already offers the actions (shorter, warmer, reply),
  * with our wording — these are only what the person would SAY.
  */
-export const REPLIES_PROMPT = [
-  REPLIES_INSTRUCTION,
-  "Here the block comes AFTER the closing brace of the JSON object — the one thing allowed outside it.",
-  'Never restate a move already offered in "next" (shorter, warmer, write a reply…) as a reply.',
-  `The replies are short ${VARIETY.name} the person could say back (2-6 words, at their level${VARIETY.chatExamples ? `, like: ${VARIETY.chatExamples.replies.map((r) => `"${r}"`).join(", ")}` : ""}). Never in the language they typed in, never in the written standard.`,
-].join("\n");
+export function repliesPrompt(pack: VarietyPack = packInScope()): string {
+  return [
+    REPLIES_INSTRUCTION,
+    "Here the block comes AFTER the closing brace of the JSON object — the one thing allowed outside it.",
+    'Never restate a move already offered in "next" (shorter, warmer, write a reply…) as a reply.',
+    `The replies are short ${pack.name} the person could say back (2-6 words, at their level${pack.chatExamples ? `, like: ${pack.chatExamples.replies.map((r) => `"${r}"`).join(", ")}` : ""}). Never in the language they typed in, never in the written standard.`,
+  ].join("\n");
+}
+
+/** The build's own course's (`repliesPrompt`). */
+export const REPLIES_PROMPT = repliesPrompt(VARIETY);
 
 /** A brought key's link: its owner chose the model, so it keeps the long per-link wait. */
 const TIMEOUT_MS = 25_000;
@@ -133,16 +139,21 @@ export const CONVERSE_MAX_TOKENS = 600;
  * this is a deterministic parse rather than something the model is asked to do.
  */
 /** Every line of the situations, with its meaning: what the chat may lean on (`ground.ts`). */
-const GROUND_LINES = SCENES.flatMap((scene) => scene.phrases);
+const groundLinesOf = (): readonly DisplayPhrase[] =>
+  packInScope() === VARIETY ? SCENES.flatMap((scene) => scene.phrases) : scopedMemo("chat-ground-lines", () => domainsOf(packInScope(), situationsInScope()).flatMap((d) => d.scenes.flatMap((scene) => scene.phrases)));
+const DEFAULT_GROUND_LINES = groundLinesOf();
+/** The lines of the course of the turn (`variety/scope.ts`): the build's own unless the route runs the turn in another. */
+const GROUND = () => (packInScope() === VARIETY ? DEFAULT_GROUND_LINES : groundLinesOf());
 /** Every line the course prints in the variety: what a chat line's words are checked against (`doubt.ts`). */
-const COURSE_LINES: readonly string[] = GROUND_LINES.map((line) => line.target);
+const DEFAULT_COURSE_LINES: readonly string[] = DEFAULT_GROUND_LINES.map((line) => line.target);
+const COURSE_LINES_OF = (): readonly string[] => (packInScope() === VARIETY ? DEFAULT_COURSE_LINES : scopedMemo("chat-course-lines", () => GROUND().map((line) => line.target)));
 
 /** Every dialect line of an answer with the course's no-judgement fixes put in. */
 function purifiedAnswer(answer: Answer): Answer {
   return {
     ...answer,
-    ...(answer.dialect ? { dialect: purified(answer.dialect, VARIETY, COURSE_LINES) } : {}),
-    suggestions: answer.suggestions.map((s) => (s.variety === "bridge" ? s : { ...s, text: purified(s.text, VARIETY, COURSE_LINES) })),
+    ...(answer.dialect ? { dialect: purified(answer.dialect, packInScope(), COURSE_LINES_OF()) } : {}),
+    suggestions: answer.suggestions.map((s) => (s.variety === "bridge" ? s : { ...s, text: purified(s.text, packInScope(), COURSE_LINES_OF()) })),
   };
 }
 
@@ -179,7 +190,7 @@ export function pastedContext(messages: ChatMessage[]): string {
  * whatever the instruction says. Matched on the language subtag, so no
  * variety is named.
  */
-export function forReader(answer: Answer, locale: string, pack: { tag: string } = VARIETY): Answer {
+export function forReader(answer: Answer, locale: string, pack: { tag: string } = packInScope()): Answer {
   if (pack.tag.split("-")[0] !== locale) return answer;
   return {
     ...answer,
@@ -231,7 +242,7 @@ export function withoutEchoedGlosses(answer: Answer, latest: string): Answer {
  * without case, spacing or final punctuation.
  */
 /** The answer with every flagged line the pack can repair, repaired; the rest as it was. */
-export function repaired(answer: Answer, pack: VarietyPack = VARIETY): Answer {
+export function repaired(answer: Answer, pack: VarietyPack = packInScope()): Answer {
   let out = answer;
   if (out.dialect && out.dialectClean === false) {
     const fixed = repairLine(out.dialect, pack);
@@ -255,7 +266,7 @@ export function repaired(answer: Answer, pack: VarietyPack = VARIETY): Answer {
 }
 
 /** Every target-variety line of the answer in the house's own forms, where the pack names them. */
-export function polished(answer: Answer, pack: VarietyPack = VARIETY): Answer {
+export function polished(answer: Answer, pack: VarietyPack = packInScope()): Answer {
   return {
     ...answer,
     ...(answer.dialect ? { dialect: polishLine(answer.dialect, pack) } : {}),
@@ -329,7 +340,7 @@ export function asTextToReview(messages: ChatMessage[], text: string): ChatMessa
 
 /** The pack's own «standard → variety» pairs, a handful, for the translate instruction. */
 function leakReminders(): string[] {
-  return (VARIETY.leaks ?? [])
+  return (packInScope().leaks ?? [])
     .filter((rule) => typeof rule.match === "string" && rule.suggest)
     .slice(0, 12)
     .map((rule) => `${String(rule.match)} → ${rule.suggest}`);
@@ -358,7 +369,7 @@ export type RespondResult =
   | { status: "untranslated" };
 
 /** The taught variety's language subtag. */
-const TAUGHT = VARIETY.tag.split("-")[0]!;
+const TAUGHT = () => packInScope().tag.split("-")[0]!;
 
 /**
  * A role-play turn as the page shows it (`roleplay.ts`): a scene line in the
@@ -367,7 +378,7 @@ const TAUGHT = VARIETY.tag.split("-")[0]!;
  */
 export function roleplayAnswer(play: Roleplay, answer: Answer, correction: CorrectionStyle = "after"): Answer {
   const scene = play.phase === "start" || play.phase === "turn";
-  const shaped = scene ? talkShape(answer, VARIETY) : { ...answer, dialect: "", glosses: [], suggestions: [] };
+  const shaped = scene ? talkShape(answer, packInScope()) : { ...answer, dialect: "", glosses: [], suggestions: [] };
   const { corrections, next: _next, ...rest } = shaped;
   void _next;
   // A scene without help keeps its fixes for the feedback; «off» keeps none at all.
@@ -507,15 +518,15 @@ export async function respondInThread(args: {
    * does … mean?»", live 2026-12-02). Only for a phrase known whole; any other
    * «what does X mean» stays a conversation.
    */
-  const groundLines = args.withoutLines?.length ? GROUND_LINES.filter((line) => !args.withoutLines!.includes(line.target)) : GROUND_LINES;
+  const groundLines = args.withoutLines?.length ? GROUND().filter((line) => !args.withoutLines!.includes(line.target)) : GROUND();
   const phrase = !scripted && !reviewing && !liveAsk && !followUp && !redo ? askedPhrase(latestBody) : null;
-  const knownPhrase = phrase && knownWhole(grounding(phrase, VARIETY, groundLines), phrase) ? phrase : null;
+  const knownPhrase = phrase && knownWhole(grounding(phrase, packInScope(), groundLines), phrase) ? phrase : null;
   const intent = automatic || redo || knownPhrase ? "translate" : chosen === "translate" && followUp ? "talk" : chosen;
   const into = automatic?.into ?? (redo?.followUp.kind === "retarget" ? redo.followUp.into : "variety");
   const axis = redo?.followUp.kind === "retarget" || redo?.followUp.kind === "axis" ? redo.followUp.axis : undefined;
-  const bridge = VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0];
+  const bridge = packInScope().bridges.find((b) => b.relation === "sibling") ?? packInScope().bridges[0];
   /** The previous text carried somewhere other than the variety: no dialect line to gate. */
-  const elsewhere = (automatic || redo) && into !== "variety" ? intoName(into, { variety: VARIETY.name, bridge: bridge?.name ?? VARIETY.name }) : null;
+  const elsewhere = (automatic || redo) && into !== "variety" ? intoName(into, { variety: packInScope().name, bridge: bridge?.name ?? packInScope().name }) : null;
   // What the turn is about: the text itself, never the instruction about it.
   const asked = automatic?.source ?? (redo ? redo.source : (knownPhrase ?? latestBody));
 
@@ -642,7 +653,7 @@ export async function respondInThread(args: {
   const civic = onDemand ? "" : civicNote(latestBody);
   const aboutLeaving = civic !== "" && civicHits(latestBody).some((fact) => fact.id === "leaving");
   const known = [
-    groundingNote(grounding(asked, VARIETY, groundLines), (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.name ?? "", explainIn),
+    groundingNote(grounding(asked, packInScope(), groundLines), (packInScope().bridges.find((b) => b.relation === "sibling") ?? packInScope().bridges[0])?.name ?? "", explainIn),
     civic,
   ]
     .filter(Boolean)
@@ -652,7 +663,7 @@ export async function respondInThread(args: {
   const aboutLearner = learner ? learnerNote(learner, bridge?.name ?? "") : "";
   // The situations a suggestion may name: in the answer format itself, or no model fills the field.
   const onOffer = learner ? offerable(learner, sceneIds) : [];
-  const explainInVariety = VARIETY.tag.split("-")[0] === writtenIn;
+  const explainInVariety = packInScope().tag.split("-")[0] === writtenIn;
   // One short line in the learner's own language, from the same call (`local-line.ts`):
   // asked for only where their language is not the variety and the turn is not a translation.
   const localWanted = !everyday && !play && !reviewing && wantsLocal(learnerLang, onDemand);
@@ -668,7 +679,7 @@ export async function respondInThread(args: {
   // "Translate the message into Zurich German." (2026-11-29). The detector
   // reads the pack's own forms (`variety/detect.ts`); "consistent" or "area"
   // means the taught variety, so the job is to explain it.
-  const reading = intent === "translate" ? readDialect(asked, VARIETY).verdict : null;
+  const reading = intent === "translate" ? readDialect(asked, packInScope()).verdict : null;
   // A phrase the material holds IS the variety, whatever the detector makes of three words.
   const isVariety = knownPhrase !== null || reading === "consistent" || reading === "area";
   const translating =
@@ -677,8 +688,8 @@ export async function respondInThread(args: {
       : elsewhere
         ? retargetInstruction(elsewhere, axis, into === "bridge" ? (bridge?.writing ?? "") : "")
         : [
-            translateInstruction(VARIETY.name, explainIn, leakReminders()),
-            isVariety && !redo ? `THIS MESSAGE IS IN ${VARIETY.name.toUpperCase()}: mode "understand", and "text" is its full translation into ${explainIn}.` : "",
+            translateInstruction(packInScope().name, explainIn, leakReminders()),
+            isVariety && !redo ? `THIS MESSAGE IS IN ${packInScope().name.toUpperCase()}: mode "understand", and "text" is its full translation into ${explainIn}.` : "",
             redo ? `The reader asked for the PREVIOUS text again${axis ? `, ${AXIS_WORDS[axis] ?? axis}` : ""}. Translate it whole, as below.` : "",
           ]
             .filter(Boolean)
@@ -705,7 +716,7 @@ export async function respondInThread(args: {
   const turnMessages = reviewing
     ? asTextToReview(args.messages, reviewing)
     : translating
-    ? asTextToTranslate(args.messages, VARIETY.name, automatic ? { source: automatic.source, ...(elsewhere ? { into: elsewhere } : {}) } : redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
+    ? asTextToTranslate(args.messages, packInScope().name, automatic ? { source: automatic.source, ...(elsewhere ? { into: elsewhere } : {}) } : redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
     : everyday?.messages ?? args.messages;
 
   // What went wrong on the links of THIS turn, and whether any text reached the reader.
@@ -728,7 +739,7 @@ export async function respondInThread(args: {
    * streamed: a wrong-language text must not flash past on its way to being
    * refused.
    */
-  const guarded = onDemand && !elsewhere && learnerLang.code !== VARIETY.tag.split("-")[0] && learnerLang.code !== bridge?.tag.split("-")[0];
+  const guarded = onDemand && !elsewhere && learnerLang.code !== packInScope().tag.split("-")[0] && learnerLang.code !== bridge?.tag.split("-")[0];
   const ask = (extra: string, onText?: (soFar: string) => void, second = false, pin?: string) =>
     heidiTurn(args.thread, turnMessages, {
       // The pasted-message note is appended HERE rather than by each caller, so
@@ -738,17 +749,17 @@ export async function respondInThread(args: {
       // (`translatePrompt`): a quarter of the tokens, so the free tier's
       // per-minute window holds two or three of them where it held one.
       systemPrompt: play
-        ? [roleplayPrompt(play, VARIETY, { level, explainIn: learnerLang.name, correction: correctionStyle }), extra].filter(Boolean).join("\n\n")
+        ? [roleplayPrompt(play, packInScope(), { level, explainIn: learnerLang.name, correction: correctionStyle }), extra].filter(Boolean).join("\n\n")
         : reviewing
         ? [`You are ${ASSISTANT_NAME}, a language assistant. A learner shows you something they wrote themselves.`, reviewInstruction(learnerLang.name), extra].filter(Boolean).join("\n\n")
         : everyday && !translating
-        ? [everydayPrompt(everyday, { variety: VARIETY.name, bridge: bridge?.name ?? learnerLang.name, explainIn: learnerLang.name, neutralGreeting: VARIETY.correspondence?.neutralGreeting }), known, factsAnchor(agreed), extra].filter(Boolean).join("\n\n")
+        ? [everydayPrompt(everyday, { variety: packInScope().name, bridge: bridge?.name ?? learnerLang.name, explainIn: learnerLang.name, neutralGreeting: packInScope().correspondence?.neutralGreeting }), known, factsAnchor(agreed), extra].filter(Boolean).join("\n\n")
         : translating
-        ? [translatePrompt(VARIETY, explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
+        ? [translatePrompt(packInScope(), explainIn, onOffer), known, translating, extra].filter(Boolean).join("\n\n")
         
         : conversing
-          ? [conversePrompt(VARIETY, level, correctionStyle), known, localLine, extra].filter(Boolean).join("\n\n")
-          : [systemPrompt(VARIETY, explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : REPLIES_PROMPT, localLine, extra].filter(Boolean).join("\n\n"),
+          ? [conversePrompt(packInScope(), level, correctionStyle), known, localLine, extra].filter(Boolean).join("\n\n")
+          : [systemPrompt(packInScope(), explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : repliesPrompt(), localLine, extra].filter(Boolean).join("\n\n"),
       ...(play ? { maxTokens: play.phase === "feedback" ? 900 : CONVERSE_MAX_TOKENS } : reviewing || everyday ? { maxTokens: 1800 } : translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
@@ -892,12 +903,12 @@ export async function respondInThread(args: {
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
   const parse = (raw: string, model: string) => {
-    const read = withLocal(forReader(parseAnswer(raw, VARIETY, served || model, { explainInVariety }), writtenIn), learnerLang, localWanted);
+    const read = withLocal(forReader(parseAnswer(raw, packInScope(), served || model, { explainInVariety }), writtenIn), learnerLang, localWanted);
     const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(everyday ? { task: everyday.task } : {}), ...(translating ? { intent: "translate" as const } : {}) };
     // Conversation practice has one shape, whatever format the model answered in (`talkShape`).
     // No language chip there: a chip's sentence is an instruction about the previous text,
     // and in a conversation nothing the learner sends is read as one (`conversing`).
-    if (conversing) return talkShape(stamped, VARIETY, latestBody);
+    if (conversing) return talkShape(stamped, packInScope(), latestBody);
     if (play) return roleplayAnswer(play, stamped, correctionStyle);
     if (reviewing) {
       const { next: _next, ...rest } = stamped;
@@ -914,7 +925,7 @@ export async function respondInThread(args: {
     // is no dialect line to gate. A model that put it in the dialect field
     // anyway has it moved; the bridge's certain fixes are put in (`repairBridge`).
     const said = stamped.text.trim() || stamped.dialect?.trim() || "";
-    const whole = into === "bridge" ? repairBridge(said, VARIETY) : said;
+    const whole = into === "bridge" ? repairBridge(said, packInScope()) : said;
     return { ...stamped, mode: "understand" as const, text: whole, dialect: "", dialectClean: true, dialectFlags: [], glosses: [], suggestions: [] };
   };
   /**
@@ -954,7 +965,7 @@ export async function respondInThread(args: {
   else if (problems.length > 0) {
     retried = true;
     try {
-      const again = await ask(correction(problems, explainIn, VARIETY.name), undefined, true, strongest);
+      const again = await ask(correction(problems, explainIn, packInScope().name), undefined, true, strongest);
       if (again.status === "responded") {
         const second = parse(again.raw, again.model);
         if (gateProblems(second).length < problems.length) answer = second;
@@ -978,14 +989,14 @@ export async function respondInThread(args: {
    * was spent above, and whatever stays doubtful is named to the reader.
    */
   answer = purifiedAnswer(answer);
-  let doubt = answer.dialect ? doubtOf(answer.dialect, VARIETY, COURSE_LINES) : null;
+  let doubt = answer.dialect ? doubtOf(answer.dialect, packInScope(), COURSE_LINES_OF()) : null;
   if (doubt?.doubtful && !retried && !elsewhere) {
     retried = true;
     try {
-      const again = await ask(doubtCorrection(doubt, VARIETY.name), undefined, true);
+      const again = await ask(doubtCorrection(doubt, packInScope().name), undefined, true);
       if (again.status === "responded") {
         const second = purifiedAnswer(polished(repaired(parse(again.raw, again.model))));
-        const secondDoubt = second.dialect ? doubtOf(second.dialect, VARIETY, COURSE_LINES) : null;
+        const secondDoubt = second.dialect ? doubtOf(second.dialect, packInScope(), COURSE_LINES_OF()) : null;
         const weight = (d: typeof doubt) => (d ? d.problems.length * 2 + d.unseen.length : 0);
         if (secondDoubt && gateProblems(second).length <= gateProblems(answer).length && weight(secondDoubt) < weight(doubt)) {
           answer = second;
@@ -1009,7 +1020,7 @@ export async function respondInThread(args: {
    */
   if (doubt?.doubtful && intent === "translate" && !elsewhere && answer.dialect && !args.signal?.aborted) {
     try {
-      const { system, user } = meaningPrompt(asked, answer.dialect, VARIETY.name, explainIn);
+      const { system, user } = meaningPrompt(asked, answer.dialect, packInScope().name, explainIn);
       const { text } = await complete({
         chain: linkCooldown.filter(chain),
         env,
@@ -1074,7 +1085,7 @@ export async function respondInThread(args: {
     let why = wrongExplanation(answer.text, learnerLang.code);
     if (why && !args.signal?.aborted) {
       try {
-        const again = await ask(strictExplanationInstruction(learnerLang.name, VARIETY.name, why), undefined, true, strongest);
+        const again = await ask(strictExplanationInstruction(learnerLang.name, packInScope().name, why), undefined, true, strongest);
         if (again.status === "responded") {
           const second = parse(again.raw, again.model);
           if (second.text.trim() && !wrongExplanation(second.text, learnerLang.code)) {
@@ -1103,8 +1114,8 @@ export async function respondInThread(args: {
   if (everyday && !translating && !args.signal?.aborted) {
     const drafting = everyday.task === "draft" || everyday.task === "reply";
     const bridgeCode = bridge?.tag.split("-")[0] ?? learnerLang.code;
-    const expected = drafting ? (out?.code ?? (everyday.written ? bridgeCode : TAUGHT)) : (out?.code ?? learnerLang.code);
-    const expectedName = drafting ? (out?.name ?? (everyday.written ? (bridge?.name ?? learnerLang.name) : VARIETY.name)) : (out?.name ?? learnerLang.name);
+    const expected = drafting ? (out?.code ?? (everyday.written ? bridgeCode : TAUGHT())) : (out?.code ?? learnerLang.code);
+    const expectedName = drafting ? (out?.name ?? (everyday.written ? (bridge?.name ?? learnerLang.name) : packInScope().name)) : (out?.name ?? learnerLang.name);
     const wrong = (a: Answer) => drift(a.text, expected);
     const lost = (a: Answer) => (drafting ? missingFacts(a.text, agreed) : []);
     const firstWrong = wrong(answer);
@@ -1155,7 +1166,7 @@ export async function respondInThread(args: {
       // Handled below: the invented rule is not shown either way.
     }
     if (inventsCantonConsent(`${answer.text} ${answer.dialect ?? ""}`)) {
-      answer = { ...answer, text: VARIETY.chatExamples?.unsure ?? answer.text, dialect: "", glosses: [], suggestions: [] };
+      answer = { ...answer, text: packInScope().chatExamples?.unsure ?? answer.text, dialect: "", glosses: [], suggestions: [] };
     }
   }
 
@@ -1204,9 +1215,9 @@ export async function respondInThread(args: {
   // to it, and a question at the end of every reply (`withFollowUp`). No model call.
   if (conversing) {
     // «off» (`profile/preferences.ts`): the prompt asks for no fixes; a model that lists some anyway is not shown them.
-    const { corrections, ...talked } = talkShape(answer, VARIETY, latestBody);
+    const { corrections, ...talked } = talkShape(answer, packInScope(), latestBody);
     const shown = correctionStyle === "off" || !corrections?.length ? talked : { ...talked, corrections };
-    return { status: "answered", answer: withFollowUp(shown, { pack: VARIETY, level, messages: args.messages }) };
+    return { status: "answered", answer: withFollowUp(shown, { pack: packInScope(), level, messages: args.messages }) };
   }
 
   // The one follow-up we can be sure about without asking a model. See

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { MeaningGate } from "../../../_components/shared/meaning";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
-import { RUN_SCENES, runScene } from "@/lib/domain/situations/scenes";
+import { RUN_SCENES } from "@/lib/domain/situations/scenes";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseRunScene } from "@/lib/course/data";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
@@ -38,20 +40,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SituationRunPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
-  const scene = runScene(id);
+  const dict = await pageDictionary(locale);
+  // The request's course (A06): its run of this scene, or 404 where it has none.
+  const data = await pageCourseData();
+  const scene = courseRunScene(data, id);
   if (!scene || !(scene.id in dict.situations.scenes)) notFound();
   // The same moment as a text to read, when the shelf has it (`/reading`).
   const text = textForScene(SHELF, scene.id);
   // A round on the same situation's questions, when it has enough for one (G01).
-  const playable = playablePool({ kind: "scene", id: scene.id }).length >= CHALLENGE_SIZE;
+  const playable = playablePool({ kind: "scene", id: scene.id }, data.bank.asked, data.pool).length >= CHALLENGE_SIZE;
 
   return (
     <MeaningGate t={dict.meaning}>
     <SituationRun
       key={scene.id}
       scene={scene}
-      kit={situationKit(locale)}
+      kit={situationKit(locale, data)}
       words={exerciseWords(dict, locale)}
       sessionT={dict.session}
       speakingT={dict.speaking}

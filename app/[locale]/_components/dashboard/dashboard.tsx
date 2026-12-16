@@ -2,8 +2,7 @@ import Link from "next/link";
 import { SHELF } from "@/lib/domain/reading/shelf";
 import { auth, authEnabled, signIn } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
-import { DOMAINS } from "@/lib/situations/display";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationList } from "../situations/situation-list";
 import { situationKit } from "../situations/situation-kit";
@@ -29,8 +28,6 @@ import { ChannelsPanel } from "../channels/channels-panel";
 import { recentVideosFor } from "@/lib/channels/store";
 import { ProgressBy } from "./progress-by";
 import { CourseMastery } from "../mastery/course-mastery";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
-import { DISPLAY } from "@/lib/variety/display";
 import { CourseMap } from "../profile/course-map";
 import { suggested } from "@/lib/listening/suggested";
 import { UsagePanel } from "../profile/usage-panel";
@@ -57,6 +54,11 @@ import { builderTargets } from "../practice/builder-data";
  */
 
 export async function Dashboard({ locale }: { locale: Locale }) {
+  // The request's course (A06).
+  const data = await pageCourseData();
+  const { domains: DOMAINS, display: DISPLAY } = data;
+  const PACK_ITEMS = data.bank.items;
+  const PRACTISABLE = data.pool.practisable;
   const scenes = DOMAINS.flatMap((domain) =>
     domain.scenes.map((scene) => ({
       id: scene.id,
@@ -66,7 +68,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
   const askableByScene = Object.fromEntries(
     [...askableLines(PACK_ITEMS)].map(([scene, lines]) => [scene, [...lines].sort((a, b) => a - b)]),
   );
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.auth;
   const session = authEnabled ? await auth() : null;
   const signedIn = Boolean(session?.actorId);
@@ -80,7 +82,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
     : [[], [], []];
 
   const resumable = signedIn && conversations.length > 0;
-  const kit = situationKit(locale);
+  const kit = situationKit(locale, data);
 
   return (
     <>
@@ -134,7 +136,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
             </svg>
           </summary>
           <div className="pb-8">
-            <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "")} />
+            <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale, data)} locale={locale} back={href(locale, "")} />
           </div>
         </details>
         <CourseMap

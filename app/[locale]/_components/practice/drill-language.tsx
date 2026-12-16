@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useBrowserStore } from "@/lib/browser/store";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { useCourse } from "../course/course-provider";
 import { drillRedirect } from "@/lib/domain/meaning/meaning";
 import { glossLocales } from "@/lib/variety/packs/glosses";
 import { profileStore } from "../profile/profile-store";
@@ -24,7 +24,7 @@ export function DrillLanguage({ locale, children }: { locale: string; children: 
   const router = useRouter();
   const path = usePathname();
   const query = useSearchParams().toString();
-  const to = drillRedirect(locale, chosen, glossLocales(ACTIVE_COURSE.id));
+  const to = drillRedirect(locale, chosen, glossLocales(useCourse().id));
 
   useEffect(() => {
     if (!to || !path) return;

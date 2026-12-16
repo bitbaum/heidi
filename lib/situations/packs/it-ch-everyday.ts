@@ -193,6 +193,15 @@ export const IT_CH_EVERYDAY: SituationPack = {
     {
       // Registering at the Comune: the residents' office, documents, address, family, insurance.
       id: "municipality",
+      words: {
+        en: { title: "At the Comune", scene: "Everybody who moves to Ticino registers at the Comune in the first weeks: passport, lease, address, a form and a signature, asked at the speed of the hundredth time that day." },
+        de: { title: "Beim Comune", scene: "Wer ins Tessin zieht, meldet sich in den ersten Wochen beim Comune an: Pass, Mietvertrag, Adresse, ein Formular und eine Unterschrift, gefragt im Tempo des hundertsten Mals an diesem Tag." },
+        gsw: { title: "Bim Comune", scene: "Wer is Tessin zieht, meldet sich i de erschte Wuche bim Comune aa: Pass, Mietvertrag, Adrässe, es Formular und e Unterschrift, gfragt im Tempo vom hundertschte Mal a dem Tag." },
+        fr: { title: "Au Comune", scene: "Quand tu t’installes au Tessin, tu t’annonces au Comune dans les premières semaines : passeport, bail, adresse, un formulaire et une signature, demandés au rythme de la centième fois de la journée." },
+        it: { title: "Al Comune", scene: "Chi si trasferisce in Ticino si annuncia al Comune nelle prime settimane: passaporto, contratto d’affitto, indirizzo, un modulo e una firma, chiesti al ritmo della centesima volta della giornata." },
+        rm: { title: "Tar il Comune", scene: "Tgi che sa transferescha en il Tessin s’annunzia en las emprimas emnas tar il Comune: pass, contract da locaziun, adressa, in formular ed ina suttascripziun." },
+        ru: { title: "В коммуне (Comune)", scene: "Кто переезжает в Тичино, в первые недели регистрируется в коммуне: паспорт, договор аренды, адрес, анкета и подпись — в темпе сотого раза за день." },
+      },
       reasons: ["moving", "everyday", "family"],
       phrases: [
         { target: "Buongiorno, vorrei annunciare il mio arrivo nel Comune.", bridge: "Good morning, I'd like to register my arrival in the municipality.", direction: "say", source: "lugano-controllo-abitanti" },

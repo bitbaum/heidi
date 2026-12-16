@@ -8,6 +8,7 @@ import {
   activeCourses,
   rememberCourse,
   pairFor,
+  switchCourse,
   readChoice,
   withPaired,
   withPrimary,
@@ -23,8 +24,9 @@ type Option = { id: CourseId; name: string; status?: "building" };
  * `HEIDI_MULTI_COURSE` is on (the page decides). Off by default, never part
  * of onboarding: a learner finds it here or not at all.
  *
- * Both controls change only WHICH course is suggested. Progress is stored per
- * course, so switching the pair off and on again resumes it (`choice.test.ts`).
+ * Choosing another course loads the page again in it (`switchCourse`); the
+ * pair only changes which course is suggested. Progress is stored per
+ * course, so switching either way and back resumes it (`choice.test.ts`).
  */
 export function CourseSection({ t, courses }: { t: Dictionary["settings"]["course"]; courses: readonly Option[] }) {
   const ready = useStorageReady();
@@ -59,7 +61,7 @@ export function CourseSection({ t, courses }: { t: Dictionary["settings"]["cours
                   name="course"
                   value={course.id}
                   checked={choice.primary === course.id}
-                  onChange={() => save(withPrimary(choice, course.id))}
+                  onChange={() => (course.id === choice.primary ? save(withPrimary(choice, course.id)) : switchCourse(course.id))}
                 />
                 <span className="min-w-0 wrap-anywhere">{course.name}</span>
                 {!offered(course) && <span className="ml-auto text-xs text-fg-muted">{t.building}</span>}

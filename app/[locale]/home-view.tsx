@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
@@ -22,6 +21,7 @@ import { TogetherSection } from "./_components/home/together-section";
 import { HideForChild } from "./_components/social/adult-only";
 import { CountView } from "./_components/shared/count-view";
 import { SECTORS, sectorLocale } from "@/lib/config/sectors";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 /**
  * The tool is the page. Not a marketing page with the product behind a button:
@@ -69,7 +69,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
   const shared = (await searchParams).via === "share";
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.home;
 
   // `auth()` rather than a cookie check: this decides what somebody SEES, and
@@ -123,7 +123,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         lead={t.sub}
         position="35% 50%"
       >
-        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
+        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale, await pageCourseData())} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
         {/* «Talk with Heidi» for somebody who has been here before: their next
             step is the button above, and the conversation is the line under
             it. Drawn only beside `WelcomeBack` (the first-visit block below

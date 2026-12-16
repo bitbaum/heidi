@@ -1,6 +1,7 @@
 import { check } from "../../../lib/variety/check.ts";
 import { readDialect } from "../../../lib/variety/detect.ts";
-import { VARIETY } from "../../../lib/variety/active.ts";
+import { packOf } from "../../../lib/variety/active.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
 import { allow, dialectCheck, tooMany } from "../../../lib/domain/limits.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -30,5 +31,7 @@ export async function POST(request: Request) {
   // whichever variety the deployment teaches. `reading` rides along: the same
   // rules, read as "where does this come from" for a message somebody
   // received (the dialect page), rather than as a pass/fail gate.
-  return Response.json({ ...check(text, VARIETY), reading: readDialect(text, VARIETY) });
+  // The request's course (A06): its pack's rules.
+  const pack = packOf(routeCourse(request));
+  return Response.json({ ...check(text, pack), reading: readDialect(text, pack) });
 }
