@@ -42,7 +42,7 @@ test("a course's own scene and domain words win over the shared ones; other loca
   assert.equal((de.situations.domains as Record<string, { title: string }>).everyday!.title, "Life in Ticino");
   const other = Object.keys(shared).find((id) => id !== reused)!;
   assert.equal(scenes[other]!.title, shared[other]!.title, "an id the course does not touch keeps the shared entry");
-  assert.equal(shared[reused]!.title, getDictionary("de").situations.scenes[reused as keyof typeof shared]!.title, "the shared dictionary is not changed");
+  assert.equal(shared[reused]!.title, (getDictionary("de").situations.scenes as Record<string, { title: string }>)[reused]!.title, "the shared dictionary is not changed");
 });
 
 test("every voice claim a shipped pack makes has a sentence in every dictionary", () => {

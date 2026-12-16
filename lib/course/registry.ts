@@ -101,6 +101,85 @@ export const COURSES: readonly Course[] = [
       },
     },
   },
+  {
+    // Swiss Italian from zero: Standard Italian as used in Ticino, the Swiss words marked, no dialect. Building, not offered; see `lib/variety/packs/it-ch.ts`.
+    id: "it-ch",
+    pack: "it-CH",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Swiss Italian", in: "in Swiss Italian" },
+      de: { name: "Schweizer Italienisch", in: "auf Schweizer Italienisch" },
+      gsw: { name: "Schwiizer Italiänisch", in: "uf Schwiizer Italiänisch" },
+      fr: { name: "italien de Suisse", in: "en italien de Suisse" },
+      it: {
+        name: "italiano svizzero",
+        in: "in italiano svizzero",
+        forms: { theVariety: "l'italiano svizzero", ofTheVariety: "dell'italiano svizzero" },
+      },
+      rm: { name: "talian svizzer", in: "en talian svizzer" },
+      ru: {
+        name: "швейцарский итальянский",
+        in: "на швейцарском итальянском",
+        forms: {
+          varietyGen: "швейцарского итальянского",
+          varietyDat: "швейцарскому итальянскому",
+          varietyPrep: "швейцарском итальянском",
+          varietyIns: "швейцарским итальянским",
+        },
+      },
+    },
+  },
+  {
+    // Swiss French from zero. Building, not offered (`status`); see `lib/variety/packs/fr-ch.ts`.
+    id: "fr-ch",
+    pack: "fr-CH",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Swiss French", in: "in Swiss French" },
+      de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch" },
+      gsw: { name: "Schwiizer Französisch", in: "uf Schwiizer Französisch" },
+      fr: { name: "français de Suisse romande", in: "en français de Suisse romande" },
+      it: {
+        name: "francese svizzero",
+        in: "in francese svizzero",
+        forms: { theVariety: "il francese svizzero", ofTheVariety: "del francese svizzero" },
+      },
+      rm: { name: "franzos svizzer", in: "en franzos svizzer" },
+      ru: {
+        name: "швейцарский французский",
+        in: "на швейцарском французском",
+        forms: {
+          varietyGen: "швейцарского французского",
+          varietyDat: "швейцарскому французскому",
+          varietyPrep: "швейцарском французском",
+          varietyIns: "швейцарским французским",
+        },
+      },
+    },
+  },
+  {
+    // Romansh (Rumantsch Grischun) from zero. Building, not offered; see `lib/variety/packs/rm.ts`
+    // for why RG and not an idiom. `rm.in` is the Pledari Grond's «auf Romanisch» → «per rumantsch».
+    id: "rm",
+    pack: "rm",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Romansh", in: "in Romansh" },
+      de: { name: "Rätoromanisch", in: "auf Rätoromanisch" },
+      gsw: { name: "Rätoromanisch", in: "uf Rätoromanisch" },
+      fr: { name: "romanche", in: "en romanche" },
+      it: { name: "romancio", in: "in romancio", forms: { theVariety: "il romancio", ofTheVariety: "del romancio" } },
+      rm: { name: "rumantsch", in: "per rumantsch" },
+      ru: {
+        name: "романшский",
+        in: "по-романшски",
+        forms: { varietyGen: "романшского", varietyDat: "романшскому", varietyPrep: "романшском", varietyIns: "романшским" },
+      },
+    },
+  },
 ];
 
 /**

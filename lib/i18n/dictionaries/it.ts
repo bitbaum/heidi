@@ -2751,6 +2751,8 @@ export const it: Dictionary = {
       "Su questo non ci sono ancora domande. Non vuol dire che l'argomento non conti — solo che Heidi non ne ha ancora esempi.",
     origin: "L'altra è {origin}.",
     persons: {
+      wir: "noi",
+      sie: "loro / Lei (cortesia)",
       ich: "io",
       du: "tu",
       er: "lui / lei",
@@ -4225,6 +4227,30 @@ export const it: Dictionary = {
       weakest: "È qui che esercitarsi rende di più in questo momento",
     },
     domains: {
+      "settling-in": {
+        title: "Arrivare",
+        lead: "Il controllo abitanti, il supermercato, i vicini, il treno, la posta e la banca: le porte delle prime settimane, in tedesco standard come lo parla e lo scrive la Svizzera.",
+      },
+      "health": {
+        title: "Salute e assicurazione",
+        lead: "La telefonata allo studio medico, la farmacia e la lettera della cassa malati: le parole che ti servono quando non stai bene, e quelle sulla fattura.",
+      },
+      "housing": {
+        title: "Abitare",
+        lead: "La visita con altre venti persone sulle scale, poi la lettera quando si guasta il riscaldamento. Affitto, spese accessorie e custode.",
+      },
+      "working-life": {
+        title: "Lavoro",
+        lead: "Il colloquio, il primo giorno, l’e-mail quando sei malato. Scritto in tedesco standard, parlato in tedesco standard o in dialetto.",
+      },
+      "family-and-school": {
+        title: "Famiglia e scuola",
+        lead: "Il colloquio con l’insegnante e l’e-mail dell’asilo nido: che cosa la scuola si aspetta dai genitori e come rispondere per iscritto.",
+      },
+      "first-steps": {
+        title: "Primi passi in romancio",
+        lead: "Salutare, il negozio, la strada e il bus, l’accettazione dal medico, il comune: i primi momenti di una nuova vita nei Grigioni di lingua romancia, in rumantsch grischun, la lingua scritta comune.",
+      },
       everyday: {
         title: "La vita quotidiana a Zurigo",
         lead: "Il negozio, il tram, le scale, il telefono, la tavola di mezzogiorno. Situazioni in cui quasi tutti si trovano ogni settimana — e dove la stanza passa al tedesco standard appena si accorge che fai fatica.",
@@ -4251,6 +4277,90 @@ export const it: Dictionary = {
       },
     },
     scenes: {
+      "registration-office": {
+        title: "Al controllo abitanti",
+        scene: "Passaporto, contratto d’affitto, indirizzo, compitare il nome, un modulo e una firma. Il primo sportello dopo il trasloco.",
+      },
+      "supermarket": {
+        title: "Al supermercato",
+        scene: "Dov’è il latte, che cosa è in offerta, la carta fedeltà, il sacchetto, il prezzo e pagare con la carta.",
+      },
+      "new-neighbours": {
+        title: "Conoscere i vicini",
+        scene: "I nomi, da dove vieni, la lavanderia e il tuo giorno di bucato, i rifiuti e la quiete notturna. Cinque minuti sulle scale.",
+      },
+      "train-counter": {
+        title: "Comprare un biglietto del treno",
+        scene: "Solo andata o andata e ritorno, quale classe, l’abbonamento metà-prezzo, l’ora e il binario, poi un ritardo annunciato sul marciapiede.",
+      },
+      "parcel-pickup": {
+        title: "Alla posta",
+        scene: "L’invito al ritiro, il documento d’identità, una firma sullo schermo, Posta A o Posta B, la raccomandata e i francobolli.",
+      },
+      "bank-account": {
+        title: "Aprire un conto in banca",
+        scene: "Un conto per lo stipendio: documento, indirizzo, IBAN, carta, codice PIN e quanto costa.",
+      },
+      "doctor-by-phone": {
+        title: "Telefonare allo studio medico",
+        scene: "Che cosa non va, da quando, quanto è alta la febbre, un orario che non capisci la prima volta, e la tessera d’assicurato.",
+      },
+      "pharmacy-counter": {
+        title: "In farmacia",
+        scene: "Una ricetta, un medicamento non disponibile, un generico più conveniente, quante volte prenderlo, le allergie.",
+      },
+      "insurer-letter": {
+        title: "La lettera della cassa malati",
+        scene: "Il nuovo premio, la franchigia e la polizza in una lettera, poi una telefonata per chiedere che cosa significano le parole.",
+      },
+      "flat-viewing": {
+        title: "La visita dell’appartamento",
+        scene: "Tre locali e mezzo, affitto e spese accessorie, da quando, la lavanderia, il parcheggio, gli animali e i documenti da portare.",
+      },
+      "landlord-letter": {
+        title: "Scrivere all’amministrazione",
+        scene: "Che cosa è guasto, da quando, quando sei a casa, come raggiungerti, poi la risposta con un appuntamento per la riparazione.",
+      },
+      "first-workday": {
+        title: "Il primo giorno di lavoro",
+        scene: "Il «du» fin dall’inizio, il giro, gli orari, il posteggio per bici, i guanti, un compito mostrato due volte e il giorno di paga.",
+      },
+      "email-to-manager": {
+        title: "Un’e-mail alla tua capa",
+        scene: "Dire che sei malato, il certificato medico, chi ti sostituisce, e chiedere le vacanze a luglio.",
+      },
+      "job-interview": {
+        title: "Il colloquio di lavoro",
+        scene: "Parlare di te, perché questa ditta, le tue lingue e i tuoi punti di forza, i turni, il termine di disdetta e la tua domanda alla fine.",
+      },
+      "parent-teacher-talk": {
+        title: "Il colloquio con l’insegnante",
+        scene: "Come si è ambientato tuo figlio, il tedesco e la lettura, i compiti, la gita scolastica e come raggiungere l’insegnante.",
+      },
+      "appointment-email": {
+        title: "Rispondere a una richiesta di appuntamento",
+        scene: "L’asilo nido propone un orario, tu non puoi, ne proponi un altro, e l’asilo nido conferma.",
+      },
+      "rm-greetings": {
+        title: "Ciao e arrivederci",
+        scene: "Un saluto, il tuo nome, da dove vieni. Il primo scambio con una vicina, e quello che avrai ogni giorno.",
+      },
+      "rm-shop": {
+        title: "Al negozio",
+        scene: "Un pane, tre mele, il prezzo, pagare. Frasi brevi, con la coda dietro di te.",
+      },
+      "rm-way": {
+        title: "La strada e il bus",
+        scene: "Dov’è la stazione, a sinistra o a destra, e quando parte il prossimo bus. La risposta arriva veloce, con una mano che indica.",
+      },
+      "rm-doctor": {
+        title: "All’accettazione dal medico",
+        scene: "Il tuo appuntamento, il tuo nome, che cosa non va. E le due frasi che aiutano di più: «non capisco» e «può ripetere?»",
+      },
+      "rm-commune": {
+        title: "Al comune",
+        scene: "Annunciarsi dopo un trasloco: un documento d’identità, dove abiti, la tua data di nascita, un modulo da compilare e firmare.",
+      },
       "apartment-viewing": {
         title: "La visita dell’appartamento",
         scene: "La cucina, la grandezza, la lavanderia, affitto e spese accessorie, da quando, il modulo e l’estratto delle esecuzioni. Venti persone nella tromba delle scale, dieci minuti a testa.",

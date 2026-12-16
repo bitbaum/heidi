@@ -143,6 +143,32 @@ export const SOURCES = {
       "Historisches Lexikon der Schweiz. The cultural-political movement of the 1930s to 1960s, and its use of radio and film",
     url: "https://hls-dhs-dss.ch/de/articles/017426/",
   },
+  /**
+   * For the Swiss French course: the general French dictionary its lines and
+   * words are read against, and where it marks a word «Région. (Suisse
+   * romande)» (panosse, septante, souper, foehn). Opened on 2026-12-16.
+   */
+  "tlfi-cnrtl": {
+    kind: "reference",
+    authors: "ATILF (CNRS & Université de Lorraine)",
+    year: 1994,
+    title: "Trésor de la langue française informatisé (TLFi)",
+    venue: "The computerised edition of the Trésor de la langue française, read on the CNRTL portal with the Académie française's 9th edition beside it",
+    url: "https://www.cnrtl.fr/definition/",
+  },
+  /**
+   * For the Swiss French course: words the TLFi does not have (natel,
+   * bancomat, bonne-main) and where in Romandie a form is said (huitante).
+   * Secondary, as the Swiss Standard German course's Wikipedia list is.
+   */
+  "wiktionnaire-suisse": {
+    kind: "reference",
+    authors: "Wiktionnaire contributors",
+    year: 2026,
+    title: "Wiktionnaire: français de Suisse",
+    venue: "The French Wiktionary's entries tagged «Suisse», read on 16 December 2026; a community dictionary, cited as secondary",
+    url: "https://fr.wiktionary.org/wiki/Cat%C3%A9gorie:fran%C3%A7ais_de_Suisse",
+  },
   "idiotikon": {
     kind: "reference",
     authors: "Antiquarische Gesellschaft in Zürich",
@@ -524,6 +550,30 @@ export const SOURCES = {
     title: "Rumantsch Grischun",
     venue: "German Wikipedia (secondary; used for the common written language of 1982)",
     url: "https://de.wikipedia.org/wiki/Rumantsch_Grischun",
+  },
+  /**
+   * ROMANSH, the course of `lib/variety/packs/rm.ts`. Every Romansh word the
+   * course prints was looked up here, entry by entry, on 2026-12-16 (each row
+   * names the entry id): the Lia Rumantscha's Rumantsch Grischun ⇄ German
+   * dictionary, which also prints each verb's full paradigm. Opened through
+   * its public search, the one the site itself calls.
+   */
+  "pledari-grond": {
+    kind: "reference",
+    authors: "Lia Rumantscha",
+    year: 2026,
+    title: "Pledari Grond: rumantsch grischun – tudestg, tudestg – rumantsch grischun",
+    venue: "Online dictionary of Rumantsch Grischun with verb paradigms, based on the Lia Rumantscha's language database (since 1982); entries opened 2026-12-16",
+    url: "https://www.pledarigrond.ch/rumantschgrischun/",
+  },
+  /** The grammar the Romansh lines' patterns were checked against, by paragraph. */
+  "caduff-2006": {
+    kind: "reference",
+    authors: "Renzo Caduff, Uorschla N. Caprez, Georges Darms",
+    year: 2006,
+    title: "Grammatica d'instrucziun dal rumantsch grischun",
+    venue: "Seminari da rumantsch da l'Universitad da Friburg, edition 2006 (use permitted with the source named); opened 2026-12-16",
+    url: "https://webapps.unifr.ch/guides/de/assets/users/_moritz.sommet/Grammaticadinstrucziundalrumantschgrischun_2006.pdf",
   },
   "wikipedia-mattenenglisch": {
     kind: "reference",
@@ -1066,6 +1116,100 @@ export const SOURCES = {
     venue:
       "The German Wiktionary; the entry of each German word named, read on 10 December 2026. It labels register (derb, umgangssprachlich, familiär, Medizin) and lists synonyms",
     url: "https://de.wiktionary.org/",
+  },
+  /**
+   * SWISS STANDARD GERMAN, the course written for learners from zero (A09).
+   *
+   * The Federal Chancellery's house rules are the closest thing Switzerland
+   * has to an official statement of how it writes German: no ß, «Velo»,
+   * «parkieren», «Ferien», «innert», 14.30 Uhr, Fr. 15.40, the letter's
+   * opening and closing. Each convention the course teaches cites its
+   * Randziffer (`variety/packs/de-ch-conventions.ts`); the course's lines
+   * name it as the authority for what makes them Swiss.
+   */
+  schreibweisungen: {
+    kind: "reference",
+    authors: "Schweizerische Bundeskanzlei",
+    year: 2013,
+    title: "Schreibweisungen. Weisungen der Bundeskanzlei zur Schreibung und zu Formulierungen in den deutschsprachigen amtlichen Texten des Bundes",
+    venue: "2nd, updated edition 2013 (corrected 2015); the federal administration's rules for written German in Switzerland",
+    venueIn: {
+      de: "2., aktualisierte Auflage 2013 (korrigierte Ausgabe 2015); die Regeln der Bundesverwaltung für geschriebenes Deutsch in der Schweiz",
+    },
+    url: "https://www.bk.admin.ch/dam/de/sd-web/YVHazXZRkqKn/schreibweisungen.pdf",
+  },
+  /** The genders, forms and meanings of the Swiss Standard German word list; it marks Swiss words «schweizerisch». */
+  "duden-online": {
+    kind: "reference",
+    authors: "Dudenredaktion",
+    year: 2026,
+    title: "Duden online: Wörterbuch",
+    venue: "The online edition of the Duden dictionary, read on 16 December 2026; it gives each noun's gender and marks Swiss usage «schweizerisch»",
+    url: "https://www.duden.de/woerterbuch",
+  },
+  /**
+   * SWISS ITALIAN (`it-CH`, the course `it-ch`, building). The words of
+   * Standard Italian as it is written and said in Ticino and Italian-speaking
+   * Graubünden, and the Swiss words (elvetismi) it has beside Italy's. Each
+   * was opened on 16 December 2026 and is cited only for what it says.
+   */
+  "treccani-vocabolario": {
+    kind: "reference",
+    authors: "Istituto della Enciclopedia Italiana",
+    year: 2026,
+    title: "Vocabolario Treccani",
+    venue: "The online dictionary of Standard Italian; it vouches for the ordinary Italian words of the Swiss Italian course's lines, not for anything Swiss",
+    url: "https://www.treccani.it/vocabolario/",
+  },
+  "pandolfi-casoni-2009": {
+    kind: "reference",
+    authors: "Pandolfi, E. M. & Casoni, M.",
+    year: 2009,
+    title: "Aspetti dell'italiano in Svizzera",
+    venue:
+      "Osservatorio linguistico della Svizzera italiana, presentation for the Federal Chancellery (2009): classes of elvetismi and the elvetismi in the Zingarelli 2005 and 2007 (slides 13–17), among them azione, autopostale, cancelleria, Natel, nota, vignetta and trattanda",
+    url: "https://www.bk.admin.ch/dam/it/sd-web/wUwCoSQs19m1/objekt_26340.pdf",
+  },
+  "moretti-2011": {
+    kind: "reference",
+    authors: "Moretti, B.",
+    year: 2011,
+    title: "Svizzera, italiano di",
+    venue: "Enciclopedia dell'Italiano, Istituto della Enciclopedia Italiana (Treccani); the lexicon section names cassa malati, auto postale, nota, classatore, mappetta, vignetta and trattanda",
+    url: "https://www.treccani.it/enciclopedia/italiano-di-svizzera_%28Enciclopedia-dell%27Italiano%29/",
+  },
+  "wikipedia-italiano-svizzera": {
+    kind: "reference",
+    authors: "Wikipedia contributors",
+    year: 2026,
+    title: "Lingua italiana in Svizzera",
+    venue:
+      "The Italian Wikipedia, revision of 24 October 2026, read on 16 December 2026; secondary, citing Lo Svizzionario (2002). Its table of words from the other national languages (licenza di condurre, ribasso, ritorno, classatore) and the section on public institutions (NPA, Postomat)",
+    url: "https://it.wikipedia.org/wiki/Lingua_italiana_in_Svizzera",
+  },
+  "ch-licenza-di-condurre": {
+    kind: "reference",
+    authors: "Confederazione Svizzera (ch.ch)",
+    year: 2026,
+    title: "Ottenere la licenza di condurre",
+    venue: "The federal portal for the public: «licenza di condurre» as the official Swiss Italian term for a driving licence",
+    url: "https://ch.ch/it/veicoli-e-traffico/licenze-di-condurre/ottenere-la-licenza-di-condurre",
+  },
+  "lugano-controllo-abitanti": {
+    kind: "reference",
+    authors: "Città di Lugano",
+    year: 2026,
+    title: "Controllo abitanti",
+    venue: "The City of Lugano's page for its residents' office, read on 16 December 2026: «Controllo abitanti», «Cancelleria comunale», «annuncio arrivo», «certificato domicilio», «cambiamenti di attinenza», «tassa sul sacco». The words a Ticino Comune uses, not a statement of any procedure",
+    url: "https://www.lugano.ch/it/la-mia-citta/amministrazione/dicasteri-divisioni/dicastero-istituzioni/amministrazione-generale/controllo-abitanti.html",
+  },
+  "co-art-257a": {
+    kind: "reference",
+    authors: "Confederazione Svizzera",
+    year: 1911,
+    title: "Codice delle obbligazioni (RS 220), art. 257a",
+    venue: "The Swiss Code of Obligations in Italian: «Le spese accessorie sono la remunerazione dovuta per le prestazioni fornite dal locatore o da un terzo in relazione all'uso della cosa»; read in the bilingual edition of the official text",
+    url: "https://www.droit-bilingue.ch/it-en/2/22/220-257a-287.html",
   },
 } as const satisfies Record<string, Source>;
 

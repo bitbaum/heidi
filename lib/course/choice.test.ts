@@ -53,13 +53,14 @@ describe("the switch", () => {
   });
 
   test("on: the stored choice, when it names a shipped course, else the deployment's own", () => {
-    assert.deepEqual(selectableCourses(true, COURSES, new Set(["de-ch"])), COURSES);
+    assert.deepEqual(selectableCourses(true, COURSES, new Set(COURSES.map((c) => c.id))), COURSES);
+    assert.deepEqual(selectableCourses(true, COURSES, new Set(["de-ch"])).map((c) => c.id).sort(), COURSES.filter((c) => !c.status || c.id === "de-ch").map((c) => c.id).sort());
     assert.deepEqual(selectableCourses(true, COURSES, new Set()).map((c) => c.id), COURSES.filter((c) => !c.status).map((c) => c.id), "a building course is offered only when previewed");
     assert.deepEqual([...previewCourses({ HEIDI_COURSES_PREVIEW: " de-ch, fr-ch ,," })], ["de-ch", "fr-ch"]);
     assert.equal(previewCourses({}).size, 0);
     assert.equal(resolveCourse("de-ch", true), STANDARD);
     assert.equal(resolveCourse(" de-ch ", true), STANDARD);
-    for (const stored of ["fr-ch", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
+    for (const stored of ["xx-yy", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
     assert.equal(courseOfRequest(new Request("https://x", { headers: { [COURSE_HEADER]: STANDARD.id } }), true), STANDARD);
     assert.equal(courseCookieOf("a=1; heidi-course=de-ch; b=2"), "de-ch");
     assert.equal(courseCookieOf(null), null);
@@ -116,7 +117,7 @@ describe("the paired path", () => {
 
   test("a stored choice is read back checked, and changing the first course drops a pair that became it", () => {
     assert.equal(decodeChoice("{"), null);
-    assert.equal(decodeChoice(JSON.stringify({ primary: "fr-ch", paired: null, at: "x" })), null);
+    assert.equal(decodeChoice(JSON.stringify({ primary: "xx-yy", paired: null, at: "x" })), null);
     const odd = decodeChoice(JSON.stringify({ primary: "gsw-zh", paired: { course: "gsw-zh", on: true }, at: "x" }));
     assert.equal(odd?.paired, null);
     const switched = withPrimary(withPaired(initialChoice(DEFAULT_COURSE.id, T0), true, T0), STANDARD.id, T0);

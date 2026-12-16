@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
 import { UKRAINIAN } from "./packs/uk.ts";
+import { SWISS_ITALIAN } from "./packs/it-ch.ts";
 import type { VarietyPack } from "./pack.ts";
 import { countSyllables, evidenceFrom, mayJudgeForm } from "@bitbaum/speechkit";
 
@@ -16,6 +17,7 @@ import { countSyllables, evidenceFrom, mayJudgeForm } from "@bitbaum/speechkit";
 const PACKS: Array<[string, VarietyPack]> = [
   ["gsw-zh", ZURICH_GERMAN],
   ["uk", UKRAINIAN],
+  ["it-ch", SWISS_ITALIAN],
 ];
 
 test("every pack supplies what the speech engine needs", () => {

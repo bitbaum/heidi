@@ -5,10 +5,16 @@ import { frontDoor, siblingOf, wordSeparationOf, writingDirectionOf, type Variet
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
 import { areasOf, isTaught } from "./family.ts";
 import { UKRAINIAN } from "./packs/uk.ts";
+import { SWISS_ITALIAN } from "./packs/it-ch.ts";
+import { SWISS_FRENCH } from "./packs/fr-ch.ts";
+import { ROMANSH } from "./packs/rm.ts";
 
 const PACKS: ReadonlyArray<[string, VarietyPack]> = [
   ["gsw-zh", ZURICH_GERMAN],
   ["uk", UKRAINIAN],
+  ["it-ch", SWISS_ITALIAN],
+  ["fr-ch", SWISS_FRENCH],
+  ["rm", ROMANSH],
 ];
 
 // ---------------------------------------------------------------------------

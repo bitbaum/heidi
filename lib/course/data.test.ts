@@ -98,3 +98,15 @@ test("another course's pool, map and mastery draw on its own questions and scene
     for (const item of plan.items) assert.ok(item.id.startsWith("de-ch/"));
   }
 });
+
+test("every registered course builds its data from its own packs, and none holds another's scene ids by accident", async () => {
+  const { COURSES } = await import("./registry.ts");
+  for (const course of COURSES) {
+    const data = courseData(course.id);
+    for (const pack of data.situations) assert.equal(pack.variety, data.pack.tag, course.id);
+    const ids = data.scenes.map((s) => s.id);
+    assert.deepEqual([...new Set(ids)], ids, `${course.id}: a scene id twice`);
+    assert.deepEqual(data.runScenes.map((r) => r.id).sort(), [...ids].sort(), `${course.id}: a run per scene`);
+    if (course.id !== ACTIVE_COURSE.id) for (const item of data.bank.items) assert.ok(item.id.startsWith(`${course.id}/`), `${course.id}: ${item.id}`);
+  }
+});

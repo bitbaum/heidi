@@ -2925,6 +2925,8 @@ export const de = {
      * Zeile für jede wäre dreimal dieselbe Frage.
      */
     persons: {
+      wir: "wir",
+      sie: "sie / Sie",
       ich: "ich",
       du: "du",
       er: "er / sie / es",
@@ -4450,6 +4452,30 @@ export const de = {
       weakest: "Hier lohnt sich das Üben gerade am meisten",
     },
     domains: {
+      "settling-in": {
+        title: "Ankommen",
+        lead: "Einwohnerkontrolle, Supermarkt, Nachbarn, Zug, Post und Bank: die Türen der ersten Wochen, auf Hochdeutsch, wie die Schweiz es spricht und schreibt.",
+      },
+      "health": {
+        title: "Gesundheit und Versicherung",
+        lead: "Der Anruf in der Praxis, die Apotheke und der Brief der Krankenkasse: die Wörter, die du brauchst, wenn es dir nicht gut geht, und die auf der Rechnung.",
+      },
+      "housing": {
+        title: "Wohnen",
+        lead: "Die Besichtigung mit zwanzig anderen im Treppenhaus, dann der Brief, wenn die Heizung ausfällt. Miete, Nebenkosten und der Abwart.",
+      },
+      "working-life": {
+        title: "Arbeit",
+        lead: "Das Vorstellungsgespräch, der erste Tag, das E-Mail, wenn du krank bist. Geschrieben auf Hochdeutsch, gesprochen auf Hochdeutsch oder im Dialekt.",
+      },
+      "family-and-school": {
+        title: "Familie und Schule",
+        lead: "Das Elterngespräch und das E-Mail der Kita: was die Schule von Eltern erwartet und wie du schriftlich antwortest.",
+      },
+      "first-steps": {
+        title: "Erste Schritte auf Rätoromanisch",
+        lead: "Grüssen, der Laden, der Weg und der Bus, der Empfang beim Arzt, die Gemeinde: die ersten Momente eines neuen Lebens im romanischsprachigen Graubünden, auf Rumantsch Grischun, der gemeinsamen Schriftsprache.",
+      },
       everyday: {
         title: "Alltag in Zürich",
         lead: "Laden, Tram, Treppenhaus, Telefon, Mittagstisch. Situationen, in denen fast alle jede Woche stehen — und in denen der Raum genau dann ins Hochdeutsche wechselt, wenn er merkt, dass du Mühe hast.",
@@ -4476,6 +4502,90 @@ export const de = {
       },
     },
     scenes: {
+      "registration-office": {
+        title: "Bei der Einwohnerkontrolle",
+        scene: "Pass, Mietvertrag, Adresse, den Namen buchstabieren, ein Formular und eine Unterschrift. Der erste Schalter nach dem Umzug.",
+      },
+      "supermarket": {
+        title: "Im Supermarkt",
+        scene: "Wo die Milch ist, was in Aktion ist, die Kundenkarte, der Sack, der Preis und Zahlen mit Karte.",
+      },
+      "new-neighbours": {
+        title: "Die Nachbarn kennenlernen",
+        scene: "Namen, woher man kommt, die Waschküche und der Waschtag, der Abfall und die Nachtruhe. Fünf Minuten im Treppenhaus.",
+      },
+      "train-counter": {
+        title: "Ein Billett kaufen",
+        scene: "Einfach oder retour, welche Klasse, das Halbtax, Zeit und Gleis, dann eine Verspätung, durchgesagt auf dem Perron.",
+      },
+      "parcel-pickup": {
+        title: "Auf der Post",
+        scene: "Die Abholungseinladung, der Ausweis, eine Unterschrift auf dem Bildschirm, A-Post oder B-Post, Einschreiben und Briefmarken.",
+      },
+      "bank-account": {
+        title: "Ein Bankkonto eröffnen",
+        scene: "Ein Konto für den Lohn: Ausweis, Adresse, IBAN, Karte, PIN-Code und was es kostet.",
+      },
+      "doctor-by-phone": {
+        title: "In der Arztpraxis anrufen",
+        scene: "Was dir fehlt, seit wann, wie hoch das Fieber ist, eine Uhrzeit, die du beim ersten Mal nicht verstehst, und die Versichertenkarte.",
+      },
+      "pharmacy-counter": {
+        title: "In der Apotheke",
+        scene: "Ein Rezept, ein Medikament, das nicht an Lager ist, ein günstigeres Generikum, wie oft man es nimmt, Allergien.",
+      },
+      "insurer-letter": {
+        title: "Der Brief der Krankenkasse",
+        scene: "Neue Prämie, Franchise und Police in einem Brief, dann ein Anruf, um zu fragen, was die Wörter bedeuten.",
+      },
+      "flat-viewing": {
+        title: "Die Wohnungsbesichtigung",
+        scene: "Dreieinhalb Zimmer, Miete und Nebenkosten, ab wann, Waschküche, Parkplatz, Haustiere und die Unterlagen.",
+      },
+      "landlord-letter": {
+        title: "Der Verwaltung schreiben",
+        scene: "Was kaputt ist, seit wann, wann du zu Hause bist, wie man dich erreicht, dann die Antwort mit einem Termin für die Reparatur.",
+      },
+      "first-workday": {
+        title: "Der erste Arbeitstag",
+        scene: "Von Anfang an per Du, der Rundgang, die Zeiten, der Veloständer, die Handschuhe, eine Aufgabe zweimal gezeigt und der Zahltag.",
+      },
+      "email-to-manager": {
+        title: "Ein E-Mail an die Chefin",
+        scene: "Sich krankmelden, das Arztzeugnis, wer übernimmt, und Ferien im Juli beantragen.",
+      },
+      "job-interview": {
+        title: "Das Vorstellungsgespräch",
+        scene: "Über dich erzählen, warum diese Firma, Sprachen und Stärken, Schichtarbeit, die Kündigungsfrist und am Schluss deine eigene Frage.",
+      },
+      "parent-teacher-talk": {
+        title: "Das Elterngespräch",
+        scene: "Wie sich dein Kind eingelebt hat, Deutsch und Lesen, Hausaufgaben, die Schulreise und wie du die Lehrerin erreichst.",
+      },
+      "appointment-email": {
+        title: "Auf eine Terminanfrage antworten",
+        scene: "Die Kita schlägt einen Termin vor, du kannst nicht, du schlägst einen anderen vor, und die Kita bestätigt.",
+      },
+      "rm-greetings": {
+        title: "Grüssen und Abschied",
+        scene: "Ein Gruss, dein Name, woher du kommst. Das erste Gespräch mit der Nachbarin, und das, das du jeden Tag führst.",
+      },
+      "rm-shop": {
+        title: "Im Laden",
+        scene: "Ein Brot, drei Äpfel, der Preis, bezahlen. Kurze Sätze, mit einer Schlange hinter dir.",
+      },
+      "rm-way": {
+        title: "Der Weg und der Bus",
+        scene: "Wo der Bahnhof ist, links oder rechts, und wann der nächste Bus fährt. Die Antwort kommt schnell, mit einer Hand, die zeigt.",
+      },
+      "rm-doctor": {
+        title: "Am Empfang beim Arzt",
+        scene: "Dein Termin, dein Name, was dir fehlt. Und die zwei Sätze, die am meisten helfen: «Ich verstehe nicht» und «Können Sie das wiederholen?»",
+      },
+      "rm-commune": {
+        title: "Auf der Gemeinde",
+        scene: "Anmelden nach dem Umzug: ein Ausweis, wo du wohnst, dein Geburtsdatum, ein Formular zum Ausfüllen und Unterschreiben.",
+      },
       "apartment-viewing": {
         title: "Die Wohnungsbesichtigung",
         scene: "Die Küche, die Grösse, die Waschküche, Miete und Nebenkosten, ab wann, das Formular und der Betreibungsauszug. Zwanzig Leute im Treppenhaus, zehn Minuten pro Person.",

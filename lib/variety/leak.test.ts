@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { SHIPPED_PACKS } from "./active.ts";
-import { siblingOf } from "./pack.ts";
+import { bridgeLanguageTag, siblingOf } from "./pack.ts";
 import { SITUATIONS } from "../situations/active.ts";
 
 /**
@@ -168,9 +168,43 @@ export const FORMS_BASELINE: Record<string, number> = {
   // The navigation group `use`: an English identifier that happens to be
   // spelled like a word the pack teaches.
   "i18n/routes.ts": 4,
+  // Word lists over the seven INTERFACE languages, Italian among them: how a
+  // message names the recipient («per»), a weekday («lunedì») and the common
+  // words that tell a language apart («perché»). They are the reader's
+  // Italian, there since before Swiss Italian was a course (`it-ch`), and
+  // match its vocabulary only because both are Italian. email.ts and
+  // prepare.ts also hold interface French (counts for both languages).
+  "domain/chat/email.ts": 1,
+  "domain/chat/live.ts": 1,
+  "domain/prepare/prepare.ts": 6,
+  // Since the Swiss French course ships (2026-12-16), French is a taught
+  // language AND one of the site's seven interface languages. These rows are
+  // the second, or not French at all: interface French the engine already
+  // carried for French-speaking readers (a mail field's words in six
+  // languages, a reply prompt, the stop words of a French message); German
+  // «hier» (here); and English identifiers spelled like a French word
+  // («payer» a database column, «service» a reserved handle and a metrics
+  // stream).
+  "domain/chat/everyday.ts": 1,
+  "domain/check/listening.ts": 1,
+  "db/schema.ts": 1,
+  "domain/exchange/handle.ts": 1,
+  "kits/metrics/catalog.ts": 3,
+  "kits/metrics/types.ts": 1,
 };
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;
+
+/**
+ * Plain-letter forms of a shipped pack that are ALSO an English word, an
+ * identifier or another language's word the code legitimately writes, so a
+ * literal that is exactly one of them says nothing about which language it
+ * is. All Romansh (`packs/rm.ts`): «mail» (apple), «auto» (in «auto da
+ * posta»), «via» (street), «per» (for), «data» (date), «pass» (passport),
+ * «num» (name), «mardi» (Tuesday, also French). The marked-letter pass still
+ * recognises Romansh written into code (è, à).
+ */
+const SHARED_WITH_CODE: ReadonlySet<string> = new Set(["mail", "auto", "via", "per", "data", "pass", "num", "mardi"]);
 
 export function packLanguage(): { marked: Set<string>; exact: Set<string> } {
   const marked = new Set<string>();
@@ -185,9 +219,16 @@ export function packLanguage(): { marked: Set<string>; exact: Set<string> } {
   /** A form the pack declares or teaches: also recognised when a literal is exactly it. */
   const form = (text: string | undefined) => {
     read(text);
-    for (const word of text?.match(WORDS) ?? []) if (word.length >= 3) exact.add(word.toLowerCase());
+    for (const word of text?.match(WORDS) ?? []) if (word.length >= 3 && !SHARED_WITH_CODE.has(word.toLowerCase())) exact.add(word.toLowerCase());
   };
+  // A course whose language is ANOTHER shipped course's bridge (Swiss Standard
+  // German, the bridge of the Zurich course) is not a language the engine
+  // must not write: the engine writes the bridge on purpose, and «Pass»,
+  // «Pause» or «Tag» from its word list would match identifiers. Its forms
+  // are checked by its own gate instead (`course/de-ch.test.ts`).
+  const bridges = new Set(SHIPPED_PACKS.map((p) => bridgeLanguageTag(p)).filter(Boolean));
   for (const pack of SHIPPED_PACKS) {
+    if (bridges.has(pack.tag.split("-")[0]!.toLowerCase()) && !pack.bridges.some((b) => b.relation === "sibling")) continue;
     for (const entry of pack.vocabulary ?? []) {
       form(entry.target);
       read(entry.bridge);

@@ -55,12 +55,14 @@ export function readiness(): Readiness[] {
     const situations = domains.map((domain) => {
       const ids = all.get(domain) ?? new Set<string>();
       const have = new Set(own.filter((p) => p.id === domain).flatMap((p) => p.situations.map((s) => s.id)));
+      // Scenes of its own, in no reference: counted as had, never as missing.
+      const extra = [...have].filter((id) => !ids.has(id));
       return {
         domain,
-        have: [...ids].filter((id) => have.has(id)).length,
-        of: ids.size,
+        have: [...ids].filter((id) => have.has(id)).length + extra.length,
+        of: ids.size + extra.length,
         missing: [...ids].filter((id) => !have.has(id)),
-        own: [...have].filter((id) => !ids.has(id)),
+        own: extra,
       };
     });
     const ladders = (course.pack === language(course.pack) ? ladderPacksFor(course.pack) : [...ladderPacksFor(course.pack), ...ladderPacksFor(language(course.pack))])
