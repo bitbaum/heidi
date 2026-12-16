@@ -1740,7 +1740,7 @@ export const GLOSSES: GlossSet = {
     "Es gab einen Unfall": "There has been an accident",
     "Das Tram ist voll": "The tram is full",
     "Es gibt eine Umleitung": "There is a diversion",
-    "Frühstück gibt es ab sechs Uhr": "Breakfast is served from six o’clock",
+    "Mittagessen gibt es nur bis sechs Uhr": "Lunch is served only until six o’clock",
     "Abendessen gibt es ab sechs Uhr": "Dinner is served from six o’clock",
     "Abendessen gibt es nur bis sechs Uhr": "Dinner is served only until six o’clock",
     "Mittagessen gibt es ab sechs Uhr": "Lunch is served from six o’clock",
