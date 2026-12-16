@@ -139,6 +139,17 @@ function ambiguous(pack: VarietyPack): Set<string> {
 }
 
 /**
+ * Whether the vocabulary's meanings are written in a standard of the taught
+ * language (a `sibling` or `roof` bridge), so that a meaning can stand in a
+ * line as the word a learner must not use. A `gloss` bridge only explains:
+ * its words are never a look-alike of the variety.
+ */
+export function standardPairs(pack: Pick<VarietyPack, "bridges">): boolean {
+  const first = pack.bridges[0];
+  return first !== undefined && first.relation !== "gloss";
+}
+
+/**
  * A course pair says the two words MEAN the same; it does not say the
  * standard one is never said in the variety («Danke» beside «Merci»). It is
  * used only where the standard word is the same word in its standard shape
@@ -188,7 +199,10 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
 
   // 2. The course's own word pairs: one Zurich word in its standard form,
   //    where the course never writes that standard word in the variety.
-  const written = context.written;
+  //    Only where the pairs' other half IS a standard of the language: a
+  //    course from zero glosses in English, and «Jau hai fever.» planted an
+  //    English word for the learner to find (77 such questions, 2026-12-16).
+  const written = standardPairs(pack) ? context.written : undefined;
   if (written) {
     const shared = new Set((pack.sharedWithBridge ?? []).map((w) => w.toLowerCase()));
     for (const [target, bridge] of lexicon(pack)) {

@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { check } from "./check.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
-import { lookalikePair, lookalikes } from "./lookalike.ts";
+import { lookalikePair, lookalikes, standardPairs, writtenWords } from "./lookalike.ts";
+import { ROMANSH } from "./packs/rm.ts";
+import { SWISS_FRENCH } from "./packs/fr-ch.ts";
 import { RUN_SCENES } from "../domain/situations/scenes.ts";
 import { courseWritten } from "../domain/situations/scene.ts";
 
@@ -85,4 +87,18 @@ test("a spelling or a form real Zurich speakers use is never marked wrong (owner
 
 test("a wrong article names the noun it never goes with", () => {
   for (const l of lookalikes("D Rächnig, bitte.", ZURICH_GERMAN)) if (l.kind === "article") assert.ok(l.noun, JSON.stringify(l));
+});
+
+test("a course glossed in English plants no English word as the one to find", () => {
+  // «Jau hai fever.», «Ça fait vingt-huit francs ninety.»: the gloss bridge
+  // explains meanings, it is not a standard of the language (`standardPairs`).
+  for (const [pack, line] of [
+    [ROMANSH, "Jau hai num Sara."],
+    [SWISS_FRENCH, "Ça fait vingt-huit francs nonante."],
+  ] as const) {
+    assert.equal(standardPairs(pack), false);
+    const made = lookalikes(line, pack, { written: writtenWords([line]) });
+    assert.deepEqual(made.filter((l) => l.kind === "standard"), [], made.map((l) => l.line).join(" | "));
+  }
+  assert.equal(standardPairs(ZURICH_GERMAN), true);
 });

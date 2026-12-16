@@ -35,9 +35,11 @@ describe("the course", () => {
     for (const locale of ["en", "de", "gsw", "fr", "it", "rm", "ru"]) assert.ok(COURSE.names[locale]?.name, `no name in ${locale}`);
   });
 
-  test("its bridge is an English gloss with no grammar", () => {
+  test("its bridge is an English gloss, with the English the question engine reads and nothing of German", () => {
     assert.deepEqual(SWISS_ITALIAN.bridges.map((b) => [b.tag, b.relation]), [["en", "gloss"]]);
-    assert.equal(bridgeGrammar(SWISS_ITALIAN), undefined);
+    // Near misses of a line's English meaning (`english-gloss.ts`); no German table.
+    assert.ok(bridgeGrammar(SWISS_ITALIAN)?.nearMiss?.days.includes("Thursday"));
+    assert.equal(bridgeGrammar(SWISS_ITALIAN)?.saidToo, undefined);
   });
 });
 
