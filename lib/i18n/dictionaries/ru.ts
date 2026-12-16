@@ -114,7 +114,7 @@ export const ru: Dictionary = {
 
   footer: {
     tagline: "Понять швейцарский немецкий — и начать участвовать.",
-    place: "Кантон Цюрих, Швейцария",
+    place: "Швейцария",
     builtOn: "Сделано в Швейцарии.",
     sections: "Страницы",
     projectTitle: "Проект",

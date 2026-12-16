@@ -79,7 +79,17 @@ function lazy<T extends object, K extends string, V>(target: T, key: K, build: (
   });
 }
 
+/**
+ * One entry per course a request has asked for, for the life of the
+ * process: a course nobody asks for is never built, and a course asked for
+ * twice is built once. Its heavy fields are built only when read (`lazy`).
+ */
 const built = new Map<CourseId, CourseData>();
+
+/** The courses this process holds data for, in the order first asked: what the memo holds, for a test or a health check. */
+export function coursesBuilt(): readonly CourseId[] {
+  return [...built.keys()];
+}
 
 export function courseData(id: CourseId): CourseData {
   const known = built.get(id);

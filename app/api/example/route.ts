@@ -1,5 +1,6 @@
 import { complete } from "@bitbaum/ai-kit";
-import { VARIETY } from "@/lib/variety/active";
+import { packOf } from "@/lib/variety/active";
+import { routeCourse } from "@/lib/course/route";
 import { examplePrompt } from "@/lib/variety/prompt";
 import { usableExamples } from "@/lib/domain/saved/example";
 import { isKeepable } from "@/lib/domain/saved/collection";
@@ -33,6 +34,8 @@ const TIMEOUT_MS = 15_000;
 export async function POST(request: Request) {
   const allowed = await allow(exampleLimit, request, "example");
   if (!allowed.allowed) return tooMany(allowed);
+  // Examples in the request's course, checked by its own gate (A06).
+  const pack = packOf(routeCourse(request));
 
   let body: unknown;
   try {
@@ -71,11 +74,11 @@ export async function POST(request: Request) {
       maxTokens: 200,
       timeoutMs: TIMEOUT_MS,
       signal: request.signal,
-      messages: [{ role: "user", content: examplePrompt(VARIETY, word) }],
+      messages: [{ role: "user", content: examplePrompt(pack, word) }],
     });
 
     const parsed = extractJson(raw);
-    const { examples, rejected } = usableExamples(parsed, word.target, VARIETY);
+    const { examples, rejected } = usableExamples(parsed, word.target, pack);
 
     // Logged because a gate that drops everything looks exactly like a model
     // that returned nothing, and the two need different fixes.

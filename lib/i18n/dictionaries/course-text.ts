@@ -23,6 +23,9 @@ type DeepPartial<T> = T extends string ? string : { [K in keyof T]?: DeepPartial
 export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseText>>>> = {
   "gsw-zh": {
     de: {
+      footer: {
+        place: "Kanton Zürich, Schweiz",
+      },
       voice: {
         claim: {
           none: "Dieses Gerät hat gar keine deutsche Stimme. Heidi schweigt lieber, als Deutsch mit englischem Mund zu lesen.",
@@ -51,6 +54,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     gsw: {
+      footer: {
+        place: "Kanton Züri, Schwiiz",
+      },
       voice: {
         claim: {
           none: "Dä Apparat hät gar kei dütschi Stimm. D Heidi seit lieber nüt, als dass si Dütsch mit eme änglische Muul list.",
@@ -79,6 +85,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     fr: {
+      footer: {
+        place: "Canton de Zurich, Suisse",
+      },
       voice: {
         claim: {
           none: "Cet appareil n'a aucune voix allemande. Heidi préfère se taire plutôt que de lire de l'allemand avec une bouche anglaise.",
@@ -107,6 +116,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     it: {
+      footer: {
+        place: "Canton Zurigo, Svizzera",
+      },
       voice: {
         claim: {
           none: "Questo apparecchio non ha alcuna voce tedesca. Heidi preferisce tacere piuttosto che leggere il tedesco con una bocca inglese.",
@@ -135,6 +147,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     rm: {
+      footer: {
+        place: "Chantun Turitg, Svizra",
+      },
       voice: {
         claim: {
           none: "Quest apparat n'ha nagina vusch tudestga. Heidi taschai plitost che leger tudestg cun ina bucca englaisa.",
@@ -163,6 +178,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     en: {
+      footer: {
+        place: "Canton of Zürich, Switzerland",
+      },
       voice: {
         claim: {
           none: "This device has no German voice at all, so Heidi stays quiet rather than reading German with an English mouth.",
@@ -191,6 +209,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     ru: {
+      footer: {
+        place: "Кантон Цюрих, Швейцария",
+      },
       voice: {
         claim: {
           none: "На этом устройстве вообще нет немецкого голоса. Хайди лучше промолчит, чем будет читать немецкий английским ртом.",

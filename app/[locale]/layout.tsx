@@ -172,7 +172,7 @@ export default async function LocaleLayout({
             </ShellWordsProvider>
           </main>
 
-          <SiteFooter locale={locale} dict={dict} />
+          <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
           <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />
