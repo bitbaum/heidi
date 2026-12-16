@@ -10,9 +10,12 @@ import { seeded } from "@/lib/domain/practice/random";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { LESSON, drawLesson, passes, withPassed } from "@/lib/domain/lessons/lesson";
 import { QuestionCard } from "../exercises/question-card";
+import { AnswerReview, type Given } from "../exercises/answer-review";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
-import { PRIMARY, SECONDARY } from "../exercises/actions";
+import { PRIMARY, QUIET, SECONDARY } from "../exercises/actions";
 import { profileStore } from "../profile/profile-store";
+import { SessionFrame } from "../session/frame";
+import { PageHeader, Shell } from "../shell/page-shell";
 
 export type LessonPath = { id: string; lessons: readonly { id: string; title: string }[]; before: readonly PracticeItem[] };
 
@@ -21,8 +24,24 @@ const PRACTICE_HERE = 6;
 
 type Step = "start" | "warmup" | "read" | "practice" | "test" | "result";
 
+/** The step a lesson may be opened at (`?step=test`): back from practising its situation. */
+export type LessonEntry = "start" | "test";
+
 /**
  * The four steps of a lesson (`lib/domain/lessons/lesson.ts`), in the browser.
+ *
+ * TWO SCREENS. Where the learner reads or decides (the start, the reading,
+ * the result) it is a page under the lesson's title. Where they answer (the
+ * warm-up, the test, practice in place) it is the session screen
+ * (`SessionFrame`): the question at the top and its buttons in the bar under
+ * the thumb. On a phone the page put the lead and the step list above every
+ * question, so the question began at the fold and the verdict and «Next»
+ * a screen below the answer (walked 2026-12-16, 360px).
+ *
+ * THE SITUATION'S RUN IS PRACTISED ON ITS OWN PAGE, and comes back here: the
+ * link carries `?lesson=1`, the run's end offers the test, and the test
+ * opens at `?step=test` (`entry`). Before, the run's end went on to the next
+ * situation and the lesson was never tested, so the path never moved.
  *
  * The path is the one the learner chose when this situation is on it, else
  * the first path it is on. A pass is written to the profile (a date, no
@@ -30,8 +49,24 @@ type Step = "start" | "warmup" | "read" | "practice" | "test" | "result";
  * Every answer is recorded like any other (`commitAnswer`): the warm-up as
  * taught, the test as measured, so spaced review picks up what was missed.
  */
-export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, lessonHref, t, words }: {
+export function LessonFlow({
+  lesson,
+  header,
+  paths,
+  pool,
+  reading,
+  readLead,
+  runHref,
+  lessonHref,
+  pathHref,
+  entry = "start",
+  t,
+  sessionT,
+  words,
+}: {
   lesson: string;
+  /** The page's title: what a reading or a result stands under. */
+  header: { eyebrow: string; title: string; lead?: string };
   paths: readonly LessonPath[];
   pool: readonly PracticeItem[];
   /** The reading, rendered by the page: each kind of lesson says its own things (`SceneReading`, `WritingReading`). */
@@ -40,8 +75,13 @@ export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, le
   readLead?: string;
   /** The situation's run, practised on its own page; absent, the lesson's other questions are practised in place. */
   runHref?: string;
+  /** A lesson's page, with `{id}` for the lesson. */
   lessonHref: string;
+  /** The path this lesson is on: where leaving a question goes. */
+  pathHref: string;
+  entry?: LessonEntry;
   t: Dictionary["lesson"];
+  sessionT: Dictionary["session"];
   words: ExerciseWords;
 }) {
   const ready = useStorageReady();
@@ -50,10 +90,10 @@ export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, le
   const [seed] = useState(() => Date.now());
   const [attempt, setAttempt] = useState(0);
   const draw = useMemo(() => drawLesson(pool, seeded(seed + attempt), path.before), [pool, seed, attempt, path.before]);
-  const [step, setStep] = useState<Step>("start");
-  const [at, setAt] = useState(0);
-  const [right, setRight] = useState(0);
   const hasTest = draw.test.length >= LESSON.minTest;
+  const [step, setStep] = useState<Step>(entry === "test" && hasTest ? "test" : "start");
+  const [at, setAt] = useState(0);
+  const [given, setGiven] = useState<Given[]>([]);
   const need = Math.ceil(draw.test.length * LESSON.passAt - 1e-9);
   const passed = Boolean(profile?.lessonsPassed?.[lesson]);
   const index = path.lessons.findIndex((l) => l.id === lesson);
@@ -65,6 +105,13 @@ export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, le
     profileStore.write({ ...record, lessonsPassed: withPassed(record?.lessonsPassed, lesson, new Date()), at: new Date().toISOString() });
   };
 
+  const go = (s: Step) => {
+    setAt(0);
+    setGiven([]);
+    setStep(s);
+  };
+  const finishPractice = () => (hasTest ? go("test") : (markPassed(), go("result")));
+
   const steps: { id: Step; label: string }[] = [
     { id: "warmup", label: t.warmup },
     { id: "read", label: t.read },
@@ -72,167 +119,179 @@ export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, le
     { id: "test", label: t.test },
   ];
 
-  const ask = (items: readonly PracticeItem[], kind: "taught" | "measured", done: () => void) => {
-    const item = items[at];
-    if (!item) return null;
+  if (!ready) {
     return (
-      <div data-lesson-question={kind}>
-        <p className="mb-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{fill(t.progress, { n: String(at + 1), total: String(items.length) })}</p>
-        <ExerciseWordsProvider {...words}>
-          <QuestionCard
-            key={`${step}:${attempt}:${item.id}`}
-            item={item}
-            reveal={kind === "taught" ? "now" : "later"}
-            onAnswer={(id, outcome, chose, ms) => {
-              if (id !== item.id) return;
-              commitAnswer({ item, outcome, first: true, kind, how: { given: chose, ms } });
-              if (outcome === "right") setRight((n) => n + 1);
-              if (at + 1 < items.length) setAt(at + 1);
-              else done();
-            }}
-            onRecall={() => {}}
-          />
-        </ExerciseWordsProvider>
-      </div>
+      <Shell>
+        <PageHeader eyebrow={header.eyebrow} title={header.title} lead={header.lead} />
+        <div className="min-h-64" aria-hidden="true" />
+      </Shell>
     );
-  };
+  }
 
-  const go = (s: Step) => {
-    setAt(0);
-    setRight(0);
-    setStep(s);
-  };
+  // The answering steps, on the session screen.
+  const asking: { items: readonly PracticeItem[]; kind: "taught" | "measured"; lead: string; done: () => void; skip?: { label: string; to: () => void } } | null =
+    step === "warmup"
+      ? { items: draw.warmup, kind: "taught", lead: t.warmupLead, done: () => go("read"), skip: { label: t.skipWarmup, to: () => go("read") } }
+      : step === "test"
+        ? { items: draw.test, kind: "measured", lead: fill(t.testLead, { n: String(draw.test.length), pass: String(need) }), done: () => setStep("result") }
+        : step === "practice" && !runHref
+          ? { items: draw.rest.slice(0, PRACTICE_HERE), kind: "taught", lead: t.practiceHereLead, done: finishPractice, skip: { label: hasTest ? t.toTest : t.complete, to: finishPractice } }
+          : null;
 
-  if (!ready) return <div className="min-h-64" aria-hidden="true" />;
-
-  return (
-    <div className="max-w-measure" data-lesson={lesson} data-lesson-step={step}>
-      <ol className="m-0 mb-8 flex list-none flex-wrap gap-2 p-0" aria-label={t.kicker}>
-        {steps.map((s, i) => (
-          <li
-            key={s.id}
-            aria-current={s.id === step ? "step" : undefined}
-            className={`rounded-full border px-3 py-1 text-sm ${s.id === step ? "border-fg-primary bg-fg-primary text-surface-page" : "border-transparent bg-surface-raised text-fg-secondary"}`}
-          >
-            {i + 1} {s.label}
-          </li>
-        ))}
-        {passed && <li className="rounded-control border border-border-strong px-3 py-1 text-sm text-fg-primary" data-lesson-passed>✓ {t.passedMark}</li>}
-      </ol>
-
-      {step === "start" && (
-        // One button. Testing out is for the learner who already knows it,
-        // so it is the quiet line under it, not a second button of the same
-        // weight (it wrapped to three lines beside «Start» on a phone).
-        <div className="flex flex-col items-start gap-2">
-          <button type="button" className={PRIMARY} onClick={() => go(draw.warmup.length > 0 ? "warmup" : "read")} data-lesson-start>
-            {t.start}
-          </button>
-          {hasTest && (
-            <button type="button" className="inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 hover:text-accent" onClick={() => go("test")} data-lesson-test-out>
-              {t.testOut}
+  if (asking) {
+    const item = asking.items[at];
+    // An empty draw (a pool too small for a warm-up) moves straight on.
+    if (!item) return <Skip onSkip={asking.done} />;
+    return (
+      <SessionFrame
+        t={sessionT}
+        closeHref={pathHref}
+        scrollKey={`${step}:${attempt}:${at}`}
+        progress={{ n: at + 1, done: at, total: asking.items.length, label: fill(t.progress, { n: String(at + 1), total: String(asking.items.length) }) }}
+      >
+        <div data-lesson={lesson} data-lesson-step={step} data-lesson-question={asking.kind}>
+          <p className="mb-2 font-mono text-caption uppercase tracking-caps text-fg-muted">
+            {header.title} · {steps.find((s) => s.id === step)?.label}
+          </p>
+          {at === 0 && <p className="mb-5 max-w-measure text-base leading-relaxed text-fg-secondary">{asking.lead}</p>}
+          <ExerciseWordsProvider {...words}>
+            <QuestionCard
+              key={`${step}:${attempt}:${item.id}`}
+              item={item}
+              reveal={asking.kind === "taught" ? "now" : "later"}
+              onAnswer={(id, outcome, chose, ms) => {
+                if (id !== item.id) return;
+                commitAnswer({ item, outcome, first: true, kind: asking.kind, how: { given: chose, ms } });
+                setGiven((g) => [...g, { item, outcome, chose }]);
+                if (at + 1 < asking.items.length) setAt(at + 1);
+                else asking.done();
+              }}
+              onRecall={() => {}}
+            />
+          </ExerciseWordsProvider>
+          {asking.skip && (
+            <button type="button" className={`${QUIET} -ms-4 mt-4 underline underline-offset-4`} onClick={asking.skip.to} data-lesson-skip-step>
+              {asking.skip.label}
             </button>
           )}
         </div>
-      )}
+      </SessionFrame>
+    );
+  }
 
-      {step === "warmup" && (
-        <section>
-          <p className="mb-4 text-fg-secondary">{t.warmupLead}</p>
-          {ask(draw.warmup, "taught", () => go("read"))}
-          <button type="button" className="mt-4 text-sm text-fg-secondary underline underline-offset-4" onClick={() => go("read")}>
-            {t.skipWarmup}
-          </button>
-        </section>
-      )}
+  return (
+    <Shell>
+      <PageHeader eyebrow={header.eyebrow} title={header.title} lead={step === "start" ? header.lead : undefined} />
+      <div className="max-w-measure pb-16" data-lesson={lesson} data-lesson-step={step}>
+        <StepBar steps={steps} current={step} label={t.kicker} />
+        {passed && (
+          <p className="mb-6 mt-0 text-sm text-fg-secondary" data-lesson-passed>
+            ✓ {t.passedMark}
+          </p>
+        )}
 
-      {step === "read" && (
-        <section data-lesson-reading>
-          <p className="mb-4 text-fg-secondary">{readLead ?? t.readLead}</p>
-          {reading}
-          <button type="button" className={`${PRIMARY} mt-6`} onClick={() => go("practice")}>
-            {t.practice}
-          </button>
-        </section>
-      )}
+        {step === "start" && (
+          // One button. Testing out is for the learner who already knows it,
+          // so it is the quiet line under it, not a second button of the same
+          // weight (it wrapped to three lines beside «Start» on a phone).
+          <div className="flex flex-col items-start gap-2">
+            <button type="button" className={PRIMARY} onClick={() => go(draw.warmup.length > 0 ? "warmup" : "read")} data-lesson-start>
+              {t.start}
+            </button>
+            {hasTest && (
+              <button type="button" className="inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 hover:text-accent" onClick={() => go("test")} data-lesson-test-out>
+                {t.testOut}
+              </button>
+            )}
+          </div>
+        )}
 
-      {step === "practice" && (
-        <section>
-          <p className="mb-4 text-fg-secondary">{t.practiceLead}</p>
-          {runHref ? (
+        {step === "read" && (
+          <section data-lesson-reading>
+            <p className="mb-4 text-fg-secondary">{readLead ?? t.readLead}</p>
+            {reading}
+            <button type="button" className={`${PRIMARY} mt-6`} onClick={() => go("practice")} data-lesson-to-practice>
+              {t.practice}
+            </button>
+          </section>
+        )}
+
+        {step === "practice" && runHref && (
+          <section>
+            <p className="mb-4 text-fg-secondary">{t.practiceLead}</p>
             <div className="flex flex-wrap gap-3">
-              <Link href={runHref} className={PRIMARY} data-lesson-run>
+              <Link href={`${runHref}?lesson=1`} className={PRIMARY} data-lesson-run>
                 {t.practiceGo}
               </Link>
-              {hasTest ? (
-                <button type="button" className={SECONDARY} onClick={() => go("test")}>
-                  {t.toTest}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className={SECONDARY}
-                  onClick={() => {
-                    markPassed();
-                    go("result");
-                  }}
-                >
-                  {t.complete}
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              {ask(draw.rest.slice(0, PRACTICE_HERE), "taught", () => (hasTest ? go("test") : (markPassed(), go("result"))))}
-              <button type="button" className="mt-4 text-sm text-fg-secondary underline underline-offset-4" onClick={() => (hasTest ? go("test") : (markPassed(), go("result")))}>
+              <button type="button" className={SECONDARY} onClick={finishPractice}>
                 {hasTest ? t.toTest : t.complete}
               </button>
-            </>
-          )}
-          {!hasTest && <p className="mt-4 text-sm text-fg-secondary">{t.noTest}</p>}
-        </section>
-      )}
+            </div>
+            {!hasTest && <p className="mt-4 text-sm text-fg-secondary">{t.noTest}</p>}
+          </section>
+        )}
 
-      {step === "test" && (
-        <section>
-          {at === 0 && <p className="mb-4 text-fg-secondary">{fill(t.testLead, { n: String(draw.test.length), pass: String(need) })}</p>}
-          {ask(draw.test, "measured", () => {
-            setStep("result");
-          })}
-        </section>
-      )}
-
-      {step === "result" && (
-        <Result
-          t={t}
-          tested={hasTest}
-          right={right}
-          of={draw.test.length}
-          need={need}
-          onPass={markPassed}
-          next={next && nextHref ? { title: next.title, href: nextHref } : undefined}
-          runHref={runHref}
-          onAgain={() => {
-            setAttempt((n) => n + 1);
-            go("test");
-          }}
-        />
-      )}
-    </div>
+        {step === "result" && (
+          <ExerciseWordsProvider {...words}>
+            <Result
+              t={t}
+              tested={hasTest}
+              given={given}
+              need={need}
+              onPass={markPassed}
+              next={next && nextHref ? { title: next.title, href: nextHref } : undefined}
+              runHref={runHref}
+              onRead={() => go("read")}
+              onAgain={() => {
+                setAttempt((n) => n + 1);
+                go("test");
+              }}
+            />
+          </ExerciseWordsProvider>
+        )}
+      </div>
+    </Shell>
   );
 }
 
-function Result({ t, tested, right, of, need, onPass, next, runHref, onAgain }: {
+/**
+ * Where the lesson stands, as four segments with their names under them. It
+ * was four pills that wrapped onto two lines at 360px, the fourth alone on
+ * the second.
+ */
+function StepBar({ steps, current, label }: { steps: readonly { id: Step; label: string }[]; current: Step; label: string }) {
+  const at = current === "start" ? -1 : current === "result" ? steps.length : steps.findIndex((s) => s.id === current);
+  return (
+    <ol className="m-0 mb-8 grid list-none grid-cols-4 gap-1.5 p-0" aria-label={label} data-lesson-steps>
+      {steps.map((s, i) => (
+        <li key={s.id} aria-current={i === at ? "step" : undefined} className="min-w-0">
+          <span aria-hidden="true" className={`block h-1 rounded-full ${i <= at ? "bg-fg-primary" : "bg-border-subtle"}`} />
+          <span className={`mt-1.5 block truncate text-caption ${i === at ? "font-semibold text-fg-primary" : "text-fg-muted"}`}>{s.label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A step with nothing to ask goes on by itself, after the render that found it empty. */
+function Skip({ onSkip }: { onSkip: () => void }) {
+  useEffect(() => onSkip(), [onSkip]);
+  return null;
+}
+
+function Result({ t, tested, given, need, onPass, next, runHref, onRead, onAgain }: {
   t: Dictionary["lesson"];
   tested: boolean;
-  right: number;
-  of: number;
+  given: readonly Given[];
   need: number;
   onPass: () => void;
   next?: { title: string; href: string };
   runHref?: string;
+  onRead: () => void;
   onAgain: () => void;
 }) {
+  const right = given.filter((g) => g.outcome === "right").length;
+  const of = given.length;
   const ok = !tested || passes(right, of);
   // Written once, as the result shows: a pass moves the path on.
   useEffect(() => {
@@ -244,7 +303,9 @@ function Result({ t, tested, right, of, need, onPass, next, runHref, onAgain }: 
     <section data-lesson-result={ok ? "passed" : "failed"}>
       {tested && (
         <p className="mb-4 font-heading text-xl font-semibold text-fg-primary">
-          {ok ? fill(t.passed, { score: String(right), total: String(of) }) : fill(t.failed, { score: String(right), total: String(of), pass: String(need) })}
+          {ok
+            ? fill(t.passed, { score: String(right), total: String(of) })
+            : fill(runHref ? t.failed : t.failedRead, { score: String(right), total: String(of), pass: String(need) })}
         </p>
       )}
       <div className="flex flex-wrap gap-3">
@@ -258,17 +319,29 @@ function Result({ t, tested, right, of, need, onPass, next, runHref, onAgain }: 
           )
         ) : (
           <>
-            {runHref && (
-              <Link href={runHref} className={PRIMARY}>
+            {runHref ? (
+              <Link href={`${runHref}?lesson=1`} className={PRIMARY} data-lesson-run>
                 {t.practiceGo}
               </Link>
+            ) : (
+              <button type="button" className={PRIMARY} onClick={onRead}>
+                {t.readAgain}
+              </button>
             )}
-            <button type="button" className={runHref ? SECONDARY : PRIMARY} onClick={onAgain}>
+            <button type="button" className={SECONDARY} onClick={onAgain}>
               {t.again}
             </button>
           </>
         )}
       </div>
+      {/* What was wrong and why, wrong ones first: a test that says «2 of 6»
+          and stops has told somebody they have a problem and not what it is. */}
+      {tested && of > 0 && (
+        <div className="mt-10 border-t border-border-subtle pt-6" data-lesson-review>
+          <h2 className="kicker mb-0">{t.reviewTitle}</h2>
+          <AnswerReview given={given} />
+        </div>
+      )}
     </section>
   );
 }

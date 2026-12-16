@@ -16,7 +16,6 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { LessonFlow, type LessonPath } from "../../../_components/lessons/lesson-flow";
 import { SceneReading } from "../../../_components/lessons/scene-reading";
-import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale: raw, id } = await params;
@@ -33,8 +32,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Nothing here is specific to care, to Zurich or to a path: a lesson of any
  * course is this page with another situation.
  */
-export default async function LessonPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function LessonPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale: raw, id } = await params;
+  // Back from practising the situation (`?step=test`): the lesson opens at its test.
+  const entry = (await searchParams).step === "test" ? "test" : "start";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = await pageDictionary(locale);
   // The request's course (A06): its scene, its run, its guided paths.
@@ -63,18 +70,19 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   const title = titles[id]?.title ?? id;
 
   return (
-    <Shell>
-      <PageHeader eyebrow={dict.lesson.kicker} title={title} lead={titles[id]?.scene} />
-      <LessonFlow
-        lesson={id}
-        paths={lessonPaths}
-        pool={poolOf(id)}
-        reading={<SceneReading points={readingOf(run, data.bank.asked, data.pack.vocabulary ?? [])} tag={data.display.tag} bridgeTag={data.display.bridgeTag} />}
-        runHref={href(locale, `situations/${id}/run`)}
-        lessonHref={(href(locale, "situations") + "/{id}/lesson")}
-        t={dict.lesson}
-        words={exerciseWords(dict, locale)}
-      />
-    </Shell>
+    <LessonFlow
+      lesson={id}
+      header={{ eyebrow: dict.lesson.kicker, title, lead: titles[id]?.scene }}
+      paths={lessonPaths}
+      pool={poolOf(id)}
+      reading={<SceneReading points={readingOf(run, data.bank.asked, data.pack.vocabulary ?? [])} tag={data.display.tag} bridgeTag={data.display.bridgeTag} />}
+      runHref={href(locale, `situations/${id}/run`)}
+      lessonHref={(href(locale, "situations") + "/{id}/lesson")}
+      pathHref={`${href(locale, "practice")}#guided-path`}
+      entry={entry}
+      t={dict.lesson}
+      sessionT={dict.session}
+      words={exerciseWords(dict, locale)}
+    />
   );
 }

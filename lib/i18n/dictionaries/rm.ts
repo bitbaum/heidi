@@ -3440,6 +3440,10 @@ export const rm: Dictionary = {
     passedMark: "Reussì",
     start: "Cumenzar la lecziun",
     skipWarmup: "Sursiglir",
+    practiceHereLead: "Ussa exercitescha quai che ti has legì: suenter mintga dumonda vesas ti pertge.",
+    failedRead: "{score} da {total}. I dovra {pass}: legia anc ina giada la lecziun e fa lura il test da nov.",
+    readAgain: "Leger anc ina giada",
+    reviewTitle: "Tias respostas, cun l’explicaziun",
   },
   writing: {
     readLead: "Co ch’ins scriva quai qua, co ch’i stat autrò, e la funtauna cun ses agens pleds.",

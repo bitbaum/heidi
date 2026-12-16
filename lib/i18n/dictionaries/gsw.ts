@@ -3444,6 +3444,10 @@ export const gsw: Dictionary = {
     passedMark: "Bestande",
     start: "Lektion afange",
     skipWarmup: "Überspringe",
+    practiceHereLead: "Jetzt üebe, was du gläse häsch: Nach jedere Frag gsehsch, werum.",
+    failedRead: "{score} vo {total}. Zum Bestah bruuchsch {pass}: Lies d Lektion nomal und mach dänn de Test vo vorne.",
+    readAgain: "Nomal läse",
+    reviewTitle: "Dini Antworte, mit Erklärig",
   },
   writing: {
     readLead: "Wie mer s da schriibt, wie s andersch staht, und d Quelle i ihrne eigete Wörter.",

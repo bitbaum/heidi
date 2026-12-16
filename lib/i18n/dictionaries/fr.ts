@@ -3424,6 +3424,10 @@ export const fr: Dictionary = {
     passedMark: "Réussi",
     start: "Commencer la leçon",
     skipWarmup: "Passer",
+    practiceHereLead: "Maintenant, pratique ce que tu viens de lire : après chaque question, tu vois pourquoi.",
+    failedRead: "{score} sur {total}. Il en faut {pass} : relis la leçon, puis repasse le test.",
+    readAgain: "Relire",
+    reviewTitle: "Tes réponses, avec l’explication",
   },
   writing: {
     readLead: "Comment on l’écrit ici, comment on l’écrit ailleurs, et la source dans ses propres mots.",

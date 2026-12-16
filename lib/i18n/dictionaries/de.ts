@@ -3619,6 +3619,10 @@ export const de = {
     passedMark: "Bestanden",
     start: "Lektion beginnen",
     skipWarmup: "Überspringen",
+    practiceHereLead: "Jetzt üben, was du gelesen hast: Nach jeder Frage siehst du, warum.",
+    failedRead: "{score} von {total}. Zum Bestehen brauchst du {pass}: Lies die Lektion noch einmal und mach den Test dann neu.",
+    readAgain: "Noch einmal lesen",
+    reviewTitle: "Deine Antworten, mit Erklärung",
   },
   writing: {
     readLead: "Wie man es hier schreibt, wie es anderswo steht, und die Quelle in ihren eigenen Worten.",

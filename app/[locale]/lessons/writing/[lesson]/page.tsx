@@ -10,7 +10,6 @@ import { DISPLAY } from "@/lib/variety/display";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { LessonFlow } from "../../../_components/lessons/lesson-flow";
 import { WritingReading } from "../../../_components/lessons/writing-reading";
-import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 
 export function generateStaticParams() {
   return WRITING_LESSONS.map((l) => ({ lesson: l.id }));
@@ -41,18 +40,18 @@ export default async function WritingLessonPage({ params }: { params: Promise<{ 
   const title = (l: string) => t.lessons[l as keyof typeof t.lessons] ?? l;
 
   return (
-    <Shell>
-      <PageHeader eyebrow={t.title} title={title(lesson.id)} />
-      <LessonFlow
-        lesson={lesson.id}
-        paths={[{ id: WRITING_PATH, lessons: WRITING_LESSONS.map((l) => ({ id: l.id, title: title(l.id) })), before }]}
-        pool={pool}
-        reading={<WritingReading points={writingReadingFor(lesson.id)} t={t} lang={DISPLAY.bridgeTag} />}
-        readLead={t.readLead}
-        lessonHref={`${href(locale, "lessons")}/writing/{id}`}
-        t={dict.lesson}
-        words={exerciseWords(dict, locale)}
-      />
-    </Shell>
+    <LessonFlow
+      lesson={lesson.id}
+      header={{ eyebrow: t.title, title: title(lesson.id) }}
+      paths={[{ id: WRITING_PATH, lessons: WRITING_LESSONS.map((l) => ({ id: l.id, title: title(l.id) })), before }]}
+      pool={pool}
+      reading={<WritingReading points={writingReadingFor(lesson.id)} t={t} lang={DISPLAY.bridgeTag} />}
+      readLead={t.readLead}
+      lessonHref={`${href(locale, "lessons")}/writing/{id}`}
+      pathHref={`${href(locale, "lessons")}/writing`}
+      t={dict.lesson}
+      sessionT={dict.session}
+      words={exerciseWords(dict, locale)}
+    />
   );
 }

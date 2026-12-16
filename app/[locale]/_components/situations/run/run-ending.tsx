@@ -19,6 +19,9 @@ export type ReadingHandover = { href: string; kicker: string; body: string; fact
 /** The hand-over from a finished situation to a round on its questions with someone else (G01). */
 export type PlayHandover = { href: string; kicker: string; body: string };
 
+/** The way back to the lesson a run was opened from, at its test (`lessons/lesson-flow.tsx`). */
+export type LessonHandover = { href: string; label: string };
+
 /**
  * The end of a run, in the shape every sitting ends in (`shared/ending.tsx`).
  *
@@ -33,6 +36,11 @@ export type PlayHandover = { href: string; kicker: string; body: string };
  * missed are under the fold, each with its German: worth a second look, and
  * nothing more is asked of them here. Under them, when the shelf has a text
  * from this same situation, the way to read it (`reading`).
+ *
+ * OPENED FROM A LESSON (`lesson`), the next step is that lesson's test: the
+ * practice was its third step, and going on to another situation left the
+ * lesson untested and the path where it was. A part still ahead is the quiet
+ * second then.
  */
 export function RunEnding({
   ended,
@@ -43,6 +51,7 @@ export function RunEnding({
   closeHref,
   reading,
   play,
+  lesson,
   onNextPart,
 }: {
   ended: Ended;
@@ -57,6 +66,8 @@ export function RunEnding({
   reading?: ReadingHandover;
   /** «Play together»: a challenge or a live round on this situation, when it has enough questions. */
   play?: PlayHandover;
+  /** The lesson this run was opened from: its test is the next step. */
+  lesson?: LessonHandover;
   /** Starts the named part of this situation, counted from 0. */
   onNextPart: (part: number) => void;
 }) {
@@ -85,7 +96,11 @@ export function RunEnding({
       }
       mark={onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
       primary={
-        onward !== null ? (
+        lesson ? (
+          <Link href={lesson.href} className={ENDING_PRIMARY} data-run-to-lesson>
+            {lesson.label} →
+          </Link>
+        ) : onward !== null ? (
           <button type="button" onClick={() => onNextPart(onward)} className={ENDING_PRIMARY}>
             {fill(e.nextPart, { n: String(onward + 1) })}
           </button>
@@ -100,7 +115,11 @@ export function RunEnding({
         )
       }
       secondary={
-        onward !== null || (ended.next && nextTitle) ? (
+        lesson && onward !== null ? (
+          <button type="button" onClick={() => onNextPart(onward)} className={ENDING_QUIET}>
+            {fill(e.nextPart, { n: String(onward + 1) })}
+          </button>
+        ) : onward !== null || (ended.next && nextTitle) ? (
           <Link href={base} className={ENDING_QUIET}>
             {e.toList}
           </Link>
