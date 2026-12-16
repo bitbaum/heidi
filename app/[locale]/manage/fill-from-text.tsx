@@ -46,7 +46,7 @@ function mark(el: HTMLElement) {
  * ringed, with its words listed underneath. Nothing is saved: the form's own
  * save button does that. Without JavaScript the form works as before.
  */
-export function FillFromText({ form, words }: { form: "loan" | "cost" | "deadline"; words: FillWords }) {
+export function FillFromText({ form, words }: { form: "loan" | "cost" | "deadline" | "contact"; words: FillWords }) {
   const root = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState("");
   const [pending, start] = useTransition();

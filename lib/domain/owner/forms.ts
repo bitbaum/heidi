@@ -19,7 +19,7 @@ const TIMEOUT_MS = 30_000;
 
 export const FORMS = {
   loan: [
-    { name: "lender", kind: "text", about: "the name of the lender (bank, fund or person who lends the money)" },
+    { name: "lender", kind: "text", verbatim: true, about: "the name of the lender (bank, fund or person who lends the money)" },
     { name: "balance", kind: "money", about: "the amount lent or still owed (the principal)" },
     { name: "service", kind: "money", about: "the amount paid each month, interest and principal together, only if the document states a monthly amount" },
     { name: "rate", kind: "number", about: "the interest rate in percent per year" },
@@ -92,6 +92,12 @@ export const FORMS = {
     { name: "until", kind: "date", about: "the last date it comes back, if the document says when it ends" },
     { name: "to", kind: "text", about: "who receives it (a person, office or address)" },
     { name: "missed", kind: "text", about: "what happens if it is late or missed (a fine, a default, interest), in the document's words" },
+  ],
+  contact: [
+    { name: "role", kind: "text", verbatim: true, about: "the person's job title or function, as written (for example Leitung Pflege, HR, Geschäftsführung)" },
+    { name: "name", kind: "text", verbatim: true, about: "the person's full name" },
+    { name: "email", kind: "text", verbatim: true, about: "the person's email address, or the organisation's if no personal one is given" },
+    { name: "phone", kind: "text", verbatim: true, about: "the person's direct phone number, or the organisation's main number" },
   ],
 } satisfies Record<string, Field[]>;
 

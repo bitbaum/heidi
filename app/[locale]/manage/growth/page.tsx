@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/i18n/dates";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { BUTTON, Frame, PRIMARY } from "../frame";
 import { CopyText } from "../copy-text";
+import { crmWords } from "@/lib/i18n/dictionaries/crm";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -38,8 +39,12 @@ export default async function Growth({ params, searchParams }: { params: Promise
   }
 
   async function known(subject: string): Promise<boolean> {
-    const { PROSPECTS, posts } = await import("@/lib/config/growth");
-    if (subject.startsWith("prospect:")) return PROSPECTS.some((p) => `prospect:${p.id}` === subject);
+    const { posts } = await import("@/lib/config/growth");
+    if (subject.startsWith("prospect:")) {
+      const { run } = await import("@/lib/db/run");
+      const { heidiProspects } = await import("@/lib/domain/operator/growth");
+      return (await heidiProspects(run)).some((p) => `prospect:${p.id}` === subject);
+    }
     if (subject.startsWith("post:")) return posts().some((p) => `post:${p.id}` === subject);
     return false;
   }
@@ -129,6 +134,9 @@ export default async function Growth({ params, searchParams }: { params: Promise
             {query.sent && <p role="status" className="mb-6 font-medium text-fg-primary" data-growth-sent>{w.justSent}</p>}
             {query.failed && <p role="alert" className="mb-6 font-medium text-danger" data-growth-failed>{w.sendFailed}</p>}
 
+            <p className="mb-0 mt-0">
+              <a href={`/${locale}/manage/growth/market`} className={link}>{crmWords(lang).link} →</a>
+            </p>
             <h2 className={h2}>{w.today}</h2>
             {today.due.length === 0 && <p className="text-fg-secondary">{w.noneToday}</p>}
             <ul className="m-0 flex list-none flex-col gap-4 p-0">
@@ -151,7 +159,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="step" value={String(step)} />
                       <label className="text-sm text-fg-secondary">{w.address}
-                        <input name="to" type="email" required defaultValue={v.state.email ?? ""} className="mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary" />
+                        <input name="to" type="email" required defaultValue={v.state.email ?? v.prospect.contact.email ?? ""} className="mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary" />
                       </label>
                       <label className="text-sm text-fg-secondary">{w.subject}
                         <input name="subject" defaultValue={v.draft?.subject ?? ""} className="mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary" />

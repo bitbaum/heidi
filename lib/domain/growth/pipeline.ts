@@ -52,6 +52,8 @@ export type Contact = {
   name?: string;
   /** Where the name was read, when there is one. */
   source?: string;
+  /** An address already known (from the market's contacts), offered in the send form. */
+  email?: string;
 };
 
 export type Prospect = {

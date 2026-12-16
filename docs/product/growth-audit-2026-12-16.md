@@ -122,6 +122,25 @@ Each step stands alone and is useful the day it ships.
 Kept from the rules: one person, one message; nothing sent without the
 owner; any answer ends the sequence; no tracking pixel; counts beside rates.
 
+## 4a. Built on 2026-12-16 (branch claude/portal-bank-statement)
+
+- Steps 1 and 2 as a general import rather than a fetch of the canton's
+  files: the zh.ch terms of use allow viewing and downloading "zum
+  Eigengebrauch" only ([Nutzungshinweise](https://www.zh.ch/de/nutzungshinweise.html),
+  version 4.0 of 18.01.2024), so the owner downloads a list and imports it;
+  the screen says so. `lib/kits/sheets` reads CSV/XLSX, `lib/kits/crm` holds
+  the model, column guessing, import plan and market ranking,
+  `crm_accounts`/`crm_contacts` store it per workspace (`space`).
+- `/manage/growth/market`: import with a preview (columns, new, changed,
+  skipped), the market by unit (groups first, the city of Zurich in focus),
+  "work on this" / "later", people with their source, "fill from a document"
+  for a person.
+- A unit marked "work on this" joins the outreach on `/manage/growth`: its
+  draft opens with facts from the list (sites, beds, town) and the segment's
+  agreed pain sentence; no signal is invented, so it grades cold.
+- Tried on the three real lists (scratch copy, not in the repo): 763 sites
+  under 223 operators, 18,713 beds; stored in about 20 ms per list.
+
 ## 5. Open questions for the owner
 
 - B2B care first, or learners first? The lists above make care outreach

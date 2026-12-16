@@ -27,6 +27,8 @@ export type Field = {
   about: string;
   /** For `choice`: the allowed values, each with what it means. */
   choices?: { value: string; means: string }[];
+  /** For `text`: the value must stand in its quote word for word (a name, an address), not be a summary of it. */
+  verbatim?: boolean;
 };
 
 export type Message = { role: "system" | "user"; content: string };
@@ -115,6 +117,7 @@ export function check(field: Field, answer: unknown, text: string): { value: str
     case "choice":
       return field.choices!.some((c) => c.value === v) ? { value: v, quote: quote.trim() } : { why: "not one of the form's options" };
     default:
+      if (field.verbatim && !squash(quote).includes(squash(v))) return { why: "the value is not in its quote" };
       return { value: v.slice(0, 200), quote: quote.trim() };
   }
 }

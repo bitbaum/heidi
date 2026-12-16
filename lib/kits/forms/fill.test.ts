@@ -49,6 +49,9 @@ test("a made-up quote, a computed number or a foreign option is dropped, with wh
   assert.deepEqual(check(f("maturity"), { value: "2029-03-31", quote: "31 March 2028" }, DOC), { why: "the year is not in the quote" });
   assert.deepEqual(check(f("rate"), { value: "6.5" }, DOC), { why: "no quote from the text" });
   assert.equal(check(f("minMrr"), null, DOC), null);
+  const name: Field = { name: "name", kind: "text", about: "a person's name", verbatim: true };
+  assert.deepEqual(check(name, { value: "Anna Muster", quote: "Alpen Bank AG" }, DOC), { why: "the value is not in its quote" });
+  assert.deepEqual(check(name, { value: "Alpen Bank AG", quote: "between Alpen Bank AG" }, DOC), { value: "Alpen Bank AG", quote: "between Alpen Bank AG" });
   // Whitespace and case in the quote do not matter.
   assert.deepEqual(check(f("lender"), { value: "Alpen Bank AG", quote: "loan agreement   between alpen bank ag" }, DOC), { value: "Alpen Bank AG", quote: "loan agreement   between alpen bank ag" });
 });

@@ -19,6 +19,9 @@ import { SITE_URL } from "./site.ts";
 import { fill, type MailDraft } from "../domain/growth/compose.ts";
 import { tracked } from "../domain/growth/links.ts";
 import type { Prospect } from "../domain/growth/pipeline.ts";
+import type { Account } from "../kits/crm/model.ts";
+import type { Contact as CrmContact } from "../kits/crm/model.ts";
+import type { MarketUnit } from "../kits/crm/market.ts";
 import type { Channel, Post } from "../domain/growth/posts.ts";
 import { LADDER_PACKS } from "../lexicon/active.ts";
 import type { Entry, Ladder } from "../lexicon/ladder.ts";
@@ -516,4 +519,62 @@ function scenePosts(): Post[] {
 /** Every post the content gives today, in a stable order. */
 export function posts(): Post[] {
   return [...ladderPosts(), ...scenePosts()];
+}
+
+/* ------------------------------------------------------------------------ */
+/* MARKET (the CRM, `lib/kits/crm`)                                          */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * The customer groups an imported list can belong to: Heidi's sectors
+ * (`config/sectors.ts`) and research partners. Adding a sector there adds it
+ * here; nothing in the CRM names them.
+ */
+export const CRM_SEGMENTS: readonly { id: string; name: { de: string; en: string } }[] = [
+  ...SECTORS.map((s) => ({ id: s.id, name: { de: s.name.de, en: s.name.en } })),
+  { id: "partners", name: { de: "Forschung und Partner", en: "Research and partners" } },
+];
+
+/** Where Heidi starts: the city of Zurich, where the course's dialect is spoken. */
+export const crmFocus = (site: Account) => site.place.town?.trim() === "Zürich";
+
+const sizeDe = (unit: string) => ({ beds: "Betten", staff: "Mitarbeitende", places: "Plätze" })[unit] ?? unit;
+
+/**
+ * A market unit someone chose to work on, as a prospect for the outreach
+ * engine. Its first sentence is made only of what the imported list says
+ * (sites, size, town): a fact about them with a source, not a claim. It has
+ * no signal yet, so it grades cold until one is added.
+ */
+export function prospectFromUnit(unit: MarketUnit, contacts: readonly CrmContact[], order: number): Prospect {
+  const first = unit.sites[0];
+  const town = first?.place.town;
+  const person = contacts.find((c) => c.email) ?? contacts[0];
+  const size = unit.size ? `${new Intl.NumberFormat("de-CH").format(unit.size.value)} ${sizeDe(unit.size.unit)}` : "";
+  // The fact comes from the list; the second sentence is the segment's own
+  // agreed pain (`POSITIONING`), so nothing new is claimed here.
+  const fact =
+    unit.sites.length > 1
+      ? `${unit.name} führt im Kanton Zürich ${unit.sites.length} Standorte${size ? ` mit zusammen ${size}` : ""}.`
+      : `${unit.name}${town ? ` in ${town}` : ""}${size ? ` hat ${size}` : ""}.`;
+  const hook = `${fact} ${positioningOf(first?.segment ?? "care").pain}`;
+  const source = person?.provenance[0]?.url;
+  return {
+    id: `crm.${unit.key.replace(/[^a-z0-9:._-]/g, ".")}`.slice(0, 120),
+    organisation: unit.name,
+    segment: (first ?? unit.group)?.segment ?? "care",
+    region: town ?? "ZH",
+    language: "de",
+    contact: {
+      role: person?.role || positioningOf(first?.segment ?? "care").audience.split(",")[0]!,
+      ...(person?.name ? { name: person.name } : {}),
+      ...(source ? { source } : {}),
+      ...(person?.email ? { email: person.email } : {}),
+    },
+    signals: [],
+    why: [`${unit.sites.length} ${unit.sites.length === 1 ? "Standort" : "Standorte"}`, size, unit.inFocus ? `${unit.inFocus} in der Stadt Zürich` : ""].filter(Boolean).join(" · "),
+    hook,
+    ask: "Wer ist bei Ihnen für die Einarbeitung neuer Pflegemitarbeitender zuständig, und wäre ein kurzes Gespräch dazu sinnvoll?",
+    order,
+  };
 }
