@@ -25,6 +25,7 @@ import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
+import { courseLean } from "@/lib/course/lean";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -172,6 +173,7 @@ export default async function PracticeSessionPage({
       widenHref={scope.kind === "all" ? undefined : sessionPath(locale, { scope: ALL, mode }, closeHref)}
       kit={kit}
       freshT={dict.learning.resume}
+      leanTable={courseLean(data)}
     />
   )}</MeaningGate></DrillLanguage>;
 }

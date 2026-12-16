@@ -14,6 +14,8 @@ import { quickScope } from "@/lib/domain/practice/sitting";
 import { focusStore } from "@/lib/browser/focus-store";
 import { startWhy } from "../practice/start-why";
 import { scopeName } from "../../practice/scope-name";
+import { useLean } from "../practice/use-lean";
+import type { LeanTable } from "@/lib/domain/practice/lean";
 import { SessionLink } from "../session/links";
 import { useDismiss } from "../shared/use-dismiss";
 import { DockPanel } from "./dock-panel";
@@ -62,11 +64,14 @@ export function ChatDock({
   locale,
   dict,
   practisable,
+  lean: leanTable,
 }: {
   locale: Locale;
   dict: Dictionary;
   /** Scenes and topics with questions, from `pool.ts` — so "Üben" never opens an empty sitting. */
   practisable: { scene: readonly string[]; topic: readonly string[] };
+  /** What a free round leans toward in this course (`course/lean.ts`), for the why-line. */
+  lean?: LeanTable;
 }) {
   const t = dict.chat;
   const pathname = usePathname();
@@ -85,7 +90,8 @@ export function ChatDock({
   const whyId = useId();
   // What one tap practises, and «why this round» in one sentence (`why.ts`).
   const practiseScope = pageOrFocus(quickScope(pathname, practisable), focus);
-  const why = startWhy(dict.practice.roundWhy, locale, practiseScope, focus, null, (scope) => scopeName(dict, scope));
+  const lean = useLean(leanTable);
+  const why = startWhy(dict.practice.roundWhy, locale, practiseScope, focus, lean, (scope) => scopeName(dict, scope));
   const wrap = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const pill = useRef<HTMLDivElement>(null);

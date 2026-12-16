@@ -29,6 +29,7 @@ import { nailProgress } from "@/lib/domain/practice/nail";
 import type { Goal } from "@/lib/domain/practice/sitting";
 import type { Order } from "@/lib/domain/practice/order";
 import { whyText } from "@/lib/domain/practice/why";
+import type { LeanTable } from "@/lib/domain/practice/lean";
 
 /**
  * A practice sitting, on the session screen (`session/frame.tsx`) — the first
@@ -123,6 +124,8 @@ type SittingProps = {
   order?: Order;
   /** «Started fresh because …» (`learning.resume`, L05). */
   freshT?: Dictionary["learning"]["resume"];
+  /** What a free round may lean toward, for this course (`course/lean.ts`). */
+  leanTable?: LeanTable;
 };
 
 export function PracticeSession(props: Omit<SittingProps, "saved">) {
@@ -162,9 +165,10 @@ function Sitting({
   goal = "round",
   order = "shuffled",
   freshT,
+  leanTable,
 }: SittingProps) {
   const { t, locale } = words;
-  const sitting = useSitting({ saved, packItems, beyondItems, ladderItems, sessionKey, mode, includeSaved, cover, scope, goal, order, t: t.fresh, levels, scopeName: scopeLabel });
+  const sitting = useSitting({ saved, packItems, beyondItems, ladderItems, sessionKey, mode, includeSaved, cover, scope, goal, order, t: t.fresh, levels, scopeName: scopeLabel, leanTable });
   const { session, at, outcomes, plan, item } = sitting;
 
   // The planned total stays put; a requeued miss is counted beside it.

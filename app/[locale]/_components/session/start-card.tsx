@@ -19,6 +19,8 @@ import { sessionStore } from "@/lib/browser/practice-stores";
 import { useMemoryView } from "../sync/sync-stores";
 import { SCENE_ACTION } from "../shared/scene";
 import { startWhy } from "../practice/start-why";
+import { useLean } from "../practice/use-lean";
+import type { LeanTable } from "@/lib/domain/practice/lean";
 
 /** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
 function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {
@@ -54,6 +56,7 @@ export function StartCard({
   locale,
   ids,
   quiet = false,
+  lean: leanTable,
 }: {
   /** Under the one next action (L01, the unscoped page): outlined, not a second filled button. */
   quiet?: boolean;
@@ -66,11 +69,14 @@ export function StartCard({
   locale: Locale;
   /** The questions the URL's own sitting draws from, for the due count. Absent: all of them. */
   ids?: readonly string[];
+  /** What a free round leans toward in this course (`course/lean.ts`), for the why-line. */
+  lean?: LeanTable;
 }) {
   const ready = useStorageReady();
   const saved = useBrowserStore(sessionStore);
   const focus = useBrowserStore(focusStore);
   const memory = useMemoryView();
+  const lean = useLean(leanTable);
   const [now] = useState(Date.now);
   // The test has its own button, and never resumes.
   const test = flow === "test";
@@ -105,7 +111,7 @@ export function StartCard({
           "everything" to somebody who has chosen nor moves the page. */}
       {start.from !== "url" && (
         <p className="mb-0 mt-3 min-h-5 text-sm text-fg-secondary" data-round-why>
-          {ready ? startWhy(t.roundWhy, locale, start.scope, focus, null) : ""}
+          {ready ? startWhy(t.roundWhy, locale, start.scope, focus, lean) : ""}
         </p>
       )}
       {/* Why the first questions are ones already seen: they are due. */}

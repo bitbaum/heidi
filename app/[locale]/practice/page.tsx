@@ -32,6 +32,7 @@ import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { PRACTICE_PHOTOS } from "@/lib/config/photos";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseLean, startLean } from "@/lib/course/lean";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { PracticeBuilder } from "../_components/practice/practice-builder";
 import { builderTargets } from "../_components/practice/builder-data";
@@ -158,6 +159,7 @@ export default async function PracticePage({
             locale={locale}
             ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
             quiet={showPath}
+            lean={startLean(courseLean(data))}
           />
         )}
       </Scene>

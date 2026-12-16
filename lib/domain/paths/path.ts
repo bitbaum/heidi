@@ -4,6 +4,7 @@ import type { CourseId } from "../../course/registry.ts";
 import type { Hears } from "../profile/profile.ts";
 import type { Reason } from "../profile/reasons.ts";
 import { placementReplies, type ImmediateGoal, type Placement } from "./placement.ts";
+import type { GoalKind } from "../profile/goal.ts";
 
 export type LearningPath = {
   id: string;
@@ -19,6 +20,12 @@ export type LearningPath = {
    * path still wins over both.
    */
   immediate?: readonly ImmediateGoal[];
+  /**
+   * The kinds of dated goal (`profile/goal.ts`) this path prepares for: a
+   * course's exam preparation says `exam`. A learner with such a goal ahead
+   * gets rounds that lean toward this path's lessons (`practice/lean.ts`).
+   */
+  goals?: readonly GoalKind[];
 };
 
 export function recommendPath(

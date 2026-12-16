@@ -11,7 +11,7 @@ import { seeded } from "./random.ts";
 import { scheduleAnswer, type Memory } from "./memory.ts";
 import { subjectOf } from "./subject.ts";
 import type { PracticeItem } from "./types.ts";
-import type { Stats } from "./stats.ts";
+import type { ItemStat, Stats } from "./stats.ts";
 
 const NOW = new Date("2026-12-16T09:00:00Z");
 const DAY = 86_400_000;
@@ -90,7 +90,7 @@ test("on a real round, the line's counts are the plan's own", () => {
   const items = sittingPool(ALL);
   let memory: Memory = {};
   const seen: string[] = [];
-  const stats: Stats = {};
+  const stats: Record<string, ItemStat> = {};
   // Three days of sittings, every third answer wrong, so the fourth has reviews and misses.
   for (let day = 0; day < 3; day += 1) {
     const now = new Date(NOW.getTime() - (3 - day) * DAY);

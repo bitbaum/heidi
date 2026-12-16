@@ -29,6 +29,8 @@ import { SCENE_ACTION } from "../shared/scene";
 import type { SituationKit } from "../situations/situation-kit";
 import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
 import { startWhy } from "../practice/start-why";
+import { useLean } from "../practice/use-lean";
+import type { LeanTable } from "@/lib/domain/practice/lean";
 
 type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & { de: string; en: string } }>>;
 
@@ -47,6 +49,7 @@ export function NextActionCard({
   scenes,
   t,
   whyT,
+  lean: leanTable,
   multi,
 }: {
   locale: Locale;
@@ -63,6 +66,8 @@ export function NextActionCard({
   t: Dictionary["learning"]["next"];
   /** «Why this round» (`practice.why`), for the steps that start a round. */
   whyT: Dictionary["practice"]["roundWhy"];
+  /** What a free round leans toward in this course (`course/lean.ts`). */
+  lean?: LeanTable;
 }) {
   const knowledge = useKnowledge(kit, situations);
   const profile = useBrowserStore(profileStore);
@@ -73,6 +78,7 @@ export function NextActionCard({
   const stats = useStatsView();
   const [now] = useState(() => Date.now());
   const placement = usePlacement(profile, situations.warmupScenes, now);
+  const lean = useLean(leanTable);
 
   const picked = useMemo<CourseNext | null>(() => {
     if (!knowledge.ready) return null;
@@ -196,7 +202,7 @@ export function NextActionCard({
       capability = t.can.review;
       why = fill(t.why.review, { n: String(action.due) });
       questions = Math.min(action.due, sitting);
-      round = startWhy(whyT, locale, { kind: "all" }, null, null);
+      round = startWhy(whyT, locale, { kind: "all" }, null, lean);
       button = (
         <SessionLink locale={locale} scope={{ kind: "all" }} className={SCENE_ACTION}>
           {t.go.review} <span aria-hidden="true">→</span>
@@ -208,7 +214,7 @@ export function NextActionCard({
       capability = t.can.round;
       why = t.why.round;
       questions = sitting;
-      round = startWhy(whyT, locale, { kind: "all" }, null, null);
+      round = startWhy(whyT, locale, { kind: "all" }, null, lean);
       button = (
         <SessionLink locale={locale} scope={{ kind: "all" }} className={SCENE_ACTION}>
           {t.go.round} <span aria-hidden="true">→</span>

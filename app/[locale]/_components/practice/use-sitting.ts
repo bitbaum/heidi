@@ -3,7 +3,8 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { DEFAULT_DIFFICULTY, stepDifficulty, targetLevel, type Difficulty } from "@/lib/domain/practice/difficulty";
-import { focusScope } from "@/lib/domain/practice/focus";
+import { focusScope, freeToChoose } from "@/lib/domain/practice/focus";
+import { learnerOf, leanOf, leanScore, type Lean, type LeanTable } from "@/lib/domain/practice/lean";
 import { inCourse, recallItems } from "@/lib/domain/practice/generate";
 import { inMode, sessionSize, type Mode } from "@/lib/domain/practice/mode";
 import { seeded } from "@/lib/domain/practice/random";
@@ -64,6 +65,8 @@ export type SittingInput = {
   levels: Dictionary["progressBy"]["levels"];
   /** The scope's name, for «why this round» (`why.ts`). Absent when the sitting is everything. */
   scopeName?: string;
+  /** The course's answers to the lean's lists (`course/lean.ts`). Absent: no lean. */
+  leanTable?: LeanTable;
 };
 
 /**
@@ -80,7 +83,7 @@ export type SittingInput = {
  * it does to the queue and the level is `sitting-run.ts`, and which questions
  * a sitting holds is `session.ts`. This holds the state and calls them.
  */
-export function useSitting({ saved, packItems, beyondItems, ladderItems = [], sessionKey, mode, includeSaved, cover, scope, goal = "round", order = "shuffled", t, levels, scopeName }: SittingInput) {
+export function useSitting({ saved, packItems, beyondItems, ladderItems = [], sessionKey, mode, includeSaved, cover, scope, goal = "round", order = "shuffled", t, levels, scopeName, leanTable }: SittingInput) {
   const nail = goal !== "round";
   // The grammar page's drill: a fresh sample each run, each question once (`nail.ts`).
   const mix = goal === "mix";
@@ -110,9 +113,12 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     const mine = sittingKey({ scope, mode }) === sittingKey({ scope: focusScope(focusStore.read()), mode });
     const pool = pools();
     const from: RoundFrom = scope.kind === "all" ? { kind: "all" } : mine ? { kind: "focus" } : { kind: "scope", name: scopeName ?? "" };
+    // Only a round free to choose leans toward what the learner said about themselves (`lean.ts`).
+    const lean: Lean | null = leanTable && freeToChoose(scope, focusStore.read()) ? leanOf(leanTable, learnerOf(profileStore.read()), new Date()) : null;
     return {
       own,
       from,
+      lean,
       plan: planSession({
         model: readModelView(),
         memory: readMemoryView(),
@@ -120,6 +126,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
         beyond: mine && scope.kind !== "all" ? pool.beyond : [],
         // On the learner's own situations, every reason they gave gets its turn (`needs.ts`).
         ...(mine ? { needOf: needOf(profileStore.read()?.reasons ?? [], SCENES) } : {}),
+        ...(lean ? { lean: leanScore(lean) } : {}),
         // Empty in a scoped sitting, so the due-words-first rule has nothing
         // to promote. Passing the full list while withholding the items would
         // make the plan reserve places for questions that do not exist.
@@ -178,7 +185,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       // A sitting picked up again does not know its reviews; the line is for a new one.
       dueSeats: back ? 0 : planned.plan.due.length,
       // «Why this round», from the plan that seated it (`why.ts`); none for a sitting picked up again.
-      why: back ? null : roundWhy(planned.plan, planned.from),
+      why: back ? null : roundWhy(planned.plan, planned.from, planned.lean),
       difficulty: setting,
     };
   };
@@ -212,9 +219,9 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
    * the items before the ladder swapped forms (`seatedWith`), which keeps
    * every subject, so every count is the same.
    */
-  function roundWhy(plan: { items: readonly PracticeItem[]; due: readonly string[]; fresh: readonly string[]; beyond: readonly string[] }, from: RoundFrom): RoundWhy | null {
+  function roundWhy(plan: { items: readonly PracticeItem[]; due: readonly string[]; fresh: readonly string[]; beyond: readonly string[] }, from: RoundFrom, lean: Lean | null): RoundWhy | null {
     if (plan.items.length === 0) return null;
-    return whyOfPlan({ items: plan.items, due: plan.due, fresh: [...plan.fresh, ...plan.beyond], stats: readStatsView(), lean: null, from });
+    return whyOfPlan({ items: plan.items, due: plan.due, fresh: [...plan.fresh, ...plan.beyond], stats: readStatsView(), lean, from });
   }
 
   /** Every question this sitting could seat, by id: what the ladder swaps from. */

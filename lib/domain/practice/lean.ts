@@ -162,3 +162,8 @@ export function tagsWithin(lean: Lean | null, scenes: readonly string[] | null):
   for (const [scene, tags] of lean.scenes) if (inScope.has(scene)) for (const tag of tags) found.add(tag);
   return lean.tags.filter((tag) => found.has(tag));
 }
+
+/** What a lean reads from the stored profile. */
+export function learnerOf(record: { interests?: readonly Interest[]; reasons?: readonly Reason[] } | null | undefined): LeanLearner {
+  return { interests: record?.interests ?? [], reasons: record?.reasons ?? [] };
+}
