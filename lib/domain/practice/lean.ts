@@ -164,6 +164,8 @@ export function tagsWithin(lean: Lean | null, scenes: readonly string[] | null):
 }
 
 /** What a lean reads from the stored profile. */
-export function learnerOf(record: { interests?: readonly Interest[]; reasons?: readonly Reason[] } | null | undefined): LeanLearner {
-  return { interests: record?.interests ?? [], reasons: record?.reasons ?? [] };
+export function learnerOf(
+  record: { interests?: readonly Interest[]; reasons?: readonly Reason[]; role?: WorkRole; goal?: Goal } | null | undefined,
+): LeanLearner {
+  return { interests: record?.interests ?? [], reasons: record?.reasons ?? [], role: record?.role ?? null, goal: record?.goal ?? null };
 }

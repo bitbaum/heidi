@@ -9,6 +9,7 @@ import { REASONS, isReason, type Reason } from "./reasons.ts";
 import { decodeReview, type ReviewRecord } from "../coach/review.ts";
 import { isCorrectionStyle, isSessionLength, type CorrectionStyle, type SessionLength } from "./preferences.ts";
 import { decodeImmediate, isProduction, type ImmediateAnswer, type Production } from "../paths/placement.ts";
+import { cleanLabel, decodeGoal, decodeRole, isDay, type Goal, type GoalKind, type Role, type WorkRole } from "./goal.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -49,6 +50,11 @@ import { decodeImmediate, isProduction, type ImmediateAnswer, type Production } 
  *            (`PRODUCTION` in `lib/domain/paths/placement.ts`)
  *   immediate something coming up this week and when it was said
  *            (`IMMEDIATE_GOALS`): it chooses the guided path for two weeks
+ *   goal     a goal with a date («fide in March», «start on 1 February»,
+ *            `goal.ts`): rounds lean toward the paths marked for it and the
+ *            next step counts down to it
+ *   role     the work they do, from a short list plus «other» (`goal.ts`):
+ *            rounds lean toward the situations of that work
  *   review   the last «Rückblick» the learner asked for and when
  *            (`lib/domain/coach/review.ts`): the next one is a week later,
  *            and kept here it is a week later on every device of an account
@@ -137,6 +143,10 @@ export type ProfileRecord = {
   produce?: Production;
   /** Something coming up soon, and when they said so (L02). Absent: never answered. */
   immediate?: ImmediateAnswer;
+  /** A goal with a date (`goal.ts`). Absent: none. */
+  goal?: Goal;
+  /** The work they do (`goal.ts`). Absent: never said. */
+  role?: WorkRole;
   /** When the record last changed, ISO 8601: what lets a newer one from another device be told from an older. */
   at: string;
 };
@@ -159,7 +169,7 @@ export type ProfileRecord = {
 // and the answer only labels comparisons, so it is a tap and not a form.
 export const STEP_ORDER = ["hears", "dialect", "interests", "reason", "about"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language", "produce", "goal"] as const;
+export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language", "produce", "goal", "target", "role"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -225,12 +235,39 @@ function decodePassed(value: unknown): Record<string, string> | null {
 }
 
 /** The placement answers a stored record holds (L02), each dropped when it is not one of the values. */
-function decodePlacementFields(value: Record<string, unknown>): Pick<ProfileRecord, "produce" | "immediate"> {
+function decodePlacementFields(value: Record<string, unknown>): Pick<ProfileRecord, "produce" | "immediate" | "goal" | "role"> {
   const immediate = decodeImmediate(value.immediate);
+  const goal = decodeGoal(value.goal);
+  const role = decodeRole(value.role);
   return {
     ...(isProduction(value.produce) ? { produce: value.produce } : {}),
     ...(immediate ? { immediate } : {}),
+    ...(goal ? { goal } : {}),
+    ...(role ? { role } : {}),
   };
+}
+
+/**
+ * The goal with a date; null removes it. A day that does not exist, or a
+ * kind that is not one of `GOAL_KINDS`, removes it too rather than storing
+ * something no screen can read.
+ */
+export function withGoal(record: ProfileRecord | null, goal: { kind: GoalKind; date: string; label?: string } | null, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  if (goal && isDay(goal.date)) {
+    const label = cleanLabel(goal.label);
+    next.goal = { kind: goal.kind, date: goal.date, ...(label ? { label } : {}) };
+  } else delete next.goal;
+  return next;
+}
+
+/** The work they do; null removes it. Only «other» keeps words of its own. */
+export function withRole(record: ProfileRecord | null, role: { kind: Role; label?: string } | null, now: Date = new Date()): ProfileRecord {
+  const next: ProfileRecord = { ...record, at: stamp(now) };
+  const clean = role ? decodeRole(role) : undefined;
+  if (clean) next.role = clean;
+  else delete next.role;
+  return next;
 }
 
 /** How much they already say. */
@@ -526,6 +563,10 @@ export type Profile = {
   produce: Production | null;
   /** Something coming up soon, as they said it; null until answered. */
   immediate: ImmediateAnswer | null;
+  /** A goal with a date; null for none. */
+  goal: Goal | null;
+  /** The work they do; null until said. */
+  role: WorkRole | null;
 };
 
 export type ProfileSources = {
@@ -569,6 +610,8 @@ export function profileOf(s: ProfileSources): Profile {
     setup: s.record?.setup?.state ?? "open",
     produce: s.record?.produce ?? null,
     immediate: s.record?.immediate ?? null,
+    goal: s.record?.goal ?? null,
+    role: s.record?.role ?? null,
   };
 }
 

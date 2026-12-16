@@ -34,10 +34,14 @@ export function recommendPath(
   reasons: readonly Reason[],
   interests: readonly Interest[] = [],
   immediate?: ImmediateGoal | null,
+  /** A dated goal still ahead (`profile/goal.ts`): after this week's need, before the reasons. */
+  goal?: GoalKind | null,
 ): LearningPath | undefined {
   const available = paths.filter((path) => path.course === course);
   const now = immediate ? available.find((path) => path.immediate?.includes(immediate)) : undefined;
   if (now) return now;
+  const dated = goal ? available.find((path) => path.goals?.includes(goal)) : undefined;
+  if (dated) return dated;
   const goals = (path: LearningPath) => path.reasons.filter((reason) => reasons.includes(reason)).length;
   const topics = (path: LearningPath) => path.interests?.filter((interest) => interests.includes(interest)).length ?? 0;
   return available.reduce<LearningPath | undefined>(

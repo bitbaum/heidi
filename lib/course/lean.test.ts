@@ -9,7 +9,7 @@ test("each course's lean table holds only its own practisable scenes and its own
     const data = courseData(course.id);
     const table = courseLean(data);
     const scenes = new Set(data.pool.practisable.scene);
-    const words = new Set(data.pack.vocabulary.map((w) => w.target));
+    const words = new Set((data.pack.vocabulary ?? []).map((w) => w.target));
     for (const field of Object.values(table.interests)) {
       for (const id of field.scenes) assert.ok(scenes.has(id), `${course.id}: ${id}`);
       for (const word of field.words) assert.ok(words.has(word), `${course.id}: word ${word}`);

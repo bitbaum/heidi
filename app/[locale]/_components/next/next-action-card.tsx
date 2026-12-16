@@ -29,6 +29,8 @@ import { SCENE_ACTION } from "../shared/scene";
 import type { SituationKit } from "../situations/situation-kit";
 import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
 import { startWhy } from "../practice/start-why";
+import { countdown } from "@/lib/domain/profile/goal";
+import { plural } from "@/lib/i18n/plural";
 import { useLean } from "../practice/use-lean";
 import type { LeanTable } from "@/lib/domain/practice/lean";
 
@@ -223,6 +225,10 @@ export function NextActionCard({
       break;
   }
   const effort = effortOf(questions, stats);
+  // «6 weeks to your goal» (`profile/goal.ts`): only a goal still ahead.
+  const left = countdown(profile?.goal, new Date(now));
+  const when = left ? (left.n === 0 ? t.goal.today : plural(left.unit === "weeks" ? t.goal.weeks : t.goal.days, left.n, locale)) : null;
+  const goalLine = when ? (profile?.goal?.label ? fill(t.goal.line, { when, label: profile.goal.label }) : fill(t.goal.bare, { when })) : null;
 
   return (
     <section aria-labelledby="next-action" className="min-w-0" data-next-action={action.kind} data-next-course={picked.course ?? undefined} data-next-scene={"scene" in action ? action.scene : undefined}>
@@ -244,6 +250,11 @@ export function NextActionCard({
       <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-next-why>
         {why}
       </p>
+      {goalLine && (
+        <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-next-goal>
+          {goalLine}
+        </p>
+      )}
       {round && (
         <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-round-why>
           {round}
