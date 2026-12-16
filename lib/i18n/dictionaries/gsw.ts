@@ -3360,6 +3360,8 @@ export const gsw: Dictionary = {
       soloShareTitle: "Di gliiche Frage für öpper anders",
       soloShareLead: "Wer dä Link uftuet, spilt genau dini zäh Frage.",
       soloAgain: "No e Rundi",
+      soloOn: "Rundi: {subject}",
+      soloTopics: "Oder such dir es Thema uus:",
     },
     loop: {
       disagree: "Bin nöd iiverstande",
@@ -3436,6 +3438,7 @@ export const gsw: Dictionary = {
     about: "Wodrum gahts?",
     everything: "Alles",
     areas: "Bereich",
+    topics: "Theme",
     situations: "Situatione",
     size: "Wie vill Frage?",
     sizeN: "{n} Frage",

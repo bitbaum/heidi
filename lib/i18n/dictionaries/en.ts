@@ -3342,6 +3342,8 @@ export const en: Dictionary = {
       soloShareTitle: "The same questions for someone else",
       soloShareLead: "Whoever opens this link plays exactly your ten questions.",
       soloAgain: "Another round",
+      soloOn: "Round: {subject}",
+      soloTopics: "Or pick a topic:",
     },
     loop: {
       disagree: "I don't agree",
@@ -3418,6 +3420,7 @@ export const en: Dictionary = {
     about: "What about?",
     everything: "Everything",
     areas: "Areas",
+    topics: "Topics",
     situations: "Situations",
     size: "How many questions?",
     sizeN: "{n} questions",

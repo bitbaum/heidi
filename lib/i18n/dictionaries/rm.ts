@@ -3356,6 +3356,8 @@ export const rm: Dictionary = {
       soloShareTitle: "Las medemas dumondas per insatgi auter",
       soloShareLead: "Tgi che avra quest link giuga exact tias diesch dumondas.",
       soloAgain: "Anc ina runda",
+      soloOn: "Runda: {subject}",
+      soloTopics: "U tscherna in tema:",
     },
     loop: {
       disagree: "Jau na sun betg d’accord",
@@ -3432,6 +3434,7 @@ export const rm: Dictionary = {
     about: "Davart tge?",
     everything: "Tut",
     areas: "Secturs",
+    topics: "Temas",
     situations: "Situaziuns",
     size: "Quantas dumondas?",
     sizeN: "{n} dumondas",

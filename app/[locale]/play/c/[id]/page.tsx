@@ -77,7 +77,7 @@ export default async function ChallengePage({
   const rolePlay = topic?.kind === "scene" ? activeGuided().rolePlays[topic.id] : undefined;
   return (
     <Shell>
-      <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(t.challengeOn, { subject })} />
+      <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(solo ? t.front.soloOn : t.challengeOn, { subject })} />
       <div className="max-w-2xl pb-12">
         {challenge.format === "listen" && <p className="mb-6 max-w-measure text-base leading-relaxed text-fg-secondary" data-challenge-listen>{dict.learning.listen.intro}</p>}
         {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} t={dict.learning.path} />}

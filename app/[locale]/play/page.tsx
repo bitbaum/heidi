@@ -11,7 +11,7 @@ import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { exerciseWords } from "../_components/exercises/words-of";
 import { PlayerRoom } from "../_components/play/player-room";
 import { YourChallenges } from "../_components/play/your-challenges";
-import { SoloStart } from "../_components/play/solo-start";
+import { SoloStart, SoloTopics } from "../_components/play/solo-start";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { subjectOptions } from "./subjects";
 
@@ -52,7 +52,9 @@ export default async function PlayPage({
   const rawCode = Array.isArray(query.code) ? query.code[0] : query.code;
   const code = rawCode?.replace(/\D/g, "").slice(0, 6) ?? null;
   const subjects = Object.fromEntries(subjectOptions(dict, DEFAULT_ROUND_SIZE).map((o) => [o.key, o.label]));
-  const challengeSubjects = Object.fromEntries(subjectOptions(dict, CHALLENGE_SIZE).map((o) => [o.key, o.label]));
+  const challengeOptions = subjectOptions(dict, CHALLENGE_SIZE);
+  const challengeSubjects = Object.fromEntries(challengeOptions.map((o) => [o.key, o.label]));
+  const topics = challengeOptions.filter((o) => o.group === "topic").map((o) => ({ id: o.key.slice("topic:".length), label: o.label }));
 
   const room = dbConfigured() ? (
     <PlayerRoom
@@ -129,7 +131,14 @@ export default async function PlayPage({
           <li className={row}>
             <h2 className="mb-0 font-heading text-lg font-semibold text-fg-primary">{f.soloTitle}</h2>
             <p className="mb-2 text-base text-fg-secondary">{f.soloLead}</p>
-            {dbConfigured() ? <SoloStart t={t} locale={locale} /> : <p className="mb-0 text-sm text-fg-secondary">{t.errors.unavailable}</p>}
+            {dbConfigured() ? (
+              <div className="flex min-w-0 flex-col gap-4">
+                <SoloStart t={t} locale={locale} />
+                <SoloTopics t={t} locale={locale} topics={topics} />
+              </div>
+            ) : (
+              <p className="mb-0 text-sm text-fg-secondary">{t.errors.unavailable}</p>
+            )}
           </li>
           <li className="min-w-0">
             <Link href={href(locale, "play/new")} className={`${row} hover:bg-surface-raised`} data-play-door="challenge">

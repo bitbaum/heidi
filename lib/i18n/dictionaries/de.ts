@@ -3535,6 +3535,8 @@ export const de = {
       soloShareTitle: "Dieselben Fragen für jemand anderen",
       soloShareLead: "Wer diesen Link öffnet, spielt genau deine zehn Fragen.",
       soloAgain: "Noch eine Runde",
+      soloOn: "Runde: {subject}",
+      soloTopics: "Oder such dir ein Thema aus:",
     },
     loop: {
       disagree: "Bin nicht einverstanden",
@@ -3611,6 +3613,7 @@ export const de = {
     about: "Worum geht es?",
     everything: "Alles",
     areas: "Bereiche",
+    topics: "Themen",
     situations: "Situationen",
     size: "Wie viele Fragen?",
     sizeN: "{n} Fragen",

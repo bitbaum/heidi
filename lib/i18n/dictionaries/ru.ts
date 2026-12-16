@@ -3349,6 +3349,8 @@ export const ru: Dictionary = {
       soloShareTitle: "Те же вопросы для кого-то ещё",
       soloShareLead: "Кто откроет эту ссылку, ответит ровно на твои десять вопросов.",
       soloAgain: "Ещё раунд",
+      soloOn: "Раунд: {subject}",
+      soloTopics: "Или выбери тему:",
     },
     loop: {
       disagree: "Оспорить ответ",
@@ -3425,6 +3427,7 @@ export const ru: Dictionary = {
     about: "О чём?",
     everything: "Всё",
     areas: "Сферы",
+    topics: "Темы",
     situations: "Ситуации",
     size: "Сколько вопросов?",
     sizeN: "Вопросов: {n}",
