@@ -2747,6 +2747,8 @@ export const en: Dictionary = {
       "There are no questions for this yet. That does not mean the topic is unimportant — only that Heidi has no examples for it so far.",
     origin: "The other one is {origin}.",
     persons: {
+      wir: "we",
+      sie: "they / you (polite)",
       ich: "I",
       du: "you",
       er: "he / she / it",
@@ -4221,6 +4223,26 @@ export const en: Dictionary = {
       weakest: "This is where practice pays most right now",
     },
     domains: {
+      "settling-in": {
+        title: "Settling in",
+        lead: "The residents’ office, the supermarket, the neighbours, the train, the post office and the bank: the doors of the first weeks, in Standard German as Switzerland speaks and writes it.",
+      },
+      "health": {
+        title: "Health and insurance",
+        lead: "The call to the practice, the pharmacy and the health insurer’s letter: the words you need when you are unwell, and the ones on the bill.",
+      },
+      "housing": {
+        title: "Housing",
+        lead: "The viewing with twenty others in the stairwell, then the letter when the heating breaks. Rent, service charges and the caretaker.",
+      },
+      "working-life": {
+        title: "Work",
+        lead: "The interview, the first day, the e-mail when you are ill. Written in Standard German, spoken in Standard German or in dialect.",
+      },
+      "family-and-school": {
+        title: "Family and school",
+        lead: "The parent–teacher talk and the day-care centre’s e-mail: what school expects of parents, and how to answer in writing.",
+      },
       everyday: {
         title: "Everyday Zurich",
         lead: "The shop, the tram, the stairwell, the telephone, the lunch table. Situations almost everybody is in every week — and where the room switches to Standard German the moment it notices you are struggling.",
@@ -4247,6 +4269,70 @@ export const en: Dictionary = {
       },
     },
     scenes: {
+      "registration-office": {
+        title: "At the residents’ office",
+        scene: "Passport, rental agreement, address, spelling your name, a form and a signature. The first counter after you move.",
+      },
+      "supermarket": {
+        title: "At the supermarket",
+        scene: "Where the milk is, what is on offer, the loyalty card, the bag, the price and paying by card.",
+      },
+      "new-neighbours": {
+        title: "Meeting the neighbours",
+        scene: "Names, where you are from, the laundry room and your day for it, the rubbish and quiet hours. Five minutes in the stairwell.",
+      },
+      "train-counter": {
+        title: "Buying a train ticket",
+        scene: "One way or return, which class, the half-fare card, the time and the platform, then a delay announced on the platform.",
+      },
+      "parcel-pickup": {
+        title: "At the post office",
+        scene: "The collection notice, your ID, a signature on the screen, A-Post or B-Post, registered mail and stamps.",
+      },
+      "bank-account": {
+        title: "Opening a bank account",
+        scene: "An account for your salary: your ID, your address, the IBAN, the card, the PIN and what it costs.",
+      },
+      "doctor-by-phone": {
+        title: "Calling the doctor’s practice",
+        scene: "What is wrong, since when, how high the fever is, a time you do not catch the first time, and the insurance card.",
+      },
+      "pharmacy-counter": {
+        title: "At the pharmacy",
+        scene: "A prescription, a medicine that is out of stock, a cheaper generic, how often to take it, allergies.",
+      },
+      "insurer-letter": {
+        title: "The health insurer’s letter",
+        scene: "The new premium, the deductible and the policy in a letter, then a call to ask what the words mean.",
+      },
+      "flat-viewing": {
+        title: "The flat viewing",
+        scene: "Three and a half rooms, rent and service charges, from when, the laundry room, parking, pets and the documents to bring.",
+      },
+      "landlord-letter": {
+        title: "Writing to the property management",
+        scene: "What is broken, since when, when you are at home, how to reach you, then the reply with a day for the repair.",
+      },
+      "first-workday": {
+        title: "The first day at work",
+        scene: "«Du» from the start, the tour, the hours, the bike rack, the gloves, a task shown twice, and payday.",
+      },
+      "email-to-manager": {
+        title: "An e-mail to your manager",
+        scene: "Calling in sick, the doctor’s certificate, who takes over, and asking for holidays in July.",
+      },
+      "job-interview": {
+        title: "The job interview",
+        scene: "About yourself, why this firm, your languages and strengths, shifts, your notice period and your own question at the end.",
+      },
+      "parent-teacher-talk": {
+        title: "The parent–teacher talk",
+        scene: "How your child has settled in, German and reading, homework, the school trip and how to reach the teacher.",
+      },
+      "appointment-email": {
+        title: "Answering an appointment e-mail",
+        scene: "The day-care centre proposes a time, you cannot come, you suggest another, and they confirm.",
+      },
       "apartment-viewing": {
         title: "The apartment viewing",
         scene: "The kitchen, the size, the laundry room, rent and extra costs, from when, the form and the debt-collection extract. Twenty people in the stairwell, ten minutes each.",

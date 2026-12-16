@@ -8,7 +8,7 @@ import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 import { CARE } from "./packs/gsw-zh-care.ts";
 import { EVERYDAY } from "./packs/gsw-zh-everyday.ts";
-import { SITUATIONS } from "./active.ts";
+import { ALL_SITUATION_PACKS, SITUATIONS } from "./active.ts";
 import { DOMAINS, SCENES } from "./display.ts";
 import { phrasesOf, resolvesTo, type SituationPack } from "./pack.ts";
 import { CONVENTIONS, CONVENTION_IDS, conventionOf, isConvention } from "./conventions.ts";
@@ -226,10 +226,16 @@ describe("situations and their words", () => {
   });
 
   test("no dictionary describes a scene no pack has", () => {
-    const known = new Set(SCENES.map((s) => s.id));
+    // Any pack of any course: the dictionaries are shared, and a course this
+    // build does not serve (Swiss Standard German) still needs its scenes named.
+    const known = new Set(ALL_SITUATION_PACKS.flatMap((p) => p.situations.map((s) => s.id)));
+    const domains = new Set(ALL_SITUATION_PACKS.map((p) => p.id));
     for (const locale of LOCALES) {
       for (const id of Object.keys(getDictionary(locale).situations.scenes)) {
         assert.ok(known.has(id), `${locale} describes the "${id}" scene, which is in no pack`);
+      }
+      for (const id of Object.keys(getDictionary(locale).situations.domains)) {
+        assert.ok(domains.has(id), `${locale} describes the "${id}" domain, which is no pack`);
       }
     }
   });

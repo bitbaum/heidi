@@ -53,9 +53,14 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
   const articles = pack.articles;
   if (!articles) return items;
 
+  // A bridge with no articles to map from (English for a learner from zero)
+  // gives no head start: every noun's article is the thing to learn.
+  const mapped = Object.keys(articles.fromBridge).length > 0;
+
   for (const entry of pack.vocabulary ?? []) {
     const article = entry.article;
-    if (!article || !entry.bridgeArticle || articles.fromBridge[entry.bridgeArticle] === article) continue;
+    if (!article) continue;
+    if (mapped && (!entry.bridgeArticle || articles.fromBridge[entry.bridgeArticle] === article)) continue;
 
     const answer = articles.target.indexOf(article);
     if (answer < 0) continue;

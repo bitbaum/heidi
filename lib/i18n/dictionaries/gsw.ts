@@ -2765,6 +2765,8 @@ export const gsw: Dictionary = {
       "Dezue git s no kei Frage. Das heisst nöd, s Thema seg unwichtig — nur, d Heidi hät defür no kei Bispil.",
     origin: "S andere isch {origin}.",
     persons: {
+      wir: "mir",
+      sie: "si / Si",
       ich: "ich",
       du: "du",
       er: "er / si / es",
@@ -4239,6 +4241,26 @@ export const gsw: Dictionary = {
       weakest: "Da lohnt sich s Üebe grad am meischte",
     },
     domains: {
+      "settling-in": {
+        title: "Aacho",
+        lead: "Iiwohnerkontrolle, Supermärt, Nachbere, Zug, Poscht und Bank: d Türe vo de erschte Wuche, uf Hochdütsch, wie d Schwiiz es redt und schriibt.",
+      },
+      "health": {
+        title: "Gsundheit und Versicherig",
+        lead: "De Aaruef i de Praxis, d Apiteegg und de Brief vo de Krankekasse: d Wörter, wo du bruuchsch, wänn s dir nöd guet gaht, und die uf de Rächnig.",
+      },
+      "housing": {
+        title: "Wohne",
+        lead: "D Bsichtigig mit zwänzg andere im Stägehuus, dänn de Brief, wänn d Heizig nüme gaht. Miete, Nebechöschte und de Abwart.",
+      },
+      "working-life": {
+        title: "Arbet",
+        lead: "S Vorstelligsgspröch, de erscht Tag, s Mail, wänn du chrank bisch. Gschribe uf Hochdütsch, gredt uf Hochdütsch oder im Dialäkt.",
+      },
+      "family-and-school": {
+        title: "Familie und Schuel",
+        lead: "S Elteregspröch und s Mail vo de Chita: was d Schuel vo de Elteren erwartet und wie du schriftlich antwortisch.",
+      },
       everyday: {
         title: "Alltag i Züri",
         lead: "Lade, Tram, Treppehuus, Telifon, Mittagstisch. Situatione, wo fascht alli jedi Wuche drin stönd — und wo de Ruum grad dänn is Hochdüütsche wächslet, wänn er merkt, das du Müe häsch.",
@@ -4265,6 +4287,70 @@ export const gsw: Dictionary = {
       },
     },
     scenes: {
+      "registration-office": {
+        title: "Bi de Iiwohnerkontrolle",
+        scene: "Pass, Mietvertrag, Adrässe, de Name buechstabiere, es Formular und e Underschrift. De erscht Schalter nach em Zügle.",
+      },
+      "supermarket": {
+        title: "Im Supermärt",
+        scene: "Wo d Milch isch, was in Aktion isch, d Kundecharte, de Sack, de Priis und Zahle mit de Charte.",
+      },
+      "new-neighbours": {
+        title: "D Nachbere kännelerne",
+        scene: "Näme, wo mer häre chunt, d Waschchuchi und de Wäschtag, de Abfall und d Nachtrue. Föif Minute im Stägehuus.",
+      },
+      "train-counter": {
+        title: "Es Billett chaufe",
+        scene: "Eifach oder retour, weli Klass, s Halbtax, Ziit und Gleis, dänn e Verspötig, duregseit uf em Perron.",
+      },
+      "parcel-pickup": {
+        title: "Uf de Poscht",
+        scene: "D Abholigsiiladig, de Uusweis, e Underschrift uf em Bildschirm, A-Poscht oder B-Poscht, iigschribe und Briefmarke.",
+      },
+      "bank-account": {
+        title: "Es Bankkonto eröffne",
+        scene: "Es Konto für de Lohn: Uusweis, Adrässe, IBAN, Charte, PIN-Code und was es choschtet.",
+      },
+      "doctor-by-phone": {
+        title: "I de Arztpraxis aalüte",
+        scene: "Was dir fählt, sit wänn, wie höch s Fieber isch, e Ziit, wo du s erscht Mal nöd verstahsch, und d Versichertecharte.",
+      },
+      "pharmacy-counter": {
+        title: "I de Apiteegg",
+        scene: "Es Rezäpt, es Medikamänt, wo nöd a Lager isch, es günschtigers Generikum, wie mängisch mer s nimmt, Allergie.",
+      },
+      "insurer-letter": {
+        title: "De Brief vo de Krankekasse",
+        scene: "Nöii Prämie, Franchise und Police imene Brief, dänn en Aaruef, zum fröge, was d Wörter bedüüted.",
+      },
+      "flat-viewing": {
+        title: "D Wohnigsbsichtigig",
+        scene: "Drüüehalb Zimmer, Miete und Nebechöschte, ab wänn, Waschchuchi, Parkplatz, Huustier und d Unterlage.",
+      },
+      "landlord-letter": {
+        title: "De Verwaltig schriibe",
+        scene: "Was kaputt isch, sit wänn, wänn du deheim bisch, wie mer dich erreicht, dänn d Antwort mit eme Termin für d Reparatur.",
+      },
+      "first-workday": {
+        title: "De erscht Arbetstag",
+        scene: "Vo Aafang aa per Du, de Rundgang, d Ziite, de Veloständer, d Händsche, en Uftrag zwei Mal zeigt und de Zahltag.",
+      },
+      "email-to-manager": {
+        title: "Es Mail a d Chefin",
+        scene: "Sich chrank mälde, s Arztzügnis, wer übernimmt, und Ferie im Juli iigä.",
+      },
+      "job-interview": {
+        title: "S Vorstelligsgspröch",
+        scene: "Über dich verzelle, werum die Firma, Sprooche und Stärche, Schichtarbet, d Kündigungsfrischt und am Schluss dini eigeti Frag.",
+      },
+      "parent-teacher-talk": {
+        title: "S Elteregspröch",
+        scene: "Wie sich dis Chind iiglebt hät, Dütsch und Läse, Ufzgi, d Schuelreis und wie du d Lehrerin erreichsch.",
+      },
+      "appointment-email": {
+        title: "Uf e Terminaafrag antworte",
+        scene: "D Chita schlaht en Termin vor, du chasch nöd, du schlahsch en andere vor, und d Chita bestätiget.",
+      },
       "apartment-viewing": {
         title: "D Wohnigsbsichtigig",
         scene: "D Chuchi, d Grössi, d Waschchuchi, Miete und Nebechöschte, ab wänn, s Formular und de Betriibigsuuszug. Zwänzg Lüüt im Stägehuus, zäh Minute pro Person.",

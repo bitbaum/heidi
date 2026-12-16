@@ -2761,6 +2761,8 @@ export const rm: Dictionary = {
       "Per quai n'i ha anc naginas dumondas. Quai na vul betg dir che il tema saja nunimportant — mo che Heidi n'ha anc nagins exempels per el.",
     origin: "L'auter è {origin}.",
     persons: {
+      wir: "nus",
+      sie: "els / ellas / Vus (furma da curtaschia)",
       ich: "jau",
       du: "ti",
       er: "el / ella",
@@ -4235,6 +4237,26 @@ export const rm: Dictionary = {
       weakest: "Qua paja l'exercizi il pli fitg en quest mument",
     },
     domains: {
+      "settling-in": {
+        title: "Arrivar",
+        lead: "La controlla d’abitants, il supermarcà, ils vischins, il tren, la posta e la banca: las portas da las emprimas emnas, en tudestg da scrittira sco che la Svizra al discurra e scriva.",
+      },
+      "health": {
+        title: "Sanadad ed assicuranza",
+        lead: "Il clom en la pratica, l’apoteca e la brev da la cassa da malsauns: ils pleds che ti dovras, sche ti na stas betg bain, e quels sin il quint.",
+      },
+      "housing": {
+        title: "Abitar",
+        lead: "La visita cun ventg autras persunas en la stgala, lura la brev, cura che il stgaudament è defect. Fit, custs accessoris ed il chastellan.",
+      },
+      "working-life": {
+        title: "Lavur",
+        lead: "L’intervista da lavur, l’emprim di, l’e-mail, cura che ti es malsaun. Scrit en tudestg da scrittira, discurrì en tudestg da scrittira u en dialect.",
+      },
+      "family-and-school": {
+        title: "Famiglia e scola",
+        lead: "Il discurs cun la scolasta e l’e-mail da la canortga: tge che la scola spetga dals geniturs e co respunder en scrit.",
+      },
       everyday: {
         title: "Il mintgadi a Turitg",
         lead: "La butia, il tram, la stgala, il telefon, la maisa da mezdi. Situaziuns en las qualas bunamain mintgin è mintga emna — e nua ch'il local mida en tudestg standard uschespert ch'el vesa che ti has difficultads.",
@@ -4261,6 +4283,70 @@ export const rm: Dictionary = {
       },
     },
     scenes: {
+      "registration-office": {
+        title: "Tar la controlla d’abitants",
+        scene: "Pass, contract da fittanza, adressa, bustabar il num, in formular ed ina suttascripziun. L’emprim fanestrin suenter il midament.",
+      },
+      "supermarket": {
+        title: "En il supermarcà",
+        scene: "Nua ch’il latg è, tge ch’è en acziun, la carta da cliant, il sac, il pretsch e pajar cun carta.",
+      },
+      "new-neighbours": {
+        title: "Emprender a conuscher ils vischins",
+        scene: "Nums, danunder ch’ins vegn, la lavanderia ed il di da lavar, il rument e la quietezza da notg. Tschintg minutas en la stgala.",
+      },
+      "train-counter": {
+        title: "Cumprar in bigliet da tren",
+        scene: "Simpel u returna, tge classa, l’abunament mez-pretsch, l’ura ed il binari, lura in retard annunzià sin la plattafurma.",
+      },
+      "parcel-pickup": {
+        title: "Sin la posta",
+        scene: "L’invit da retrair, la carta d’identitad, ina suttascripziun sin il visur, posta A u posta B, la brev recumandada e las marcas.",
+      },
+      "bank-account": {
+        title: "Avrir in conto da banca",
+        scene: "In conto per la paja: carta d’identitad, adressa, IBAN, carta, code PIN e quant ch’el custa.",
+      },
+      "doctor-by-phone": {
+        title: "Telefonar a la pratica medicinala",
+        scene: "Tge che ti mancan, dapi cura, quant aut ch’è la febra, in’ura che ti na chapeschas betg l’emprima giada, e la carta d’assicurà.",
+      },
+      "pharmacy-counter": {
+        title: "En l’apoteca",
+        scene: "Ina recepta, in medicament che n’è betg sin lager, in generic pli bunmartgà, quantas giadas al prender, allergias.",
+      },
+      "insurer-letter": {
+        title: "La brev da la cassa da malsauns",
+        scene: "La nova prima, la franchisa e la polizza en ina brev, lura in clom per dumandar tge che quels pleds vulan dir.",
+      },
+      "flat-viewing": {
+        title: "La visita da l’abitaziun",
+        scene: "Trais stanzas e mez, fit e custs accessoris, a partir da cura, la lavanderia, il parcadi, animals da chasa ed ils documents.",
+      },
+      "landlord-letter": {
+        title: "Scriver a l’administraziun",
+        scene: "Tge ch’è defect, dapi cura, cura che ti es a chasa, co che ins ta cuntanscha, lura la resposta cun in termin per la reparatura.",
+      },
+      "first-workday": {
+        title: "L’emprim di da lavur",
+        scene: "Dapi l’entschatta cun «du», la runda, las uras, il parcadi per velos, ils manetschs, ina lavur mussada duas giadas ed il di da paja.",
+      },
+      "email-to-manager": {
+        title: "In e-mail a tia schefa",
+        scene: "Annunziar che ti es malsaun, il certificat medicinal, tgi che surpiglia, e dumandar vacanzas en fanadur.",
+      },
+      "job-interview": {
+        title: "L’intervista da lavur",
+        scene: "Raquintar da tai, pertge questa firma, tias linguas e tias fermezzas, lavur en turnus, il termin da desditga e tia atgna dumonda a la fin.",
+      },
+      "parent-teacher-talk": {
+        title: "Il discurs cun la scolasta",
+        scene: "Co che tes uffant è s’endisà, il tudestg ed il leger, las lezchas, l’excursiun da scola e co cuntanscher la scolasta.",
+      },
+      "appointment-email": {
+        title: "Respunder ad ina dumonda da termin",
+        scene: "La canortga propona in termin, ti na pos betg, ti proponas in auter, e la canortga conferma.",
+      },
       "apartment-viewing": {
         title: "La visita da l’abitaziun",
         scene: "La cuschina, la grondezza, la lavandaria, il fit ed ils custs accessoris, da cura davent, il formular e l’extract da scussiun. Ventg persunas en la stgala, diesch minutas mintgina.",

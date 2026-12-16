@@ -2745,6 +2745,8 @@ export const fr: Dictionary = {
       "Il n'y a pas encore de questions là-dessus. Cela ne veut pas dire que le sujet est secondaire — seulement que Heidi n'en a pas encore d'exemples.",
     origin: "L'autre, c'est {origin}.",
     persons: {
+      wir: "nous",
+      sie: "ils / elles / vous (politesse)",
       ich: "je",
       du: "tu",
       er: "il / elle",
@@ -4219,6 +4221,26 @@ export const fr: Dictionary = {
       weakest: "C'est ici que le travail rapporte le plus en ce moment",
     },
     domains: {
+      "settling-in": {
+        title: "S’installer",
+        lead: "Le contrôle des habitants, le supermarché, les voisins, le train, la poste et la banque : les portes des premières semaines, en allemand standard tel que la Suisse le parle et l’écrit.",
+      },
+      "health": {
+        title: "Santé et assurance",
+        lead: "L’appel au cabinet, la pharmacie et la lettre de la caisse maladie : les mots dont tu as besoin quand tu ne vas pas bien, et ceux de la facture.",
+      },
+      "housing": {
+        title: "Logement",
+        lead: "La visite avec vingt autres personnes dans la cage d’escalier, puis la lettre quand le chauffage tombe en panne. Loyer, charges et concierge.",
+      },
+      "working-life": {
+        title: "Travail",
+        lead: "L’entretien d’embauche, le premier jour, l’e-mail quand tu es malade. Écrit en allemand standard, parlé en allemand standard ou en dialecte.",
+      },
+      "family-and-school": {
+        title: "Famille et école",
+        lead: "L’entretien avec l’enseignante et l’e-mail de la crèche : ce que l’école attend des parents, et comment répondre par écrit.",
+      },
       everyday: {
         title: "Le quotidien à Zurich",
         lead: "Le magasin, le tram, la cage d'escalier, le téléphone, la table de midi. Des situations que presque tout le monde vit chaque semaine — et où la pièce passe au bon allemand dès qu'elle voit que tu peines.",
@@ -4245,6 +4267,70 @@ export const fr: Dictionary = {
       },
     },
     scenes: {
+      "registration-office": {
+        title: "Au contrôle des habitants",
+        scene: "Passeport, bail, adresse, épeler ton nom, un formulaire et une signature. Le premier guichet après le déménagement.",
+      },
+      "supermarket": {
+        title: "Au supermarché",
+        scene: "Où est le lait, ce qui est en action, la carte client, le sac, le prix et le paiement par carte.",
+      },
+      "new-neighbours": {
+        title: "Faire connaissance avec les voisins",
+        scene: "Les prénoms, d’où l’on vient, la buanderie et ton jour de lessive, les déchets et le calme de la nuit. Cinq minutes dans la cage d’escalier.",
+      },
+      "train-counter": {
+        title: "Acheter un billet de train",
+        scene: "Aller simple ou aller-retour, quelle classe, l’abonnement demi-tarif, l’heure et la voie, puis un retard annoncé sur le quai.",
+      },
+      "parcel-pickup": {
+        title: "À la poste",
+        scene: "L’avis de retrait, la pièce d’identité, une signature sur l’écran, Courrier A ou Courrier B, l’envoi recommandé et les timbres.",
+      },
+      "bank-account": {
+        title: "Ouvrir un compte bancaire",
+        scene: "Un compte pour ton salaire : pièce d’identité, adresse, IBAN, carte, code PIN et ce que cela coûte.",
+      },
+      "doctor-by-phone": {
+        title: "Appeler le cabinet médical",
+        scene: "Ce qui ne va pas, depuis quand, la fièvre, une heure que tu ne comprends pas du premier coup, et la carte d’assuré.",
+      },
+      "pharmacy-counter": {
+        title: "À la pharmacie",
+        scene: "Une ordonnance, un médicament pas en stock, un générique moins cher, combien de fois le prendre, les allergies.",
+      },
+      "insurer-letter": {
+        title: "La lettre de la caisse maladie",
+        scene: "La nouvelle prime, la franchise et la police dans une lettre, puis un appel pour demander ce que les mots veulent dire.",
+      },
+      "flat-viewing": {
+        title: "La visite d’appartement",
+        scene: "Trois pièces et demie, loyer et charges, à partir de quand, la buanderie, le parking, les animaux et les documents à fournir.",
+      },
+      "landlord-letter": {
+        title: "Écrire à la gérance",
+        scene: "Ce qui est en panne, depuis quand, quand tu es à la maison, comment te joindre, puis la réponse avec un rendez-vous pour la réparation.",
+      },
+      "first-workday": {
+        title: "Le premier jour de travail",
+        scene: "Le tutoiement dès le début, la visite, les horaires, le parking à vélos, les gants, une tâche montrée deux fois et le jour de paie.",
+      },
+      "email-to-manager": {
+        title: "Un e-mail à ta cheffe",
+        scene: "Annoncer que tu es malade, le certificat médical, qui reprend ton travail, et demander des vacances en juillet.",
+      },
+      "job-interview": {
+        title: "L’entretien d’embauche",
+        scene: "Te présenter, pourquoi cette entreprise, tes langues et tes points forts, le travail en équipes, ton délai de congé et ta propre question à la fin.",
+      },
+      "parent-teacher-talk": {
+        title: "L’entretien avec l’enseignante",
+        scene: "Comment ton enfant s’est intégré, l’allemand et la lecture, les devoirs, la course d’école et comment joindre l’enseignante.",
+      },
+      "appointment-email": {
+        title: "Répondre à une demande de rendez-vous",
+        scene: "La crèche propose une heure, tu ne peux pas, tu en proposes une autre, et la crèche confirme.",
+      },
       "apartment-viewing": {
         title: "La visite d’appartement",
         scene: "La cuisine, la taille, la buanderie, le loyer et les charges, dès quand, le formulaire et l’extrait des poursuites. Vingt personnes dans la cage d’escalier, dix minutes chacune.",

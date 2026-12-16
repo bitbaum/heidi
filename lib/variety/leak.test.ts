@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { SHIPPED_PACKS } from "./active.ts";
-import { siblingOf } from "./pack.ts";
+import { bridgeLanguageTag, siblingOf } from "./pack.ts";
 import { SITUATIONS } from "../situations/active.ts";
 
 /**
@@ -187,7 +187,14 @@ export function packLanguage(): { marked: Set<string>; exact: Set<string> } {
     read(text);
     for (const word of text?.match(WORDS) ?? []) if (word.length >= 3) exact.add(word.toLowerCase());
   };
+  // A course whose language is ANOTHER shipped course's bridge (Swiss Standard
+  // German, the bridge of the Zurich course) is not a language the engine
+  // must not write: the engine writes the bridge on purpose, and «Pass»,
+  // «Pause» or «Tag» from its word list would match identifiers. Its forms
+  // are checked by its own gate instead (`course/de-ch.test.ts`).
+  const bridges = new Set(SHIPPED_PACKS.map((p) => bridgeLanguageTag(p)).filter(Boolean));
   for (const pack of SHIPPED_PACKS) {
+    if (bridges.has(pack.tag.split("-")[0]!.toLowerCase()) && !pack.bridges.some((b) => b.relation === "sibling")) continue;
     for (const entry of pack.vocabulary ?? []) {
       form(entry.target);
       read(entry.bridge);

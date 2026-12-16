@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { CATALOGUE, statusOf } from "./catalogue.ts";
 import { blueprints, readiness } from "./readiness.ts";
 import { COURSES, offered } from "./registry.ts";
@@ -27,7 +28,13 @@ test("readiness counts what ships: the live course covers every blueprint, a pla
   const all = readiness();
   const live = all.find((r) => r.course.id === "gsw-zh")!;
   assert.equal(live.pack, true);
-  for (const d of live.situations) assert.deepEqual(d.missing, [], d.domain);
+  // Every blueprint of the live course's own domains; another course's domains
+  // (Swiss Standard German's «settling-in») are that course's, and the live
+  // course simply has none of them yet.
+  const liveDomains = new Set(ALL_SITUATION_PACKS.filter((p) => p.variety === live.course.pack).map((p) => p.id));
+  for (const d of live.situations.filter((d) => liveDomains.has(d.domain))) assert.deepEqual(d.missing, [], d.domain);
+  const deCh = all.find((r) => r.course.id === "de-ch")!;
+  assert.ok(deCh.situations.reduce((n, d) => n + d.have, 0) >= 14, "Swiss Standard German has its own scenes");
   const care = blueprints().get("care")!;
   assert.ok(care.has("handover") && care.has("night-check"));
   const rm = all.find((r) => r.course.id === "rm")!;

@@ -1067,6 +1067,36 @@ export const SOURCES = {
       "The German Wiktionary; the entry of each German word named, read on 10 December 2026. It labels register (derb, umgangssprachlich, familiär, Medizin) and lists synonyms",
     url: "https://de.wiktionary.org/",
   },
+  /**
+   * SWISS STANDARD GERMAN, the course written for learners from zero (A09).
+   *
+   * The Federal Chancellery's house rules are the closest thing Switzerland
+   * has to an official statement of how it writes German: no ß, «Velo»,
+   * «parkieren», «Ferien», «innert», 14.30 Uhr, Fr. 15.40, the letter's
+   * opening and closing. Each convention the course teaches cites its
+   * Randziffer (`variety/packs/de-ch-conventions.ts`); the course's lines
+   * name it as the authority for what makes them Swiss.
+   */
+  schreibweisungen: {
+    kind: "reference",
+    authors: "Schweizerische Bundeskanzlei",
+    year: 2013,
+    title: "Schreibweisungen. Weisungen der Bundeskanzlei zur Schreibung und zu Formulierungen in den deutschsprachigen amtlichen Texten des Bundes",
+    venue: "2nd, updated edition 2013 (corrected 2015); the federal administration's rules for written German in Switzerland",
+    venueIn: {
+      de: "2., aktualisierte Auflage 2013 (korrigierte Ausgabe 2015); die Regeln der Bundesverwaltung für geschriebenes Deutsch in der Schweiz",
+    },
+    url: "https://www.bk.admin.ch/dam/de/sd-web/YVHazXZRkqKn/schreibweisungen.pdf",
+  },
+  /** The genders, forms and meanings of the Swiss Standard German word list; it marks Swiss words «schweizerisch». */
+  "duden-online": {
+    kind: "reference",
+    authors: "Dudenredaktion",
+    year: 2026,
+    title: "Duden online: Wörterbuch",
+    venue: "The online edition of the Duden dictionary, read on 16 December 2026; it gives each noun's gender and marks Swiss usage «schweizerisch»",
+    url: "https://www.duden.de/woerterbuch",
+  },
 } as const satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;

@@ -48,7 +48,8 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     name: "Swiss Standard German",
     region: "German-speaking Switzerland",
     status: "building",
-    open: ["Which CEFR levels the first release covers"],
+    // A1 to B1, the fide test's range (decided 2026-12-16 with the first sixteen scenes); a native reading is what remains, and that is review, not a decision.
+    open: [],
   },
   { id: "fr-ch", pack: "fr-CH", entry: "zero", name: "Swiss French", region: "Romandie", status: "planned", open: ["Which care employers in Romandie to ask first"] },
   { id: "it-ch", pack: "it-CH", entry: "zero", name: "Swiss Italian", region: "Ticino and Italian-speaking Graubünden", status: "planned", open: ["Standard Italian only, or Ticinese dialect lines too"] },

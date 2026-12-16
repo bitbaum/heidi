@@ -1,4 +1,6 @@
 import { LEXICON } from "../lexicon/all.ts";
+import { SHIPPED_PACKS } from "../variety/active.ts";
+import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SOURCES, citation, shortCitation, type Source, type SourceId } from "./sources.ts";
@@ -159,6 +161,11 @@ test("no source is defined but never cited", () => {
   // A dialect area's facts name their source, and the word atlas names its own.
   for (const list of Object.values(VARIETY.family?.facts ?? {})) for (const fact of list) used.add(fact.source);
   if (VARIETY.family?.wordAtlas) used.add(VARIETY.family.wordAtlas.data.source);
+
+  // A course this build does not serve still cites: its word list and its
+  // situation lines name their sources the same way (Swiss Standard German, A09).
+  for (const pack of SHIPPED_PACKS) for (const id of pack.vocabularySources ?? []) used.add(id);
+  for (const pack of ALL_SITUATION_PACKS) for (const situation of pack.situations) for (const phrase of situation.phrases) used.add(phrase.source);
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));
   assert.deepEqual(orphans, [], `defined but never cited: ${orphans.join(", ")}`);
