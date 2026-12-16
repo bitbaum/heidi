@@ -325,6 +325,7 @@ export const de = {
      */
     dock: {
       practise: "Üben",
+      play: "Spielen",
       open: "Frag Heidi",
       close: "Schliessen",
       title: "Heidi",

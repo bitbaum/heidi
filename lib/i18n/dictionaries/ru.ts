@@ -294,6 +294,7 @@ export const ru: Dictionary = {
     },
     dock: {
       practise: "Упражняться",
+      play: "Играть",
       open: "Спроси Heidi",
       close: "Закрыть",
       title: "Heidi",

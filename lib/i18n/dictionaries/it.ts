@@ -286,6 +286,7 @@ export const it: Dictionary = {
     },
     dock: {
       practise: "Esercitati",
+      play: "Gioca",
       open: "Chiedi a Heidi",
       close: "Chiudi",
       title: "Heidi",

@@ -302,6 +302,7 @@ export const rm: Dictionary = {
     },
     dock: {
       practise: "Exercitar",
+      play: "Giugar",
       open: "Dumonda Heidi",
       close: "Serrar",
       title: "Heidi",

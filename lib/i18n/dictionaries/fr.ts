@@ -286,6 +286,7 @@ export const fr: Dictionary = {
     },
     dock: {
       practise: "S’exercer",
+      play: "Jouer",
       open: "Demande à Heidi",
       close: "Fermer",
       title: "Heidi",

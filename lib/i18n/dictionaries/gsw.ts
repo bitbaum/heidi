@@ -309,6 +309,7 @@ export const gsw: Dictionary = {
     },
     dock: {
       practise: "Üebe",
+      play: "Spile",
       open: "Frög d Heidi",
       close: "Zuemache",
       title: "Heidi",

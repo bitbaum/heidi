@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { href } from "@/lib/i18n/routes";
 
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
@@ -185,16 +187,27 @@ export function ChatDock({
         // pill from 640px keeps its ink.
         className={`fixed inset-x-0 z-40 flex overflow-hidden border-t border-border-strong bg-surface-raised text-fg-primary sm:inset-x-auto sm:right-4 sm:inline-flex sm:rounded-control sm:border sm:bg-float sm:text-on-float sm:shadow-lg ${ open ? "hidden sm:inline-flex" : "" }`}
       >
-      {/* «Üben» hides where the page's main button already starts practising
-          (`.dock-practise`, globals.css): it repeated that button. */}
+      {/* Three doors, on every page: practise (a round chosen for this
+          learner), play (games and challenges with others), ask Heidi. The
+          page's own button is the guided next step; the bar is the learner's
+          free choice, so it stays (owner, 2026-12-16: people often want to
+          practise, not only ask). */}
       <SessionLink
         locale={locale}
         scope={pageOrFocus(quickScope(pathname, practisable), focus)}
-        className="dock-practise inline-flex min-h-12 flex-1 items-center justify-center gap-2 border-r border-border-strong px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
+        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 border-r border-border-strong px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
       >
         <PlayIcon />
         {t.dock.practise}
       </SessionLink>
+      <Link
+        href={href(locale, "play")}
+        prefetch={false}
+        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 border-r border-border-strong px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
+      >
+        <DiceIcon />
+        {t.dock.play}
+      </Link>
       <button
         ref={launcher}
         type="button"
@@ -216,6 +229,18 @@ export function ChatDock({
       </button>
       </div>
     </div>
+  );
+}
+
+function DiceIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 
