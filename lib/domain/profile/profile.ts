@@ -67,6 +67,8 @@ export type ProfileRecord = {
   guidedPath?: string;
   /** Guided lessons marked «Skip, I know this» (L03): done for the path, undone with one tap. */
   guidedSkipped?: string[];
+  /** When each guided lesson's test was passed (`lessons/lesson.ts`): a date, never a score. */
+  lessonsPassed?: Record<string, string>;
   guidedFocus?: "understand" | "respond";
   guidedFeedback?: "practice" | "test";
   /**
@@ -175,7 +177,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     return null;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, child, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, guidedSkipped, sessionLength, correctionStyle, at } = value as Record<string, unknown>;
+  const { reason, reasons, interests, known, explain, side, rude, chat, hears, name, meet, child, setup, step, offered, review, asked, guidedPath, guidedFocus, guidedFeedback, guidedSkipped, lessonsPassed, sessionLength, correctionStyle, at } = value as Record<string, unknown>;
   if (!ISO(at)) return null;
   const placement = decodePlacementFields(value as Record<string, unknown>);
   const s = setup && typeof setup === "object" ? (setup as Record<string, unknown>) : null;
@@ -185,6 +187,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(Array.isArray(guidedSkipped)
       ? { guidedSkipped: [...new Set(guidedSkipped.filter((id): id is string => typeof id === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(id)))].sort().slice(0, 100) }
       : {}),
+    ...(decodePassed(lessonsPassed) ? { lessonsPassed: decodePassed(lessonsPassed)! } : {}),
     ...(isCorrectionStyle(correctionStyle) ? { correctionStyle } : {}),
     ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
     ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),
@@ -209,6 +212,16 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...placement,
     at,
   };
+}
+
+/** Lesson id → the date its test was passed; anything else is dropped, at most 200. */
+function decodePassed(value: unknown): Record<string, string> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter((e): e is [string, string] => /^[a-z][a-z0-9-]{0,63}$/.test(e[0]) && ISO(e[1]))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(0, 200);
+  return entries.length > 0 ? Object.fromEntries(entries) : null;
 }
 
 /** The placement answers a stored record holds (L02), each dropped when it is not one of the values. */

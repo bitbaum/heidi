@@ -161,7 +161,8 @@ export function NextActionCard({
       why = action.reason === "focus" ? (action.focus === "understand" ? t.why.understand : t.why.respond) : t.why.path;
       questions = linesOf(action.scene);
       button = (
-        <Link href={`${href(locale, "situations")}/${action.scene}`} prefetch={false} className={SCENE_ACTION}>
+        // The path's next lesson opens as a lesson: warm-up, reading, practice, test (`lessons/lesson.ts`).
+        <Link href={`${href(locale, "situations")}/${action.scene}/lesson`} prefetch={false} className={SCENE_ACTION} data-next-lesson>
           {t.go.start} <span aria-hidden="true">→</span>
         </Link>
       );

@@ -7,7 +7,7 @@ import { nextLesson, orderLessons, recommendPath, startingFocus, withPrerequisit
 
 export type GuidedLesson = { focus: LessonFocus; after?: string; why?: { de: string; en: string } };
 
-export type GuidedLessonRow = { id: string; evidence: SituationStrength; skipped: boolean; after?: string };
+export type GuidedLessonRow = { id: string; evidence: SituationStrength; skipped: boolean; passed?: true; after?: string };
 
 export type GuidedPlan = {
   path: LearningPath;
@@ -45,6 +45,8 @@ export function guidedPlan(input: {
   if (!path) return null;
   const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills, placement);
   const skipped = new Set(profile?.guidedSkipped ?? []);
+  // A lesson whose test was passed is done, like one the record already holds (`lessons/lesson.ts`).
+  const passed = profile?.lessonsPassed ?? {};
   const available = path.lessons.flatMap((id) => {
     const scene = scenes[id];
     if (!scene) return [];
@@ -66,7 +68,7 @@ export function guidedPlan(input: {
       after: lesson.after,
       skipped: skipped.has(id),
       playable: evidence.askable > 0 || id === runLesson,
-      steady: evidence.standing === "steady" || evidence.standing === "sure",
+      steady: evidence.standing === "steady" || evidence.standing === "sure" || Boolean(passed[id]),
     })),
     focus,
     resumeId,
@@ -75,7 +77,7 @@ export function guidedPlan(input: {
   return {
     path,
     focus,
-    lessons: lessons.map(({ id, lesson, evidence }) => ({ id, evidence, skipped: skipped.has(id), ...(lesson.after ? { after: lesson.after } : {}) })),
+    lessons: lessons.map(({ id, lesson, evidence }) => ({ id, evidence, skipped: skipped.has(id), ...(passed[id] ? { passed: true } : {}), ...(lesson.after ? { after: lesson.after } : {}) })),
     next,
     resumeRun: Boolean(next && next.reason === "resume" && resumeRun),
   };
