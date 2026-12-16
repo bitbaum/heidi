@@ -3417,6 +3417,8 @@ export const de = {
     team: "Teilst du deinen Fortschritt mit einem Team, sieht die Leitung deine zwei Ergebnisse. Deine Antworten sieht niemand.",
     failed: "Das Ergebnis konnte nicht gespeichert werden. Versuch es noch einmal.",
     listen: {
+      recordTitle: "Den Hörcheck einsprechen",
+      recordLead: "{needed} kurze Sätze aus der Pflege. Lies jeden, sag, ob er stimmt, und nimm ihn dann mit deiner Stimme auf. Ohne Konto. Lernende hören im Hörcheck deine Stimme, nie eine Maschine.",
       title: "Hörcheck",
       lead: "{size} kurze Sätze, gehört, nicht gelesen. Wähle, was gemeint war. Jeden Satz kannst du ein zweites Mal hören.",
       notYet: "Der Hörcheck spielt nur echte Stimmen. Bisher haben Menschen {recorded} von {needed} Sätzen aufgenommen; er öffnet, sobald alle da sind. Bis dahin ist der Check oben ein Lesecheck.",
