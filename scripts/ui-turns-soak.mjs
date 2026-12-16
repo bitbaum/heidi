@@ -1,6 +1,6 @@
 // Soak the chat the way the page does, turn after turn, and report what a reader would have seen.
 //
-//   BASE=https://fragheidi.ch node scripts/ui-turns-soak.mjs                  # signed out: the page's own path, POST /api/chat (stream)
+//   BASE=http://localhost:3000 node scripts/ui-turns-soak.mjs               # signed out: the page's own path, POST /api/chat (stream)
 //   BASE=… COOKIE='better-auth.session_token=…' node scripts/ui-turns-soak.mjs  # signed in: create a conversation, POST /messages
 //
 // Per turn: the client's window (WINDOW_MS, 75 s since DHE-19; 45 s before), ONE «Try again» on a failure exactly as the
@@ -8,7 +8,13 @@
 // (the first attempt plus the Try again, if one was needed). A LOST turn is one with no reply after its one Try again.
 // Prints a table, p50 and p90, and writes the numbers to OUT (JSON) when set. Signed in, the test conversation is deleted at the end.
 // 24 turns of EN / DE / short / follow-up by default; TURNS=n for fewer. PAUSE_MS between turns (default 2500, a person's pace).
+import { refuseProduction } from "./lib/production-guard.mjs";
 const BASE = (process.env.BASE ?? "http://localhost:3000").replace(/\/$/, "");
+const refused = refuseProduction(BASE);
+if (refused) {
+  console.error(refused);
+  process.exit(2);
+}
 const COOKIE = process.env.COOKIE ?? "";
 const WINDOW_MS = Number(process.env.WINDOW_MS ?? 75_000);
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 2_500);

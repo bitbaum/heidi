@@ -159,6 +159,14 @@ jobs:
       - name: Static checks
         run: pnpm run verify:main
 
+      # A published high or critical advisory in what the server actually runs
+      # fails the build; moderate ones are Dependabot's (weekly) to raise.
+      # 2026-12-16: three moderates, all in build tooling pulled in by other
+      # packages, and no highs. Once more after a pause, so a registry hiccup
+      # is not read as a vulnerability.
+      - name: Dependency advisories (high and up)
+        run: pnpm run audit:deps || { sleep 20; pnpm run audit:deps; }
+
       # Next keeps its compiler output in .next/cache, and this job BUILDS. With
       # nothing restoring it, every run of every scaffolded site recompiles from
       # scratch — and the deploy then compiles a second time.
