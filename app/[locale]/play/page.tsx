@@ -77,6 +77,11 @@ export default async function PlayPage({
       </h2>
       <ul className="m-0 flex list-none flex-col p-0">
         <li>
+          <Link href={href(locale, "play/debate")} className={link}>
+            {t.debate.door}
+          </Link>
+        </li>
+        <li>
           <Link href={href(locale, "play/host")} className={link}>
             {t.liveHost}
           </Link>
