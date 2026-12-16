@@ -1094,6 +1094,8 @@ export const it: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Esercizio",
+    practiceBody: "Quanto è difficile, quanto dura una serie e come Heidi corregge nella conversazione. Vale per la prossima serie e la prossima conversazione.",
     learningMoved: "Come impari (il tuo tedesco, l’obiettivo settimanale, le situazioni, la difficoltà) si imposta nel tuo profilo.",
     remindersMoved: "I promemoria per e-mail si attivano e disattivano nel tuo profilo.",
     appearanceTitle: "Aspetto",

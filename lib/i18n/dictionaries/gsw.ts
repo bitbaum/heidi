@@ -635,6 +635,8 @@ export const gsw: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Üebe",
+    practiceBody: "Wie schwär, wie lang e Rundi isch und wie d Heidi im Gspröch korrigiert. Es gilt für di nächscht Rundi und s nächscht Gspröch.",
     learningMoved: "Wie du lernsch (dis Dütsch, dis Wucheziel, dini Situatione, d Schwierigkeit), stellsch du i dim Profil ii.",
     remindersMoved: "D Erinnerige per E-Mail schaltisch du i dim Profil ii und uus.",
     appearanceTitle: "Darstellig",

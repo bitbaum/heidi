@@ -1158,6 +1158,8 @@ export const de = {
   },
 
   settings: {
+    practiceTitle: "Üben",
+    practiceBody: "Wie schwer, wie lang eine Runde ist und wie Heidi im Gespräch korrigiert. Es gilt für die nächste Runde und das nächste Gespräch.",
     learningMoved: "Wie du lernst (dein Deutsch, dein Wochenziel, deine Situationen, die Schwierigkeit), stellst du in deinem Profil ein.",
     remindersMoved: "Erinnerungen per E-Mail schaltest du in deinem Profil ein und aus.",
     /**

@@ -1094,6 +1094,8 @@ export const fr: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Pratique",
+    practiceBody: "La difficulté, la longueur d’une série et la façon dont Heidi corrige dans la conversation. Cela vaut pour la prochaine série et la prochaine conversation.",
     learningMoved: "Ta façon d’apprendre (ton allemand, ton objectif hebdomadaire, tes situations, la difficulté) se règle dans ton profil.",
     remindersMoved: "Les rappels par e-mail s’activent et se désactivent dans ton profil.",
     appearanceTitle: "Apparence",

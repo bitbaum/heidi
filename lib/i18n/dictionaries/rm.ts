@@ -1110,6 +1110,8 @@ export const rm: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Exercitar",
+    practiceBody: "Quant grev, quant lunga ch’ina runda è e co che Heidi curregia en il discurs. Quai vala per la proxima runda e il proxim discurs.",
     learningMoved: "Co che ti emprendas (tes tudestg, tia finamira da l’emna, tias situaziuns, la difficultad) reglas ti en tes profil.",
     remindersMoved: "Las regurdientschas per e-mail activeschas e deactiveschas ti en tes profil.",
     appearanceTitle: "Apparientscha",

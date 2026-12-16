@@ -1093,6 +1093,8 @@ export const en: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Practice",
+    practiceBody: "How hard, how long a round is and how Heidi corrects you in a conversation. It applies to the next round and the next conversation.",
     learningMoved: "How you learn (your German, your weekly goal, your situations, the difficulty) is set in your profile.",
     remindersMoved: "Email reminders are switched on and off in your profile.",
     appearanceTitle: "Appearance",
