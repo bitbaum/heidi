@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { dbConfigured } from "@/lib/db";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { articleShown, shelfRows } from "../../../_components/reading/reading-kit";
 import { ReadingRun } from "../../../_components/reading/reading-run";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { defaultCourseData } from "@/lib/course/data";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale: raw, id } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, `reading/article/${id}`, { title: dict.reading.title, noindex: true });
 }
 
@@ -32,12 +33,16 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
   const wanted = rawLevel === "2" ? 2 : rawLevel === "3" ? 3 : 1;
   const article = await retoldArticle(id, wanted);
   if (!article) notFound();
-  const dict = getDictionary(locale);
+  // Articles are retold in the deployment's own course (`api/cron/reading`) and
+  // carry no course: in another course there is no article to show.
+  const course = await pageCourseData();
+  if (course.pack !== defaultCourseData().pack) notFound();
+  const dict = await pageDictionary(locale);
   return (
     <ReadingRun
       key={`${article.id}-${article.level}`}
-      text={articleShown(article, locale)}
-      shelf={shelfRows(locale)}
+      text={articleShown(article, locale, course)}
+      shelf={shelfRows(locale, course)}
       t={dict.reading}
       sessionT={dict.session}
       words={exerciseWords(dict, locale)}

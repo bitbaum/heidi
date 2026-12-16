@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { WRITING_LESSONS } from "@/lib/domain/lessons/writing";
 import { writingPoolFor } from "@/lib/domain/lessons/writing-published";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { PassedMark } from "../../_components/lessons/passed-mark";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, null, { title: dict.writing.title, description: dict.writing.lead });
 }
 
@@ -19,9 +20,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function WritingPathPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.writing;
-  const lessons = WRITING_LESSONS.filter((l) => writingPoolFor(l.id).length > 0);
+  const course = await pageCourseData();
+  const lessons = WRITING_LESSONS.filter((l) => writingPoolFor(l.id, course).length > 0);
+  // A course whose pack has no written conventions has no writing path, and
+  // nothing links here from it (`practice/page.tsx`): an honest 404, not a
+  // heading over an empty list.
+  if (lessons.length === 0) notFound();
   return (
     <Shell>
       <PageHeader eyebrow={dict.lesson.kicker} title={t.title} lead={t.lead} />

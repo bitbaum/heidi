@@ -1243,7 +1243,7 @@ export const rm: Dictionary = {
       target: "Ina vusch che legia {varietyIn}.",
       swissStandard: "Vusch en tudestg standard svizzer — betg en dialect turitgais.",
       german: "Ina vusch da la Germania. Tes apparat n'ha nagina svizra.",
-      none: "Quest apparat n'ha nagina vusch tudestga. Heidi taschai plitost che leger tudestg cun ina bucca englaisa.",
+      none: "Quest apparat n’ha nagina vusch che sa leger {variety}. Heidi taschai plitost che al leger cun ina bucca englaisa.",
     },
     dialectCaveat:
       "Ina maschina legia ina ortografia dialectala cun ina vusch da tudestg standard. Bun per chattar il pled en la frasa, mai per surpigliar la pronunzia.",
@@ -3206,7 +3206,7 @@ export const rm: Dictionary = {
     practiseLabel: "Dapli exempels",
     practiseSay: "Dà a mai duas frasas per exercitar «{word}» — lura ma dumonda davart ina.",
     title: "Grammatica",
-    lead: "Quai che renda il turitgais difficil da suandar per insatgi che legia gia tudestg — l'emprim quai vi da quai ch'ina frasa faglia dal tut, lura quai che ti chapeschas ma na dissas mai.",
+    lead: "Quai ch’è difficil da suandar {varietyIn} — l’emprim quai vi da quai ch’ina frasa faglia dal tut, lura quai che ti chapeschas ma na dissas mai.",
     ruleLabel: "La regla",
     watchLabel: "Nua ch'igl impedescha",
     bands: {
@@ -5451,7 +5451,7 @@ export const rm: Dictionary = {
     },
     written: {
       title: "Davart tes temas",
-      lead: "Ils pleds dal curs davart quai che t’interessa e, sin dumonda, in curt text en tudestg svizzer da Turitg: davart tes tema u la novitad dal di raquintada danovamain. Heidi al scriva pir cura che ti smatgas, e mintga frasa passa la medema controlla sco quellas dal curs.",
+      lead: "Ils pleds dal curs davart quai che t’interessa e, sin dumonda, in curt text {varietyIn}: davart tes tema u la novitad dal di raquintada danovamain. Heidi al scriva pir cura che ti smatgas, e mintga frasa passa la medema controlla sco quellas dal curs.",
       choose: "Davart tge?",
       write: "Laschar scriver in text",
       news: "Raquintar la novitad dal di",
@@ -5467,9 +5467,9 @@ export const rm: Dictionary = {
       practise: "Exercitescha quests pleds",
       readIt: { one: "Leger, cun {n} dumonda", few: "Leger, cun {n} dumondas", many: "Leger, cun {n} dumondas", other: "Leger, cun {n} dumondas" },
     },
-    title: "Leger tudestg da Turitg",
+    title: "Leger {variety}",
     lead: "Texts curts che na maschaidan nagut. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
-    note: "Il tudestg da Turitg n’ha nagina ortografia uffiziala, ed en la rait è bler ina maschaida. Perquai controllescha Heidi mintga text frasa per frasa cun ina regla fixa: naginas furmas dal tudestg da standard, naginas furmas da Berna, Basilea u dal Vallais, ed ina suletta ortografia. La regla tschiffa mo quai ch’ella enconuscha. Nagin che discurra tudestg da Turitg n’ha anc legì quests texts per Heidi.",
+    note: "Heidi controllescha mintga text frasa per frasa cun las reglas fixas dal curs, avant ch’el cumpara qua. Las reglas tschiffan mo quai ch’ellas enconuschan.",
     listTitle: "Ils texts, ils pli simpels l’emprim",
     facts: "{words} pleds · {minutes} min",
     state: {
@@ -5524,16 +5524,16 @@ export const rm: Dictionary = {
       licence: "Licenza {licence}",
       excerpt: "Extract: frasas tranteren èn laschadas davent, naginas n’èn midadas.",
       verbatim: "Surpiglià senza midadas.",
-      unreviewed: "Nagin che discurra tudestg da Turitg n’ha anc legì quest text per Heidi.",
+      unreviewed: "Nagin che discurra {variety} n’ha anc legì quest text per Heidi.",
     },
     ending: {
       kicker: "Legì",
       score: "{right} da {of} dumondas gistas",
       words: {
-        one: "{n} pled tudestg da Turitg legì.",
-        few: "{n} pleds tudestg da Turitg legids.",
-        many: "{n} pleds tudestg da Turitg legids.",
-        other: "{n} pleds tudestg da Turitg legids.",
+        one: "{n} pled {variety} legì.",
+        few: "{n} pleds {variety} legids.",
+        many: "{n} pleds {variety} legids.",
+        other: "{n} pleds {variety} legids.",
       },
       comeBack: {
         one: "Il text turna en {n} di.",

@@ -1319,7 +1319,7 @@ export const de = {
       target: "Eine Stimme, die {varietyIn} vorliest.",
       swissStandard: "Schweizer Hochdeutsch-Stimme — nicht {variety}.",
       german: "Eine Stimme aus Deutschland. Dein Gerät hat keine schweizerische.",
-      none: "Dieses Gerät hat gar keine deutsche Stimme. Heidi schweigt lieber, als Deutsch mit englischem Mund zu lesen.",
+      none: "Dieses Gerät hat keine Stimme, die {variety} lesen kann. Heidi schweigt lieber, als es mit englischem Mund zu lesen.",
     },
     dialectCaveat:
       "Eine Maschine liest Dialektschreibung mit einer Hochdeutsch-Stimme. Gut, um das Wort im Satz zu finden — nie, um die Aussprache zu übernehmen.",
@@ -3376,7 +3376,7 @@ export const de = {
      * gleichzeitig, weil eine Zahl in der Werbezeile eine Tatsache ist, die
      * niemand pflegt. Ein Test verbietet sie jetzt.
      */
-    lead: "Was Zürichdeutsch für jemanden schwer verständlich macht, der Deutsch schon liest — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
+    lead: "Was {variety} schwer verständlich macht — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
     ruleLabel: "Die Regel",
     watchLabel: "Wo es hakt",
     /**
@@ -5697,7 +5697,7 @@ export const de = {
     },
     written: {
       title: "Zu deinen Themen",
-      lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text auf Zürichdeutsch: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",
+      lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text {varietyIn}: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",
       choose: "Worüber?",
       write: "Text dazu schreiben lassen",
       news: "Die Nachricht des Tages nacherzählen",
@@ -5713,9 +5713,9 @@ export const de = {
       practise: "Üb diese Wörter",
       readIt: { one: "Lesen, mit {n} Frage", few: "Lesen, mit {n} Fragen", many: "Lesen, mit {n} Fragen", other: "Lesen, mit {n} Fragen" },
     },
-    title: "Züridütsch lesen",
+    title: "{Variety} lesen",
     lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
-    note: "Züridütsch hat keine amtliche Rechtschreibung, und im Netz steht vieles durcheinander. Darum prüft Heidi jeden Text Satz für Satz mit einer festen Regel: keine hochdeutschen Wortformen, keine Formen aus Bern, Basel oder dem Wallis, und eine einzige Schreibweise. Die Regel fängt nur, was sie kennt. Noch hat niemand, der Züridütsch spricht, die Texte für Heidi gelesen.",
+    note: "Heidi prüft jeden Text Satz für Satz mit den festen Regeln des Kurses, bevor er hier steht. Die Regeln fangen nur, was sie kennen.",
     listTitle: "Die Texte, die leichtesten zuerst",
     facts: "{words} Wörter · {minutes} Min.",
     state: {
@@ -5770,16 +5770,16 @@ export const de = {
       licence: "Lizenz {licence}",
       excerpt: "Auszug: Sätze dazwischen sind weggelassen, keiner ist verändert.",
       verbatim: "Unverändert übernommen.",
-      unreviewed: "Noch hat niemand, der Züridütsch spricht, diesen Text für Heidi gelesen.",
+      unreviewed: "Noch hat niemand, der {variety} spricht, diesen Text für Heidi gelesen.",
     },
     ending: {
       kicker: "Gelesen",
       score: "{right} von {of} Fragen richtig",
       words: {
-        one: "{n} Wort Züridütsch gelesen.",
-        few: "{n} Wörter Züridütsch gelesen.",
-        many: "{n} Wörter Züridütsch gelesen.",
-        other: "{n} Wörter Züridütsch gelesen.",
+        one: "{n} Wort {variety} gelesen.",
+        few: "{n} Wörter {variety} gelesen.",
+        many: "{n} Wörter {variety} gelesen.",
+        other: "{n} Wörter {variety} gelesen.",
       },
       comeBack: {
         one: "Der Text kommt in {n} Tag wieder.",

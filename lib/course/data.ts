@@ -1,4 +1,4 @@
-import { COURSES, type Course, type CourseId } from "./registry.ts";
+import { ACTIVE_COURSE, COURSES, type Course, type CourseId } from "./registry.ts";
 import { packOf } from "../variety/active.ts";
 import type { VarietyPack } from "../variety/pack.ts";
 import { displayFor, type DisplayVariety } from "../variety/display.ts";
@@ -14,6 +14,7 @@ import { DEFAULT_POOL, poolOf, type Pool } from "../domain/practice/pool.ts";
 import { inPack } from "../variety/scope.ts";
 import { standardInScope } from "../domain/questions/bank.ts";
 import { DEFAULT_MASTERY, masteryOf, type Mastery } from "../domain/mastery/subjects.ts";
+import { DEFAULT_SHELF, shelfOf, type Shelf } from "../domain/reading/shelf.ts";
 
 /**
  * ONE COURSE'S DATA, BUILT WHEN FIRST ASKED FOR (A06, scale audit step 4).
@@ -56,6 +57,8 @@ export type CourseData = {
   readonly mastery: Mastery;
   /** The course's guided paths (`variety/guided.ts`): none for a course without any. */
   readonly guided: Guided;
+  /** Its reading shelf, through the gate (`reading/shelf.ts`). Lazy. */
+  readonly reading: Shelf;
 };
 
 /** One scene of a course by id, or undefined so a route can answer 404. */
@@ -108,7 +111,17 @@ export function courseData(id: CourseId): CourseData {
   lazy(base, "mastery", () =>
     own ? DEFAULT_MASTERY : masteryOf({ vocabulary: pack.vocabulary, sittingPool: base.pool.sittingPool, runScene: (sid) => base.runScenes.find((scene) => scene.id === sid) }),
   );
+  lazy(base, "reading", () => (own ? DEFAULT_SHELF : inPack(pack, () => shelfOf(pack, base.situations, base.bank.asked, base.runScenes))));
   const data: CourseData = base;
   built.set(id, data);
   return data;
+}
+
+/**
+ * The deployment's own course's data, for what a BUILD makes before any
+ * request exists: `generateStaticParams`, the sitemap. Never for rendering a
+ * request, which is in the learner's course (`pageCourseData`).
+ */
+export function defaultCourseData(): CourseData {
+  return courseData(ACTIVE_COURSE.id);
 }

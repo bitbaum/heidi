@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { formatDate } from "@/lib/i18n/dates";
 import { dbConfigured } from "@/lib/db";
 import { certificateById } from "@/lib/domain/progress/store";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { Shell } from "../../../../_components/shell/page-shell";
 import { CertificatePrint } from "../../../../_components/situations/certificate-print";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +18,7 @@ type Params = Promise<{ locale: string; id: string; cid: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   // A certificate is somebody's; it is reachable by its link and nothing lists it.
   return pageMetadata(raw, null, { title: dict.certificate.title });
 }
@@ -34,14 +33,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  * mistake it for a language diploma.
  */
 export default async function CertificatePage({ params }: { params: Params }) {
+  const course = await pageCourseData();
   const { locale: raw, id, cid } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.certificate;
 
   const cert = dbConfigured() ? await certificateById(cid) : null;
   // Scene ids are unique within a course: another course's certificate is not this scene's.
-  if (!cert || cert.sceneId !== id || cert.course !== ACTIVE_COURSE.id) notFound();
+  if (!cert || cert.sceneId !== id || cert.course !== course.course.id) notFound();
 
   const scene = dict.situations.scenes[cert.sceneId as keyof typeof dict.situations.scenes];
   const sceneTitle = scene?.title ?? cert.sceneId;

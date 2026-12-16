@@ -50,3 +50,19 @@ export function withCourse<T>(value: T, words: CourseWords): T {
   }
   return value;
 }
+
+/**
+ * `base` with `own` laid over it: each string `own` holds replaces the one at
+ * the same place, everything else is `base`'s. A part `own` does not touch
+ * comes back as the SAME object, like `withCourse`, so the filled
+ * dictionaries still share what they do not change. A course's own words
+ * (`dictionaries/course-text.ts`) go over the shared ones this way.
+ */
+export function overlay<T>(base: T, own: unknown): T {
+  if (own === undefined) return base;
+  if (typeof base === "string" || typeof own === "string") return (typeof own === "string" ? own : base) as T;
+  if (!base || typeof base !== "object" || !own || typeof own !== "object" || Array.isArray(base)) return base;
+  const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  for (const [k, v] of Object.entries(own)) out[k] = overlay((base as Record<string, unknown>)[k], v);
+  return out as T;
+}

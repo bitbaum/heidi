@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
-import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { sceneById } from "@/lib/situations/display";
-import { DISPLAY } from "@/lib/variety/display";
-import { LISTENING } from "@/lib/domain/practice/published";
 import { recordingNeeds } from "@/lib/domain/check/listening";
 import { ReviewLines } from "../../../_components/review/review-lines";
 import { Welcome } from "../../../_components/review/welcome";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 /** The sector whose listening check this page records. */
 const DOMAIN = "care";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, null, { title: dict.progressCheck.listen.recordTitle, noindex: true });
 }
 
@@ -33,10 +31,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * and recorded the way every line review works (`ReviewLines`), no account.
  */
 export default async function ListeningRecordPage({ params }: { params: Promise<{ locale: string }> }) {
+  const course = await pageCourseData();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
-  const forms = LISTENING.get(DOMAIN);
+  const dict = await pageDictionary(locale);
+  const forms = course.bank.listening.get(DOMAIN);
   if (!forms) notFound();
   const needs = recordingNeeds(forms);
   const byScene = new Map<string, number[]>();
@@ -49,7 +48,7 @@ export default async function ListeningRecordPage({ params }: { params: Promise<
       <PageHeader eyebrow={dict.nativeReview.title} title={t.recordTitle} lead={fill(t.recordLead, { needed: String(needs.length) })} />
       <Welcome t={dict.nativeReview} />
       {[...byScene].map(([id, wanted]) => {
-        const scene = sceneById(id);
+        const scene = sceneById(id, course.scenes);
         if (!scene) return null;
         const keep = new Set(wanted);
         return (
@@ -60,8 +59,8 @@ export default async function ListeningRecordPage({ params }: { params: Promise<
               lines={scene.phrases.flatMap((phrase, index) =>
                 keep.has(index) ? [{ index, target: phrase.target, bridge: phrase.bridge, says: dict.situations.hear }] : [],
               )}
-              tag={DISPLAY.tag}
-              bridgeTag={DISPLAY.bridgeTag}
+              tag={course.display.tag}
+              bridgeTag={course.display.bridgeTag}
               t={dict.nativeReview}
               micT={dict.chat}
               indexHref={`${href(locale, "situations")}/review`}

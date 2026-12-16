@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
 import { scenesUsingTopic } from "@/lib/situations/display";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { fill } from "@/lib/i18n/fill";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { Meaning } from "../../_components/shared/meaning";
@@ -16,10 +13,12 @@ import { pageMetadata } from "@/lib/config/seo";
 import { MasteryPanel } from "../../_components/mastery/mastery-panel";
 import { planFor } from "@/lib/domain/mastery/subjects";
 import { topicTitles } from "@/lib/domain/mastery/titles";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { defaultCourseData } from "@/lib/course/data";
 
 /** Every topic, in every language, at build time. Eight of them, rarely changed. */
 export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => DISPLAY.grammar.map((topic) => ({ locale, topic: topic.id })));
+  return LOCALES.flatMap((locale) => defaultCourseData().display.grammar.map((topic) => ({ locale, topic: topic.id })));
 }
 
 export async function generateMetadata({
@@ -28,7 +27,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; topic: string }>;
 }): Promise<Metadata> {
   const { locale: raw, topic: id } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   const words = dict.grammar.topics[id as keyof typeof dict.grammar.topics];
   if (!words) return pageMetadata(raw, `grammar/${id}`, { title: dict.grammar.title, noindex: true });
   return pageMetadata(raw, `grammar/${id}`, { title: `${words.title} — ${dict.grammar.title}`, description: words.rule });
@@ -71,12 +70,13 @@ export default async function GrammarTopicPage({
 }: {
   params: Promise<{ locale: string; topic: string }>;
 }) {
+  const course = await pageCourseData();
   const { locale: raw, topic: id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.grammar;
 
-  const topic = DISPLAY.grammar.find((candidate) => candidate.id === id);
+  const topic = course.display.grammar.find((candidate) => candidate.id === id);
   const words = topic ? t.topics[topic.id as keyof typeof t.topics] : undefined;
   // Both halves of the join. Either missing is a page with a heading and
   // nothing under it, which is worse than an honest 404.
@@ -89,15 +89,15 @@ export default async function GrammarTopicPage({
    * quietly tell a reader the two are the same kind of thing, which is the
    * distinction the index was restructured to make.
    */
-  const siblings = DISPLAY.grammar.filter((candidate) => candidate.band === topic.band);
+  const siblings = course.display.grammar.filter((candidate) => candidate.band === topic.band);
   const here = siblings.findIndex((candidate) => candidate.id === topic.id);
   const previous = here > 0 ? siblings[here - 1] : undefined;
   const next = here >= 0 && here < siblings.length - 1 ? siblings[here + 1] : undefined;
 
-  const scenes = scenesUsingTopic(topic.id);
+  const scenes = scenesUsingTopic(topic.id, course.scenes);
   // Whether pressing "practise this" would land on anything. A button that
   // leads to an empty session is worse than no button.
-  const askable = PRACTISABLE.topic.includes(topic.id);
+  const askable = course.pool.practisable.topic.includes(topic.id);
 
   return (
     <Shell>
@@ -116,10 +116,10 @@ export default async function GrammarTopicPage({
             key={example.target}
             className="grid grid-cols-safe gap-1 py-4 sm:grid-cols-2 sm:gap-4"
           >
-            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base font-medium leading-relaxed text-dialect">
+            <p lang={course.display.tag} dir={course.display.dir} className="wrap-anywhere text-base font-medium leading-relaxed text-dialect">
               {example.target}
             </p>
-            <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base leading-relaxed text-fg-secondary">
+            <p lang={course.display.bridgeTag} className="wrap-anywhere text-base leading-relaxed text-fg-secondary">
               <Meaning text={example.bridge} />
             </p>
           </li>
@@ -194,10 +194,10 @@ export default async function GrammarTopicPage({
                   <ul className="mt-3 flex flex-col gap-2">
                     {lines.map((line) => (
                       <li key={line.target} className="min-w-0">
-                        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base font-medium leading-snug text-dialect">
+                        <p lang={course.display.tag} dir={course.display.dir} className="wrap-anywhere text-base font-medium leading-snug text-dialect">
                           {line.target}
                         </p>
-                        <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-sm leading-snug text-fg-muted">
+                        <p lang={course.display.bridgeTag} className="wrap-anywhere text-sm leading-snug text-fg-muted">
                           <Meaning text={line.bridge} />
                         </p>
                       </li>

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { byMedium, flow } from "@/lib/listening/flow";
 import { suggested } from "@/lib/listening/suggested";
 import { dayCursor } from "@/lib/listening/today";
-import { DISPLAY } from "@/lib/variety/display";
 import { ForYou } from "../_components/listening/for-you";
 import { ListeningRow, ListeningRowBody } from "../_components/listening/listening-row";
 import { ChannelsInvite } from "../_components/listening/channels-invite";
@@ -13,6 +11,7 @@ import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { href } from "@/lib/i18n/routes";
 import { SectionNav, SectionNavLayout } from "../_components/shared/section-nav";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 /**
  * Rebuilt hourly, so "three for today" is a promise the page keeps.
@@ -26,7 +25,7 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "listen", { title: dict.listening.title, description: dict.listening.lead });
 }
 
@@ -43,9 +42,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * inferences until somebody sits down and listens.
  */
 export default async function ListenPage({ params }: { params: Promise<{ locale: string }> }) {
+  const course = await pageCourseData();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dictionary = getDictionary(locale);
+  const dictionary = await pageDictionary(locale);
   const t = dictionary.listening;
   const groups = byMedium();
   const [leadFirst, leadRest] = leadParts(t.lead);
@@ -73,7 +73,7 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
   // pack. A page that imports `variety/active` pulls the whole pack — English
   // maintainer prose included — into what a reader is served, and there is a
   // test that refuses it. The projection is the reader-facing half.
-  const areaNames = new Map(DISPLAY.areas.map((area) => [area.id, area.endonym]));
+  const areaNames = new Map(course.display.areas.map((area) => [area.id, area.endonym]));
 
   /**
    * What can be suggested for an interest, ranked, and each of those rows
@@ -81,7 +81,7 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
    * (`ForYou`), where their interests are; this page stays the same page for
    * everyone and stays cached.
    */
-  const suggestions = suggested();
+  const suggestions = suggested(course.pack);
   const candidates = suggestions.map((s) => s.candidate);
   const suggestionRows = Object.fromEntries(
     suggestions.map(({ source }) => [source.id, <ListeningRowBody key={source.id} source={source} t={t} areaNames={areaNames} follow={{ t: dictionary.channels, locale }} />]),
