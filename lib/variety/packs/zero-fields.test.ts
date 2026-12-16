@@ -70,3 +70,17 @@ test("a heard line of a guided run has a question again (2026-12-16: none had on
     assert.ok(asked >= floor, `${id}: ${asked} heard lines asked, fewer than ${floor}`);
   }
 });
+
+test("every interest field of a course from zero names its own headwords and scenes", async () => {
+  const { fieldsFor } = await import("../fields.ts");
+  for (const pack of PACKS) {
+    const headwords = new Set((pack.vocabulary ?? []).map((v) => v.target));
+    const scenes = new Set(situationsFor(pack).flatMap((p) => p.situations.map((s) => s.id)));
+    const fields = fieldsFor(pack);
+    assert.ok(Object.keys(fields).length >= 3, `${pack.name}: ${Object.keys(fields).length} interests`);
+    for (const [interest, field] of Object.entries(fields)) {
+      for (const word of field.words) assert.ok(headwords.has(word), `${pack.name} ${interest}: ${word} is not a headword`);
+      for (const scene of field.scenes) assert.ok(scenes.has(scene), `${pack.name} ${interest}: ${scene} is not a scene`);
+    }
+  }
+});
