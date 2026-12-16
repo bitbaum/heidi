@@ -141,10 +141,46 @@ owner; any answer ends the sequence; no tracking pixel; counts beside rates.
 - Tried on the three real lists (scratch copy, not in the repo): 763 sites
   under 223 operators, 18,713 beds; stored in about 20 ms per list.
 
+- **Quick add** (step 3, and step 1 by hand): one box on Market and
+  Growth takes a name (no model), a website (the server reads that one
+  public page: http(s) on ports 80/443 only, every address and every
+  redirect checked against private ranges, 10 s, 1.5 MB, HTML or text), a
+  signature, a job ad or rows copied from a table. Numbers and addresses
+  are read with patterns; the organisation, town and person come from the
+  free chain and must stand word for word in the text, or they are left
+  out. What is added is in today's work at once, opened first, with its
+  draft. `lib/kits/crm/quick.ts`, `lib/kits/crm/fetch-page.ts`,
+  `lib/domain/growth/quick-add.ts`.
+- **Replies in** (step 5): paste an answer as it came. Who wrote is matched
+  without a model (the address written to, its domain unless it is a
+  shared mail service, then the names; never a closed file, never the
+  sender's own domain). What it says is one of eight outcomes from the
+  free chain, kept only with the sentence it quotes; a date only with its
+  year. The usual next step is proposed (meeting, replied, back on the day
+  they named or in 90 days, closed) with Heidi's own draft answer, Swiss
+  spelling, [brackets] for what only the owner knows; no answer to an
+  unsubscribe or an absence note. Nothing is written until the owner
+  confirms; only the quoted sentence is kept. The answer is sent from the
+  owner's own mail app, so it stays in the thread.
+  `lib/domain/growth/replies.ts`, `replyDraft` in `lib/config/growth.ts`.
+  Tried with the free Groq models on six replies written for the test
+  (later with a date, referral with name and address, meeting, question,
+  no, absence with a return date): all six sorted right, each with its
+  sentence.
+- **The screens.** Growth opens with the funnel (counts beside rates);
+  only the next mail is open, the rest are rows; posts beyond the next two
+  and the positioning fold. Market leads with quick add, folds the
+  whole-list import, shows totals as figures, units in the reader's
+  language and Swiss phone numbers.
+
+Model cost of all of the above: free models only, at most 3 calls per
+press of a button, nothing on a timer. A name, rows and the matching cost
+nothing.
+
 ## 5. Open questions for the owner
 
 - B2B care first, or learners first? The lists above make care outreach
   ready to work today; learners need step 6 to be measured at all.
 - Phone: will the owner (or someone) call in German? If not, step 4 waits.
-- May the server read one public page the owner points at (step 3), or
-  paste only?
+- The server now reads one public page when the owner pastes its address
+  (quick add). Say if it should be paste-only instead.
