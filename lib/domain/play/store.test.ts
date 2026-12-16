@@ -8,7 +8,8 @@ import { answerOf, laidOut, optionCount } from "./questions.ts";
 import { GRACE_MS, ROOM_IDLE_MS, ROOM_MAX_PLAYERS } from "./room.ts";
 import { QUESTION_MS } from "./scoring.ts";
 import * as store from "./store.ts";
-import { answerRoom, challengeBoard, challengeToPlay, createChallenge, createRoom, hostAction, joinRoom, pollRoom, submitChallenge } from "./service.ts";
+import { answerRoom, challengeBoard, challengePlayers, challengeToPlay, createChallenge, createRoom, hostAction, joinRoom, pollRoom, submitChallenge } from "./service.ts";
+import { playedPush, tellCreator, type Send } from "./notify.ts";
 import { EVERYTHING, playItem } from "./subject.ts";
 
 /**
@@ -237,5 +238,78 @@ describe("practising together, in the database", () => {
     await createChallenge(run, EVERYTHING, T0 + CHALLENGE_MS + 60_000);
     assert.equal((await run(`SELECT id FROM play_challenges WHERE id = $1`, [old.id])).length, 0);
     assert.deepEqual(await submitChallenge(run, old.id, { nickname: "Late", picks: [], ms: 1 }, T0 + CHALLENGE_MS + 61_000), { ok: false, error: "gone" });
+  });
+
+  test("the loop: the maker's own go is marked by their secret, the others are measured against it, and the maker is told", async () => {
+    const made = (await createChallenge(run, EVERYTHING, T0, "read", "actor-maker"))!;
+    assert.match(made.creatorSecret, /^[A-Za-z0-9_-]{32}$/);
+    const stored = (await store.readChallenge(run, made.id, T0))!;
+    assert.equal(stored.creatorActor, "actor-maker");
+    assert.notEqual(stored.creatorHash, made.creatorSecret, "only the hash is kept");
+    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
+    const wrong = (n: number) => key.map((k, i) => (i < n ? (k === 0 ? 1 : 0) : k));
+
+    await run(`INSERT INTO push_subscriptions (endpoint, actor_id, p256dh, auth, locale) VALUES ('https://push.example/a', 'actor-maker', 'p', 'a', 'de'), ('https://push.example/gone', 'actor-maker', 'p', 'a', 'en')`, []);
+    const sent: { endpoint: string; title: string; body: string }[] = [];
+    const send: Send = async (subscription, payload) => {
+      sent.push({ endpoint: subscription.endpoint, title: payload.title, body: payload.body });
+      return subscription.endpoint.endsWith("gone") ? { ok: false, dead: true } : { ok: true, dead: false };
+    };
+
+    // The maker plays first, privately: marked as the maker, nobody told.
+    const maker = await submitChallenge(run, made.id, { nickname: "Max", picks: wrong(2), ms: 50_000, creatorSecret: made.creatorSecret }, T0 + 1);
+    assert.ok(maker.ok);
+    if (!maker.ok) return;
+    assert.equal(maker.played.creator, true);
+    assert.equal(maker.rival, null, "nobody else has played yet");
+    assert.equal(await tellCreator(run, maker.played, send, T0 + 1), 0, "the maker is not told about their own go");
+    assert.equal((await store.creatorEntry(run, made.id))?.right, 8);
+
+    // Somebody else, on the board: compared with the best on the board, since the maker's go is private (G03).
+    const anna = await submitChallenge(run, made.id, { nickname: "Anna", picks: wrong(1), ms: 40_000, ranked: true }, T0 + 2);
+    assert.ok(anna.ok);
+    if (!anna.ok) return;
+    assert.equal(anna.played.creator, false);
+    assert.equal(anna.rival, null, "the private maker is not shown, and Anna is the only one on the board");
+    // A wrong secret is just a player.
+    const fake = await submitChallenge(run, made.id, { nickname: "Fake", picks: wrong(3), ms: 1, ranked: true, creatorSecret: "x".repeat(32) }, T0 + 3);
+    assert.ok(fake.ok && !fake.played.creator);
+    if (fake.ok) assert.deepEqual(fake.rival, { nickname: "Anna", right: 9, creator: false });
+
+    // The maker is told on each of their browsers, in its language, with the score against their own; a dead browser is forgotten.
+    assert.equal(await tellCreator(run, anna.played, send, T0 + 2), 1);
+    assert.deepEqual(sent.map((s) => s.endpoint), ["https://push.example/a", "https://push.example/gone"]);
+    assert.ok(sent[0]!.title.includes("Anna") && sent[0]!.body.includes("9") && sent[0]!.body.includes("8"), JSON.stringify(sent[0]));
+    assert.equal((await run(`SELECT endpoint FROM push_subscriptions WHERE actor_id = 'actor-maker'`, [])).length, 1);
+
+    // A player who kept their go private is told about without name or score.
+    const quiet = await submitChallenge(run, made.id, { nickname: "Quiet", picks: key, ms: 1 }, T0 + 4);
+    assert.ok(quiet.ok);
+    if (!quiet.ok) return;
+    const told = playedPush("en", quiet.played, 8);
+    assert.ok(!told.title.includes("Quiet") && !told.body.includes("10"), JSON.stringify(told));
+    assert.match(told.url, new RegExp(`/play/c/${made.id}$`));
+
+    // When the maker is on the board, they are the one to beat.
+    await run(`UPDATE play_challenge_players SET ranked = true WHERE challenge_id = $1 AND creator`, [made.id]);
+    const bo = await submitChallenge(run, made.id, { nickname: "Bo", picks: wrong(4), ms: 1, ranked: true }, T0 + 5);
+    assert.ok(bo.ok);
+    if (bo.ok) assert.deepEqual(bo.rival, { nickname: "Max", right: 8, creator: true });
+
+    // Every go counts for «N new players», private ones too; a challenge that is gone has none.
+    assert.equal(await challengePlayers(run, made.id, T0 + 6), 5);
+    assert.equal(await challengePlayers(run, "nonexistent1", T0 + 6), null);
+
+    // Push that fails outright never reaches the player: it ends in tellCreator.
+    const broken: Send = async () => {
+      throw new Error("down");
+    };
+    assert.equal(await tellCreator(run, bo.ok ? bo.played : anna.played, broken, T0 + 6), 0);
+
+    // A challenge made signed out has nobody to tell.
+    const anon = (await createChallenge(run, EVERYTHING, T0))!;
+    const one = await submitChallenge(run, anon.id, { nickname: "Z", picks: key.map(() => -1), ms: 1, ranked: true }, T0 + 1);
+    assert.ok(one.ok);
+    if (one.ok) assert.equal(await tellCreator(run, one.played, send, T0 + 1), 0);
   });
 });

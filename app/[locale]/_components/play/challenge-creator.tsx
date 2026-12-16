@@ -9,7 +9,8 @@ import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import type { SubjectOption } from "../../play/subjects";
 import { PRIMARY } from "../exercises/actions";
-import { send, refusal } from "./api";
+import { refusal } from "./api";
+import { makeChallenge } from "./made";
 import { ShareLink } from "./share-link";
 import { SubjectPicker } from "./subject-picker";
 import type { ChallengeFormat } from "@/lib/domain/play/listening";
@@ -20,8 +21,10 @@ const readOrigin = () => window.location.origin;
  * «Challenge somebody»: pick what about, make it, pass the link on.
  *
  * The link is built in the browser, with the origin the reader is on. The
- * maker plays it like anybody else ("play it yourself first"), so there is no
- * owner, no account, and nothing to manage afterwards.
+ * maker plays it like anybody else ("play it yourself first"), with no
+ * account; this browser remembers it made it (`made.ts`), so the maker's own
+ * go is the one the others are measured against, and the Play page can say
+ * when somebody new has played it.
  */
 export function ChallengeCreator({
   t,
@@ -49,7 +52,7 @@ export function ChallengeCreator({
   async function create() {
     setBusy(true);
     setError(null);
-    const sent = await send<{ id: string }>("/api/play/challenges", { subject, format });
+    const sent = await makeChallenge(subject, format);
     setBusy(false);
     if (sent.ok) setMade(sent.body.id);
     else setError(refusal(t, sent.code));

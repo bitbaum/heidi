@@ -22,6 +22,9 @@ export type Verdict = (typeof VERDICTS)[number];
 /** Long enough for the line said another way and a few words why; not an essay. */
 export const MAX_SUGGESTION = 300;
 
+/** Why a player disagrees with a challenge question: the rest of `MAX_SUGGESTION` after the answer they chose. */
+export const MAX_REASON = 240;
+
 /** "Zürcher Oberland", "Winterthur, nurse": a few words, never a biography. */
 export const MAX_ORIGIN = 80;
 

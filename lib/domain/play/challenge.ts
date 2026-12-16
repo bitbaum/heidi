@@ -1,4 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
+import { CHALLENGE_MS } from "./challenge-life.ts";
+
+export { CHALLENGE_DAYS, CHALLENGE_MS, isChallengeId } from "./challenge-life.ts";
 
 /**
  * A challenge: ten fixed questions behind a link, played by whoever opens it.
@@ -10,8 +13,6 @@ import { createHash, randomBytes } from "node:crypto";
  * players are deleted `CHALLENGE_DAYS` after it was made, the next time
  * anybody opens or makes one (`lib/domain/play/store.ts`); there is no timer.
  */
-export const CHALLENGE_DAYS = 30;
-export const CHALLENGE_MS = CHALLENGE_DAYS * 24 * 60 * 60_000;
 
 /** Players one challenge holds: far beyond a class, short of a table nobody can read. */
 export const CHALLENGE_MAX_PLAYERS = 200;
@@ -26,10 +27,6 @@ export function expired(createdAt: number, now: number): boolean {
 /** A challenge id: 12 characters of URL-safe base64, 72 random bits. Not guessable, short enough for a chat. */
 export function challengeId(): string {
   return randomBytes(9).toString("base64url");
-}
-
-export function isChallengeId(value: unknown): value is string {
-  return typeof value === "string" && /^[A-Za-z0-9_-]{12}$/.test(value);
 }
 
 /** A secret for a host or a player: 192 random bits. Only its hash is stored. */

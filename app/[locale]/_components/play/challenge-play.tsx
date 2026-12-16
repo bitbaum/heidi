@@ -8,7 +8,9 @@ import { fill } from "@/lib/i18n/fill";
 import { DISPLAY } from "@/lib/variety/display";
 import { useBrowserStore, useClientValue } from "@/lib/browser/store";
 import { playStore } from "@/lib/browser/play-store";
-import { withNickname } from "@/lib/domain/play/device";
+import { withNickname, withSeen } from "@/lib/domain/play/device";
+import { standing, type Rival } from "@/lib/domain/play/loop";
+import type { ChallengeFormat } from "@/lib/domain/play/listening";
 import { cleanNickname } from "@/lib/domain/play/nickname";
 import { optionLabels, promptLine, type PlayItem } from "@/lib/domain/play/questions";
 import type { ChallengeBoard, ChallengeResult, HeardCue } from "@/lib/domain/play/service";
@@ -22,6 +24,8 @@ import { Explanation } from "../exercises/explanation";
 import { Board } from "./board";
 import { PlayerSafety, useHiddenNames } from "./player-safety";
 import { clock, refusal, send } from "./api";
+import { makeChallenge } from "./made";
+import { Disagree } from "./disagree";
 import { SessionLink } from "../session/links";
 import { subjectsScope } from "@/lib/domain/practice/scope";
 import { subjectOf } from "@/lib/domain/practice/subject";
@@ -29,7 +33,7 @@ import { parseSubjectScope } from "@/lib/domain/play/scope-of";
 
 const readOrigin = () => window.location.origin;
 
-type Stage = { kind: "intro" } | { kind: "play"; at: number } | { kind: "done"; result: ChallengeResult; board: ChallengeBoard };
+type Stage = { kind: "intro" } | { kind: "play"; at: number } | { kind: "done"; result: ChallengeResult; board: ChallengeBoard; rival: Rival | null; picks: readonly number[] };
 
 /**
  * A challenge, played: a name, ten questions, the board.
@@ -38,6 +42,13 @@ type Stage = { kind: "intro" } | { kind: "play"; at: number } | { kind: "done"; 
  * ten are handed in together and marked on the server, which sends back what
  * was right and the board. Time runs from the first question to the last
  * answer and only orders equal scores.
+ *
+ * THE LOOP (owner, 2026-12-16). At the end: how the player stands against
+ * whoever made it (or the best on the board), «Challenge back» with a new
+ * link on the same subject at once, and «I don't agree» under every question
+ * they got wrong. A browser that made this challenge hands in its maker's
+ * secret with its own go, so its score is the one the others are measured
+ * against.
  */
 export function ChallengePlay(props: {
   id: string;
@@ -48,8 +59,10 @@ export function ChallengePlay(props: {
   t: Dictionary["play"];
   /** The board and the result's own words (`learning.play`): opt-in, ties, unaided. */
   lt: Dictionary["learning"]["play"];
-  /** The challenge's subject key (`all`, `area:care`, `scene:apero`), for «practise on your own». */
+  /** The challenge's subject key (`all`, `area:care`, `scene:apero`), for «practise on your own» and «Challenge back». */
   subjectKey?: string;
+  /** To read or to listen first: «Challenge back» makes the same kind. */
+  format?: ChallengeFormat;
   micT: Dictionary["chat"];
   locale: Locale;
   signedInAs: string | null;
@@ -65,7 +78,7 @@ export function ChallengePlay(props: {
   );
 }
 
-function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, micT, locale, signedInAs, cues, listenT, voiceT }: Parameters<typeof ChallengePlay>[0]) {
+function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, format = "read", micT, locale, signedInAs, cues, listenT, voiceT }: Parameters<typeof ChallengePlay>[0]) {
   // On the board only by choice (G03): private play is marked and shows no rank.
   const [ranked, setRanked] = useState(false);
   const device = useBrowserStore(playStore);
@@ -100,15 +113,23 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
   async function handIn() {
     setBusy(true);
     setError(null);
-    const sent = await send<{ result: ChallengeResult; board: ChallengeBoard }>(`/api/play/challenges/${id}`, {
+    const made = playStore.read()?.made?.[id];
+    const sent = await send<{ result: ChallengeResult; board: ChallengeBoard; rival?: Rival | null }>(`/api/play/challenges/${id}`, {
       nickname: signedInAs ?? cleanNickname(nickname),
       picks: picks.current,
       ms: Date.now() - startedAt.current,
       ranked,
+      ...(made?.secret ? { creatorSecret: made.secret } : {}),
     });
     setBusy(false);
-    if (sent.ok) setStage({ kind: "done", result: sent.body.result, board: sent.body.board });
-    else setError(refusal(t, sent.code));
+    if (sent.ok) {
+      // The maker's own go is not news to the maker.
+      if (made) {
+        const next = withSeen(playStore.read(), id, made.seen + 1);
+        if (next) playStore.write(next);
+      }
+      setStage({ kind: "done", result: sent.body.result, board: sent.body.board, rival: sent.body.rival ?? null, picks: [...picks.current] });
+    } else setError(refusal(t, sent.code));
   }
 
   if (stage.kind === "intro") {
@@ -128,6 +149,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
             <span className="min-w-0">
               {lt.optIn}
               <span className="block text-sm text-fg-secondary">{lt.optInNote}</span>
+              <span className="block text-sm text-fg-secondary" data-play-told>{t.loop.told}</span>
             </span>
           </label>
           <button type="submit" className={`${PRIMARY} self-start`} data-play-start>
@@ -181,7 +203,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
     );
   }
 
-  const { result, board } = stage;
+  const { result, board, rival, picks: chosen } = stage;
   const link = `${origin}${href(locale, `play/c/${id}`)}`;
   // «Keep practising on your own»: a sitting on exactly what was missed (G02),
   // else on the challenge's own subject.
@@ -197,8 +219,11 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
           {fill(lt.unaided, { right: String(result.unaided), total: String(result.answers.length) })}
         </p>
         <p className="mb-0 text-base text-fg-secondary">{subject}</p>
+        {rival && <Standing t={t.loop} right={result.right} rival={rival} />}
         {!result.ranked && <p className="mb-0 mt-2 text-sm text-fg-secondary" data-challenge-private>{lt.private}</p>}
       </div>
+
+      {subjectKey && <ChallengeBack t={t} subjectKey={subjectKey} subject={subject} format={format} locale={locale} origin={origin} />}
 
       <BoardSection t={t} lt={lt} board={board} id={id} />
 
@@ -218,7 +243,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
             const labels = optionLabels(item, yesNo);
             const right = result.answers[i];
             const said = promptLine(item);
-            const mine = picks.current[i] ?? -1;
+            const mine = chosen[i] ?? -1;
             return (
               <li key={item.id} className="flex min-w-0 flex-col gap-0.5 border-b border-border-subtle pb-3">
                 <span lang={DISPLAY.tag} className="wrap-anywhere text-base text-fg-primary">
@@ -233,6 +258,8 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
                 </span>
                 {/* Why, after every answer: open where it was wrong, one tap away where it was right. */}
                 {result.items?.[i] && <Explanation item={result.items[i]!} missed={!right} compact={right} />}
+                {/* Wrong, and the player thinks they were right: they can say so (`content_reviews`). */}
+                {!right && <Disagree question={item.id} chose={chosenWords(item, mine)} t={t.loop} micT={micT} locale={locale} />}
               </li>
             );
           })}
@@ -268,6 +295,79 @@ function BoardSection({ t, lt, board: all, id }: { t: Dictionary["play"]; lt: Di
       )}
       {tied && <p className="mb-0 max-w-measure text-sm text-fg-secondary" data-board-ties>{lt.ties}</p>}
       <PlayerSafety t={t.safety} kind="challenge" id={id} names={[...new Set(all.filter((b) => !b.mine).map((b) => b.nickname))]} />
+    </section>
+  );
+}
+
+/** The answer a player chose, as the server words it: «yes»/«no» for a yes-or-no question, the option itself otherwise. */
+function chosenWords(item: PlayItem, mine: number): string | null {
+  if (mine < 0) return null;
+  if (item.kind === "verify") return mine === 0 ? "yes" : mine === 1 ? "no" : null;
+  return optionLabels(item, { yes: "yes", no: "no" })[mine] ?? null;
+}
+
+/** «You beat Anna: 8 to 7», against whoever made it when they are on the board, else the best on it. */
+function Standing({ t, right, rival }: { t: Dictionary["play"]["loop"]; right: number; rival: Rival }) {
+  const where = standing(right, rival.right);
+  const name = rival.creator ? fill(t.maker, { name: rival.nickname }) : rival.nickname;
+  const line = fill(t[where.kind], { name, mine: String(right), theirs: String(rival.right) });
+  return (
+    <p className="mb-0 mt-2 wrap-anywhere text-base font-semibold text-fg-primary" data-challenge-standing={where.kind}>
+      {line}
+    </p>
+  );
+}
+
+/**
+ * «Challenge back»: a new challenge on the same subject, made at once, its
+ * link on screen to send straight back. Remembered on this device like any
+ * challenge made here (`made.ts`).
+ */
+function ChallengeBack({
+  t,
+  subjectKey,
+  subject,
+  format,
+  locale,
+  origin,
+}: {
+  t: Dictionary["play"];
+  subjectKey: string;
+  subject: string;
+  format: ChallengeFormat;
+  locale: Locale;
+  origin: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [made, setMade] = useState<string | null>(null);
+
+  async function back() {
+    setBusy(true);
+    setError(null);
+    const sent = await makeChallenge(subjectKey, format);
+    setBusy(false);
+    if (sent.ok) setMade(sent.body.id);
+    else setError(refusal(t, sent.code));
+  }
+
+  return (
+    <section aria-label={t.loop.back} className="flex min-w-0 flex-col gap-3" data-challenge-back>
+      {made ? (
+        <>
+          <p className="mb-0 max-w-measure text-base text-fg-secondary">{t.loop.backLead}</p>
+          <ShareLink url={`${origin}${href(locale, `play/c/${made}`)}`} title={fill(t.challengeShareText, { subject })} t={t} />
+        </>
+      ) : (
+        <button type="button" onClick={back} disabled={busy} className={`${PRIMARY} self-start`}>
+          {t.loop.back}
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="mb-0 text-sm text-incorrect-ink">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
