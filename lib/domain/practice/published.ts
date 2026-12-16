@@ -8,6 +8,9 @@ import type { PracticeItem } from "./types.ts";
 import { askedAlone, createQuestionStandard, meetingStandard, meetsAlone, standardBank } from "../questions/bank.ts";
 import { sayItems } from "./kinds/question.ts";
 import { checkForms, heldOut, type CheckForms } from "../check/forms.ts";
+import { listeningCandidates, listeningForms, listeningLineKeys, type ListeningForms } from "../check/listening.ts";
+import { holdListeningLines } from "../check/held.ts";
+import { DOMAINS } from "../../situations/display.ts";
 
 /**
  * The questions the pack can ask, frozen at module load — and the ONLY thing
@@ -78,6 +81,20 @@ export const CHECKS: ReadonlyMap<string, CheckForms> = new Map(
   }),
 );
 const HELD_OUT = heldOut(CHECKS.values());
+
+/**
+ * The listening check of each sector that can fill two sets (`check/listening.ts`):
+ * heard lines with a fair three-way «What is meant?». Their meaning question
+ * is then asked nowhere else (`check/held.ts`). Whether a set can be HEARD
+ * depends on recordings, which are read at request time, not here.
+ */
+export const LISTENING: ReadonlyMap<string, ListeningForms> = new Map(
+  DOMAINS.flatMap((domain) => {
+    const forms = listeningForms(listeningCandidates(domain.scenes));
+    return forms ? [[domain.id, forms] as const] : [];
+  }),
+);
+holdListeningLines(listeningLineKeys(LISTENING.values()));
 
 // What practice and play ask: the standard bank, less the check's questions.
 export const ASKED_ITEMS = bank.asked.filter((item) => !HELD_OUT.has(item.id));

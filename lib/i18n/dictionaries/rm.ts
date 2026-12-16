@@ -891,6 +891,7 @@ export const rm: Dictionary = {
       videoTranscripts: "il text dals suttitels da l’editur u dals automatics, ina giada per video e tuttina per tuts; per scriver las dumondas va el ad in purschider da models",
       videoEmbed: "YouTube vesa tia adressa IP durant la reproducziun, sco sin YouTube sez",
       requestCounts: "Mo cun in conto: in dumber per funcziun (chat, leger ad auta vusch, registraziun …) — quantas dumondas en las ultimas minutas. Nagin cuntegn, nagina adressa. Stizzà suenter in di, e immediat cun il conto.",
+      pilotChecks: "Per test: il sectur, avant u suenter, legì u tadlà, tes puncts e cura. Tar il test d’udida er tgenina da sias duas seria che ti has tadlà e quantas frasas che ti has tadlà duas giadas, e mo sche ti has marcà la chascetta, endretg u fallà per frasa. Mai tge resposta che ti has tschernì. Ina direcziun da team vesa tes dus resultats mo sche ti partas tes progress.",
     },
     place: { device: "Mo sin tes apparat", server: "Sin noss server", vendor: "Tar in purschider" },
     col: { what: "Tge", where: "Nua", who: "Tgi auter al vesa" },
@@ -972,6 +973,7 @@ export const rm: Dictionary = {
       voiceSettings: "Tias configuraziuns per preleger e curreger (activà u betg, tempo, quant exact)",
       courseChoice: "Tge curs che ti exercitas e sche in segund è activà",
       prepare: "Sin tge che ti ta preparavas, sche ti has tegnì quai: tia descripziun e co che quai è ì",
+      pilotChecks: "Tes resultats dal test avant e suenter (cun in conto)",
     },
     hostingTitle: "Nua ch'il server stat",
     hostingNote: "Betg en Svizra. Nus schain quai pli gugent sezs che da laschar chattar ora a tai.",
@@ -2796,7 +2798,7 @@ export const rm: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Difficultad", easy: "Lev", medium: "Mez", hard: "Grev" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi tscherna co ti respundas a mintga dumonda: l’emprim la renconuschas, lura la construeschas cun tessellas da pleds, lura la scrivas sez. Mintga dumonda mussa quant grev ch’ella è; in tema è enconuschent pir cur che ti al sas sin «Grev».",
+    ladderHint: "Heidi tscherna co ti respundas a mintga dumonda: l’emprim la renconuschas, lura la construeschas cun tessellas da pleds, lura la scrivas sez. In tema è enconuschent pir cur che ti al sas sin «Grev».",
     fresh: {
       difficultyTitle: "Quant grev?",
       easier: "Pli lev",
@@ -2895,6 +2897,24 @@ export const rm: Dictionary = {
         detail:
           "Perquai pos ti inditgar en il profil tge autras linguas che ti sas: in pled che ti enconuschas d’ina dad ellas («Velo», en franzos «vélo») vala lura sco lev, e Heidi ta numna il pled enconuschent. En in experiment d’emprender èn pleds che sumeglian lur translaziun vegnids emprendids pli tgunsch ed emblidads main che auters. La perscrutaziun davart terzas linguas di che linguas gia emprendidas influenzeschan ina nova, e discuta tgenina; là sa tracti da grammatica. Applitgar quai a singuls pleds è noss giudicament.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
+      },
+      {
+        claim: "Ina opziun faussa po restar — perquai vegn mintgina controllada ordavant.",
+        detail:
+          "Tgi che legia opziuns faussas en in test cun tscherna multipla las dat pli tard pli savens sco resposta, er sch’el na duai betg tschentar; in resun immediat reducescha quest donn. Perquai è mintga opziun faussa ina varianta datiers da la dretga, ed avant che mussar ina dumonda lascha Heidi strategias simplas la schliar: l’opziun che para il pli tudestga, quella che croda ord la retscha, quella cun ils pli blers pleds communabels. Sch’ina da quellas chatta la resposta, na vegn la dumonda betg tschentada. Ils 16 da december 2026 èn uschia crudadas davent dumondas «Tge frasa è endretg?» da las situaziuns che dumbrar ils pleds communabels schliava 192 giadas sin 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Tadlar maximalmain duas giadas, sco en il test fide.",
+        detail:
+          "En la part da tadlar dal test fide pon ins tadlar mintga text sin giavisch ina segunda giada. En in studi cun 306 scolaras e scolars han duas tadladas dà meglras resultats e main tema, cun effects pitschens. Perquai fa il check da tadlar udir mintga frasa e permetta ina repetiziun, e el dovra mo vuschs da persunas, mai ina maschina.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "In exercizi che reussescha per il solit fa main tema — nus mirain a var quatter da tschintg.",
+        detail:
+          "En 24 studis han tests d’exercizi reducì la tema da test (g ≈ −0,52), ils levs dapli che ils grevs. In test emprenda il pli davart tai, sche ti has la mesadad endretg; tgi che mira a 70–80 % endretg dovra per la medema segirezza var 20 fin 60 % dapli dumondas. Perquai s’avra il proxim nivel, uschespert che ti fallas maximalmain ina resposta da tschintg. Il dumber exact è noss giudizi.",
+        source: ["yang-2023", "linacre-2006"],
       },
     ],
     whyMore: "L'entira metoda",
@@ -3217,6 +3237,19 @@ export const rm: Dictionary = {
     practise: "Exercitar ussa questas situaziuns",
     team: "Sche ti partas tes progress cun in team, vesa la direcziun tes dus resultats. Tias respostas na vesa nagin.",
     failed: "Il resultat n’ha betg pudì vegnir memorisà. Emprova anc ina giada.",
+    listen: {
+      title: "Test d’udida",
+      lead: "{size} curtas frasas, tadladas e betg legidas. Tscherna tge ch’era manegià. Mintga frasa pos ti tadlar ina segunda giada.",
+      notYet: "Il test d’udida fa udir mo vuschs vairas. Fin ussa han persunas registrà {recorded} da {needed} frasas; el s’avra uschespert che tut èn qua. Fin lura è il test survart in test da lectura.",
+      play: "Tadlar la frasa",
+      again: "Tadlar anc ina giada",
+      choose: "Tge era manegià?",
+      share: "Gida a meglierar quest test: memorisar endretg u fallà per mintga frasa. Mai tge resposta che ti has tschernì.",
+      submit: "Terminar",
+      result: "{score} da {total} chapì.",
+      said: "Quai è vegnì ditg",
+      next: "Proxima frasa",
+    },
   },
   teamReport: {
     eyebrow: "Rapport dal team",

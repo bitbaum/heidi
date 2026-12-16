@@ -62,7 +62,7 @@ export const GSW_ZH_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = 
     choose("nachbere-fescht", "D Nachbere wänd am Samschtig es Fescht mache.", "Die Nachbarn wollen am Samstag ein Fest machen.", "wänd", ["wott", "händ", "wollen"]),
     choose("parkiere", "Dörfed Sie da parkiere?", "Dürfen Sie hier parkieren?", "Dörfed", ["Darf", "Darfsch", "Dürfen"]),
     choose("underschriibe", "Sie müend da underschriibe.", "Sie müssen hier unterschreiben.", "müend", ["mues", "dörfed", "müssen"]),
-    choose("cha-passiere", "Das cha scho mal passiere.", "Das kann schon mal passieren.", "cha", ["chasch", "chönd", "kann"]),
+    choose("cha-passiere", "Das cha scho mal passiere.", "Das kann schon mal passieren.", "cha", ["chasch", "chönd", "müend"]),
     choose("glace", "Wotsch au es Glace?", "Willst du auch ein Eis?", "Wotsch", ["Wott", "Wänd", "Willst"]),
     choose("no-nöd-is-wasser", "Ihr dörfed no nöd is Wasser.", "Ihr dürft noch nicht ins Wasser.", "dörfed", ["darf", "chönd", "dürft"]),
     // Which modal: must not against need not, should against must, would like.
@@ -203,17 +203,19 @@ export const GSW_ZH_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = 
    * THE SMALL WORDS. Chosen and built, never written whole: which particle a
    * German «eben» or «doch» becomes is the speaker's stance, and a typed
    * answer judged to the letter would call a fair choice wrong.
+   * Never a spelling of the answer as a wrong option («gell» beside «gäll»,
+   * «denk» beside «dänk»; 2026-12-16): Zurich German has no fixed spelling.
    */
   "modal-particles": [
-    choose("morn-gäll", "Mir gsehnd eus morn, gäll?", "Wir sehen uns morgen, nicht wahr?", "gäll", ["halt", "dänk", "gell"]),
+    choose("morn-gäll", "Mir gsehnd eus morn, gäll?", "Wir sehen uns morgen, nicht wahr?", "gäll", ["halt", "dänk", "äbe"]),
     choose("tram-halt", "S Tram isch halt scho wider z spaat.", "Das Tram ist eben schon wieder zu spät, da kann man nichts machen.", "halt", ["gäll", "dänk", "eben"]),
-    choose("chume-dänk", "Ich chume dänk au mit!", "Ich komme natürlich auch mit!", "dänk", ["gäll", "halt", "denk"]),
+    choose("chume-dänk", "Ich chume dänk au mit!", "Ich komme natürlich auch mit!", "dänk", ["gäll", "halt", "drum"]),
     choose("äbe-drum", "Äbe, drum frag ich ja.", "Eben, darum frage ich ja.", "Äbe", ["Gäll", "Halt", "Eben"]),
-    choose("choschtet-halt", "Das choschtet halt öppis.", "Das kostet eben etwas, da kann man nichts machen.", "halt", ["gäll", "äbe", "eben"]),
-    choose("novak-gäll", "Sie sind d Frau Novak, gäll?", "Sie sind Frau Novak, nicht wahr?", "gäll", ["halt", "äbe", "gell"]),
-    build("schlüssel-debii", "Du häsch de Schlüssel debii, gäll?", "Du hast den Schlüssel dabei, oder?", "gell"),
+    choose("choschtet-halt", "Das choschtet halt öppis.", "Das kostet eben etwas, da kann man nichts machen.", "halt", ["gäll", "drum", "eben"]),
+    choose("novak-gäll", "Sie sind d Frau Novak, gäll?", "Sie sind Frau Novak, nicht wahr?", "gäll", ["halt", "äbe", "dänk"]),
+    build("schlüssel-debii", "Du häsch de Schlüssel debii, gäll?", "Du hast den Schlüssel dabei, oder?", "nicht"),
     build("halt-z-fuess", "Dänn gönd mir halt z Fuess.", "Dann gehen wir eben zu Fuss.", "eben"),
-    build("dänk-klar", "Das isch dänk klar.", "Das ist doch klar.", "denk"),
+    build("dänk-klar", "Das isch dänk klar.", "Das ist doch klar.", "eben"),
     build("äbe-nöd-gwüsst", "Ich ha s äbe nöd gwüsst.", "Ich habe es eben nicht gewusst.", "eben"),
     build("halt-kei-ziit", "Mir händ halt kei Ziit gha.", "Wir hatten eben keine Zeit.", "eben"),
     build("äbe-sandra", "Äbe, das meint d Sandra au.", "Eben, das meint Sandra auch.", "Eben"),

@@ -2,13 +2,15 @@ import type { DisplayScene } from "../../situations/display.ts";
 import type { Beat, SceneReviewState } from "../../situations/lines.ts";
 import type { Direction, Reason, Register, Role } from "../../situations/pack.ts";
 import { weakVerify } from "../practice/kinds/build.ts";
+import { listeningHeld } from "../check/held.ts";
+import { missSets } from "./near-miss.ts";
 import { saysWord } from "../../text/words.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { bridgeGrammar } from "../../variety/pack.ts";
 
 /** The bridge's grammar, for the class solver and the filler rule (`BridgeGrammar`). */
 const GRAMMAR = bridgeGrammar(VARIETY);
-import { lookalikePair, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
+import { lookalikeSets, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, solversFor, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
 import { LENS, askedAlone, claimFair, fairMisses } from "../questions/bank.ts";
@@ -166,9 +168,14 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
   // not (2026-12-03: a line whose opaque word only one miss could turn on
   // was otherwise not asked at all).
   if (wrong.length < 1) return null;
-  const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
-  const pick = { options, answer: options.indexOf(truth) };
-  return failures({ prompt: item.said, ...pick }, { grammar: GRAMMAR }).length === 0 ? pick : null;
+  // Not two misses on two words (the hub, `missSets`): the same word turned
+  // twice, or four options; else one miss, a choice of two.
+  for (const set of [...missSets(truth, wrong), ...wrong.map((miss) => [miss])]) {
+    const options = [truth, ...set].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
+    const pick = { options, answer: options.indexOf(truth) };
+    if (failures({ prompt: item.said, ...pick }, { grammar: GRAMMAR }).length === 0) return pick;
+  }
+  return null;
 }
 
 /**
@@ -357,12 +364,17 @@ function notesOf(pair: readonly Lookalike[]): Which["notes"] {
   }));
 }
 
-function whichOf(line: RunLine, key: string): Which | undefined {
-  const pair = lookalikePair(line.target, VARIETY, key, { written: courseWritten() });
-  if (!pair) return undefined;
-  const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
-  const which: Which = { options, answer: options.indexOf(line.target), notes: notesOf(pair) };
-  return failures({ prompt: line.bridge, options, answer: which.answer }, { grammar: GRAMMAR }).length === 0 ? which : undefined;
+function whichOf(line: RunLine, key: string, not?: Which): Which | undefined {
+  // The first set that meets the standard, and not the lines `not` offers.
+  const taken = not ? new Set(not.options) : new Set<string>();
+  for (const set of lookalikeSets(line.target, VARIETY, key, { written: courseWritten() })) {
+    const options = [line.target, ...set.map((l) => l.line)].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
+    if (options.filter((o) => o !== line.target).some((o) => taken.has(o))) continue;
+    const answer = options.indexOf(line.target);
+    // The double change carries both wrong words: its notes are the two single changes'.
+    if (failures({ prompt: line.bridge, options, answer }, { grammar: GRAMMAR }).length === 0) return { options, answer, notes: notesOf(set.slice(0, 2)) };
+  }
+  return undefined;
 }
 
 /**
@@ -380,18 +392,16 @@ function whichOf(line: RunLine, key: string): Which | undefined {
  * writes them. Two lines with the same German cannot both be offered, and a
  * scene with fewer than three different heard lines has no such question.
  */
-function backOf(line: RunLine, key: string): Which | undefined {
+function backOf(line: RunLine, key: string, not?: Which): Which | undefined {
   // The line among two of its look-alikes, where it has them: only knowing
   // the Zurich words tells them apart. Drawn on another key than «which one»,
-  // so the two ways of asking do not offer the same pair.
-  const pair = lookalikePair(line.target, VARIETY, `back:${key}`, { written: courseWritten() });
-  if (!pair) return undefined;
+  // and never the same three lines: asked both ways, the second would be
+  // answered by remembering the first (103 lines were, 2026-12-16).
   // Only the line among versions of itself (the standard's second rule):
   // two OTHER lines of the scene beside it were filler, told apart by any
   // word of German. A line without look-alikes is asked another way.
-  const options = [line.target, pair[0].line, pair[1].line].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
-  const back: Which = { options, answer: options.indexOf(line.target), notes: notesOf(pair), ask: "back" };
-  return failures({ prompt: line.bridge, options, answer: back.answer }, { grammar: GRAMMAR }).length === 0 ? back : undefined;
+  const back = whichOf(line, `back:${key}`, not);
+  return back ? { ...back, ask: "back" } : undefined;
 }
 
 /**
@@ -449,13 +459,14 @@ export type RunScene = {
 
 const AUTHORED_FOLLOW = new Set<PracticeItem["kind"]>(["gist", "clock"]);
 
-function lineOf(item: PracticeItem, scene: string): number | undefined {
+export function lineOf(item: PracticeItem, scene: string): number | undefined {
   const source = item.source;
   return source.kind === "situation" && source.scene === scene ? source.line : undefined;
 }
 
-export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]): RunScene {
-  const lines: RunLine[] = scene.phrases.map((phrase, index) => ({
+/** A scene's lines as a run (and the listening check) reads them. */
+export function runLinesOf(scene: DisplayScene): RunLine[] {
+  return scene.phrases.map((phrase, index) => ({
     index,
     target: phrase.target,
     bridge: phrase.bridge,
@@ -468,6 +479,10 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     ...(phrase.convention ? { convention: phrase.convention } : {}),
     reviewed: phrase.reviewed,
   }));
+}
+
+export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]): RunScene {
+  const lines = runLinesOf(scene);
 
   const own = items.filter((item) => lineOf(item, scene.id) !== undefined);
   const about = (line: number) => own.filter((item) => lineOf(item, scene.id) === line);
@@ -487,9 +502,13 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     const checks = here.filter((item): item is VerifyItem => item.kind === "verify" && !weakVerify(item));
     const questions: FollowItem[] = [...authored, ...checks];
     const words = checks.length > 0 ? wordAsksOf(line, wordQuestions) : [];
-    const which = checks.length > 0 ? whichOf(line, `${scene.id}:${line.index}`) : undefined;
+    // The other direction first: from the German, without the line just
+    // heard to echo, it asks for the form itself. «Which one» takes another
+    // set of look-alikes where the line has one.
     const back = checks.length > 0 ? backOf(line, `${scene.id}:${line.index}`) : undefined;
-    const pick = checks[0] ? pickOf(lines, checks[0]) : null;
+    const which = checks.length > 0 ? whichOf(line, `${scene.id}:${line.index}`, back) : undefined;
+    // Held out for the listening check (`check/held.ts`): asked there, by ear, and nowhere else.
+    const pick = checks[0] && !listeningHeld(scene.id, line.index) ? pickOf(lines, checks[0]) : null;
     const noClaim = !checks[0] || !askedAlone(checks[0]);
     const entry: FollowEntry = {
       line: line.index,

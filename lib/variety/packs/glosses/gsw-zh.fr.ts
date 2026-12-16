@@ -1740,7 +1740,7 @@ export const GLOSSES: GlossSet = {
     "Es gab einen Unfall": "Il y a eu un accident",
     "Das Tram ist voll": "Le tram est plein",
     "Es gibt eine Umleitung": "Il y a une déviation",
-    "Frühstück gibt es ab sechs Uhr": "Le petit-déjeuner est servi à partir de six heures",
+    "Mittagessen gibt es nur bis sechs Uhr": "Le déjeuner n’est servi que jusqu’à six heures",
     "Abendessen gibt es ab sechs Uhr": "Le souper est servi à partir de six heures",
     "Abendessen gibt es nur bis sechs Uhr": "Le souper n’est servi que jusqu’à six heures",
     "Mittagessen gibt es ab sechs Uhr": "Le repas de midi est servi à partir de six heures",

@@ -128,7 +128,9 @@ test("a scope offers a test only when it can fill half a run", () => {
   // («medication-round», «evening-unrest» and «at-the-door» joined it on 2026-12-06: a word
   // question whose only wrong options were unrelated words is no longer asked, `semanticFields`.)
   // («buenzli» and «evening-unrest» left it again on 2026-12-14, when the fair «Stimmt das?» claims came back.)
-  assert.deepEqual(untestable, ["school-parents", "emergency-call", "coffee-break"]);
+  // («asking-the-way», «evening-unrest» and «shift-colleagues» joined it on 2026-12-16: their verb-form
+  // and transform questions were answered by the German ending or by elimination, and are no longer asked.)
+  assert.deepEqual(untestable, ["asking-the-way", "school-parents", "emergency-call", "evening-unrest", "shift-colleagues", "coffee-break"]);
 });
 
 test("my situations: a sitting draws only from the chosen scenes, plus the words said in them", async () => {

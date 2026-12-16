@@ -51,6 +51,8 @@ export type Lookalike = {
   origin?: string;
   /** For `article`: the noun that never takes it, so the reason can name it. */
   noun?: string;
+  /** Where in the real line the changed word starts. */
+  at?: number;
 };
 
 /**
@@ -164,7 +166,7 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
     const made = line.slice(0, at.index) + to + line.slice(at.index + at[0].length);
     if (made === line || seen.has(made)) return;
     seen.add(made);
-    out.push({ line: made, from: at[0].trim(), to: to.trim(), kind, ...(origin ? { origin } : {}), ...(noun ? { noun } : {}) });
+    out.push({ line: made, from: at[0].trim(), to: to.trim(), kind, ...(origin ? { origin } : {}), ...(noun ? { noun } : {}), at: at.index });
   };
 
   // 1. The pack's rules, read backwards, each refused by the gate.
@@ -212,27 +214,73 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
 }
 
 /**
- * Two look-alikes to set beside the real line, of DIFFERENT kinds where the
- * line allows it, and on different words where it can.
+ * Two look-alikes to set beside the real line.
  *
- * WHY DIFFERENT KINDS. Two wrong lines that each carry one word of German
- * make the real line the one that looks LEAST like the German — and a reader
- * who knows no Zurich German finds that out by the third question. A form
- * from elsewhere («Scheen») or a wrong article does not look more German, so
- * with one of those beside a standard word, neither "most like the German"
- * nor "least like it" finds the answer. Measured in `scripts/audit/options.ts`.
+ * ON THE SAME WORD WHERE THE LINE ALLOWS IT. Measured on 2026-12-16: when
+ * each look-alike changed a DIFFERENT word, the real line was the one that
+ * shared the most words with the other two (it is the only one with both
+ * words intact), and a reader who knows no Zurich German found it 192 times
+ * in 205 by that alone (the `hub` solver, `questions/standard.ts`). Two
+ * wrong forms of the same word leave every option sharing the same words
+ * with the others, so only knowing the word tells them apart.
+ *
+ * Of different kinds where it can, as before: a form from elsewhere
+ * («Scheen») or a wrong article does not look more German, so neither "most
+ * like the German" nor "least like it" finds the answer.
+ *
+ * Where no word has two look-alikes, the second option carries BOTH changes
+ * (the first one's, and its own on another word). Then the option that
+ * shares the most with the others is the first look-alike, not the line,
+ * and the line and the doubly changed one tie on the rest.
  *
  * Null when the line has fewer than two. Deterministic in `key`.
  */
 export function lookalikePair(line: string, pack: VarietyPack, key: string, context: LookalikeContext = {}): [Lookalike, Lookalike] | null {
+  return lookalikePairs(line, pack, key, context)[0] ?? null;
+}
+
+/**
+ * Every set of look-alikes a question could offer beside the line, best
+ * first. Two forms of the same word (of different kinds first). Then, where
+ * the changes fall on different words, FOUR options: the line, one change,
+ * the other, and both. Each option then shares exactly as many words with
+ * the other three, so counting shared words finds nothing (the hub, above),
+ * and every word must be known to choose. A line, one change and both
+ * changes alone would leave the line and the double change tied for the
+ * fewest, one in two, too far above one in three (`BALANCE_AIM`).
+ * The caller takes the first that meets the standard. Deterministic in `key`.
+ */
+export function lookalikeSets(line: string, pack: VarietyPack, key: string, context: LookalikeContext = {}): Lookalike[][] {
   const all = lookalikes(line, pack, context).sort((a, b) => hash(`${key}:${a.line}`) - hash(`${key}:${b.line}`));
-  if (all.length < 2) return null;
-  const first = all.find((l) => l.kind === "dialect") ?? all.find((l) => l.kind === "article") ?? all[0]!;
-  const rest = all.filter((l) => l !== first);
-  const second =
-    rest.find((l) => l.kind !== first.kind && l.from.toLowerCase() !== first.from.toLowerCase()) ??
-    rest.find((l) => l.kind !== first.kind) ??
-    rest.find((l) => l.from.toLowerCase() !== first.from.toLowerCase()) ??
-    rest[0]!;
-  return [first, second];
+  if (all.length < 2) return [];
+  const same: [Lookalike, Lookalike][] = [];
+  for (const a of all) for (const b of all) if (a !== b && a.at === b.at && a.to.toLowerCase() !== b.to.toLowerCase()) same.push([a, b]);
+  same.sort(([a, b], [c, d]) => Number(c.kind !== d.kind) - Number(a.kind !== b.kind));
+  const four: Lookalike[][] = [];
+  all.forEach((first, i) =>
+    all.forEach((other, j) => {
+      if (j <= i || first.at === undefined || other.at === undefined || first.at === other.at || overlaps(first, other)) return;
+      four.push([first, other, { ...other, line: both(line, first, other) }]);
+    }),
+  );
+  four.sort((x, y) => Number(y[0]!.kind !== y[1]!.kind) - Number(x[0]!.kind !== x[1]!.kind));
+  return [...same, ...four];
+}
+
+/** The first two of `lookalikeSets` that are two forms of one word, or of two words, as a pair. */
+export function lookalikePairs(line: string, pack: VarietyPack, key: string, context: LookalikeContext = {}): [Lookalike, Lookalike][] {
+  return lookalikeSets(line, pack, key, context).map((set) => [set[0]!, set[1]!] as [Lookalike, Lookalike]);
+}
+
+/** Whether two changes touch the same letters of the line. */
+function overlaps(a: Lookalike, b: Lookalike): boolean {
+  const end = (l: Lookalike) => l.at! + l.from.length;
+  return a.at! < end(b) && b.at! < end(a);
+}
+
+/** The line with both changes made, the later one first so the earlier index still holds. */
+function both(line: string, a: Lookalike, b: Lookalike): string {
+  const [late, early] = a.at! > b.at! ? [a, b] : [b, a];
+  const once = line.slice(0, late.at!) + withCaseOf(line.slice(late.at!, late.at! + late.from.length), late.to) + line.slice(late.at! + late.from.length);
+  return once.slice(0, early.at!) + withCaseOf(once.slice(early.at!, early.at! + early.from.length), early.to) + once.slice(early.at! + early.from.length);
 }

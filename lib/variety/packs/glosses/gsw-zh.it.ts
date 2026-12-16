@@ -1740,7 +1740,7 @@ export const GLOSSES: GlossSet = {
     "Es gab einen Unfall": "C’è stato un incidente",
     "Das Tram ist voll": "Il tram è pieno",
     "Es gibt eine Umleitung": "C’è una deviazione",
-    "Frühstück gibt es ab sechs Uhr": "La colazione è servita dalle sei",
+    "Mittagessen gibt es nur bis sechs Uhr": "Il pranzo è servito solo fino alle sei",
     "Abendessen gibt es ab sechs Uhr": "La cena è servita dalle sei",
     "Abendessen gibt es nur bis sechs Uhr": "La cena è servita solo fino alle sei",
     "Mittagessen gibt es ab sechs Uhr": "Il pranzo è servito dalle sei",

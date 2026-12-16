@@ -20,8 +20,12 @@ export function choiceOfItem(item: PracticeItem): Choice | null {
     case "transform":
       return { prompt: item.german ?? null, options: c.options, answer: c.answer };
     case "pick":
-    case "form":
       return { prompt: item.bridge, options: c.options, answer: c.answer };
+    // The form a reader of the bridge already has in mind («er macht»), not the
+    // infinitive: 157 of 165 ich/du/er questions were answered by the German
+    // ending alone, 25 of them by the headword itself (2026-12-16).
+    case "form":
+      return { prompt: item.german ?? item.bridge, options: c.options, answer: c.answer };
     default:
       return { prompt: null, options: c.options, answer: c.answer };
   }

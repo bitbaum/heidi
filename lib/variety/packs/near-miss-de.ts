@@ -89,8 +89,9 @@ export const GUARDED: readonly (readonly [string, string] | readonly [string, st
   // "tomorrow".
   ["(?<=(?:Guten|am|Am|heute|gestern) )Morgen", "Abend", "cased"],
   ["(?<=(?:Guten|am|Am|heute|gestern|schönen) )Abend", "Morgen", "cased"],
-  // Where: «hier» becomes «dort», never in «hier und dort».
-  ["hier(?! und)", "dort"],
+  // Not «hier» to «dort» (2026-12-16): Zurich «da» is either, so a claim or
+  // a meaning that only moved the place was right as often as wrong (eight
+  // «Stimmt das?» marked «dort» false on a line that says «da»).
   // When, as a question: «Wann …?» becomes «Wo …?», never after «seit», «bis»,
   // «ab». Not the other way: «Wo wohnen Sie?» as «Wann wohnen Sie?» is not German.
   ["(?<!(?:seit|bis|ab) )wann(?=[^.!]*\\?$)", "wo"],

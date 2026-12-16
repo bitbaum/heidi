@@ -874,6 +874,7 @@ export const en: Dictionary = {
       videoTranscripts: "the publisher's or the automatic captions, once per video and the same for everyone; to write the questions it goes to a model vendor",
       videoEmbed: "YouTube sees your IP address while it plays, as on YouTube itself",
       requestCounts: "Only with an account: one number per feature (chat, reading aloud, recording …) — how many requests in the last few minutes. No content, no address. Deleted after a day, and at once with your account.",
+      pilotChecks: "Per check: the sector, before or after, written or heard, your score and when. For the listening check also which of its two sets you heard and how many lines you played twice, and only if you ticked the box, right or wrong per line. Never which answer you chose. A team lead sees your two scores only if you share your progress.",
     },
     place: { device: "Your device only", server: "On our server", vendor: "At a vendor" },
     col: { what: "What", where: "Where", who: "Who else sees it" },
@@ -955,6 +956,7 @@ export const en: Dictionary = {
       voiceSettings: "Your settings for reading aloud and correcting (on or off, speed, how strict)",
       courseChoice: "Which course you practise and whether a second one is switched on",
       prepare: "Things you prepared for, if you kept them: your description and how it went",
+      pilotChecks: "Your check results before and after (with an account)",
     },
     hostingTitle: "Where the server is",
     hostingNote: "Not in Switzerland. We would rather say so than have you find out.",
@@ -2782,7 +2784,7 @@ export const en: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Difficulty", easy: "Easy", medium: "Medium", hard: "Hard" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi picks how you answer each question: first you recognise it, then you build it from word tiles, then you write it yourself. Each question shows how hard it is; a topic is complete only once you answer it at Hard.",
+    ladderHint: "Heidi picks how you answer each question: first you recognise it, then you build it from word tiles, then you write it yourself. A topic is complete only once you answer it at Hard.",
     fresh: {
       difficultyTitle: "How hard?",
       easier: "Easier",
@@ -2881,6 +2883,24 @@ export const en: Dictionary = {
         detail:
           "That is why the profile lets you say which other languages you know: a word you know from one of them («Velo», French «vélo») then counts as easy, and Heidi names the word you know. In one learning experiment, words that resemble their translation were learned more easily and forgotten less than others. Research on third languages says that languages already learned carry over into a new one, and disagrees about which; that work is about grammar. Applying it to single words is our judgement.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
+      },
+      {
+        claim: "A wrong option can stick — so each one is tried before you see it.",
+        detail:
+          "Reading wrong options in a multiple-choice test can make people give them as answers later, even when told not to guess; feedback reduces that harm. So every wrong option is a close version of the right one, and before a question is shown Heidi lets simple strategies try it: the option that looks most like German, the odd one out, the one that shares the most words with the others. If one of them finds the answer, the question is not asked. On 16 December 2026 this removed «which line is right?» questions in the situations that counting shared words answered 192 times in 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Heard twice at most, as in the fide test.",
+        detail:
+          "In the fide listening part every text can be played a second time on request. In a study with 306 students, hearing a text twice gave higher scores and less anxiety, with small effects. So the listening check plays each line and allows one replay, and it uses only voices of people, never a machine.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Practice that you mostly get right worries less — so we aim for about four in five.",
+        detail:
+          "Across 24 studies, practice tests reduced test anxiety (g ≈ −0.52), easy ones more than hard ones. A test learns most about you when you get half right; aiming at 70–80 % right costs about 20 to 60 % more questions for the same certainty. So the next level opens once you miss at most one answer in five. The exact number is our judgement.",
+        source: ["yang-2023", "linacre-2006"],
       },
     ],
     whyMore: "The whole method",
@@ -3203,6 +3223,19 @@ export const en: Dictionary = {
     practise: "Practise these situations now",
     team: "If you share your progress with a team, the lead sees your two results. Nobody sees your answers.",
     failed: "The result could not be saved. Please try again.",
+    listen: {
+      title: "Listening check",
+      lead: "{size} short lines, heard, not read. Choose what was meant. You can hear each line a second time.",
+      notYet: "The listening check plays only real voices. So far {recorded} of {needed} lines have been recorded by people; it opens once all of them are. Until then, the check above is a reading check.",
+      play: "Play the line",
+      again: "Hear it again",
+      choose: "What was meant?",
+      share: "Help make this check better: keep right or wrong for each line. Never which answer you chose.",
+      submit: "Finish",
+      result: "{score} of {total} understood.",
+      said: "What was said",
+      next: "Next line",
+    },
   },
   teamReport: {
     eyebrow: "Team report",

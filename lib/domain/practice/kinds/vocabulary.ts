@@ -1,4 +1,4 @@
-import { bridgeLanguageTag, type VarietyPack } from "../../../variety/pack.ts";
+import { bridgeLanguageTag, type GrammaticalPerson, type VarietyPack } from "../../../variety/pack.ts";
 import {
   AUXILIARY_SIZE,
   MATCH_SIZE,
@@ -97,6 +97,21 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
 /** The one form label never offered as an answer: see `FORM_CATEGORIES` in the pack contract. */
 const UNASKED_FORM = "past";
 
+/**
+ * Whether a form is the one a reader of German gives anyway: the regular
+ * «ich» form is the headword itself («mache»), the regular «er» form is
+ * German's («macht»). Measured on 2026-12-16: 25 «ich» questions had the
+ * headword printed above as the answer, and 157 of 165 ich/du/er questions
+ * fell to the German ending. What is Zurich's own stays asked: «du machsch»,
+ * the one plural «mir/ihr/si mached», and every irregular form («gisch»).
+ */
+function germanAlready(headword: string, form: string, person: GrammaticalPerson | undefined): boolean {
+  const stem = headword.replace(/e$/, "");
+  if (person === "first") return form === headword;
+  if (person === "third") return form === `${stem}t` || form === `${stem}et`;
+  return false;
+}
+
 export function formItems(pack: VarietyPack): FormItem[] {
   const items: FormItem[] = [];
   const topicOf = new Map((pack.grammar ?? []).flatMap((t) => (t.words ?? []).map((w) => [w, t.id] as const)));
@@ -112,12 +127,14 @@ export function formItems(pack: VarietyPack): FormItem[] {
     if (options.length < MIN_FORMS_TO_ASK) continue;
 
     for (const form of forms) {
+      if (germanAlready(entry.target, form.target, pack.personOf?.[form.label])) continue;
       items.push({
         id: `form:${entry.target.toLowerCase()}:${form.label}`,
         kind: "form",
         marking: "objective",
         word: entry.target,
         bridge: entry.bridge,
+        german: form.bridge,
         label: form.label,
         subject: pack.subjects?.[form.label],
         ...(explains ? { explains } : {}),

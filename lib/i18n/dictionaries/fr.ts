@@ -875,6 +875,7 @@ export const fr: Dictionary = {
       videoTranscripts: "le texte des sous-titres de l’éditeur ou automatiques, une fois par vidéo et identique pour tous ; pour rédiger les questions, il part chez un fournisseur de modèle",
       videoEmbed: "YouTube voit ton adresse IP pendant la lecture, comme sur YouTube même",
       requestCounts: "Seulement avec un compte : un nombre par fonction (chat, lecture à voix haute, enregistrement …) — combien de demandes ces dernières minutes. Aucun contenu, aucune adresse. Supprimé après un jour, et tout de suite avec ton compte.",
+      pilotChecks: "Pour chaque test : le secteur, avant ou après, lu ou entendu, ton score et quand. Pour le test d’écoute aussi laquelle de ses deux séries tu as entendue et combien de phrases tu as écoutées deux fois, et seulement si tu as coché la case, juste ou faux par phrase. Jamais la réponse que tu as choisie. Une personne responsable d’équipe ne voit tes deux résultats que si tu partages tes progrès.",
     },
     place: { device: "Sur ton appareil seulement", server: "Sur notre serveur", vendor: "Chez un prestataire" },
     col: { what: "Quoi", where: "Où", who: "Qui d'autre le voit" },
@@ -956,6 +957,7 @@ export const fr: Dictionary = {
       voiceSettings: "Tes réglages de lecture à voix haute et de correction (activé ou non, vitesse, niveau d’exigence)",
       courseChoice: "Le cours que tu pratiques et si un deuxième est activé",
       prepare: "Ce à quoi tu te prépares, si tu l’as gardé : ta description et comment ça s’est passé",
+      pilotChecks: "Tes résultats au test avant et après (avec un compte)",
     },
     hostingTitle: "Où se trouve le serveur",
     hostingNote: "Pas en Suisse. Nous préférons le dire que tu le découvres.",
@@ -2780,7 +2782,7 @@ export const fr: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Difficulté", easy: "Facile", medium: "Moyen", hard: "Difficile" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi choisit comment tu réponds à chaque question : d’abord tu la reconnais, puis tu la construis avec des étiquettes de mots, puis tu l’écris toi-même. Chaque question indique sa difficulté ; un thème n’est acquis qu’une fois réussi en « Difficile ».",
+    ladderHint: "Heidi choisit comment tu réponds à chaque question : d’abord tu la reconnais, puis tu la construis avec des étiquettes de mots, puis tu l’écris toi-même. Un thème n’est acquis qu’une fois réussi en « Difficile ».",
     fresh: {
       difficultyTitle: "Quelle difficulté ?",
       easier: "Plus facile",
@@ -2879,6 +2881,24 @@ export const fr: Dictionary = {
         detail:
           "C’est pourquoi le profil te permet d’indiquer les autres langues que tu connais : un mot que tu connais grâce à l’une d’elles («Velo», en français «vélo») compte alors comme facile, et Heidi te nomme le mot connu. Dans une expérience d’apprentissage, les mots qui ressemblent à leur traduction ont été appris plus facilement et moins oubliés que les autres. La recherche sur les troisièmes langues dit que les langues déjà apprises influencent la nouvelle, et débat de laquelle ; elle porte sur la grammaire. L’appliquer à des mots isolés est notre appréciation.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
+      },
+      {
+        claim: "Une mauvaise option peut rester — alors chacune est testée avant.",
+        detail:
+          "Lire de mauvaises options dans un QCM pousse à les redonner plus tard comme réponse, même quand on demande de ne pas deviner ; le retour immédiat réduit ce tort. Ainsi chaque mauvaise option est une variante proche de la bonne, et avant de montrer une question Heidi laisse des stratégies simples la résoudre : l’option qui ressemble le plus à l’allemand, celle qui détonne, celle qui partage le plus de mots avec les autres. Si l’une d’elles trouve la réponse, la question n’est pas posée. Le 16 décembre 2026, cela a retiré des questions « Quelle phrase est juste ? » des situations que compter les mots communs résolvait 192 fois sur 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Deux écoutes au plus, comme au test fide.",
+        detail:
+          "Dans la partie écoute du test fide, chaque texte peut être réécouté une fois sur demande. Dans une étude avec 306 élèves, deux écoutes ont donné de meilleurs résultats et moins d’anxiété, avec de petits effets. Ainsi le test d’écoute joue chaque phrase et permet une réécoute, et il n’utilise que des voix humaines, jamais une machine.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Un exercice qu’on réussit le plus souvent angoisse moins — nous visons environ quatre sur cinq.",
+        detail:
+          "Sur 24 études, les tests d’entraînement ont réduit l’anxiété d’examen (g ≈ −0,52), les faciles plus que les difficiles. Un test en apprend le plus sur toi quand tu en réussis la moitié ; viser 70–80 % de réussite demande environ 20 à 60 % de questions en plus pour la même certitude. Ainsi le niveau suivant s’ouvre dès que tu manques au plus une réponse sur cinq. Le chiffre exact est notre jugement.",
+        source: ["yang-2023", "linacre-2006"],
       },
     ],
     whyMore: "Toute la méthode",
@@ -3201,6 +3221,19 @@ export const fr: Dictionary = {
     practise: "S’entraîner sur ces situations",
     team: "Si tu partages tes progrès avec une équipe, la personne responsable voit tes deux résultats. Personne ne voit tes réponses.",
     failed: "Le résultat n’a pas pu être enregistré. Réessaie.",
+    listen: {
+      title: "Test d’écoute",
+      lead: "{size} phrases courtes, entendues et non lues. Choisis ce qui était voulu dire. Tu peux écouter chaque phrase une deuxième fois.",
+      notYet: "Le test d’écoute ne fait entendre que de vraies voix. Pour l’instant, {recorded} phrases sur {needed} ont été enregistrées par des personnes ; il s’ouvre dès que toutes le sont. D’ici là, le test ci-dessus est un test de lecture.",
+      play: "Écouter la phrase",
+      again: "Réécouter",
+      choose: "Qu’est-ce qui était voulu dire ?",
+      share: "Aide à améliorer ce test : garder juste ou faux pour chaque phrase. Jamais la réponse que tu as choisie.",
+      submit: "Terminer",
+      result: "{score} sur {total} compris.",
+      said: "Ce qui a été dit",
+      next: "Phrase suivante",
+    },
   },
   teamReport: {
     eyebrow: "Rapport d’équipe",

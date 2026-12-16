@@ -130,3 +130,45 @@ export function nearMisses(truth: string, key: string, tables: NearMissTables | 
     .slice(0, most)
     .map((x) => x.made);
 }
+
+/**
+ * The sets of wrong meanings to try, best first.
+ *
+ * NOT TWO MISSES ON TWO WORDS ALONE (measured 2026-12-16, the hub solver of
+ * `questions/standard.ts`): each turned one other word of the meaning, so
+ * the meaning was the one option sharing every word with the others, and a
+ * reader of the options alone found it. Two misses that turn the SAME word
+ * («Montag», «Dienstag» for «Sonntag») share as much with each other as with
+ * the meaning. Where the misses turn different words, four options: the
+ * meaning, each miss, and both turns together, so every option shares as
+ * many words with the other three.
+ */
+export function missSets(truth: string, misses: readonly string[]): string[][] {
+  const words = (t: string) => t.split(" ");
+  const base = words(truth);
+  // The span of the meaning a miss turns, and what it put there.
+  const turned = (made: string) => {
+    const w = words(made);
+    let from = 0;
+    while (from < base.length && from < w.length && w[from] === base[from]) from += 1;
+    let back = 0;
+    while (back < base.length - from && back < w.length - from && w[w.length - 1 - back] === base[base.length - 1 - back]) back += 1;
+    return { from, to: base.length - back, put: w.slice(from, w.length - back) };
+  };
+  const same: string[][] = [];
+  const four: string[][] = [];
+  misses.forEach((a, i) =>
+    misses.forEach((b, j) => {
+      if (j <= i) return;
+      const x = turned(a);
+      const y = turned(b);
+      if (x.from === y.from && x.to === y.to) same.push([a, b]);
+      else if (x.to <= y.from || y.to <= x.from) {
+        const [first, last] = x.from < y.from ? [x, y] : [y, x];
+        const both = [...base.slice(0, first.from), ...first.put, ...base.slice(first.to, last.from), ...last.put, ...base.slice(last.to)];
+        four.push([a, b, both.join(" ")]);
+      }
+    }),
+  );
+  return [...same, ...four];
+}

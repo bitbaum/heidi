@@ -247,6 +247,12 @@ export type FormItem = {
   /** The headword, so the learner knows which verb is being asked about. */
   word: string;
   bridge: string;
+  /**
+   * The asked form in the bridge language («macht» for «er»). Not shown: a
+   * reader of the bridge has it already, from the infinitive and the person,
+   * so the standard tries the options against it (`questions/bank.ts`).
+   */
+  german?: string;
   /** Which person is wanted — a closed key the dictionary renders. */
   label: string;
   /**
