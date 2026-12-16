@@ -217,12 +217,13 @@ describe("the questions after a text", () => {
   const authoredIn = (locale: (typeof LOCALES)[number]) => (id: string) =>
     (getDictionary(locale).reading.texts as Record<string, { questions: unknown[] } | undefined>)[id]?.questions.length ?? 0;
 
-  test("two to five for every text, the gist first and one word last", () => {
+  test("one to four for every text, never «where are you?», and one word last", () => {
     for (const text of SHELF) {
       const questions = questionsFor(text, { scenes: RUN_SCENES, meanings: MEANING_ITEMS, authored: authoredIn("de") });
       // Two where no line of the text has fair near misses (the standard, 2026-12-03): the gist and the word.
-      assert.ok(questions.length >= 2 && questions.length <= 5, `${text.id} asks ${questions.length}`);
-      assert.ok(["where", "authored"].includes(questions[0]!.kind), `${text.id} does not open with the gist`);
+      // «Where are you in this text?» left on 2026-12-16: the heading answered it.
+      assert.ok(questions.length >= 1 && questions.length <= 4, `${text.id} asks ${questions.length}`);
+      assert.ok(!questions.some((q) => q.kind === "where"), `${text.id} asks where it is`);
       assert.equal(questions.at(-1)!.kind, "word", `${text.id} does not end on a word`);
       assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
       for (const q of questions) {

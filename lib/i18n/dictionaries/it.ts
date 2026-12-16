@@ -875,6 +875,7 @@ export const it: Dictionary = {
       videoTranscripts: "il testo dei sottotitoli dell’editore o automatici, una volta per video e uguale per tutti; per scrivere le domande va a un fornitore di modelli",
       videoEmbed: "YouTube vede il tuo indirizzo IP durante la riproduzione, come su YouTube stesso",
       requestCounts: "Solo con un account: un numero per funzione (chat, lettura ad alta voce, registrazione …) — quante richieste negli ultimi minuti. Nessun contenuto, nessun indirizzo. Cancellato dopo un giorno, e subito insieme all’account.",
+      pilotChecks: "Per ogni verifica: il settore, prima o dopo, letta o ascoltata, il tuo punteggio e quando. Per la verifica d’ascolto anche quale delle sue due serie hai ascoltato e quante frasi hai ascoltato due volte, e solo se hai spuntato la casella, giusto o sbagliato per frase. Mai quale risposta hai scelto. Chi guida un team vede i tuoi due risultati solo se condividi i tuoi progressi.",
     },
     place: { device: "Solo sul tuo dispositivo", server: "Sul nostro server", vendor: "Presso un fornitore" },
     col: { what: "Che cosa", where: "Dove", who: "Chi altro lo vede" },
@@ -956,6 +957,7 @@ export const it: Dictionary = {
       voiceSettings: "Le tue impostazioni di lettura ad alta voce e di correzione (attivo o no, velocità, quanto severa)",
       courseChoice: "Quale corso stai praticando e se un secondo è attivato",
       prepare: "Ciò a cui ti prepari, se l’hai tenuto: la tua descrizione e com’è andata",
+      pilotChecks: "I tuoi risultati della verifica prima e dopo (con un account)",
     },
     hostingTitle: "Dove si trova il server",
     hostingNote: "Non in Svizzera. Preferiamo dirlo noi che lasciartelo scoprire.",
@@ -2780,7 +2782,7 @@ export const it: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Difficoltà", easy: "Facile", medium: "Medio", hard: "Difficile" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi sceglie come rispondi a ogni domanda: prima la riconosci, poi la componi con le tessere delle parole, poi la scrivi tu. Ogni domanda mostra quanto è difficile; un tema è acquisito solo quando lo risolvi a livello «Difficile».",
+    ladderHint: "Heidi sceglie come rispondi a ogni domanda: prima la riconosci, poi la componi con le tessere delle parole, poi la scrivi tu. Un tema è acquisito solo quando lo risolvi a livello «Difficile».",
     fresh: {
       difficultyTitle: "Quanto difficile?",
       easier: "Più facile",
@@ -2879,6 +2881,24 @@ export const it: Dictionary = {
         detail:
           "Per questo nel profilo puoi indicare quali altre lingue conosci: una parola che conosci da una di esse («Velo», in francese «vélo») conta allora come facile, e Heidi ti indica la parola nota. In un esperimento di apprendimento, le parole che somigliano alla loro traduzione sono state imparate più facilmente e dimenticate meno delle altre. La ricerca sulle terze lingue dice che le lingue già apprese influiscono su quella nuova, e discute su quale; riguarda la grammatica. Applicarla alle singole parole è una nostra valutazione.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
+      },
+      {
+        claim: "Un’opzione sbagliata può restare — perciò ognuna viene provata prima.",
+        detail:
+          "Leggere opzioni sbagliate in un test a scelta multipla porta a ridarle più tardi come risposta, anche quando si chiede di non tirare a indovinare; il riscontro immediato riduce questo danno. Perciò ogni opzione sbagliata è una variante vicina a quella giusta, e prima di mostrare una domanda Heidi la fa risolvere da strategie semplici: l’opzione che sembra più tedesca, quella fuori dal coro, quella che condivide più parole con le altre. Se una la risolve, la domanda non viene posta. Il 16 dicembre 2026 così sono uscite domande «Quale frase è giusta?» delle situazioni che il conteggio delle parole comuni risolveva 192 volte su 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Al massimo due ascolti, come nel test fide.",
+        detail:
+          "Nella parte di ascolto del test fide ogni testo si può riascoltare una volta su richiesta. In uno studio con 306 studenti, due ascolti hanno dato risultati migliori e meno ansia, con effetti piccoli. Perciò il test di ascolto fa sentire ogni frase e permette un riascolto, e usa solo voci di persone, mai una macchina.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Un esercizio che riesce quasi sempre fa meno paura — miriamo a circa quattro su cinque.",
+        detail:
+          "In 24 studi i test di esercitazione hanno ridotto l’ansia da esame (g ≈ −0,52), quelli facili più di quelli difficili. Un test impara di più su di te quando ne indovini la metà; puntare al 70–80 % di risposte giuste richiede circa il 20–60 % di domande in più per la stessa certezza. Perciò il livello successivo si apre appena sbagli al massimo una risposta su cinque. Il numero esatto è un nostro giudizio.",
+        source: ["yang-2023", "linacre-2006"],
       },
     ],
     whyMore: "Tutto il metodo",
@@ -3201,6 +3221,19 @@ export const it: Dictionary = {
     practise: "Esercitati ora su queste situazioni",
     team: "Se condividi i tuoi progressi con un team, la responsabile vede i tuoi due risultati. Nessuno vede le tue risposte.",
     failed: "Non è stato possibile salvare il risultato. Riprova.",
+    listen: {
+      title: "Verifica d’ascolto",
+      lead: "{size} frasi brevi, ascoltate e non lette. Scegli che cosa si intendeva. Puoi ascoltare ogni frase una seconda volta.",
+      notYet: "La verifica d’ascolto fa sentire solo voci vere. Finora sono state registrate da persone {recorded} frasi su {needed}; si apre quando ci sono tutte. Fino ad allora la verifica qui sopra è una verifica di lettura.",
+      play: "Ascolta la frase",
+      again: "Ascolta di nuovo",
+      choose: "Che cosa si intendeva?",
+      share: "Aiuta a migliorare questa verifica: salva giusto o sbagliato per ogni frase. Mai quale risposta hai scelto.",
+      submit: "Fine",
+      result: "{score} su {total} capite.",
+      said: "Che cosa è stato detto",
+      next: "Frase successiva",
+    },
   },
   teamReport: {
     eyebrow: "Rapporto del team",

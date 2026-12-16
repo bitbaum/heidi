@@ -990,6 +990,7 @@ export const gsw: Dictionary = {
       videoTranscripts: "de Text vo de Untertitel vom Sänder oder vo de automatische, eimal pro Video und für alli gliich; zum d Frage schriibe gaht er zu eme Modell-Aabieter",
       videoEmbed: "YouTube gseht bim Abspile dini IP-Adrässe, wie uf YouTube sälber",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorläse, Uufnahm …) e Zahl — wie vill Aafroge i de letschte Minute. Kei Inhalt, kei Adrässe. Nach eim Tag glöscht, mit dim Konto sofort.",
+      pilotChecks: "Pro Check: de Bereich, vorher oder nachher, gläse oder ghört, dini Pünkt und wänn. Bim Lose-Check au, weli vo sine zwei Reihe du ghört häsch und wie vill Sätz du zweimal abgspilt häsch, und nur wänn du s Chäschtli aachrüüzt häsch, richtig oder falsch pro Satz. Nie, weli Antwort du gwählt häsch. E Teamleitig gseht dini zwei Ergebnis nur, wänn du din Fortschritt teilsch.",
     },
     place: { device: "Nur uf dim Grät", server: "Uf eusem Server", vendor: "Bi eme Aabieter" },
     col: { what: "Was", where: "Wo", who: "Wer s susch gseht" },
@@ -1071,6 +1072,7 @@ export const gsw: Dictionary = {
       voiceSettings: "Dini Iistellige zum Vorläse und Korrigiere (aa oder us, Tempo, wie gnau)",
       courseChoice: "Weles Kurs du üebsch und öb en zweite iigschaltet isch",
       prepare: "Uf was du dich vorbereitet häsch, wänn du s bhalte häsch: dini Beschriibig und wie s gloffe isch",
+      pilotChecks: "Dini Ergebnis im Check vorher und nachher (mit Konto)",
     },
     hostingTitle: "Wo de Server staht",
     hostingNote: "Nöd i de Schwiiz. Das säged mer lieber sälber, als dass du s usefindsch.",
@@ -2800,7 +2802,7 @@ export const gsw: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Schwierigkeit", easy: "Liecht", medium: "Mittel", hard: "Schwär" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi wählt, wie du e Frag beantwortisch: zerscht erkänne, dänn us Wortchärtli boue, dänn sälber schriibe. Jedi Frag zeigt, wie schwär si isch; es Thema sitzt erscht, wänn du s uf «Schwär» chasch.",
+    ladderHint: "Heidi wählt, wie du e Frag beantwortisch: zerscht erkänne, dänn us Wortchärtli boue, dänn sälber schriibe. Es Thema sitzt erscht, wänn du s uf «Schwär» chasch.",
     fresh: {
       difficultyTitle: "Wie schwär?",
       easier: "Liechter",
@@ -2899,6 +2901,24 @@ export const gsw: Dictionary = {
         detail:
           "Drum chasch du im Profil aagä, weli Sprache du susch no chasch: Es Wort, wo du us einere devo kännsch («Velo», französisch «vélo»), gilt dänn als liecht, und d Heidi seit dir s bekannte Wort. I eim Lernexperimänt sind Wörter, wo ihrere Übersetzig gliiched, liechter glernt und weniger vergässe worde als anderi. D Forschig zu Drittsprache seit, dass scho glernti Sprache i e neui inewürked, und striitet drüber, weli; dört gaht s um Grammatik. Dass mir s uf einzelni Wörter aawänded, isch euses Ermässe.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
+      },
+      {
+        claim: "E falschi Option cha hange blibe — drum wird jedi vorher prüeft.",
+        detail:
+          "Wer i some Multiple-Choice-Test falschi Optione list, git si spöter ehner als Antwort, au wänn er nöd söll rate; Feedback macht dä Schade chliiner. Drum isch jedi falschi Option e nöchi Variante vo de richtige, und bevor e Frag zeigt wird, lönd d Heidi eifachi Strategie si löse: d Option, wo am meischte nach Hochdütsch uusgseht, die, wo usem Rahme fallt, die mit de meischte gliiche Wörter. Findet eini devo d Antwort, wird d Frag nöd gstellt. Am 16. Dezämber 2026 sind so «Wele Satz stimmt?»-Frage i de Situatione wäggfalle, wo s Zelle vo gliiche Wörter 192-mal vo 205 glöst hät.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Höchschtens zweimal ghöre, wie im fide-Test.",
+        detail:
+          "Im Hörteil vom fide-Test cha mer jede Text uf Wunsch es zweits Mal ghöre. I einere Studie mit 306 Schüelerinne und Schüeler hät zweimal Ghöre besseri Resultat und weniger Angscht praacht, mit chliine Effekt. Drum spilt de Hörcheck jede Satz und erlaubt ei Wiederholig, und er bruucht nur Stimme vo Mänsche, nie e Maschine.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Üebe, wo meischtens klappt, macht weniger Angscht — drum zieled mir uf öppe vier vo füüf.",
+        detail:
+          "Über 24 Studie händ Üebigstests d Prüefigsangscht gsänkt (g ≈ −0,52), liechti meh als schwääri. En Test erfahrt am meischte über dich, wänn du d Hälfti richtig häsch; wer uf 70–80 % richtig zielt, bruucht für di gliich Sicherheit öppe 20 bis 60 % meh Frage. Drum gaht di nächscht Stuefe uf, sobald du höchschtens ei vo füüf Antworte verpassisch. Di gnau Zahl isch eusi Iischätzig.",
+        source: ["yang-2023", "linacre-2006"],
       },
     ],
     whyMore: "Di ganz Methode",
@@ -3221,6 +3241,19 @@ export const gsw: Dictionary = {
     practise: "Jetzt die Situatione üebe",
     team: "Wänn du din Fortschritt mit emne Team teilsch, gseht d Leitig dini zwei Ergebnis. Dini Antworte gseht niemer.",
     failed: "S Ergebnis hät nöd chöne gspeicheret werde. Probier s nomal.",
+    listen: {
+      title: "Lose-Check",
+      lead: "{size} churzi Sätz, ghört, nöd gläse. Wähl, was gmeint gsi isch. Jede Satz chasch es zweits Mal lose.",
+      notYet: "De Lose-Check spilt nur ächti Stimme. Bis jetzt händ Mänsche {recorded} vo {needed} Sätz ufgnoh; er gaht uf, sobald alli da sind. Bis dänn isch de Check obe en Läse-Check.",
+      play: "Satz abspile",
+      again: "Nomal lose",
+      choose: "Was isch gmeint gsi?",
+      share: "Hilf, de Check besser z mache: richtig oder falsch pro Satz spichere. Nie, weli Antwort du gwählt häsch.",
+      submit: "Fertig",
+      result: "{score} vo {total} verstande.",
+      said: "Das isch gseit worde",
+      next: "Nächschte Satz",
+    },
   },
   teamReport: {
     eyebrow: "Teambricht",

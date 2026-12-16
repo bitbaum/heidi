@@ -1740,7 +1740,7 @@ export const GLOSSES: GlossSet = {
     "Es gab einen Unfall": "Произошла авария",
     "Das Tram ist voll": "Трамвай полон",
     "Es gibt eine Umleitung": "Движение идёт в объезд",
-    "Frühstück gibt es ab sechs Uhr": "Завтрак — с шести часов",
+    "Mittagessen gibt es nur bis sechs Uhr": "Обед — только до шести часов",
     "Abendessen gibt es ab sechs Uhr": "Ужин — с шести часов",
     "Abendessen gibt es nur bis sechs Uhr": "Ужин — только до шести часов",
     "Mittagessen gibt es ab sechs Uhr": "Обед — с шести часов",

@@ -400,6 +400,20 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // The check before and after a pilot (`lib/domain/check/`), with an
+    // account only: per check the sector, before or after, written or heard,
+    // the score and the time. For the heard one also which of its two sets
+    // was heard and how many lines were played twice, and — only if the
+    // person ticked the box — right or wrong per line. Never which option was
+    // tapped. A team lead sees the two scores only of members who share their
+    // progress, and figures for a team only from three people up.
+    id: "pilotChecks",
+    place: "server",
+    where: "checks",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
     // Only when the person buys a pass or redeems a code: the checkout Heidi
     // asked the payment provider for, its amount and whether it was paid,
     // and when the pass ends. No wallet, no card, no payment detail.

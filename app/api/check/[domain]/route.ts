@@ -39,7 +39,7 @@ export async function POST(request: Request, context: { params: Promise<{ domain
   const items = forms[body.form];
   const marked = markCheck(items, body.picks);
   const before = (await checksOf(run, ACTIVE_COURSE.id, [who.actorId], domain)).get(who.actorId) ?? [];
-  const counted = !before.some((s) => s.form === body.form);
+  const counted = !before.some((s) => s.kind === "read" && s.form === body.form);
   if (counted) await saveCheck(run, { actorId: who.actorId, course: ACTIVE_COURSE.id, domain, form: body.form, score: marked.right, total: marked.total });
   return Response.json({ score: marked.right, total: marked.total, correct: marked.correct, answers: items.map(answerOf), counted });
 }

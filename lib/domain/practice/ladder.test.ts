@@ -201,7 +201,8 @@ test("no screen draws a way-of-answering switch any more", () => {
     assert.doesNotMatch(source, /HowToggle|HabitSwitch|t\.conjugate\[option\]/, file);
   }
   const card = readFileSync(new URL("../../../app/[locale]/_components/exercises/question-card.tsx", import.meta.url), "utf8");
-  assert.match(card, /data-difficulty=\{tier\}/, "every question card carries its level");
+  // The level badge left the card on 2026-12-16 (owner: «what's that medium word?»).
+  assert.doesNotMatch(card, /data-difficulty=/, "no question card claims a level");
 });
 
 test("mastery: an Easy right answer counts towards Easy only; a word is known from Medium", () => {

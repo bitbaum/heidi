@@ -213,7 +213,10 @@ export const GIST: readonly GistTemplate[] = [
     id: "znacht",
     heard: { scene: "restaurant", line: 3 },
     right: "Abendessen gibt es ab sechs Uhr",
-    wrong: ["Frühstück gibt es ab sechs Uhr", "Abendessen gibt es nur bis sechs Uhr", "Mittagessen gibt es ab sechs Uhr"],
+    // Two by two (2026-12-16): which meal, and from or until. With «Frühstück»
+    // beside them the answer was the one option sharing «Abendessen» and «ab
+    // sechs» with the others, found without a word of Zurich German.
+    wrong: ["Abendessen gibt es nur bis sechs Uhr", "Mittagessen gibt es ab sechs Uhr", "Mittagessen gibt es nur bis sechs Uhr"],
     lesson: "small-word",
     listen: { word: "Znacht", means: "Abendessen" },
   },

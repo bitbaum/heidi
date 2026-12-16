@@ -58,8 +58,7 @@ test("every other question is badged as before: the level of the way it is asked
   assert.equal(badgeTier(sentence, "type"), "hard");
 });
 
-test("the question card badges the question as shown, through the one function", () => {
+test("the question card claims no level (owner, 2026-12-16): no badge until answers measure difficulty", () => {
   const card = readFileSync(new URL("../../../app/[locale]/_components/exercises/question-card.tsx", import.meta.url), "utf8");
-  assert.match(card, /const tier = badgeTier\(shown, way\);/);
-  assert.doesNotMatch(card, /const tier = tierOf\(/, "the points alone are not the badge any more");
+  assert.doesNotMatch(card, /badgeTier|tierOf|data-difficulty/);
 });

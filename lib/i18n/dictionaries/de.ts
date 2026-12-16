@@ -938,6 +938,7 @@ export const de = {
       videoTranscripts: "der Text des Senders oder der automatischen Untertitel, einmal pro Video und für alle gleich; um die Fragen zu schreiben, geht er an einen Modellanbieter",
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
+      pilotChecks: "Pro Check: der Bereich, vorher oder nachher, gelesen oder gehört, deine Punkte und wann. Beim Hörcheck auch, welchen seiner zwei Sätze du gehört hast und wie viele Sätze du zweimal abgespielt hast, und nur wenn du das Kästchen angekreuzt hast, richtig oder falsch pro Satz. Nie, welche Antwort du gewählt hast. Eine Teamleitung sieht deine zwei Ergebnisse nur, wenn du deinen Fortschritt teilst.",
     },
     place: { device: "Nur auf deinem Gerät", server: "Auf unserem Server", vendor: "Bei einem Anbieter" },
     col: { what: "Was", where: "Wo", who: "Wer es sonst sieht" },
@@ -1019,6 +1020,7 @@ export const de = {
       voiceSettings: "Deine Einstellungen zum Vorlesen und Korrigieren (an oder aus, Tempo, wie genau)",
       courseChoice: "Welchen Kurs du übst und ob ein zweiter eingeschaltet ist",
       prepare: "Worauf du dich vorbereitet hast, wenn du es behalten hast: deine Beschreibung und wie es lief",
+      pilotChecks: "Deine Ergebnisse im Check vorher und nachher (mit Konto)",
     },
     hostingTitle: "Wo der Server steht",
     hostingNote: "Nicht in der Schweiz. Das sagen wir lieber selbst, als dass du es herausfindest.",
@@ -2954,7 +2956,7 @@ export const de = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Schwierigkeit", easy: "Leicht", medium: "Mittel", hard: "Schwer" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi wählt, wie du jede Frage beantwortest: zuerst erkennen, dann aus Wortkacheln bauen, dann selbst schreiben. Jede Frage zeigt, wie schwer sie ist; ein Thema sitzt erst, wenn du es auf «Schwer» kannst.",
+    ladderHint: "Heidi wählt, wie du jede Frage beantwortest: zuerst erkennen, dann aus Wortkacheln bauen, dann selbst schreiben. Ein Thema sitzt erst, wenn du es auf «Schwer» kannst.",
     fresh: {
       difficultyTitle: "Wie schwer?",
       easier: "Leichter",
@@ -3053,6 +3055,24 @@ export const de = {
         detail:
           "Darum kannst du im Profil angeben, welche Sprachen du sonst noch kannst: Ein Wort, das du aus einer davon kennst («Velo», französisch «vélo»), gilt dann als leicht, und Heidi nennt dir das bekannte Wort. In einem Lernexperiment wurden Wörter, die ihrer Übersetzung ähneln, leichter gelernt und weniger vergessen als andere. Die Forschung zu Drittsprachen sagt, dass bereits gelernte Sprachen in eine neue hineinwirken, und streitet darüber, welche; dort geht es um Grammatik. Dass wir es auf einzelne Wörter anwenden, ist unser Ermessen.",
         source: cite("de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"),
+      },
+      {
+        claim: "Eine falsche Option kann hängen bleiben — darum wird jede vorher geprüft.",
+        detail:
+          "Wer in einem Multiple-Choice-Test falsche Optionen liest, gibt sie später eher als Antwort, auch wenn er nicht raten soll; Feedback mindert diesen Schaden. Darum ist jede falsche Option eine nahe Variante der richtigen, und bevor eine Frage gezeigt wird, lässt Heidi einfache Strategien sie lösen: die Option, die am meisten nach Deutsch aussieht, die eine, die aus der Reihe fällt, die mit den meisten gemeinsamen Wörtern. Findet eine davon die Antwort, wird die Frage nicht gestellt. Am 16. Dezember 2026 fielen so «Welcher Satz stimmt?»-Fragen in den Situationen weg, die das Zählen gemeinsamer Wörter 192-mal von 205 löste.",
+        source: cite("roediger-marsh-2005", "butler-roediger-2008"),
+      },
+      {
+        claim: "Höchstens zweimal hören, wie im fide-Test.",
+        detail:
+          "Im Hörteil des fide-Tests kann man jeden Text auf Wunsch ein zweites Mal hören. In einer Studie mit 306 Schülerinnen und Schülern brachte zweimaliges Hören bessere Ergebnisse und weniger Angst, mit kleinen Effekten. Darum spielt der Hörcheck jeden Satz und erlaubt eine Wiederholung, und er nutzt nur Stimmen von Menschen, nie eine Maschine.",
+        source: cite("fide-handbuch-2023", "holzknecht-harding"),
+      },
+      {
+        claim: "Übung, die meist gelingt, macht weniger Angst — darum zielen wir auf etwa vier von fünf.",
+        detail:
+          "Über 24 Studien hinweg senkten Übungstests die Prüfungsangst (g ≈ −0,52), leichte mehr als schwere. Ein Test erfährt am meisten über dich, wenn du die Hälfte richtig hast; wer auf 70–80 % richtig zielt, braucht für dieselbe Sicherheit etwa 20 bis 60 % mehr Fragen. Darum öffnet die nächste Stufe, sobald du höchstens eine von fünf Antworten verpasst. Die genaue Zahl ist unser Urteil.",
+        source: cite("yang-2023", "linacre-2006"),
       },
     ],
     whyMore: "Die ganze Methode",
@@ -3396,6 +3416,19 @@ export const de = {
     practise: "Jetzt diese Situationen üben",
     team: "Teilst du deinen Fortschritt mit einem Team, sieht die Leitung deine zwei Ergebnisse. Deine Antworten sieht niemand.",
     failed: "Das Ergebnis konnte nicht gespeichert werden. Versuch es noch einmal.",
+    listen: {
+      title: "Hörcheck",
+      lead: "{size} kurze Sätze, gehört, nicht gelesen. Wähle, was gemeint war. Jeden Satz kannst du ein zweites Mal hören.",
+      notYet: "Der Hörcheck spielt nur echte Stimmen. Bisher haben Menschen {recorded} von {needed} Sätzen aufgenommen; er öffnet, sobald alle da sind. Bis dahin ist der Check oben ein Lesecheck.",
+      play: "Satz abspielen",
+      again: "Noch einmal hören",
+      choose: "Was war gemeint?",
+      share: "Hilf, den Check besser zu machen: richtig oder falsch pro Satz speichern. Nie, welche Antwort du gewählt hast.",
+      submit: "Fertig",
+      result: "{score} von {total} verstanden.",
+      said: "Das wurde gesagt",
+      next: "Nächster Satz",
+    },
   },
   teamReport: {
     eyebrow: "Teambericht",

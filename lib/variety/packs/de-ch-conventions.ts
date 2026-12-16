@@ -32,7 +32,7 @@ import type { VarietyRule } from "../pack.ts";
  */
 
 export type ConventionSource = { id: SourceId; title: string; url: string; edition: string };
-export type SourceId = "schreibweisungen" | "rechtschreibleitfaden" | "behoerdenbriefe";
+export type SourceId = "schreibweisungen" | "rechtschreibleitfaden" | "behoerdenbriefe" | "helvetismen";
 
 export const CONVENTION_SOURCES: Record<SourceId, ConventionSource> = {
   schreibweisungen: {
@@ -46,6 +46,12 @@ export const CONVENTION_SOURCES: Record<SourceId, ConventionSource> = {
     title: "Schweizerische Bundeskanzlei: Leitfaden zur deutschen Rechtschreibung",
     url: "https://www.bk.admin.ch/dam/de/sd-web/GApRW2tzdhqZ/rechtschreibleitfaden-2017.pdf",
     edition: "4. Auflage 2017",
+  },
+  helvetismen: {
+    id: "helvetismen",
+    title: "Wikipedia: Liste von Helvetismen (secondary: a sourced list, not an authority; entries it marks dialectal, colloquial, dated or regional are left out)",
+    url: "https://de.wikipedia.org/wiki/Liste_von_Helvetismen",
+    edition: "read 2026-12-16",
   },
   behoerdenbriefe: {
     id: "behoerdenbriefe",
@@ -204,15 +210,74 @@ export const SWISS_WORDS: readonly SwissWord[] = [
   { swiss: "Konsument", germany: "Verbraucher", germanyForms: ["Verbraucherin", "Verbrauchern"], category: "everyday", source: "schreibweisungen", at: "Rz. 362" },
   { swiss: "Redaktor", germany: "Redakteur", germanyForms: ["Redakteurin"], category: "work", source: "schreibweisungen", at: "Rz. 362" },
   { swiss: "speditiv", germany: "zügig", category: "work", source: "schreibweisungen", at: "Rz. 362" },
+  // Everyday words from Wikipedia's sourced list (secondary), left out where
+  // the page marks them dialectal, colloquial, dated or regional, or where the
+  // Germany word is ALSO normal in Swiss writing (Frühstück, Abendessen,
+  // Croissant, Entscheidung, Angebot, Hausschuhe: three course lines use it) or means something else here
+  // (umziehen: also «sich umziehen»; Personalausweis: a staff badge in Swiss
+  // usage). A tip that nags a correct Swiss writer is worse than none.
+  { swiss: "Trottoir", germany: "Gehweg", germanyForms: ["Gehwege", "Gehwegen"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Pneu", germany: "Autoreifen", category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Einstellhalle", germany: "Tiefgarage", germanyForms: ["Tiefgaragen"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Trottinett", germany: "Tretroller", category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Vortritt", germany: "Vorfahrt", category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Kontrollschild", germany: "Nummernschild", germanyForms: ["Nummernschilder"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Führerausweis", germany: "Führerschein", germanyForms: ["Führerscheins"], category: "administration", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Billett", germany: "Fahrkarte", germanyForms: ["Fahrkarten"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Retourbillett", germany: "Rückfahrkarte", germanyForms: ["Rückfahrkarten"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Perron", germany: "Bahnsteig", germanyForms: ["Bahnsteigs", "Bahnsteige"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Kondukteur", germany: "Schaffner", germanyForms: ["Schaffnerin"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Tram", germany: "Strassenbahn", germanyForms: ["Strassenbahnen"], category: "transport", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Glace", germany: "Speiseeis", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Poulet", germany: "Hähnchen", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Randen", germany: "rote Bete", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Thon", germany: "Thunfisch", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Zucchetti", germany: "Zucchini", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Kartoffelstock", germany: "Kartoffelpüree", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Panaché", germany: "Radler", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Hahnenwasser", germany: "Leitungswasser", category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "grillieren", germany: "grillen", germanyForms: ["grillt", "gegrillt"], category: "food", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Coiffeur", germany: "Friseur", germanyForms: ["Friseurin", "Friseure"], category: "everyday", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Detailhandel", germany: "Einzelhandel", category: "work", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Aktion", germany: "Sonderangebot", germanyForms: ["Sonderangebote"], category: "everyday", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Papeterie", germany: "Schreibwarenhandlung", category: "everyday", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Harass", germany: "Getränkekiste", germanyForms: ["Getränkekisten"], category: "everyday", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Reservation", germany: "Reservierung", germanyForms: ["Reservierungen"], category: "everyday", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Abwart", germany: "Hausmeister", germanyForms: ["Hausmeisterin"], category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Estrich", germany: "Dachboden", category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Lavabo", germany: "Waschbecken", category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Pyjama", germany: "Schlafanzug", category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Storen", germany: "Jalousie", germanyForms: ["Jalousien", "Markise", "Markisen"], category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Türfalle", germany: "Türklinke", category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Tumbler", germany: "Wäschetrockner", category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Spannteppich", germany: "Teppichboden", category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Renovation", germany: "Renovierung", germanyForms: ["Renovierungen"], category: "home", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Pult", germany: "Schreibtisch", germanyForms: ["Schreibtische"], category: "work", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Leerschlag", germany: "Leerzeichen", category: "work", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Unterbruch", germany: "Unterbrechung", category: "work", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Pikettdienst", germany: "Bereitschaftsdienst", category: "work", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Wissenschafter", germany: "Wissenschaftler", germanyForms: ["Wissenschaftlerin"], category: "work", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Betreibung", germany: "Zwangsvollstreckung", category: "administration", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Sackgeld", germany: "Taschengeld", category: "everyday", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Steueramt", germany: "Finanzamt", category: "administration", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Einwohnerkontrolle", germany: "Einwohnermeldeamt", category: "administration", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Notfallstation", germany: "Notaufnahme", category: "health", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Gebärsaal", germany: "Kreisssaal", category: "health", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Maturand", germany: "Abiturient", germanyForms: ["Abiturientin"], category: "school", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Schulthek", germany: "Schulranzen", category: "school", source: "helvetismen", at: "Liste von Helvetismen" },
+  { swiss: "Schulreise", germany: "Klassenfahrt", category: "school", source: "helvetismen", at: "Liste von Helvetismen" },
 ];
 
 /** «das E-Mail» (Rz. 362): the gender, not the word, is Swiss. */
 export const SWISS_GENDERS: readonly { word: string; swiss: string; germany: string; source: SourceId; at: string }[] = [
   { word: "E-Mail", swiss: "das E-Mail", germany: "die E-Mail", source: "schreibweisungen", at: "Rz. 362" },
+  { word: "SMS", swiss: "das SMS", germany: "die SMS", source: "helvetismen", at: "Grammatik, Genus" },
+  { word: "Tram", swiss: "das Tram", germany: "die Tram", source: "helvetismen", at: "Grammatik, Genus" },
 ];
 
 const SHORT: Record<SourceId, string> = {
   schreibweisungen: "Federal Chancellery, Schreibweisungen",
+  helvetismen: "Wikipedia, Liste von Helvetismen",
   rechtschreibleitfaden: "Federal Chancellery, Rechtschreibleitfaden",
   behoerdenbriefe: "Federal Chancellery, Merkblatt Behördenbriefe",
 };
@@ -264,6 +329,13 @@ export const CONVENTION_RULES: readonly VarietyRule[] = [
     severity: "dispreferred",
     reason: `An outdated closing. Write «Freundliche Grüsse» (${cite("behoerdenbriefe", "Anrede und Grussformel")}).`,
     suggest: "Freundliche Grüsse",
+  },
+  {
+    match: /\bdie\s+(SMS|Tram)\b/u,
+    display: "die SMS / die Tram",
+    severity: "dispreferred",
+    reason: `Switzerland says «das SMS», «das Tram» (${cite("helvetismen", "Grammatik, Genus")}).`,
+    origin: "Germany",
   },
   {
     match: /\bdie\s+E-Mail\b/u,

@@ -1,6 +1,22 @@
 import { seeded, shuffled } from "../practice/random.ts";
 import type { Role } from "../../situations/pack.ts";
 import type { Activity } from "../exchange/activity.ts";
+import { lookalikeSets } from "../../variety/lookalike.ts";
+import { VARIETY } from "../../variety/active.ts";
+import { bridgeGrammar } from "../../variety/pack.ts";
+import { failures } from "../questions/standard.ts";
+import { courseWritten } from "../situations/scene.ts";
+
+const GRAMMAR = bridgeGrammar(VARIETY);
+
+/** The first set of the line's look-alikes that meets the standard with its German as the prompt, or null. */
+function versionsOf(target: string, bridge: string, key: string): string[] | null {
+  for (const set of lookalikeSets(target, VARIETY, `duo:${key}`, { written: courseWritten() })) {
+    const options = [target, ...set.map((l) => l.line)];
+    if (failures({ prompt: bridge, options, answer: 0 }, { grammar: GRAMMAR }).length === 0) return options.slice(1);
+  }
+  return null;
+}
 
 /**
  * THE COOPERATIVE DIALOGUE GAME (G02): two people complete one exchange of a
@@ -48,11 +64,24 @@ export const DUO_OPTIONS = 3;
  * (another side's line would give itself away by who says it), drawn by the
  * seed, so both people of a pair see the same board.
  */
-export function duoTurns(lines: readonly DuoLine[], part: { from: number; to: number }, seed: number): DuoTurn[] {
+export function duoTurns(
+  lines: readonly DuoLine[],
+  part: { from: number; to: number },
+  seed: number,
+  versions: (line: DuoLine) => readonly string[] | null = () => null,
+): DuoTurn[] {
   const random = seeded(seed);
   return lines
     .filter((l) => l.index >= part.from && l.index <= part.to)
     .map((line) => {
+      // VERSIONS OF THE LINE ITSELF where it has them (2026-12-16): beside two
+      // other lines of the scene, the right one matched the German shown word
+      // for word, and every turn of the course's only activity was answered so.
+      const own = versions(line);
+      if (own && own.length >= DUO_OPTIONS - 1) {
+        const options = shuffled([line.target, ...own], random);
+        return { line: line.index, seat: line.speaker, options, answer: options.indexOf(line.target), bridge: line.bridge };
+      }
       const same = lines.filter((l) => l.index !== line.index && l.speaker === line.speaker && l.target !== line.target && l.bridge !== line.bridge);
       const others = same.length >= DUO_OPTIONS - 1 ? same : [...same, ...lines.filter((l) => l.speaker !== line.speaker && l.target !== line.target && l.bridge !== line.bridge)];
       const wrong = [...new Set(shuffled(others, random).map((l) => l.target))].slice(0, DUO_OPTIONS - 1);
@@ -147,7 +176,7 @@ export function duoOf(
 ): { turns: DuoTurn[]; seats: Record<Role, string> } | null {
   const part = scene?.parts[0];
   if (!activity.solo || !scene || !part) return null;
-  const turns = duoTurns(scene.lines, part, duoSeed(activity.id));
+  const turns = duoTurns(scene.lines, part, duoSeed(activity.id), (line) => versionsOf(line.target, line.bridge, String(line.index)));
   if (turns.length === 0) return null;
   const seats = activity.solo.seats ?? { other: activity.roles[0].id, learner: activity.roles[1].id };
   return { turns, seats: { ...seats } };

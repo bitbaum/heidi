@@ -14,7 +14,14 @@ Done items keep their date. Each line names where it lives.
 
 1. **Before/after check** — done 2026-12-14. Ten questions at the start, ten
    others after about four weeks, for everyday and care. Tap only, held out of
-   practice. Never «Stimmt das?». `lib/domain/check/`.
+   practice. Never «Stimmt das?». `lib/domain/check/`. It is a READING
+   check: it asks written questions, no audio.
+   **Listening check** — built 2026-12-16 for care, not yet open: 9 heard
+   lines per set, three or four meanings each (never solvable from the
+   options alone), one replay, set A or B first by person, per-line results
+   only with consent. It opens when all 18 lines
+   have an approved human recording (0 on 2026-12-16; machine voices are
+   never dialect, `lib/voice/variety.ts`). `lib/domain/check/listening.ts`.
 2. **Team lead's view and printable report** — done 2026-12-13. Team means
    from three sharing members, no names. `app/[locale]/groups/[id]/report/`.
 3. **Care guided path: 14 situations in shift order** — done 2026-12-13.

@@ -16,6 +16,12 @@
  *      like a remark, a reproach that sounds like a report: every word is
  *      clear and the meaning is not
  *
+ * ONLY QUESTIONS THAT MEET THE STANDARD (2026-12-16). Of the 26 asked
+ * before, 23 failed it: their line reads off its German («Es hät en
+ * Umleitig»), so a German reader got them right without a word of Zurich
+ * German, and the warm-up told nobody where they stood. The ladder is
+ * shorter until more everyday lines get fair questions.
+ *
  * Care lines are left out on purpose: the warm-up is for anybody who arrives,
  * and a handover sentence tells a newcomer nothing about where they stand in
  * the city. `ladder.test.ts` holds every id to a question that exists.
@@ -23,37 +29,9 @@
 export const OPENER = "gist:verstahsch";
 
 export const LADDER: readonly (readonly string[])[] = [
-  [
-    "gist:dorf-no-oppis",
-    "gist:scho-dra",
-    "gist:abhocke",
-    "gist:ufrucke",
-    "gist:znacht",
-    "gist:luuted-eifach",
-    "gist:mini-maschine",
-  ],
-  [
-    "gist:lut-aa",
-    "gist:blibed-dra",
-    "gist:umleitig",
-    "gist:nachtrueh",
-    "gist:ame",
-    "gist:pressant",
-    "gist:uusbuecht",
-    "gist:versichertecharte",
-    "gist:luus",
-    "gist:redet-mer",
-  ],
-  [
-    "gist:indirect-no-look",
-    "gist:indirect-no-then",
-    "gist:indirect-no-another-time",
-    "gist:indirect-no-depends",
-    "gist:no-rush",
-    "gist:gommer-kafi",
-    "gist:uber-d-ziit",
-    "gist:liisliger",
-  ],
+  ["gist:abhocke", "gist:znacht", "gist:mini-maschine"],
+  ["gist:liisliger", "gist:wo-schaffed", "gist:niemer"],
+  ["gist:indirect-no-look", "gist:indirect-no-then", "gist:indirect-no-depends"],
 ];
 
 /** The opener counts as the gentlest tier. */
