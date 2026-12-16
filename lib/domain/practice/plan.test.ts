@@ -11,7 +11,7 @@ import {
   swapFresh,
   type Plan,
 } from "./session.ts";
-import { NO_MEMORY, scheduleAnswer, type Memory } from "./memory.ts";
+import { NO_MEMORY, REVIEWS_PER_DAY, scheduleAnswer, type Memory } from "./memory.ts";
 import { EMPTY_MODEL, modelFrom, observe, type LearnerModel } from "./model.ts";
 import { remember, type History } from "./history.ts";
 import { seeded } from "./random.ts";
@@ -97,7 +97,12 @@ describe("a sitting shares its seats between reviews and new questions", () => {
       for (let day = 0; day < 10; day++) one.sit(days(day));
       let wasShort = false;
       for (const [i, plan] of one.plans.entries()) {
-        assert.ok(plan.fresh.length >= fewestNew - 1, `learner ${seed}, sitting ${i + 1} had ${plan.fresh.length} new questions`);
+        // Unless the reviews are over a day's cap: then new questions pause by
+        // design while they catch up (`newShareFor`). Since words rest for two
+        // days in every form (`SUBJECT_GAP_DAYS`), that happens once in 400
+        // sittings here (measured 2026-12-16: learner 16, sitting 10, 29 waiting).
+        const piled = plan.due.length + plan.waiting > REVIEWS_PER_DAY;
+        assert.ok(piled || plan.fresh.length >= fewestNew - 1, `learner ${seed}, sitting ${i + 1} had ${plan.fresh.length} new questions`);
         assert.equal(plan.items.length, SESSION_SIZE);
         if (plan.fresh.length < fewestNew) wasShort = true;
       }

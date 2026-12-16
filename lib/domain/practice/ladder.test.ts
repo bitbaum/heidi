@@ -18,7 +18,7 @@ import { sittingPool } from "./pool.ts";
 import { seeded } from "./random.ts";
 import { recordAnswer, type Ledger } from "./record.ts";
 import { ALL as EVERYTHING } from "./scope.ts";
-import { planSession } from "./session.ts";
+import { planSession, restingRule } from "./session.ts";
 import { withMissed } from "./sitting-run.ts";
 import { knownToday } from "./today.ts";
 
@@ -250,14 +250,32 @@ type Seat = { day: number; item: PracticeItem; shown: string; rung: number };
  * `days` sittings, one a day, every answer right except where `miss` says
  * otherwise. `cover` is what a sitting on named words passes (`?words=`).
  */
-function sit({ days, cover = [], miss, until }: { days: number; cover?: readonly string[]; miss?: (seat: Seat) => boolean; until?: (seats: readonly Seat[]) => boolean }): Seat[] {
+function sit({
+  days,
+  cover = [],
+  miss,
+  until,
+  guard = true,
+  onSeat,
+}: {
+  days: number;
+  cover?: readonly string[];
+  miss?: (seat: Seat) => boolean;
+  until?: (seats: readonly Seat[]) => boolean;
+  /** Pass the resting rule to the swap, as the page does (`use-sitting.ts`); off measures the old behaviour. */
+  guard?: boolean;
+  /** Told, before each sitting's first answer, what rested when it was seated. */
+  onSeat?: (session: readonly PracticeItem[], resting: (item: PracticeItem) => boolean, planned: readonly PracticeItem[]) => void;
+}): Seat[] {
   let ledger: Ledger = { history: [], model: EMPTY_MODEL, memory: NO_MEMORY, stats: {}, evidence: {} };
   const seats: Seat[] = [];
   for (let day = 0; day < days; day++) {
     let now = new Date(START.getTime() + day * DAY);
     const stats = () => ledger.stats ?? {};
     const plan = planSession({ model: ledger.model, memory: ledger.memory, items: SITTING_ITEMS, saved: [], now, seen: ledger.history, cover, random: seeded(day + 1), knownToday: knownToday(stats(), now) });
-    let session = seatedWith(plan.items, false, stats(), SITTING_POOL, now);
+    const resting = restingRule({ memory: ledger.memory, seen: ledger.history, knownToday: knownToday(stats(), now), now, size: plan.items.length, pool: [...SITTING_POOL.values()] });
+    let session = seatedWith(plan.items, false, stats(), SITTING_POOL, now, guard ? resting : undefined);
+    onSeat?.(session, resting, plan.items);
     const answered: string[] = [];
     for (let at = 0; at < session.length; at++) {
       const item = session[at]!;
@@ -323,11 +341,19 @@ test("live: one word through real sittings goes flash, choose, tiles, type, and 
   assert.ok(CLIMBER);
   const subject = `word:${CLIMBER.word}`;
   const mine = (seats: readonly Seat[]) => seats.filter((s) => subjectOf(s.item) === subject);
-  const seats = mine(sit({ days: 12, cover: [CLIMBER.word], until: (all) => mine(all).some((s) => s.shown === "type") }));
+  const seats = mine(sit({ days: 21, cover: [CLIMBER.word], until: (all) => mine(all).some((s) => s.shown === "type") }));
   const walk = seats.map((s) => `${s.shown}@${s.rung}`);
-  // Rung 0 is the word shown: on its card, or with four meanings. Then each rung in turn.
+  const days = seats.map((s) => `d${s.day}:${s.shown}@${s.rung}`).join(" > ");
+  // Rung 0 is the word shown: on its card, or with four meanings. Then each
+  // PRODUCTIVE rung in turn; a due card or meaning may come back in between
+  // as a review (measured 2026-12-16: flash d0 > choose d3 > tiles d6 >
+  // flash d9 > type d10).
   assert.match(walk[0]!, /^(flash|recognise)@0$/);
-  assert.deepEqual(walk.slice(1), ["choose@1", "tiles@2", "tiles@2", "type@3"], walk.join(" > "));
+  const climbs = walk.slice(1).filter((w) => !/^(flash|recognise)@/.test(w));
+  assert.deepEqual(climbs, ["choose@1", "tiles@2", "type@3"], days);
+  // Spaced, not daily: the word is never asked twice in one day, and it is typed within two weeks.
+  assert.equal(new Set(seats.map((s) => s.day)).size, seats.length, days);
+  assert.ok(seats.at(-1)!.day <= 14, days);
   assert.equal(seats.at(-1)!.item.id, CLIMBER.ids.write);
   assert.equal(difficultyOf(seats.at(-1)!.item, "type"), "hard", "and the typed sentence is the Hard one");
 });
@@ -339,7 +365,7 @@ test("live: a miss on the tiles brings the tiles back, steps the word down a run
   let missed = false;
   const seats = mine(
     sit({
-      days: 14,
+      days: 40,
       cover: [CLIMBER.word],
       // The first time the tiles come: wrong.
       miss: (seat) => {
@@ -351,8 +377,10 @@ test("live: a miss on the tiles brings the tiles back, steps the word down a run
     }),
   );
   const walk = seats.map((s) => `${s.shown}@${s.rung}`);
+  // Reviews of the card in between are allowed (measured 2026-12-16: d6 tiles
+  // missed, d6 tiles again, d8 choose, d11 tiles, d14 flash, d17 type).
   assert.deepEqual(
-    walk.slice(1),
+    walk.slice(1).filter((w) => !/^(flash|recognise)@/.test(w)),
     [
       "choose@1",
       "tiles@2", // missed
@@ -363,7 +391,8 @@ test("live: a miss on the tiles brings the tiles back, steps the word down a run
     ],
     walk.join(" > "),
   );
-  assert.equal(seats[2]!.day, seats[3]!.day, "the missed tiles come back before the sitting ends");
+  const tiles = seats.filter((s) => s.shown === "tiles");
+  assert.equal(tiles[0]!.day, tiles[1]!.day, "the missed tiles come back before the sitting ends");
   assert.ok(seats.findIndex((s) => s.shown === "type") > seats.findLastIndex((s) => s.shown === "tiles"));
 });
 
@@ -389,4 +418,37 @@ test("live: over thirty sittings of the whole course, no word that can be produc
   for (const seat of seats.filter((s) => s.shown === "type")) {
     assert.ok(seats.some((s) => s.shown === "tiles" && subjectOf(s.item) === subjectOf(seat.item) && seats.indexOf(s) < seats.indexOf(seat)), seat.item.id);
   }
+});
+
+/**
+ * The owner, 2026-12-16: «you keep showing me the same exercises». The planner
+ * kept a resting question out; the ladder swap, run after it, put one back.
+ * Two weeks of daily sittings, mostly right: no seat the swap fills may hold
+ * a question that rested when it was seated (answered and not due, shown in
+ * the last sittings, or right today). The count without the guard is printed
+ * so the before and after are both on record.
+ */
+test("live: the ladder swap never seats a question that rests", () => {
+  const count = (guard: boolean) => {
+    let swappedIn = 0;
+    let resting = 0;
+    sit({
+      days: 14,
+      guard,
+      miss: (seat) => (seat.day * 7 + seat.item.id.length) % 5 === 0,
+      onSeat: (session, rests, planned) => {
+        const planIds = new Set(planned.map((i) => i.id));
+        for (const item of session) {
+          if (planIds.has(item.id)) continue;
+          swappedIn++;
+          if (rests(item)) resting++;
+        }
+      },
+    });
+    return { swappedIn, resting };
+  };
+  const before = count(false);
+  const after = count(true);
+  console.log(`ladder swap, 14 days: without the guard ${before.resting} of ${before.swappedIn} swapped-in questions were resting; with it ${after.resting} of ${after.swappedIn}`);
+  assert.equal(after.resting, 0);
 });
