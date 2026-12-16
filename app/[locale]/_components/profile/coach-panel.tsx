@@ -165,7 +165,9 @@ export function CoachPanel({
     );
   }
 
-  if (!reviewable(facts)) return frame(<p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.notYet}</p>);
+  // Not enough answers yet: it said so, under its own heading, to everybody
+  // on their first day. Now it appears with the first thing worth saying.
+  if (!reviewable(facts)) return null;
   // Nothing to propose is said without a model: there is nothing to put in order.
   if (proposals.length === 0) return frame(<p className="mb-0 max-w-measure text-base leading-relaxed text-fg-primary">{t.nothing}</p>);
 

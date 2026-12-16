@@ -97,6 +97,10 @@ export function UsagePanel({
   if (!ready || !review.ready) return <div className="min-h-48" aria-hidden="true" />;
 
   const { weeks, observation, questions } = facts;
+  // Before the first answer: five empty weeks and «nothing to say yet». The
+  // week line under the day's block already says 0 of the goal; this panel
+  // waits until it has something of its own.
+  if (observation.id === "new") return null;
   const v = view(stored, facts.today);
   const sceneTitle = (id: string) => scenes.find((scene) => scene.id === id)?.title ?? id;
 
