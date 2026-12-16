@@ -7,13 +7,16 @@ import {
   MAX_RECORDING_BYTES,
   MAX_RECORDING_MS,
   MIN_RECORDING_MS,
+  PENDING_BYTES_CEILING,
   allRecordings,
   decideRecording,
   readRecording,
   readRecordingId,
   readRecordingType,
   recordingAudio,
+  pendingBytes,
   removeRecording,
+  roomFor,
   saveRecording,
   sizeAllowed,
   voicesOf,
@@ -124,6 +127,13 @@ describe("recordings in the database", () => {
     assert.equal(all.waiting, 1);
     assert.deepEqual(all.recordings.map((r) => r.status), ["new", "rejected"]);
     assert.ok(!JSON.stringify(all).includes(A) && !JSON.stringify(all).includes(B));
+  });
+
+  test("only takes nobody has decided on count against the queue's ceiling", async () => {
+    // A's replaced take (2 bytes) waits; B's (1 byte) was rejected and frees its room.
+    assert.equal(await pendingBytes(run), 2);
+    assert.equal(roomFor(PENDING_BYTES_CEILING - 2, 2), true);
+    assert.equal(roomFor(PENDING_BYTES_CEILING - 1, 2), false, "a full queue refuses rather than fills the shared disk");
   });
 
   test("a reader takes theirs back, and only theirs", async () => {
