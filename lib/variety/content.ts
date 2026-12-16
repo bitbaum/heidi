@@ -9,6 +9,7 @@ import type { CourseBand } from "../course/bands.ts";
 import { ZURICH_CONTENT } from "./packs/gsw-zh-content.ts";
 import { SWISS_STANDARD_CONTENT } from "./packs/de-ch-content.ts";
 import { SWISS_ITALIAN_CONTENT } from "./packs/it-ch-content.ts";
+import { SWISS_FRENCH_CONTENT } from "./packs/fr-ch-content.ts";
 
 /**
  * A course's CONTENT beyond its pack, by pack tag: the one place a new
@@ -43,7 +44,7 @@ export type PackContent = {
 };
 
 /** Every pack's content this build ships. A test holds it to `SHIPPED_PACKS`. */
-export const SHIPPED_CONTENT: readonly PackContent[] = [ZURICH_CONTENT, SWISS_STANDARD_CONTENT, SWISS_ITALIAN_CONTENT];
+export const SHIPPED_CONTENT: readonly PackContent[] = [ZURICH_CONTENT, SWISS_STANDARD_CONTENT, SWISS_ITALIAN_CONTENT, SWISS_FRENCH_CONTENT];
 
 const NONE: PackContent = { tag: "" };
 

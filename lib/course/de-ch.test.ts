@@ -112,11 +112,14 @@ describe("its scenes, written for a learner from zero", () => {
     }
   });
 
-  test("no scene or domain id clashes with another course's", () => {
-    const scenes = ALL_SITUATION_PACKS.flatMap((p) => p.situations.map((s) => s.id));
-    assert.deepEqual(scenes.filter((id, i) => scenes.indexOf(id) !== i), []);
-    const domains = ALL_SITUATION_PACKS.map((p) => p.id);
-    assert.deepEqual(domains.filter((id, i) => domains.indexOf(id) !== i), []);
+  test("no scene or domain id of this course clashes with another course's", () => {
+    // Other courses may share ids with each other (fr-ch and it-ch reuse the
+    // Zurich ids for the same moments); this course's ids are its own.
+    const mine = new Set(SCENES.map((s) => s.id));
+    const others = ALL_SITUATION_PACKS.filter((p) => !DE_CH_SITUATIONS.includes(p));
+    assert.deepEqual(others.flatMap((p) => p.situations.map((s) => s.id)).filter((id) => mine.has(id)), []);
+    const myDomains = new Set(DE_CH_SITUATIONS.map((p) => p.id));
+    assert.deepEqual(others.map((p) => p.id).filter((id) => myDomains.has(id)), []);
   });
 
   test("every scene and domain has its words in every interface language", () => {

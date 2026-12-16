@@ -143,6 +143,32 @@ export const SOURCES = {
       "Historisches Lexikon der Schweiz. The cultural-political movement of the 1930s to 1960s, and its use of radio and film",
     url: "https://hls-dhs-dss.ch/de/articles/017426/",
   },
+  /**
+   * For the Swiss French course: the general French dictionary its lines and
+   * words are read against, and where it marks a word «Région. (Suisse
+   * romande)» (panosse, septante, souper, foehn). Opened on 2026-12-16.
+   */
+  "tlfi-cnrtl": {
+    kind: "reference",
+    authors: "ATILF (CNRS & Université de Lorraine)",
+    year: 1994,
+    title: "Trésor de la langue française informatisé (TLFi)",
+    venue: "The computerised edition of the Trésor de la langue française, read on the CNRTL portal with the Académie française's 9th edition beside it",
+    url: "https://www.cnrtl.fr/definition/",
+  },
+  /**
+   * For the Swiss French course: words the TLFi does not have (natel,
+   * bancomat, bonne-main) and where in Romandie a form is said (huitante).
+   * Secondary, as the Swiss Standard German course's Wikipedia list is.
+   */
+  "wiktionnaire-suisse": {
+    kind: "reference",
+    authors: "Wiktionnaire contributors",
+    year: 2026,
+    title: "Wiktionnaire: français de Suisse",
+    venue: "The French Wiktionary's entries tagged «Suisse», read on 16 December 2026; a community dictionary, cited as secondary",
+    url: "https://fr.wiktionary.org/wiki/Cat%C3%A9gorie:fran%C3%A7ais_de_Suisse",
+  },
   "idiotikon": {
     kind: "reference",
     authors: "Antiquarische Gesellschaft in Zürich",

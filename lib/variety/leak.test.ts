@@ -172,10 +172,25 @@ export const FORMS_BASELINE: Record<string, number> = {
   // message names the recipient («per»), a weekday («lunedì») and the common
   // words that tell a language apart («perché»). They are the reader's
   // Italian, there since before Swiss Italian was a course (`it-ch`), and
-  // match its vocabulary only because both are Italian.
-  "domain/chat/email.ts": 1,
+  // match its vocabulary only because both are Italian. email.ts and
+  // prepare.ts also hold interface French (counts for both languages).
+  "domain/chat/email.ts": 2,
   "domain/chat/live.ts": 1,
-  "domain/prepare/prepare.ts": 1,
+  "domain/prepare/prepare.ts": 6,
+  // Since the Swiss French course ships (2026-12-16), French is a taught
+  // language AND one of the site's seven interface languages. These rows are
+  // the second, or not French at all: interface French the engine already
+  // carried for French-speaking readers (a mail field's words in six
+  // languages, a reply prompt, the stop words of a French message); German
+  // «hier» (here); and English identifiers spelled like a French word
+  // («payer» a database column, «service» a reserved handle and a metrics
+  // stream).
+  "domain/chat/everyday.ts": 1,
+  "domain/check/listening.ts": 1,
+  "db/schema.ts": 1,
+  "domain/exchange/handle.ts": 1,
+  "kits/metrics/catalog.ts": 3,
+  "kits/metrics/types.ts": 1,
 };
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;

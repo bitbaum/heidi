@@ -51,7 +51,6 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     // A1 to B1, the fide test's range (decided 2026-12-16 with the first sixteen scenes); a native reading is what remains, and that is review, not a decision.
     open: [],
   },
-  { id: "fr-ch", pack: "fr-CH", entry: "zero", name: "Swiss French", region: "Romandie", status: "planned", open: ["Which care employers in Romandie to ask first"] },
   {
     id: "it-ch",
     pack: "it-CH",
@@ -61,6 +60,15 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     status: "building",
     // Decided 2026-12-16: Standard Italian as used in Ticino and Italian-speaking Graubünden, the Swiss words marked, no dialect lines (`lib/variety/packs/it-ch.ts`).
     open: ["Which CEFR levels the first release covers", "A speaker from Ticino to read the lines"],
+  },
+  {
+    id: "fr-ch",
+    pack: "fr-CH",
+    entry: "zero",
+    name: "Swiss French",
+    region: "Romandie",
+    status: "building",
+    open: ["Which care employers in Romandie to ask first", "Who from Romandie reads the lines first (no line is native-reviewed yet)"],
   },
   {
     id: "rm",
