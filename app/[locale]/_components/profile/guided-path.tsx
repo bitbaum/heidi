@@ -111,12 +111,13 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
             </SessionLink>
           ) : (
             <Link
-              href={href(locale, "situations/" + next.id + (resumeRun ? "/run" : ""))}
+              href={href(locale, "situations/" + next.id + (resumeRun ? "/run" : "/lesson"))}
               className={action}
+              data-lesson-open={next.id}
             >
               {resumeRun
                 ? german ? "Lektion fortsetzen" : "Resume lesson"
-                : german ? "Mit Beispielen beginnen" : "Start with examples"}
+                : german ? "Lektion beginnen" : "Start the lesson"}
             </Link>
           )}
           {next.reason !== "resume" && (
@@ -174,9 +175,15 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         </select>
       </label>
       <ol className="mt-3 divide-y divide-border-subtle">
-        {lessons.map(({ id, scene, evidence, skipped }, index) => (
-          <li key={id} className="py-3" data-lesson-skipped={skipped || undefined}>
-            <h3 className="font-medium">{german ? "Lektion" : "Lesson"} {index + 1} · {scene.title}</h3>
+        {lessons.map(({ id, scene, evidence, skipped, passed }, index) => (
+          <li key={id} className="py-3" data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
+            <h3 className="font-medium">
+              {german ? "Lektion" : "Lesson"} {index + 1} · {scene.title}
+              {passed && <span className="ms-2 text-sm font-normal text-fg-secondary">✓ {german ? "Test bestanden" : "Test passed"}</span>}
+            </h3>
+            <Link href={href(locale, "situations/" + id + "/lesson")} className="inline-flex min-h-11 items-center font-medium underline">
+              {german ? "Zur Lektion" : "Open the lesson"}
+            </Link>
             {follows(id)}
             <p className="mb-0 flex flex-wrap items-center gap-x-3 text-sm text-fg-secondary">
               {skipped && <span>{lt.skipped}</span>}
