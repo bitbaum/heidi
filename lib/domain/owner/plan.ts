@@ -22,12 +22,25 @@ export async function planLines(run: Run): Promise<(PlanLine & { createdAt: Date
     }));
 }
 
+/**
+ * An id that sorts in the order lines were added. The list is read
+ * `order by created_at, id`, and two lines added in the same instant tied on
+ * the clock and fell back to the random id: «kept in the order entered» then
+ * held only by luck (CI, heidi#528, 2026-12-16). Time, then a counter, then
+ * the random part, so ids stay unique across servers.
+ */
+let added = 0;
+function orderedId(): string {
+  added = (added + 1) % 1_000_000;
+  return `${Date.now().toString(36).padStart(9, "0")}-${added.toString(36).padStart(4, "0")}-${randomUUID()}`;
+}
+
 /** Adds one line; refuses an unknown figure, a bad month or span, a negative amount other than a planned loss. */
 export async function addPlanLine(run: Run, line: { figure: string; amount: number; from: string; until?: string | null }, actorId: string): Promise<string | null> {
   if (!PLAN_FIGURES.includes(line.figure as PlanFigure) || !Number.isInteger(line.amount)) return null;
   if (line.amount < 0 && line.figure !== "netResult") return null;
   if (!isMonth(line.from) || (line.until && (!isMonth(line.until) || line.until < line.from))) return null;
-  const id = randomUUID();
+  const id = orderedId();
   await run(`insert into plan_lines (id, figure, amount, currency, from_month, until_month, created_by) values ($1, $2, $3, 'CHF', $4, $5, $6)`, [id, line.figure, line.amount, line.from, line.until || null, actorId]);
   return id;
 }

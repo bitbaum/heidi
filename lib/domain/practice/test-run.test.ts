@@ -80,3 +80,21 @@ test("anything that is not a run is refused", () => {
   assert.equal(decodeSavedTest("{"), null);
   assert.equal(decodeSavedTest(JSON.stringify({ ...saved(), given: [{ id: "a", outcome: "wrong", chose: "x".repeat(500) }] }))?.given[0].chose, undefined);
 });
+
+test("two tests on one pool are not the same test, and what was just practised comes last (owner, 2026-12-16)", async () => {
+  const { forATest } = await import("./test-run.ts");
+  const { seeded } = await import("./random.ts");
+  const pool = itemsFor(PACK_ITEMS, "tap", "test");
+  const first = drawTest(forATest(pool, seeded(1)), TEST_SIZE).map((i) => i.id);
+  const second = drawTest(forATest(pool, seeded(2)), TEST_SIZE).map((i) => i.id);
+  const shared = first.filter((id) => second.includes(id)).length;
+  console.log(`two tests of ${TEST_SIZE} on the whole course share ${shared} questions`);
+  assert.ok(shared <= TEST_SIZE / 4, `${shared} of ${TEST_SIZE} shared`);
+  // Every kind still takes its turn: the mix reorders inside the kinds, it does not drop one.
+  const kinds = (ids: string[]) => new Set(ids.map((id) => pool.find((i) => i.id === id)!.kind));
+  assert.deepEqual([...kinds(first)].sort(), [...kinds(drawTest(pool, TEST_SIZE).map((i) => i.id))].sort());
+  // Practised just now: asked only when nothing else of its kind is left.
+  const practised = first.slice(0, 5);
+  const third = drawTest(forATest(pool, seeded(1), practised), TEST_SIZE).map((i) => i.id);
+  assert.deepEqual(third.filter((id) => practised.includes(id)), []);
+});

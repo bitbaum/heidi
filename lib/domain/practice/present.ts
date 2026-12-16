@@ -13,8 +13,8 @@ import type { PracticeItem } from "./types.ts";
  */
 export function presented<T extends PracticeItem>(item: T, random: Random): T {
   if ("options" in item && typeof (item as { answer?: unknown }).answer === "number") {
-    const { options, answer } = item as unknown as { options: readonly string[]; answer: number };
-    return { ...item, ...laidOut({ options, answer }, random) };
+    const { options, answer, alternatives } = item as unknown as { options: readonly string[]; answer: number; alternatives?: readonly (readonly string[])[] };
+    return { ...item, ...laidOut(withWrongs({ options, answer }, alternatives, random), random) };
   }
   if (item.kind === "match") {
     const rows = permutation(item.targets.length, random);
@@ -31,6 +31,23 @@ export function presented<T extends PracticeItem>(item: T, random: Random): T {
     return { ...item, bank: order.map((i) => item.bank[i]), answer: item.answer.map((b) => order.indexOf(b)) };
   }
   return item;
+}
+
+/**
+ * One set of wrong options for this showing: the stored one, or one of the
+ * question's other fair sets (`alternatives`), drawn. The right option stays
+ * the right option; only its company changes.
+ */
+export function withWrongs(
+  choice: { options: readonly string[]; answer: number },
+  alternatives: readonly (readonly string[])[] | undefined,
+  random: Random,
+): { options: readonly string[]; answer: number } {
+  if (!alternatives || alternatives.length === 0) return choice;
+  const pick = Math.floor(random() * (alternatives.length + 1));
+  if (pick === 0) return choice;
+  const wrongs = alternatives[pick - 1]!;
+  return { options: [choice.options[choice.answer]!, ...wrongs], answer: 0 };
 }
 
 /** Options and the index of the right one, in a fresh order. */

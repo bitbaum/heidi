@@ -431,6 +431,8 @@ export type PickItem = {
   bridge: string;
   options: readonly string[];
   answer: number;
+  /** Other fair sets of wrong options, one drawn per showing (`present.ts`; as on `QuestionItem`). */
+  alternatives?: readonly (readonly string[])[];
   /**
    * The scene the sentence is a line of, when it is one.
    *
@@ -560,6 +562,13 @@ export type QuestionItem = {
    */
   optionsIn: "target" | "bridge" | "plain";
   answer: number;
+  /**
+   * Other sets of wrong options, each of which meets the standard on its own
+   * (`questions/standard.ts`), so a question that comes back is not the same
+   * four options again (owner, 2026-12-16). One set is drawn per showing
+   * (`present.ts`); `options` holds the first, which the bank is balanced on.
+   */
+  alternatives?: readonly (readonly string[])[];
   /**
    * The teaching point, as a closed key every dictionary renders
    * (`practice.lessons`). Never prose on the item: `display.test.ts` walks

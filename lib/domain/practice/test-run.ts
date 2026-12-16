@@ -1,4 +1,5 @@
 import { RESUME_WITHIN_MS, type Outcome } from "./resume.ts";
+import { permutation, type Random } from "./random.ts";
 
 /**
  * A test run: which questions it asks, and how it survives a reload.
@@ -20,9 +21,8 @@ import { RESUME_WITHIN_MS, type Outcome } from "./resume.ts";
  * share and is deterministic, which means a test can be reasoned about and
  * reproduced.
  *
- * NOT SHUFFLED RANDOMLY. A random order would make two runs incomparable
- * for no gain — nobody sits the same test twice in a row, and the items
- * already alternate kind by kind, which is the variety that matters.
+ * The draw itself is in the order given: `forATest` mixes the pool first,
+ * so the same pool gives a different test each time it is started.
  */
 export function drawTest<T extends { kind: string }>(items: readonly T[], size: number): T[] {
   const total = Math.max(0, Math.min(size, items.length));
@@ -44,6 +44,21 @@ export function drawTest<T extends { kind: string }>(items: readonly T[], size: 
     round += 1;
   }
   return drawn;
+}
+
+/**
+ * THE POOL MIXED FOR ONE TEST (owner, 2026-12-16: «you keep showing me the
+ * same exercises»). The draw used to take each kind's first questions, so
+ * every test on a scope was the same test. Now each kind's questions come in
+ * a new order per test (`random`, a new seed each time), and the ones met in
+ * practice lately (`seen`, the practice history) go to the back of their
+ * kind, so a test asks what was not just practised whenever it can.
+ * The kinds still take turns (`drawTest`).
+ */
+export function forATest<T extends { id: string }>(items: readonly T[], random: Random, seen: readonly string[] = []): T[] {
+  const recent = new Set(seen);
+  const mixed = permutation(items.length, random).map((i) => items[i]!);
+  return [...mixed.filter((item) => !recent.has(item.id)), ...mixed.filter((item) => recent.has(item.id))];
 }
 
 /** One answer of a run. `chose` is the option taken, kept for the list at the end. */
