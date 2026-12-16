@@ -34,6 +34,14 @@ export type BankWords = {
   text: string;
   amount: string;
   more: string;
+  paymentsTitle: string;
+  paymentsLead: string;
+  category: string;
+  pick: string;
+  known: string;
+  addOnce: string;
+  addMonthly: string;
+  added: string;
 };
 
 const en: BankWords = {
@@ -63,12 +71,20 @@ const en: BankWords = {
   latest: "Cash in the books: {amount} on {day}.",
   error: "That did not work. Nothing was saved.",
   tooBig: "The file is larger than 1 MB. Download a single day or a single month.",
-  stored: "Only the balance is saved. The bookings are shown here and not kept.",
+  stored: "Only what you take or add is saved. The other bookings are shown here and not kept.",
   date: "Booked",
   who: "From or to",
   text: "Text",
   amount: "Amount",
   more: "and {n} more bookings",
+  paymentsTitle: "Payments out: which are costs?",
+  paymentsLead: "Add the ones that are costs, in one tap each. VAT, loan repayments and transfers to your own accounts are not costs: leave them out. A category is preselected when the payee is known.",
+  category: "Category",
+  pick: "Choose a category",
+  known: "Probably already in your costs: «{note}»",
+  addOnce: "+ Once",
+  addMonthly: "+ Monthly",
+  added: "Added to costs",
 };
 
 const de: BankWords = {
@@ -98,12 +114,20 @@ const de: BankWords = {
   latest: "Liquidität in den Büchern: {amount} am {day}.",
   error: "Das hat nicht geklappt. Nichts wurde gespeichert.",
   tooBig: "Die Datei ist grösser als 1 MB. Lade einen einzelnen Tag oder Monat herunter.",
-  stored: "Gespeichert wird nur der Saldo. Die Buchungen werden hier gezeigt und nicht behalten.",
+  stored: "Gespeichert wird nur, was du übernimmst oder hinzufügst. Die übrigen Buchungen werden hier gezeigt und nicht behalten.",
   date: "Gebucht",
   who: "Von oder an",
   text: "Text",
   amount: "Betrag",
   more: "und {n} weitere Buchungen",
+  paymentsTitle: "Zahlungen: welche sind Kosten?",
+  paymentsLead: "Füge die Kosten mit je einem Tipp hinzu. MWST, Kreditrückzahlungen und Überträge auf eigene Konten sind keine Kosten: lass sie weg. Ist der Empfänger bekannt, ist eine Kategorie vorgewählt.",
+  category: "Kategorie",
+  pick: "Kategorie wählen",
+  known: "Wohl schon in den Kosten: «{note}»",
+  addOnce: "+ Einmalig",
+  addMonthly: "+ Monatlich",
+  added: "Zu den Kosten hinzugefügt",
 };
 
 const gsw: BankWords = {
@@ -113,7 +137,7 @@ const gsw: BankWords = {
   tiesUnknown: "D Datei hät kän Afangssaldo, drum chönd d Buechige nöd prüeft werde.",
   error: "Das hät nöd klappet. Nüt isch gspeicheret worde.",
   tooBig: "D Datei isch grösser als 1 MB. Lad en einzelne Tag oder Monet abe.",
-  stored: "Gspeicheret wird nur de Saldo. D Buechige werded da zeigt und nöd bhalte.",
+  stored: "Gspeicheret wird nur, was du übernimmsch oder dezuetuesch. Di andere Buechige werded da zeigt und nöd bhalte.",
 };
 
 const fr: BankWords = {
@@ -143,12 +167,20 @@ const fr: BankWords = {
   latest: "Liquidités dans les livres : {amount} au {day}.",
   error: "Cela n’a pas fonctionné. Rien n’a été enregistré.",
   tooBig: "Le fichier dépasse 1 Mo. Téléchargez un seul jour ou un seul mois.",
-  stored: "Seul le solde est enregistré. Les écritures sont affichées ici et ne sont pas conservées.",
+  stored: "Seul ce que vous reprenez ou ajoutez est enregistré. Les autres écritures sont affichées ici et ne sont pas conservées.",
   date: "Comptabilisé",
   who: "De ou à",
   text: "Texte",
   amount: "Montant",
   more: "et {n} autres écritures",
+  paymentsTitle: "Paiements sortants : lesquels sont des coûts ?",
+  paymentsLead: "Ajoutez ceux qui sont des coûts, d’un geste chacun. La TVA, les remboursements de crédit et les virements vers vos propres comptes ne sont pas des coûts : laissez-les. Une catégorie est présélectionnée quand le bénéficiaire est connu.",
+  category: "Catégorie",
+  pick: "Choisir une catégorie",
+  known: "Sans doute déjà dans vos coûts : «{note}»",
+  addOnce: "+ Une fois",
+  addMonthly: "+ Chaque mois",
+  added: "Ajouté aux coûts",
 };
 
 const it: BankWords = {
@@ -178,12 +210,20 @@ const it: BankWords = {
   latest: "Liquidità nei libri: {amount} al {day}.",
   error: "Non ha funzionato. Nulla è stato salvato.",
   tooBig: "Il file supera 1 MB. Scarica un solo giorno o un solo mese.",
-  stored: "Si salva solo il saldo. Le registrazioni sono mostrate qui e non conservate.",
+  stored: "Si salva solo ciò che riprendi o aggiungi. Le altre registrazioni sono mostrate qui e non conservate.",
   date: "Registrato",
   who: "Da o a",
   text: "Testo",
   amount: "Importo",
   more: "e altre {n} registrazioni",
+  paymentsTitle: "Pagamenti in uscita: quali sono costi?",
+  paymentsLead: "Aggiungi quelli che sono costi, con un tocco ciascuno. IVA, rimborsi di crediti e trasferimenti sui tuoi conti non sono costi: lasciali fuori. Se il beneficiario è noto, una categoria è preselezionata.",
+  category: "Categoria",
+  pick: "Scegli una categoria",
+  known: "Probabilmente già nei costi: «{note}»",
+  addOnce: "+ Una volta",
+  addMonthly: "+ Ogni mese",
+  added: "Aggiunto ai costi",
 };
 
 const rm: BankWords = {
@@ -213,12 +253,20 @@ const rm: BankWords = {
   latest: "Liquiditad en ils cudeschs: {amount} ils {day}.",
   error: "Quai n’ha betg funcziunà. Nagut n’è vegnì memorisà.",
   tooBig: "La datoteca è pli gronda che 1 MB. Chargia giu in sulet di u in sulet mais.",
-  stored: "Mo il saldo vegn memorisà. Las registraziuns vegnan mussadas qua e betg tegnidas.",
+  stored: "Mo quai che ti surpiglias u agiunschas vegn memorisà. Las autras registraziuns vegnan mussadas qua e betg tegnidas.",
   date: "Registrà",
   who: "Da u a",
   text: "Text",
   amount: "Import",
   more: "ed anc {n} registraziuns",
+  paymentsTitle: "Pajaments: tge èn custs?",
+  paymentsLead: "Agiunscha quels che èn custs, cun in tip mintgamai. TPV, restituziuns da credits e transferiments sin agens contos n’èn betg custs: als laschar davent. Sch’il retschavider è enconuschent, è ina categoria preselecziunada.",
+  category: "Categoria",
+  pick: "Tscherner ina categoria",
+  known: "Probablamain gia en ils custs: «{note}»",
+  addOnce: "+ Ina giada",
+  addMonthly: "+ Mintga mais",
+  added: "Agiuntà als custs",
 };
 
 const ru: BankWords = {
@@ -248,12 +296,20 @@ const ru: BankWords = {
   latest: "Деньги в учёте: {amount} на {day}.",
   error: "Не получилось. Ничего не сохранено.",
   tooBig: "Файл больше 1 МБ. Скачайте выписку за один день или один месяц.",
-  stored: "Сохраняется только остаток. Проводки показаны здесь и не хранятся.",
+  stored: "Сохраняется только то, что вы берёте или добавляете. Остальные проводки показаны здесь и не хранятся.",
   date: "Проведено",
   who: "От кого или кому",
   text: "Текст",
   amount: "Сумма",
   more: "и ещё {n} проводок",
+  paymentsTitle: "Исходящие платежи: что из этого расходы?",
+  paymentsLead: "Добавьте расходы, по одному нажатию на каждый. НДС, погашение кредита и переводы на свои счета — не расходы: пропустите их. Если получатель известен, категория выбрана заранее.",
+  category: "Категория",
+  pick: "Выберите категорию",
+  known: "Вероятно, уже есть в расходах: «{note}»",
+  addOnce: "+ Разово",
+  addMonthly: "+ Ежемесячно",
+  added: "Добавлено в расходы",
 };
 
 export const BANK_WORDS: PerLocale<BankWords> = { de, gsw, fr, it, rm, en, ru };

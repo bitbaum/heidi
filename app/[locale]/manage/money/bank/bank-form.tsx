@@ -9,7 +9,7 @@ const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
 /** Choose a statement file, see what it holds, take its closing balance as cash. */
-export function BankForm({ locale, words: w }: { locale: string; words: BankWords }) {
+export function BankForm({ locale, words: w, presets }: { locale: string; words: BankWords; presets: { key: string; label: string }[] }) {
   const [state, action, pending] = useActionState<BankState, FormData>(bankAction, { view: null, error: null, saved: false });
   const [chosen, setChosen] = useState<string | null>(null);
   const v = state.view;
@@ -108,6 +108,59 @@ export function BankForm({ locale, words: w }: { locale: string; words: BankWord
                 </div>
                 <p className="m-0 text-xs text-fg-secondary">{w.useHint}</p>
               </form>
+            ) : null}
+
+            {v.payments.length ? (
+              <section aria-labelledby="bank-payments" className="grid min-w-0 gap-3 border-t border-border-subtle pt-5">
+                <h3 id="bank-payments" className="m-0 text-base font-semibold text-fg-primary">{w.paymentsTitle}</h3>
+                <p className="m-0 text-sm text-fg-secondary">{w.paymentsLead}</p>
+                <ul className="m-0 grid list-none gap-0 p-0">
+                  {v.payments.map((p) => (
+                    <li key={p.index} className="grid min-w-0 gap-2 border-t border-border-subtle py-3">
+                      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-4">
+                        <span className="min-w-0 wrap-anywhere text-sm font-medium text-fg-primary">{p.who}</span>
+                        <span className="whitespace-nowrap text-right text-sm tabular-nums text-fg-primary">{p.amount}</span>
+                        <span className="col-span-2 text-xs text-fg-secondary">{p.day}</span>
+                      </div>
+                      {p.added ? (
+                        <p role="status" className="m-0 text-sm font-medium text-fg-primary">✓ {w.added}</p>
+                      ) : (
+                        <>
+                          {p.known ? <p className="m-0 text-xs text-fg-secondary">{fill(w.known, { note: p.known })}</p> : null}
+                          <form action={action} className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="index" value={p.index} />
+                            <input type="hidden" name="do" value="cost" />
+                            <label className="sr-only" htmlFor={`preset-${p.index}`}>{w.category}</label>
+                            <select
+                              id={`preset-${p.index}`}
+                              name="preset"
+                              required
+                              defaultValue={p.guess ?? ""}
+                              className="col-span-2 min-h-11 min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-sm text-fg-primary sm:col-span-1"
+                            >
+                              <option value="" disabled>
+                                {w.pick}
+                              </option>
+                              {presets.map((o) => (
+                                <option key={o.key} value={o.key}>
+                                  {o.label}
+                                </option>
+                              ))}
+                            </select>
+                            <button name="how" value="once" className={`${BUTTON} justify-center`} disabled={pending}>
+                              {w.addOnce}
+                            </button>
+                            <button name="how" value="monthly" className={`${BUTTON} justify-center`} disabled={pending}>
+                              {w.addMonthly}
+                            </button>
+                          </form>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
 
             {v.rows.length ? (

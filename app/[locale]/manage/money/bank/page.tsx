@@ -26,6 +26,11 @@ export default async function Bank({ params }: { params: Promise<{ locale: strin
         const { bankWords } = await import("@/lib/i18n/dictionaries/portal-bank");
         const { formatDate } = await import("@/lib/i18n/dates");
         const w = bankWords(locale);
+        const { COST_PRESETS } = await import("@/lib/kits/metrics/costs");
+        const { costWords } = await import("@/lib/i18n/dictionaries/metrics");
+        const { wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
+        const cw = costWords(wordsLocale(locale));
+        const presets = COST_PRESETS.map((p) => ({ key: p.key, label: cw.presets[p.key]?.label ?? p.label }));
         const { run } = await import("@/lib/db/run");
         const { entries, costFacts } = await import("@/lib/domain/owner/costs");
         const cash = await entries(run)
@@ -48,7 +53,7 @@ export default async function Bank({ params }: { params: Promise<{ locale: strin
                 </p>
               ) : null}
             </header>
-            <BankForm locale={locale} words={w} />
+            <BankForm locale={locale} words={w} presets={presets} />
           </div>
         );
       }}

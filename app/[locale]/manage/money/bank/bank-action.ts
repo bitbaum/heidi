@@ -19,6 +19,20 @@ export type BankView = {
   count: number;
   ties: boolean | null;
   rows: BankRow[];
+  payments: BankPayment[];
+};
+
+/** A payment out that may be a cost (`lib/kits/bank/costs.ts`). */
+export type BankPayment = {
+  index: number;
+  who: string;
+  day: string;
+  iso: string | null;
+  minor: number;
+  amount: string;
+  guess: string | null;
+  known: string | null;
+  added?: boolean;
 };
 
 export type BankState = { view: BankView | null; error: string | null; saved: boolean };
@@ -62,6 +76,14 @@ async function readStatement(_previous: BankState, form: FormData): Promise<Bank
   const money = (minor: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency }).format(minor / 100);
   const day = (iso: string | null) => (iso ? formatDate(iso, locale, "short") : "");
   const booked = s.entries.filter((e) => e.status === "BOOK");
+  const { costSuggestions } = await import("@/lib/kits/bank/costs");
+  const { run } = await import("@/lib/db/run");
+  const { entries } = await import("@/lib/domain/owner/costs");
+  const known = await entries(run)
+    .then((list) => list.filter((e) => e.kind === "recurring" || e.kind === "once").map((e) => ({ note: e.note, amount: e.amount, recurring: e.kind === "recurring" && !e.endsAt })))
+    .catch(() => []);
+  // Only CHF costs can be entered (the books are in CHF).
+  const payments = currency === "CHF" ? costSuggestions(s.entries, known).slice(0, ROWS_SHOWN) : [];
   const sum = (sign: 1 | -1) => booked.filter((e) => Math.sign(e.amount) === sign).reduce((t, e) => t + e.amount, 0);
   return {
     view: {
@@ -77,6 +99,7 @@ async function readStatement(_previous: BankState, form: FormData): Promise<Bank
       debits: money(-sum(-1)),
       count: booked.length,
       ties: s.ties,
+      payments: payments.map((p) => ({ index: p.index, who: p.party ?? p.text ?? "—", day: day(p.day), iso: p.day, minor: p.amount, amount: money(p.amount), guess: p.guess, known: p.known })),
       rows: booked.slice(0, ROWS_SHOWN).map((e) => ({ day: day(e.booked), who: e.party ?? "", text: e.text ?? "", amount: money(Math.abs(e.amount)), credit: e.amount > 0 })),
     },
     error: null,
@@ -105,7 +128,34 @@ async function takeCash(previous: BankState, form: FormData): Promise<BankState>
   }
 }
 
+/** Adds one payment out as a cost, once or monthly from its booking day, under the category chosen. */
+async function addCost(previous: BankState, form: FormData): Promise<BankState> {
+  const { bankWords } = await import("@/lib/i18n/dictionaries/portal-bank");
+  const w = bankWords(String(form.get("locale") ?? ""));
+  const who = await admin();
+  const index = Number(form.get("index"));
+  const p = previous.view?.payments.find((x) => x.index === index);
+  const preset = String(form.get("preset") ?? "");
+  if (!who || !p || !p.iso || !preset || p.added) return { ...previous, error: w.error };
+  try {
+    const { run } = await import("@/lib/db/run");
+    const { addEntry } = await import("@/lib/domain/owner/costs");
+    const on = new Date(`${p.iso}T12:00:00.000Z`);
+    const note = p.who.slice(0, 120);
+    const id =
+      form.get("how") === "monthly"
+        ? await addEntry(run, { kind: "recurring", preset, note, amount: p.minor, everyMonths: 1, since: on }, who.actorId)
+        : await addEntry(run, { kind: "once", preset, note, amount: p.minor, on }, who.actorId);
+    if (!id) return { ...previous, error: w.error };
+    const view = { ...previous.view!, payments: previous.view!.payments.map((x) => (x.index === index ? { ...x, added: true } : x)) };
+    return { view, error: null, saved: previous.saved };
+  } catch {
+    return { ...previous, error: w.error };
+  }
+}
+
 /** The page's one action: read a file, or take the shown balance as cash. */
 export async function bankAction(previous: BankState, form: FormData): Promise<BankState> {
-  return form.get("do") === "take" ? takeCash(previous, form) : readStatement(previous, form);
+  const what = form.get("do");
+  return what === "take" ? takeCash(previous, form) : what === "cost" ? addCost(previous, form) : readStatement(previous, form);
 }
