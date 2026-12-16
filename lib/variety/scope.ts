@@ -28,7 +28,26 @@ type Scope = { pack: VarietyPack; situations: readonly SituationPack[]; memo: Ma
 
 const DEFAULT_SCOPE: Scope = { pack: VARIETY, situations: SITUATIONS, memo: new Map() };
 const scopes = new Map<string, Scope>([[VARIETY.tag, DEFAULT_SCOPE]]);
-let current: Scope = DEFAULT_SCOPE;
+/** Set by `inPack` while a build runs; null outside one. */
+let building: Scope | null = null;
+
+/**
+ * Where the pack of an ASYNC piece of work comes from: the request's course
+ * on the server (`request-pack.ts` registers an AsyncLocalStorage here), so
+ * a chat turn that awaits a model still reads its own course's pack. Absent
+ * in the browser and in a build, where `inPack` is enough.
+ */
+let ambient: (() => VarietyPack | undefined) | null = null;
+
+export function setAmbientPack(read: () => VarietyPack | undefined): void {
+  ambient = read;
+}
+
+function active(): Scope {
+  if (building) return building;
+  const pack = ambient?.();
+  return pack ? scopeFor(pack) : DEFAULT_SCOPE;
+}
 
 function scopeFor(pack: VarietyPack): Scope {
   let scope = scopes.get(pack.tag);
@@ -41,28 +60,28 @@ function scopeFor(pack: VarietyPack): Scope {
 
 /** Run `build` with `pack` as the pack in scope; the previous scope is restored after, also on a throw. */
 export function inPack<T>(pack: VarietyPack, build: () => T): T {
-  const previous = current;
-  current = scopeFor(pack);
+  const previous = building;
+  building = scopeFor(pack);
   try {
     return build();
   } finally {
-    current = previous;
+    building = previous;
   }
 }
 
 /** The pack being worked for: the build's own outside any `inPack`. */
 export function packInScope(): VarietyPack {
-  return current.pack;
+  return active().pack;
 }
 
 /** The situation packs written in the pack in scope. */
 export function situationsInScope(): readonly SituationPack[] {
-  return current.situations;
+  return active().situations;
 }
 
 /** Something derived once per pack: built the first time it is asked for in that pack's scope, then kept. */
 export function scopedMemo<T>(key: string, build: () => T): T {
-  const memo = current.memo;
+  const memo = active().memo;
   if (memo.has(key)) return memo.get(key) as T;
   const value = build();
   memo.set(key, value);

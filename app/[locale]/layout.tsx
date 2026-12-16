@@ -21,6 +21,7 @@ import { ReturnScroll } from "./_components/session/links";
 import { courseOptions, multiCourse } from "@/lib/course/choice";
 import { pageCourseData } from "@/lib/course/request";
 import { COURSE_ATTRIBUTE } from "@/lib/course/current";
+import { offered } from "@/lib/course/registry";
 import { CourseProvider } from "./_components/course/course-provider";
 import { CourseAsk } from "./_components/course/course-ask";
 import { SyncRunner } from "./_components/sync/sync-runner";
@@ -118,6 +119,10 @@ export default async function LocaleLayout({
       className={`${inter.variable} ${ibmPlexMono.variable}`}
       suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
+        {/* A course still being written, previewed on this site (A06): never
+            indexed. Crawlers send no course cookie, so what they index is the
+            deployment's own course; this covers a preview link shared on. */}
+        {!offered(course.course) && <meta name="robots" content="noindex, nofollow" />}
         {/*
           The reader's theme, stamped BEFORE anything is painted.
 
