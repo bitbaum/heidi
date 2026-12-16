@@ -5,7 +5,7 @@
  * when the layout itself has failed, so it cannot be handed the dictionary by
  * a server, and importing all seven dictionaries into it would put every
  * word of the site into a bundle that loads with every page.
- * `global-error-words.test.ts` holds each copy to its dictionary, so the two
+ * `global-error.test.ts` holds each copy to its dictionary, so the two
  * cannot drift.
  */
 export type GlobalErrorWords = { failedTitle: string; failedBody: string; retry: string; backHome: string };
