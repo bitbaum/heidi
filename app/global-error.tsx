@@ -4,7 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import "./globals.css";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { notFoundLocale } from "@/lib/i18n/not-found";
-import { GLOBAL_ERROR_WORDS } from "@/lib/i18n/global-error-words";
+import { GLOBAL_ERROR_WORDS } from "@/lib/i18n/dictionaries/global-error";
 
 const noSubscription = () => () => {};
 
