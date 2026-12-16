@@ -51,7 +51,7 @@ export const IT_CH_RELOCATION: SituationPack = {
       id: "health-insurance",
       reasons: ["moving", "everyday", "family"],
       phrases: [
-        { target: "Cassa malati, buongiorno, sono Laura. Come posso aiutarLa?", bridge: "Health insurance, good morning, this is Laura. How can I help you?", direction: "hear", source: "moretti-2011" },
+        { target: "Cassa malati, buongiorno, sono Laura. Come posso aiutarla?", bridge: "Health insurance, good morning, this is Laura. How can I help you?", direction: "hear", source: "moretti-2011" },
         { target: "Buongiorno, mi sono appena trasferito e devo assicurarmi.", bridge: "Good morning, I've just moved here and I need to take out insurance.", direction: "say", source: STD },
         { target: "Benissimo. Da quando abita in Svizzera?", bridge: "Very good. Since when have you lived in Switzerland?", direction: "hear", source: STD },
         { target: "Da tre settimane, a Bellinzona.", bridge: "For three weeks, in Bellinzona.", direction: "say", source: STD },

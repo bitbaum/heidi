@@ -104,7 +104,7 @@ export const IT_CH_EVERYDAY: SituationPack = {
       id: "pharmacy",
       reasons: ["everyday", "family", "moving"],
       phrases: [
-        { target: "Buongiorno, come posso aiutarLa?", bridge: "Hello, how can I help you?", direction: "hear", source: STD },
+        { target: "Buongiorno, come posso aiutarla?", bridge: "Hello, how can I help you?", direction: "hear", source: STD },
         { target: "Buongiorno. Ho mal di gola da tre giorni.", bridge: "Hello. I've had a sore throat for three days.", direction: "say", source: STD },
         { target: "Ha anche la febbre?", bridge: "Do you have a temperature too?", direction: "hear", source: STD },
         { target: "No, la febbre no, ma tossisco molto.", bridge: "No, no temperature, but I'm coughing a lot.", direction: "say", source: STD },

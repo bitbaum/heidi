@@ -163,8 +163,10 @@ export const SWISS_ITALIAN: VarietyPack = {
     convention: "Standard Italian spelling",
     note: "Italian has a standard spelling, and Swiss Italian writes it the same way; what differs is a handful of words and how official texts write numbers and francs.",
     // The courtesy form, as the course writes it in its lines: capitalised, as
-    // the Federal Chancellery asks for correspondence (Istruzioni, n. 126).
-    polite: /(?<!\p{L})(?:Lei|Sua|Suo|Sue|Suoi)(?!\p{L})/u,
+    // the Federal Chancellery asks for correspondence, enclitics excepted
+    // (Istruzioni, n. 126). «La», «Le» count only inside a sentence, where
+    // they cannot be the article that starts one.
+    polite: /(?<!\p{L})(?:Lei|Sua|Suo|Sue|Suoi)(?!\p{L})|(?<=[\p{L},] )(?:La|Le)(?!\p{L})/u,
   },
 
   speech: {
