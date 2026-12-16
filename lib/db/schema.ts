@@ -1082,7 +1082,11 @@ export const contentReviews = pgTable(
     reader: text("reader").notNull(),
     /** The course the word or form was shown in. */
     course: course(),
-    /** `word` (a course word, key = its headword), `atlas` (key = `<map>:<area>`) or `lexicon` (key = a concept id of `lib/lexicon`). */
+    /**
+     * `word` (a course word, key = its headword), `atlas` (key = `<map>:<area>`),
+     * `lexicon` (key = a concept id of `lib/lexicon`) or `question` (a challenge
+     * question a player disagrees with, key = the practice item's id).
+     */
     kind: text("kind").notNull(),
     key: text("key").notNull(),
     /** `other` (fine, but we say it differently) | `wrong` | `unsure` | `ok`. */
@@ -1254,6 +1258,15 @@ export const playChallenges = pgTable(
     subject: text("subject").notNull(),
     itemIds: jsonb("item_ids").$type<string[]>().notNull(),
     seed: integer("seed").notNull(),
+    /**
+     * The hash of the secret the maker's browser was given
+     * (`play/challenge.ts`): it marks the maker's own go, so the others can
+     * be compared with it. Null for a challenge made before 2026-12-16 or
+     * from a group's page.
+     */
+    creatorHash: text("creator_hash"),
+    /** The maker's actor id when they were signed in: whose browsers are told when somebody plays it. */
+    creatorActor: text("creator_actor"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("play_challenges_created_idx").on(t.createdAt)],
@@ -1299,6 +1312,8 @@ export const playChallengePlayers = pgTable(
      * from before 2026-12-15 were all on the board, and stay there.
      */
     ranked: boolean("ranked").notNull().default(false),
+    /** This go is the maker's own (they handed in the maker's secret). */
+    creator: boolean("creator").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("play_challenge_players_challenge_idx").on(t.challengeId)],

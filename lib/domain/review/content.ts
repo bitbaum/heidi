@@ -4,7 +4,9 @@ import { VARIETY } from "../../variety/active.ts";
 import { GRID } from "../../dialects/grid-active.ts";
 import { cellOf, headline } from "../../dialects/grid.ts";
 import { LEXICON } from "../../lexicon/all.ts";
-import { MAX_ORIGIN, MAX_SUGGESTION, readVia, VERDICTS, type Verdict } from "./lines.ts";
+import { MAX_ORIGIN, MAX_REASON, MAX_SUGGESTION, readVia, VERDICTS, type Verdict } from "./lines.ts";
+import { playItem } from "../play/subject.ts";
+import { answerOf, optionLabels, promptLine, type PlayItem } from "../play/questions.ts";
 
 /**
  * «That is not how we say it», from anybody, about a course word or a
@@ -18,8 +20,34 @@ import { MAX_ORIGIN, MAX_SUGGESTION, readVia, VERDICTS, type Verdict } from "./l
  * What the reader saw is looked up here, never taken from the client: a
  * word must be one of the course's words, an atlas form one of the atlas's
  * cells, and the stored text is the server's own.
+ *
+ * `question`: «I don't agree» under a challenge question the player got
+ * wrong (owner, 2026-12-16: German has no strict rules, and a player who
+ * would have said it their way must be able to say so). The key is the
+ * practice item's id; what is stored as shown is the question and the
+ * answer Heidi counts as right, both from the course's own items. What the
+ * player chose (one of that question's own answers, or nothing) and why
+ * goes into the suggestion.
  */
-export type ContentKind = "word" | "atlas" | "lexicon";
+export type ContentKind = "word" | "atlas" | "lexicon" | "question";
+
+const KINDS: readonly string[] = ["word", "atlas", "lexicon", "question"] satisfies ContentKind[];
+
+/** «Yes» and «no» of a yes-or-no question, as the owner's portal reads them. */
+const YES_NO = { yes: "yes", no: "no" };
+
+const ARROW = " → ";
+
+/** A question in one line with the answer Heidi counts as right. */
+export function questionShown(item: PlayItem): string {
+  return `${promptLine(item)}${ARROW}${optionLabels(item, YES_NO)[answerOf(item)] ?? ""}`;
+}
+
+/** `questionShown`, read back into its two halves for the owner's portal. */
+export function readQuestionShown(shown: string): { question: string; right: string } {
+  const at = shown.lastIndexOf(ARROW);
+  return at < 0 ? { question: shown, right: "" } : { question: shown.slice(0, at), right: shown.slice(at + ARROW.length) };
+}
 
 export type ContentReviewInput = {
   kind: ContentKind;
@@ -44,6 +72,10 @@ export function shownFor(kind: unknown, key: unknown): string | undefined {
     const cell = cellOf(word, area, GRID.atlas.source);
     return cell.kind === "forms" ? `${word.title}: ${cell.forms.map((f) => headline(f.form)).join(" / ")}` : undefined;
   }
+  if (kind === "question") {
+    const item = playItem(key);
+    return item ? questionShown(item) : undefined;
+  }
   if (kind === "lexicon") {
     const concept = LEXICON.find((c) => c.id === key);
     return concept ? `${concept.meaning}: ${concept.forms.map((f) => (f.place ? `${f.text} (${f.place})` : f.text)).join(" / ")}` : undefined;
@@ -54,15 +86,32 @@ export function shownFor(kind: unknown, key: unknown): string | undefined {
 export function readContentReview(raw: unknown): ContentReviewInput | null {
   if (!raw || typeof raw !== "object") return null;
   const v = raw as Record<string, unknown>;
-  if (v.kind !== "word" && v.kind !== "atlas" && v.kind !== "lexicon") return null;
+  if (!KINDS.includes(v.kind as string)) return null;
+  const kind = v.kind as ContentKind;
   if (!(VERDICTS as readonly string[]).includes(v.verdict as string)) return null;
-  const shown = shownFor(v.kind, v.key);
+  const shown = shownFor(kind, v.key);
   if (shown === undefined) return null;
   const verdict = v.verdict as Verdict;
-  const typed = verdict === "ok" ? "" : tidy(v.suggestion, MAX_SUGGESTION);
+  const typed = verdict === "ok" ? "" : kind === "question" ? disagreement(v.key as string, v.chose, v.suggestion) : tidy(v.suggestion, MAX_SUGGESTION);
   const origin = tidy(v.origin, MAX_ORIGIN);
   const via = readVia(v.via);
-  return { kind: v.kind, key: v.key as string, verdict, ...(typed ? { suggestion: typed } : {}), ...(origin ? { origin } : {}), ...(via ? { via } : {}), shown };
+  return { kind, key: v.key as string, verdict, ...(typed ? { suggestion: typed } : {}), ...(origin ? { origin } : {}), ...(via ? { via } : {}), shown };
+}
+
+/**
+ * What a player who disagrees with a question said: the answer they chose,
+ * only when it is one of that question's own answers (a client cannot put
+ * words in their mouth), and their reason, if they gave one.
+ */
+function disagreement(key: string, chose: unknown, reason: unknown): string {
+  const item = playItem(key);
+  // A challenge may lay a question out with another set of wrong answers
+  // (`withWrongs`, `practice/present.ts`): those are its answers too.
+  const alternatives = item && "alternatives" in item ? ((item as { alternatives?: readonly (readonly string[])[] }).alternatives ?? []) : [];
+  const labels = item ? [...optionLabels(item, YES_NO), ...alternatives.flat()] : [];
+  const picked = typeof chose === "string" && labels.includes(chose) ? chose : "";
+  const why = tidy(reason, MAX_REASON);
+  return [picked ? `chose: ${picked}` : "", why].filter(Boolean).join(" · ").slice(0, MAX_SUGGESTION);
 }
 
 export async function saveContentReview(run: Run, reader: string, review: ContentReviewInput, now: Date, course = ACTIVE_COURSE.id): Promise<void> {

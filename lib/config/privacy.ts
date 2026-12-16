@@ -713,9 +713,11 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   /**
-   * «Not right?» about a course word or a dialect form (`content_reviews`):
-   * the verdict, a wording and where their dialect is from if they gave
-   * them, the invitation's code if any, under the same random id. No account.
+   * «Not right?» about a course word or a dialect form, and «I don't agree»
+   * under a challenge question (`content_reviews`): the verdict, a wording
+   * and where their dialect is from if they gave them (for a question: the
+   * question as the server has it, the answer the player chose and their
+   * reason), the invitation's code if any, under the same random id. No account.
    */
   {
     id: "contentReviews",
@@ -839,7 +841,11 @@ export const FLOWS: readonly Flow[] = [
      * (or a signed-in player's public name), right or wrong per question,
      * points and time. Seen by everybody in the same challenge or room, and
      * nobody else. A challenge goes after 30 days, a room 2 hours after its
-     * last activity, deleted when somebody next opens or makes one.
+     * last activity, deleted when somebody next opens or makes one. A
+     * challenge made while signed in keeps the maker's actor id
+     * (`creator_actor`), so their own push subscriptions are told when it is
+     * played (`play/notify.ts`): with the player's name and score only when
+     * that player chose the board.
      */
     id: "playTogether",
     place: "server",
@@ -912,8 +918,9 @@ export const FLOWS: readonly Flow[] = [
     recipients: ["Google"],
   },
   {
-    // The nickname last used, and the secret that keeps this browser the host
-    // or a player of a live room through a reload (`play/device.ts`).
+    // The nickname last used, the secret that keeps this browser the host
+    // or a player of a live room through a reload, and the challenges it made
+    // with how many had played them when it last looked (`play/device.ts`).
     id: "playDevice",
     place: "device",
     where: "localStorage · heidi.play.v1",

@@ -4,6 +4,7 @@ import { allow, playCreate, tooMany } from "../../../../lib/domain/limits.ts";
 import { createChallenge } from "../../../../lib/domain/play/service.ts";
 import { parseSubject } from "../../../../lib/domain/play/subject.ts";
 import { isFormat } from "../../../../lib/domain/play/listening.ts";
+import { signedInActor } from "../../../../lib/domain/play/who.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +13,15 @@ export const dynamic = "force-dynamic";
  * `format: "listen"` makes a listening challenge (G02, `play/listening.ts`);
  * anything else, one to read.
  *
- *   200 `{ id }`: share `/[locale]/play/c/<id>`
+ *   200 `{ id, creatorSecret }`: share `/[locale]/play/c/<id>`; the maker's
+ *   browser keeps the secret and hands it in with its own go
+ *   (`play/device.ts`), so the others can be compared with the maker
  *   400 `unknown-subject` · 422 `too-few` (the subject has fewer than ten questions to play)
  *   429 too many · 503 no database here
  *
- * No account: whoever made it plays it like everybody else.
+ * No account needed: whoever made it plays it like everybody else. A maker
+ * who is signed in is remembered by their actor id, and their browsers are
+ * told when somebody plays it (`play/notify.ts`).
  */
 export async function POST(request: Request) {
   if (!dbConfigured()) return Response.json({ error: "unavailable" }, { status: 503 });
@@ -28,7 +33,7 @@ export async function POST(request: Request) {
   if (!subject) return Response.json({ error: "unknown-subject" }, { status: 400 });
   try {
     const format = body?.format;
-    const made = await createChallenge(run, subject, Date.now(), isFormat(format) ? format : "read");
+    const made = await createChallenge(run, subject, Date.now(), isFormat(format) ? format : "read", await signedInActor(request));
     if (!made) return Response.json({ error: "too-few" }, { status: 422 });
     return Response.json(made);
   } catch (error) {

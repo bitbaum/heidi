@@ -3,7 +3,8 @@ import { CHALLENGE_MAX_PLAYERS, CHALLENGE_MS } from "./challenge.ts";
 import { ROOM_IDLE_MS, ROOM_MAX_PLAYERS, isPhase, type Phase, type RoomHead } from "./room.ts";
 
 /**
- * Where practising together is kept: five tables, every statement here.
+ * Where practising together is kept: five tables (and, to tell a challenge's
+ * maker, a read of `push_subscriptions`), every statement here.
  *
  * Every function takes a `Run` (`lib/db/run.ts`), so the tests run these very
  * statements against an in-process Postgres built from the migrations, and
@@ -26,21 +27,32 @@ const iso = (now: number) => new Date(now).toISOString();
 
 // ---------------------------------------------------------------- challenges
 
-export type StoredChallenge = { id: string; course: string; subject: string; itemIds: string[]; seed: number; createdAt: number };
-export type ChallengeEntry = { id: string; nickname: string; right: number; ms: number; answers: boolean[]; createdAt: number; ranked: boolean };
+export type StoredChallenge = {
+  id: string;
+  course: string;
+  subject: string;
+  itemIds: string[];
+  seed: number;
+  createdAt: number;
+  /** The hash of the maker's secret, when the maker was given one. */
+  creatorHash?: string | null;
+  /** The maker's actor id, when they were signed in. */
+  creatorActor?: string | null;
+};
+export type ChallengeEntry = { id: string; nickname: string; right: number; ms: number; answers: boolean[]; createdAt: number; ranked: boolean; creator?: boolean };
 
 /** Keep a new challenge, and drop every challenge past its thirty days. */
 export async function saveChallenge(run: Run, challenge: Omit<StoredChallenge, "createdAt">, now: number): Promise<void> {
   await run(`DELETE FROM play_challenges WHERE created_at < $1`, [iso(now - CHALLENGE_MS)]);
   await run(
-    `INSERT INTO play_challenges (id, course, subject, item_ids, seed, created_at) VALUES ($1, $2, $3, $4::jsonb, $5, $6)`,
-    [challenge.id, challenge.course, challenge.subject, JSON.stringify(challenge.itemIds), challenge.seed, iso(now)],
+    `INSERT INTO play_challenges (id, course, subject, item_ids, seed, created_at, creator_hash, creator_actor) VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7, $8)`,
+    [challenge.id, challenge.course, challenge.subject, JSON.stringify(challenge.itemIds), challenge.seed, iso(now), challenge.creatorHash ?? null, challenge.creatorActor ?? null],
   );
 }
 
 /** The challenge, or null when there is none or it has run out (and then it is deleted). */
 export async function readChallenge(run: Run, id: string, now: number): Promise<StoredChallenge | null> {
-  const [row] = await run(`SELECT id, course, subject, item_ids, seed, created_at FROM play_challenges WHERE id = $1`, [id]);
+  const [row] = await run(`SELECT id, course, subject, item_ids, seed, created_at, creator_hash, creator_actor FROM play_challenges WHERE id = $1`, [id]);
   if (!row) return null;
   const createdAt = ms(row.created_at);
   if (now - createdAt > CHALLENGE_MS) {
@@ -54,6 +66,8 @@ export async function readChallenge(run: Run, id: string, now: number): Promise<
     itemIds: (row.item_ids as string[]) ?? [],
     seed: Number(row.seed),
     createdAt,
+    creatorHash: row.creator_hash ? String(row.creator_hash) : null,
+    creatorActor: row.creator_actor ? String(row.creator_actor) : null,
   };
 }
 
@@ -61,17 +75,17 @@ export async function readChallenge(run: Run, id: string, now: number): Promise<
 export async function addChallengeEntry(
   run: Run,
   challengeId: string,
-  entry: { nickname: string; answers: boolean[]; ms: number; ranked?: boolean },
+  entry: { nickname: string; answers: boolean[]; ms: number; ranked?: boolean; creator?: boolean },
   now: number,
 ): Promise<string | null> {
   const right = entry.answers.filter(Boolean).length;
   const [row] = await run(
-    `INSERT INTO play_challenge_players (challenge_id, nickname, answers, "right", ms, ranked, created_at)
-     SELECT $1, $2, $3::jsonb, $4, $5, $8, $6
+    `INSERT INTO play_challenge_players (challenge_id, nickname, answers, "right", ms, ranked, creator, created_at)
+     SELECT $1, $2, $3::jsonb, $4, $5, $8, $9, $6
      WHERE EXISTS (SELECT 1 FROM play_challenges WHERE id = $1)
        AND (SELECT count(*) FROM play_challenge_players WHERE challenge_id = $1) < $7
      RETURNING id`,
-    [challengeId, entry.nickname, JSON.stringify(entry.answers), right, entry.ms, iso(now), CHALLENGE_MAX_PLAYERS, entry.ranked === true],
+    [challengeId, entry.nickname, JSON.stringify(entry.answers), right, entry.ms, iso(now), CHALLENGE_MAX_PLAYERS, entry.ranked === true, entry.creator === true],
   );
   return row ? String(row.id) : null;
 }
@@ -82,11 +96,15 @@ export async function addChallengeEntry(
  */
 export async function challengeEntries(run: Run, challengeId: string): Promise<ChallengeEntry[]> {
   const rows = await run(
-    `SELECT id, nickname, "right", ms, answers, ranked, created_at FROM play_challenge_players
+    `SELECT id, nickname, "right", ms, answers, ranked, creator, created_at FROM play_challenge_players
      WHERE challenge_id = $1 AND ranked ORDER BY "right" DESC, ms ASC, created_at ASC LIMIT $2`,
     [challengeId, CHALLENGE_MAX_PLAYERS],
   );
-  return rows.map((row) => ({
+  return rows.map(entryOf);
+}
+
+function entryOf(row: Record<string, unknown>): ChallengeEntry {
+  return {
     id: String(row.id),
     nickname: String(row.nickname),
     right: Number(row.right),
@@ -94,7 +112,40 @@ export async function challengeEntries(run: Run, challengeId: string): Promise<C
     answers: (row.answers as boolean[]) ?? [],
     createdAt: ms(row.created_at),
     ranked: row.ranked === true,
-  }));
+    ...(row.creator === true ? { creator: true } : {}),
+  };
+}
+
+/**
+ * The maker's own go, their first, on the board or not: what the maker is
+ * told their players are measured against. Only the maker's notification
+ * reads it when it is private; nobody else is shown a private score.
+ */
+export async function creatorEntry(run: Run, challengeId: string): Promise<ChallengeEntry | null> {
+  const [row] = await run(
+    `SELECT id, nickname, "right", ms, answers, ranked, creator, created_at FROM play_challenge_players
+     WHERE challenge_id = $1 AND creator ORDER BY created_at ASC LIMIT 1`,
+    [challengeId],
+  );
+  return row ? entryOf(row) : null;
+}
+
+/** How many have played it, on the board or not: the one number the maker's browser checks. */
+export async function playerCount(run: Run, challengeId: string): Promise<number> {
+  const [row] = await run(`SELECT count(*)::int AS n FROM play_challenge_players WHERE challenge_id = $1`, [challengeId]);
+  return Number(row?.n ?? 0);
+}
+
+/** The browsers of the person signed in as `actorId` that asked to be told things (`push_subscriptions`). */
+export async function pushSubscriptionsOf(run: Run, actorId: string): Promise<{ endpoint: string; p256dh: string; auth: string; locale: string; actorId: string }[]> {
+  const rows = await run(`SELECT endpoint, p256dh, auth, locale, actor_id FROM push_subscriptions WHERE actor_id = $1`, [actorId]);
+  return rows.map((r) => ({ endpoint: String(r.endpoint), p256dh: String(r.p256dh), auth: String(r.auth), locale: String(r.locale), actorId: String(r.actor_id) }));
+}
+
+/** Forget browsers whose push service said they are gone (404 or 410). */
+export async function dropPushSubscriptions(run: Run, endpoints: readonly string[]): Promise<void> {
+  if (endpoints.length === 0) return;
+  await run(`DELETE FROM push_subscriptions WHERE endpoint = ANY($1::text[])`, [[...endpoints]]);
 }
 
 // --------------------------------------------------------------------- rooms
