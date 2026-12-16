@@ -36,7 +36,21 @@ import type { VarietyPack } from "../pack.ts";
  * dictionary that could not be matched to one entry were left out.
  *
  * NOBODY WHO SPEAKS ROMANSH HAS READ IT. Shown as unreviewed until somebody
- * does (`Provenance.nativeReviewed: false` on the situations).
+ * does (`Provenance.nativeReviewed: false` on the situations). Before the
+ * course is offered, a speaker of RG checks, in this order:
+ *
+ *   1. the lines we composed from sourced parts (most of the shop, the way,
+ *      the commune): «Vulais Vus anc insatge?», «Gea, trais mails ed in
+ *      chaschiel.», «La staziun è a dretga.», «Il bus parta a las otg.»,
+ *      «Jau vuless m'annunziar.», «Vossa data da naschientscha, per
+ *      plaschair.» — is each what a person behind the counter says?
+ *   2. register: the polite «Vus» throughout the counter scenes, «Tge avais?»
+ *      (the dictionary's own form, without «Vus») at the doctor's;
+ *   3. where the dictionary offers several words, whether we took the
+ *      everyday one (uffant / chindel, medi / docter, star / abitar, the
+ *      greeting «Allegra!» beside «Bun di!»);
+ *   4. the English meanings, which are ours;
+ *   5. the articles: genders are the dictionary's, l' before a vowel by rule.
  */
 
 const PG = "pledari-grond";
