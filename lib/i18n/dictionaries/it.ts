@@ -17,6 +17,8 @@ export const it: Dictionary = {
     home: "Inizio",
     chat: "Chat",
     organisations: "Per le organizzazioni",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Per team",
     plans: "Piani",
     gift: "Regala Heidi",
     speaking: "Parlare",
@@ -4678,6 +4680,8 @@ export const it: Dictionary = {
     more: "e altri {n}",
     less: "Mostra meno",
     overall: "Tutto insieme: {n}%",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Qui non hai ancora esercitato nulla. Dopo il primo giro vedi cosa hai acquisito.",
   },
   situationRun: {
     turnLoop: {

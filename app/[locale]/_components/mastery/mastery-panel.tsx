@@ -65,7 +65,11 @@ export function MasteryPanel({
   mix?: boolean;
 }) {
   const m = useMastery(plan);
-  const view = m ? panelOf(m, t, (id) => topics[id]) : null;
+  // Before the first answer the panel was a column of zeros, seven grammar
+  // topics marked «new» and a count of question kinds not yet at the hardest
+  // level: true, and a wall to somebody who has not started. One line instead.
+  const fresh = m !== null && m.percent === 0 && m.accuracy === null && m.words.known === 0 && m.sentences.understood === 0 && m.hardestPassed === null;
+  const view = m && !fresh ? panelOf(m, t, (id) => topics[id]) : null;
   const scope = !mix && m && m.practise.length > 0 ? subjectsScope(m.practise) : whole;
   const [allWeak, setAllWeak] = useState(false);
   const weakId = useId();
@@ -80,7 +84,7 @@ export function MasteryPanel({
         {t.title}
       </h2>
       <p className="mb-0 mt-2 text-4xl font-semibold tabular-nums text-fg-primary" aria-live="polite">
-        {view ? view.percent : " "}
+        {view ? view.percent : fresh ? t.percent.replace("{n}", "0") : " "}
       </p>
       <div
         role="progressbar"
@@ -93,6 +97,7 @@ export function MasteryPanel({
         <div className="h-full bg-fg-primary" style={{ width: `${view?.value ?? 0}%` }} />
       </div>
       {view?.complete && <p className="mb-0 mt-3 text-base text-fg-primary">{view.complete}</p>}
+      {fresh && <p className="mb-0 mt-3 text-base text-fg-secondary" data-mastery-fresh>{t.fresh}</p>}
 
       {view && (
         <ul className="mb-0 mt-4 flex list-none flex-col gap-1 p-0 text-base text-fg-secondary">

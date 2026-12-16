@@ -25,6 +25,8 @@ export const ru: Dictionary = {
     home: "Начало",
     chat: "Чат",
     organisations: "Для организаций",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Командам",
     plans: "Планы",
     gift: "Подарить Heidi",
     speaking: "Говорить",
@@ -4687,6 +4689,8 @@ export const ru: Dictionary = {
     more: "и ещё {n}",
     less: "Свернуть",
     overall: "Всё вместе: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Здесь ты ещё не занимался. После первого раунда увидишь, что усвоено.",
   },
   situationRun: {
     turnLoop: {

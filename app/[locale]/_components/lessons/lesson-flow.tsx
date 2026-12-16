@@ -112,7 +112,7 @@ export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, le
           <li
             key={s.id}
             aria-current={s.id === step ? "step" : undefined}
-            className={`rounded-control border px-3 py-1 text-sm ${s.id === step ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-secondary"}`}
+            className={`rounded-full border px-3 py-1 text-sm ${s.id === step ? "border-fg-primary bg-fg-primary text-surface-page" : "border-transparent bg-surface-raised text-fg-secondary"}`}
           >
             {i + 1} {s.label}
           </li>
@@ -121,12 +121,15 @@ export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, le
       </ol>
 
       {step === "start" && (
-        <div className="flex flex-wrap gap-3">
+        // One button. Testing out is for the learner who already knows it,
+        // so it is the quiet line under it, not a second button of the same
+        // weight (it wrapped to three lines beside «Start» on a phone).
+        <div className="flex flex-col items-start gap-2">
           <button type="button" className={PRIMARY} onClick={() => go(draw.warmup.length > 0 ? "warmup" : "read")} data-lesson-start>
             {t.start}
           </button>
           {hasTest && (
-            <button type="button" className={SECONDARY} onClick={() => go("test")} data-lesson-test-out>
+            <button type="button" className="inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 hover:text-accent" onClick={() => go("test")} data-lesson-test-out>
               {t.testOut}
             </button>
           )}

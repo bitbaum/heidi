@@ -33,6 +33,8 @@ export const rm: Dictionary = {
     home: "Cumenzament",
     chat: "Chat",
     organisations: "Per organisaziuns",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Per teams",
     plans: "Plans",
     gift: "Regalar Heidi",
     speaking: "Discurrer",
@@ -4694,6 +4696,8 @@ export const rm: Dictionary = {
     more: "ed anc {n}",
     less: "Mussar damain",
     overall: "Tut ensemen: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Qua anc nagut exercità. Suenter l’emprima runda vesas ti tge che sesa.",
   },
   situationRun: {
     turnLoop: {

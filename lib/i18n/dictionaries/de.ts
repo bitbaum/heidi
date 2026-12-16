@@ -42,6 +42,8 @@ export const de = {
     home: "Start",
     chat: "Chat",
     organisations: "Für Organisationen",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Für Teams",
     plans: "Pläne",
     gift: "Heidi verschenken",
     speaking: "Sprechen",
@@ -4921,6 +4923,8 @@ export const de = {
     more: "und {n} weitere",
     less: "Weniger zeigen",
     overall: "Alles zusammen: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Hier noch nichts geübt. Nach der ersten Runde siehst du, was sitzt.",
   },
   situationRun: {
     turnLoop: {

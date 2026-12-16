@@ -40,6 +40,8 @@ export const gsw: Dictionary = {
     home: "Afang",
     chat: "Chat",
     organisations: "Für Organisatione",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Für Teams",
     plans: "Plän",
     gift: "D Heidi verschänke",
     speaking: "Schwätze",
@@ -4698,6 +4700,8 @@ export const gsw: Dictionary = {
     more: "und {n} wiiteri",
     less: "Weniger zeige",
     overall: "Alles zäme: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Da na nüt güebt. Nach de erschte Rundi gsehsch, was sitzt.",
   },
   situationRun: {
     turnLoop: {
