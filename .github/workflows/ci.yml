@@ -264,6 +264,21 @@ jobs:
           for f in "$logs"/*.log; do echo "$(basename "$f" .log): $(grep -E 'measured|panels' "$f" | tail -1)"; done
           [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
 
+      # The engines that are not Chromium. Every check above, and the fleet's
+      # post-deploy phone check, runs Chromium; a learner on an iPhone is on
+      # WebKit whatever icon they tap. The main pages at a phone's width:
+      # uncaught script errors, our own requests failing, sideways scroll, a
+      # page that drew nothing (scripts/audit/browsers.mjs). With --with-deps,
+      # falling back to the browsers alone when apt cannot reach Ubuntu's
+      # archive, as the Chromium step does.
+      - name: Install WebKit and Firefox
+        run: pnpm exec playwright install --with-deps webkit firefox || pnpm exec playwright install webkit firefox
+
+      - name: WebKit and Firefox
+        env:
+          BASE: http://127.0.0.1:3000
+        run: pnpm -s run audit:browsers
+
   # The one check branch protection requires. Green only when every shard and
   # the site job are green — a skipped or cancelled job is not a pass.
   verify:
