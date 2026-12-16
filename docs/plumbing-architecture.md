@@ -54,8 +54,8 @@ These are tracked explicitly so nobody discovers them late (and deliberately
 left unbuilt until Course #2 starts, keeping the schema and UI free of unused
 code):
 
-1. **Progress keyed by course** (`progress_devices`, A03): in progress, in two
-   releases. See "Progress keyed by course: the rolling-deploy plan" below.
+1. **Progress keyed by course** (`progress_devices`, A03): done, in two
+   releases (0059 expand, 0065 contract). See "Progress keyed by course: the rolling-deploy plan" below.
 2. **Course switcher & runtime course resolution**: replace the single
    compile-time `ACTIVE_COURSE` constant (`lib/course/registry.ts`) with a
    route/session-resolved course while preserving bare IDs for `DEFAULT_COURSE`.
@@ -81,7 +81,7 @@ length of the build. So it is two releases:
 | Step | Ships | Schema | Code |
 |---|---|---|---|
 | Expand | `drizzle/0059_course.sql` | adds a unique index on (actor, device, course, key); the old primary key stays | `putRecords` upserts on the new index; a record about the person (`LEARNER_KEYS`, the streak) is stored under the default course, so the existing row is the same row |
-| Contract | `drizzle/next-release/progress_course_key.sql`, moved into `drizzle/` under the next free number in a LATER release | the primary key becomes (actor, device, course, key); the expand index is dropped as redundant | none: the new code's statement matches both schemas |
+| Contract | `drizzle/0065_course_keys.sql`, shipped after the expand was live (#523) | the primary key becomes (actor, device, course, key); the expand index is dropped as redundant | none: the new code's statement matches both schemas |
 
 Between the two, one device still holds one row per kind, which is all a
 one-course deployment writes. Nothing may write a second course's records to

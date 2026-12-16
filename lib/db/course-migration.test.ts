@@ -18,6 +18,8 @@ import { DEFAULT_COURSE } from "../course/registry.ts";
 const DIR = new URL("../../drizzle/", import.meta.url);
 const FILES = readdirSync(DIR).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
 const COURSE = "0015_course.sql";
+/** From here the course is in the primary key: no server runs the course-less upsert any more (A03). */
+const CONTRACT = "0065_course_keys.sql";
 
 async function apply(db: PGlite, file: string): Promise<void> {
   for (const statement of readFileSync(new URL(file, DIR), "utf8").split("--> statement-breakpoint")) {
@@ -38,7 +40,17 @@ test("rows written before courses existed survive the migration as the default c
   await db.exec(`insert into certificates (actor_id, scene_id, askable, held, stuck) values ('alice', 'restaurant', 10, 9, 0)`);
   await db.exec(`insert into entitlements (actor_id, plan_id, expires_at) values ('alice', 'month', now() + interval '30 days')`);
 
-  for (const file of FILES.slice(at)) await apply(db, file);
+  const contract = FILES.indexOf(CONTRACT);
+  assert.ok(contract > at, "the contract step is missing");
+  for (const file of FILES.slice(at, contract)) await apply(db, file);
+
+  // The statement the previous release ran, unchanged, against every schema
+  // up to the contract step (by which time no server runs it).
+  await db.exec(
+    `insert into progress_devices (actor_id, device_id, key, value) values ('alice', 'phone-aaaaaaaaaaaaaaaa', 'model', $$${JSON.stringify(model)}$$)
+       on conflict (actor_id, device_id, key) do update set value = excluded.value`,
+  );
+  for (const file of FILES.slice(contract)) await apply(db, file);
 
   for (const table of ["progress_devices", "certificates", "entitlements"]) {
     const { rows } = await db.query<{ course: string }>(`select course from ${table}`);
@@ -47,11 +59,6 @@ test("rows written before courses existed survive the migration as the default c
   const kept = await db.query<{ value: unknown }>(`select value from progress_devices`);
   assert.deepEqual(kept.rows[0]!.value, model, "the synced record changed");
 
-  // The statement the previous release runs, unchanged, against the new schema.
-  await db.exec(
-    `insert into progress_devices (actor_id, device_id, key, value) values ('alice', 'phone-aaaaaaaaaaaaaaaa', 'model', '{}')
-       on conflict (actor_id, device_id, key) do update set value = excluded.value`,
-  );
   await db.exec(`insert into certificates (actor_id, scene_id, askable, held, stuck) values ('bob', 'doctor', 8, 8, 0)`);
   const after = await db.query<{ n: number }>(`select count(*)::int as n from certificates where course = $1`, [DEFAULT_COURSE.id]);
   assert.equal(after.rows[0]!.n, 2);
