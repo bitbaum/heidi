@@ -6,6 +6,8 @@ import { saysWord } from "../../../text/words.ts";
 import type { ExerciseKind, Material } from "./kind.ts";
 import { fieldOf } from "./field.ts";
 import { drillPicks } from "./drill.ts";
+import { failures } from "../../questions/standard.ts";
+import { bridgeGrammar } from "../../../variety/pack.ts";
 
 /**
  * Which word is missing — asked with four real words and a German line that
@@ -113,12 +115,12 @@ export function pickItems(pack: VarietyPack, situations: readonly SituationPack[
       if (!field) break;
       const kin = pool.filter((other) => fieldOf(pack, other.target) === field);
       const turn = (made + sentence.target.length) % Math.max(1, kin.length);
-      const distractors = [...kin.slice(turn), ...kin.slice(0, turn)]
+      const usable = [...kin.slice(turn), ...kin.slice(0, turn)]
         .filter((other) => other.target !== entry.target)
         .filter((other) => !saysWord(sentence.target, other.target))
         .filter((other) => safeDistractor(other, sentence.bridge))
-        .slice(0, PICK_OPTIONS - 1)
         .map((other) => other.target.trim());
+      const distractors = usable.slice(0, PICK_OPTIONS - 1);
 
       // Three real alternatives or none: a two-option pick is a coin toss.
       if (distractors.length < PICK_OPTIONS - 1) continue;
@@ -128,15 +130,29 @@ export function pickItems(pack: VarietyPack, situations: readonly SituationPack[
       const answer = (word.length + sentence.target.length) % PICK_OPTIONS;
       const options = [...distractors];
       options.splice(answer, 0, word);
+      /**
+       * FRESH WRONG OPTIONS EACH TIME (owner, 2026-12-16). The next words of
+       * the same field, three at a time, each set fair on its own by the
+       * bank's standard (`questions/standard.ts`); one set is drawn per
+       * showing (`present.ts`). The stored set is the one the bank balances.
+       */
+      const prompt = blank(sentence.target, word);
+      const alternatives: string[][] = [];
+      for (let at = PICK_OPTIONS - 1; at + PICK_OPTIONS - 1 <= usable.length && alternatives.length < PICK_ALTERNATIVES; at += PICK_OPTIONS - 1) {
+        const set = usable.slice(at, at + PICK_OPTIONS - 1);
+        const q = { prompt, options: [word, ...set], answer: 0 };
+        if (failures(q, { grammar: bridgeGrammar(pack) }).length === 0) alternatives.push(set);
+      }
 
       items.push({
         id: `pick:${word.toLowerCase()}:${made}`,
         kind: "pick",
         marking: "objective",
-        prompt: blank(sentence.target, word),
+        prompt,
         bridge: sentence.bridge,
         options,
         answer,
+        ...(alternatives.length > 0 ? { alternatives } : {}),
         ...(sentence.scene ? { scene: sentence.scene } : {}),
         source: { kind: "word", word, group: entry.group },
       });
@@ -146,6 +162,9 @@ export function pickItems(pack: VarietyPack, situations: readonly SituationPack[
 
   return items;
 }
+
+/** How many other sets of wrong options a gap keeps for later showings. */
+export const PICK_ALTERNATIVES = 3;
 
 export const PICK: ExerciseKind = {
   id: "pick",
