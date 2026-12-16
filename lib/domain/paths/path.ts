@@ -1,3 +1,4 @@
+import type { Authored } from "../../i18n/authored.ts";
 import type { Interest } from "../../listening/interests.ts";
 import type { Trace } from "../practice/model.ts";
 import type { CourseId } from "../../course/registry.ts";
@@ -11,7 +12,7 @@ export type LearningPath = {
   course: CourseId;
   reasons: readonly Reason[];
   interests?: readonly Interest[];
-  title: { de: string; en: string };
+  title: Authored;
   lessons: readonly string[];
   /**
    * The immediate goals (`placement.ts`) this path prepares for. A current

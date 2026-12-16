@@ -16,6 +16,7 @@ import { sessionSize } from "@/lib/domain/practice/mode";
 import { effortOf, lastAnswered, nextAcrossCourses, nextAction, type CourseNext } from "@/lib/domain/progress/next-action";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import { authored } from "@/lib/i18n/authored";
 import { href } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
 import { ActionLink, actionLabel } from "../knowledge/drill-link";
@@ -135,10 +136,13 @@ export function NextActionCard({
   const action = picked.action;
   const labelled = courseName(picked.course);
 
-  const language = locale === "de" ? "de" : "en";
   const sitting = sessionSize("mixed", profile?.sessionLength);
   const linesOf = (scene: string) => scenes[scene]?.lines.length ?? situations.outlines.find((o) => o.id === scene)?.askable.length ?? sitting;
-  const aim = (scene: string) => scenes[scene]?.lesson?.[language];
+  // The pack's lesson goal in the reader's language where it has one (`authored`); else the dictionary's line.
+  const aim = (scene: string) => {
+    const lesson = scenes[scene]?.lesson;
+    return lesson ? authored(lesson, locale) : undefined;
+  };
   const sceneTitle = (scene: string) => scenes[scene]?.title ?? kit.names[`scene:${scene}`]?.title ?? scene;
 
   let title = "";

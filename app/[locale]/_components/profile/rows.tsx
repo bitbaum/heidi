@@ -54,6 +54,19 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
   ];
 }
 
+/** The answers that say most about what this learner practises, in this order. */
+const HEADLINE: readonly StepId[] = ["reason", "role", "target", "interests"];
+
+/**
+ * The profile in one line: what they learn for, their work, their goal with a
+ * date and what they like, as far as answered, at most three. What the card
+ * on «Mein Bereich» shows instead of every row (the rows were nineteen, open
+ * on the start page, under the day's one button).
+ */
+export function headline(rows: readonly ProfileRow[]): string[] {
+  return HEADLINE.flatMap((step) => rows.filter((row) => row.step === step && !row.open).map((row) => row.value)).slice(0, 3);
+}
+
 /** «fide im März, 1. März 2027»: their words (or the kind) and the day; a day gone by says so. */
 function targetValue(profile: Profile, kit: ProfileKit): string | null {
   const goal = profile.goal;

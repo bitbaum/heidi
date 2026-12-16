@@ -94,7 +94,8 @@ export function RunEnding({
           {ended.comeBack && plural(e.comeBack, ended.comeBack.days, locale, { n: String(ended.comeBack.days) })}
         </>
       }
-      mark={onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
+      // From a lesson the button says what is next (its test); another situation's name would contradict it.
+      mark={lesson ? undefined : onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
       primary={
         lesson ? (
           <Link href={lesson.href} className={ENDING_PRIMARY} data-run-to-lesson>

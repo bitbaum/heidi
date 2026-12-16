@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { href } from "@/lib/i18n/routes";
 import { EditableProfileRows } from "./editable-rows";
-import { profileRows } from "./rows";
+import { headline, profileRows } from "./rows";
 import { SyncLine } from "./sync-line";
 import { useProfile, type ProfileKit } from "./use-profile";
 
@@ -19,6 +19,9 @@ import { useProfile, type ProfileKit } from "./use-profile";
  *
  * Before the setup is done the card is its invitation: one outlined button,
  * never the filled one — today's sitting is this page's primary action.
+ * After it, the answers in one line (`headline`) and every row folded under
+ * «Antworten ansehen und ändern»: open, the nineteen rows were the longest
+ * thing on the start page (walked as a care assistant, 2026-12-16).
  */
 export function ProfileCard({ kit }: { kit: ProfileKit }) {
   const { t } = kit;
@@ -29,6 +32,7 @@ export function ProfileCard({ kit }: { kit: ProfileKit }) {
   if (!ready) return <div aria-hidden="true" className="min-h-64" />;
 
   const rows = profileRows(profile, kit, bridgeOffered);
+  const summary = headline(rows);
   const started = profile.setup !== "open" || rows.some((row) => row.step === "reason" && !row.open);
 
   return (
@@ -50,9 +54,20 @@ export function ProfileCard({ kit }: { kit: ProfileKit }) {
       {!started && <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.cardLead}</p>}
 
       {started && (
-      <div className="mt-3">
-        <EditableProfileRows kit={kit} profile={profile} bridgeOffered={bridgeOffered} />
-      </div>
+        <>
+          {summary.length > 0 && <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary" data-profile-headline>{summary.join(" · ")}</p>}
+          <details className="group mt-2" data-profile-rows>
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-fg-primary underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+              {t.summary.change}
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="transition-transform group-open:rotate-180">
+                <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </summary>
+            <div className="mt-1">
+              <EditableProfileRows kit={kit} profile={profile} bridgeOffered={bridgeOffered} />
+            </div>
+          </details>
+        </>
       )}
 
       {/* Signed out: where the progress is kept, and where an account is made.
