@@ -4444,6 +4444,10 @@ export const de = {
       weakest: "Hier lohnt sich das Üben gerade am meisten",
     },
     domains: {
+      "first-steps": {
+        title: "Erste Schritte auf Rätoromanisch",
+        lead: "Grüssen, der Laden, der Weg und der Bus, der Empfang beim Arzt, die Gemeinde: die ersten Momente eines neuen Lebens im romanischsprachigen Graubünden, auf Rumantsch Grischun, der gemeinsamen Schriftsprache.",
+      },
       everyday: {
         title: "Alltag in Zürich",
         lead: "Laden, Tram, Treppenhaus, Telefon, Mittagstisch. Situationen, in denen fast alle jede Woche stehen — und in denen der Raum genau dann ins Hochdeutsche wechselt, wenn er merkt, dass du Mühe hast.",
@@ -4470,6 +4474,26 @@ export const de = {
       },
     },
     scenes: {
+      "rm-greetings": {
+        title: "Grüssen und Abschied",
+        scene: "Ein Gruss, dein Name, woher du kommst. Das erste Gespräch mit der Nachbarin, und das, das du jeden Tag führst.",
+      },
+      "rm-shop": {
+        title: "Im Laden",
+        scene: "Ein Brot, drei Äpfel, der Preis, bezahlen. Kurze Sätze, mit einer Schlange hinter dir.",
+      },
+      "rm-way": {
+        title: "Der Weg und der Bus",
+        scene: "Wo der Bahnhof ist, links oder rechts, und wann der nächste Bus fährt. Die Antwort kommt schnell, mit einer Hand, die zeigt.",
+      },
+      "rm-doctor": {
+        title: "Am Empfang beim Arzt",
+        scene: "Dein Termin, dein Name, was dir fehlt. Und die zwei Sätze, die am meisten helfen: «Ich verstehe nicht» und «Können Sie das wiederholen?»",
+      },
+      "rm-commune": {
+        title: "Auf der Gemeinde",
+        scene: "Anmelden nach dem Umzug: ein Ausweis, wo du wohnst, dein Geburtsdatum, ein Formular zum Ausfüllen und Unterschreiben.",
+      },
       "apartment-viewing": {
         title: "Die Wohnungsbesichtigung",
         scene: "Die Küche, die Grösse, die Waschküche, Miete und Nebenkosten, ab wann, das Formular und der Betreibungsauszug. Zwanzig Leute im Treppenhaus, zehn Minuten pro Person.",

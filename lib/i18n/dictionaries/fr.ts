@@ -4219,6 +4219,10 @@ export const fr: Dictionary = {
       weakest: "C'est ici que le travail rapporte le plus en ce moment",
     },
     domains: {
+      "first-steps": {
+        title: "Premiers pas en romanche",
+        lead: "Saluer, le magasin, le chemin et le bus, l’accueil chez le médecin, la commune : les premiers moments d’une nouvelle vie dans les Grisons romanches, en rumantsch grischun, la langue écrite commune.",
+      },
       everyday: {
         title: "Le quotidien à Zurich",
         lead: "Le magasin, le tram, la cage d'escalier, le téléphone, la table de midi. Des situations que presque tout le monde vit chaque semaine — et où la pièce passe au bon allemand dès qu'elle voit que tu peines.",
@@ -4245,6 +4249,26 @@ export const fr: Dictionary = {
       },
     },
     scenes: {
+      "rm-greetings": {
+        title: "Bonjour et au revoir",
+        scene: "Une salutation, ton nom, d’où tu viens. Le premier échange avec une voisine, et celui que tu auras chaque jour.",
+      },
+      "rm-shop": {
+        title: "Au magasin",
+        scene: "Un pain, trois pommes, le prix, payer. Des phrases courtes, avec une file derrière toi.",
+      },
+      "rm-way": {
+        title: "Le chemin et le bus",
+        scene: "Où est la gare, à gauche ou à droite, et quand part le prochain bus. La réponse vient vite, avec une main qui montre.",
+      },
+      "rm-doctor": {
+        title: "À l’accueil chez le médecin",
+        scene: "Ton rendez-vous, ton nom, ce qui ne va pas. Et les deux phrases qui aident le plus : « je ne comprends pas » et « pouvez-vous répéter ? »",
+      },
+      "rm-commune": {
+        title: "À la commune",
+        scene: "S’annoncer après un déménagement : une pièce d’identité, où tu habites, ta date de naissance, un formulaire à remplir et à signer.",
+      },
       "apartment-viewing": {
         title: "La visite d’appartement",
         scene: "La cuisine, la taille, la buanderie, le loyer et les charges, dès quand, le formulaire et l’extrait des poursuites. Vingt personnes dans la cage d’escalier, dix minutes chacune.",

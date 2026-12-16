@@ -6,7 +6,8 @@ import { techSources } from "./language-tech.ts";
 import { paperSources } from "../config/paper.ts";
 import { ESSAYS } from "../essays/registry.ts";
 import { areasOf, sourcesFor } from "../variety/family.ts";
-import { VARIETY } from "../variety/active.ts";
+import { SHIPPED_PACKS, VARIETY } from "../variety/active.ts";
+import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
 import { mapSources } from "../geo/language-areas.ts";
 import { conventionSources } from "../situations/conventions.ts";
@@ -159,6 +160,17 @@ test("no source is defined but never cited", () => {
   // A dialect area's facts name their source, and the word atlas names its own.
   for (const list of Object.values(VARIETY.family?.facts ?? {})) for (const fact of list) used.add(fact.source);
   if (VARIETY.family?.wordAtlas) used.add(VARIETY.family.wordAtlas.data.source);
+
+  // Every course the build ships cites too, not only the one it teaches: a
+  // course's words, its rules and its lines name what they were read in.
+  for (const pack of SHIPPED_PACKS) {
+    for (const id of pack.vocabularySources ?? []) used.add(id);
+    for (const entry of pack.vocabulary ?? []) if (entry.source) used.add(entry.source);
+    for (const rule of pack.rules) for (const id of rule.sources ?? []) used.add(id);
+  }
+  for (const pack of ALL_SITUATION_PACKS) {
+    for (const phrase of pack.situations.flatMap((s) => s.phrases)) for (const c of phrase.citations ?? []) used.add(c.source);
+  }
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));
   assert.deepEqual(orphans, [], `defined but never cited: ${orphans.join(", ")}`);

@@ -113,6 +113,15 @@ export type Phrase = {
    */
   source: string;
   /**
+   * EVERY place the line was checked against, word by word, when one source
+   * is not the whole story: a dictionary entry for each word and form, a
+   * grammar paragraph for the pattern that joins them. `source` is the first
+   * of these. Written for the Romansh course (`packs/rm-first-steps.ts`),
+   * where a line is only kept if each of its words was opened in a source;
+   * the contract suite refuses a citation whose source does not exist.
+   */
+  citations?: readonly { source: string; locator: string }[];
+  /**
    * WHO SAYS THE LINE, AND TO WHOM — only when the default is wrong.
    *
    * The default is `direction` read as people (`lines.ts`): a `say` line is

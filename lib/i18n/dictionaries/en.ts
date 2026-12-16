@@ -4221,6 +4221,10 @@ export const en: Dictionary = {
       weakest: "This is where practice pays most right now",
     },
     domains: {
+      "first-steps": {
+        title: "First steps in Romansh",
+        lead: "Hello, the shop, the way and the bus, the doctor's desk, the municipal office: the first moments of a new life in Romansh-speaking Graubünden, in Rumantsch Grischun, the written standard.",
+      },
       everyday: {
         title: "Everyday Zurich",
         lead: "The shop, the tram, the stairwell, the telephone, the lunch table. Situations almost everybody is in every week — and where the room switches to Standard German the moment it notices you are struggling.",
@@ -4247,6 +4251,26 @@ export const en: Dictionary = {
       },
     },
     scenes: {
+      "rm-greetings": {
+        title: "Hello and goodbye",
+        scene: "A greeting, your name, where you are from. The first exchange with a neighbour, and the one you will have every day.",
+      },
+      "rm-shop": {
+        title: "At the shop",
+        scene: "A loaf of bread, three apples, the price, paying. Short sentences, with a queue behind you.",
+      },
+      "rm-way": {
+        title: "The way and the bus",
+        scene: "Where the station is, left or right, and when the next bus leaves. The answer comes fast, with a hand pointing.",
+      },
+      "rm-doctor": {
+        title: "At the doctor's desk",
+        scene: "Your appointment, your name, what is wrong. And the two sentences that help most: «I don't understand» and «could you repeat that?»",
+      },
+      "rm-commune": {
+        title: "At the municipal office",
+        scene: "Registering after a move: an identity document, where you live, your date of birth, a form to fill in and sign.",
+      },
       "apartment-viewing": {
         title: "The apartment viewing",
         scene: "The kitchen, the size, the laundry room, rent and extra costs, from when, the form and the debt-collection extract. Twenty people in the stairwell, ten minutes each.",

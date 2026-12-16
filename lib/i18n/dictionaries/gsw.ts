@@ -4239,6 +4239,10 @@ export const gsw: Dictionary = {
       weakest: "Da lohnt sich s Üebe grad am meischte",
     },
     domains: {
+      "first-steps": {
+        title: "Erschti Schritt uf Rätoromanisch",
+        lead: "Grüesse, de Lade, de Wäg und de Bus, de Empfang bim Dokter, d Gmeind: di erschte Momänt vomene neue Läbe im romanischsprachige Graubünde, uf Rumantsch Grischun, de gmeinsame Schriftsprach.",
+      },
       everyday: {
         title: "Alltag i Züri",
         lead: "Lade, Tram, Treppehuus, Telifon, Mittagstisch. Situatione, wo fascht alli jedi Wuche drin stönd — und wo de Ruum grad dänn is Hochdüütsche wächslet, wänn er merkt, das du Müe häsch.",
@@ -4265,6 +4269,26 @@ export const gsw: Dictionary = {
       },
     },
     scenes: {
+      "rm-greetings": {
+        title: "Grüesse und Tschüss säge",
+        scene: "En Gruess, din Name, vo wo du chunnsch. S erscht Gspröch mit de Nachberin, und das, wo du jede Tag hesch.",
+      },
+      "rm-shop": {
+        title: "Im Lade",
+        scene: "Es Brot, drei Öpfel, de Pris, zale. Churzi Sätz, mit ere Schlange hinder dir.",
+      },
+      "rm-way": {
+        title: "De Wäg und de Bus",
+        scene: "Wo de Bahnhof isch, links oder rächts, und wänn de nächscht Bus fahrt. D Antwort chunnt schnäll, mit ere Hand, wo zeigt.",
+      },
+      "rm-doctor": {
+        title: "Am Empfang bim Dokter",
+        scene: "Din Termin, din Name, was dir fählt. Und di zwee Sätz, wo am meischte hälfed: «Ich verstah nöd» und «Chönd Sie das widerhole?»",
+      },
+      "rm-commune": {
+        title: "Uf de Gmeind",
+        scene: "Aamälde nach em Zügle: en Uswiis, wo du wohnsch, dis Geburtsdatum, es Formular zum Uusfülle und Unterschriibe.",
+      },
       "apartment-viewing": {
         title: "D Wohnigsbsichtigig",
         scene: "D Chuchi, d Grössi, d Waschchuchi, Miete und Nebechöschte, ab wänn, s Formular und de Betriibigsuuszug. Zwänzg Lüüt im Stägehuus, zäh Minute pro Person.",

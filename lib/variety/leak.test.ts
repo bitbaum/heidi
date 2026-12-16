@@ -172,6 +172,17 @@ export const FORMS_BASELINE: Record<string, number> = {
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;
 
+/**
+ * Plain-letter forms of a shipped pack that are ALSO an English word, an
+ * identifier or another language's word the code legitimately writes, so a
+ * literal that is exactly one of them says nothing about which language it
+ * is. All Romansh (`packs/rm.ts`): «mail» (apple), «auto» (in «auto da
+ * posta»), «via» (street), «per» (for), «data» (date), «pass» (passport),
+ * «num» (name), «mardi» (Tuesday, also French). The marked-letter pass still
+ * recognises Romansh written into code (è, à).
+ */
+const SHARED_WITH_CODE: ReadonlySet<string> = new Set(["mail", "auto", "via", "per", "data", "pass", "num", "mardi"]);
+
 export function packLanguage(): { marked: Set<string>; exact: Set<string> } {
   const marked = new Set<string>();
   const exact = new Set<string>();
@@ -185,7 +196,7 @@ export function packLanguage(): { marked: Set<string>; exact: Set<string> } {
   /** A form the pack declares or teaches: also recognised when a literal is exactly it. */
   const form = (text: string | undefined) => {
     read(text);
-    for (const word of text?.match(WORDS) ?? []) if (word.length >= 3) exact.add(word.toLowerCase());
+    for (const word of text?.match(WORDS) ?? []) if (word.length >= 3 && !SHARED_WITH_CODE.has(word.toLowerCase())) exact.add(word.toLowerCase());
   };
   for (const pack of SHIPPED_PACKS) {
     for (const entry of pack.vocabulary ?? []) {

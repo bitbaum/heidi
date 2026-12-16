@@ -525,6 +525,30 @@ export const SOURCES = {
     venue: "German Wikipedia (secondary; used for the common written language of 1982)",
     url: "https://de.wikipedia.org/wiki/Rumantsch_Grischun",
   },
+  /**
+   * ROMANSH, the course of `lib/variety/packs/rm.ts`. Every Romansh word the
+   * course prints was looked up here, entry by entry, on 2026-12-16 (each row
+   * names the entry id): the Lia Rumantscha's Rumantsch Grischun ⇄ German
+   * dictionary, which also prints each verb's full paradigm. Opened through
+   * its public search, the one the site itself calls.
+   */
+  "pledari-grond": {
+    kind: "reference",
+    authors: "Lia Rumantscha",
+    year: 2026,
+    title: "Pledari Grond: rumantsch grischun – tudestg, tudestg – rumantsch grischun",
+    venue: "Online dictionary of Rumantsch Grischun with verb paradigms, based on the Lia Rumantscha's language database (since 1982); entries opened 2026-12-16",
+    url: "https://www.pledarigrond.ch/rumantschgrischun/",
+  },
+  /** The grammar the Romansh lines' patterns were checked against, by paragraph. */
+  "caduff-2006": {
+    kind: "reference",
+    authors: "Renzo Caduff, Uorschla N. Caprez, Georges Darms",
+    year: 2006,
+    title: "Grammatica d'instrucziun dal rumantsch grischun",
+    venue: "Seminari da rumantsch da l'Universitad da Friburg, edition 2006 (use permitted with the source named); opened 2026-12-16",
+    url: "https://webapps.unifr.ch/guides/de/assets/users/_moritz.sommet/Grammaticadinstrucziundalrumantschgrischun_2006.pdf",
+  },
   "wikipedia-mattenenglisch": {
     kind: "reference",
     authors: "Wikipedia contributors",

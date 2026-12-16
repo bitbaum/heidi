@@ -30,8 +30,13 @@ test("readiness counts what ships: the live course covers every blueprint, a pla
   for (const d of live.situations) assert.deepEqual(d.missing, [], d.domain);
   const care = blueprints().get("care")!;
   assert.ok(care.has("handover") && care.has("night-check"));
+  const planned = all.find((r) => !COURSES.some((k) => k.id === r.course.id))!;
+  assert.equal(planned.pack, false);
+  assert.equal(planned.situations.reduce((n, d) => n + d.have, 0), 0);
+  // Romansh is built: its pack ships, and its own first-steps scenes count, all had.
   const rm = all.find((r) => r.course.id === "rm")!;
-  assert.equal(rm.pack, false);
-  assert.equal(rm.situations.reduce((n, d) => n + d.have, 0), 0);
+  assert.equal(rm.pack, true);
+  const own = rm.situations.find((d) => d.domain === "first-steps")!;
+  assert.ok(own.have >= 4 && own.missing.length === 0);
   assert.ok(all.find((r) => r.course.id === "de-ch")!.ladders > 0, "the German ladders count for Swiss Standard German");
 });

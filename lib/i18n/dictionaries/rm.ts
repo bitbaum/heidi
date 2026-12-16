@@ -4235,6 +4235,10 @@ export const rm: Dictionary = {
       weakest: "Qua paja l'exercizi il pli fitg en quest mument",
     },
     domains: {
+      "first-steps": {
+        title: "Bainvegni",
+        lead: "Ils emprims pleds: salidar, la butia, la via ed il bus, il medi, la chanzlia communala.",
+      },
       everyday: {
         title: "Il mintgadi a Turitg",
         lead: "La butia, il tram, la stgala, il telefon, la maisa da mezdi. Situaziuns en las qualas bunamain mintgin è mintga emna — e nua ch'il local mida en tudestg standard uschespert ch'el vesa che ti has difficultads.",
@@ -4261,6 +4265,26 @@ export const rm: Dictionary = {
       },
     },
     scenes: {
+      "rm-greetings": {
+        title: "Salidar",
+        scene: "Co vai? Co avais Vus num? Danunder essas Vus? Las emprimas dumondas.",
+      },
+      "rm-shop": {
+        title: "En la butia",
+        scene: "In paun, trais mails, il pretsch, pajar en contant.",
+      },
+      "rm-way": {
+        title: "La via ed il bus",
+        scene: "Nua è la staziun? A sanestra, a dretga. E cura parta il bus?",
+      },
+      "rm-doctor": {
+        title: "Tar il medi",
+        scene: "Il termin, il num, mal il chau, fevra. E: «Jau na chapesch betg.»",
+      },
+      "rm-commune": {
+        title: "Sin la chanzlia communala",
+        scene: "S'annunziar: il pass, l'adressa, la data da naschientscha, il formular, suttascriver.",
+      },
       "apartment-viewing": {
         title: "La visita da l’abitaziun",
         scene: "La cuschina, la grondezza, la lavandaria, il fit ed ils custs accessoris, da cura davent, il formular e l’extract da scussiun. Ventg persunas en la stgala, diesch minutas mintgina.",

@@ -4219,6 +4219,10 @@ export const it: Dictionary = {
       weakest: "È qui che esercitarsi rende di più in questo momento",
     },
     domains: {
+      "first-steps": {
+        title: "Primi passi in romancio",
+        lead: "Salutare, il negozio, la strada e il bus, l’accettazione dal medico, il comune: i primi momenti di una nuova vita nei Grigioni di lingua romancia, in rumantsch grischun, la lingua scritta comune.",
+      },
       everyday: {
         title: "La vita quotidiana a Zurigo",
         lead: "Il negozio, il tram, le scale, il telefono, la tavola di mezzogiorno. Situazioni in cui quasi tutti si trovano ogni settimana — e dove la stanza passa al tedesco standard appena si accorge che fai fatica.",
@@ -4245,6 +4249,26 @@ export const it: Dictionary = {
       },
     },
     scenes: {
+      "rm-greetings": {
+        title: "Ciao e arrivederci",
+        scene: "Un saluto, il tuo nome, da dove vieni. Il primo scambio con una vicina, e quello che avrai ogni giorno.",
+      },
+      "rm-shop": {
+        title: "Al negozio",
+        scene: "Un pane, tre mele, il prezzo, pagare. Frasi brevi, con la coda dietro di te.",
+      },
+      "rm-way": {
+        title: "La strada e il bus",
+        scene: "Dov’è la stazione, a sinistra o a destra, e quando parte il prossimo bus. La risposta arriva veloce, con una mano che indica.",
+      },
+      "rm-doctor": {
+        title: "All’accettazione dal medico",
+        scene: "Il tuo appuntamento, il tuo nome, che cosa non va. E le due frasi che aiutano di più: «non capisco» e «può ripetere?»",
+      },
+      "rm-commune": {
+        title: "Al comune",
+        scene: "Annunciarsi dopo un trasloco: un documento d’identità, dove abiti, la tua data di nascita, un modulo da compilare e firmare.",
+      },
       "apartment-viewing": {
         title: "La visita dell’appartamento",
         scene: "La cucina, la grandezza, la lavanderia, affitto e spese accessorie, da quando, il modulo e l’estratto delle esecuzioni. Venti persone nella tromba delle scale, dieci minuti a testa.",
