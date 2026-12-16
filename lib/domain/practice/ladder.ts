@@ -184,6 +184,7 @@ export function withLadder(
   stats: Stats,
   pool: ReadonlyMap<string, PracticeItem>,
   now: Date,
+  resting: (item: PracticeItem) => boolean = () => false,
 ): PracticeItem[] {
   const day = Math.floor(now.getTime() / 86_400_000);
   const seated = new Set(session.map((item) => item.id));
@@ -197,6 +198,9 @@ export function withLadder(
     if (!want || want === item.id || seated.has(want)) return item;
     const swap = pool.get(want);
     if (!swap) return item;
+    // The planner put this word here in a form that is not resting; a form
+    // that is (answered yesterday, shown last sitting) stays where it is.
+    if (resting(swap)) return item;
     // A card is not traded for the word's meaning chosen from four: that is recognising it again.
     if (card && swap.kind === "meaning" && !productive(swap)) return item;
     seated.add(want);
@@ -217,8 +221,9 @@ export function seatedWith(
   stats: Stats,
   pool: ReadonlyMap<string, PracticeItem>,
   now: Date,
+  resting?: (item: PracticeItem) => boolean,
 ): PracticeItem[] {
-  return cardRun ? [...planned] : withLadder(planned, 0, stats, pool, now);
+  return cardRun ? [...planned] : withLadder(planned, 0, stats, pool, now, resting);
 }
 
 /**
