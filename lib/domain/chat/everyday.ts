@@ -1,14 +1,28 @@
 import { HEIDI_ID, type AnswerTask, type ChatMessage } from "./types.ts";
 import { followUpSource, type Into } from "./follow-up.ts";
 import { parseMessage } from "./email.ts";
-import { VARIETY } from "../../variety/active.ts";
+import { packInScope, scopedMemo } from "../../variety/scope.ts";
 import { getDictionary } from "../../i18n/index.ts";
 import { LOCALES } from "../../i18n/locales.ts";
 import { requestedOutput, type OutputLanguage } from "./output-language.ts";
 
-const packGreetings = (VARIETY.correspondence?.greetings ?? []).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-const GREETING = `(?:liebe[rn]?|sehr geehrte[rn]?|dear|hallo|hello|hi|salut|bonjour|chère?|cher|ciao|gentile|car[oa]|chara?|дорог(?:ой|ая|ие)|уважаем(?:ый|ая|ые)${packGreetings.length ? `|${packGreetings.join("|")}` : ""})`;
-const RECIPIENT = new RegExp(`^${GREETING}\\s+([^\\n,]{1,80})[,.]?\\s*\\n`, "iu");
+/**
+ * How a letter opens: the greetings every course shares, and the course's
+ * own (`correspondence.greetings`: «Grüezi», «Salü»). The course is the
+ * request's (`packInScope`, under `withRequestPack` in the chat route), so a
+ * Swiss French learner's letter is read with Swiss French greetings; built
+ * once per course (`scopedMemo`).
+ */
+function greetingPatterns(): { recipient: RegExp; letter: RegExp } {
+  return scopedMemo("chat.everyday.greetings", () => {
+    const own = (packInScope().correspondence?.greetings ?? []).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const greeting = `(?:liebe[rn]?|sehr geehrte[rn]?|dear|hallo|hello|hi|salut|bonjour|chère?|cher|ciao|gentile|car[oa]|chara?|дорог(?:ой|ая|ие)|уважаем(?:ый|ая|ые)${own.length ? `|${own.join("|")}` : ""})`;
+    return {
+      recipient: new RegExp(`^${greeting}\\s+([^\\n,]{1,80})[,.]?\\s*\\n`, "iu"),
+      letter: new RegExp(`(?:^|\\n)\\s*${greeting}\\s+[^\\n]{1,100}\\n`, "iu"),
+    };
+  });
+}
 
 /** Explicit translation instructions work in Auto too; their topic is irrelevant. */
 export function automaticTranslation(messages: readonly ChatMessage[]): { source: string; into: Into } | null {
@@ -34,7 +48,7 @@ export function automaticTranslation(messages: readonly ChatMessage[]): { source
   // "just translate" refers to, rather than the instruction that produced it.
   const priorTask = previous?.answer && !previous.answer.task ? everydayTask(messages.slice(0, -2))?.task : null;
   const wasDraft = priorTask === "draft" || priorTask === "reply";
-  const legacyDraft = previous?.authorId === HEIDI_ID && previous.answer?.text && (wasDraft || RECIPIENT.test(previous.answer.text.trim())) ? previous.answer.text : null;
+  const legacyDraft = previous?.authorId === HEIDI_ID && previous.answer?.text && (wasDraft || greetingPatterns().recipient.test(previous.answer.text.trim())) ? previous.answer.text : null;
   source = /^[\s.!?:,-]*$/.test(source) ? (!original && legacyDraft) || followUpSource(messages, !original) || "" : source.trim();
   return source ? { source, into } : null;
 }
@@ -59,7 +73,7 @@ export type Everyday = {
 
 /** Names explicitly present in a greeting/signature, never inferred from an account or email address. */
 export function letterParties(body: string): { sender: string; recipient: string } | null {
-  const recipient = RECIPIENT.exec(body.trim())?.[1]?.trim();
+  const recipient = greetingPatterns().recipient.exec(body.trim())?.[1]?.trim();
   const sender = /(?:liebe grüsse|freundliche grüsse|beste grüsse|best regards|kind regards|regards|cordialement|saluti)\s*[,!]?\s*\n([^\n]{1,80})\s*$/i.exec(body.trim())?.[1]?.trim();
   return sender && recipient ? { sender, recipient } : null;
 }
@@ -78,12 +92,11 @@ const REPLY_DETAILS: Record<string, string> = {
   rm: "Tge vuls ti respunder? Di a mai tia decisiun u ils puncts che jau duai includer.",
 };
 
-export const replyDetailsQuestion = (language: string): string =>
-  language === VARIETY.tag.split("-")[0] && VARIETY.correspondence
-    ? VARIETY.correspondence.replyDecisionQuestion
-    : REPLY_DETAILS[language] ?? REPLY_DETAILS.en;
+export const replyDetailsQuestion = (language: string): string => {
+  const pack = packInScope();
+  return language === pack.tag.split("-")[0] && pack.correspondence ? pack.correspondence.replyDecisionQuestion : REPLY_DETAILS[language] ?? REPLY_DETAILS.en;
+};
 
-const LETTER = new RegExp(`(?:^|\\n)\\s*${GREETING}\\s+[^\\n]{1,100}\\n`, "iu");
 const EMAIL = /(?<!\p{L})(e-?mail|mail|brief|letter|courriel|lettre|письм\p{L}*|почт\p{L}*|brev)(?!\p{L})/iu;
 const EXPLAIN = /^(?:what (?:does|is|do)|was (?:heisst|bedeutet)|erklär|explain|pourquoi|que veut dire|cosa significa|что значит)/i;
 const REPLY = /(?<!\p{L})(reply|respond|answer|antwort\p{L}*|répon[ds]\p{L}*|rispond\p{L}*|rispost\p{L}*|ответ\p{L}*|respund\p{L}*|respost\p{L}*)(?!\p{L})/iu;
@@ -93,7 +106,7 @@ const NEW_TOPIC = /^(?:what|why|how|was|warum|wie|comment|pourquoi|что|как
 
 /** An email has a greeting OR real headers, not merely the word "email". */
 export function isReceivedLetter(body: string): boolean {
-  return LETTER.test(body) || parseMessage(body)?.kind === "headers";
+  return greetingPatterns().letter.test(body) || parseMessage(body)?.kind === "headers";
 }
 
 /**

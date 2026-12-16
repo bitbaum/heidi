@@ -1,5 +1,6 @@
 import { dbConfigured } from "../../../lib/db/index.ts";
-import { ACTIVE_COURSE } from "../../../lib/course/registry.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
+import { courseData } from "../../../lib/course/data.ts";
 import { run } from "../../../lib/db/run.ts";
 import { allow, lineReview } from "../../../lib/domain/limits.ts";
 import { readReader, readReview, saveOrigin, saveReview } from "../../../lib/domain/review/lines.ts";
@@ -19,6 +20,8 @@ const json = (body: unknown, status: number) => Response.json(body, { status, he
  * beside the verdict is the server's own, never the client's.
  */
 export async function POST(request: Request) {
+  const course = routeCourse(request);
+  const data = courseData(course.id);
   if (!dbConfigured()) return json({ error: "unavailable" }, 503);
   if (!(await allow(lineReview, request, "line-review")).allowed) return json({ error: "slow-down" }, 429);
   let body: unknown;
@@ -32,10 +35,10 @@ export async function POST(request: Request) {
   // Only `origin`, no line: the reader answered "where is your dialect from"
   // at the end, and it is written onto the verdicts they already gave.
   const originOnly = (body as { scene?: unknown }).scene === undefined && typeof (body as { origin?: unknown }).origin === "string";
-  const review = originOnly ? null : readReview(body, (scene, line) => sceneById(scene)?.phrases[line]?.target);
+  const review = originOnly ? null : readReview(body, (scene, line) => sceneById(scene, data.scenes)?.phrases[line]?.target);
   if (!originOnly && !review) return json({ error: "invalid" }, 400);
   try {
-    if (review) await saveReview(run, ACTIVE_COURSE.id, reader, review, new Date());
+    if (review) await saveReview(run, course.id, reader, review, new Date());
     else await saveOrigin(run, reader, (body as { origin: string }).origin);
   } catch (error) {
     console.error("[review] a verdict could not be written", error instanceof Error ? error.name : "unknown");

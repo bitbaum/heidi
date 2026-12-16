@@ -1,5 +1,6 @@
 import { dbConfigured } from "../../../../../lib/db/index.ts";
-import { ACTIVE_COURSE } from "../../../../../lib/course/registry.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { courseData } from "../../../../../lib/course/data.ts";
 import { run } from "../../../../../lib/db/run.ts";
 import { callerIsOwner } from "../../../../../lib/domain/owner/session.ts";
 import { readRecordingId, recordingAudio } from "../../../../../lib/domain/review/recordings.ts";
@@ -18,12 +19,13 @@ const gone = () => new Response(null, { status: 404, headers: { "cache-control":
  * Never cached by a shared cache: a reader can take theirs back, and a copy
  * at the edge would outlive that.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const course = routeCourse(request);
   if (!dbConfigured()) return gone();
   const id = readRecordingId((await params).id);
   if (!id) return gone();
   try {
-    const found = (await recordingAudio(run, ACTIVE_COURSE.id, id)) ?? ((await callerIsOwner()) ? await recordingAudio(run, ACTIVE_COURSE.id, id, true) : null);
+    const found = (await recordingAudio(run, course.id, id)) ?? ((await callerIsOwner()) ? await recordingAudio(run, course.id, id, true) : null);
     if (!found) return gone();
     return new Response(Buffer.from(found.audio), {
       status: 200,
