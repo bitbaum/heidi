@@ -6,6 +6,7 @@ import webpLoader, { avifLoader } from "@/lib/media/loader.mjs";
 import { mediaBase, stemOf } from "@/lib/media/variants.mjs";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import { SCENE_EAGER_SCRIPT } from "@/lib/browser/theme";
 
 /**
  * The photograph a scene shows, following the theme, the way Solon's
@@ -19,7 +20,9 @@ import { fill } from "@/lib/i18n/fill";
  * the settings gets its picture too), and because an image is lazy by default
  * the hidden one is never downloaded. For the same reason neither may be
  * `preload` or `loading="eager"` — that would fetch both — so the opener of a
- * page is hurried with `fetchPriority="high"` instead.
+ * page is hurried with `fetchPriority="high"` instead, and a one-line script
+ * after the pair (`SCENE_EAGER_SCRIPT`) makes only the one the theme shows
+ * eager, before layout.
  *
  * ONE PICTURE, where no evening photograph of that place is worth showing
  * (`light === dark`): drawn once, eager, and a little quieter in the dark
@@ -126,6 +129,7 @@ export function ScenePhoto({
           <Photo key={id} id={id} alt={alt ? alt[id] : ""} sizes={sizes} position={position} className={only} eager={false} priority={priority} />
         ))
       )}
+      {!one && priority && <script dangerouslySetInnerHTML={{ __html: SCENE_EAGER_SCRIPT }} />}
     </div>
   );
 }

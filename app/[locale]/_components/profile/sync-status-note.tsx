@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { DEFAULT_LOCALE, isLocale, type Dictionary } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { intlDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";

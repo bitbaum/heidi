@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_THEME, THEME_KEY, THEME_SCRIPT, THEMES, applyTheme, decodeTheme, isTheme } from "./theme.ts";
+import { DEFAULT_THEME, THEME_KEY, SCENE_EAGER_SCRIPT, THEME_SCRIPT, THEMES, applyTheme, decodeTheme, isTheme } from "./theme.ts";
 
 describe("theme", () => {
   test("only the three known values are themes", () => {
@@ -117,5 +117,33 @@ describe("the no-flash script", () => {
     };
     assert.doesNotThrow(() => new Function("localStorage", "document", THEME_SCRIPT)(throwing, document));
     assert.equal(attribute, null);
+  });
+});
+
+describe("SCENE_EAGER_SCRIPT", () => {
+  function run(attr: string | null, deviceDark: boolean, matchThrows = false) {
+    const imgs: Record<string, { loading: string }> = { light: { loading: "lazy" }, dark: { loading: "lazy" } };
+    const parent = { querySelector: (sel: string) => (sel === "img.only-light" ? imgs.light : sel === "img.only-dark" ? imgs.dark : null) };
+    const document = { currentScript: { parentNode: parent }, documentElement: { getAttribute: () => attr } };
+    const matchMedia = () => {
+      if (matchThrows) throw new Error("no matchMedia");
+      return { matches: deviceDark };
+    };
+    new Function("document", "matchMedia", SCENE_EAGER_SCRIPT)(document, matchMedia);
+    return [imgs.light.loading, imgs.dark.loading];
+  }
+
+  test("the device decides when the reader chose nothing", () => {
+    assert.deepEqual(run(null, false), ["eager", "lazy"]);
+    assert.deepEqual(run(null, true), ["lazy", "eager"]);
+  });
+
+  test("a chosen theme wins over the device", () => {
+    assert.deepEqual(run("dark", false), ["lazy", "eager"]);
+    assert.deepEqual(run("light", true), ["eager", "lazy"]);
+  });
+
+  test("never both, and a throw leaves both lazy", () => {
+    assert.deepEqual(run(null, false, true), ["lazy", "lazy"]);
   });
 });
