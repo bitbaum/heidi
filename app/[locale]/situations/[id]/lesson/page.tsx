@@ -19,6 +19,7 @@ import { readingFor } from "@/lib/domain/lessons/published";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { LessonFlow, type LessonPath } from "../../../_components/lessons/lesson-flow";
+import { SceneReading } from "../../../_components/lessons/scene-reading";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
@@ -69,11 +70,9 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
         lesson={id}
         paths={lessonPaths}
         pool={poolOf(id)}
-        reading={readingFor(id)}
+        reading={<SceneReading points={readingFor(id)} tag={DISPLAY.tag} bridgeTag={DISPLAY.bridgeTag} />}
         runHref={href(locale, `situations/${id}/run`)}
         lessonHref={(href(locale, "situations") + "/{id}/lesson")}
-        tag={DISPLAY.tag}
-        bridgeTag={DISPLAY.bridgeTag}
         t={dict.lesson}
         words={exerciseWords(dict, locale)}
       />

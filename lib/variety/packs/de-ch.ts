@@ -1,6 +1,6 @@
 import type { VarietyPack } from "../pack.ts";
 import { ZURICH_GERMAN } from "./gsw-zh.ts";
-import { CONVENTION_RULES } from "./de-ch-conventions.ts";
+import { CONVENTION_RULES, DE_CH_WRITTEN } from "./de-ch-conventions.ts";
 
 /**
  * Swiss Standard German («Schweizer Hochdeutsch») as a course of its own:
@@ -48,6 +48,8 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
   // and Switzerland's written conventions from the Federal Chancellery
   // (quotation marks, numbers, francs, times, letters, words: `de-ch-conventions.ts`).
   rules: [...(zurichBridge?.rules ?? []), ...CONVENTION_RULES],
+  // How Switzerland writes: the convention questions and the writing lessons.
+  writtenConventions: DE_CH_WRITTEN,
 
   orthography: {
     standardised: true,

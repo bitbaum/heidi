@@ -2610,7 +2610,7 @@ export const en: Dictionary = {
       meaningFromGerman: "Which word says this {varietyIn}?",
       spot: "Which word is not {variety}?",
       register: "Which says the same thing politely, to a nurse or a doctor?",
-      swiss: "Which is written the Swiss way?",
+      convention: "Which is written the Swiss way?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2621,8 +2621,8 @@ export const en: Dictionary = {
       "false-friend": "«{word}» looks like a German word you know — but it does not mean «{trap}», it means «{means}». These are the words people misunderstand without ever noticing.",
       "word": "«{word}» means «{means}».",
       "word-close": "«{word}» is «{means}», almost as in German: only one sound or the ending differs. Listen for the German word behind it and you will understand words like this in conversation.",
-      "swiss-convention": "Switzerland writes «{right}». {source}: «{quote}»",
-      "swiss-word": "In Switzerland one writes «{right}»; «{other}» is the word used in Germany. Source: {source}.",
+      "convention-rule": "Switzerland writes «{right}». {source}: «{quote}»",
+      "convention-word": "In Switzerland one writes «{right}»; «{other}» is the word used in Germany. Source: {source}.",
       "word-rule": "«{word}» is «{means}» by a sound rule: {rule}, as in {example}. Know the rule and you understand many words at once.",
       "clock-half": "«halbi drüü» is «halb drei»: the half hour BEFORE the hour named, so 2:30 — not half past three, as «half three» would be in English. The hour often takes an -i: vieri, achti, zwölfi.",
       "clock-quarter": "In a time, «ab» means «nach» (past): Viertel ab drüü is 3:15. «vor» stays «vor»: Viertel vor drüü is 2:45.",
@@ -3267,6 +3267,21 @@ export const en: Dictionary = {
     passedMark: "Passed",
     start: "Start the lesson",
     skipWarmup: "Skip",
+  },
+  writing: {
+    readLead: "How it is written here, the other way it is written, and the source in its own words.",
+    title: "Writing the Swiss way",
+    lead: "How Switzerland writes Standard German: ss instead of the sharp s, « », 14.30 Uhr and the Swiss words. What letters, e-mails and the written part of the fide test expect. Every rule names its source.",
+    swiss: "In Switzerland",
+    other: "Elsewhere",
+    source: "Source",
+    open: "Open the lesson",
+    lessons: {
+      "writing-forms": "ss, numbers, francs, times, dates and letters",
+      "writing-transport": "Words on the road and on the train",
+      "writing-work": "Words at work, at the office and at school",
+      "writing-everyday": "Everyday words: food, home and health",
+    },
   },
   teamReport: {
     eyebrow: "Team report",

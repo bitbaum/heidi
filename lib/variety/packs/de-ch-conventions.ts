@@ -1,4 +1,4 @@
-import type { VarietyRule } from "../pack.ts";
+import type { VarietyRule, WrittenConventions } from "../pack.ts";
 
 /**
  * SWISS STANDARD GERMAN, AS SWITZERLAND WRITES IT (A09).
@@ -355,3 +355,14 @@ export const CONVENTION_RULES: readonly VarietyRule[] = [
     })),
   ),
 ];
+
+/**
+ * Everything above as the pack contract's `WrittenConventions`: what the
+ * engine's convention questions and writing lessons read. A Germany word is
+ * `elsewhere`, never «wrong» (see the note on Rz. 362 at the top).
+ */
+export const DE_CH_WRITTEN: WrittenConventions = {
+  conventions: CONVENTIONS,
+  words: SWISS_WORDS.map((w) => ({ regional: w.swiss, elsewhere: w.germany, category: w.category, source: w.source, at: w.at })),
+  sources: { ...CONVENTION_SOURCES, "zurich-course": { title: "Heidi", url: "" } },
+};

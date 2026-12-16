@@ -1189,6 +1189,30 @@ export type ModelMeasurement = {
   understandChrf: number;
 };
 
+/**
+ * HOW A REGION WRITES ITS STANDARD LANGUAGE: conventions (spelling, quotes,
+ * numbers, money, times, dates, letters) and words of its own, each with the
+ * source that writes it down. A pack that has them gets the «convention»
+ * questions and the writing lessons (`practice/kinds/convention.ts`,
+ * `lessons/writing.ts`); the engine never names the region.
+ */
+export type WrittenConvention = {
+  id: string;
+  topic: string;
+  right: readonly string[];
+  wrong?: readonly string[];
+  source: string;
+  at: string;
+  quote: string;
+};
+export type RegionalWord = { regional: string; elsewhere: string; category: string; source: string; at: string };
+export type WrittenConventions = {
+  conventions: readonly WrittenConvention[];
+  words: readonly RegionalWord[];
+  /** By source id: what to call it and where to read it. */
+  sources: Readonly<Record<string, { title: string; url: string }>>;
+};
+
 export type VarietyPack = {
   tag: VarietyTag;
   /** English name, e.g. "Zurich German". */
@@ -1379,6 +1403,8 @@ export type VarietyPack = {
    * origin not listed («Germany», «Standard German») stays wrong.
    */
   swissOrigins?: readonly string[];
+  /** How the standard language this pack writes (as its target or its bridge) is written in its region (`WrittenConventions`). */
+  writtenConventions?: WrittenConventions;
   /**
    * One message written twice in the taught variety, for the model: `wrong`
    * with a tone instruction («but friendly») leaked into the wording, `right`

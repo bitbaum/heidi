@@ -25,7 +25,7 @@ export function answerOf(item: PracticeItem): string {
     case "clock":
     case "meaning":
     case "register":
-    case "swiss":
+    case "convention":
       return item.options[item.answer] ?? "";
     /**
      * A grid's answer is four answers, so it prints as the pairs themselves.
@@ -88,6 +88,8 @@ export function questionOf(item: PracticeItem): string {
     case "spot":
       return item.words.join(" ");
     default:
+      // A Swiss convention has no prompt: the question is its options («14.30 Uhr» / «14:30 Uhr»).
+      if (item.kind === "convention" && !item.german) return item.options.join(" / ");
       return [item.german ?? item.said, item.focus && item.said ? `«${item.focus}»` : undefined].filter(Boolean).join(" — ");
   }
 }
@@ -117,7 +119,7 @@ export function recapOf(item: PracticeItem): { dialect: string; german?: string 
     case "article":
       return { dialect: `${answerOf(item)} ${item.noun}`, german: item.bridge };
     case "register":
-    case "swiss":
+    case "convention":
       // Neither side is dialect for a Zurich course: both are German, the
       // blunt word and the polite one. The polite one is what to carry away.
       return { dialect: answerOf(item), german: item.german };

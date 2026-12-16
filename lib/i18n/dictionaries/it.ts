@@ -2608,7 +2608,7 @@ export const it: Dictionary = {
       meaningFromGerman: "Quale parola lo dice {varietyIn}?",
       spot: "Quale parola non è {variety}?",
       register: "Quale dice la stessa cosa in modo educato, a un infermiere o a un medico?",
-      swiss: "Quale si scrive alla maniera svizzera?",
+      convention: "Quale si scrive alla maniera svizzera?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2619,8 +2619,8 @@ export const it: Dictionary = {
       "false-friend": "«{word}» sembra una parola tedesca che conosci — ma non vuol dire «{trap}», vuol dire «{means}». Sono proprio le parole che si fraintendono senza accorgersene.",
       "word": "«{word}» vuol dire «{means}».",
       "word-close": "«{word}» significa «{means}», quasi come in tedesco: cambia solo un suono o la desinenza. Ascolta la parola tedesca che c’è dietro e capirai parole così in una conversazione.",
-      "swiss-convention": "In Svizzera si scrive «{right}». {source}: «{quote}»",
-      "swiss-word": "In Svizzera si scrive «{right}»; «{other}» è la parola usata in Germania. Fonte: {source}.",
+      "convention-rule": "In Svizzera si scrive «{right}». {source}: «{quote}»",
+      "convention-word": "In Svizzera si scrive «{right}»; «{other}» è la parola usata in Germania. Fonte: {source}.",
       "word-rule": "«{word}» significa «{means}» per una regola di suono: {rule}, come in {example}. Chi conosce la regola capisce molte parole insieme.",
       "clock-half": "«halbi drüü» è «halb drei»: la mezz'ora PRIMA dell'ora nominata, quindi 2:30 — non le tre e mezza. L'ora prende spesso una -i: vieri, achti, zwölfi.",
       "clock-quarter": "Nell'orario «ab» vuol dire «nach» (dopo): Viertel ab drüü sono le 3:15. «vor» resta «vor»: Viertel vor drüü sono le 2:45.",
@@ -3265,6 +3265,21 @@ export const it: Dictionary = {
     passedMark: "Superato",
     start: "Inizia la lezione",
     skipWarmup: "Salta",
+  },
+  writing: {
+    readLead: "Come si scrive qui, come si scrive altrove, e la fonte con le sue parole.",
+    title: "Scrivere alla svizzera",
+    lead: "Come la Svizzera scrive il tedesco standard: ss al posto della «s dura», « », 14.30 Uhr e le parole svizzere. Ciò che si aspettano lettere, e-mail e la parte scritta del test fide. Ogni regola cita la sua fonte.",
+    swiss: "In Svizzera",
+    other: "Altrove",
+    source: "Fonte",
+    open: "Apri la lezione",
+    lessons: {
+      "writing-forms": "ss, numeri, franchi, orari, date e lettere",
+      "writing-transport": "Le parole della strada e del treno",
+      "writing-work": "Le parole del lavoro, dell’amministrazione e della scuola",
+      "writing-everyday": "Parole di tutti i giorni: cibo, casa e salute",
+    },
   },
   teamReport: {
     eyebrow: "Rapporto del team",

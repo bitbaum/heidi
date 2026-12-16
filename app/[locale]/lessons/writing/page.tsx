@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { pageMetadata } from "@/lib/config/seo";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
+import { WRITING_LESSONS } from "@/lib/domain/lessons/writing";
+import { writingPoolFor } from "@/lib/domain/lessons/writing-published";
+import { PageHeader, Shell } from "../../_components/shell/page-shell";
+import { PassedMark } from "../../_components/lessons/passed-mark";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  return pageMetadata(raw, null, { title: dict.writing.title, description: dict.writing.lead });
+}
+
+/** The writing path (`lib/domain/lessons/writing.ts`): its lessons in order, each with its ✓ once passed. */
+export default async function WritingPathPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = getDictionary(locale);
+  const t = dict.writing;
+  const lessons = WRITING_LESSONS.filter((l) => writingPoolFor(l.id).length > 0);
+  return (
+    <Shell>
+      <PageHeader eyebrow={dict.lesson.kicker} title={t.title} lead={t.lead} />
+      <ol className="m-0 max-w-measure list-none divide-y divide-border-subtle border-y border-border-subtle p-0" data-writing-path>
+        {lessons.map((l, i) => (
+          <li key={l.id} className="py-4">
+            <h2 className="mb-1 font-heading text-lg font-semibold text-fg-primary">
+              {dict.lesson.kicker} {i + 1} · {t.lessons[l.id as keyof typeof t.lessons]}
+              <PassedMark lesson={l.id} label={dict.lesson.passedMark} />
+            </h2>
+            <Link href={`${href(locale, "lessons")}/writing/${l.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              {t.open}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </Shell>
+  );
+}

@@ -9,13 +9,15 @@ import { commitAnswer } from "@/lib/browser/record-answer";
 import { seeded } from "@/lib/domain/practice/random";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { LESSON, drawLesson, passes, withPassed } from "@/lib/domain/lessons/lesson";
-import type { ReadingPoint } from "@/lib/domain/lessons/reading";
 import { QuestionCard } from "../exercises/question-card";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { PRIMARY, SECONDARY } from "../exercises/actions";
 import { profileStore } from "../profile/profile-store";
 
 export type LessonPath = { id: string; lessons: readonly { id: string; title: string }[]; before: readonly PracticeItem[] };
+
+/** Questions practised in place when the lesson has no situation run. */
+const PRACTICE_HERE = 6;
 
 type Step = "start" | "warmup" | "read" | "practice" | "test" | "result";
 
@@ -28,15 +30,17 @@ type Step = "start" | "warmup" | "read" | "practice" | "test" | "result";
  * Every answer is recorded like any other (`commitAnswer`): the warm-up as
  * taught, the test as measured, so spaced review picks up what was missed.
  */
-export function LessonFlow({ lesson, paths, pool, reading, runHref, lessonHref, tag, bridgeTag, t, words }: {
+export function LessonFlow({ lesson, paths, pool, reading, readLead, runHref, lessonHref, t, words }: {
   lesson: string;
   paths: readonly LessonPath[];
   pool: readonly PracticeItem[];
-  reading: readonly ReadingPoint[];
-  runHref: string;
+  /** The reading, rendered by the page: each kind of lesson says its own things (`SceneReading`, `WritingReading`). */
+  reading: React.ReactNode;
+  /** What the reading is, when it is not a situation's words (`t.readLead`). */
+  readLead?: string;
+  /** The situation's run, practised on its own page; absent, the lesson's other questions are practised in place. */
+  runHref?: string;
   lessonHref: string;
-  tag: string;
-  bridgeTag: string;
   t: Dictionary["lesson"];
   words: ExerciseWords;
 }) {
@@ -141,18 +145,8 @@ export function LessonFlow({ lesson, paths, pool, reading, runHref, lessonHref, 
 
       {step === "read" && (
         <section data-lesson-reading>
-          <p className="mb-4 text-fg-secondary">{t.readLead}</p>
-          <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
-            {reading.map((p) => (
-              <li key={p.word} className="py-4">
-                <p className="mb-1 font-heading text-lg font-semibold text-fg-primary">
-                  <span lang={tag}>{p.word}</span> <span className="font-normal text-fg-secondary">=</span> <span lang={bridgeTag}>{p.means}</span>
-                </p>
-                <p className="mb-0 text-dialect" lang={tag}>«{p.target}»</p>
-                <p className="mb-0 text-sm text-fg-secondary" lang={bridgeTag}>{p.bridge}</p>
-              </li>
-            ))}
-          </ul>
+          <p className="mb-4 text-fg-secondary">{readLead ?? t.readLead}</p>
+          {reading}
           <button type="button" className={`${PRIMARY} mt-6`} onClick={() => go("practice")}>
             {t.practice}
           </button>
@@ -162,27 +156,36 @@ export function LessonFlow({ lesson, paths, pool, reading, runHref, lessonHref, 
       {step === "practice" && (
         <section>
           <p className="mb-4 text-fg-secondary">{t.practiceLead}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href={runHref} className={PRIMARY} data-lesson-run>
-              {t.practiceGo}
-            </Link>
-            {hasTest ? (
-              <button type="button" className={SECONDARY} onClick={() => go("test")}>
-                {t.toTest}
+          {runHref ? (
+            <div className="flex flex-wrap gap-3">
+              <Link href={runHref} className={PRIMARY} data-lesson-run>
+                {t.practiceGo}
+              </Link>
+              {hasTest ? (
+                <button type="button" className={SECONDARY} onClick={() => go("test")}>
+                  {t.toTest}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={SECONDARY}
+                  onClick={() => {
+                    markPassed();
+                    go("result");
+                  }}
+                >
+                  {t.complete}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {ask(draw.rest.slice(0, PRACTICE_HERE), "taught", () => (hasTest ? go("test") : (markPassed(), go("result"))))}
+              <button type="button" className="mt-4 text-sm text-fg-secondary underline underline-offset-4" onClick={() => (hasTest ? go("test") : (markPassed(), go("result")))}>
+                {hasTest ? t.toTest : t.complete}
               </button>
-            ) : (
-              <button
-                type="button"
-                className={SECONDARY}
-                onClick={() => {
-                  markPassed();
-                  go("result");
-                }}
-              >
-                {t.complete}
-              </button>
-            )}
-          </div>
+            </>
+          )}
           {!hasTest && <p className="mt-4 text-sm text-fg-secondary">{t.noTest}</p>}
         </section>
       )}
@@ -224,7 +227,7 @@ function Result({ t, tested, right, of, need, onPass, next, runHref, onAgain }: 
   need: number;
   onPass: () => void;
   next?: { title: string; href: string };
-  runHref: string;
+  runHref?: string;
   onAgain: () => void;
 }) {
   const ok = !tested || passes(right, of);
@@ -252,10 +255,12 @@ function Result({ t, tested, right, of, need, onPass, next, runHref, onAgain }: 
           )
         ) : (
           <>
-            <Link href={runHref} className={PRIMARY}>
-              {t.practiceGo}
-            </Link>
-            <button type="button" className={SECONDARY} onClick={onAgain}>
+            {runHref && (
+              <Link href={runHref} className={PRIMARY}>
+                {t.practiceGo}
+              </Link>
+            )}
+            <button type="button" className={runHref ? SECONDARY : PRIMARY} onClick={onAgain}>
               {t.again}
             </button>
           </>

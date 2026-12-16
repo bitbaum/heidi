@@ -18,6 +18,7 @@ export function choiceOfItem(item: PracticeItem): Choice | null {
     case "clock":
       return { prompt: item.said ?? null, options: c.options, answer: c.answer };
     case "transform":
+    case "convention":
       return { prompt: item.german ?? null, options: c.options, answer: c.answer };
     case "pick":
       return { prompt: item.bridge, options: c.options, answer: c.answer };

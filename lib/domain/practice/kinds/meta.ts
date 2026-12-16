@@ -42,7 +42,7 @@ export const KIND_META: Record<PracticeItem["kind"], { skill: Skill; rung?: Rung
   // Saying it right for the room: the polite word for the blunt one.
   register: { skill: "register", rung: "produce" },
   // How Switzerland writes it: the Swiss word, the Swiss convention (`kinds/swiss.ts`).
-  swiss: { skill: "words", rung: "recognise" },
+  convention: { skill: "words", rung: "recognise" },
   // Saying it yourself.
   build: { skill: "produce", rung: "produce" },
   translate: { skill: "produce", rung: "produce" },
