@@ -72,7 +72,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
       <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(t.challengeOn, { subject })} />
       <div className="max-w-2xl pb-12">
         {challenge.format === "listen" && <p className="mb-6 max-w-measure text-base leading-relaxed text-fg-secondary" data-challenge-listen>{dict.learning.listen.intro}</p>}
-        {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} />}
+        {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} t={dict.learning.path} />}
         <ChallengePlay
           id={challenge.id}
           questions={challenge.questions}

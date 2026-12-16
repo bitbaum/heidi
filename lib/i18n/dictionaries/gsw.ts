@@ -2715,6 +2715,10 @@ export const gsw: Dictionary = {
     cardTurn: "Umtue",
 
     quickTitle: "Für di churz Rundi obe",
+    customise: {
+      title: "Dini eigeti Rundi",
+      lead: "Was du üebsch, wie schwär, wie lang und wie d Heidi korrigiert.",
+    },
     modeTitle: "Was üebe?",
     modeMixed: "Gmischt",
     modeMixedNote: "Vo allem öppis — de normal Wäg.",
