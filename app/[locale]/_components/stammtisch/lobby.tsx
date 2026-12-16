@@ -14,6 +14,8 @@ import type { Lobby as LobbyState } from "@/lib/domain/stammtisch/service";
 import { refusal, send } from "./api";
 import { useLearned } from "./use-learned";
 import { PeopleLikeYou } from "./people-like-you";
+import type { Interest } from "@/lib/listening/interests";
+import type { DebatePrompt } from "@/lib/domain/debate/cards";
 
 type Words = Dictionary["stammtisch"];
 type TopicChoice = "random" | "scene" | "own";
@@ -39,12 +41,17 @@ export function Lobby({
   titles,
   interestNames,
   exchange,
+  prompts,
+  lang,
 }: {
   t: Words;
   locale: Locale;
   outlines: readonly SceneOutline[];
   titles: Readonly<Record<string, string>>;
   interestNames: Dictionary["profile"]["interests"]["options"];
+  /** A prompt card per topic, for the tables by topic (`topic-tables.tsx`), and the course's language tag. */
+  prompts?: Partial<Record<Interest, DebatePrompt>>;
+  lang?: string;
   /** Whether language exchange is switched on (`exchange/enabled.ts`): off, there is no way in from here. */
   exchange: boolean;
 }) {
@@ -141,7 +148,7 @@ export function Lobby({
         <Link href={situations} className="mt-2 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{t.learnCta}</Link>
       </section>
 
-      <PeopleLikeYou t={t.meet} locale={locale} names={interestNames} />
+      <PeopleLikeYou t={t.meet} locale={locale} names={interestNames} prompts={prompts} lang={lang} />
       {exchange && (
         <Link href={href(locale, "stammtisch/exchange")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent" data-stammtisch-exchange>{t.exchange.entry}</Link>
       )}
