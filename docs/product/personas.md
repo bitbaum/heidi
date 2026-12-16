@@ -122,7 +122,7 @@ For each person: what they need, what Heidi already gives them (checked against 
    - **«Why this round».** The start points say where a round comes from and what it leans toward; the session screen says the counted line ("8 questions from your situations: 2 you got wrong last time, 1 to review, 5 new, all about care and work").
 
    Still missing: practice by skill for a goal (a fide-style speaking or writing task), and lean material for construction, which no course has yet.
-3. **Chat that converts.** A guest gets one more reply, then a sign-up that keeps the conversation. Shareable answers bring in new people for free. Both are being built tonight on branch `claude/chat`.
+3. **Chat that converts.** A guest gets one more reply, then a sign-up that keeps the conversation. Shareable answers bring in new people for free. Both are built (branch `claude/chat`, merged into `claude/overnight`); share pages sit behind `HEIDI_SHARE_PAGES=1`.
 4. **Real voices and native readers** for every course. This needs people, not code. The `/manage/help` page makes asking easy.
 5. **Games people return to.** Topic Stammtisch, debate cards, live rounds and challenges by topic (PRD §12, I01–I05).
 6. **A Ukrainian interface** before any outreach to newcomer organisations.
